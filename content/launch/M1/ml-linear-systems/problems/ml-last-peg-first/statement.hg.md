@@ -1,11 +1,15 @@
-Ek purane taar wale baaje mein `n` taar aur `n` khoontiyan hain, ginti 0 se. Khoonti ghumane se uska apna taar hilta hai, aur wo apne se **pehle** ke kuch taar bhi kheenchti hai. Apne baad wale taar ko wo kabhi nahi hilati.
+Sirf diagonal aur usse upar ki entries use karke $U X = B$ solve karo.
 
-Table `U` mein `n` rows aur `n` columns hain. $j \ge i$ ke liye number $U_{ij}$ batata hai ki khoonti $j$ ka ek poora chakkar taar $i$ ko kitna hilata hai. Diagonal ke **neeche** ke numbers ($j < i$) purane pencil notes hain. Unka koi matlab nahi, unhe chhod do.
+`n` strings aur `n` pegs hain, 0 se numbered. Peg $j$ ghumane par uski apni string aur usse **pehle** wali kuch strings hilti hain, baad wali kabhi nahi.
 
-Bajane wale ke paas `k` dhunein hain. Table `B` ka column $c$ batata hai ki dhun $c$ ke liye har taar ko kitna hilna hai. Agar $X_{jc}$ dhun $c$ ke liye khoonti $j$ ka ghumaav hai, to har taar $i$ ke liye
+`U` `n × n` hai. $j \ge i$ ke liye $U_{ij}$ batata hai ki peg $j$ ek poora chakkar ghume to string $i$ kitna hilti hai. Diagonal ke **neeche** ($j < i$) ki entries purane notes hain: unhe ignore karo.
+
+`k` tunes hain. `B` ka column $c$ batata hai ki tune $c$ ke liye har string ko kitna hilna hai. $X_{jc}$ tune $c$ ke liye peg $j$ ka ghumav ho to har string $i$ ke liye
 
 $$\sum_{j=i}^{n-1} U_{ij} \cdot X_{jc} = B_{ic}$$
 
-**`peg_turns(U, B)` likho.** `U` ek `n × n` float array hai aur `B` ek `n × k` float array. `n × k` array `X` return karo. Ghumaav negative ya fraction bhi ho sakta hai. Har dhun usi bina chhue baaje se shuru hoti hai. NumPy ke taiyaar calls ki ijaazat hai, par unhe pencil notes ka kuch pata nahi. Inputs ko mat badalna.
+**`peg_turns(U, B)` likho.** `U` `n × n` float array hai aur `B` `n × k` float array.
 
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+**`n × k` array `X` return karo.** Ghumav negative ya fraction ho sakta hai. Har tune usi chhede na gaye instrument se shuru hoti hai.
+
+Ready NumPy calls allowed hain, par unhe purane notes ke baare me kuch nahi pata. Inputs ko mat badalna. Aas paas ka program cases padhta hai aur results print karta hai.

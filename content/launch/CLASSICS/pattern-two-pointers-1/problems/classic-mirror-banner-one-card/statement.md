@@ -1,4 +1,4 @@
-For the annual day, Meera hangs letter cards in a row. The row is the string `s`. The teacher wants a row that reads the same from left to right and from right to left. Meera may take away **at most one** card, and the other cards close the gap without changing order.
+Find which letter to remove, if any, to make the string `s` a palindrome, reading the same both ways. You may take away **at most one** letter card, and the others close the gap in the same order.
 
 **Find which card to take away.** Cards are numbered from `1` on the left.
 

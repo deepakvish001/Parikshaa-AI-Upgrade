@@ -1,10 +1,10 @@
-Kolkata ki Ganguly Sweets chhote-bade har order ke liye rosogolla pack karti hai, ek parivaar se lekar poori company ke tyohaar ke tohfon tak. Dukaan me teen tarah ke dibbe hain:
+Tumhe kuch orders milte hain, har ek sweets ki ginti. Teen tarah ke boxes hain:
 
-- ek **bada dibba** jisme theek **12** mithaiyan aati hain;
-- ek **beech ka dibba** jisme theek **6** mithaiyan aati hain;
-- ek **chhota cup** jisme **1** mithai aati hai.
+- **big box** me theek **12** sweets;
+- **medium box** me theek **6** sweets;
+- **small cup** me **1** sweet.
 
-Packer hamesha **greedy tareeke se, sabse bade dibbe se** kaam karta hai: wo jitne bade dibbe bhar sakta hai bharta hai, phir bachi mithaiyon se jitne beech ke dibbe bhar sake, aur har bachi mithai ko apne chhote cup me rakhta hai. Koi dibba kabhi aadha bhara nahi hota.
+**Greedy tarike se, bada box pehle** bharo: pehle jitne ho sakein big boxes, phir bache me jitne ho sakein medium boxes, aur har bachi sweet apne small cup me. Box kabhi aadha nahi hota.
 
 Jaise, 47 mithaiyan 3 bade dibbe bharti hain (36 mithai). Bachi 11 mithaiyan 1 beech ka dibba bharti hain, aur aakhri 5 5 chhote cups me jaati hain: kul 9 dibbe.
 

@@ -1,4 +1,4 @@
-Every morning a Nagpur bus depot's manager opens yesterday's report. It must be there before nine, but takes longer each month: every trip asks the store again and again. **Rewrite `dayReport(day)` in `report.js`** so that one report makes **at most 4 calls to the store**, for 3 trips or 300.
+**Rewrite `dayReport(day)` in `report.js`** so that one bus depot report makes **at most 4 calls to the store**, for 3 trips or 300. Today it asks the store again for every trip and takes too long.
 
 `GET /report?day=2026-11-13` must answer exactly as it does today:
 

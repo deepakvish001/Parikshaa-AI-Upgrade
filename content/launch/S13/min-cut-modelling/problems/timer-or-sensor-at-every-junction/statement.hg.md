@@ -1,14 +1,12 @@
-Sheher apne `n` junctions me se har ek ke liye naya signal controller khareedta hai. Controller do tarah ka hota hai: **timer** ya **sensor**. Junction `i` par timer ka daam `timer[i]` rupaye hai aur sensor ka `sensor[i]` rupaye.
+**`n` junctions me se har ek ke liye timer ya sensor aise chuno ki daam aur fines ka total sabse kam ho, aur wo print karo.** Junction `i` par timer `timer[i]` rupaye aur sensor `sensor[i]` rupaye ka.
 
-`m` two-way roads hain. Traffic police ki har road ke liye ek ichchha hai:
+`m` two-way roads hain, har ek ki ek wish:
 
-- kind `0`: road ke dono siron ke junctions par **ek hi** tarah ka controller ho;
-- kind `1`: road ke dono siron ke junctions par **alag** tarah ke controllers ho.
+- kind `0`: dono siron par **same** tarah ka controller;
+- kind `1`: **alag** tarah ke.
 
-Agar kisi road ki ichchha poori nahi hoti, to sheher us road ke liye ek baar `w` rupaye fine deta hai.
+Wish poori na ho to `w` rupaye fine, ek baar.
 
-Ye ichchhayein ek purane plan se aayi hain, isliye ek doosre ko kabhi nahi kaat-ti: roads ke har band loop par kind `1` wali roads ki ginti even hoti hai. Do junctions ke beech do roads bhi ek loop banati hain.
+Wishes kabhi contradict nahi karti: har band loop me kind `1` roads even hoti hain. Same junctions ke beech do roads bhi loop hain.
 
-**Har junction ke liye controller chuno taaki saare daam aur fines ka total sabse kam ho, aur wo total print karo.**
-
-Function `cheapestSignals(n, timer, sensor, roads)` likho (Python aur C me: `cheapest_signals`) jo sabse chhota total lautaye.
+`cheapestSignals(n, timer, sensor, roads)` likho (Python aur C me: `cheapest_signals`) jo sabse chhota total lautaye.

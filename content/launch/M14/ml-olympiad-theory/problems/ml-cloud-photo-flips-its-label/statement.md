@@ -1,19 +1,19 @@
-A weather office names the cloud in a photo with a linear classifier. The photo is `d` pixels $x_i$, each a grey level from 0 to 255. Class $j$ gets the score
+Find how little each pixel must change, at most, before a linear image classifier can prefer another class.
+
+**Write `flip_radius(W, b, x, y)`.** `W` `(k, d)` int64, `b` length `k`, `x` length `d`: pixels $x_i$ from 0 to 255. Class $j$ scores
 
 $$s_j(x) = \sum_i W_{ji} x_i + b_j$$
 
-and the photo is now given the class `y`, whose score is the largest (another class may be level with it).
-
-Someone may change the photo to $x'$. Every new pixel must again lie **from 0 to 255**, and the size of the change is the largest change of a single pixel:
+and `y` is the class now given (largest score; another may be level). A new photo $x'$ keeps every pixel **from 0 to 255**, and the change size is
 
 $$r = \max_i |x'_i - x_i|$$
 
-Class $j \ne y$ is **reached** by $x'$ when $s_j(x') \ge s_y(x')$; being level is enough.
+Class $j \ne y$ is **reached** by $x'$ when $s_j(x') \ge s_y(x')$; level is enough.
 
-**Write `flip_radius(W, b, x, y)`.** `W` is a `(k, d)` int64 array, `b` has length `k`, `x` has length `d`. Return three things:
+**Return three things:**
 
-- `radii`: a float array of length `k`; for each class $j \ne y$ the smallest `r` that reaches it, or `-1` when no allowed photo reaches it. Put `0` at place `y`.
-- `best`: the smallest `r` that reaches **any** other class, or `-1`.
-- `whole`: the same smallest value when every pixel must change by a **whole number** of grey levels, or `-1`.
+- `radii`, float array of length `k`: for each $j \ne y$ the smallest `r` that reaches it, or `-1` if no allowed photo does; `0` at place `y`;
+- `best`: the smallest `r` reaching **any** other class, or `-1`;
+- `whole`: the same when every pixel must change by a **whole number** of levels, or `-1`.
 
 Pixels may change by fractions in the first two. Do not change the inputs.

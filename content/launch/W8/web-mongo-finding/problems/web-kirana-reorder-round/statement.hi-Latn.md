@@ -1,10 +1,10 @@
-Somvaar ko Imran kuch paise aur ek list lekar thok bazaar jaata hai: Sharma Kirana Store me kya khatam ho raha hai. `products` ka har item khud batata hai ki use kab khareedna hai:
+**`reorder.js` poora karo** taaki `node reorder.js 2000` print kare ki 2000 rupaye me khatam hote items me se kya khareeda jaaye. `products` ka har item khud batata hai kab khareedna hai:
 
 ```json
 { "name": "Maggi 70 g", "stock": 3, "reorderAt": 12, "packPaise": 33600 }
 ```
 
-**`reorder.js` poora karo**, taaki `node reorder.js 2000` print kare ki wo 2000 rupaye me kya khareedta hai. `packPaise` ek naye pack ka daam hai, paise me.
+`packPaise` ek naye pack ka daam hai, paise me.
 
 - Item list me tab hai jab uska `stock` **uske apne** `reorderAt` **ke barabar ya usse kam** ho.
 - Jis item me `stock` nahi, uski ginti abhi hui nahi, aur jisme `reorderAt` nahi, wo dobara kabhi nahi khareeda jaata. Dono list me nahi hain.

@@ -1,4 +1,4 @@
-Jaipur ki city bus phone par 4 rides ka day pass bechti hai, bina login ke: pass ko ek cookie yaad rakhti hai. **`day-pass.js` me teeno routes likho.** `server.js` taiyaar hai: wo JSON body padhta hai aur `process.env.PORT` par sunta hai.
+**`day-pass.js` ke teen routes likho**: 4 rides wala bus day pass, bina login ke, jise cookie yaad rakhti hai. `server.js` taiyaar hai: JSON bodies padhta hai aur `process.env.PORT` par sunta hai.
 
 | Request | Jawab |
 |---|---|
@@ -14,4 +14,4 @@ Jaipur ki city bus phone par 4 rides ka day pass bechti hai, bina login ke: pass
 
 **Secrets.** `process.env.COOKIE_SECRETS` me ek ya zyada secrets hain, beech me comma, sabse naya pehle. Sign pehle wale se karo. **Kisi bhi** secret se signed cookie sahi hai; agar wo pehla nahi tha, to jawab cookie ko dobara bhejta hai, pehle wale se sign karke.
 
-Passes memory me reh sakte hain. Error ki body `{"error": "..."}` hai. Apni cookie ke saath khel karne ke liye `cookie-desk.js` hai. Aap `express`, `cookie-parser` aur Node ke apne modules use kar sakte hain.
+Passes memory me reh sakte hain. Error ki body `{"error": "..."}` hai. Apni cookie ke saath khel karne ke liye `cookie-desk.js` hai. Tum `express`, `cookie-parser` aur Node ke apne modules use kar sakte ho.

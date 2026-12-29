@@ -1,4 +1,4 @@
-An old bazaar has `n` corners joined by lanes so that there is exactly one way between any two corners, which makes it a tree. A sign painter has painted one letter on the board at every corner.
+`n` corners are joined by lanes so that there is exactly one way between any two corners (a tree). The board at every corner has one letter.
 
 A walk from corner `a` to corner `b` follows that only way and reads the boards it passes, `a` and `b` included, in the order they are passed.
 

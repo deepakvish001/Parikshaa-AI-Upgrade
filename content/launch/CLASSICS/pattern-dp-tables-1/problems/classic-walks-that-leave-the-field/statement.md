@@ -1,4 +1,4 @@
-Meena's farm has a field of `rows` × `cols` square plots. There is no fence around it. Her goat stands on the plot in row `r` and column `c`. Rows and columns are numbered from 1.
+Count the walks that take a goat out of a field of `rows` × `cols` square plots. There is no fence around the field. The goat starts on the plot in row `r` and column `c`. Rows and columns are numbered from 1.
 
 In one move the goat goes 1 plot up, down, left or right. It can make **at most `moves` moves**. As soon as it steps outside the field, its walk is over.
 

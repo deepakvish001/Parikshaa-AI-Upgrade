@@ -1,10 +1,4 @@
-Asha runs a chaat stall at the Diwali mela in Jaipur for `n` days. Every evening she writes two numbers in her notebook: what the day **cost** her (stall rent, oil, potatoes, the helper's wage) and what she **earned**. The **profit** of a day is `earned − cost`. On a slow day the profit is **negative**, and on a day that only covers its costs it is **exactly 0**.
-
-When the mela is over, her brother asks three questions:
-
-- **What is the total profit** of all `n` days? It may be negative.
-- **Which was the best day**: the day with the largest profit? If several days share the largest profit, give the **first** of them. Days are numbered from 1.
-- **What is the longest run of profit days**: the most days **in a row** with profit **greater than 0**? A day with profit 0 is not a profit day, so it breaks a run. If no day made a profit, the answer is 0.
+You get the **cost** and the **earnings** of a stall for each of `n` days. The **profit** of a day is `earned − cost`. It can be **negative** or **exactly 0**. Answer three questions:
 
 Write it with four functions:
 

@@ -1,4 +1,4 @@
-A housing society keeps a register for its residents' login. Today `seal.js` makes a fast hash of the password, without any salt. **Write `makeSeal(password)` in `seal.js`** so that a stolen register is of little use. It gives a promise of the text that is kept in place of the password:
+**Write `makeSeal(password)` in `seal.js` so that a stolen register is of little use.** Today it makes a fast hash without any salt. It gives a promise of the text kept in place of the password:
 
 `scrypt$1024$8$1$<salt>$<hash>`
 

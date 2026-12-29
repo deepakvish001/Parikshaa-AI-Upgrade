@@ -1,9 +1,7 @@
-Ek research institute me `n` rooms hain. Room `1` gate par hai. Har doosre room `i` se gate ki taraf theek ek corridor hai, jo room `p[i]` me jaata hai, aur `p[i] < i`. To har room se gate tak ek hi raasta hai.
+**`q` plans me se har ek ke liye batao ki kam se kam kitne chemists bina jar ke jaate hain.** `n` rooms ek tree me hain. Room `1` gate par hai, aur har doosre room `i` se gate ki taraf ek corridor room `p[i] < i` tak jaata hai.
 
-Room `i` me ek cupboard hai jisme solvent ke `s[i]` jars hain, aur wahan `d[i]` chemists kaam karte hain. Shaam ko har chemist apne room se gate tak chalta hai aur **ek** jar lena chahta hai. Chemist raaste ke kisi bhi room se jar le sakta hai, apne room se aur room `1` se bhi. Chemists pehle se tay kar lete hain ki kaun kahan se jar lega, taaki kam se kam log bina jar ke jaayein.
+Room `i` me `s[i]` jars aur `d[i]` chemists hain. Har chemist apne room se gate tak chalta hai aur raaste ke kisi bhi room se **ek** jar leta hai, apne room aur room `1` se bhi. Wo pehle se tay karte hain ki kaun kaunsa jar lega, taaki kam se kam log khaali jaayein.
 
-Institute aur jars khareedna chahta hai. Uske saamne `q` plans hain. Plan `t` me **har** cupboard ko abhi se `t` zyada jars milte hain. Plans ek doosre se alag hain.
+Plan `t` me **har** room ko abhi se `t` zyada jars milte hain. Plans independent hain.
 
-**Har plan ke liye batao ki kam se kam kitne chemists bina jar ke jaate hain.**
-
-Function `withoutJar(parent, jars, chemists, plans)` likho (Python aur C me: `without_jar`) jo plans ke kram me jawab lautaye.
+`withoutJar(parent, jars, chemists, plans)` likho (Python aur C me: `without_jar`) jo plans ke kram me jawab lautaye.

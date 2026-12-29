@@ -1,4 +1,4 @@
-At the Station Road stand the first auto in the line takes the next passenger. The buttons do nothing yet. **Make the component `Stand` in `stand.jsx` work.** The other files are fixed. Keep the texts, the classes and the ids `count` and `panel`.
+**Make the component `Stand` in `stand.jsx` work**: a queue of auto drivers with a panel for one of them. The buttons do nothing yet. The other files are fixed. Keep the texts, the classes and the ids `count` and `panel`.
 
 - **A driver's name** opens that driver in `#panel`. Their button has `aria-pressed="true"`, all others `"false"`. With nobody open, the panel says `Choose a driver`.
 - **Trip done** adds one trip and sends the driver to the end of the line. Whoever was open stays open; if nobody was, nobody opens.

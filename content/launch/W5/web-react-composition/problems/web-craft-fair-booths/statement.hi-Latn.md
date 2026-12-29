@@ -1,4 +1,4 @@
-Craft fair ke page par har booth ek hi part banata hai, `Booth`. Page, yaani `fair.jsx`, use `name` deta hai aur uske andar kuch bhi rakhta hai: ek line, ek list, ek field, ek chhota counter. Abhi naam dikhta hai aur content kho jaata hai. **`booth.jsx` me `Booth` likho.** Baaki files fixed hain.
+**`booth.jsx` me `Booth` likho**: ek panel jo apne andar rakhi cheez dikhata hai aur fold ho sakta hai. Page, `fair.jsx`, use `name` deta hai aur andar kuch bhi rakhta hai: line, list, field, chhota counter. Abhi naam dikhta hai aur content kho jaata hai. Baaki files fixed hain.
 
 - **Frame.** Class `booth` aur uska `h2` rakho, aur usme booth ke naam wala button. Uske neeche, `booth-body` me, wo aata hai jo page ne diya.
 - **Button fold karta hai.** Wo apne booth ka content chhupata hai aur phir dikhata hai. Shuru me har booth khula hai, aur baaki booths waise hi rehte hain.

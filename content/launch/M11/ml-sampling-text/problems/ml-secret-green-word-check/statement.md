@@ -1,10 +1,10 @@
-A computer that plays the word game leaves a secret mark in its texts. For every pair of neighbouring words $(x, y)$ a secret rule says if $y$ is **green** after $x$:
+Detect a text watermark: a computer secretly prefers **green** words, so its texts have too many of them.
+
+For every pair of neighbouring words $(x, y)$ a secret rule says if $y$ is green after $x$:
 
 $$(a \cdot x + b \cdot y + c) \bmod m < g$$
 
-An honest writer hits green with a chance of about $\gamma = g / m$. The computer prefers green words, so its texts have too many of them.
-
-`words` holds `n` word numbers, so there are `n - 1` pairs; pair `i` is `(words[i], words[i + 1])`. A phrase that is said again proves nothing new, so in any part of the text **each different pair counts once**. If a part has $T$ different pairs and $G$ of them are green, its score is
+An honest writer hits green with a chance of about $\gamma = g / m$. `words` holds `n` word numbers, so there are `n - 1` pairs; pair `i` is `(words[i], words[i + 1])`. A phrase said again proves nothing new, so in any part of the text **each different pair counts once**. If a part has $T$ different pairs and $G$ of them are green, its score is
 
 $$z = \frac{G - \gamma T}{\sqrt{T \cdot \gamma \cdot (1 - \gamma)}}$$
 

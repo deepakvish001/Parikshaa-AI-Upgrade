@@ -1,7 +1,7 @@
-Registan me `m` kuon ki ek line hai, west se east tak number `1` se `m`. Kuan `v` par paani ki `k_v` bhari mashak hain, yaani `k_v` oonton ke liye.
+**Wo choices `a_1, ..., a_n` gino jinme theek `r` camels pyaase rehte hain, modulo `10^9 + 7`.** `m` wells ek line me hain, west se east `1` se `m`. Well `v` par `k_v` bhari mashak hain.
 
-`n` oont ek ke baad ek aate hain. Oont `i` sirf pehle `c_i` kuon ko jaanta hai, to uska maalik ek kuan `a_i` chunta hai jahan `1 ≤ a_i ≤ c_i`. Oont kuan `a_i` tak jaata hai. Agar wahan mashak bachi hai, to wo ek khaali karta hai aur khush hai. Agar nahi, to wo east me agle kuan par jaata hai, aur aise hi aage. Wo kabhi peeche nahi mudta. Jo oont bina paani ke kuan `m` ke paar nikal jaata hai wo **thirsty** (pyaasa) rehta hai.
+`n` camels ek ke baad ek aate hain. Camel `i` sirf pehle `c_i` wells jaanta hai, to wo `1 ≤ a_i ≤ c_i` wala well `a_i` chunkar wahan jaata hai. Mashak bachi ho to ek khaali karta hai. Warna east ke agle well par jaata hai, aur aise hi aage, peeche nahi mudta. Well `m` ke paar bina paani nikalne wala camel **pyaasa** hai.
 
-**Wo choices `a_1, ..., a_n` gino jinme theek `r` oont thirsty rehte hain.** Ginti modulo `10^9 + 7` do. Do choices alag hain agar kisi oont ka `a_i` alag hai.
+Kisi `a_i` me farq ho to choices alag.
 
-Function `countChoices(n, m, r, k, c)` likho (Python aur C me: `count_choices`) jo ye ginti lautaye.
+`countChoices(n, m, r, k, c)` likho (Python aur C me: `count_choices`) jo ye ginti lautaye.

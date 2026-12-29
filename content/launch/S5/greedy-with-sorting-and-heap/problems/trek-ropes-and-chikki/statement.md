@@ -1,12 +1,12 @@
-Kabir is on a school trek in Himachal. The trail has `n` camps in a line, numbered from 0. Camp `i` is at height `h[i]` metres. Kabir starts at camp 0 and walks camp by camp, always to the next one.
+Find the farthest camp you can reach using `k` ropes and `E` units of energy on the climbs.
 
-Going **down** or staying level costs nothing. Going **up** from camp `i` to camp `i + 1` is a climb of `d = h[i + 1] - h[i]` metres, and Kabir must pay for it in one of two ways:
+`n` camps are numbered from 0, camp `i` at height `h[i]` metres. Start at camp 0 and go to the next camp each time. Going down or level costs nothing. A climb of `d = h[i + 1] - h[i]` metres needs either:
 
-- use **one fixed rope**: the climb then costs no energy, but each rope can be used only once, and he has `k` ropes;
-- or spend **`d` units of energy** from his chikki bars, which give `E` units in total.
+- **one rope** (no energy; each rope is used once, and there are `k`), or
+- **`d` units of energy**, from `E` in total.
 
-He can choose for each climb, and he does not have to decide in advance. **For each trek, print the index of the farthest camp Kabir can reach.** If he can reach the last camp, print `n - 1`.
+You may choose per climb, without deciding in advance. A climb you cannot pay for stops you at the camp before it.
 
-A climb he cannot pay for stops him: he stays at the camp before it. He never skips a camp.
+There are `t` treks. **For each, print the index of the farthest camp you can reach** (`n - 1` for the last).
 
-There are `t` treks (test cases). Write the function `farthestCamp(h, k, E)` (in Python and C: `farthest_camp`) that returns the answer for one trek. The total energy can reach `10^14`, more than a 32-bit integer holds.
+Write `farthestCamp(h, k, E)` (in Python and C: `farthest_camp`). The total energy can reach `10^14`, beyond 32 bits.

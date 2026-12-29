@@ -1,6 +1,4 @@
-Kendriya Vidyalaya, Lucknow me class teacher ek printed list se roll call padhti hain. List me har student **SURNAME aur uske baad initials** ki tarah likha hota hai, jaise `SHARMA R.K.`.
-
-Office unhe naam waise deta hai jaise students ne admission form par type kiye: ek **first name**, shayad ek **middle name**, aur ek **surname**, single spaces se alag. Kuch students ne chhote letters me type kiya, kuch ne capitals me, kuch ne mila-jula.
+Tumhe poore naam milte hain: **first name**, shayad **middle name**, aur **surname**, jinke beech ek space hai. Har naam ko **SURNAME aur phir initials** me likho, jaise `SHARMA R.K.`. Naam small letters, capitals ya mix me typed ho sakte hain.
 
 Har student ke liye roll-call wala roop banao:
 

@@ -1,4 +1,4 @@
-You choose a ghat and its ferries of today come from the office. But an old answer can come last and show the ferries of another ghat, and **Try again** does nothing yet. **Change `ferry-board.tsx`** so that the board always speaks about the chosen ghat. The other files are fixed. Keep the buttons, the roles, the class `time` and the texts.
+**Change `ferry-board.tsx`** so that the board always speaks about the chosen ghat. It shows that ghat's ferries of today, but an old answer can come last and show another ghat's ferries, and **Try again** does nothing yet. The other files are fixed. Keep the buttons, the roles, the class `time` and the texts.
 
 - **Choose a ghat:** the old times go at once, and an element with `role="status"` says `Asking the ferry office…` until this ghat's answer comes.
 - **An answer to an earlier question changes nothing**: not times, not a failure, not before the newest one and not after it.

@@ -1,9 +1,7 @@
-Kabir Diwali mela me ring-toss ka stall chalata hai. Har player ke liye wo notebook me ek number likhta hai: cash box me kitna badla. Jo paisa aaya wo **positive** hai, refund **negative** hai, aur free try **0** hai.
+Tumhe numbers ki list milti hai, cash box me hue badlav: aaya paisa **positive**, refund **negative**, aur free try **0**. Isi list se do cheezein nikaalo:
 
-Raat ko use isi ek list se do jawab chahiye:
-
-- saare numbers ka **sum**: poore din me stall ne kitna kamaya;
-- **kitne numbers even hain**, kyunki uski helper Tara ko har even entry par ek laddoo milta hai.
+- saare numbers ka **sum**;
+- **kitne numbers even hain**.
 
 **Sum aur even numbers ki ginti print karo.**
 

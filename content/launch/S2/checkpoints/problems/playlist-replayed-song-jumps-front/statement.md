@@ -1,7 +1,5 @@
-A playlist has `n` songs, numbered `1` to `n`. At first they are in the order `1, 2, ..., n` from top to bottom.
+**Print a playlist, top to bottom, after `q` replay presses.**
 
-Sana then presses replay `q` times. Each time she picks the song at **position** `k` (position `1` is the top). That song moves to the top, and the songs that were above it move down by one place. The songs below it do not move.
+Songs `1` to `n` start in the order `1, 2, ..., n` from top to bottom. Each press picks the song at **position** `k` (position `1` is the top). It moves to the top, the songs that were above it move down one place, and the songs below it do not move.
 
-**Print the playlist after all the presses, from top to bottom.**
-
-Write the function `replaySongs(n, ks)` (in Python and C: `replay_songs`) that returns the final order.
+Write `replaySongs(n, ks)` (in Python and C: `replay_songs`), which returns the final order.

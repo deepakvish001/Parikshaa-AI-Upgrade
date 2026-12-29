@@ -1,4 +1,4 @@
-Pune ke bus stops ki screens har minute apna route map maangti hain. Map mahine me do baar badalta hai, phir bhi har baar naya draw hota hai, jo mehnga hai. **`answer.js` me `answerMap` likho**, jo `GET /maps/:route` ka jawab deta hai. `maps.js` me `stamp(route)` hai, jaldi wala, aur `draw(route, kind)`, dheere wala.
+**`answer.js` me `answerMap` likho**, jo `GET /maps/:route` ka jawab deta hai, taaki jo map caller ke paas pehle se hai wo dobara na banaya jaaye. Map banana mehenga hai. `maps.js` `stamp(route)` (tez) aur `draw(route, kind)` (slow) deta hai.
 
 **Kaun sa kind.** `Accept` tay karta hai: `application/json` ya `image/svg+xml`. Kuch bhi chalega: JSON. Dono nahi chalenge: `406` aur `{"error": "..."}`. Unknown route: `404` aur `{"error": "No such route"}`.
 
@@ -15,4 +15,4 @@ Pune ke bus stops ki screens har minute apna route map maangti hain. Map mahine 
 
 Example: `GET /maps/47` se `200` aur ek tag milta hai. Wahi request us tag ke saath `If-None-Match` me bhejo to `304` milta hai, aur `GET /draws` ab bhi `{"draws": 1}` kehta hai.
 
-Server `process.env.PORT` par sunta hai; `server.js` taiyaar hai. Aap `express` aur Node ke apne modules use kar sakte hain.
+Server `process.env.PORT` par sunta hai; `server.js` taiyaar hai. Tum `express` aur Node ke apne modules use kar sakte ho.

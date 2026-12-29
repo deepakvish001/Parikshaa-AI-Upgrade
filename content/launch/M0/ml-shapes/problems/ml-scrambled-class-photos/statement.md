@@ -1,13 +1,9 @@
-**Find the bug.** The school has a batch (a stack) of class photos in one array `photos` with 4 axes:
+Repair `colours_first(photos)` so that it really moves the colour axis to the second place.
 
-`(b, h, w, c)` = (photos, rows, columns, colours)
+`photos` has 4 axes, `(b, h, w, c)` = (photos, rows, columns, colours). Each **pixel** (one dot) holds `c` numbers side by side, such as red, green and blue. The result must be `(b, c, h, w)`: for every photo, `c` **planes**, each a table of `h` rows and `w` columns of one colour only.
 
-One dot of a photo is called a **pixel**. Each pixel holds `c` numbers side by side, one for each colour, for example red, green and blue.
+The starter function raises no error and returns the right shape, and photos with one colour look fine. But in colour photos the red plane also holds green and blue numbers.
 
-The new photo program wants the colour axis second: `(b, c, h, w)`. So for every photo it wants `c` **planes**. A plane is a table of `h` rows and `w` columns that holds one colour only.
+**Find the bug and repair it.** The colour `k` of the pixel at row `i`, column `j` of photo `p` must be in the returned array at photo `p`, plane `k`, row `i`, column `j`.
 
-The starter has a function `colours_first(photos)` that somebody wrote in a hurry. It gives no error, and the returned shape is right. For photos with one colour everything looks fine. But for colour photos the red plane also holds green and blue numbers, and the faces cannot be recognised.
-
-**Repair `colours_first(photos)`.** The colour `k` of the pixel at row `i`, column `j` of photo `p` must stand in the returned array at photo `p`, plane `k`, row `i`, column `j`. Do not change `photos`.
-
-The program around your function reads the cases and prints the results.
+Do not change `photos`. The surrounding program reads the cases and prints the results.

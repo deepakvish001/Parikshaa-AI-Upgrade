@@ -1,8 +1,4 @@
-Gyan Jyoti School me har hafte ek student assembly me subah ki prayer karwata hai. Class monitor student ID numbers ki ek list rakhta hai: list ki pehli ID is hafte prayer karwati hai.
-
-Hafta khatam hone par jisne prayer karwayi wo list ke **aakhir** me chala jaata hai, aur baaki sab **ek jagah aage** aa jaate hain. To list `101 205 150` ban jaati hai `205 150 101`.
-
-**Agle hafte ki list print karo.**
+Tumhe student IDs ki list milti hai. Pehli ID ko list ke **end** me bhejo, taaki baaki sab **ek jagah aage** aa jaayein. To list `101 205 150` ban jaati hai `205 150 101`. **Nayi list print karo.**
 
 Function `rotateLeftOnce(a)` likho. Ise **list `a` ko khud badalna** hai, usi jagah, aur kuch nahi lautana:
 

@@ -1,4 +1,4 @@
-Dhauli ki mausam chowki se ek chhota radio har bulletin neeche ghaati tak le jaata hai. Wo letters nahi, bytes ginta hai, aur apni limit se zyada bytes wala bulletin nahi leta. **`bulletin.js` me do functions likho.**
+**`bulletin.js` me do functions likho.** Ek chhota radio mausam ke bulletin le jaata hai. Wo letters nahi, bytes ginta hai, aur limit se zyada bytes wala bulletin nahi leta.
 
 **`measure(text, limit)`** teen fields wala object return karta hai:
 

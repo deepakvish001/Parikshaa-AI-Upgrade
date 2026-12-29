@@ -1,4 +1,4 @@
-Gaon ka water office meter readings haath se type karta hai, aur kai galat hoti hain. **`int read_meter(const char *s, long long lo, long long hi, long long *value)` likho.**
+Type ki hui meter reading parse karne wala **`int read_meter(const char *s, long long lo, long long hi, long long *value)` likho.**
 
 Sahi text ye hai: kitne bhi spaces, phir zyada se zyada ek sign `+` ya `-`, phir ek ya zyada digits, phir kitne bhi spaces, aur kuch nahi.
 

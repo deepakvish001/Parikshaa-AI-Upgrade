@@ -1,4 +1,4 @@
-Torn books wait in a box until somebody mends them. **Finish `repairs.js`**, the tool that keeps count, **and `package.json`**. The usage text and a first `list` are there.
+**Finish `repairs.js`**, a tool that keeps count of torn books to be mended, **and `package.json`**. The usage text and a first `list` are there.
 
 | Call | What it does and prints |
 |---|---|

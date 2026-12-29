@@ -1,7 +1,5 @@
-Ek singing contest me `n` judges singer ko `a[i]` scores dete hain. Fair rehne ke liye organisers **ek** sabse bada aur **ek** sabse chhota score hata dete hain, aur baaki jodte hain.
+**`n` judges ke scores `a[i]` se singer ka fair score nikalo.**
 
-Agar kai judges ne sabse bada score diya ho, to unme se sirf ek score hatta hai. Sabse chhote ke liye bhi yahi hai.
+**Ek** sabse bada aur **ek** sabse chhota score hatao, baaki jodo. Kai judges ne sabse bada diya ho to sirf ek hatta hai; chhote ke liye bhi yahi.
 
-**Singer ka fair score nikaalo.**
-
-Function `fairScore(a)` likho (Python aur C me: `fair_score`) jo ye lautaye.
+`fairScore(a)` likho (Python aur C me: `fair_score`) jo ye return kare.

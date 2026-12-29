@@ -1,18 +1,18 @@
-Ek kirana chain ke paas table hai jisme har dukaan ki ek row hai aur har baat ka ek column: floor area, helpers, din ke bills. Alag baaton ke size bahut alag hain, isliye program har column ko **usual se kitne steps** mein badalta hai:
+`scale_both(old, new)` theek karo, jo shop table ke har column (floor area, helpers, bills a day) ko **aam se kitne kadam door** mein badalta hai:
 
 $$z = \frac{x - \mu}{\sigma}, \qquad \sigma = \sqrt{\frac{1}{n} \sum_{i=1}^{n} (x_i - \mu)^2}$$
 
-Yahan $x$ ek value hai, $\mu$ uske column ki $n$ values ka mean hai aur $\sigma$ unka spread ($n$ se divide karo, $n - 1$ se nahi).
+$x$ value hai, $\mu$ uske column ki $n$ values ka mean, aur $\sigma$ unka spread ($n$ se bhaag do, $n - 1$ se nahi).
 
-`scale_both(old, new)` ko wo dukaanein milti hain jo chain saalon se chala rahi hai, aur wo jo is mahine khuli hain, aur wo dono tables steps mein return karta hai. Editor ka code bina error ke chalta hai, aur old table sahi nikalti hai. Par team ko do ajeeb baatein dikhti hain:
+`old` mein saalon se chal rahi dukaanein hain aur `new` mein is mahine khuli. Code bina error ke chalta hai aur purani table sahi aati hai, par:
 
-- Jab sirf ek dukaan nayi ho, to uski poori row `0` hoti hai.
-- Jis nayi dukaan ki baatein kisi purani dukaan jaisi hi hain, use us purani dukaan se alag numbers milte hain.
+- Jab nayi dukaan sirf ek ho to uski poori row `0` aati hai.
+- Kisi purani dukaan jaisi hi facts wali nayi dukaan ko alag numbers milte hain.
 
-**`scale_both(old, new)` ko theek karo.** Dono inputs 2-D float arrays hain jinke columns same hain. Sahi jawab teen vaade rakhta hai:
+**`scale_both(old, new)` theek karo.** Dono inputs unhi columns wale 2-D float arrays hain. Sahi jawab teen vaade nibhata hai:
 
-- Old table mein har column ka mean 0 aur spread 1 hai.
-- Ek column ke andar ek hi rule values ko steps mein badalta hai: barabar values ko barabar steps, dono tables mein.
-- Agar kisi column mein saari purani dukaanon ki ek hi value ho, to uska spread 0 hai; us spread ki jagah `1` lo, dono tables mein.
+- Purani table mein har column ka mean 0 aur spread 1.
+- Ek column mein values ko kadam mein badalne ka ek hi rule: barabar values ko barabar kadam, dono tables mein.
+- Agar saari purani dukaanon mein column ki ek hi value hai to spread 0 hai; dono tables mein us spread ki jagah `1` lo.
 
-Dono nayi tables return karo, old pehle. Inputs ko mat badalna.
+**Dono nayi tables return karo**, purani pehle. Inputs mat badalna.

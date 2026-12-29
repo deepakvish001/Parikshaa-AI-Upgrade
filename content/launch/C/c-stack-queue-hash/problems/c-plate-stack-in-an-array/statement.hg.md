@@ -1,6 +1,4 @@
-Hostel mess dhuli hui plates ek rack mein rakhta hai. Nayi plate **top** par jaati hai, aur student bhi top se hi plate uthata hai. Rack mein zyada se zyada `cap` plates aati hain.
-
-**Rack ke chaar functions likho.** Type diya hua hai:
+Plate rack ke **chaar functions likho**, ye ek stack hai jisme zyada se zyada `cap` plates aati hain:
 
 `typedef struct { int item[101]; int cap; int size; } Rack;`
 

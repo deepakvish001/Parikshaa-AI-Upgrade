@@ -1,4 +1,4 @@
-Exam ke mahino me reading room nau baje tak bhar jaata hai, isliye darwaze par ek tablet seat deta hai. **`server.js` likho**, is contract ke hisaab se; kisi request me body nahi hai.
+**`server.js` likho**: reading room ki seats dene wali API, neeche ke contract ke hisaab se; kisi request me body nahi hoti.
 
 | Request | Status | Jawab |
 |---|---|---|

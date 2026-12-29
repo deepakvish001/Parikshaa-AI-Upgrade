@@ -1,6 +1,4 @@
-Annapurna Tiffins ka dispatch desk apna server sabke liye khol raha hai: customers riders ke liye notes chhodte hain, aur desk rounds bhejta hai. Par ajnabi notes padh lete hain, aur bahut badi bodies bhejte hain jinhe server poora padhta hai.
-
-**`server.js` me desk ka kaam poora karo.** Teeno routes chalte hain; errors wala function bharne ke liye rakha hai. `desk.js` badla nahi ja sakta; uska `roleOf(key)` batata hai ki key kiski hai.
+**`server.js` me desk poora karo**, ek tiffin server jo sabke liye khula hai: staff routes ke liye keys, body limits, ek error shape aur log. Teen routes chalte hain; errors wala function bharna hai. `desk.js` badal nahi sakte; uska `roleOf(key)` batata hai key kiski hai.
 
 | Request | Kiske liye | Body zyada se zyada | Sahi jawab |
 |---|---|---|---|

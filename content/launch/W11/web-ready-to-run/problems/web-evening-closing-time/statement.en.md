@@ -1,4 +1,4 @@
-Every evening the label desk's server is told to stop with the signal `SIGTERM`, and half a label comes out of the printer. **Finish `closeWhenTold(server, database, limitMs)` in `closing.js`.** It is called once, before the server listens.
+**Finish `closeWhenTold(server, database, limitMs)` in `closing.js`, so that stopping the server cuts no request in half.** It is called once, before the server listens.
 
 When the program gets `SIGTERM`, or `SIGINT` (Ctrl+C):
 

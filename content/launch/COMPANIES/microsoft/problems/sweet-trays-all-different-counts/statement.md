@@ -1,7 +1,8 @@
-At a sweet counter there are `n` trays. Tray `i` holds `count[i]` pieces of one sweet, and each of its pieces is worth `price[i]` rupees.
+There are `n` trays; tray `i` holds `count[i]` pieces, each worth `price[i]` rupees. **Find the smallest total value of the pieces that must be taken out** so that **no two trays that still have pieces hold the same number of pieces**.
 
-The owner wants the counter to look special: **no two trays that still have pieces may hold the same number of pieces.** She may take pieces out of any tray, as many as she likes, even all of them. She cannot add pieces or move pieces between trays. Empty trays may be as many as needed. A piece taken out is lost.
-
-**Find the smallest total value of the pieces that must be taken out.**
+- You may take any number of pieces out of any tray, even all of them.
+- You cannot add pieces or move pieces between trays.
+- Any number of trays may be empty.
+- A piece taken out is lost.
 
 Write the function `leastLoss(count, price)` (in Python and C: `least_loss`).

@@ -1,4 +1,4 @@
-Ravi ke book stall ka ek chhota program hai. Ab Meena uske bagal me stall khol rahi hai, aur ek hi server dono ko chalata hai. `stall.js` abhi bhi samajhta hai ki duniya me ek hi stall hai. **`stall.js` me `makeStall` ko badlo**, taaki har call apna ek naya stall banaye.
+**`stall.js` me `makeStall` badlo** taaki har call apna alag naya book stall banaye, kyunki ab ek server do stalls chalata hai. Abhi `stall.js` samajhta hai ki stall ek hi hai.
 
 `makeStall({ name, books, today, tell })` ek Express app return karta hai jisme neeche ke routes hain:
 
@@ -21,4 +21,4 @@ Ravi ke book stall ka ek chhota program hai. Ab Meena uske bagal me stall khol r
 - Bikri par wahi din likha jaata hai jis din wo hui, aur `tell` ek baar call hota hai, `"Ravi Book Corner: Wings of Fire"` ke saath.
 - Kitne bhi stall ban sakte hain, server chalte waqt bhi.
 
-Jo bhi bheja jaata hai wo sahi hota hai. `server.js` (ye `process.env.PORT` par sunta hai) aur `box.json` diye hue hain aur read-only hain. Aap `express` import kar sakte hain.
+Jo bhi bheja jaata hai wo sahi hota hai. `server.js` (ye `process.env.PORT` par sunta hai) aur `box.json` diye hue hain aur read-only hain. Tum `express` import kar sakte ho.

@@ -1,4 +1,4 @@
-A cricket board has a row of `n` blocks, and each block shows the runs of one spell. The mess wall poster must look neat: the row must read the same from the left and from the right.
+Make a row of numbers read the same from both ends by merging neighbours. There are `n` blocks, and each shows the runs of one spell.
 
 In one **merge** you take two **neighbouring** blocks and put one block with their **sum** in their place. The row gets one block shorter.
 

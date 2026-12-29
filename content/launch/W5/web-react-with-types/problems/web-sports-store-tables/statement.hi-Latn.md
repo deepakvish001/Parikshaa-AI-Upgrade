@@ -1,4 +1,4 @@
-School ke sports store me udhaar di hui cheezon ki list hai, aur players ki. Uski table sirf loans ko jaanti hai. **`list-table.tsx` me `ListTable` ko kisi bhi type ki rows ke liye likho.** Baaki files fixed hain.
+**`list-table.tsx` me `ListTable` ko kisi bhi type ki rows ke liye likho.** School ke sports store me udhaar cheezon aur players ki lists hain, aur uski table sirf loans ko jaanti hai. Baaki files fixed hain.
 
 **Props**
 

@@ -1,4 +1,4 @@
-Schools send their relay squads to the meet office, typed by hand or from the school's own software. **Finish `POST /squads` in `server.js`.** `GET /squads`, the list of saved squads, is ready. The server listens on `process.env.PORT`.
+**Finish `POST /squads` in `server.js`**, which saves a school's relay squad and names every wrong place in one answer. `GET /squads`, the list of saved squads, is ready. The server listens on `process.env.PORT`.
 
 ```json
 {"school": "Hill View School", "runners": [{"name": "Devika", "bib": 41}, {"name": "Fathima", "bib": 42}, {"name": "Merin", "bib": 43}, {"name": "Sneha", "bib": 44}]}

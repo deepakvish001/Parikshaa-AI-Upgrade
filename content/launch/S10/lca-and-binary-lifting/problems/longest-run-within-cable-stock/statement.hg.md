@@ -1,9 +1,11 @@
-Ek bijli board `n` poles par network plan kar raha hai. Pole `1` substation par hai. Possible lines ek tree banati hain: baaki har pole `i` ko pole `parent[i]` se `length[i]` metre cable se joda ja sakta hai.
+Saath wale orders ka wo sabse lamba block nikaalo jiske saare poles `budget` metre cable ke andar jud sakein.
 
-`m` orders hain, aane ke order me. Order `j` pole `request[j]` ko jodne ko kehta hai. Kai orders ek hi pole ka naam le sakte hain.
+`n` poles sirf tree ke raaste jud sakte hain: pole `1` chhod har pole `i` `length[i]` metre cable se pole `parent[i]` se jud sakta hai.
 
-Board **lagataar orders ka ek block** leta hai aur in lines me se bas utni bichhata hai ki block ke saare named poles **aapas me** jud jaayein. Unka substation tak pahunchna zaroori nahi. Bichhi hui cable zyada se zyada `budget` metre ho sakti hai.
+`m` orders aane ke kram me hain. Order `j` pole `request[j]` maangta hai. Kai orders same pole le sakte hain.
 
-**Block me sabse zyada kitne orders ho sakte hain, aur aise block ki pehli position nikaalo.** Agar kai blocks ka size wahi hai, to sabse pehle shuru hone wala lo. Positions `1` se shuru hoti hain.
+Ek block ke liye bas utni lines bichhti hain ki usme likhe saare poles **aapas me** jud jaayein. Pole `1` tak pahunchna zaroori nahi.
+
+**Block me orders ki sabse badi ginti aur aise block ki pehli position lautao.** Tie ho to sabse pehle shuru hone wala lo. Positions `1` se.
 
 Function `longestRun(n, parent, length, budget, request)` likho (Python aur C me: `longest_run`) jo size aur start lautaye.

@@ -1,4 +1,4 @@
-At the library's desk a clerk makes cards for new members. `join.js` asks and prints, but it believes everything it is told. **Finish `join.js`.** It asks these four questions, in this order and exactly these words, each with one space at its end:
+**Finish `join.js`**, which makes library member cards but believes everything it is told. It asks these four questions, in this order and exactly these words, each with one space at its end:
 
 | Question | A right answer |
 |---|---|

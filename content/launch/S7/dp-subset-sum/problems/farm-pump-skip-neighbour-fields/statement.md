@@ -1,5 +1,7 @@
-A farmer has `n` fields in one row, and field `i` needs `w[i]` litres of water (in hundreds). A field is either watered fully or left dry today. Two **neighbouring** fields cannot both be watered, because the thin bund between them would break. The pump can give at most `t` hundred litres today.
+Pick non-neighbouring fields whose water adds up as close to `t` as possible without going over.
 
-**What is the largest total water he can use without going over `t`?**
+There are `n` fields in a row, and field `i` needs `w[i]` hundred litres. A field is either watered fully or left dry. Two **neighbouring** fields cannot both be watered. The pump can give at most `t` hundred litres.
+
+**Return the largest total water you can use without going over `t`.**
 
 Write the function `mostWater(n, t, w)` (in Python and C: `most_water`) that returns it.

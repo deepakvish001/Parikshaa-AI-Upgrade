@@ -1,4 +1,4 @@
-June me Ahmedabad ke school saikdon bus pass ek saath mangwate hain. 500 pass chhaapne me printer ko bees minute lagte hain; koi page ek jawab ke liye itna nahi ruk sakta. **`prints.js` me teeno routes likho.** Baaki sab taiyaar hai: `server.js` `process.env.PORT` par sunta hai aur JSON body padhta hai.
+**`prints.js` ke teen routes likho** taaki sainkdon bus passes ki printing, jo kai minute leti hai, turant accept ho aur uski progress dekhi ja sake. Baaki taiyaar hai: `server.js` `process.env.PORT` par sunta hai aur JSON bodies padhta hai.
 
 | Request | Jawab |
 |---|---|
@@ -18,4 +18,4 @@ Anjaan id: `404`. Error ki body `{"error": "..."}` hai. Ek print:
 - `"done": true` wale event ke baad server jawab khatam karta hai. Wo pehla event bhi ho sakta hai.
 - Page chala jaaye to printer par uska listener bhi hat jaata hai. Printing aur baaki pages chalte rehte hain.
 
-`printer.js` aapko progress batata hai; sab try karne ke routes `server.js` me hain. Aap `express` aur Node ke apne modules use kar sakte hain.
+`printer.js` tumhe progress batata hai; sab try karne ke routes `server.js` me hain. Tum `express` aur Node ke apne modules use kar sakte ho.

@@ -1,6 +1,4 @@
-In Anu's colony every lane has houses numbered `1` to `n`. On Diwali night, only the houses with **even numbers** light diyas, and each of them lights as many diyas as its house number: house 2 lights 2 diyas, house 4 lights 4 diyas, and so on.
-
-You get `t` lanes. For each lane you get its last house number `n`. **How many diyas does that lane light? Print `2 + 4 + 6 + ...`, adding every even number from 2 up to `n`.**
+You get `t` values of `n`. **For each one, print `2 + 4 + 6 + ...`, adding every even number from 2 up to `n`.** Each `n` is the last house number of a lane whose houses are numbered `1` to `n`, and only even houses light diyas, as many as the house number (house 2 lights 2, house 4 lights 4).
 
 Write it as a recursive function `evenSum(n)` (in Python and C: `even_sum(n)`):
 

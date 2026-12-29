@@ -1,6 +1,4 @@
-Ek colony ki ek hi akhbaar ki shelf hai. Jise page chahiye wo pehle wahan dekhta hai; zaroorat ho tabhi **origin**, yaani press, se poocha jaata hai. Saajhe web caches aise hi chalte hain. Asli caches ke kai rules hum chhod rahe hain, aur har lifetime seedhe seconds mein dete hain.
-
-**Class `Shelf` likho.** `new Shelf(askOrigin)` khaali shuru hota hai.
+**Class `Shelf` likho, ek shared web cache jo stored copies se jawab de aur zaroorat par hi origin se pooche.** `new Shelf(askOrigin)` khaali shuru hota hai. Asli caches ke kai rules chhode gaye hain, aur har lifetime seedhe seconds me hai.
 
 **`askOrigin(url, headers, tag)`** abhi origin se poochta hai. `tag` us stored answer ka tag hai jise check karana hai, ya `null`. Reply mein `status`, `tag`, `life`, `swr`, `vary` hain:
 

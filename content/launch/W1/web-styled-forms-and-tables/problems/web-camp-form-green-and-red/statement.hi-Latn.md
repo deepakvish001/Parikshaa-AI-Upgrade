@@ -1,16 +1,16 @@
-Pichhle saal ka form ek akshar type hone se pehle hi laal tha, aur logon ne use band kar diya. **`style.css` me har field ki haalat dikhao, par use hone ke baad hi.** HTML aur `camp.js` pakke hain.
+**`style.css` me har field ki haalat sirf use hone ke baad dikhao.** HTML aur `camp.js` pakke.
 
-Field **use hui** tab hai jab insaan ne use badal kar chhod diya, ya "Keep my time" daba diya.
+Field **use hui** tab jab badal kar chhoda, ya "Keep my time" dabaya.
 
-| Field | Border | Neeche dikhne wala note |
+| Field | Border | Neeche note |
 |---|---|---|
-| Abhi use nahi hui | `#9a8a9e` (diya hua) | koi nahi |
-| Use hui aur galat | `#b3261e` | uska `.bad` note |
-| Use hui aur sahi | `#1d7a45` | uska `.good` note, "Looks right" |
+| Use nahi hui | `#9a8a9e` (diya) | koi nahi |
+| Use hui, galat | `#b3261e` | uska `.bad` note |
+| Use hui, sahi | `#1d7a45` | uska `.good` note, "Looks right" |
 
-- Ye har `input` aur `select` ke liye hai.
-- Dono notes har field ke baad hain; diya hua CSS unhe `display: none` se chhupata hai. Dono ek saath mat dikhao.
-- Khaali **optional** field button ke baad bhi waisi hi rehti hai jaise use nahi hui. Bhar kar use hote hi wo baaki jaisi hai.
-- Laal hui field value theek hone par green ho jaati hai.
+- Har `input` aur `select` ke liye.
+- Dono notes field ke baad hain; diya CSS `display: none` se chhupata hai. Dono saath kabhi nahi.
+- Khaali **optional** field button ke baad bhi use na hui jaisi. Bhar kar use ho to baaki jaisi.
+- Laal field value theek hone par green.
 
-**Example.** Name me "Rohan Das" aur age me 16 likho, phir button dabao. Name green hai, "Looks right" ke saath. Age laal hai, "Donors are 18 to 65 years old" ke saath. Email optional aur khaali hai, isliye grey rehti hai, bina note ke.
+**Example.** Name "Rohan Das", age 16 likho aur button dabao. Name green "Looks right" ke saath, age laal "Donors are 18 to 65 years old" ke saath. Khaali optional email grey, bina note.

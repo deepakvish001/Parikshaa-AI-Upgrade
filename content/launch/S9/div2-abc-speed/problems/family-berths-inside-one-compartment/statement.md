@@ -1,8 +1,8 @@
-A reservation chart shows the berths of one coach in a row, numbered `1` to `n`. It is a string `chart`: `.` means the berth is free and `X` means it is booked.
+A string `chart` shows the berths of a coach, numbered `1` to `n`: `.` means free and `X` means booked.
 
-The coach is cut into compartments of `c` berths: berths `1` to `c`, then `c+1` to `2c`, and so on. The last compartment may have fewer berths.
+The coach is cut into compartments of `c` berths: berths `1` to `c`, then `c+1` to `2c`, and so on. The last compartment may have fewer.
 
-A family of `k` wants `k` berths with numbers next to each other, **all free and all in the same compartment**. A choice is named by its first berth. Two choices with different first berths are different, even if they share berths.
+A family wants `k` berths with numbers next to each other, **all free and all in the same compartment**. A choice is named by its first berth. Two choices with different first berths are different, even if they share berths.
 
 **Count the possible choices, and find the smallest first berth.** If there is no choice, the count is `0` and the berth is `-1`.
 

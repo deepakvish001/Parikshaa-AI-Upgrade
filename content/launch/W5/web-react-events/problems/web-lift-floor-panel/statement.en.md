@@ -1,4 +1,4 @@
-The new lift has a panel with one row for each floor: what is there, and a button. The buttons are drawn, but the lift does not move. **Make the buttons in `FloorPanel` work, in `floor-panel.jsx`.** The other files are fixed.
+**In `floor-panel.jsx`, make the buttons in `FloorPanel` work.** A lift panel has one row for each floor, what is there and a button, but the lift does not move. The other files are fixed.
 
 `FloorPanel` gets two props:
 

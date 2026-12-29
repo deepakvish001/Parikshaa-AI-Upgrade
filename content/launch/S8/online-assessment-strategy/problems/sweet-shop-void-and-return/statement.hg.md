@@ -1,4 +1,4 @@
-Ek mithai ki dukaan ki billing screen par ek bill dikhta hai. Shuru me wo khaali hai. Cashier ye keys dabata hai:
+**Har key ke baad bill ka total batao.** Shuru me bill khaali hai. Keys ye hain:
 
 - `S p`: price `p` ka item scan karo. Wo bill ke aakhir me jud jaata hai.
 - `V`: bill par jo aakhri item hai use void karo.
@@ -6,4 +6,4 @@ Ek mithai ki dukaan ki billing screen par ek bill dikhta hai. Shuru me wo khaali
 
 **Naya scan void items ki yaad mita deta hai**: `S` ke baad pehle void hua kuch bhi wapas nahi aa sakta. Khaali bill par `V` kuch nahi karta. Wapas laane ko kuch na ho to `B` kuch nahi karta.
 
-**Har key ke baad bill ka total batao.** Function `billTotals(key, price)` likho (Python aur C me: `bill_totals`) jo ye totals lautaye.
+Function `billTotals(key, price)` likho (Python aur C me: `bill_totals`) jo ye totals lautaye.

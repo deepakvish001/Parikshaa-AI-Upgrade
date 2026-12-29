@@ -1,6 +1,4 @@
-Repair shop me sab log job par remarks likhte hain: "chip ordered", "customer called". Zyada jobs par teen hote hain, kuch par saath, aur koi limit nahi hai. Purana program saare remarks job ke andar rakhta hai, isliye deewar wala board, jo sirf aakhri teen dikhata hai, aaj tak likha har shabd load karta hai.
-
-**`remarks.js` dobara likho**; `server.js` aur `db.js` taiyaar hain. `jobs` ke document me **aakhri teen** remarks hote hain, sabse naya pehle, aur kul ginti:
+**`remarks.js` dobara likho** taaki job ka board ab tak ke saare remarks load na kare; `server.js` aur `db.js` taiyaar hain. `jobs` ka document **aakhri teen** remarks rakhta hai, naya pehle, aur kul kitne hain:
 
 ```json
 {"_id": "J-214", "gadget": "Bajaj mixer", "remarkCount": 2,

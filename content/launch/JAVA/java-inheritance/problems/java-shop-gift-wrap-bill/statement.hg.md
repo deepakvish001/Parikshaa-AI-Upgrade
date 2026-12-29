@@ -1,9 +1,9 @@
-Ek shop ek baar mein ek item ka bill banati hai. Class `Bill` pehle se likhi hai: wo price aur quantity apne paas private rakhti hai, aur `total()` har poore 10 pieces par ek piece free deta hai. Gift bill wahi bill hai, bas wrapping ka charge saath mein.
+`Bill` ka child class `GiftBill` likho: wrapping charge wala bill.
 
-**Class `GiftBill` ko `Bill` ke child ke roop mein likho.**
+`Bill` likhi hui hai: price aur quantity apne paas rakhti hai, aur `total()` har poore 10 pieces par ek free deta hai.
 
 - `GiftBill(int price, int qty, int wrap)` bill wala hissa `price` aur `qty` se banata hai.
-- `total()` normal total plus `wrap` hai, poore bill par ek hi baar.
-- `summary()` normal summary ke baad ` gift` hai.
+- `total()` normal total plus `wrap`, poore bill par ek baar.
+- `summary()` normal summary ke baad ` gift`.
 
-Class ke aas paas ka program bills padhta hai, har summary aur total print karta hai, phir din ka jod.
+Program har summary aur total, phir din ka sum print karta hai.

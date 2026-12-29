@@ -1,10 +1,10 @@
-A cab company has `n` bookings from one day. Booking `i` was made at minute `t[i]`, and its fare is `f[i]` rupees. The bookings are **not** given in the order of time.
+There are `n` bookings; booking `i` was made at minute `t[i]` with fare `f[i]` rupees. They are **not** given in time order. **Count the pairs of bookings that can share a bill.**
 
-The company can put two bookings on **one shared bill** only if both of these hold:
+Both must hold:
 
 1. their minutes differ by **at most `w`**, and
-2. the sum of the two fares is a multiple of `m` (so the bill splits into whole notes of value `m`).
+2. the sum of the two fares is a multiple of `m`.
 
-**Count the pairs of bookings that can share a bill.** A pair is two different bookings, and `(i, j)` is the same pair as `(j, i)`.
+A pair is two different bookings, and `(i, j)` is the same pair as `(j, i)`.
 
 Write the function `countPairs(t, f, m, w)` (in Python and C: `count_pairs`) that returns the count.

@@ -1,4 +1,4 @@
-A chat page shows the model's text while it is being written. The text arrives in small **pieces**. The model must stop at certain **stop strings**, and the reader must never see any part of the stop string that ends the text. What was sent cannot be taken back.
+Stream a model's text in **pieces** so the reader never sees any part of the **stop string** that ends it. What was sent cannot be taken back.
 
 Read the text letter by letter, across the pieces. The text **stops** at the first letter after which the text read so far ends with a stop string. If several stop strings end at that letter, the longest one counts. Everything before that stop string is to be shown; the stop string and all that comes later is thrown away.
 

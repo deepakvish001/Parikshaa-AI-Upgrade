@@ -1,6 +1,4 @@
-The club has three huts on the mountain. When the page `Huts tonight` opens, the server asks each hut by radio who sleeps there. Tonight the radio of Saddle Hut is broken, and because of that the whole page fails, for all three huts.
-
-**Finish `components/hut.tsx`**, the part that draws one hut. The page and `groupsTonight()` in `lib/huts.ts` are ready. `groupsTonight(id)` gives a promise: of a list of group names, or of an error when the hut does not answer.
+**Finish `components/hut.tsx`, the part that draws one hut, so that one silent hut does not break the page `Huts tonight`.** Today the radio of Saddle Hut is broken and the whole page fails. The page and `groupsTonight()` in `lib/huts.ts` are ready. `groupsTonight(id)` gives a promise: of a list of group names, or of an error when the hut does not answer.
 
 Under the hut's name, which is always there, the part shows one of three things:
 

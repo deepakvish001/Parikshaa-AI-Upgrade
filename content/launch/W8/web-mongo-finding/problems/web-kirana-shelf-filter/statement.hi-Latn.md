@@ -1,6 +1,4 @@
-Sharma Kirana Store ka ab ek web page hai jisme tick karne ke boxes hain: dal, rice, sirf jo maujood hai, 100 rupaye tak. Har tick address ka ek hissa ban jaata hai, aur customer jo chahe tick karta hai.
-
-**`filter.js` me `makeFilter(query)` likho.** Ye `products.find` ke liye filter object return karta hai. `server.js` taiyaar hai aur `GET /products?category=dal&category=rice&max=100` par ise call karta hai.
+**`filter.js` me `makeFilter(query)` likho**, jo dukaan ke web page par tick kiye boxes se filter banata hai. Ye `products.find` ke liye filter object deta hai. `server.js` taiyaar hai aur `GET /products?category=dal&category=rice&max=100` par ise call karta hai.
 
 | Address me | Kya rakhta hai |
 |---|---|

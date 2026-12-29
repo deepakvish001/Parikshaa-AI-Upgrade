@@ -1,6 +1,4 @@
-A society's notice board used to hang behind glass, and only the committee had the keys. On the web everybody has them. Last week somebody took down the notice about the water.
-
-**Write `only` in `only.js`.** `only("secretary", "treasurer")` gives a middleware for people who have one of these roles. `server.js` puts it before three routes already, with the roles of this table:
+**Write `only` in `only.js`.** `only("secretary", "treasurer")` gives a middleware for people who have one of these roles. Today anyone can take down a notice from the society's board. `server.js` already puts it before three routes, with the roles of this table:
 
 | Request | Who may | Answer |
 |---|---|---|

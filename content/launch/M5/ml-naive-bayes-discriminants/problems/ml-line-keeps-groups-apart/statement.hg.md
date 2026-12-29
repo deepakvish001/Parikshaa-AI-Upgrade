@@ -1,19 +1,19 @@
-Tumhare paas `n` rows hain, har ek mein `d` numbers, aur row `i` group `group[i]` ki hai, jo 0 se `K - 1` tak hai. Har row ke liye tum sirf **ek** number rakh sakte ho: direction $w$ wali line par uski parchhai $w^\top x$. Achhi direction groups ki parchhaiyon ko door door rakhti hai, jabki ek group ke andar ki parchhaiyan paas rehti hain.
+Wo direction $w$ nikaalo jispar `K` groups ki parchhaiyan $w^\top x$ groups ke beech door aur group ke andar paas hon. Row `i` group `group[i]` ki hai, 0 se `K - 1` tak.
 
-Maano $n_k$ group $k$ ka size hai, $\mu_k$ uski mean row aur $\mu$ **saari** rows ka mean. Do matrices in do ichchhaon ko naapte hain:
+$n_k$ group $k$ ka size, $\mu_k$ uski mean row aur $\mu$ **saari** rows ka mean hai.
 
 $$B = \sum_{k} n_k (\mu_k - \mu)(\mu_k - \mu)^\top$$
 
 $$A = r \cdot I + \sum_{k} \sum_{i \in k} (x_i - \mu_k)(x_i - \mu_k)^\top$$
 
-Yahan $i \in k$ ka matlab group $k$ ki rows hai, $I$ identity matrix hai, aur $r > 0$ (`ridge`) ek chhota number hai jo $A$ ko invertible rakhta hai, chahe rows numbers se kam hon. Direction ki quality ye hai
+$i \in k$ matlab group $k$ ki rows, $I$ identity, aur $r > 0$ (`ridge`) $A$ ko invertible rakhta hai. Direction ki quality hai
 
 $$J(w) = \frac{w^\top B w}{w^\top A w}$$
 
-**`best_line(X, group, K, ridge)` likho.** Sabse bade $J(w)$ wali direction $w$ dhoondho. Teen cheezein return karo:
+**`best_line(X, group, K, ridge)` likho.** Sabse bade $J(w)$ wala $w$ nikaalo. **Teen cheezein return karo:**
 
-- `w`, jiski length 1 ho, aur sign aisa ki sabse bade absolute value wali entry **positive** ho;
+- `w`, length 1 par scale kiya hua, aisa sign ki sabse bade absolute value wali entry **positive** ho;
 - `J(w)`;
-- group means ki `K` parchhaiyan, $w^\top \mu_k$, group 0 se `K - 1` tak.
+- groups 0 se `K - 1` ke group means ki `K` parchhaiyan, $w^\top \mu_k$.
 
-Sums ko kisi ginti se divide mat karna, aur inputs ko mat badalna. Jawab hamesha saaf hai. Agar $v$ jawab hai, to $w^\top A v = 0$ wali har doosri direction $w$ sabse bade $J$ ke 0.9 guna tak hi pahunchti hai. Aur ulte sign wali koi entry sabse bade absolute value ke 0.1 percent ke andar nahi aati.
+Sums ko kisi ginti se divide mat karo, aur inputs mat badalna. Jawab hamesha saaf hai: $v$ jawab ho to $w^\top A v = 0$ wali har direction sabse bade $J$ ka zyada se zyada 0.9 guna paati hai, aur ulte sign wali koi entry sabse badi absolute value ke 0.1 percent ke andar nahi aati.

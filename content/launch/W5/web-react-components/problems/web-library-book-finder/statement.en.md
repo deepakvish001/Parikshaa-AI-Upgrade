@@ -1,4 +1,4 @@
-A library's field finds nothing yet. **Write `finder.tsx`**: the reader types, picks a book, and it is reserved. The other files are fixed; keep the label.
+**Write `finder.tsx`**: a search combobox where the reader types, picks a book, and it is reserved. The other files are fixed; keep the label.
 
 `findBooks(text)` promises the books. One letter is answered after 2 seconds, a longer text much sooner, and `atlas` fails after 2 seconds. **Only the newest text counts**: an old answer or failure changes nothing. The locked button `Slow answers now` brings all that is on its way, the oldest last.
 

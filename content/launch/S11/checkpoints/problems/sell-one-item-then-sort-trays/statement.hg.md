@@ -1,7 +1,10 @@
-Ek pawnbroker ke paas `n` items ek row me hain, daam `price[1..n]`. Wo **theek ek** item bechta hai. Baaki items khaali jagah bhar dete hain aur apna order rakhte hain.
+Kaunsa ek item becha jaaye ki trays ki ginti zyada se zyada ho sake, wo batao.
 
-Phir wo `n - 1` items ki row ko **trays** me kaatta hai: padosi items ke blocks, har item theek ek tray me. Har tray ko wo alag se sort karta hai, sasta pehle. Items ek tray se doosri me kabhi nahi jaate. Iske baad **poori row order me honi chahiye**: koi item apne daayein wale item se mehnga na ho.
+- `n` items row me hain, daam `price[1..n]`. **Theek ek** bikta hai; baaki khaali jagah bharte hain aur order rakhte hain.
+- Phir `n - 1` items ki row **trays** me kat-ti hai: padosi items ke blocks, har item theek ek tray me.
+- Har tray alag se sort hoti hai, sasta pehle. Items trays ke beech nahi jaate.
+- Iske baad **poori row order me honi chahiye**: koi item apne daayein wale se mehnga na ho.
 
-**Wo kaunsa item beche ki trays ki ginti zyada se zyada ho sake?** Trays ki wo ginti aur beche jaane wale item ki position (1 se, asli row me) batao. Agar kai items se same ginti milti hai, to sabse baayein wala batao.
+Agar kai items se same ginti milti hai to sabse baayein wala lo.
 
-Function `bestSale(n, price)` likho (Python aur C me: `best_sale`) jo trays ki ginti aur position lautaye.
+Function `bestSale(n, price)` likho (Python aur C me: `best_sale`). **Trays ki ginti aur beche jaane wale item ki position (1 se, asli row me) return karo.**

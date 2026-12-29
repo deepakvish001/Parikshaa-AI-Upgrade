@@ -1,6 +1,6 @@
-Town library har kitaab ki spine par ek colour sticker lagati hai: `R`, `G`, `B` ya `Y`. Ek lambi shelf ko string `s` ki tarah likha gaya hai, har kitaab ke liye ek letter, left se right.
+`k` padosi letters ka har wo block list karo jo do ya zyada jagah aata hai. Shelf letters `R`, `G`, `B` aur `Y` ki string `s` hai.
 
-**Run** matlab theek `k` padosi letters ki string. Librarian ko jaanna hai ki kaun se runs **do ya zyada shuruaati jagahon** par aate hain. Do jagahein aapas me overlap kar sakti hain.
+**Run** theek `k` padosi letters ki string hai. Wo runs dhoondo jo **do ya zyada shuruaati jagahon** par aate hain. Do jagahein overlap kar sakti hain.
 
 **Aisa har run ek hi baar list karo, us kram me jisme runs shelf par pehli baar dikhte hain.**
 

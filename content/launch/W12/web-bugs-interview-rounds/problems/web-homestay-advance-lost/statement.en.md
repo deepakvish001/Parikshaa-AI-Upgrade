@@ -1,4 +1,4 @@
-Ratan Singh keeps Chhoti Haveli, a homestay in Mandawa. He writes:
+**Find why a bill takes off only part of the advance, and repair it; every other answer must stay as it is.** The homestay owner writes:
 
 > "Mrs Banerjee sent an advance of ₹4,000 in September and ₹3,500 more on 6 October. Yet when she left on the 15th, her bill took off **only ₹3,500**, and she paid all the rest. I am so ashamed! Whom else did I overcharge? My accountant reads the books straight from the database, so it must be right there too."
 
@@ -11,5 +11,3 @@ Ratan Singh keeps Chhoti Haveli, a homestay in Mandawa. He writes:
 - Once the server answers, all of `bookings` is right, also after every restart.
 
 The page's CSS is fixed. Packages: `express`, `mongodb`. The server listens on `process.env.PORT`.
-
-**Find the cause and repair it; every other answer must stay as it is.**

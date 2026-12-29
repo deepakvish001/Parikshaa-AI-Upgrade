@@ -1,6 +1,6 @@
-Ek repair shop har cheez ke liye ek card bharti hai: kiska hai, kya hai, kya kharabi hai, aur saath me kya aaya. Purane program ne teen tables wala design copy kiya tha, isliye ek card **teen collections** me bikhra hai, aur use dikhane me database ke teen chakkar lagte hain.
+**`store.js` dobara likho** taaki repair shop ka job card `cards` me **ek hi document** ho. Purane program ne teen tables wala design copy kiya, to ek card **teen collections** me bikhra hai aur dikhane me teen trips lagte hain.
 
-**`store.js` dobara likho** taaki ek card `cards` me **ek hi document** ho, aur kisi doosre collection me kuch na likha jaaye. `server.js` aur `db.js` taiyaar hain. Document me bas yahi fields hain (aur uska `_id`):
+Kisi doosre collection me kuch na likha jaaye. `server.js` aur `db.js` taiyaar hain. Document me bas yahi fields hain (aur uska `_id`):
 
 ```json
 {"no": "K-118", "customer": {"name": "Farida Shaikh", "phone": "9820011223"},

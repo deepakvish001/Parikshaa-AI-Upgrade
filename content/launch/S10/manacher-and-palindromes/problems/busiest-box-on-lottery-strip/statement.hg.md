@@ -1,7 +1,9 @@
-Ek lottery wala `n` khaano ki lambi strip chhapta hai, har khaane me ek digit; digits string `s` banate hain. Saath-saath wale khaano ka har block jiske digits aage aur peeche se same padhe jaayein, **lucky block** hai.
+Ek position ko cover karne wale palindrome substrings ki sabse badi ginti, aur aisi positions ki sankhya nikaalo.
 
-Kisi box ka **load** un lucky blocks ki ginti hai jinme wo box aata hai. Alag jagah ke blocks alag gine jaate hain, chahe digits same hon.
+String `s` me `n` digits hain, har box me ek. Saath wale boxes ka wo block jiske digits aage-peeche se same padhein **lucky block** hai.
 
-**Kisi box ka sabse bada load batao, aur ye bhi ki kitne boxes ka load wahi hai.**
+Box ka **load** use cover karne wale lucky blocks ki ginti hai. Alag jagah ke blocks alag ginte hain, chahe digits same hon.
 
-Function `busiestBox(s)` likho (Python aur C me: `busiest_box`) jo ye do numbers lautaye.
+**Sabse bada load, aur us load wale boxes ki ginti lautao.**
+
+Function `busiestBox(s)` likho (Python aur C me: `busiest_box`).

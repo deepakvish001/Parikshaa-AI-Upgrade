@@ -1,4 +1,4 @@
-The guard of a housing society writes notes about the parking slots. Now all the slots share one form: open one and all open, write in one and you write in all. **Change `parking.jsx` and `slot-row.jsx`** so that every slot has its own. The other files are fixed. Keep the labels, the classes and the id `count`.
+**Change `parking.jsx` and `slot-row.jsx`** so that every parking slot has its own note form. Now all the slots share one: open one and all open, write in one and you write in all. The other files are fixed. Keep the labels, the classes and the id `count`.
 
 - **Note** opens and closes the form of its own slot. Several can be open at once, each with its own words.
 - **Closing** a form keeps its words: they are there when it opens again.

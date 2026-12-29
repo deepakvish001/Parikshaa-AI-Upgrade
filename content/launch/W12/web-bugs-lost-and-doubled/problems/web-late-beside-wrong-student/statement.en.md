@@ -1,10 +1,8 @@
-> **From: Meera Joshi, Sharma Classes, Gandhi Chowk**
->
+**Fix: notes jump to another student, and lists are asked for again and again.**
+
 > On Tuesday I wrote "late" beside Kabir Shaikh, roll 103. Then I took Asha Kulkarni off the list; she has left us. At that moment "late" stood beside Neha Pawar, who had been on time! I nearly phoned her mother.
 >
 > **And from Dinesh, office:** when Meera's page is open, we send it the same list again and again. I opened it and touched nothing. After ten seconds the meter at the foot stood at 251. The lists themselves are right.
-
-**Find out why and repair it.**
 
 How it should work:
 

@@ -1,4 +1,4 @@
-**Vinod Agrawal, Annapurna Gas, Satna:**
+**Fix how a customer marked another's booking delivered; other answers stay.**
 
 "Mrs Rekha Sahu waited two days for her cylinder, booking 512. Our register said **Delivered, 18 November, 11:20**, so nobody went. Raju, who drives the van, never touched it: the booking's history shows not his number but **30412**, a customer from another street! Only our page has the button 'Mark delivered'; customers have none, I looked. How did he do it?"
 
@@ -11,5 +11,3 @@
 - The office sees all bookings, and may cancel any.
 
 `data/` and `public/style.css` are fixed. The server listens on `process.env.PORT`.
-
-**Find the cause and repair it; every other answer must stay as it is.**

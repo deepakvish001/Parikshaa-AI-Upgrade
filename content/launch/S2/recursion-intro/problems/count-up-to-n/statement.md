@@ -1,6 +1,4 @@
-On sports day, the children of class 3 stand in one long line for the march. Coach Rekha wants the line to **count off from the front**: the first child says 1, the next says 2, and so on up to the last child, who says `n`.
-
-You get `n`. **Print the numbers from 1 to `n` in increasing order, on one line, separated by single spaces.**
+Children of class 3 count off in a line. You get `n`, the number of children. **Print the numbers from 1 to `n` in increasing order, on one line, separated by single spaces.**
 
 Write it with one recursive function and no loop:
 

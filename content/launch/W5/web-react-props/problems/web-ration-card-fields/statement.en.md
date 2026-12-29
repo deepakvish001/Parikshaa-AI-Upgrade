@@ -1,4 +1,4 @@
-A family has moved and fills in the form for its ration card. But its five inputs do not know what they are for. **Finish the component `Field` in `field.jsx`.** The form, `ration-form.jsx`, is given. It uses `Field` five times, with other props each time:
+**Finish the component `Field` in `field.jsx`.** It is one field of a ration card form; now the five inputs have no labels. The form, `ration-form.jsx`, is given. It uses `Field` five times, with other props each time:
 
 ```jsx
 <Field label="Mobile number" hint="10 digits, without +91."

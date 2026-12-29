@@ -1,11 +1,11 @@
-Jijamata Vidyalaya zilla final me pahunch gaya hai. School apne nau kho-kho khiladi ek page par dikhana chahta hai: teen-teen ki teen rows, team photo ki tarah. Abhi cards ek ke neeche ek pade hain. **`style.css` me wall ko sajao.** HTML pakka hai: ek list `.wall` jisme nau `.player` cards hain.
+**`style.css` me wall ko teen columns me sajao**, team photo jaisa. HTML pakka hai: list `.wall` me nau `.player` cards.
 
-- Columns hamesha 3 hain, 320 px ke phone se lekar sabse chaudi screen tak.
-- Do cards ke beech `12px` jagah hai, side me bhi aur neeche bhi.
-- Wall ke bahari kinaron par koi extra jagah nahi. Pehla card left kinare se laga hai, aur teesra card right kinare par khatam hota hai.
-- Teeno columns barabar chaude hain, chahe ek naam baaki naamon se kaafi lamba ho.
-- Page kabhi sideways scroll nahi karta.
+- Hamesha 3 columns, 320 px phone se sabse chaudi screen tak.
+- Cards ke beech `12px`, side aur neeche.
+- Bahari kinaron par extra jagah nahi: pehla card left kinare se laga, teesra right kinare par khatam.
+- Teeno columns barabar, chahe ek naam kaafi lamba ho.
+- Sideways scroll nahi.
 
-Rang, jersey aur card ke andar ka sab kuch taiyaar hai.
+Colours, jersey aur card ke andar sab tayyar.
 
-**Example.** 1024 px chaude laptop par wall 960 px chaudi hai. Do gaps 24 px lete hain, aur har card 312 px chauda hota hai. 320 px ke phone par har card 88 px chauda hai, aur tab bhi ek row me teen hi hain.
+**Example.** 1024 px laptop par wall 960 px. Do gaps 24 px, har card 312 px. 320 px phone par har card 88 px, tab bhi ek row me teen.

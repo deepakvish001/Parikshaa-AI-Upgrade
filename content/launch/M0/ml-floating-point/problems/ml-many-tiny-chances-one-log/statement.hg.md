@@ -1,15 +1,18 @@
-Ek bachcha bahut lambe quiz ka har jawab tukke se deta hai. Jawabon ki ek pakki list ka chance bahut chhota hai: 4 options wale 2000 sawaalon par $(1/4)^{2000}$. Float ise rakh nahi sakta; ye 0 ban jaata hai. Isliye programs chance ki jagah uska **log** rakhte hain, yahan lagbhag -2772.6. (Log natural wala hai, $\exp$ ka ulta: agar $p = \exp(v)$, to $v = \log p$.)
+Log chances ke 2-D array ki har row ke liye, un chances ke jod ka log lautao.
 
-Bachcha wahi marks kai alag tareekon se la sakta hai. Kul chance sab tareekon ke chances ka **jod** hai, par hamare paas sirf unke logs hain, aur humein jod ka bhi sirf log chahiye.
+$(1/4)^{2000}$ jaisa chhota chance float me 0 ban jaata hai, isliye programs uska natural **log** rakhte hain (yahan lagbhag -2772.6): agar $p = \exp(v)$, to $v = \log p$. Bachcha same marks tak kai raaston se pahunch sakta hai, aur total chance saare raaston ka **jod** hai:
 
 $$L_i = \log \sum_{j=1}^{d} \exp(v_{ij})$$
 
-Yahan $v_{ij}$ bachche $i$ aur tareeke $j$ ka log hai, aur $L_i$ bachche $i$ ka jawab.
+Yahan $v_{ij}$ bachche $i$ aur raaste $j$ ka log hai.
 
-**`log_total_chance(logs)` likho.** `logs` 2-D float array hai jisme `n` rows (bachche) aur `d` columns (tareeke) hain. $L_i$ ki `n` values ka 1-D array return karo.
+**`log_total_chance(logs)` likho.** `logs` 2-D float array hai jisme `n` rows (bachche) aur `d` columns (raaste) hain.
 
-- Koi entry `-inf` ho sakti hai: wo tareeka namumkin hai, uska chance 0 hai, aur wo kuch nahi jodta.
-- Agar poori row `-inf` hai, to us row ka jawab `-inf` hai.
-- Entries -10000 se 10000 tak hain. Positive entry tab aa sakti hai jab program ne abhi total se divide nahi kiya; formula wahi rehta hai.
+**`n` values $L_i$ wala 1-D array return karo.**
 
-Input ko mat badalna. Function ke aas paas ka program cases padhta hai aur result print karta hai.
+- Koi entry `-inf` ho sakti hai: wo raasta namumkin hai, uska chance 0, aur jod me kuch nahi deta.
+- Poori row `-inf` ho to us row ka jawab `-inf` hai.
+- Entries -10000 se 10000 tak hoti hain. Positive tab aa sakti hain jab program ne abhi total se divide nahi kiya; formula wahi rehta hai.
+- Input ko mat badalna.
+
+Aas paas ka program cases padhta hai aur results print karta hai.

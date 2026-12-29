@@ -1,4 +1,6 @@
-Ek weather station `n` dino tak har din temperature ki ek reading likhta hai. Ek scientist har din ke liye jaanna chahta hai ki **wahi** reading pichhli baar kitne din pehle aayi thi.
+Har din ke liye batao ki **wahi** temperature reading pichhli baar kitne din pehle aayi thi.
+
+`temp` me `n` dino me se har din ki ek reading hai.
 
 **Har din `i` ke liye `i - j` batao, jahan `j` usi reading wala sabse haal ka pichhla din hai.** Agar reading pehle kabhi nahi aayi, to us din ka jawab `-1` hai.
 

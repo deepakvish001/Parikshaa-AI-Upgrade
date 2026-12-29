@@ -1,23 +1,23 @@
-Meena Saree House ke page par `Filters` button kuch nahi karta. **`script.js` likho** taaki wo drawer `#filters` khole. HTML, CSS aur `list.js` pakke hain.
+**`script.js` likho** taaki `Filters` drawer `#filters` khole. HTML, CSS, `list.js` pakke.
 
-`<dialog id="filters">` poori screen bharta hai. Jo drawer jaisa dikhta hai wo uske andar ka `.sheet` hai, right side par. Uske bagal ka andhera hissa dialog ka hi hai.
+`<dialog id="filters">` poori screen bharta hai. Drawer jaisa hissa uske andar `.sheet` hai, right me. Bagal ka andhera hissa dialog ka.
 
 **Khulna**
 
-- `Filters` (`#open`) dialog ko **modal** ki tarah kholta hai: peeche ka page use nahi ho sakta.
-- Boxes wahi filters dikhate hain jo list **abhi** use kar rahi hai. Shuru me koi tick nahi hai.
+- `Filters` (`#open`) dialog **modal** khole.
+- Boxes list ke **abhi** ke filters dikhaye. Shuru me koi tick nahi.
 
 **`Show`** (`#show`)
 
-- List sirf tick kiye hue fabrics ki sarees dikhati hai, aur drawer band hota hai. List aur uski ginti ke liye `list.js` me ek function hai: `showSarees(["Cotton", "Linen"])`. Khaali array har saree dikhata hai.
+- List sirf ticked fabrics ki sarees, drawer band. `list.js` me `showSarees(["Cotton", "Linen"])`. Khaali array sab dikhata hai.
 
-**Bina use kiye band karna**
+**Bina use kiye band**
 
-- `Close` (`#close`), `Escape` key, aur `.sheet` ke bagal ke andhere hisse par click drawer ko band karte hain. List waisi hi rehti hai.
-- Jo ticks use nahi hue wo bhula diye jaate hain: agli baar khulne par phir list ke filters dikhte hain.
+- `Close` (`#close`), `Escape`, aur `.sheet` ke bagal ke andhere par click drawer band. List wahi.
+- Unused ticks bhool jaao: agli baar list ke filters.
 
-**`.sheet` ke andar ka click** drawer ko kabhi band nahi karta, jab tak wo `Show` ya `Close` par na ho. Heading aur khaali jagah par bhi yahi baat hai.
+**`.sheet` ke andar click** band na kare, jab tak `Show` ya `Close` par na ho, heading aur khaali jagah par bhi.
 
-Har baar band hone ke baad focus phir `Filters` par hota hai.
+Har band ke baad focus `Filters` par.
 
-**Example.** `Silk` tick karo, `Show` dabao: 3 sarees. Phir kholo, `Linen` bhi tick karo, andhere hisse par click karo: ab bhi 3 sarees. Phir kholo: sirf `Silk` tick hai.
+**Example.** `Silk` tick, `Show`: 3 sarees. Phir kholo, `Linen` bhi tick, andhere par click: ab bhi 3. Phir kholo: sirf `Silk` tick.

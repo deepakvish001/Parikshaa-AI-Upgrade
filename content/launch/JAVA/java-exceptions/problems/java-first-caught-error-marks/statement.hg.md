@@ -1,7 +1,5 @@
-Class teacher ne test ka register jaldi mein type kiya. Zyaadatar entries marks hain, par kuch `AB` jaise words hain, ya `4o` jaisi typing mistakes.
+`static String readMark(String word)` likho: `word` `int` mein aane wala whole number ho to `mark ` aur number; warna `skip ` aur word jaisa hai waisa.
 
-**Method `static String readMark(String word)` likho.** Agar `word` ek whole number hai jo `int` mein aa jaata hai, to `mark ` aur uske baad wo number return karo. Warna `skip ` aur uske baad word jaisa hai waisa return karo.
+Whole number: optional `+` ya `-` sign, phir digits. Number normal tareeke se print karo, to `007` se `mark 7`. Negative mark penalty hai aur valid hai. Entries `AB` jaise words ya `4o` jaisi typing galti bhi ho sakti hain.
 
-Whole number matlab optional `+` ya `-` sign aur uske baad digits. Number normal tareeke se print hota hai, isliye `007` se `mark 7` milta hai. Negative mark penalty hai aur valid hai.
-
-Method ke aas paas ka program entries padhta hai, har ek ke liye tumhara answer print karta hai aur phir saare marks ka total print karta hai.
+Program har entry ka tumhara answer aur phir saare marks ka total print karta hai.

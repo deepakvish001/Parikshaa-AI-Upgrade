@@ -1,4 +1,4 @@
-Page `/stock` dikhata hai ki ek town ke blood bank ke paas kitne bags hain. Har visit par wo `askBank(town)` se bank ko phone karta hai. Camp ke din saikdon log dekhte hain, aur phone ki wajah se bank kaam hi nahi kar pata. Ek minute purana number kaafi hai.
+**`app/stock/page.tsx` badlo** taaki har town ke blood bank ko **ek hi baar** poocha jaaye aur jawab kuch minute rakha jaaye, koi bhi dekhe. `/stock` page batata hai ki town ke bank me khoon ke kitne bags hain; abhi har visit `askBank(town)` call karti hai.
 
 `app/stock/page.tsx` badlo, taaki bank ko **har town ke liye ek hi baar** phone jaaye aur uska jawab kuch minute rakha jaaye, dekhne wala koi bhi ho:
 

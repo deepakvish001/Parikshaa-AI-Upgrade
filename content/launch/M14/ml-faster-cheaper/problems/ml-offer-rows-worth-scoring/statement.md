@@ -1,13 +1,13 @@
-A parcel company's app shows every customer a few offers. An offer is a row of `items`, a customer is a row of `queries`, all whole numbers. The **score** of offer $x$ for customer $q$ is $q \cdot x = \sum_i q_i x_i$. The app must show the `k` offers with the largest scores.
+Find each customer's `k` best offers by dot product, and count how many offers a norm-ordered early-stopping scan would score.
 
-Scoring every offer drains the battery, so the phone works like this, for each customer separately:
+**Write `best_offers(items, queries, k)`.** `items` `(n, d)` and `queries` `(m, d)` are integer arrays. The **score** of offer $x$ for customer $q$ is $q \cdot x = \sum_i q_i x_i$.
 
-- It walks over the offers from the **longest** row to the shortest, where the length is $\|x\| = \sqrt{\sum_i x_i^2}$. Of equally long rows, the smaller row number comes first.
-- It keeps the `k` best scores seen so far. Let $w$ be the smallest of these `k` scores.
-- Before it scores the next row $x$, it checks: if it already holds `k` scores and $\|q\| \cdot \|x\| < w$, it **stops for good**. Otherwise it scores the row.
+The scan, per customer:
 
-**Write `best_offers(items, queries, k)`.** `items` is an integer array of shape `(n, d)` and `queries` one of shape `(m, d)`. Return two arrays: `best` of shape `(m, k)`, the row numbers (from 0) of the `k` best offers for every customer, best first, and of equal scores the smaller row number first; and `looked` of length `m`, how many rows the phone scored for each customer.
+- Walks offers from the **longest** row to the shortest, $\|x\| = \sqrt{\sum_i x_i^2}$; equal lengths: smaller row first.
+- Keeps the `k` best scores seen; $w$ is the smallest of these.
+- Before scoring the next row $x$: if it already holds `k` scores and $\|q\| \cdot \|x\| < w$, it **stops for good**. Else it scores the row.
 
-`looked` must be exactly the number the walk above gives, but you need not walk row by row. When the check says "equal", the phone goes on. The check is about the exact numbers: rounded square roots can make two equal sides look different. Do not change the inputs.
+**Return two arrays:** `best` `(m, k)`, row numbers (from 0) of the `k` best offers, best first, equal scores smaller row first; and `looked`, length `m`, rows scored per customer.
 
-The program around your function reads the cases and prints the results.
+`looked` must equal exactly what the walk gives, though you need not walk row by row. When the two sides are equal, the scan goes on. The check is on exact numbers: rounded square roots can make equal sides look different. Do not change the inputs.

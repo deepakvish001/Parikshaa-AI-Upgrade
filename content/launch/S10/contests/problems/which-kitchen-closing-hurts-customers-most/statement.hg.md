@@ -1,12 +1,13 @@
-Ek sheher me `n` junctions hain jo **one-way** roads se jude hain; har road par ride ke kuch minute lagte hain. Kuch junctions par kitchen hai. Junction `i` par `customers[i]` customers intezaar kar rahe hain.
+Wo kitchen dhundo jiske band hone se sabse zyada nuksaan hota hai.
 
-Har customer ko us kitchen se serve kiya jaata hai jo roads ki direction me chalkar uske junction tak sabse jaldi pahunchti hai. Kitchen wale junction ke customer ko `0` minute lagte hain. Jin customers tak aaj koi kitchen nahi pahunch sakti, unhe chhod do.
+- `n` junctions **one-way** roads se jude hain, har road kuch minute leti hai. Junction `i` par `customers[i]` customers hain.
+- Har customer ko wo kitchen serve karta hai jo road directions me uske junction tak sabse jaldi pahunche. Kitchen ke apne junction par `0` minute. Jin tak aaj koi kitchen nahi pahunchta, wo ignore.
 
-Control room poochta hai: agar **theek ek kitchen** band ho jaaye to kitna bura hoga? Uska damage do numbers hain:
+**Theek ek kitchen** band ho to nuksaan:
 
-- **stranded**: wo customers jin tak pehle pahuncha ja sakta tha, ab nahi;
-- **extra**: jin customers tak ab bhi pahuncha ja sakta hai, unke delivery minutes me kul badhotri.
+- **stranded**: pehle pahunch me the, ab nahi;
+- **extra**: jo abhi bhi pahunch me hain unke delivery minutes me kul badhotari.
 
-**Wo kitchen batao jiske band hone se sabse zyada damage hota hai.** Zyada stranded customers zyada bura hai. Stranded barabar ho to zyada extra minutes zyada bura hai. Dono barabar hon to sabse chhota junction number lo.
+**Zyada stranded bura hai; tie ho to zyada extra bura; dono barabar hon to sabse chhota junction number lo.**
 
-Function `worstClosure(n, customers, kitchens, roads)` likho (Python aur C me: `worst_closure`) jo kitchen ka junction, uska stranded count aur extra minutes lautaye.
+Function `worstClosure(n, customers, kitchens, roads)` likho (Python aur C me: `worst_closure`) jo kitchen ka junction, stranded ginti aur extra minutes lautaye.

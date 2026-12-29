@@ -1,10 +1,8 @@
-> **From: Nilofer, fee counter 1, Sharma Classes**
->
+**Fix: counter 1, another student's receipt.**
+
 > Yesterday at four o'clock both counters were busy. I chose Asha Nair, roll 12, typed 2000 and pressed **Take fee**. Out came receipt 241: roll 27, Bilal Ahmed, 1500 paid, 5000 still due. At that very moment Suresh at counter 2 was taking 1500 from Bilal. His own receipt was right. Asha's mother was not amused.
 >
 > The money is where it should be: the list says Asha owes 7000 and Bilal 5000. When I sit here alone I can press as often as I like, and every receipt is right. In the evening, when we both print old receipts again, it has happened too.
-
-**Find out why and repair it.**
 
 How it should work:
 

@@ -1,7 +1,5 @@
-Sunrise Public School district quiz me ek team bhej raha hai. Class 8 me `n` students hain, number `0` se `n − 1` tak, aur team me unme se theek `k` hone chahiye. Iyer sir chunne se pehle **har mumkin team** dekhna chahte hain.
+`n` students `0` se `n − 1` numbered hain. Team ek **mask** hai jiska bit `i` `1` hota hai jab student `i` team me ho (bit `0` ki value `1`, bit `i` ki `2^i`). 3 students me mask `5` `101` hai: students `0` aur `2`. Masks `0` se `2^n − 1` tak hain.
 
-Wo har team ko ek **mask** ki tarah likhte hain: ek number jiska bit `i` tab `1` hai jab student `i` team me ho. Bit `0` sabse neecha bit hai, keemat `1`; bit `i` ki keemat `2^i` hai. Jaise, 3 students ke saath mask `5` binary me `101` hai: bits `0` aur `2` set hain, to team students `0` aur `2` hain. Masks `0` (koi nahi) se `2^n − 1` (sab) tak jaate hain.
+**Theek `k` students ki har team, sabse chhote mask se bade tak print karo: mask decimal me, phir bit `0` se upar ke naam. Phir teams ki ginti print karo** (wo `C(n, k)` hai).
 
-**Theek `k` students wali har team print karo, sabse chhote mask se sabse bade tak. Har line par mask decimal me, phir uske students ke naam bit `0` se upar ki taraf. Phir teams ki ginti print karo.** Teams ki ginti hamesha `C(n, k)` hoti hai.
-
-Do functions likho: `countBits(mask, n)` lautata hai ki `mask` ke bits `0` se `n − 1` me se kitne `1` hain, aur `teamLine(mask, names)` ek mask ki line lautata hai (Python aur C me: `count_bits` aur `team_line`). Main hissa `0` se `2^n − 1` tak har mask par loop karta hai, aakhri wala bhi.
+`countBits(mask, n)` likho, yaani bits `0` se `n − 1` me kitne `1` hain, aur `teamLine(mask, names)`, ek mask ki line (Python aur C me: `count_bits` aur `team_line`). `0` se `2^n − 1` tak har mask par loop chalao, aakhri bhi.

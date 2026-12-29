@@ -1,3 +1,3 @@
-Ek badminton club ke paas shuttles ke kuch bhare tubes hain. Har tube me barabar shuttles hain. Kuch khuli shuttles bhi hain. Program ko total `Shuttles: T` ki tarah print karna chahiye, par wo galat jawab deta hai.
+**Bug dhoondho aur theek karo**, taaki program shuttles ka sahi total `Shuttles: T` ki tarah print kare.
 
-**Bug dhoondo aur theek karo, taaki sahi total print ho.**
+Club ke paas shuttles ke kuch bhare tubes hain, aur har tube me barabar shuttles hain. Kuch khuli shuttles bhi hain.

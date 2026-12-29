@@ -1,17 +1,19 @@
-Ek flood office ko `d` towns ke liye bahut se banaawati monsoon ke din chahiye. Paas ke towns ki baarish judi hoti hai, isliye ek din ke numbers bhi jude hone chahiye. Office ke paas sirf saada noise hai: mean 0 aur variance 1 wali bell curve ke numbers, jo aapas mein jude nahi. Use aise towns chahiye jinke means $\mu_1, \dots, \mu_d$ hon aur covariance matrix $\Sigma$ di hui ho, jahan $\Sigma_{ij}$ towns $i$ aur $j$ ka covariance hai. Noise $z_1, \dots, z_d$ wale ek din ke liye uska plan:
+`paired_rain(Z, mean, cov)` theek karo, jo independent noise (mean 0, variance 1) ko correlated baarish banata hai.
+
+`d` me se town $i$ ka mean $\mu_i$ hai aur towns ki covariance $\Sigma$. Noise $z_1, \dots, z_d$ wale ek din ke liye:
 
 $$x_i = \mu_i + w_{i1} z_1 + w_{i2} z_2 + \dots + w_{ii} z_i$$
 
-Yaani town 1 sirf $z_1$ use karta hai, town 2 sirf $z_1$ aur $z_2$, aur aage aise hi. Weights $w$ saare dino ke liye same hain, wo towns ko theek covariance $\Sigma$ dete hain, aur town ka aakhri weight $w_{ii}$ kabhi 0 se neeche nahi hota.
+Yaani town 1 sirf $z_1$ use karta hai, town 2 sirf $z_1$ aur $z_2$. Weights saare dino me same hain, theek covariance $\Sigma$ dete hain, aur $w_{ii} \ge 0$.
 
-**Nakal wala gauge.** Kabhi kabhi pehle ke towns ka noise hi kisi town ko poora tay kar deta hai. Hum aisa tab kehte hain jab uske liye bacha hua variance `0.000001` se kam ho. Tab $w_{ii} = 0$ hai, aur baad ka koi town bhi $z_i$ use nahi karta. Variance 0 wala town bhi aisa hi town hai.
+**Copy wala gauge:** pehle towns ke baad kisi town ke liye bacha variance `0.000001` se kam ho to $w_{ii} = 0$ aur baad ka koi town $z_i$ use nahi karta. Variance 0 wala town bhi aisa hi hai.
 
-**Starter ka function `paired_rain(Z, mean, cov)` yahi karne ke liye hai, par uske din galat hain. Use theek karo.** `Z` 2-D float array hai, ek row ek din aur ek column ek noise number; `mean` ka shape `(d,)` hai aur `cov` ka shape `(d, d)`. `Z` ke shape ka array return karo: ek row ek din, ek column ek town.
+`Z` 2-D float array hai (din by noise numbers), `mean` `(d,)`, `cov` `(d, d)`. Result ki shape `Z` jaisi: din by towns.
 
-Office ne ye dekha:
+Starter galat hai:
 
-- towns jude na hon to sab theek hai;
-- do jude hue towns mein pehla town zaroorat se zyada badla aur doosra kam;
-- ek hi chhat par do gauges hon to poore columns `nan` aaye.
+- jude na hue towns theek hain;
+- 2 jude towns me town 1 zyada aur town 2 kam badla;
+- ek chhat par do gauges hon to poore columns `nan` aaye.
 
-Ek se zyada galti ho sakti hai. Inputs ko mat badalna. Function ke aas paas ka program sahi hai.
+**`paired_rain(Z, mean, cov)` theek karo.** Ek se zyada galti ho sakti hai. Inputs ko mat badalna. Aas paas ka program sahi hai.

@@ -1,5 +1,8 @@
-An electricity board serves `n` houses in one long lane. Over the year it issued `m` surcharge orders, one after another. Order number `t` says: every house from `l` to `r` must pay `x` rupees more.
+Find how much one house got from a range of surcharge orders.
 
-Now `q` families ask for an audit. A question `i a b` means: **how many rupees did house `i` get from orders number `a` to `b`?** All orders are already issued before the first question.
+- `n` houses are in one lane, and `m` orders were issued one after another. Order `t` says: every house from `l` to `r` pays `x` rupees more.
+- All orders are issued before the first question.
+
+There are `q` questions `i a b`: **how many rupees did house `i` get from orders number `a` to `b`?**
 
 Write the function `houseCharges(n, orders, asks)` (in Python and C: `house_charges`) that returns the answers in the order of the questions.

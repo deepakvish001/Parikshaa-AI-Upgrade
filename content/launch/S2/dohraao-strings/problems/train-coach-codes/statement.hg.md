@@ -1,6 +1,6 @@
-Bhopal Junction par coach position board `S12` ya `B3` jaise chhote **coach codes** dikhata hai. Yatriyon ko ye padhna mushkil lagta hai, isliye station ek display chahta hai jo class ka poora naam print kare.
+Tumhe train ke chhote **coach codes** milte hain, jaise `S12` ya `B3`. Har ek ka poora class name aur coach number print karo.
 
-Code ek **class hissa** hai, jiske baad ek optional **coach number** aata hai:
+Code me pehle **class part** hota hai aur phir **coach number**, jo ho bhi sakta hai aur nahi bhi:
 
 - `S` matlab `SLEEPER`, `B` matlab `AC3`, `A` matlab `AC2`, `H` matlab `FIRST`;
 - `GN` (do letters) matlab `GENERAL`;

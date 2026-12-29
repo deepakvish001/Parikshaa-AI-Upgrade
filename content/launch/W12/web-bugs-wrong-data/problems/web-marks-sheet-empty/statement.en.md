@@ -1,8 +1,6 @@
-> **From: Sunil Deshmukh, maths teacher, Sharma Classes**
->
-> We moved to the new marks register this Monday. Asha Kulkarni's father came at 5:30, I opened her sheet, and under her name it said "No marks yet." But in the list of the Algebra test she stands with 38 out of 50, and in Light with 31. I tried other students: every sheet is empty. Then I gave Asha her 44 in Triangles. It said Saved, and now her sheet shows that one mark, but in the Triangles list there is no Asha. The lists of the older tests are right. I will type this week's marks again myself; your copy has everything as it was on Sunday.
+**Fix: saved marks do not show.**
 
-**Find out why and repair it.**
+> We moved to the new marks register this Monday. Asha Kulkarni's father came at 5:30, I opened her sheet, and under her name it said "No marks yet." But in the list of the Algebra test she stands with 38 out of 50, and in Light with 31. I tried other students: every sheet is empty. Then I gave Asha her 44 in Triangles. It said Saved, and now her sheet shows that one mark, but in the Triangles list there is no Asha. The lists of the older tests are right. I will type this week's marks again myself; your copy has everything as it was on Sunday.
 
 How it should work:
 

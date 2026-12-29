@@ -1,4 +1,4 @@
-In a railway yard, `n` wagons roll forward on one long straight line. Wagon `i` starts at position `pos[i]` metres and rolls at `speed[i]` metres per second. The positions are given from the back of the line to the front, so wagon `i + 1` starts ahead of wagon `i`.
+Find when each wagon on a straight line first reaches the one ahead. There are `n` wagons. Wagon `i` starts at position `pos[i]` metres and rolls forward at `speed[i]` metres per second. Positions are given from the back of the line to the front, so wagon `i + 1` starts ahead of wagon `i`.
 
 Treat each wagon as a point. When a wagon reaches the wagon ahead, the two **couple** and roll on together at the speed of the wagon ahead. A coupled group behaves the same way: it takes the speed of the group it reaches. Nothing can overtake, and nothing else changes a speed.
 

@@ -1,6 +1,6 @@
-A carpenter drills a square board of `n` rows and `n` columns. In each hole stands a peg, and a table `A` holds the peg heights (a height below zero is a peg pushed in). The **middle** is the line of places where the row number and the column number are equal.
+Name the shape of a square table and give the product of its diagonal.
 
-A board gets the **first** name of this list that fits:
+`A` is `n × n`. The **middle** is the places where row number equals column number. Return the **first** name that fits:
 
 - `identity`: every middle number is 1 and all others are 0
 - `diagonal`: all numbers outside the middle are 0
@@ -8,10 +8,14 @@ A board gets the **first** name of this list that fits:
 - `lower`: all numbers above the middle are 0
 - `none`: nothing above fits
 
-The heights were measured by a machine, so a number counts as 0 when it is at most $10^{-9}$ away from 0, and as 1 when it is at most $10^{-9}$ away from 1.
+A number counts as 0 when it is at most $10^{-9}$ from 0, and as 1 when at most $10^{-9}$ from 1.
 
-For the first four names the product of the middle numbers has a meaning: it says how many times bigger the table makes an area or a volume (a minus sign means it is also flipped).
+For the first four names also give
 
 $$\text{size} = A_{11} \cdot A_{22} \cdot \ldots \cdot A_{nn}$$
 
-**Write `board_shape(A)`.** `A` is an `(n, n)` float array. Return the name and the size. For `none` the size is `0.0`, because there the middle alone does not tell it. Do not change `A`.
+which is how many times the table scales an area or volume (minus means flipped).
+
+**Write `board_shape(A)`.** `A` is an `(n, n)` float array.
+
+**Return the name and the size.** For `none` the size is `0.0`. Do not change `A`.

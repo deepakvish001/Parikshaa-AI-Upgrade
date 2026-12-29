@@ -1,6 +1,6 @@
-A tiffin service sends its menu to phones in many scripts: `₹40`, `தோசை`, `🍛`. The program on the phone must know where the menu ends, so the reply names its length in front.
+**Write `writeReply(method, status, reason, headers, body)`, which builds an HTTP/1.1 response as one text, with the length of the body in bytes.** The body may be in any script: `₹40`, `தோசை`, `🍛`.
 
-An HTTP/1.1 reply is one text, built in this order:
+The text is built in this order:
 
 1. the **status line**: `HTTP/1.1`, a space, the status number, a space, the reason;
 2. the given headers in their order, each as name, `:`, one space, value;
@@ -19,4 +19,4 @@ Some replies carry no body:
 
 An empty body has the length `0`.
 
-**Write `writeReply(method, status, reason, headers, body)`.** `status` is a number, `headers` an array of pairs `[name, value]`, the others are strings. Return the whole reply as one string. The program around it prints your string in JSON form, so a line end shows as the four letters `\r\n`.
+`status` is a number, `headers` an array of pairs `[name, value]`, the others are strings. Return the whole reply as one string. The program around it prints your string in JSON form, so a line end shows as the four letters `\r\n`.

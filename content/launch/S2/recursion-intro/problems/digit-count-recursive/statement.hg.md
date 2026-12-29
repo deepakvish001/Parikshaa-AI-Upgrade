@@ -1,6 +1,4 @@
-Iyer ji ki ration shop har customer ke liye ek token print karti hai. Token number print karne se pehle printer ko pata hona chahiye ki number me **kitne digits** hain, taaki wo slip par sahi chaudai chhode. Token numbers 0 se shuru hote hain, aur number 0 ek digit, `0`, ki tarah print hota hai.
-
-Tumhe `t` token numbers milte hain. **Har number `n` ke liye print karo ki usme kitne digits hain.** Numbers me aage zero nahi hote.
+Tumhe `t` token numbers milte hain. **Har number `n` me kitne digits hain, print karo.** Numbers 0 se shuru hote hain, aur 0 me ek digit hai, `0`. Numbers me leading zeros nahi hote.
 
 Isse ek recursive function se likho, bina loop ke:
 

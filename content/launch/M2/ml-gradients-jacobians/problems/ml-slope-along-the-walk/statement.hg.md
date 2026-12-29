@@ -1,9 +1,13 @@
-Pahaad par chalne wali ek ladki ko apni jagah ka **gradient** pata hai: har axis ke slope ki ek row, `[east slope, north slope]`. Machine learning ke loss ke paas bhi yahi hota hai, bas axes zyada hote hain. Wo apni marzi ki disha mein nikalti hai, aur us raaste ka slope jaanna chahti hai.
+Har point ke liye di hui disha me surface ki slope, aur wahan ki sabse badi mumkin slope lautao.
 
-**Walk $w$ ka slope** batata hai ki $w$ ki disha mein **ek unit doori** par height kitni badhti hai, bilkul shuruaat par naapa hua. Walk `[3, 4]` aur walk `[30, 40]` ek hi taraf hain, isliye unka slope barabar hai. Tulna ke liye use **steepest slope** bhi chahiye: is point par kisi bhi disha ki walk ka sabse bada slope.
+**Gradient** har axis ki slopes ki row hai, jaise `[east slope, north slope]`. **Walk $w$ ki slope** batati hai ki shuruaat me $w$ ki disha me **ek unit doori** par height kitni badhti hai. Walks `[3, 4]` aur `[30, 40]` ek hi disha me hain, to slope same. **Sabse steep slope** us point par kisi bhi disha ki sabse badi slope hai.
 
-**`walk_slopes(grads, walks)` likho.** Dono shape `(n, d)` ke float arrays hain: `grads` ki row `i` point `i` ka gradient hai, `walks` ki row `i` wahan se shuru hone wali walk hai. Length `n` ke do 1-D arrays return karo: har walk ka slope, aur har point ka steepest slope.
+**`walk_slopes(grads, walks)` likho.** Dono shape `(n, d)` ke float arrays hain: `grads` ki row `i` point `i` ka gradient, `walks` ki row `i` wahan se walk.
 
-Agar walk ka har number 0 hai, to wo kahin nahi jaati: uska slope `0` hai. Agar gradient poora 0 hai, to dono jawab `0` hain. Walk ka slope negative bhi ho sakta hai (utaar). Inputs ko mat badalna.
+**Lambai `n` ke do 1-D arrays return karo:** har walk ki slope, aur har point ki sabse steep slope.
 
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+- Poori 0 walk ki slope `0`.
+- Poora 0 gradient dono jawab `0` deta hai.
+- Walk ki slope negative ho sakti hai.
+
+Inputs ko mat badalna. Aas paas ka program cases padhta hai aur results print karta hai.

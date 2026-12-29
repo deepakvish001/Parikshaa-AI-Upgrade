@@ -1,4 +1,4 @@
-When a query is slow, the repair shop asks MongoDB for its slip: `explain("executionStats")` tells how the query was answered. The slips are saved as `.json` files, and nobody at the shop can read them. **Finish `slip.js`**: `read(explain)` gets one slip as an object and gives
+**Finish `slip.js`**: `read(explain)` takes the report MongoDB gives for a query, from `explain("executionStats")`, and says how the query was answered:
 
 ```json
 {"way": "collection", "index": null, "looked": 640, "given": 12, "sortInMemory": true, "verdict": "wasteful"}

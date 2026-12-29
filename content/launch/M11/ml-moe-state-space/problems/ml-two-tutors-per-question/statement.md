@@ -1,4 +1,4 @@
-A coaching centre has `E` tutors. Asking all of them for every question costs too much, so a small **router** scores the tutors and only the best `k` answer.
+Compute a mixture-of-experts layer: a small **router** scores `E` experts (tutors) for every question and only the best `k` answer.
 
 Question $i$ is a row $x_i$ of `d` numbers. Tutor $e$ gets the score
 

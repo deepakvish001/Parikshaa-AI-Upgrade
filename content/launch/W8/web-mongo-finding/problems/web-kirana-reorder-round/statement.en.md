@@ -1,10 +1,10 @@
-On Monday Imran goes to the wholesale market with some money and a list of what is running out at Sharma Kirana Store. Each item in `products` says itself when to buy:
+**Finish `reorder.js`**, so that `node reorder.js 2000` prints what a shopkeeper buys of the items running out, with 2000 rupees. Each item in `products` says itself when to buy:
 
 ```json
 { "name": "Maggi 70 g", "stock": 3, "reorderAt": 12, "packPaise": 33600 }
 ```
 
-**Finish `reorder.js`**, so that `node reorder.js 2000` prints what he buys for 2000 rupees. `packPaise` is the price of one new pack, in paise.
+`packPaise` is the price of one new pack, in paise.
 
 - An item is on the list when its `stock` is **at or below its own** `reorderAt`.
 - An item without `stock` has not been counted yet, and one without `reorderAt` is never bought again. Neither is on the list.

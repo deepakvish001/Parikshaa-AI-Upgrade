@@ -1,5 +1,3 @@
-Mela committee apne web posters template literals se banati hai. Stall wale apne naam khud type karte hain, isliye unka `<` ya `&` page ko badal nahi paana chahiye.
-
 **Tag function `safe` likho, jo ``safe`...${value}...` `` ki tarah use hota hai aur bani hui string return karta hai.**
 
 - Template ke literal hisse **bilkul** waise hi rehte hain.

@@ -1,7 +1,7 @@
-Chemist Farhan has a machine that makes pieces of a master strand `s`. A **piece** is any run of one or more consecutive beads of `s`. He can order as many pieces as he likes, also the same one many times. A piece has no direction: he may turn it round, so that it reads backwards.
+**Count the pairs `(l, r)`, `1 ≤ l ≤ r ≤ m`, for which `t[l..r]` has cost exactly `k`.** `m` is the length of `t`.
 
-He wants to build parts of a design strand `t` by gluing pieces end to end. The **cost** of a part is the smallest number of pieces that gives exactly this part. If a part cannot be built at all, it has no cost.
+A **piece** is any run of consecutive beads of the master strand `s`. Pieces are unlimited, and each may be turned round so it reads backwards.
 
-**Count the pairs `(l, r)` with `1 ≤ l ≤ r ≤ m` for which the part `t[l..r]` has cost exactly `k`.** Here `m` is the length of `t`.
+The **cost** of a part of `t` is the fewest pieces that, glued end to end, give exactly it. A part that cannot be built has no cost.
 
-Write the function `exactPieces(s, t, k)` (in Python and C: `exact_pieces`) that returns this count.
+Write `exactPieces(s, t, k)` (in Python and C: `exact_pieces`) that returns this count.

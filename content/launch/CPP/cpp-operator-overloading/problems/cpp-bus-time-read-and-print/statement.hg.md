@@ -1,5 +1,7 @@
-Ek bus stand har time `HH:MM` likhta hai: hamesha do digits, colon aur do digits. Program ise `struct BusTime { int hour; int minute; };` mein rakhta hai.
+`struct BusTime { int hour; int minute; };` ke liye `operator>>` aur `operator<<` likho; isme `HH:MM` wala time hai (do digits, colon, do digits).
 
-**`BusTime` ke liye `operator>>` aur `operator<<` likho.** `in >> t` stream `in` se `07:05` jaisa ek time padh kar `t` mein rakhta hai. `out << t` stream `out` mein `t` ko usi form mein likhta hai. Dono mein chain chalni chahiye, jaise `in >> a >> b` aur `out << a << " to " << b`.
+- `in >> t` stream `in` se `07:05` jaisa ek time `t` mein padhta hai.
+- `out << t` `t` ko usi form mein stream `out` par likhta hai.
+- Dono chain chalne dein, jaise `in >> a >> b` aur `out << a << " to " << b`.
 
-Unke aas paas ka program likha hua hai. Har bus ke liye wo start aur end padhta hai, line pehle ek string stream mein likhta hai, aur phir trip ke minutes ke saath print karta hai.
+Program likha hua hai: har bus ka start aur end padhta hai, line pehle string stream mein likhta hai, phir trip ke minutes ke saath print karta hai.

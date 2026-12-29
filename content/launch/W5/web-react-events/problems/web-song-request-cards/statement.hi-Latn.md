@@ -1,4 +1,4 @@
-Garba night hai, aur requests music desk par cards ban kar rakhi hain. Cards bane hue hain, par abhi kuch karte nahi. **`song-card.jsx` me component `SongCard` ko chalao.** Baaki files fixed hain.
+**`song-card.jsx` me component `SongCard` ko chalao**: click hone wala card jo gaane ki request bajata hai, andar ek Remove button ke saath. Baaki files fixed hain.
 
 `SongCard` ko teen props milte hain: `song`, `onPlay` aur `onRemove`. Gaana bajane ke liye `onPlay(song.id)` call karo, aur card ko desk se hataane ke liye `onRemove(song.id)`. Baaki page karta hai, aur `onPlay` ki har call baje hue gaanon me 1 jodti hai.
 

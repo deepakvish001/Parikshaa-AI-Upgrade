@@ -1,4 +1,4 @@
-Gaon ke mele mein stall ek web page se book hote hain. Form bhejne par browser saare jawab ek line ke text mein pack karta hai, jaise `stall=12&item=toys`. Mele ka office unhe wapas padhna chahta hai.
+**`valuesOf(text, names)` likho, jo web form ki ek line me pack hui values wapas padhe**, jaise `stall=12&item=toys`.
 
 Text aise padha jaata hai:
 

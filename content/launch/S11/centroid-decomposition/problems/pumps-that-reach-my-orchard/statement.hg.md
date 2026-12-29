@@ -1,6 +1,6 @@
-Kavita ke drip network me `n` junctions hain jo `n - 1` pipes se jude hain, isliye kisi bhi do junctions ke beech theek ek raasta hai. Do junctions ki **distance** us raaste ki pipes ki ginti hai.
+`n` junctions `n - 1` pipes se jude hain, isliye kisi bhi do junctions ke beech theek ek raasta hai. Do junctions ki **distance** us raaste ki pipes ki ginti hai.
 
-Kisi bhi junction par ek chhota pump lagaya ja sakta hai. Junction `w` par **reach** `r` wala pump `w` se **zyada se zyada `r`** door ke har junction ko paani deta hai. Shuru me koi pump nahi hai. Tumhe `q` events sambhaalne hain:
+Junction `w` par **reach** `r` wala pump `w` se **zyada se zyada `r`** door ke har junction ko paani deta hai. Shuru me koi pump nahi hai. Tumhe `q` events sambhaalne hain:
 
 - `1 w r`: ab `w` wale pump ki reach `r` hai. `w` par pump nahi tha to lagao. Tha to sirf nayi reach ginti hai.
 - `2 w`: `w` ka pump hatao. Pump na ho to kuch nahi hota.

@@ -1,6 +1,4 @@
-Diwali paas hai aur har counter ko Good Day ke aakhri packets chahiye. Card ka stock kabhi zero se neeche nahi jaana chahiye.
-
-**`stock.js` ke dono functions likho.** `server.js` taiyaar hai aur `n` aur `stock` pehle hi check kar chuka hai.
+**`stock.js` me `sell` aur `recount` likho** taaki stock zero se neeche na jaaye. `server.js` taiyaar hai, `n` aur `stock` check kar chuka hai.
 
 `sell(products, id, n)`, `POST /products/0081/sell` ke liye, `{"n": 2}` ke saath:
 

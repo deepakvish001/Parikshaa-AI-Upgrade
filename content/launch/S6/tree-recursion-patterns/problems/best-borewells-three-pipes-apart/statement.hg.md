@@ -1,7 +1,9 @@
-Ek gaon ki paani ki pipes tree banati hain. Shuruaat ek top point se hoti hai, aur har point se zyada se zyada ek pipe left point ko aur ek right point ko jaati hai. Har point par survey ne likha hai ki wahan **borewell** har ghante kitne litre dega.
+Binary tree ke points par borewell aise chuno ki har ghante ke total litre sabse zyada hon.
 
-Bahut paas ke borewells ek doosre ka paani kheench lete hain. Koi bhi do chune gaye points **kam se kam 3 pipes door** hone chahiye, pipes par upar neeche ginte hue.
+- Tree ek top point se shuru hota hai. Har point se zyada se zyada ek pipe left point ko aur ek right point ko jaati hai.
+- Har point par likha hai ki wahan **borewell** har ghante kitne litre dega.
+- Koi bhi do chune points **kam se kam 3 pipes door** hone chahiye, pipes par upar neeche ginte hue.
 
-**Chune gaye borewells se har ghante sabse zyada kul kitne litre mil sakte hain, ye batao.**
+**Sabse bada total litre lautao.**
 
 Function `mostWater(root)` likho (Python aur C me: `most_water`) jo ye total lautaye. `root` top point hai; input se tree pehle hi bana diya gaya hai.

@@ -1,4 +1,4 @@
-Shanti Kunj ke notice board par har note me ek pin aur ek title hota hai. Kaagaz har baar wahi hai, par us par likha hua alag hai: ek vaakya, ek list, ek button. Abhi sirf titles dikhte hain. **`pinned-note.jsx` me component `PinnedNote` ko poora karo, taaki har note wo dikhaye jo board usme rakhta hai.** Board, `society-board.jsx`, diya hua hai. Wo tumhare component ko ek khulne wale aur ek band hone wale tag ke saath use karta hai:
+**`pinned-note.jsx` me component `PinnedNote` ko poora karo, taaki har note wo dikhaye jo board usme rakhta hai.** Society board ke har note me pin aur title hota hai; abhi sirf titles dikhte hain. Board, `society-board.jsx`, diya hua hai. Wo tumhare component ko khulne aur band hone wale tag ke saath use karta hai:
 
 ```jsx
 <PinnedNote title="No water on Thursday">

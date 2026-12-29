@@ -1,4 +1,4 @@
-Readers of Nadipur Today send photos and posters, and six of them hang on the photo wall. Their shapes differ. Below the wall is a preview of the big screen in the town's reading room.
+**Hang six pictures of different shapes on a news site's photo wall, and keep the headline fonts in one place.** Below the wall is a preview of the big screen in a reading room.
 
 **1. Hang the pictures, in `components/photo-wall.tsx` and its style sheet `components/photo-wall.module.css`.** `lib/pictures.ts` gives the `src`, `alt`, `title` and `kind` of each one, but no size.
 

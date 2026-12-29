@@ -1,4 +1,4 @@
-In Class 7 at a school in Bhopal, Ms. Fernandes plays **Shabd Jodi** with her students. Each of the `n` students writes one word on a chit. Two chits make a **jodi** when one word can be made from the letters of the other, using **every letter exactly as many times** as it appears. In other words, the two words are **anagrams** of each other.
+You get `n` words, one on each chit. **Count the pairs of chits whose words are anagrams of each other.** Two words are **anagrams** when one can be made from the letters of the other, using **every letter exactly as many times** as it appears. Such a pair of chits is called a **jodi**.
 
 For example, `nadi` and `dina` make a jodi: both have one `n`, one `a`, one `d` and one `i`. But `din` and `dil` do not, and `aab` and `abb` do not either, because the letter counts differ.
 

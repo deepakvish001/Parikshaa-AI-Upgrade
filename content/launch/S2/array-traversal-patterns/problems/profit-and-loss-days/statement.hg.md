@@ -1,12 +1,10 @@
-Raghav Delhi ki ek badi mandi me phalon ka vyapaar karte hain. Har din ke ant me wo apni diary me ek number likhte hain, rupayon me: agar din me munafa hua to **positive** number, nuksaan hua to **negative** number, aur barabar raha to `0`.
+**`n` dino ka total profit, total loss aur net result print karo.**
 
-Season ke ant me unhe teen numbers chahiye: **kul munafa** (saare munafe ke din jod kar), **kul nuksaan** (saare nuksaan ke din jod kar, positive rakam ke roop me likha), aur **net nateeja**, jo kul munafa minus kul nuksaan hai.
-
-**Kul munafa, kul nuksaan aur net nateeja print karo.**
+Har din ka result rupees me positive (profit), negative (loss) ya `0` hai. Loss positive rakam ki tarah likha jaata hai, aur net total profit minus total loss hai.
 
 Do functions likho:
 
-- `totalProfit(a)` 0 se upar wale dinon ka jod lautata hai;
-- `totalLoss(a)` 0 se neeche wale dinon ka jod lautata hai, positive rakam ke roop me. `-450` wala din `450` jodta hai.
+- `totalProfit(a)` 0 se upar wale dinon ka sum return karta hai;
+- `totalLoss(a)` 0 se neeche wale dinon ka sum positive rakam me return karta hai. `-450` wala din `450` jodta hai.
 
-Baaki program input padhta hai aur `profit`, `loss` aur `profit - loss` ek line me print karta hai. Totals ek din ke nateeje se bahut bade ho sakte hain, isliye 64-bit numbers lo. Net negative ho sakta hai.
+Aas-paas ka program `profit`, `loss` aur `profit - loss` ek line me print karta hai. Totals ek din se bahut bade ho sakte hain, to 64-bit numbers lo. Net negative ho sakta hai.

@@ -1,4 +1,4 @@
-The hill bus passes three villages, and the stone at each one tells you where you are. Today all three stones say the same, because one village is typed in by hand. **Change the component `VillageSign` in `village-sign.jsx` so that every stone shows its own village.** The file that uses it, `hill-road.jsx`, is given. It holds lines like this one:
+**Change the component `VillageSign` in `village-sign.jsx` so that every road stone shows its own village.** Today all three say the same, because one village is typed in by hand. The file that uses it, `hill-road.jsx`, is given. It holds lines like this one:
 
 ```jsx
 <VillageSign name="Kothgaon" height={1240} distance={8} />

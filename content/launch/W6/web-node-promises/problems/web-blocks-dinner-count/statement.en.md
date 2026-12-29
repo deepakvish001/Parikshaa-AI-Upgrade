@@ -1,4 +1,4 @@
-Before cooking, Raju asks each block of Sarayu hostel how many plates it needs. The program rings one block, waits, and only then rings the next. **Change `count.js` so that it rings all blocks at the same time.**
+**Change `count.js` so that it rings all blocks at the same time** and asks how many plates of dinner each needs. Today it rings one block, waits, and only then rings the next.
 
 ```
 node count.js

@@ -1,6 +1,6 @@
-Before a Kochi bus pass ends, its owner gets an SMS. **Write `POST /reminders` in `server.js`.** It listens on `process.env.PORT`; you may use `express`. Given: `SMS_URL` from `sms-company.js`, `pause(ms)` from `pause.js`.
+**Write `POST /reminders` in `server.js`**: it sends a bus pass reminder through an SMS company, retrying safely. It listens on `process.env.PORT`; you may use `express`. Given: `SMS_URL` from `sms-company.js`, `pause(ms)` from `pause.js`.
 
-We are sent `{"to": "9847001101", "text": "Your pass ends on 31 Dec"}`, always complete. Send the same JSON to `POST {SMS_URL}/messages`, with an `Idempotency-Key` header: a text you make for this reminder. **The company sends one SMS for each key.**
+We get `{"to": "9847001101", "text": "Your pass ends on 31 Dec"}`, always complete. Send that JSON to `POST {SMS_URL}/messages` with an `Idempotency-Key` header, a text you make for this reminder. **The company sends one SMS for each key.**
 
 | The company | Again? | Our answer |
 |---|---|---|
@@ -10,5 +10,5 @@ We are sent `{"to": "9847001101", "text": "Your pass ends on 31 Dec"}`, always c
 | any other status | no | the same `502`, with the true `tries` |
 
 - **Three tries at most.** Before the second try `await pause(200)`, before the third `await pause(400)`. If the last answer had a `Retry-After` header (whole seconds), pause that long instead, at most `5000` ms. No pause after the last try.
-- The line may break **after** the SMS has gone out. One reminder stays one SMS.
+- The line may break **after** the SMS went out: one reminder stays one SMS.
 - Two requests are two reminders, even with equal words.

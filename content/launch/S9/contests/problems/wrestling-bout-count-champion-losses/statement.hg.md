@@ -1,7 +1,7 @@
-District meet me `n` pehelwan ek alag niyam wale tournament me utarte hain. Har kushti do aise pehelwano ke beech hoti hai jo abhi andar hain, aur usme hamesha ek haarta hai. Koi pehelwan `k` kushti haarte hi tournament se bahar ho jaata hai. Jab sirf ek pehelwan andar bachta hai, tournament khatam: wahi champion hai. Coach jodiyan kisi bhi kram me bana sakte hain.
+`n` wrestlers ek tournament khelte hain. Har bout do aise wrestlers ke beech hoti hai jo abhi andar hain, aur usme hamesha ek haarta hai. Koi wrestler `k` bouts haarte hi bahar ho jaata hai. Jab sirf ek andar bachta hai, tournament khatam: wahi champion hai. Jodiyan kisi bhi order me ban sakti hain.
 
-Register me likha hai ki kul `m` kushti hui. **Batao champion kitni kushti haara, ya `-1` agar is niyam se theek `m` kushti wala koi tournament ho hi nahi sakta.**
+Kul `m` bouts hui. **Batao champion kitni bouts haara, ya `-1` agar is niyam se theek `m` bouts wala koi tournament ho hi nahi sakta.**
 
-Tumhe `t` register milte hain, aur har ek ka jawab alag se dena hai.
+Tumhe `t` aise cases milte hain, aur har ek ka jawab alag se dena hai.
 
-Ek register ke liye function `championLosses(n, k, m)` likho (Python aur C me: `champion_losses`).
+Ek case ke liye function `championLosses(n, k, m)` likho (Python aur C me: `champion_losses`).

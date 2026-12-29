@@ -1,4 +1,4 @@
-In a kho-kho drill, a runner runs along a very long lane of squares `1, 2, 3, ...`. The runner picks a start delay `d`, a whole number from `0` to `D`. After that the run is fixed: the runner is in square `x` exactly at second `x + d`.
+A runner moves along squares `1, 2, 3, ...`. First you pick a start delay `d`, a whole number from `0` to `D`. Then the runner is in square `x` exactly at second `x + d`.
 
 There are `n` chasers. Chaser `i` watches the squares from `l` to `r`, but only during the seconds from `s` to `e` (all ends included). The chaser **tags** the runner if at some second the runner is in a watched square while the chaser is watching. One chaser can tag at most once, and a tag does not stop the run.
 

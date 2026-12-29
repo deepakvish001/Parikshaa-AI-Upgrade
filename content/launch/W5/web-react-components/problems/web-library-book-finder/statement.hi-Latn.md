@@ -1,4 +1,4 @@
-Library ka field abhi kuch nahi dhoondhta. **`finder.tsx` likho**: reader likhta hai, ek book chunta hai, aur wo reserve ho jaati hai. Baaki files fixed hain; label waise hi rakho.
+**`finder.tsx` likho**: ek search combobox jisme reader likhta hai, book chunta hai, aur wo reserve ho jaati hai. Baaki files fixed hain; label waise hi rakho.
 
 `findBooks(text)` books ka promise deta hai. Ek letter ka jawab 2 second baad aata hai, lambe text ka bahut jaldi, aur `atlas` 2 second baad fail hota hai. **Sirf sabse naya text ginta hai**: purana jawab ya failure kuch nahi badalta. Locked button `Slow answers now` raaste ki har cheez le aata hai, sabse purani aakhir me.
 

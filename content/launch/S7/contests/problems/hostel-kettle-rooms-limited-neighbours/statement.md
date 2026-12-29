@@ -1,11 +1,11 @@
-The hostel has `n` rooms joined by `n - 1` corridors, and you can walk from any room to any other. In exam week the students want tea at night.
+Put kettles in some rooms of a tree so that every room gets tea, at the smallest total cost.
 
-You may put a kettle in any rooms you like. A kettle in room `i` costs `c[i]` rupees. Then **every room must get its tea**:
+- There are `n` rooms joined by `n - 1` corridors, and you can walk from any room to any other.
+- A kettle in room `i` costs `c[i]` rupees.
+- A room with a kettle makes its own tea.
+- A room without one must be given to **one** kettle room **directly joined** to it.
+- One kettle serves at most `k` rooms **besides its own**.
 
-- a room with a kettle makes its own tea;
-- a room without a kettle must be given to **one** room that has a kettle and is **directly joined** to it by a corridor;
-- one kettle can serve at most `k` rooms **besides its own**.
-
-**Find the smallest total cost of the kettles.**
+**Return the smallest total cost.**
 
 Write the function `cheapestKettles(c, edges, k)` (in Python and C: `cheapest_kettles`) that returns it.

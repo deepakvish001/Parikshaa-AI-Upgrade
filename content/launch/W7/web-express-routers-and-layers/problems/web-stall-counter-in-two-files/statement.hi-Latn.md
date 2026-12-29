@@ -1,4 +1,4 @@
-Ravi ke second-hand book stall ki ek chhoti API hai. Sunday ko poora market ek hi server ban kar chalta hai, aur Ravi ka hissa uske andar kahin laga hota hai. **`app.js` aur `books.js` poora karo**, taaki dono files bina badle kahin bhi use ho sakein.
+**Book stall API ki `app.js` aur `books.js` poori karo** taaki dono files bina badle kahin bhi use ho sakein, badi server ke andar bhi.
 
 - `books.js` `books` export karta hai: ek `Router` jisme kitabon ke teen routes hain. Router ko **jis bhi address** par lagao, ye chalte hain.
 - `app.js` `app` export karta hai, jo `books` ko `/books` par serve karta hai. Ye khud kabhi listen nahi karta.
@@ -17,4 +17,4 @@ Ravi ke second-hand book stall ki ek chhoti API hai. Sunday ko poora market ek h
 - Apne `express.json()` wala koi server sirf router ko `/sunday` par lagaye to ye `/sunday/4` hai.
 - `?` aur uske baad ka hissa isme nahi aata: `POST /books?from=phone` se bhi `/books/4` milta hai.
 
-Yahan bheji gayi har body sahi hai, aur address ka har id ek poora number hai. `GET /` jaisa hai waisa hi rahega. Aap `express` import kar sakte hain.
+Yahan bheji gayi har body sahi hai, aur address ka har id ek poora number hai. `GET /` jaisa hai waisa hi rahega. Tum `express` import kar sakte ho.

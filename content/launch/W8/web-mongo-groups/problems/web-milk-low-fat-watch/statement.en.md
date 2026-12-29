@@ -1,10 +1,10 @@
-Buffalo milk is thicker than cow milk, so the Panchganga milk cooperative looks at the two apart. Each pour is one document in the collection `pours`; `fat` is the reading of the testing machine, in percent:
+**Finish `centreAnimals()` in `reports.js`**: milk per centre and animal, with the thin pours counted. Each pour is a document in `pours`; `fat` is in percent:
 
 ```json
 { "member": 14, "centre": "Kagal", "animal": "cow", "litres": 6.5, "fat": 4 }
 ```
 
-**Finish `centreAnimals()` in `reports.js`.** It gives back a pipeline. `server.js` runs it on `pours` and sends what comes out; you cannot change that file.
+It gives back a pipeline. `server.js` runs it on `pours` and sends what comes out; you cannot change that file.
 
 **`GET /reports/animals`** answers `200` and one object for each centre **and** animal that has at least one pour:
 

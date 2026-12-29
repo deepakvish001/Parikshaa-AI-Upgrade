@@ -1,6 +1,4 @@
-Reception ko nayi web app mili hai, `https://desk.clinic.example` par. Hamari API doosre origin par hai, aur app me kuch dikhta hi nahi. Token wali request, `PUT` ya `DELETE` se pehle browser hamare server se `OPTIONS` bhejkar poochta hai ki bhej sakta hoon kya. Is sawaal me **token nahi hota**, isliye hamara login `401` de deta hai, aur asli request kabhi jaati hi nahi.
-
-**`app.js` poora karo.** `settings.js` ke `WEB_APPS` me wo origin hain jo API use kar sakte hain.
+**`app.js` poora karo taaki `https://desk.clinic.example` wali web app doosre origin par hamari API use kar sake.** Token wali request, `PUT` ya `DELETE` se pehle browser `OPTIONS` se poochta hai. Us sawaal me **token nahi hota**, isliye hamara login `401` deta hai aur asli request jaati hi nahi. `settings.js` ke `WEB_APPS` me wo origins hain jo API use kar sakte hain.
 
 **`OPTIONS`, koi bhi address, list wale origin se:** `204`, body nahi, token ki zaroorat nahi, aur
 

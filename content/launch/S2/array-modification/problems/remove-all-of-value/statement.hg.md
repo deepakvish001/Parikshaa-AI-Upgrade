@@ -1,9 +1,7 @@
-Sunil Indore me tiffin service chalata hai. Har subah wo apni notebook me din ka delivery route likhta hai: house numbers ki ek line, usi kram me jis kram me wo unke paas se guzarta hai. Ek house ek se zyada baar aa sakta hai, kyunki kuch ghar do logon ka lunch mangwaate hain aur unhe do alag boxes milte hain.
+**House numbers ki list se har `x` hatao, baaki order me rakho, aur bache kitne aur nayi list print karo.**
 
-Aaj house `x` trip par gaya hai aur usne har box cancel kar diya. Sunil page phaadna nahi chahta. Wo usi line par har `x` mitaana chahta hai aur khaali jagah band karna chahta hai, taaki baaki ghar apna kram rakhein.
+List delivery route hai: house numbers ride ke order me. Ek house ek se zyada baar aa sakta hai, aur house `x` ne har box cancel kar diya hai.
 
-**Route se har `x` hatao, baaki house numbers ko usi kram me rakho, aur print karo ki kitne bache aur naya route kya hai.**
+Function `removeAll(a, x)` likho. Ise array `a` milta hai aur ye use **in place** badalta hai: read index se chalo, jo value `x` nahi use write index wale box me copy karo, aur write index aage badhao. Write index, yaani nayi length, return karo. Aas-paas ka program wo length line 1 par aur `a` ke utne pehle boxes line 2 par single spaces ke saath print karta hai.
 
-Function `removeAll(a, x)` likho. Ise house numbers ka array `a` aur number `x` milta hai, aur ye `a` ko **in place** badalta hai: array par ek read index se chalo, har wo value jo `x` nahi hai use write index wale box me copy karo, aur write index ko aage badhao. Aakhir me write index return karo: nayi lambai. Baaki program wo lambai line 1 par print karta hai aur `a` ke utne hi pehle boxes line 2 par, single spaces ke saath.
-
-Ho sakta hai house `x` route par ho hi nahi; tab kuch nahi badalta. Agar har house `x` hai, to nayi lambai 0 hai aur line 2 khaali hai.
+House `x` route par na bhi ho sakta hai; tab kuch nahi badalta. Har house `x` ho to nayi length 0 hai aur line 2 khaali.

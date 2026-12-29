@@ -1,6 +1,4 @@
-Ek kisan ke `m` khet hain. Har khet ki bori ke wazan ki apni list hai, aur lists ki lambai bahut alag alag hai.
-
-**`struct Farm { struct Row *rows; int m; }` ke functions likho,** jahan `struct Row { int *a; int n; int cap; long long sum; }`.
+**`struct Farm { struct Row *rows; int m; }` ke functions likho,** jahan `struct Row { int *a; int n; int cap; long long sum; }`. `m` rows (khet) mein se har ek ki apni bori wazan ki list hai, aur unki lambai bahut alag alag hai.
 
 - `void farm_make(struct Farm *f, int m)` `m` khali rows banata hai.
 - `void farm_push(struct Farm *f, int r, int w)` row `r` mein wazan `w` jodta hai.

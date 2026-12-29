@@ -1,4 +1,4 @@
-At the sugar mill a scale in the road weighs each trolley of cane. The display and the slip desk stand on the page, but they show what the scale said when the page was drawn. **Make the parts in `weighbridge.tsx` follow the scale.** The other files are fixed. Keep the ids and the texts.
+**Make the parts in `weighbridge.tsx` follow the scale.** A display and a slip desk for a sugar mill weighbridge now show only what the scale said when the page was drawn. The other files are fixed. Keep the ids and the texts.
 
 `scale.ts` gives you `read()`, a new object `{ kg, moving }` each time, and `subscribe(listener)`. It runs `listener` after each change and returns a function that ends this.
 

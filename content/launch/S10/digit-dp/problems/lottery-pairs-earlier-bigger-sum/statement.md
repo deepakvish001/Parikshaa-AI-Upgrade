@@ -1,6 +1,7 @@
-A lottery sells tickets numbered `0, 1, 2, …, N`, in this order. The **weight** of a ticket is the sum of its digits.
+A lottery sells tickets numbered `0, 1, 2, …, N`. Count pairs of them where the smaller number has the larger digit sum.
 
-A pair of tickets `(x, y)` is called an **upset** if `x < y` but the weight of `x` is **strictly larger** than the weight of `y`. So the ticket sold earlier is the heavier one.
+- The **weight** of a number is the sum of its digits.
+- A pair `(x, y)` is an **upset** if `x < y` but the weight of `x` is **strictly larger** than the weight of `y`.
 
 **Count the upset pairs with `0 ≤ x < y ≤ N`**, modulo `1000000007`.
 

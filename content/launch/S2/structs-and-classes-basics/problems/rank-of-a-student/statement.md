@@ -1,6 +1,4 @@
-It is result day at Green Valley School. The register of class 10A lists every student as a **roll number**, a **name** and the **marks** out of 100. All morning, parents come to the office window and ask for one roll number at a time: "What is my child's rank?"
-
-You get `n` students, then `q` queries. Each student is one record with three fields: a roll number, a name and marks.
+You get `n` students, then `q` queries. Each student is one record with three fields: a **roll number**, a **name** and the **marks** out of 100. Each query asks for one roll number.
 
 **For each query, print the student's name and rank, or `NOT FOUND` if no student has that roll number.**
 

@@ -1,4 +1,4 @@
-Kendriya Vidyalaya, Bhopal ke maths club me har hafte ek game hota hai. Teacher board par ek number `n` likhte hain, aur students ko use teen groups me se ek me rakhna hota hai. Wo `n` ke **proper divisors** jodte hain: wo saare numbers jo `n` ko divide karte hain, khud `n` ko chhodkar. Phir:
+Tumhe kuch numbers milte hain. Har `n` ko uske **proper divisors** se teen groups me se ek me daalo: wo saare numbers jo `n` ko divide karte hain, `n` ko chhodkar. Unhe jodo. Phir:
 
 - `n` **PERFECT** hai agar sum `n` ke barabar ho (6 = 1 + 2 + 3);
 - `n` **ABUNDANT** hai agar sum `n` se bada ho (12: 1 + 2 + 3 + 4 + 6 = 16);

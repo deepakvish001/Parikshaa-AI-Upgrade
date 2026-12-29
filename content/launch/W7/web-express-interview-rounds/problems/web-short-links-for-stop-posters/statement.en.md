@@ -1,4 +1,4 @@
-Each poster at a city's bus stops has a short link. How many people follow it? **Write `links.js`.** The rest is locked: `load()` and `save(list)` in `store.js` keep the links in a file, `now()` in `clock.js` gives the time in ms, and `POST /clock` moves it on.
+**Write `links.js`**, which makes short links for bus stop posters, sends a visitor on and counts the visits. The rest is locked: `load()` and `save(list)` in `store.js` keep the links in a file, `now()` in `clock.js` gives the time in ms, and `POST /clock` moves it on.
 
 **`POST /links`** `{"url": "https://bus.example/fares", "stop": "Dadar TT"}`, header `X-Key: print-shop-2`
 

@@ -1,4 +1,4 @@
-Ek bus route highway par chalta hai, aur har stop apne kilometre mark se pehchana jaata hai. Saal bhar stops khulte aur band hote hain. Kilometre `x` par khada passenger apne aas paas ke stops jaanna chahta hai.
+Highway ke stops (kilometre mark se pehchane jaate) khulte aur band hote hain, aur kilometre `x` wala passenger aas paas ke stops poochta hai.
 
 **Class `Route` likho** jismein ye functions hon.
 - `void open(int km)` stop jodta hai; khule stop ko kholne se kuch nahi badalta.

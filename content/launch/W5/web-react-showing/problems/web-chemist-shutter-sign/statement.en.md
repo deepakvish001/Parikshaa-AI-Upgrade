@@ -1,4 +1,4 @@
-Arogya Chemist has one sign, and it hangs in front of the window by day and in front of the shutter by night. The shutter goes up and down, but the sign says `Open now` all the time. **Change the component `ShutterSign` in `shutter-sign.jsx` so that the sign tells the truth.** The shop, `chemist-shop.jsx`, is given: its four buttons choose a moment, and you need not read it.
+**Change the component `ShutterSign` in `shutter-sign.jsx` so that a shop's sign tells the truth.** The shutter goes up and down, but the sign says `Open now` all the time. The shop, `chemist-shop.jsx`, is given: its four buttons choose a moment, and you need not read it.
 
 The sign gets three props: `open` is `true` or `false`, `opensAt` and `closesAt` are texts like `8 am`. Keep the box `sign`. In it, the elements with the classes `now` and `next` each show one text:
 

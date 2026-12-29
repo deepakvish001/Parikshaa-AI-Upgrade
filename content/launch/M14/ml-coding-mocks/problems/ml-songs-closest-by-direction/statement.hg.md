@@ -1,11 +1,11 @@
-Ghante ka doosra hissa: ye ek saathi ka chhota program hai. Ek lok sangeet app mein `n` gaane hain, har gaana `d` numbers se bataya gaya hai, ek row mein ek gaana. Sunne wala bhi `d` numbers se bataya gaya hai. Gaane $x$ aur sunne wale $q$ ki nazdeeki ye hai
+`closest_songs(table, query, k)` theek karo, jo cosine similarity se listener ke sabse paas wale gaane dhundhta hai. 4 gaano aur 4 numbers wale demo mein chala, par hazaaron gaano wali asli table par error se ruk jaata hai, aur demo mein bhi pehla gaana galat diya.
+
+**Ise kya karna chahiye.** `table` float array `(n, d)` hai, har row ek gaana; `query` `(d,)`. Gaane $x$ aur listener $q$ ki closeness:
 
 $$s(x, q) = \frac{x \cdot q}{\|x\| \, \|q\|}$$
 
-jahan $x \cdot q$ products ka jod hai aur $\|x\|$, $x$ ke squares ke jod ka square root hai. Agar $x$ ya $q$ poora zero ho, to nazdeeki 0 hai.
+$x \cdot q$ products ka jod hai, $\|x\|$ squares ke jod ka square root. $x$ ya $q$ poora zeros ho to closeness 0. Har closeness ko 9 decimals tak round karo.
 
-**Humne kya dekha.** Demo mein 4 gaane the, har ek ke 4 numbers, aur program ne bina shikayat jawab print kiya. Asli table par, jahan hazaaron gaane hain, wo error dekar ruk jaata hai. Ek sunne wali ye bhi kehti hai ki demo mein bhi use pehla gaana galat mila.
+**Sabse paas wale `k` gaano ke row numbers (paas wala pehle), aur usi order mein unki rounded closeness return karo.** Barabar rounded closeness: chhota row number pehle. Inputs ko mat badalna.
 
-**Galti dhoondo aur `closest_songs(table, query, k)` ko theek karo.** `table` `(n, d)` shape ka float array hai aur `query` `(d,)` shape ka float array. Har nazdeeki 9 decimals tak round hoti hai. Sabse nazdeek `k` gaanon ke row numbers return karo, sabse nazdeek pehle, aur usi kram mein unki round ki hui nazdeeki. Jab do gaanon ki round ki hui nazdeeki barabar ho, to chhota row number pehle aata hai. Inputs ko mat badalna.
-
-Starter mein poora program waisa hi hai jaisa humein mila. Chaho to use theek karo, chaho to function dobara likho.
+Program theek karo ya function dobara likho.

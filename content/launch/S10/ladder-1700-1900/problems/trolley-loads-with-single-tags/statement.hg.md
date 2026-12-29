@@ -1,7 +1,9 @@
-`n` bags ek tay order me belt par aate hain. Bag `i` flight `f[i]` ka hai. Ground crew unhe trolleys par laadta hai: har trolley **lagataar bags ka ek block** leti hai, zyada se zyada `K` bags, aur har bag theek ek trolley par jaata hai.
+Bags ki line ko blocks me kaato taaki total sabse bada ho: easy bags minus trolley ka kharch.
 
-Doosri taraf, koi bag **aasaan** hai agar usi trolley par uski flight ka koi aur bag na ho. Har aasaan bag par crew ko 1 point milta hai. Har istemaal hui trolley ka kharch `F` points hai.
+`n` bags ek tay order me aate hain, bag `i` flight `f[i]` ka hai. Har trolley **saath wale bags ka block** leti hai, zyada se zyada `K`, aur har bag theek ek trolley par jaata hai.
 
-**Sabse bada total batao: aasaan bags ke points minus trolleys ka kharch.** Jawab negative ho sakta hai.
+Bag **easy** hai agar usi trolley par uski flight ka koi doosra bag na ho. Har easy bag 1 point deta hai. Har use hui trolley `F` points leti hai.
 
-Function `bestScore(flight, K, F)` likho (Python aur C me: `best_score`) jo ise lautaye.
+**Sabse bada total lautao: easy bags ke points minus trolleys ka kharch.** Wo negative ho sakta hai.
+
+Function `bestScore(flight, K, F)` likho (Python aur C me: `best_score`).

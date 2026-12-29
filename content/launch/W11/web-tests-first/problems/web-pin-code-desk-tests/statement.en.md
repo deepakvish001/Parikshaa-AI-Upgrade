@@ -1,4 +1,4 @@
-At the courier desk in Bhopal a clerk types a pin code and learns which branch takes the parcel. `pin-desk.js` is given and right. It has two functions, and both take a text.
+**Finish `pin-desk-test.js` with tests for what `pin-desk.js` gives and refuses.** It takes a pin code and finds the branch; it is given and right, and both its functions take a text.
 
 **`cleanPin(text)`** takes out all spaces and gives the pin code: `"462 001"` becomes `"462001"`. A pin code is six digits, and the first is not `0`. For any other text the function **throws** an error whose `code` is `"BAD_PIN"`.
 

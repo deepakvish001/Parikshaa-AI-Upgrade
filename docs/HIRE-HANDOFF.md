@@ -322,11 +322,11 @@ har kadam: code + tests → `WIP(H2d)` commit → push → `[x]`; aadha ho to `[
 - [x] 6. `npm run check` EXIT 0; `npm run openapi`; tracker row 112 (H2 ✅ jab sab ho), §6, §10, §5 "AB AGLA: H3"; push
 
   → ✅ 29 Dec (session 6): 2–6 ho gaye. Badla: claim ka alag route nahi (B18), `keep_days` har application par (B19), settings
-  route, migration 0125 (`hire_erase_events` ab `candidate_id` bhi hataata hai).
+  route, migration 0127 (`hire_erase_events` ab `candidate_id` bhi hataata hai).
 
 **H3 ✅ (session 6, 29 Dec):** `hire-screening-store.ts`, `hire-screen.ts`, `hire-screen-routes.ts`; B21, B22. Baaki sirf P16 ka naap (owner).
 
-**H4b ✅ (session 6, 29 Dec):** migration `0126`, `hire-interview-store.ts`, `hire-interviews.ts`, `hire-interview-routes.ts` (+test); B25–B29. `InterviewService` aur `AiInterviewService` ke `listeners` se round ko khabar, `HireInterviews.tick` (5 min) chhooti hui khabar theek karta hai, `eraseLeft` mitaata hai. Console ke interview room me tay criteria, "test wala hi insaan hai?" aur "candidate nahi aaya". Baaki: screens H8/H9, final check me photo saath-saath aur apne code par sawaal (H5), apna video (row 106).
+**H4b ✅ (session 6, 29 Dec):** migration `0128`, `hire-interview-store.ts`, `hire-interviews.ts`, `hire-interview-routes.ts` (+test); B25–B29. `InterviewService` aur `AiInterviewService` ke `listeners` se round ko khabar, `HireInterviews.tick` (5 min) chhooti hui khabar theek karta hai, `eraseLeft` mitaata hai. Console ke interview room me tay criteria, "test wala hi insaan hai?" aur "candidate nahi aaya". Baaki: screens H8/H9, final check me photo saath-saath aur apne code par sawaal (H5), apna video (row 106).
 
 **H4a ✅ (session 6, 29 Dec):** `hire-test-store.ts`, `hire-tests.ts`, `hire-test-routes.ts`; B23, B24. `HireTests.listener` webhooks ke saath attempt ke events sunta hai.
 Portal ka `test` khaana (kab tak, kitne minute) web (H9b) ke "Take the test" ke liye taiyaar hai; web ko `InviteGate` ka wahi flow candidate token se chalana hoga.
@@ -429,7 +429,7 @@ for r in $(snaps); do echo "== $r"; git show "$r":.claude/live/state.md; done   
 ## 10. Log (naya upar)
 
 - 29 Dec 2026 (session 6, `session_01MiRzQ99yWQ479zZLV4F8bQ`): owner ne mock final kiya, backend shuru. Branch `deepakvish001/dreamy-hawking-mp87m2`, PR [#222](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/222). H2d kadam 2–6, H3, H4a aur H4b bane. Agla: H4c.
-- 29 Dec 2026: owner ne Hire dobara shuru kiya, pehle design. Mock v1 bana ([hire/mock-v1](hire/mock-v1/README.md), tracker 186), v7 roop me. Mock HIRE-V2 se yahan alag hai, owner ki haan par HIRE-V2 me jodna: rounds me **AI interview** aur **final check** alag, ek login Learn aur Jobs ka (aaj `candidate_accounts` alag hai), har round aur sawaal par AI ka niyam, live interview ka video apne andar (LiveKit) third eye ke saath, desktop secure app (pehle Safe Exam Browser). Code nahi badla; agla code H2d kadam 2.
+- 29 Dec 2026: owner ne Hire dobara shuru kiya, pehle design. Mock v1 bana ([hire/mock-v1](hire/mock-v1/README.md), tracker 191), v7 roop me. Mock HIRE-V2 se yahan alag hai, owner ki haan par HIRE-V2 me jodna: rounds me **AI interview** aur **final check** alag, ek login Learn aur Jobs ka (aaj `candidate_accounts` alag hai), har round aur sawaal par AI ka niyam, live interview ka video apne andar (LiveKit) third eye ke saath, desktop secure app (pehle Safe Exam Browser). Code nahi badla; agla code H2d kadam 2.
 
 - 18 Oct 2026 (session 5): Owner ke kehne par Learn vs takeUforward ka plan (`docs/LEARN-TUF-GAP.md`, tracker row 121 +
   Faisle: features TUF jaise, code/content apna, TUF ka kuch copy ya reverse engineer nahi). H2d checklist likhi; kadam 1

@@ -1,4 +1,4 @@
-The register of a herb garden is on a slow line. But the page asks it with every letter you type, and the gardener is sent to every bed you pass. The page already calls a hook, `useSettled`, for a text and for a number.
+**Write the hook in `use-settled.ts`**: a debounce hook. A herb garden page calls it for a text and a number, because now it asks a slow register with every letter you type. The other files are fixed.
 
 **Write the hook in `use-settled.ts`.** The other files are fixed.
 

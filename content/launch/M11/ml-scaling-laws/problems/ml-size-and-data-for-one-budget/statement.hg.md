@@ -1,21 +1,21 @@
-Ek language model train karne ke liye tumhare paas `C` flops hain. Tum zyada parameters `N` le sakte ho ya zyada tokens `D` padha sakte ho, par training ka kharch lagbhag itna hai:
+`C` training flops ko model size `N` aur data `D` par aise kharch karo ki loss sabse kam ho. Training lagbhag ye kharch leti hai
 
 $$C = 6 \cdot N \cdot D$$
 
-yaani ek badhega to doosra ghatega. Chhote runs se final loss ka ye niyam mila:
+yaani ek zyada lo to doosra kam. Final loss aise hai
 
 $$L(N, D) = E + \frac{A}{N^{\alpha}} + \frac{B}{D^{\beta}}$$
 
-$E$ wo floor hai jisse neeche koi model nahi jaata, $A$ aur $\alpha$ batate hain ki size kitni tezi se madad karta hai, $B$ aur $\beta$ batate hain ki data kitni tezi se.
+$E$ wo floor hai jise koi model nahi haraa sakta, $A$ aur $\alpha$ batate hain ki size kitni tezi se madad karta hai, $B$ aur $\beta$ ki data kitni tezi se.
 
-**`split_budget(E, A, alpha, B, beta, C, sizes)` likho.** Ye poora budget kharch karta hai aur paanch cheezein return karta hai:
+**`split_budget(E, A, alpha, B, beta, C, sizes)` likho.** Ye poora budget kharch karke paanch cheezein return karta hai:
 
-1. `best_n`: wo size $N$ jiska loss sabse kam hai,
-2. `best_d`: tab budget mein aane wale tokens $D$,
-3. `loss`: us jagah par loss $L$,
-4. `grow`: budget 10 guna ho jaaye to best size kitne guna badhta hai,
-5. `extra`: ek array. `sizes` ke har size $M$ ke liye, agar size $M$ train karein aur uske tokens **usi budget** se aayein, to loss sabse kam loss se kitna upar hai.
+1. `best_n`: sabse kam loss wala size $N$,
+2. `best_d`: tab budget jitne tokens $D$ kharidta hai,
+3. `loss`: us point par loss $L$,
+4. `grow`: budget 10 guna bada ho to best size kitne guna bada hota hai,
+5. `extra`: ek array. `sizes` ke har size $M$ ke liye, agar size $M$ train karein aur **wahi budget** uske tokens de, to loss sabse kam se kitna zyada hai.
 
-$N$ aur $D$ ko real numbers maano; round mat karo. Pehle formula haath se nikaalo: kisi search ki zaroorat nahi hai.
+$N$ aur $D$ ko real numbers maano; round mat karo. Pehle haath se formula nikaalo: search ki zarurat nahi.
 
 Function ke aas paas ka program cases padhta hai aur result print karta hai.

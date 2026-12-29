@@ -1,9 +1,9 @@
-Lab ka ek jeweller theek `n` beads ko band ring par pirokar ek **bracelet** banata hai. Ek bead me `0, 1, 2, ..., m` gram chaandi ho sakti hai. `i` gram chaandi wale beads ke `c_i` alag kinds hain, aur har kind ke beads bahut saare hain.
+**`n` beads wale alag bracelets gino jinme kul theek `w` gram silver ho, modulo `998244353`.**
 
-Bracelet ka koi pehla bead nahi hota. Use ghuma sakte hain, aur palat bhi sakte hain. Do bracelets same hain agar ghumane, palatne, ya dono se ek bilkul doosre jaisa dikhe, bead by bead.
+Ek bead me `0, 1, 2, ..., m` gram hote hain. `i` gram wale beads ke `c_i` kinds hain, aur har kind ke bahut beads.
 
-**`n` beads wale alag bracelets gino jinme kul theek `w` gram chaandi hai, modulo `998244353`.**
+Bracelet band ring hai jiska koi pehla bead nahi. Use ghuma aur palat sakte hain. Do bracelets same hain agar ghumane, palatne ya dono se bead by bead bilkul ek jaise dikhein.
 
-1 bead ya 2 beads ka bracelet bhi chalega. 2 beads me sirf dono kinds maayne rakhte hain, unka kram nahi.
+1 ya 2 beads ka bracelet bhi chalega. 2 beads me sirf dono kinds maayne rakhte hain, kram nahi.
 
-Function `countBracelets(n, w, kinds)` likho (Python aur C me: `count_bracelets`) jo ye ginti lautaye; `kinds[i]` hai `c_i`.
+`countBracelets(n, w, kinds)` likho (Python aur C me: `count_bracelets`) jo ye ginti lautaye; `kinds[i]` hai `c_i`.

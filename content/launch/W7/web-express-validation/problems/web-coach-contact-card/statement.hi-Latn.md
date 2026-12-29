@@ -1,4 +1,4 @@
-Coach apna contact card phone par bharte hain, aur phone apni taraf se space ya capital letter jod deta hai. Isse sahi card bhi mana ho jaate hain, aur jo coach koi box khaali chhode wo card bhej hi nahi paata. **`server.js` me `POST /coaches` theek karo.**
+**`server.js` me `POST /coaches` theek karo**, jo coach ka contact card save karta hai. Abhi sahi card bhi space ya capital letter ke chakkar me mana ho jaata hai, aur box khaali chhodne wala coach card bhej hi nahi sakta.
 
 Pehle saaf karo: `name`, `email`, `sport` aur `assistant` ke dono siron ke space hatao, aur `email` aur `sport` ko small letters me badlo. **Uske baad** check karo, aur saaf kiya hua hi save karo.
 
@@ -15,7 +15,7 @@ Pehle saaf karo: `name`, `email`, `sport` aur `assistant` ke dono siron ke space
 - **Galat card, ya body hi nahi:** `400` aur `{"error": "..."}`.
 - **Saaf kiye hue email ka card pehle se hai:** `409` aur `{"error": "..."}`.
 
-Mana kiya hua card save nahi hota. Error ke words aapke apne hain.
+Mana kiya hua card save nahi hota. Error ke words tumhare apne hain.
 
 Example:
 
@@ -29,4 +29,4 @@ aise save hota hai:
 {"name": "Savita More", "email": "savita.more@satara.example.in", "sport": "kho-kho", "assistant": null, "language": "hi"}
 ```
 
-`GET /coaches` ready hai. Server `process.env.PORT` par sunta hai. Aap `zod` use kar sakte hain.
+`GET /coaches` ready hai. Server `process.env.PORT` par sunta hai. Tum `zod` use kar sakte ho.

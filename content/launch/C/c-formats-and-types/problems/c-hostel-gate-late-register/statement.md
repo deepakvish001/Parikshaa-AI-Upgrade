@@ -1,6 +1,6 @@
-The guard at the hostel gate types the late register into a computer. Each entry is two whole numbers: a **room** and the **minutes** late. Nobody says how many entries there are, and sometimes a word slips in.
+**Write the function `const char *read_register(long long *entries, long long *total)`.** It reads entries of two whole numbers each, a **room** and the **minutes** late, until the input ends or a word gets in the way.
 
-**Write the function `const char *read_register(long long *entries, long long *total)`.** It reads entries from the input, puts the number of **complete** entries in `*entries` and the sum of their minutes in `*total`, and **returns why it stopped**:
+It puts the number of **complete** entries in `*entries` and the sum of their minutes in `*total`, and **returns why it stopped**:
 
 - `"end"`: the input finished after a complete entry;
 - `"junk"`: where a room number should be, there is a word;

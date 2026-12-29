@@ -1,9 +1,9 @@
-Ek goods train coach numbers ki list ke roop mein rakhi hai, engine wali side pehle. Yard master ek **block** par commands deta hai: positions `l` se `r` tak ke coaches (ginti 1 se).
+`shunt(train, kind, l, r)` likho, jo coach numbers ki list `train` (engine side pehle) mein positions `l` se `r` (1 se) ke block par kaam kare.
 
-- `F l r`: block nikalo aur aage jod do.
-- `B l r`: block nikalo aur peeche jod do.
+- `F l r`: block nikaal kar front par jodo.
+- `B l r`: block nikaal kar back par jodo.
 - `D l r`: block alag karo; wo train se chala jaata hai.
 
-Hataye gaye block ke andar coaches ka order wahi rehta hai.
+Hile block ke andar coaches ka order wahi. `train` ko hi badalna hai.
 
-**Method `shunt(train, kind, l, r)` likho.** Use `train` list ko hi badalna hai. Aas paas ka program likha hua hai: har command ke baad wo coaches ki ginti print karta hai, aur train khaali na ho to pehla aur aakhri coach bhi. Ant mein poori train print hoti hai.
+Program har command ke baad coaches ki ginti, khaali na ho to pehla aur aakhri coach, aur ant mein poori train print karta hai.

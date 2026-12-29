@@ -1,4 +1,4 @@
-Society ka password register chhe saal purana hai. Aaj ke computers uske hash bahut tez guess karte hain. Mazboot hash sirf password se banta hai, jo server ko sirf login par dikhta hai. **`login.js` me `login` ko poora karo, taaki sahi login kamzor hash ki jagah mazboot hash rakh de.** Jawab waise hi rehne do.
+**`login.js` me `login` poora karo taaki sahi login kamzor hash ki jagah mazboot hash rakh de.** Mazboot hash ke liye password chahiye, jo server ko sirf login par dikhta hai. Jawab waise hi rehne do.
 
 Record ka `hash` inme se ek text hai:
 

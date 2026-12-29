@@ -1,6 +1,6 @@
-Kochi me kisi ka bus pass khatam hone wala ho to use ek SMS jaata hai. **`server.js` me `POST /reminders` likho.** Server `process.env.PORT` par sunta hai; aap `express` use kar sakte hain. Diya hua hai: `sms-company.js` se `SMS_URL`, `pause.js` se `pause(ms)`.
+**`server.js` me `POST /reminders` likho**: ye SMS company se bus pass ka reminder bhijwata hai, aur company fail ho to safe tareeke se dobara try karta hai. `process.env.PORT` par sunta hai; `express` use kar sakte ho. Diye hue: `sms-company.js` ka `SMS_URL`, `pause.js` ka `pause(ms)`.
 
-Hame `{"to": "9847001101", "text": "Your pass ends on 31 Dec"}` milta hai, hamesha poora. Yahi JSON `POST {SMS_URL}/messages` par bhejo, saath me header `Idempotency-Key`: ek text jo aap is reminder ke liye banate ho. **Company har key par ek hi SMS bhejti hai.**
+Hame `{"to": "9847001101", "text": "Your pass ends on 31 Dec"}` milta hai, hamesha poora. Yahi JSON `POST {SMS_URL}/messages` par bhejo, header `Idempotency-Key` ke saath: is reminder ke liye tumhara banaya text. **Company har key par ek hi SMS bhejti hai.**
 
 | Company | Dobara? | Hamara jawab |
 |---|---|---|
@@ -9,6 +9,6 @@ Hame `{"to": "9847001101", "text": "Your pass ends on 31 Dec"}` milta hai, hames
 | `400`, galat number | nahi | `400` `{"error": "The SMS company refuses this", "tries": 1}` |
 | koi aur status | nahi | wahi `502`, sahi `tries` ke saath |
 
-- **Zyada se zyada teen koshish.** Doosri koshish se pehle `await pause(200)`, teesri se pehle `await pause(400)`. Pichle jawab me header `Retry-After` (poore seconds) ho to uske badle utni der pause karo, par `5000` ms se zyada kabhi nahi. Aakhri koshish ke baad koi pause nahi.
-- Line SMS nikal jaane ke **baad** bhi toot sakti hai. Tab bhi ek reminder ka ek hi SMS jaaye.
-- Hamare paas aayi do requests do reminders hain, shabd same hon tab bhi.
+- **Max teen try.** Doosre se pehle `await pause(200)`, teesre se pehle `await pause(400)`. Pichle jawab me `Retry-After` header (poore seconds) ho to utni der pause karo, max `5000` ms. Aakhri try ke baad pause nahi.
+- Line SMS nikalne ke **baad** bhi toot sakti hai: ek reminder, ek SMS.
+- Do requests do reminders hain, words same hon tab bhi.

@@ -1,4 +1,4 @@
-Panchganga milk cooperative ke tankers collection centres ka chakkar lagate hain aur doodh cans me uthate hain. Har trip collection `trips` me ek document hai, aur uske saare cans ek list me hain:
+**`reports.js` me `trips()` aur `centres()` poore karo**, jo har milk tanker trip aur har centre ka hisaab dete hain. Har trip `trips` collection me ek document hai, saari cans ek list me:
 
 ```json
 { "_id": "T-101", "tanker": "MH-09-1204", "cans": [{ "centre": "Kagal", "litres": 40 }, { "centre": "Murgud", "litres": 35.5 }] }
@@ -6,7 +6,7 @@ Panchganga milk cooperative ke tankers collection centres ka chakkar lagate hain
 
 Kuch tankers khaali laute: raasta band tha, ya doodh nahi tha. Tab list `[]` hai, aur kuch purane documents me `cans` field hai hi nahi.
 
-**`reports.js` me `trips()` aur `centres()` poore karo.** Dono ek-ek pipeline dete hain. `server.js` use `trips` par chalata hai aur jo nikle wahi bhej deta hai; us file ko aap badal nahi sakte.
+Dono ek-ek pipeline dete hain. `server.js` use `trips` par chalata hai aur jo nikle wahi bhej deta hai; us file ko tum badal nahi sakte.
 
 **`GET /reports/trips`** ka jawab `200` aur **har** trip ka ek object hai, khaali trips ka bhi, trip number ke order me (`_id`, text ki tarah). `cans` matlab usme kitne cans the, `litres` unka jod. Khaali trip me `0` aur `0`.
 

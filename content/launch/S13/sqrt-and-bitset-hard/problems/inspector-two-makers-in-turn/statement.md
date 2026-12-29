@@ -1,13 +1,11 @@
-On a straight road stand `n` traffic signals, numbered `1` to `n` from left to right. Signal `i` was made by company `m_i`.
+**For each of `q` rides `l r a b`, find how many signals are checked.** `n` signals stand on a road, `1` to `n`; signal `i` was made by company `m_i`.
 
-An inspector rides from signal `l` to signal `r`, both included, and never turns back. She has two different companies in mind, `a` and `b`, and checks their signals **in turn**:
+An inspector rides from `l` to `r`, both included, never turning back, with two different companies `a` and `b`:
 
-- first she checks the first signal of company `a` that she meets;
-- then the next signal of company `b` after it;
-- then the next signal of company `a` after that, and so on, until she passes signal `r`.
+- check the first signal of company `a` met;
+- then the next one of company `b` after it;
+- then the next of company `a`, and so on until past `r`.
 
-She rides past every other signal without a check.
+Other signals are not checked.
 
-**For each of `q` rides, given as `l r a b`, find how many signals she checks.**
-
-Write the function `signalsChecked(n, maker, rides)` (in Python and C: `signals_checked`) that returns the answers in the order of the rides.
+Write `signalsChecked(n, maker, rides)` (in Python and C: `signals_checked`) that returns the answers in order.

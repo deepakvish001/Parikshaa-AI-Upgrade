@@ -1,8 +1,10 @@
-The panchayat of a village keeps a register of surnames. It starts empty. `q` things happen one after another:
+For each question, say whether the letters `s` are a surname, only the start of one, or neither.
+
+The register starts empty. There are `q` events:
 
 - `add s`: the surname `s` is written into the register. It may already be there.
-- `ask s`: someone reads out the letters `s`.
+- `ask s`: say what `s` is at that moment.
 
-**For each `ask`, say what `s` is at that moment.** Print `FULL` if `s` itself is a surname in the register. If it is not, print `START` if some surname in the register begins with `s`. Otherwise print `NONE`.
+**For each `ask`, print `FULL` if `s` itself is a surname in the register. If not, print `START` if some surname begins with `s`. Otherwise print `NONE`.**
 
 Write the function `answerRegister(kinds, words)` (in Python and C: `answer_register`) that returns the answers for the `ask` lines.

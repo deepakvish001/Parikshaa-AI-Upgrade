@@ -1,8 +1,4 @@
-At Gyan Jyoti School, one student leads the morning prayer in the assembly every week. The class monitor keeps a list of student ID numbers: the first ID on the list leads this week.
-
-When the week ends, the student who led goes to the **end** of the list, and everybody else moves **one place forward**. So the list `101 205 150` becomes `205 150 101`.
-
-**Print the list for next week.**
+You get a list of student IDs. Move the first ID to the **end** of the list, so that everybody else moves **one place forward**. So the list `101 205 150` becomes `205 150 101`. **Print the new list.**
 
 Write the function `rotateLeftOnce(a)`. It must **change the list `a` itself**, in place, and return nothing:
 

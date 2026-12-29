@@ -1,4 +1,4 @@
-Every morning the driver of the school bus wants one thing from the office: who gets on at the next stop? The students are in a MongoDB collection, and the page for the driver is ready. Only the search is missing: it gives everybody.
+**In `students.js`, finish `studentsAt(students, stop)`**, so that a school bus driver sees who gets on at a stop. Today the search gives everybody.
 
 Each student is one document, and the address is an **object inside it**:
 
@@ -7,7 +7,7 @@ Each student is one document, and the address is an **object inside it**:
  "home": {"village": "Rampur", "stop": "Peepal Chowk", "km": 4}}
 ```
 
-**In `students.js`, finish `studentsAt(students, stop)`.** `students` is the collection. Return a promise of the list of documents whose `home` has exactly this `stop`.
+`students` is the collection. Return a promise of the list of documents whose `home` has exactly this `stop`.
 
 `server.js` calls it and cannot be changed:
 

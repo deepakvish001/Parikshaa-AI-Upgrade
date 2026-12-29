@@ -1,4 +1,4 @@
-The library has a new online catalogue, but the old addresses are everywhere: printed on the books' cards, painted on the wall. **Finish `server.js`** so that each old address sends the visitor on to the new one.
+**Finish `server.js`** so that each old address of a library's online catalogue sends the visitor on to the new one.
 
 | Old address | Status | Header `Location` |
 |---|---|---|

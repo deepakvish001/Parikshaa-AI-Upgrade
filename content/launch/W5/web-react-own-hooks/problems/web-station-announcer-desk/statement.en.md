@@ -1,4 +1,4 @@
-A small station has one loudspeaker, so its announcements wait in a queue. Now the hook `useQueue` does nothing. **Write `useQueue` in `use-queue.ts`.** The other files are fixed.
+**Write `useQueue` in `use-queue.ts`**: a queue of announcements for one loudspeaker. Now the hook does nothing. The other files are fixed.
 
 `const { playing, waiting, add, playNext, clear } = useQueue()`
 

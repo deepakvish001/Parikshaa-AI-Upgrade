@@ -1,6 +1,4 @@
-A station keeps buses, carts and trolleys. Each one gets only the add-ons it needs, in any order. The program has the class `Vehicle`, with `name`, `describe()` (returns the name) and `reset()` (does nothing).
-
-**Write three mixins `Fuelled`, `Ticketed` and `Delayed`.** Each takes a base class and returns a new class that extends it.
+**Write three mixins `Fuelled`, `Ticketed` and `Delayed`.** Each takes a base class and returns a new class that extends it. Vehicles get only the ones they need, in any order. The program has the class `Vehicle`, with `name`, `describe()` (returns the name) and `reset()` (does nothing).
 
 - `Fuelled`: `fuel(x)` adds `x` litres, never above 100, and returns the litres now.
 - `Ticketed`: `sell(k)` sells `k` seats if the total stays at most 40 and returns `true`; otherwise it sells none and returns `false`.

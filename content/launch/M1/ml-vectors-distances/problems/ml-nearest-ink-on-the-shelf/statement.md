@@ -1,11 +1,15 @@
-A photo printing shop has a shelf of ready inks. A scanner measures every ink, and every dot of a photo, with the same `d` channels, each a whole number from 0 to 255. Each dot is printed with the ink whose numbers are closest to its own.
+For every dot, find the closest ink by straight-line distance.
 
-The distance between a dot $q$ and an ink $x$ is the straight one, where $j$ runs over the channels:
+Inks and photo dots are measured in the same `d` channels, whole numbers from 0 to 255. For a dot $q$ and an ink $x$, with $j$ over the channels:
 
 $$\text{dist}(q, x) = \sqrt{\sum_{j} (q_j - x_j)^2}$$
 
-**Write `closest_ink(inks, dots)`.** `inks` has shape `(k, d)` and `dots` has shape `(q, d)`. Both are arrays of type `uint8`, as scanners give them. Return two 1-D arrays of length `q`: for every dot the row number of its closest ink (counted from 0) and the distance to it. If several inks are equally close, take the **smallest** row number. Do not change the inputs.
+**Write `closest_ink(inks, dots)`.** `inks` has shape `(k, d)` and `dots` `(q, d)`, both of type `uint8`.
 
-The program around your function reads the cases and prints the results. If you changed an input, it also prints the line `the inputs were changed`, and the answer is wrong.
+**Return two 1-D arrays of length `q`:** the row number of each dot's closest ink (from 0) and the distance to it. If several inks are equally close, take the **smallest** row number.
 
-A loop over every dot, every ink and every channel in plain Python is too slow for the large tests. An array of all differences as floats, `q` by `k` by `d`, can need more than 1 GB, and the judge gives 512 MB.
+- Do not change the inputs; otherwise the program prints `the inputs were changed` and the answer is wrong.
+- A plain Python loop over every dot, ink and channel is too slow.
+- A float array of all differences, `q` by `k` by `d`, can need more than 1 GB; the judge gives 512 MB.
+
+The surrounding program reads the cases and prints the results.

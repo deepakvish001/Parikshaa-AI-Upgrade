@@ -1,6 +1,6 @@
-Station ke cloakroom me ek line me `n` lockers hain. Locker `i` par code `a[i]` dikhta hai, jo ek non-negative integer hai.
+Ek line me `n` lockers hain, aur locker `i` par code `a[i]` dikhta hai, jo ek non-negative integer hai.
 
-Attendant ke paas pehle aur aakhri locker ko chhod kar har locker ke neeche ek button hai. Locker `i` (`2 ≤ i ≤ n − 1`) ka button dabane se uske do padosi badalte hain:
+Pehle aur aakhri locker ko chhod kar har locker ke neeche ek button hai. Locker `i` (`2 ≤ i ≤ n − 1`) ka button dabane se uske do padosi badalte hain:
 
 - `a[i−1]` ban jaata hai `a[i−1] XOR a[i]`;
 - `a[i+1]` ban jaata hai `a[i+1] XOR a[i]`.

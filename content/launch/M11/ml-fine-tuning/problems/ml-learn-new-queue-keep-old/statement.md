@@ -1,4 +1,4 @@
-A help desk has a small linear model that guesses how many minutes a ticket takes. It was trained on the refund queue. Now it must learn the delivery queue, and if it is trained only on the new tickets, it forgets the old ones.
+Train a linear model on a new queue of tickets without forgetting the old one. The model guesses how many minutes a ticket takes.
 
 `w0` holds the `d` old weights. `X_old` has shape `(m, d)` and `X_new` has shape `(n, d)`: one ticket in each row. `y_old` and `y_new` are the true minutes. For weights $w$ the loss on a queue of $n$ tickets is
 
@@ -8,7 +8,7 @@ Call it $L_{\text{new}}$ on the new tickets and $L_{\text{old}}$ on the old ones
 
 $$F_j = \frac{1}{m} \sum_{i=1}^{m} X_{\text{old}}[i, j]^2$$
 
-For a strength $\lambda$, the new weights $w_\lambda$ are the ones that make this smallest:
+For a strength $\lambda$, the new weights $w_\lambda$ make this smallest:
 
 $$J(w) = L_{\text{new}}(w) + \frac{\lambda}{2} \sum_{j=1}^{d} F_j \, (w_j - w0_j)^2$$
 

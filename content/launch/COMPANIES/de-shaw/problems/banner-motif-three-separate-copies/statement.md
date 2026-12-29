@@ -1,6 +1,6 @@
-A tailor has a long festival banner. It is a row of letters, the string `s`, one letter for each patch.
+Given a string `s` (the banner, one letter for each patch), find the longest block that appears **three times with no patch shared** between the copies.
 
-He wants to name one block of patches the **motif** of the banner. A motif of length `L` must appear **three times, with no patch shared** between the three copies:
+For a length `L`:
 
 - the first copy is the first `L` patches,
 - the last copy is the last `L` patches,

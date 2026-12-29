@@ -1,13 +1,10 @@
-> **Harish Dubey, dulhan ke pita, booking 104 se**
->
+**Theek karo: ek payment do baar kat-ta hai.** Bahut phones par khule page ka bheja waisa hi rahega. Customer (booking 104):
+
 > Friday shaam ko maine train se ₹25,000 diye. Page par kuch hila nahi, to maine **Pay advance** ek baar aur dabaya. Mere bank ne ₹25,000 do baar kaat liye.
 >
 > Sunday ko maine ₹40,000 diye aur ek hi baar dabaya! Page ne kaha "The connection is slow, trying again…", aur phir se do baar kat gaye. Aapka office kehta hai ki usi waqt server restart ho raha tha.
 >
 > Mere saale ke page ne bhi Monday ko phir try kiya tha, aur unse ek hi baar liya gaya.
-
-**Pata lagao kyun, aur theek karo.** Page bahut saare phones par khula hai: jo wo bhejta hai wo waisa hi rahega.
-
 | Request | Jawab |
 |---|---|
 | `POST /api/payments`, header `Idempotency-Key: dubey-friday`, body `{"booking": 104, "rupees": 25000}` | `201` aur `{"id": "…", "booking": 104, "rupees": 25000, "receipt": "AB-…"}` |

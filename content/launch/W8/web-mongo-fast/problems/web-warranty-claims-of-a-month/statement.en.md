@@ -1,4 +1,4 @@
-For repairs under warranty the maker pays the shop. Each month the shop sends every brand a file of its claims. The file is right, but for it the program reads every claim that this brand ever had and holds the whole month in memory. **Rewrite `claims.js`.** The other files are ready.
+**Rewrite `claims.js`**, which writes a shop's file of warranty claims of one brand for one month. Today it reads every claim the brand ever had and holds the month in memory. The other files are ready.
 
 `GET /claims.csv?brand=Vivo&month=2026-02` calls `writeClaims(brand, month, out)`:
 

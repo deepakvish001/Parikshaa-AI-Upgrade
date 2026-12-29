@@ -1,6 +1,4 @@
-Ek loco yard mein `k` power points hain. Electric loco ko apna test chalane ke liye `need` points **ek saath** chahiye. Har loco apna alag thread hai.
-
-**Class `PowerYard` likho.**
+**Class `PowerYard` likho**: `k` power points hain, aur loco thread ko apna test chalane ke liye `need` points **ek saath** chahiye.
 
 - `PowerYard(int k)`
 - `void use(int need, Runnable test) throws InterruptedException`: tab tak ruko jab tak loco `need` points le sake, unhe pakde hue `test.run()` ek baar chalao, phir saare wapas do.

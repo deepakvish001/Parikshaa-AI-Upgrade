@@ -1,4 +1,4 @@
-Ek chhote station par ek hi loudspeaker hai, isliye announcements queue me rukte hain. Abhi hook `useQueue` kuch nahi karta. **`useQueue` ko `use-queue.ts` me likho.** Baaki files fixed hain.
+**`useQueue` ko `use-queue.ts` me likho**: ek loudspeaker ke announcements ki queue. Abhi hook kuch nahi karta. Baaki files fixed hain.
 
 `const { playing, waiting, add, playNext, clear } = useQueue()`
 

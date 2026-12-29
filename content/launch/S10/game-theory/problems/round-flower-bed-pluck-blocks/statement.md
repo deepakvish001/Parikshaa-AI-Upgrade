@@ -1,7 +1,9 @@
-A round flower bed has `n` pots in a circle: pot `n - 1` is next to pot `0`. Some pots still have a flower (`.`) and some are already empty (`#`).
+Count the winning moves in a block taking game on a circle of pots.
 
-Two friends take turns. On a turn a player picks a length `s` from the list of allowed lengths, and plucks the flowers of `s` **neighbouring pots that all still have flowers**. Those pots become empty. The player who cannot move loses.
+- `n` pots are in a circle: pot `n - 1` is next to pot `0`. Each has a flower (`.`) or is empty (`#`).
+- Two players take turns. A turn picks a length `s` from the allowed list and plucks `s` **neighbouring pots that all still have flowers**. They become empty.
+- The player who cannot move loses.
 
-A move is described by its first pot (going clockwise) and its length. **Count the moves that the first player can make now and be sure of winning.**
+A move is its first pot (going clockwise) and its length. **Count the moves the first player can make now and be sure of winning.**
 
 Write the function `countWinningMoves(ring, sizes)` (in Python and C: `count_winning_moves`).

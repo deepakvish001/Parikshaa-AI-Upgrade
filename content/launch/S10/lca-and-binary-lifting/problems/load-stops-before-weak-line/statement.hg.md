@@ -1,7 +1,9 @@
-Ek sheher ke grid me `n` poles ek tree bana kar jude hain. Pole `1` substation par hai. Baaki har pole `i` se pole `parent[i]` tak ek line hai, jo zyada se zyada `rating[i]` units utha sakti hai.
+Har request ke liye wo pole nikaalo jahan `u` se `v` ki taraf bheja load ruk jaata hai.
 
-Board `w` units ka load pole `u` se pole `v` ki taraf bhejta hai, unke beech ke ekmatr route se. Load ek ke baad ek line paar karta hai. Wo **us pehli line se pehle ruk jaata hai jiski rating** `w` **se kam ho**. Jis line ki rating `w` ke barabar hai wo load utha leti hai.
+`n` poles ek tree me jude hain. Pole `1` substation par hai. Har doosre pole `i` ki ek line pole `parent[i]` tak hai, jo zyada se zyada `rating[i]` units le sakti hai.
 
-**Har request ke liye wo pole batao jahan load rukta hai.** Agar wo saari lines paar kar le, to wo `v` hai. Requests ek doosre se alag hain.
+`w` units ka load ekmatr raaste par ek-ek line paar karta hai. Wo **`w` se kam rating wali pehli line se pehle ruk jaata hai**. `w` ke barabar rating wali line use le jaati hai.
 
-Function `stopPole(n, parent, rating, requests)` likho (Python aur C me: `stop_pole`) jo har request ke liye ek pole lautaye.
+**Rukne wala pole lautao.** Saari lines paar kar le to wo `v` hai. Requests alag-alag hain.
+
+Function `stopPole(n, parent, rating, requests)` likho (Python aur C me: `stop_pole`) jo har request ka ek pole lautaye.

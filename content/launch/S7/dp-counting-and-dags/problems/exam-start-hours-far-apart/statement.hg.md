@@ -1,7 +1,10 @@
-Ek college `n` exam papers ke start hour tay kar raha hai, roz ek paper, aur papers ka order tay hai. Hours `1` se `h` tak number kiye gaye hain. Paper `i` ko `lo[i]` se `hi[i]` tak ke kisi hour par shuru hona hai.
+`n` papers ke start hour chunne ke sahi tareeke gino, modulo `1000000007`.
 
-Students ko baar-baar ek jaisa time pasand nahi. Isliye do padosi papers ke start hours me **kam se kam `g`** ka farak hona chahiye. Agla paper pichhle wale se pehle ya baad ke hour par ho sakta hai.
+- Hours `1` se `h` hain. Papers ka order tay hai, roz ek.
+- Paper `i` `lo[i]` se `hi[i]` ke beech kisi hour par shuru hota hai.
+- Padosi papers ke start hours me **kam se kam `g`** farak, pehle ya baad.
+- Timetable saare `n` start hours ki list hai.
 
-**Sahi timetables gino, modulo `1000000007`.** Timetable saare `n` start hours ki list hai.
+**Sahi timetables ki ginti modulo `1000000007` lautao.**
 
 Function `countTimetables(h, g, lo, hi)` likho (Python aur C me: `count_timetables`) jo ye ginti lautaye.

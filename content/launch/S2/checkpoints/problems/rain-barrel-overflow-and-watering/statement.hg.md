@@ -1,8 +1,8 @@
-Kabir apni chhat ke pipe ke neeche ek khaali drum rakhta hai jisme `cap` litre aata hai. `n` dino tak har din do kaam is kram me hote hain:
+**`n` din me kul kitne litre bahar gire aur aakhir me kitne bache, print karo.**
 
-1. Barish drum me `r[i]` litre daalti hai. Jo paani nahi samata wo **bahar gir jaata hai**.
-2. Shaam ko Kabir paudhon ke liye `use` litre nikaalta hai. Drum me kam ho to sab nikaal leta hai.
+Khaali drum me `cap` litre aata hai. Har din is order me:
 
-**Kul kitne litre bahar gire, aur aakhri din ke baad kitne litre bache, dono print karo.**
+1. Barish `r[i]` litre daalti hai. Jo nahi samata wo **bahar gir jaata hai**.
+2. Shaam ko paudhon ke liye `use` litre nikaale jaate hain. Kam ho to sab nikaal lete hain.
 
-Function `rainBarrel(cap, use, r)` likho (Python aur C me: `rain_barrel`) jo ye do numbers lautaye.
+`rainBarrel(cap, use, r)` likho (Python aur C me: `rain_barrel`) jo ye do numbers return kare.

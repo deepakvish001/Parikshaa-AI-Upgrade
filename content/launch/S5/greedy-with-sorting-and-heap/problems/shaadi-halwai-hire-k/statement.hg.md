@@ -1,11 +1,11 @@
-Mishra ji Varanasi ke sabse mashhoor caterer hain, aur is sardi unhe ek badi shaadi ka khana banana hai. Mithai ke liye unhe **theek `k` halwai** chahiye. Aas-paas ke shehron se `n` halwai khaali hain, aur har ek ne message bheja hai: halwai `i` **din `a[i]` par Varanasi pahunch** sakta hai (din aaj se gine jaate hain), aur shaadi ke liye uski **fees** `c[i]` rupaye hai.
+Theek `k` halwai aise rakho ki tent ka kiraya plus fees sabse kam ho.
 
-Mithai ek bade kitchen tent me saath me banti hai, isliye khana tabhi shuru ho sakta hai jab **har rakha gaya halwai pahunch chuka ho**. Mishra ji ne tent pehle hi laga diya hai, aur khana shuru hone se pehle wo jitne din khada rehta hai, har din ke `R` rupaye lagte hain. To agar aakhri rakha gaya halwai din `D` par pahunchta hai, to tent `R · D` rupaye ka padta hai.
-
-Ek team ki kul keemat hai
+`n` halwai hain. Halwai `i` din `a[i]` (aaj se) par aa sakta hai aur `c[i]` rupaye leta hai. Cooking tabhi shuru hoti hai jab **har rakha gaya halwai aa jaaye**, aur tab tak tent ke `R` rupaye per din lagte hain: aakhri rakha halwai din `D` par aaye to `R · D` rupaye. To team ka total kharch hai
 
 `R · (the latest arrival day in the team) + (the sum of the fees of the team)`.
 
-**Har shaadi ke liye theek `k` halwaiyon ki team ki sabse kam kul keemat print karo.**
+Ek hi din aane wale halwai sab us din maujood hote hain.
 
-Ek hi din pahunchne wale halwai us din sab maujood hote hain. `t` shaadiyan (test cases) hain. Function `leastCost(arrive, fee, k, rent)` likho (Python aur C me: `least_cost`) jo ek shaadi ke liye ye keemat lautaye. Ek shaadi me `10^5` tak halwai ho sakte hain, isliye har team aazmana bahut dheema hai.
+`t` shaadiyan hain. **Har ek ke liye theek `k` ki team ka sabse kam total kharch print karo.**
+
+`leastCost(arrive, fee, k, rent)` likho (Python aur C me: `least_cost`). Ek shaadi me `10^5` tak halwai hain, to har team try karna bahut dheema.

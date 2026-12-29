@@ -1,4 +1,4 @@
-Below is a method section written for this problem. **Build the optimiser from it, and the number that says how fast it converges.**
+**Build the optimiser** in the method below, and the number that says how fast it converges.
 
 ### Setup
 

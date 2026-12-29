@@ -1,10 +1,12 @@
-Ek town me ek road par `n` transformers hain, aur transformer `i` par `a[i]` load hai. Naye spare transformer ka load `0` se shuru hota hai.
+Har van trip me `l` se `r` ke `k` tak overloaded transformers badlo, aur unka hisaab do.
 
-Tumhe `q` events kram se milte hain:
+Sadak par `n` transformers hain, transformer `i` ka load `a[i]` hai.
+
+`q` events hain, kram se:
 
 - `1 i y`: transformer `i` ka load `y` ho jaata hai.
-- `2 l r x k`: ek van `k` spares lekar transformer `l` se `r` tak jaati hai. Jab bhi wo aisa transformer paati hai jiska load `x` se **strictly zyada** hai aur uske paas spare bacha hai, wo use badal deti hai, aur us jagah ka load `0` ho jaata hai.
+- `2 l r x k`: `k` spares wali van transformer `l` se `r` tak chalti hai. Har us transformer par jiska load **strictly `x` se zyada** ho, jab tak spare bache, wo use badalti hai, aur wahan load `0` ho jaata hai.
 
-Badlaav aage ke saare events ke liye rehte hain. **Har trip ke liye print karo ki kitne transformers badle gaye aur badalne se pehle un par kul kitna load tha.**
+Badlaav aage ke events me bane rehte hain. **Har trip ke liye badle gaye transformers ki ginti aur badalne se pehle unka total load print karo.**
 
-Function `vanVisits(load, events)` likho (Python aur C me: `van_visits`) jo har trip ke liye ek pair (count, total) lautaye.
+Function `vanVisits(load, events)` likho (Python aur C me: `van_visits`) jo har trip ka ek pair (count, total) lautaye.

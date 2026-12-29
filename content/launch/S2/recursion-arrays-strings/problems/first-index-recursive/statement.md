@@ -1,6 +1,4 @@
-At the school canteen, the tiffin boxes stand in one row on the counter, and each box has a roll number written on it. The row has `n` boxes, numbered from index `0` on the left. Some roll numbers appear more than once (brothers and sisters share a number in this school).
-
-Students come one by one, and each asks for a roll number `x`. **For each `x`, print the index of the first box from the left with the number `x`.** If no box has `x`, print `-1`.
+You get an array of `n` roll numbers, with index `0` on the left, and some numbers repeat. Then you get several queries. **For each `x`, print the index of the first box from the left with the number `x`.** If no box has `x`, print `-1`.
 
 Write one recursive function and no loop for the search:
 

@@ -1,4 +1,4 @@
-A scorer gets scores as text and turns them into objects.
+Write a score class that can build objects from text.
 
 **Write the class `Score`.**
 

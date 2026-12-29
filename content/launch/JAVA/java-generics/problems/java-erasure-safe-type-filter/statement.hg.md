@@ -1,11 +1,9 @@
-Gaon ki library mein mila-jula dher aata hai: books, comics, kaagaz ke notes aur token numbers. Har shelf sirf apni qism rakhti hai. `Comic` bhi ek `Book` hai.
+Class `Shelf<T>` likho, jo sirf apni kisam ke items rakhe. Run time par Java `T` bhool jaata hai, isliye shelf ko items ki class di jaati hai.
 
-**Class `Shelf<T>` likho.** Run time par Java bhool jaata hai ki `T` kya tha, isliye shelf ko uske items ki class di jaati hai.
+- `Shelf(Class<T> type)`: khaali shelf.
+- `boolean offer(Object item)`: `item` `type` ho (subclass bhi) to rakho aur `true` do. `null` aur baaki refuse.
+- `int size()`: rakhe items.
+- `T get(int i)`: item number `i`, 0 se, aane ke order mein.
+- `T[] toArray()`: **nayi** array jiska asli type `type[]` ho, saare items order mein. Use badalne se shelf na badle.
 
-- `Shelf(Class<T> type)` khaali shelf banata hai.
-- `boolean offer(Object item)` agar `item` ek `type` hai (subclass bhi chalega) to use rakhta hai aur `true` return karta hai. `null` aur baaki cheezein mana hoti hain.
-- `int size()` rakhe hue items ki ginti hai.
-- `T get(int i)` item number `i` hai, 0 se ginti, aane ke order mein.
-- `T[] toArray()` ek **naya** array return karta hai jiska asli type `type[]` ho, saare rakhe hue items order mein. Use badalne se shelf nahi badalni chahiye.
-
-Class ke aas paas ka program likha hua hai. Usmein chaar shelves hain: `Book` ke liye `B`, `Comic` ke liye `C`, `String` (notes) ke liye `W` aur `Integer` (tokens) ke liye `I`.
+Program mein chaar shelves hain: `Book` ke liye `B`, `Comic` ke liye `C` (`Comic` bhi `Book` hai), `String` ke liye `W` aur `Integer` ke liye `I`.

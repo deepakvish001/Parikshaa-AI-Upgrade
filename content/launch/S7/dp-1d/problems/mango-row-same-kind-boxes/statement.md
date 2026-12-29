@@ -1,7 +1,10 @@
-Irfan has a row of mangoes on his stall. The row is a string `s`, where each letter tells the kind of one mango: `K` (Kesar), `D` (Dasheri) or `L` (Langra).
+Count the ways to cut a row of mangoes into boxes, modulo `1000000007`.
 
-He cuts the row into boxes **without changing the order**. Every box takes mangoes that stand next to each other, holds **exactly 2 or exactly 3** of them, and all mangoes in one box must be of **the same kind**. No mango may be left out.
+- The row is a string `s`. Each letter is a kind: `K` (Kesar), `D` (Dasheri) or `L` (Langra).
+- Boxes are cut **without changing the order**. Each holds **exactly 2 or exactly 3** neighbouring mangoes.
+- All mangoes in a box are of **the same kind**. None may be left out.
+- Two ways are different if some box starts or ends at a different place.
 
-**Count the different ways to box the whole row.** Two ways are different if some box starts or ends at a different place. Give the count modulo `1000000007`.
+**Return the number of ways modulo `1000000007`.**
 
 Write the function `countPackings(s)` (in Python and C: `count_packings`) that returns this count.

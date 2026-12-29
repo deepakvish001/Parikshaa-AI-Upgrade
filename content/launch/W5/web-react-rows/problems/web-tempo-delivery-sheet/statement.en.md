@@ -1,4 +1,4 @@
-A tempo driver drops boxes at shops, collects money and types remarks on his sheet. **Finish the component `DeliverySheet` in `delivery-sheet.jsx`.** The other files are fixed. You get the list `stops`. Each stop has a `shop` and its `parcels`, and `price` is for one box.
+**Finish the component `DeliverySheet` in `delivery-sheet.jsx`**: a tempo driver's sheet of shops, boxes, money and typed remarks. The other files are fixed. You get the list `stops`. Each stop has a `shop` and its `parcels`, and `price` is for one box.
 
 In the body (`tbody`) **each stop is two rows**, one under the other:
 

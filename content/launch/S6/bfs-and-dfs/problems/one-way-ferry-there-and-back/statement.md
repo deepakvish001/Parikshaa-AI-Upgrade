@@ -1,7 +1,7 @@
-Raghu the fisherman lives on island `1`. He sells his catch on island `t` and then comes back home. There are `n` islands and `m` ferries. **Each ferry runs in one direction only**: ferry `i` goes from island `u[i]` to island `v[i]`, never the other way. Every ferry trip is one ride.
+**Find the fewest total rides to go from island 1 to island t and then from island t back to island 1.** If either part is impossible, the answer is `-1`.
 
-The way back may use different ferries and pass different islands.
+- There are `n` islands and `m` ferries.
+- **Each ferry runs one way only**: ferry `i` goes from island `u[i]` to island `v[i]`. Every ferry trip is one ride.
+- The way back may use different ferries and islands.
 
-**Find the fewest total rides for going from island 1 to island t and then from island t back to island 1.** If either part is impossible, the answer is `-1`.
-
-Write the function `roundTrip(n, u, v, t)` (in Python and C: `round_trip`).
+Write `roundTrip(n, u, v, t)` (in Python and C: `round_trip`).

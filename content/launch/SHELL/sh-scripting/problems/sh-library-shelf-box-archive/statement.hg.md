@@ -1,6 +1,6 @@
-Ek library shelves par har member ki ek chhoti record file rakhti hai, aur purane records compressed boxes mein pack karti hai. Program `mktemp -d` se temporary folder banakar usme chala jaata hai. Record file `shelves/SHELF/NAME.txt` hai; box file `boxes/BOX.tar.gz` hai.
+**Paanchon functions likho** jo member records shelves par rakhein aur compressed boxes mein pack karein.
 
-**Paanchon functions likho.**
+Program `mktemp -d` se temporary folder banakar usme chala jaata hai. Record file `shelves/SHELF/NAME.txt` hai; box file `boxes/BOX.tar.gz` hai.
 
 - `do_put SHELF NAME TEXT`: record likho, purana ho to badal do. Kuch print nahi.
 - `do_pack SHELF BOX`: shelf ke saare records box mein daalo aur shelf se hata do. Usi naam ka purana box badal jaata hai. `pack BOX: K` print karo, records ki ginti. Shelf par koi record na ho to `pack BOX: nothing` print karo aur purana box waisa hi chhodo.

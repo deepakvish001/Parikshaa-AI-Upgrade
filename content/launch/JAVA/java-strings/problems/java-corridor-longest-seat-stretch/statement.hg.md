@@ -1,5 +1,10 @@
-School assembly mein har lambi bench ek String ki tarah likhi jaati hai, har seat ke liye ek character. Letter wahan baithe student ka house hai, aur `-` khaali seat hai.
+String ki tarah likhi bench mein ek hi letter ka sabse lamba stretch dhoondho.
 
-**`static String longestStretch(String seats)` likho.** Stretch matlab paas paas ki seats jin par **ek hi letter** ho. Sabse lambi stretch khud return karo, `seats` ke hisse ki tarah (jaise `BBB`). Do stretches barabar lambi hon to baayin wali return karo. Khaali seats kabhi stretch nahi banati, aur chalti stretch ko todti hain. Poori bench khaali ho to `none` return karo. Chhota aur bada letter alag houses hain.
+**`static String longestStretch(String seats)` likho.** `seats` ka har character ek seat hai: letter wahan baithe student ka house hai, aur `-` khaali seat hai.
+
+- Stretch matlab paas paas ki seats jin par **ek hi letter** ho. Chhota aur bada letter alag houses hain.
+- Khaali seats kabhi stretch nahi banati, aur chalti stretch ko todti hain.
+- Sabse lambi stretch khud return karo, `seats` ke hisse ki tarah (jaise `BBB`). Do stretches barabar lambi hon to baayin wali return karo.
+- Poori bench khaali ho to `none` return karo.
 
 Program kai benches padhta hai aur har ek ke liye tumhara answer print karta hai.

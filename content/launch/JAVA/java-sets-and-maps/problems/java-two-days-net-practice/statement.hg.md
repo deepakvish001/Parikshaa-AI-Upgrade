@@ -1,9 +1,7 @@
-Ek cricket coach ke paas net practice ke do dinon, Monday aur Tuesday, ki attendance hai, dono player names ke sets.
+Class `Attendance` likho, net practice ke do dino par teen `static` methods. Har ek do `Set<String>` leta hai aur naya set lautata hai:
 
-**Class `Attendance` likho**, teen `static` methods ke saath. Har ek do `Set<String>` leta hai aur ek naya set return karta hai:
+- `both(a, b)`: `a` aur `b` dono ke players.
+- `onlyFirst(a, b)`: `a` mein par `b` mein nahi.
+- `onlyOnce(a, b)`: theek ek mein maujood.
 
-- `both(a, b)`: jo players `a` mein hain aur `b` mein bhi.
-- `onlyFirst(a, b)`: jo players `a` mein hain par `b` mein nahi.
-- `onlyOnce(a, b)`: jo players dono mein se theek ek mein hain.
-
-**Jo do sets tumhe diye gaye hain wo badalne nahi chahiye.** Coach unhe baad mein phir padhta hai. Class ke aas paas ka program likha hua hai: wo Monday aur Tuesday par teeno methods call karta hai, har result dictionary order mein print karta hai, aur phir dono din dobara print karta hai.
+**Diye gaye dono sets na badlein**; wo baad mein phir padhe jaate hain. Program Monday aur Tuesday par methods call karta hai, har result dictionary order mein print karta hai, phir dono din dobara.

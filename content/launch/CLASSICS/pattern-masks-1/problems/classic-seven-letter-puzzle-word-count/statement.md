@@ -1,4 +1,4 @@
-The school library keeps a list of `w` words from its new books. Every week the librarian pins `p` puzzles on the board. A puzzle is a string of 7 different letters.
+For each seven-letter puzzle, count the words of a list that fit it. There are `w` words and `p` puzzles. A puzzle is a string of 7 different letters.
 
 A word **fits** a puzzle when both of these are true:
 

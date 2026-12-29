@@ -1,6 +1,6 @@
-Lucknow depot me do clerk route 23 kholte hain. Ek fare badhata hai. Doosre ke saamne ab bhi purana page hai, wo last bus badalkar save karta hai, aur naya fare gayab. **`server.js` poora karo** taaki koi bhi aise badlaav ke upar save na kare jo usne dekha hi nahi.
+**`server.js` poora karo** taaki koi aisa badlaav overwrite na kare jo usne dekha hi nahi. Abhi do clerk ek hi bus route khol sakte hain, aur doosra save pehle wale ka badlaav mita deta hai.
 
-**`GET /routes/:no`** ab `ETag` bhi bhejta hai: aapka apna tag, double quotes me, `W/` ke bina. Route badla to tag bhi badla.
+**`GET /routes/:no`** ab `ETag` bhi bhejta hai: tumhara apna tag, double quotes me, `W/` ke bina. Route badla to tag bhi badla.
 
 **`PUT /routes/:no`** ko poora route JSON me milta hai, aur `If-Match` me wo tag jo clerk ne dekha tha. Jo row pehle fit ho wahi jawab hai:
 
@@ -21,4 +21,4 @@ Example: `GET /routes/23` deta hai
 {"name": "Charbagh to Gomti Nagar", "fare": 20, "lastBus": "22:15"}
 ```
 
-`routes.js` me `find`, `save` aur `readRoute` hain; wo read-only hai aur dheema hai. Server `process.env.PORT` par sunta hai. Aap `express` aur Node ke apne modules use kar sakte hain.
+`routes.js` me `find`, `save` aur `readRoute` hain; wo read-only hai aur dheema hai. Server `process.env.PORT` par sunta hai. Tum `express` aur Node ke apne modules use kar sakte ho.

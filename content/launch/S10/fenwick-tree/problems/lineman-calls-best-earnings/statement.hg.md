@@ -1,7 +1,10 @@
-Ek lineman ko din me `n` repair calls aati hain, ek ke baad ek. Call `i` pole number `x` par hai aur `w` rupaye deti hai. Poori list use subah se pata hai. Wo har call le ya mana kar sakta hai, aur li hui calls list ke kram me hi karni hain.
+Repair calls aise chuno ki pay minus travel cost sabse bada ho.
 
-Pehli accept ki hui call ke pole tak wo muft me pahunch jata hai. Uske baad wo **pichhli accept ki hui call** ke pole se agli tak jata hai. Bade pole number ki taraf jane me `u` rupaye per pole lagte hain, chhote number ki taraf jane me `d` rupaye per pole.
+- `n` calls kram me hain. Call `i` pole `x` par hai aur `w` rupaye deta hai. Poori list subah se pata hai.
+- Har call accept ya refuse kar sakte ho, aur accept ki hui calls list ke kram me hoti hain.
+- Pehle accept pole tak pahunchna free hai.
+- Uske baad pichhle accept pole se jaate ho. Bade pole numbers ki taraf `u` rupaye per pole, chhote ki taraf `d` rupaye per pole.
 
-**Sabse badi total kamai batao: accept ki hui calls ka pay minus travel cost.** Wo har call mana bhi kar sakta hai, jisse `0` milta hai.
+**Sabse bada total batao: accept calls ki pay minus travel cost.** Sab refuse karne se `0` milta hai.
 
 Function `bestEarnings(n, u, d, calls)` likho (Python aur C me: `best_earnings`).

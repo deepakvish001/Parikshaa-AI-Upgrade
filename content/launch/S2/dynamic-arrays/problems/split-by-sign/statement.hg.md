@@ -1,8 +1,6 @@
-Coach Sunita Nagpur me apne school ki kho-kho team ka record rakhti hai. Har match ke liye wo ek number likhti hai: **margin**, yaani hamare points minus doosri team ke points. Jeet ek positive margin hai, haar ek negative margin, aur **draw 0** hai.
+Tumhe har match ka **margin** milta hai: jeet positive, haar negative, aur **draw 0** hai. Do lists banao, **jeet** ke margins aur **haar** ke margins, dono match ke order me. **Draw kisi list me nahi jaata.**
 
-School magazine ke liye use do lists chahiye: **jeet** ke margins aur **haar** ke margins, dono matches ke kram me. **Draw kisi bhi list me nahi jaata.**
-
-**Line 1 par jeet ke margins aur line 2 par haar ke margins print karo.** Agar koi list khaali ho, to uski line par shabd `EMPTY` print karo.
+**Line 1 par jeet ke margins aur line 2 par haar ke margins print karo.** Koi list khaali ho to uski line par word `EMPTY` print karo.
 
 Do functions likho:
 

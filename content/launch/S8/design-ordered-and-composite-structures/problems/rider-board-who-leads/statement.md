@@ -1,4 +1,6 @@
-A food delivery app keeps a points board for its riders. A rider joins the board with the first points they get, starting from `0`. Points can be added and can be taken away as a penalty, so a total can be negative.
+Keep a points board and report the leader after every change, giving ties to whoever has held the total longest.
+
+A rider joins the board with the first points they get, starting from `0`. Points can be added or taken away, so a total can be negative.
 
 The **leader** is the rider with the highest total. If several riders have it, the leader is the one who has **had that total for the longest time**: a rider's total is as old as the last change made to it.
 

@@ -1,6 +1,4 @@
-Nadipur me paanch naye ward offices khule hain, aur Nadipur Today batata hai ki tumhara kaunsa hai. Ek map bhi hai. Wo bhaari hai, aur zyada tar readers ko uski zaroorat nahi.
-
-**Button wala box poora karo, `components/ward-map-box.tsx` me.** Map taiyaar hai: `components/ward-map.tsx` me `WardMap`. Wo sirf browser me chalta hai.
+**`components/ward-map-box.tsx` me button wala box poora karo** taaki heavy map tabhi load ho jab reader maange. Map taiyaar hai: `components/ward-map.tsx` ka `WardMap`. Wo sirf browser me chalta hai.
 
 - Shuru me ek button **Show the map** hai aur map ka kuch bhi nahi. Map ka code abhi na load hona chahiye, na chalna chahiye. (Jab wo chalta hai, to page ke `<html>` par `data-map="loaded"` laga deta hai.)
 - **Show the map** dabane se map aata hai. Phir button par **Hide the map** likha hota hai.

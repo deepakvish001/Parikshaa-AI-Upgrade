@@ -1,12 +1,13 @@
-Training circuit ek band loop hai jisme `n` checkpoints hain. Har checkpoint par pilot left mudta hai (`L`), right mudta hai (`R`) ya seedha udta hai (`S`). Instructor ki sheet `plan` me checkpoints `0` se `n - 1` ke ye letters udaan ke order me likhe hain.
+Batao ki udaye gaye letters circuit se ban sakte hain ya nahi, aur kis checkpoint se.
 
-Cadet ka recorder `flown` deta hai, wo bhi `n` letters. Usne **kisi bhi** checkpoint se shuru kiya ho sakta hai, aur loop **ulti taraf** bhi udaya ho sakta hai. Ulti taraf me checkpoints ulte order me aate hain, aur har left turn right ban jaata hai aur har right turn left.
+- Loop me `n` checkpoints `0` se `n - 1`. `plan` me udaan ke kram me `L` (left), `R` (right) ya `S` (seedha).
+- `flown` me `n` letters. Cadet ne **kisi bhi** checkpoint se shuru kiya ho sakta hai, aur **ulti taraf** bhi: checkpoints ulte kram me, har left right aur har right left.
 
-**Batao ki `plan` se `flown` kaise ban sakta hai.** Jawab do:
-- `F k` agar usne seedhi taraf udaya aur checkpoint `k` se shuru kiya;
-- `B k` agar usne ulti taraf udaya aur checkpoint `k` se shuru kiya, yaani wo `k`, `k - 1`, `k - 2`, … se ghoomte hue guzri;
-- `NO` agar dono me se kuch bhi mumkin nahi.
+**Jawab do:**
+- `F k` agar seedha, checkpoint `k` se;
+- `B k` agar ulta, checkpoint `k` se (`k`, `k - 1`, `k - 2`, … ghoomte hue);
+- `NO` agar koi nahi.
 
-Agar forward chalta hai, to sabse chhote `k` ke saath `F` do. Sirf jab forward kabhi na chale, tab sabse chhote `k` ke saath `B` do.
+Forward chale to sabse chhote `k` ke saath `F`. Forward kabhi na chale tabhi sabse chhote `k` ke saath `B`.
 
-Function `matchCircuit(plan, flown)` likho (Python aur C me: `match_circuit`) jo ye jawab text ke roop me lautaye.
+Function `matchCircuit(plan, flown)` likho (Python aur C me: `match_circuit`) jo ye text lautaye.

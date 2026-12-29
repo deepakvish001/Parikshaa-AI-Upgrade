@@ -1,4 +1,4 @@
-Sunanda Jagtap calls the groups into a temple's dining hall in Pandharpur. She tells you:
+**Find why the turns in a dining hall queue get mixed up, and repair it; every other answer must stay as it is.** The person who calls the groups says:
 
 > "Since last Thursday the turns are mixed up. On Sunday the Kale family had token 1, and the screen put the 22 walkers first, token 3, then the Deshmukhs, token 5! People say I do favours. In the morning it is right, then it jumps, and I pressed nothing. After a restart it is right for half an hour."
 
@@ -13,5 +13,3 @@ Sunanda Jagtap calls the groups into a temple's dining hall in Pandharpur. She t
 - `GET /api/sittings` lists the sittings.
 
 The `.json`, `.txt` and `.css` files are fixed. The server listens on `process.env.PORT`.
-
-**Find the cause and repair it; every other answer must stay as it is.**

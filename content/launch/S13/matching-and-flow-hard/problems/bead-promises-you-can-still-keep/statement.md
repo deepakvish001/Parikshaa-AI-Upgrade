@@ -1,12 +1,10 @@
-A necklace workshop keeps its beads on `m` shelves, from the smallest beads to the biggest. Shelf `j` holds `s[j]` beads. The workshop makes `n` necklace models. Model `i` can use beads only from the shelves `L[i], L[i]+1, ..., R[i]`. Later models use bigger beads: `L` never goes down from one model to the next, and `R` never goes down.
+**For every event of kind 1, find how many beads are promised.** There are `m` shelves, smallest beads first; shelf `j` holds `s[j]` beads. Model `i` of `n` can use beads only from shelves `L[i], L[i]+1, ..., R[i]`. `L` never goes down from one model to the next, and neither does `R`.
 
-There are `q` events, in order. An event is one of two kinds:
+There are `q` events, in order:
 
-- `1 i x`: a shop asks for `x` beads for model `i`. The workshop promises the shop as many beads as it can, but at most `x`. It may promise fewer than `x`, even `0`.
+- `1 i x`: a shop asks for `x` beads for model `i`. Promise as many as possible, but at most `x` (possibly `0`).
 - `2 k`: the promise made in event `k` is cancelled in full.
 
-A promise is only a number. No bead leaves its shelf, and the workshop may change its plan of which bead goes to which shop at any time. The only rule is this: after every event, one plan must exist that keeps **all** the promises that are not cancelled, with no bead used twice. An old promise is never made smaller.
+A promise is only a number. No bead leaves a shelf, and which bead goes to whom may be replanned any time. After every event one plan must keep **all** uncancelled promises, with no bead used twice. An old promise is never made smaller.
 
-**For every event of kind 1, find how many beads the workshop promises.**
-
-Write the function `promisedBeads(stock, left, right, events)` (in Python and C: `promised_beads`) that returns these numbers in order.
+Write `promisedBeads(stock, left, right, events)` (in Python and C: `promised_beads`) that returns these numbers in order.

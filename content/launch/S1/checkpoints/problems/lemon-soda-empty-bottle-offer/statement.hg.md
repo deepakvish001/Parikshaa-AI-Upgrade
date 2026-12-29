@@ -1,5 +1,5 @@
-Ravi picnic ke liye lemon soda ki `n` bottles khareedta hai. Shop me offer hai: **`k` khaali bottles lautao aur `1` bhari bottle free pao**.
+Koi `n` soda bottles kharidta hai, aur dukaan har `k` khaali bottles wapas karne par `1` bhari bottle free deti hai.
 
-Ravi apni har bottle peeta hai, aur jab tak uske paas kam se kam `k` khaali bottles hain, wo offer lagata rehta hai. Free bottles bhi peene ke baad khaali ho jaati hain. Wo bottles udhaar nahi le sakta.
+Har bottle pee jaati hai, aur jab tak kam se kam `k` khaali bottles hain, offer use hota hai. Free bottles bhi peene ke baad khaali ho jaati hain. Bottles udhaar nahi le sakte.
 
-**Ravi kul kitni bottles peeta hai, wo print karo.**
+**Kul kitni bottles pee gayi, print karo.**

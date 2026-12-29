@@ -1,8 +1,6 @@
-Kabir apne phone par ek fantasy cricket league khelta hai. Har din uski team ko points milte hain. Bura din **zero ya negative** points bhi de sakta hai, kyunki app duck aur chhoote catch par points kaat leti hai.
+Tumhe har din ke points order me milte hain. Points **zero ya negative** bhi ho sakte hain. Din **record day** tab hai jab uske points **pehle ke har din se strictly zyada** hon. Day 1 hamesha record day hai.
 
-Kabir apne **record dinon** ki diary rakhta hai: koi din record din tab hai jab uske points **har pichhle din ke points se strictly zyada** hon. Din 1 se pehle koi din nahi, isliye wo hamesha record din hai.
-
-**Kabir ne kin dinon par naya record banaya?**
+**Kin dino ne naya record banaya?**
 
 Function `recordDays(s)` likho. Ise har din ke points kram me milte hain. Ye record dinon ki ek **nayi list** lautata hai, 1 se numbered.
 

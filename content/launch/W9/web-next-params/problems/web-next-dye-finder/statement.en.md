@@ -1,10 +1,6 @@
-A weaver wants to send her sister the dye she found. But the address always says `/dyes`, whatever stands in the two fields, and the list never changes.
+**Finish `components/dye-finder.tsx` so that what the visitor enters goes into the address.** Today the address stays `/dyes` and the list never changes. The page is ready: it reads `q`, `source` and `page` from the address and draws the list on the server.
 
-The page is ready: it reads `q`, `source` and `page` from the address and draws the list on the server.
-
-**Finish `components/dye-finder.tsx`: what the visitor enters goes into the address.**
-
-- The field `Dye name` sets `q`, with **every letter**. No letter gets lost in fast typing.
+- The field `Dye name` sets `q` with **every letter**. No letter gets lost in fast typing.
 - `Source` sets `source` to the option's value, such as `insect`.
 - Each field keeps what the other has set. An empty field, or `All`, has no key in the address.
 - Every change drops `page`: the new list starts at its first page.

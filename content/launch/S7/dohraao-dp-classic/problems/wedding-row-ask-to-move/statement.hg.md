@@ -1,7 +1,9 @@
-Neha ki shaadi me pehli row me `n` rishtedaar baithe hain, aur baayein se rishtedaar `i` ki umar `a[i]` saal hai. Uski bua chahti hain ki baayein se daayein umar **kabhi kam na ho**. Barabar umar saath saath chalti hai.
+Row se kam se kam kitne log uthein ki baayein se daayein umar kabhi kam na ho, ye batao.
 
-Wo kuch rishtedaaron ko uthne aur doosri row me jaane ko kahengi. Baaki apni jagah par rehte hain aur unka kram wahi rehta hai.
+- Row me `n` rishtedaar hain, baayein se `i`-wale ki umar `a[i]` saal hai.
+- Barabar umar saath saath chalti hai.
+- Jinhe uthne ko kaha wo row chhodte hain. Baaki apni jagah aur kram me rehte hain.
 
-**Batao kam se kam kitne rishtedaaron ko uthne ko kehna padega.**
+**Uthne wale sabse kam logon ki ginti lautao.**
 
 Function `fewestToMove(a)` likho (Python aur C me: `fewest_to_move`) jo ye ginti lautaye.

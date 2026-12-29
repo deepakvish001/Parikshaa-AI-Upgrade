@@ -1,8 +1,11 @@
-A line has `n` stations. A carrier robot has a battery that can hold at most `C` units. Station `i` has a value `a_i`: passing it changes the charge by `a_i` (a charging point if positive, heavy work if negative).
+**Handle `q` events on a line of `n` stations. For each event of type `2`, report the final charge of a robot, or `-s` if it stops at station `s`.**
 
-At each station the new charge is `min(charge + a_i, C)`. If this is below `0`, the robot **stops at that station**. A charge of exactly `0` is fine.
+- The battery holds at most `C` units.
+- Passing station `i` changes the charge by `a_i`. The new charge is `min(charge + a_i, C)`.
+- If this is below `0`, the robot **stops at that station**. A charge of exactly `0` is fine.
 
-Handle `q` events:
+The events:
+
 - `1 i v`: the value of station `i` becomes `v`;
 - `2 l r x`: a robot with charge `x` passes the stations `l, l+1, …, r` in this order. **If it passes them all, report its final charge. Otherwise report `-s`, where `s` is the station where it stops.**
 

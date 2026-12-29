@@ -1,17 +1,15 @@
-**Interviewer:** "A saree shop finds similar sarees by photo. Each photo is a short vector of whole numbers. Comparing a question with every saree got too slow, so we put the sarees on shelves and open only the shelves near the question. Sarees come and go all day. I also want to know what we miss by not looking everywhere."
+Build a cluster-based similarity index (IVF) with add, remove, search and recall.
 
-Each shelf has a fixed centre. All distances are **squared** distances:
+**Write the class `Shelves`.** All distances are **squared**:
 
 $$D(a, b) = \sum_{j=1}^{d} (a_j - b_j)^2$$
 
-**Write the class `Shelves`** with these methods.
-
-- `Shelves(centres)`: `centres` has shape `(c, d)`; shelf `i` has the centre in row `i`. All shelves are empty.
-- `add(number, vector)`: put the saree on the shelf with the nearest centre, on a tie the smallest shelf. If a saree with this `number` is already there, the new vector replaces the old one, also when it belongs to another shelf.
-- `remove(number)`: take the saree away. If it is not there, do nothing.
-- `search(question, k, probe)`: open the `probe` shelves whose centres are nearest to the question, on a tie the smaller shelf first. An empty shelf counts as an opened one. Return two things: the list of numbers of the `k` nearest sarees on the opened shelves, and how many distances were needed. That count is `c` for the centres plus one for every saree on the opened shelves.
-- `recall(question, k, probe)`: let $E$ be the `k` nearest sarees of the whole shop and $S$ the answer of `search`. Return
+- `Shelves(centres)`: `centres` `(c, d)`; shelf `i` has row `i` as centre. All shelves are empty.
+- `add(number, vector)`: put the saree on the shelf with the nearest centre (tie: smallest shelf). If `number` already exists, the new vector replaces the old, even if on another shelf.
+- `remove(number)`: take it away; if absent, do nothing.
+- `search(question, k, probe)`: open the `probe` shelves with the nearest centres (tie: smaller first); an empty shelf counts as opened. Return the numbers of the `k` nearest sarees on opened shelves, and the distance count: `c` for centres plus one per saree on opened shelves.
+- `recall(question, k, probe)`: with $E$ the `k` nearest sarees of the whole shop and $S$ the result of `search`, return
 
 $$\text{recall} = \frac{|E \cap S|}{|E|}$$
 
-Sarees are ordered by distance, on a tie the smaller number first. If fewer than `k` sarees are there, take all of them, in $E$ and in $S$. If the shop is empty, the recall is 1. Do not change the inputs.
+Sarees are ordered by distance, tie: smaller number first. With fewer than `k` sarees, take all, in $E$ and $S$. For an empty shop, recall is 1. Do not change the inputs.

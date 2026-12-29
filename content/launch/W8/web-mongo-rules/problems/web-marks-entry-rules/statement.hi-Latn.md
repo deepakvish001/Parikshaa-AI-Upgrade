@@ -1,4 +1,4 @@
-School ke marks me do programs likhte hain: wo page jahan teachers type karte hain, aur ek purani import script jise chhune ki himmat kisi ki nahi. Script 100 me se 140 marks bhi save kar chuki hai. Isliye jo galat hai use collection ko khud mana karna chahiye.
+**`rules.js` ke teen functions poore karo** taaki `marks` collection khud galat entries mana kare. Teachers ka page aur ek purana import script dono usme likhte hain, aur script ne 100 me se 140 marks save kar diye hain.
 
 Collection `marks` ki ek entry:
 
@@ -15,10 +15,10 @@ Collection `marks` ki ek entry:
 | `marks` | poora number, 0 se 100 |
 | `max` | poora number, 1 se 100 |
 
-**`rules.js` me teeno functions poore karo:**
+Teen functions:
 
 - `makeRules(db)` har start par chalta hai aur collection ko ye rules deta hai. Collection pehle se hai, aur usme padi purani galat entries rehti hain.
-- `checkEntry(entry)` sirf page ke liye hai: jab `marks` `max` se upar ho to `{error, field: "marks"}`, shabd aapke apne, warna `null`.
+- `checkEntry(entry)` sirf page ke liye hai: jab `marks` `max` se upar ho to `{error, field: "marks"}`, shabd tumhare apne, warna `null`.
 - `statusFor(err)`: `422` jab database ne entry ko apne rules se mana kiya, baaki har error ke liye `500`.
 
 `server.js` taiyaar hai:

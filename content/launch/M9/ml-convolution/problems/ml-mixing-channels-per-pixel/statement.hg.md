@@ -1,15 +1,13 @@
-Kapde chhaapne wala har design ko $C$ paint tables ke dher ki tarah rakhta hai, har paint ke liye ek. Ek mixer unse $O$ naye paint banata hai. Wo har pixel par alag kaam karta hai: kisi pixel par naya paint $o$, **usi pixel** ke $C$ purane paints ka weighted sum hai, plus ek bias. Ye 1 by 1 size ke kernels wala convolution hai.
+Ek matrix product ki tarah likhe 1 by 1 convolution mein **bug dhoondho**.
 
-Designs ka shape $(N, C, H, W)$ hai: design, paint, row, column. Weights ka shape $(O, C, 1, 1)$ hai aur bias ki lambai $O$ hai:
+Images ka shape $(N, C, H, W)$, weights $(O, C, 1, 1)$, bias length $O$:
 
 $$Y[n, o, r, c] = b_o + \sum_{m=0}^{C-1} K[o, m, 0, 0] \cdot X[n, m, r, c]$$
 
-Kisi ne iska tez version likha: saare pixels ko ek lambi table mein rakho, ek matrix product karo, aur result ko wapas shape do. **Starter ka program kharab hai.** Kaam karne wale ye batate hain:
+Starter saare pixels ko ek lambi table mein rakhta hai, ek matrix product karta hai aur result ko wapas shape deta hai. **Wo toota hai:**
 
-- ek purane paint aur ek naye paint wala design sahi aata hai;
-- sirf ek pixel ka design sahi aata hai, paints chahe kitne bhi hon;
-- kai paints wale bade designs ka shape sahi hota hai aur koi error message nahi aata, par tasveer phati hui hoti hai: alag alag jagahon ke numbers mil jaate hain.
+- ek input channel aur ek output channel par sahi;
+- ek pixel wali image par kitne bhi channels ho, sahi;
+- badi images aur kai channels par shape sahi aur koi error nahi, lekin alag jagahon ke numbers mil jaate hain.
 
-**`mix_channels(designs, weights, bias)` ko theek karo.** `designs` aur `weights` 4-D float arrays hain, `bias` 1-D float array hai. $(N, O, H, W)$ shape ka output return karo. Inputs ko mat badalna. Function mein jitna chaho badal sakte ho; saare pixels ke liye ek matrix product wala idea sahi hai aur rakhne layak hai.
-
-Function ke aas paas ka program sahi hai. Wo cases padhta hai aur result print karta hai.
+**`mix_channels(designs, weights, bias)` theek karo.** `designs` aur `weights` 4-D float arrays hain, `bias` 1-D. $(N, O, H, W)$ return karo. Inputs ko mat badalna. Function jitna chaaho badlo; saare pixels ke liye ek matrix product ka idea sahi hai.

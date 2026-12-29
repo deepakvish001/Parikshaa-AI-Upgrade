@@ -1,11 +1,13 @@
-Festival desk apne announcements ek chhote notepad mein likhta hai. Text lines ki list hai, aur list aur har line dono badh sakti hain. Kisi bhi waqt poora text save ho sakta hai, aur koi bhi saved haalat baad mein wapas laayi ja sakti hai, **jitni baar chaho**.
+Aise notepad ke functions likho jiska text edit, save aur wapas laaya ja sake.
+
+Text lines ki list hai, aur list aur har line dono badh sakti hain. Koi bhi saved haalat **jitni baar chaho** wapas laayi ja sakti hai.
 
 ```c
 typedef struct { char *s; int len; int cap; } Line;
 typedef struct { Line *lines; int n; int cap; } Text;
 ```
 
-**Ye functions likho.** Text `{NULL, 0, 0}` se shuru hota hai. Positions 0 se gine jaate hain aur hamesha valid hote hain. Har `Line.s` zero byte par khatam hone wali normal string honi chahiye.
+Text `{NULL, 0, 0}` se shuru hota hai. Positions 0 se gine jaate hain aur hamesha valid hote hain. Har `Line.s` zero byte par khatam hone wali normal string honi chahiye.
 
 - `void insertLine(Text *t, int at, const char *word)` position `at` se pehle `word` wali nayi line daalta hai (`at` `n` ke barabar ho sakta hai).
 - `void appendWord(Text *t, int at, const char *word)` `word` ke letters line `at` ke ant mein jodta hai.

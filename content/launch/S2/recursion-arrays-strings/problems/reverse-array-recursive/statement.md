@@ -1,6 +1,4 @@
-At Itarsi junction the engine of the Narmada Express moves from the front of the train to the back, and the train leaves in the other direction. The display on the platform lists the `n` coach numbers from the engine end, so now the list must be shown **in reverse order**.
-
-**Print the coach numbers reversed.**
+You get a list of `n` coach numbers. **Print the coach numbers in reverse order.** Reverse the array itself, using recursion.
 
 Write it with one recursive function and no loop. It changes the array **in place**:
 

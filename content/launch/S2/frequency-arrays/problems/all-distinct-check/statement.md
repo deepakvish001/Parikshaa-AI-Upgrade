@@ -1,6 +1,4 @@
-A quiz club in Bengaluru keeps a bank of questions numbered `1` to `1000`. For each round of the weekly quiz, Meera picks some question numbers from the bank. A round is fair only if **no question is used twice in it**.
-
-Meera has planned `t` rounds. For each round, tell her: **are all its question numbers different?**
+You get `t` rounds of question numbers, each number from `1` to `1000`. For each round, say: **are all its question numbers different?**
 
 Print `YES` if every question number in the round is different, and `NO` if some number appears two or more times. Each round is checked on its own: using the same question in two different rounds is fine.
 

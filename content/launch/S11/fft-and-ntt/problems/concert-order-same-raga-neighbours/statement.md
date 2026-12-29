@@ -1,6 +1,6 @@
-A night concert will have `n` songs. The songs belong to `r` ragas, and raga `i` has `c[i]` songs. So `n = c[1] + c[2] + ... + c[r]`.
+A concert has `n` songs from `r` ragas, and raga `i` has `c[i]` songs, so `n = c[1] + c[2] + ... + c[r]`.
 
-The announcer writes the programme as a list of **raga names only**. Two programmes are different if at some place they name different ragas.
+A programme is a list of **raga names only**. Two programmes are different if at some place they name different ragas.
 
 A **repeat** is a pair of neighbouring places with the same raga.
 

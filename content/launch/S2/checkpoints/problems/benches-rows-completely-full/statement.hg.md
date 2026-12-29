@@ -1,5 +1,5 @@
-Ek exam hall me seats ki `r` rows hain aur har row me `c` seats. Seat par student baitha ho to `#` hai, aur khaali ho to `.` hai. Row tab **full** hai jab usme ek bhi seat khaali na ho.
+**Exam hall ki kitni rows full hain, aur pehli full row ka number batao.**
 
-**Batao kitni rows full hain, aur pehli full row ka number.** Rows ko aage se `1` se number diya gaya hai. Koi row full na ho to dono numbers `0` hain.
+Hall me `r` rows hain, har ek me `c` seats. Student baitha ho to seat `#` hai, khaali ho to `.`. Row **full** hai jab ek bhi seat khaali na ho. Rows aage se `1` se numbered hain. Koi full na ho to dono numbers `0`.
 
-Function `fullRows(r, c, hall)` likho (Python aur C me: `full_rows`) jo ye do numbers lautaye.
+`fullRows(r, c, hall)` likho (Python aur C me: `full_rows`) jo ye do numbers return kare.

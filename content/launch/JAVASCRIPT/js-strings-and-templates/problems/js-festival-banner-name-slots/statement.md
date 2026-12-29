@@ -1,6 +1,4 @@
-A festival team prints many banners from a few templates. A template has slots such as `{chief}`: an opening brace, one or more small English letters, a closing brace. You are given a `Map` from slot names to the words that go there.
-
-**Write `fillBanner(template, values)` that returns the new banner text.**
+**Write `fillBanner(template, values)` that returns the new banner text.** A template has slots such as `{chief}`: an opening brace, one or more small English letters, a closing brace. `values` is a `Map` from slot names to the words that go there.
 
 - Every slot whose name is in `values` is replaced by its words, **every time** it appears.
 - A slot whose name is not in `values` stays as it is, braces included.

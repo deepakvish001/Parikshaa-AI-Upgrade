@@ -1,4 +1,4 @@
-Four students spoke in the opening round of the college debate. Their marks should add up to `30`, but the board shows `1479`. **Correct `round.ts`**; the other files are fixed.
+**Correct `round.ts`, so that the marks of four speakers add up to `30`.** The board shows `1479`. The other files are fixed.
 
 A type with `[]` after it means a list, and every item must be of that type:
 
@@ -9,8 +9,8 @@ const seats: number[] = [40, 52, 36];
 
 Two things are wrong in `round.ts`:
 
-1. One mark in `opening` is not a number. The error stands on that very item. The right marks are 8, 6, 7 and 9.
-2. `lineUp` gets a **list** of names, but its type says one text. Correct the type, then the line it gives:
+1. One mark in `opening` is not a number. The error stands on that item. The right marks are 8, 6, 7 and 9.
+2. `lineUp` gets a **list** of names, but its type says one text. Correct the type, then the line it returns:
 
 | Names | `lineUp` gives |
 |---|---|

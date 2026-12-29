@@ -1,9 +1,11 @@
-Hostel ke `n` students gift lottery karte hain. Aakhir me har student theek ek gift deta hai aur theek ek gift paata hai. Kisi ko apna hi naam bhi mil sakta hai.
+Un gift circles ki expected ginti nikaalo jinme koi final-year student na ho.
 
-Kuch parchiyan pehle se tay hain: agar `to_i` `0` nahi hai, to student `i`, student `to_i` ko gift deta hai. Baaki dene wale aur paane wale lottery se jode jaate hain: **tay parchiyon se mel khaane wali har poori jodi equally likely hai.**
+`n` students me har ek theek ek gift deta aur ek leta hai. Koi apna hi naam bhi nikaal sakta hai.
 
-Kisi student se gifts ke peeche chalo: aap wapas start par aate ho. Students ka aisa ghera ek **circle** hai. Kuch students final year me hain: unke liye `s_i` `1` hai, baaki ke liye `0`.
+Kuch parchiyan fixed hain: agar `to_i`, `0` nahi, to student `i`, student `to_i` ko deta hai. Baaki lottery se jodte hain: **fixed parchiyon se milne wali har poori matching barabar chance wali hai.**
 
-**Jin circles me ek bhi final-year student nahi, unki expected ginti nikalo**, modulo `998244353`. Jawab ek fraction `P/Q` hai; `P · Q^(-1) mod 998244353` print karo.
+Ek student se gifts follow karte hue wapas shuru par aate ho; wo ring ek **circle** hai. `s_i` final-year ke liye `1`, warna `0`.
 
-Function `freeCircles(to, s)` likho (Python aur C me: `free_circles`) jo ye value lautaye.
+**Bina final-year wale circles ki expected ginti modulo `998244353` lautao.** Jawab fraction `P/Q` hai; `P · Q^(-1) mod 998244353` print karo.
+
+Function `freeCircles(to, s)` likho (Python aur C me: `free_circles`).

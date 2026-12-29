@@ -1,11 +1,13 @@
-Ek mine me `n` caves hain. Cave `1` mine ke muh par hai, aur baaki har cave kisi purani cave se khodi gayi, dono ke beech ek tunnel hai. To kisi bhi do caves ke beech theek ek raasta hai.
+Har query ke liye gino ki kitni rassiyan lift ke raaste ke saath kam se kam ek tunnel share karti hain.
 
-Mine me rassiyan bichhayi jaati hain aur phir hatayi jaati hain. Tumhe ek ke baad ek `q` lines milti hain. Line `i` inme se ek hai:
+- `n` caves hain. Cave `1` mine ke muh par hai, aur baaki har cave se us purani cave tak tunnel hai jisse wo khodi gayi, to kinhi do caves ke beech theek ek raasta hai.
 
-- `1 u v`: `u` se `v` tak ke raaste ki saari tunnels me ek rassi bichhti hai. Agar `u = v` hai, to rassi isi cave ke andar rehti hai aur kisi tunnel me nahi hoti.
-- `2 i`: jo rassi line `i` me bichhayi gayi thi, wo hatayi jaati hai. Lines 1 se gini jaati hain. Ye hamesha isse pehle ki kind `1` wali line hoti hai, aur uski rassi abhi wahin hai.
-- `3 u v`: ek chhoti lift `u` se `v` tak jaana chahti hai. Rassi uske raaste me aati hai agar rassi aur lift ka raasta **kam se kam ek tunnel share** karte hain. Agar wo sirf kisi cave ke andar milte hain, to koi dikkat nahi.
+Tumhe `q` lines milti hain. Line `i` inme se ek hai:
 
-**Kind `3` ki har line ke liye batao ki is waqt kitni rassiyan raaste me aati hain.** Har rassi ek baar ginti hai, chahe wo raaste ke saath kitni bhi tunnels share kare. Lift kuch nahi badalti.
+- `1 u v`: `u` se `v` ke raaste ki saari tunnels me ek rassi bichhti hai. `u = v` ho to rassi cave ke andar rehti hai, kisi tunnel me nahi.
+- `2 i`: line `i` me bichhayi rassi hata di jaati hai. Lines 1 se gini jaati hain. Ye hamesha pehle wali kind `1` line hai jiski rassi abhi wahin hai.
+- `3 u v`: ek chhoti lift `u` se `v` tak jaana chahti hai. Rassi raaste me aati hai agar rassi aur lift ka raasta **kam se kam ek tunnel share** karein. Sirf cave ke andar milna koi dikkat nahi.
 
-Function `ropesMet(n, p, ops)` likho (Python aur C me: `ropes_met`) jo jawab kram se lautaye.
+**Kind `3` ki har line ke liye lautao ki is waqt kitni rassiyan raaste me hain.** Har rassi ek baar ginti hai, chahe kitni bhi tunnels share kare. Lift kuch nahi badalti.
+
+`ropesMet(n, p, ops)` likho (Python aur C me: `ropes_met`) jo jawab kram se lautaye.

@@ -1,6 +1,4 @@
-The winter mela is on, and Nadipur Today has a photo story about it at `/winter-mela`. Many people read it on a slow phone.
-
-**Put a picture above each caption, in `app/winter-mela/page.tsx`.** The four files stand in the same folder as the page. Import each one there, and draw it with `Image` from `next/image`.
+**Put a picture above each caption, in `app/winter-mela/page.tsx`**, a photo story that many people read on a slow phone. The four files stand in the same folder as the page. Import each one there, and draw it with `Image` from `next/image`.
 
 | Place | File | `alt` |
 |---|---|---|

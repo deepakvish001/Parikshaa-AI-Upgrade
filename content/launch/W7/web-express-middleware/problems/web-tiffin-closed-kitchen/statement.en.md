@@ -1,6 +1,4 @@
-At two in the afternoon the cooks of Annapurna Tiffins press "Close" on the tablet. The button works, but orders still come in. And the office app, when it asks for an address that does not exist, gets a page of HTML that it cannot read.
-
-**In `server.js`, add both rules.** The routes that are there are right. The kitchen and its orders are in `kitchen.js`, which you cannot change.
+**In `server.js`, add two rules:** a closed kitchen takes no orders, and an unknown address gets a JSON `404`. Today orders still come in after "Close", and the app gets HTML for a wrong address. The routes that are there are right. The kitchen and its orders are in `kitchen.js`, which you cannot change.
 
 **While the kitchen is closed**
 

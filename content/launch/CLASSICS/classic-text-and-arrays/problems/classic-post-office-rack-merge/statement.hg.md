@@ -1,5 +1,3 @@
-Post office me ek lambi rack me `m + n` slots hain. Pehle `m` slots me parcels rakhe hain, parcel number ke hisaab se chhote se bade tak sorted. Baaki `n` slots khaali hain. `n` parcels ka ek naya bundle aata hai, wo bhi sorted.
+**`n` numbers ke sorted bundle ko `m` numbers wali sorted rack me, rack array ke andar hi merge karo.** Array `rack` ka size `m + n` hai: pehle `m` slots me numbers hain aur baaki `n` khaali. Barabar numbers sab rakhe jaate hain.
 
-**Saare parcels ko rack par sorted order me rakho, rack array ke andar hi.** Barabar numbers sab rakhe jaate hain.
-
-Function `mergeBundles(rack, m, bundle, n)` likho (Python aur C me: `merge_bundles`). Array `rack` ka size `m + n` hai, aur function usi ko badalta hai. Kuch return nahi karta. Koshish karo ki extra memory fixed hi lage.
+Function `mergeBundles(rack, m, bundle, n)` likho (Python aur C me: `merge_bundles`). Wo `rack` ko hi badalta hai aur kuch return nahi karta. Koshish karo ki extra memory fixed hi lage.

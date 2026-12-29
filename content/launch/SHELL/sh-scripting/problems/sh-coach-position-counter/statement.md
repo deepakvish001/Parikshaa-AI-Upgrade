@@ -1,6 +1,6 @@
-Before a train leaves, a porter reads out its coach codes and wants to know how many coaches of each kind there are.
+**Write the Bash function `count_rake`** that counts the coaches of each kind in one train.
 
-**Write the Bash function `count_rake`.** Its arguments are the coach codes of one train. It prints one line `AC=a SLEEPER=s GENERAL=g OTHER=o`.
+Its arguments are the coach codes. It prints one line `AC=a SLEEPER=s GENERAL=g OTHER=o`.
 
 - **AC**: the letter `A`, `B` or `H` followed by one or two digits, like `B2` or `A10`
 - **SLEEPER**: the letter `S` followed by one or two digits

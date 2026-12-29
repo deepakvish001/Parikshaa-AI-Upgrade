@@ -1,17 +1,19 @@
-Ek curve $x$ ki powers ke sum ki tarah likha hai, har power ke aage ek number hai:
+`xs` ke har point par polynomial ki slope lautao.
 
 $$f(x) = c_0 + c_1 x + c_2 x^2 + \dots + c_K x^K$$
 
-Kisi point par curve ke exact slope ko uska **derivative** kehte hain. Ek power ke liye iska chhota sa rule hai: power neeche aakar aage multiply hoti hai, aur nayi power ek kam ho jaati hai.
+Exact slope **derivative** hai:
 
 $$\text{slope of } x^k = k \cdot x^{k-1}$$
 
-Isliye $x^3$ ka slope $x = 2$ par $3 \cdot 2^2 = 12$ hai. Teen baatein aur kaafi hain:
+To $x = 2$ par $x^3$ ki slope $3 \cdot 2^2 = 12$. Aur:
 
-- Aage wala number waisa hi rehta hai: $5x^3$ ka slope $x^3$ ke slope ka 5 guna hai.
-- Sum ka slope, slopes ka sum hota hai.
-- Akela number, jaise $c_0$, kabhi nahi badalta, isliye uska slope 0 hai.
+- aage wala number rehta hai: $5x^3$ ki slope $x^3$ ki slope ka 5 guna;
+- sum ki slope slopes ka sum hai;
+- akele number, jaise $c_0$, ki slope 0.
 
-**`power_slopes(coef, xs)` likho.** `coef` 1-D float array hai jisme `coef[k]` $x^k$ ke aage ka number hai, yaani `coef[0]` akela number hai. `xs` `m` points ka 1-D float array hai. $f$ ke `m` slopes return karo, har point ke liye ek, usi kram mein. List ya array, dono chalenge. Inputs ko mat badalna.
+**`power_slopes(coef, xs)` likho.** `coef` 1-D float array hai jisme `coef[k]` $x^k$ ke aage ka number hai, yaani `coef[0]` akela number. `xs` `m` points ka 1-D float array.
 
-Agar `coef` mein ek hi number ho, to curve sapaat hai aur har slope 0 hai. Yahan $x^0$ har $x$ ke liye 1 hai, $x = 0$ ke liye bhi.
+**$f$ ki `m` slopes order me return karo**, list ya array. Inputs ko mat badalna.
+
+`coef` me ek hi number ho to har slope 0. Yahan har $x$ ke liye $x^0$ 1 hai, $x = 0$ par bhi.

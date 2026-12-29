@@ -1,9 +1,7 @@
-Gaon ke mele mein har rangoli farsh par ek **peg** (khoonti) ke chaaron taraf bani hai. Kuch artists **rings** banate hain, ek ke andar ek. Baaki circle ko **petals** mein kaatte hain, yaani peg se shuru hone wali slices. Ek rang kai baar wapas aa sakta hai. Kisi ne nahi likha ki kaunsi rangoli kaisi hai.
+**Peg** ke chaaron taraf rings ya petals (peg se shuru hone wale slices) mein bani rangoli ke dots ka rang andazo.
 
-Hawa ne zyadatar dots ka rang uda diya. Kuch dots ka rang abhi bacha hai, har ring ya petal mein kam se kam ek ka. Do rangon ke border ke paas wale dots nahi pooche jaate.
+**`lost_colours(known, colours, asked, peg)` likho.** `known` `(n, 2)`: rang bache dots ki jagahein; `colours` unke `n` whole numbers; `asked` `(m, 2)`; `peg` `(2,)`. Har rangoli ya to ek ke andar ek **rings** hai, ya **petals**; kaunsi, ye likha nahi. Rang kai baar laut sakta hai. Har ring ya petal mein kam se kam ek known dot hai, aur rangon ke border ke paas wale dots nahi poochhe jaate.
 
-**`lost_colours(known, colours, asked, peg)` likho.** `known` ka shape `(n, 2)` hai, un dots ki jagah jinka rang bacha hai; `colours` mein unke `n` whole numbers hain; `asked` ka shape `(m, 2)` hai; `peg` ka shape `(2,)`. `m` whole numbers return karo, har pooche gaye dot ka rang.
+**`m` whole numbers return karo**, har poochhe dot ka rang.
 
-Har baar sahi hona zaroori nahi. Har test file mein, uske saare cases milakar, tumhare har **100 mein se kam se kam 92** rang asli hone chahiye. Known dots se har asli rang pata chal sakta hai. Har dot ko farsh par sabse paas wale known dot ka rang dena kaafi nahi hai.
-
-Function ke aas paas ka program cases padhta hai aur rang print karta hai.
+Har baar sahi hona zaroori nahi: har test file mein saare cases milakar kam se kam **92 of every 100** rang sahi hone chahiye. Known dots se har sahi rang nikal sakta hai. Har dot ko sabse paas wale known dot jaisa rang dena kaafi nahi.

@@ -1,6 +1,4 @@
-The watchman writes down every parcel that comes to the gate, and each flat sees its own on the web. Raghav's parcel is at `/parcels/42`. With 41 in its place, Raghav saw what the neighbour had ordered, and could even mark it as collected.
-
-**Change the three routes in `parcels.js`, so that a person sees and collects only the parcels of their own flat.**
+**Change the three routes in `parcels.js`, so that a person sees and collects only the parcels of their own flat.** Today, with 41 in place of the number in `/parcels/42` Raghav sees what a neighbour ordered and can mark it collected.
 
 | Request | Answer |
 |---|---|

@@ -1,17 +1,13 @@
-Before renting sheds (machines) for a training run, you want the **memory bill of one shed** for many plans at once. A plan is `k g z`: the model is cut across `k` sheds, there are `g` such groups that each train on their own rows, and `z` says what a shed shares with the other groups.
+Find the memory of one machine (**shed**) for many training plans, and the plan that trains most rows.
 
-**Weights.** The model has a word table of `V` rows and `d` columns. Each of its `L` layers has four `d × d` tables, two `d × f` tables and two lines of `d` numbers. After the last layer comes one more line of `d` numbers.
+A plan `k g z`: the model is cut across `k` sheds, `g` such groups train on their own rows, and `z` says what a shed shares.
 
-- Every table of a layer is cut into `k` equal parts, one for each shed (`k` divides `d` and `f`).
-- The word table is cut by rows. A shed must have room for the largest part, $\lceil V/k \rceil$ rows.
-- The lines of `d` numbers are not cut: every shed keeps all of them.
+**Weights.** A word table of `V` rows, `d` columns. Each of `L` layers has four `d × d` tables, two `d × f` tables and two lines of `d` numbers; one more line after the last layer. Layer tables are cut into `k` equal parts (`k` divides `d` and `f`). The word table is cut by rows; a shed needs room for $\lceil V/k \rceil$. Lines are not cut. $P$ is the count of these numbers in one shed.
 
-Call the count of all these numbers in one shed $P$.
+**Per number:** weight 2 bytes, gradient 2 bytes, and Adam's two averages and exact weight copy, 4 bytes each.
 
-**What each of the $P$ numbers needs.** The weight takes 2 bytes and its gradient takes 2 bytes. Adam keeps two running averages and one exact copy of the weight, 4 bytes each.
+**Sharing.** `z = 0`: a shed holds all. `z = 1`: Adam's three things for only $\lceil P/g \rceil$ numbers. `z = 2`: gradients too. `z = 3`: weights too.
 
-**Sharing `z`.** With `z = 0` a shed holds all of this. With `z = 1` it holds Adam's three things for only $\lceil P/g \rceil$ numbers. With `z = 2` the gradients are shared in the same way too, and with `z = 3` the weights as well.
+**Rows.** Per row of `T` words, each layer stores $2 \cdot T \cdot d$ numbers whole and $T \cdot (3d + f)$ cut into `k` parts, 2 bytes each.
 
-**Rows.** For one row of `T` words, each layer stores $2 \cdot T \cdot d$ numbers whole and $T \cdot (3d + f)$ numbers cut into `k` equal parts, 2 bytes a number.
-
-**Write `shed_bills(L, d, f, V, T, cap, plans)`.** `plans` is an integer array of shape `(m, 3)`. Return an integer array of shape `(m, 3)` and a number. Line `i` of the array holds for plan `i`: the bytes needed before any row comes in, the bytes for each row, and the **largest number of rows** a shed of `cap` bytes can hold (0 if not even one fits). The number is the plan, counted from 1, that trains on the most rows at once in **all** its groups together. A tie goes to the plan with fewer sheds `k · g`, then to the earlier plan. If no plan can hold a row, the number is 0.
+**Write `shed_bills(L, d, f, V, T, cap, plans)`**, `plans` an integer array `(m, 3)`. Return an integer array `(m, 3)`, line `i` being: bytes before any row, bytes per row, and the **most rows** a shed of `cap` bytes holds (0 if none). And a number: the plan, counted from 1, never 0, training the most rows at once over **all** its groups; ties: fewer sheds `k · g`, then earlier plan; 0 if none holds a row.

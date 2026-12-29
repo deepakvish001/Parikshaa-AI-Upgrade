@@ -1,18 +1,20 @@
-Ek clinic mein `N` patients hain, aur har ek ka fever ek parchi par likh kar box mein rakha hai. Box ka **true spread** saari `N` parchiyon ki apne mean $\mu$ se squared doori ka mean hai:
+Saare mumkin samples par spread ke andaaze ka average aur uska bias lautao.
+
+Box me `N` values hain, mean $\mu$; **asli spread**:
 
 $$\sigma^2 = \frac{1}{N} \sum_{j=1}^{N} (v_j - \mu)^2$$
 
-Ek student poora box nahi padh sakti. Wo ek parchi nikalti hai, value likhti hai, parchi **wapas daal deti hai**, aur aisa `n` baar karti hai, isliye wahi parchi dobara aa sakti hai. Apni values $x_1, \ldots, x_n$ se, jinka mean $\bar{x}$ hai, wo whole number $c$ wale rule se spread ka andaza lagati hai:
+`n` values **wapas rakh kar** nikali jaati hain: $x_1, \ldots, x_n$, mean $\bar{x}$. Andaaza:
 
 $$G = \frac{1}{n - c} \sum_{i=1}^{n} (x_i - \bar{x})^2$$
 
-$G$ har koshish mein badalta hai. Nikalne ke saare $N^n$ ordered tareeke barabar likely hain.
+$c$ poora number. Saare $N^n$ ordered draws barabar likely.
 
-**`average_guess(values, n, c)` likho.** `values` 1-D float array hai jisme `N` parchiyan hain. Do numbers return karo:
+**`average_guess(values, n, c)` likho.** `values` `N` values ka 1-D float array hai.
 
-1. nikalne ke saare $N^n$ tareekon par $G$ ka average;
-2. wo average minus $\sigma^2$. Rule kam andaza lagata ho to ye negative hota hai.
+**Do numbers return karo:**
 
-Tareeke itne zyada hain ki ek ek karke nahi dekh sakte: pehle kaagaz par chhota formula nikalo, phir use code mein likho. Barabar value wali parchiyan bhi alag parchiyan hain. Input ko mat badalna.
+1. saare $N^n$ draws par $G$ ka average;
+2. wo average minus $\sigma^2$ (rule kam andaaza de to negative).
 
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+Draws ginne ke liye bahut zyada hain: pehle kaagaz par chhota formula nikaalo. Barabar values bhi alag parchiyan hain. Input ko mat badalna. Aas paas ka program cases padhta hai aur results print karta hai.

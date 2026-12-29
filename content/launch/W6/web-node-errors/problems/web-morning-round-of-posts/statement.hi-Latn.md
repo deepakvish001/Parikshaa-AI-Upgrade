@@ -1,6 +1,4 @@
-Chhe baje control room har pahaadi post se raat ki baarish poochhta hai. Kuch lines band hoti hain, aur engineer ko poori list chahiye, wajah ke saath.
-
-Diye hue `posts.js` ka `ask(name)` ek post ko call karta hai: uska promise mm me baarish deta hai, ya line ke apne error ke saath reject hota hai. **`round.js` me `round(names)` likho**, ek async function:
+**`round.js` me `round(names)` likho**, ek async function jo kai pahaadi posts se raat ki baarish poochhta hai aur har fail hue ko wajah ke saath batata hai. Diye hue `posts.js` ka `ask(name)` ek post ko call karta hai: uska promise mm me baarish deta hai, ya line ke apne error ke saath reject hota hai.
 
 - Wo **saare posts se ek saath** poochhta hai, aur tabhi khatam hota hai jab har ek ne jawab diya ho ya fail hua ho.
 - **Sabne jawab diya:** wo readings return karta hai, `names` ke order me. Koi naam na ho to ye khaali list hai.

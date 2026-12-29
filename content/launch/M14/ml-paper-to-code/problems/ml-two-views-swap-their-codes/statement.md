@@ -1,4 +1,4 @@
-This method learns from photos without labels. Several cut-outs, called **views**, are taken from each photo. The first two views get a soft cluster assignment, a **code**, and every other view of the same photo must predict it. Build the codes, the loss and the gradient for the cluster centres.
+Build the codes, the loss and the cluster-centre gradient of a method that learns from photos without labels.
 
 ### Setup
 

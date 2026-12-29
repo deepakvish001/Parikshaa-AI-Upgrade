@@ -1,4 +1,4 @@
-Water office dheere jawab deta hai, aur kabhi-kabhi deta hi nahi. Abhi page kisi ke poochhne se pehle hi keh deta hai ki koi supply nahi hai. **`ward-timings.tsx` badlo**: `getTimings(ward)` se poochho aur wahi dikhao jo us waqt sach hai. Baaki files fixed hain.
+**`ward-timings.tsx` badlo**: `getTimings(ward)` se ward ke paani ke time poochho aur wahi dikhao jo us waqt sach hai. Abhi page poochhne se pehle hi keh deta hai ki koi supply nahi hai. Baaki files fixed hain.
 
 Kisi bhi waqt panel me in chaar me se **theek ek** cheez hoti hai:
 

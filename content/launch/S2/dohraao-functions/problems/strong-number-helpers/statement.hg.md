@@ -1,11 +1,9 @@
-Kolkata me Ishaan ke maths teacher us har bachche ko ek chhota badge dete hain jo class me **strong number** laaye. Ek number strong hai jab uske **digits ke factorials ka sum** khud us number ke barabar ho.
+**`t` numbers `n` me har ek ke liye strong ho to YES, warna NO print karo.**
 
-Yaad karo ki `d!` (d factorial) `1 × 2 × ... × d` hai, aur **`0! = 1`**. Jaise, 145 strong hai, kyunki 1! + 4! + 5! = 1 + 24 + 120 = 145. Par 123 strong nahi hai, kyunki 1! + 2! + 3! = 1 + 2 + 6 = 9.
+Number **strong** hai jab digits ke factorials ka sum khud number ho. `d!` `1 × 2 × ... × d` hai, aur **`0! = 1`**. 145 strong hai: 1! + 4! + 5! = 1 + 24 + 120 = 145. 123 nahi: 1! + 2! + 3! = 1 + 2 + 6 = 9.
 
-Tumhe `t` numbers milte hain. **Har number `n` ke liye YES print karo agar wo strong hai aur NO agar nahi.**
+Teen functions likho:
 
-Isse teen chhote functions se likho:
-
-- `factorial(d)` ek digit `d` ke liye `d!` lautata hai;
-- `digitFactorialSum(n)` `n` ke saare digits `d` par `factorial(d)` ka sum lautata hai;
-- `isStrong(n)` true lautata hai agar wo sum `n` ke barabar hai.
+- `factorial(d)` ek digit `d` ka `d!` return karta hai;
+- `digitFactorialSum(n)` `n` ke saare digits `d` par `factorial(d)` ka sum return karta hai;
+- `isStrong(n)` sum `n` ke barabar ho to true return karta hai.

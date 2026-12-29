@@ -1,4 +1,4 @@
-Every morning the electricity office in Guwahati gets a table: a row for each meter message, a column for each thing measured. Before anyone uses it, Rituparna wants a short report that says which columns can be trusted.
+Make a short quality report for each column of a meter table, and count the repeated rows.
 
 `table` is a 2-D float array with $N$ rows and $c$ columns, and `nan` stands for a missing value. For each column find:
 
@@ -17,6 +17,6 @@ Every morning the electricity office in Guwahati gets a table: a row for each me
 
 For the whole table find `repeated`: how many rows are equal to some **earlier** row in every column. Here two missing values in the same column count as equal.
 
-**Write `check_report(table, low, high, most)`.** `low` and `high` are 1-D arrays of length $c$ and `most` is a whole number. Return `report`, an integer array with $c$ rows and the 4 columns `missing`, `distinct`, `outside`, `verdict`, and then `repeated`. Do not change `table`.
+**Write `check_report(table, low, high, most)`.** `low` and `high` are 1-D arrays of length $c$ and `most` is a whole number. **Return `report`**, an integer array with $c$ rows and the 4 columns `missing`, `distinct`, `outside`, `verdict`, **and then `repeated`**. Do not change `table`.
 
-The tables are long. The program writes the rows of a case `copies` times one under the other, so $N = n \cdot \text{copies}$, and calls your function **once** on the long table. Reading the values one by one, as in `table[i, j]`, is slow and can run out of time; a loop over the columns is fine.
+The tables are long. The program writes the rows of a case `copies` times one under the other, so $N = n \cdot \text{copies}$, and calls your function **once** on the long table. Reading values one by one, as in `table[i, j]`, can run out of time; a loop over the columns is fine.

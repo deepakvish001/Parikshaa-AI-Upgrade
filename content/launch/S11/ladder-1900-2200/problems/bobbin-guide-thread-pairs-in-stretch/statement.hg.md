@@ -1,7 +1,5 @@
-Malegaon ke ek power-loom ke creel stand par `n` bobbins ek line me khadi hain. Bobbin `i` ki height `h[i]` hai.
+`n` bobbins ek line me khadi hain, aur bobbin `i` ki height `h[i]` hai. `q` sawaalon `(l, r)` me se har ek ke liye **aise jode `(i, j)` gino jahan `l ≤ i < j ≤ r` ho aur seedha guide dhaaga bandh sake**.
 
-Bobbins `i` aur `j` (`i < j`) ke top ke beech ek seedha guide dhaaga tabhi bandh sakta hai jab **unke beech ki har bobbin dono se strictly chhoti ho**. Do padosi bobbins hamesha bandhi ja sakti hain.
-
-Weaver `q` sawaal poochhta hai. Har sawaal me `l` aur `r` hote hain. **Aise jode `(i, j)` gino jahan `l ≤ i < j ≤ r` ho aur dhaaga bandh sake.**
+Bobbins `i` aur `j` (`i < j`) ke top ke beech dhaaga tabhi bandh sakta hai jab **unke beech ki har bobbin dono se strictly chhoti ho**. Do padosi bobbins hamesha bandhi ja sakti hain.
 
 Function `guidePairs(n, h, queries)` likho (Python aur C me: `guide_pairs`) jo sawaalon ke kram me jawab lautaye.

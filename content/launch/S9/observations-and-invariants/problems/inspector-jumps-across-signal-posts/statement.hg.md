@@ -1,5 +1,5 @@
-Ek seedhi railway line par positions `p[1], ..., p[n]` par `n` signal posts hain. Ek inspector position `x` par khadi hai. Ek **jump** me wo position `p` wala koi post chunti hai aur utni hi doori par uske doosri taraf pahunchti hai: position `v` se wo `2p − v` par jaati hai. Wo jitni baar chahe jump kar sakti hai, kisi bhi post se, ya ek bhi nahi.
+Ek seedhi line par positions `p[1], ..., p[n]` par `n` posts hain. Tum position `x` par ho. Ek **jump** me tum position `p` wala koi post chunte ho aur utni hi doori par uske doosri taraf pahunchte ho: position `v` se `2p − v` par. Jitni baar chaaho jump kar sakte ho, kisi bhi post se, ya ek bhi nahi.
 
-**`q` positions `y` me se har ek ke liye batao ki kya wo kabhi theek `y` par khadi ho sakti hai.**
+**`q` positions `y` me se har ek ke liye batao ki kya tum kabhi theek `y` par khade ho sakte ho.**
 
 Function `canStop(p, x, targets)` likho (Python aur C me: `can_stop`) jo ek string lautaye jisme har target ka ek letter ho: `Y` ya `N`.

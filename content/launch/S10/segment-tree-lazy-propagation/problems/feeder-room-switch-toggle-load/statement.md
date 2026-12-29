@@ -1,7 +1,9 @@
-A substation has `n` feeders in a row. Feeder `i` draws `load[i]` kW when its switch is ON and nothing when it is OFF. The operator works through `q` entries of the log book:
+Under range toggles, report the total load of the switched-on feeders in a range.
 
-- `1 l r`: he presses every switch from `l` to `r` once. An ON switch becomes OFF, and an OFF switch becomes ON.
-- `2 l r`: he asks for the total load drawn right now by feeders `l` to `r`.
+`n` feeders stand in a row. Feeder `i` draws `load[i]` kW when its switch is ON and nothing when OFF. There are `q` entries:
+
+- `1 l r`: every switch from `l` to `r` is pressed once. ON becomes OFF, and OFF becomes ON.
+- `2 l r`: find the total load drawn right now by feeders `l` to `r`.
 
 **Answer every question of type 2.**
 

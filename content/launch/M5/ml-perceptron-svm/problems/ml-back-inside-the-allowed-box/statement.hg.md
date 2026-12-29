@@ -1,15 +1,15 @@
-Ek gaon mein saajha anaaj ka din hota hai. Har parivaar ya to **dene wala** hai ($y_i = 1$) ya **lene wala** ($y_i = -1$). Parivaar $i$ ki ichchha $v_i$ quintal ki hai. Ichchha uski limit $C_i$ se zyada bhi ho sakti hai, ya 0 se kam bhi. Asli maatra $a_i$ daftar tay karta hai. Teen niyam maanne hain:
+Maange gaye amounts ko sabse paas wale legal amounts mein badlo: box, zero signed jod aur total ki limit ke saath.
 
-- har maatra apne parivaar mein baithe: $0 \le a_i \le C_i$
-- jitna diya jaaye utna hi liya jaaye: $\sum_{i=1}^{n} y_i\,a_i = 0$
-- saara anaaj ek hi taraazu par tulta hai, aur taraazu diya aur liya milakar sirf $B$ quintal sambhal sakta hai: $\sum_{i=1}^{n} a_i \le B$
+Family $i$ **dene wali** ($y_i = 1$) ya **lene wali** ($y_i = -1$) hai aur $v_i$ quintal hilana chahti hai; wish uski limit $C_i$ se badi ya 0 se chhoti bhi ho sakti hai. Asli amounts $a_i$ ko ye maanna hoga:
 
-Parivaar ko badlaav apne weight $c_i > 0$ ke hisaab se bura lagta hai. Daftar sabse kam kul naraazgi chahta hai
+- $0 \le a_i \le C_i$
+- jitna diya utna liya: $\sum_{i=1}^{n} y_i\,a_i = 0$
+- taraazu, dena aur lena milakar, sirf $B$ quintal sambhalta hai: $\sum_{i=1}^{n} a_i \le B$
+
+Har family ke apne weight $c_i > 0$ ke saath total naraazgi sabse kam karo:
 
 $$\frac{1}{2}\sum_{i=1}^{n} c_i\,(a_i - v_i)^2$$
 
-**`settle(v, c, C, y, B)` likho.** Pehle chaar 1-D arrays hain, length `n`, aur `B` ek number hai. Sabse achhi maatraon ki array return karo. Sabse achha jawab hamesha theek ek hota hai. Inputs ko mat badalna.
+**`settle(v, c, C, y, B)` likho.** Pehle chaar `n` lambai ke 1-D arrays hain, aur `B` ek number. **Best amounts ka array return karo.** Hamesha theek ek best jawab hota hai. Inputs mat badalna.
 
-Yahi step training ke waqt classifier ke multipliers ko niyam mein rakhta hai: unhe ek box mein rehna hota hai, aur unka sign wala sum 0 rehna chahiye.
-
-`n` 40000 ho sakta hai, isliye jis tareeke ka kaam $n^2$ ki tarah badhe, wo bahut dheema hai. Jo tareeka step by step sirf jawab ke paas pahunchta hai, use har parivaar ke liye `0.000001` ke andar aana hoga.
+`n` 40000 ho sakta hai, isliye $n^2$ jaisa badhne wala kaam bahut slow hai. Sirf paas aane wala step-by-step tareeka har family ke liye `0.000001` ke andar aana chahiye.

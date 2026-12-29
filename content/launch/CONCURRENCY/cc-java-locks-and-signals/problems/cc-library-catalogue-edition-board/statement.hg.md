@@ -1,6 +1,4 @@
-Ek library apna catalogue **editions** mein chhaapti hai. Har edition ka ek number hota hai aur har shelf ki copies ki ginti. Kuch threads naye edition banate hain aur usi waqt doosre threads board padhte hain.
-
-**Class `Board` likho** (aur apni ek class jo `Edition` implement kare).
+**Class `Board` likho** (aur apni ek class jo `Edition` implement kare). Edition ka ek number hota hai aur har shelf ki copies ki ginti. Kuch threads naye edition banate hain aur usi waqt doosre board padhte hain.
 
 - `boolean publish(int number, int shelves, IntUnaryOperator copiesOf)` edition banata hai. Wo har shelf `i` ke liye, `0` se `shelves - 1` tak isi order mein, `copiesOf.applyAsInt(i)` theek ek baar call karta hai. Ek call mein kaafi time lag sakta hai.
 - Edition poora banne par board par **tabhi** lagta hai jab uska number us pal board wale number se **strictly bada** ho. Board par laga to `true` return karo.

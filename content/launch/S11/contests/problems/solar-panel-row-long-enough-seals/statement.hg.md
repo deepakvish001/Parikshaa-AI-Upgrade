@@ -1,10 +1,8 @@
-Ek satellite workshop me `n` solar panels hain. Panel `i` ki unchai `h_i` units hai. Saare `n` panels ko kisi order me ek line me side by side bolt kiya jaata hai. Har panel ek alag cheez hai, chahe do panels ki unchai same ho.
+`n` solar panels hain, panel `i` ki unchai `h_i`. Inhe kisi order me ek line me side by side lagaya jaata hai. Har panel alag cheez hai, chahe unchai same ho.
 
-Har do padosi panels ke beech ek joint hota hai. Us joint par **chhote** panel jitni lambi sealant ki strip lagti hai.
+Har do padosiyon ke beech ek joint hota hai, jis par **chhote** panel jitni lambi sealant strip lagti hai.
 
-Workshop kul milakar kam se kam `K` units sealant use karna chahti hai.
-
-**`n` panels ke kitne orders me kul sealant kam se kam `K` hai, ye gino.** Count ko modulo `998244353` print karo.
+**`n` panels ke kitne orders me kul sealant kam se kam `K` hai, ye gino**, modulo `998244353`.
 
 Do orders alag hain agar kisi position par alag panel ho. Line aur uski mirror image do alag orders hain.
 

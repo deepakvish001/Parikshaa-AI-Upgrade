@@ -1,4 +1,4 @@
-Fee window ke liye naye rules aa rahe hain, par uske register ki kai purani receipts unhe todti hain. **`register.js` me dono functions likho; `server.js` taiyaar hai.**
+**`register.js` me `prepare(db)` aur `brokenReceipts(db)` likho**, jo school ki fee receipts par naye rules lagate hain jabki kai purani receipts unhe todti hain. `server.js` taiyaar hai.
 
 Sahi receipt me ye chaar fields hote hain. `receiptNo` sirf ek receipt ka hota hai, aur `amount` poore rupaye hai, 1 ya zyada. Baaki sab text hain.
 

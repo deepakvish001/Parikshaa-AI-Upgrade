@@ -1,7 +1,9 @@
-Sardi se pehle ek zila pahadi gaon me relief depot banata hai. `n` gaon aur `m` do-tarfa raaste hain. Raasta `i` gaon `u[i]` aur `v[i]` ko jodta hai aur uski mushkil `w[i]` hai.
+Depots ke liye aise gaon sabse kam total kharch me chuno ki har gaon kisi depot tak chal kar pahunch sake.
 
-Gaon `j` ke log sirf un raaston par chal sakte hain jinki mushkil `s[j]` ya usse kam ho. Unhe **served** tab maana jata hai jab is tarah pahunch sakne wale kisi gaon me (apne gaon me bhi ho sakta hai) depot ho. Gaon `j` me depot banane ka kharcha `c[j]` hai.
+`n` gaon aur `m` two-way paths hain. Path `i` `u[i]` aur `v[i]` ko jodta hai aur uski difficulty `w[i]` hai.
 
-**Depots ka sabse kam total kharcha batao jisse har gaon served ho.**
+Gaon `j` ke log sirf `s[j]` tak ki difficulty wale paths par chal sakte hain. Wo **served** hain agar is tarah pahunche jaane wale kisi gaon me, apne gaon me bhi, depot ho. Gaon `j` me depot banane ka kharch `c[j]` hai.
 
-Function `depotCost(n, m, s, c, u, v, w)` likho (Python aur C me: `depot_cost`) jo ye kharcha lautaye. `s[0]` aur `c[0]` gaon 1 ke hain.
+**Har gaon served ho, aise depots ka sabse kam total kharch lautao.**
+
+Function `depotCost(n, m, s, c, u, v, w)` likho (Python aur C me: `depot_cost`). `s[0]` aur `c[0]` gaon 1 ke hain.

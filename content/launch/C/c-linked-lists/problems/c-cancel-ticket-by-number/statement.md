@@ -1,8 +1,6 @@
-A bus conductor keeps the booked seats in a linked list, in the order of booking. The same seat number may be there more than once, because of double entries.
+**Write two functions** that delete nodes from a linked list of booked seats. The same seat number may be there more than once. Both return the first node of the list afterwards.
 
 `struct Ticket { int seat; struct Ticket *next; };`
-
-**Write two functions.** Both return the first node of the list afterwards.
 
 - `cancel_number(head, seat)` removes **every** node holding `seat`.
 - `cancel_place(head, k)` removes only the node at place `k`, counted from 1. If there is no such place, nothing changes.

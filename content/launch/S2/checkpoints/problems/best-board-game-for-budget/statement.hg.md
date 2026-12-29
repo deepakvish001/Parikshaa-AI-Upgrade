@@ -1,7 +1,5 @@
-Ek game shop me `n` board games hain. Game `i` ka ek `price` hai aur kuch `stars`. Tumhari class ke paas `budget` rupaye hain aur use **ek** game khareedna hai jiska price `budget` se zyada na ho.
+**`budget` rupaye me class jo board game khareedti hai uska number batao.** Games `1` se numbered hain.
 
-Class sabse zyada stars wala game chunti hai. Agar kai games ke stars barabar hain, to unme sabse sasta. Agar price bhi barabar hai, to jo list me pehle aata hai.
+`n` games hain, game `i` ka `price` aur kuch `stars`. Class `budget` se zyada na ho aisa **ek** game khareedti hai, sabse zyada stars wala. Stars barabar hon to sabse sasta; price bhi barabar ho to list me pehle wala. Koi na aaye to jawab `-1`.
 
-**Class jo game khareedti hai uska number batao.** Games ko `1` se number diya gaya hai. Koi game budget me na aaye to jawab `-1` hai.
-
-Function `bestGame(n, budget, games)` likho (Python aur C me: `best_game`) jo ye number lautaye.
+`bestGame(n, budget, games)` likho (Python aur C me: `best_game`) jo ye number return kare.

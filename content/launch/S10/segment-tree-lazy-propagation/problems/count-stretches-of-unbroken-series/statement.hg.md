@@ -1,7 +1,9 @@
-Board ke store me ek lambi shelf par naye electricity meters rakhe hain. Meter `i` par series number `series[i]` likha hai. Kai meters ka series number ek jaisa ho sakta hai.
+Wo stretches gino jinke series numbers me sabse chhote aur sabse bade ke beech koi gap nahi.
 
-Store pados-pados ke meters ka koi bhi tukda ek lot bana kar bhej sakta hai. Lot **complete** hai agar usme maujood series numbers me koi gap nahi: sabse chhota `x` aur sabse bada `y` ho, to `x` se `y` tak har poora number lot me kam se kam ek baar ho. Repeat chalta hai, aur kram se farak nahi padta.
+Shelf par `n` meters hain, meter `i` ka series number `series[i]`. Kai meters ka number same ho sakta hai.
 
-**Gino ki kitne tukde `l..r` complete lot banate hain.** Do tukde alag hain agar unka shuru ya ant alag jagah par hai, chahe unme wahi numbers hon.
+Saath wale meters ka stretch **complete** hai agar, `x` sabse chhota aur `y` sabse bada number ho, to `x` se `y` tak har poora number usme kam se kam ek baar aaye. Repeat allowed hai, aur order se farak nahi.
 
-Function `countLots(n, series)` likho (Python aur C me: `count_lots`) jo ye ginti lautaye.
+**Complete stretches `l..r` ki ginti lautao.** Alag start ya end wale stretches alag hain, chahe numbers same hon.
+
+Function `countLots(n, series)` likho (Python aur C me: `count_lots`).

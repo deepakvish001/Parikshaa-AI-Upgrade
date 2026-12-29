@@ -1,6 +1,6 @@
-Shop apne spare parts shelf ke andar shelf me rakhti hai: Phones, uske andar Redmi, uske andar Note 13, uske andar Screens, jitna gehra koi chahe. Aaj har shelf ko bas apna parent pata hai, isliye program database ke har chakkar me ek hi level chadhta hai, aur move kiya hua shelf apne hi andar pahunch sakta hai.
+**`store.js` dobara likho**: dukaan ke spare parts shelf ke andar shelf me rakhe jaate hain (jaise Note 13, kisi bhi gehrai tak). Abhi har shelf sirf apne parent ko jaanti hai, to har level ke liye ek trip lagti hai, aur move ki hui shelf apne hi andar ja sakti hai.
 
-**`store.js` dobara likho.** Baaki files taiyaar hain. `shelves` ke document me `_id`, `name` aur `parent` hain (ek `_id`, ya sabse upar ho to `null`). **Usme apni taraf se aur fields jod sakte ho.** Har check bina kisi shelf ke shuru hota hai.
+Baaki files taiyaar hain. `shelves` ke document me `_id`, `name` aur `parent` hain (ek `_id`, ya sabse upar ho to `null`). **Usme apni taraf se aur fields jod sakte ho.** Har check bina kisi shelf ke shuru hota hai.
 
 | Request | Jawab |
 |---|---|

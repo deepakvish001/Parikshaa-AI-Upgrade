@@ -1,9 +1,7 @@
-In a Ratnagiri orchard, `n` stone slabs lie in a ring round an old mango tree. Slab `1` is next to slab `2`, slab `2` is next to slab `3`, and so on, and slab `n` is next to slab `1` again. Slab `i` is now `height[i]` cm high.
+**Find the least rupees of height changes so that every neighbouring pair in a ring is within its limit.** `n` slabs lie in a ring: `1` next to `2`, `2` next to `3`, and so on, and `n` next to `1`. Slab `i` is `height[i]` cm high.
 
-A cart must be able to roll round the whole ring. For this, the heights of slab `i` and the slab after it may differ by at most `gap[i]` cm. The slab after slab `n` is slab `1`, so `gap[n]` is the limit for these two.
+Heights of slab `i` and the slab after it may differ by at most `gap[i]` cm. So `gap[n]` is the limit for slabs `n` and `1`.
 
-A mason can raise or lower any slab. Every cm of change on one slab costs 1 rupee. The new heights must be whole numbers.
+Any slab may be raised or lowered, 1 rupee per cm. New heights are whole numbers.
 
-**Find the least number of rupees after which the cart can roll round the ring.**
-
-Write the function `ringCost(n, height, gap)` (in Python and C: `ring_cost`) that returns this cost.
+Write `ringCost(n, height, gap)` (in Python and C: `ring_cost`) that returns this cost.

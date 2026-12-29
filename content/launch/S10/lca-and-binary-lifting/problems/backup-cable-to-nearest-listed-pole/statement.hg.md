@@ -1,7 +1,9 @@
-Ek bijli board ke `n` poles power lines se aise jude hain ki kinhi do poles ke beech theek ek hi raasta hai. Pole `1` ko chhodkar har pole `i` se pole `parent[i]` tak `length[i]` metre ki line hai.
+Har poles list ke liye har pole ki list ke sabse paas wale doosre pole tak ki doori jodo.
 
-Har shaam board un poles ki list bhejta hai jinke transformers overload hain. **List ke har pole ko usi list ke sabse paas wale doosre pole tak apni alag backup cable milti hai.** Cable lines ke saath bichhayi jaati hai. Do backup cables ek hi line par ja sakti hain, aur har ek poori gini jaati hai, chahe do poles ek doosre ko hi chunein.
+`n` poles aise jude hain ki kinhi do ke beech theek ek raasta hai. Pole `1` chhod har pole `i` ki `length[i]` metre ki line pole `parent[i]` tak hai.
 
-**Har list ke liye batao ki kul kitne metre backup cable lagegi.** Saari lists ek doosre se alag hain.
+**List ke har pole ko usi list ke sabse paas wale doosre pole tak apni backup cable milti hai,** lines ke saath. Do cables ek hi line par chal sakti hain, aur har ek poori ginti hai, chahe do poles ek doosre ko chunein.
 
-Function `backupCable(n, parent, length, lists)` likho (Python aur C me: `backup_cable`) jo har list ke liye ek total lautaye.
+**Har list ke liye backup cable ke total metre lautao.** Lists independent hain.
+
+Function `backupCable(n, parent, length, lists)` likho (Python aur C me: `backup_cable`) jo har list ka ek total lautaye.

@@ -1,4 +1,4 @@
-Karad ke Shri Datta Annadan Trust ki donor Mrs Deshpande ne office me phone kiya:
+**Dhoondho ki ek donor ko doosre ka page aur ek mahine me doosre mahine ke events kyun dikhte hain, aur theek karo; baaki har jawab waisa hi rahe.** Ek donor ne office me phone kiya:
 
 > Maine apne pin se sign in kiya, aur page ne kaha **"Good morning, Mr Kulkarni"**. Main unke saare daan padh sakti thi, PAN bhi!
 
@@ -12,5 +12,3 @@ Clerk Mr Jadhav jodte hain: "Har subah pehle donor ko hamesha sahi page dikhta h
 - Ledger busy ho: `503`, aur agli request phir koshish karti hai.
 
 Try karo: `9822041001` pin `2714` (Mr Kulkarni), `9822041002` pin `6085` (Mrs Deshpande). Fixed files: `ledger.js` aur uska data (purana ledger, hamara nahi) aur style sheet.
-
-**Wajah dhundho aur use theek karo; baaki har jawab waisa hi rehna chahiye.**

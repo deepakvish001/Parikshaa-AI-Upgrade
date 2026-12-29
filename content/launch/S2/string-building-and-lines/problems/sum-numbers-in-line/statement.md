@@ -1,8 +1,6 @@
-Hostel warden Sinha sir keeps his accounts in a plain text diary. Each line mixes words and amounts in rupees, like `paid 250 for milk and 40 for room b12`. At the end of the month he wants the **total of the amounts in each line**.
+You get `t` lines that mix words and amounts, like `paid 250 for milk and 40 for room b12`. **For each line, print the sum of the numbers in it.** A line with no numbers has the sum `0`.
 
-A word counts as a number **only if every character in it is a digit**. Words such as `b12`, `2nd` or `x9y` are codes and names, not amounts, so they add nothing, even though they have digits inside.
-
-You get `t` lines. **For each line, print the sum of the numbers in it.** A line with no numbers has the sum `0`.
+A word counts as a number **only if every character in it is a digit**. Words such as `b12`, `2nd` or `x9y` add nothing, even though they have digits inside.
 
 Write the function `lineTotal(line)`. It gets one whole line and returns the sum. The program around it reads the lines and prints what your function returns.
 

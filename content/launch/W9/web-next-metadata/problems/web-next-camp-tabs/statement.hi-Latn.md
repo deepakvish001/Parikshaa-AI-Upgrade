@@ -1,6 +1,4 @@
-Blood donation camp ki teen pages ki ek chhoti site hai. Browser me teeno tabs par sirf address dikhta hai, aur search engine ke paas link ke neeche dikhane ke liye koi text nahi hai. Pages ko unke naam do.
-
-`metadata` naam ka constant export karo, jisme `title` ho aur, jahan table me diya hai, `description` bhi:
+**Ek chhoti site ki teen pages ko unke titles aur descriptions do.** Abhi teeno browser tabs par sirf address dikhta hai. `metadata` naam ka constant export karo, jisme `title` ho aur, jahan table me diya hai, `description` bhi:
 
 | File | `title` | `description` |
 |---|---|---|

@@ -1,7 +1,9 @@
-Ek ghaati me `n` gaon hain. Gaon `1` sabse upar, mandir par hai. Baaki har gaon `v` apne **upar wale gaon** `parent[v]` ke neeche hai, aur beech ka raasta `len[v]` metre lamba hai, to saare gaon ek tree banate hain.
+Har village ke liye gino ki wahan kitni ghantiyan sunai deti hain.
 
-Kuch gaon me ghanti hai. Gaon `v` ki ghanti ki aawaaz **sirf neeche** jaati hai: wo khud `v` me aur `v` ke neeche wale (yaani `v` se neeche utar kar milne wale) har us gaon me sunai deti hai jiski `v` se raaste ki doori `reach[v]` metre ya kam hai. Jis gaon me ghanti nahi, uska `reach[v] = -1` hai.
+- `n` villages ka tree hai, village `1` upar. Har doosra village `v` `parent[v]` ke neeche `len[v]` metre lambe raaste se juda hai.
+- Village `v` ki ghanti ki awaaz **sirf neeche** jaati hai: wo `v` me aur `v` ke neeche ke har us village me sunai deti hai jiski raaste ki doori `v` se zyada se zyada `reach[v]` metre ho.
+- Bina ghanti wale village ka `reach[v] = -1` hai.
 
-**Har gaon ke liye gino ki wahan kitni ghantiyan sunai deti hain.**
+**Har village ke liye batao ki wahan kitni ghantiyan sunai deti hain.**
 
 Function `bellsHeard(n, parent, len, reach)` likho (Python aur C me: `bells_heard`) jo `n` counts lautaye.

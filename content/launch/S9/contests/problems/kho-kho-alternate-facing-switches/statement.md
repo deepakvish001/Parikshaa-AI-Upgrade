@@ -1,6 +1,6 @@
-`n` chasers sit in a row. Each faces the left side (`L`) or the right side (`R`) of the court. The kho-kho rule wants **every two neighbours to face opposite sides**.
+`n` people sit in a row, and each faces left (`L`) or right (`R`). The goal is that **every two neighbours face opposite sides**.
 
-The referee can only call one kind of switch: pick two chasers who sit **exactly `k` places apart** (places `i` and `i + k`), and they swap the sides they face.
+In one switch you pick two people who sit **exactly `k` places apart** (places `i` and `i + k`), and they swap the sides they face.
 
 **Find the smallest number of switches after which the rule holds.** Either side may be first.
 

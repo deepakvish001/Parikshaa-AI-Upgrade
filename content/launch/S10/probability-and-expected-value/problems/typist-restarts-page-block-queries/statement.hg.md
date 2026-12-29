@@ -1,7 +1,9 @@
-District court ke ek typist ke paas `n` lines ka letter hai. Line `i` type karne me `t_i` seconds lagte hain, aur wo use bina galti ke `a_i / 100` probability se type karti hai. Har line ki har koshish independent hai.
+Har job ke liye nikaalo ki lines `l` se `r` ek hi baar me bina galti type karne me expected kitne second lagte hain.
 
-Clerk use `q` kaam deta hai. Kaam `l r` me use lines `l, l+1, ..., r` kram se type karni hain, **ek hi run me sab bina galti ke**. Galti line khatam hone par hi pakdi jaati hai, isliye `t_i` seconds kharch ho chuke hote hain. Phir wo panna phenk kar line `l` se dobara shuru karti hai.
+Letter me `n` lines hain. Line `i` me `t_i` second lagte hain, aur wo `a_i / 100` probability se bina galti type hoti hai. Har line ki har koshish independent hai.
 
-**Har kaam ke liye batao ki use poora hone me expected kitne seconds lagte hain**, modulo `998244353`. Har kaam naye sire se shuru hota hai. Jawab ek fraction `P/Q` hai; `P · Q^(-1) mod 998244353` print karo.
+Job `l r` me lines `l, l+1, ..., r` kram se type karni hain, **saari ek run me bina galti**. Galti line ke ant me hi pata chalti hai, to `t_i` second kharch ho jaate hain. Phir line `l` se dobara shuru.
 
-Function `typingTimes(t, a, jobs)` likho (Python aur C me: `typing_times`) jo har kaam ki ek value lautaye.
+**`q` jobs me se har ek ke expected second lautao,** modulo `998244353`. Har job naye sire se. Jawab fraction `P/Q` hai; `P · Q^(-1) mod 998244353` print karo.
+
+Function `typingTimes(t, a, jobs)` likho (Python aur C me: `typing_times`) jo har job ki ek value lautaye.

@@ -1,4 +1,6 @@
-A hospital display board shows a row of token numbers. It has room for `k` of them. Urgent tokens are added at the left end and normal ones at the right end. When the board is **full**, adding at one end pushes out the token at the **other** end.
+Design a token board of size `k` where tokens can be added and removed at both ends.
+
+A board shows a row of token numbers and has room for `k` of them. When it is **full**, adding at one end pushes out the token at the **other** end.
 
 **Build the class `TokenBoard`.**
 

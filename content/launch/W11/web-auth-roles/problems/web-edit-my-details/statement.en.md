@@ -1,6 +1,4 @@
-On a society's website one person added `"role": "secretary"` to a request, and was the secretary. The office took the role back, but the open login kept it.
-
-**Repair `people.js` and `who.js`, so that nobody chooses their own role and a role taken away is gone at once.**
+**Repair `people.js` and `who.js`, so that nobody chooses their own role and a role taken away is gone at once.** Today adding `"role": "secretary"` to a request makes anyone the secretary, and an open login keeps a withdrawn role.
 
 | Request | Body | Answer |
 |---|---|---|

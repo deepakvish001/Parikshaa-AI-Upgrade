@@ -1,6 +1,6 @@
-A clinic's free appointment times are on its own site. The chemist next door and the lab want to show them on **their** pages too. Their scripts ask our server, our server answers, and still their pages stay empty: the browser does not hand the answer over, because we never said that these pages may read it.
+**Finish `allowPages` in `cors.js` so that the pages of a few other sites may read our free appointment slots.** Today their browsers do not hand our answer to them.
 
-**Finish `allowPages` in `cors.js`.** It runs before every route. `ALLOWED` holds the origins that may read our answers. An origin is scheme, host and port together, and a browser sends it in the header `Origin`.
+It runs before every route. `ALLOWED` holds the origins that may read our answers. An origin is scheme, host and port together, and a browser sends it in the header `Origin`.
 
 | `Origin` of the request | Answer |
 |---|---|

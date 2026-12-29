@@ -1,7 +1,7 @@
-A chemist's billing app lists `n` bills in the order they were made. The cash drawer has only notes of `m` rupees.
+**Count the pairs of bills that are close and whose sum is divisible by `m`.**
 
-Two bills can be **paid together without change** if their sum is divisible by `m`. The app only offers this for bills that are close: bill `i` and bill `j` with `i < j` and `j - i ≤ d`.
+You get `n` bills in the order they were made. Bill `i` and bill `j` with `i < j` are **close** if `j - i ≤ d`.
 
-**Count the pairs of bills that are close and can be paid together without change.**
+Such a pair can be paid together without change, since the cash drawer has only notes of `m` rupees.
 
 Write the function `countPairs(n, m, d, bill)` (in Python and C: `count_pairs`) that returns this count.

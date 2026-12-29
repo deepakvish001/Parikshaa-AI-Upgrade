@@ -1,4 +1,4 @@
-Rounding every weight of a layer to the nearest mark is simple but wasteful: the errors add up in the output. This section rounds one column at a time and lets the columns that are still free repair the damage. Build it as described.
+Round a layer's weights one column at a time, letting the later columns repair the error. Follow the method below.
 
 ### Setup
 

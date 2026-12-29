@@ -1,7 +1,9 @@
-Ek scout ground me `n` posts aur `m` two-way raaste hain. Har raasta do alag posts ko jodta hai, aur kisi do posts ke beech ek se zyada raasta nahi hai.
+`s` se `t` tak theek `T` steps ke wo walks gino jo kabhi turant wapas nahi mudte.
 
-Ek scout post `s` se shuru karke theek `T` raaste chalta hai. Ek niyam hai: scout **abhi abhi use kiye raaste par wapas nahi chal sakta**. Yaani `x` se `y` jaane ke baad agla kadam `y` se `x` nahi ho sakta. Baad me wahi raasta dobara use karna allowed hai.
+- `n` posts aur `m` two-way trails hain. Har trail do alag posts jodti hai, aur do posts ke beech ek se zyada trail nahi.
+- Scout post `s` se theek `T` trails chalta hai.
+- **Abhi use ki hui trail par turant wapas nahi** ja sakta: `x` se `y` gaya to agla step `y` se `x` nahi ho sakta. Baad me wahi trail dobara use kar sakta hai.
 
-**`s` se shuru hokar `t` par khatam hone wale theek `T` raaston ke alag alag routes gino**, modulo `1000000007`. Do routes alag hain agar unke posts ki sequence alag ho.
+**`t` par khatam hone wale alag routes gino, modulo `1000000007`.** Routes alag hain agar unke posts ke sequence alag hon.
 
-Function `countRoutes(n, trails, s, t, T)` likho (Python aur C me: `count_routes`) jo ye ginti lautaye.
+Function `countRoutes(n, trails, s, t, T)` likho (Python aur C me: `count_routes`) jo ginti lautaye.

@@ -1,4 +1,4 @@
-The scorer at a gully cricket tournament in Indore writes every ball of an innings on one line, as short **tokens** separated by single spaces:
+Print the score of an innings from one line of ball **tokens**, separated by single spaces:
 
 - `0`, `1`, `2`, `3`, `4`, `5` or `6`: a **legal ball** and the runs scored off it;
 - `W`: a **wicket**. It is a legal ball and scores no runs;

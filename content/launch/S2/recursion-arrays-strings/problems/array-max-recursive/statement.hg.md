@@ -1,6 +1,4 @@
-Nashik mandi ka cold store pyaaz ko taaza rakhta hai. Ek sensor din me `n` baar temperature likhta hai, degree ke sauve hisse me, to `-40` ka matlab `-0.40` degree hai. Cold room ke andar zyaadatar readings **negative** hoti hain, aur kuch barabar bhi ho sakti hain.
-
-Manager sabse kharaab pal jaanchna chahta hai: **sabse garam reading kya hai, aur wo pehli baar kis index par aayi?** Index 0 se shuru hote hain.
+Tumhe `n` temperature readings degree ke sauven hisse me milti hain, to `-40` matlab `-0.40` degree. Readings negative ho sakti hain aur kuch barabar bhi. **Recursion se sabse badi reading aur uska pehla index nikaalo.** Index 0 se shuru hote hain.
 
 Isse ek recursive function se likho, bina loop ke:
 

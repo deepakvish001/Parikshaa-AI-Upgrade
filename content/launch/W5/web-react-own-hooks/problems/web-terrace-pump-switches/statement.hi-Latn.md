@@ -1,6 +1,4 @@
-Society ki chhat par teen switch hain. Water pump apna on ya off khud yaad rakhta hai, aur chalta hai. Tank light aur lift room fan pehle se `useSwitch` naam ka hook bulate hain, par wo hook abhi khaali hai, isliye unke buttons kuch nahi karte.
-
-**`useSwitch` ko `use-switch.js` me likho, aur use `water-pump.jsx` me bhi lagao**, wahan ki state ki jagah. Baaki files fixed hain. Pump ke texts, ids aur classes waise hi rakho.
+**`useSwitch` ko `use-switch.js` me likho, aur use `water-pump.jsx` me bhi lagao**, wahan ki state ki jagah. Tank light aur fan pehle se ye hook bulate hain, par wo khaali hai, isliye unke buttons kuch nahi karte; water pump apni state khud rakhta hai aur chalta hai. Baaki files fixed hain. Pump ke texts, ids aur classes waise hi rakho.
 
 `const { on, flip, turnOff } = useSwitch(startsOn)`
 

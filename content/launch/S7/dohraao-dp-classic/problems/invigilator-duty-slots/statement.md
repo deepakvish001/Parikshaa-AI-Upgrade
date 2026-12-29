@@ -1,7 +1,9 @@
-Verma sir takes exam duty for `n` days. On day `i` the college offers a morning slot that pays `m[i]` rupees and an evening slot that pays `e[i]` rupees. Each day he takes the morning slot, the evening slot, or no duty. He never takes both on one day.
+Find the most money from `n` days of exam duty.
 
-There is one rule. **After an evening slot, he cannot take the morning slot of the very next day.** He may take the next evening slot, or rest.
+- On day `i` a morning slot pays `m[i]` rupees and an evening slot pays `e[i]` rupees.
+- Each day take the morning slot, the evening slot, or no duty. Never both.
+- **After an evening slot, the morning slot of the very next day cannot be taken.** The next evening, or rest, is allowed.
 
-**Find the most money he can earn in the `n` days.**
+**Return the largest total.**
 
 Write the function `bestPay(m, e)` (in Python and C: `best_pay`) that returns this amount.

@@ -1,9 +1,7 @@
-Ravi ka school project **Chilika lake** ke baare me hai. Ek drone ne lake ke ek hisse ki photo li, aur uski teacher ne use `n` rows aur `m` columns ke ek map me badal diya. Har cell zameen ke liye `#` hai ya paani ke liye `.`.
+Tumhe `n` rows aur `m` columns ka map milta hai. Har cell land ke liye `#` ya paani ke liye `.` hai. Land cells do tarah ke ginne hain:
 
-Ravi ko apne chart ke liye do numbers chahiye.
-
-1. **Akela** zameen wala cell wo `#` hai jiske bagal me koi `#` nahi. "Bagal me" ka matlab hai **4 side wale padosi**: upar, neeche, baayein aur daayein. Diagonal cells nahi gine jaate. Map ke bahar ka padosi hota hi nahi, isliye wo zameen nahi hai.
-2. Zameen wala cell **border** par hai jab wo map ki pehli row, aakhri row, pehle column ya aakhri column me ho.
+1. **Akela** land cell wo `#` hai jiske bagal me koi `#` nahi. "Bagal" matlab **4 side neighbours**: upar, neeche, left aur right. Diagonal cells nahi ginte. Map ke bahar ka padosi hota hi nahi, to wo land nahi.
+2. Land cell **border** par tab hai jab wo map ki pehli row, aakhri row, pehle column ya aakhri column me ho.
 
 **Kitne zameen wale cells akele hain, aur kitne zameen wale cells border par hain?**
 

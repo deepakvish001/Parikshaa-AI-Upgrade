@@ -1,7 +1,5 @@
-School shop me pencils par offer hai. Ek order me, har `k` pencils ke paise dene ke baad agli pencil **free** milti hai. Yaani `k + 1` pencils ke har poore group me sirf `k` ke paise lagte hain. Do alag orders ki pencils kabhi saath nahi gini jaati.
+**Saare `q` orders me kitni pencils ke paise diye gaye, batao.**
 
-Aaj `q` orders aaye hain, aur order `i` me `x[i]` pencils maangi gayi hain.
+Ek order me har `k` paid pencils ke baad agli **free** hai: `k + 1` ke har poore group me sirf `k` ke paise. Order `i` me `x[i]` pencils hain. Alag orders ki pencils saath nahi gini jaati.
 
-**Saare orders me mila kar kitni pencils ke paise diye gaye, ye batao.**
-
-Function `totalPaid(q, k, x)` likho (Python aur C me: `total_paid`) jo ye ginti lautaye.
+`totalPaid(q, k, x)` likho (Python aur C me: `total_paid`) jo ye ginti return kare.

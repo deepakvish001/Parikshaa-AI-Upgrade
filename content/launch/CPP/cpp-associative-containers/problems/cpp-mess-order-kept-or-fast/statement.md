@@ -1,4 +1,4 @@
-A hostel mess writes down how many rupees each student owes. The warden reads the book in dictionary order of names, one student at a time.
+Keep how many rupees each student owes a mess, readable in dictionary order of names.
 
 **Write the class `MessBook`** with these functions:
 

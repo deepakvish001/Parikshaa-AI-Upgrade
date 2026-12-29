@@ -1,6 +1,4 @@
-Fair ki site har weaver ki kahani sunati hai. Phone par teen kahaniyan ek ke neeche ek rakho to page lamba ho jaata hai, isliye har kahani ek fold ke peeche honi chahiye: naam dikhe, aur dabane par kahani khule. Naam pehle se buttons hain, par abhi kuch karte nahi aur saari kahaniyan saamne hain.
-
-**Fold poora karo**, `components/fold.tsx` aur `app/page.tsx` me.
+**Fold poora karo, `components/fold.tsx` aur `app/page.tsx` me, taaki har weaver ki kahani uske naam ke neeche khule aur band ho.** Naam pehle se buttons hain, par kuch karte nahi aur saari kahaniyan saamne hain.
 
 - Shuru me saari kahaniyan band hain: wo dikhti nahi.
 - Naam dabane par us weaver ki kahani khulti hai, agli baar dabane par band hoti hai. Har fold apne aap chalta hai, aur kai ek saath khule reh sakte hain.

@@ -1,4 +1,4 @@
-Maa-baap help desk ki API se paani, doctor aur bus ke baare me poochte hain. Kuch tootta hai to unke phone par stack trace dikhta hai, hamare folders ke naam ke saath, aur hamara apna log khaali rehta hai. **`server.js` ka error handler dobara likho.** `help-desk.js` ke routes taiyaar hain, aur unke peeche ki kuch cheezein aaj kharaab hain. Server `process.env.PORT` par sunta hai.
+**`server.js` ka error handler dobara likho** taaki caller ko andar ki koi detail na dikhe, aur har fault log me mil sake. Abhi fault par folder names wala stack trace dikhta hai, aur log khaali rehta hai. `help-desk.js` ke routes taiyaar hain; unke peeche kuch cheezein tooti hain. Server `process.env.PORT` par sunta hai.
 
 **Inkaar** wo error hai jiska `status` 400 se 499 ho. Caller ko wahi status aur `{"error": "<its message>"}` milta hai, aur log me kuch nahi likha jaata.
 
@@ -8,7 +8,7 @@ Maa-baap help desk ki API se paani, doctor aur bus ke baare me poochte hain. Kuc
 {"error": "Something went wrong", "ref": "…"}
 ```
 
-`ref` aapka banaya hua text hai. Maa-baap ise padhkar sunate hain, aur hum log me wahi fault dhoondh lete hain. Isliye do faults ka `ref` kabhi ek jaisa nahi hota, restart ke baad bhi nahi.
+`ref` tumhara banaya hua text hai. Maa-baap ise padhkar sunate hain, aur hum log me wahi fault dhoondh lete hain. Isliye do faults ka `ref` kabhi ek jaisa nahi hota, restart ke baad bhi nahi.
 
 Har fault ke liye log me, kisi bhi form me, ye hona chahiye:
 

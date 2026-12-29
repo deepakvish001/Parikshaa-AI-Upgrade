@@ -1,6 +1,4 @@
-At six the control room calls every hill post for the night's rain. Some lines are dead, and the engineer wants the whole list, with reasons.
-
-`ask(name)` from the given `posts.js` calls one post: its promise gives the rain in mm, or is rejected with the line's own error. **Write `round(names)` in `round.js`**, an async function:
+**Write `round(names)` in `round.js`**, an async function that asks many hill posts for the night's rain and reports every one that failed, with reasons. `ask(name)` from the given `posts.js` calls one post: its promise gives the rain in mm, or is rejected with the line's own error.
 
 - It asks **all posts at once**, and is finished only when every one has answered or failed.
 - **All answered:** it returns the readings, in the order of `names`. For no names that is an empty list.

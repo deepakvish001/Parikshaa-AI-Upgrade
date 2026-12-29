@@ -1,6 +1,4 @@
-Ek purani film reel ki copy strips mein banti hai, aur strips archive tak kisi bhi kram mein pahunchti hain. Kuch do baar aati hain, aur kuch pehle se rakhi strip ke upar chadhti hain. Har strip ke baad archive ek number wapas likhta hai: "yahan se aage ki film mujhe abhi chahiye."
-
-**TCP** receiver data ke saath yahi karta hai. Har byte ka ek number hai, aur bytes bina tute aage gine jaate hain. Ek **segment** `start length` ye bytes laata hai: `start`, `start + 1`, …, `start + length − 1`.
+**`askNext(first, segments)` likho: har aane wale segment ke baad batao ki TCP receiver ko agli kaunsi byte chahiye aur kitni bytes gap ke peeche wait kar rahi hain.** Segments kisi bhi kram me aate hain; kuch do baar ya ek doosre ke upar. Har byte ka number hai, bina tute aage gina hua. **Segment** `start length` ye bytes laata hai: `start`, `start + 1`, …, `start + length − 1`.
 
 - Receiver ke paas number `first` se pehle ka har byte pehle se hai, aur kuch nahi.
 - Jo byte aata hai wo use rakhta hai, gap ke peeche wala bhi. Dobara aaya byte kuch nahi badalta.

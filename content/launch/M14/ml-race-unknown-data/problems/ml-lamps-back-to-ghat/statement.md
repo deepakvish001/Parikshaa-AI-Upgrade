@@ -1,20 +1,17 @@
-On a festival night, small lamps are set afloat from a few ghats (river steps). The lamps of one ghat follow each other along **one bent stream**. Streams may wind around each other but do not cross. At midnight a drone writes down the place of every lamp. Only **one to three lamps of each ghat** carry a mark that tells where they came from.
+**Name the ghat of every floating lamp**, from positions and a few marked lamps.
 
-**Name the ghat of every lamp.** You may use any method; only the score counts.
+**Write `trace_lamps(spots, marks, k)`.** `spots` `(n, 2)` floats; `marks` 1-D whole numbers: the ghat (`0` to `k - 1`) of a marked lamp, `-1` otherwise. Return one ghat per lamp, in order, marked ones too.
 
-What the drone's pilot says about the data:
+About the data:
 
-- The lamps of a ghat leave at nearly even times, so a stream has no long empty part. It is narrow, with lamps a little to the left and right of its middle.
-- A lamp may be much nearer to a mark of another ghat than to any mark of its own.
-- The map is turned by an unknown angle, and its unit of length is unknown too.
-- A few lamps were blown away and now float just anywhere. Nobody can say which ones, and they do not count in the score.
+- Each ghat's lamps follow each other along **one bent stream**. Streams may wind around each other but do not cross.
+- Lamps of a ghat leave at nearly even times, so a stream has no long gap. It is narrow, with lamps slightly left and right of the middle.
+- Only **one to three lamps of each ghat** are marked, and a lamp may be much nearer to another ghat's mark than to its own.
+- The map is rotated by an unknown angle, and its length unit is unknown.
+- A few lamps were blown away and float anywhere; nobody knows which, and they do not count.
 
-**Write `trace_lamps(spots, marks, k)`.** `spots` is a float array of shape `(n, 2)`. `marks` is a 1-D whole-number array: the ghat (`0` to `k - 1`) of a marked lamp and `-1` for a lamp without a mark. Return one ghat number for each lamp, in order, also for the marked ones.
-
-The judge takes all cases of a test file together. It leaves out the marked lamps and the blown-away ones:
+The judge takes all cases of a file together, leaving out marked and blown-away lamps:
 
 $$\text{score} = \frac{\text{counted lamps named right}}{\text{all counted lamps}}$$
 
-A file is accepted when the score is **at least 0.80**. The answers shown in the samples are those of our own solution; yours may differ.
-
-The first line of a case is a ticket. Its first two numbers are only a receipt for the judge and carry no clue.
+A file is accepted at a score **at least 0.80**. Sample answers are our own solution's; yours may differ. A case's first two numbers are a ticket receipt and carry no clue.

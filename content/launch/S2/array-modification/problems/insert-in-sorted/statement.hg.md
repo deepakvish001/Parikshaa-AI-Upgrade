@@ -1,9 +1,7 @@
-Jaipur ke ek school me Mr. Rathore subah ki assembly ke liye apni class ko height ke hisaab se khada karte hain, sabse chhote student se sabse lambe tak. Wo heights, centimetres me, apne register me usi kram me rakhte hain. Kuch students ki height same hai.
+Chhote se lambe sorted heights me `x` daalo. **Wo position print karo jahan rakha, phir nayi line.**
 
-Aaj ek naya student aata hai. Mr. Rathore naye student se lambe har student ko line ke lambe wale sire se shuru karke ek kadam peeche hone ko kehte hain, aur naya student khaali jagah bhar deta hai. Naye student ki **same height** wale students nahi hilte: naya student un sab ke **baad** khada hota hai.
+Output ki line 1 wo position hai (1 se gini), line 2 nayi heights. Lambi values jagah banati hain, par `x` ke **barabar** wali values nahi hiltin: `x` un sab ke **baad** jaata hai.
 
-**Nayi height `x` ko sorted line me daalo, wo position print karo jahan use rakha, aur nayi line print karo.**
+Function `insertInSorted(a, size, x)` likho. Array `a` me `size` heights non-decreasing order me hain, aur end me ek khaali box, `a[size]`. `a` ko **in place** badlo: aakhri height se shuru karo aur jab tak wo `x` se badi hai, use ek box right copy karke left jao. Phir khaali jagah me `x` likho aur uska box index (0 se) return karo. Aas-paas ka program index plus 1 line 1 par, aur saare `size + 1` boxes line 2 par single spaces ke saath print karta hai.
 
-Function `insertInSorted(a, size, x)` likho. Array `a` me `size` heights non-decreasing kram me hain, aur aakhir me ek khaali box, `a[size]`. `a` ko **in place** badlo: aakhri height se shuru karo aur jab tak wo `x` se badi hai, use ek box right copy karo aur ek kadam left jao. Phir `x` ko khaali jagah me likho aur uska box index (0 se gin kar) return karo. Baaki program wo index plus 1 line 1 par print karta hai, aur `a` ke saare `size + 1` boxes line 2 par, single spaces ke saath.
-
-Agar `x` har height se chhoti hai, to wo pehle jaati hai. Agar `x` har height se badi hai, to wo aakhir me, khaali box me, jaati hai.
+`x` sabse chhota ho to pehle jaata hai. Sabse bada ho to aakhir me, khaali box me. 2 students ki height barabar ho sakti hai.

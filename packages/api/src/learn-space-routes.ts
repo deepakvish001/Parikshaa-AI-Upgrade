@@ -71,6 +71,7 @@ const profileBody = z.object({
   coding: z.array(link).max(L.links).readonly(),
   social: z.array(link).max(L.links).readonly(),
   other: z.array(link).max(L.links).readonly(),
+  listed: z.boolean().default(false).describe("A search engine may list the open page."),
   keptBack: z.array(sectionId).max(PROFILE_SECTION_IDS.length).readonly().describe("Sections kept from others when the profile is open."),
 });
 const day = z.object({ day: z.string(), problems: z.number(), quizzes: z.number(), lessons: z.number(), contests: z.number() });
@@ -79,7 +80,7 @@ const share = z.object({ solved: z.number(), of: z.number() });
 const levels = z.object({ easy: share, medium: share, hard: share });
 const topics = z.array(z.object({ tag: z.string(), solved: z.number(), of: z.number() })).readonly();
 const badges = z.array(z.object({ id: z.string(), title: z.string(), line: z.string(), art: z.enum(BADGE_ARTS), tone: z.enum(BADGE_TONES) })).readonly().describe("Badges earned (Achievements), newest first. To others, none that only an anonymous write-up earned.");
-const openState = z.object({ allowed: z.boolean(), on: z.boolean().describe("Others can open it, unless staff hid it."), under18: z.boolean().describe("They told a contest they are under 18: it stays closed."), username: z.string().nullable(), views: z.number(), closedByStaff: z.string().nullable().describe("Staff's reason, when they hid it."), noticeOld: z.boolean() });
+const openState = z.object({ allowed: z.boolean(), on: z.boolean().describe("Others can open it, unless staff hid it."), under18: z.boolean().describe("They told a contest they are under 18: it stays closed."), username: z.string().nullable(), views: z.number(), closedByStaff: z.string().nullable().describe("Staff's reason, when they hid it."), noticeOld: z.boolean(), page: z.string().nullable().describe("The profile's own page, `/u/<username>`, where the site has them (feature `profilePage`); it opens while `on`."), changesFrom: z.string().nullable().describe("The username was changed: it may change again from then. Null: now."), was: z.string().nullable().describe("The username they had before someone else's became the only one (0125), until they choose another.") });
 
 const settings = z.object({
   profile: z.object({ intro: z.string().max(200), sections: z.array(z.object({ id: sectionId, on: z.boolean() })).max(PROFILE_SECTION_IDS.length).readonly() }),
@@ -529,7 +530,7 @@ export function registerLearnSpaceRoutes(routes: LaneRoutes, deps: LaneRouteDeps
         description: "Opening needs the learner's word that they are 18 or older, and the site's switch. Closing always works.",
         security: LANE_LEARNER,
         params: laneSite,
-        body: z.discriminatedUnion("on", [z.object({ on: z.literal(true), username: z.string().min(1).max(40), adult: z.literal(true) }), z.object({ on: z.literal(false) })]),
+        body: z.discriminatedUnion("on", [z.object({ on: z.literal(true), username: z.string().min(1).max(40), adult: z.literal(true), notice: z.number().int().min(1).max(100).optional().describe("The version of the words the learner read; left out, the first.") }), z.object({ on: z.literal(false) })]),
         response: { 200: openState, ...laneRefusals },
       },
     },

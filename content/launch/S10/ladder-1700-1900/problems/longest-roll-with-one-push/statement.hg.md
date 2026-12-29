@@ -1,13 +1,15 @@
-Baggage hall ke roller belt par `n` rollers ek line me hain. Roller `i` ki height `h[i]` hai. Bag kisi roller se shuru hota hai aur sirf right ki taraf, ek roller se agle par jaata hai:
+Har height change ke baad nikaalo ki ek bag ek safar me zyada se zyada kitne rollers par ja sakta hai.
 
-- agar agla roller **ooncha nahi** hai, to bag khud ludhak jaata hai;
-- agar wo zyada se zyada `P` ooncha hai, to loader ko bag ko dhakka dena padta hai;
-- agar wo `P` se zyada ooncha hai, to bag wahan nahi ja sakta.
+`n` rollers ek line me hain, roller `i` ki height `h[i]` hai. Bag kisi roller se shuru hota hai aur sirf right jaata hai, ek-ek roller:
 
-Ek bag ko poore safar me **zyada se zyada ek dhakka** milta hai.
+- agla roller **ooncha nahi** to bag khud ludhak jaata hai;
+- zyada se zyada `P` ooncha ho to push chahiye;
+- `P` se zyada ooncha ho to bag wahan nahi ja sakta.
 
-Phir crew belt ko `q` baar badalta hai. Har badlaav `l` se `r` tak ke har roller ki height me `x` jodta hai (`x` negative ho sakta hai). Badlaav bane rehte hain.
+Ek bag ko poore safar me **zyada se zyada ek push** milta hai.
 
-**Har badlaav ke baad print karo ki ek bag ek safar me zyada se zyada kitne rollers par ja sakta hai.** Shuru wala roller bhi gina jaata hai.
+`q` changes hain. Har ek `l` se `r` tak ke har roller ki height me `x` jodta hai (`x` negative ho sakta hai). Changes bane rehte hain.
+
+**Har change ke baad wo sabse badi ginti print karo.** Shuru wala roller bhi ginta hai.
 
 Function `longestRolls(h, P, changes)` likho (Python aur C me: `longest_rolls`) jo ye `q` numbers lautaye.

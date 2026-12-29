@@ -1,8 +1,8 @@
-Ek kisan ke paas aam ke `n` dher hain. Wo ek baar me ek aam bechti hai, aur har baar koi bhi dher chun sakti hai jo khaali na ho.
+Theek `k` aam bech kar sabse zyada paisa kamao, jab har aam ka daam uske dher ke size ke barabar hai. `n` dher hain. Ek baar me ek aam bikta hai, aur har baar koi bhi dher chun sakte ho jo khaali na ho.
 
-Daam ajeeb par seedha hai: **ek aam utne rupaye me bikta hai jitne aam us waqt uske dher me hain**, us aam ko mila kar. Bikne ke baad dher ek chhota ho jaata hai.
+**Ek aam utne rupaye me bikta hai jitne aam us waqt uske dher me hain**, us aam ko mila kar. Bikne ke baad dher ek chhota ho jaata hai.
 
-Wo **theek `k` aam** bechegi. **Batao wo zyada se zyada kitne paise kama sakti hai.**
+**Batao theek `k` aam se zyada se zyada kitne paise mil sakte hain.**
 
 Jaise, 5 aam ke dher se pehli sale 5 rupaye deti hai, agli 4 rupaye, phir 3, aur aise aage.
 

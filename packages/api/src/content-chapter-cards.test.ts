@@ -110,7 +110,7 @@ describe("chapter cards", () => {
     // Related candidates are problems that exist (the prerequisites' own, in S5), each with what the AI may say of it.
     const related = first.split("\n").filter((l) => /^- [a-z0-9-]+ \(S[0-5], L[0-4]\): "/.test(l));
     expect(related.length).toBeGreaterThanOrEqual(2);
-    expect(first).toContain('- kth-call-in-tree (S5, L2): "The k-th call in the tree" · topics: recursion');
+    expect(first).toContain('- kth-call-in-tree (S5, L2): "Argument of the K-th Call in a Recursion" · topics: recursion');
     // The first chapter of a stage says what its quiz's revision questions may ask about.
     expect(first).toMatch(/\nprevious stage, for the 5 revision questions: S5, [^\n]*its chapters: recursion-tree-and-leap-of-faith, /);
     expect(first).toContain("a stub of one function named for the task");

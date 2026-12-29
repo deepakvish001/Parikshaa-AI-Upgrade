@@ -1,4 +1,4 @@
-At a sports meet in Guntur, one slow printer makes the certificates. The API says "ready" at once, so coaches open the link and find nothing. **Finish `server.js`** so that it says what is true. `printer.js` cannot be changed. The server listens on `process.env.PORT`.
+**Finish `server.js`** of a certificate printing API so that it says what is true. Today it says "ready" at once while the slow printer has not printed yet. `printer.js` cannot be changed. The server listens on `process.env.PORT`.
 
 | Request | Answer |
 |---|---|

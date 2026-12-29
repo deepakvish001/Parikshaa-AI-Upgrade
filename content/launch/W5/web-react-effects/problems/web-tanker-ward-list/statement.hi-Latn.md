@@ -1,4 +1,4 @@
-Ye page batata hai ki water tanker kab aayega. List sahi hai. Par panel **Tanker office** ko dekho: har jawab ke baad page office ko phir call karta hai, bina ruke. **Component `TankerList` theek karo, file `tanker-list.tsx` me,** taaki wo tabhi call kare jab kuch naya poochhna ho. Baaki files fixed hain. Labels, class `street` aur texts waise hi rakho.
+**`tanker-list.tsx` me component `TankerList` theek karo**, taaki wo tanker office ko tabhi call kare jab kuch naya poochhna ho. List sahi hai, par panel **Tanker office** me har jawab ke baad page phir call karta hai, bina ruke. Baaki files fixed hain. Labels, class `street` aur texts waise hi rakho.
 
 - Page khulne par office ko **ek baar** call jaata hai.
 - **Ward** ya **Big tankers only** ke har badlav par **ek** aur call jaata hai, tab bhi jab tum pehle wali choice par lauto. Phir list me jawab dikhta hai.

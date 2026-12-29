@@ -1,7 +1,5 @@
-On sports day, `n` houses win medals. For each house you get its `name` and the number of `gold`, `silver` and `bronze` medals.
+**Print the name of the winning house from `n` houses.**
 
-The winner is decided like this: more gold wins. If gold is equal, more silver wins. If silver is also equal, more bronze wins. If all three are equal, the house that comes **first in the input** wins.
+Each house has a `name` and counts of `gold`, `silver` and `bronze` medals. More gold wins; if gold is equal, more silver; if silver is equal too, more bronze. If all three are equal, the house **first in the input** wins.
 
-**Print the name of the winning house.**
-
-Write the function `winningHouse(houses)` (in Python and C: `winning_house`) that returns the name.
+Write `winningHouse(houses)` (in Python and C: `winning_house`), which returns the name.

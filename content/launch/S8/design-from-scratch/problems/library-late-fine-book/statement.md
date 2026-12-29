@@ -1,4 +1,6 @@
-A library notes the late fine of each book against its **book code**. New books have positive codes, old reference books have negative codes. The librarian changes, reads and strikes off fines all day.
+Build your own key-to-value store that keeps one fine for each book code.
+
+New books have positive codes, old reference books have negative codes.
 
 **Build the class `FineBook` that keeps one fine for each code.** Build the store yourself instead of using a ready-made map.
 

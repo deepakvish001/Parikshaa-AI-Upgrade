@@ -1,6 +1,4 @@
-Ek school mein `n` sections hain. Har section ka ek star register hai. Kuch students register object par bahar se likh kar number badalne ki koshish karte hain.
-
-**Function `makeRegister()` likho.** Ye ek naya register return karta hai: teen methods wala object.
+**Function `makeRegister()` likho.** Ye ek naya star register return karta hai: teen methods wala object.
 
 - `add()` ek star deta hai aur stars ka naya number return karta hai.
 - `remove()` ek star wapas leta hai aur naya number return karta hai. `0` stars par `0` hi rehta hai.

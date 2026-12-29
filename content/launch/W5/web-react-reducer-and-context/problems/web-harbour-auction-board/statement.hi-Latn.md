@@ -1,4 +1,4 @@
-Harbour par machhli lot ke hisaab se bikti hai. Page har bid le leta hai, aur ek click par saare parts phir draw hote hain. **`auction.tsx` badlo** taaki auction sahi chale aur sirf zaroori parts draw hon. Teeno exported naam wahi rakho; baaki files fixed hain.
+**`auction.tsx` badlo** taaki machhli ki auction sahi chale aur sirf zaroori parts draw hon. Page har bid le leta hai, aur ek click par saare parts phir draw hote hain. Teeno exported naam wahi rakho; baaki files fixed hain.
 
 **Rules.** Bid tabhi gini jaati hai jab
 

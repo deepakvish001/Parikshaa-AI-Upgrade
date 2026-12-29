@@ -1,13 +1,9 @@
-Mysuru ke ek college ki library me `s` **return shelves** hain, 1 se `s` tak numbered. Har kitaab ka ek **barcode** hai, `10^12` tak ka ek poora number. Jab koi student kitaab lautata hai, to kitaab kisi shelf ke **aakhir** me jaati hai. Jab librarian Mr. Gowda koi shelf khaali karte hain, to wo hamesha aakhir wali kitaab uthate hain, jo **sabse baad** me rakhi gayi.
+`s` shelves 1 se `s` numbered hain, shuru me sab khaali. `q` queries chalao aur **har `take` aur `count` ka jawab order me, har line me ek do.**
 
-Tumhe `q` queries milti hain, ek ke baad ek. Har query in teeno me se ek hai:
+- `add i x`: kitaab `x` (barcode `10^12` tak) shelf `i` ke **end** me rakhi jaati hai. Kuch print nahi.
+- `take i`: shelf `i` ki aakhri kitaab hatti hai. **Uska barcode print karo.** Shelf khaali ho to `EMPTY`; kuch nahi badalta.
+- `count i`: **print karo** shelf `i` par abhi **kitni kitaabein** hain.
 
-- `add i x`: kitaab `x` shelf `i` ke aakhir me rakhi jaati hai. Kuch print nahi hota.
-- `take i`: shelf `i` ki aakhri kitaab uthayi jaati hai. **Uska barcode print karo.** Agar shelf `i` par koi kitaab nahi hai, to iski jagah `EMPTY` print karo, aur kuch nahi badalta.
-- `count i`: **print karo ki** shelf `i` par abhi **kitni kitaabein** hain.
+Koi shelf hamesha khaali reh sakti hai, aur ek barcode alag shelves par aa sakta hai.
 
-**Har `take` aur `count` query ka jawab kram se do, har line me ek jawab.**
-
-Shuru me har shelf khaali hai. Koi shelf poore samay khaali reh sakti hai, aur ek hi barcode alag-alag shelves par aa sakta hai.
-
-Starter code sirf dhaancha deta hai. Padhna, hal karna aur print karna tum likhte ho.
+Starter sirf dhaancha deta hai: padhna, solve aur print tum likho.

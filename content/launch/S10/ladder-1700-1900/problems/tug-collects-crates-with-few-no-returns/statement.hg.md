@@ -1,7 +1,9 @@
-Ek airport me `n` junctions aur `m` **one-way** taxiways hain. Junction `i` par `crates[i]` luggage crates pade hain. Ek tug junction `1` se shuru hota hai, taxiways par chalta hai, aur jis junction par pahunchta hai uske crates utha leta hai. Ek crate sirf ek baar uthta hai, par junctions aur taxiways dobara use ho sakte hain.
+Wo sabse zyada crates nikaalo jo tug ek aise trip me utha sake jisme zyada se zyada `k` points of no return hon aur jo runway par khatam ho.
 
-`u` se `v` wali taxiway **point of no return** hai agar `v` se `u` tak wapas jaane ka koi raasta nahi. Control tower tug ko **zyada se zyada `k`** points of no return use karne deta hai. Trip ek runway wale junction par khatam honi chahiye.
+`n` junctions aur `m` **one-way** taxiways hain. Junction `i` par `crates[i]` crates hain. Tug junction `1` se shuru hota hai, taxiways par chalta hai, aur har pahunche junction ke crates utha leta hai. Crate ek hi baar uthta hai, par junctions aur taxiways dobara use ho sakte hain.
 
-**Aisi trip ke ant me tug ke paas zyada se zyada kitne crates ho sakte hain?** Agar koi allowed trip runway par khatam nahi hoti, to jawab `-1` hai.
+`u` se `v` wali taxiway **point of no return** hai agar `v` se `u` par wapas aane ka koi raasta nahi.
+
+**Sabse badi crates ki ginti lautao.** Koi allowed trip runway par khatam na ho to jawab `-1`.
 
 Function `mostCrates(n, k, crates, runways, edges)` likho (Python aur C me: `most_crates`).

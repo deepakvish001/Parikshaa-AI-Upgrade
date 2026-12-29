@@ -1,6 +1,4 @@
-Chai ki dukaan par kitchen apne jawab ek hi pipe se bhejta hai, ek ke peeche ek, bina ruke. Kaagaz tukdon mein nikalta hai, kahin se bhi phata hua. Counter wale ladke ko pata hona chahiye ki har jawab kahan khatam hota hai.
-
-Jo browser ek connection par kai requests bhejta hai uska kaam bhi yahi hai. Answers requests ke kram mein aate hain, par text **pieces** mein aata hai jo kahin bhi kate hote hain: word ke andar, `\r` aur `\n` ke beech, ek piece mein kai answers, ya khaali. Saara text ASCII hai, isliye ek letter ek byte hai. Neeche batayi har line `\r\n` par khatam hoti hai.
+**Class `ReplyReader` likho, jo dhoondhe ki har HTTP response kahan khatam hota hai jab kai responses ka text tukdon me aata hai.** Responses requests ke kram me aate hain, par text kahin bhi kata hota hai: word ke andar, `\r` aur `\n` ke beech, ek piece me kai responses, ya khaali. Saara text ASCII hai, isliye ek letter ek byte hai. Neeche batayi har line `\r\n` par khatam hoti hai.
 
 Ek answer mein status line `HTTP/1.1 200 OK` hoti hai (status pehle space ke baad ka number hai), phir header lines `Name: value`, phir ek **khaali line**, phir shayad body. Header ke naam, aur value `chunked`, capital ya small letters mein aa sakte hain. In rules mein se jo pehla baithta hai wo batata hai ki answer kahan khatam hota hai:
 

@@ -1,5 +1,3 @@
-Kabir is making a playlist for the school function. It has two songs. The first song is `a` seconds long and the second is `b` seconds long.
+Two songs last `a` seconds and `b` seconds. Show their total time as `m:ss`: the minutes, a colon, and the seconds that are left, always with **two digits**.
 
-The music player shows time as `m:ss`: the minutes, a colon, and the seconds that are left, always with **two digits**.
-
-**Print the total time of both songs in the form `m:ss`.**
+**Print the total time in the form `m:ss`.**

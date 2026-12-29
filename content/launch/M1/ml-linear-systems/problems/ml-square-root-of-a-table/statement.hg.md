@@ -1,16 +1,18 @@
-Ek music studio ek singer ko `n` microphones se record karta hai. Table `S` batati hai ki unka noise saath kaise chalta hai: $S_{ii}$ microphone $i$ ki noise power hai, aur $S_{ij}$ batata hai ki microphones $i$ aur $j$ kitna ek saath hiss karte hain. Isliye $S_{ij} = S_{ji}$.
+Symmetric table ko $S = L L^\top$ me todo aur $S w = b$ solve karo, ya wo row batao jahan aisa factor nahi banta.
 
-`S` ka **root** ek `n × n` table `L` hai jisme diagonal ke upar zeros hain aur diagonal par **positive** numbers, aur $S = L L^\top$. Poora likhein to har $i, j$ ke liye
+`S` `n × n` hai aur $S_{ij} = S_{ji}$. `S` ka **root** `n × n` table `L` hai jisme diagonal ke upar zeros aur diagonal par **positive** numbers hon, aisi ki har $i, j$ ke liye
 
 $$S_{ij} = \sum_{m=0}^{n-1} L_{im} \cdot L_{jm}$$
 
-Root ek se zyada kabhi nahi hota. Kabhi kabhi ek bhi nahi hota: ya to kisi asli noise ki aisi table ho hi nahi sakti, ya ek microphone ka noise baaki se poora pata chal jaata hai. Us case mein studio jaanna chahta hai ki baat kahan tooti: sirf `S` ki pehli `k + 1` rows aur columns dekho, `k = 0, 1, 2, ...` ke liye. Pehla `k` jiske liye is kone ka root nahi hai, wahi **atki hui row** hai.
+Root ek se zyada kabhi nahi, aur kabhi ek bhi nahi. Tab `S` ki sirf pehli `k + 1` rows aur columns dekho, `k = 0, 1, 2, ...` ke liye. Pehla `k` jiske is kone ka root nahi, wo **stuck row** hai.
 
-**`root_and_mix(S, b)` likho.** `S` ek `n × n` float array hai aur `b` `n` length ka 1-D float array. Ek pair return karo:
+**`root_and_mix(S, b)` likho.** `S` `n × n` float array hai aur `b` lambai `n` ka 1-D float array.
 
-- `(L, w)` jab `S` ka root ho, jahan `w` wo 1-D array hai jiske liye $S w = b$: microphones ko mix karne ke weights;
-- `(None, k)` jab root na ho, jahan `k` atki hui row hai, 0 se gini hui.
+**Ek pair return karo:**
 
-Rounding asli 0 ko `1e-15` jaisa kuch bana sakti hai. Isliye row tab bhi atki maani jaati hai jab uske diagonal number $L_{kk}$ ka **square** `S` ki sabse badi absolute value ke $10^{-9}$ guna se zyada na nikle. Koi test is line ke paas nahi aata.
+- `S` ka root ho to `(L, w)`, jahan `w` $S w = b$ wala 1-D array hai;
+- na ho to `(None, k)`, jahan `k` stuck row hai, 0 se gini.
 
-NumPy ka sab kuch chalega, `np.linalg` bhi, par wahan koi ready call atki hui row nahi batati. Inputs ko mat badalna. Function ke aas paas ka program cases padhta hai aur result print karta hai.
+Rounding se asli 0 `1e-15` jaisa ban sakta hai. Isliye row tab bhi stuck hai jab uske diagonal number $L_{kk}$ ka **square** `S` ki sabse badi absolute value ke $10^{-9}$ guna tak aaye. Koi test is line ke paas nahi aata.
+
+Poora NumPy allowed hai, `np.linalg` bhi, par koi ready call stuck row nahi batata. Inputs ko mat badalna. Aas paas ka program cases padhta hai aur results print karta hai.

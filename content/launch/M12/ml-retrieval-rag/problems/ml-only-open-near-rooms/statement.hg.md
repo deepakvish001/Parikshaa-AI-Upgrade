@@ -1,14 +1,14 @@
-Library mein itne notes hain ki har sawaal ke liye sab padhna bahut der leta hai. Isliye notes kamron mein rakhe jaate hain, aur ek sawaal ke liye sirf kuch kamre khole jaate hain.
+Har sawaal ke paas wale rooms (clusters) hi kholkar notes search karo, aur dekho ki asli sabse paas wale kitne notes phir bhi milte hain.
 
-Har note, har kamra aur har sawaal ek point hai: `d` whole numbers ki ek row. Do points ka gap har jagah ke farq ke squares ka sum hai.
+**`near_rooms(notes, rooms, asks, probe, k)` likho.** Pehle teen integer arrays hain, shape `(n, d)`, `(r, d)` aur `(q, d)`: har row ek point. Do points ka gap jagah-jagah ke squared differences ka jod hai.
 
-- Note us kamre mein rehta hai jiska gap usse **sabse kam** hai. Koi kamra khaali bhi reh sakta hai.
-- Sawaal ke liye wo `probe` kamre khulte hain jinka gap sawaal se sabse kam hai. Khaali kamra bhi khula hua gina jaata hai.
-- Khule kamron ke saare notes **padhe** jaate hain. Helper padhe hue notes mein se sabse kam gap wale `k` notes deta hai, sabse paas wala pehle. `k` se kam notes padhe gaye hon to wo sab deta hai.
-- **True** list mein saare notes mein se sabse kam gap wale `k` notes hain. Sawaal ka **catch** un true notes ki ginti hai jo helper ne diye.
+- Note us room mein rehta hai jiska usse **gap sabse chhota** hai. Room khaali reh sakta hai.
+- Sawaal ke liye sabse chhote gap wale `probe` rooms kholo. Khaali room bhi khula gina jaata hai.
+- Khule rooms ke saare notes **read** hote hain. Read notes mein se sawaal ke sabse paas wale `k` do, paas wala pehle. `k` se kam read hue to saare do.
+- **True** list saare notes mein se sabse chhote gap wale `k` notes hai. **Catch** ye hai ki tumne kitne true notes diye.
 
-Upar ke har chunaav mein gap barabar ho to chhota number (kamre ka ya note ka) pehle aata hai. Notes aur kamre 0 se gine jaate hain.
+Gap barabar ho to chhota number (room ya note ka) pehle. Notes aur rooms ki ginti 0 se hai.
 
-**`near_rooms(notes, rooms, asks, probe, k)` likho.** Pehle teen integer arrays hain, shape `(n, d)`, `(r, d)` aur `(q, d)`. Teen integer arrays return karo: `given`, shape `(q, k)`, note numbers ke saath, kam hon to ant mein `-1` bhara hua; `read`, shape `(q,)`, kitne notes padhe gaye; aur `catch`, shape `(q,)`. Inputs ko mat badalna.
+**Teen integer arrays return karo**: `given`, shape `(q, k)`, note numbers, kam hon to aakhir mein `-1` se bharo; `read`, shape `(q,)`, kitne notes read hue; aur `catch`, shape `(q,)`. Inputs ko mat badalna.
 
-Function ke aas paas ka program cases padhta hai aur result print karta hai, har case ke `read / n` ke mean aur `catch / k` ke mean ke saath.
+Bahar wala program `read / n` aur `catch / k` ka mean bhi print karta hai.

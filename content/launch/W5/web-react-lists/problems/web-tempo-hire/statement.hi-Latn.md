@@ -1,4 +1,4 @@
-Tumhe kamra badalna hai aur saamaan ke liye tempo chahiye. Tum left me gaadi ka button dabate ho, par fare card hamesha Three-wheeler dikhata hai. **`booking.jsx`, `vehicle-picker.jsx` aur `fare-card.jsx` badlo** taaki buttons aur card hamesha ek hi baat kahein. Baaki files fixed hain. Texts, classes, ids aur `aria-pressed` waise hi rakho.
+**`booking.jsx`, `vehicle-picker.jsx` aur `fare-card.jsx` badlo** taaki tempo hire page ke gaadi buttons aur fare card hamesha ek hi baat kahein. Abhi button dabao to bhi card Three-wheeler dikhata hai. Baaki files fixed hain. Texts, classes, ids aur `aria-pressed` waise hi rakho.
 
 - **Card buttons ke saath chalta hai.** Gaadi ka button dabao: `#card-name`, `#card-load` aur `#fare` ab usi gaadi ke hain. Ye har baar hota hai, sirf pehli baar nahi.
 - Fare matlab gaadi ka `fixed` charge, plus har km ka `perKm`.

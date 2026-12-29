@@ -1,14 +1,16 @@
-For an answer, the **log-ratio** is its log-probability under the model being tuned minus that under the frozen old model. A help desk has two kinds of feedback, and one loss for each.
+Compute an IPO-style loss for answer pairs and a KTO-style loss for thumbs, with slopes.
 
-**Way 1: pairs.** Pair $i$ has the log-ratio $g_i$ of the picked answer and $b_i$ of the other. The gap $g_i - b_i$ should reach a target, and not run past it:
+An answer's **log-ratio** is its log-probability under the tuned model minus that under the frozen old model.
+
+**Way 1: pairs.** Pair $i$ has the log-ratio $g_i$ of the picked answer and $b_i$ of the other. The gap $g_i - b_i$ should reach a target, not pass it:
 
 $$l_i = \left( g_i - b_i - \frac{1}{2\tau} \right)^2$$
 
-**Way 2: single answers.** Answer $j$ has the log-ratio $u_j$ and a thumb: 1 for up, 0 for down. A zero mark $z$ comes from `other`, the log-ratios of some unrelated answers:
+**Way 2: single answers.** Answer $j$ has the log-ratio $u_j$ and a thumb: 1 for up, 0 for down. A zero mark $z$ comes from `other`, log-ratios of unrelated answers:
 
 $$z = \max(0, \text{mean}(\text{other}))$$
 
-With $\sigma(x) = 1 / (1 + \exp(-x))$ the losses for a thumb up and for a thumb down are
+With $\sigma(x) = 1 / (1 + \exp(-x))$, thumb up and thumb down lose
 
 $$l_j = \lambda \cdot (1 - \sigma(\beta (u_j - z))), \quad l_j = 1 - \sigma(\beta (z - u_j))$$
 

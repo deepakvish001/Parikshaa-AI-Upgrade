@@ -1,6 +1,4 @@
-Shri Ram Vidyalaya me board exam ka hafta hai. Mr. Dsouza exam hall ka seating chart banate hain. Hall me benches ki `n` rows hain, aur har row me `m` seats. Har seat me wo us student ka **roll number** likhte hain jo wahan baithta hai. Khaali seat ko `0` milta hai.
-
-Invigilator, Mrs. Bhatt, rows ke saath nahi chalti. Wo **columns me neeche** chalti hain, aage ki bench se peeche ki bench tak, admit cards check karte hue. Isliye unhe ek naya chart chahiye jisme **har line purane chart ka ek column** ho.
+Tumhe ek seating chart milta hai: `n` rows aur `m` columns ka grid. Har cell me us seat ke student ka **roll number** hai, aur khaali seat `0` hai. Aisa naya chart banao jisme **har line purane chart ka ek column** ho.
 
 **Chart ko is tarah ghuma kar print karo: line `c` purane chart ka column `c` hai, aage ki row se peeche ki row tak.** Agar purane chart me `n` rows aur `m` columns hain, to naye me `m` rows aur `n` columns hain.
 

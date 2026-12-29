@@ -1,9 +1,6 @@
-At the pickup counter in Vadodara people hold a place in a slot, such as `17:00`, and then confirm it. The keeper of the counter reports:
+**Turn this report into tests in `pickups-test.js`, then mend `pickups.js`.** People hold a place in a slot, such as `17:00`, then confirm.
 
 > On Friday one place was left at 17:00. Harsh and Kavita pressed the button at the same moment, and both were told yes: three people for two places. And Mrs Desai confirmed five minutes after she took her place. A quarter of an hour later the page showed it as free, and it was given away.
-
-**First turn the report into tests in `pickups-test.js`, then mend `pickups.js`.** The rules:
-
 | Request | Answer |
 |---|---|
 | `POST /slots/:time/holds` with `{"name": "Harsh"}` | 201: `id`, `time`, `name`. 409 if both places are taken |

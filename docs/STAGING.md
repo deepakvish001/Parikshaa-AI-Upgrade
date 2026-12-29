@@ -111,13 +111,16 @@ Jab tak ye set nahi, dono workflows kuch nahi karte aur "Not deployed: set …" 
   `robots.txt`), API ki setting chhoot jaaye tab bhi.
 - **Starter landing page lagana:** Actions → *Staging admin* → `command: landing-on`, `site: demo`. Pehle `dry_run` par
   tick rehne dein: log batata hai kya hoga. Phir tick hata kar dobara. Page save aur publish hota, sirf landing ka switch
-  on hota, audit log me likha jaata. (`dry_run` jin commands me hai: `landing-on/off`, `open-for-review`, `close-for-review`, `streak-backfill`. Baaki command tick rehne par chalte hi nahi, wajah likh dete hain.)
+  on hota, audit log me likha jaata. (`dry_run` jin commands me hai: `landing-on/off`, `open-for-review`, `close-for-review`, `streak-backfill`, `profile-page-on/off`. Baaki command tick rehne par chalte hi nahi, wajah likh dete hain.)
   Courses band ho to starter page khud nahi dikhta, Courses on hote hi wapas aata hai. Staff ka badla hua text kabhi nahi badalta; log me "LEFT AS IT IS" aata.
 - **Wapas:** `command: landing-off` (sirf switch off; text console me rehta).
 - **Saare naye pages dekhne ke liye kholna (sirf staging):** `command: open-for-review`, `site: demo`: pehle `dry_run` tick ke saath (list
   dikhegi), phir bina tick. Pricing, referral, Hall of Fame aur legal pages band hi rehte. Wapas: `close-for-review` har switch ko
   pehle jaisa karta; beech me kisi ne koi switch badla ho to use chhod deta aur bata deta. `PUBLIC_URL` ke host me `staging` na ho to
   command chalta hi nahi.
+- **Public profile ka page (`/u/<username>`) aur share card:** `command: profile-page-on`, pehle `dry_run` ke saath. Profile ki screen,
+  "Public profiles" aur "Profile page and share card" teeno switch ek saath on; har profile tab bhi private rehta jab tak learner khud na khole.
+  Wapas: `profile-page-off` (sirf page ka switch band: `/u/...` turant 404). Vercel ka build bhi is commit ka ho, warna `/u/...` exam app kholta hai.
 - **Purane learners ki streak (deploy ke baad ek baar):** `command: streak-backfill`, pehle `dry_run` ke saath.
 - **Terms, Privacy, Refund:** draft console me (Content → Landing and blog). Jab tak kisi field me `[to fill]` hai, server
   publish nahi karta. Pehle vakeel padhe, phir publish, phir Learn settings → Features me us page ka switch.
@@ -226,6 +229,32 @@ Kya hota hai:
     3-4 tabhi jab runner ke slot zyada hon (bada VM ya content ka apna runner); 2 slot par wo bas runner ke andar line
     lambi karte hain. Kaise: **Actions → Content import (VM) → Run workflow** → `stages` `S2`, `concurrency` `2`.
     Log ki pehli line me `2 items at once` dikhna chahiye.
+
+### Sirf shabd badle (P4, 29 Dec 2026)
+
+Kisi item ka naya version (`version` badha hua) jisme **sirf shabd** badle hon, runner par nahi jaata: pichhle version ke tests,
+storage ka pointer, samples ke expected output aur dry run wahi rehte hain. Baaki har gate chalta hai (schema, rules, bhasha,
+maths, duplicate, version, doosri bhasha ke text, tasveer). Report me aisi line: `PASS (words only) dsa-problem <slug> v2, live`.
+
+- **Shabd kya hain** (`content-uploads.ts` `WORDS`): title, statement/stem, input/output ka text, constraints ka text,
+  `statement_rules`, hints, approaches, editorial, `translations`, `seo`, `revision_card`, glossary, check, doubts, follow_ups,
+  facts, video; aur dikhne wale sample ki `explanation`. Sample ka input ya expected **shabd nahi**, na chhupe test ka kuch bhi.
+  Kahan aur kaise dikhta hai (`STANDING`: tags, placement, related, difficulty, level, tier…) badle to bhi runner nahi chalta.
+- **Baaki har cheez** (tests, solutions, generators, validator, starters, limits, checker, languages, `constraints_structured`,
+  SQL ke datasets aur queries, web ki files aur checks, check ka title bhi) dono version me hash se bilkul barabar honi chahiye.
+  Ek byte ka farak, schema ka koi naya field, ya rakhe hue tests ki ginti, id ya sample input plan se na mile: poora purana raasta.
+- Dry run ke apne shabd (caption, alt, uska Hinglish) badle to sirf wo dry run runner par dobara banta hai (tests nahi); report me
+  `(its dry run's words too: drawn again on the runner)`. Bahut saare captions badalne wala import isliye dheema hoga.
+- `produce` se live hua version sirf `produce` import ke liye chalta hai; console ka upload (har gate) use nahi maanta.
+- Publish: live problem jis stored set ko pehle se padh raha hai, wo download nahi hota, bas storage se poocha jaata hai ki
+  object hai (HEAD). Jawab "haan" na ho to purani jaanch: poora set laakar sha256 milana.
+- Import ek saath 6 item dekhta aur publish karta hai (`LANES`, `content-import-cli.ts`), par runner par ek saath utne hi item
+  jaate hain jitne `concurrency` kehta hai. Database ke connection: zyada se zyada 7 (pehle 2).
+
+**Naap (local, asli Postgres 16, 2 CPU par import, database tak 3 ms aur storage 40 ms ka banaya hua der, site par 8,668 problems):**
+S10 ke 300 DSA problems ka naya version, publish ke saath: **lagbhag 21 second (0.35 minute)** (pehle ke code se 69 s, wo bhi 633 problem wali chhoti site par
+aur bina explanation badle). Runner ki 0 request. Memory 835 MB se 330 MB. Isse andaaz: poore 8,668 (lagbhag 50 stage) lagbhag 10-20 minute; staging par
+napa nahi gaya, aur import ke shuru ka `reproject` + tests move isme nahi hai.
 
 ### Tests storage me (2 Dec 2026 se)
 

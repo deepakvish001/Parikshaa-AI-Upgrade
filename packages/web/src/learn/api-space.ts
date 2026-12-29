@@ -179,6 +179,12 @@ export interface OpenState {
   readonly views: number;
   readonly closedByStaff: string | null;
   readonly noticeOld: boolean;
+  /** Its own page, `/u/<username>`, where the site has them. These three are absent from a server before 30 Dec 2026. */
+  readonly page?: string | null;
+  /** The username may change again from then; null: now. */
+  readonly changesFrom?: string | null;
+  /** The username they had until it became someone else's alone. */
+  readonly was?: string | null;
 }
 export interface ProfileView {
   readonly name: string;
@@ -240,7 +246,7 @@ export class SpaceApi {
 
   profile = () => this.client.request<MyProfile>("/space/profile");
   saveProfile = (body: ProfileBody) => this.client.request<ProfileBody>("/space/profile", send("PUT", body));
-  setOpen = (to: { readonly on: false } | { readonly on: true; readonly username: string; readonly adult: true }) => this.client.request<OpenState>("/space/profile/open", send("PUT", to));
+  setOpen = (to: { readonly on: false } | { readonly on: true; readonly username: string; readonly adult: true; readonly notice?: number }) => this.client.request<OpenState>("/space/profile/open", send("PUT", to));
   year = (username: string | null, year: number) => this.client.request<{ readonly year: number; readonly days: readonly ActivityDay[] }>(`/space/${username === null ? "profile" : `profiles/${enc(username)}`}/activity?year=${year}`);
   openProfile = (username: string) => this.client.request<OpenProfile>(`/space/profiles/${enc(username)}`);
 }

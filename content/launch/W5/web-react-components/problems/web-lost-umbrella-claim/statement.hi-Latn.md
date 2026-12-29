@@ -1,4 +1,4 @@
-Station ke lost and found desk par log apni cheezein claim karte hain. Page, `desk.tsx`, taiyaar hai aur yaad rakhta hai ki kaun si cheez claim ho rahi hai. **`claim-box.tsx` me component `ClaimBox` likho.** Baaki files fixed hain. Har row ka apna `ClaimBox` hai:
+**`claim-box.tsx` me component `ClaimBox` likho**: khoyi hui cheez claim karne wala modal dialog. Page, `desk.tsx`, taiyaar hai aur yaad rakhta hai ki kaun si cheez claim ho rahi hai. Baaki files fixed hain. Har row ka apna `ClaimBox` hai:
 
 | Prop | Matlab |
 |---|---|

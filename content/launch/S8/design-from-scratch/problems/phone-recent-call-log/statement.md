@@ -1,4 +1,6 @@
-Dadi's basic phone remembers only the last `k` calls. When the log is full and a new call comes, the **oldest** call is thrown out.
+Design a call log that keeps only the last `k` calls.
+
+When the log is full and a new call comes, the **oldest** call is thrown out.
 
 **Build the class `CallLog`.**
 

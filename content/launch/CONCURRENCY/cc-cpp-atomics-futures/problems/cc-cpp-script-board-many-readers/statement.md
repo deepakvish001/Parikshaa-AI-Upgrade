@@ -1,4 +1,4 @@
-A film set has a call board with `n` numbers on it. Many crew members read the board; a few change it. **Readers may look at the same time, but a change needs the board all to itself.**
+A board holds numbers. **Readers may look at the same time, but a change needs the board all to itself.**
 
 **Write the class `CallBoard`**:
 

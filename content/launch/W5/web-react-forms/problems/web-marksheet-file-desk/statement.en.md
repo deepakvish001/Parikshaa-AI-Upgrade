@@ -1,4 +1,4 @@
-A college takes marksheets as files, but nobody looks at the file yet. **Make the component `MarksheetForm` in `marksheet-form.jsx` work.** The other files are fixed. Keep the label and the ids. The sample buttons put a file in the field, as if you had chosen it.
+**Make `MarksheetForm` in `marksheet-form.jsx` work**: it checks an uploaded marksheet, but now nobody looks at the file. The other files are fixed. Keep the label and the ids. The sample buttons put a file in the field, as if you had chosen it.
 
 - **Right kind:** `type` is `application/pdf` or `image/jpeg`. The name does not count. **Right size:** at most 2 MB (`2 * MB`).
 - **A good file:** `#picked` says `marksheet.pdf, 240 KB`. Use `sizeText` from `file-size.js`.

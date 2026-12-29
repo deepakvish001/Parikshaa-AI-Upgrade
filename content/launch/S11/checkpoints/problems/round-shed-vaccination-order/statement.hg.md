@@ -1,12 +1,11 @@
-Ek field vet ko `n` gaayon ko tika lagana hai. Wo ek gol shed me khadi hain: gaay `i`, gaay `i - 1` aur gaay `i + 1` ke beech hai, aur gaay `n`, gaay `1` ke bagal me hai. Vet ek baar me ek gaay ko tika lagati hai, **jis kram me wo chahe**.
+`n` gaayon ko apni pasand ke kisi bhi kram me tika lagane ke sabse kam total minute batao.
 
-Gaay `i` ko aam taur par `t_i` minute lagte hain. Padosi ko sui lag chuki ho to gaay ghabra jaati hai:
+- Gaayein gol shed me hain: gaay `i`, gaay `i - 1` aur `i + 1` ke beech, aur gaay `n`, gaay `1` ke bagal me.
+- Ek baar me ek gaay. Gaay `i` ko aam taur par `t_i` minute lagte hain.
+- Left padosi (gaay `i - 1`) ho chuka ho to gaay `i` ko `l_i` minute aur lagte hain.
+- Right padosi (gaay `i + 1`) ho chuka ho to `r_i` minute aur.
+- Dono padosi ho chuke hon to dono extra judte hain.
 
-- agar uska left padosi (gaay `i - 1`) ho chuka hai, to gaay `i` ko `l_i` minute aur lagte hain;
-- agar uska right padosi (gaay `i + 1`) ho chuka hai, to gaay `i` ko `r_i` minute aur lagte hain.
+Gaay `1` ka left padosi gaay `n` hai, aur gaay `n` ka right padosi gaay `1`.
 
-Dono padosi ho chuke hon to dono extra jud-te hain. Gaay `1` ka left padosi gaay `n` hai, aur gaay `n` ka right padosi gaay `1`.
-
-**Saari gaayon ko tika lagane ke liye sabse kam total minute batao.**
-
-Function `leastMinutes(t, l, r)` likho (Python aur C me: `least_minutes`).
+Function `leastMinutes(t, l, r)` likho (Python aur C me: `least_minutes`). **Sabse chhota total return karo.**

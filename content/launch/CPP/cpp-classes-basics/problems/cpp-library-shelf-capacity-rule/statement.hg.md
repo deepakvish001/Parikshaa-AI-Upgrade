@@ -1,4 +1,4 @@
-Library ki ek shelf `w` millimetre chaudi hai. Kitabein side by side rakhi jaati hain, aur har nayi kitab daayein sire par jaati hai. Shelf ka rule: **kitabon ki motai ka jod shelf ki width se kabhi zyada nahi hota**.
+`w` millimetre chaudi shelf banao, jahan nayi kitab daayein sire par jaati hai aur **kitabon ki motai ka jod width se kabhi zyada nahi hota**.
 
 **Class `Shelf` likho**, jisme:
 

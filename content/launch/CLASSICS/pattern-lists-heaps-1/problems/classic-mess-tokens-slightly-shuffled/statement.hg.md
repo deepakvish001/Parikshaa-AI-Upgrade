@@ -1,6 +1,4 @@
-Mess counter par students apne token slips ek tray me daalte hain. Slips token number ke order me lagbhag hain, par poori tarah nahi. Manager ko ek baat pakki pata hai: **har slip sorted list wali apni jagah se zyada se zyada `k` jagah door hai.**
-
-Tray me `n` slips hain, aur `n` bada ho sakta hai. `k` hazaaron me ho sakta hai.
+Lagbhag sorted `n` token numbers ko sort karo: **har ek apni sorted wali jagah se zyada se zyada `k` jagah door hai.** `n` bada ho sakta hai, aur `k` hazaaron me.
 
 **Slips ko token number ke badhte order me sort karo.** Ek hi number kai slips par ho sakta hai; tab wo utni hi baar print hota hai.
 

@@ -1,4 +1,4 @@
-Every evening Raju puts up a notice in the mess of Sarayu hostel: what is for dinner, and how many plates of each dish to make. From today a program writes it.
+**Finish `notice.js`**, which prints a mess dinner notice: what is for dinner, and how many plates of each dish to make.
 
 **This program has no page.** It runs in Node, which is JavaScript outside the browser. So there is no `document` here, and no `alert`. It speaks with `console.log`, and each call prints one line. The program runs from its first line to its last, and then it ends.
 

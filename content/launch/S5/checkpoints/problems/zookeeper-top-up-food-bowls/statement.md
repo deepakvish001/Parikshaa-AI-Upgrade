@@ -1,8 +1,10 @@
-A zookeeper keeps food bowls in one pile. Only the top of the pile can be reached. She does `q` actions of three kinds, in order.
+Run a pile of food bowls where you can push, pop, and add food to the top `k` bowls.
 
-- `1 a`: she puts a new bowl with `a` grams of food on **top** of the pile.
-- `2`: she takes the top bowl to an animal. **Record how many grams it has.** If the pile is empty, record `-1`.
-- `3 k b`: she adds `b` grams of food to **each of the top `k` bowls**. If the pile has fewer than `k` bowls, every bowl gets `b` grams. An empty pile stays empty.
+There are `q` actions, in order:
+
+- `1 a`: put a new bowl with `a` grams on **top**.
+- `2`: take the top bowl away and **record its grams**; if the pile is empty, record `-1`.
+- `3 k b`: add `b` grams to **each of the top `k` bowls**. With fewer than `k` bowls, every bowl gets `b`. An empty pile stays empty.
 
 **Return the recorded numbers, in order.**
 

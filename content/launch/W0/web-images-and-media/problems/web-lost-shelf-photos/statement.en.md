@@ -1,6 +1,6 @@
-Things left behind in a hostel stand on a shelf, and the page shows a photo of each. Under a photo there is only a tag number. A student who cannot see the photos hears nothing that helps. **In `index.html`, give each `<img>` an `alt` that lets its owner say "that is mine".**
+**In `index.html`, give each `<img>` an `alt` that lets its owner say "that is mine".** Under each photo there is only a tag number.
 
-Write each one as a short phrase of your own. It must hold these words, in any order:
+Write a short phrase of your own for each. It must hold these words, in any order:
 
 | Tag | Words in the `alt` |
 |---|---|

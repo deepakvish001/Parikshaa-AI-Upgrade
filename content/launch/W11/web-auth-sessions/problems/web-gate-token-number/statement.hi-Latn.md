@@ -1,6 +1,4 @@
-Society ke gate par aap apna password ek baar batate ho aur number wala ek token milta hai. Uske baad token hi kaafi hai. Par number 1, 2, 3 hain, isliye jo `2` likh le, use padosi maan liya jaata hai.
-
-Website bhi yahi karti hai: login ke baad wo ek chhota text bhejti hai, yaani **cookie**, aur browser use har request ke saath wapas bhejta hai. Cookie `sid` me yahi number hai, jise **session id** kehte hain. **`sessions.js` ko aise badlo ki koi id na guess kar sake, na khud bana sake.**
+**`sessions.js` badlo taaki koi session id na guess kar sake, na bana sake.** Login ke baad server **session id** wali **cookie** `sid` bhejta hai, aur browser use har request ke saath wapas bhejta hai. Abhi ids 1, 2, 3 hain, isliye `2` likhne wala padosi maan liya jaata hai.
 
 - `startSession(flat)` har login par ek nayi id deta hai, jo text hai. Ek flat ke do login dono chalte hain.
 - `findSession(id)` us id ka flat deta hai, ya `undefined` agar server ne wo id kabhi di hi nahi.

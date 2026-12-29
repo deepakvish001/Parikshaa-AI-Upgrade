@@ -1,8 +1,4 @@
-Ravi's sweet shop in Indore packs `n` laddoos for a wedding order. The laddoos go into boxes, every box holds **the same number** of laddoos, and **no laddoo is left out**. A box can hold `d` laddoos only when `d` divides `n`.
-
-Ravi wants a list of every possible box size, **from the smallest to the biggest**, to show the customer.
-
-**For each `n`, print all the divisors of `n` in increasing order, on one line.**
+You get numbers `n`. **For each `n`, print all the divisors of `n` in increasing order, on one line.** A number `d` is a divisor when `d` divides `n` with nothing left over.
 
 Write a function `printDivisors(n)` that prints them **without storing them in an array**, with two loops:
 

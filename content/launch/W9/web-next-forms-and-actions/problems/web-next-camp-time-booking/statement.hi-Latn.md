@@ -1,4 +1,4 @@
-Log Sunday ke blood donation camp ke liye time book kar sakte hain. `/slots/new` ka form chalta hai, aur `addBooking` booking rakh leta hai. Phir bhi camp ka phone din bhar bajta hai: "Maine Book dabaya, kuch hua hi nahi." Wo form par hi reh jaate hain, aur nayi booking kisi page par nahi dikhti. Saare pages taiyaar hain. Home page aur list ek hi baar bante hain, jab site build hoti hai, aur phir waise ke waise diye jaate hain.
+**`app/actions.ts` me `book` poora karo** taaki blood donation camp ki booking save hone ke baad dikhe. `/slots/new` ka form chalta hai aur `addBooking` booking rakhta hai, par log form par hi rehte hain aur kisi page par nayi booking nahi dikhti. Saare pages taiyaar hain; home page aur list site build hote waqt ek baar bante hain.
 
 `app/actions.ts` me `book` poora karo. Booking rakhne ke baad:
 

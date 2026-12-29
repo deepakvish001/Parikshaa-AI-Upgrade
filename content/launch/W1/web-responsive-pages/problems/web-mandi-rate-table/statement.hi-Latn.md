@@ -1,13 +1,13 @@
-Kisan Harda mandi ke rate phone par dekhte hain, par table bahut chauda hai: usual price screen ke bahar hai. **`style.css` me phone ke liye har row ko ek chhota card banao.** HTML pakka hai. Usme do tables `.rates` hain jinke columns alag hain, aur dono chalne chahiye.
+**`style.css` me phone par har row ko ek chhota card banao.** HTML pakka hai, alag columns wali do tables `.rates`; dono chalein.
 
-**`640px` se neeche:**
+**`640px` se kam:**
 
-- Body ki har row ek card hai, table jitni chaudi. Cards ek ke neeche ek hain, beech me `12px`.
-- Card me fasal ka naam (row ka `th`) sabse pehle, apni line me.
-- Phir har `td` ki apni line hai: left me column ka naam, right me uski value `.value`. Ye naam har `td` ke `data-label` me likha hai: bilkul waisa hi dikhao.
-- Header row `thead` dikhti nahi, par screen reader ke liye page me rehti hai. Isliye na `display: none`, na `visibility: hidden`. Wo sirf `1px` by `1px` jagah leti hai, aur jo na aaye wo `overflow: hidden` se kat jaata hai.
-- `320px` tak page sideways scroll nahi karta.
+- Body ki har row table jitni chaudi card, ek ke neeche ek, `12px` door.
+- Card me pehle fasal ka naam (row ka `th`), apni line me.
+- Phir har `td` ki apni line: left me column ka naam, right me value `.value`. Naam har `td` ke `data-label` me hai: bilkul waisa dikhao.
+- Header row `thead` dikhe nahi, par screen reader ke liye page me rahe. To na `display: none`, na `visibility: hidden`. Wo sirf `1px` x `1px` le, baaki `overflow: hidden` se kate.
+- `320px` tak sideways scroll nahi.
 
-**`640px` se aage** normal table hai: upar header row, cells saath-saath, aur value se pehle column ka koi naam nahi. Ye table diya hua hai.
+**`640px` se** normal table: upar header row, cells saath, value se pehle column naam nahi. Ye table diya hai.
 
-Example: `375px` par pehle card me "Wheat" hai, phir "Variety" aur right me "Sharbati", phir "Came in" aur "1,240 q".
+Example: `375px` par pehle card me "Wheat", phir "Variety" aur right me "Sharbati", phir "Came in" aur "1,240 q".

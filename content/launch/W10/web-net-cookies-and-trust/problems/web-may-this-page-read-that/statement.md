@@ -1,4 +1,4 @@
-A school's result page wants to show marks that lie on the board's data server. The page's script sends a request there. The browser sends it, but it hands the answer to the script only if the board's server allows it. You play the browser.
+**Write `mayRead(page, request, preflight, answer)`: play the browser and decide whether a page's script may read the reply from another server.**
 
 **Origin.** The origin of an address is its scheme, host and port. Written as text it is `scheme://host` in small letters, plus `:port` only if the port is not the scheme's own (`80` for `http`, `443` for `https`). If the page and the requested address have the same origin, the result is `same origin` and nothing else is checked.
 
@@ -27,6 +27,6 @@ If one of the four fails, the result is `blocked: preflight` and the real reques
 
 **The real answer** must then pass the origin check. If not, the result is `blocked: answer`. Its status does not matter. If it passes, the result is `allowed` for a simple request and `allowed after preflight` for the others.
 
-**Write `mayRead(page, request, preflight, answer)`.** It returns the result as text. `page` is the page's address. `request` is `{method, url, credentials, headers}` with `credentials` `true` or `false` and `headers` an array of `[name, value]`. `preflight` is `{status, headers}` and `answer` is `{headers}`; here `headers` is a `Map` from header name **in small letters** to value. The input always gives both replies, also when the browser would never get that far.
+It returns the result as text. `page` is the page's address. `request` is `{method, url, credentials, headers}` with `credentials` `true` or `false` and `headers` an array of `[name, value]`. `preflight` is `{status, headers}` and `answer` is `{headers}`; here `headers` is a `Map` from header name **in small letters** to value. The input always gives both replies, also when the browser would never get that far.
 
 The program around your function reads the cases and prints the results.

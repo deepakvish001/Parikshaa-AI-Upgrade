@@ -1,10 +1,10 @@
-> **From: Leena, front desk, Sharma Classes**
->
+**Fix: wrong lists.** The register's computer stays slow.
+
 > Kabir Khanna now comes in the evening. I open **Morning batch**, choose Evening batch beside his name and press **Move**. It says "Saved: Kabir Khanna, Evening batch", and he still stands in the morning list. The next day, after the server had been started again, he was where he belongs. New students are in their list at once.
 >
 > **And from Mrs. Rao, evening teacher:** in the morning, when I am the first to open the page, I press **Morning batch** by mistake and then quickly **Evening batch**. The button and the heading say Evening batch, but Asha, Bilal and Mary stand under it. When I press more slowly it is right.
 
-**Find out why and repair it.** The register is on an old computer in the office and is slow; that will not change.
+The register is on an old computer in the office and is slow; that will not change.
 
 How it should work:
 

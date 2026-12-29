@@ -1,6 +1,6 @@
-The Nagpur Handloom Fair has a small site made with Next.js. Its home page is ready. Visitors now ask two things: when is the fair open, and what is in the silk hall?
+**Finish the timings page and make a new page** on a fair's Next.js site, to show when it is open and what is in the silk hall.
 
-In Next.js, **folders make addresses**. A folder inside `app` is a part of the address, and a file named `page.tsx` in it is the page people see there. `app/timings/page.tsx` is the page at `/timings`. The file gives its component away with `export default`.
+In Next.js, **folders make addresses**: a folder inside `app` is a part of the address, and its `page.tsx` is the page there. So `app/timings/page.tsx` is `/timings`. The file gives its component away with `export default`.
 
 **1. Finish `app/timings/page.tsx`.** Keep the main heading `Timings`. In place of the sentence, show a list with these three `<li>`:
 

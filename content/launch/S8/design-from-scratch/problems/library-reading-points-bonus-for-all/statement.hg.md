@@ -1,4 +1,6 @@
-Ek library apne members ke reading points rakhti hai. Kabhi kabhi wo us waqt ke har member ko **bonus** deti hai. Baad me judne walon ko purane bonus nahi milte.
+Aisa points store design karo jisme ek operation se har maujooda member ko ek saath bonus mile.
+
+Bonus us waqt ke har member ko milta hai. Baad me judne walon ko purane bonus nahi milte.
 
 **Class `PointsBook` banao.**
 

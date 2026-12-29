@@ -1,4 +1,4 @@
-College marksheet file ke roop me leta hai, par file ko abhi koi dekhta nahi. **`marksheet-form.jsx` me component `MarksheetForm` ko chalao.** Baaki files fixed hain. Label aur ids waise hi rakho. Sample buttons field me file rakhte hain, jaise tumne khud chuni ho.
+**`marksheet-form.jsx` me `MarksheetForm` chalao**: ye upload hui marksheet jaanchta hai, par abhi file koi dekhta nahi. Baaki files fixed hain. Label aur ids waise hi rakho. Sample buttons field me file rakhte hain, jaise tumne chuni ho.
 
 - **Sahi kism:** `type` `application/pdf` ya `image/jpeg` hai. Naam nahi ginte. **Sahi size:** zyada se zyada 2 MB (`2 * MB`).
 - **Achhi file:** `#picked` kehta hai `marksheet.pdf, 240 KB`. `file-size.js` ka `sizeText` use karo.

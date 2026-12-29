@@ -1,4 +1,4 @@
-The neighbours played carrom on three evenings, and the board should name the best three players. So far it says `Nobody yet`. **Finish the component `BestThree` in `best-three.jsx`.** The other files are given.
+**Finish the component `BestThree` in `best-three.jsx`.** It names the best three carrom players, and so far it says `Nobody yet`. The other files are given.
 
 A prop can also be a whole list or an object. The parent gives you one of each, in braces:
 

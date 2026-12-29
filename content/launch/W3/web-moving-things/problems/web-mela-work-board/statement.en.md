@@ -1,15 +1,15 @@
-A village plans its mela on a board, one column a day. **Write `script.js`.** `work.js` gives the `days` with their `cards`. Draw each card from the template `#card`; its four buttons get names like `Up: Paint the gate`. The select `#who` shows only the cards `by` one person.
+**Write `script.js`** for a board with one column a day. `work.js` gives the `days` with their `cards`. Draw each card from `#card`; its four buttons get names like `Up: Paint the gate`. The select `#who` shows only the cards `by` one person.
 
 **Moves**
 
-- `Up` puts the card **directly before the nearest seen card above it**, `Down` directly after the nearest one below it. The others keep their order.
+- `Up` puts the card **directly before the nearest seen card above it**, `Down` directly after the nearest one below. The others keep their order.
 - `Earlier` and `Later` put it at the very end of the day before or after.
 - A day never holds more cards than its `room`; unseen ones count too.
 - A move that cannot be done changes nothing. `#note` says `Thursday is full`, or `Cannot go further` if there is no such day or seen card.
 
 **`.count`** of each day says seen and all: `2 of 5`.
 
-**`#undo`** takes back one move per press, from the latest to the very first. Every card stands exactly where it stood, whatever `#who` says now. Refused moves do not count. With none left, `#note` says `Nothing to undo`.
+**`#undo`** takes back one move per press, from the latest to the first. Every card stands exactly where it stood, whatever `#who` says now. Refused moves do not count. With none left, `#note` says `Nothing to undo`.
 
 **Focus**
 

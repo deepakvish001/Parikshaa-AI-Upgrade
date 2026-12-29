@@ -1,4 +1,4 @@
-Our Ratnagiri office opens on Monday. Its server works on Meera's laptop, and nobody has asked more of it yet. **You have 30 minutes: make `server.js` ready.** Its routes answer rightly, but for `/ready`. You may use `express`.
+**Make `server.js` ready to go live: checked settings, a readiness answer, logs, a clean stop and uncaught errors.** You have 30 minutes. Its routes answer rightly, but for `/ready`. You may use `express`.
 
 **Settings.** Check them before anything is opened.
 

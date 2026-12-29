@@ -1,4 +1,4 @@
-Parents apne phone se login karte hain. Aaj se login me email bhi ho sakta hai, aur uske saath ek rule aata hai: **do active logins ka address kabhi ek nahi hota.**
+**`logins.js` poora karo** taaki **do active logins ka email address kabhi same na ho**. Parents phone se log in karte hain, aur aaj se login me email bhi ho sakta hai.
 
 `logins.js` me collection `logins` ke do documents dikhaye gaye hain.
 
@@ -7,12 +7,12 @@ Parents apne phone se login karte hain. Aaj se login me email bhi ho sakta hai, 
 - Jo login band hai (`active: false`), uska address doosron ke liye free hai.
 - Kitne bhi logins bina email ke ho sakte hain.
 
-**`logins.js` poora karo.** `server.js` ye call karta hai:
+`server.js` ye call karta hai:
 
 - `makeRules(logins)` har start par, pehli request se pehle. Sabse pehle start par kisi login me email nahi hai.
 - `add`, `close` aur `open`, jo kaam ho jaane par `true` par resolve hote hain. Email kisi aur ke paas hai to `add` aur `open` `false` par resolve hote hain; tab kuch nahi badalta.
 
-Aap documents me apne aur fields daal sakte ho; page unhe nahi dikhata.
+Tum documents me apne aur fields daal sakte ho; page unhe nahi dikhata.
 
 | Request | Ho gaya | Email kisi aur ke paas hai |
 |---|---|---|

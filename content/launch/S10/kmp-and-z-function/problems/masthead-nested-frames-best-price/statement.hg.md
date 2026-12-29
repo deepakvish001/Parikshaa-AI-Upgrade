@@ -1,11 +1,13 @@
-Ek printer sajaaye hue masthead bechta hai. Masthead `n` letters ka word `s` hai. Lambai `L` ki **opening** uske pehle `L` letters hain. 1 se `n` tak har lambai ka ek price `v[L]` hai. Price negative bhi ho sakta hai, jab printer paise lautata hai.
+Word ki aisi prefix lengths chuno, har ek agli ke andar nested, ki unka total price sabse bada ho.
 
-Customer kuch lambaiyan `L1 < L2 < ... < Lk` chunta hai aur har ek ka frame paata hai. Niyam:
+Word `s` hai, length `n`. Length `L` ka **opening** uske pehle `L` letters hain. 1 se `n` tak har length ka price `v[L]` hai, jo negative ho sakta hai.
 
-- Aakhri lambai `n` hai: poora masthead hamesha frame hota hai.
-- Har chhoti opening agli wali ke **shuru me bhi aur ant me bhi** aati hai.
-- Dono copies overlap nahi honi chahiye: `2 · Li ≤ L(i+1)`.
+Lengths `L1 < L2 < ... < Lk` chuno, in niyamon ke saath:
 
-**Chuni hui lambaiyon ka sabse bada total price batao.**
+- Aakhri length `n` hai: poora word hamesha chuna jaata hai.
+- Har chhota opening agle wale ke **shuru me bhi aur ant me bhi** aata hai.
+- Dono copies overlap nahi karni chahiye: `2 · Li ≤ L(i+1)`.
 
-Function `bestPrice(s, v)` likho (Python aur C me: `best_price`) jo wo total lautaye.
+**Chuni hui lengths ka sabse bada total price lautao.**
+
+Function `bestPrice(s, v)` likho (Python aur C me: `best_price`).

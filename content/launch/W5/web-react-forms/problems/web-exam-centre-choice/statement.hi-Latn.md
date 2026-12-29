@@ -1,4 +1,4 @@
-Students chunte hain ki exam kahan denge. Teeno lists ek doosre se judi hain, par page ko abhi ye pata nahi. **`centre-form.jsx` me component `CentreForm` ko chalao.** Centres `centres.js` me hain. Baaki files fixed hain. Labels, ids aur har list ka pehla option waise hi rakho.
+**`centre-form.jsx` me component `CentreForm` ko chalao**: exam centre chunne ki teen lists jo ek doosre se judi hain. Centres `centres.js` me hain. Baaki files fixed hain. Labels, ids aur har list ka pehla option waise hi rakho.
 
 - **City** me teeno shehar hain. **Centre** me us shehar ke centres, **Shift** me us centre ki shifts, sab `centres.js` ke order me.
 - Shehar chunne tak Centre disabled hai. Centre chunne tak Shift disabled hai.

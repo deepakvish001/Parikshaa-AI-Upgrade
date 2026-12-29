@@ -1,11 +1,11 @@
-Canteen me ek hi counter hai. Wo ek baar me ek student ko serve karta hai, usi order me jisme wo line me lage.
+Har student ka khaana kab taiyaar hoga, ya lambi line dekh kar chale jaane par `-1`, ye nikaalo.
 
-`n` students ek ke baad ek canteen pahunchte hain. Student `i` minute `t[i]` par aata hai, use counter par `d[i]` minute lagte hain aur uski ek limit `p[i]` hai.
+Ek counter ek baar me ek student ko serve karta hai, line me lagne ke order me. `n` students ek ke baad ek aate hain. Student `i` minute `t[i]` par aata hai, use `d[i]` minute chahiye aur uski limit `p[i]` hai.
 
-Aate hi student counter par sabko ginta hai: jise serve kiya ja raha hai aur jo wait kar rahe hain. Agar ye ginti `p[i]` se **zyada** hai, to student chala jaata hai aur wapas nahi aata. Warna wo line ke aakhir me lag jaata hai.
+Aate hi student counter par sabko ginta hai: jise serve ho raha hai aur saare wait karne wale. Ginti `p[i]` se **zyada** ho to wo hamesha ke liye chala jaata hai. Warna line ke end me lagta hai.
 
-Jis student ka khana minute `m` par ready hota hai, wo minute `m` par counter chhod deta hai. Isliye minute `m` par aane wala student use nahi ginta. Counter khaali hote hi agla student turant shuru hota hai.
+Jiska khaana minute `m` par taiyaar hota hai wo minute `m` par nikal jaata hai, to minute `m` par aane wala use nahi ginta. Counter khaali hote hi agla shuru hota hai.
 
-**Har student ke liye wo minute nikalo jab uska khana ready hota hai, ya `-1` agar wo chala jaata hai.**
+**Har student ka ready minute order me lautao, chale jaane walon ke liye `-1`.**
 
-Function `foodMinutes` likho. Use arrays `t`, `d` aur `p` milte hain aur wo har student ka jawab order me return karta hai.
+Function `foodMinutes` likho jise arrays `t`, `d` aur `p` milte hain.

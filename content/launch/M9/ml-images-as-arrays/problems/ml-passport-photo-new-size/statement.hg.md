@@ -1,12 +1,12 @@
-Ek studio ek hi passport photo kheenchta hai, par har office ke form ko apni ginti ki rows aur columns chahiye. Photo ko naye size mein dobara banana hai.
+Photo ko naye size par dobara banao, nearest neighbour ya bilinear blending se.
 
-`img` ek float array hai jiska shape `(H, W, C)` hai: rows, columns, colours. Kisi axis par pixel `i`, `i` se `i + 1` tak ki jagah gherta hai, isliye uska **centre `i + 0.5` par hai**. Nayi photo usi kagaz ko `H2` rows aur `W2` columns se dhakti hai. Isliye nayi row `i` ka centre purani photo par yahan girta hai:
+`img` float array `(H, W, C)` hai. Pixel `i`, `i` se `i + 1` tak dhakta hai, to uska **centre `i + 0.5`** hai. Nayi photo same kaagaz ko `H2` rows aur `W2` columns se dhakti hai; nayi row `i` ka centre purani photo par yahan padta hai
 
 $$p = \frac{(i + 0.5) \cdot H}{H_2}$$
 
-Columns ke liye bhi aise hi, `W` aur `W2` ke saath. Naya pixel bharne ke do tareeke hain:
+aur columns bhi `W`, `W2` se waise. Do tareeke:
 
-- `"near"`: jo purana pixel us point ko dhakta hai use copy karo: row $⌊p⌋$ ($p$ ko neeche ke whole number tak round karke), aur column ke liye bhi wahi. Jo point theek do pixels ke beech ho, wo bade index wale ka hai.
-- `"blend"`: centres se naapo, $q = p - 0.5$, aur `q` agar `0` se `H - 1` ki range ke bahar ho to use range ke andar le aao. $a = ⌊q⌋$ aur $f = q - a$ ho, to row `a` ka weight $1 - f$ hai aur row `a + 1` ka $f$. Columns ke weights bhi aise hi milte hain. Naya pixel chaar purane pixels ka sum hai, har ek apne row weight aur column weight se guna hokar.
+- `"near"`: us point ko dhakne wala purana pixel copy karo, row $⌊p⌋$ (column bhi). Theek do pixels ke beech wala point bade index ko jaata hai.
+- `"blend"`: $q = p - 0.5$, `0` … `H - 1` mein clamp. $a = ⌊q⌋$, $f = q - a$ lekar row `a` ko weight $1 - f$ aur row `a + 1` ko $f$; columns bhi waise. Naya pixel chaar purane pixels ka sum hai, har ek apne row aur column weight se guna.
 
-**`new_size(img, H2, W2, way)` likho.** `(H2, W2, C)` shape ka array return karo. Values ko round mat karo, photo chhoti ho rahi ho to pehle smooth mat karo, aur `img` ko mat badalna.
+**`new_size(img, H2, W2, way)` likho.** `(H2, W2, C)` return karo. Round mat karo, chhota karte waqt pehle smooth mat karo, aur `img` ko mat badalna.

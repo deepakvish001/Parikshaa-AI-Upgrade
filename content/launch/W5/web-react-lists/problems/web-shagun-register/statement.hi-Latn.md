@@ -1,4 +1,4 @@
-Shaadi ke baad ghar wale shagun ke envelopes lekar baithte hain aur sabko thank you kehte hain. Filters lag jaate hain, par list sunti nahi. **`register.jsx`, `filters.jsx` aur `envelope-row.jsx` badlo** taaki sab saath chalein. Baaki files fixed hain. Texts, labels, class `name` aur id `summary` waise hi rakho.
+**`register.jsx`, `filters.jsx` aur `envelope-row.jsx` badlo** taaki shagun register ke filters uski list par chalein. Abhi filters lag jaate hain par list sunti nahi. Baaki files fixed hain. Texts, labels, class `name` aur id `summary` waise hi rakho.
 
 - Envelope tab dikhta hai jab wo **teeno** filters me fit ho:
   - **Name**: naam me wo text ho. Bade ya chhote letters se fark nahi padta, kinaron ke spaces se bhi nahi. Khaali ho to sab fit hain.

@@ -1,18 +1,18 @@
-Mela ke page par jis stall me kisi ko dilchaspi ho wo thoda aage aana chahiye, par page uchhalna nahi chahiye. **`lift.css` likho**; HTML aur rest wala roop diya hua hai. Har `.stall` me ek link `.see` hai, "See the stall". Upar ke chaar naam taiyaar hain: kisi ko dabao to focus us stall ke link par jaata hai.
+**`lift.css` likho** taaki jis stall me dilchaspi ho wo thoda uthe, page uchhle bina. HTML aur rest look diya hai. Har `.stall` me link `.see`, "See the stall". Upar ke chaar naam tayyar: dabao to us stall ke link par focus.
 
-**Rest me** stall apni jagah khada hai, aur uska `.see` link nahi dikhta: `opacity: 0`.
+**Rest me** stall apni jagah, aur `.see` link na dikhe: `opacity: 0`.
 
-**Jab mouse stall ke upar ho, ya uske andar ke link par focus ho:**
+**Mouse stall par ho, ya uske link par focus ho:**
 
-- wo stall `8px` upar khada hota hai, `transform` se khisak kar;
-- uska `.see` link dikhta hai, `opacity: 1` ke saath;
-- baaki stalls waise hi rehte hain.
+- wo stall `8px` upar, `transform` se;
+- uska `.see` link `opacity: 1` se dikhe;
+- baaki waise hi.
 
-**Badlaav aaram se hota hai**, upar jaate waqt bhi aur wapas aate waqt bhi:
+**Badlaav aaram se**, upar aur wapas:
 
-- stall ka `transform` aur link ki `opacity`, dono `0.3s` lete hain, bina delay ke;
-- `transform` aur `opacity` ke alawa kuch bhi transition me nahi hai.
+- stall ka `transform` aur link ki `opacity`, dono `0.3s`, bina delay;
+- `transform` aur `opacity` ke alawa kuch transition me nahi.
 
-**Aur kuch nahi hilta.** Stalls ki row ki oonchai wahi rehti hai, aur neeche ka text apni jagah rehta hai. Link na dikhe tab bhi apni jagah leta hai, aur Tab chaaron links tak pahunchta hai.
+**Aur kuch na hile.** Row ki oonchai wahi, neeche ka text wahi. Link na dikhe tab bhi jagah le, aur Tab chaaron links tak pahunche.
 
-**Example.** "Hina's bangles" naam dabao: wo stall `8px` uthta hai aur uska link dikhta hai. Ab Tab dabao: wo wapas neeche aata hai, aur "Clay and kiln" uthta hai.
+**Example.** "Hina's bangles" dabao: stall `8px` uthe aur link dikhe. Tab dabao: wo neeche, "Clay and kiln" upar.

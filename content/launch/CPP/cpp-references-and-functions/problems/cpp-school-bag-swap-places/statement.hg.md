@@ -1,5 +1,3 @@
-Class teacher ke paas `n` school bags ek line mein rakhe hain. Har bag ka ek weight hai. Wo monitor se ek ek karke bags ke pairs check karwati hain: ek **front** bag aur ek **back** bag. Agar front bag back bag se **bhaari** hai, to dono bags apni jagah badal lete hain. Warna kuch nahi hilta.
+`bool settleBags(int& front, int& back)` likho: do bags ke weights tabhi badlo jab `front > back` ho; badle to `true` lautaao, warna `false`.
 
-**Function likho** `bool settleBags(int& front, int& back)`. Ye dono weights tabhi exchange kare jab `front > back` ho, aur exchange kiya to `true`, nahi to `false` return kare.
-
-Iske aas paas ka program line padhta hai, har pair par tumhara function call karta hai, aur exchanges ki ginti aur aakhri line print karta hai. Pair ka front bag kahin bhi ho sakta hai, back bag ke baad bhi. Dono ek hi bag bhi ho sakte hain.
+Ek row mein `n` school bags hain, har ek ka weight. Program ek baar mein ek pair, **front** bag aur **back** bag, ke liye tumhara function call karta hai, phir exchanges ki ginti aur final row print karta hai. Pair ka front bag kahin bhi ho sakta hai, back bag ke baad bhi. Dono ek hi bag bhi ho sakte hain.

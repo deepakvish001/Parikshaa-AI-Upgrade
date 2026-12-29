@@ -1,5 +1,3 @@
-College ki mess teen cheezein bechti hai, aur har ek ka paisa lene ka tareeka alag hai.
-
 **Ek abstract class `Dish` likho jismein pure virtual function `int cost() const` ho, aur uske upar teen classes.** `Dish` ko virtual destructor chahiye.
 
 - `Thali(r)`: `r` extra roti wali thali `60 + 8 * r` ki hai.

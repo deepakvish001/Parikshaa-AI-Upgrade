@@ -1,4 +1,4 @@
-Ek dukaandaar ko board chahiye. Dukaan `open_at` baje khulti hai aur usi din `close_at` baje band hoti hai, 24 ghante wali ghadi par.
+Ek dukaan `open_at` baje khulti hai aur usi din `close_at` baje band hoti hai, 24 ghante wali ghadi par.
 
 **Do lines print karo:**
 

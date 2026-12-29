@@ -1,18 +1,14 @@
-Every winter the akhada in Kharkhoda village holds a dangal. This year `n` wrestlers have come. They stand in one row, from left to right, and wrestler `i` has strength `s_i`.
+Find the smallest total prize money when neighbouring wrestlers fight until one is left.
 
-The dangal is a chain of **bouts**:
+`n` wrestlers stand in a row, and wrestler `i` has strength `s_i`.
 
-- A bout is fought by two wrestlers who stand **next to each other** in the row right now.
-- The **stronger** one wins. If both are equally strong, one of them wins; it does not matter which.
-- The loser leaves, and the row closes up. The winner stays in his place.
-- The sarpanch pays the **winner** a prize equal to the winner's strength, in rupees.
+- A bout is between two who stand **next to each other** right now.
+- The **stronger** wins (with equal strength, either).
+- The loser leaves and the row closes up; the winner stays in place.
+- The **winner** is paid his own strength in rupees.
 
-After `n - 1` bouts only one wrestler is left. The sarpanch may choose which pair of neighbours fights next, again and again, in any order he likes.
+You choose which pair fights next, in any order.
 
-**Print the smallest total prize money he can pay for all `n - 1` bouts.**
+**Print the smallest total for all `n - 1` bouts.** With one wrestler the answer is `0`.
 
-If there is only one wrestler, there is no bout, and the answer is `0`.
-
-Write a function `minPrize(s)` (in Python and C: `min_prize`) that returns this total.
-
-There can be `10^5` wrestlers, and the total can pass `2^31 - 1`: use 64-bit integers (`long long` in C++ and C, `long` in Java).
+Write `minPrize(s)` (in Python and C: `min_prize`). There can be `10^5` wrestlers, and the total can pass `2^31 - 1`: use 64-bit integers (`long long` in C++ and C, `long` in Java).

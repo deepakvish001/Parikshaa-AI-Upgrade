@@ -1,6 +1,4 @@
-Library ke binding room mein `w` workers hain. Repair ke liye books jobs ban kar aati hain. **Workers wahi rehte hain, ek hi queue se job lete hain, aur room band hone par har accept ki hui job poori karte hain.**
-
-**Class `Pool` likho**:
+**Class `Pool` likho**, worker threads ka pool jo ek queue se jobs lete hain:
 
 - `explicit Pool(int w)` theek `w` worker threads start karta hai.
 - `void post(function<void()> job)` job ko queue mein daalta hai aur turant lautta hai, uske chalne ka wait kiye bina.

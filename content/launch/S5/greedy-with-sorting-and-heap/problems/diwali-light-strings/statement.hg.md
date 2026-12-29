@@ -1,9 +1,7 @@
-Diwali ek hafte door hai, aur Amritsar ki ek lambi gali ke log chahte hain ki gali ka har ghar roshan ho. Gali ek seedhi line hai, aur ghar `i` position `x[i]` par khada hai, gali ki shuruaat se metre me. Kuch ghar ek hi gate share karte hain, isliye do ghar ek hi position par ho sakte hain.
+Sabse chhoti length `L` dhoondho jisse us length ki `k` light strings har ghar roshan kar dein.
 
-Electrician, Gurdeep paaji, **`k` light strings** bechte hain, aur sab ek hi roll se kaat-te hain, isliye **saari `k` strings ki lambai same, `L`** metre hai. Position `p` se position `p + L` tak tangi string har us ghar ko roshan karti hai jiska `p ≤ x[i] ≤ p + L`, dono sire shaamil. Lambai 0 ki string ek akela bulb hai, aur wo ek jagah ke ghar roshan karta hai. Strings ek doosre par chadh sakti hain, aur koi string dabbe me reh sakti hai.
+Ghar `i` position `x[i]` metre par hai; do ghar ek position par ho sakte hain. Saari `k` strings ki length same `L` hai. `p` se `p + L` wali string har us ghar ko roshan karti hai jisme `p ≤ x[i] ≤ p + L`; length 0 ek jagah roshan karti hai. Strings overlap kar sakti hain, aur kuch bina use reh sakti hain.
 
-Strings jitni lambi, utna zyada paisa lagta hai, isliye log unhe jitna ho sake chhota chahte hain.
+`t` lanes hain. **Har lane ke liye chalne wala sabse chhota poora `L` print karo.**
 
-**Har gali ke liye sabse chhoti poori lambai `L` print karo jisme lambai `L` ki `k` strings har ghar ko roshan kar dein.**
-
-`t` galiyan (test cases) hain. Function `shortestString(pos, k)` likho (Python aur C me: `shortest_string`) jo ek gali ke liye ye lambai lautaye. Ek gali me `10^5` tak ghar ho sakte hain, aur positions `10^9` tak jaati hain, isliye har lambai ek-ek karke aazmana bahut dheema hai.
+`shortestString(pos, k)` likho (Python aur C me: `shortest_string`). Lane me `10^5` tak ghar aur positions `10^9` tak, to har length try karna bahut dheema.

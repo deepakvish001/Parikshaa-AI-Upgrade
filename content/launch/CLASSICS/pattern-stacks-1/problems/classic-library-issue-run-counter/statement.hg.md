@@ -1,4 +1,4 @@
-School ki librarian har shaam likhti hai ki us din kitni books issue hui. Likhte hi use jaanna hota hai ki din kitna accha tha.
+Har din ki ginti aate hi batao ki lagataar kitne dino se ginti us din se zyada nahi thi. Ginti us din issue hui books ki hai.
 
 Kisi din ka **run** hai lagataar dino ki ginti, jo us din par khatam hoti hai (wo din bhi gino), aur jin par books ki ginti us din ki ginti se **zyada nahi** thi. Run us pehle purane din par ruk jaata hai jis din zyada books thi.
 

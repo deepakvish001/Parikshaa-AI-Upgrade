@@ -1,6 +1,4 @@
-At the school stationery counter you put things in a bag. The blue bar counts them, the slip says what to pay. The hook `useBag` in `use-bag.js` works, and all three parts call it. But put a notebook in: the bar still says `Your bag is empty`, the slip `To pay: ₹0`.
-
-**Repair the counter so that the bar, the shelf and the slip always show the same bag.** Start in `counter.jsx`. You may change `bag-badge.jsx`, `shelf.jsx`, `pay-slip.jsx` and `use-bag.js` too. Keep the texts, labels, ids and classes.
+**Repair a stationery counter so that the bar, the shelf and the slip always show the same bag.** All three call the hook `useBag` in `use-bag.js`, which works, but put a notebook in: the bar still says `Your bag is empty`, the slip `To pay: ₹0`. Start in `counter.jsx`. You may change `bag-badge.jsx`, `shelf.jsx`, `pay-slip.jsx` and `use-bag.js` too. Keep the texts, labels, ids and classes.
 
 - The bar says `Your bag is empty`, `1 thing in the bag` or `3 things in the bag`.
 - The shelf shows how many of each are left. At `0 left` the button cannot be pressed.

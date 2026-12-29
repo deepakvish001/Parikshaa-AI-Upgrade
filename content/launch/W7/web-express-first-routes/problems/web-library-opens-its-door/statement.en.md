@@ -1,4 +1,4 @@
-The village library of Sonpur wants to answer the three questions that people ask on the phone all day. **Finish `server.js`** so that these addresses answer:
+**Finish `server.js`** of a village library so that these three addresses answer:
 
 | Request | Answer |
 |---|---|

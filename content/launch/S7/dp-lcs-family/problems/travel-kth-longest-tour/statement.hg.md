@@ -1,5 +1,7 @@
-Do travel agents ne apne route ke cities visit karne ke kram me likhe hain, har city ke liye ek letter. Ek parivaar ko **saanjha tour** chahiye: aise cities jo dono list me usi kram me aate hain. Beech me doosre cities ho sakte hain. Unhe **jitne zyada ho sakein utne cities** wala tour chahiye.
+Do lists ke saare sabse lambe common subsequences me se alphabetical order ka `k`-wa lautao.
 
-Aise kai sabse lambe tours ho sakte hain. Saare **alag** tours (alag strings) alphabetical order me likho. **Unme se `k`-wa lautao.** Agar `k` se kam hain, ya dono list me koi city common nahi, to `-1` lautao.
+Cities ki do lists di hain, har city ke liye ek letter, visit karne ke order me. **Saanjha tour** aise cities se banta hai jo dono lists me usi order me aate hain. Beech me doosre cities ho sakte hain. Tumhe **jitne zyada ho sakein utne cities** wale tours chahiye.
+
+Saare **alag** sabse lambe tours (alag strings) alphabetical order me likho. **Unme se `k`-wa return karo.** Agar `k` se kam hain, ya dono lists me koi city common nahi, to `-1` lautao.
 
 Function `kthTour(a, b, k)` likho (Python aur C me: `kth_tour`) jo tour ya text `-1` lautaye.

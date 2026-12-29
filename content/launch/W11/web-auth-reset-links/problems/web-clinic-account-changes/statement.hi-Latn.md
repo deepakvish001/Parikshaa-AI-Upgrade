@@ -1,4 +1,4 @@
-Clinic ke staff ko account page mil raha hai. Dono form password phir se poochhein. **`account.js` poora karo**; baaki har file di hui hai. `/account/…` par login insaan `req.person` me hai.
+**`account.js` poora karo: login insaan password phir se dekar apna password ya email badal sake.** Baaki har file di hui hai. `/account/…` par login insaan `req.person` me hai.
 
 | Request | Body | Jawab |
 |---|---|---|

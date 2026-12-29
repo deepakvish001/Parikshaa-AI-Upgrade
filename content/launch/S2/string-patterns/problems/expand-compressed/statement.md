@@ -1,8 +1,4 @@
-Before Raksha Bandhan, Sunita didi makes bead rakhis in her small shop near the bus stand. Each colour of bead has a letter: `r` for red, `g` for green, `b` for blue, and so on. To save paper, she writes the pattern of a rakhi as a **short code**: a letter, then the number of beads of that colour. `r3g2b1` means 3 red, then 2 green, then 1 blue bead: `rrrggb`.
-
-A number can have **two digits**. `k12` means 12 beads of colour `k`, not 1 bead and then something called `2`.
-
-You get `t` codes, one per line. **For each code, print the full bead string.**
+You get `t` codes, one per line. A code is a letter followed by how many times it repeats: `r3g2b1` means `r` 3 times, then `g` 2 times, then `b` once: `rrrggb`. A number can have **two digits**: `k12` means 12 copies of `k`. **For each code, print the full string.**
 
 Write the function `expandWord(s)`. It gets one code and returns the bead string. The program around it reads the codes and prints what your function returns.
 

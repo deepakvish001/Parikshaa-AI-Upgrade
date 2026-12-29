@@ -1,4 +1,4 @@
-The city bus app of Nashik has cleaned up its addresses: `/bus/12A` is now `/routes/12A`. The new addresses work already, but thousands of phones still have the old app. **Finish `server.js`** so that each of them gets a clear answer.
+**Finish `server.js`** of a city bus API so that each old app gets a clear answer for an old address: `/bus/12A` is now `/routes/12A`. The new addresses work already.
 
 | Asked for, with any method | Status | Answer |
 |---|---|---|

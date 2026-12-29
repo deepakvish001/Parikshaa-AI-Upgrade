@@ -1,6 +1,6 @@
-Ek housing society ki complaint book web par hai. Visitor turant likh sakta hai, aur login sirf bhejne ke liye karta hai. Abhi login par draft kho jaata hai. Isse bhi buri baat: kisi ne apni cookie padosi ke browser me daal di, padosi ke login ka intezaar kiya, aur khud bhi logged in ho gaya.
+**`session.js` theek karo: login ke baad draft wahi rahe, par id wahi na rahe.** Abhi login par visitor ki likhi complaint kho jaati hai. Isse bhi bura: jo apni cookie padosi ke browser me daal de, wo padosi ke login par khud bhi logged in ho jaata hai.
 
-**`session.js` ko theek karo: login ke baad draft wahi rahe, par id wahi na rahe.** `withSession` har visitor ko session deta hai. Login route sirf `logIn` bulata hai, jab password sahi ho.
+`withSession` har visitor ko session deta hai. Login route sirf `logIn` bulata hai, jab password sahi ho.
 
 | Request | Jawab |
 |---|---|

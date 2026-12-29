@@ -1,6 +1,6 @@
-A big language model writes one token for every call. Text often repeats itself, so we can **guess** several tokens by copying from the text and let one call check them all. Here the model is simulated: `answer` holds the tokens it would write after `prompt`.
+Speed up writing by **guessing** tokens copied from the text so far, and check them all in one model call (prompt lookup decoding). `answer` holds the tokens the model would write after `prompt`.
 
-The text starts as `prompt`. While some of `answer` is still missing, one **call** does this:
+The text starts as `prompt`. While some of `answer` is missing, one **call** does this:
 
 1. **Look back.** Try `n = most`, then `most - 1`, down to `1`. Take the last `n` tokens of the text and find the **latest** earlier place where the same `n` tokens stand. An earlier place starts before the last `n` tokens do; the two may overlap. Stop at the first `n` that has such a place.
 2. **Draft.** Copy the tokens that follow that place, up to `k` of them, fewer if the text ends first. With no place for any `n`, the draft is empty.

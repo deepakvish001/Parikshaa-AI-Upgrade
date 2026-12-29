@@ -1,8 +1,4 @@
-The city bus depot near Kavya's college has a new rule for student passes. **Every pass number must be a prime number.** A student fills in the number she would like, `n`, on the form.
-
-The clerk then looks for a prime. If `n` is prime, the student gets exactly `n`. If not, the clerk walks up: `n + 1`, `n + 2`, and so on, and gives the first prime she meets.
-
-**For each student, print the smallest prime number that is greater than or equal to `n`.**
+You get a number `n` for each student. **For each one, print the smallest prime number that is greater than or equal to `n`.** So if `n` is prime, the answer is `n` itself. If not, try `n + 1`, `n + 2`, and so on.
 
 Remember that a prime is a number greater than 1 whose only divisors are 1 and itself. So 0 and 1 are not prime, and a student who asks for 0 or 1 gets 2.
 

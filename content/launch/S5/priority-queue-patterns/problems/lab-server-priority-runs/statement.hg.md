@@ -1,17 +1,13 @@
-Bhopal ke ek college ke robotics club ke paas models train karne ke liye ek purana server hai. Members din bhar use jobs bhejte hain. Job `i` (jobs 1 se `n` tak numbered hain) samay `a[i]` par aata hai, use server par `d[i]` minute chahiye, aur uski ek priority `p[i]` hai: **bada number zyada urgent hai**.
+Jobs 1 se `n` numbered hain. Job `i` time `a[i]` par aata hai, `d[i]` minute leta hai aur uski priority `p[i]` hai (**bada number, zyada urgent**). Server time 0 par free hai aur **ek time par ek job** poora chalata hai.
 
-Server **ek baar me ek job** chalata hai, aur ek baar job shuru ho jaaye to ant tak chalta hai; use koi nahi rok sakta. Jab bhi server khaali hota hai, wo un jobs ko dekhta hai jo **aa chuke hain aur abhi chale nahi**, aur sabse acchha shuru karta hai:
+Free hote hi wo **aa chuke aur abhi na chale** jobs me se best shuru karta hai:
 
-1. jiski **priority sabse badi** ho;
-2. barabar priority me, jo **sabse pehle aaya**;
-3. unme, jiska **number chhota** ho.
+1. **sabse zyada priority**;
+2. phir **sabse pehle aaya**;
+3. phir **chhota number**.
 
-Jo job theek usi pal aata hai jab server khaali hota hai, wo pehle se maujood maana jaata hai aur chuna ja sakta hai. Agar koi job intezaar nahi kar raha, to server **agle job ke aane tak khaali baitha rehta hai**. Samay 0 par server khaali hai.
+Server ke free hone ke theek usi pal aaya job chuna ja sakta hai. Koi intezaar me na ho to server **agle job ke aane tak khaali** baithta hai. Job ka **waiting time** shuru minus aana hai.
 
-Job ka **waiting time** uske aane aur shuru hone ke beech ka samay hai.
+**Jobs ke chalne ka order aur kul waiting time print karo.** Jobs kisi khaas order me nahi hain.
 
-**Jobs kis kram me chalte hain wo print karo, aur saare jobs ka kul waiting time.**
-
-Jobs kisi khaas kram me nahi diye gaye. Function `runOrder(a, d, p)` likho (Python aur C me: `run_order`), jo dono deta hai.
-
-Kul waiting time `2147483647` paar kar sakta hai: 64-bit number lo (C++ aur C me `long long`, Java me `long`).
+`runOrder(a, d, p)` function likho (Python aur C me: `run_order`) jo dono de. Kul waiting time `2147483647` paar kar sakta hai: 64-bit number use karo (C++ aur C me `long long`, Java me `long`).

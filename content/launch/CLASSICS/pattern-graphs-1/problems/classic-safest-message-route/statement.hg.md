@@ -1,6 +1,8 @@
-`n` village post offices hain, number `1` se `n` tak. Kuch ke beech ek runner chitthiyan dono taraf le jaata hai. Offices `u` aur `v` ke beech wale runner ke raaste par chitthi `p` percent chance se sahi salamat pahunchti hai. Do offices ke beech ek se zyada raaste ho sakte hain.
+Office `s` se office `t` tak chitthi pahunchane ka sabse achha chance wala route dhoondo. `n` post offices hain, number `1` se `n`. Kuch jodiyon ke beech dono taraf chalne wala runner path hai.
 
-Chitthi office `s` se office `t` tak raaston ki kisi bhi chain se jaati hai. Wo tabhi pahunchti hai jab chain ke **har** raaste se bach jaye, aur raaste ek doosre se alag fail hote hain. To ek route ka chance uske raaston ke chances ka gunanfal hai.
+Offices `u` aur `v` ke beech wale path par chitthi `p` percent chance se sahi salamat pahunchti hai. Do offices ke beech ek se zyada paths ho sakte hain.
+
+Chitthi paths ki kisi bhi chain se jaati hai. Wo tabhi pahunchti hai jab chain ke **har** path se bach jaye, aur paths ek doosre se alag fail hote hain. To route ka chance uske paths ke chances ka gunanfal hai.
 
 **Sabse bada chance batao ki `s` se chali chitthi `t` tak pahunche,** 0 se 1 ke beech ke number me.
 

@@ -1,4 +1,4 @@
-Clinic ke waiting room me ek tablet rakha hai. Patient phone number likhta hai, SMS se chhe digit paata hai, aur sign in ho jaata hai. Chhote code ko sakht niyam chahiye, aaj ek bhi nahi. **`codes.js` theek karo**; baaki har file di hui hai.
+**`codes.js` theek karo, jo SMS se aaye chhe digit se patient ko sign in karta hai.** Chhote code ko sakht rules chahiye, aaj ek bhi nahi. Baaki har file di hui hai.
 
 | Request | Body | Jawab |
 |---|---|---|

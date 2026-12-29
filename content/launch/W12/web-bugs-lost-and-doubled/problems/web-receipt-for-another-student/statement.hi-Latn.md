@@ -1,10 +1,8 @@
-> **Nilofer, fee counter 1, Sharma Classes se**
->
+**Theek karo: counter 1, kisi aur ki receipt.**
+
 > Kal chaar baje dono counters par bheed thi. Maine Asha Nair, roll 12, ko chuna, 2000 likha aur **Take fee** dabaya. Receipt 241 nikli: roll 27, Bilal Ahmed, 1500 paid, 5000 still due. Theek usi pal counter 2 par Suresh Bilal se 1500 le raha tha. Uski apni receipt sahi thi. Asha ki mummy khush nahi thi.
 >
 > Paisa wahin hai jahan hona chahiye: list kehti hai ki Asha ke 7000 aur Bilal ke 5000 baaki hain. Jab main yahan akeli baithti hoon to jitni baar chahe dabaun, har receipt sahi aati hai. Shaam ko jab hum dono purani receipts dobara print karte hain, tab bhi aisa hua hai.
-
-**Pata lagao kyun, aur theek karo.**
 
 Kaise chalna chahiye:
 

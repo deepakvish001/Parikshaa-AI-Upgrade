@@ -1,9 +1,11 @@
-Ek airport me `n` junctions hain jo `m` two-way taxiways se jude hain. Ek tug minute `0` par junction `1` se shuru karta hai aur use junction `n` pahunchna hai. Ek taxiway chalne me theek `1` minute lagta hai.
+Wo sabse pehla minute nikaalo jab tug junction `n` par pahunch sake.
 
-Junction `i` par ek crossing light hai jiska number `p[i]` hai. `p[i] = 0` ka matlab koi light nahi. Warna junction har us minute `t` par **red** hai jahan `t % p[i] = p[i] - 1`, aur red minute par tug wahan nahi ho sakta.
+`n` junctions `m` two-way taxiways se jude hain. Tug minute `0` par junction `1` se shuru hota hai. Ek taxiway paar karne me theek `1` minute lagta hai.
 
-Tug **khada nahi reh sakta**, siwaye un junctions ke jahan holding bay hai (`bay[i] = 1`), wahan wo kitne bhi minute ruk sakta hai. Rukne ka matlab agle minute par usi junction par hona hai, to wo red minute me nahi ruk sakta. Junctions aur taxiways ko wo jitni baar chahe use kar sakta hai.
+Junction `i` par light number `p[i]` hai. `p[i] = 0` to light nahi. Warna har us minute `t` par junction **red** hai jahan `t % p[i] = p[i] - 1`, aur red minute par tug wahan nahi ho sakta.
 
-**Sabse pehla minute batao jab tug junction `n` par ho sakta hai.** Agar wo kabhi nahi pahunch sakta, to jawab `-1` hai.
+Tug **khada nahi reh sakta**, siwaye holding bay wale junction (`bay[i] = 1`) ke, jahan kitne bhi minute ruk sakta hai. Rukne ka matlab agle minute bhi wahin hona, to red minute me ruk nahi sakta. Junctions aur taxiways jitni baar chaaho use karo.
+
+**Wo pehla minute lautao**, ya `-1` agar kabhi pahunch hi na sake.
 
 Function `earliestMinute(n, p, bay, edges)` likho (Python aur C me: `earliest_minute`).

@@ -1,14 +1,14 @@
-Wai ke bus stand par naya board lag raha hai. Office me naam aam tareeke se type hote hain, `Satara` ya `Kolhapur`, aur doosre pages unhe waise hi use karte hain. Painter ko road sign wale letters chahiye: capital, aur door-door. **`style.css` me board ke letters ko unki shakal do.** HTML aur `page.css` pakke hain, isliye type kiye hue naam waise hi rehte hain.
+**`style.css` me board ke letters ko unki shakal do.** HTML aur `page.css` pakke hain, isliye type kiye naam (`Satara`, `Kolhapur`) waise hi rehte hain.
 
 | Hissa | Case | Letters ke beech jagah |
 |---|---|---|
 | `.stand`, bus stand ka naam | saare capital | `6px` |
 | `.place`, bus kahan jaati hai | saare capital | `3px` |
-| `.via`, uske neeche ki chhoti line | jaisa type kiya | `normal` |
+| `.via`, neeche ki chhoti line | jaisa type kiya | `normal` |
 
-- Teenon fonts ki yahi list use karte hain, isi order me: Highway Gothic, Arial Narrow, Arial, aur aakhir me bina serif wala koi bhi font, `sans-serif`. Browser wo pehla font leta hai jo computer me hai.
-- Jis font ke naam me space hai use quotes me likho. `sans-serif` bina quotes ke likha jaata hai.
+- Teeno me fonts ki yahi list, isi order me: Highway Gothic, Arial Narrow, Arial, aur aakhir me `sans-serif` (bina serif wala koi font).
+- Space wale font naam ko quotes me likho. `sans-serif` bina quotes.
 - HTML me `.via`, `.place` ke andar hai.
-- Samay aur pass wali line, `.time` aur `.desk`, waise hi rehte hain.
+- `.time` aur `.desk` (time aur pass wali line) wahi rehte hain.
 
-Example: pehli row me chaude capitals me SATARA dikhta hai. Uske neeche "Pachwad se hokar" aam letters aur aam jagah ke saath hai, aur right me 06:15 pehle jaisa.
+Example: pehli row me chaude capitals me SATARA. Neeche "Pachwad se hokar" aam letters aur jagah ke saath, aur right me 06:15 pehle jaisa.

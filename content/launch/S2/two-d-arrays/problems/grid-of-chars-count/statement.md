@@ -1,8 +1,4 @@
-Meera's class is making a **word-search board** for the school fair. The board is a grid with `n` rows and `m` columns, and every cell holds one lowercase letter. Before the board is printed, the teacher wants to check that no letter fills too much of it.
-
-Row `r` of the grid is a string of `m` letters. The cell `g[r][c]` is the letter in row `r` and column `c`.
-
-**Which letter appears the most times in the whole grid, and how many times does it appear?**
+You get a grid with `n` rows and `m` columns, and every cell holds one lowercase letter. Row `r` is a string of `m` letters, and `g[r][c]` is the letter in row `r` and column `c`. **Which letter appears the most times in the whole grid, and how many times does it appear?**
 
 Write two functions:
 

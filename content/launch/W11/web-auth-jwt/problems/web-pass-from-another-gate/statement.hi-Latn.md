@@ -1,4 +1,4 @@
-Ek housing society ka office gate, pool aur parking ke liye passes sign karta hai. Sunday ko gate ek pool wale pass se khul gaya, aur ek aise pass se bhi jo kisi ne ghar baithe likha tha. **`check.js` me `checkPass(pass)` ko theek karo.** Sahi pass ka payload wo object ki tarah deta hai, warna `null`.
+**`check.js` me `checkPass(pass)` theek karo. Sahi pass ka payload object ki tarah de, warna `null`.** Abhi gate pool wale pass se bhi khul jaata hai, aur ghar baithe likhe pass se bhi.
 
 Office apni private key se sign karta hai, jo aur kisi ko kabhi nahi dikhti. Public key aisa signature sirf check karti hai, isliye wo sabke paas ho sakti hai. `office.js` ka `publicKey` uska text hai.
 

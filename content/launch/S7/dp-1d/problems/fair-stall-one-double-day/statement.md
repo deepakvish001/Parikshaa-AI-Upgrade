@@ -1,7 +1,10 @@
-A fair runs for `n` days. Joseph has worked out what a snack stall would earn on each day: `profit[i]` rupees, which is negative on a day when he would lose money.
+Choose one unbroken stretch of days for the largest total, with one day optionally counted twice.
 
-He rents the stall for **one unbroken stretch of days** (at least one day). He also has one **banner** that he may put up on **at most one day inside his stretch**. On that day the value `profit[i]` counts **twice**, whether it is a profit or a loss. He does not have to use the banner.
+- A fair runs for `n` days. Day `i` earns `profit[i]` rupees, negative on a loss day.
+- Rent the stall for **one unbroken stretch** of at least one day.
+- A **banner** may be put up on **at most one day inside the stretch**. That day's value counts **twice**, profit or loss.
+- The banner need not be used.
 
-**Find the largest total Joseph can get.**
+**Return the largest total.**
 
 Write the function `bestRun(profit)` (in Python and C: `best_run`) that returns this total.

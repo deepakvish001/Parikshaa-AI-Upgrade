@@ -1,6 +1,6 @@
-Gaon ke mele mein ek dhol wala aur ek tasha wala ek hi stage par hain, aur dono ek-ek thread hain. Dhol `a` beats bajata hai, phir tasha `b` beats, phir dhol, aise hi. Dhol ko kul `x` beats bajani hain aur tasha ko `y`.
+Do threads, dhol (side `0`) aur tasha (side `1`), ko baari baari bajao: dhol ki `a` beats, phir tasha ki `b` beats, aise hi. Dhol ko kul `x` beats bajani hain aur tasha ko `y`.
 
-**Class `DrumTurns` likho.** Isme constructor `DrumTurns(int a, int b, int x, int y)` aur method `void beat(int side, Runnable hit) throws InterruptedException` hai. Side `0` dhol hai aur side `1` tasha. Dhol thread `beat(0, hit)` theek `x` baar call karta hai aur tasha thread `beat(1, hit)` theek `y` baar.
+**Class `DrumTurns` likho.** Isme constructor `DrumTurns(int a, int b, int x, int y)` aur method `void beat(int side, Runnable hit) throws InterruptedException` hai. Dhol thread `beat(0, hit)` theek `x` baar call karta hai aur tasha thread `beat(1, hit)` theek `y` baar.
 
 Call tab tak rukti hai jab tak us side ki baari na aaye, phir `hit.run()` ek baar chalati hai.
 

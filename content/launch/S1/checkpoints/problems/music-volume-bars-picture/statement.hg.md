@@ -1,5 +1,6 @@
-School radio ki chhoti screen gaane ka volume bars ki tarah dikhati hai. `n` moments hain, aur har moment ka volume ek number `h` hai.
+`n` volume values ko text bars me dikhao. Har value `h` ke liye, order me, **ek line** print karo:
 
-Har moment ke liye screen **ek line** dikhati hai. Agar `h` zero se zyada hai, to line me `h` baar `#` hota hai. Agar `h` zero hai, to line me sirf ek `-` hota hai, jo khamoshi dikhata hai.
+- `h` zero se zyada ho to `h` characters `#`;
+- `h` zero ho to ek `-`, chuppi dikhane ke liye.
 
-**Saare moments ki lines kram se print karo.**
+**`n` lines print karo, har value ke liye ek bar.**

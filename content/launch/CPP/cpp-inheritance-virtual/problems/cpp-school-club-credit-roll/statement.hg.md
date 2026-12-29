@@ -1,6 +1,6 @@
-School hafte mein bitaye ghanton ke liye activity credits deta hai. Class `Member` likhi hui hai, jismein virtual functions `string club() const` aur `int credits(int hours) const` hain.
+`Member` ki teen public children likho, har school club ke liye ek, jo uske dono functions override karein.
 
-**`Member` ki teen public children likho**, har ek dono functions override kare:
+Class `Member` likhi hui hai, jismein virtual functions `string club() const` aur `int credits(int hours) const` hain (hafte mein bitaye ghanton ke credits).
 
 | class | `club()` | `credits(hours)` |
 |---|---|---|

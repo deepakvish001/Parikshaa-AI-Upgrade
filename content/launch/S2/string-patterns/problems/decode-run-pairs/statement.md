@@ -1,10 +1,6 @@
-At a fabric mill in Surat, a machine prints very long rolls of cloth with stripes of colour. Each colour has a letter. The order for a roll is written as a **code**: a letter, then how many threads of that colour come next. `r3g2b1` means 3 threads of `r`, then 2 of `g`, then 1 of `b`: `rrrggb`.
+You get `t` questions, each with a **code** and a number `k`. A code is a letter, then how many threads of that colour (letter) come next: `r3g2b1` means 3 threads of `r`, then 2 of `g`, then 1 of `b`: `rrrggb`. Threads are counted from 1. **For each question, print the letter of thread `k`.**
 
-The numbers can be huge. A single pair like `a1000000000` stands for one billion threads, and a roll can have many such pairs.
-
-Ramesh, the quality checker, picks one thread number `k` on each roll and asks: **what colour is thread `k`?** Threads are counted from 1.
-
-You get `t` questions. Each has a code and a number `k`. **For each question, print the letter of thread `k`.**
+The numbers can be huge: a single pair like `a1000000000` stands for one billion threads, and a code can have many such pairs.
 
 Write the function `kthChar(s, k)`. It gets the code and `k` and returns the letter. The program around it reads the questions and prints what your function returns.
 

@@ -1,10 +1,10 @@
-In one attention head every token row $x_i$ gives a query $q_i = x_i W_q$, a key $k_i = x_i W_k$ and a value $v_i = x_i W_v$. The output of token `i` is a weighted mean of the values of all tokens up to `i`, itself included:
+Write an attention head that takes tokens in small **chunks** and caches what it needs, instead of rereading everything.
+
+Every token row $x_i$ gives a query $q_i = x_i W_q$, a key $k_i = x_i W_k$ and a value $v_i = x_i W_v$. The output of token `i` is a weighted mean of the values of all tokens up to `i`, itself included:
 
 $$s_{ij} = \frac{q_i \cdot k_j}{\sqrt{k}}, \qquad a_{ij} = \frac{\exp(s_{ij})}{\sum_{l \le i} \exp(s_{il})}, \qquad o_i = \sum_{j \le i} a_{ij} v_j$$
 
-Here `k` under the root is the length of a query row. A token never looks at a later token.
-
-While a model talks, the tokens do not come all at once. First comes the prompt, then small **chunks**, often of a single token. Reading everything again for each chunk is too slow. So the head must remember what it needs from the earlier chunks.
+Here `k` under the root is the length of a query row. A token never looks at a later token. First comes the prompt, then small chunks, often of a single token.
 
 **Write the class `CachedHead`** with two methods:
 

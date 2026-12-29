@@ -1,5 +1,7 @@
-Railway ka signal box numbers ke jodon par self test chalata hai. Ek **round** me wo dono me se bade number ko us remainder se badal deta hai jo use chhote number se divide karne par bachta hai. Jaise hi dono me se koi ek number `0` ho, us jode ka test khatam. Dono number barabar ho to ek round me ek `0` ban jaata hai.
+Numbers ke `t` jode hain. Ek **round** me bade number ko us remainder se badal dete hain jo use chhote number se divide karne par bachta hai. Jaise hi ek number `0` ho, us jode ka kaam khatam. **Wo joda batao jisme sabse zyada rounds lagte hain, aur rounds ki ginti bhi.**
 
-`t` jode hain. **Wo joda batao jiske test me sabse zyada round lagte hain, aur wo round ki ginti bhi.** Jodon ke number diye gaye order me `1` se shuru hote hain. Agar kai jodon me sabse zyada round barabar hain, to sabse pehla lo.
+- Dono number barabar hon to ek round me ek `0` ban jaata hai.
+- Jodon ke number diye gaye order me `1` se shuru hote hain.
+- Barabari par sabse pehla joda lo.
 
 Function `slowestPair(pairs)` likho (Python aur C me: `slowest_pair`) jo jode ka number aur uske round lautaye.

@@ -1,6 +1,6 @@
-A drama troupe has `a` actors and `b` directors. It must hold `e` rehearsals; rehearsal `i` needs actor `x_i` and director `y_i` together. The same two people may have several rehearsals.
+There are `a` actors and `b` directors. There are `e` rehearsals; rehearsal `i` needs actor `x_i` and director `y_i` together. The same two people may have several rehearsals.
 
-Each rehearsal takes a full day in one hall. The troupe has `k` halls. On one day, a person can attend only one rehearsal, and at most `k` rehearsals can be held.
+Each rehearsal takes a full day in one hall. There are `k` halls. On one day, a person can attend only one rehearsal, and at most `k` rehearsals can be held.
 
 **Find the smallest number of days for all rehearsals, and give a day for every rehearsal.**
 

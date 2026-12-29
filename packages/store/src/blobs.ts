@@ -8,6 +8,8 @@ export interface BlobStore {
   put(key: string, bytes: Buffer): Promise<void>;
   /** The bytes under this key, or null if there are none. */
   get(key: string): Promise<Buffer | null>;
+  /** Whether there are bytes under this key, without fetching them; a store that cannot say has none of this. */
+  has?(key: string): Promise<boolean>;
   /** Delete these keys; a key with nothing under it is not an error. */
   remove(keys: readonly string[]): Promise<void>;
 }
@@ -23,6 +25,10 @@ export class MemoryBlobs implements BlobStore {
   async get(key: string): Promise<Buffer | null> {
     const bytes = this.objects.get(key);
     return bytes === undefined ? null : Buffer.from(bytes);
+  }
+
+  async has(key: string): Promise<boolean> {
+    return this.objects.has(key);
   }
 
   async remove(keys: readonly string[]): Promise<void> {

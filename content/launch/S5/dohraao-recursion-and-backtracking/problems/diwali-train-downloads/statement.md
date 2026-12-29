@@ -1,13 +1,11 @@
-Riya lives in the college hostel. Before the long train ride home for Diwali, she wants to download some episodes on the hostel Wi-Fi to watch on the way. Her data pack allows at most `W` bytes.
+Count the sets of episodes with total size at most `W` and total fun at least `F`.
 
-There are `n` episodes. Episode `i` has a size of `s_i` bytes and a fun score `f_i`. Riya wants the total fun of the episodes she downloads to be **at least `F`**, so that the 30-hour ride is not boring.
+There are `n` episodes; episode `i` has size `s_i` bytes and fun score `f_i`. A **set** is any group, from none to all `n`. Sets differ if some episode is in one and not the other.
 
-A **set** is any group of the episodes, from none of them to all `n`. Two sets are different if some episode is in one and not in the other. The order of downloading does not matter.
+**Print how many sets have total size at most `W` bytes and total fun at least `F`.** If `F = 0`, the empty set counts too.
 
-**Print how many sets have a total size of at most `W` bytes and a total fun of at least `F`.** If `F = 0`, the empty set (she downloads nothing) counts too.
+For example, `W = 5`, `F = 3`, episodes `(6 bytes, fun 9)`, `(2 bytes, fun 1)`, `(3 bytes, fun 3)`: `{3rd}` and `{2nd, 3rd}` (5 bytes, fun 4) are good, so 2.
 
-For example, with `W = 5` and `F = 3` and the episodes `(6 bytes, fun 9)`, `(2 bytes, fun 1)`, `(3 bytes, fun 3)`, the first episode alone is already too big. Of the other sets, `{3rd}` (fun 3) and `{2nd, 3rd}` (5 bytes, fun 4) are good, so the answer is 2.
+Write recursive `countSets(i, size, fun)` (in Python and C: `count_sets`) that picks or skips episode `i`; `size` and `fun` are totals so far. A set already bigger than `W` can be dropped.
 
-Write a recursive function `countSets(i, size, fun)` (in Python and C: `count_sets`). It decides episode `i`: pick it or skip it. `size` and `fun` are the totals of the episodes picked so far. A set that is already bigger than `W` can be dropped at once, because sizes only grow.
-
-A size can be up to `10^9` bytes, so a total can pass `2147483647`. Use 64-bit numbers for the totals (`long long` in C++ and C, `long` in Java).
+A size can be `10^9`, so totals can pass `2147483647`: use 64-bit numbers (`long long` in C++ and C, `long` in Java).

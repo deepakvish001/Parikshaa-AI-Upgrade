@@ -1,7 +1,5 @@
-Post office savings accounts chalata hai. Har account ka ek `id` aur ek `balance` hai. Balance negative ho sakta hai (udhaar) aur dono taraf **bahut bada**, `int` ki limit tak.
+Class `Ledger` mein `static Comparator<Account> byBalance()` likho, jo accounts ko **sabse kam balance se sabse zyada** order kare; barabar balance mein **chhota `id` pehle**.
 
-Postmaster ko ledger **sabse kam balance se sabse zyada** tak chahiye. Barabar balance wale accounts mein **chhota `id` pehle** aata hai.
+`Account` ke `int` fields `id` aur `balance`. Balance negative aur dono taraf **bahut bada**, `int` ki limits tak, ho sakta hai.
 
-**Class `Ledger` mein method `static Comparator<Account> byBalance()` likho.** `Account` mein `int` fields `id` aur `balance` hain.
-
-Iske aas paas ka program likha hua hai. Wo accounts padhta hai, tumhare comparator se sort karta hai aur ids print karta hai. Usi comparator se wo sabse pehla aur sabse aakhri account bhi print karta hai.
+Program tumhare comparator se sort karke ids print karta hai, aur isi se pehla aur aakhri account bhi.

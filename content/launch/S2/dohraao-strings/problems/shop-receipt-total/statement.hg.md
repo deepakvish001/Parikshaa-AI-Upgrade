@@ -1,6 +1,4 @@
-Kanpur ki Sharma General Store har grahak ke liye ek **receipt** print karti hai. Receipt ki har line me ek **item**, ek **quantity** aur **ek unit ka price** hai, jaise `rice 2 45.50`.
-
-Purani billing machine prices ko decimal numbers ki tarah jodti thi, aur kabhi-kabhi total **ek paisa galat** aata tha. Maalik ek naya program chahte hain jo hamesha bilkul sahi ho.
+Tumhe shop receipt ki lines milti hain, har ek me **item**, **quantity** aur **ek unit ka price**, jaise `rice 2 45.50`. Total nikaalo. Wo bilkul exact hona chahiye: price ko decimal numbers ki tarah jodne par **ek paisa galat** aa sakta hai.
 
 Price hamesha **dot ke baad theek do digits** ke saath likha hota hai: rupees, ek dot, aur paise. `45.50` matlab 45 rupees 50 paise, aur `0.05` matlab 5 paise.
 

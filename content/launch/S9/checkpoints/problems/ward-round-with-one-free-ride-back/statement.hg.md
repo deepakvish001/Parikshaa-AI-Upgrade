@@ -1,9 +1,8 @@
-Ek hospital me `n` rooms hain, `1` se `n` tak numbered, jo `n - 1` corridors se jude hain. Kisi bhi room se kisi bhi room tak corridors se ja sakte hain. Nurses ki desk room `1` me hai.
+**Saare `m` diye hue rooms visit karne ke liye kam se kam kitni walks chahiye, batao.**
 
-Night nurse desk se shuru karti hai. Use `m` diye hue rooms kisi bhi kram me visit karne hain, aur wo **kisi bhi room par khatam** kar sakti hai. Ek corridor paar karna, kisi bhi direction me, **ek walk** ginta hai.
-
-Raat me **ek baar** wo porter ki cart bula sakti hai. Cart use jahan wo hai wahan se seedha room `1` le aati hai, aur ye koi walk nahi ginta. Use karna zaroori nahi.
-
-**Batao use kam se kam kitni walks chahiye.**
+- `n` rooms, `1` se `n` tak, `n - 1` corridors se jude hain, aur kisi bhi room se kisi bhi room tak ja sakte hain.
+- Shuruaat room `1` se. Rooms kisi bhi kram me, aur **kisi bhi room par khatam** kar sakte ho.
+- Ek corridor paar karna, kisi bhi direction me, **ek walk** hai.
+- **Ek baar** cart tumhe jahan ho wahan se seedha room `1` la sakti hai, bina walk gine. Use karna zaroori nahi.
 
 Function `fewestWalks(n, corridors, rooms)` likho (Python aur C me: `fewest_walks`).

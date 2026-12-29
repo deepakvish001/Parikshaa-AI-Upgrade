@@ -1,4 +1,4 @@
-A chain of repair shops lets a technician open only the brands they are trained for. One technician knows **at most ten** brands. One brand has **thousands** of technicians. The old program kept the list of technicians inside the brand, and Vivo's document has become huge.
+**Rewrite `training.js`** for a chain of repair shops where a technician may open only the brands they are trained for. One technician knows **at most ten** brands, but one brand has **thousands** of technicians, so the old list of technicians inside the brand grew huge.
 
 The data has been moved already. A technician's document now looks like this:
 
@@ -7,7 +7,7 @@ The data has been moved already. A technician's document now looks like this:
  "brands": [{"id": "mi", "name": "Mi", "since": 2021}, {"id": "philips", "name": "Philips", "since": 2019}]}
 ```
 
-A brand is `{"_id": "mi", "name": "Mi"}`, and never holds anything else. **Rewrite `training.js`** for this shape; `server.js` and `db.js` are ready.
+A brand is `{"_id": "mi", "name": "Mi"}`, and never holds anything else. `server.js` and `db.js` are ready.
 
 | Function | Used by | Gives |
 |---|---|---|

@@ -1,4 +1,4 @@
-Khoon dene ke liye donor ka fit hona zaroori hai, isliye camp ke rules hain. `/` par desk ka form unhe jaanta hai: uske fields me `min`, `max` aur `required` hain. Lekin gate par rakhe purane tablet ka apna form hai, `/tablet` par. Wo form kuch check nahi karta, aur wahi action call karta hai. Kal list me 17 saal ka ek ladka aa gaya tha.
+**`app/actions.ts` me `putOnList` poora karo** taaki blood camp ki list me sirf fit donor aaye, **form koi bhi bheje**. `/` wale desk form me `min`, `max` aur `required` hain, par `/tablet` ka purana form kuch check nahi karta aur usi action ko call karta hai.
 
 `app/actions.ts` me `putOnList` poora karo, taaki list me sirf wahi donor aaye jo rules me aata hai, **form chahe koi bhi bheja jaaye**:
 

@@ -1,4 +1,4 @@
-Harpreet ka khet square hai, aur uske naksha par wo `n × n` barabar square plot me bana hai. Kuch plot me mitti ki oonchi **mendh** (patli deewar) hai jo plot ke ek kone se saamne wale kone tak seedhi jaati hai. Paani mendh ko paar nahi kar sakta.
+Gino ki tirchhi deewarein square ko kitne tukdon me kaat-ti hain. Khet `n × n` barabar plots ka square hai. Kuch plots me **mendh** (mitti ki patli deewar) hai jo plot ke ek kone se saamne wale kone tak seedhi jaati hai. Paani mendh ko paar nahi kar sakta.
 
 Naksha me `n` rows hain, har row me `n` characters:
 

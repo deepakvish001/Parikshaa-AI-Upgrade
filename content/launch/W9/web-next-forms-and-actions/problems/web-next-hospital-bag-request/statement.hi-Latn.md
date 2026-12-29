@@ -1,4 +1,4 @@
-Hospitals camp se blood bags maangte hain. Kamzor network par phone wahi form do baar bhej deta hai, aur camp do baar pack kar deta hai. Ab se har bhare hue form ke saath uski apni **key** jaati hai, aur server dekhi hui key ko pehchaanta hai.
+**Blood bags ki har request ek hi baar gino**, kharab network par wahi form do baar aaye tab bhi. Har bhare form ke saath apni ek **key** hoti hai, aur server dekhi hui key pehchaanta hai.
 
 Teen files tumhari hain:
 

@@ -1,17 +1,12 @@
-A program joined $n$ bird calls into bigger and bigger groups. At first every call is a group of its own, with ids `0` to `n - 1`. Then the program did $n - 1$ joins, one after the other. Join number $i$ (counted from 0) has three values:
+Get cluster labels from a merge tree, cutting it by height and by number of groups.
 
-- `left[i]` and `right[i]`: the ids of the two groups that were joined
-- `height[i]`: how far apart they were
+Calls `0` to `n - 1` each start as their own group. Then $n - 1$ joins follow. Join $i$ (from 0) joins the groups with ids `left[i]` and `right[i]`, `height[i]` apart, and makes group `n + i`. Heights never fall: `height[i] ≤ height[i + 1]`.
 
-The group made by join $i$ gets the id `n + i`. The heights never fall: `height[i] ≤ height[i + 1]`.
+Stop earlier in two ways:
 
-The program went on until only one group was left, which is too far. We want to stop it earlier, in two ways:
+- **by height**: keep every join with height **at most** `line`;
+- **by count**: keep the first joins, just so many that exactly `k` groups are left.
 
-- **by height**: keep every join whose height is **at most** `line`, forget the others
-- **by count**: keep the first joins of the list, just so many that exactly `k` groups are left
+Each way numbers the groups by **first appearance**: call 0 is in group 0, and each new group met going through the calls gets the next free number.
 
-Each way gives the calls `0` to `n - 1` a group number. Numbers go by **first appearance**: call 0 is in group 0. Going on through the calls, whenever a call is in a group not seen before, that group gets the next free number.
-
-**Write `cut_tree(n, left, right, height, line, k)`.** The three lists are arrays of length `n - 1` (empty when `n` is 1). Return two arrays of length `n`: the group numbers by height, then by count. Do not change the inputs.
-
-The program around your function reads the cases and prints the results.
+**Write `cut_tree(n, left, right, height, line, k)`.** The three lists are arrays of length `n - 1` (empty when `n` is 1). **Return two arrays** of length `n`: the group numbers by height, then by count. Do not change the inputs.

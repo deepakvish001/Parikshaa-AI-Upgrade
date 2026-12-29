@@ -1,7 +1,9 @@
-Ek cargo yard me `n` junctions `n − 1` lanes se jude hain. Junction `1` gate hai, aur kisi bhi do junctions ke beech theek ek raasta hai. Har `i ≥ 2` wale junction `i` se junction `parent[i]` tak ek lane hai, aur `parent[i] < i`.
+Jab ek guard sirf `K` lanes dekh sake, tab tree ki har lane dekhne wale sabse saste guards nikaalo.
 
-Security chief kisi bhi junction par guard khada kar sakta hai. Junction `v` par guard ka kharch `c[v]` hai. Wo `v` ko chhoone wali lanes me se **zyada se zyada `K`** dekh sakta hai, aur kaunsi ye tum chunte ho. **Har lane** ke do siron me se kisi ek par khade guard ko **us par nazar rakhni hai**. Ek junction par zyada se zyada ek guard.
+`n` junctions `n − 1` lanes se jude hain. Junction `1` gate hai, aur kinhi do junctions ke beech theek ek raasta hai. `i ≥ 2` wale junction `i` ki lane junction `parent[i]` tak jaati hai, aur `parent[i] < i`.
 
-**Sabse chhota total kharch batao.**
+Junction `v` par guard ka kharch `c[v]` hai. Guard `v` se judi **zyada se zyada `K`** lanes dekh sakta hai, kaunsi ye tum chuno. **Har lane par** uske do siron me se kisi ek ke guard ki **nazar honi chahiye**. Ek junction par zyada se zyada ek guard.
 
-Function `minGuardCost(n, K, cost, parent)` likho (Python aur C me: `min_guard_cost`) jo ise lautaye.
+**Sabse kam total kharch lautao.**
+
+Function `minGuardCost(n, K, cost, parent)` likho (Python aur C me: `min_guard_cost`).

@@ -1,4 +1,4 @@
-In Hubballi the parcel server gets its new version at night. Twice this month it started and never got ready. Both times Girish was called out of bed, and nobody knew which version had run before. **Rewrite `release.yml`** so that the night looks after itself.
+**Rewrite `release.yml` so that a bad release rolls itself back.** A new version of the parcel server goes out at night; twice it never got ready, and nobody knew which version had run before.
 
 Four scripts lie next to the code. `NAME` is the name of a version:
 

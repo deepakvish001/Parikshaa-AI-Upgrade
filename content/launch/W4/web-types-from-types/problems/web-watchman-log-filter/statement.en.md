@@ -1,4 +1,4 @@
-A watchman's log has four kinds of entry: `visitor`, `delivery`, `vehicle` and his own `note`. `log.ts` still calls a visitor a guest, so that button finds nobody. **Mend `log.ts`.** The other files are fixed.
+**Mend `log.ts`**, a watchman's log filter. The log has `visitor`, `delivery`, `vehicle` and `note`, but it still calls a visitor a guest, so that button finds nobody. The other files are fixed.
 
 - `FilterKind` is every kind of `Entry` but `note`. Take it from `Entry`, not from names joined with `|`.
 - `kinds` is the list for the buttons: `visitor`, `delivery`, `vehicle`, in this order.

@@ -1,6 +1,4 @@
-Class 8B ko abhi maths test ki copies wapas mili hain. Class teacher, Mrs. Pillai, apne register me har student ko ek **naam** aur **marks** ki tarah likhti hain, roll-call ke kram me. Kal subah assembly me wo topper ka naam batayengi.
-
-Tumhe `n` students milte hain. Har student ek record hai jisme do fields hain: naam aur marks.
+Tumhe roll-call order me `n` students milte hain. Har student ek record hai jisme do fields hain: **naam** aur **marks**.
 
 **Sabse zyada marks wale student ka naam aur marks print karo.**
 

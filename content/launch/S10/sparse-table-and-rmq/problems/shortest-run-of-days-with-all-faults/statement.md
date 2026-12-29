@@ -1,4 +1,4 @@
-A meter testing lab keeps one number for each of `n` days. Bit `b` of `a[i]` is `1` if fault type `b` was seen on day `i`. The lab wants to study a fixed set of fault types, given as the bits of the number `x`.
+There is one number for each of `n` days. Bit `b` of `a[i]` is `1` if fault type `b` was seen on day `i`. The fault types to study are the bits of the number `x`.
 
 A run of days next to each other is **complete** if every fault type of `x` was seen on at least one of its days. Other fault types may also appear in it.
 

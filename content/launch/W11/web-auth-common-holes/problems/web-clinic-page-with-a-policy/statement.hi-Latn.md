@@ -1,4 +1,4 @@
-Doctors ka purana program patient ki salah bana-banaya HTML me deta hai. Pichhle mahine ek me `<script>` chhupa tha, aur wo chal gaya. Ab clinic ko doosri deewar chahiye: aise headers jo browser ko batayein ki page kya kar sakta hai. **Unhe `server.js` me likho, aur `pages.js` ko unke hisaab se badlo.**
+**`server.js` me security headers likho aur `pages.js` ko unke hisaab se badlo, taaki sirf hamari scripts chalein.** Purana program patient ki salah bani-banayi HTML me deta hai, aur usme chhupa `<script>` ek baar chal gaya tha. Headers browser ko batate hain ki page kya kar sakta hai.
 
 **Har jawab** me ye headers hain: pages, `clinic.css`, `404` aur `500` me bhi.
 

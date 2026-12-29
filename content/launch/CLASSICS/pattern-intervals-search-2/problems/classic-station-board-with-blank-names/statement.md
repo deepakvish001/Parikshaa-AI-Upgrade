@@ -1,6 +1,6 @@
-A railway station has an old board with `n` lines, numbered `0` to `n - 1`. Each line is either blank or shows the name of a station. The names that are on the board are all different and are in dictionary order from top to bottom. Stopped trains have been removed, so there can be long stretches of blank lines anywhere.
+Find the line of each asked name in a sorted list that has blanks in it. A board has `n` lines, numbered `0` to `n - 1`. Each line is either blank or shows a station name. The names on the board are all different and are in dictionary order from top to bottom. There can be long stretches of blank lines anywhere.
 
-Passengers ask `q` questions. Each question is one station name.
+You get `q` questions, each one station name.
 
 **For every asked name, give the number of the line that shows it, or `-1` if it is not on the board.**
 

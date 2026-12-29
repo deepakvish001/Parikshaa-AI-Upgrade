@@ -1,7 +1,9 @@
-A village post office keeps parcels on one shelf that holds at most `c` parcels. Its day has `n` hours, and hour `i` has a number `a[i]`:
+**Answer requests of type `2`: how many parcels are on a shelf after hours `l` to `r`, and how many were returned.**
 
-- If `a[i] ≥ 0`, a van brings `a[i]` parcels. They go on the shelf while there is room. **Every parcel that does not fit is returned.**
-- If `a[i] < 0`, the postman takes away `-a[i]` parcels, or all of them if the shelf has fewer.
+The shelf holds at most `c` parcels. There are `n` hours, and hour `i` has a number `a[i]`:
+
+- If `a[i] ≥ 0`, `a[i]` parcels arrive. They go on the shelf while there is room. **Every parcel that does not fit is returned.**
+- If `a[i] < 0`, `-a[i]` parcels are taken away, or all of them if the shelf has fewer.
 
 You get `q` requests, in order:
 

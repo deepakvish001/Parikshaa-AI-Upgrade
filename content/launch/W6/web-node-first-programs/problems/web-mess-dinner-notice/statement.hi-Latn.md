@@ -1,4 +1,4 @@
-Har shaam Raju Sarayu hostel ke mess me ek notice lagate hain: khane me kya hai, aur har dish ki kitni plates banani hain. Aaj se ye notice ek program likhega.
+**`notice.js` poora karo**, jo mess ke dinner ka notice print karta hai: khane me kya hai, aur har dish ki kitni plates banani hain.
 
 **Is program ka koi page nahi hai.** Ye Node me chalta hai, yaani browser ke bahar JavaScript. Isliye yahan `document` nahi hai, aur `alert` bhi nahi. Ye `console.log` se baat karta hai, aur har call ek line print karti hai. Program apni pehli line se aakhri line tak chalta hai, aur phir khatam ho jaata hai.
 

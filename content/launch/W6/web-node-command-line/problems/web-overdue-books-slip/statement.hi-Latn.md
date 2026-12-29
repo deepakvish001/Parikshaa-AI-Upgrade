@@ -1,4 +1,4 @@
-Ek gaon ki library har Monday der se lautne wali kitabein padh kar sunati hai. `overdue.js` sab print karta hai; librarian chunna chahti hai. **`overdue.js` poora karo** taaki wo ye options samjhe. Register `books.js` hai, sirf padhne ke liye.
+**`overdue.js` poora karo** taaki wo ye options samjhe. Wo gaon ki library ki der se lautne wali sab kitabein print karta hai; librarian chunna chahti hai. Register `books.js` hai, sirf padhne ke liye.
 
 | Option | Short | Kya karta hai |
 |---|---|---|

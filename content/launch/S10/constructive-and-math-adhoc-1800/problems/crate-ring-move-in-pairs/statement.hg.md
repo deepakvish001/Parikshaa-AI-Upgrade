@@ -1,7 +1,9 @@
-Mandi me `n` crate ek **gol ghere** me rakhe hain, aur `n` even hai. Har crate par ek tag hai, `L` ya `R`, jo batata hai ki wo bade tarazu ke kis palde ke liye hai. Crate `n`, crate `1` ke bagal me hai.
+Tags string `s` ko `t` banane ke sabse kam moves batao.
 
-Ek move me tulaiya **do padosi crate jinka tag same ho** chunta hai aur dono ke tag doosre letter me badal deta hai.
+- `n` crates **gol ghere** me, `n` even. Crate `n`, crate `1` ke bagal me.
+- Har ek par tag `L` ya `R`.
+- Ek move me **do padosi crate jinka tag same ho** chun kar dono ko doosra letter do.
 
-Abhi tags string `s` hain, aur maalik ko string `t` chahiye. **`s` ko `t` banane ke sabse kam moves batao, ya `-1` agar ye ho hi nahi sakta.**
+**`s` ko `t` banane ke sabse kam moves batao, ya namumkin ho to `-1`.**
 
 Function `fewestPairMoves(s, t)` likho (Python aur C me: `fewest_pair_moves`).

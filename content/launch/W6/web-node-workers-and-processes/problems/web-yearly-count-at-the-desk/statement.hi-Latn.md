@@ -1,4 +1,4 @@
-Saal ke end me koi library ke desk se poore saal ki ginti maangta hai. Isme waqt lagta hai, aur tab tak desk kisi aur ko jawab nahi deta. **`desk.js` me `yearlyCount` aur poori file `count-worker.js` likho**, taaki ginti desk ke kaam ke saath-saath chale. Baaki sab read-only hai; server `process.env.PORT` par sunta hai.
+**`desk.js` me `yearlyCount` likho, aur file `count-worker.js` banao**, taaki lambi saal bhar ki ginti server ke baaki kaam ko roke bina, uske bagal me chale. Baaki read-only hai; server `process.env.PORT` par sunta hai.
 
 `yearlyCount(year)` ek promise lautata hai. Uski value wahi hai jo `register.js` ka `countVisits(year)` deta hai. `countVisits` throw kare to promise usi error ke saath reject hota hai. `server.js` isse jawab banata hai:
 

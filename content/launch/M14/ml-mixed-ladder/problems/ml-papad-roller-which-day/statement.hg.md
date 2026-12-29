@@ -1,15 +1,13 @@
-Ek chhota papad karkhana har din ek papad tolta hai aur likhta hai ki wo label se kitne milligram upar ya neeche hai. Maalik ko shak hai ki kisi din roller khisak kar **nayi setting** par chala gaya, aur wahin raha.
+Tay karo ki daily series ka mean ek baar badla ya nahi, aur kis din.
 
-`n` numbers ki kahani do tarah se sunayi ja sakti hai:
+**`roller_change(x, least, price)` likho.** `x` `n` dinon ka 1-D float array hai.
 
-- **Kuch nahi badla.** Ek mean saare dinon par lagta hai. Cost hai us mean se gaps ke squares ka sum.
-- **Din $k$ par badla.** Din 1 se $k - 1$ ka apna mean hai, aur din $k$ se $n$ ka apna. Cost hai gaps ke squares ka sum, har gap apne hisse ke mean se, **plus `price`**. Dono hisson mein kam se kam `least` din hone chahiye.
+- **Kuch nahi badla:** ek mean; cost = usse squared gaps ka jod.
+- **Din $k$ par badla:** din 1 se $k - 1$ ka apna mean, din $k$ se $n$ ka apna; cost = har hisse ke mean se squared gaps ka jod, **plus `price`**. Dono hisson mein kam se kam `least` din.
 
-Doosra mean hamesha thoda behtar baithta hai, sirf shor ho tab bhi. Price isliye hai ki badlaav ko apni jagah kamaani pade.
+**`day, before, after` return karo:**
 
-**`roller_change(x, least, price)` likho.** `x` 1-D float array hai. `day, before, after` return karo:
+- sabse sasta change "kuch nahi badla" se **kam** cost ka ho to: uska din $k$ (1 se) aur do means;
+- warna, ya kisi din par dono taraf kaafi din na bachein: din `0` aur saare dinon ka mean do baar.
 
-- Agar sabse sasta badlaav "kuch nahi badla" se **kam** cost ka hai, to uska din $k$ (din 1 se gine jaate hain) aur dono means return karo.
-- Agar nahi, ya kisi din par dono taraf kaafi din nahi bachte, to din `0` aur saare dinon ka mean do baar return karo.
-
-Jin do costs mein zyada se zyada `0.000001` ka farq ho, wo barabar hain. Barabar badlaavon mein **sabse pehla** din lo, aur agar badlaav sirf "kuch nahi badla" ke barabar ho, to kuch nahi badla. Inputs ko mat badalna.
+`0.000001` tak alag costs barabar. Barabar changes mein **sabse pehla** din lo; change sirf "kuch nahi badla" ke barabar ho to kuch nahi badla. Inputs ko mat badalna.

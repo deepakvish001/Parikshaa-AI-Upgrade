@@ -1,4 +1,4 @@
-Dam ke cameras apni tasveerein kamzor radio line se bhejte hain, aur line aksar beech me toot jaati hai. Folder me aadhi tasveerein padi hain jinhe koi achhi walon se alag nahi kar sakta, aur kuch ne achhi tasveer ko mita diya. **`keep.js` me `keep(source, name)` likho.** `source` camera ki stream hai, `name` uski tasveer ki file.
+**`keep.js` me `keep(source, name)` likho.** `source` camera ki stream hai, `name` uski tasveer ki file. Radio line aksar beech me tootti hai, aur aadhi tasveer na bachni chahiye, na achhi ko mitani chahiye.
 
 **Jab tak tasveer aa rahi hai**, wo `<name>.part` me likhi jaati hai, jaise `photos/noon.jpg.part`. Pehle se koi file `name` ho to wo jaisi thi waisi rehti hai.
 

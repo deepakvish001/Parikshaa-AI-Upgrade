@@ -1,4 +1,4 @@
-At the Dussehra fair, the organiser hangs one long strip of glowing letters over the gate. There are `n` stall names. A name is **shown** if it appears in the strip as one unbroken piece of letters. Two names may share letters.
+Build the shortest string of letters that contains every one of `n` stall names. A name is **shown** if it appears in the strip as one unbroken piece of letters. Two names may share letters.
 
 **Find the shortest strip that shows every name.** If several strips of that shortest length exist, take the one that comes first in dictionary order.
 

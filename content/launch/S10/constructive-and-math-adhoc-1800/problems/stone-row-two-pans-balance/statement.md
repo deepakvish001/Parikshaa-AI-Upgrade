@@ -1,7 +1,8 @@
-A vegetable seller owns `n` stone weights. They weigh `s`, `s+1`, `s+2`, ..., `s+n-1` kilos, one of each.
+Put every stone on a pan so that the two totals differ as little as possible.
 
-After closing the shop he must keep **every** stone on one of the two pans of his big balance, the left pan `L` or the right pan `R`. A large difference between the pans bends the beam.
+- You have `n` stones weighing `s`, `s+1`, `s+2`, ..., `s+n-1` kilos, one of each.
+- **Every** stone goes on the left pan `L` or right pan `R`.
 
-**Put the stones so that the difference between the two pan totals is as small as possible.** Print that difference, and then a string of `n` letters: letter `i` is the pan of the stone that weighs `s+i-1`. Any string that reaches the smallest difference is accepted.
+**Print the smallest difference, then a string of `n` letters:** letter `i` is the pan of the stone weighing `s+i-1`. Any string reaching it is accepted.
 
 Write the function `splitStones(n, s)` (in Python and C: `split_stones`).

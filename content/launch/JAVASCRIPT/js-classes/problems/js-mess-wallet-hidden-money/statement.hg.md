@@ -1,6 +1,4 @@
-School mess mein students wallet object se paise dete hain. Kuch ko object par property likhna aata hai, isliye **paise unki pahunch se bahar hone chahiye**.
-
-**Class `MessWallet` likho.** Naye wallet mein paise nahi hote.
+**Class `MessWallet` likho**, jiske paise bahar se properties likh kar koi badal na sake. Naye wallet mein paise nahi hote.
 
 - `add(x)`: agar `x` positive hai to jodta hai aur `true` return karta hai; warna `false`.
 - `pay(x)`: agar `x` positive hai aur wallet mein kam se kam `x` hai to nikalta hai aur `true` return karta hai; warna `false`.

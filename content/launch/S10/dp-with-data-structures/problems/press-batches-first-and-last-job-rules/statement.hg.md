@@ -1,10 +1,12 @@
-Ek printing press ki queue me `n` jobs hain. Maalik queue ko **batches** me kaatta hai. Batch padosi jobs ka group hai, aur har job theek ek batch me jaata hai. Order nahi badalta.
+`n` jobs ki queue ko dono niyam maanne wale batches me kaatne ke tareeke gino.
 
-- Batch ka **pehla** job plates set karta hai. Agar wo job `i` hai, to batch me **kam se kam** `a[i]` jobs hone chahiye.
-- Batch ka **aakhri** job drying rack bharta hai. Agar wo job `i` hai, to batch me **zyada se zyada** `b[i]` jobs ho sakte hain.
+Batch padosi jobs ka group hai, har job theek ek batch me, aur order nahi badalta.
 
-Batch ke baaki jobs koi rule nahi lagate.
+- Job `i` batch ki **pehli** ho to batch me **kam se kam** `a[i]` jobs hon.
+- Job `i` batch ki **aakhri** ho to batch me **zyada se zyada** `b[i]` jobs hon.
 
-**Queue ko kaatne ke kitne tarike hain jisme har batch dono rules maane, ye gino.** Ginti ko `1000000007` se modulo karke print karo.
+Baaki jobs koi niyam nahi jodti.
+
+**Har batch dono niyam maane aise cut ke tareeke gino**, modulo `1000000007`.
 
 Function `countBatchings(n, a, b)` likho (Python aur C me: `count_batchings`) jo ye ginti lautaye.

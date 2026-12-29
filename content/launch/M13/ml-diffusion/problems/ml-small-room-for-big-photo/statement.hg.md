@@ -1,10 +1,12 @@
-Ek studio badi photos theek karna chahta hai, par uske model ki memory khatam ho jaati hai. Isliye ek encoder pehle har photo ko numbers ke chhote block mein badalta hai, aur model wahin kaam karta hai. Machine kiraye par lene se pehle studio alag size ki `N` photos ka hisaab lagana chahta hai.
+Alag-alag size ki photos ke liye latent diffusion model ka latent size, token counts aur attention memory nikaalo.
 
-1. **Chhota block.** Photo mein `H` rows, `W` columns aur 3 colours hain. Encoder `f` rows se ek row aur `f` columns se ek column banata hai, har jagah `z` numbers ke saath. Side `f` ka multiple na ho to photo ko us side par pehle lamba kiya jaata hai, isliye division **upar round** hoti hai. Block mein `h` rows aur `w` columns hain.
-2. **Bachat.** `saved` hai `3 * H * W`, photo ki asli sides ke saath, bhaag `z * h * w`.
-3. **Levels.** Model mein `L` levels hain. Level 0 ki sides `h` aur `w` hain. Har agla level dono sides ko aadha karta hai, **upar round** karke.
-4. **Tokens.** Har level par block ko `p` by `p` ke squares mein kaata jaata hai. Border par kata hua square poora gina jaata hai, isliye dono sides bhaag `p` phir se **upar round** hoti hain. Har square ek token hai.
-5. **Memory.** Level `i` mein `blocks[i]` attention layers hain. Ek layer mein `heads` heads hain, aur har head tokens by tokens ki table rakhta hai, har number ke liye `size` bytes. `memory` ek photo ke liye saare levels ki saari layers ka sum hai.
-6. **Batch.** `fits` is photo ki sabse zyada copies ki ginti hai jinki memory milakar `room` bytes se zyada na ho. Ye `0` bhi ho sakta hai.
+**`photo_room(photos, f, z, p, blocks, heads, size, room)` likho.** `photos` integer array `(N, 2)` hai, har row mein `H` aur `W`; `blocks` integer array `(L,)` hai jisme kam se kam ek value 0 se badi.
 
-**`photo_room(photos, f, z, p, blocks, heads, size, room)` likho.** `photos` shape `(N, 2)` ka integer array hai, har row mein `H` aur `W`; `blocks` shape `(L,)` ka integer array hai jisme kam se kam ek value 0 se upar hai. Paanch arrays return karo: sides `h`, `w` shape `(N, 2)` mein, `saved` shape `(N,)` mein, tokens shape `(N, L)` mein, `memory` shape `(N,)` mein aur `fits` shape `(N,)` mein. `saved` ko chhod kar sab mein exact whole numbers hain, aur `memory` $10^{18}$ ke paar ja sakti hai.
+1. **Chhota block.** Photo mein 3 colours hain. Encoder har `f` rows aur `f` columns ko `z` numbers wali ek jagah banata hai. Side `f` ka multiple na ho to pad hoti hai, yaani division **upar round** hota hai; isse `h` aur `w` milte hain.
+2. **Bachat.** `saved` = `3 * H * W` (asli sides) / `z * h * w`.
+3. **Levels.** `L` levels. Level 0 `h` by `w` hai; har agla level dono sides aadhi karta hai, **upar round** karke.
+4. **Tokens.** Har level par `p` by `p` squares mein kaato; border wala kata square bhi gina jaata hai, isliye dono sides ko `p` se divide karke **upar round** karo. Har square ek token.
+5. **Memory.** Level `i` mein `blocks[i]` attention layers hain. Har layer mein `heads` heads; har head tokens-by-tokens table rakhta hai, har number `size` bytes. `memory` ek photo ke liye saare levels ki saari layers ka jod hai.
+6. **Batch.** `fits` is photo ki sabse zyada copies hain jinki kul memory `room` bytes se zyada na ho; `0` bhi ho sakta hai.
+
+**Paanch arrays return karo**: `h`, `w` `(N, 2)`, `saved` `(N,)`, tokens `(N, L)`, `memory` `(N,)` aur `fits` `(N,)`. `saved` ke alawa sab exact whole numbers hain; `memory` $10^{18}$ paar kar sakta hai.

@@ -1,6 +1,6 @@
-Many chats open with the same words, for example the same long instruction. The keys and values of a common opening need to be computed only once, if the server keeps them. (All of this is simulated on the CPU.)
+Simulate a prefix cache: keys and values of common openings are kept in a **tree of blocks** and reused.
 
-Each request is a list of token numbers. It is cut into **whole blocks** of `B` tokens from the start; the tokens left over at the end are ignored. The memory is a **tree of blocks**. A block's place depends on everything before it: the same `B` tokens after two different openings are two different entries. The tree holds at most `C` blocks and is empty at first.
+Each request is a list of token numbers. It is cut into **whole blocks** of `B` tokens from the start; the tokens left over at the end are ignored. A block's place depends on everything before it: the same `B` tokens after two different openings are two different entries. The tree holds at most `C` blocks and is empty at first.
 
 Request number $r = 1, 2, 3, \ldots$ is served like this:
 

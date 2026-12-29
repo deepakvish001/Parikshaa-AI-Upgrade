@@ -1,7 +1,5 @@
-Class 10 ka trekking camp Triund trail par chalta hai. Guide, Pema didi, chalne ke kram me har checkpoint ki altitude likhti hain: `a[1], ..., a[n]`.
+Tumhe trek ki altitudes `a[1], ..., a[n]` chalne ke order me di hain. **Climb** pair `i < j` hai jisme `a[i] ≤ a[j]`; beech me kya hota hai usse fark nahi. Uski **width** `j − i` hai.
 
-Ek **chadhaai** checkpoints ka ek pair `i < j` hai jisme baad wala checkpoint pehle wale jitna **kam se kam ooncha** ho: `a[i] ≤ a[j]`. Unke beech ka raasta kaise bhi upar-neeche ja sakta hai; sirf do ends maayne rakhte hain. Chadhaai ki **width** `j − i` hai, dono checkpoints ke beech ke kadam.
+**Har trek ke liye sabse chaudi climb ki width print karo**, ya koi climb na ho to 0.
 
-**Har trek ke liye sabse chaudi chadhaai ki width print karo.** Agar trek me koi chadhaai hi nahi, to 0 print karo.
-
-Function `widestClimb(a)` (Python aur C me: `widest_climb`) likho jo ek trek ke liye ye width lautaye. Start ke bilkul barabar altitude wala end bhi ginta hai. `10^5` checkpoints par har pair jaanchna bahut dheema hai; stack use karo.
+`widestClimb(a)` function likho (Python aur C me: `widest_climb`) jo ek trek ki ye width lautaaye. Shuru ke bilkul barabar altitude wala ant bhi ginta hai. `10^5` checkpoints par har joda check karna bahut slow hai: stack use karo.

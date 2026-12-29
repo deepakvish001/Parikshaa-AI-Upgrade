@@ -1,13 +1,6 @@
-It is Sports Day at Vidya Niketan School. `n` students stand in a row, numbered `1` to `n` from the left, and every student already has some **points**. Points can be **negative**, because the judges take points away for a foul.
+You get the **points** of `n` students, numbered `1` to `n` from the left, and then `q` changes. Points can be **negative**. A change `l r x` means: **every student from position `l` to position `r`, both ends included, gets `x` points.** A negative `x` is a penalty.
 
-During the day the judges announce `q` changes. A change `l r x` means: **every student from position `l` to position `r`, both ends included, gets `x` points.** A negative `x` is a penalty.
-
-After the last change, the scoreboard shows two things:
-
-- the **points of every student**, in the order of the row;
-- the **smallest** and the **biggest** points in the row.
-
-**Print the final points, then the smallest and the biggest value.**
+After the last change, **print the final points of every student in order, then the smallest and the biggest value.**
 
 Write two functions:
 

@@ -1,8 +1,8 @@
-The hostel is getting a new dining hall. Its floor is a rectangle of `a` by `b` centimetres. Contractor Gupta wants to cover it with **square tiles, all of the same size**. The rules are simple:
+You get `t` halls, each a rectangle of `a` by `b` centimetres. Cover each floor with **square tiles, all of the same size**:
 
 - every tile is a whole number of centimetres on each side;
 - the tiles must cover the floor **exactly**, with no gap and no tile cut;
-- the tiles should be **as big as possible**, so there are fewer joints to clean.
+- the tiles should be **as big as possible**.
 
 A square tile of side `s` covers the floor exactly when `s` divides both `a` and `b`. So the best side is the **greatest common divisor** of `a` and `b`.
 

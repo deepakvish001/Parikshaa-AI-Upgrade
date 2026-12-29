@@ -1,6 +1,6 @@
-An office in Mysuru guesses at six every morning how many units each electricity meter will use **that day**. The guess rests on one number: the average of the meter's last days.
+Repair a program that guesses each meter's use for **that day** from the average of its last days. The guess is made at six every morning.
 
-Each old reading is a row: the meter's number, the day (a whole number) and the units used on that day. For row $i$ and a window of `w` days, the number should be
+Each reading is a row: the meter's number, the day (a whole number) and the units used that day. For row $i$ and a window of `w` days, the number should be
 
 $$a_i = \frac{1}{|K_i|} \sum_{k \in K_i} u_k$$
 
@@ -10,9 +10,9 @@ Here $u_k$ is the units of row $k$, and $K_i$ holds the rows $k$ of the **same m
 - The window counts **days**, not rows. A day without a reading is simply missing.
 - A meter may have several rows for one day. Each of them counts as a row.
 
-The editor holds a program that somebody wrote for this. It runs without an error, but the office has two complaints:
+The program in the editor runs without an error, but:
 
-- on the old rows the guesses were nearly perfect; used live at six in the morning, they are poor;
+- on old rows the guesses were nearly perfect; used live, they are poor;
 - meters already have an average on day 0, the first day of all, when nothing can be known.
 
-**Find the mistakes and repair `past_average(meter, day, units, w, empty)`.** The first three are 1-D arrays of equal length. Return a 1-D float array with one number for each row. Do not change the inputs.
+**Find the mistakes and repair `past_average(meter, day, units, w, empty)`.** The first three are 1-D arrays of equal length. **Return a 1-D float array** with one number for each row. Do not change the inputs.

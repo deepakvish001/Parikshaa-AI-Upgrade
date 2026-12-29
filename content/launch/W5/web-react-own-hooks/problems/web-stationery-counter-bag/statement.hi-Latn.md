@@ -1,6 +1,4 @@
-School ke stationery counter par tum cheezein bag me daalte ho. Neeli patti unhe ginti hai, slip batati hai ki kitna dena hai. `useBag` hook jo `use-bag.js` me hai wo chalta hai, aur teeno hisse use bulate hain. Par ek notebook daalo: patti ab bhi `Your bag is empty` kehti hai, slip `To pay: ₹0`.
-
-**Counter ko theek karo taaki patti, shelf aur slip hamesha wahi ek bag dikhayein.** `counter.jsx` se shuru karo. Tum `bag-badge.jsx`, `shelf.jsx`, `pay-slip.jsx` aur `use-bag.js` bhi badal sakte ho. Texts, labels, ids aur classes waise hi rakho.
+**Stationery counter theek karo taaki patti, shelf aur slip hamesha wahi ek bag dikhayein.** Teeno `use-bag.js` ka hook `useBag` bulate hain, jo chalta hai, par notebook daalo to patti ab bhi `Your bag is empty` kehti hai, slip `To pay: ₹0`. `counter.jsx` se shuru karo. Tum `bag-badge.jsx`, `shelf.jsx`, `pay-slip.jsx` aur `use-bag.js` bhi badal sakte ho. Texts, labels, ids aur classes waise hi rakho.
 
 - Patti kehti hai `Your bag is empty`, `1 thing in the bag` ya `3 things in the bag`.
 - Shelf dikhati hai ki har cheez ki kitni bachi hain. `0 left` par uska button dabta nahi.

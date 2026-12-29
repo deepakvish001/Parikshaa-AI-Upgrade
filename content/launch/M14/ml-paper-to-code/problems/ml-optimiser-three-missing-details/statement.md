@@ -1,4 +1,4 @@
-You want to repeat an experiment from an **invented report**: we wrote it for this problem, and it is no real paper. Its method section leaves three details open, but it reports losses of one run. Find the only reading that gives those losses, then predict the losses the report did not print.
+Find the only reading of three open details that gives the losses of an **invented report** (written for this problem), then predict the losses it did not print.
 
 ### Setup
 

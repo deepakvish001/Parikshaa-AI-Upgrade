@@ -1,4 +1,4 @@
-At night the dam's level goes to two recorders at once, a quick disk and an old paper roll. The feed is quicker than both. **Write `record(feed, recorders)` in `record.js`.** `feed` is a Readable that gives one reading at a time, `recorders` is a list of Writables (`recorder.js`, given).
+**Write `record(feed, recorders)` in `record.js`.** It copies a dam's level readings to two recorders that are both slower than the feed. `feed` is a Readable that gives one reading at a time, `recorders` is a list of Writables (`recorder.js`, given).
 
 **Every reading goes to every recorder**, in the feed's order. A recorder has room for **4** waiting readings. Once one of them is full, no recorder gets a new reading until **all** full ones have room again. Do this by hand, without `pipe` or `pipeline`.
 

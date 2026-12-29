@@ -1,13 +1,11 @@
-A long flyover in Kochi has `n` sections. Repair teams put barriers on it and take them away again. At minute `0` there is no barrier anywhere.
+**For each question, print the total time, summed over sections `l` to `r`, during which each was slow from minute `0` to `t`.** A flyover has `n` sections, with no barrier at minute `0`.
 
-`q` events happen. Each has its minute `t`, and the minutes never go down from one event to the next.
+There are `q` events, minutes never decreasing:
 
-- `1 t l r`: a team puts one new barrier on every section from `l` to `r`.
-- `2 t k`: the team of event number `k` takes its barriers away, one from each section where it put them. Event `k` is an earlier event of type 1, and each team leaves at most once.
-- `3 t l r`: a question, see below.
+- `1 t l r`: a team puts one new barrier on every section `l` to `r`.
+- `2 t k`: the team of event number `k` (an earlier event of type 1, chosen before) removes its barriers. Each team leaves at most once.
+- `3 t l r`: a question.
 
-Several teams may have barriers on the same section at the same time. With no barrier, a section is open. With two or more, it is closed. **With exactly one barrier, it is slow.**
+A section with no barrier is open, with two or more closed, **with exactly one slow**. A state from minute `a` to `b` lasts `b − a` minutes.
 
-For a question, take each section from `l` to `r` and count how long it has been slow from minute `0` to minute `t`. **Print the sum of these times.** A state that starts at minute `a` and ends at minute `b` lasts `b − a` minutes.
-
-Write the function `slowMinutes(n, events)` (in Python and C: `slow_minutes`) that returns the answers in order.
+Write `slowMinutes(n, events)` (in Python and C: `slow_minutes`) that returns the answers in order.

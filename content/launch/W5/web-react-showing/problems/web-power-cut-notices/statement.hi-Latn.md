@@ -1,4 +1,4 @@
-Bijli office apne notices ek taar par latkata hai, har area ke liye ek board. Par har notice par `Power cut` likha hai, achhi khabar wale par bhi. **`notice.jsx` me component `Notice` ko aise badlo ki har tarah ke notice ko apna roop mile.** Board, `notice-board.jsx`, aur `style.css` ke saare rang diye hue hain.
+**`notice.jsx` me component `Notice` ko aise badlo ki har kind ke notice ko apna roop mile.** Ye bijli office ka notice hai, aur abhi har ek `Power cut` kehta hai. Board, `notice-board.jsx`, aur `style.css` ke saare rang diye hue hain.
 
 `Notice` ko props `kind`, `text` aur `urgent` milte hain. `kind` teen cheezein tay karta hai: `label` ke shabd, `icon` ka nishaan, aur `notice` ke saath ek class.
 

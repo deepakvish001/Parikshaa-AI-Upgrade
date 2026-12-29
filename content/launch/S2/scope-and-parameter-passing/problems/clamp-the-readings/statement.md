@@ -1,4 +1,4 @@
-Rakesh runs a cold storage for grapes near Nashik. A logger writes down the temperature again and again. The logger is old, and sometimes it writes a wild number, far too hot or far too cold. Rakesh knows the room can only be between `lo` and `hi`, so he cleans the list like this:
+You get a list of temperature readings and two bounds `lo` and `hi`. Some readings are wild, so clean the list like this:
 
 - a reading **below `lo`** becomes `lo`;
 - a reading **above `hi`** becomes `hi`;

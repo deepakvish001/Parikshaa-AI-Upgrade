@@ -1,4 +1,4 @@
-Ek school trips par jaata hai, aur students apne forms ek ek karke dete hain. Isliye list mili-juli hai: ek hi hostel ke do students paas paas hon, ye zaroori nahi. Teacher har hostel ko apne alag card par dekhna chahti hain. **`hostel-lists.jsx` me component `HostelLists` likho.** Baaki files fixed hain. Buttons trip chunte hain, aur tumhare component ko us trip ki list `students` me milti hai. Har student ki ek `id`, ek `name`, ek `grade` aur ek `hostel` hai.
+**`hostel-lists.jsx` me component `HostelLists` likho**: ye school trip ke students ko hostel ke hisaab se dikhata hai, jabki list mili-juli hai. Baaki files fixed hain. Buttons trip chunte hain, aur tumhare component ko us trip ki list `students` me milti hai. Har student ki ek `id`, ek `name`, ek `grade` aur ek `hostel` hai.
 
 - Har hostel class `hostel` wala **ek** `<section>` hai, list chahe kitni bhi mili-juli ho. Sabko class `hostels` wale `div` ke andar rakho.
 - Section me ek `<h2>` hai jisme hostel ka naam aur wahan sone walon ki ginti hai: `Alaknanda: 3 students`. Ek ho to `Mandakini: 1 student`.

@@ -1,4 +1,4 @@
-The stadium has `n` lamp towers in one straight row. Each tower shows a code number; tower `i` starts with `a[i]`. For the closing show all towers change together, once every second.
+`n` towers stand in one straight row, and tower `i` starts with the code `a[i]`. All towers change together, once every second.
 
 **The new code of a tower is the XOR of the codes that its left and right neighbours showed a second earlier.** Its own old code is not used. The two towers at the ends have only one neighbour; the missing side counts as `0`.
 

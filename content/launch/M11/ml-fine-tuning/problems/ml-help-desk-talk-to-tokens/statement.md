@@ -1,4 +1,4 @@
-A language model reads only one long row of numbers. A help desk talk has many turns, and each turn has a **role**: `system` (the rules of the desk), `customer` or `agent`. Special numbers, called marks, tell the model who is speaking.
+Turn a help desk talk into one long row of token ids, using a chat template. Each turn has a **role**: `system` (the rules of the desk), `customer` or `agent`. Special numbers, called marks, tell the model who is speaking.
 
 | Mark | Number |
 |---|---|

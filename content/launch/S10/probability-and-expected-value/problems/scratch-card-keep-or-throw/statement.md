@@ -1,7 +1,9 @@
-A lottery stall has a box of `n` scratch cards, and card `i` pays `a_i` rupees. You draw one card at random (each with the same chance) and see its prize. You may **keep** it and stop, or put it back and draw again.
+Find the expected prize when you decide in the best way whether to keep each card drawn.
 
-You may draw at most `k` cards. If you reach the `k`-th draw, you must keep that card. Only the kept card pays.
+A box has `n` scratch cards, and card `i` pays `a_i` rupees. You draw one at random (each with the same chance) and see its prize. You may **keep** it and stop, or put it back and draw again.
 
-**Find the expected prize if you play in the best possible way.**
+You may draw at most `k` cards. At the `k`-th draw you must keep that card. Only the kept card pays.
 
-Write the function `bestPrize(a, k)` (in Python and C: `best_prize`) that returns it.
+**Return the expected prize under the best strategy.**
+
+Write the function `bestPrize(a, k)` (in Python and C: `best_prize`).

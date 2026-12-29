@@ -1,5 +1,3 @@
-Ek cricket app do jagah se runs dikhata hai: jo balls phenki ja chuki hain (**past**) aur jo abhi aani hain (**live**). Har screen ko apna view chahiye, aur jisne sunna band kar diya uske liye koi feed kaam nahi karni chahiye.
-
 **Class `Observable` likho.** `new Observable(producer)` sirf `producer` rakhta hai. `source.subscribe(observer)` `producer(subscriber)` call karta hai, har subscribe par ek baar, aur `unsubscribe()` wala object return karta hai. `observer` ke paas `next(v)` aur `complete()` hain. Producer ek **teardown** function return kar sakta hai.
 
 - `subscriber.next(v)` aur `subscriber.complete()` observer tak tab tak pahunchte hain jab tak subscription **closed** na ho: complete ya unsubscribe. Uske baad dono kuch nahi karte.

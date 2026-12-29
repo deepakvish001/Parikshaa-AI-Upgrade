@@ -1,6 +1,4 @@
-A school canteen keeps order slips in a queue. The counter puts slips in, and cooks take them out, the **oldest first**. A cook who finds no slip waits for one.
-
-**Write the class `OrderQueue`.** All its functions may be called by many threads at once.
+**Write the class `OrderQueue`**, a queue of order slips, **oldest first**. All its functions may be called by many threads at once.
 
 - `void push(int slip)` puts a slip at the back.
 - `int pop()` removes the front slip and returns it. If the queue is empty, it sleeps until there is one.

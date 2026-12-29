@@ -1,6 +1,4 @@
-Hostel laundry beds ko `book` object mein likhta hai: key bed number hai, value kapdon ki ginti. Bed kapde gine jaane se **pehle** bhi list ho sakta hai; tab uski value `undefined` hoti hai.
-
-**`runLaundry(book, ops)` likho.** `book` shuru mein khaali hai. Har op inme se ek hai:
+**`runLaundry(book, ops)` likho.** `book` bed number se kapdon ki ginti ka object hai, aur shuru mein khaali hai. Bed kapde gine jaane se **pehle** bhi list ho sakta hai; tab uski value `undefined` hoti hai. Har op inme se ek hai:
 
 - `["list", bed]`: bed `undefined` value ke saath list hota hai. Listed bed ke paas jo hai wahi rehta hai.
 - `["count", bed, x]`: bed ki value `x` hoti hai, aur list na ho to list ho jaata hai.

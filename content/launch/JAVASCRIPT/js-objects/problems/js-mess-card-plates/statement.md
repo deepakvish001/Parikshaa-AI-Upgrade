@@ -1,8 +1,6 @@
-A mess card holds money under a name chosen by the hostel, for example `lunch` or `snack`. One plate costs `price` rupees.
+**Write `makeCard(name, price)`.** It returns a mess card object; one plate costs `price` rupees. The object has:
 
-**Write `makeCard(name, price)`.** It returns an object with:
-
-- a property whose **key is the value of `name`**, starting at `0`: the money on the card,
+- a property whose **key is the value of `name`** (for example `lunch` or `snack`), starting at `0`: the money on the card,
 - `plates`: how many whole plates the money can buy **right now**,
 - `refused`: starting at `0`,
 - `topup`: writing `card.topup = x` adds `x` to the money if `x > 0`; otherwise the money stays and `refused` goes up by 1.

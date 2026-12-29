@@ -1,4 +1,4 @@
-A shop owner wants a sign. The shop opens at `open_at` o'clock and closes at `close_at` o'clock on the same day, on a 24-hour clock.
+A shop opens at `open_at` o'clock and closes at `close_at` o'clock on the same day, on a 24-hour clock.
 
 **Print two lines:**
 

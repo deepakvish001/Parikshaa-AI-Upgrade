@@ -1,4 +1,4 @@
-**Raghunath Shastri, trustee, Shri Annakshetra kitchen, Wai:**
+**Storekeeper banna aur secrets bhejna theek karo; baaki waise.**
 
 "Monday, 9 November ko Kunal naam ka ek ladka hamare page se juda. Shaam tak usne store-room ka ledger padh liya tha, jo sirf hamari storekeeper Sulochana-tai dekh sakti hain. Register me wo storekeeper likha tha. Unhone use banaya hi nahi, aur judne wale form me to role poochha bhi nahi jaata!
 
@@ -13,5 +13,3 @@ Ek aur cheez. `/api/volunteers` jo bhejta hai usme har naam ke saath letters aur
 - `POST /api/sign-in` `{"phone": "9800000101", "password": "brass-lamp"}` Sulochana hain. Devdatta `9800000102` hain, `sunday-rotis`.
 
 `data/` aur `public/style.css` fixed hain. Server `process.env.PORT` par sunta hai.
-
-**Wajah dhoondho aur theek karo; baaki har jawab waisa hi rehna chahiye.**

@@ -1,11 +1,9 @@
-Exam ke baad answer sheets ek baar phir check hoti hain, aur phir marks sabko dikhaye jaate hain. Ek document ek class ka ek paper hai, jisme **har student ki ek row** hai:
+**`papers.js` ke teen functions poore karo** jo exam ke baad marks theek karte hain. `papers` collection hai. Ek document ek class ka ek paper hai, jisme **har student ki ek row** hai:
 
 ```json
 {"_id": "7B Maths",
  "rows": [{"roll": 4, "marks": 31}, {"roll": 9, "absent": true}, {"roll": 11, "marks": 15}]}
 ```
-
-**`papers.js` me teenon functions poore karo.** `papers` collection hai.
 
 | Function | Kya karta hai |
 |---|---|

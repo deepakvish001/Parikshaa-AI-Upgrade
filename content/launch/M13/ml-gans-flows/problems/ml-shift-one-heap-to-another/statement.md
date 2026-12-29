@@ -1,13 +1,15 @@
-Ink powder lies in small heaps along a table. Heap $i$ is at position $x_i$ and has weight $a_i$. We want it to lie like a second pattern, with weight $b_j$ at position $y_j$. Only **shares** matter: before anything else each side is divided by its own total, so both weigh 1.
+Compute the Wasserstein distances $W_1$ and $W_2$ between two weighted sets of points on a line.
 
-A plan says how much powder goes from each $x_i$ to each $y_j$. Call it $T_{ij} \ge 0$. All powder leaves and every target is filled exactly:
+**Write `shift_cost(x, a, y, b)`.** Heap $i$ is at position $x_i$ (`x`, `(n,)`) with weight $a_i$ (`a`). The target has weight $b_j$ (`b`) at $y_j$ (`y`, `(m,)`). Only **shares** matter: first divide each side by its own total, so both weigh 1.
+
+A plan $T_{ij} \ge 0$ says how much goes from $x_i$ to $y_j$:
 
 $$\sum_{j} T_{ij} = \frac{a_i}{\sum a}, \qquad \sum_{i} T_{ij} = \frac{b_j}{\sum b}$$
 
-Find the least cost of a plan under two different prices:
+Find the least cost under two prices:
 
 $$W_1 = \min_{T} \sum_{i,j} T_{ij} \, |x_i - y_j|, \qquad W_2 = \sqrt{\min_{T} \sum_{i,j} T_{ij} \, (x_i - y_j)^2}$$
 
-**Write `shift_cost(x, a, y, b)`.** `x` and `a` have shape `(n,)`, `y` and `b` have shape `(m,)`. Positions are floats, in any order, and the same position may appear several times. Weights are whole numbers; a weight may be 0, but each side has a total above 0. Return $W_1$ and $W_2$. Do not change the inputs.
+Positions are floats in any order, and the same position may appear several times. Weights are whole numbers; a weight may be 0, but each side has a total above 0.
 
-The program around your function reads the cases and prints the results.
+**Return $W_1$ and $W_2$.** Do not change the inputs.

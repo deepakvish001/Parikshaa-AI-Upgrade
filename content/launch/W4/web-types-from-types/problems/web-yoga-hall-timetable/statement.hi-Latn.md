@@ -1,4 +1,4 @@
-Ek yoga hall me din ke do slots hain, aur har ek ka naam hai, jaise `Mon morning`. Thursday subah Meera ki class hai, par page `Free to book` kehta hai. Plan haath se likha gaya tha, aur koi bhi text naam ban jaata hai. **`week.ts` theek karo.** Baaki files fixed hain.
+**`week.ts` theek karo**, yaani yoga hall ka hafte ka plan, jahan din ke do slots hain aur naam `Mon morning` jaisa hai. Plan haath se likha gaya hai, koi bhi text naam ban jaata hai, aur Meera ki Thursday subah ki class `Free to book` dikhti hai. Baaki files fixed hain.
 
 - `SlotKey` ek din, ek space aur ek slot hai, `hall.ts` ke `Day` aur `Slot` se bana: 14 naam.
 - `plan` apni das entries rakhta hai, sahi naamon ke neeche. Galat naam error hona chahiye. Phir bhi plan ko har value pata rehni chahiye: `main.ts` `plan["Sat morning"].teacher` bina kisi jaanch ke padhta hai.

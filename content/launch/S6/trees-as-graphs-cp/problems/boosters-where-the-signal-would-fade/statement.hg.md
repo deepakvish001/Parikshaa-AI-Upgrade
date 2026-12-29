@@ -1,7 +1,11 @@
-Zameen me dabe cable network me `n` joints aur `n - 1` cables hain. Exchange joint `1` par hai aur bahar ki taraf signal bhejta hai. Aakhri baar strong hone ke baad (exchange par ya booster par) signal zyada se zyada `reach` metres ja sakta hai.
+Exchange se bahar ki taraf ek tay niyam se boosters lagao aur unhe gino.
 
-Company ek tay niyam maanti hai, **exchange se bahar ki taraf** chalte hue. Kisi joint par door jaane wali cables dekho. Agar unme se **koi bhi** signal ko uske aakhri strong point se `reach` metres se aage le jaaye, to is joint par **ek** booster lagao. Wo yahan se door jaane wali har cable ke liye signal phir strong kar deta hai. Theek `reach` metres chalna theek hai. Koi ek cable `reach` se lambi nahi hai.
+- `n` joints aur `n - 1` cables hain. Exchange joint `1` par hai.
+- Aakhri baar strong hone ke baad (exchange ya booster par) signal zyada se zyada `reach` metres ja sakta hai.
+- Kisi joint par door jaane wali cables dekho. Agar **koi bhi** signal ko aakhri strong point se `reach` metres se aage le jaaye, to is joint par **ek** booster lagao.
+- Wo yahan se door jaane wali har cable ke liye signal phir strong karta hai.
+- Theek `reach` metres chalna theek hai. Koi ek cable `reach` se lambi nahi.
 
-**Kitne boosters lage, gino.**
+**Boosters ki ginti lautao.**
 
 Function `boosters(n, reach, u, v, w)` likho jo ye count lautaye.

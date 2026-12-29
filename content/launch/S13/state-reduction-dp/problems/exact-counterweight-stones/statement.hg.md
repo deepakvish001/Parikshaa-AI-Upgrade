@@ -1,9 +1,5 @@
-Ek mine lift ko **theek** `target` kilogram ka counterweight chahiye. Na ek kilogram kam, na ek zyada. Ye mine ke kinaare pade stones se banta hai.
+**Theek `target` kg wale counterweight ki sabse badi strength batao, ya `-1`.** Stones ke `n` kinds hain. Kind `i` ka stone `weight[i]` kg aur strength `strength[i]` ka; aise `stock[i]` stones hain, kaate nahi ja sakte. Counterweight ki strength uske stones ki strengths ka sum.
 
-Stones ke `n` kinds hain. Kind `i` ka ek stone `weight[i]` kilogram ka hai aur uski strength `strength[i]` hai. Is kind ke `stock[i]` stones hain, aur unhe kaata nahi ja sakta. Counterweight ki strength uske stones ki strengths ka jod hai.
+`target` bahut bada ho sakta hai. Ek stone zyada se zyada `100` kg ka.
 
-Lift bahut gehri jaati hai, isliye `target` bahut bada number ho sakta hai. Ek stone halka hai: uska weight zyada se zyada `100` kilogram hai.
-
-**Theek `target` weight wale counterweight ki sabse badi strength batao.** Agar stones ka koi bhi chunaav theek ye weight nahi deta, to jawab `-1` hai.
-
-Function `bestCounterweight(target, weight, strength, stock)` likho (Python aur C me: `best_counterweight`) jo jawab lautaye.
+`bestCounterweight(target, weight, strength, stock)` likho (Python aur C me: `best_counterweight`) jo jawab lautaye.

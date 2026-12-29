@@ -1,9 +1,9 @@
-Shahi taksal agli `T` raaton ke liye chowkidar rakhti hai. `n` offers hain. Offer `i` ek chowkidar hai jo `l_i` se `r_i` tak (dono shaamil) **har** raat pehra deta hai, aur uski kul fees `c_i` hai. Offer ko poora lo ya chhod do; uska hissa nahi le sakte.
+Agli `T` raaton ke liye chowkidar chahiye. `n` offers hain. Offer `i` ek chowkidar hai jo `l_i` se `r_i` tak (dono shaamil) **har** raat pehra deta hai, kul fees `c_i`. Offer ko poora lo ya chhod do; uska hissa nahi le sakte.
 
-Khazane ke har raat `t` ke liye do niyam hain:
+Har raat `t` ke liye:
 
-- kam se kam `lo_t` liye gaye chowkidar duty par hon, taaki sona safe rahe;
-- zyada se zyada `hi_t` liye gaye chowkidar duty par hon, kyunki guard room me itne hi bistar hain.
+- kam se kam `lo_t` liye gaye chowkidar duty par hon;
+- zyada se zyada `hi_t` liye gaye chowkidar duty par hon.
 
 **Aise offers ke set ki sabse kam kul fees batao jo har raat dono niyam maane.** Agar aisa koi set nahi, to `-1` print karo.
 

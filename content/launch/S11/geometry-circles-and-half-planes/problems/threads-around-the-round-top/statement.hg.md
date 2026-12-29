@@ -1,6 +1,6 @@
-Radius `R` wala ek gol table top workshop ke floor par rakha hai, uska centre `(0, 0)` par hai. Uske aas-paas carpenter ki beti Pinky ne points `(x_i, y_i)` par `n` keelein lagayi hain. Har keel top ke strictly bahar hai.
+Radius `R` wale gol table top ka centre `(0, 0)` par hai. Points `(x_i, y_i)` par `n` keelein hain, sab top ke strictly bahar.
 
-Wo do keelon ke beech seedha dhaaga tabhi baandh sakti hai jab dhaaga top ke upar se na jaaye. Jo dhaaga sirf kinare ko chhoota hai wo chalega. Keelein dhaage ko nahi rokti, aur do keelein ek hi point par ho sakti hain.
+Do keelon ke beech seedha dhaaga tabhi bandh sakta hai jab wo top ke upar se na jaaye. Sirf kinare ko chhoona chalega. Keelein dhaage ko nahi rokti, aur do keelein ek hi point par ho sakti hain.
 
 **Keelon ke kitne pairs baandhe ja sakte hain, ye gino.**
 

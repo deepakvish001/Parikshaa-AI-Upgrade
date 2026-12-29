@@ -1,6 +1,4 @@
-Ek parcel train `h` halts par rukti hai. Wahi `p` porters, har ek apne thread par, uske saath chalte hain. Har halt par har porter kuch bags load karta hai aur ginti batata hai. Jab tak **sab** is halt ka kaam khatam na karein, koi porter agla halt shuru nahi kar sakta.
-
-**Class `PorterCrew` likho.**
+**Class `PorterCrew` likho**, `p` porter threads ka barrier jo `h` halts par jaate hain. Har halt par har porter kuch bags load karke ginti batata hai. Jab tak **sab** is halt ka kaam khatam na karein, koi agla halt shuru nahi kar sakta.
 
 - `PorterCrew(int porters, Note note)`
 - `void load(int porter, int bags) throws Exception`: porter `porter` (`1` se `p` tak) ne is halt par `bags` bags load kiye. Call tabhi lautta hai jab saare `p` porters is halt ke liye `load` call kar chuke hon.

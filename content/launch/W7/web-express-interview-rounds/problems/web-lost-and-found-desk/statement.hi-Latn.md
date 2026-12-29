@@ -1,9 +1,9 @@
-Ek college ka khoya-paaya desk notebook se ek chhoti API par aa raha hai. Login aur list ban chuke hain. **`server.js` poora karo**: item jodna, claim karna, log aur errors. Register `store.js` rakhta hai (`load()` aur `save(items)`), use aap badal nahi sakte. Server `process.env.PORT` par sunta hai.
+**College ke lost and found desk ka `server.js` poora karo**: item jodna, use claim karna, log aur errors. Login aur list ban chuke hain. Register `store.js` rakhta hai (`load()` aur `save(items)`); use badal nahi sakte. Server `process.env.PORT` par sunta hai.
 
 **`POST /items`** `{"title": "Blue umbrella", "place": "Gate 2"}`, sirf staff ke liye:
 
 - Login nahi: `401` aur `{"error": "Staff only"}`. `POST /login` ek **signed** cookie `desk` deta hai jiski value `staff` hai; haath se likhi cookie login nahi hai.
-- `title` ya `place` nahi hai, ya sirf space hai: `400` aur `{"error": "..."}`, words aapke apne.
+- `title` ya `place` nahi hai, ya sirf space hai: `400` aur `{"error": "..."}`, words tumhare apne.
 - Warna `201`, header `Location: /items/1`, aur item. Id 1, 2, 3… chalte hain.
 
 ```json
@@ -21,4 +21,4 @@ Ek college ka khoya-paaya desk notebook se ek chhoti API par aa raha hai. Login 
 - Jawab dene par log me ek line: method, address, status, jaise `POST /login 204`. Pin kabhi nahi.
 - Body JSON nahi hai: `400` aur `{"error": "The body is not JSON"}`. Server chalta rehta hai.
 
-Restart ke baad bhi items wahin hain. Aap `express`, `zod` aur `cookie-parser` use kar sakte hain.
+Restart ke baad bhi items wahin hain. Tum `express`, `zod` aur `cookie-parser` use kar sakte ho.

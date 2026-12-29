@@ -1,4 +1,4 @@
-Once a year every gate of the dam at Bhairon Ghat is opened and shut again. An open gate floods the fields. **Write `inspect.js` and `last-words.js`.** `main.js` works through `day.txt` with them.
+**Write `inspect.js` and `last-words.js`.** They open and shut the gates of a dam for a yearly inspection, and an open gate floods the fields. `main.js` works through `day.txt` with them.
 
 **`inspect(name, work)`**
 

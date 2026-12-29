@@ -151,21 +151,21 @@ The questions on the page now (you may use an idea, in your own words):
 The learner practises these next (L0: 12, L1: 3). Claude writes them; do not write them. Your examples should
 prepare the learner for them without solving one.
 
-- `ac-mode-by-temp` (L0): AC remote mode
-- `lift-capacity-check` (L0): Can the lift go?
-- `water-bill-category` (L0): Water bill category
-- `shipping-charge-zone` (L0): Courier charge by zone
-- `middle-of-three` (L0): The middle result
-- `attendance-eligibility` (L0): Can the student sit the exam?
-- `roman-digit-value` (L0): Value of a Roman letter
-- `bank-interest-tiers` (L0): Interest by deposit band
-- `sort-three-numbers` (L0): Sort 3 numbers with swaps
-- `time-gap-minutes` (L0): Minutes in a hospital shift
-- `cheapest-data-plan` (L0): Cheapest data plan
-- `hand-game-winner` (L0): Who wins the hand game?
-- `king-moves-count` (L1): How far can the king step?
-- `rooms-overlap-area` (L1): Where the two rooms overlap
-- `metro-zone-fare` (L1): Metro fare by zones
+- `ac-mode-by-temp` (L0): Label a Temperature as Cold, Pleasant or Hot
+- `lift-capacity-check` (L0): Check Both Limits of a Lift
+- `water-bill-category` (L0): Category of Water Use by Slab
+- `shipping-charge-zone` (L0): Courier Charge from Zone and Weight
+- `middle-of-three` (L0): Middle Value of Three Different Numbers
+- `attendance-eligibility` (L0): Exam Eligibility with a Medical Exception
+- `roman-digit-value` (L0): Value of a Single Roman Numeral
+- `bank-interest-tiers` (L0): Interest with a Rate by Deposit Band
+- `sort-three-numbers` (L0): Sort Three Numbers Using Swaps
+- `time-gap-minutes` (L0): Minutes Between Two Clock Times
+- `cheapest-data-plan` (L0): Cheapest Plan for the Data Used
+- `hand-game-winner` (L0): Winner of One Rock Paper Scissors Round
+- `king-moves-count` (L1): Count a Chess King's Legal Moves
+- `rooms-overlap-area` (L1): Overlap Area of Two Rectangles
+- `metro-zone-fare` (L1): Metro Fare from Zones Crossed
 
 ## SEO
 

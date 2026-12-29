@@ -1,6 +1,6 @@
-The jewellers' guild checks a long gold chain. One letter is punched on every link, so the chain reads as a string `s`. The guild has a list of `n` different **seal words**.
+A string `s` and `n` different **seal words** are given.
 
-A clerk draws a circle around every stretch of links that reads exactly a seal word. Circles may overlap. Then the inspector rubs out every circle whose links all lie inside another circle. The circles are rubbed out judging by the full drawing of the clerk.
+Draw a circle round every stretch of `s` that reads exactly a seal word; circles may overlap. Then rub out every circle whose letters all lie inside another circle. Circles are judged against the full first drawing.
 
 **For every seal word, find how many of its circles are left.**
 

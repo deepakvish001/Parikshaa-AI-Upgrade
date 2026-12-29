@@ -1,6 +1,4 @@
-The hostel mess keeps washed plates in a rack. A new plate goes on the **top**, and a student also takes the plate from the top. The rack holds at most `cap` plates.
-
-**Write the four functions of the rack.** The type is given:
+**Write the four functions of a plate rack**, a stack that holds at most `cap` plates:
 
 `typedef struct { int item[101]; int cap; int size; } Rack;`
 

@@ -1,4 +1,4 @@
-You are shifting rooms and want a goods tempo. You press a vehicle on the left, but the fare card always shows the Three-wheeler. **Change `booking.jsx`, `vehicle-picker.jsx` and `fare-card.jsx`** so that the buttons and the card always agree. The other files are fixed. Keep the texts, the classes, the ids and `aria-pressed`.
+**Change `booking.jsx`, `vehicle-picker.jsx` and `fare-card.jsx`** so that the vehicle buttons and the fare card of a tempo hire page always agree. Now you press a vehicle, but the card always shows the Three-wheeler. The other files are fixed. Keep the texts, the classes, the ids and `aria-pressed`.
 
 - **The card follows the buttons.** Press a vehicle: `#card-name`, `#card-load` and `#fare` are now about it. This works each time, not only the first.
 - The fare is the vehicle's `fixed` charge plus `perKm` for each km.

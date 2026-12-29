@@ -1,4 +1,4 @@
-You send letters to a hill village and wait for the replies. How long before you say "it is lost" and write again? Too short wastes letters, too long wastes days. A **TCP** sender has the same worry with every packet. It learns its waiting time from the replies.
+**Write the class `WaitTimer`, which learns how long a TCP sender should wait for a reply from the reply times it sees.**
 
 The timer holds three numbers in milliseconds:
 
@@ -18,6 +18,6 @@ There are three kinds of events.
 
 **`timeout`**: no reply came in time. `rto` is doubled, but never goes over `60000`. `srtt` and `rttvar` stay.
 
-**Write the class `WaitTimer`.** It has `reply(ms, sentAgain)`, where `sentAgain` is `true` for `again`, then `timeout()`, and `wait()`, which returns the present `rto`. Do not round anything.
+It has `reply(ms, sentAgain)`, where `sentAgain` is `true` for `again`, then `timeout()`, and `wait()`, which returns the present `rto`. Do not round anything.
 
 We leave two things out: how finely the sender's clock ticks, and a special rule for opening a connection. The program around the class plays the events and prints `wait()` after each one.

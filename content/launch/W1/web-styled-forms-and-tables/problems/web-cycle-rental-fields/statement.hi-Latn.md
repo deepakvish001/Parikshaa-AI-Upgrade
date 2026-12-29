@@ -1,16 +1,16 @@
-Lakeside cycles gate par ek tablet se booking leta hai. Har control ka apna size hai aur chhote akshar, aur geele haathon se log unhe miss kar dete hain. **`style.css` me saare controls ko ek parivaar jaisa banao.** HTML pakka hai: do forms hain, aur har control ek box `.field` me khada hai.
+**`style.css` me saare controls ek parivaar jaise banao.** HTML pakka: do forms, har control `.field` box me.
 
-Ye rules **page ke har `input`, `select` aur `button`** par lagte hain, type koi bhi ho:
+Ye rules **har `input`, `select`, `button`** par, type koi bhi:
 
-- Wo theek `48px` ooncha hai, padding aur border uske andar gine hue.
-- Wo apne `.field` jitna chauda hai, left kinare se right kinare tak, aur usse zyada kabhi nahi.
-- Wo page ka hi font use karta hai: wahi family aur wahi size, `17px`.
+- Theek `48px` ooncha, padding aur border mila kar.
+- Apne `.field` jitna chauda, usse zyada nahi.
+- Page ka font: wahi family aur `17px` size.
 
-Khaali field me grey example text:
+Khaali field ka grey example text:
 
-- Uska rang `#61756a` hai aur opacity poori (`1`) hai. Diya hua `sun.js` page khulne par ise padhta hai aur "Sun check" ke neeche dikhata hai.
-- Jo insaan type karta hai wo usse gehra rehta hai, page ke `#14291f` me.
+- Colour `#61756a` aur poori opacity (`1`). Diya `sun.js` page khulne par ise padh kar "Sun check" me dikhata hai.
+- Type kiya text gehra, page ke `#14291f` me.
 
-Baaki rang, padding aur border diye hue hain; unhe rehne do. Page kabhi sideways scroll nahi karta, phone par bhi nahi.
+Baaki rang, padding, border diye hain; rehne do. Phone par bhi sideways scroll nahi.
 
-**Example.** "Take a cycle" me field "Hours" aur button "Book the cycle" tablet par saath-saath khade hain. Dono 48 px oonche hain, ek hi line me. "1 to 8" grey hai; type kiya hua `3` gehra hai.
+**Example.** "Take a cycle" me "Hours" field aur "Book the cycle" button tablet par saath. Dono 48 px. "1 to 8" grey; type kiya `3` gehra.

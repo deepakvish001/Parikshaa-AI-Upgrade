@@ -1,4 +1,4 @@
-Har subah school bus ke driver ko office se ek hi baat chahiye: agle stop par kaun chadhega? Students ek MongoDB collection me hain, aur driver ka page taiyaar hai. Sirf search baaki hai: abhi wo sabko de deta hai.
+**`students.js` me `studentsAt(students, stop)` poora karo** taaki school bus driver ko dikhe ki kis stop par kaun chadhega. Abhi search sabko deta hai.
 
 Har student ek document hai, aur uska pata **document ke andar ek object** hai:
 
@@ -7,7 +7,7 @@ Har student ek document hai, aur uska pata **document ke andar ek object** hai:
  "home": {"village": "Rampur", "stop": "Peepal Chowk", "km": 4}}
 ```
 
-**`students.js` me `studentsAt(students, stop)` poora karo.** `students` collection hai. Un documents ki list ka promise return karo jinke `home` me theek yahi `stop` hai.
+`students` collection hai. Un documents ki list ka promise return karo jinke `home` me theek yahi `stop` hai.
 
 `server.js` ise call karta hai aur badla nahi ja sakta:
 

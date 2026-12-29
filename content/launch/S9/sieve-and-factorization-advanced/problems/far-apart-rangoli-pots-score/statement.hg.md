@@ -1,6 +1,6 @@
-Ek rangoli team ke paas `n` colour pots ek line me hain, position `1` se `n` tak. Pot `i` me `a_i` gram colour hai.
+`n` colour pots ek line me hain, position `1` se `n` tak. Pot `i` me `a_i` gram colour hai.
 
-Team **do alag pots** chunti hai, positions `i < j` par. Dono pots ko poora khali karne wale ek hi size ke cups bharne hain, aur aisa sabse bada size `g = gcd(a_i, a_j)` hai. Judges is pair ko `g · (j − i)` points dete hain: bade cups aur pots ke beech lambi doori, dono achhe lagte hain.
+Tum **do alag pots** chunte ho, positions `i < j` par. Maan lo `g = gcd(a_i, a_j)`: wo sabse bada cup size jisse dono pots poore khaali ho jaayein. Pair ko `g · (j − i)` points milte hain.
 
 **Kisi pair ko zyada se zyada kitne points mil sakte hain, ye batao.**
 

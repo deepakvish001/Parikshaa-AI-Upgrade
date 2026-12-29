@@ -1,4 +1,4 @@
-A price-comparing app reads our stall's list, and it once asked for page -1. Our server answered with two books that belong on page 1, as if all were well. **Make `GET /books` in `server.js` refuse what makes no sense.** `books.js` gives `countBooks()` and `sliceBooks(from, count)`; you cannot change it. The server listens on `process.env.PORT`, and you may import `express`.
+**Make `GET /books` in `server.js` refuse what makes no sense.** Today a request for page -1 is answered with books that belong on page 1, as if all were well. `books.js` gives `countBooks()` and `sliceBooks(from, count)`; you cannot change it. The server listens on `process.env.PORT`, and you may import `express`.
 
 | Method | Address | Body | Status | Answer |
 |---|---|---|---|---|

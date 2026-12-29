@@ -1,4 +1,6 @@
-The camps are planned in an office in Pune. Asking it is slow, so the site keeps the answers for 15 minutes: too short when nothing changes, too long when a camp is moved. From now on the office calls `POST /api/changed` after each change. Finish two files, so that this call makes the right answers new, and only those.
+**Finish two files** so that a `POST /api/changed` call from the office, after a camp changes, makes the right cached answers new, and only those. The site keeps the office's answers for 15 minutes.
+
+The files:
 
 - **`lib/camps.ts`** has the kept functions of the home page and of a camp's page. Let their answers live as long as the profile `max` says, which is 30 days, so `/` answers with `s-maxage=2592000`. And give them names by which they can be found.
 - **`app/api/changed/route.ts`** gets the camp's `slug`, and sometimes `"urgent": true`. Its answer stays as it is.

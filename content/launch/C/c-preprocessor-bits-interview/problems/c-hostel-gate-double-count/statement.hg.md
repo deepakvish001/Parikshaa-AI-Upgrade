@@ -1,4 +1,4 @@
-Hostel gate par ye C program chalta hai. Wo har student ke liye order mein ek baar `gate(x)` call karta hai:
+**Diye gaye students ke liye wahi print karo jo neeche wala program print karta hai.** Wo har student ke liye order mein ek baar `gate(x)` call karta hai. Tumhe `gate(x)` likhna hai; program input padhta hai aur use call karta hai. `gate` kisi bhi tarah likh sakte ho, bas print hui lines wahi honi chahiye.
 
 ```c
 #define BIGGER(a, b) ((a) > (b) ? (a) : (b))
@@ -25,5 +25,3 @@ void gate(int x) {
     printf("%d %d %d %d\n", shown, top, k, halvings(x));
 }
 ```
-
-**Diye gaye students ke liye wahi print karo jo ye program print karta hai.** Tumhe `gate(x)` likhna hai; program input padhta hai aur use call karta hai. `gate` kisi bhi tarah likh sakte ho, bas print hui lines wahi honi chahiye.

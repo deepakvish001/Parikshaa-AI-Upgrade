@@ -1,6 +1,6 @@
-Architect Farida ek aangan plan kar rahi hai. Wo `n` corners wala ek convex polygon hai. Point `(px, py)` par ek lamp post khada hai, aangan ke strictly andar.
+Ek aangan `n` corners wala convex polygon hai. `(px, py)` par ek lamp post hai, aangan ke strictly andar.
 
-Wo ek seedhi deewar banayegi jo **lamp post se hokar** aangan ke ek kinare se doosre kinare tak jaati hai. Deewar kisi bhi direction me ho sakti hai. Wo aangan ko do hisson me baant-ti hai, aur chhota hissa phoolon ki kyaari banega. Agar dono hisse barabar hain, to koi bhi ek kyaari hai.
+Ek seedhi deewar **lamp post se hokar** aangan ke ek kinare se doosre tak jaati hai, kisi bhi direction me. Wo aangan ko do hisson me baant-ti hai, aur chhota hissa phoolon ki kyaari hai. Agar dono barabar hain, to koi bhi ek kyaari hai.
 
 **Phoolon ki kyaari ka sabse chhota possible area batao.**
 

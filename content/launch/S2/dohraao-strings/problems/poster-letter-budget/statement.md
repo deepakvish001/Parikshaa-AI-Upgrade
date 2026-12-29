@@ -1,8 +1,9 @@
-Laxmi Signs, a small shop near Tulsi Baug in Pune, makes posters for shops and pandals by sticking **letter stickers** on a board. The shop has a **stock** of stickers: one long line of lowercase letters, where every letter is one sticker. If the stock line has three `a`, the shop has three `a` stickers.
+You get a **stock** of letter stickers and some **poster texts**. For each poster, say if the stock is enough, and if not, how many stickers are missing.
 
-Customers bring **poster texts**. A poster is a line of lowercase words with single spaces. A space needs **no sticker**; every letter needs one sticker of that letter.
+- The stock is one long line of lowercase letters, where every letter is one sticker. If the stock line has three `a`, the shop has three `a` stickers.
+- A poster is a line of lowercase words with single spaces. A space needs **no sticker**; every letter needs one sticker of that letter.
 
-The owner checks every poster on its own, as if it were the only order of the day. So for each poster the stock is **full again**: what one poster would use is not taken away from the next.
+Check every poster on its own. For each poster the stock is **full again**: what one poster would use is not taken away from the next.
 
 For each poster:
 

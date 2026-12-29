@@ -1,10 +1,6 @@
-Diwali par Meera ki housing society har balcony ko lights ki strings se sajaati hai. Har balcony par `n` strings hain, 1 se `n` tak numbered. **String `i` har `i` seconds me ek baar blink karti hai**: string 1 har second, string 2 har 2 seconds, string 3 har 3 seconds, aur aise hi aage.
+Tumhe `n` ki kuch values milti hain. `n` light strings 1 se `n` tak numbered hain, aur **string `i` har `i` second me ek baar blink karti hai**: string 1 har second, string 2 har 2 second, string 3 har 3 second, aise hi. Second 0 par sab saath blink karti hain. **Har `n` ke liye batao ki kitne second baad saari `n` strings phir saath blink karengi?**
 
-Second 0 par saari strings ek saath blink karti hain. Meera agli baar aisa hone par photo lena chahti hai.
-
-**Har balcony ke liye, kitne seconds baad saari `n` strings phir ek saath blink karti hain?**
-
-Ye wo sabse chhota number hai jise 1, 2, ..., `n` me se har ek divide kare. Isse teen functions se likho:
+Ye wo sabse chhota number hai jise 1, 2, ..., `n` sab divide karte hain. Ise teen functions se likho:
 
 - `gcdOf(a, b)` `a` aur `b` ka greatest common divisor lautata hai;
 - `lcmOf(a, b)` `a` aur `b` ka least common multiple lautata hai, `gcdOf` ka use karke;

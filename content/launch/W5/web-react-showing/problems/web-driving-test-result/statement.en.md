@@ -1,4 +1,4 @@
-At the driving test office people press their token number, and a slip comes into the tray. The slip is right for one person only. **Change the component `ResultSlip` in `result-slip.jsx` so that it is right for everybody, and for nobody.** The page around it, `test-office.jsx`, is given.
+**Change the component `ResultSlip` in `result-slip.jsx` so that it is right for everybody, and for nobody.** It shows a driving test result for a token number, and is now right for one person only. The page around it, `test-office.jsx`, is given.
 
 `ResultSlip` gets one prop, `candidate`. It is an object like `{ name: "Farida", came: true, marks: 17 }`, or `null` when nobody is chosen.
 

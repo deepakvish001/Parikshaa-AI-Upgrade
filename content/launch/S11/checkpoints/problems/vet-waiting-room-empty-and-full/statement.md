@@ -1,9 +1,9 @@
-The waiting room of a veterinary clinic has places for `c` animals. When the morning starts, `s` animals are already inside. During the morning exactly `a` animals **arrive** and exactly `d` animals are **called in** to the doctor. These `a + d` events happen one at a time. An arrival adds one animal to the room, and a call removes one.
+Count the hectic mornings, modulo `1000000007`.
 
-The number of animals in the room is never below `0` and never above `c`.
+- A waiting room has places for `c` animals; `s` are inside when the morning starts.
+- Exactly `a` animals **arrive** (`IN`, adds one) and exactly `d` are **called in** (`OUT`, removes one). The `a + d` events happen one at a time.
+- The number in the room is never below `0` and never above `c`.
+- A **morning** is a sequence of `a` words `IN` and `d` words `OUT`.
+- It is **hectic** if at some moment the room was completely empty and at some moment completely full. The moment before the first event counts too, and the two may come in either order.
 
-The register only writes the word `IN` or `OUT` for each event, so a **morning** is such a sequence of `a` words `IN` and `d` words `OUT`. A morning is **hectic** if at some moment the room was completely empty, and at some moment it was completely full. The moment before the first event counts too, and the two moments may come in either order.
-
-**Count the hectic mornings, modulo `1000000007`.**
-
-Write the function `countMornings(c, s, a, d)` (in Python and C: `count_mornings`).
+Write the function `countMornings(c, s, a, d)` (in Python and C: `count_mornings`). **Return the number of hectic mornings modulo `1000000007`.**

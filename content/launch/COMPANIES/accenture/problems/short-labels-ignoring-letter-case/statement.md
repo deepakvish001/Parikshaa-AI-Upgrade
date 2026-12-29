@@ -1,6 +1,6 @@
-A courier office prints a short form of each parcel code. The code `s` has only English letters, capital and small.
+Write the short form of a code of English letters, grouping equal letters regardless of case. The code is `s`.
 
-Read the code from left to right and cut it into **blocks**. A block starts at the first letter not yet used. It takes the next letters while they are the **same letter, ignoring case** (`a` and `A` are the same), and it stops at **9** letters. The next letter then starts a new block.
+Read it from left to right and cut it into **blocks**. A block starts at the first letter not yet used. It takes the next letters while they are the **same letter, ignoring case** (`a` and `A` are the same), and it stops at **9** letters. The next letter then starts a new block.
 
 A block of length `L` with first character `c` is written like this:
 - `L = 1`: just `c`

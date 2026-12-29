@@ -1,6 +1,6 @@
-Ek mithai stall par tyohaar ke `n` orders hain. Order `i` me `qty[i]` laddoo chahiye aur wo gali number `lane[i]` se aaya hai. Ek dibbe me theek `k` laddoo aate hain.
+Alag galiyon ke orders ke wo pairs gino jinke laddoo ka jod `k` ka multiple hai. `n` orders hain. Order `i` me `qty[i]` laddoo hain aur wo gali `lane[i]` se hai. Ek dibbe me theek `k` laddoo aate hain.
 
-Stall do orders ek chakkar me bhej sakta hai agar **dono orders alag galiyon se hon** aur dono ke laddoo milkar poore dibbe bharein, ek bhi na bache: `qty[i] + qty[j]`, `k` ka multiple ho.
+Do orders ek chakkar me ja sakte hain agar **dono alag galiyon se hon** aur `qty[i] + qty[j]`, `k` ka multiple ho.
 
 **Gino ki orders ke kitne pairs ek chakkar me ja sakte hain.** Ye sirf mumkin pairs ki ginti hai, to ek order kai pairs me ho sakta hai. Pair `(i, j)` aur `(j, i)` ek hi hai.
 

@@ -1,4 +1,4 @@
-The duty desk keeps the list of the meet's officials. The routes in `server.js` are ready; it listens on `process.env.PORT`. Each route stands behind `validate({ params, query, body })` and reads only `req.valid`. **Write `validate.js`, the middleware, and `schemas.js`, the rules it is given.**
+**Write `validate.js`, the middleware, and `schemas.js`, the rules it is given**, for a sports meet's list of officials. The routes in `server.js` are ready; it listens on `process.env.PORT`. Each route stands behind `validate({ params, query, body })` and reads only `req.valid`.
 
 | Request | Field | Rule | If it is not sent |
 |---|---|---|---|

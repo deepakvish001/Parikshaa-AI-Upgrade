@@ -1,7 +1,11 @@
-Gaon ki water line ek tank se shuru hoti hai. Kisi ghar ka raasta letters ki string hai: har letter ek mod hai, aur uske liye pipe ka ek piece lagta hai. Jin gharon ke raaste same letters se shuru hote hain wo un pieces ko **share** karte hain.
+Har ghar ke judne ya katne ke baad zameen me pipe ke kitne pieces hain, ye batao.
 
-`q` badlav hote hain. `+ s` ka matlab: raaste `s` wale ek ghar ko connection milta hai. `- s` ka matlab: raaste `s` wala ek ghar kat jaata hai. Ek hi raaste par do ya zyada ghar ho sakte hain. Pipe ka piece zameen me tabhi tak rehta hai jab tak kam se kam ek juda hua ghar use kare.
+- Ghar ka raasta letters ki string hai. Har letter ek mod hai aur uske liye ek piece lagta hai.
+- Jin gharon ke raaste same letters se shuru hote hain wo un pieces ko **share** karte hain.
+- `q` badlav hain. `+ s` raaste `s` wale ek ghar ko jodta hai. `- s` raaste `s` wala ek ghar kaatta hai.
+- Ek hi raaste par kai ghar ho sakte hain.
+- Piece tabhi tak rehta hai jab tak koi juda ghar use kare.
 
-**Har badlav ke baad batao ki zameen me pipe ke kitne pieces hain.** Shuru me ek bhi nahi hai.
+**Har badlav ke baad pieces ki ginti lautao.** Shuru me ek bhi nahi.
 
 Function `pipePieces(kinds, ways)` likho (Python aur C me: `pipe_pieces`).

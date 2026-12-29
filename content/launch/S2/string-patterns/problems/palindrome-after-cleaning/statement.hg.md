@@ -1,10 +1,6 @@
-Har Sunday local FM station **Ulta Pulta** naam ka ek quiz chalata hai. Listeners aisi lines bhejte hain jo dono ends se same padhi jaati hain, aur host, RJ Meenal, sabse achhi lines on air padhti hain. Kai lines perfect nahi hoti: unme spaces, commas, capital letters aur numbers bhi hote hain. RJ Meenal ke paas unhe jaanchne ka ek niyam hai.
+Tumhe `t` lines milti hain. Line tab pass hai jab: **sirf letters aur digits rakho, capital aur uske small letter ko same maano, aur phir line left se right aur right se left same padhi jaaye.** **Har line ke liye pass ho to `YES`, warna `NO` print karo.**
 
-**Sirf letters aur digits rakho. Capital aur uske small letter ko ek hi maano. Phir line baayen se daayen aur daayen se baayen same padhi jaani chahiye.**
-
-To `Top spot!` theek hai: wo `topspot` ban jaati hai. Par `Rotor 2` nahi: wo `rotor2` banti hai, aur `2` ka koi jodidaar nahi.
-
-Tumhe `t` lines milti hain. **Har line ke liye `YES` print karo agar wo niyam paas karti hai aur `NO` agar nahi.**
+Jaise `Top spot!` theek hai: wo `topspot` banta hai. Par `Rotor 2` nahi: wo `rotor2` banta hai, aur `2` ka koi jodidaar nahi.
 
 Function `isCleanPalindrome(line)` likho. Ise ek poori line milti hai aur ye true ya false lautata hai. Iske aas-paas ka program lines padhta hai aur `YES` ya `NO` print karta hai.
 

@@ -1,6 +1,4 @@
-Parents roll number aur kaagaz ki slip par likha secret code daalte hain, aur report card khul jaata hai. Aaj kisi ne bina code ke ek card khol liya. Aur jab database kisi cheez ke liye mana karta hai, to uske apne shabd parent ke phone par dikh jaate hain.
-
-Cards MongoDB me hain; `db.js` aapko collection deta hai aur ek document dikhata hai. **`server.js` ka route safe banao:**
+Cards MongoDB me hain; `db.js` collection deta hai aur ek document dikhata hai. **`server.js` ka route safe banao**, jahan parents roll number aur secret code se report card kholte hain. Aaj kisi ne bina code ke card khol liya, aur database ke error parents ke phone par dikhte hain.
 
 `POST /report-cards/open`, body `{"roll": 14, "code": "mango-tree"}`
 
@@ -12,7 +10,7 @@ Cards MongoDB me hain; `db.js` aapko collection deta hai aur ek document dikhata
 | Dono sahi hain | `200` | `{"roll", "name", "cls", "marks"}`, aur kuch nahi |
 | Database error deta hai | `500` | theek `{"error": "Something went wrong"}` |
 
-- Jahan `…` hai, wahan shabd aapke apne hain. Quotes me `"14"` text hai.
+- Jahan `…` hai, wahan shabd tumhare apne hain. Quotes me `"14"` text hai.
 - Har baar card khulne par uska `opened` 1 se badhta hai. `400` aur `401` par database me kuch nahi badalta.
 - `500` par asli error, apne message ke saath, sirf server ke log me jaata hai. Server chalta rehta hai.
 

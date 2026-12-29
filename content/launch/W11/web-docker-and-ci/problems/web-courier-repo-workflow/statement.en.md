@@ -1,4 +1,4 @@
-On Monday a change went into `main`, and no counter in Karad could print a slip. A test would have found the mistake, but nobody had run the tests. From now on GitHub runs them. **Finish `ci.yml`.** At work it lies in `.github/workflows/`.
+**Finish `ci.yml` so that GitHub checks every change before it reaches `main`.** A change once broke every counter because nobody ran the tests. At work the file lies in `.github/workflows/`.
 
 **When:** at every push to `main`, and at every pull request, whatever branch it wants to go into. A push to any other branch starts nothing.
 

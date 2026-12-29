@@ -1,4 +1,4 @@
-Donor apna naam, mobile number aur blood group likhta hai. Ek digit chhoot jaata hai, page kuch nahi kehta, aur saare field phir khaali. `components/donor-form.tsx` aur `app/actions.ts` me is form ko sabar wala banao.
+**`components/donor-form.tsx` aur `app/actions.ts` me donor form aisa banao** ki errors dikhein aur type kiya hua na khoye. Abhi ek digit kam hone par saari fields khaali ho jaati hain aur kuch nahi kehta.
 
 **Rules**, jo server par check hote hain. Toote hue saare rules ek saath dikhte hain, har ek apne field ke neeche:
 

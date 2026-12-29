@@ -1,8 +1,4 @@
-School ki computer lab me `n` benches ek line me hain, aur har bench par `m` power sockets hain. Electrician Ramesh bhaiya kisi bench ke sockets **daayein sire se** theek karte hain. To har bench par chalu sockets daayein sire par ek block banate hain, aur kharab wale baayein taraf hote hain.
-
-Ek bench ko `m` numbers ki tarah likho: `0` kharab socket hai aur `1` chalu. Ramesh bhaiya ke kaam karne ke tareeke ki wajah se, lab ki har row **kuch 0s ke baad kuch 1s** hai. Row poori 0s ya poori 1s bhi ho sakti hai.
-
-Practical exam se pehle lab teacher sabse bade group ko ek bench par bithana chahti hain. **Kis bench par sabse zyada chalu sockets hain?**
+Tumhe `t` labs milti hain. Lab `n` rows (benches) aur `m` columns (sockets) ka grid hai. `1` chalta socket hai aur `0` kharab. **Har row** me pehle 0s aate hain, phir 1s. Row poori 0s ya poori 1s bhi ho sakti hai. **Kis bench par sabse zyada chalte sockets hain?**
 
 Function `rowWithMostOnes(g)` likho. Ye ek lab ko grid `g` ki tarah leta hai jisme `n` rows aur `m` columns hain, aur bench number lautata hai, benches ko **1 se** ginte hue. Iske aas-paas ka program `t` labs padhta hai aur har ek ka ek jawab print karta hai.
 

@@ -1,13 +1,10 @@
-Hostel mess ko `n` fee slips milti hain. Ek slip ek line hai jisme comma se alag kiye ek ya zyaada items hain. Item `room:amount` hota hai.
+`static List<String> enter(String[] lines, long[] paid)` likho, jo `n` mess fees ki parchiyan darj kare. Parchi ek line hai jisme `room:amount` items commas se alag. `paid` mein har room `1..R` ka ek slot (slot 0 unused).
 
-**Method `static List<String> enter(String[] lines, long[] paid)` likho.** `paid` mein har room `1..R` ka ek slot hai (slot 0 use nahi hota). Saari slips ko order mein dekho.
+Parchi **theek** tabhi hai jab har item theek ho. Theek parchi ka har amount uske room mein jodo. Kharab parchi se **kuch nahi** jodo, aur lautaayi list mein `line i: reason` daalo (`i` parchiyan 1 se).
 
-Slip **sahi** tabhi hai jab uska har item sahi ho. Sahi slip ka har amount uske room mein jodo. Kharab slip se **kuch mat** jodo, aur returned list mein `line i: reason` daalo, jahan `i` slips ko 1 se ginta hai.
+Reason pehle kharab item se, is order mein:
+1. `format`: item mein theek ek `:` nahi (khaali item bhi).
+2. `room`: room 1 se `R` ka whole number nahi.
+3. `amount`: amount 1 se 5000 ka whole number nahi.
 
-Reason pehle kharab item se aata hai, is order mein check karke:
-
-1. `format`: item mein theek ek `:` nahi hai (khaali item bhi isi mein aata hai).
-2. `room`: room 1 se `R` tak ka whole number nahi hai.
-3. `amount`: amount 1 se 5000 tak ka whole number nahi hai.
-
-Whole number wahi hai jo `Integer.parseInt` accept kare. Kharab slip baad wali slips ko kabhi nahi rokti.
+Whole number wo jo `Integer.parseInt` maane. Kharab parchi aage wali ko kabhi nahi rokti.

@@ -1,4 +1,6 @@
-An office app notes the minute at which each employee first punches in. Every morning the sheet is wiped. The office has up to a million employee ids, and the test days can be very short and very many.
+Design an attendance store that keeps each first punch of the day and can be wiped very often.
+
+The office has up to a million employee ids, and the test days can be very short and very many.
 
 **Build the class `AttendanceSheet`.**
 

@@ -1,6 +1,6 @@
-On the evening of the board results a page opens slowly. It is made of many files: the page itself, styles, scripts, pictures. A browser learns of some files only after others are there, and it sends only a few requests at a time to one host. Your program works out when each file comes.
+**Write `loadPage(setup, files)`: work out when each file of a page starts and ends, when a browser allows only 6 connections to one host.** A browser learns of some files only after others are there.
 
-**Write `loadPage(setup, files)`.** `files` is an array of `{ host, ms, priority, needs }`; file 1 is `files[0]`. `needs` holds the numbers of the files that must have ended before the browser **finds** this one; they are smaller than its own number. A file without needs is found at time 0.
+`files` is an array of `{ host, ms, priority, needs }`; file 1 is `files[0]`. `needs` holds the numbers of the files that must have ended before the browser **finds** this one; they are smaller than its own number. A file without needs is found at time 0.
 
 A file travels on a **connection** to its host. A connection carries one file at a time. When its file ends it is **idle**, stays open and can be used again. At most **6** connections to one host are open, a common habit of browsers with HTTP/1.1; other hosts do not count.
 

@@ -1,4 +1,4 @@
-After dinner the hostel sits on the terrace and asks riddles. Each riddle has a paper flap over its answer, but the flap is stuck. **Make the component `Riddle` in `riddle.jsx` work.** It gets `question` and `answer`. The other files are fixed. Keep the id `flap` and the class `riddle`.
+**Make the component `Riddle` in `riddle.jsx` work**: a button shows and hides the answer of a riddle, and now it is stuck. It gets `question` and `answer`. The other files are fixed. Keep the id `flap` and the class `riddle`.
 
 - At the start the flap is closed: `#flap` says `Think first`, and the button says `Show answer`.
 - A click on the button opens the flap: `#flap` holds the answer and nothing else, and the button now says `Hide answer`.

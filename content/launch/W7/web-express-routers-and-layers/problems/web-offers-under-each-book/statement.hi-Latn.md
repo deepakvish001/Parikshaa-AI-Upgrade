@@ -1,4 +1,4 @@
-Second-hand book market me buyer kisi kitab par offer de sakta hai: "Ye ₹80 me doge?" `server.js` kitabein `/books` par serve karta hai, aur `GET /books/:bookId` chalta hai. **Offers ke routes `offers.js` me likho, aur `books.js` me unhe har kitab ke neeche lagao.**
+**`offers.js` me offers ke routes likho, aur `books.js` me unhe har kitab ke neeche lagao.** Second-hand book market ka buyer kitab par price offer deta hai. `server.js` books ko `/books` par serve karta hai, aur `GET /books/:bookId` chalta hai.
 
 `:b` kitab ka id hai, `:o` offer ka:
 
@@ -16,4 +16,4 @@ Second-hand book market me buyer kisi kitab par offer de sakta hai: "Ye ₹80 me
 - Offer kis kitab ka hai, ye address batata hai. Body me `bookId` aaye to use mat maano.
 - Jawab me ids numbers hain.
 
-Bheja gaya har `buyer` aur `rupees` sahi hai, aur address ke saare ids poore numbers hain. `store.js`, `server.js` aur `market.json` diye hue aur read-only hain; server `process.env.PORT` par sunta hai. Aap `express` import kar sakte hain.
+Bheja gaya har `buyer` aur `rupees` sahi hai, aur address ke saare ids poore numbers hain. `store.js`, `server.js` aur `market.json` diye hue aur read-only hain; server `process.env.PORT` par sunta hai. Tum `express` import kar sakte ho.

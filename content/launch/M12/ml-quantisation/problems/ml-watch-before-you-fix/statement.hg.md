@@ -1,13 +1,15 @@
-Model ke weights pata hote hain, par layer se guzarne wali values har input ke saath badalti hain. Unka ruler tay karne se pehle hum kuch **calibration batches** chala kar dekhte hain. Ek ajeeb value ruler ko bigaad sakti hai, isliye hum `lo` se `hi` tak ki range chunne ke teen tareeke compare karte hain:
+**Calibration batches** se activations ki quantisation range teen tareekon se chuno, aur dekho baad ki kitni values bahar girti hain.
 
-1. **all-time**: `lo` saare batches ki sabse chhoti value hai, `hi` sabse badi.
-2. **moving average**: pehle batch ki sabse chhoti aur sabse badi value se shuru karo. Uske baad har batch ke liye, kram se, uski apni sabse chhoti aur sabse badi value milao: $\mathrm{lo} = m \cdot \mathrm{lo} + (1 - m) \cdot \min(\mathrm{batch})$ aur $\mathrm{hi} = m \cdot \mathrm{hi} + (1 - m) \cdot \max(\mathrm{batch})$.
-3. **percentile**: saare batches ki values ek saath rakho aur sort karo. `lo` `p`-th percentile hai aur `hi` `(100 - p)`-th. $N$ values ko 0 se number do, to $q$-th percentile jagah $(N - 1) \cdot q / 100$ par hota hai; do jagahon ke beech wo unki values ko jodne wali seedhi line par hota hai (`np.percentile` ka default).
+Ek ajeeb value range bigaad sakti hai, isliye compare karo:
 
-Ant mein teeno ranges ko itna **badhao ki 0 andar ho**: `lo` ban jaata hai `lo` aur 0 mein se chhota, `hi` ban jaata hai `hi` aur 0 mein se bada. `b` bits ke liye scale hai
+1. **all-time**: `lo` saare batches ki sabse chhoti value, `hi` sabse badi.
+2. **moving average**: pehle batch ki sabse chhoti aur badi value se shuru. Baad ke har batch ke liye, order me: $\mathrm{lo} = m \cdot \mathrm{lo} + (1 - m) \cdot \min(\mathrm{batch})$ aur $\mathrm{hi} = m \cdot \mathrm{hi} + (1 - m) \cdot \max(\mathrm{batch})$.
+3. **percentile**: saare batches milakar sort karo. `lo` `p`-th percentile aur `hi` `(100 - p)`-th. 0 se numbered $N$ values me $q$-th percentile jagah $(N - 1) \cdot q / 100$ par hai; do jagahon ke beech wo unki values ke beech seedhi line par hai (`np.percentile` ka default).
+
+Ant me teeno ranges ko **0 shamil karne tak chauda** karo: `lo` `lo` aur 0 me chhota, `hi` `hi` aur 0 me bada. `b` bits ka scale hai
 
 $$\mathrm{scale} = \frac{\mathrm{hi} - \mathrm{lo}}{2^b - 1}$$
 
-ya 1, agar `lo` aur `hi` dono 0 hain. Phir `unseen` ko dekho, yaani baad mein aayi values. Value **cut off** hai agar wo badhai hui range ke `lo - 1e-9` se neeche ya `hi + 1e-9` se upar hai.
+ya 1, agar `lo` aur `hi` dono 0 hon. Phir `unseen` dekho, baad me aayi values. Value **cut off** hai agar chaudi range me `lo - 1e-9` se neeche ya `hi + 1e-9` se upar ho.
 
-**`three_ranges(batches, m, p, b, unseen)` likho.** `batches` 2-D float array hai jiski har row ek batch hai, `unseen` 1-D float array hai. 3 by 4 array return karo: upar ke kram mein har tareeke ki ek row, jisme `lo`, `hi`, scale aur cut off hui unseen values ka hissa (0 se 1) ho. Inputs ko mat badalna.
+**`three_ranges(batches, m, p, b, unseen)` likho.** `batches` har row me ek batch wala 2-D float array hai, `unseen` 1-D float array. 3 by 4 array return karo: upar wale order me har tareeke ki row me `lo`, `hi`, scale aur cut off unseen values ka hissa (0 se 1). Inputs ko mat badalna.

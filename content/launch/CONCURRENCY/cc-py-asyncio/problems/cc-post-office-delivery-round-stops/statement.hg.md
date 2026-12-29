@@ -1,5 +1,3 @@
-Ek post office `n` postmen ko ek saath bhejta hai, har ek ke paas ek bag. Koi bhi delivery fail ho to postmaster **jo bhi abhi bahar hai** sabko wapas bulata hai. Postman ki delivery kisi bhi tarah khatam ho, wapas bulane par bhi, wo apna bag lautata hai.
-
 **`async def run_round(n, deliver)` likho.** `deliver(i)` postman `i` (`0` se `n − 1`) ka coroutine hai. Wo ek number (receipt) return karta hai ya `Undelivered` raise karta hai, jiski field `code` ek number hai. Saari deliveries ek saath shuru karo. `n` pairs ki list return karo, jisme pair `i` hai:
 
 - `("ok", receipt)` agar postman `i` ne kaam khatam kiya,

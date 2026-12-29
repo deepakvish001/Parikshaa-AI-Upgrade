@@ -1,4 +1,4 @@
-The atlas of the library is a **reference book**: it is read here and never taken home. The desk's server refuses to lend it, and yet every evening the atlas is counted as out. **Mend and finish `server.js`.**
+**Mend and finish `server.js`** of a library desk. An atlas is a **reference book** that is never lent. The server refuses to lend it, and yet the atlas is counted as out.
 
 | Request | When | Status | Answer |
 |---|---|---|---|

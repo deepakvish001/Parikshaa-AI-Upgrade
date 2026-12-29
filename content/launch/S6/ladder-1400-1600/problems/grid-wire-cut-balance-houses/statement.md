@@ -1,7 +1,7 @@
-A village gets power from pole `1`, the transformer. Every other pole `i` gets power through one wire from an earlier pole `p[i]`. Pole `i` serves `h[i]` houses.
+**Choose one wire to cut so that the house counts of the two parts differ as little as possible.**
 
-The electricity board will cut **exactly one wire** and feed the cut-off part from a second transformer. The part below the wire goes to the new transformer. The rest stays on pole `1`.
+- Pole `1` is the transformer. Every other pole `i` gets power through one wire from an earlier pole `p[i]`. Pole `i` serves `h[i]` houses.
+- **Exactly one wire** is cut. The part below the wire goes to a second transformer. The rest stays on pole `1`.
+- A wire is named by the pole below it. If several wires give the same smallest difference, take the smallest pole number.
 
-**Choose the wire so that the two house counts differ as little as possible.** A wire is named by the pole below it. If several wires give the same smallest difference, take the smallest pole number.
-
-Write the function `bestCut(n, h, parent)` (in Python and C: `best_cut`) that returns that pole and the difference.
+Write `bestCut(n, h, parent)` (in Python and C: `best_cut`) that returns that pole and the difference.

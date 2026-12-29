@@ -1,8 +1,8 @@
-Gaon ke `n` loharon ko aaj ek-ek order banana hai. Gaon ke paas `m` khaas auzaar hain, number `1` se `m`, aur **har ek sirf ek**.
+`n` loharon me se har ek ko aaj ek order banana hai. `m` khaas auzaar hain, number `1` se `m`, aur **har ek sirf ek**.
 
-Har lohar apne order ke theek do tareeke jaanta hai, recipe A aur recipe B. Ek recipe `h` ghante leti hai aur use auzaaron ki ek list chahiye. List khaali bhi ho sakti hai. Use apni do me se **ek** recipe chunni hai.
+Har lohar ke paas theek do tareeke hain, recipe A aur B, aur use **ek** chunni hai. Recipe `h` ghante leti hai aur use auzaaron ki ek list chahiye, jo khaali bhi ho sakti hai.
 
-Saare lohar subah shuru karte hain aur saath-saath kaam karte hain, aur har ek apni recipe ke auzaar poore din apne paas rakhta hai. Isliye **do alag loharon ki chuni hui recipes ko koi ek hi auzaar nahi chahiye ho sakta**. Din tab khatam hota hai jab sabse dheema lohar kaam poora karta hai.
+Sab subah shuru karte hain, saath-saath kaam karte hain, aur apni recipe ke auzaar poore din rakhte hain. Isliye **do alag loharon ki chuni hui recipes ko ek hi auzaar nahi chahiye ho sakta**. Din tab khatam hota hai jab sabse dheema lohar kaam poora karta hai.
 
 **Din ki sabse chhoti mumkin lambai ghanton me batao, ya -1 agar recipes ka koi chunaav kaam na kare.**
 

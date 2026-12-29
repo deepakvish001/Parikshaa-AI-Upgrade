@@ -1,7 +1,10 @@
-A customs officer checks `n` crates one after another, in the order `1, 2, ..., n`. For each crate she either **opens** it or **waves it through**.
+Count the different sets of crates an officer can open while following one rule.
 
-Crate `i` carries a tag with a number `tags[i]`: "exactly `tags[i]` crates before me were opened". A crate may be waved through only if its tag is **true** at that moment. A crate that she opens may have any tag, true or false.
+- She checks `n` crates in the order `1, 2, ..., n`. For each crate she either **opens** it or **waves it through**.
+- Crate `i` has a tag `tags[i]` that claims: exactly `tags[i]` crates before it were opened.
+- A crate may be waved through only if its tag is **true** at that moment.
+- A crate she opens may have any tag, true or false.
 
-**Count the different sets of opened crates that follow this rule.** Two ways are different if some crate is opened in one and waved through in the other. Print the count modulo `1000000007`.
+Two ways are different if some crate is opened in one and waved through in the other.
 
-Write the function `countWays(n, tags)` (in Python and C: `count_ways`) that returns this number.
+Write the function `countWays(n, tags)` (in Python and C: `count_ways`). **Return the number of ways modulo `1000000007`.**

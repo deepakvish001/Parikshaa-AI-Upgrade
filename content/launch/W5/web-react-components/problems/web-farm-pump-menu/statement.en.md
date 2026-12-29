@@ -1,4 +1,4 @@
-The `Actions` button of a cooperative's pumps opens no menu yet. **Write `ActionMenu` in `action-menu.tsx`.** The other files are fixed; `menu-types.ts` has the props.
+**Write `ActionMenu` in `action-menu.tsx`**: the menu behind the `Actions` button of each water pump. The other files are fixed; `menu-types.ts` has the props.
 
 **The button** keeps its name, `label`. It has `aria-haspopup="menu"`, and `aria-expanded` is `"true"` while the menu is open, else `"false"`.
 

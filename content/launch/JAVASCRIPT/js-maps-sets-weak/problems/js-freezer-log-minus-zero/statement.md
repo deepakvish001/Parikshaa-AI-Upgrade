@@ -1,6 +1,6 @@
-The ice-cream stall at a fair notes the freezer's reading again and again. A reading is a JavaScript number. A broken sensor gives `NaN`. The reading `-0` means "a little below zero" and `0` means "a little above", so **`-0` and `0` are two different readings**. All `NaN` readings are the **same** reading.
+**Write the function `makeLog()`**, which counts readings of a freezer. A reading is a JavaScript number. A broken sensor gives `NaN`. The reading `-0` means "a little below zero" and `0` means "a little above", so **`-0` and `0` are two different readings**. All `NaN` readings are the **same** reading.
 
-**Write the function `makeLog()`.** It returns an object with two methods:
+It returns an object with two methods:
 - `add(x)` notes the reading `x` and returns how many times this same reading has been noted so far;
 - `kinds()` returns how many different readings have been noted.
 

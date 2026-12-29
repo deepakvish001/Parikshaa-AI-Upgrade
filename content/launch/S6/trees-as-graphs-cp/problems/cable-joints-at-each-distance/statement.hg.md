@@ -1,7 +1,8 @@
-Zameen ke neeche ek power network me `n` joints aur `n - 1` cable ke tukde hain. Har joint se har doosre joint tak pahuncha ja sakta hai. Substation joint `s` par hai.
+Tree me joint `s` se har doori par kitne joints hain, ye gino.
 
-Koi joint **ring `k`** me hai agar substation se us tak ke raaste me theek `k` cable tukde lagte hain. Substation khud ring `0` me hai. Repair team apne din ring ke hisaab se plan karna chahti hai.
+- `n` joints aur `n - 1` cable tukde hain. Har joint se har doosre tak pahunch sakte hain.
+- Joint **ring `k`** me hai agar substation `s` se us tak theek `k` cable tukde lagte hain. `s` khud ring `0` me hai.
 
-**Ring `0` se aakhri non-empty ring tak, har ring me kitne joints hain ye batao.**
+**Ring `0` se aakhri non-empty ring tak, har ring ke joints ki ginti lautao.**
 
 Function `ringSizes(n, s, u, v)` likho (Python aur C me: `ring_sizes`) jo ye counts kram se lautaye.

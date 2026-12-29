@@ -1,4 +1,4 @@
-Kavita opens `/appointments?day=2027-01-12`, is asked to log in, and lands on that very day afterwards. That is good. But the login believes whatever it is told: where to go next, and what an email or a password looks like. **Repair `login.js`**; the other files are given.
+**Repair `login.js` so that after login the user goes only to a page of our own site, and bad input is refused.** Today it believes whatever it is told. The other files are given.
 
 | Request | Answer |
 |---|---|

@@ -1,6 +1,4 @@
-The handloom fair has two kinds of guests on one site. Visitors look at `/` and `/stalls`. Sellers need `/booking` and `/rules`, and they do not want the visitors' menu there.
-
-The visitors' side is finished: read the folder `app/(visitors)` as your example. The pages for sellers lie in `app/(sellers)`, but they have no menu yet, and the rules look plain.
+**Give the sellers' pages (`/booking`, `/rules`, in `app/(sellers)`) their own menu and style the rule cards.** The finished visitors' side in `app/(visitors)` (`/`, `/stalls`) is your example. Sellers do not want its menu.
 
 **1. Give the sellers' pages their own menu.** `/booking` and `/rules` show a `<nav>` with `aria-label="For sellers"` and three links: `Book a stall` to `/booking`, `Rules` to `/rules`, `Visitors' side` to `/`. Walking between them must not load the site anew. Write the menu once, in a new file. No page shows links from the other side's menu, except for the one link across.
 

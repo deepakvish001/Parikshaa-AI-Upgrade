@@ -1,6 +1,4 @@
-Subah chhe baje Annapurna Tiffins ki cook kitchen ke tablet par ek page kholti hai: aaj ke orders. Page `GET /orders/today` maangta hai, aur server `400` deta hai, "An order id has digits only". Scooter chalane wale Santosh ko yahi dikkat `GET /orders/pending` me aati hai.
-
-**`server.js` me ye do address jodo.** Orders `orders.js` me hain, din `clock.js` me; dono ko aap badal nahi sakte.
+**`server.js` me `GET /orders/today` aur `GET /orders/pending` jodo.** Abhi dono ko `400`, "An order id has digits only" milta hai. Orders `orders.js` me hain aur din `clock.js` me; inhe badal nahi sakte.
 
 | Request | Status | Jawab |
 |---|---|---|

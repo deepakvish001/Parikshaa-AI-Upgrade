@@ -1,4 +1,4 @@
-At the sports meet every food stall has a number plate, such as `T-07`, chosen by the volunteer at the gate. The first API went wrong twice: a stall sent again on a poor line stood in the list two times, and a program that only opened every link emptied the list. **Rewrite `server.js`** with these four addresses and no others. The first stalls are in `stalls.js` (read-only). The server listens on `process.env.PORT`.
+**Rewrite `server.js`** of a food stall list with these four addresses and no others, so that a request sent twice does no harm. Each stall has a number plate, such as `T-07`. The first stalls are in `stalls.js` (read-only). The server listens on `process.env.PORT`.
 
 | Request | Answer |
 |---|---|

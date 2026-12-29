@@ -1,4 +1,4 @@
-Bus stand ki desk par do chhote functions hain: `fare(km)` aur `seat(row, col)`. Manager ko har call ki log line chahiye, aur help screen par har function ka sahi naam aur help text dikhna chahiye.
+Aisa decorator likho jo har call log kare aur function ka naam aur help text bachaye.
 
 **Decorator `logged` likho.** Decorated function ki har call par:
 
@@ -8,4 +8,4 @@ Bus stand ki desk par do chhote functions hain: `fare(km)` aur `seat(row, col)`.
 
 Decorated function ka `__name__` aur `__doc__` original wala hi rehna chahiye. `functools.wraps` use karo.
 
-Program `ValueError` pakad kar `rejected` print karta hai. Poochne par wo function ka `__name__` aur `__doc__` bhi print karta hai.
+Program ise `fare(km)` aur `seat(row, col)` par lagata hai. Wo `ValueError` pakad kar `rejected` print karta hai. Poochne par wo function ka `__name__` aur `__doc__` bhi print karta hai.

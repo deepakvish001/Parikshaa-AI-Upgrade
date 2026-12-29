@@ -1,17 +1,17 @@
-Every morning a cyber cell in Nagpur gets a list of bank accounts with a suspicion score. The officers want the real fraud near the top. One mark for the whole list is the **average precision**.
+Repair `average_precision(scores, fraud)` so that it returns the average precision for every list, ties included.
 
-Let a line come down over the scores and stop at each **distinct** score, the highest first. At stop $i$ all accounts with a score **at least** that high are flagged. Precision $P_i$ is the share of flagged accounts that are fraud. Recall $R_i$ is the share of all frauds that are flagged, and $R_0 = 0$ before the first stop. Then
+Lower a threshold over each **distinct** score, highest first. At stop $i$ all accounts with score **at least** that are flagged. $P_i$ is the share of flagged that are fraud, $R_i$ the share of all frauds flagged, $R_0 = 0$:
 
 $$AP = \sum_{i \ge 1} (R_i - R_{i-1}) \cdot P_i$$
 
-If the list has no fraud, the mark is `0.0`.
+With no fraud the result is `0.0`.
 
-The starter holds a program that somebody wrote for this. It has **two faults**, and the officers saw this:
+The starter has **two faults**:
 
-- The accounts `0.5` (fraud) and `0.5` (honest) get the mark 0. Written in the other order, the same two accounts get 0.5.
-- A list with one fraud, right at the top and alone there, gets 0 and not 1.
-- Sample 1 comes out right, sample 2 does not.
+- accounts `0.5` (fraud) and `0.5` (honest) give 0, but in the other order 0.5;
+- one fraud alone at the top gives 0, not 1;
+- sample 1 is right, sample 2 is not.
 
-**Mend `average_precision(scores, fraud)`** so that it returns $AP$ for every list. `scores` is a 1-D float array and `fraud` a 1-D array of 0 and 1. The order of the rows must not matter. You may change a line or write it anew; do not change the inputs. A list can hold 60000 accounts with thousands of different scores, and your function must be fast enough for that too.
+**Repair `average_precision(scores, fraud)`.** `scores` is a 1-D float array, `fraud` a 1-D array of 0 and 1. Row order must not matter. You may rewrite it; do not change the inputs.
 
-The program around the function is right: it reads the cases and prints the results.
+A list can hold 60000 accounts with thousands of different scores, so be fast. The surrounding program is right.

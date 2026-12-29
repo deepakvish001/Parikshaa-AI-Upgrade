@@ -1,8 +1,6 @@
-Chandni Hill ke neeche ek page upar wale station se poochhta hai ki ropeway me kitni seats bachi hain. Code jawab ka intezaar nahi karta, isliye board par `[object Promise] seats left` likha aata hai.
+**`enquiry.ts` ke dono functions theek karo, unke types bhi.** Ye server se poochhte hain ki ropeway me kitni seats bachi hain, par code jawab ka intezaar nahi karta, isliye board par `[object Promise] seats left` aata hai. Baaki files fixed hain.
 
 `server.ts` ka `seatsLeft(tripId)` ek `Promise<number | null>` deta hai: number nahi, balki ye vaada ki number ya `null` aayega. `async` function use `await` kar sakta hai, aur khud bhi promise hi deta hai.
-
-**`enquiry.ts` ke dono functions theek karo, unke types bhi.** Baaki files fixed hain.
 
 `seatLine(tripId)` ek trip ke text ka promise deta hai:
 
@@ -15,4 +13,4 @@ Chandni Hill ke neeche ek page upar wale station se poochhta hai ki ropeway me k
 
 `rules.ts` me aisi lines hain jo types ko rokni chahiye, har ek `@ts-expect-error` ke neeche. Koi nikal jaaye to Submit pass nahi hota. `enquiry.ts` me `any` ya `as` mat lagao.
 
-**Example.** Saturday par `12 seats left`, `1 seat left`, `Not running`, `24 seats left` dikhta hai. Phir **Count all seats** dabane par `37 seats in all, 4 trips asked at one time` aata hai. Jawab 2 second leta hai; **Bring the answers** use turant le aata hai.
+**Example.** Saturday par `12 seats left`, `1 seat left`, `Not running`, `24 seats left` dikhta hai. Phir **Count all seats** par `37 seats in all, 4 trips asked at one time` aata hai. Jawab 2 second leta hai; **Bring the answers** use turant le aata hai.

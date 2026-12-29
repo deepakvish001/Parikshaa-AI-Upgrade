@@ -1,6 +1,4 @@
-Patients do-chaar achhe words likhte hain, aur clinic ka page unhe sabko dikhata hai. Phir ek patient ne `Tom & Jerry <3 "good"` likha, aur page toot gaya. Log jo bhi likhte hain wo **page ka hi hissa** ban jaata hai, aur ye ek tooti line se zyada khatarnaak hai.
-
-**`wall.js` theek karo**; baaki files di hui hain. Markup waisa hi rakho, sirf usme text daalne ka tareeka badlo.
+**`wall.js` theek karo taaki logon ka likha sirf text dikhe, page ka hissa kabhi na bane.** Abhi ek patient ka `Tom & Jerry <3 "good"` page tod deta hai. Baaki files di hui hain. Markup waisa hi rakho, sirf usme text daalne ka tareeka badlo.
 
 **1. Text, text hi rahe.** Insaan ke likhe har text me (naam, words, web page, search), page par wo jahan bhi ho, ye paanch characters code me likho:
 

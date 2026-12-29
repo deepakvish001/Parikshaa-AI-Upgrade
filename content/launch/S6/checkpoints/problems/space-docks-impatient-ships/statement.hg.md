@@ -1,11 +1,11 @@
-Ek space port me `k` docks hain, number `1` se `k` tak. Shuru me sab khaali hain. `n` ships diye gaye order me aate hain; ship `i` minute `a` par aata hai aur use `d` minutes ke liye dock chahiye.
+**Batao kitne ships chale jaate hain, aur kaunsa dock sabse zyada ships serve karta hai.**
 
-Jab ship aata hai:
+Port me `k` docks hain, number `1` se `k`, shuru me sab khaali. `n` ships diye gaye order me aate hain; ship `i` minute `a` par aata hai aur use `d` minutes ke liye dock chahiye.
 
-- Agar kuch docks khaali hain, to wo **sabse chhote number** wala khaali dock leta hai. Jis dock ka kaam minute `a` par khatam hota hai wo minute `a` par khaali maana jaata hai.
-- Warna wo sabse pehle khaali hone wala dock book karta hai (barabari me chhota number) aur intezaar karta hai. Us dock ki agli booking is ship ke khatam hone ke baad hi shuru ho sakti hai.
-- Lekin agar ye intezaar `w` minutes se **zyada** hai, to ship turant chala jaata hai aur kuch book nahi karta.
+- Kuch docks khaali hon to ship **sabse chhote number** wala khaali dock leta hai. Jis dock ka kaam minute `a` par khatam ho wo minute `a` par khaali hai.
+- Warna wo sabse pehle khaali hone wala dock book karta hai (barabari me chhota number) aur intezaar karta hai. Us dock ki agli booking is ship ke baad hi shuru hoti hai.
+- Agar ye intezaar `w` minutes se **zyada** hai, to ship turant chala jaata hai aur kuch book nahi karta.
 
-**Batao kitne ships chale jaate hain, aur kaunsa dock sabse zyada ships ko serve karta hai.** Agar kai docks barabar sabse zyada serve karein, to sabse chhota number lo.
+Kai docks barabar sabse zyada serve karein to sabse chhota number lo.
 
-Function `portReport(k, w, ships)` likho (Python aur C me: `port_report`) jo ye do numbers lautaye.
+`portReport(k, w, ships)` likho (Python aur C me: `port_report`) jo ye do numbers lautaye.

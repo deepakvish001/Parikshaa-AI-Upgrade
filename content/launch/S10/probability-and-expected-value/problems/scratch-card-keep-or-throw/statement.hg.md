@@ -1,7 +1,9 @@
-Ek lottery stall par `n` scratch cards ka dabba hai, aur card `i` `a_i` rupaye deta hai. Tum ek card random nikalte ho (har card ka chance barabar) aur uska prize dekhte ho. Use **rakh** kar ruk sakte ho, ya wapas daal kar dobara nikal sakte ho.
+Har nikle card ko rakhne ya na rakhne ka best faisla karne par expected prize nikaalo.
 
-Tum zyada se zyada `k` cards nikal sakte ho. `k`-ve draw tak pahunche to wahi card rakhna padega. Sirf rakha hua card paisa deta hai.
+Box me `n` scratch cards hain, card `i` `a_i` rupaye deta hai. Ek random card nikaalte ho (sab barabar chance) aur prize dekhte ho. Use **rakh** kar ruk sakte ho, ya wapas daal kar dobara nikaal sakte ho.
 
-**Sabse achhi tarah khelne par expected prize nikalo.**
+Zyada se zyada `k` cards nikaal sakte ho. `k`-ve draw par wo card rakhna hi padta hai. Sirf rakha card paisa deta hai.
 
-Function `bestPrize(a, k)` likho (Python aur C me: `best_prize`) jo ise lautaye.
+**Best strategy par expected prize lautao.**
+
+Function `bestPrize(a, k)` likho (Python aur C me: `best_prize`).

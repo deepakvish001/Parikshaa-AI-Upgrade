@@ -1,4 +1,4 @@
-A housing society's app gives every visitor a pass: one long text in three parts, with a dot between them. The committee wants to know what stands in it, and whether it says too much. **Write the two functions in `read.js`.**
+**Write the two functions in `read.js`: one reads the header and payload of a pass, one lists the private fields it holds.** A pass is one long text in three parts with a dot between them.
 
 The three parts are the header, the payload and the signature. The first two are JSON objects, written as UTF-8 and then in base64url (letters, digits, `-` and `_`).
 

@@ -1,9 +1,8 @@
-There are `n` villages and `m` two-way roads, and every village can reach every other. Two villages may be joined by more than one road.
+For each proposal, find how many old roads a truck must still use both ways on a round trip.
 
-A supply truck drives from village `a` to village `b` and later comes back. The drivers want the trip back to repeat as few of the roads of the trip there as possible. They may choose both routes freely.
-
-The government has `q` separate proposals. Each proposal is four villages `a b x y`: **if one new tunnel were dug between `x` and `y`, what is the smallest number of old roads that the truck must still use both ways, going from `a` to `b` and back?**
-
-Proposals do not add up: each one starts from the map without any new tunnel. The new tunnel is not counted, even if the truck uses it both ways.
+- There are `n` villages and `m` two-way roads, all connected. Two villages may have more than one road.
+- A truck goes from `a` to `b` and later comes back. It may choose both routes freely, and wants to repeat as few roads as possible.
+- There are `q` proposals `a b x y`: **if one new tunnel were dug between `x` and `y`, what is the smallest number of old roads the truck must use both ways?**
+- Each proposal starts from the map without any new tunnel. The tunnel is not counted, even if used both ways.
 
 Write the function `doubledRoads(n, roads, plans)` (in Python and C: `doubled_roads`). It returns one number for each proposal.

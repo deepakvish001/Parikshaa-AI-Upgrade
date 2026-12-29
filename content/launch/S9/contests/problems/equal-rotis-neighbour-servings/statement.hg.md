@@ -1,6 +1,6 @@
-Practice ke baad `n` pahalwan ek seedhi line me baithte hain. Pahalwan `i` ki thali me pehle se `rotis[i]` roti hain.
+`n` pahalwan ek seedhi line me baithe hain, aur pahalwan `i` ki thali me pehle se `rotis[i]` roti hain.
 
-Rasoiya sirf ek tareeke se parosta hai: wo **aas paas baithe do pahalwan** chunta hai aur dono ko **ek-ek roti** deta hai. Ye ek serving hai. Wo roti wapas nahi le sakta, aur sirf ek aadmi ko nahi paros sakta.
+Ek **serving** me tum **aas paas baithe do pahalwan** chunte ho aur dono ko **ek-ek roti** dete ho. Roti wapas nahi le sakte, aur sirf ek aadmi ko nahi de sakte.
 
 **Kam se kam kitni servings ke baad har thali me barabar roti hongi?** Aakhri ginti tay nahi hai; wo koi bhi ginti ho sakti hai jahan tak pahunch sako. Agar thaliyan kabhi barabar nahi ho sakti, to jawab `-1` hai.
 

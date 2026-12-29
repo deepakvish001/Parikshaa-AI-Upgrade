@@ -1,5 +1,3 @@
-Tara aur uske dost do dice wala game khelte hain. Dono dice par `a` aur `b` aate hain.
+Do dice par `a` aur `b` aaya hai. Throw tab jeetta hai jab do me se **bilkul ek** die par `6` ho, **ya** dono ka sum `7` ho. Do chhakke "bilkul ek" nahi mane jaate.
 
-Throw ko star tab milta hai jab dono me se **sirf ek** die par `6` ho, **ya** dono ka jod `7` ho. Do chhakke "sirf ek" nahi gine jaate.
-
-**Throw jeete to `STAR` print karo, warna `NO`.**
+**Jeet ho to `STAR`, warna `NO` print karo.**

@@ -1,19 +1,19 @@
-After a spill in the chemistry lab, a panel shows the first steps. But the red `Call the guard` button in the top bar must work at **every** moment, and a modal `<dialog>` would block it. **Write `script.js`** for the panel `#panel`. HTML, CSS and `guard.js` are fixed.
+**Write `script.js`** for the panel `#panel`, which shows first steps after a lab spill. The red `Call the guard` button in the top bar must work at **every** moment, so a modal `<dialog>` cannot be used. HTML, CSS and `guard.js` are fixed.
 
 **Opening**
 
-- A click on a `Spill here` button shows the panel (take away `hidden`). `#where` says the button's `data-bench`, for example `Bench 2`.
-- The focus goes to `Gloves are on`.
+- A click on a `Spill here` button shows the panel (remove `hidden`). `#where` says the button's `data-bench`, for example `Bench 2`.
+- Focus goes to `Gloves are on`.
 
-**While it is open**
+**While open**
 
-- `#help`, with the guard button in it, works as before. A click there does not close the panel.
-- **Everything else** outside the panel (the list, `Timetable`, `Lab rules`) stays in sight and is not `disabled`, but it takes no click and no focus, and a screen reader skips it. If a check tries to focus such a link or button, the focus stays where it was. If it clicks a `Spill here`, `#where` does not change.
-- `Tab` goes round in this order: `Gloves are on`, `Windows are open`, `Close`, `Call the guard`, and again `Gloves are on`. `Shift+Tab` goes the other way round.
+- `#help`, holding the guard button, works as before. A click there does not close the panel.
+- **Everything else** outside the panel (the list, `Timetable`, `Lab rules`) stays visible and not `disabled`, but takes no click and no focus, and a screen reader skips it. Trying to focus such a link or button leaves focus where it was. Clicking a `Spill here` does not change `#where`.
+- `Tab` goes round: `Gloves are on`, `Windows are open`, `Close`, `Call the guard`, and again. `Shift+Tab` goes the other way.
 
 **Closing**
 
-- `Close` (`#close`) and the `Escape` key close the panel, `Escape` also while the focus is on `Call the guard`.
-- The focus goes back to the button that opened the panel, and the whole page can be used again.
+- `Close` (`#close`) and `Escape` close the panel, `Escape` also while focus is on `Call the guard`.
+- Focus goes back to the button that opened the panel, and the whole page works again.
 
 **Example.** From `Close`, `Tab` goes to `Call the guard`. There `Escape` closes the panel.

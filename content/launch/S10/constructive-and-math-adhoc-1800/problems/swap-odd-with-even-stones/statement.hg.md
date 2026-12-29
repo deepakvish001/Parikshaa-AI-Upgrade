@@ -1,7 +1,8 @@
-Ek tulaiya `1, 2, ..., n` kilo ke `n` baat ek line ke `n` khaanon me rakhta hai. Abhi khaane `i` me `a[i]` kilo ka baat hai. Raat ko wo chahta hai ki baat `i` wapas khaane `i` me ho.
+Kam se kam swaps me line sort karo, jahan har swap me ek odd aur ek even baat ho.
 
-Wo ek baar me do baat badalta hai, har haath me ek. Uska niyam: **dono me se ek baat odd kilo ka hona chahiye aur doosra even kilo ka.** Do khaane kahin bhi ho sakte hain.
+- `n` baat `1, 2, ..., n` kilo ke `n` khaanon me. Khaane `i` me `a[i]`; baat `i` ko khaane `i` me jaana hai.
+- Swap me do baat: **ek odd kilo ka aur doosra even kilo ka.** Khaane kahin bhi.
 
-**Kam se kam swaps me line ko sort karo, aur wo swaps print karo.** Ye hamesha ho sakta hai. Agar kai sabse chhoti lists hain to koi bhi chalegi.
+**Sabse chhoti swaps ki list print karo.** Hamesha mumkin hai. Koi bhi sabse chhoti list chalegi.
 
-Function `sortStones(n, a)` likho (Python aur C me: `sort_stones`) jo swaps ko kram me lautaye, har ek do khaanon ke numbers ka pair.
+Function `sortStones(n, a)` likho (Python aur C me: `sort_stones`) jo swaps kram me lautaye, har ek do khaano ke numbers ka pair.

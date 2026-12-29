@@ -1,4 +1,4 @@
-Office ka printer poore hostel ka kaam karta hai aur aksar busy rehta hai. Tenzin chahte hain ki program use khud dobara ring kare. **`retry.js` me `tryAgain` likho.** Baaki files taiyaar hain.
+**`retry.js` me `tryAgain` likho** taaki office ka printer busy ho to program use khud dobara bulaaye. Baaki files taiyaar hain.
 
 ```
 node print.js notice.txt

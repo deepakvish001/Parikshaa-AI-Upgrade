@@ -1,5 +1,5 @@
-Ek gaon ki library har daan mein mili kitaab ek parchi par likhti hai: uska `title` (ek word) aur `edition` number. Do parchiyan **ek hi kitaab** hain jab title aur edition dono barabar hon. Capital aur small letters alag maane jaate hain.
+Class `Book` likho, constructor `Book(String title, int edition)`, aur `equals(Object)` aur `hashCode()` override karo.
 
-**Class `Book` likho** jisme constructor `Book(String title, int edition)` ho, aur `equals(Object)` aur `hashCode()` override karo. `Book` kabhi `null` ya kisi aur type ke object ke barabar nahi hoti.
+Do books **same** hain jab `title` (ek word) aur `edition` number dono barabar hon. Capital aur small letters alag hain. `Book` kabhi `null` ya doosre type ke object ke barabar nahi.
 
-Class ke aas paas ka program likha hua hai. Wo har parchi ke liye naya `Book` banata hai aur use `HashSet<Book>` mein add karta hai. Har parchi ke liye wo `new` print karta hai agar set mein wo kitaab pehle nahi thi, aur `old` agar thi. Ant mein wo alag kitaabon ki ginti print karta hai.
+Program har donate hui book ki parchi ke liye naya `Book` banata hai aur `HashSet<Book>` mein daalta hai. Set mein pehle se na ho to `new`, ho to `old` print karta hai, aur ant mein alag books ki ginti.

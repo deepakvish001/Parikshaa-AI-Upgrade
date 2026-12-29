@@ -1,4 +1,4 @@
-Is board par tyohaar se pehle rangoli aazmaate hain. Board aur naam ke apne Back aur Forward hain, par unki class `Steps` sirf text jaanti hai aur aage nahi ja sakti. **`steps.ts` me `Steps` ko dobara likho, taaki har type ke liye chale.** Baaki files fixed hain.
+**`steps.ts` me `Steps` ko dobara likho, taaki har type ke liye chale**: ek generic back-forward history class. Rangoli board aur naam ka field **Back** aur **Forward** ke liye ise use karte hain, par abhi ye sirf text jaanti hai aur aage nahi ja sakti. Baaki files fixed hain.
 
 Class type le sakti hai, aur `implements` se compiler jaanchta hai ki interface ka kuch na chhoote:
 
@@ -11,7 +11,7 @@ const box = new Box<number>(5); // here T is number
 
 `class Steps<T> implements Trail<T>` likho; `Trail` `types.ts` me hai. Wo `new Steps<T>(first, keep, same)` se banta hai.
 
-- `now` is pal ki value hai, shuru me `first`.
+- `now` abhi ki value hai, shuru me `first`.
 - `put(value)` `value` ko naya `now` banata hai. Aage ka sab hat jaata hai.
 - `back()` aur `forward()` ek value peeche ya aage jaate hain. Koi na ho to kuch nahi hota.
 - `canBack` aur `canForward` batate hain ki koi hai ya nahi.

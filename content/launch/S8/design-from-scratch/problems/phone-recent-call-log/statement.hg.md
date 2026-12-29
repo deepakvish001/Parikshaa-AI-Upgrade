@@ -1,4 +1,6 @@
-Dadi ke basic phone ko sirf aakhri `k` calls yaad rehti hain. Log bhara ho aur nayi call aaye, to **sabse purani** call bahar ho jaati hai.
+Aisa call log design karo jo sirf aakhri `k` calls rakhe.
+
+Log bhara ho aur nayi call aaye, to **sabse purani** call bahar ho jaati hai.
 
 **Class `CallLog` banao.**
 

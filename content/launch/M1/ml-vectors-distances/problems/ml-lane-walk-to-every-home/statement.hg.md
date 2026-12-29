@@ -1,11 +1,13 @@
-Ek nayi colony ke map par har gali ek hi direction mein seedhi chalti hai, aur koi plot ke beech se nahi nikal sakta. Map par ek jagah `d` numbers ki list hai, metres mein: jaise kitna east, kitna north aur kitna upar. Ek jagah se doosri jagah jaane ke liye har direction ka poora farq chalna padta hai, ek ke baad ek.
+Dukaan se har ghar tak ki Manhattan distance lautao.
 
-Aisi walk ki lambai ko **Manhattan distance** kehte hain. Shop $s$ se ghar number $i$ tak, jiske numbers $h_{i1}, \ldots, h_{id}$ hain, ye hai
+Jagah `d` numbers ki list hai, metres me (east, north, height waghera). Ek baar me ek hi disha me chal sakte ho, to har disha ka poora farak chalna padta hai. Dukaan $s$ aur ghar $i$ ($h_{i1}, \ldots, h_{id}$) ke liye:
 
 $$w_i = \sum_{j=1}^{d} |h_{ij} - s_j|$$
 
-Yahan $|h_{ij} - s_j|$ bina sign ke farq ka size hai, aur $j$ saari `d` directions par chalta hai.
+$|h_{ij} - s_j|$ bina sign ka farak hai, aur $j$ `d` dishaon par chalta hai.
 
-**`lane_walks(shop, homes)` likho.** `shop` `d` lambai ka 1-D float array hai. `homes` 2-D float array hai jisme `n` rows aur `d` columns hain, **har row mein ek ghar**. `n` lambai ka 1-D array return karo: shop se har ghar tak ki walk, rows ke kram mein. Jo ghar shop par hi hai uski walk 0 hai. Inputs ko mat badalna.
+**`lane_walks(shop, homes)` likho.** `shop` lambai `d` ka 1-D float array hai. `homes` `n` rows aur `d` columns ka 2-D float array hai, **har row ek ghar**.
 
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+**Lambai `n` ka 1-D array return karo: har ghar tak ki walk, rows ke order me.** Dukaan par hi ghar ho to walk 0. Inputs ko mat badalna.
+
+Aas paas ka program cases padhta hai aur results print karta hai.

@@ -1,30 +1,28 @@
-Surat ki Patel Roadways me Diwali ka season hai. Company Kolkata ke liye sarees ke `n` parcels bhej rahi hai, aur parcel `i` ka wajan `w_i` kg hai. Safar ke liye uske paas `k` trucks hain. Toll aur diesel har truck ke hisaab se lagta hai, isliye manager Hetal ben chahti hain ki **har truck bilkul barabar total wajan le jaaye**. Koi parcel khola nahi jaata: har parcel poora ek hi truck me jaata hai.
+`n` parcels ko `k` trucks me aise bharo ki har truck ka total weight barabar ho.
 
-**Kya parcels ko `k` trucks me aise pack kiya ja sakta hai ki saare loads barabar hon? Agar haan, to `YES` aur ek packing print karo. Agar nahi, to `NO` print karo.**
+Parcel `i` ka weight `w_i` kg hai, aur har parcel poora ek truck me jaata hai. **Ho sake to `YES` aur neeche wali packing print karo; nahi to `NO`.**
 
-Kai packings chal sakti hain, isliye hum tay karte hain ki kaun si print karni hai:
+Kaunsi packing print karni hai:
 
-- Parcels ko sabse bhaari se sabse halke tak line me lagao. Barabar wajan wale parcels apna input kram rakhte hain. Is line ki jagahen positions `1, 2, ..., n` hain.
-- Trucks ko line me unke pehle parcel ke hisaab se number do. Truck 1 me position 1 hai. Truck 2 me wo pehli position hai jo truck 1 me nahi hai. Truck 3 me wo pehli position hai jo dono me nahi hai, aur aise hi aage.
-- Har truck ki positions badhte kram me likho. Saari sahi packings me se wo print karo jiski truck 1 wali list **dictionary order me sabse chhoti** hai. Agar kai packings ka truck 1 ek hi hai, to unme se truck 2 ki sabse chhoti list lo, phir truck 3 ki, aur aise hi aage.
+- Parcels ko bhaari se halke line me lagao; barabar weight input order rakhte hain. Jagahein positions `1, 2, ..., n` hain.
+- Trucks ka number line me unke pehle parcel se: truck 1 me position 1, truck 2 me truck 1 se bahar ki pehli position, truck 3 me dono se bahar ki pehli, aur aise hi.
+- Har truck ki positions badhte order me likho, aur wo acchi packing print karo jiski truck 1 ki list **dictionary order me sabse chhoti** ho; tie par sabse chhoti truck 2 list, phir truck 3.
 
-Ye theek wahi packing hai jo neeche wali search sabse pehle dhoondhti hai, isliye tumhe khud packings ki tulna nahi karni.
+Neeche wali search ki pehli milne wali packing yahi hai.
 
-Trucks ko **ek-ek karke** bharo. Do recursive functions likho:
+Trucks **ek-ek karke** bharo:
 
 - `openTruck(t)` truck `t` ko line ke pehle free parcel se shuru karta hai.
-- `loadTruck(t, start, load)` truck `t` me parcels jodta hai, jisme pehle se `load` hai. Ye `start` se aage ki positions badhte kram me try karta hai. Ek parcel pehle truck ke **andar** try hota hai, aur sirf jab wo branch fail ho tab use **bahar** chhoda jaata hai. Jab truck bilkul bhar jaaye, ye `openTruck(t + 1)` bulata hai.
+- `loadTruck(t, start, load)` truck `t` me, jisme `load` hai, parcels jodta hai. `start` se positions badhte order me try karo: pehle truck **ke andar**, wo fail ho tabhi **bahar**. Theek bharte hi `openTruck(t + 1)` call karo.
 
-Har kadam par prune karo:
+Prune:
 
-- Search se pehle, agar `k` total wajan ko divide nahi karta, to jawab `NO` hai. Warna har truck ko `target = total / k` le jaana hai.
-- Agar koi parcel `target` se bhaari hai, to jawab `NO` hai.
-- Kabhi kisi parcel ko aise truck me mat daalo jo `target` paar kar jaaye.
-- Jab `k - 1` trucks bhar jaayen, to free parcels ka wajan theek `target` hota hai, isliye wahi aakhri truck hain.
-- **Barabar wajan:** agar ek kadam par koi parcel try hua aur fail hua, to us kadam par usi wajan ke baaki free parcels chhod do.
-- **Bound:** agar load plus current position se aage ke saare free parcels bhi `target` se kam hain, to kadam rok do.
-- **Fail fast:** agar kisi parcel ne truck ko bilkul bhar diya aur branch phir bhi fail hui, to kadam rok do.
+- `k` total ko divide na kare to `NO`; warna `target = total / k`.
+- `target` se bhaari parcel ho to `NO`.
+- Truck kabhi `target` se aage nahi.
+- `k - 1` trucks bhar jaayein to bache parcels aakhri truck hain.
+- **Barabar weight:** kisi step par parcel fail ho to usi weight ke baaki free parcels us step par chhodo.
+- **Bound:** load plus yahan se aage ke saare free parcels `target` se kam hon to step roko.
+- **Fail fast:** parcel ne truck theek bhar diya aur branch phir bhi fail hui to step roko.
 
-`packTrucks(w, k)` likho (Python aur C me: `pack_trucks`) jo checks aur search chalata hai, aur har parcel ka truck lautata hai, ya packing na ho to kuch nahi.
-
-Trucks ko parcels ke **input kram** me print karo: pehla number parcel 1 ka truck hai.
+`packTrucks(w, k)` likho (Python aur C me: `pack_trucks`) jo har parcel ka truck, ya kuch nahi, lautaye. Trucks parcels ke **input order** me print karo.

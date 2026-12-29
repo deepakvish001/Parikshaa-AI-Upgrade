@@ -1,4 +1,4 @@
-In the langar hall people walk along the dishes. The order changes before each meal, also by keyboard, also by helpers who listen to the page. **Make `ServingLine` in `serving-line.tsx` work.** The other files are fixed. Keep the button names and the class `dish-name`.
+**Make `ServingLine` in `serving-line.tsx` work**: a list of dishes whose order is changed by buttons and keys, and each move is announced to screen readers. The other files are fixed. Keep the button names and the class `dish-name`.
 
 | On a dish | What happens |
 |---|---|

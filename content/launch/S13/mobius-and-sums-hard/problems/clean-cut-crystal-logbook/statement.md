@@ -1,9 +1,9 @@
-A chemist has one crystal of `n` grams and a cutting machine. The machine has a setting `i`, a whole number that is at least `2`. A setting is **clean** if no square number larger than `1` divides it. So `2`, `3`, `6` and `10` are clean, but `4`, `12` and `18` are not.
+**Find how many different logs are possible, modulo `1000000007`.** You start with a crystal of `n` grams.
 
-If her crystal weighs `m` grams, she can use any clean setting `i ≤ m`. The machine cuts the crystal into `i` equal pieces of `⌊m / i⌋` grams each, and the rest turns to dust. She keeps one piece and throws away the others. Then she may cut that piece again in the same way.
+- A setting `i` is a whole number at least `2`. It is **clean** if no square number larger than `1` divides it: `2`, `3`, `6`, `10` are clean; `4`, `12`, `18` are not.
+- From a crystal of `m` grams you may use any clean `i ≤ m`. It is cut into `i` equal pieces of `⌊m / i⌋` grams; the rest is dust. You keep one piece and may cut it again.
+- You may stop at any time, even before the first cut.
 
-She can stop at any time, even before the first cut. Her **log** is the list of settings she used, in order. The empty log also counts, and two logs are different if the lists are different.
+A **log** is the list of settings used, in order. The empty log counts, and logs differ if the lists differ.
 
-**Find how many different logs are possible, modulo `1000000007`.**
-
-Write the function `countLogs(n)` (in Python and C: `count_logs`) that returns this number.
+Write `countLogs(n)` (in Python and C: `count_logs`) that returns this number.

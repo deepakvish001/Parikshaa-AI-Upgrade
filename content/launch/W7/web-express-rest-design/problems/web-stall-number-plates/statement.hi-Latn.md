@@ -1,4 +1,4 @@
-Sports meet me khaane ke har stall par ek number plate hai, jaise `T-07`, jo gate par khada volunteer chunta hai. Pehli API do baar bigdi: kharab line par dobara bheja gaya stall list me do baar aa gaya, aur ek program ne bas har link khola to list khaali ho gayi. **`server.js` dobara likho**, sirf in chaar addresses ke saath. Pehle ke stall `stalls.js` me hain (read-only). Server `process.env.PORT` par sunta hai.
+**Food stall list ka `server.js` dobara likho**, sirf in chaar addresses ke saath, taaki request do baar aaye to nuksaan na ho. Har stall ki number plate hai, jaise `T-07`. Pehle stalls `stalls.js` (read-only) me hain. Server `process.env.PORT` par sunta hai.
 
 | Request | Jawab |
 |---|---|
@@ -11,7 +11,7 @@ Sports meet me khaane ke har stall par ek number plate hai, jaise `T-07`, jo gat
 - `PUT` **poora** stall bhejta hai, `owner` aur `food` hamesha. `phone` na aaye to `null`, `tables` na aaye to `0`, pehle wahan kuch bhi raha ho.
 - Address wali plate hi maani jaati hai, body wali `plate` kabhi nahi.
 - Wahi `PUT` dobara aaye to aur kuch nahi badalta. `GET` kabhi kuch nahi badalta.
-- Jo plate nahi hai (ya ab nahi rahi), uska `GET` ya `DELETE`: `404` aur `{"error": "..."}`, words aapke apne.
+- Jo plate nahi hai (ya ab nahi rahi), uska `GET` ya `DELETE`: `404` aur `{"error": "..."}`, words tumhare apne.
 - `POST /stalls` aur `GET /stalls/:plate/remove` band: `404`.
 
 **Example.** `PUT /stalls/T-31`, body `{"owner": "Nasreen Bano", "food": "poha", "tables": 3}`: jawab `201` aur

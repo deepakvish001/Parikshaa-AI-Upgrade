@@ -1,4 +1,4 @@
-At night every student of a hostel writes their roll number in a register. Some forget that they have signed and sign again. The warden wants each roll number **once**, from the smallest to the largest.
+Return every roll number of a night register **once**, from the smallest to the largest. Students may sign more than once.
 
 **Write the function `presentList`.** `presentList(signs)` takes all the entries of the register, in the order they were written, and returns a `set<int>` with every roll number that appears in it.
 

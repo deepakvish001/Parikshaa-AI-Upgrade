@@ -1,9 +1,12 @@
-Ek bagiche me `n` jagah aur `m` one-way raaste hain. Do bachche ek hi token se khelte hain. Apni baari par bachcha token ko us jagah se shuru hone wale kisi raaste par aage badhata hai. Jiske paas koi raasta nahi hota wo haar jaata hai.
+Har starting spot ke liye batao ki token game me kaun jeet force kar sakta hai.
 
-Kuch jagahon par **ghanti** hai. Agar bachcha token ko **ghanti wali jagah par** le jaata hai, to wo ghanti bajaakar **phir se chalta hai**. Warna baari doosre bachche ki ho jaati hai. Har bachcha jeetna chahta hai; agar jeetna namumkin ho to game ko hamesha chalaaye rakhna chahta hai.
+- `n` spots aur `m` one-way paths. Do players ek token share karte hain.
+- Ek turn token ko wahan se shuru hone wale ek path par le jaata hai. Jiske paas path nahi wo haarta hai.
+- Kuch spots par **bell** hai. Player token ko **bell spot par** le jaaye to wahi **dobara chalta** hai. Warna baari doosre ki.
+- Har player jeetna chahta hai; na ho sake to game hamesha chalta rakhna.
 
-**Har jagah ke liye batao ki agar token wahan se shuru ho to pehle chalne wale bachche ka result kya hai**: `W` (jeet pakki kar sakta hai), `L` (doosra bachcha jeet pakki kar sakta hai), ya `D` (koi pakki nahi kar sakta, game hamesha chal sakta hai).
+**Har start spot ke liye pehle chalne wale ka result do**: `W` (jeet force kar sakta hai), `L` (doosra force kar sakta hai), ya `D` (koi nahi, game hamesha chal sakta hai).
 
-Shuruaati jagah par ghanti ho tab bhi koi extra baari nahi milti.
+Starting spot par bell ho tab bhi extra turn nahi milta.
 
 Function `judgeSpots(n, bell, paths)` likho (Python aur C me: `judge_spots`) jo results ki string lautaye.

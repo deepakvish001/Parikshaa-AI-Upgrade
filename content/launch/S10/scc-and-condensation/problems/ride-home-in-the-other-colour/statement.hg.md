@@ -1,9 +1,11 @@
-Ek pahadi zile me `n` gaon aur `m` **one-way** ropeways hain. Ropeway `u v` tumhe sirf gaon `u` se gaon `v` le jaata hai.
+Wo gaon gino jahan se ride karke ulte pass colour ke saath wapas aa sakte ho.
 
-Tumhare paas ek pass hai jo shuru me **red** hai. Har ride uska rang palat deti hai: red se blue, aur blue se red. Tum koi bhi ropeway jitni baar chaho le sakte ho, aur kisi bhi gaon me baar baar ja sakte ho.
+`n` gaon aur `m` **one-way** ropeways hain. Ropeway `u v` sirf `u` se `v` le jaata hai.
 
-Gaon `s` **lucky** hai agar tum `s` se red pass ke saath shuru karke, kuch rides lekar, **blue** pass ke saath wapas `s` aa sako.
+Tum **red** pass se shuru karte ho. Har ride colour palat-ti hai: red blue ho jaata hai aur blue red. Koi bhi ropeway aur gaon jitni baar chaaho.
 
-**Lucky gaon gino.**
+Gaon `s` **lucky** hai agar `s` se red pass ke saath shuru karke, kuch rides ke baad, **blue** pass ke saath `s` par wapas aa sako.
 
-Function `oddHomes(n, edges)` likho (Python aur C me: `odd_homes`) jo ye ginti lautaye.
+**Lucky gaon ki ginti lautao.**
+
+Function `oddHomes(n, edges)` likho (Python aur C me: `odd_homes`).

@@ -1,4 +1,4 @@
-Toofan me oonche pass ki chowki apni report wireless se bhejti hai, ek baar me thode se bytes. Line kab band ho jaaye koi nahi jaanta, isliye control room har letter ko aate hi padhna chahta hai. **`stage.js` me async generator `toText(pieces)` likho.** `main.js` use wireless aur screen ke beech pipeline me lagata hai.
+**`stage.js` me async generator `toText(pieces)` likho.** Ye thode-thode bytes me aati report ko decode karta hai, taaki har letter aate hi padha ja sake. `main.js` use wireless aur screen ke beech pipeline me lagata hai.
 
 `pieces` ek ke baad ek Buffers deta hai, kahin se bhi kate hue. Sab milkar ek UTF-8 text hain.
 

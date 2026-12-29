@@ -1,6 +1,4 @@
-The new site of Nadipur Today opens on 12 January. Until then a few testers may see it. Everyone else gets one page that says "coming soon".
-
-**Write `proxy.ts`.** Every other file is ready and stays as it is.
+**Write `proxy.ts` so that only testers can see the site before it opens on 12 January.** Every other file is ready and stays as it is.
 
 - A tester has the cookie `preview` with the value `yes`. Any other value does not count.
 - With this cookie every address works as usual.

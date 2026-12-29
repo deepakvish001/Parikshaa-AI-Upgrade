@@ -1,7 +1,9 @@
-Ek printing press ki shelf par kaagaz ke `n` offcuts (bache tukde) hain. Offcut `i` ki width `w[i]` aur height `h[i]` hai.
+Shelf khaali hone tak ke random picks ki expected ginti nikaalo.
 
-Jab tak shelf khaali na ho, printer ye karta hai: bache hue offcuts me se ek barabar chance se uthaata hai aur usse chhote cards banata hai. Phir wo uthaya hua offcut **aur har bacha offcut jo usse na zyada chauda hai na zyada lamba** phenk deta hai. Offcuts ko ghuma nahi sakte. Same size ke do offcuts ek doosre ko hata dete hain.
+`n` paper offcuts hain, offcut `i` `w[i]` chauda aur `h[i]` ooncha hai.
 
-**Picks ki expected ginti nikaalo**, modulo `998244353`. Fraction `P/Q` ko `P · Q⁻¹ mod 998244353` ki tarah print karte hain.
+Har baar bache offcuts me se ek chuna jaata hai, sab barabar chance se. Chuna hua phenk diya jaata hai, **saath me har wo bacha offcut jo usse chauda nahi aur ooncha nahi**. Offcuts ghumaaye nahi ja sakte. Same size ke do offcuts ek doosre ko hata dete hain.
+
+**Expected picks modulo `998244353` lautao.** Fraction `P/Q` ko `P · Q⁻¹ mod 998244353` print karo.
 
 Function `expectedPicks(n, w, h)` likho (Python aur C me: `expected_picks`).

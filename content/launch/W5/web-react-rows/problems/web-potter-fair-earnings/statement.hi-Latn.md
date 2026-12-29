@@ -1,4 +1,4 @@
-Ramzan teen din ke mele me mitti ke bartan bechta hai. Har shaam use ek table chahiye: kya bika, aur kitna paisa aaya. **`fair-earnings.jsx` me component `FairEarnings` likho.** Baaki files fixed hain. Table ke upar ke buttons din chunte hain, aur tumhare component ko us din ka naam `day` me aur uski list `sales` me milti hai.
+**`fair-earnings.jsx` me component `FairEarnings` likho**: mele me kumhar ke ek din ki table, kya bika aur kitna paisa aaya. Baaki files fixed hain. Table ke upar ke buttons din chunte hain, aur tumhare component ko us din ka naam `day` me aur uski list `sales` me milti hai.
 
 - `caption` me din ka naam hai. Head me Item, Price, Sold, Earned hain, jaise abhi hain.
 - Body (`tbody`) me **har sale ki ek row** hai, list ke order me. Item row ki heading hai, `<th scope="row">`. Phir teen cells: `₹5`, `120` aur `₹600`. Earned matlab price guna sold. Jis item ke 0 bike, uski row bhi rehti hai aur `₹0` dikhati hai.

@@ -1,11 +1,9 @@
-Ek terminal ek tree hai: `n` desks aur gates, numbers `1` se `n`, jo `n - 1` corridors se jude hain, aur kisi bhi do ke beech theek ek raasta hai. Inme se `k` jagahon par aise passengers wait kar rahe hain jinhe boarding me madad chahiye.
+Desk ki har position ke liye batao ki attendant ko saare wait karte passengers tak jaane me kam se kam kitne steps lagte hain.
 
-Ek attendant help desk se shuru karta hai aur use **har** us jagah jaana hai jahan koi passenger wait kar raha hai. Wo kahin bhi ruk sakta hai aur wapas aana zaroori nahi. Ek corridor paar karna ek step hai.
+- Terminal ek tree hai: `n` jagah, `n - 1` corridors. `k` jagahon par passengers wait kar rahe hain.
+- Attendant desk se shuru karta hai aur **har** wait wali jagah jaata hai. Kahin bhi ruk sakta hai. Ek corridor ek step.
+- **Zyada se zyada ek baar** lift: zero steps me, jahan hai wahan se **kisi bhi pehle dekhi jagah** (desk bhi).
 
-Apne round me **zyada se zyada ek baar** wo staff lift le sakta hai. Lift use zero steps me, jahan wo hai wahan se, **kisi bhi aisi jagah** le jaati hai jahan wo pehle ja chuka hai, desk bhi.
-
-Manager ne abhi tay nahi kiya ki help desk kahan hogi.
-
-**`1` se `n` tak har jagah `s` ke liye batao ki desk `s` par ho to attendant ko kam se kam kitne steps chalne padenge.**
+**`1` se `n` tak har jagah `s` ke liye, desk `s` par ho to kam se kam steps batao.**
 
 Function `leastWalk(n, edges, waiting)` likho (Python aur C me: `least_walk`) jo `n` jawab lautaye.

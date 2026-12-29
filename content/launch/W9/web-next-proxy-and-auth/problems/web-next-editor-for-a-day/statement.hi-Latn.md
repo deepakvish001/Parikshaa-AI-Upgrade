@@ -1,16 +1,14 @@
-Nadipur Today me reporters likhte hain aur editors publish karte hain. Meera reporter hai, par aaj ke liye editor. Shaam ko office ye role wapas le leta hai, aur wo tab bhi signed in hai.
+**Sirf editors publish kar sakein, desk par aur API me.** Abhi `/desk` par har koi publish kar sakta hai, aur API call karne wala bhi. `lib/publishing.ts` se shuru karo; action, desk, uski list aur API ka route bhi khule hain.
 
-Abhi `/desk` par har koi publish kar sakta hai, aur API ko call karne wala bhi. **Sirf editors publish kar sakein, desk par bhi aur API me bhi.** `lib/publishing.ts` se shuru karo; action, desk, uski list aur API ka route bhi khule hain.
+Wahi role ginta hai jo person ka **publish karne ke pal** hai, jise `lib/users.ts` ka `findUser` jaanta hai. Naya role turant lagu hota hai, dono taraf, dobara sign in kiye bina.
 
-Wahi role ginta hai jo **publish karne ke pal** us person ka hai. `lib/users.ts` ka `findUser` use jaanta hai. Naya role turant lagu hota hai, dono taraf, dobara sign in kiye bina.
-
-**Desk.** Reporters ko waiting stories bina kisi **Publish** button ke dikhti hain. Jab koi purane page par **Publish** dabata hai aur ab editor nahi hai:
+**Desk.** Reporters ko waiting stories bina **Publish** button ke dikhti hain. Jab koi purane page par **Publish** dabaye aur ab editor na ho:
 
 - kuch publish nahi hota,
 - `role="alert"` wale element me `Only editors may publish` aata hai,
 - **Publish** buttons page load ke bina hat jaate hain, aur message rehta hai.
 
-**`POST /api/stories/[id]/publish`**, isi order me check hota hai:
+**`POST /api/stories/[id]/publish`**, isi order me check:
 
 | Case | Status | Jawab |
 |---|---|---|

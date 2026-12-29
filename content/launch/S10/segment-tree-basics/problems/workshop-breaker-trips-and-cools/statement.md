@@ -1,8 +1,8 @@
-A workshop has `n` machines, switched on one after another. Its breaker keeps a **heat** level, a whole number from `0` to `c - 1`.
+Under updates, find how often the breaker trips when machines `l` to `r` are switched on, starting at heat `h`.
 
-When machine `i` is switched on, `w[i]` is added to the heat. **If the heat becomes `c` or more, the breaker trips. After a trip the heat is exactly `0`**; the extra part is lost. The man at the workshop resets it at once and goes on with the next machine.
+The breaker's **heat** is a whole number from `0` to `c - 1`. Switching on machine `i` of `n` adds `w[i]`. **If the heat becomes `c` or more, the breaker trips. After a trip the heat is exactly `0`**; the extra is lost. It is reset at once and the next machine follows.
 
-You get `q` events, in order:
+There are `q` events, in order:
 
 - `1 i x`: now `w[i] = x`.
 - `2 l r h`: the heat is `h`, and machines `l, l+1, ..., r` are switched on in this order. **Print how many times the breaker trips and the heat at the end.**

@@ -1,11 +1,11 @@
-Ek parcel company har parcel ko `d` whole numbers se batati hai (jagah, wazan, size waghera) aur har depot ko bhi unhi `d` numbers se. Parcel us depot ko jaata hai jiska **squared distance** sabse kam ho:
+Har parcel ko sabse chhoti squared doori wale depot se jodo, memory khatam kiye bina.
+
+**`nearest_depot(parcels, depots)` likho.** `parcels` `int64` `(n, d)`, `depots` `int64` `(m, d)`:
 
 $$D_{ij} = \sum_{k=1}^{d} (P_{ik} - Q_{jk})^2$$
 
-Yahan $P_{ik}$ parcel $i$ ka number $k$ hai aur $Q_{jk}$ depot $j$ ka number $k$.
+$P_{ik}$ parcel $i$ ka number $k$ hai, $Q_{jk}$ depot $j$ ka.
 
-**`nearest_depot(parcels, depots)` likho.** `parcels` `(n, d)` shape ka `int64` array hai aur `depots` `(m, d)` shape ka `int64` array. Length `n` ke do arrays return karo: har parcel ka depot number, `0` se gina hua, aur us tak ka squared distance. Agar kai depot barabar paas hon, to **sabse chhota number** lo. Inputs ko mat badalna.
+**Length `n` ke do arrays return karo:** har parcel ka depot number (`0` se) aur usse squared doori. Tie: **sabse chhota number**. Inputs ko mat badalna.
 
-Ek din mein 20000 parcels, 600 depots aur `d = 8` ho sakte hain. Tab `(n, m, d)` shape ke ek array ko lagbhag 768 MB chahiye, jo judge ke 512 MB se zyada hai, aur saare pairs par plain Python loop bahut dheema hai.
-
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+Ek din mein 20000 parcels, 600 depots aur `d = 8` ho sakte hain. Ek `(n, m, d)` array ko lagbhag 768 MB chahiye, judge ke 512 MB se zyada, aur saare pairs par seedha Python loop bahut slow hai.

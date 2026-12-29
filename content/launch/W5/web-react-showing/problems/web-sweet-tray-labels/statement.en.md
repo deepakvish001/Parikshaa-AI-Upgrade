@@ -1,4 +1,4 @@
-In the glass counter of Madhur Sweets every tray has a label. Today each label says `Sugar-free` and `Contains nuts`, even the one on the jalebi, and nobody believes the labels any more. **Change the component `TrayLabel` in `tray-label.jsx` so that a mark stands on a label only when it is true.** The counter, `sweet-counter.jsx`, is given, with its two buttons.
+**Change the component `TrayLabel` in `tray-label.jsx` so that a mark stands on a sweet tray label only when it is true.** Today every label says `Sugar-free` and `Contains nuts`. The counter, `sweet-counter.jsx`, is given, with its two buttons.
 
 A label gets four props: `name`, `price`, and `sugarFree` and `nuts`, which are `true` or `false`. Name and price are ready. The marks are these:
 

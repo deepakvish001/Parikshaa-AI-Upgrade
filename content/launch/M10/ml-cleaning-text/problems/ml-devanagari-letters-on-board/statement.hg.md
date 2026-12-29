@@ -1,13 +1,13 @@
-Ek painter gaon ke naam Devanagari mein board par likhta hai. Uske board ke ek cell mein ek **dikhne wala letter** aata hai. Computer naam ko code points ki list mein rakhta hai, aur ek dikhne wale letter ko kai code points lag sakte hain: ek consonant, ek vowel sign, upar ek bindu.
+Devanagari naam ko dikhne wale letters mein baanto aur `w` cells wale board par fit karo.
 
-Ye rules naam ko baayein se daayein dikhne wale letters mein baantte hain. Pehla code point hamesha naya letter shuru karta hai. Baad ka code point **apne se pehle wale letter ke saath rehta hai** jab inmein se koi baat sach ho:
+Naam code points ki list hai; ek dikhne wale letter ko kai chahiye ho sakte hain. Left se right kaat-te hue pehla code point letter shuru karta hai. Baad wala **pichhle letter ke saath** rehta hai agar:
 
-1. Wo mark hai: uski Unicode category `Mn` ya `Mc` hai. Vowel signs, nukta, anusvara aur halant `094D` sab marks hain.
-2. Wo `200C` hai, ek joiner sign jiska apna koi shape nahi.
-3. Wo consonant hai (`0915` se `0939` ya `0958` se `095F`) aur **theek usse pehle** wala code point halant `094D` hai.
+1. Wo mark ho (Unicode category `Mn` ya `Mc`): vowel signs, nukta, anusvara aur halant `094D` sab marks hain.
+2. Wo `200C` ho, joiner jiska apna koi shape nahi.
+3. Wo consonant ho (`0915` se `0939` ya `0958` se `095F`) aur **theek pehle** wala code point halant `094D` ho.
 
 Baaki har code point naya letter shuru karta hai.
 
-**`fit_on_board(name, w)` likho.** `name` ek string hai aur `w` cells ki ginti. Do cheezein return karo: poore naam mein dikhne wale letters ki ginti, aur paint karne wala text. Agar naam mein zyada se zyada `w` letters hain to poora naam paint karo. Nahi to pehle `w - 1` letters, aur aakhri cell mein full stop `.`.
+**`fit_on_board(name, w)` likho.** `name` string hai, `w` cells ki ginti. Poore naam ke dikhne wale letters ki ginti, aur paint karne wala text return karo: `w` letters tak ho to poora naam, warna pehle `w - 1` letters phir full stop `.`.
 
-Python mein `unicodedata.category(ch)` character ki category deta hai. Function ke aas paas ka program code points ko string banata hai aur wapas bhi.
+Python mein `unicodedata.category(ch)` category deta hai. Program code points ko string aur wapas banata hai.

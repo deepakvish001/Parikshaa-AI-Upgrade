@@ -1,13 +1,13 @@
-Ek phone app shor wale station par sune hue announcements likhta hai. Hamare paas kai announcements ka sahi sentence (**reference**) aur phone ka likha sentence (**heard**) hai, aur hamein poore set ke liye ek number chahiye.
+Sahi sentences (**reference**) aur phone ke likhe sentences (**heard**) se poore announcements set ke liye ek word error rate aur ek character error rate nikaalo.
 
-Do lists ke beech ki **edit distance** un steps ki sabse kam ginti hai jinse ek list doosri ban jaaye. Ek step mein ek item jodte hain, ek item hataate hain, ya ek item ko doosre mein badalte hain; har step ki cost 1 hai. Maan lo $W_i$ reference $i$ ke **words** aur heard sentence $i$ ke words ki edit distance hai, aur $N_i$ reference $i$ ke words ki ginti. Poore set ka word error rate hai
+Do lists ka **edit distance** sabse kam steps hai jo ek ko doosri me badal de. Ek step ek item jodta, hatata, ya ek item ko doosre me badalta hai; har ek ka cost 1. $W_i$ reference $i$ aur heard sentence $i$ ke **shabdon** ka edit distance ho, aur $N_i$ reference $i$ ke shabdon ki ginti, to
 
 $$\text{WER} = \frac{\sum_i W_i}{\sum_i N_i}$$
 
-Yaani pehle saari galtiyan jodi jaati hain aur ek hi baar saare reference words se divide hoti hain. Ye alag alag sentences ke rates ka mean **nahi** hai.
+Yaani pehle saari galtiyan jodi jaati hain aur ek baar saare reference shabdon se bhaag. Ye single sentences ke rates ka mean **nahi** hai.
 
-Character error rate, **CER**, bilkul wahi cheez hai, bas words ki jagah har sentence ke **characters** hain. Do words ke beech ka ek space bhi ek character hai.
+Character error rate, **CER**, wahi hai, bas har sentence ke shabdon ki jagah uske **characters**. Do shabdon ke beech ka ek space bhi character hai.
 
-Sentence khaali ho sakta hai: usmein 0 words aur 0 characters hain. Agar neeche ki kul lambai 0 ho, to galti na hone par rate `0.0` hai aur koi bhi galti hone par `1.0`.
+Sentence khaali ho sakta hai: usme 0 shabd aur 0 characters hain. Neeche wali kul length 0 ho, to rate `0.0` hai jab koi galti nahi aur `1.0` jab koi ho.
 
-**`error_rates(refs, heard)` likho.** Dono barabar lambai ki strings ki lists hain; words ek ek space se jude hain aur khaali sentence `""` hai. WER aur CER return karo.
+**`error_rates(refs, heard)` likho.** Dono same length ki strings ki lists hain; shabd single spaces se jude hain aur khaali sentence `""` hai. WER aur CER return karo.

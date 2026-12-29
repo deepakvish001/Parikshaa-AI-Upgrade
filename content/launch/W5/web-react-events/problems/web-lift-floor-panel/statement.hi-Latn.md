@@ -1,4 +1,4 @@
-Nayi lift me ek panel hai jisme har floor ki ek row hai: wahan kya hai, aur ek button. Buttons bane hue hain, par lift hilti nahi. **`floor-panel.jsx` me `FloorPanel` ke buttons ko chalao.** Baaki files fixed hain.
+**`floor-panel.jsx` me `FloorPanel` ke buttons ko chalao.** Lift ke panel me har floor ki ek row hai, wahan kya hai aur ek button, par lift hilti nahi. Baaki files fixed hain.
 
 `FloorPanel` ko do props milte hain:
 

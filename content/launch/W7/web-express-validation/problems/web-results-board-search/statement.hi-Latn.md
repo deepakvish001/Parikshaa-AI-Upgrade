@@ -1,4 +1,4 @@
-Meet ke results board me search hai, aur log uske address me kuch bhi likh dete hain. `?minAge=12abc` par khaali board aata hai, `?minAge=` par sab log dikhte hain, aur galti koi nahi batata. **`server.js` me `GET /results` theek karo.** Results `results.js` (read-only) me hain.
+**`server.js` me results board ka search `GET /results` theek karo** taaki address ki galat value mana ho. Abhi `?minAge=12abc` khaali board deta hai aur `?minAge=` sabko. Results `results.js` (read-only) me hain.
 
 | Parameter | Kaunse results rahenge | Value |
 |---|---|---|
@@ -11,7 +11,7 @@ Meet ke results board me search hai, aur log uske address me kuch bhi likh dete 
 - **Jawab:** `200` aur un results ki list jo fit hote hain, `results.js` wale kram me. Kuch fit na ho to `[]`.
 - `0` bhi baaki values jaisi ek value hai: `?maxPoints=0` unhe deta hai jinke 0 points hain.
 
-**`400` aur `{"error": "..."}`**, words aapke apne, jab koi parameter
+**`400` aur `{"error": "..."}`**, words tumhare apne, jab koi parameter
 
 - hai par khaali hai, jaise `?minAge=` ya `?from=`;
 - aisa number nahi hai: `12abc`, `1e1`, `-3`, `4.5`;
@@ -24,4 +24,4 @@ Example: `GET /results?minAge=15&to=2026-11-13` par `200` aur ye milta hai
 [{"athlete": "Arjun Rawat", "event": "800 m", "age": 16, "points": 0, "date": "2026-11-13"}]
 ```
 
-Server `process.env.PORT` par sunta hai. Aap `zod` use kar sakte hain.
+Server `process.env.PORT` par sunta hai. Tum `zod` use kar sakte ho.

@@ -1,7 +1,9 @@
-Jaspal drives a truck from city `1` to city `n`. His tank holds `cap` litres, and he **starts with an empty tank**. There are `m` two-way roads, and driving a road uses `len` litres. He can take a road only if he has at least `len` litres.
+**Find the least money needed to drive from city `1` to city `n`.** If it cannot be reached, the answer is `-1`.
 
-Every city has a pump, with a price per litre in that city. By a strange new rule, a pump does **only one thing: it fills the tank completely**. So with `f` litres left he pays `price × (cap − f)` and leaves with `cap` litres. He may also buy nothing. He may visit a city any number of times.
+- The tank holds `cap` litres and is **empty at the start**.
+- There are `m` two-way roads. A road uses `len` litres, and can be taken only with at least `len` litres.
+- Every city has a pump with its own price per litre. A pump does **only one thing: it fills the tank completely**. With `f` litres left you pay `price × (cap − f)` and leave with `cap` litres.
+- You may also buy nothing, and may visit a city any number of times.
+- Fuel left over at the end is wasted.
 
-**Find the least money needed to reach city `n`.** Fuel left over at the end is wasted. If he cannot reach it, the answer is `-1`.
-
-Write the function `fullTankTrip(n, cap, price, roads)` (in Python and C: `full_tank_trip`). `price[i]` is the price in city `i`, and each road is `(u, v, len)`.
+Write `fullTankTrip(n, cap, price, roads)` (in Python and C: `full_tank_trip`). `price[i]` is the price in city `i`, and each road is `(u, v, len)`.

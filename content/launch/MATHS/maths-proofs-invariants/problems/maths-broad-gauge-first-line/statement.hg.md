@@ -1,7 +1,9 @@
-Ek chhote railway zone me `n` stations hain. Stations ke **har pair** ke beech apna ek seedha track hai. Har track ya to broad gauge (`B`) hai ya metre gauge (`M`).
+**Stations ka aisa order do jo har station par theek ek baar jaaye, pehle kuch `B` tracks aur phir kuch `M` tracks se.**
 
-Ek inspector har station par theek ek baar jaana chahta hai, har station se seedha agle station par. Uski trolley me broad wheels lage hain. Unhe **zyada se zyada ek baar** metre wheels se badla ja sakta hai, aur wapas kabhi nahi. Yaani uske tracks me pehle kuch `B` tracks honge, phir kuch `M` tracks. Koi bhi hissa khaali ho sakta hai.
+- `n` stations hain, aur **har pair** ke beech apna seedha track hai, broad gauge (`B`) ya metre gauge (`M`).
+- Har station se seedha agle par jaate ho.
+- Koi bhi hissa khaali ho sakta hai; gauge **zyada se zyada ek baar** badalta hai, aur wapas nahi.
 
-**Stations ka aisa order do jise wo follow kar sake.** Aisa order hamesha hota hai. Koi bhi sahi order chalega.
+Aisa order hamesha hota hai, aur koi bhi sahi order chalega.
 
 Function `tourOrder(n, rows)` likho (Python aur C me: `tour_order`) jo stations order me lautaye.

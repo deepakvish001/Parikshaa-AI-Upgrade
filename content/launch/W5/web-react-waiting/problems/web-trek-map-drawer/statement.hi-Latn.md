@@ -1,4 +1,4 @@
-Zyada log trek ke sirf din padhte hain, phir bhi bade map ka code page ke saath sabko milta hai. **`trek-page.tsx` badlo** taaki map tabhi aaye jab koi use chahe. Baaki files fixed hain. Label `My notes`, class `drawer` aur button ke texts waise hi rakho.
+**`trek-page.tsx` badlo** taaki bade map ka code zaroorat par hi aaye. Baaki files fixed. Label `My notes`, class `drawer`, button texts rakho.
 
 `map-file.ts` ka `fetchMap()` file `trail-map.tsx` ko promise ki tarah laata hai; map uska default export hai. Us file ko kisi aur tareeke se import mat karo.
 

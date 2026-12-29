@@ -1,6 +1,4 @@
-Ek radio station har ghante apne signal ki strength note karta hai aur readings telegram se head office bhejta hai. Strength ek niyam par chalti hai: ghante `x` par wo `f(x)` hai, jahan `f` degree **zyada se zyada `d`** ka polynomial hai. Saari values `p = 998244353` se bhaag dene ke baad ke remainders hain.
-
-Telegram me ghanton `1, 2, ..., d + 3` ki `d + 3` readings hain. Raaste me **zyada se zyada ek** reading badal kar koi doosra number ban sakti hai. Polynomial kisi ko nahi pata.
+Ghante `x` par signal ki strength `f(x)` hai, jahan `f` degree **zyada se zyada `d`** ka anjaan polynomial hai. Saari values `p = 998244353` se bhaag dene ke baad ke remainders hain. Ghanton `1, 2, ..., d + 3` ki `d + 3` readings milti hain, aur unme se **zyada se zyada ek** badal kar koi doosra number ban sakti hai.
 
 **Pata karo ki koi reading badli hai ya nahi. Agar haan, to uska ghanta aur asli value batao.**
 

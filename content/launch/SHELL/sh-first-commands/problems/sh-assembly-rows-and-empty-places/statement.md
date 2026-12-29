@@ -1,6 +1,6 @@
-In the morning assembly, `s` students of a school stand in rows of `k`. Rows are filled one by one, so only the last row can be short.
+**Write the body of the function `rows`** that splits `s` students into rows of `k`.
 
-**Write the body of the function `rows`.** It gets `s` and `k`. Print three numbers on one line, with one space between them:
+Rows are filled one by one, so only the last row can be short. Print three numbers on one line, with one space between them:
 
 - the number of **full** rows;
 - the number of students in the short row (`0` if there is none);

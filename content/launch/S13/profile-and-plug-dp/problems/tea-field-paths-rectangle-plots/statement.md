@@ -1,10 +1,10 @@
-A tea field is a grid of `n` rows and `m` columns of beds. Between any two beds that share a side, Meera may build one **piece** of walking path. Each piece has a value: tourists pay for some views, and other pieces cost more than they earn, so a value can be negative.
+**Find the largest total value of path pieces that cut a field into rectangles.** The field has `n` rows and `m` columns of beds. Between two beds sharing a side you may build one **piece** of path, with a value that may be negative.
 
-The built pieces cut the field into **plots**: two beds are in the same plot when you can go from one to the other, side by side, without crossing a built piece. The edge of the field always closes the plots from outside. The plan must follow two rules.
+Built pieces cut the field into **plots**: beds you can reach side by side without crossing a piece. The field edge always closes them.
 
 - Every plot is a full rectangle of beds.
-- Every built piece has two different plots on its two sides, so no path stops in the middle of a plot.
+- Every built piece has two different plots on its two sides.
 
-**Find the largest total value of the built pieces.** Building nothing is allowed: then the whole field is one plot and the total is `0`.
+Building nothing is allowed: one plot, total `0`.
 
-Write the function `bestPaths(n, m, side, below)` (in Python and C: `best_paths`) that returns this total. `side[i][j]` is the value of the piece between beds `j` and `j + 1` of row `i`, and `below[i][j]` is the value of the piece between bed `j` of row `i` and bed `j` of row `i + 1` (all from `0`).
+Write `bestPaths(n, m, side, below)` (in Python and C: `best_paths`) that returns this total. `side[i][j]` is the value of the piece between beds `j` and `j + 1` of row `i`, `below[i][j]` between bed `j` of row `i` and of row `i + 1` (all from `0`).

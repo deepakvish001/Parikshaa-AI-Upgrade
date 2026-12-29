@@ -1,7 +1,5 @@
-A chat app keeps one long message `text`, all lowercase letters. Ravi searches for a `word`, but he may have typed one letter wrong.
+**Count the positions of `text` where `word` matches with at most one wrong letter, and give the first such position.** Both are lowercase letters.
 
-A position of `text` **fits** if the piece that starts there, as long as `word`, differs from `word` in **at most one** place. The piece must lie fully inside `text`. No letters are added or removed.
-
-**Count the positions that fit, and give the first of them.**
+A position **fits** if the piece of `text` that starts there, as long as `word`, differs from `word` in **at most one** place. The piece must lie fully inside `text`. No letters are added or removed.
 
 Write the function `nearMatches(text, word)` (in Python and C: `near_matches`) that returns the count and the first position. Positions start at 1.

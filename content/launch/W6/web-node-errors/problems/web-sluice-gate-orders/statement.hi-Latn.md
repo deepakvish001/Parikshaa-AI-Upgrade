@@ -1,6 +1,4 @@
-Har subah dam ke gatehouse ko orders milte hain: ye gate itne centimetre kholo. Kuch ko mana karna aam baat hai. Program ya uske data ki galti aam baat nahi hai, aur use koi inkaar na samajh le.
-
-`gatehouse.js` diya hua hai. **Do files likho.**
+**Do files likho, `gate-error.js` aur `orders.js`**, jo dam ke gates kholne ke orders chalati hain. Kuch orders mana karna aam baat hai; program ya data ki galti nahi, aur use inkaar na samjha jaaye. `gatehouse.js` diya hua hai.
 
 **`gate-error.js`** class `GateError` export karta hai, jo `new GateError(code, message)` se banti hai. Wo ek `Error` hai, aur uska `name` `GateError` hai.
 

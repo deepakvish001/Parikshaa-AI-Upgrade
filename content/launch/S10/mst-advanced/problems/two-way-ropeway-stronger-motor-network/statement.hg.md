@@ -1,7 +1,9 @@
-Ek pahadi rajya `n` ropeway stations jodega. Station `i` ka ek **start load** `a[i]` aur ek **stop load** `b[i]` hai.
+Har station se har station tak pahunchane wale ropeways ka sabse kam total kharch nikaalo.
 
-Ropeway **kisi bhi** do alag stations `i` aur `j` ke beech ban sakta hai. `i` se `j` ki trip ko `a[i] + b[j]` units power chahiye, aur `j` se `i` ki trip ko `a[j] + b[i]` units. Ek hi motor dono direction chalata hai, to ropeway ka kharcha in dono me se **bada** number hai.
+`n` stations hain. Station `i` ka **start load** `a[i]` aur **stop load** `b[i]` hai.
 
-**Ropeways ka sabse kam total kharcha batao jisse har station se har doosre station tak pahunch sakein,** chahe raaste me ropeway badalna pade.
+**Kinhi bhi** do alag stations `i` aur `j` ke beech ropeway ban sakta hai. `i` se `j` trip ko `a[i] + b[j]` units power chahiye, aur `j` se `i` ko `a[j] + b[i]`. Ropeway ka kharch in dono me se **bada** number hai.
 
-Function `ropewayCost(n, a, b)` likho (Python aur C me: `ropeway_cost`) jo ye kharcha lautaye. `a[0]` aur `b[0]` pehle station ke hain.
+**Har station se har doosre tak pahunch sake (raaste me ropeway badal kar bhi), uska sabse kam total kharch lautao.**
+
+Function `ropewayCost(n, a, b)` likho (Python aur C me: `ropeway_cost`). `a[0]` aur `b[0]` pehle station ke hain.

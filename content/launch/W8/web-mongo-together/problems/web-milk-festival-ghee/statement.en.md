@@ -1,4 +1,4 @@
-Before Diwali the cooperative sells ghee to its members at a special price. Such a sale is a *drive*, with a fixed number of tins. A member gets one claim in a drive, for 1 to 3 tins.
+**Rewrite `claim(id, member, tins)` and `showDrive(id)` in `drives.js`**, so ghee tins are never over-sold, even if the power goes. A sale is a *drive*; a member gets one claim in it, for 1 to 3 tins.
 
 At the start the database holds one collection, `drives`, with one document for each drive and nothing more:
 
@@ -6,7 +6,7 @@ At the start the database holds one collection, `drives`, with one document for 
 { "_id": "diwali", "tins": 10 }
 ```
 
-`tins` is the total. **Rewrite `drives.js`: `claim(id, member, tins)` and `showDrive(id)`.** How you store claims is up to you: new fields, new collections. Only the answers count. `server.js` (which also answers `400` to wrong input) and `db.js` are read-only.
+`tins` is the total. How you store claims is up to you: new fields, new collections. Only the answers count. `server.js` (which also answers `400` to wrong input) and `db.js` are read-only.
 
 **`POST /drives/diwali/claims`** with `{ "member": 14, "tins": 3 }`. The first row that fits counts:
 

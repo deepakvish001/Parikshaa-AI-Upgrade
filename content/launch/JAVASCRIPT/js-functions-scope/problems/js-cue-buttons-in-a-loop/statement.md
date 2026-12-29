@@ -1,6 +1,4 @@
-The sound engineer has a cue board. It is built from a list of rows: a row is a crew member's name, or `-` for an empty slot that gets no button.
-
-**Write the function `makeButtons(rows)`.** It returns an array with one function per name, in the order of the list. Calling a button (with no arguments) is one press, and it returns the string `num name own total`:
+**Write the function `makeButtons(rows)`.** A row is a crew member's name, or `-` for an empty slot that gets no button. It returns an array with one function per name, in the order of the list. Calling a button (with no arguments) is one press, and it returns the string `num name own total`:
 
 - `num`: the button's number on this board, counting from 1, empty slots not counted;
 - `name`: the name on its row;

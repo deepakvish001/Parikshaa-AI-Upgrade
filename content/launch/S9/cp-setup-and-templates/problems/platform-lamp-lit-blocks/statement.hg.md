@@ -1,4 +1,4 @@
-Ek bahut lambe platform par `n` lamps ek line me hain, number `1` se `n`. Raat ke shuru me saare lamp band hain. Lamp wala ek ek karke switch dabata hai. Lamp `x` ka switch dabane se wo band ho to chalu, aur chalu ho to band ho jaata hai.
+`n` lamps ek line me hain, number `1` se `n`, aur shuru me sab band. Ek ek karke switch dabaye jaate hain. Lamp `x` ka switch dabane se wo band ho to chalu, aur chalu ho to band ho jaata hai.
 
 **Lit patch** matlab padosi lamps ki sabse lambi line jisme saare chalu hain.
 

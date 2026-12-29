@@ -1,4 +1,4 @@
-The archive holds papers in several languages, all printed in Roman letters, and the cleaning team wants each language in its own pile. A few lines are already labelled. **Label the rest.**
+Label each line with its language, using the labelled lines. All languages are written in Roman letters.
 
 This is a *reach the bar* problem. Your labels are compared with the judge's answer key, which comes from the model below; it is right on most lines, though not on all. You pass when **at least 85 percent** of all your labels in the test file agree with it.
 

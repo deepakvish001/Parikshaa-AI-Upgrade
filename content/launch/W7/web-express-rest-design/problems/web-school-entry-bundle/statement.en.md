@@ -1,4 +1,4 @@
-Schools send all their entries for the meet in one bundle. Today the first wrong entry stops the work half way: some are saved, some are not, and nobody knows which. **Finish `POST /entries/bundle` in `server.js`.** `register.js` and `meet.json` cannot be changed. The server listens on `process.env.PORT`.
+**Finish `POST /entries/bundle` in `server.js`**, where a school sends all its sports entries in one request. Today the first wrong entry stops the work half way. `register.js` and `meet.json` cannot be changed. The server listens on `process.env.PORT`.
 
 The body is `{"entries": [...]}` with 1 to 50 entries. Anything else: `400` and `{"error": "..."}`. Else `207` and `results`, one for each entry, in the same order:
 

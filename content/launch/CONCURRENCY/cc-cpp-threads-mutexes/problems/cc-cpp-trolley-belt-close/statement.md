@@ -1,6 +1,7 @@
-A parcel belt at a railway parcel office has room for only `cap` parcels. Loaders put parcels on it and porters take them off, all in their own threads. In the evening the belt is **closed**.
+**Write the class `ParcelBelt`**, a queue shared by loader and porter threads. It has room for only `cap` parcels, and in the evening it is **closed**.
 
-**Write the class `ParcelBelt`.**
+It has:
+
 - `ParcelBelt(int cap)` makes an empty belt.
 - `bool push(int x)` waits while the belt is full, then adds `x` at the end and returns `true`. If the belt is closed, also while it is waiting, it adds nothing and returns `false`.
 - `bool pop(int& x)` waits while the belt is empty and open, then removes the oldest parcel into `x` and returns `true`. It returns `false` only when the belt is **closed and empty**.

@@ -1,4 +1,4 @@
-The district office asks for the whole members' register, and the register grows every year. Today `sendMembers` first collects all the rows and only then answers. **Rewrite `sendMembers(res)` in `members.js`** so that the rows go out while they are being read.
+**Rewrite `sendMembers(res)` in `members.js`** so that the rows of the members' register go out while they are being read. Today it first collects all the rows and only then answers, and the register grows every year.
 
 The read-only `server.js` listens on `process.env.PORT` and calls your function for `GET /members`.
 

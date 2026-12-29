@@ -1,7 +1,7 @@
-Gaon ka seed bank apne packets ek tree jaise register me likhta hai, har entry me ek weight, aur saare weight alag hain. Har entry ke neeche **left** taraf sirf halke packets aur **right** taraf sirf bhaari packets hain.
+**Search tree me `k`-va sabse chhota weight batao.**
 
-Bank sabse halke packets pehle baantta hai. Ek kisaan line me `k`-ve number par hai aur usse pehle wala har kisaan ek packet leta hai.
+- Tree ki har entry ek beej packet hai jiska ek weight hai. Saare weight alag hain.
+- Har entry ke neeche **left** taraf sirf halke aur **right** taraf sirf bhaari packets hain.
+- Sabse halke packets pehle baante jaate hain, to line me `k`-ve kisaan ko yahi packet milta hai.
 
-**Us kisaan ko milne wale packet ka weight batao: `k`-va sabse chhota weight.**
-
-Function `kthWeight(n, val, left, right, k)` likho (Python aur C me: `kth_weight`) jo ise lautaye.
+`kthWeight(n, val, left, right, k)` likho (Python aur C me: `kth_weight`) jo ise lautaye.

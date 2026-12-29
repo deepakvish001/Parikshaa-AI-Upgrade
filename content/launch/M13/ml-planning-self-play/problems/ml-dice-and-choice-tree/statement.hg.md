@@ -1,16 +1,18 @@
-Zoya Ludo khelti hai aur kuch chaalein aage tak sochna chahti hai. Jo kuch ho sakta hai, use wo ek tree ki tarah banati hai. Jagah `0` abhi ka pal hai, aur baaki har jagah `i` apne se pehle wali jagah `parent[i]` ke neeche lagi hai. Number `kind[i]` batata hai ki us jagah kya hota hai:
+Tumhare choice, rival ke choice aur dice wala game tree evaluate karo, aur apna best move chuno.
 
-- `0`: tree yahan **khatam** hota hai. `points[i]` batata hai ki ye ant Zoya ke liye kitna achha hai; ye negative bhi ho sakta hai.
-- `1`: **Zoya** neeche ki jagahon mein se ek chunti hai. Wo apne liye sabse achhi leti hai.
-- `2`: **rival** chunta hai. Rival wo jagah leta hai jo Zoya ke liye sabse buri ho.
-- `3`: **dice** chunta hai. Neeche ki jagah `c` ka chance `weight[c]` ke anupaat mein hai.
+**`best_turn(parent, kind, weight, points)` likho.** Chaaron length `n` ke 1-D arrays hain. Place `0` abhi ka pal hai; har doosri place `i` kisi pehle wali place `parent[i]` ke neeche hai. `kind[i]`:
 
-Yaani dice wali jagah ki keemat neeche ki jagahon ka weighted mean hai:
+- `0`: tree yahan **khatam**; `points[i]` batata hai Zoya ke liye kitna achha (negative bhi).
+- `1`: **Zoya** ek child chunti hai, apne liye best.
+- `2`: **rival** chunta hai, Zoya ke liye sabse bura.
+- `3`: **dice**: child `c` `weight[c]` ke anupaat mein chance se aata hai (whole numbers, jod 6 hona zaroori nahi).
+
+Dice wali place ke liye:
 
 $$V(i) = \frac{\sum_{c} w_c \cdot V(c)}{\sum_{c} w_c}$$
 
-Yahan $c$ jagah $i$ ke theek neeche ki jagahon par chalta hai, $w_c$ `weight[c]` hai aur $V(c)$ jagah $c$ ki keemat. Weights poore numbers hain, jaise kitne faces wahan le jaate hain. Unka jod 6 hona zaroori nahi.
+jahan $c$, $i$ ke children hain.
 
-**`best_turn(parent, kind, weight, points)` likho.** Chaaron `n` lambai ke 1-D arrays hain. Jagah `0` ki keemat aur wo jagah return karo jahan Zoya ko abhi jaana chahiye. Jin keematon mein zyada se zyada `1e-9` ka farq ho, wo barabar maani jaati hain, aur barabar achhi jagahon mein se wo **sabse chhota number** leti hai. Agar jagah `0` par chunna Zoya ka kaam nahi hai, to jagah ke liye `-1` return karo.
+**Place `0` ki keemat aur wo place return karo jahan Zoya ko abhi jaana chahiye.** `1e-9` ke andar wali keematein barabar; barabar achhi places mein **sabse chhota number** lo. Place `0` par choice Zoya ka na ho to place ke liye `-1` do.
 
-Jahan tree khatam nahi hota wahan `points` ka koi matlab nahi, aur jo jagah dice ke theek neeche nahi hai uske `weight` ka koi matlab nahi.
+Jahan tree khatam nahi hota wahan `points` ka, aur jo place seedhe dice ke neeche nahi uske `weight` ka koi matlab nahi.

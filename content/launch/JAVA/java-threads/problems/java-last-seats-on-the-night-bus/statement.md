@@ -1,4 +1,4 @@
-A night bus has `seats` seats, and several ticket counters sell them. Sometimes a few counters sell **at the same moment**, each on its own thread.
+Build a bus with `seats` seats that several threads can book and cancel at once without selling a seat twice.
 
 **Write the class `Bus`.**
 

@@ -1,6 +1,4 @@
-The half-yearly results of Class 10A are out. The school pins a pass list on the notice board: the names of all students who got **at least** the pass mark `p`, in register order, and below them the number of students on the list.
-
-You get `n` students. Each student is one record with two fields: a name and marks.
+You get `n` students and a pass mark `p`. Each student is one record with two fields: a **name** and **marks**.
 
 **Print the name of every student with marks ≥ `p`, one per line, in input order. Then print how many such students there are.**
 

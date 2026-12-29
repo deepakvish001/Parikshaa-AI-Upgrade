@@ -1,4 +1,4 @@
-Ek meter testing lab `n` dinon me har din ka ek number rakhti hai. `a[i]` ka bit `b` `1` hai agar din `i` par fault type `b` dikha. Lab ko fault types ke ek tay set ko study karna hai, jo number `x` ke bits hain.
+`n` dinon me har din ka ek number hai. `a[i]` ka bit `b` `1` hai agar din `i` par fault type `b` dikha. Jin fault types ko study karna hai wo number `x` ke bits hain.
 
 Lagataar dinon ka daur **complete** hai agar `x` ka har fault type uske kam se kam ek din par dikha ho. Usme doosre fault types bhi ho sakte hain.
 

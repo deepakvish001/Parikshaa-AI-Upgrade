@@ -1,7 +1,9 @@
-Ek purana printing press dhatu ke tukdon se numbers set karta hai. Uske dabbe me digit `d` ke `stock[d]` tukde hain, `d` 0 se 9 tak.
+1 se `N` tak ke wo numbers gino jo kisi digit ko allowed se zyada baar use nahi karte.
 
-Press `1` se `N` tak ke serial numbers chhapta hai, ek baar me ek number. Har number bina leading zeros ke likha jaata hai. Number chhapne ke baad uske tukde dabbe me wapas aa jaate hain.
+- Digit `d` ke `stock[d]` metal pieces hain, `d` 0 se 9 tak.
+- Numbers bina leading zeros ke likhe jaate hain. Ek chhaapne ke baad uske pieces wapas box me.
+- Number **set ho sakta hai** agar har digit `d` ke liye wo `d` ko zyada se zyada `stock[d]` baar use kare.
 
-Koi number **set ho sakta hai** agar har digit `d` ke liye wo `d` ko zyada se zyada `stock[d]` baar use karta hai. **1 se N tak kitne numbers set ho sakte hain?** Jawab modulo `1000000007` print karo.
+**1 se shuru karke aise kitne numbers set ho sakte hain?** Jawab modulo `1000000007` print karo.
 
-Function `countSettable(n, stock)` likho (Python aur C me: `count_settable`), jahan `n` string ke roop me likha `N` hai.
+Function `countSettable(n, stock)` likho (Python aur C me: `count_settable`), jahan `n` `N` ki string hai.

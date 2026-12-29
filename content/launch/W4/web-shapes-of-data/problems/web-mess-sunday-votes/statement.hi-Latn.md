@@ -1,4 +1,4 @@
-Hostel ki mess ek dibba rakhti hai, aur sab Sunday lunch ke liye ek slip par dish likhte hain. Abhi page `NaN` votes ginta hai aur meetha `₹undefined` ka hai. **`votes.ts` theek karo: price list `sweetCost`, type `Counts`, aur functions `tally` aur `winner`.**
+**`votes.ts` theek karo: price list `sweetCost`, type `Counts`, aur functions `tally` aur `winner`.** Ye un slips ko ginte hain jin par logon ne Sunday lunch ki dish likhi hai. Abhi page `NaN` votes ginta hai aur meetha `₹undefined` ka hai.
 
 `Record` ek object ko uski keys aur values se batata hai:
 

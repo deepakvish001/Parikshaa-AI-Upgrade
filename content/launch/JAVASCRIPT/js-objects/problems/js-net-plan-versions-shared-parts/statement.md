@@ -1,6 +1,5 @@
-The coach keeps the practice plan of a cricket club as nested objects with numbers at the ends. He never erases a plan: every edit gives a **new version**, and every old version must stay exactly as it was. To save memory, the new version must **reuse** (the very same object, not a copy) every object the edit does not touch.
+**Write two functions** for a practice plan kept as nested objects with numbers at the ends. Every edit gives a **new version**, and every old version must stay exactly as it was. The new version must **reuse** (the very same object, not a copy) every object the edit does not touch. `path` is an array of keys.
 
-**Write two functions.** `path` is an array of keys.
 - `withValue(plan, path, value)` returns a plan in which the key at the end of `path` holds the number `value`. Keys missing on the way are made as new objects.
 - `without(plan, path)` returns a plan in which the key at the end of `path` is removed. Objects that become empty stay.
 

@@ -579,7 +579,7 @@ item there is ADOPTED unless listed under "Not adopted / changed" below. Builder
 - B18 (H2d) An invitation (P11) is taken up by applying: the same page, notice, resume and rules as anyone, and the invited
   row becomes the application (event `claimed`, source kept). There is no claim route of its own. The person invited is not held
   to the job's last day, its limit or the waiting time after a rejection. Nothing says whether an address has an account.
-- B19 (H2d, 0125) An application keeps the number of days its notice said (`keep_days`). A company that shortens its period
+- B19 (H2d, 0127) An application keeps the number of days its notice said (`keep_days`). A company that shortens its period
   shortens it for all; one that lengthens it does so only for applications made from then on.
 - B20 (H2d) An invitation is open 14 days, then `not_claimed`; it and a withdrawn application are erased 30 days later. An
   active application in a closed job is erased as if decided on the day the job closed. Someone hired (or whose offer is
@@ -620,11 +620,11 @@ item there is ADOPTED unless listed under "Not adopted / changed" below. Builder
 ### After the owner's mock (29 Dec 2026, binding for the slices below)
 The owner called [hire/mock-v1](hire/mock-v1/README.md) final. The screens follow it (H8, H9), and it adds:
 - M1 One sign-in for Learn and Jobs: a verified learner's address and a candidate account of the same address are one person. A
-  company sees the Learn record only while the candidate shares it. (Row 187.)
+  company sees the Learn record only while the candidate shares it. (Row 192.)
 - M2 A round of its own, `final_check`: fifteen minutes with a person, the photo ID, the test photo and today's face side by side,
-  and questions on the candidate's own code. Default order: screen, assessment, AI interview, interview, final check, offer. (Row 188.)
+  and questions on the candidate's own code. Default order: screen, assessment, AI interview, interview, final check, offer. (Row 193.)
 - M3 Each round, and each question of a test, says what the AI rule is: off, limited or allowed. The job page shows it. (H4a.)
-- M4 Company tests use the contest's strict proctoring and phone camera (row 105, 107), not only the old secure mode. (Row 189.)
+- M4 Company tests use the contest's strict proctoring and phone camera (row 105, 107), not only the old secure mode. (Row 194.)
 - M5 The live interview's video is in our own room, with the phone camera and recording (row 106).
 - M6 A desktop secure app, Safe Exam Browser first (row 108). Until it is there no screen says a hidden overlay can be found.
 

@@ -1,10 +1,8 @@
-Hostel mein night duty ke students ki list hai. List ka pehla student aaj raat duty par hai.
+`static void apply(List<String> duty, char op, long a, int b)` likho, jo night duty list `duty` ko hi badle. List mein pehla aaj raat duty par hai.
 
-**`static void apply(List<String> duty, char op, long a, int b)` likho**, jo `duty` ko hi badalta hai:
+- `F`: `a` raatein beet-ti hain. Har raat pehla student ant mein.
+- `K`: `a` raatein ulti cancel. Har baar aakhri student front par.
+- `V`: poora order ulta.
+- `X`: positions `a` aur `b` (pehla `1`) ke students jagah badlein.
 
-- `F`: `a` raatein guzarti hain. Har raat pehla student list ke ant mein chala jaata hai.
-- `K`: `a` raatein ulti cancel hoti hain. Har baar aakhri student aage aa jaata hai.
-- `V`: poora order ulta ho jaata hai.
-- `X`: position `a` aur `b` wale students (pehla `1` hai) jagah badalte hain.
-
-`F` aur `K` mein `b` `0` hai; `V` mein dono `0`. `a` students ki ginti se bahut bada ho sakta hai.
+`F` aur `K` mein `b` `0`; `V` mein dono `0`. `a` students se bahut bada ho sakta hai.

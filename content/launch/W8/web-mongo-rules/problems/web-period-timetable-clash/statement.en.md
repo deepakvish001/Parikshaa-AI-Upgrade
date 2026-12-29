@@ -1,4 +1,4 @@
-Two teachers make the school's timetable together, and it is full of clashes: last Tuesday 9A and 10B stood before the same room. The page saves everything.
+**Finish `timetable.js`** so that a school timetable never has a clash. Today the page saves everything, even two classes in one room at the same time.
 
 One document of the collection `entries`:
 
@@ -8,7 +8,7 @@ One document of the collection `entries`:
 
 In one period of one day, a room, a teacher and a class can each be used **once**. In any other period, on the same day or on another, they are free again.
 
-**Finish `timetable.js`.** `server.js` calls these three functions:
+`server.js` calls these three functions:
 
 - `makeRules(entries)` runs at every start, before the first request, on a collection without clashes.
 - `add(entries, entry)` saves a new entry.

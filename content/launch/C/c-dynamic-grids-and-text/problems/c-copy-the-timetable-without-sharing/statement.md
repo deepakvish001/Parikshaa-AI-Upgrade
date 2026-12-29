@@ -1,6 +1,6 @@
-The festival timetable has `n` rows, one for each stage. A row is a word: each letter is the programme of one time slot. The organiser wants to try changes on a **copy** while the printed timetable stays as it was.
+Write two functions that make a fully separate **copy** of a timetable and free it.
 
-**Write these two functions.**
+The timetable has `n` rows, one for each stage. A row is a word: each letter is the programme of one time slot.
 
 - `char **copyTimetable(char **rows, int n)` returns a new timetable with the same `n` words. Nothing may be shared: changing a letter or swapping rows in one must never show in the other.
 - `void freeTimetable(char **rows, int n)` frees a timetable made this way, rows and all.

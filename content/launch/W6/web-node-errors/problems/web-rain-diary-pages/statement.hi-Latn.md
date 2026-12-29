@@ -1,4 +1,4 @@
-Kalgaon ke mausam post par baarish ki diary me har din ka apna panna hai: mahine ke folder me ek text file. **Program `diary.js` poora karo.** Use do tareekon se bulaya jaata hai:
+**Program `diary.js` poora karo.** Ye baarish ki diary ke panne banata aur dikhata hai: har din ki ek text file, mahine ke folder me. Use do tareekon se bulaya jaata hai:
 
 ```
 node diary.js new july/14.txt "12 mm, fog till noon"

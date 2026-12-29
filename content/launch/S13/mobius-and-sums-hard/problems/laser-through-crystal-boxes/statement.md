@@ -1,9 +1,7 @@
-A crystal lab in Pune grows boxes made of small unit cubes called **cells**. A box of size `a × b × c` has `a · b · c` cells, and `a`, `b`, `c` are whole numbers, at least `1`.
+**Find the total number of lit cells over all boxes with at most `n` cells.** A box of size `a × b × c` has `a · b · c` unit cells, with `a`, `b`, `c` whole numbers at least `1`.
 
-A laser is shot in a straight line from one corner of the box to the opposite corner. A cell is **lit** if the line passes through its inside. A cell that the line only touches at a face, an edge or a corner is not lit.
+A laser goes straight from one corner to the opposite corner. A cell is **lit** if the line passes through its inside; touching a face, edge or corner does not count.
 
-The lab has one box of every size with at most `n` cells. The order of the sides matters: `1 × 2 × 3` and `3 × 2 × 1` are two different boxes. Each box gets one laser shot.
+There is one box of every size with at most `n` cells. Side order matters: `1 × 2 × 3` and `3 × 2 × 1` are different boxes. Each gets one shot.
 
-**Find the total number of lit cells over all the boxes.**
-
-Write the function `litCells(n)` (in Python and C: `lit_cells`) that returns this total.
+Write `litCells(n)` (in Python and C: `lit_cells`) that returns this total.

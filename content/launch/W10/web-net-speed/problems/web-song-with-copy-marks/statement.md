@@ -1,4 +1,4 @@
-A cousin sends the words of a wedding song. The chorus comes again and again, so she writes it once. Later she only puts a **copy mark** `(back,length)`.
+**Write `unpack(pieces)`: expand a packed song with copy marks `(back,length)` and count the characters saved.**
 
 A packed song is read from left to right, and the text grows at its end:
 

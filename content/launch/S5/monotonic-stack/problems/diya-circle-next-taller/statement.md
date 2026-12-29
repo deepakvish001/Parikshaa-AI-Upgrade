@@ -1,9 +1,7 @@
-On Diwali night, the girls of Saraswati hostel put `n` diyas in a circle around their rangoli. The diyas are numbered `1` to `n` going **clockwise**, and after diya `n` comes diya `1` again. Diya `i` has a flame of height `h[i]`.
+`n` diyas stand in a circle, numbered `1` to `n` **clockwise**, and after diya `n` comes diya `1`. Diya `i` has flame height `h[i]`. Starting at a diya, walk clockwise one diya per step, and stop at the first flame **strictly taller** than the starting one. Equal height does not count.
 
-Meera starts at one diya and walks clockwise, one diya per step. She stops at the first diya whose flame is **strictly taller** than the flame she started from. A flame of the **same** height does not count.
+**For every diya, print the number of steps, or `-1` if no diya is taller.**
 
-**For every diya, print how many steps Meera walks before she stops.** If no diya in the whole circle is taller, she walks all the way round for nothing: print `-1` for that diya.
+For example, with heights `6 2 7 2 5 3`, from height `5` you pass `3` and reach `6` across the start: 2 steps.
 
-For example, with heights `6 2 7 2 5 3`, from the diya of height `5` she passes `3`, then reaches `6` (diya 1 again, across the start): 2 steps.
-
-Write a function `stepsToTaller(h)` (in Python and C: `steps_to_taller`) that returns the answer for every diya. Use a **stack of indices**: a slow walk from every diya is too slow when `n` is `10^5`.
+Write a function `stepsToTaller(h)` (in Python and C: `steps_to_taller`) that returns the answer for every diya. Use a **stack of indices**: walking from every diya is too slow when `n` is `10^5`.

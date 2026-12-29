@@ -1,6 +1,6 @@
-Repair shop spare parts bhi bechti hai. Pichhle hafte Meenakshi Iyer ₹755 ka bill lekar wapas aayi, aur screen par usi bill ka ₹815 dikha: beech me ek part mehnga ho gaya tha. **Bill me hamesha wahi naam, daam aur total dikhna chahiye jo use banate waqt the**, part ke saath baad me kuch bhi ho.
+**Spare parts bechne wali dukaan ki `bills.js` theek karo**, taaki **bill hamesha banne ke waqt wale naam, price aur total dikhaye**, baad me part ke saath kuch bhi ho. Abhi part mehenga hone ke baad ₹755 wala bill ₹815 dikhata hai.
 
-**`bills.js` theek karo.** `server.js` aur `db.js` taiyaar hain. Parts `parts` me hain: `{"_id": "CPL-01", "name": "Jar coupler", "price": 45}`, daam poore rupaye me. Bills ko `bills` me rakho, shape jaisa tumhe theek lage.
+`server.js` aur `db.js` taiyaar hain. Parts `parts` me hain: `{"_id": "CPL-01", "name": "Jar coupler", "price": 45}`, daam poore rupaye me. Bills ko `bills` me rakho, shape jaisa tumhe theek lage.
 
 | Function | Kaun use karta hai | Kya deta hai |
 |---|---|---|

@@ -1,6 +1,4 @@
-A festival score machine shows one number `v` and has `n` buttons. Each button holds an action, or nothing. Every new value is taken modulo `1000003` and kept from `0` to `1000002`.
-
-**Write the class `Panel`**, built as `Panel p(n)` with all buttons empty:
+**Write the class `Panel`**, built as `Panel p(n)` with `n` buttons, all empty. Each button holds an action on a number `v`, or nothing. Every new value is taken modulo `1000003` and kept from `0` to `1000002`.
 
 - `setAdd(b, x)`: pressing `b` turns `v` into `v + x`.
 - `setMul(b, x)`: turns `v` into `v * x`.

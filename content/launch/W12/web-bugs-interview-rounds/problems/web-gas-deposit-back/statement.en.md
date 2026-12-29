@@ -1,4 +1,4 @@
-Savio works at the desk of Annapurna Gas in Margao. He writes:
+**Find why cylinders still on the desk are reported as already returned, and repair it; every other answer must stay as it is.** The desk clerk writes:
 
 > "Mrs Pinto is closing her bakery. This morning she brought her last two cylinders, MG-2075 and MG-3310, for her deposit. I press the button, and the screen says **Already returned, see receipt 41**. They are standing in front of me! On our practice copy I gave back one of Anil Naik's, and it went through. She comes again at four."
 
@@ -10,5 +10,3 @@ Savio works at the desk of Annapurna Gas in Margao. He writes:
 - `GET /api/connections/:no` shows the account, `GET /api/receipts` the receipts and `paidOut`, their sum.
 
 The `.json` files, the agency's books, and the page's CSS are fixed. The server listens on `process.env.PORT`.
-
-**Find the cause and repair it; every other answer must stay as it is.**

@@ -1,6 +1,6 @@
-There are `n` diya packets in a row. Packet `i` has the number `a_i` printed on it.
+There are `n` diya packets in a row. Packet `i` has the number `a_i` on it.
 
-The artist takes a **stretch**: some packets that are next to each other, from position `l` to position `r`. The stretch promises `P = a_l · a_(l+1) · ... · a_r` diyas. With `P` diyas he can make filled rectangles; a rectangle with `x` rows and `y` diyas in each row needs `x · y = P`. So the number of possible row counts `x` is the **number of divisors of `P`**.
+Take a **stretch**: packets next to each other, from position `l` to position `r`. It gives `P = a_l · a_(l+1) · ... · a_r` diyas. With `P` diyas you can make filled rectangles; a rectangle with `x` rows and `y` diyas in each row needs `x · y = P`. So the number of possible row counts `x` is the **number of divisors of `P`**.
 
 A stretch is **grand** if it allows at least `K` different row counts.
 

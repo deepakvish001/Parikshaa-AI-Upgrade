@@ -1,9 +1,7 @@
-Sunar Devan apni sone ki chains `n` khoontiyon ki ek line par latkaata hai. Khoonti `i` abhi `a[i]` millimetre ki height par hai. Height ek beech ki line se naapi jaati hai, isliye negative bhi ho sakti hai.
+`n` khoontiyan ek line me hain; khoonti `i` `a[i]` millimetre ki height par hai (beech ki line se naapi, isliye negative bhi ho sakti hai). **Saare steps sahi karne ka sabse kam total kharcha batao.**
 
-Wo chahta hai ki har khoonti apne se pehli wali se ek control wale step par ho: har `i ≥ 2` ke liye, khoonti `i` ki nayi height minus khoonti `i - 1` ki nayi height **kam se kam `lo` aur zyada se zyada `hi`** honi chahiye. (Negative step matlab khoonti neeche hai.)
-
-Wo koi bhi khoontiyan, kisi bhi poore number wali height par le ja sakta hai. Khoonti ko **upar** le jaane me har millimetre ke `up` rupaye lagte hain. **Neeche** le jaane me har millimetre ke `down` rupaye.
-
-**Saare steps sahi karne ka sabse kam total kharcha batao.**
+- Har `i ≥ 2` ke liye, khoonti `i` ki nayi height minus khoonti `i - 1` ki nayi height **kam se kam `lo` aur zyada se zyada `hi`** honi chahiye. (Negative step matlab khoonti neeche hai.)
+- Koi bhi khoontiyan, kisi bhi poore number wali height par le ja sakte ho.
+- Khoonti **upar** le jaane me har millimetre ke `up` rupaye lagte hain; **neeche** le jaane me `down` rupaye.
 
 Function `cheapestFix(n, lo, hi, up, down, a)` likho (Python aur C me: `cheapest_fix`) jo ye kharcha lautaye.

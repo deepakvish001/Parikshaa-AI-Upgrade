@@ -1,15 +1,11 @@
-Pune ka Swargate bus depot teen city routes chalata hai. Pehla route har `a` minute me ek bus bhejta hai, doosra har `b` minute me, aur teesra har `c` minute me. Subah 6 baje teeno buses depot se **ek hi pal me** nikalti hain.
+**`t` depots me har ek ke liye 0 se zyada wale sabse kam minutes print karo jiske baad teeno buses phir saath niklein.**
 
-Depot manager Shinde kaka gate par ek bada board lagana chahte hain: **kitne minute baad teeno routes phir se ek hi pal me bus bhejenge?**
+Teen routes har `a`, `b`, `c` minute me bus bhejte hain, aur shuru me (subah 6 baje) saath nikalte hain. 4, 6, 10 ke liye pehla 4, 8, 12, ... par, doosra 6, 12, 18, ... par, teesra 10, 20, 30, ... par, aur teeno pehli baar minute **60** par saath.
 
-Jaise, gaps 4, 6 aur 10 minute ho to pehla route minute 4, 8, 12, ... par nikalta hai, doosra 6, 12, 18, ... par, aur teesra 10, 20, 30, ... par. Teeno pehli baar phir saath minute **60** par nikalte hain.
+Teen functions likho:
 
-Tumhe `t` depots check karne hain. **Har ek ke liye minutes ki wo sabse chhoti ginti print karo, 0 se zyada, jiske baad teeno buses phir saath nikalti hain.**
+- `gcdOf(a, b)` Euclid ke rule se greatest common divisor return karta hai;
+- `lcmOf(a, b)` `gcdOf` se least common multiple return karta hai;
+- `solve()` ek depot padhkar `lcmOf(lcmOf(a, b), c)` se jawab print karta hai.
 
-Isse teen chhote functions se likho:
-
-- `gcdOf(a, b)` Euclid ke niyam se greatest common divisor lautata hai;
-- `lcmOf(a, b)` `gcdOf` ka use karke least common multiple lautata hai;
-- `solve()` ek depot padhta hai aur `lcmOf(lcmOf(a, b), c)` se uska jawab print karta hai.
-
-Gaps zyada se zyada 10^6 hain, par jawab 10^18 ke kareeb ho sakta hai. Har jagah 64-bit integers use karo, aur `lcmOf` me multiply karne se pehle divide karo.
+Gaps 10^6 tak, par jawab 10^18 ke kareeb ho sakta hai. Har jagah 64-bit integers, aur `lcmOf` me multiply se pehle divide karo.

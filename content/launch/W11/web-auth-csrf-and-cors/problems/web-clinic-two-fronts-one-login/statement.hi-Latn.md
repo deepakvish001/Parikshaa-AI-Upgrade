@@ -1,6 +1,4 @@
-Clinic ki ab do web apps hain: `https://patients.clinic.example` aur `https://doctors.clinic.example`. Dono is API ko **login cookie** ke saath use karti hain, aur dono khaali rehti hain. Cookie bhejne wala page jawab tabhi padh sakta hai jab usme usi page ka origin ho aur credentials ki ijaazat ho. `*` kaafi nahi hai.
-
-**`cors.js` poora karo.** `settings.js` ke `FRONTS` me hamare fronts hain.
+**`cors.js` poora karo taaki hamari dono web apps login cookie ke saath API padh sakein.** Apps hain `https://patients.clinic.example` aur `https://doctors.clinic.example`. Aisa page jawab tabhi padh sakta hai jab usme usi page ka origin aur credentials ki ijaazat ho; `*` kaafi nahi. `settings.js` ke `FRONTS` me hamare fronts hain.
 
 **`forEveryPage`** (`/hours` ke liye): hamesha `Access-Control-Allow-Origin: *`, kabhi `Access-Control-Allow-Credentials` nahi.
 

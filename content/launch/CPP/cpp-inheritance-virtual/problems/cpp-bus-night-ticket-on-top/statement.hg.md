@@ -1,7 +1,8 @@
-Ek bus company ke teen ticket hain. Class `Ticket` likhi hui hai: `Ticket(int base, int rate)` aur virtual `int fare(int km) const`, jo `base + rate * km` deta hai. Uske `base` aur `rate` **private** hain.
+Do ticket classes likho jinka `fare(int km)` parent ke fare mein charge jodta hai.
 
-**Do classes likho.**
-- `NightTicket`, jo `Ticket` ki public child ho, `NightTicket(int base, int rate, int extra)` se bane. Uska fare `Ticket` wala fare **plus** `extra` hai.
-- `LuggageNightTicket`, jo `NightTicket` ki public child ho, `LuggageNightTicket(int base, int rate, int extra, int bags)` se bane. Uska fare `NightTicket` wala fare **plus** har bag ke `15` hai. Agar `km` `0` hai, to passenger bags lekar chadha hi nahi, isliye bag charge nahi judta.
+`Ticket` likhi hui hai: `Ticket(int base, int rate)` aur virtual `int fare(int km) const`, jo `base + rate * km` deta hai. `base` aur `rate` **private** hain.
 
-Program saare tickets ko `Ticket*` pointers mein rakhta hai aur har ek se trip ka fare poochta hai.
+- `NightTicket`, `Ticket` ki public child, `NightTicket(int base, int rate, int extra)`: `Ticket` fare **plus** `extra`.
+- `LuggageNightTicket`, `NightTicket` ki public child, `LuggageNightTicket(int base, int rate, int extra, int bags)`: `NightTicket` fare **plus** har bag ke `15`. `km` `0` ho to passenger chadha hi nahi, isliye bag charge nahi.
+
+Program saare tickets ko `Ticket*` mein rakhta hai aur har ek se trip ka fare poochta hai.

@@ -1,6 +1,4 @@
-The cold store at Nashik mandi keeps onions fresh. A sensor writes down the temperature `n` times a day, in hundredths of a degree, so `-40` means `-0.40` degrees. Inside the cold room most readings are **negative**, and some can be equal.
-
-The manager wants to check the worst moment: **what is the warmest reading, and at which index did it first appear?** Indexes start at 0.
+You get `n` temperature readings in hundredths of a degree, so `-40` means `-0.40` degrees. Readings can be negative and some can be equal. **Find the largest reading and the index where it first appears, using recursion.** Indexes start at 0.
 
 Write it with one recursive function and no loop:
 

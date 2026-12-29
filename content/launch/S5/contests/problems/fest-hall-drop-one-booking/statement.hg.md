@@ -1,9 +1,9 @@
-College fest me ek hi practice hall hai. Aaj wo minute `0` se minute `T` tak khula hai. `n` bookings hain. Booking `i` hall ko minute `s[i]` se minute `e[i]` tak busy rakhti hai. Bookings overlap ho sakti hain, kyunki do clubs hall share kar sakte hain.
+Theek ek booking cancel karo taaki hall lagaatar sabse lambe time tak khaali rahe.
 
-Drama club ko hall lagataar zyada se zyada der tak **khaali** chahiye. Fest secretary unhe **theek ek booking cancel** karne deta hai.
+Hall minute `0` se minute `T` tak khula hai. `n` me se booking `i` use minute `s[i]` se `e[i]` tak busy rakhti hai. Bookings overlap kar sakti hain.
 
-Free stretch din ka wo hissa hai, minute `x` se minute `y` tak, jiske beech koi bachi hui booking nahi hai. Uski length `y - x` hai. Jo booking minute `x` par khatam hoti hai, wo hall ko `x` se free chhodti hai.
+Free stretch minute `x` se `y` tak hai jiske beech koi bachi booking nahi; lambai `y - x` hai. Minute `x` par khatam hone wali booking hall ko `x` se khaali chhodti hai.
 
-**Sabse lamba free stretch kitna mil sakta hai aur uske liye kaunsi booking cancel karni hai, ye batao.** Bookings input ke kram me `1` se `n` tak numbered hain. Agar kai bookings se utna hi lamba stretch milta hai, to sabse chhota number lo.
+**Sabse lamba free stretch aur cancel karne wali booking lautao.** Bookings input order me `1` se `n` numbered hain. Kai bookings se same stretch mile to sabse chhota number lo.
 
-Function `bestCancel(n, T, s, e)` likho (Python aur C me: `best_cancel`) jo length aur booking number lautaye.
+Function `bestCancel(n, T, s, e)` likho (Python aur C me: `best_cancel`).

@@ -1,7 +1,10 @@
-Ek trawler samudra ke chart par chalta hai jisme `r` rows aur `c` columns hain. Wo upar-baayen square se shuru karta hai aur neeche-daayen square tak pahunchna hai, ek baar me sirf ek square **right** ya **down**. Jis bhi square me wo jaata hai, pehle aur aakhri samet, wahan likhi ginti ki machhliyan pakadta hai.
+Upar-baayen se neeche-daayen square tak ke wo routes gino jinka machhli total `k` se divide ho, modulo `1000000007`.
 
-Ant me `k` sailors catch baant te hain. Route **fair** hai agar us par machhliyon ka total `k` se poora divide ho, koi machhli na bache.
+- Chart me `r` rows aur `c` columns hain.
+- Trawler ek baar me sirf ek square **right** ya **down** chalta hai.
+- Jis bhi square me jaata hai, pehle aur aakhri samet, wahan likhi machhliyan pakadta hai.
+- Route **fair** hai agar total `k` se poora divide ho.
 
-**Fair routes gino, modulo `1000000007`.**
+**Fair routes ki ginti modulo `1000000007` lautao.**
 
 Function `fairRoutes(r, c, k, fish)` likho (Python aur C me: `fair_routes`) jo count lautaye.

@@ -1,4 +1,4 @@
-Class teachers write homework slips, and parents open them on the phone. The page now sends what the database holds, just as it is, and it cannot find a single slip.
+**Finish the two routes in `slips.js`** so that parents can open homework slips. Today the page sends what the database holds, just as it is, and cannot find a single slip.
 
 One document of the collection `slips`:
 
@@ -10,7 +10,7 @@ One document of the collection `slips`:
 | `dueOn` | a `Date`, always the start of the day in UTC |
 | `savedBy` | `"office-2"`, only for the office |
 
-**Finish the two routes in `slips.js`.** A parent gets each slip with exactly these four fields. A document may hold more fields for the office; none of them goes out.
+A parent gets each slip with exactly these four fields. A document may hold more fields for the office; none of them goes out.
 
 ```json
 {"id": "6a4b00000000000000000011", "title": "Learn the table of 17",

@@ -1,9 +1,11 @@
-Ek feeder `n` poles ka tree hai. Pole `1` transformer hai. Baaki har pole `i` apne parent pole `p_i < i` se `s_i` strength wali line se juda hai. Pole `i` se `h_i` ghar jude hain.
+Har sawaal ke liye force `w` ke storm ke baad pole `v` se neeche ki taraf bijli pane wale ghar gino.
 
-`w` force wala storm har us line ko tod deta hai jiska `s_i < w` ho.
+`n` poles ek tree hain. Pole `1` transformer hai. Har doosra pole `i` parent pole `p_i < i` se `s_i` strength wali line se latka hai. Pole `i` `h_i` gharon ko supply deta hai.
 
-Ek lineman pole `v` par portable generator lekar khada hai aur use chalu karta hai. Current sirf **neeche** ki taraf, pole se uske children tak, un lines se jaata hai jo nahi tooti.
+Force `w` ka storm har `s_i < w` wali line tod deta hai.
 
-**Har sawaal `v, w` ke liye gino kitne gharon ko bijli milti hai: pole `v` ke aur uske neeche ke har us pole ke jo abhi bhi `v` se juda hai.**
+Pole `v` par generator use power deta hai. Current sirf **neeche** jaata hai, pole se uske children tak, bina tooti lines se.
 
-Har sawaal ek alag storm hai. Function `poweredHouses(parent, strength, houses, vs, ws)` likho (Python aur C me: `powered_houses`) jo har sawaal ki ek ginti lautaye.
+**Har sawaal `v, w` ke liye pole `v` aur uske neeche ke har ab bhi `v` se jude pole ke gharon ki ginti lautao.** Har sawaal alag storm hai.
+
+Function `poweredHouses(parent, strength, houses, vs, ws)` likho (Python aur C me: `powered_houses`) jo har sawaal ki ek ginti lautaye.

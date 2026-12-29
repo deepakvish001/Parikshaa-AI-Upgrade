@@ -1,8 +1,8 @@
-A sorting office turns letters from one language into another. One clerk, the **encoder**, has read the whole letter and left notes: one row of `d` numbers for each word of the source. A second clerk, the **decoder**, writes the new letter word by word. You build one block of the decoder.
+Build one transformer **decoder** block that writes a translation while looking at the **encoder's** notes.
 
 A batch holds `B` letters. `Y`, of shape `(B, T, d)`, holds the words written so far; `notes`, of shape `(B, S, d)`, the encoder's rows. Only the first `lens[b]` rows of `notes[b]` are real; the rest is filler and must have no effect.
 
-The block has three parts. Each part reads a cleaned copy of the table and adds its result to the table:
+Each of the three parts reads a cleaned copy of the table and adds its result to the table:
 
 1. $Y \leftarrow Y + \text{attend}(\text{norm}(Y), \text{norm}(Y))$ with the matrices `sq, sk, sv, so`. Word `t` may look only at the written words `0..t`.
 2. $Y \leftarrow Y + \text{attend}(\text{norm}(Y), \text{notes})$ with `cq, ck, cv, co`. This is **cross-attention**: the questions come from the writer, keys and values from the notes. Word `t` may look at all real notes of its own letter. The notes are used as they are, without `norm`.

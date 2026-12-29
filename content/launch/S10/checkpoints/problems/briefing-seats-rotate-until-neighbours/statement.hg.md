@@ -1,7 +1,9 @@
-Briefing room me ek lambi bench hai jisme seats `1` se `n` hain, aur har seat par ek cadet baithi hai. Instructor ke seeti bajate hi har cadet **ek saath** hilti hai: seat `i` wali cadet seat `p[i]` par jaati hai. Numbers `p[1..n]` sab alag hain, aur har seeti par yahi rehte hain.
+Kam se kam kitni seetiyon ke baad do cadets paas-paas baithengi, batao.
 
-Do cadets, jo abhi seats `a` aur `b` par hain, ko saath me cockpit drill practise karni hai. Wo tabhi shuru kar sakti hain jab wo **bilkul paas-paas** baithi hon: unke seat numbers me theek 1 ka fark ho.
+- Bench par seats `1` se `n`, har seat par ek cadet.
+- Har seeti par sab **ek saath** hilti hain: seat `i` wali `p[i]` par jaati hai. `p[1..n]` sab alag aur kabhi nahi badalte.
+- Do cadets abhi seats `a` aur `b` par hain. **Paas-paas** matlab seat numbers ka farak theek 1.
 
-**Sabse kam kitni seetiyon ke baad dono cadets paas-paas baithengi?** Ye `0` bhi ho sakta hai. Agar aisa kabhi nahi hota, to jawab `-1` hai.
+**Sabse kam seetiyon ki ginti batao jiske baad wo padosi hon.** `0` bhi ho sakti hai. Kabhi na ho to `-1`.
 
 Function `firstWhistle(p, a, b)` likho (Python aur C me: `first_whistle`) jo ye number lautaye.

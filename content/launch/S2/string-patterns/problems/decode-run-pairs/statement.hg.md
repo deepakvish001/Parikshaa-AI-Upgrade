@@ -1,10 +1,6 @@
-Surat ki ek fabric mill me ek machine rang ki dhaariyon wale kapde ke bahut lambe rolls chhaapti hai. Har rang ka ek letter hai. Roll ka order ek **code** ki tarah likha jaata hai: ek letter, phir us rang ke kitne dhaage aage aate hain. `r3g2b1` ka matlab `r` ke 3 dhaage, phir `g` ke 2, phir `b` ka 1: `rrrggb`.
+Tumhe `t` sawaal milte hain, har ek me ek **code** aur number `k`. Code me letter ke baad likha hota hai us rang (letter) ke kitne dhaage aate hain: `r3g2b1` matlab `r` ke 3 dhaage, phir `g` ke 2, phir `b` ka 1: `rrrggb`. Dhaage 1 se gine jaate hain. **Har sawaal ke liye dhaage `k` ka letter print karo.**
 
-Numbers bahut bade ho sakte hain. `a1000000000` jaisa ek joda ek arab dhaagon ke liye khada hai, aur ek roll me aise kai jode ho sakte hain.
-
-Quality checker Ramesh har roll par ek dhaaga number `k` chunte hain aur poochhte hain: **dhaaga `k` kis rang ka hai?** Dhaage 1 se gine jaate hain.
-
-Tumhe `t` sawaal milte hain. Har ek me ek code aur ek number `k` hai. **Har sawaal ke liye dhaage `k` ka letter print karo.**
+Numbers bahut bade ho sakte hain: `a1000000000` jaisa ek hi pair ek arab dhaagon ke barabar hai, aur code me aise kai pairs ho sakte hain.
 
 Function `kthChar(s, k)` likho. Ise code aur `k` milte hain aur ye letter lautata hai. Iske aas-paas ka program sawaal padhta hai aur tumhara function jo lautaye wo print karta hai.
 

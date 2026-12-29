@@ -1,9 +1,10 @@
-Ek parcel company aise sheher me kaam karti hai jise ek nadi do hisson me baant-ti hai. City map par nadi seedhe tukdon ki ek chain hai. Wo point `1` se shuru hoti hai, point `2` tak jaati hai, phir point `3`, aur aise hi point `k` tak. Wo hamesha east ki taraf badhti hai: har point ka `x` pichhle point se bada hai. North wo disha hai jisme `y` badhta hai.
+Wo orders gino jinke do points river ke alag alag taraf hain.
 
-Kul `n` orders hain. Har order ka ek pickup point aur ek drop point hai, aur dono ka `x` pehle aur aakhri river point ke `x` ke beech me hai.
+- River seedhe tukdon ki chain hai: point `1` se point `2`, phir `3`, aur aise hi point `k` tak. Wo hamesha east jaati hai: har point ka `x` pichhle se bada. North matlab bada `y`.
+- `n` orders hain, har ek me pickup aur drop point. Dono ka `x` river ke pehle aur aakhri point ke `x` ke beech hai.
+- Theek river par wale point tak dono kinaron se pahunch sakte hain.
+- To order ko **drone tabhi chahiye** jab ek point river se strictly north me ho aur doosra strictly south me.
 
-Bike paani paar nahi kar sakti. Jo point theek nadi par hai wo ek jetty hai: dono kinaaron se bike wahan pahunch sakti hai. Isliye order ko **drone chahiye** sirf tab jab uske do points me se ek nadi ke strictly north me ho aur doosra strictly south me.
-
-**Gino ki kitne orders ko drone chahiye.**
+**Drone wale orders gino.**
 
 Function `droneOrders(river, orders)` likho (Python aur C me: `drone_orders`) jo ye ginti lautaye.

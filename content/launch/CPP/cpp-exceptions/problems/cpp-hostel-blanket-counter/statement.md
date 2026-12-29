@@ -1,6 +1,4 @@
-A hostel store has `stock` blankets. Students ask for some, and the warden's program must refuse a wrong request without stopping.
-
-**Write two functions.**
+Write two functions that give out blankets from a `stock` and refuse a wrong request by throwing and catching an exception.
 
 `int giveBlankets(int stock, int ask)` returns the blankets left after giving `ask` of them. It throws:
 - `std::invalid_argument` with the message `count must be positive`, when `ask` is 0 or less;

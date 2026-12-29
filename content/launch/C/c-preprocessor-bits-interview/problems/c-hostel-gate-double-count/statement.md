@@ -1,4 +1,4 @@
-The hostel gate runs this C program. It calls `gate(x)` once for every student, in order:
+**Print exactly what the program below prints for the given students.** It calls `gate(x)` once for every student, in order. You write `gate(x)`; the program reads the input and calls it. You may write `gate` in any way you like, as long as the printed lines are the same.
 
 ```c
 #define BIGGER(a, b) ((a) > (b) ? (a) : (b))
@@ -25,5 +25,3 @@ void gate(int x) {
     printf("%d %d %d %d\n", shown, top, k, halvings(x));
 }
 ```
-
-**Print exactly what this program prints for the given students.** You write `gate(x)`; the program reads the input and calls it. You may write `gate` in any way you like, as long as the printed lines are the same.

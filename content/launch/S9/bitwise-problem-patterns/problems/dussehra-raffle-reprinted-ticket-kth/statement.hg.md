@@ -1,7 +1,5 @@
-Dussehra mele ke ek raffle me `L` se `R` tak har integer wale tickets the. Draw se pehle organiser ne sabko dobara chhapa: jis ticket ka number `v` tha, us par ab `v ^ c` likha hai, jahan `^` bitwise XOR hai aur `c` ek secret code hai.
+**`q` queries `L, R, c, k` me se har ek ke liye, `L` se `R` tak ke saare integers `v` ke `v ^ c` me `k`-th sabse chhota number batao.** `^` bitwise XOR hai.
 
-Inaam **chhape hue** numbers ke hisaab se milte hain, chhote se bade kram me.
+Matlab: raffle me `L` se `R` tak tickets the, ticket `v` ko `v ^ c` chhapa gaya, aur chhape numbers chhote se bade kram me lagte hain.
 
-**Har `q` raffles ke liye, `L`, `R`, `c` aur `k` diye hone par, `k`-th sabse chhota chhapa number batao.**
-
-Function `kthTickets(queries)` likho (Python aur C me: `kth_tickets`). Har query `L, R, c, k` hai; jawab usi kram me lautao.
+Function `kthTickets(queries)` likho (Python aur C me: `kth_tickets`). Jawab usi kram me lautao.

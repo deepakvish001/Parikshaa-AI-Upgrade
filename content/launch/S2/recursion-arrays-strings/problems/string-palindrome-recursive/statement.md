@@ -1,6 +1,4 @@
-Riya paints name boards at the Diwali mela. She gives a small discount for words that read the same from left to right and from right to left, such as `level`, `noon` or `malayalam`. Such a word is a **palindrome**.
-
-You get `t` words. For each word, **print `YES` if it is a palindrome and `NO` if it is not.**
+You get `t` words. A word is a **palindrome** when it reads the same from left to right and from right to left, such as `level`, `noon` or `malayalam`. **For each word, print `YES` if it is a palindrome and `NO` if it is not.**
 
 Write it with one recursive function and no loop:
 

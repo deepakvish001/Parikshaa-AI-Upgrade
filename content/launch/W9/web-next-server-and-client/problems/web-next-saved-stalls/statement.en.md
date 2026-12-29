@@ -1,8 +1,6 @@
-At the handloom fair people look around first and buy later. A press on the page saves a stall. But when they open the page again, everything is forgotten.
+**Finish `components/stall-saver.tsx` so that saved stalls are still there when the page is opened again.** Keep them in the browser's `localStorage`: a small store that stays when the page is closed.
 
-Keep the saved stalls in the browser's `localStorage`: a small store that stays when the page is closed. It exists **only in the browser**. A client component is drawn twice, first on the server for the HTML, then in the browser. Its first drawing in the browser must be the same as the server's, or React reports an error.
-
-**Finish `components/stall-saver.tsx`.**
+`localStorage` exists **only in the browser**. A client component is drawn twice, first on the server for the HTML, then in the browser. Its first drawing in the browser must be the same as the server's, or React reports an error.
 
 - A press on `Save stall 11` saves the stall, the next press lets it go. The button has `aria-pressed`, `true` or `false`, and the line on top counts: `Saved: 1`. This works already.
 - When the page is opened again, the saved stalls are pressed and counted as before. A stall that was let go stays let go.

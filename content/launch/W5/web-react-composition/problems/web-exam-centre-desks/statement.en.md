@@ -1,4 +1,4 @@
-An exam centre has two desks with one layout. The candidate's desk works: its `candidate`, `seat` and `onCall` go through `Layout`, `Header` and `Toolbar` down to `CornerMenu`. Press Superintendent and the same parts have nothing to show. **Change the four middle files `layout.jsx`, `header.jsx`, `toolbar.jsx`, `corner-menu.jsx`, and `candidate-desk.jsx` with them,** so that both desks work. The other files are fixed.
+**Change the files `layout.jsx`, `header.jsx`, `toolbar.jsx`, `corner-menu.jsx`, and `candidate-desk.jsx` with them,** so that two desks of an exam centre work with one layout. Now `candidate`, `seat` and `onCall` go through `Layout`, `Header` and `Toolbar` down to `CornerMenu`, so on the Superintendent desk those parts have nothing to show. The other files are fixed.
 
 - **`Layout` gets** `title` for the `h2`, `badge` for the toolbar, `menu` for the inside of the corner menu, and its children for the body. `superintendent-desk.jsx` uses it this way already.
 - **The candidate's desk looks as before:** Farida Khan's desk, `Seat B-14` with the class `badge`, and in the menu Paper of Farida Khan and Call the invigilator.

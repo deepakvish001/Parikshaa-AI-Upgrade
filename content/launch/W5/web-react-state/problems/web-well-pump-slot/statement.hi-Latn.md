@@ -1,4 +1,4 @@
-Poora gaon ek pump se paani book karta hai, ek saajhe tablet par. Kishan pump khole to booking form aana chahiye. Abhi page toot jaata hai. **`pump-slot.jsx` ko theek karo.** Baaki files fixed hain. Labels, button **Field details** aur id `cost` waise hi rakho.
+**`pump-slot.jsx` ko theek karo.** Ye paani ke pump ka booking form hai, aur pump khulte hi page toot jaata hai. Baaki files fixed hain. Labels, button **Field details** aur id `cost` waise hi rakho.
 
 - Jab tak `isOpen` false hai, sirf text `The pump is closed` hai. Jab wo true hai, form hai.
 - `#cost` batata hai ki chune hue ghante kitne ke hain: 2 ghante ke liye `To pay: ₹80`.

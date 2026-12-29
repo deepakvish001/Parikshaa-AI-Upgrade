@@ -1,8 +1,6 @@
-The hostel has `n` rooms. Room `i` has a score `value[i]`, which may be negative. There are `m` **buddy links**, each joining two different rooms.
+There are `n` rooms; room `i` has a score `value[i]`, which may be negative. There are `m` **buddy links**, each joining two different rooms; the rooms need not all be connected. A **move** picks a link and any whole number `k` (maybe negative), then adds `k` to the scores of **both** rooms of that link. You may make any number of moves.
 
-The warden may do this **move** any number of times: pick a buddy link and any whole number `k` (it may be negative), then add `k` to the scores of **both** rooms of that link.
-
-The warden wants every score to become `0`. If needed, he may first create **one** new link between two different rooms.
+You may first create **one** new link between two different rooms.
 
 **Find the smallest number of new links, `0` or `1`, with which all scores can become `0`.** If even one new link is not enough, the answer is `-1`.
 

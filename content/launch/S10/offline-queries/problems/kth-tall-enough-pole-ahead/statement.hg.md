@@ -1,7 +1,9 @@
-Ek line me `n` poles hain, number `1` se `n`. Pole `i` ki height `h_i` hai. Nayi cable sirf us pole par tik sakti hai jiski height **kam se kam** `w` ho.
+Har sawaal ke liye pole `s` se shuru karke `k`-va kaafi ooncha pole ka number nikaalo.
 
-Ek lineman `q` sawaal poochhta hai. Har sawaal me wo pole `s` se shuru karta hai, pole `n` ki taraf chalta hai, aur sirf kam se kam `w` height wale poles ginta hai. Pole `s` khud bhi gina jaata hai agar wo kaafi ooncha ho.
+`n` poles ek line me hain, `1` se `n`, aur pole `i` ki height `h_i` hai. Sirf **kam se kam** `w` height wale poles ginte hain.
 
-**Har sawaal `s, w, k` ke liye uske gine hue k-ve pole ka number batao. Agar aise `k` se kam poles hain, to jawab `-1` hai.**
+`q` sawaal hain. Har ek me pole `s` se shuru karke pole `n` ki taraf chalte ho. Pole `s` khud bhi ginta hai agar kaafi ooncha ho.
+
+**Har sawaal `s, w, k` ke liye gine gaye k-ve pole ka number lautao, ya `-1` agar `k` se kam hon.**
 
 Function `findPoles(height, starts, needs, ks)` likho (Python aur C me: `find_poles`) jo har sawaal ka ek jawab lautaye.

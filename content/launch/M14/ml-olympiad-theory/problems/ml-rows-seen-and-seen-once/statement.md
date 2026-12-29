@@ -1,9 +1,7 @@
-A training bag is filled by `m` draws from a table. Every draw picks one row of the **whole** table, and the draws do not depend on each other, so a row can come many times. A row's chance in one draw is its weight divided by the sum of the weights of all rows.
+Draw `m` rows with replacement from a weighted table. Find the expected number of rows seen at all, and seen exactly once.
 
-The table is huge, so it is given by kinds: kind `i` stands for `c[i]` separate rows, and **each** of these rows has weight `w[i]`.
-
-Two numbers are wanted, both exact averages over all possible bags:
+**Write `rows_seen(c, w, m)`.** `c` and `w` are 1-D float arrays of length `g` holding whole numbers; `m` is a Python `int`. Kind `i` stands for `c[i]` separate rows, and **each** has weight `w[i]`. A draw picks one row of the whole table with chance weight / total weight; draws are independent.
 
 $$D = \mathbb{E}[\text{number of rows drawn at least once}], \quad S = \mathbb{E}[\text{number of rows drawn exactly once}]$$
 
-**Write `rows_seen(c, w, m)`.** `c` and `w` are 1-D float arrays of length `g` that hold whole numbers, and `m` is a Python `int`. Return `D` and `S`. Rows of the same kind are different rows. `m` may be 0. A weight may be 0, but at least one is not. Do not change the inputs.
+**Return `D` and `S`.** `m` may be 0. A weight may be 0, but not all. Do not change the inputs.

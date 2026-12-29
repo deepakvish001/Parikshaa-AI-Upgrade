@@ -1,4 +1,4 @@
-Courier office har lifafe par labels lagata hai: kisne bheja, andar kya hai, kaise sambhalna hai. Web ke message par bhi aise labels hote hain. Ye uski **header lines** hain, har ek mein name, `:` aur value, jaise `Content-Type: text/html`. Alag alag programs inhe alag tarah se likhte hain, aur office sabko ek jaisa padhna chahta hai.
+**`askLabels(lines, names)` likho, jo pooche gaye HTTP headers ki values return kare.** **Header line** me name, `:` aur value hoti hai, jaise `Content-Type: text/html`.
 
 HTTP ke jo rules hum use karte hain:
 

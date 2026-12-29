@@ -1,4 +1,4 @@
-A buy-and-sell chat hides long numbers, so that people do not share account or phone numbers. People try to break a number with dashes and dots, so the rule is this.
+Hide long numbers in a message, even when they are broken with dashes and dots.
 
 A **number block** starts at a digit and keeps growing while the next character is a digit, or is a **single** `-` or `.` with a digit right after it. So `98-76.5` is one block, but `98--76` and `98-.76` are two blocks, `98` and `76`. A letter always ends a block.
 

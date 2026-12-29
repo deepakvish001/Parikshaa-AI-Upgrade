@@ -1,6 +1,4 @@
-Post office ki ek branch ki apni rate card hai. Ye card apne prototype se head office ki card inherit karti hai.
-
-**`withFallback(card, fallback)` likho.** Ye `card` ka view return karta hai:
+**`withFallback(card, fallback)` likho.** Ye `card` ka view return karta hai, ek rate card jo apne prototype se doosri card inherit karti hai:
 
 - jo naam card ke paas hai, apna ya inherited, use padhne par wahi value milti hai, chahe wo `0` ya `undefined` ho;
 - jo naam `name in card` ko nahi milta, use padhne par `fallback(name)` milta hai, us read ke liye ek hi baar call hokar.

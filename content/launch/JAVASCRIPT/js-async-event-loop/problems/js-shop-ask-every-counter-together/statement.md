@@ -1,5 +1,3 @@
-A shop makes a bill for `n` items. The price of each item is held at a different counter, and a counter takes its own time to answer.
-
 **Write `async function fetchBill(items, askPrice)`.** `items` is an array of `{ name, qty }`. `askPrice(name)` returns a promise of the price of one piece.
 
 - Ask for **all** the prices first; do not wait for one answer before asking the next question.

@@ -163,6 +163,8 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   "practice.site_saved": "saved the practice site",
   "practice.site_opened": "opened the practice site",
   "learn.settings_saved": "changed Learn's settings",
+  "learn.profile_page_on": "turned the profile page at /u/ on, by command",
+  "learn.profile_page_off": "turned the profile page at /u/ off, by command",
   "learn.family_page_on": "turned ML Problems or Web Problems on, by command",
   "learn.family_page_off": "turned ML Problems or Web Problems off, by command",
   "learn.review_opened": "opened Learn's new pages for review, by command",
@@ -216,6 +218,10 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   "learn.post_replied": "replied to a post as the site's team",
   "learn.learner_muted": "muted a learner",
   "learn.learner_unmuted": "let a muted learner post again",
+  "learn.proof_appeal_upheld": "agreed with an appeal of a Pramaan Score",
+  "learn.proof_appeal_declined": "answered an appeal of a Pramaan Score",
+  "learn.proof_on": "turned Verified solves and the Pramaan Score on",
+  "learn.proof_off": "turned Verified solves and the Pramaan Score off",
   // ---- Lane C ----
   "learn.planner_saved": "changed the plan templates",
   // ---- Lane D ----

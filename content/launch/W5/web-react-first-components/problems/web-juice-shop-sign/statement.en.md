@@ -1,4 +1,4 @@
-Anand Juice Corner has a new wooden board. The small plank with the opening hours is painted, but the big sign above it is still empty. **Write what the component `ShopSign` in `board.jsx` puts on the big sign.** The other files are fixed.
+**Write what the component `ShopSign` in `board.jsx` puts on a juice shop's big sign.** The sign is still empty. The other files are fixed.
 
 This is all you need to know about React here:
 

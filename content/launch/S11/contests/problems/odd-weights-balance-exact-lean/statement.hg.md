@@ -1,6 +1,6 @@
-Fair me ek jeweller ke paas `n` peetal ke baat hain: `1, 3, 5, ..., 2n − 1` gram, har ek ka ek. Ek show ke liye use **har** baat taraazu par rakhna hai, left palde par ya right palde par.
+`n` peetal ke baat hain: `1, 3, 5, ..., 2n − 1` gram, har ek ka ek. **Har** baat taraazu ke left palde ya right palde par jaana chahiye.
 
-Wo chahta hai ki left palda right palde se theek `d` gram bhaari ho. Negative `d` ka matlab hai ki right palda bhaari hai.
+Left palda right palde se theek `d` gram bhaari ho. Negative `d` ka matlab hai ki right palda bhaari hai.
 
 **Har baat ke liye palda chuno, ya batao ki ye ho hi nahi sakta.**
 

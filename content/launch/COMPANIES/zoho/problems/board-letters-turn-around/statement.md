@@ -1,12 +1,8 @@
-The hostel notice board is a row of slots. Every slot holds one character: a letter, a digit, or one of the marks `-`, `.`, `_`.
+A string `s` has letters, digits and the marks `-`, `.`, `_`. **Print the string after this repair:**
 
-The warden gives this repair rule:
-
-- The **letters** change places among the letter slots: their order becomes reversed.
-- The **digits** change places among the digit slots: their order becomes reversed too. Letters and digits never swap with each other.
+- The **letters** are placed in the letter slots in reversed order.
+- The **digits** are placed in the digit slots in reversed order. Letters and digits never swap with each other.
 - The marks do not move.
-- **Capital or small belongs to the slot, not to the letter.** A slot that had a capital letter before still has a capital letter after. A slot that had a small letter still has a small one.
+- **Capital or small belongs to the slot, not to the letter.** A slot that had a capital letter before still has a capital after; a slot that had a small letter still has a small one.
 
-**Print the board after the repair.**
-
-Try it by looking at the characters yourself, without ready-made functions that reverse or change case. Write the function `fixNotice(s)` (in Python and C: `fix_notice`).
+Try it by handling the characters yourself, without ready-made functions that reverse or change case. Write the function `fixNotice(s)` (in Python and C: `fix_notice`).

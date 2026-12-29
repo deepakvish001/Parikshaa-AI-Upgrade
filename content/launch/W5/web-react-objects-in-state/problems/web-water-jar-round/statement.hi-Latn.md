@@ -1,4 +1,4 @@
-Bhaskar bade jars me peene ka paani laata hai. Har subah uske round me kuch badalta hai. **`jar-round.jsx` me component `JarRound` ko chalao.** Baaki files fixed hain. Id `load`, row ki classes aur buttons ke naam waise hi rakho.
+**`jar-round.jsx` me `JarRound` chalao**: paani ke jars ki delivery list. Baaki files fixed hain. Id `load`, row classes aur buttons ke naam rakho.
 
 - **Add house** list ke aakhir me naya ghar jodta hai, 1 jar ke saath. Bana hua component `AddHouse` `onAdd` ko text waise hi deta hai jaise likha gaya. Naam ke aas-paas ke spaces hatao. Kuch na bache to koi ghar nahi judta.
 - **One more jar** us ghar ko ek jar aur deta hai. Ghar apni jagah par rehta hai.

@@ -1,9 +1,11 @@
-Ek zookeeper khaane ke katore ek dher me rakhti hai. Sirf dher ke sabse upar wale tak pahunch sakte hain. Wo kram se teen tarah ke `q` kaam karti hai.
+Khaane ke katoron ka aisa dher chalao jisme push, pop aur upar ke `k` katoron me khaana jodna ho.
 
-- `1 a`: wo `a` gram khaane wala naya katora dher ke **upar** rakhti hai.
-- `2`: wo upar wala katora ek jaanwar ke paas le jaati hai. **Likho ki usme kitne gram hain.** Dher khaali ho to `-1` likho.
-- `3 k b`: wo **upar ke `k` katoron me se har ek** me `b` gram khaana jodti hai. Dher me `k` se kam katore hon to har katore ko `b` gram milte hain. Khaali dher khaali hi rehta hai.
+`q` actions order me hain:
 
-**Likhe gaye numbers kram me lautao.**
+- `1 a`: `a` gram wala naya katora **upar** rakho.
+- `2`: upar wala katora hatao aur **uske gram record karo**; dher khaali ho to `-1` record karo.
+- `3 k b`: **upar ke `k` katoron me se har ek** me `b` gram jodo. `k` se kam katore hon to har katore ko `b` milta hai. Khaali dher khaali rehta hai.
 
-Function `bowlLog(kind, a, b)` likho (Python aur C me: `bowl_log`). Kaam `i` ka type `kind[i]` hai. Type 1 me `a[i]` grams hai aur `b[i]` 0. Type 2 me dono 0 hain. Type 3 me `a[i]` `k` hai aur `b[i]` extra grams. C me function records `taken` me likhta hai aur unki ginti lautata hai.
+**Record hue numbers order me lautao.**
+
+Function `bowlLog(kind, a, b)` likho (Python aur C me: `bowl_log`). Action `i` ka type `kind[i]` hai. Type 1 me `a[i]` gram hai aur `b[i]` 0. Type 2 me dono 0. Type 3 me `a[i]` `k` hai aur `b[i]` extra gram. C me function records `taken` me likhta hai aur ginti lautata hai.

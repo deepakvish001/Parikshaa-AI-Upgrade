@@ -1,4 +1,4 @@
-Joshi Sir 24 students ki roll call lete hain. Har tap aur har letter saari 24 rows phir se draw karta hai. Upar ki patti unhe `Rows drawn` me ginti hai. **`roll-call.tsx` badlo taaki sirf wahi rows draw hon jo badalti hain.** Baaki files fixed hain.
+**`roll-call.tsx` badlo taaki sirf wahi rows draw hon jo badalti hain.** 24 students ki roll call me abhi har tap aur har letter saari 24 rows phir draw karta hai; upar ki patti unhe `Rows drawn` me ginti hai. Baaki files fixed hain.
 
 - **Ek tap** Present, Late ya Absent par ek hi row draw karta hai: usi student ki.
 - **Remark** likhte waqt koi row draw nahi hoti.

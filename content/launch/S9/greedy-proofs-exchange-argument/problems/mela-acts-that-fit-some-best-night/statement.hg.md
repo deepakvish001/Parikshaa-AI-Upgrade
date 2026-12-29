@@ -1,4 +1,4 @@
-Ek mele me Lohri ki raat ke liye ek stage hai. `n` troupes ne ek ek act offer kiya hai. Act `i` sirf minute `s` se minute `e` tak ho sakta hai. Do acts programme me saath aa sakte hain agar ek us minute par ya usse pehle khatam ho jab doosra shuru hota hai.
+Ek stage hai aur `n` acts. Act `i` sirf minute `s` se minute `e` tak ho sakta hai. Do acts programme me saath aa sakte hain agar ek us minute par ya usse pehle khatam ho jab doosra shuru hota hai.
 
 **Best programme** acts ka aisa set hai jisme sab saath aa sakte hain aur acts jitne ho sakein utne zyada hain. Best programmes kai ho sakte hain.
 

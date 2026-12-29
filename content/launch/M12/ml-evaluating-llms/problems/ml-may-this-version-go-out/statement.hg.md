@@ -1,19 +1,19 @@
-Ek cab app apna chat helper badalna chahta hai. Purane aur naye version ne **wahi** `q` sawaal hal kiye. `old[j]` aur `new[j]` 1 hain agar sawaal `j` ka jawab sahi tha, warna 0.
+Tay karo ki naya chat helper purane ki jagah le sakta hai ya nahi: sawaalon ka koi slice saaf taur par bura hua ho to roko.
 
-Sawaalon par tags hain, jaise "refund", "night ride" ya "Hindi". Har tag ek **slice** hai: `tags[i, j]` 1 hai agar sawaal `j` slice `i` mein hai. Ek sawaal kai slices mein ho sakta hai, ya kisi mein nahi.
+Purane aur naye ne **wahi** `q` sawaal hal kiye. `old[j]` aur `new[j]` sawaal `j` ka jawab sahi ho to 1, warna 0. Har tag ("refund", "night ride", "Hindi") ek **slice** hai: `tags[i, j]` 1 hai jab sawaal `j` slice `i` me ho. Sawaal kai slices me ho sakta hai, ya kisi me nahi.
 
-Sawaal **broke** hua agar purana version sahi tha aur naya galat hai. Wo **fixed** hua agar ulta hai. Baaki saare sawaal badlaav ke baare mein kuch nahi bolte.
+Sawaal **toota** jab purana sahi tha aur naya galat. **Theek hua** jab ulta ho. Baaki sawaal badlaav ke baare me kuch nahi batate.
 
-**Nuksaan ka saboot.** Jis slice mein `b` broken aur `f` fixed sawaal hain, usmein luck se itna nuksaan hone ka chance hai
+**Nuksaan ka saboot.** `b` toote aur `f` theek hue sawaalon wale slice me itna nuksaan kismat se hone ki chance
 
 $$p = P(X \ge b), \quad X = \text{heads in } b + f \text{ throws of a fair coin}$$
 
-`b + f` = 0 par ye $p = 1$ deta hai.
+`b + f` = 0 par $p = 1$ aata hai.
 
-**Bahut saari slices.** Slices bahut hon to kuch sirf luck se kharaab dikhti hain, isliye har $p$ ko badhaya jaata hai. Saari `s` slices ko badhte $p$ ke order mein rakho. Pehli ko `s` se multiply karo, doosri ko `s - 1` se, aise hi aage, aakhri ko 1 se. Badhi hui value kabhi 1 se upar nahi hoti, aur order mein pehle aayi kisi slice ki badhi hui value se kabhi neeche nahi hoti. Slice **blocked** hai jab uski badhi hui value zyada se zyada `alpha` ho.
+**Bahut slices.** Kuch sirf kismat se bure dikhte hain, isliye har $p$ badhaya jaata hai. `s` slices ko $p$ ke badhte order me rakho. Pehle ko `s` se guna karo, doosre ko `s - 1` se, aur aakhri ko 1 se. Badhayi value kabhi 1 se upar nahi, aur order me pehle wale slice ki badhayi value se neeche nahi. Slice **blocked** hai jab uski badhayi value zyada se zyada `alpha` ho.
 
-**Faayde ka saboot.** Saare `q` sawaalon par, har ek ek baar gina hua, $g$ wo chance hai ki usi coin se kam se kam utne **fixed** sawaal aayen jitne dikhe.
+**Faayde ka saboot.** Saare `q` sawaalon par (har ek ek baar), $g$ wo chance hai ki usi coin se kam se kam utne **theek hue** sawaal aayein jitne dikhe.
 
-**Faisla.** `stop` agar koi bhi slice blocked hai. Warna `ship` agar $g \le$ `alpha`. Warna `wait`: aur sawaal chahiye.
+**Faisla.** Koi slice blocked ho to `stop`. Warna $g \le$ `alpha` ho to `ship`. Warna `wait`: aur sawaal chahiye.
 
-**`release_gate(old, new, tags, alpha)` likho.** `tags` ki shape `(s, q)` hai. Slices ke order mein badhi hui values ka array return karo, phir $g$, phir faisla ek string mein. Inputs ko mat badalna.
+**`release_gate(old, new, tags, alpha)` likho.** `tags` ki shape `(s, q)` hai. Slices ke order me badhayi values ka array, phir $g$, phir faisla string me return karo. Inputs ko mat badalna.

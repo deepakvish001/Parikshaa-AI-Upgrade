@@ -1,4 +1,4 @@
-A packing line in a Nagpur warehouse has `n` machines in a row. Machine `i` can handle `a[i]` boxes an hour. A **shift plan** uses a stretch of neighbouring machines, and it works at the speed of the slowest machine in the stretch.
+Add up the smallest value of every stretch whose length is between `lo` and `hi`. There are `n` machines in a row, and machine `i` can handle `a[i]` boxes an hour. A **shift plan** uses a stretch of neighbouring machines and works at the speed of the slowest one.
 
 A plan is allowed only if the stretch has **at least `lo` and at most `hi` machines**.
 

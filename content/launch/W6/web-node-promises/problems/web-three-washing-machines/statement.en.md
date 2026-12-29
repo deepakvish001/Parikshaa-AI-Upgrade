@@ -1,4 +1,4 @@
-Salma has three washing machines and seven bags. The program puts all the bags in at once, which no laundry can do. **Write `washAll(bags, wash, machines)` in `laundry.js`** so that the machines are shared well.
+**Write `washAll(bags, wash, machines)` in `laundry.js`** so that all the laundry bags are washed with only `machines` washing machines. Today the program puts all the bags in at once.
 
 ```
 node evening.js 3

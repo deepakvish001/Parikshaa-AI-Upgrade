@@ -1,4 +1,4 @@
-Panchganga milk cooperative ki pour book me sirf member number likhe hain. Har pour collection `pours` me ek document hai:
+**`reports.js` me `poursOf(day)` poora karo**, jo ek din ke doodh ke pours member ke naam ke saath dikhata hai. Har pour `pours` collection me ek document hai:
 
 ```json
 { "_id": 2, "member": 21, "day": "2026-12-01", "litres": 3 }
@@ -10,7 +10,7 @@ Naam collection `members` me hain, jahan `_id` member number hai:
 { "_id": 21, "name": "Anil Kamble", "village": "Murgud" }
 ```
 
-Clerk ko ek din ke pours naam ke saath padhne hain. **`reports.js` me `poursOf(day)` poora karo.** Ye ek pipeline deta hai: stages ki list. `server.js` use `pours` par chalata hai aur jo nikle wahi bhej deta hai; us file ko aap badal nahi sakte.
+Ye ek pipeline deta hai (stages ki list). `server.js` use `pours` par chalata hai aur jo nikle wahi bhej deta hai, use badal nahi sakte.
 
 **`GET /pours?day=2026-12-01`** ka jawab `200` aur ek list hai, jisme us din ke har pour ka ek document ho, sabse chhota pour number pehle:
 

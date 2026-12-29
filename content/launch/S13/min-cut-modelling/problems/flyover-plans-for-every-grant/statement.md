@@ -1,9 +1,7 @@
-A city has `n` flyover proposals. Building flyover `i` brings a net gain of `p_i` lakh rupees; a negative `p_i` is a loss. Its length is `l_i` kilometres.
+**For each of `q` grants `x`, find the largest total (all gains plus the whole grant) that an allowed set of flyovers reaches.** There are `n` proposals. Flyover `i` brings a net gain of `p_i` lakh rupees (negative is a loss) and is `l_i` kilometres long.
 
-Some flyovers make no sense alone. A rule `u v` says: if flyover `u` is built, then flyover `v` must be built too. The city may build any set of flyovers that keeps every rule, also none at all.
+A rule `u v` says: if flyover `u` is built, `v` must be built too. Any set keeping every rule may be built, also none.
 
-The state will add a grant of `x` lakh rupees for **every kilometre** that is built. The value of `x` is not decided yet, so the city asks about `q` different possibilities.
+The grant adds `x` lakh rupees for **every kilometre** built. Every question is separate, with a new set each time.
 
-**For each possible grant `x`, find the largest total (all gains plus the whole grant) that some allowed set reaches.** Every question is on its own; the city may choose a new set for each.
-
-Write the function `bestTotals(n, gain, km, rules, grants)` (in Python and C: `best_totals`) that returns the `q` answers.
+Write `bestTotals(n, gain, km, rules, grants)` (in Python and C: `best_totals`) that returns the `q` answers.

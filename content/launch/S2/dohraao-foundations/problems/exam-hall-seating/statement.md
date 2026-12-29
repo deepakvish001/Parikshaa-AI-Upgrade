@@ -1,11 +1,7 @@
-The board exams are on, and the invigilator of an exam hall in Patna gets a **seating map**. The hall has `r` rows of desks, and every row has `c` seats. On the map, `S` is a seat with a student and `.` is an empty seat.
+**Print the total number of risky pairs in an exam hall, and the row with the most of them.**
 
-Two students are a **cheating risk** if they sit **side by side in the same row**: seat `j` and seat `j + 1` of one row are both taken. A student in front of or behind another student is not a risk, because the invigilator can see that.
+The map has `r` rows of `c` seats: `S` is a student, `.` an empty seat. A risky pair is two students **side by side in the same row** (seats `j` and `j + 1`); front and back do not count. Three students `SSS` make **2 pairs**: seats 1 and 2, and seats 2 and 3.
 
-Three students in a row, `SSS`, make **2 pairs**: seats 1 and 2, and seats 2 and 3.
+Rows are numbered from 1, from the top. On a tie take the **first** such row. With no risky pair at all, every row has 0 pairs, so the answer row is `1`.
 
-**Print the total number of risky pairs in the hall, and the row that has the most of them.**
-
-Rows are numbered from 1, from the top of the map. If several rows have the same largest number of pairs, print the **first** of them. If the hall has no risky pair at all, every row has 0 pairs, so the answer row is `1`.
-
-The starter code gives only the skeleton. You write the reading, the solving and the printing.
+The starter gives only the skeleton: you write the reading, solving and printing.

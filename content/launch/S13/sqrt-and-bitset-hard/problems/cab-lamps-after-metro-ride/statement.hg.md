@@ -1,12 +1,12 @@
-Ek metro network me `n` stations hain. Usme koi loop nahi: station `1` ko chhodkar har station ek track se apne **parent** station se juda hai, jo station `1` ke ek kadam paas hai. Isliye kisi bhi do stations ke beech sabse chhota raasta theek ek hai.
+**Har ride ke liye batao ant me kitni lamps jali hain.** `n` stations ek tree hain: `1` ko chhodkar har station ka **parent** station `1` ke ek kadam paas.
 
-Har station ek type ka signal bhejta hai, `1` se `n` tak ka ek number. Driver ki cab me har type ki ek batti hai. Train jab station par hoti hai to us station ke type ki batti **palat jaati hai**: band thi to jal jaati hai, jali thi to band ho jaati hai.
+Har station `1` se `n` tak ka ek type bhejta hai, aur cab me har type ki ek lamp. Station par uske type ki lamp **toggle** hoti hai.
 
-Ek ke baad ek `q` events aate hain:
+`q` events:
 
-- `1 x t`: ab se station `x` type `t` bhejta hai. Ho sakta hai uska type pehle se yahi ho.
-- `2 u v`: ek train `u` se shuru hoti hai, saari battiyan band, aur sabse chhote raaste se `v` jaati hai. Raaste ka har station ek batti ek baar palatta hai, `u` aur `v` bhi.
+- `1 x t`: station `x` ab type `t` bhejta hai (same bhi ho sakta hai).
+- `2 u v`: train saari lamps band karke `u` se sabse chhote raaste se `v` jaati hai; raaste ka har station, `u` aur `v` samet, ek baar toggle karta hai.
 
-**Har ride ke liye batao ki ant me kitni battiyan jali hain.** Rides se stations nahi badalte.
+Rides se stations nahi badalte.
 
-Function `lampsLit(n, types, parents, events)` likho (Python aur C me: `lamps_lit`) jo jawab kram se lautaye.
+`lampsLit(n, types, parents, events)` likho (Python aur C me: `lamps_lit`) jo kram se jawab lautaye.

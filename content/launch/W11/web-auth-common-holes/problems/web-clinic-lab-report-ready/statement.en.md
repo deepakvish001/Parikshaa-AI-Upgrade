@@ -1,4 +1,4 @@
-When a report is ready, the lab sends our server a signed message, and our server fetches the file. Two things are wrong. The shared secret stands in the code, and that code has reached a stranger. And the server fetches from **any** address, even from the medicine cabinet in our own building. **Repair `signature.js` and `report-file.js`.**
+**Repair `signature.js` and `report-file.js`.** A lab sends our server a signed message when a report is ready, and our server fetches the file. Two things are wrong: the shared secret stands in the code, which has reached a stranger, and the server fetches from **any** address, even one inside our own building.
 
 ```json
 {"id": "m-1", "patient": "Asha", "url": "https://files.lab.example/r/blood.txt"}

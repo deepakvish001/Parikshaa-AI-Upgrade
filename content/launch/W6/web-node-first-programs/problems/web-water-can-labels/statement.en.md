@@ -1,4 +1,4 @@
-Bhola sticks a label on every water can. The code for the labels was copied from the hostel's web page, and as a program it stops with an error. **Mend `heading.js` and `cards.js`** so that `node labels.js` prints exactly:
+**Mend `heading.js` and `cards.js`** so that `node labels.js` prints the labels of a hostel's water cans. The code was copied from a web page, and as a program it stops with an error. It must print exactly:
 
 ```
 Water cans, block D

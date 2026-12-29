@@ -1,4 +1,6 @@
-Hospital ka pager pichhle 4 suni hui bytes ek register mein rakhta hai. Wo ye program chalata hai:
+**Neeche wala program jo print karta hai bilkul wahi print karo.** Har input line `k` ek jaisi bytes `b` ka run hai, aur `k` bahut bada ho sakta hai.
+
+`void receive_run(unsigned b, long long k)` likho, jo global `reg` aur `alarms` ko waise chhode jaise `receive(b)` ko `k` baar call karne par hote. Register pichhli 4 bytes rakhta hai.
 
 ```c
 #define HIGH(r) (r >> 24)
@@ -29,5 +31,3 @@ int main(void) {
     }
 }
 ```
-
-**Ye program jo print karta hai bilkul wahi print karo.** Har input line `k` ek jaisi bytes `b` ka run hai, aur `k` bahut bada ho sakta hai. `void receive_run(unsigned b, long long k)` likho, jo global `reg` aur `alarms` ko waise chhode jaise `receive(b)` ko `k` baar call karne par hote.

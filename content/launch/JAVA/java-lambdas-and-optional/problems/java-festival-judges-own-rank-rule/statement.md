@@ -1,13 +1,11 @@
-A village festival has some stages. Acts perform one after another, and each act gets a `cheer` score, a length in `minutes` and a `crew` size. The judges decide the order of these three things, and for each whether **more** or **less** is better. If two acts are equal in all three, the one that performed earlier is ahead.
+Write the functional interface `Judge` and the class `Stage`, which keeps the leading act of a stage. Each act gets a `cheer` score, a length in `minutes` and a `crew` size; if two acts are equal under the rule, the earlier one stays ahead.
 
-**Write your own functional interface `Judge` and the class `Stage`.**
-
-`Judge` has:
-- one abstract method `int rank(Act a, Act b)`: negative if `a` is ahead of `b`, positive if `b` is ahead, `0` if this rule cannot decide;
-- `static Judge higher(ToIntFunction<Act> key)`: a judge that puts the larger key ahead;
+`Judge`:
+- abstract `int rank(Act a, Act b)`: negative if `a` is ahead, positive if `b` is, `0` if this rule cannot decide;
+- `static Judge higher(ToIntFunction<Act> key)`: puts the larger key ahead;
 - `default Judge flipped()`: the opposite rule;
-- `default Judge thenBy(Judge next)`: this rule, and `next` only when this one gives `0`.
+- `default Judge thenBy(Judge next)`: this rule, and `next` only when this gives `0`.
 
-`Stage` has a constructor `Stage(Judge judge)` and a method `Act perform(Act a)` that returns the act leading this stage after `a`.
+`Stage`: constructor `Stage(Judge judge)` and `Act perform(Act a)`, returning the leading act after `a`.
 
-The record `Act(int no, int cheer, int minutes, int crew)` and the rest of the program are written for you. It builds one judge from your methods and a lambda of its own, and after every act prints the number of the leader of that stage.
+`Act(int no, int cheer, int minutes, int crew)` and the rest are written; the program builds one judge from your methods and its own lambda, and prints the leader after every act.

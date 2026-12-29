@@ -1,13 +1,13 @@
-Nagpur ke paas national highway par maintenance control room us sadak ka register rakhta hai jo **band** hai. Sadak par points metres me naape jaate hain. Stretch `[l, r)` point `l` se point `r` tak ki sadak hai: point `l` usme hai, point `r` nahi.
+Tum highway ke **band** hisson ka record rakhte ho, metres me. Aise operations process karo jo road band karte hain, kholte hain, ya kisi point ke baare me poochhte hain.
 
-Din bhar register me teen tarah ki lines ek ke baad ek likhi jaati hain:
+Stretch `[l, r)` point `l` se point `r` tak ki road hai: point `l` andar hai, point `r` nahi.
 
-- `C l r`: sadak `[l, r)` **band** hoti hai. Isse fark nahi padta ki uska koi hissa pehle se band tha.
-- `O l r`: sadak `[l, r)` phir se **khulti** hai. Uske andar ki band sadak khul jaati hai; uske bahar ki band sadak band rehti hai. `[l, r)` ka koi hissa pehle se khula ho sakta hai.
-- `Q p`: ek driver point `p` ke baare me poochhta hai. Kya wo band hai, aur agar haan, to wo kis band stretch me hai?
+- `C l r`: road `[l, r)` **band**. Uska kuch hissa pehle se band ho sakta hai.
+- `O l r`: road `[l, r)` wapas **khuli**. Uske andar ki band road khul jaati hai; bahar ki band road band hi rehti hai. `[l, r)` ka kuch hissa pehle se khula ho sakta hai.
+- `Q p`: kya point `p` band hai, aur hai to kis band stretch me?
 
-Jo band sadak overlap karti hai ya **chhooti** hai, wo ek band **stretch** banati hai: saath band hue `[100, 250)` aur `[250, 400)` ek stretch `[100, 400)` hain. Uske andar `[150, 200)` kholne se wo do stretches me toot jaata hai, `[100, 150)` aur `[200, 400)`.
+Jo band road overlap ya **touch** karti hai wo ek band **stretch** hai: `[100, 250)` aur `[250, 400)` ek stretch `[100, 400)` hain. Uske andar `[150, 200)` kholne se wo `[100, 150)` aur `[200, 400)` me toot jaata hai.
 
-**Har `C` aur har `O` ke baad band stretches ki ginti aur kul band lambai print karo. Har `Q p` ke liye wo band stretch `a b` print karo jisme point `p` hai, ya `-1` agar point `p` khula hai.**
+**Har `C` aur har `O` ke baad band stretches ki ginti aur kul band lambai print karo. Har `Q p` par wo band stretch `a b` print karo jisme point `p` hai, ya `-1` agar point `p` khula hai.**
 
-Function `closureRegister(ops)` likho (Python me: `closure_register`; C me: `close_road` aur `open_road`, sawaal ka jawab `main` me) jo har operation ki ek line de. Har line ke liye band stretches ki poori list dobara banana bahut dheema hai jab `2 · 10^4` lines hon.
+`closureRegister(ops)` function likho (Python me: `closure_register`; C me: `close_road` aur `open_road`, sawaal ka jawab `main` me) jo har operation ke liye ek line de. `2 · 10^4` lines hon to har line par band stretches ki poori list dobara banana bahut slow hai.

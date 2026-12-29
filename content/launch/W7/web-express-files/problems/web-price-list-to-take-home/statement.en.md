@@ -1,4 +1,4 @@
-Buyers want to take the market's price lists home. `price-lists.json` says for each list its `id`, the `name` a buyer should see, and the `file` in the folder `lists/`. All of these are given and read-only. **Finish the download in `server.js`.**
+**Finish the download in `server.js`** so that a price list is saved under its proper name. `price-lists.json` gives each list's `id`, the `name` a buyer sees, and its `file` in `lists/`. All are read-only.
 
 | Request | Answer |
 |---|---|
@@ -7,17 +7,17 @@ Buyers want to take the market's price lists home. `price-lists.json` says for e
 | … the `id` is not in `price-lists.json` | `404` and `{"error": "No such price list"}` |
 | … it is there, but its file is gone from `lists/` | `404` and `{"error": "The file is missing"}` |
 
-The header is `Content-Disposition`. It begins with `attachment` and holds
+The header `Content-Disposition` begins with `attachment` and holds
 
 - for a name in plain English letters: `filename="Medical entrance guides.txt"`, in double quotes;
-- for a name with Hindi in it: `filename*=UTF-8''` and then the name, percent-encoded as UTF-8 (a space is `%20`). Other parts beside it are allowed.
+- for a name with Hindi: `filename*=UTF-8''`, then the name, percent-encoded as UTF-8 (a space is `%20`). Other parts beside it are allowed.
 
-For example, `GET /price-lists/medical/download` has `Content-Disposition: attachment; filename="Medical entrance guides.txt"`. `GET /price-lists/old/download` gives
+So `GET /price-lists/medical/download` has `Content-Disposition: attachment; filename="Medical entrance guides.txt"`. `GET /price-lists/old/download` gives
 
 ```json
 {"error": "No such price list"}
 ```
 
-A `404` must not be saved as a price list: it has no `Content-Disposition`. It also tells nothing of the server's folders or code.
+A `404` has no `Content-Disposition`, and tells nothing of the server's folders or code.
 
-The server listens on `process.env.PORT`. You may import `express` and what Node itself has.
+The server listens on `process.env.PORT`. You may import `express` and Node's modules.

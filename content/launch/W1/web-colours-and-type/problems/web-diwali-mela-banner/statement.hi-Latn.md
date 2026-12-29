@@ -1,18 +1,18 @@
-Model High School apna Diwali mela web par daal raha hai. Project me do pictures taiyaar hain: `mela.svg`, shaam ka maidan jisme sabse neeche diyon ki line hai, aur `toran.svg`, darwaze ke toran ka ek chhota tukda. **`style.css` me teen classes ke background likho.** HTML pakka hai.
+**`style.css` me teen classes ke background likho.** HTML pakka hai. `mela.svg` (shaam ka maidan, neeche diye) aur `toran.svg` (toran ka ek tukda) tayyar hain.
 
-**`.banner`** (do baar hai, ek ooncha aur ek neecha)
+**`.banner`** (do baar, ek ooncha ek neecha)
 
-- `mela.svg` har screen par poora box bharti hai aur apni shakal rakhti hai. Wo sirf ek baar hai.
-- Jo nahi samaata wo kat jaata hai. Picture ka nichla hissa, jahan diye hain, hamesha dikhta hai, aur uska beech beech me rehta hai.
+- `mela.svg` har screen par poora box bhare aur shape rakhe. Sirf ek baar.
+- Jo na samaye wo kate. Diyon wala nichla hissa hamesha dikhe, aur uska beech beech me rahe.
 
 **`.shade`** (picture ke upar, shabdon ke neeche)
 
-- Upar ke kinare par `rgb(24 10 48 / 90%)` se neeche ke kinare par `rgb(24 10 48 / 0%)` tak ek jaisa badlaav.
+- Upar ke kinare par `rgb(24 10 48 / 90%)` se neeche `rgb(24 10 48 / 0%)` tak ek jaisa badlaav.
 
 **`.programme`**
 
-- `toran.svg`, `48px` chauda aur `48px` ooncha, upar baayein kone se shuru hokar ek line me poore box par dohraya jaata hai, neeche kabhi nahi.
+- `toran.svg`, `48px` chauda, `48px` ooncha, upar left kone se shuru hokar ek line me poore box par repeat ho, neeche kabhi nahi.
 
-Pehle se diye rang, `.banner` ka `#180a30` aur `.programme` ka `#fffaf0`, pictures ke neeche rehte hain. Picture aane tak wahi dikhte hain.
+Diye rang, `.banner` ka `#180a30` aur `.programme` ka `#fffaf0`, pictures ke neeche rahen.
 
-**Example:** laptop par banner chauda hai, isliye upar ka thoda aasman kat jaata hai. Phone par wo patla hai, isliye left aur right side kat-te hain. Diye dono par dikhte hain.
+**Example:** chaude laptop banner par upar ka thoda aasman kat-ta hai; patle phone par sides. Diye dono par dikhte hain.

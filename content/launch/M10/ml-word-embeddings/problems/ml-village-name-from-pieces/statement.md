@@ -1,4 +1,4 @@
-A post office has a learned vector for each village name it knows. Today letters arrive with names it has never seen. A new name still shares **pieces** with old ones, so it can get a vector too.
+Build a vector for any village name, even one never seen, from the **pieces** of its spelling (fastText style), and find the nearest known name.
 
 **Pieces.** Put `<` before the name and `>` after it. Take every run of neighbouring characters whose length is from `lo` to `hi`, both included, at every start. A run that appears twice counts twice. The whole marked name is a piece too when its length fits.
 
@@ -16,4 +16,4 @@ $$\cos(v, w) = \frac{v \cdot w}{\|v\| \, \|w\|}$$
 
 It is 0 when either length is 0. A known name is never compared with itself. Cosines within `0.000000001` of the largest are equal; then the known name with the smallest place wins.
 
-**Write `read_names(names, own, buckets, lo, hi, queries)`.** `names` is a list of $V$ different words, `own` is $V \times d$, `buckets` is $B \times d$, `queries` is a list of $Q$ words. Return four arrays: the vectors ($Q \times d$), the piece counts, the place of the nearest known name (from 0) and its cosine. Do not change the inputs.
+**Write `read_names(names, own, buckets, lo, hi, queries)`.** `names` is a list of $V$ different words, `own` is $V \times d$, `buckets` is $B \times d$, `queries` is a list of $Q$ words. **Return four arrays:** the vectors ($Q \times d$), the piece counts, the place of the nearest known name (from 0) and its cosine. Do not change the inputs.

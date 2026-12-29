@@ -1,6 +1,6 @@
-A film set is a house of `n` rooms joined by `m` one-way doors. A door `u v` lets a person walk from room `u` to room `v`, not back.
+A house has `n` rooms joined by `m` one-way doors. A door `u v` lets a person walk from room `u` to room `v`, not back.
 
-The director wants to place cameras in different rooms. No camera operator may be able to walk, through any number of doors, from his room to a room with another camera.
+Cameras are placed in different rooms. No camera operator may be able to walk, through any number of doors, from their room to a room with another camera.
 
 **Find the largest number of cameras, and one set of rooms that reaches it.**
 

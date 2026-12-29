@@ -1,6 +1,4 @@
-Film unit crew member ko din ke hisaab se paisa deti hai. Stunt artist ko har stunt ka risk fee bhi milta hai. Accounts office do sheet rakhta hai, aur unmein se ek sabko saadhe crew member ki tarah copy karti hai.
-
-**Class `Crew`, uske upar class `Stunt`, aur do functions likho.**
+**Class `Crew`, uske upar class `Stunt`, aur do functions likho.** Crew member ko din ke hisaab se paisa milta hai; stunt artist ko har stunt ka risk fee bhi.
 
 - `Crew(rate)`: virtual function `int pay(int days) const` `rate * days` deta hai.
 - `Stunt(rate, stunts, fee)`: iska `pay` `rate * days + stunts * fee` deta hai.

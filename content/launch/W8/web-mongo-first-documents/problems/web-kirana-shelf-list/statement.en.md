@@ -1,6 +1,6 @@
-Sharma aunty wants to see on paper what the shop has. The cards lie in the collection `products`, each with `name`, `price` in rupees, `stock` and `onShelf`.
+**Finish `shelf.js`**, so that `node shelf.js` prints the items in `products`, each with `name`, `price` in rupees, `stock` and `onShelf`.
 
-**Finish `shelf.js`**, so that `node shelf.js` prints one line for each product and then one line with two counts:
+`node shelf.js` prints one line for each product and then one line with two counts:
 
 ```
 Toor dal 1 kg: ₹168

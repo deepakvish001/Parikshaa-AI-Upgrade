@@ -1,13 +1,8 @@
-The page `/walks?month=may` lists the club's walks of one month. The guide who knows them is often somewhere in the garden, so the answer takes long. Two things annoy people:
+**Change `app/walks/page.tsx` so that the page of one month's walks, such as `/walks?month=may`, shows at once what it can while the walks load.** The guide's answer takes long. Today the first visit stays white, and after clicking **June** the walks of May stay. The other files are ready; `WalkList` is a component that is not ready until the guide has answered.
 
-- On the first visit the page stays white until the guide has answered.
-- Someone clicks **June**. The heading and the walks of May stay, and nobody can tell whether the click has worked.
-
-**Change `app/walks/page.tsx`.** The other files are ready. `WalkList` is a part that is not ready until the guide has answered.
-
-- While the guide is looked for, the visitor has the heading `Walks in June` and the links to the months **already**. Only in the place of the walks the page says `Asking the guide…`.
-- At **every** change of month the walks of the old month go **at once**. The new heading and `Asking the guide…` stand there until the new walks come.
+- While the guide is being asked, the visitor **already** has the heading `Walks in June` and the month links. Only in place of the walks does the page say `Asking the guide…`.
+- At **every** change of month the old month's walks go **at once**. The new heading and `Asking the guide…` stand there until the new walks come.
 - While waiting, another month can be chosen.
-- When the answer is there, each walk is one `<li>`, and `Asking the guide…` is gone. The page is not loaded again.
+- When the answer is there, each walk is one `<li>` and `Asking the guide…` is gone. The page is not reloaded.
 
 To try it slowly: `POST /gate` with `{"shut": true}` holds the guide back, `{"shut": false}` lets the answer go. `GET /visit?path=/walks` shows what a visitor has first.

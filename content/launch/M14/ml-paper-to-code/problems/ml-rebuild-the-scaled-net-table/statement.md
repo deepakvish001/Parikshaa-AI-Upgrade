@@ -1,4 +1,4 @@
-The report below is invented for this problem. It scales one small image net to several sizes and prints a table of parameters and multiply-adds. It says that scaled widths and depths are rounded, but not how. Find the rounding that gives the printed table, then work out rows that the table does not have.
+Find the rounding rule that gives the printed table of parameters and multiply-adds below (an invented report), then work out rows it lacks.
 
 ### Setup
 

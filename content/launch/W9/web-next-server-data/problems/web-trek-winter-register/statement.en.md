@@ -1,6 +1,4 @@
-The Pagdandi Trekking Club still keeps its winter treks in a plain text file, `lib/register.txt`. The office changes it by hand. The website should show what the file says.
-
-**Finish `app/page.tsx`** so that it reads the file and shows the treks.
+**Finish `app/page.tsx` so that it reads `lib/register.txt` and shows the winter treks written in it.** The office changes the file by hand.
 
 How the file is written:
 

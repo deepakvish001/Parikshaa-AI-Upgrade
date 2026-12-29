@@ -1,10 +1,8 @@
-Ravi Bhiwandi me ek chhoti transport company chalata hai. Aaj raat ek container truck Delhi ke liye nikalta hai. Uska insurance **zyada se zyada** `W` paise ke maal ko cover karta hai. Godown me `n` consignments intezaar kar rahe hain, aur consignment `i` ki keemat `a_i` paise hai. Har consignment truck par **poora** jaata hai ya bilkul nahi.
+Truck ka insurance zyada se zyada `W` paise cover karta hai. `n` consignments hain, `i`-we ki value `a_i`; har ek poora jaata hai ya nahi.
 
-Ravi jitni ho sake utni keemat bhejna chahta hai, cover paar kiye bina. **Consignments ke kisi set ki sabse badi kul keemat print karo jo zyada se zyada `W` ho.** Agar har consignment ki keemat `W` se zyada hai, to truck khaali jaata hai aur jawab `0` hai.
+**Consignments ke set ka sabse bada total jo `W` tak ho, print karo** (har ek usse mehnga ho to `0`).
 
-Numbers bade hain: ek consignment `10^12` paise (1000 crore rupaye, socho phones se bhara truck) ka ho sakta hai, aur total `3.6 · 10^13` tak ja sakta hai. 64-bit integers lo.
+Ek consignment `10^12` paise (1000 crore rupaye) ka ho sakta hai aur totals `3.6 · 10^13` tak: 64-bit integers use karo. `n` 36 tak hai, saare `2^n` sets bahut slow hain. Likho:
 
-`n` 36 tak hone par saare `2^n` sets try karna bahut dheema hai. Do functions likho:
-
-- `listSums(w, i, end, s, out)` (Python aur C me: `list_sums`): items `w[i..end − 1]` par ek pick / not-pick recursion jo har choice ka sum `out` me jodta hai. Iska base case `i = end` hai.
-- `bestLoad(w, W)` (Python aur C me: `best_load`): items ko pehle `n / 2` (neeche round kiye) aur baaki me baanto, har half ke sums list karo, doosri list sort karo, aur pehle half ke har sum `x` ke liye jo zyada se zyada `W` ho, binary search se doosre half ka sabse bada sum `y` dhoondho jisme `x + y ≤ W`. Sabse achha `x + y` lautao.
+- `listSums(w, i, end, s, out)` (Python aur C me: `list_sums`): `w[i..end − 1]` par pick / not-pick recursion jo har chunaav ka sum `out` me daale; base case `i = end`.
+- `bestLoad(w, W)` (Python aur C me: `best_load`): pehle `n / 2` (neeche round) aur baaki me baanto, dono halves ke sums banao, doosre ko sort karo, aur har pehle half ke sum `x ≤ W` ke liye binary search se sabse bada `y` dhoondo jahan `x + y ≤ W`. Sabse achha `x + y` lautaao.

@@ -1,9 +1,10 @@
-Delivery hub par `n` parcels belt par ek line me khade hain. Parcel `i` ka security grade `a_i` hai.
+Row ko crates me kaatne aur har crate ko code dene ke tareeke gino.
 
-Packer is line ko crates me kaat-ta hai. Har crate me **lagataar** parcels aate hain, kam se kam `1` aur zyada se zyada `K`, aur har parcel theek ek crate me jaata hai. Phir har crate par ek code ki seal lagti hai: `1` se `g` tak koi poora number, jahan `g` us crate ka **sabse bada grade** hai.
+- `n` parcels line me hain. Parcel `i` ka grade `a_i` hai.
+- Har crate **lagataar** parcels leta hai, kam se kam `1` aur zyada se zyada `K`, aur har parcel theek ek crate me hai.
+- Har crate ko `1` se `g` tak ka code milta hai, jahan `g` uske andar ka **sabse bada grade** hai.
+- **Plan** matlab kaatne ka tareeka aur har crate ka code. Plans alag hain agar cut alag ho, ya kisi crate ka code alag ho.
 
-**Plan** matlab line kaatne ka ek tareeka aur har crate ka code. Do plans alag hain agar line alag jagah se kati ho, ya kisi crate ka code alag ho.
-
-**Plans ko modulo `998244353` gino.**
+**Plans gino, modulo `998244353`.**
 
 Function `sealPlans(n, K, a)` likho (Python aur C me: `seal_plans`) jo ye ginti lautaye.

@@ -1,5 +1,9 @@
-A railway workshop has a list of `n` station name boards. The same name can be on more than one board, and each board counts.
+For each typed text, count the station name boards whose name starts with it.
 
-The clerk at the counter types `q` pieces of text, one after another. **For each typed text, find how many boards have a name that starts with it.** A name that is exactly the typed text also counts.
+- There is a list of `n` boards. The same name can be on more than one board, and each board counts.
+- `q` texts are typed, one after another.
+- A name exactly equal to the text also counts.
 
-Write the function `countStarts(names, typed)` (in Python and C: `count_starts`) that returns one number for each typed text.
+**Return one count for each typed text.**
+
+Write the function `countStarts(names, typed)` (in Python and C: `count_starts`).

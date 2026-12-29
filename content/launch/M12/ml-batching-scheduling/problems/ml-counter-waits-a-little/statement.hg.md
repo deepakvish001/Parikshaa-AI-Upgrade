@@ -1,18 +1,16 @@
-Ek ticket counter par ek clerk logon ko group mein nipataata hai, jaise model server requests ko batch mein. `size` logon ke group mein `a + c · size` milliseconds lagte hain, isliye bade group har insaan ke hisaab se saste hain. Par group bharne ke chakkar mein kisi ko bahut der nahi rukna chahiye. Clerk ye rule maanta hai.
+Dynamic batching simulate karo: requests (log) groups me serve hote hain, aur group tab nikalta hai jab wo bhar jaaye ya pehla kaafi ruk chuka ho. `size` logon ka group `a + c · size` milliseconds leta hai.
 
-Log `arrival` ke kram mein ek queue mein khade hote hain. Jab clerk **free** ho aur queue khaali na ho, to group us pehle pal nikalta hai jab inmein se kam se kam ek baat sach ho:
+Log `arrival` ke order me ek queue me khade hain. Jab clerk (server) **free** ho aur queue khaali na ho, group us pehle moment par nikalta hai jab inme se kam se kam ek sach ho:
 
-- queue mein `b` log hain (group full hai);
-- sabse aage wala insaan **apne aane ke baad se** `w` ms ruk chuka hai.
+- queue me `b` log hain (group bhar gaya);
+- aage wale ne **apne aane se** `w` ms intezaar kar liya.
 
-Group queue ke aage se log leta hai, zyada se zyada `b`, **un sab ko jo us pal tak aa chuke hain**. Wo sab ek saath, `a + c · size` ms baad, khatam hote hain, aur clerk usi pal phir free ho jaata hai.
+Group queue ke aage se log leta hai, zyada se zyada `b`, **jo us moment tak aa chuke**. Sab saath me `a + c · size` ms baad khatam hote hain, aur clerk usi moment phir free ho jaata hai.
 
-Baareek baatein:
+- Jo group nikalne ke theek moment par aaye, jagah ho to saath jaata hai.
+- Clerk busy ho tab bhi intezaar ka time chalta hai. To group clerk ke free hote hi nikal sakta hai.
+- Clerk future nahi jaanta: aakhri log bhi tab tak rukte hain jab tak group bhare ya `w` poora ho.
 
-- Jo theek usi pal aaye jab group nikalta hai, wo jagah ho to usi ke saath jaata hai.
-- Clerk busy ho tab bhi intezaar ka time chalta rehta hai. Isliye group usi pal nikal sakta hai jab clerk free hota hai.
-- Clerk aage ka nahi jaanta: aakhri log bhi tab tak rukte hain jab tak group full na ho ya `w` poora na ho.
-
-**`finish_times(arrival, b, w, a, c)` likho.** `arrival` whole numbers ka 1-D array hai jo kabhi ghatta nahi. Har insaan ka finish time usi kram mein return karo.
+**`finish_times(arrival, b, w, a, c)` likho.** `arrival` kabhi na girne wale whole numbers ka 1-D array hai. Har insaan ka finish time usi order me return karo.
 
 Function ke aas paas ka program cases padhta hai aur result print karta hai.

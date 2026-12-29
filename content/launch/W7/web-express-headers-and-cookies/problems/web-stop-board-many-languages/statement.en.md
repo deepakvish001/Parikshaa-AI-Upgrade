@@ -1,4 +1,4 @@
-The bus stops of Pune are getting screens. Each screen asks our server for the board of its stop, and says which languages its readers want. Today every screen gets English. **Finish `GET /stops/:code` in `server.js`.** The boards are in `stops.js`, which you cannot change: `findBoard(code)` gives `{ hi, mr, en }`, or `undefined` if there is no such stop.
+**Finish `GET /stops/:code` in `server.js`** so that each bus stop screen gets its board in the language its readers want. Today every screen gets English. The boards are in `stops.js`, which you cannot change: `findBoard(code)` gives `{ hi, mr, en }`, or `undefined` if there is no such stop.
 
 **Which screen**
 

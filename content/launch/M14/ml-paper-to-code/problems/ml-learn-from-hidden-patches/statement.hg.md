@@ -1,4 +1,4 @@
-Neeche is problem ke liye likha gaya ek method section hai. **Usse training ka ek step banao**: loss aur encoder ke liye uske gradients.
+Neeche wale method se **training ka ek step banao**: loss aur encoder ke liye uske gradients.
 
 ### Setup
 

@@ -1,7 +1,8 @@
-Do radio stations, `1` aur `2`, live text bhejte hain, ek baar me ek letter. Tumhe `q` events usi order me milte hain jisme wo hote hain. Event `x c` ka matlab hai station `x` ne letter `c` bheja, jo station `x` ke text ke end me jud jata hai.
+Do stations, `1` aur `2`, ek baar me ek letter bhejte hain. Tumhe `q` events kram se milte hain; event `x c` matlab station `x` ne letter `c` bheja, jo uske text ke end me judta hai.
 
-**Phrase** matlab ek hi station ke text ke andar lagataar letters ka non-empty tukda.
+**Har event ke baad print karo ki ab tak kitne alag phrases dono stations bhej chuke hain.**
 
-**Har event ke baad print karo ki ab tak kitne alag phrases dono stations bhej chuke hain.** Phrase ek hi baar gina jata hai, chahe har station ne use kitni bhi baar bheja ho. Phrase kabhi do stations ke text ko jodta nahi.
+- **Phrase** ek hi station ke text ke andar lagataar letters ka non-empty tukda hai. Wo do texts ko kabhi nahi jodta.
+- Phrase ek hi baar gina jaata hai, chahe har station ne use kitni bhi baar bheja ho.
 
 Function `sharedCounts(events)` likho (Python aur C me: `shared_counts`) jo ye `q` numbers de.

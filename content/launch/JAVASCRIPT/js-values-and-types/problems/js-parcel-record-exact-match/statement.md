@@ -1,6 +1,4 @@
-A post office has two copies of each parcel record, typed by two systems. One system stores large numbers as `bigint`, the other as `number`. The clerk needs a comparison with the office's own rules.
-
-**Write `sameRecord(a, b)`.** It returns `true` or `false`. A value can be a number, a bigint, a string, a boolean, `null`, `undefined`, or an array of such values.
+**Write `sameRecord(a, b)`.** It returns `true` or `false`: do two parcel records match? A value can be a number, a bigint, a string, a boolean, `null`, `undefined`, or an array of such values.
 
 - Two arrays match when they have the same length and match item by item, in order.
 - `NaN` matches `NaN`.

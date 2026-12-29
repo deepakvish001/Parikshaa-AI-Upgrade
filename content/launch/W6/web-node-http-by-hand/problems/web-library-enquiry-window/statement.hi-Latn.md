@@ -1,4 +1,4 @@
-Library ki enquiry window par log poochte hain ki kis shelf par kaun si kitaabein hain. Ab yahi sawaal ek app poochega. **`server.js` poora karo**. List `books` file `books.js` se aati hai, use aap badal nahi sakte. Server `process.env.PORT` par sunta hai, wo line likhi hui hai.
+**`server.js` poora karo**: ek HTTP server jo batata hai ki library ki kis shelf par kaun si kitaabein hain. List `books` file `books.js` se aati hai, use tum badal nahi sakte. Server `process.env.PORT` par sunta hai, wo line likhi hui hai.
 
 | Request | Status | Jawab |
 |---|---|---|
@@ -9,9 +9,9 @@ Library ki enquiry window par log poochte hain ki kis shelf par kaun si kitaabei
 | `/books` ya `/card`, koi aur method | `405` aur header `Allow: GET` | `{"error": "..."}` |
 | koi bhi aur address, koi bhi method | `404` | `{"error": "..."}` |
 
-Har jawab JSON hai, content-type `application/json` ke saath. Error ke words aapke apne hain.
+Har jawab JSON hai, content-type `application/json` ke saath. Error ke words tumhare apne hain.
 
-**Node aapko kya deta hai**
+**Node tumhe kya deta hai**
 
 - `req.method` aur `req.url`. Address apni query ke saath aata hai: `/books?shelf=Science`.
 - `new URL(req.url, "http://localhost")` use hisson me baant deta hai: `pathname` hai `/books`, aur `searchParams.get("shelf")` uski value deta hai, ya `null` agar wo hai hi nahi.

@@ -1,7 +1,9 @@
-Ek airport din `1 … D` ki standby duty plan karta hai. Pilot `i` din `l_i` se `r_i` tak ke liye book hai. `p_i` percent chance se pilot bimaar hota hai aur **poori** booking miss karta hai. Pilots ek doosre se independent bimaar padte hain.
+Standby plan me gaps ki expected ginti nikaalo.
 
-Din **uncovered** hai agar us din koi theek pilot book nahi hai. Jis din koi booking hi nahi, wo bhi uncovered hai. **Gap** lagataar uncovered dinon ka sabse lamba tukda hai.
+Plan me din `1 … D` hain. Pilot `i` `l_i` se `r_i` tak ke saare dino ke liye booked hai. `p_i` percent chance se pilot beemar hota hai aur **poori** booking miss karta hai. Pilots ek doosre se independent beemar hote hain.
 
-**Gaps ki expected ginti nikaalo.** Ise modulo `998244353` print karo: expected value `P/Q` ko us prime ke modulo `P · Q^(-1)` likha jaata hai.
+Din **uncovered** hai agar us par koi theek pilot booked na ho. Bina booking wala din bhi uncovered hai. **Gap** lagaatar uncovered dino ka sabse lamba hissa hai.
 
-Function `expectedStretches(days, pilots)` likho (Python aur C me: `expected_stretches`) jo ye value lautaye.
+**Gaps ki expected ginti modulo `998244353` lautao:** expected value `P/Q` ko `P · Q^(-1)` modulo us prime ke roop me do.
+
+Function `expectedStretches(days, pilots)` likho (Python aur C me: `expected_stretches`).

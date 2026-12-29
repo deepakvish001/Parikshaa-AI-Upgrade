@@ -1,13 +1,15 @@
-A big model on the server sorts parcel photos into `c` kinds. A small model on the phone must learn from it. For a photo the big model gives `c` scores $v$ and the small one `c` scores $z$. Scores become chances with a softness $T$:
+Compute a distillation loss and its gradient: a small model learns from a big one and from true labels.
+
+**Write `lesson(Z, V, y, T, a)`.** `Z` and `V` are float arrays `(n, c)`: scores of the small and big model; `y` integer array of length `n`; `T`, `a` floats. For scores $v$ (big) and $z$ (small), with softness $T$:
 
 $$p_j = \frac{\exp(v_j / T)}{\sum_k \exp(v_k / T)} \qquad q_j = \frac{\exp(z_j / T)}{\sum_k \exp(z_k / T)}$$
 
-Let $s$ be the small model's chances with softness `1`, and let $y$ be the true kind. With the natural log, the loss of one photo is
+With $s$ the small model's chances at softness `1`, $y$ the true kind, natural log:
 
 $$\ell = (1 - a) \cdot (-\log s_y) + a \cdot T^2 \cdot \sum_j p_j \log \frac{p_j}{q_j}$$
 
-Some photos have **no true kind**, written as `-1`. For them the first part is `0`; the second part stays as it is, still times $a$. The loss $L$ is the mean of $\ell$ over **all** `n` photos.
+A photo with true kind `-1` has none: its first part is `0`, the second stays, still times $a$. $L$ is the mean of $\ell$ over **all** `n` photos.
 
-**Write `lesson(Z, V, y, T, a)`.** `Z` and `V` are float arrays of shape `(n, c)`, the scores of the small and the big model; `y` is an integer array of length `n`; `T` and `a` are floats. Return $L$ and the array of shape `(n, c)` with the slope $\partial L / \partial Z_{ij}$ of the loss for each score of the small model.
+**Return $L$ and the `(n, c)` array of $\partial L / \partial Z_{ij}$.**
 
-Scores can be as large as `2000`, where $\exp$ overflows, yet the right answers are ordinary numbers. Where $p_j$ is so small that it counts as `0`, its term of the sum is `0`. Do not change the inputs. The program around your function reads the cases and prints the results.
+Scores can be as large as `2000`, where $\exp$ overflows, but the answers are ordinary numbers. Where $p_j$ is so small it counts as `0`, its term is `0`. Do not change the inputs.

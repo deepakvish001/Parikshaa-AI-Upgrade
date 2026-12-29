@@ -1,7 +1,9 @@
-A party jukebox keeps a queue of song numbers. It starts empty and gets `q` commands:
+Run a list of commands on a song queue that can grow at both ends and be reversed.
+
+The queue starts empty and gets `q` commands:
 
 - `ADD x`: song `x` joins at the **back** of the queue.
-- `NEXT x`: song `x` joins at the **front**, so it plays before the others.
+- `NEXT x`: song `x` joins at the **front**.
 - `FLIP`: the whole queue is **reversed**. The last song becomes the first.
 - `PLAY`: the front song is removed and its number is reported. If the queue is empty, `-1` is reported.
 

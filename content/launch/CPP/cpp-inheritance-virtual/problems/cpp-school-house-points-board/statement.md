@@ -1,9 +1,10 @@
-A school house keeps its score on a board. The class `HouseBoard` is written for you. It holds `points` as a **protected** member, its constructor `HouseBoard(int start)` sets it, and `total()` reads it. It has no way to change the score.
+Write `PrefectBoard`, a public child of `HouseBoard`, which raises or lowers a house score but keeps it from `0` to `100`.
 
-**Write the class `PrefectBoard`, a public child of `HouseBoard`**, with:
-- the constructor `PrefectBoard(int start)`;
-- `void award(int x)`: add `x`, but the score never goes above `100`;
-- `void fine(int x)`: take away `x`, but the score never goes below `0`;
-- `int lost() const`: how many points asked for by `award` could not be added because of the limit of `100`, in all.
+`HouseBoard` is written: a **protected** member `points`, set by `HouseBoard(int start)`, read by `total()`, with no way to change it.
 
-The program makes two boards, `red` and `blue`, applies every order to one of them and prints that board's score through a `const HouseBoard&`. At the end it prints `lost()` of both.
+- `PrefectBoard(int start)`;
+- `void award(int x)`: add `x`, never above `100`;
+- `void fine(int x)`: take away `x`, never below `0`;
+- `int lost() const`: total points `award` could not add because of the `100` limit.
+
+The program applies every order to board `red` or `blue`, prints its score through a `const HouseBoard&`, and at the end prints both `lost()`.

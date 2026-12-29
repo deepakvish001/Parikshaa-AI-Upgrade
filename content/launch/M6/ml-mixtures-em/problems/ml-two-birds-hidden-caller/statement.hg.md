@@ -1,15 +1,15 @@
-Har subah do chidiyon A aur B mein se **ek** hostel ke peeche baith kar bolti hai. Subah $i$ ko wo $m_i$ awaazein nikalti hai, jinmein se $s_i$ lambi hain. Chidiya A probability $a$ se lambi awaaz nikalti hai, chidiya B probability $b$ se, har awaaz apne aap mein alag. Koi subah probability $q$ se A ki hoti hai. Kisi ne nahi dekha ki kaunsi chidiya thi.
+EM se do chidiyon ke long call ke chances seekho, jab ye kabhi nahi dikhta ki kaunsi chidiya boli.
 
-$a$, $b$ aur $q$ ke diye hue andaazon se shuru karo aur ye round `rounds` baar dohrao:
+Subah $i$ ko chidiya A ya B mein se ek $m_i$ calls karti hai, unme $s_i$ lambi. A lambi call probability $a$ se karti hai, B $b$ se, har call alag; subah A ki hone ki probability $q$. $a$, $b$, $q$ ke guesses se `rounds` baar ye dohraao:
 
-1. Har subah ke liye abhi ki values se $r_i$ nikalo, yaani wo chidiya A hone ki probability:
+1. Har subah ke liye A hone ki probability:
 
 $$r_i = \frac{q \, a^{s_i} (1 - a)^{m_i - s_i}}{q \, a^{s_i} (1 - a)^{m_i - s_i} + (1 - q) \, b^{s_i} (1 - b)^{m_i - s_i}}$$
 
-2. In $r_i$ se teeno values nayi banao:
+2. Teeno nayi values:
 
 $$a = \frac{\sum_i r_i s_i}{\sum_i r_i m_i}, \quad b = \frac{\sum_i (1 - r_i) s_i}{\sum_i (1 - r_i) m_i}, \quad q = \frac{1}{n} \sum_i r_i$$
 
-3. Agar $a$ ka denominator `1e-9` se kam hai, to $a$ apni purani value rakhta hai; $b$ ke liye bhi yahi. Phir $a$, $b$ aur $q$ ko 0.001 se 0.999 ke beech clip karo.
+3. $a$ ka denominator `1e-9` se kam ho to $a$ purani value rakhe; $b$ ke liye bhi. Phir $a$, $b$, $q$ ko 0.001 se 0.999 mein clip karo.
 
-**`learn_two_birds(longs, totals, a, b, q, rounds)` likho.** `longs` aur `totals` length `n` ke 1-D integer arrays hain. Aakhri $a$, $b$ aur $q$ return karo. Ek subah mein hazaaron awaazein ho sakti hain, isliye upar ki powers float ke liye bahut chhoti ho sakti hain; jawab tab bhi sahi hona chahiye.
+**`learn_two_birds(longs, totals, a, b, q, rounds)` likho.** `longs` aur `totals` `n` lambai ke 1-D integer arrays hain. **Aakhri $a$, $b$, $q$ return karo.** Ek subah mein hazaaron calls ho sakti hain, isliye powers float ke liye bahut chhoti ho sakti hain; jawab tab bhi sahi ho.

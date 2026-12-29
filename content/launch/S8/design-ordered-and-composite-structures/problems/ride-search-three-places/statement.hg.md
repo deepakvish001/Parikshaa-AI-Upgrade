@@ -1,4 +1,6 @@
-Ek ride app type karte waqt destinations suggest karta hai. Wo rides se seekhta hai.
+Type kiye hue se shuru hone wali teen sabse zyada rides wali places suggest karo.
+
+App rides se seekhta hai.
 
 - `ride(place)`: `place` par ek aur ride gayi. Us par ab tak ki total rides lautao.
 - `suggest(prefix)`: `prefix` se shuru hone wali zyada se zyada **3** places lautao, best pehle. Zyada rides wali place behtar hai. Barabar rides me wo behtar hai jiski ride **zyada haal** ki hai.

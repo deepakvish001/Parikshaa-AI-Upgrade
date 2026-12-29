@@ -1,4 +1,4 @@
-Ek hospital patient charts ko desks ke beech bhejta hai. Chart ki **photocopy** ho sakti hai (dono desks ke paas apna) ya use **hand over** kiya ja sakta hai (readings chali jaati hain, purana chart khali reh jaata hai).
+Patient chart class banao jiski **photocopy** ho sake (dono ke paas apna) ya **hand over** ho sake (readings chali jaayein aur purana chart khali reh jaaye).
 
 Class `Stamp` likhi hui hai. Wo ward number rakhti hai, `stamp.ward`. `Stamp` copy hone par `stamp copied` print hota hai. `Stamp` move hone par `stamp moved` print hota hai aur purane mein ward `0` reh jaata hai.
 

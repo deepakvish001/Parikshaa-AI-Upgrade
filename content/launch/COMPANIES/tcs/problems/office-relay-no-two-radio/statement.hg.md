@@ -1,9 +1,7 @@
-Ek company campus me `n` computers aur `m` links hain. Har link do computers ko jodta hai aur dono taraf chalta hai. Link ya to **cable** (type `0`) hai ya **radio** link (type `1`).
+Ek network me `n` computers aur `m` two-way links hain. Link **cable** (type `0`) ya **radio** (type `1`) hai. **Computer `1` se computer `n` tak sabse kam hops batao, ya na ho sake to `-1` print karo.**
 
-Ek report computer `1` se shuru hoti hai aur computer `n` tak pahunchni hai. Wo ek baar me ek link par chalti hai. Radio links kamzor hain: **report do radio links lagataar kabhi use nahi kar sakti.** Beech me ek cable hop kaafi hai.
-
-Report kisi computer par dobara ja sakti hai, aur koi link dobara use kar sakti hai, jis raaste aayi usi se turant wapas bhi.
-
-**Computer `n` tak pahunchne ke liye sabse kam hops batao, ya na ho sake to `-1` print karo.**
+- Report ek baar me ek link par chalti hai.
+- Wo **do radio links lagataar kabhi use nahi kar sakti**.
+- Wo kisi computer par dobara ja sakti hai aur link dobara use kar sakti hai, jis raaste aayi usi se turant wapas bhi.
 
 Function `fewestHops(n, links)` likho (Python aur C me: `fewest_hops`) jo ye number lautaye.

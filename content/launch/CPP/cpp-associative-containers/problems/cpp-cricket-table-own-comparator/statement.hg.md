@@ -1,6 +1,4 @@
-Colony ki cricket league din bhar points table dikhati hai. Team hai `struct Team { string name; int points; int rate; };`. Team `a` team `b` se **upar** hai agar uske points zyada hain; points barabar hon to bada `rate`; dono barabar hon to alphabetical order mein pehle aane wala naam.
-
-**Do cheezein likho.**
+Points table ke liye **do cheezein likho.** Team hai `struct Team { string name; int points; int rate; };`. Team `a`, `b` se **upar** hai agar points zyada hain; barabar points par bada `rate`; dono barabar hon to alphabetical order mein pehle wala naam.
 
 1. `struct TableOrder`, ek comparator, taaki `set<Team, TableOrder>` teams ko table ke upar se neeche rakhe.
 2. `class Table` jisme:

@@ -1,8 +1,6 @@
-A small decoder reads a chat in **chunks** of token ids and keeps notes (keys and values) between them. The team reports: *the outputs of the first chunk are always right, but from the second chunk on they differ from a run that reads the whole chat at once.* The program does not crash.
+**Find what is wrong and repair the class `Decoder`** in the starter. It reads a chat in **chunks** of token ids and keeps notes (keys and values) between them. The outputs of the first chunk are right, but from the second chunk on they differ from a run that reads the whole chat at once. It does not crash. The two methods keep their names and arguments.
 
-**Find what is wrong and repair the class `Decoder`** in the starter. Its two methods keep their names and arguments.
-
-This is what the outputs must be. The tokens of one chat are counted `0, 1, 2, ...` from its first token to its last. The row of token `i` is the sum of its embedding and its **place row**:
+The tokens of one chat are counted `0, 1, 2, ...` from its first token to its last. The row of token `i` is the sum of its embedding and its **place row**:
 
 $$x_i = E[\text{token}_i] + \text{place}(i)$$
 

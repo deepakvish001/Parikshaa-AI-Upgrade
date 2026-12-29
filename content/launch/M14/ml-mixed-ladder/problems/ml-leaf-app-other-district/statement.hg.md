@@ -1,14 +1,14 @@
-Ek app leaf ki photo dekhkar `k` bimaariyon mein se har ek ka chance deta hai. Usne ye ek district mein seekha jahan saare bimaar patton mein bimaari $j$ ka hissa $o_j$ tha, aur uske chances **us district ke liye** sahi hain. Ab wo doosre district mein chal raha hai. Wahan bimaari $j$ wala patta bilkul waisa hi dikhta hai jaisa ghar par bimaari $j$ wala, par bimaariyan ab **pehle jitni aam nahi hain**. Naye patton ko kisi ne check nahi kiya; hamare paas unmein se `n` ke liye sirf app ke chances hain.
+Leaf-disease model aise district mein use ho raha hai jahan bimariyon ke rates alag hain. Bina label wale patton se naye rates estimate karo, phir har patte ke liye sabse sasta spray chuno.
 
-Naye rates ke kisi bhi guess $r$ ke liye ek patte ke chances **theek** kiye ja sakte hain: wo rates $r$ wale district ke liye sahi chances ban jaate hain. Kaise, ye tumhe nikalna hai.
+**`move_app(chance, old, cost, rounds)` likho.** `chance` `(n, k)`: model ke chances, ghar wale district ke liye sahi, jahan bimari $j$ ka share $o_j$ tha. `old` `(k,)`, `cost` `(q, k)`: `cost[s][j]` bimari `j` par spray `s` ka nuksaan. Har bimari dono district mein same dikhti hai; sirf rate badla hai.
 
-Naye rates `rounds` rounds mein nikalo:
+Kisi bhi rates $r$ ke liye patte ke chances **correct** ho sakte hain taaki wo rates $r$ wale district ke liye sahi hon: kaise, ye tum nikaalo.
 
-- Pehla guess purane rates `old` hain.
-- Har round mein har patte ke app wale chances ko abhi ke guess ke liye theek karo. Bimaari $j$ ka naya guess saare `n` patton par uske theek kiye chance ka mean hai.
+- Pehla guess: `old`.
+- `rounds` mein se har round: har patte ko abhi ke guess ke liye correct karo; bimari $j$ ka naya guess saare `n` patton par uske corrected chance ka mean.
 
-Phir app ke chances ko ek baar aur, aakhri rates ke liye, theek karo aur har patte ke liye ek spray chuno. `cost[s][j]` rupayon mein nuksaan hai jab spray `s` bimaari `j` wale patte par lagta hai. **Sabse kam expected nuksaan** wala spray chuno. Jin nuksaan mein `0.000000001` se kam farq ho wo barabar maane jaate hain; tab sabse chhota spray number jeetta hai.
+Phir final rates ke liye ek baar aur correct karo, aur har patte ko **sabse chhote expected loss** wala spray do (`0.000000001` se kam farak barabar; sabse chhota spray number).
 
-**`move_app(chance, old, cost, rounds)` likho.** `chance` ka shape `(n, k)`, `old` ka `(k,)` aur `cost` ka `(q, k)` hai, `q` sprays ke liye. Aakhri rates, `n` chune hue sprays aur saare patton par chune hue sprays ka kul expected nuksaan return karo.
+**Final rates, `n` sprays aur chune sprays ka total expected loss return karo.**
 
-Rounding ki wajah se `chance` ki row ka sum 1 se zara kam ya zyada ho sakta hai; theek kiye chances ka sum hamesha 1 hai. Inputs ko mat badalna. Function ke aas paas ka program cases padhta hai aur result print karta hai.
+`chance` ki row ka jod 1 se thoda upar-neeche ho sakta hai; corrected chances ka jod hamesha 1. Inputs ko mat badalna.

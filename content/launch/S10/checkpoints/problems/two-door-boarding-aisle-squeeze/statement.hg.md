@@ -1,9 +1,11 @@
-Time bachane ke liye gate aircraft ko **dono doors** se board karata hai. Aisle ek line hai: front door position `0` par hai, row `r` position `r` par, aur rear door position `N + 1` par.
+Alag doors se aaye passengers ke wo pairs gino jo aisle me ek dusre ke paas se nikalte hain.
 
-`m` passengers me se har ek ka ek door `F` (front) ya `B` (rear), ek entry time `t` aur ek row `a` hai. Wo second `t` par apne door se andar aata hai aur apni row ki taraf theek ek row per second ki speed se bina ruke chalta hai. Row `a` par pahunchte hi wo seat me ghus jaata hai aur aisle chhod deta hai. Aisle me do log saath aa sakte hain, isliye koi kabhi slow nahi hota.
+- Front door position `0`, row `r` position `r`, rear door `N + 1`.
+- `m` passengers me har ek ka door `F` ya `B`, entry time `t`, row `a`. Second `t` par aata hai aur har second ek row row `a` ki taraf, bina ruke. Row par pahunchte hi aisle chhod deta hai.
+- Aisle me do aa sakte hain, koi slow nahi hota.
+- Front aur rear wala **paas se nikalte hain** agar kisi instant dono aisle me ek hi position par hon. Instant poora second hona zaroori nahi; walk ka pehla aur aakhri instant bhi ginta hai.
+- Ek hi door se do ek second me nahi aate.
 
-Front door wala ek passenger aur rear door wala ek passenger **ek dusre ke paas se nikalte hain** agar kisi instant par dono aisle me ek hi position par hon. Ye instant poora second hona zaroori nahi, aur har walk ka pehla aur aakhri instant bhi gina jaata hai.
-
-**Aise pairs gino jo ek dusre ke paas se nikalte hain.** Ek hi door se do passengers ek hi second par nahi aate.
+**Aise pairs gino.**
 
 Function `aislePairs(N, doors, times, rows)` likho (Python aur C me: `aisle_pairs`).

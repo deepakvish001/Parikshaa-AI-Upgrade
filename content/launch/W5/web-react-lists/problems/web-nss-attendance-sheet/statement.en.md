@@ -1,4 +1,4 @@
-Each morning at the NSS camp someone calls the names and ticks who is there. The rows can be ticked, but the line on top stays at `0 of 8 present`, and both buttons do nothing. **Change `sheet.jsx` and `volunteer-row.jsx`** so that the whole sheet works. The other files are fixed. Keep the texts, the labels, the classes and the id `present`.
+**Change `sheet.jsx` and `volunteer-row.jsx`** so that the whole attendance sheet works. The rows can be ticked, but the line on top stays at `0 of 8 present`, and both buttons do nothing. The other files are fixed. Keep the texts, the labels, the classes and the id `present`.
 
 - **A tick.** The row then says `Present` in its `.status`. Without a tick it says `Absent`. A second press takes the tick away.
 - **The line `#present`** always fits the ticks: `0 of 8 present`, `3 of 8 present`. When everybody is there it says `All 8 present`.

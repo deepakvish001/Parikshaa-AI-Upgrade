@@ -1,7 +1,9 @@
-Bijli office har complaint ko register me likhta hai. Entry `i` us ghar ki id hai jisne complaint ki.
+Har sawaal ke liye entries `l` se `r` me dikhne wale har house id ki pehli-se-aakhri doori jodo.
 
-Ek officer sirf entries `l` se `r` padhta hai. Wahan dikhne wale har ghar ka **trouble span** uski aakhri entry ki position minus pehli entry ki position hai, aur sirf `l..r` ke andar wali entries gini jaati hain. Jis ghar ki wahan ek hi entry hai uska span `0` hai.
+Complaint register ek list hai: entry `i` complaint karne wale ghar ka id hai.
 
-**Har sawaal `l, r` ke liye entries `l` se `r` me dikhne wale saare gharon ke trouble spans ka jod batao.**
+Sirf entries `l` se `r` dekho. Wahan dikhne wale har ghar ka **trouble span** uski aakhri entry ki position minus pehli entry ki position hai, sirf `l..r` ke andar ki entries ginte hue. Ek entry wale ghar ka span `0`.
 
-Function `totalSpan(log, ls, rs)` likho (Python aur C me: `total_span`) jo har sawaal ka ek jod lautaye.
+**Har sawaal `l, r` ke liye range me dikhne wale saare gharon ke trouble spans ka sum lautao.**
+
+Function `totalSpan(log, ls, rs)` likho (Python aur C me: `total_span`) jo har sawaal ka ek sum lautaye.

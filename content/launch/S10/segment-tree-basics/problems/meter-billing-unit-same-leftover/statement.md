@@ -1,6 +1,8 @@
-An electricity board keeps the readings `r[1..n]` of the meters in one lane. It wants to bill in blocks of `u` units. A group of meters is **neat** for `u` if every reading in the group leaves the **same remainder** when divided by `u`.
+Under updates, find the largest `u` for which all readings from `l` to `r` leave the same remainder.
 
-You get `q` events, in order:
+`r[1..n]` are the readings of the meters in one lane. A group of meters is **neat** for `u` if every reading in it leaves the **same remainder** when divided by `u`.
+
+There are `q` events, in order:
 
 - `1 i x`: the reading of meter `i` becomes `x`.
 - `2 l r`: **print the largest `u` for which meters `l` to `r` are neat.** If there is no largest one, because every `u` works, print `0`.

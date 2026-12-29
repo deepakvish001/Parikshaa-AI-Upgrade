@@ -1,4 +1,4 @@
-Deodar guest house shows its facts on a card. The card is a `<dl>` with two columns: each `<dt>` is a label, and the `<dd>` after it says the rest. The file `guest-house.jsx` holds the card, and in the middle of the `<dl>` it uses your component. **Make `StayTimes` in `stay-times.jsx` give all three facts, each in the two columns of the card.** The other files are fixed.
+**Make `StayTimes` in `stay-times.jsx` give all three facts, each in the two columns of the card.** The card in `guest-house.jsx` is a `<dl>`: each `<dt>` is a label, and the `<dd>` after it says the rest. It uses your component in the middle of the `<dl>`. The other files are fixed.
 
 The three facts, in this order:
 

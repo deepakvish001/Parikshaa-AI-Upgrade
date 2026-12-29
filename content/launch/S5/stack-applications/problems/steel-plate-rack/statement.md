@@ -1,17 +1,9 @@
-In the hostel mess, Ramesh bhaiya stacks the washed steel plates in a narrow wall rack. Plates go in from the top and come out from the top, so the plate put in last is the first one taken. The rack holds at most `cap` plates. Every plate has a number painted on it.
+A rack holds at most `cap` steel plates, last in first out. Process `q` commands:
 
-There are `q` commands, one per line:
+- `put x`: put plate `x` on top. Answer `OK`, or `FULL` (no change) if it holds `cap` plates;
+- `take`: remove the top plate and answer its number, or `EMPTY`;
+- `top`: answer the top plate's number without removing it, or `EMPTY`.
 
-- `put x`: put plate `x` on top. If the rack already holds `cap` plates, nothing changes and the answer is `FULL`. Otherwise the answer is `OK`.
-- `take`: remove the top plate. The answer is its number, or `EMPTY` if the rack has no plates.
-- `top`: look at the top plate without removing it. The answer is its number, or `EMPTY` if the rack has no plates.
+**Print the answer to each command.**
 
-**Run the commands in order and print the answer to each one on its own line.**
-
-Build the rack yourself as a stack on an array: an array `a` of size `cap` and a count `sz` of the plates on it, so the top plate is `a[sz - 1]`. Write three functions:
-
-- `pushPlate(x)` returns `true` if the plate went in and `false` if the rack is full;
-- `popPlate()` removes the top plate and returns its number, or `-1` if the rack is empty;
-- `topPlate()` returns the top plate's number without removing it, or `-1` if the rack is empty.
-
-In Python and C the names are `push_plate`, `pop_plate` and `top_plate`. Plate numbers are at least 1, so `-1` can never be a real plate.
+Build the stack yourself: an array `a` of size `cap` and a count `sz`, so the top is `a[sz - 1]`. Write `pushPlate(x)` (returns `true` if it went in, `false` if full), `popPlate()` (removes the top and returns it, or `-1`) and `topPlate()` (returns the top without removing, or `-1`). In Python and C the names are `push_plate`, `pop_plate` and `top_plate`. Plate numbers are at least 1, so `-1` is never a real plate.

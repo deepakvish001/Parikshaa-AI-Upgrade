@@ -1,4 +1,4 @@
-Ek chhote sheher ki saree ki dukaan apne posters par links chhapti hai. Painter chahta hai ki har link apne hisson mein kat jaaye, taaki wo har hisse ko alag rang de sake.
+**`fiveParts(address)` likho, jo link ko scheme, host, path, query aur fragment me kaate.**
 
 Link ka roop ye hai. Square brackets wale hisse gayab ho sakte hain:
 
@@ -12,6 +12,6 @@ Link ka roop ye hai. Square brackets wale hisse gayab ho sakte hain:
 
 `://`, `?` aur `#` ke nishaan kisi hisse mein nahi aate. Path ke shuru ka `/` path ka hi hai. Query ya fragment ke andar `/`, `?` aur `:` aam letters hain.
 
-**`fiveParts(address)` likho.** Wo paanch texts ka array return karta hai: scheme, host, path, query, fragment. Jo hissa gayab ya khaali ho, uski jagah text `-` aata hai.
+Wo paanch texts ka array return karta hai: scheme, host, path, query, fragment. Jo hissa gayab ya khaali ho, uski jagah text `-` aata hai.
 
 Link ko sirf kaato, usme kuch badlo mat. `new URL(...)` jaisa taiyaar tool gayab path ke liye `/` likhta hai; yahan gayab path `-` hai. Asli links mein user name ya port number bhi ho sakta hai; hamare links mein dono nahi hain. Function ke aas paas ka program links padhta hai aur hisse print karta hai.

@@ -1,16 +1,18 @@
-A village tank waters `d` fields. On day `i` the engineer writes a plan `V[i]`: the litres she would like to give each field. After corrections some planned numbers are negative, and the plan does not add up to the water that is there.
+For each day, find the non-negative shares with a given total that are closest to the plan.
 
-On day `i` the tank holds exactly `B[i]` litres. The real shares `W[i]` must follow two rules:
+`V[i]` is the plan for day `i`: litres for each field. It may contain negative numbers and need not add up to the water available, `B[i]`. The real shares `W[i]` must satisfy:
 
-- no share is negative,
-- the shares of the day add up to exactly `B[i]`.
+- no share is negative;
+- the day's shares add up to exactly `B[i]`.
 
-Among all rows that follow the rules, we want the one closest to the plan, that is, the one with the smallest
+Among all such rows take the one closest to the plan, with the smallest
 
 $$\sum_{j} (W_{ij} - V_{ij})^2$$
 
-There is always exactly one such row.
+There is exactly one.
 
-**Write `share_tank(V, B)`.** `V` is a float array of shape `(m, d)` and `B` a float array of shape `(m,)`. Each day is solved on its own. Return `W`, a float array of shape `(m, d)`, with the fields in the same order as in `V`. If `B[i]` is 0, the whole row is 0. Do not change the inputs.
+**Write `share_tank(V, B)`.** `V` is a float array of shape `(m, d)` and `B` of shape `(m,)`. Each day is solved on its own.
 
-The program around your function reads the days and prints the shares.
+**Return `W`, a float array of shape `(m, d)`**, with fields in the same order as in `V`. If `B[i]` is 0, the whole row is 0. Do not change the inputs.
+
+The surrounding program reads the days and prints the shares.

@@ -1,4 +1,4 @@
-Teams book practice grounds for the sports meet. Today each field is looked at alone, so a booking may end before it starts. **Finish `POST /bookings` in `server.js`.** `GET /bookings`, the list, is ready. The server listens on `process.env.PORT`.
+**Finish `POST /bookings` in `server.js`**, which books a practice ground. Today each field is looked at alone, so a booking may end before it starts. `GET /bookings`, the list, is ready. The server listens on `process.env.PORT`.
 
 ```json
 {"ground": "Lake Ground", "start": "2026-11-14T09:00:00+05:30", "end": "2026-11-14T11:00:00+05:30", "minPlayers": 8, "maxPlayers": 22}

@@ -1,14 +1,14 @@
-Joshi sir Nashik ke ek sarkari school me class 8 ko maths padhate hain. School mahine me chalk ka ek hi dabba khareedta hai, isliye wo blackboard par jitne kam ho sake utne brackets likhte hain. Unki notebook me har expression **postfix** me hai (operator apne do operands ke baad aata hai, to `ab-` ka matlab `a - b`), aur wo unhe board par normal **infix** me utaarte hain.
+Har postfix line ko kam se kam brackets ke saath infix me likho.
 
-Unki class me sab infix ko in niyamon se padhte hain:
+Infix in niyamon se padha jaata hai:
 
-- `^` sabse pehle hota hai, phir `*` aur `/`, phir `+` aur `-`.
-- `+`, `-`, `*` aur `/` **left se right** group hote hain: `a-b-c` ka matlab `(a-b)-c`, aur `a/b*c` ka matlab `(a/b)*c`.
-- `^` **right se left** group hota hai: `a^b^c` ka matlab `a^(b^c)`.
-- Brackets grouping badalte hain: bracket ke andar jo bhi hai wo ek operand hai.
+- pehle `^`, phir `*` aur `/`, phir `+` aur `-`.
+- `+`, `-`, `*` aur `/` **left se right** group: `a-b-c` matlab `(a-b)-c`, `a/b*c` matlab `(a/b)*c`.
+- `^` **right se left**: `a^b^c` matlab `a^(b^c)`.
+- Bracket ke andar ki cheez ek operand hai.
 
-Tumhe `t` postfix lines milti hain. Har operand ek lowercase letter hai, aur operators `+ - * / ^` hain. **Har line ke liye wahi expression sabse kam brackets wale infix me print karo**, taaki jo student ise upar ke niyamon se padhe use bilkul wahi expression mile: har operator ke wahi do operands, usi order me.
+`t` lines hain. Operands ek lowercase letter, operators `+ - * / ^`, aur `ab-` matlab `a - b`.
 
-Sirf padhne ke niyam maayne rakhte hain, algebra nahi. Jaise postfix `abc++` hai `a+(b+c)`: brackets rehne chahiye, kyunki `a+b+c` ko `(a+b)+c` padha jaayega, jo ek alag expression hai (chahe value wahi ho). Koi space mat likho.
+**Har line ke liye sabse kam brackets wala infix print karo jo bilkul wahi expression padha jaaye**: har operator ke wahi do operands, usi order me. Algebra nahi ginta: `abc++` ko `a+(b+c)` hi rehna hai, kyunki `a+b+c` `(a+b)+c` padha jaata hai. Spaces mat likho.
 
-Ek function `fewestBrackets(s)` likho (Python aur C me: `fewest_brackets`) jo ek line ka infix form lautaye. Line bahut lambi aur bahut gehri nested ho sakti hai, isliye recursion use mat karo.
+`fewestBrackets(s)` likho (Python aur C me: `fewest_brackets`). Lines bahut lambi aur gehri nested ho sakti hain, to recursion mat use karo.
