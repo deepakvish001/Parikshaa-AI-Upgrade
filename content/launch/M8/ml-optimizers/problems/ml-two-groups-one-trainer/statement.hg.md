@@ -1,21 +1,19 @@
-Ek model mein weights ke kai arrays hote hain, aur sabko ek jaisa train nahi karna chahiye. Bias arrays ko aksar chhota nahi kiya jaata, aur nayi aakhri layer aksar tez seekhti hai. Isliye trainer **rules** ki ek list padhta hai aur har array ko uski apni settings deta hai.
+Kai weight arrays train karo, har ek par pehle match hone wale rule ki settings lagakar.
 
-Ek rule `(kind, value, rate, decay, beta)` hai. Wo array se tab match karta hai jab:
+Rule `(kind, value, rate, decay, beta)` hai. Array se wo tab match karta hai jab:
 
-- `kind` `"dim"` ho: array mein theek `value` axes hon (ek `int`). Shape `(5, 1)` mein 2 axes hain.
-- `kind` `"start"` ho: array ka naam text `value` se shuru ho.
-- `kind` `"end"` ho: array ka naam text `value` par khatam ho.
+- `kind` `"dim"` ho: array ke theek `value` axes hon (`int`). Shape `(5, 1)` ke 2 axes hain.
+- `kind` `"start"` ho: array ka naam `value` text se shuru ho.
+- `kind` `"end"` ho: naam `value` text par khatam ho.
 
-Rules upar se aazmaye jaate hain, aur jo **pehla** match kare wahi array ka group deta hai: us rule ka index, 0 se. Jis array se koi rule match na kare wo **frozen** hai: uska group `-1` hai aur uske weights kabhi nahi badalte.
+Rules upar se try hote hain; **pehla** match array ko uska group deta hai, rule ka index 0 se. Jise koi rule match na kare wo **frozen** hai: group `-1`, weights kabhi nahi badalte.
 
-Step $s$ ka ek factor $f_s$ hai jo sab groups ke liye ek hi hai. Jis array ke weights $w$, gradient $g$ aur memory $m$ (shuru mein zeros) hain, uske liye ek step isi kram mein ye karta hai:
+Step $s$ ka factor $f_s$ saare groups ka common hai. Weights $w$, gradient $g$ aur memory $m$ (shuru mein zeros) ke liye:
 
 $$m \leftarrow \text{beta} \cdot m + g$$
 
 $$w \leftarrow w - \text{rate} \cdot f_s \cdot (m + \text{decay} \cdot w)$$
 
-Daayein taraf ka $w$ is step se pehle ka weight hai. Decay kabhi $m$ mein nahi jaata.
+Right wala $w$ step se pehle ka weight hai. Decay $m$ mein kabhi nahi jaata.
 
-**`train_in_groups(params, grads, rules, factors)` likho.** `params` `(name, array)` ki list hai, `grads[s][i]` step `s` par array `i` ka gradient hai, usi shape ka, aur `factors` 1-D array hai jisme har step ka ek number hai. `params` ke kram mein do lists return karo: group numbers aur aakhri arrays. Inputs ko mat badalna.
-
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+**`train_in_groups(params, grads, rules, factors)` likho.** `params` `(name, array)` ki list hai, `grads[s][i]` step `s` par array `i` ka gradient hai, usi shape ka, aur `factors` 1-D array hai, har step ka ek number. `params` ke order mein do lists return karo: group numbers aur final arrays. Inputs ko mat badalna.
