@@ -1,6 +1,8 @@
-Class teacher ke paas attendance register hai: har line par ek student ka naam, usi order mein jisme students aaye. Kuch naamon mein words ke beech **kai spaces** type ho gaye hain.
+**Function `report` ki body likho** jo attendance register ki teen baatein print kare.
 
-**Function `report` ki body likho.** Use register file ka path `$1` mein milta hai. Theek teen lines print karo:
+`$1` file ka path hai. Har line par ek student ka naam hai, aane ke order mein. Kuch naamon mein words ke beech **kai spaces** hain.
+
+Theek teen lines print karo:
 
 1. kitne students aaye (sirf number);
 2. **pehle** student ka naam, capital letters mein;
