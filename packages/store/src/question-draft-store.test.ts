@@ -127,6 +127,15 @@ describe("how often a bank question is used", () => {
       { "parikshaa.org_id": "default", "parikshaa.actor": "staff" },
     );
     expect(await bank.list(S)).toHaveLength(1000);
+    // Page by page, each question comes once, though all were filed in the same moment.
+    const ids: string[] = [];
+    for (let offset = 0; offset < 2100; offset += 700) {
+      const { items, total } = await bank.page(S, { kind: "mcq", fromLibrary: false }, { limit: 700, offset });
+      expect(total).toBe(2100);
+      ids.push(...items.map((e) => e.id));
+    }
+    expect(new Set(ids).size).toBe(2100);
+    expect(await bank.page(S, { fromLibrary: true }, { limit: 5, offset: 0 })).toEqual({ items: [], total: 0 });
     expect(new Set((await bank.every(S)).map((e) => e.id)).size).toBe(2100);
   });
 });

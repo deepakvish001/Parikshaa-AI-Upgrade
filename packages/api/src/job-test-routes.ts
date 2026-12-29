@@ -28,6 +28,7 @@ const SECURED = [{ staffAuth: [] }];
 const refusals = { 401: S.errorResponse, 402: S.errorResponse, 403: S.errorResponse, 404: S.errorResponse, 409: S.errorResponse, 429: S.errorResponse } as const;
 
 const kind = z.enum(["mcq", "numeric", "short", "code"]);
+const rest = z.number().int().min(1).max(100_000).nullable().default(null);
 const seniority = z.enum(["fresher", "junior", "mid", "senior"]);
 
 export function registerJobTestRoutes(routes: Routes, deps: JobTestRouteDeps): void {
@@ -79,6 +80,7 @@ export function registerJobTestRoutes(routes: Routes, deps: JobTestRouteDeps): v
         security: SECURED,
         body: z.object({
           roleId: z.string().optional(), description: z.string().max(20_000).optional(), seniority: seniority.optional(),
+          restAfter: rest.describe("Pass over questions this many people have seen."),
           read: z.object({ title: z.string().min(1).max(200), skills: z.array(z.string().max(120)).max(8), keywords: z.array(z.string().max(80)).max(60) }).optional().describe("What an earlier draft read from the job description: its title and skills, and the keywords of its section `job`."),
         }),
         response: {
@@ -107,6 +109,7 @@ export function registerJobTestRoutes(routes: Routes, deps: JobTestRouteDeps): v
               .readonly(),
             durationMinutes: z.number(),
             cutoffPercent: z.number(),
+            restAfter: z.number().int().nullable(),
             notes: z.array(z.string()).readonly(),
           }),
           ...refusals,
@@ -132,6 +135,7 @@ export function registerJobTestRoutes(routes: Routes, deps: JobTestRouteDeps): v
           title: z.string().min(1).max(200),
           durationMinutes: z.number().min(5).max(300),
           cutoffPercent: z.number().min(0).max(100).nullable().default(null),
+          restAfter: rest.describe("Rest a question once this many people have seen it: the exam's sections pass over it from then on."),
           sections: z.array(z.object({ title: z.string().max(200), questionIds: z.array(z.string()).max(500).readonly(), pick: z.number().int().min(1) })).min(1).max(20).readonly(),
         }),
         response: { 201: z.object({ examId: z.string(), questions: z.number() }), ...refusals, 422: S.examProblems },

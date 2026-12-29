@@ -215,6 +215,17 @@ export class LedgerStore {
     );
   }
 
+  /** Of these questions, those of the bank that at least `after` people have been given in all, and how many. */
+  async seenBy(scope: Scope, questionIds: readonly QuestionId[], after: number): Promise<ReadonlyMap<string, number>> {
+    return this.#scoped(scope, async (tx) => {
+      const rows = await tx.query<{ question_id: string; n: number | string }>(
+        `SELECT question_id, sum(seen) AS n FROM bank_question_uses WHERE org_id = $1 AND question_id = ANY ($2::text[]) GROUP BY question_id HAVING sum(seen) >= $3`,
+        [scope.orgId, [...questionIds], after],
+      );
+      return new Map(rows.map((r) => [r.question_id, Number(r.n)]));
+    });
+  }
+
   /** One more person was given these questions. Rows are locked in one order, so a hall that starts together cannot deadlock. */
   async countSeen(scope: Scope, examId: ExamId, questionIds: readonly QuestionId[]): Promise<void> {
     await this.#scoped(scope, (tx) =>

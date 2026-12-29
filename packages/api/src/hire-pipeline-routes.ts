@@ -78,6 +78,15 @@ const pipelineView = z.object({
   }),
 });
 
+const inRounds = z.object({
+  total: z.number().int().describe("How many there are in all."),
+  jobs: z
+    .array(z.object({ id: z.string(), title: z.string(), location: z.string(), rounds: z.array(z.object({ id: z.string(), kind: roundKind, title: z.string(), position: z.number().int(), config: z.record(z.string(), z.unknown()) })).readonly() }))
+    .readonly()
+    .describe("The jobs the rows are of, each with its rounds of the kinds asked for."),
+  rows: z.array(pipelineRow.extend({ jobId: z.string() })).readonly(),
+});
+
 const hireHome = z.object({
   jobs: z
     .array(
@@ -284,6 +293,25 @@ export function registerHirePipelineRoutes(
     async (request, reply) => {
       const home = await as(request, reply, "hire:review", (actor) => pipeline.home(actor));
       if (home !== undefined) return reply.send(home);
+    },
+  );
+
+  routes.get(
+    "/hire/applications",
+    {
+      schema: {
+        tags: HIRING,
+        summary: "Everyone in a kind of round, over all jobs",
+        description: "Whom to interview, whose offers are out: the pipeline's rows, each with its job, over every job the reader sees. In the order they applied, a thousand at most.",
+        security: SECURED,
+        querystring: z.object({ kind: z.union([roundKind, z.array(roundKind).min(1).max(7)]).describe("Of the round they stand in now; repeat it for more.") }),
+        response: { 200: inRounds, ...hireRefusals },
+      },
+    },
+    async (request, reply) => {
+      const { kind } = request.query;
+      const found = await as(request, reply, "hire:review", (actor) => pipeline.inRounds(actor, typeof kind === "string" ? [kind] : kind));
+      if (found !== undefined) return reply.send(found);
     },
   );
 

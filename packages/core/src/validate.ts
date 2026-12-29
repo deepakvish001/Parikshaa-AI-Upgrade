@@ -314,6 +314,10 @@ export function validateExam(exam: Exam): ExamValidation {
       message: "The viva trigger ratio is a fraction of a question's marks, so it must be between 0 and 1.",
     });
   }
+  const { restAfter } = exam.policy;
+  if (restAfter !== undefined && (!Number.isInteger(restAfter) || restAfter < 1 || restAfter > 100_000)) {
+    problems.push({ path: "policy.restAfter", message: "A question rests after a whole number of people have seen it, from 1 to 100,000." });
+  }
   const cutoff = exam.policy.cutoff;
   if (cutoff !== undefined) {
     const fair = (n: number) => Number.isFinite(n) && n >= 0 && n <= 100;

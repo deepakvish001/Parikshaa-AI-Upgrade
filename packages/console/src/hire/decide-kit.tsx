@@ -62,9 +62,8 @@ export const NotYours = ({ children }: { children: ReactNode }) => (
   </section>
 );
 
-/** What an interviewer would do, in words. */
 export const RECOMMENDED: Readonly<Record<Recommendation, string>> = { strong_yes: "Strong yes", yes: "Yes", no: "No", strong_no: "Strong no" };
-/** One of a few, as a row of buttons under its name. */
+/** One of a few, as buttons under their question. `says`: what each is called aloud, where its own word is only a number. */
 export function Choose<T extends string | number>({ label, hint, options, value, onPick, says }: { label: string; hint?: string; options: readonly (readonly [T, string])[]; value: T | undefined; onPick: (value: T) => void; says?: (value: T) => string }) {
   return (
     <fieldset className="hd-choose">

@@ -283,7 +283,7 @@ describe("deciding between applicants", () => {
     const a = await apply(asha, j.publicCode);
     clock += 60_000;
     const b = await apply(ravi, j.publicCode);
-    const other = await job({ title: "Designer" }, null);
+    const other = await job({ title: "Designer", rounds: [{ kind: "screen", title: "Screening", config: {} }, { kind: "offer", title: "Offer", config: {} }] });
     const c = await apply(ravi, other.publicCode);
     const papers = (id: string, who = "owner") => call(staff[who]!, "GET", `/hire/applications/${id}/final-check`);
     expect((await papers(a)).json()).toMatchObject({ name: "Asha Rao", test: null });
@@ -302,6 +302,11 @@ describe("deciding between applicants", () => {
     expect(both.payload).not.toMatch(/example\.com|98765/);
     expect((await call(staff["owner"]!, "GET", `/hire/jobs/${j.id}/applications`)).json().rows.map((r: { overall: number | null }) => r.overall)).toEqual([first.overall, null]);
     expect((await drawer(a)).overall).toBe(first.overall);
+    // Screening has no mark of its own: the AI's reading of the resume is its mark.
+    const d = await apply(asha, other.publicCode);
+    await asOwner(`INSERT INTO hire_screenings (org_id, application_id, status, score, recommendation) VALUES ('acme', $1, 'done', 81, 'advance')`, [d]);
+    const screened = (await call(staff["owner"]!, "GET", `/hire/jobs/${other.id}/compare?ids=${c},${d}`)).json().applicants;
+    expect(screened.map((x: { rounds: { kind: string; score: number | null }[] }) => x.rounds.find((r) => r.kind === "screen")!.score)).toEqual([null, 81]);
     expect((await compare([a])).json().problems).toEqual(["applications"]);
     expect((await compare([a, c])).statusCode).toBe(404);
     expect((await compare([a, b], "beta")).statusCode).toBe(404);

@@ -77,7 +77,7 @@ export function registerSafeBrowserRoutes(
         tags: TAGS,
         summary: "Let an exam open only in Safe Exam Browser, or in any browser",
         description:
-          "For Windows, macOS and iPad; it does not run on Linux, Chromebooks, Android or iPhones. Its settings are checked with every request of an attempt until it is over. It locks the computer the test is on, and says nothing of another device or person in the room. 409 while someone is sitting the exam, for a proctored contest, and where the exam asks for the whole screen to be shared. Audited.",
+          "For Windows, macOS and iPad; it does not run on Linux, Chromebooks, Android or iPhones. Its settings are checked with every request of an attempt until it is over. It locks the computer the test is on, and says nothing of another device or person in the room. 409 while someone is sitting the exam, for a proctored contest, and where the exam, or a job that sends it at Strict or Maximum, asks for the whole screen to be shared. Audited.",
         security: SECURED,
         params: S.examParams,
         body: z.object({ required: z.boolean() }).strict(),
@@ -154,7 +154,10 @@ export function registerSafeBrowserRoutes(
       else if (error instanceof EntryGone) {
         throttle.failed(request.ip, THROTTLE);
         await reply.code(404).send({ error: "entry_gone", message: error.message });
-      } else if (error instanceof HireRefused) await reply.code(409).send({ error: error.code, message: error.message });
+      } else if (error instanceof HireRefused) {
+        // As Hire's own routes answer it.
+        await reply.code(hireStatus[error.code]).send({ error: error.code, message: error.message, ...(error.problems.length > 0 ? { problems: error.problems } : {}) });
+      }
       else {
         const refusal = redeemRefusal(error);
         if (refusal === null) throw error;
@@ -176,7 +179,7 @@ export function registerSafeBrowserRoutes(
 
   routes.post(
     "/safe-browser/briefing",
-    { schema: { tags: TAGS, summary: "What the test is, before it opens", description: "From Safe Exam Browser with this way in's settings; 403 `safe_browser_required` from anywhere else. `null`: it has begun, and there is nothing to read first.", body: z.object({ entry: ticket }).strict(), response: { 200: z.object({ briefing: briefingSchema.nullable() }), ...refusals } } },
+    { schema: { tags: TAGS, summary: "What the test is, before it opens", description: "From Safe Exam Browser with this way in's settings; 403 `safe_browser_required` from anywhere else. `null`: it has begun, and there is nothing to read first.", body: z.object({ entry: ticket }).strict(), response: { 200: z.object({ briefing: briefingSchema.nullable() }), ...refusals, 409: hireRefusal, 422: hireRefusal, 503: hireRefusal } } },
     async (request, reply) => {
       const briefing = await inside(request, reply, () => safeBrowser.briefing(request.body.entry, proofOf(request)));
       if (briefing === undefined) return;
@@ -191,13 +194,15 @@ export function registerSafeBrowserRoutes(
         tags: TAGS,
         summary: "Open the test",
         description: "From Safe Exam Browser with this way in's settings. Once: a way in that has opened a test opens nothing more. Otherwise as opening an invitation, with the same refusals, which leave the way in unused.",
-        body: z.object({ entry: ticket, consent: z.object({ noticeVersion: z.number().int().min(1) }).optional(), camera: z.boolean().optional() }).strict(),
+        body: z.object({ entry: ticket, consent: z.object({ noticeVersion: z.number().int().min(1), noticeHash: z.string().regex(/^[0-9a-f]{64}$/).optional().describe("The notice as it was shown; needed where a job's round names how the test is watched.") }).optional(), camera: z.boolean().optional() }).strict(),
         response: {
           200: z.object({ token: z.string(), attemptId: z.string(), resumed: z.boolean() }),
           402: S.errorResponse,
           403: z.union([z.object({ error: z.literal("not_open_yet"), opensAt: z.string(), closesAt: z.string() }), S.errorResponse]),
-          404: S.errorResponse,
-          409: S.errorResponse,
+          404: hireRefusal,
+          409: hireRefusal,
+          422: hireRefusal,
+          503: hireRefusal,
           410: z.object({ error: z.literal("window_closed"), opensAt: z.string(), closesAt: z.string() }),
           428: z.union([z.object({ error: z.literal("consent_required"), notice: noticeSchema }), z.object({ error: z.literal("camera_required"), proctoring: S.proctoringPolicy })]),
           429: S.errorResponse,
