@@ -191,25 +191,28 @@ print([p() for p in prices])
 What does this print?
 
 ```python
-def close_shop():
+def fare(text):
     try:
-        return "closed"
-    finally:
-        print("lights off")
+        amount = int(text)
+    except ValueError:
+        amount = 0
+    else:
+        amount += 5
+    return amount
 
-print(close_shop())
+print(fare("20"), fare("free"))
 ```
 
-1. Only `closed`
-   *`finally` runs however the `try` is left, by a `return` too.*
-2. ✅ `lights off`, then `closed`
-   *The `return` waits for `finally`, which prints first. Then the value comes back and is printed.*
-3. `closed`, then `lights off`
-   *"closed" is printed by the caller, and the caller has it only once the function, `finally` and all, is done.*
-4. `lights off`, then `None`
-   *`finally` has no `return` of its own, so the one in `try` stands.*
+1. `20 0`
+   *The `else` of a `try` does run, when nothing went wrong in it.*
+2. ✅ `25 0`
+   *20 is read without trouble, so `else` adds 5. "free" goes to `except`, which sets 0, and `else` is left out.*
+3. `25 5`
+   *`else` does not run after an `except`. A line below the whole `try`, or in a `finally`, would run for both.*
+4. `20 5`
+   *It is the other way round: `else` belongs to the time that went well.*
 
-<sub>py-finally-first. Worked out again by a program (python).</sub>
+<sub>py-try-else. Worked out again by a program (python).</sub>
 
 ### 11. Dictionaries (medium)
 
