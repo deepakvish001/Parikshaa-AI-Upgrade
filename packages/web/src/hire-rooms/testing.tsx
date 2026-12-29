@@ -28,7 +28,7 @@ export const asked = (over: Partial<AiRoomView> = {}): AiRoomView => ({
   asked: 1,
   status: "in_progress",
   endsAt: new Date(T0 + 30 * 60_000).toISOString(),
-  turns: [{ speaker: "interviewer", kind: "question", body: QUESTION, code: null, language: null, at: new Date(T0).toISOString() }],
+  turns: [{ speaker: "interviewer", kind: "question", body: QUESTION, code: null, language: null, drawing: null, at: new Date(T0).toISOString() }],
   ...over,
 });
 

@@ -1,14 +1,19 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ClipboardEvent, type DragEvent, type FormEvent } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ClipboardEvent, type DragEvent, type FormEvent } from "react";
+import type { Drawing } from "@parikshaa/brand/drawing";
 import type { MyApplication } from "../hire/client.ts";
 import { Ask, Button, ButtonLink } from "../hire/kit.tsx";
 import type { RoomProps } from "../hire/rooms.ts";
 import { hrefs } from "../hire/routes.ts";
 import { moment, plural, time } from "../hire/words.ts";
+import { lazy } from "../lazy-chunk.ts";
 import { forgetDraft, useAnswerDraft } from "./answer-draft.ts";
 import { roomError, useRooms, type AiRoomView, type RoomError, type RoomsClient } from "./client.ts";
 import { Code, LanguageSelect } from "./RoomCode.tsx";
 import { Mark } from "./icons.tsx";
 import { about, Card, Clock, Failed, Frame, Points, Rule, sentence, stepOf, Trouble, useLoaded, useNow, useOnline, Waiting } from "./room-kit.tsx";
+
+const DrawingPad = lazy(() => import("./DrawingPad.tsx"));
+const Picture = lazy(() => import("@parikshaa/brand/drawing"));
 
 /**
  * The AI interview (docs/HIRE-V2.md §10 P8, B25, B26, B38; mock `ai-room`): what it is before it begins, then the
@@ -74,6 +79,7 @@ function Before({ application, rooms, room, frame, onRoom }: Inside & { readonly
           items={[
             ["clock", `${plural(room.questions, "question")}, each with one follow-up, in at most ${plural(room.minutes, "minute")}. The clock starts when you press Start and does not stop.`],
             ["sparkles", "The interviewer is an AI, and you write to each other. It knows the job and your resume, but not your name or contact details."],
+            ["panel-top", "Beside the conversation there is a canvas for code or a drawing. The AI is told that there is a drawing and cannot see it; the people who read your interview can."],
             ["user-round-check", `A person at ${application.company.name} reads all of it and decides. The AI decides nothing.`],
             ["circle-check", "You can finish before the time is over. Questions you do not reach are marked as not reached, never as wrong."],
             ["rotate-ccw", "If the page closes or your internet drops, open it again and go on where you were. The clock keeps running."],
@@ -112,9 +118,10 @@ function Talk({ application, rooms: client, room, frame, onRoom, leave }: Inside
   const now = useNow(client);
   const online = useOnline();
   const { draft, put, pasted, signals } = useAnswerDraft(id, room.turns.length);
-  const [sending, setSending] = useState<{ readonly text: string; readonly code: string } | null>(null);
+  const [sending, setSending] = useState<{ readonly text: string; readonly code: string; readonly drawing: Drawing | null } | null>(null);
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState<RoomError | null>(null);
+  const [canvas, setCanvas] = useState<"code" | "drawing">(draft.drawing !== null && draft.code === "" ? "drawing" : "code");
   const [leaving, setLeaving] = useState(false);
   const [finishing, setFinishing] = useState<"asked" | "sent" | null>(null);
   const box = useRef<HTMLTextAreaElement>(null);
@@ -124,7 +131,7 @@ function Talk({ application, rooms: client, room, frame, onRoom, leave }: Inside
   const left = room.endsAt === null ? null : Date.parse(room.endsAt) - now;
   const theirTurn = room.turns.at(-1)?.speaker !== "interviewer";
   const busy = sending !== null || asking;
-  const empty = draft.text.trim() === "" && draft.code.trim() === "";
+  const empty = draft.text.trim() === "" && draft.code.trim() === "" && draft.drawing === null;
   const tooLong = draft.text.length > MAX_TEXT || draft.code.length > MAX_CODE;
 
   // The newest words in view.
@@ -153,7 +160,7 @@ function Talk({ application, rooms: client, room, frame, onRoom, leave }: Inside
     if (busy || theirTurn || empty || tooLong) return;
     const code = draft.code.trim() === "" ? null : draft.code;
     setError(null);
-    setSending({ text: draft.text.trim(), code: code ?? "" });
+    setSending({ text: draft.text.trim(), code: code ?? "", drawing: draft.drawing });
     try {
       if (unsure.current) {
         // Had it arrived, the same words would answer the next question too.
@@ -164,7 +171,7 @@ function Talk({ application, rooms: client, room, frame, onRoom, leave }: Inside
           return setSending(null);
         }
       }
-      onRoom(await client.answerAi(id, { text: draft.text, code, language: code === null ? null : draft.language, signals: signals() }));
+      onRoom(await client.answerAi(id, { text: draft.text, code, language: code === null ? null : draft.language, drawing: draft.drawing, signals: signals() }));
     } catch (caught) {
       const failed = roomError(caught);
       setError(failed);
@@ -256,11 +263,24 @@ function Talk({ application, rooms: client, room, frame, onRoom, leave }: Inside
             Your canvas
           </h2>
           <span className="hj-grow" />
-          <LanguageSelect value={draft.language} onChange={(language) => put({ language })} />
+          {canvas === "code" ? <LanguageSelect value={draft.language} onChange={(language) => put({ language })} /> : null}
+          <div className="hr-which" role="group" aria-label="Canvas">
+            {(["code", "drawing"] as const).map((side) => (
+              <button key={side} type="button" aria-pressed={canvas === side} onClick={() => setCanvas(side)}>
+                {side === "code" ? "Code" : "Drawing"}
+              </button>
+            ))}
+          </div>
         </div>
-        <Code value={draft.code} language={draft.language} label="Your code" disabled={busy} onChange={(code) => put({ code })} />
+        {canvas === "code" ? (
+          <Code value={draft.code} language={draft.language} label="Your code" disabled={busy} onChange={(code) => put({ code })} />
+        ) : (
+          <Suspense fallback={<Waiting label="Opening the drawing…" />}>
+            <DrawingPad key={room.turns.length} drawing={draft.drawing} disabled={busy} onDrawing={(drawing) => put({ drawing })} />
+          </Suspense>
+        )}
         <div className="hj-foot">
-          <span className="hj-mut hj-grow">What is here goes with your answer when you press Send. Leave it empty if you need no code.</span>
+          <span className="hj-mut hj-grow">{canvas === "code" ? "What is here goes with your answer when you press Send. Leave it empty if you need no code." : "Your drawing goes with your answer when you press Send. The AI is told that there is one and cannot see it; the people who read your interview can."}{canvas === "code" && draft.drawing !== null ? " Your drawing goes with it." : ""}</span>
           <Rule step={step} />
         </div>
       </section>
@@ -283,7 +303,7 @@ function Talk({ application, rooms: client, room, frame, onRoom, leave }: Inside
         <div className="hr-scroll" ref={talk} role="log" aria-label="Conversation" tabIndex={0}>
           <ul className="hr-talk">
             <Turns room={room} />
-            {sending === null ? null : <Mine text={sending.text} code={sending.code} />}
+            {sending === null ? null : <Mine text={sending.text} code={sending.code} drawing={sending.drawing} />}
             {busy ? (
               <li>
                 <p className="hj-mut">Reading your answer…</p>
@@ -381,7 +401,7 @@ function Talk({ application, rooms: client, room, frame, onRoom, leave }: Inside
   );
 }
 
-function Mine({ text, code }: { readonly text: string; readonly code: string | null }) {
+function Mine({ text, code, drawing }: { readonly text: string; readonly code: string | null; readonly drawing: Drawing | null }) {
   return (
     <li className="hr-me">
       <span className="hj-vh">You: </span>
@@ -391,6 +411,11 @@ function Mine({ text, code }: { readonly text: string; readonly code: string | n
           <code>{code}</code>
         </pre>
       )}
+      {drawing === null ? null : (
+        <Suspense fallback={<p className="hj-mut">Your drawing</p>}>
+          <Picture drawing={drawing} label="Your drawing" />
+        </Suspense>
+      )}
     </li>
   );
 }
@@ -398,7 +423,7 @@ function Mine({ text, code }: { readonly text: string; readonly code: string | n
 function Turns({ room }: { readonly room: AiRoomView }) {
   return room.turns.map((turn, i) =>
     turn.speaker === "candidate" ? (
-      <Mine key={i} text={turn.body} code={turn.code} />
+      <Mine key={i} text={turn.body} code={turn.code} drawing={turn.drawing} />
     ) : (
       <li key={i}>
         <span className="hj-vh">Interviewer: </span>
