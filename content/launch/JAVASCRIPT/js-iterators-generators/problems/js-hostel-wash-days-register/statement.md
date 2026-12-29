@@ -1,6 +1,6 @@
-In a hostel, a room gets the washing machine on day `first`, then every `gap` days, up to day `last`. The machine is closed on every day that is a multiple of `off`, and such a day is skipped.
+**Write the generator function `washDays(first, gap, off, last, note)`.** It yields the washing days in order: day `first`, then every `gap` days, up to day `last`. A day that is a multiple of `off` is skipped (the machine is closed).
 
-**Write the generator function `washDays(first, gap, off, last, note)`.** It yields the washing days in order. It also keeps the register through `note`:
+It also keeps a register through `note`:
 
 - it calls `note("open")` when its work starts, which is at the first `next()`, not when the generator is made;
 - it calls `note("close")` when a `next()` finds no more days.

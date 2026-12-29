@@ -1,6 +1,4 @@
-Ek library apni book copies par labels chipkati hai. Har copy program ka banaya **object** `{ title }` hai, aur bahut si copies ka title same hai: do objects matlab do copies.
-
-**Class `Catalogue` likho**:
+Library ki book copies ke labels ke liye **class `Catalogue` likho**. Har copy program ka banaya **object** `{ title }` hai, aur bahut si copies ka title same hai: do objects matlab do copies.
 
 - `tag(copy, label)`: copy par label lagata hai. `true` return karo, ya pehle se ho to `false`.
 - `untag(copy, label)`: label hatata hai. `true` return karo, ya tha hi nahi to `false`.

@@ -1,6 +1,4 @@
-A library sticks labels on its book copies. Every copy is an **object** `{ title }` made by the program, and many copies have the same title: two objects are two copies.
-
-**Write the class `Catalogue`** with:
+**Write the class `Catalogue`** for labels on library book copies. Every copy is an **object** `{ title }` made by the program, and many copies have the same title: two objects are two copies.
 
 - `tag(copy, label)`: sticks the label on the copy. Returns `true`, or `false` if it was there already.
 - `untag(copy, label)`: takes it off. Returns `true`, or `false` if it was not there.
