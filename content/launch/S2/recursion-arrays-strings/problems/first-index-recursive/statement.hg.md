@@ -1,6 +1,4 @@
-School canteen me tiffin boxes counter par ek line me khade hain, aur har box par ek roll number likha hai. Line me `n` boxes hain, baayein se index `0` se gine jaate hain. Kuch roll numbers ek se zyada baar aate hain (is school me bhai-behen ek hi number share karte hain).
-
-Students ek-ek karke aate hain, aur har ek ek roll number `x` maangta hai. **Har `x` ke liye baayein se pehle us box ka index print karo jis par number `x` hai.** Agar kisi box par `x` nahi hai, to `-1` print karo.
+Tumhe `n` roll numbers ka array milta hai, left me index `0`, aur kuch numbers repeat hote hain. Phir kai queries aati hain. **Har `x` ke liye left se pehle box ka index print karo jisme number `x` hai.** Kisi box me `x` na ho to `-1` print karo.
 
 Search ke liye ek recursive function likho, koi loop nahi:
 

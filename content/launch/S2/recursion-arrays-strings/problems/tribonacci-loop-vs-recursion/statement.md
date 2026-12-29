@@ -1,4 +1,4 @@
-In a village, a story spreads during the Diwali week. On each day, everyone who heard it on any of the last three days tells it to one new person. The village headman, Ramesh ji, writes the number of new listeners in his diary as `T(0), T(1), T(2), ...`:
+You get `t` questions, each with a number `n`. Find the `n`-th term `T(n)` of the sequence `T(0), T(1), T(2), ...`:
 
 - `T(0) = 0`, `T(1) = 1`, `T(2) = 1`.
 - `T(n) = T(n - 1) + T(n - 2) + T(n - 3)` for `n ≥ 3`.

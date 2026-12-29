@@ -1,4 +1,4 @@
-In the maths club at Kendriya Vidyalaya, Ms. Iyer writes pairs of numbers `b` and `e` on the board and asks for **`b` to the power `e`**. The base `b` can be **negative**, and the answers get huge, so the club writes down only the remainder: **print `b^e` modulo `1000000007`**, as a number from `0` to `1000000006`.
+You get `t` pairs `b` and `e`. **Print `b^e` modulo `1000000007`**, as a number from `0` to `1000000006`. The base `b` can be **negative**.
 
 You get `t` pairs. Write it with one recursive function and no loop:
 

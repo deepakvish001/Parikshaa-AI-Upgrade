@@ -1,6 +1,4 @@
-Nikhil is building a small lock for his hostel cupboard. To check a code, the lock needs **`b` to the power `e`, modulo `m`**: the remainder when `b^e` is divided by `m`. The numbers are huge: `b` and `e` can each be as large as `10^18`, so `b^e` itself has more digits than any computer can store.
-
-You get `t` lines `b e m`. For each line, **print `b^e mod m`**.
+You get `t` lines `b e m`. For each line, **print `b^e mod m`**: the remainder when `b^e` is divided by `m`. `b` and `e` can each be as large as `10^18`, so `b^e` itself has more digits than any computer can store.
 
 Write it with one recursive function, **fast power**:
 

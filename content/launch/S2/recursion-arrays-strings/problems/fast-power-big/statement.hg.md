@@ -1,4 +1,4 @@
-Physics lab me Tanvi ka group bacteria ka ek culture ugaata hai jo har ghante `b` guna ho jaata hai. `e` ghante baad wo `b^e` guna ho jaate hain. Numbers bahut bade ho jaate hain, isliye lab notebook sirf **`b^e` modulo `998244353`** rakhti hai (`998244353` se divide karne par bacha remainder, jo ek prime hai).
+Tumhe `t` sawaal milte hain, har ek me `b` aur `e`. Recursion se **`b^e` modulo `998244353`** (`998244353`, jo prime hai, se bhaag ka remainder) nikaalo, aur ye bhi batao ki recursion kitni gehri gayi.
 
 `e` `10^18` jitna bada ho sakta hai, to `b` ko khud se `e` baar guna karna bahut dheema hai, aur ek-ek kadam neeche jaane wali recursion `10^18` calls gehri hogi. **Fast power** use karo:
 

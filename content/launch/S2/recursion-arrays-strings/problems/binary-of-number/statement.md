@@ -1,4 +1,4 @@
-Riya's school has a computer club, and this week the board in the lab says: **write every number in binary**. In binary, each digit is `0` or `1`, and each place is worth twice the place on its right: `1101` is `8 + 4 + 0 + 1 = 13`.
+You get `t` numbers. Write each one in binary, using recursion. In binary, each digit is `0` or `1`, and each place is worth twice the place on its right: `1101` is `8 + 4 + 0 + 1 = 13`.
 
 The last binary digit of `n` is `n % 2`, and the digits before it are the binary form of `n / 2` (integer division). So the binary form of `n` is "the binary form of `n / 2`, then `n % 2`".
 

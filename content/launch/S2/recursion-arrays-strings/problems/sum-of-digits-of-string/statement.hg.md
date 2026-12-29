@@ -1,8 +1,4 @@
-Railway reservation counter par har ticket ka ek lamba code hota hai jo sirf digits se bana hai, jaise `0040731`. Clerk, Bhatt ji, ticket jaanchne ke liye uske code ke saare digits jodte hain: `0040731` ke liye ye `0 + 0 + 4 + 0 + 7 + 3 + 1 = 15` hai.
-
-Codes 5000 digits tak lambe ho sakte hain, kisi bhi number type me aane ke liye bahut lambe, isliye hum code par **string** ki tarah kaam karte hain. Code `0` se shuru ho sakta hai.
-
-Tumhe `t` codes milte hain. Har code ke liye **uske digits ka jod print karo**.
+Tumhe sirf digits wale `t` codes milte hain. **Har code ke digits ka sum print karo.** `0040731` ke liye ye `0 + 0 + 4 + 0 + 7 + 3 + 1 = 15` hai. Code 5000 digits tak lamba ho sakta hai, kisi bhi number type se bahut bada, isliye use **string** ki tarah chalao. Code `0` se shuru ho sakta hai.
 
 Jod ke liye ek recursive function likho, koi loop nahi:
 

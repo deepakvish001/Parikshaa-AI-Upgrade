@@ -1,6 +1,4 @@
-Nikhil apni hostel almari ke liye ek chhota lock bana raha hai. Code jaanchne ke liye lock ko **`b` ki power `e`, modulo `m`** chahiye: `b^e` ko `m` se divide karne par bachne wala remainder. Numbers bahut bade hain: `b` aur `e` dono `10^18` tak ho sakte hain, to `b^e` me itne digits hain jitne koi computer rakh nahi sakta.
-
-Tumhe `t` lines `b e m` milti hain. Har line ke liye **`b^e mod m` print karo**.
+Tumhe `t` lines `b e m` milti hain. Har line ke liye **`b^e mod m` print karo**: `b^e` ko `m` se bhaag dene ka remainder. `b` aur `e` dono `10^18` tak ho sakte hain, to `b^e` me itne digits hote hain ki koi computer store nahi kar sakta.
 
 Isse ek recursive function, **fast power**, se likho:
 
