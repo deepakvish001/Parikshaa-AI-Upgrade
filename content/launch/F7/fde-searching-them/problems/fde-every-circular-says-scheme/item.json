@@ -1,0 +1,373 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-every-circular-says-scheme",
+  "version": 1,
+  "title": "Every circular says scheme",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "retrieval"
+    ],
+    "patterns": [
+      "keyword-scoring",
+      "rare-words"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, helpline, rule and tests; the common idea that a rare word tells more than a frequent one.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Searching them",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `circulars`, `question` and `k`.",
+  "output_format": "For every case one line of JSON: the list of IDs that you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of circulars ≤ 60`\n- `1 ≤ k ≤ 20`\n- `at most 60 words in a text, 8 in a subject, 15 in a question`\n- `the IDs of a case are all different`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20,
+      "note": "the most IDs to return"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without circulars, or when no word of the question is in any of them, return an empty list.",
+    "ties": "With equal scores the smaller ID comes first."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-words-count-the-same.py"
+      },
+      "expect": "WA",
+      "why": "Gives every word the same weight, so a word that stands in every circular counts as much as the one that matters."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repeats-without-limit.py"
+      },
+      "expect": "WA",
+      "why": "Counts every repeat, so a long circular that says one word again and again wins."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-finds-parts-of-words.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the letters anywhere in the text, so a question about a pan card finds every panchayat."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"circulars\": [{\"id\": \"PEN-014\", \"subject\": \"Old age pension\", \"text\": \"The scheme pays every month.\"}, {\"id\": \"CYC-002\", \"subject\": \"Cycles for girls\", \"text\": \"The scheme gives a cycle to every girl.\"}, {\"id\": \"PON-007\", \"subject\": \"Farm ponds\", \"text\": \"The scheme pays half the cost of a pond.\"}], \"question\": \"Which scheme gives a cycle?\", \"k\": 2}\n{\"circulars\": [{\"id\": \"PEN-014\", \"subject\": \"Old age pension\", \"text\": \"The scheme pays every month.\"}], \"question\": \"passport renewal\", \"k\": 3}\n",
+          "expected": "[\"CYC-002\", \"PON-007\"]\n[]\n",
+          "explanation": "Case 1: `scheme` is in all 3 circulars (weight 1), `a` in 2 (weight 1), `gives` and `cycle` in one (weight 3). CYC-002 gets 1 + 1 + 3 + 3 = 8, PON-007 gets 2, PEN-014 gets 1, and `k` is 2. Case 2: no circular holds either word."
+        },
+        {
+          "input": "1\n{\"circulars\": [{\"id\": \"GEN-001\", \"subject\": \"General rules\", \"text\": \"scheme, scheme, scheme, scheme and office\"}, {\"id\": \"CYC-002\", \"subject\": \"For girls\", \"text\": \"the cycle scheme\"}, {\"id\": \"LOA-003\", \"subject\": \"Small loans\", \"text\": \"a scheme for a motorcycle\"}], \"question\": \"cycle scheme\", \"k\": 3}\n",
+          "expected": "[\"CYC-002\", \"GEN-001\", \"LOA-003\"]\n",
+          "explanation": "`scheme` has weight 1 and `cycle` weight 3. CYC-002 gets 3 + 1 = 4. GEN-001 gets 3 and not 4, because repeats stop at 3. LOA-003 gets 1: `motorcycle` is another word."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"circulars\": [], \"question\": \"pension\", \"k\": 1}\n",
+          "note": "no circulars at all"
+        },
+        {
+          "input": "1\n{\"circulars\": [{\"id\": \"PEN-001\", \"subject\": \"Pension\", \"text\": \"\"}], \"question\": \"pension\", \"k\": 1}\n",
+          "note": "one circular, one word"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"circulars\": [{\"id\": \"PEN-009\", \"subject\": \"A\", \"text\": \"well well well well\"}, {\"id\": \"PEN-004\", \"subject\": \"B\", \"text\": \"well well well\"}], \"question\": \"well\", \"k\": 5}\n",
+          "note": "three repeats and four repeats are worth the same"
+        },
+        {
+          "input": "1\n{\"circulars\": [{\"id\": \"PEN-003\", \"subject\": \"well\", \"text\": \"well\"}, {\"id\": \"PEN-002\", \"subject\": \"B\", \"text\": \"well\"}, {\"id\": \"PEN-001\", \"subject\": \"C\", \"text\": \"well well\"}], \"question\": \"well\", \"k\": 2}\n",
+          "note": "only k are returned"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"circulars\": [{\"id\": \"RAT-005\", \"subject\": \"Ration card\", \"text\": \"Go to the shop.\"}, {\"id\": \"RAT-001\", \"subject\": \"Shops\", \"text\": \"One card for one house.\"}], \"question\": \"card\", \"k\": 2}\n",
+          "note": "the word stands only in the subject"
+        },
+        {
+          "input": "1\n{\"circulars\": [{\"id\": \"A-1\", \"subject\": \"x\", \"text\": \"loan loan\"}, {\"id\": \"A-2\", \"subject\": \"y\", \"text\": \"seed seed seed\"}], \"question\": \"loan loan seed\", \"k\": 2}\n",
+          "note": "a word asked twice counts once"
+        },
+        {
+          "input": "1\n{\"circulars\": [{\"id\": \"PEN-100\", \"subject\": \"Pond\", \"text\": \"a\"}, {\"id\": \"CYC-020\", \"subject\": \"Pond\", \"text\": \"b\"}, {\"id\": \"PEN-099\", \"subject\": \"Pond\", \"text\": \"c\"}], \"question\": \"pond\", \"k\": 3}\n",
+          "note": "equal scores: the smaller ID first, whatever the order of the list"
+        },
+        {
+          "input": "1\n{\"circulars\": [{\"id\": \"G-1\", \"subject\": \"Panchayat\", \"text\": \"panchayat company\"}, {\"id\": \"G-2\", \"subject\": \"Tax\", \"text\": \"Bring the PAN card.\"}], \"question\": \"pan\", \"k\": 3}\n",
+          "note": "pan is not in panchayat"
+        },
+        {
+          "input": "1\n{\"circulars\": [{\"id\": \"W-1\", \"subject\": \"WIDOW (pension)\", \"text\": \"Widow; widow.\"}, {\"id\": \"W-2\", \"subject\": \"Old\", \"text\": \"'widow' मज़दूर\"}], \"question\": \"Widow, मज़दूर?\", \"k\": 3}\n",
+          "note": "capital letters and marks do not hide a word"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          6,
+          "repeat"
+        ],
+        [
+          4,
+          60,
+          4,
+          "repeat"
+        ],
+        [
+          5,
+          80,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          80,
+          8,
+          "repeat"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          60,
+          "large"
+        ],
+        [
+          12,
+          24,
+          60,
+          "large"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          12,
+          "repeat"
+        ],
+        [
+          22,
+          150,
+          12,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In sample 2 the general circular says `scheme` four times. How much should that word count when every circular holds it?",
+    "First find for each question word how many circulars hold it. Only then can you give points.",
+    "Keep the words of each subject and text as lists or counters. Then a word's points in a circular are `weight * (min(3, times) + 2 * in_subject)`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n · w) per case, with q question words, n circulars and w words in one",
+      "space": "O(n · w)",
+      "summary": "For every circular and every question word, walk through all the words again and count, once for the weight and once for the points."
+    },
+    {
+      "name": "optimal",
+      "time": "O(W + q · n) per case, with W words in all circulars",
+      "space": "O(W)",
+      "summary": "Count the words of each circular once, get each question word's weight from these counts, then add the points and sort."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why should a word that stands in every document count little in a search?",
+    "back": "It cannot tell the documents apart. Give each question word a weight that grows when fewer documents hold it, and stop counting repeats after a few."
+  },
+  "related": [
+    "fde-question-in-other-words",
+    "fde-caller-reads-out-a-number",
+    "ml-two-librarians-one-list"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har circular mein scheme likha hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `circulars`, `question` aur `k`.",
+      "output_format": "Har case ke liye JSON ki ek line: IDs ki wo list jo tumne return ki.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of circulars ≤ 60`\n- `1 ≤ k ≤ 20`\n- `at most 60 words in a text, 8 in a subject, 15 in a question`\n- `the IDs of a case are all different`",
+      "statement_rules": {
+        "output_when_empty": "Circulars na hon, ya sawaal ka koi word kisi mein na ho, to khaali list return karo.",
+        "ties": "Score barabar ho to chhoti ID pehle aati hai."
+      },
+      "hints": [
+        "Sample 2 mein general circular `scheme` chaar baar kehta hai. Jab har circular mein ye word hai, to iski keemat kitni honi chahiye?",
+        "Pehle sawaal ke har word ke liye nikalo ki kitne circulars mein wo hai. Uske baad hi points de sakte ho.",
+        "Har subject aur text ke words list ya counter mein rakho. Phir circular mein word ke points `weight * (min(3, times) + 2 * in_subject)` hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har circular aur sawaal ke har word ke liye saare words dobara dekho aur gino, ek baar weight ke liye aur ek baar points ke liye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har circular ke words ek hi baar gino, unse sawaal ke har word ka weight nikalo, phir points jodo aur sort karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: `scheme` sabhi 3 circulars mein hai (weight 1), `a` 2 mein (weight 1), `gives` aur `cycle` ek mein (weight 3). CYC-002 ko 1 + 1 + 3 + 3 = 8, PON-007 ko 2, PEN-014 ko 1 milta hai, aur `k` 2 hai. Case 2: dono words kisi circular mein nahi."
+            },
+            {
+              "explanation": "`scheme` ka weight 1 aur `cycle` ka 3 hai. CYC-002 ko 3 + 1 = 4 milta hai. GEN-001 ko 4 nahi, 3 milta hai, kyunki repeats 3 par ruk jaate hain. LOA-003 ko 1: `motorcycle` alag word hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Jo word har document mein hai, use search mein kam kyun ginna chahiye?",
+        "back": "Wo documents ko alag nahi kar sakta. Sawaal ke har word ko aisa weight do jo kam documents mein hone par badhe, aur repeats ko kuch ke baad ginna band karo."
+      }
+    }
+  }
+}

@@ -1,0 +1,396 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-five-points-better-or-luck",
+  "version": 1,
+  "title": "Five points better, or luck?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "evals",
+      "llm"
+    ],
+    "patterns": [
+      "sample-size",
+      "paired-comparison",
+      "integer-ceiling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, pilot results, numbers and tests; the common rule of thumb for how many test questions show a small change, apart and paired.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f9",
+      "module": "A golden set",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON with `points` and `pilot`.",
+  "output_format": "For every case one line of JSON: the list you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ rows in pilot ≤ 3000, at most 15000 in all`\n- `1 ≤ points ≤ 50, a whole number`\n- `no kind is called \"all\"`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "rows",
+      "type": "int",
+      "min": 1,
+      "max": 3000,
+      "note": "in one pilot"
+    },
+    {
+      "name": "points",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The pilot always has at least one row, so there are at least two dicts in the list.",
+    "no_answer": "sees is null when not even 100 points could be seen with the questions at hand.",
+    "floating": "No fractions appear in the answer; every need is rounded up to a whole question."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-net-change.py"
+      },
+      "expect": "WA",
+      "why": "Takes the gain of the averages as the share that differs, so ten answers won and ten lost look like no noise at all."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-rate-for-every-kind.py"
+      },
+      "expect": "WA",
+      "why": "Uses the pass rate of the whole set for each kind, although seeds fail far more often than pests."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rounds-in-between.py"
+      },
+      "expect": "WA",
+      "why": "Works with 0.04 as a decimal number and rounds up afterwards, so a need of exactly 900 turns into 901."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-sees-something.py"
+      },
+      "expect": "WA",
+      "why": "Reports 100 points when nothing can be seen, and a kind with a single question looks as if it were tested."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"points\": 5, \"pilot\": [{\"kind\": \"pest\", \"old\": true, \"new\": true}, {\"kind\": \"pest\", \"old\": true, \"new\": true}, {\"kind\": \"pest\", \"old\": false, \"new\": true}, {\"kind\": \"pest\", \"old\": true, \"new\": true}, {\"kind\": \"pest\", \"old\": true, \"new\": true}, {\"kind\": \"pest\", \"old\": true, \"new\": true}, {\"kind\": \"pest\", \"old\": true, \"new\": true}, {\"kind\": \"pest\", \"old\": true, \"new\": true}]}\n",
+          "expected": "[{\"apart\": 1024, \"have\": 8, \"kind\": \"all\", \"same\": 640, \"sees\": 45}, {\"apart\": 1024, \"have\": 8, \"kind\": \"pest\", \"same\": 640, \"sees\": 45}]\n",
+          "explanation": "Old is right in 7 of 8, so p is 8 / 10 and 16 * 0.8 * 0.2 = 2.56, which divided by 0.0025 is 1024. They differ in one row, so s is 2 / 10 and 8 * 0.2 / 0.0025 = 640. With 8 questions only a change of 45 points can be seen."
+        },
+        {
+          "input": "1\n{\"points\": 10, \"pilot\": [{\"kind\": \"seed\", \"old\": true, \"new\": false}, {\"kind\": \"pest\", \"old\": true, \"new\": true}, {\"kind\": \"pest\", \"old\": false, \"new\": true}, {\"kind\": \"pest\", \"old\": true, \"new\": false}]}\n",
+          "expected": "[{\"apart\": 356, \"have\": 4, \"kind\": \"all\", \"same\": 534, \"sees\": null}, {\"apart\": 384, \"have\": 3, \"kind\": \"pest\", \"same\": 480, \"sees\": null}, {\"apart\": 356, \"have\": 1, \"kind\": \"seed\", \"same\": 534, \"sees\": null}]\n",
+          "explanation": "In all rows they differ 3 times, once for the better and twice for the worse: s is 4 / 6 and 8 * 4 / 6 / 0.01 = 533.3, so 534. For seed, p is 2 / 3 from its single row. Four questions show nothing, not even 100 points."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"points\": 5, \"pilot\": [{\"kind\": \"pest\", \"old\": true, \"new\": true}]}\n",
+          "note": "one row, both right"
+        },
+        {
+          "input": "1\n{\"points\": 1, \"pilot\": [{\"kind\": \"seed\", \"old\": false, \"new\": true}]}\n",
+          "note": "one row, they differ"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"points\": 50, \"pilot\": [{\"kind\": \"pest\", \"old\": true, \"new\": true}, {\"kind\": \"pest\", \"old\": false, \"new\": false}]}\n",
+          "note": "the largest change that may be asked"
+        },
+        {
+          "input": "2\n{\"points\": 5, \"pilot\": [{\"kind\": \"pest\", \"old\": true, \"new\": true}, {\"kind\": \"pest\", \"old\": true, \"new\": true}]}\n{\"points\": 5, \"pilot\": [{\"kind\": \"pest\", \"old\": true, \"new\": true}, {\"kind\": \"pest\", \"old\": true, \"new\": true}, {\"kind\": \"pest\", \"old\": true, \"new\": true}]}\n",
+          "note": "two equal rows: 100 points are just visible or not"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"points\": 5, \"pilot\": [{\"kind\": \"pest\", \"old\": true, \"new\": true}, {\"kind\": \"pest\", \"old\": true, \"new\": true}, {\"kind\": \"pest\", \"old\": true, \"new\": true}, {\"kind\": \"pest\", \"old\": true, \"new\": true}, {\"kind\": \"pest\", \"old\": true, \"new\": true}, {\"kind\": \"pest\", \"old\": true, \"new\": true}]}\n",
+          "note": "no failure at all does not mean no luck"
+        },
+        {
+          "input": "1\n{\"points\": 5, \"pilot\": [{\"kind\": \"pest\", \"old\": true, \"new\": false}, {\"kind\": \"pest\", \"old\": false, \"new\": true}, {\"kind\": \"pest\", \"old\": true, \"new\": false}, {\"kind\": \"pest\", \"old\": false, \"new\": true}, {\"kind\": \"pest\", \"old\": true, \"new\": true}, {\"kind\": \"pest\", \"old\": true, \"new\": true}]}\n",
+          "note": "as many won as lost"
+        },
+        {
+          "input": "1\n{\"points\": 5, \"pilot\": [{\"kind\": \"price\", \"old\": false, \"new\": true}, {\"kind\": \"price\", \"old\": false, \"new\": true}, {\"kind\": \"price\", \"old\": false, \"new\": true}, {\"kind\": \"price\", \"old\": false, \"new\": true}, {\"kind\": \"price\", \"old\": false, \"new\": true}, {\"kind\": \"price\", \"old\": false, \"new\": true}, {\"kind\": \"price\", \"old\": false, \"new\": true}, {\"kind\": \"price\", \"old\": false, \"new\": true}]}\n",
+          "note": "every row differs, so testing on the same questions does not help"
+        },
+        {
+          "input": "1\n{\"points\": 7, \"pilot\": [{\"kind\": \"water\", \"old\": true, \"new\": true}, {\"kind\": \"disease\", \"old\": false, \"new\": false}, {\"kind\": \"water\", \"old\": true, \"new\": true}, {\"kind\": \"disease\", \"old\": false, \"new\": true}, {\"kind\": \"pest\", \"old\": true, \"new\": true}, {\"kind\": \"water\", \"old\": true, \"new\": true}]}\n",
+          "note": "kinds in the order of the alphabet, each with its own rate"
+        },
+        {
+          "input": "1\n{\"points\": 2, \"pilot\": [{\"kind\": \"loan\", \"old\": false, \"new\": false}, {\"kind\": \"loan\", \"old\": false, \"new\": false}, {\"kind\": \"loan\", \"old\": false, \"new\": true}]}\n",
+          "note": "the need comes out as a whole number, 6400"
+        },
+        {
+          "input": "1\n{\"points\": 1, \"pilot\": [{\"kind\": \"water\", \"old\": true, \"new\": true}, {\"kind\": \"water\", \"old\": false, \"new\": false}, {\"kind\": \"water\", \"old\": true, \"new\": false}]}\n",
+          "note": "one point is hard to see"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          30,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          60,
+          0,
+          "round"
+        ],
+        [
+          5,
+          40,
+          40,
+          "swap"
+        ],
+        [
+          6,
+          40,
+          12,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          4,
+          3000,
+          "full"
+        ],
+        [
+          12,
+          60,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          0,
+          "round"
+        ],
+        [
+          22,
+          150,
+          60,
+          "swap"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write one function for a list of rows and call it for all rows and for each kind. Which two counts does it need besides `m`?",
+    "Put `p`, `s` and `d = points / 100` into the rules as fractions and multiply everything out, until both sides are whole numbers.",
+    "`same` is `8 * (differ + 1) * 10000` divided by `(m + 2) * points * points`, rounded up. Rounded up is `-(-a // b)`. For `sees` try 1, 2, 3 and so on in the same rule."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k * n) per case",
+      "space": "O(n)",
+      "summary": "Keep the shares as exact fractions and find each smallest n by doubling and halving, without turning the rule round."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "Count the old passes and the differing rows of each group, and get every need by one division of whole numbers rounded up."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why does it take fewer questions when both versions answer the same ones?",
+    "back": "Then only the questions on which they differ bring luck in; easy ones and hopeless ones cancel out. By the rule of thumb it is 8 times the share that differs, divided by the square of the change. Half the change needs four times the questions."
+  },
+  "related": [
+    "fde-march-set-and-june-set",
+    "ml-may-this-version-go-out",
+    "ml-agreement-beyond-luck"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Paanch point behtar, ya kismat?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `points` aur `pilot`.",
+      "output_format": "Har case ke liye JSON ki ek line: wo list jo tumne lautayi.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ rows in pilot ≤ 3000, at most 15000 in all`\n- `1 ≤ points ≤ 50, a whole number`\n- `no kind is called \"all\"`",
+      "statement_rules": {
+        "output_when_empty": "Pilot mein kam se kam ek row hamesha hoti hai, isliye list mein kam se kam do dicts hain.",
+        "no_answer": "Jab maujooda sawaalon se 100 point bhi na dikhein to sees null hai.",
+        "floating": "Jawab mein fraction nahi aate; har zaroorat agle poore sawaal tak upar round hoti hai."
+      },
+      "hints": [
+        "Rows ki ek list ke liye ek function likho aur use saari rows aur har kind ke liye call karo. `m` ke alawa use kaunsi do ginti chahiye?",
+        "`p`, `s` aur `d = points / 100` ko rules mein fraction ki tarah rakho aur sab multiply karo, jab tak dono taraf poore numbers na aa jaayein.",
+        "`same` hai `8 * (differ + 1) * 10000` divide `(m + 2) * points * points`, upar round kiya hua. Upar round hai `-(-a // b)`. `sees` ke liye usi rule mein 1, 2, 3 aise try karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Hisson ko exact fractions mein rakho aur har sabse chhota n double aur aadha karke dhoondho, rule ko ulta kiye bina."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har group mein old ke pass aur alag rows gino, aur har zaroorat poore numbers ke ek hi division se upar round karke nikalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Old 8 mein se 7 mein sahi hai, isliye p hai 8 / 10 aur 16 * 0.8 * 0.2 = 2.56, jo 0.0025 se divide hokar 1024 hai. Ek row mein dono alag hain, isliye s hai 2 / 10 aur 8 * 0.2 / 0.0025 = 640. 8 sawaalon se sirf 45 point ka badlaav dikhta hai."
+            },
+            {
+              "explanation": "Saari rows mein wo 3 baar alag hain, ek baar behtar aur do baar kharaab: s hai 4 / 6 aur 8 * 4 / 6 / 0.01 = 533.3, isliye 534. Seed ke liye uski akeli row se p hai 2 / 3. Chaar sawaal kuch nahi dikhate, 100 point bhi nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Jab dono versions wahi sawaal karte hain to kam sawaal kyun lagte hain?",
+        "back": "Tab sirf wo sawaal kismat laate hain jin par dono alag hain; aasan aur na hone wale sawaal kat jaate hain. Rule of thumb: alag hone wale hisse ka 8 guna, badlaav ke square se divide. Aadhe badlaav ke liye chaar guna sawaal chahiye."
+      }
+    }
+  }
+}

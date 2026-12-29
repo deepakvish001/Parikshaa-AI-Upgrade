@@ -1,0 +1,387 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-two-agronomists-one-sheet",
+  "version": 1,
+  "title": "Two agronomists, one sheet",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "evals",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "inner-join",
+      "confusion-pairs"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, labels, numbers and tests; the common practice of measuring how often two labellers agree and what they mix up.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f9",
+      "module": "A golden set",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON with `first` and `second`, the two sheets.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ rows in a sheet ≤ 2000, at most 20000 in all`\n- `a label is null or a text of at most 20 characters`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "rows",
+      "type": "int",
+      "min": 0,
+      "max": 2000,
+      "note": "in one sheet"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no question has a label in both sheets, both and same are 0, percent is null and mixed is an empty list.",
+    "ties": "Pairs with equal times go in alphabetical order of the first label, then of the second.",
+    "floating": "percent is a whole number; a half goes up, so 62.5 gives 63.",
+    "case": "Capital and small letters are equal in labels, not in q."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-skipped-means-different.py"
+      },
+      "expect": "WA",
+      "why": "Counts a question that only one of them labelled as a disagreement, so a half-finished sheet looks like a quarrel."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-who-said-what.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the pair in the order of the two people, so one confusion is split over two lines and looks small."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-blank-wipes-the-label.py"
+      },
+      "expect": "WA",
+      "why": "Lets a later empty row erase the label that she gave before, and good questions drop out of the comparison."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-python-round.py"
+      },
+      "expect": "WA",
+      "why": "Uses round(), which sends a half to the even number, so 62.5 percent is reported as 62."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"first\": [{\"q\": \"Q1\", \"label\": \"pest\"}, {\"q\": \"Q2\", \"label\": \"Disease\"}, {\"q\": \"Q3\", \"label\": \"water\"}], \"second\": [{\"q\": \"Q1\", \"label\": \"pest \"}, {\"q\": \"Q2\", \"label\": \"manure\"}, {\"q\": \"Q3\", \"label\": \"water\"}]}\n",
+          "expected": "{\"both\": 3, \"mixed\": [[\"disease\", \"manure\", 1]], \"percent\": 67, \"same\": 2}\n",
+          "explanation": "They agree on Q1 and Q3 once the space is gone. On Q2 one saw a disease and the other a lack of manure. 2 of 3 is 66.7, so 67."
+        },
+        {
+          "input": "2\n{\"first\": [{\"q\": \"Q1\", \"label\": \"manure\"}, {\"q\": \"Q2\", \"label\": \"disease\"}, {\"q\": \"Q3\", \"label\": \"pest\"}, {\"q\": \"Q3\", \"label\": null}], \"second\": [{\"q\": \"Q1\", \"label\": \"disease\"}, {\"q\": \"Q2\", \"label\": \"pest\"}, {\"q\": \"Q2\", \"label\": \"manure\"}, {\"q\": \"Q4\", \"label\": \"seed\"}]}\n{\"first\": [{\"q\": \"Q1\", \"label\": \"seed\"}], \"second\": [{\"q\": \"Q1\", \"label\": \"\"}]}\n",
+          "expected": "{\"both\": 2, \"mixed\": [[\"disease\", \"manure\", 2]], \"percent\": 0, \"same\": 0}\n{\"both\": 0, \"mixed\": [], \"percent\": null, \"same\": 0}\n",
+          "explanation": "Case 1: only Q1 and Q2 are in both sheets, and both times disease and manure are mixed, whoever said which. Case 2: the empty label says nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"first\": [], \"second\": []}\n",
+          "note": "two empty sheets"
+        },
+        {
+          "input": "1\n{\"first\": [{\"q\": \"Q1\", \"label\": \"seed\"}], \"second\": [{\"q\": \"Q1\", \"label\": \"SEED\"}]}\n",
+          "note": "one question, one opinion"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"first\": [{\"q\": \"1\", \"label\": \"pest\"}, {\"q\": \"2\", \"label\": \"pest\"}, {\"q\": \"3\", \"label\": \"pest\"}, {\"q\": \"4\", \"label\": \"pest\"}, {\"q\": \"5\", \"label\": \"pest\"}, {\"q\": \"6\", \"label\": \"pest\"}, {\"q\": \"7\", \"label\": \"pest\"}, {\"q\": \"8\", \"label\": \"pest\"}], \"second\": [{\"q\": \"1\", \"label\": \"pest\"}, {\"q\": \"2\", \"label\": \"pest\"}, {\"q\": \"3\", \"label\": \"pest\"}, {\"q\": \"4\", \"label\": \"pest\"}, {\"q\": \"5\", \"label\": \"pest\"}, {\"q\": \"6\", \"label\": \"seed\"}, {\"q\": \"7\", \"label\": \"seed\"}, {\"q\": \"8\", \"label\": \"seed\"}]}\n",
+          "note": "exactly a half in percent: 5 of 8"
+        },
+        {
+          "input": "1\n{\"first\": [{\"q\": \"Q1\", \"label\": \"seed\"}], \"second\": [{\"q\": \"Q2\", \"label\": \"seed\"}]}\n",
+          "note": "no question in common"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"first\": [{\"q\": \"Q1\", \"label\": \"water\"}, {\"q\": \"Q1\", \"label\": \" \\u0020\"}], \"second\": [{\"q\": \"Q1\", \"label\": null}, {\"q\": \"Q1\", \"label\": \"Water\"}, {\"q\": \"Q1\", \"label\": null}]}\n",
+          "note": "an empty row after a label does not erase it"
+        },
+        {
+          "input": "1\n{\"first\": [{\"q\": \"Q1\", \"label\": \"water\"}, {\"q\": \"Q1\", \"label\": \"pest\"}, {\"q\": \"Q1\", \"label\": \"water\"}], \"second\": [{\"q\": \"Q1\", \"label\": \"pest\"}]}\n",
+          "note": "she changed her mind and came back"
+        },
+        {
+          "input": "1\n{\"first\": [{\"q\": \"1\", \"label\": \"water\"}, {\"q\": \"2\", \"label\": \"seed\"}, {\"q\": \"3\", \"label\": \"disease\"}, {\"q\": \"4\", \"label\": \"disease\"}], \"second\": [{\"q\": \"1\", \"label\": \"seed\"}, {\"q\": \"2\", \"label\": \"pest\"}, {\"q\": \"3\", \"label\": \"water\"}, {\"q\": \"4\", \"label\": \"manure\"}]}\n",
+          "note": "equal counts go by the alphabet"
+        },
+        {
+          "input": "1\n{\"first\": [{\"q\": \"1\", \"label\": \"pest\"}, {\"q\": \"2\", \"label\": \"seed\"}, {\"q\": \"3\", \"label\": \"seed\"}, {\"q\": \"4\", \"label\": \"pest\"}], \"second\": [{\"q\": \"4\", \"label\": \"pest\"}]}\n",
+          "note": "one half-finished sheet"
+        },
+        {
+          "input": "1\n{\"first\": [{\"q\": \"q1\", \"label\": \"pest\"}, {\"q\": \"Q2\", \"label\": \"pest\"}, {\"q\": \"Q3\", \"label\": \"disease\"}], \"second\": [{\"q\": \"Q1\", \"label\": \"seed\"}, {\"q\": \"Q2\", \"label\": \"disease\"}, {\"q\": \"Q3\", \"label\": \"pest\"}]}\n",
+          "note": "q is compared as it is, and one confusion seen from both sides"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          12,
+          "mix"
+        ],
+        [
+          4,
+          40,
+          6,
+          "again"
+        ],
+        [
+          5,
+          40,
+          6,
+          "halves"
+        ],
+        [
+          6,
+          40,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          4,
+          1500,
+          "full"
+        ],
+        [
+          12,
+          100,
+          60,
+          "again"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          40,
+          "halves"
+        ],
+        [
+          22,
+          150,
+          30,
+          "again"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Handle one sheet first. After reading all its rows, what is the one label she stands by for each question?",
+    "Turn each sheet into a dict from `q` to label, skipping the rows without a label. The questions to compare are the keys that both dicts have.",
+    "Count `tuple(sorted((a, b)))` for the questions that differ, and sort the counts by `(-times, first, second)`. Half up is `(200 * same + both) // (2 * both)`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2) per case",
+      "space": "O(n)",
+      "summary": "For each question look back through both sheets from the end for the first row with a label, and count each pair of labels by going through the list of differences."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n) per case",
+      "space": "O(n)",
+      "summary": "Turn each sheet into a dict with the last label for each question, walk over the common questions once, and count the ordered pairs that differ."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What do you look at when two people label the same questions?",
+    "back": "Only the questions both of them labelled: how often they agree, and which pair of labels they mix up most. That pair names the line in the labelling guide that must be written better."
+  },
+  "related": [
+    "fde-yellow-leaves-three-opinions",
+    "ml-agreement-beyond-luck",
+    "ml-two-judges-one-song"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do agronomist, ek sheet",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `first` aur `second`, yaani dono sheets.",
+      "output_format": "Har case ke liye JSON ki ek line: wo dict jo tumne lautaya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ rows in a sheet ≤ 2000, at most 20000 in all`\n- `a label is null or a text of at most 20 characters`",
+      "statement_rules": {
+        "output_when_empty": "Agar kisi sawaal ka label dono sheets mein nahi hai, to both aur same 0 hain, percent null hai aur mixed khaali list hai.",
+        "ties": "Barabar times wali jodiyan pehle label ke alphabetical order mein, phir doosre ke order mein aati hain.",
+        "floating": "percent poora number hai; aadha upar jaata hai, yaani 62.5 se 63 banta hai.",
+        "case": "Labels mein capital aur small letters barabar hain, q mein nahi."
+      },
+      "hints": [
+        "Pehle ek hi sheet sambhalo. Saari rows padhne ke baad har sawaal ke liye wo kaunse ek label par tiki hai?",
+        "Har sheet ko `q` se label wala dict banao, bina label wali rows chhod kar. Milane wale sawaal wo keys hain jo dono dicts mein hain.",
+        "Jo sawaal alag hain unke liye `tuple(sorted((a, b)))` gino, aur ginti ko `(-times, first, second)` se sort karo. Aadha upar: `(200 * same + both) // (2 * both)`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal ke liye dono sheets ko ant se peeche ki taraf dekho jab tak label wali row na mile, aur alag labels ki list par baar baar chal kar har jodi gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har sheet se har sawaal ke aakhri label ka dict banao, common sawaalon par ek baar chalo, aur alag labels ki ordered jodiyan gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Space hatne par Q1 aur Q3 par dono sehmat hain. Q2 par ek ko disease dikhi aur doosri ko manure ki kami. 3 mein se 2 yaani 66.7, isliye 67."
+            },
+            {
+              "explanation": "Case 1: sirf Q1 aur Q2 dono sheets mein hain, aur dono baar disease aur manure hi mile hue hain, kisne kya kaha isse fark nahi. Case 2: khaali label kuch nahi kehta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Jab do log ek hi sawaalon par label lagate hain to kya dekhte hain?",
+        "back": "Sirf wo sawaal jin par dono ne label lagaya: kitni baar sehmat hain, aur kaunsi do labels sabse zyada mila dete hain. Wahi jodi batati hai ki guide ki kaunsi line behtar likhni hai."
+      }
+    }
+  }
+}

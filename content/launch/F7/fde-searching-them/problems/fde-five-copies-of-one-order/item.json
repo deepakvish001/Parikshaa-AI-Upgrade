@@ -1,0 +1,414 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-five-copies-of-one-order",
+  "version": 1,
+  "title": "Five results, one order",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "retrieval"
+    ],
+    "patterns": [
+      "result-diversity",
+      "near-duplicates",
+      "quota"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the common idea of trading a little rank for variety among the results.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Searching them",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `hits`, `k`, `per` and `same`.",
+  "output_format": "For every case one line of JSON: the list that you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of hits ≤ 100, each text has 1 to 60 words`\n- `1 ≤ k ≤ 20`\n- `1 ≤ per ≤ 5`\n- `1 ≤ same ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20,
+      "note": "the most hits to show"
+    },
+    {
+      "name": "per",
+      "type": "int",
+      "min": 1,
+      "max": 5,
+      "note": "hits of one scheme in round 1"
+    },
+    {
+      "name": "same",
+      "type": "int",
+      "min": 1,
+      "max": 100,
+      "note": "percent"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without hits return an empty list.",
+    "ties": "A copy of several shown hits belongs to the one shown first.",
+    "no_answer": "When only copies are left, fewer than k hits are shown."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leaves-the-screen-half-empty.py"
+      },
+      "expect": "WA",
+      "why": "Treats the share of a scheme as final and has no second round, so free places stay empty although good hits are waiting."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fills-up-with-copies.py"
+      },
+      "expect": "WA",
+      "why": "Fills the free places from the waiting hits without looking for copies again, so two waiting copies of one order are both shown."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-measures-by-the-shorter.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the words of the shorter text, so a short notice counts as a copy of every long order that holds its words."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-one-back-only.py"
+      },
+      "expect": "WA",
+      "why": "Compares a hit only with the one shown last, so a copy that comes back after another scheme is shown again."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"hits\": [{\"id\": \"WCD/1\", \"scheme\": \"cycle\", \"text\": \"Every girl of class 9 gets a cycle.\"}, {\"id\": \"WCD/2\", \"scheme\": \"cycle\", \"text\": \"Every girl of class 9 gets a new cycle.\"}, {\"id\": \"EDU/7\", \"scheme\": \"hostel\", \"text\": \"Rooms near the school.\"}], \"k\": 2, \"per\": 2, \"same\": 60}\n{\"hits\": [], \"k\": 3, \"per\": 1, \"same\": 50}\n",
+          "expected": "[{\"also\": [\"WCD/2\"], \"id\": \"WCD/1\"}, {\"also\": [], \"id\": \"EDU/7\"}]\n[]\n",
+          "explanation": "Case 1: WCD/1 and WCD/2 share 8 of 9 different words, 88.9 percent, so WCD/2 is a copy and joins WCD/1. EDU/7 shares nothing with it and takes the second place. Case 2: no hits."
+        },
+        {
+          "input": "1\n{\"hits\": [{\"id\": \"A\", \"scheme\": \"pension\", \"text\": \"monthly amount for widows\"}, {\"id\": \"B\", \"scheme\": \"pension\", \"text\": \"age proof for old men\"}, {\"id\": \"C\", \"scheme\": \"rent\", \"text\": \"amount for widows in town\"}, {\"id\": \"D\", \"scheme\": \"cycle\", \"text\": \"every girl gets one\"}, {\"id\": \"E\", \"scheme\": \"pension\", \"text\": \"age proof for old women\"}], \"k\": 4, \"per\": 1, \"same\": 50}\n",
+          "expected": "[{\"also\": [\"C\"], \"id\": \"A\"}, {\"also\": [], \"id\": \"D\"}, {\"also\": [\"E\"], \"id\": \"B\"}]\n",
+          "explanation": "Round 1: A is shown. B is no copy, but one pension hit is shown already, so it waits. C shares 3 of 6 words with A, exactly 50 percent, and joins it. D is shown, E waits. Round 2: B is shown. E now shares 4 of 6 words with B and joins it. Only 3 are shown, because the rest are copies."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"hits\": [{\"id\": \"A\", \"scheme\": \"cycle\", \"text\": \"cycle\"}], \"k\": 1, \"per\": 1, \"same\": 100}\n",
+          "note": "one hit"
+        },
+        {
+          "input": "1\n{\"hits\": [{\"id\": \"A\", \"scheme\": \"cycle\", \"text\": \"cycle\"}, {\"id\": \"B\", \"scheme\": \"cycle\", \"text\": \"cycle\"}], \"k\": 1, \"per\": 1, \"same\": 100}\n",
+          "note": "stop at once: the copy behind the last place is not looked at"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"hits\": [{\"id\": \"A\", \"scheme\": \"x\", \"text\": \"a b c\"}, {\"id\": \"B\", \"scheme\": \"y\", \"text\": \"b c d\"}], \"k\": 5, \"per\": 1, \"same\": 50}\n{\"hits\": [{\"id\": \"A\", \"scheme\": \"x\", \"text\": \"a b c\"}, {\"id\": \"B\", \"scheme\": \"y\", \"text\": \"b c d\"}], \"k\": 5, \"per\": 1, \"same\": 51}\n",
+          "note": "exactly the percent, and one point more"
+        },
+        {
+          "input": "2\n{\"hits\": [{\"id\": \"A\", \"scheme\": \"x\", \"text\": \"a b c\"}, {\"id\": \"B\", \"scheme\": \"y\", \"text\": \"a b\"}], \"k\": 5, \"per\": 1, \"same\": 66}\n{\"hits\": [{\"id\": \"A\", \"scheme\": \"x\", \"text\": \"a b c\"}, {\"id\": \"B\", \"scheme\": \"y\", \"text\": \"a b\"}], \"k\": 5, \"per\": 1, \"same\": 67}\n",
+          "note": "two of three words are 66.7 percent"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"hits\": [{\"id\": \"A\", \"scheme\": \"x\", \"text\": \"a b c d\"}, {\"id\": \"B\", \"scheme\": \"y\", \"text\": \"c d e f\"}, {\"id\": \"C\", \"scheme\": \"z\", \"text\": \"b c d e\"}], \"k\": 5, \"per\": 1, \"same\": 50}\n",
+          "note": "a copy of two shown hits goes to the first"
+        },
+        {
+          "input": "1\n{\"hits\": [{\"id\": \"A\", \"scheme\": \"x\", \"text\": \"a b\"}, {\"id\": \"B\", \"scheme\": \"x\", \"text\": \"c d\"}, {\"id\": \"C\", \"scheme\": \"y\", \"text\": \"c d\"}, {\"id\": \"D\", \"scheme\": \"x\", \"text\": \"e\"}], \"k\": 4, \"per\": 1, \"same\": 80}\n",
+          "note": "a waiting hit turns out to be a copy of one shown after it"
+        },
+        {
+          "input": "1\n{\"hits\": [{\"id\": \"A\", \"scheme\": \"x\", \"text\": \"a\"}, {\"id\": \"B\", \"scheme\": \"x\", \"text\": \"b\"}, {\"id\": \"C\", \"scheme\": \"x\", \"text\": \"c\"}, {\"id\": \"D\", \"scheme\": \"x\", \"text\": \"d\"}], \"k\": 3, \"per\": 1, \"same\": 50}\n",
+          "note": "only one scheme: round 2 fills the screen in the old order"
+        },
+        {
+          "input": "1\n{\"hits\": [{\"id\": \"A\", \"scheme\": \"x\", \"text\": \"Free, free, FREE books!\"}, {\"id\": \"B\", \"scheme\": \"y\", \"text\": \"books (free)\"}], \"k\": 3, \"per\": 1, \"same\": 100}\n",
+          "note": "repeated words, marks and capital letters do not make a text different"
+        },
+        {
+          "input": "1\n{\"hits\": [{\"id\": \"A\", \"scheme\": \"x\", \"text\": \"a\"}, {\"id\": \"B\", \"scheme\": \"x\", \"text\": \"b\"}, {\"id\": \"C\", \"scheme\": \"x\", \"text\": \"b\"}, {\"id\": \"D\", \"scheme\": \"x\", \"text\": \"c\"}], \"k\": 2, \"per\": 1, \"same\": 50}\n",
+          "note": "round 2 stops too as soon as the screen is full"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          80,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          80,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          8,
+          "edge"
+        ],
+        [
+          4,
+          80,
+          10,
+          "edge"
+        ],
+        [
+          5,
+          80,
+          14,
+          "mix"
+        ],
+        [
+          6,
+          100,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          10,
+          100,
+          "large"
+        ],
+        [
+          12,
+          10,
+          100,
+          "large"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          120,
+          20,
+          "mix"
+        ],
+        [
+          22,
+          120,
+          20,
+          "edge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In sample 2 follow each hit with a pencil: shown, copy or waiting. Which question is asked first, the one about copies or the one about schemes?",
+    "Write a helper that says whether two sets of words are copies: `100 * common >= same * together`, in whole numbers.",
+    "Both rounds are the same walk with one difference: in round 2 the scheme is not asked. Give the walk a list of hits and the limit for a scheme."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n² · w) per case, with n hits of w words",
+      "space": "O(n²)",
+      "summary": "First write down for every pair of hits whether they are copies, then give each hit a state in a table and read the answer from the table."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · k · w) per case, with n hits of w words",
+      "space": "O(n · w)",
+      "summary": "One walk is used for both rounds: compare a hit with the shown ones in their order, then ask for its scheme's share, else show it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A result list is read from the top. Each hit is shown, joined to a hit it copies, or set aside to wait; bars show how many words it shares with the shown ones. A slider changes how many hits of one scheme round 1 allows.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"per","kind":"slider","label":{"en":"Share of a scheme","hi-Latn":"Ek scheme ka hissa"},"values":["1","2","3"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Six hits and 4 places. Round 1 allows 1 of a scheme.","hi-Latn":"Chhe hits aur 4 jagah. Round 1 mein ek scheme ke 1 chalenge."},"panels":[{"type":"cells","rows":[["H1","hostel","-"],["H2","hostel","-"],["H3","hostel","-"],["B1","books","-"],["H4","hostel","-"],["H5","hostel","-"]],"tones":[[null,null,"mute"],[null,null,"mute"],[null,null,"mute"],[null,null,"mute"],[null,null,"mute"],[null,null,"mute"]],"colNames":["hit","scheme","state"],"title":{"en":"The search result","hi-Latn":"Search ka result"}},{"type":"bars","names":["free 1","free 2","free 3","free 4"],"values":[0,0,0,0],"range":[0,100],"tones":["main","main","main","main"],"title":{"en":"Common words, percent (60 is a copy)","hi-Latn":"Common words, percent (60 par copy)"}}],"readouts":[{"label":{"en":"shown","hi-Latn":"shown"},"value":"0 of 4"}]},{"caption":{"en":"Round 1, H1: no copy, and its scheme has room. It is shown.","hi-Latn":"Round 1, H1: copy nahi, aur scheme mein jagah hai. Ye dikhta hai."},"panels":[{"type":"cells","rows":[["H1","hostel","shown"],["H2","hostel","-"],["H3","hostel","-"],["B1","books","-"],["H4","hostel","-"],["H5","hostel","-"]],"tones":[["main","main","good"],[null,null,"mute"],[null,null,"mute"],[null,null,"mute"],[null,null,"mute"],[null,null,"mute"]],"colNames":["hit","scheme","state"],"title":{"en":"The search result","hi-Latn":"Search ka result"}},{"type":"bars","names":["free 1","free 2","free 3","free 4"],"values":[0,0,0,0],"range":[0,100],"tones":["main","main","main","main"],"title":{"en":"Common words, percent (60 is a copy)","hi-Latn":"Common words, percent (60 par copy)"}}],"readouts":[{"label":{"en":"shown","hi-Latn":"shown"},"value":"1 of 4"}]},{"caption":{"en":"Round 1, H2: 85 percent common with H1. A copy: it joins H1.","hi-Latn":"Round 1, H2: H1 ke saath 85 percent common. Copy hai: H1 se judta hai."},"panels":[{"type":"cells","rows":[["H1","hostel","shown"],["H2","hostel","copy of H1"],["H3","hostel","-"],["B1","books","-"],["H4","hostel","-"],["H5","hostel","-"]],"tones":[[null,null,"good"],["main","main","bad"],[null,null,"mute"],[null,null,"mute"],[null,null,"mute"],[null,null,"mute"]],"colNames":["hit","scheme","state"],"title":{"en":"The search result","hi-Latn":"Search ka result"}},{"type":"bars","names":["H1","free 2","free 3","free 4"],"values":[85,0,0,0],"range":[0,100],"tones":["bad","main","main","main"],"title":{"en":"Common words, percent (60 is a copy)","hi-Latn":"Common words, percent (60 par copy)"}}],"readouts":[{"label":{"en":"shown","hi-Latn":"shown"},"value":"1 of 4"}]},{"caption":{"en":"Round 1, H3: no copy, but hostel already has its 1. It waits.","hi-Latn":"Round 1, H3: copy nahi, par hostel ke 1 ho chuke. Ye intezaar karta hai."},"panels":[{"type":"cells","rows":[["H1","hostel","shown"],["H2","hostel","copy of H1"],["H3","hostel","waits"],["B1","books","-"],["H4","hostel","-"],["H5","hostel","-"]],"tones":[[null,null,"good"],[null,null,"bad"],["main","main","second"],[null,null,"mute"],[null,null,"mute"],[null,null,"mute"]],"colNames":["hit","scheme","state"],"title":{"en":"The search result","hi-Latn":"Search ka result"}},{"type":"bars","names":["H1","free 2","free 3","free 4"],"values":[0,0,0,0],"range":[0,100],"tones":["main","main","main","main"],"title":{"en":"Common words, percent (60 is a copy)","hi-Latn":"Common words, percent (60 par copy)"}}],"readouts":[{"label":{"en":"shown","hi-Latn":"shown"},"value":"1 of 4"}]},{"caption":{"en":"Round 1, B1: no copy, and its scheme has room. It is shown.","hi-Latn":"Round 1, B1: copy nahi, aur scheme mein jagah hai. Ye dikhta hai."},"panels":[{"type":"cells","rows":[["H1","hostel","shown"],["H2","hostel","copy of H1"],["H3","hostel","waits"],["B1","books","shown"],["H4","hostel","-"],["H5","hostel","-"]],"tones":[[null,null,"good"],[null,null,"bad"],[null,null,"second"],["main","main","good"],[null,null,"mute"],[null,null,"mute"]],"colNames":["hit","scheme","state"],"title":{"en":"The search result","hi-Latn":"Search ka result"}},{"type":"bars","names":["H1","free 2","free 3","free 4"],"values":[0,0,0,0],"range":[0,100],"tones":["main","main","main","main"],"title":{"en":"Common words, percent (60 is a copy)","hi-Latn":"Common words, percent (60 par copy)"}}],"readouts":[{"label":{"en":"shown","hi-Latn":"shown"},"value":"2 of 4"}]},{"caption":{"en":"Round 1, H4: no copy, but hostel already has its 1. It waits.","hi-Latn":"Round 1, H4: copy nahi, par hostel ke 1 ho chuke. Ye intezaar karta hai."},"panels":[{"type":"cells","rows":[["H1","hostel","shown"],["H2","hostel","copy of H1"],["H3","hostel","waits"],["B1","books","shown"],["H4","hostel","waits"],["H5","hostel","-"]],"tones":[[null,null,"good"],[null,null,"bad"],[null,null,"second"],[null,null,"good"],["main","main","second"],[null,null,"mute"]],"colNames":["hit","scheme","state"],"title":{"en":"The search result","hi-Latn":"Search ka result"}},{"type":"bars","names":["H1","B1","free 3","free 4"],"values":[0,0,0,0],"range":[0,100],"tones":["main","main","main","main"],"title":{"en":"Common words, percent (60 is a copy)","hi-Latn":"Common words, percent (60 par copy)"}}],"readouts":[{"label":{"en":"shown","hi-Latn":"shown"},"value":"2 of 4"}]},{"caption":{"en":"Round 1, H5: no copy, but hostel already has its 1. It waits.","hi-Latn":"Round 1, H5: copy nahi, par hostel ke 1 ho chuke. Ye intezaar karta hai."},"panels":[{"type":"cells","rows":[["H1","hostel","shown"],["H2","hostel","copy of H1"],["H3","hostel","waits"],["B1","books","shown"],["H4","hostel","waits"],["H5","hostel","waits"]],"tones":[[null,null,"good"],[null,null,"bad"],[null,null,"second"],[null,null,"good"],[null,null,"second"],["main","main","second"]],"colNames":["hit","scheme","state"],"title":{"en":"The search result","hi-Latn":"Search ka result"}},{"type":"bars","names":["H1","B1","free 3","free 4"],"values":[0,0,0,0],"range":[0,100],"tones":["main","main","main","main"],"title":{"en":"Common words, percent (60 is a copy)","hi-Latn":"Common words, percent (60 par copy)"}}],"readouts":[{"label":{"en":"shown","hi-Latn":"shown"},"value":"2 of 4"}]},{"caption":{"en":"Round 2, H3: no copy, and a place is free. It is shown.","hi-Latn":"Round 2, H3: copy nahi, aur jagah khaali hai. Ye dikhta hai."},"panels":[{"type":"cells","rows":[["H1","hostel","shown"],["H2","hostel","copy of H1"],["H3","hostel","shown"],["B1","books","shown"],["H4","hostel","waits"],["H5","hostel","waits"]],"tones":[[null,null,"good"],[null,null,"bad"],["main","main","good"],[null,null,"good"],[null,null,"second"],[null,null,"second"]],"colNames":["hit","scheme","state"],"title":{"en":"The search result","hi-Latn":"Search ka result"}},{"type":"bars","names":["H1","B1","free 3","free 4"],"values":[0,0,0,0],"range":[0,100],"tones":["main","main","main","main"],"title":{"en":"Common words, percent (60 is a copy)","hi-Latn":"Common words, percent (60 par copy)"}}],"readouts":[{"label":{"en":"shown","hi-Latn":"shown"},"value":"3 of 4"}]},{"caption":{"en":"Round 2, H4: 80 percent common with H3. A copy: it joins H3.","hi-Latn":"Round 2, H4: H3 ke saath 80 percent common. Copy hai: H3 se judta hai."},"panels":[{"type":"cells","rows":[["H1","hostel","shown"],["H2","hostel","copy of H1"],["H3","hostel","shown"],["B1","books","shown"],["H4","hostel","copy of H3"],["H5","hostel","waits"]],"tones":[[null,null,"good"],[null,null,"bad"],[null,null,"good"],[null,null,"good"],["main","main","bad"],[null,null,"second"]],"colNames":["hit","scheme","state"],"title":{"en":"The search result","hi-Latn":"Search ka result"}},{"type":"bars","names":["H1","B1","H3","free 4"],"values":[0,0,80,0],"range":[0,100],"tones":["main","main","bad","main"],"title":{"en":"Common words, percent (60 is a copy)","hi-Latn":"Common words, percent (60 par copy)"}}],"readouts":[{"label":{"en":"shown","hi-Latn":"shown"},"value":"3 of 4"}]},{"caption":{"en":"Round 2, H5: no copy, and a place is free. It is shown.","hi-Latn":"Round 2, H5: copy nahi, aur jagah khaali hai. Ye dikhta hai."},"panels":[{"type":"cells","rows":[["H1","hostel","shown"],["H2","hostel","copy of H1"],["H3","hostel","shown"],["B1","books","shown"],["H4","hostel","copy of H3"],["H5","hostel","shown"]],"tones":[[null,null,"good"],[null,null,"bad"],[null,null,"good"],[null,null,"good"],[null,null,"bad"],["main","main","good"]],"colNames":["hit","scheme","state"],"title":{"en":"The search result","hi-Latn":"Search ka result"}},{"type":"bars","names":["H1","B1","H3","free 4"],"values":[0,0,0,0],"range":[0,100],"tones":["main","main","main","main"],"title":{"en":"Common words, percent (60 is a copy)","hi-Latn":"Common words, percent (60 par copy)"}}],"readouts":[{"label":{"en":"shown","hi-Latn":"shown"},"value":"4 of 4"}]},{"caption":{"en":"The screen: H1, B1, H3, H5.","hi-Latn":"Screen: H1, B1, H3, H5."},"panels":[{"type":"cells","rows":[["H1","hostel","shown"],["H2","hostel","copy of H1"],["H3","hostel","shown"],["B1","books","shown"],["H4","hostel","copy of H3"],["H5","hostel","shown"]],"tones":[[null,null,"good"],[null,null,"bad"],[null,null,"good"],[null,null,"good"],[null,null,"bad"],[null,null,"good"]],"colNames":["hit","scheme","state"],"title":{"en":"The search result","hi-Latn":"Search ka result"}},{"type":"bars","names":["H1","B1","H3","H5"],"values":[0,0,0,0],"range":[0,100],"tones":["main","main","main","main"],"title":{"en":"Common words, percent (60 is a copy)","hi-Latn":"Common words, percent (60 par copy)"}}],"readouts":[{"label":{"en":"shown","hi-Latn":"shown"},"value":"4 of 4"}]}]},{"frames":[{"caption":{"en":"Six hits and 4 places. Round 1 allows 2 of a scheme.","hi-Latn":"Chhe hits aur 4 jagah. Round 1 mein ek scheme ke 2 chalenge."},"panels":[{"type":"cells","rows":[["H1","hostel","-"],["H2","hostel","-"],["H3","hostel","-"],["B1","books","-"],["H4","hostel","-"],["H5","hostel","-"]],"tones":[[null,null,"mute"],[null,null,"mute"],[null,null,"mute"],[null,null,"mute"],[null,null,"mute"],[null,null,"mute"]],"colNames":["hit","scheme","state"],"title":{"en":"The search result","hi-Latn":"Search ka result"}},{"type":"bars","names":["free 1","free 2","free 3","free 4"],"values":[0,0,0,0],"range":[0,100],"tones":["main","main","main","main"],"title":{"en":"Common words, percent (60 is a copy)","hi-Latn":"Common words, percent (60 par copy)"}}],"readouts":[{"label":{"en":"shown","hi-Latn":"shown"},"value":"0 of 4"}]},{"caption":{"en":"Round 1, H1: no copy, and its scheme has room. It is shown.","hi-Latn":"Round 1, H1: copy nahi, aur scheme mein jagah hai. Ye dikhta hai."},"panels":[{"type":"cells","rows":[["H1","hostel","shown"],["H2","hostel","-"],["H3","hostel","-"],["B1","books","-"],["H4","hostel","-"],["H5","hostel","-"]],"tones":[["main","main","good"],[null,null,"mute"],[null,null,"mute"],[null,null,"mute"],[null,null,"mute"],[null,null,"mute"]],"colNames":["hit","scheme","state"],"title":{"en":"The search result","hi-Latn":"Search ka result"}},{"type":"bars","names":["free 1","free 2","free 3","free 4"],"values":[0,0,0,0],"range":[0,100],"tones":["main","main","main","main"],"title":{"en":"Common words, percent (60 is a copy)","hi-Latn":"Common words, percent (60 par copy)"}}],"readouts":[{"label":{"en":"shown","hi-Latn":"shown"},"value":"1 of 4"}]},{"caption":{"en":"Round 1, H2: 85 percent common with H1. A copy: it joins H1.","hi-Latn":"Round 1, H2: H1 ke saath 85 percent common. Copy hai: H1 se judta hai."},"panels":[{"type":"cells","rows":[["H1","hostel","shown"],["H2","hostel","copy of H1"],["H3","hostel","-"],["B1","books","-"],["H4","hostel","-"],["H5","hostel","-"]],"tones":[[null,null,"good"],["main","main","bad"],[null,null,"mute"],[null,null,"mute"],[null,null,"mute"],[null,null,"mute"]],"colNames":["hit","scheme","state"],"title":{"en":"The search result","hi-Latn":"Search ka result"}},{"type":"bars","names":["H1","free 2","free 3","free 4"],"values":[85,0,0,0],"range":[0,100],"tones":["bad","main","main","main"],"title":{"en":"Common words, percent (60 is a copy)","hi-Latn":"Common words, percent (60 par copy)"}}],"readouts":[{"label":{"en":"shown","hi-Latn":"shown"},"value":"1 of 4"}]},{"caption":{"en":"Round 1, H3: no copy, and its scheme has room. It is shown.","hi-Latn":"Round 1, H3: copy nahi, aur scheme mein jagah hai. Ye dikhta hai."},"panels":[{"type":"cells","rows":[["H1","hostel","shown"],["H2","hostel","copy of H1"],["H3","hostel","shown"],["B1","books","-"],["H4","hostel","-"],["H5","hostel","-"]],"tones":[[null,null,"good"],[null,null,"bad"],["main","main","good"],[null,null,"mute"],[null,null,"mute"],[null,null,"mute"]],"colNames":["hit","scheme","state"],"title":{"en":"The search result","hi-Latn":"Search ka result"}},{"type":"bars","names":["H1","free 2","free 3","free 4"],"values":[0,0,0,0],"range":[0,100],"tones":["main","main","main","main"],"title":{"en":"Common words, percent (60 is a copy)","hi-Latn":"Common words, percent (60 par copy)"}}],"readouts":[{"label":{"en":"shown","hi-Latn":"shown"},"value":"2 of 4"}]},{"caption":{"en":"Round 1, B1: no copy, and its scheme has room. It is shown.","hi-Latn":"Round 1, B1: copy nahi, aur scheme mein jagah hai. Ye dikhta hai."},"panels":[{"type":"cells","rows":[["H1","hostel","shown"],["H2","hostel","copy of H1"],["H3","hostel","shown"],["B1","books","shown"],["H4","hostel","-"],["H5","hostel","-"]],"tones":[[null,null,"good"],[null,null,"bad"],[null,null,"good"],["main","main","good"],[null,null,"mute"],[null,null,"mute"]],"colNames":["hit","scheme","state"],"title":{"en":"The search result","hi-Latn":"Search ka result"}},{"type":"bars","names":["H1","H3","free 3","free 4"],"values":[0,0,0,0],"range":[0,100],"tones":["main","main","main","main"],"title":{"en":"Common words, percent (60 is a copy)","hi-Latn":"Common words, percent (60 par copy)"}}],"readouts":[{"label":{"en":"shown","hi-Latn":"shown"},"value":"3 of 4"}]},{"caption":{"en":"Round 1, H4: 80 percent common with H3. A copy: it joins H3.","hi-Latn":"Round 1, H4: H3 ke saath 80 percent common. Copy hai: H3 se judta hai."},"panels":[{"type":"cells","rows":[["H1","hostel","shown"],["H2","hostel","copy of H1"],["H3","hostel","shown"],["B1","books","shown"],["H4","hostel","copy of H3"],["H5","hostel","-"]],"tones":[[null,null,"good"],[null,null,"bad"],[null,null,"good"],[null,null,"good"],["main","main","bad"],[null,null,"mute"]],"colNames":["hit","scheme","state"],"title":{"en":"The search result","hi-Latn":"Search ka result"}},{"type":"bars","names":["H1","H3","B1","free 4"],"values":[0,80,0,0],"range":[0,100],"tones":["main","bad","main","main"],"title":{"en":"Common words, percent (60 is a copy)","hi-Latn":"Common words, percent (60 par copy)"}}],"readouts":[{"label":{"en":"shown","hi-Latn":"shown"},"value":"3 of 4"}]},{"caption":{"en":"Round 1, H5: no copy, but hostel already has its 2. It waits.","hi-Latn":"Round 1, H5: copy nahi, par hostel ke 2 ho chuke. Ye intezaar karta hai."},"panels":[{"type":"cells","rows":[["H1","hostel","shown"],["H2","hostel","copy of H1"],["H3","hostel","shown"],["B1","books","shown"],["H4","hostel","copy of H3"],["H5","hostel","waits"]],"tones":[[null,null,"good"],[null,null,"bad"],[null,null,"good"],[null,null,"good"],[null,null,"bad"],["main","main","second"]],"colNames":["hit","scheme","state"],"title":{"en":"The search result","hi-Latn":"Search ka result"}},{"type":"bars","names":["H1","H3","B1","free 4"],"values":[0,0,0,0],"range":[0,100],"tones":["main","main","main","main"],"title":{"en":"Common words, percent (60 is a copy)","hi-Latn":"Common words, percent (60 par copy)"}}],"readouts":[{"label":{"en":"shown","hi-Latn":"shown"},"value":"3 of 4"}]},{"caption":{"en":"Round 2, H5: no copy, and a place is free. It is shown.","hi-Latn":"Round 2, H5: copy nahi, aur jagah khaali hai. Ye dikhta hai."},"panels":[{"type":"cells","rows":[["H1","hostel","shown"],["H2","hostel","copy of H1"],["H3","hostel","shown"],["B1","books","shown"],["H4","hostel","copy of H3"],["H5","hostel","shown"]],"tones":[[null,null,"good"],[null,null,"bad"],[null,null,"good"],[null,null,"good"],[null,null,"bad"],["main","main","good"]],"colNames":["hit","scheme","state"],"title":{"en":"The search result","hi-Latn":"Search ka result"}},{"type":"bars","names":["H1","H3","B1","free 4"],"values":[0,0,0,0],"range":[0,100],"tones":["main","main","main","main"],"title":{"en":"Common words, percent (60 is a copy)","hi-Latn":"Common words, percent (60 par copy)"}}],"readouts":[{"label":{"en":"shown","hi-Latn":"shown"},"value":"4 of 4"}]},{"caption":{"en":"The screen: H1, H3, B1, H5.","hi-Latn":"Screen: H1, H3, B1, H5."},"panels":[{"type":"cells","rows":[["H1","hostel","shown"],["H2","hostel","copy of H1"],["H3","hostel","shown"],["B1","books","shown"],["H4","hostel","copy of H3"],["H5","hostel","shown"]],"tones":[[null,null,"good"],[null,null,"bad"],[null,null,"good"],[null,null,"good"],[null,null,"bad"],[null,null,"good"]],"colNames":["hit","scheme","state"],"title":{"en":"The search result","hi-Latn":"Search ka result"}},{"type":"bars","names":["H1","H3","B1","H5"],"values":[0,0,0,0],"range":[0,100],"tones":["main","main","main","main"],"title":{"en":"Common words, percent (60 is a copy)","hi-Latn":"Common words, percent (60 par copy)"}}],"readouts":[{"label":{"en":"shown","hi-Latn":"shown"},"value":"4 of 4"}]}]},{"frames":[{"caption":{"en":"Six hits and 4 places. Round 1 allows 3 of a scheme.","hi-Latn":"Chhe hits aur 4 jagah. Round 1 mein ek scheme ke 3 chalenge."},"panels":[{"type":"cells","rows":[["H1","hostel","-"],["H2","hostel","-"],["H3","hostel","-"],["B1","books","-"],["H4","hostel","-"],["H5","hostel","-"]],"tones":[[null,null,"mute"],[null,null,"mute"],[null,null,"mute"],[null,null,"mute"],[null,null,"mute"],[null,null,"mute"]],"colNames":["hit","scheme","state"],"title":{"en":"The search result","hi-Latn":"Search ka result"}},{"type":"bars","names":["free 1","free 2","free 3","free 4"],"values":[0,0,0,0],"range":[0,100],"tones":["main","main","main","main"],"title":{"en":"Common words, percent (60 is a copy)","hi-Latn":"Common words, percent (60 par copy)"}}],"readouts":[{"label":{"en":"shown","hi-Latn":"shown"},"value":"0 of 4"}]},{"caption":{"en":"Round 1, H1: no copy, and its scheme has room. It is shown.","hi-Latn":"Round 1, H1: copy nahi, aur scheme mein jagah hai. Ye dikhta hai."},"panels":[{"type":"cells","rows":[["H1","hostel","shown"],["H2","hostel","-"],["H3","hostel","-"],["B1","books","-"],["H4","hostel","-"],["H5","hostel","-"]],"tones":[["main","main","good"],[null,null,"mute"],[null,null,"mute"],[null,null,"mute"],[null,null,"mute"],[null,null,"mute"]],"colNames":["hit","scheme","state"],"title":{"en":"The search result","hi-Latn":"Search ka result"}},{"type":"bars","names":["free 1","free 2","free 3","free 4"],"values":[0,0,0,0],"range":[0,100],"tones":["main","main","main","main"],"title":{"en":"Common words, percent (60 is a copy)","hi-Latn":"Common words, percent (60 par copy)"}}],"readouts":[{"label":{"en":"shown","hi-Latn":"shown"},"value":"1 of 4"}]},{"caption":{"en":"Round 1, H2: 85 percent common with H1. A copy: it joins H1.","hi-Latn":"Round 1, H2: H1 ke saath 85 percent common. Copy hai: H1 se judta hai."},"panels":[{"type":"cells","rows":[["H1","hostel","shown"],["H2","hostel","copy of H1"],["H3","hostel","-"],["B1","books","-"],["H4","hostel","-"],["H5","hostel","-"]],"tones":[[null,null,"good"],["main","main","bad"],[null,null,"mute"],[null,null,"mute"],[null,null,"mute"],[null,null,"mute"]],"colNames":["hit","scheme","state"],"title":{"en":"The search result","hi-Latn":"Search ka result"}},{"type":"bars","names":["H1","free 2","free 3","free 4"],"values":[85,0,0,0],"range":[0,100],"tones":["bad","main","main","main"],"title":{"en":"Common words, percent (60 is a copy)","hi-Latn":"Common words, percent (60 par copy)"}}],"readouts":[{"label":{"en":"shown","hi-Latn":"shown"},"value":"1 of 4"}]},{"caption":{"en":"Round 1, H3: no copy, and its scheme has room. It is shown.","hi-Latn":"Round 1, H3: copy nahi, aur scheme mein jagah hai. Ye dikhta hai."},"panels":[{"type":"cells","rows":[["H1","hostel","shown"],["H2","hostel","copy of H1"],["H3","hostel","shown"],["B1","books","-"],["H4","hostel","-"],["H5","hostel","-"]],"tones":[[null,null,"good"],[null,null,"bad"],["main","main","good"],[null,null,"mute"],[null,null,"mute"],[null,null,"mute"]],"colNames":["hit","scheme","state"],"title":{"en":"The search result","hi-Latn":"Search ka result"}},{"type":"bars","names":["H1","free 2","free 3","free 4"],"values":[0,0,0,0],"range":[0,100],"tones":["main","main","main","main"],"title":{"en":"Common words, percent (60 is a copy)","hi-Latn":"Common words, percent (60 par copy)"}}],"readouts":[{"label":{"en":"shown","hi-Latn":"shown"},"value":"2 of 4"}]},{"caption":{"en":"Round 1, B1: no copy, and its scheme has room. It is shown.","hi-Latn":"Round 1, B1: copy nahi, aur scheme mein jagah hai. Ye dikhta hai."},"panels":[{"type":"cells","rows":[["H1","hostel","shown"],["H2","hostel","copy of H1"],["H3","hostel","shown"],["B1","books","shown"],["H4","hostel","-"],["H5","hostel","-"]],"tones":[[null,null,"good"],[null,null,"bad"],[null,null,"good"],["main","main","good"],[null,null,"mute"],[null,null,"mute"]],"colNames":["hit","scheme","state"],"title":{"en":"The search result","hi-Latn":"Search ka result"}},{"type":"bars","names":["H1","H3","free 3","free 4"],"values":[0,0,0,0],"range":[0,100],"tones":["main","main","main","main"],"title":{"en":"Common words, percent (60 is a copy)","hi-Latn":"Common words, percent (60 par copy)"}}],"readouts":[{"label":{"en":"shown","hi-Latn":"shown"},"value":"3 of 4"}]},{"caption":{"en":"Round 1, H4: 80 percent common with H3. A copy: it joins H3.","hi-Latn":"Round 1, H4: H3 ke saath 80 percent common. Copy hai: H3 se judta hai."},"panels":[{"type":"cells","rows":[["H1","hostel","shown"],["H2","hostel","copy of H1"],["H3","hostel","shown"],["B1","books","shown"],["H4","hostel","copy of H3"],["H5","hostel","-"]],"tones":[[null,null,"good"],[null,null,"bad"],[null,null,"good"],[null,null,"good"],["main","main","bad"],[null,null,"mute"]],"colNames":["hit","scheme","state"],"title":{"en":"The search result","hi-Latn":"Search ka result"}},{"type":"bars","names":["H1","H3","B1","free 4"],"values":[0,80,0,0],"range":[0,100],"tones":["main","bad","main","main"],"title":{"en":"Common words, percent (60 is a copy)","hi-Latn":"Common words, percent (60 par copy)"}}],"readouts":[{"label":{"en":"shown","hi-Latn":"shown"},"value":"3 of 4"}]},{"caption":{"en":"Round 1, H5: no copy, and its scheme has room. It is shown.","hi-Latn":"Round 1, H5: copy nahi, aur scheme mein jagah hai. Ye dikhta hai."},"panels":[{"type":"cells","rows":[["H1","hostel","shown"],["H2","hostel","copy of H1"],["H3","hostel","shown"],["B1","books","shown"],["H4","hostel","copy of H3"],["H5","hostel","shown"]],"tones":[[null,null,"good"],[null,null,"bad"],[null,null,"good"],[null,null,"good"],[null,null,"bad"],["main","main","good"]],"colNames":["hit","scheme","state"],"title":{"en":"The search result","hi-Latn":"Search ka result"}},{"type":"bars","names":["H1","H3","B1","free 4"],"values":[0,0,0,0],"range":[0,100],"tones":["main","main","main","main"],"title":{"en":"Common words, percent (60 is a copy)","hi-Latn":"Common words, percent (60 par copy)"}}],"readouts":[{"label":{"en":"shown","hi-Latn":"shown"},"value":"4 of 4"}]},{"caption":{"en":"The screen: H1, H3, B1, H5.","hi-Latn":"Screen: H1, H3, B1, H5."},"panels":[{"type":"cells","rows":[["H1","hostel","shown"],["H2","hostel","copy of H1"],["H3","hostel","shown"],["B1","books","shown"],["H4","hostel","copy of H3"],["H5","hostel","shown"]],"tones":[[null,null,"good"],[null,null,"bad"],[null,null,"good"],[null,null,"good"],[null,null,"bad"],[null,null,"good"]],"colNames":["hit","scheme","state"],"title":{"en":"The search result","hi-Latn":"Search ka result"}},{"type":"bars","names":["H1","H3","B1","H5"],"values":[0,0,0,0],"range":[0,100],"tones":["main","main","main","main"],"title":{"en":"Common words, percent (60 is a copy)","hi-Latn":"Common words, percent (60 par copy)"}}],"readouts":[{"label":{"en":"shown","hi-Latn":"shown"},"value":"4 of 4"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "The five best results all say the same thing. How do you make the list useful without hiding anything?",
+    "back": "Join near copies to the result they repeat, give each group a fair share in a first round, and fill the free places in a second round from what had to wait."
+  },
+  "related": [
+    "fde-slow-second-reader",
+    "fde-two-searches-one-screen",
+    "ml-same-point-said-twice",
+    "fde-right-for-this-caller"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Paanch results, ek hi order",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `hits`, `k`, `per` aur `same`.",
+      "output_format": "Har case ke liye JSON ki ek line: jo list tumne return ki.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of hits ≤ 100, each text has 1 to 60 words`\n- `1 ≤ k ≤ 20`\n- `1 ≤ per ≤ 5`\n- `1 ≤ same ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Hits na hon to khaali list return karo.",
+        "ties": "Kai dikhaye hue hits ki copy uske saath jaati hai jo pehle dikhaya gaya.",
+        "no_answer": "Sirf copies bachi hon to k se kam hits dikhte hain."
+      },
+      "hints": [
+        "Sample 2 mein har hit ko pencil se follow karo: dikhaya, copy ya intezaar. Pehle kaunsa sawaal poocha jaata hai, copy wala ya scheme wala?",
+        "Ek helper likho jo bataye ki words ke do sets copies hain ya nahi: `100 * common >= same * together`, poore numbers mein.",
+        "Dono rounds ek hi chaal hain, ek fark ke saath: round 2 mein scheme nahi poochhi jaati. Is chaal ko hits ki list aur scheme ki limit do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle hits ke har jode ke liye likho ki wo copies hain ya nahi, phir table mein har hit ko ek state do aur jawab table se padho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono rounds ke liye ek hi chaal: hit ko dikhaye hue hits se unke kram mein milao, phir uski scheme ka hissa dekho, warna dikhao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: WCD/1 aur WCD/2 mein 9 alag words mein se 8 common hain, 88.9 percent, isliye WCD/2 copy hai aur WCD/1 se judta hai. EDU/7 ka usse kuch common nahi aur wo doosri jagah leta hai. Case 2: hits nahi hain."
+            },
+            {
+              "explanation": "Round 1: A dikhta hai. B copy nahi hai, par pension ka ek hit pehle se dikh raha hai, isliye wo intezaar karta hai. C ke A ke saath 6 mein se 3 words common hain, theek 50 percent, aur wo A se judta hai. D dikhta hai, E intezaar karta hai. Round 2: B dikhta hai. Ab E ke B ke saath 6 mein se 4 words common hain aur wo B se judta hai. Sirf 3 dikhte hain, kyunki baaki copies hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Result list upar se padhi jaati hai. Har hit dikhaya jaata hai, jis hit ki copy hai usse juda jaata hai, ya intezaar mein rakha jaata hai; bars batati hain ki dikhaye hue hits ke saath uske kitne words common hain. Slider badalta hai ki round 1 mein ek scheme ke kitne hits chalenge."
+        }
+      ],
+      "revision_card": {
+        "front": "Paanch sabse achhe results ek hi baat kehte hain. Kuch chhupaye bina list ko kaam ka kaise banaoge?",
+        "back": "Milti julti copies ko us result se jodo jise wo dohrati hain, pehle round mein har group ko uska hissa do, aur khaali jagah doosre round mein intezaar walon se bharo."
+      }
+    }
+  }
+}

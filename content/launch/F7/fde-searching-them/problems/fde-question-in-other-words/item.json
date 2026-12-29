@@ -1,0 +1,376 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-question-in-other-words",
+  "version": 1,
+  "title": "The question in other words",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "retrieval",
+      "llm"
+    ],
+    "patterns": [
+      "cosine-ranking",
+      "embedding-version"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, helpline, numbers and tests; the common practice of ranking stored vectors by cosine and never mixing two embedding models.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Searching them",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `question`, `rows` and `k`. The values of the vectors are whole numbers.",
+  "output_format": "For every case one line of JSON: `hits` and `redo`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of rows ≤ 200`\n- `1 ≤ k ≤ 20`\n- `1 ≤ values in a vector ≤ 16, each from -100 to 100`\n- `all vectors of one model have the same number of values, all IDs of a case are different`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20,
+      "note": "the most hits to return"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without usable rows, or with a question vector of zeros, hits is an empty list; redo is filled as always.",
+    "ties": "With equal rounded cosines the smaller ID comes first.",
+    "floating": "Each cosine is rounded to 4 decimals before the comparison and in the output."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ranks-by-the-plain-product.py"
+      },
+      "expect": "WA",
+      "why": "Sorts by the sum of the products, so a row with large numbers stands above one that points the same way as the question."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-size-so-same-model.py"
+      },
+      "expect": "WA",
+      "why": "Takes a row for usable when its vector has the right number of values, so old vectors of the same size are mixed in."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hides-the-negative.py"
+      },
+      "expect": "WA",
+      "why": "Drops the rows with a cosine of zero or less, though the task asks for the k largest whatever their sign."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"question\": {\"model\": \"v2\", \"vec\": [3, 4]}, \"rows\": [{\"id\": \"PEN-014\", \"model\": \"v2\", \"vec\": [6, 8]}, {\"id\": \"CYC-002\", \"model\": \"v2\", \"vec\": [4, 0]}, {\"id\": \"PON-007\", \"model\": \"v1\", \"vec\": [1, 2, 2]}], \"k\": 2}\n{\"question\": {\"model\": \"v2\", \"vec\": [1, 1]}, \"rows\": [{\"id\": \"RAT-005\", \"model\": \"v2\", \"vec\": null}, {\"id\": \"RAT-003\", \"model\": \"v2\", \"vec\": [2, 1]}], \"k\": 5}\n",
+          "expected": "{\"hits\": [[\"PEN-014\", 1.0], [\"CYC-002\", 0.6]], \"redo\": [\"PON-007\"]}\n{\"hits\": [[\"RAT-003\", 0.9487]], \"redo\": [\"RAT-005\"]}\n",
+          "explanation": "Case 1: PEN-014 gives 50 / (5 · 10) = 1, CYC-002 gives 12 / (5 · 4) = 0.6, and PON-007 comes from the old model. Case 2: 3 divided by the square root of 10 is 0.9487; RAT-005 has no vector."
+        },
+        {
+          "input": "1\n{\"question\": {\"model\": \"v2\", \"vec\": [1, 0]}, \"rows\": [{\"id\": \"B-2\", \"model\": \"v2\", \"vec\": [9, 12]}, {\"id\": \"B-1\", \"model\": \"v2\", \"vec\": [2, 1]}, {\"id\": \"B-3\", \"model\": \"v1\", \"vec\": [1, 0]}, {\"id\": \"B-4\", \"model\": \"v2\", \"vec\": [-1, 0]}], \"k\": 3}\n",
+          "expected": "{\"hits\": [[\"B-1\", 0.8944], [\"B-2\", 0.6], [\"B-4\", -1.0]], \"redo\": [\"B-3\"]}\n",
+          "explanation": "B-2 has the larger numbers, but B-1 points more the question's way. B-3 looks perfect and is worthless, because the old model made it. B-4 is negative and still the third best."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"question\": {\"model\": \"v2\", \"vec\": [1]}, \"rows\": [], \"k\": 1}\n",
+          "note": "no rows"
+        },
+        {
+          "input": "1\n{\"question\": {\"model\": \"v2\", \"vec\": [5]}, \"rows\": [{\"id\": \"C001\", \"model\": \"v2\", \"vec\": [-3]}], \"k\": 1}\n",
+          "note": "one row, one value"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"question\": {\"model\": \"v2\", \"vec\": [1, 2]}, \"rows\": [{\"id\": \"C002\", \"model\": \"v2\", \"vec\": [2, 1]}, {\"id\": \"C001\", \"model\": \"v2\", \"vec\": [1, 2]}], \"k\": 2}\n",
+          "note": "exactly k usable rows"
+        },
+        {
+          "input": "1\n{\"question\": {\"model\": \"v2\", \"vec\": [1, 2]}, \"rows\": [{\"id\": \"C009\", \"model\": \"v1\", \"vec\": [1, 2]}, {\"id\": \"C002\", \"model\": \"v2\", \"vec\": [2, 1]}, {\"id\": \"C001\", \"model\": \"v2\", \"vec\": [1, 2]}, {\"id\": \"C003\", \"model\": \"v2\", \"vec\": [1, 0]}], \"k\": 2}\n",
+          "note": "one more than k, and the unusable row does not take a place"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"question\": {\"model\": \"v2\", \"vec\": [0, 0]}, \"rows\": [{\"id\": \"C001\", \"model\": \"v2\", \"vec\": [1, 2]}, {\"id\": \"C002\", \"model\": \"v1\", \"vec\": [1, 2]}], \"k\": 3}\n",
+          "note": "the question's vector is all zeros, redo is still filled"
+        },
+        {
+          "input": "1\n{\"question\": {\"model\": \"v2\", \"vec\": [1, 1]}, \"rows\": [{\"id\": \"C001\", \"model\": \"v2\", \"vec\": [0, 0]}, {\"id\": \"C002\", \"model\": \"v2\", \"vec\": [1, -1]}], \"k\": 3}\n",
+          "note": "a row of zeros has no direction"
+        },
+        {
+          "input": "1\n{\"question\": {\"model\": \"v2\", \"vec\": [1, 2, 3]}, \"rows\": [{\"id\": \"C030\", \"model\": \"v2\", \"vec\": [1, 2, 3]}, {\"id\": \"C004\", \"model\": \"v2\", \"vec\": [7, 14, 21]}, {\"id\": \"C012\", \"model\": \"v2\", \"vec\": [3, 6, 9]}], \"k\": 2}\n",
+          "note": "the same direction in different lengths: equal cosines, smaller ID first"
+        },
+        {
+          "input": "1\n{\"question\": {\"model\": \"v2\", \"vec\": [4, 1]}, \"rows\": [{\"id\": \"C007\", \"model\": \"v1\", \"vec\": [4, 1]}, {\"id\": \"C003\", \"model\": \"v1\", \"vec\": [1, 1]}], \"k\": 2}\n",
+          "note": "every row is from the old model"
+        },
+        {
+          "input": "1\n{\"question\": {\"model\": \"v3\", \"vec\": [2, 1]}, \"rows\": [{\"id\": \"C001\", \"model\": \"v3\", \"vec\": [-2, -1]}, {\"id\": \"C002\", \"model\": \"v3\", \"vec\": [-1, 1]}, {\"id\": \"C003\", \"model\": \"v2\", \"vec\": [2, 1]}], \"k\": 2}\n",
+          "note": "all cosines are negative"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          80,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          80,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          6,
+          "same"
+        ],
+        [
+          4,
+          80,
+          8,
+          "same"
+        ],
+        [
+          5,
+          100,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          100,
+          10,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          25,
+          200,
+          "large"
+        ],
+        [
+          12,
+          25,
+          200,
+          "large"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "same"
+        ],
+        [
+          22,
+          200,
+          12,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Before any arithmetic: which rows may be compared with this question at all?",
+    "Split the work: one pass puts each row into `redo` or keeps it, and only the kept rows get a cosine.",
+    "Sort the kept rows by `(-cosine, id)` with the rounded cosine, and cut at `k` after that, never before."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · d + n · k) per case",
+      "space": "O(n)",
+      "summary": "Give every vector the length 1 first, take the plain sum of products, and pick the best remaining row k times."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · d + n log n) per case",
+      "space": "O(n)",
+      "summary": "Set aside the rows that cannot be compared, work out the rounded cosine of the others, sort by cosine and ID."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A search by meaning has turned strange since the embedding model was changed. What do you check first?",
+    "back": "That the question and every stored vector come from the same model. Vectors of two models cannot be compared, even with the same number of values: rows of the old model must be made again."
+  },
+  "related": [
+    "fde-every-circular-says-scheme",
+    "fde-two-searches-one-screen",
+    "ml-closest-note-by-angle"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wahi sawaal, doosre words mein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `question`, `rows` aur `k`. Vectors ki values poore numbers hain.",
+      "output_format": "Har case ke liye JSON ki ek line: `hits` aur `redo`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of rows ≤ 200`\n- `1 ≤ k ≤ 20`\n- `1 ≤ values in a vector ≤ 16, each from -100 to 100`\n- `all vectors of one model have the same number of values, all IDs of a case are different`",
+      "statement_rules": {
+        "output_when_empty": "Kaam ki koi row na ho, ya question ka vector sirf zeros ho, to hits khaali list hai; redo hamesha ki tarah bharta hai.",
+        "ties": "Rounded cosine barabar ho to chhoti ID pehle aati hai.",
+        "floating": "Har cosine compare karne se pehle aur output mein 4 decimals tak round hota hai."
+      },
+      "hints": [
+        "Hisaab se pehle: is question ke saath kaunsi rows compare ho hi sakti hain?",
+        "Kaam baanto: ek pass har row ko ya `redo` mein daalta hai ya rakhta hai, aur cosine sirf rakhi hui rows ka nikalta hai.",
+        "Rakhi hui rows ko `(-cosine, id)` se sort karo, rounded cosine ke saath, aur `k` par uske baad kaato, pehle nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle har vector ko length 1 ka banao, products ka seedha jod lo, aur k baar bachi hui sabse achhi row chuno."
+        },
+        {
+          "name": "optimal",
+          "summary": "Jo rows compare nahi ho sakti unhe alag karo, baaki ka rounded cosine nikalo, cosine aur ID se sort karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: PEN-014 ka 50 / (5 · 10) = 1, CYC-002 ka 12 / (5 · 4) = 0.6, aur PON-007 purane model se hai. Case 2: 3 ko 10 ke square root se divide karne par 0.9487; RAT-005 ka vector hi nahi hai."
+            },
+            {
+              "explanation": "B-2 ke numbers bade hain, par B-1 question ki taraf zyada dekhta hai. B-3 ekdam sahi lagta hai par bekaar hai, kyunki use purane model ne banaya. B-4 negative hai, phir bhi teesra sabse achha."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Embedding model badalne ke baad matlab wali search ajeeb results deti hai. Sabse pehle kya dekhoge?",
+        "back": "Ki question aur har rakha hua vector ek hi model se hai. Do models ke vectors compare nahi ho sakte, chahe values ki ginti same ho: purane model ki rows dobara banani hongi."
+      }
+    }
+  }
+}

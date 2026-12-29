@@ -1,0 +1,369 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-caller-reads-out-a-number",
+  "version": 1,
+  "title": "The caller reads out a number",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "retrieval",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "exact-codes",
+      "regex"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbering, offices and tests; the common practice of finding codes exactly before any other search.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Searching them",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `question`, `circulars` and `offices`.",
+  "output_format": "For every case one line of JSON: `asked`, `own`, `mentions` and `unknown`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of circulars ≤ 100`\n- `1 ≤ number of offices ≤ 6, each 2 to 4 capital letters A to Z`\n- `at most 300 characters in a question or a text`\n- `every serial number is at least 1, the numbers of the circulars are all different`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A question without a number gives four empty lists; the ordinary search then takes over.",
+    "no_answer": "A number that no circular carries goes to unknown, even if another circular mentions it.",
+    "case": "Capital and small letters are the same in an office's short name."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-letters-inside-letters.py"
+      },
+      "expect": "WA",
+      "why": "Throws the separators away and looks for the bare letters and digits, so PEN/1/26 is also found inside PEN/12/61 and PEN/1/265."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-zeros.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the serial number as it was typed, so 014 on the letter does not find circular 14."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-short-years.py"
+      },
+      "expect": "WA",
+      "why": "Knows only the two digits of the year, so 2026 written in full is no number."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"question\": \"What does PEN 14 of 2026 say? I mean PEN/14/26.\", \"circulars\": [{\"number\": \"PEN/41/26\", \"text\": \"Forms for widows.\"}, {\"number\": \"PEN/14/26\", \"text\": \"The pension is paid on the 5th.\"}, {\"number\": \"RAT/3/26\", \"text\": \"Read this with PEN/14/26.\"}], \"offices\": [\"PEN\", \"RAT\"]}\n{\"question\": \"How do I get a ration card?\", \"circulars\": [{\"number\": \"RAT/3/26\", \"text\": \"New cards.\"}], \"offices\": [\"PEN\", \"RAT\"]}\n",
+          "expected": "{\"asked\": [\"PEN/14/26\"], \"mentions\": [\"RAT/3/26\"], \"own\": [\"PEN/14/26\"], \"unknown\": []}\n{\"asked\": [], \"mentions\": [], \"own\": [], \"unknown\": []}\n",
+          "explanation": "Case 1: `PEN 14 of 2026` is no number, because `of` is not a separator; `PEN/14/26` is one. RAT/3/26 mentions it, and PEN/41/26 only looks alike. Case 2: no number, so the ordinary search takes over."
+        },
+        {
+          "input": "1\n{\"question\": \"pen-014-2026, and Rat 7/26 please\", \"circulars\": [{\"number\": \"PEN/14/25\", \"text\": \"Replaced by PEN 14 26\"}, {\"number\": \"PEN/14/26\", \"text\": \"Replaces PEN/14/25\"}, {\"number\": \"RAT/70/26\", \"text\": \"See OPEN/14/26 and RAT/7/265\"}], \"offices\": [\"PEN\", \"RAT\"]}\n",
+          "expected": "{\"asked\": [\"PEN/14/26\", \"RAT/7/26\"], \"mentions\": [\"PEN/14/25\"], \"own\": [\"PEN/14/26\"], \"unknown\": [\"RAT/7/26\"]}\n",
+          "explanation": "`pen-014-2026` is PEN/14/26 in another writing. RAT/7/26 is nobody's number, so the operator can say so. `OPEN/14/26` has a letter before `PEN`, and in `RAT/7/265` a digit follows the year."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"question\": \"PEN/1/26\", \"circulars\": [], \"offices\": [\"PEN\"]}\n",
+          "note": "no circulars, a number is asked"
+        },
+        {
+          "input": "1\n{\"question\": \"\", \"circulars\": [{\"number\": \"PEN/1/26\", \"text\": \"\"}], \"offices\": [\"PEN\"]}\n",
+          "note": "an empty question"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"question\": \"PEN/0001/26 PEN/1234/26 PEN/00002/26 PEN/12345/26\", \"circulars\": [{\"number\": \"PEN/1/26\", \"text\": \"PEN/2/26\"}, {\"number\": \"PEN/2345/26\", \"text\": \"PEN/1234/26\"}], \"offices\": [\"PEN\"]}\n",
+          "note": "a serial number of 4 digits is one, of 5 digits is none"
+        },
+        {
+          "input": "1\n{\"question\": \"PEN/5/2020\", \"circulars\": [{\"number\": \"PEN/5/20\", \"text\": \"\"}, {\"number\": \"PEN/6/20\", \"text\": \"PEN 5 20\"}, {\"number\": \"PEN/7/20\", \"text\": \"PEN/5/1920 PEN/5/202\"}], \"offices\": [\"PEN\"]}\n",
+          "note": "the year 2020 and the year 20"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"question\": \"PEN/1/26\", \"circulars\": [{\"number\": \"PEN/12/61\", \"text\": \"see PEN/12/61\"}, {\"number\": \"PEN/11/26\", \"text\": \"PEN/11/26 and PEN/1/126\"}, {\"number\": \"PEN/2/26\", \"text\": \"with PEN/1/26.\"}], \"offices\": [\"PEN\"]}\n",
+          "note": "the same digits cut in another place"
+        },
+        {
+          "input": "1\n{\"question\": \"RD 4 26 or RD 5 26 or rd/4/2026\", \"circulars\": [{\"number\": \"RD/5/26\", \"text\": \"See RD/4/26.\"}, {\"number\": \"RD/4/26\", \"text\": \"See RD/5/26 and RD/4/26.\"}], \"offices\": [\"RD\"]}\n",
+          "note": "a circular that is asked for is not listed again as one that mentions"
+        },
+        {
+          "input": "1\n{\"question\": \"PEN/3/26\", \"circulars\": [{\"number\": \"PE/3/26\", \"text\": \"PE/3/26\"}, {\"number\": \"PEN/4/26\", \"text\": \"PE 3 26, PEN 3 26\"}], \"offices\": [\"PE\", \"PEN\"]}\n",
+          "note": "one office's short name begins another's"
+        },
+        {
+          "input": "1\n{\"question\": \"XYZ/3/26 and PEN 9 of 26\", \"circulars\": [{\"number\": \"PEN/9/26\", \"text\": \"XYZ/3/26\"}], \"offices\": [\"PEN\"]}\n",
+          "note": "an office that is not in the list"
+        },
+        {
+          "input": "1\n{\"question\": \"PEN - 7 / 2026; RAT, 7, 26\", \"circulars\": [{\"number\": \"RAT/7/26\", \"text\": \"PEN...7...26\"}, {\"number\": \"PEN/7/26\", \"text\": \"x\"}], \"offices\": [\"RAT\", \"PEN\"]}\n",
+          "note": "many separators in a row, and a comma that is none"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          80,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          80,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          8,
+          "near"
+        ],
+        [
+          4,
+          80,
+          5,
+          "near"
+        ],
+        [
+          5,
+          80,
+          6,
+          "clean"
+        ],
+        [
+          6,
+          100,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          14,
+          100,
+          "large"
+        ],
+        [
+          12,
+          14,
+          100,
+          "large"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          14,
+          "near"
+        ],
+        [
+          22,
+          150,
+          14,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write `pen-014-2026` and `PEN 14/26` in the clean form by hand. Which steps did you take?",
+    "One helper that turns any text into the list of its clean numbers can read the question and the circulars alike.",
+    "With `re`: a check that nothing stands before, the offices joined by `|`, `[\\s/.\\-]+`, `(\\d{1,4})`, separators, `(?:20)?(\\d\\d)`, a check that nothing follows. `int` takes away the zeros."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(L) per case, with L characters in all",
+      "space": "O(L)",
+      "summary": "Walk through each text letter by letter without a pattern: cut it into runs of letters and digits, and look at every three runs in a row."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L) per case, with L characters in all",
+      "space": "O(L)",
+      "summary": "One pattern reads the numbers of any text into the clean form; the rest is comparing whole clean numbers."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A caller asks for circular PEN/14/26. Why must an ordinary search not answer first?",
+    "back": "To a search by words or by meaning, 14/26, 41/26 and 14/25 are nearly the same. Bring codes into one clean form, compare them whole, and say plainly when a code is not known."
+  },
+  "related": [
+    "fde-every-circular-says-scheme",
+    "fde-clerks-own-short-words",
+    "fde-two-searches-one-screen"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Caller number padh kar sunata hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `question`, `circulars` aur `offices`.",
+      "output_format": "Har case ke liye JSON ki ek line: `asked`, `own`, `mentions` aur `unknown`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of circulars ≤ 100`\n- `1 ≤ number of offices ≤ 6, each 2 to 4 capital letters A to Z`\n- `at most 300 characters in a question or a text`\n- `every serial number is at least 1, the numbers of the circulars are all different`",
+      "statement_rules": {
+        "output_when_empty": "Jis question mein number nahi, wo chaar khaali lists deta hai; phir aam search kaam karti hai.",
+        "no_answer": "Jo number kisi circular ka nahi, wo unknown mein jaata hai, chahe koi doosra circular uska zikr kare.",
+        "case": "Office ke short name mein bade aur chhote letters same hain."
+      },
+      "hints": [
+        "`pen-014-2026` aur `PEN 14/26` ko haath se saaf roop mein likho. Tumne kaunse kadam liye?",
+        "Ek helper jo kisi bhi text ko uske saaf numbers ki list bana de, question aur circulars dono padh sakta hai.",
+        "`re` ke saath: aage kuch na hone ka check, offices `|` se jude, `[\\s/.\\-]+`, `(\\d{1,4})`, separators, `(?:20)?(\\d\\d)`, aur peeche kuch na hone ka check. `int` zeros hata deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bina pattern ke har text ko letter dar letter padho: use letters aur digits ke tukdon mein kaato, aur lagataar teen tukde dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek pattern kisi bhi text ke numbers ko saaf roop mein padhta hai; baaki kaam poore saaf numbers ko milana hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: `PEN 14 of 2026` number nahi hai, kyunki `of` separator nahi; `PEN/14/26` hai. RAT/3/26 uska zikr karta hai, aur PEN/41/26 sirf dikhne mein milta hai. Case 2: koi number nahi, isliye aam search kaam karegi."
+            },
+            {
+              "explanation": "`pen-014-2026` PEN/14/26 hi hai, doosri tarah likha hua. RAT/7/26 kisi ka number nahi, to operator yahi bata sakta hai. `OPEN/14/26` mein `PEN` se pehle letter hai, aur `RAT/7/265` mein saal ke baad digit hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Caller circular PEN/14/26 maangta hai. Aam search ko pehle jawab kyun nahi dena chahiye?",
+        "back": "Words ya matlab wali search ke liye 14/26, 41/26 aur 14/25 lagbhag same hain. Codes ko ek saaf roop mein lao, poora milao, aur code na mile to saaf batao."
+      }
+    }
+  }
+}

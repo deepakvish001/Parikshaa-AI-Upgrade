@@ -1,0 +1,387 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-two-searches-one-screen",
+  "version": 1,
+  "title": "Two searches, one screen",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "retrieval"
+    ],
+    "patterns": [
+      "reciprocal-rank-fusion",
+      "distance-or-score"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, engines, reply form and tests; the common practice of joining rankings by place and not by score.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Searching them",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `engines` and `k`.",
+  "output_format": "For every case one line of JSON: `hits` and `down`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of engines ≤ 4, with different names`\n- `0 ≤ rows of an engine ≤ 300, no part twice in one engine`\n- `0 ≤ number ≤ 100000, whole numbers`\n- `1 ≤ k ≤ 50`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 50,
+      "note": "the most circulars to return"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no engine has a row, hits is an empty list; down still names the engines that did not answer.",
+    "ties": "Equal numbers in one engine, and equal points at the end, are both settled by the smaller circular."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-large-is-always-better.py"
+      },
+      "expect": "WA",
+      "why": "Sorts every engine with the largest number first, so the search by meaning puts its most distant pieces on top."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pieces-take-places.py"
+      },
+      "expect": "WA",
+      "why": "Counts places by rows, so a circular with five pieces pushes the next one from place 2 to place 6."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-piece-earns.py"
+      },
+      "expect": "WA",
+      "why": "Gives points to every piece, so a long circular with many weak pieces beats a short one that both engines put first."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"engines\": [{\"name\": \"words\", \"better\": \"high\", \"rows\": [[\"CYC/2#1\", 120], [\"PEN/14#2\", 390]]}, {\"name\": \"meaning\", \"better\": \"low\", \"rows\": [[\"CYC/2#4\", 210]]}], \"k\": 5}\n{\"engines\": [{\"name\": \"words\", \"better\": \"high\", \"rows\": [[\"RAT/3#1\", 55]]}, {\"name\": \"meaning\", \"better\": \"low\", \"rows\": null}], \"k\": 5}\n",
+          "expected": "{\"down\": [], \"hits\": [[\"CYC/2\", 32522], [\"PEN/14\", 16393]]}\n{\"down\": [\"meaning\"], \"hits\": [[\"RAT/3\", 16393]]}\n",
+          "explanation": "Place 1 gives 1000000 // 61 = 16393 points, place 2 gives 1000000 // 62 = 16129. Case 1: CYC/2 is in place 2 by words and in place 1 by meaning, 16129 + 16393 = 32522. Case 2: one engine is down, the other still answers."
+        },
+        {
+          "input": "1\n{\"engines\": [{\"name\": \"words\", \"better\": \"high\", \"rows\": [[\"PEN/14#1\", 8], [\"CYC/2#1\", 7], [\"PEN/14#3\", 9]]}, {\"name\": \"meaning\", \"better\": \"low\", \"rows\": [[\"RAT/5#1\", 400], [\"PEN/14#9\", 150], [\"CYC/2#2\", 150]]}], \"k\": 3}\n",
+          "expected": "{\"down\": [], \"hits\": [[\"CYC/2\", 32522], [\"PEN/14\", 32522], [\"RAT/5\", 15873]]}\n",
+          "explanation": "By words PEN/14 is first with its best piece, its other piece is taken out, and CYC/2 moves up to place 2. By meaning 150 is better than 400; the two with 150 are ordered by name, so CYC/2 is first. Both end with 32522, and the smaller name comes first."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"engines\": [{\"name\": \"words\", \"better\": \"high\", \"rows\": []}], \"k\": 1}\n",
+          "note": "one engine without rows: it is not down"
+        },
+        {
+          "input": "1\n{\"engines\": [{\"name\": \"meaning\", \"better\": \"low\", \"rows\": [[\"A/1#1\", 0]]}], \"k\": 1}\n",
+          "note": "one engine, one row"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"engines\": [{\"name\": \"words\", \"better\": \"high\", \"rows\": [[\"A/1#1\", 5], [\"A/2#1\", 4]]}], \"k\": 2}\n{\"engines\": [{\"name\": \"words\", \"better\": \"high\", \"rows\": [[\"A/1#1\", 5], [\"A/2#1\", 4], [\"A/3#1\", 6]]}], \"k\": 2}\n",
+          "note": "exactly k circulars, and one more in the next case"
+        },
+        {
+          "input": "1\n{\"engines\": [{\"name\": \"words\", \"better\": \"high\", \"rows\": null}, {\"name\": \"meaning\", \"better\": \"low\", \"rows\": null}], \"k\": 3}\n",
+          "note": "both engines are down"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"engines\": [{\"name\": \"words\", \"better\": \"high\", \"rows\": [[\"GEN/1#1\", 90], [\"GEN/1#2\", 89], [\"GEN/1#3\", 88], [\"GEN/1#4\", 87], [\"GEN/1#5\", 86], [\"PEN/14#1\", 85]]}, {\"name\": \"meaning\", \"better\": \"low\", \"rows\": [[\"PEN/14#1\", 100], [\"CYC/2#1\", 200]]}], \"k\": 3}\n",
+          "note": "five pieces of one circular in front of another"
+        },
+        {
+          "input": "1\n{\"engines\": [{\"name\": \"words\", \"better\": \"high\", \"rows\": [[\"C/9#1\", 1], [\"C/10#1\", 1], [\"B/3#2\", 1], [\"B/3#1\", 1]]}], \"k\": 4}\n",
+          "note": "the same number for all: names decide the places"
+        },
+        {
+          "input": "1\n{\"engines\": [{\"name\": \"meaning\", \"better\": \"low\", \"rows\": [[\"C/9#1\", 1], [\"C/8#1\", 0], [\"C/7#1\", 100000]]}, {\"name\": \"words\", \"better\": \"high\", \"rows\": [[\"C/7#1\", 0]]}], \"k\": 4}\n",
+          "note": "the best distance is 0"
+        },
+        {
+          "input": "1\n{\"engines\": [{\"name\": \"words\", \"better\": \"high\", \"rows\": [[\"A/1#1\", 5], [\"A/2#1\", 4]]}, {\"name\": \"meaning\", \"better\": \"low\", \"rows\": [[\"B/1#1\", 5], [\"B/2#1\", 4]]}], \"k\": 4}\n",
+          "note": "the engines share nothing"
+        },
+        {
+          "input": "1\n{\"engines\": [{\"name\": \"old\", \"better\": \"high\", \"rows\": [[\"A/1#1\", 5], [\"A/2#1\", 4]]}, {\"name\": \"titles\", \"better\": \"high\", \"rows\": null}, {\"name\": \"words\", \"better\": \"high\", \"rows\": [[\"A/2#3\", 50], [\"A/2#1\", 40], [\"A/1#2\", 45]]}], \"k\": 4}\n",
+          "note": "two engines of the same kind, the third is down"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          80,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          80,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          8,
+          "many"
+        ],
+        [
+          4,
+          80,
+          12,
+          "many"
+        ],
+        [
+          5,
+          80,
+          14,
+          "mix"
+        ],
+        [
+          6,
+          100,
+          14,
+          "many"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          25,
+          300,
+          "large"
+        ],
+        [
+          12,
+          25,
+          300,
+          "large"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          25,
+          "mix"
+        ],
+        [
+          22,
+          150,
+          25,
+          "many"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One engine says 390, the other 210. Which of these numbers can you compare with each other, and what can you compare instead?",
+    "Turn each engine's rows into a clean list of circulars, best first, each once. After that both engines look the same.",
+    "Sort by `(number, circular)` for `low` and by `(-number, circular)` for `high`. Give the place only to a circular that you have not yet seen in this engine."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c · r) per engine, with c circulars and r rows",
+      "space": "O(c)",
+      "summary": "Give each circular its best number in the engine, then its place is one more than the number of circulars that stand before it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r log r) per case",
+      "space": "O(r)",
+      "summary": "Sort each engine's rows in its own sense of better, hand out places to circulars not seen before, and add the points in one dict."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two result lists side by side, read one place at a time, while bars below add up the points of each circular. A switch shows what happens when the search by meaning does not answer.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"state","kind":"choice","label":{"en":"Search by meaning","hi-Latn":"Matlab wali search"},"values":[{"en":"answers","hi-Latn":"jawab deti hai"},{"en":"is down","hi-Latn":"band hai"}],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Two lists of circulars. Their numbers cannot be compared, their places can.","hi-Latn":"Circulars ki do lists. Unke numbers nahi mil sakte, jagah mil sakti hai."},"panels":[{"type":"cells","rows":[["RAT/5","PON/7"],["PON/7","WCD/9"],["CYC/2","RAT/5"]],"tones":[[null,null],[null,null],[null,null]],"rowNames":["1","2","3"],"colNames":["words","meaning"],"title":{"en":"Circulars by place","hi-Latn":"Jagah ke hisaab se circulars"}},{"type":"bars","names":["RAT/5","PON/7","CYC/2","WCD/9"],"values":[0,0,0,0],"range":[0,36000],"plain":true,"tones":["second","second","second","second"],"title":{"en":"Points so far","hi-Latn":"Ab tak ke points"}}]},{"caption":{"en":"RAT/5 is in place 1 here: 1000000 // 61 = 16393 points, together 16393.","hi-Latn":"RAT/5 yahan jagah 1 par hai: 1000000 // 61 = 16393 points, kul 16393."},"panels":[{"type":"cells","rows":[["RAT/5","PON/7"],["PON/7","WCD/9"],["CYC/2","RAT/5"]],"tones":[["main",null],[null,null],[null,null]],"rowNames":["1","2","3"],"colNames":["words","meaning"],"title":{"en":"Circulars by place","hi-Latn":"Jagah ke hisaab se circulars"}},{"type":"bars","names":["RAT/5","PON/7","CYC/2","WCD/9"],"values":[16390,0,0,0],"range":[0,36000],"plain":true,"tones":["second","second","second","second"],"title":{"en":"Points so far","hi-Latn":"Ab tak ke points"}}]},{"caption":{"en":"PON/7 is in place 2 here: 1000000 // 62 = 16129 points, together 16129.","hi-Latn":"PON/7 yahan jagah 2 par hai: 1000000 // 62 = 16129 points, kul 16129."},"panels":[{"type":"cells","rows":[["RAT/5","PON/7"],["PON/7","WCD/9"],["CYC/2","RAT/5"]],"tones":[[null,null],["main",null],[null,null]],"rowNames":["1","2","3"],"colNames":["words","meaning"],"title":{"en":"Circulars by place","hi-Latn":"Jagah ke hisaab se circulars"}},{"type":"bars","names":["RAT/5","PON/7","CYC/2","WCD/9"],"values":[16390,16130,0,0],"range":[0,36000],"plain":true,"tones":["second","second","second","second"],"title":{"en":"Points so far","hi-Latn":"Ab tak ke points"}}]},{"caption":{"en":"CYC/2 is in place 3 here: 1000000 // 63 = 15873 points, together 15873.","hi-Latn":"CYC/2 yahan jagah 3 par hai: 1000000 // 63 = 15873 points, kul 15873."},"panels":[{"type":"cells","rows":[["RAT/5","PON/7"],["PON/7","WCD/9"],["CYC/2","RAT/5"]],"tones":[[null,null],[null,null],["main",null]],"rowNames":["1","2","3"],"colNames":["words","meaning"],"title":{"en":"Circulars by place","hi-Latn":"Jagah ke hisaab se circulars"}},{"type":"bars","names":["RAT/5","PON/7","CYC/2","WCD/9"],"values":[16390,16130,15870,0],"range":[0,36000],"plain":true,"tones":["second","second","second","second"],"title":{"en":"Points so far","hi-Latn":"Ab tak ke points"}}]},{"caption":{"en":"PON/7 is in place 1 here: 1000000 // 61 = 16393 points, together 32522.","hi-Latn":"PON/7 yahan jagah 1 par hai: 1000000 // 61 = 16393 points, kul 32522."},"panels":[{"type":"cells","rows":[["RAT/5","PON/7"],["PON/7","WCD/9"],["CYC/2","RAT/5"]],"tones":[[null,"main"],[null,null],[null,null]],"rowNames":["1","2","3"],"colNames":["words","meaning"],"title":{"en":"Circulars by place","hi-Latn":"Jagah ke hisaab se circulars"}},{"type":"bars","names":["RAT/5","PON/7","CYC/2","WCD/9"],"values":[16390,32520,15870,0],"range":[0,36000],"plain":true,"tones":["second","second","second","second"],"title":{"en":"Points so far","hi-Latn":"Ab tak ke points"}}]},{"caption":{"en":"WCD/9 is in place 2 here: 1000000 // 62 = 16129 points, together 16129.","hi-Latn":"WCD/9 yahan jagah 2 par hai: 1000000 // 62 = 16129 points, kul 16129."},"panels":[{"type":"cells","rows":[["RAT/5","PON/7"],["PON/7","WCD/9"],["CYC/2","RAT/5"]],"tones":[[null,null],[null,"main"],[null,null]],"rowNames":["1","2","3"],"colNames":["words","meaning"],"title":{"en":"Circulars by place","hi-Latn":"Jagah ke hisaab se circulars"}},{"type":"bars","names":["RAT/5","PON/7","CYC/2","WCD/9"],"values":[16390,32520,15870,16130],"range":[0,36000],"plain":true,"tones":["second","second","second","second"],"title":{"en":"Points so far","hi-Latn":"Ab tak ke points"}}]},{"caption":{"en":"RAT/5 is in place 3 here: 1000000 // 63 = 15873 points, together 32266.","hi-Latn":"RAT/5 yahan jagah 3 par hai: 1000000 // 63 = 15873 points, kul 32266."},"panels":[{"type":"cells","rows":[["RAT/5","PON/7"],["PON/7","WCD/9"],["CYC/2","RAT/5"]],"tones":[[null,null],[null,null],[null,"main"]],"rowNames":["1","2","3"],"colNames":["words","meaning"],"title":{"en":"Circulars by place","hi-Latn":"Jagah ke hisaab se circulars"}},{"type":"bars","names":["RAT/5","PON/7","CYC/2","WCD/9"],"values":[32270,32520,15870,16130],"range":[0,36000],"plain":true,"tones":["second","second","second","second"],"title":{"en":"Points so far","hi-Latn":"Ab tak ke points"}}]},{"caption":{"en":"PON/7 wins with 32522. It is high in both lists, though the word search had it second.","hi-Latn":"PON/7 32522 ke saath jeetta hai. Wo dono lists mein upar hai, jabki words wali mein doosra tha."},"panels":[{"type":"cells","rows":[["RAT/5","PON/7"],["PON/7","WCD/9"],["CYC/2","RAT/5"]],"tones":[[null,null],[null,null],[null,null]],"rowNames":["1","2","3"],"colNames":["words","meaning"],"title":{"en":"Circulars by place","hi-Latn":"Jagah ke hisaab se circulars"}},{"type":"bars","names":["RAT/5","PON/7","CYC/2","WCD/9"],"values":[32270,32520,15870,16130],"range":[0,36000],"plain":true,"tones":["second","good","second","second"],"title":{"en":"Points so far","hi-Latn":"Ab tak ke points"}}]}]},{"frames":[{"caption":{"en":"The search by meaning did not answer. The other list still can be used.","hi-Latn":"Matlab wali search ne jawab nahi diya. Doosri list phir bhi kaam aati hai."},"panels":[{"type":"cells","rows":[["RAT/5","-"],["PON/7","-"],["CYC/2","-"]],"tones":[[null,"mute"],[null,"mute"],[null,"mute"]],"rowNames":["1","2","3"],"colNames":["words","meaning"],"title":{"en":"Circulars by place","hi-Latn":"Jagah ke hisaab se circulars"}},{"type":"bars","names":["RAT/5","PON/7","CYC/2","WCD/9"],"values":[0,0,0,0],"range":[0,36000],"plain":true,"tones":["second","second","second","second"],"title":{"en":"Points so far","hi-Latn":"Ab tak ke points"}}]},{"caption":{"en":"RAT/5 is in place 1 here: 1000000 // 61 = 16393 points, together 16393.","hi-Latn":"RAT/5 yahan jagah 1 par hai: 1000000 // 61 = 16393 points, kul 16393."},"panels":[{"type":"cells","rows":[["RAT/5","-"],["PON/7","-"],["CYC/2","-"]],"tones":[["main","mute"],[null,"mute"],[null,"mute"]],"rowNames":["1","2","3"],"colNames":["words","meaning"],"title":{"en":"Circulars by place","hi-Latn":"Jagah ke hisaab se circulars"}},{"type":"bars","names":["RAT/5","PON/7","CYC/2","WCD/9"],"values":[16390,0,0,0],"range":[0,36000],"plain":true,"tones":["second","second","second","second"],"title":{"en":"Points so far","hi-Latn":"Ab tak ke points"}}]},{"caption":{"en":"PON/7 is in place 2 here: 1000000 // 62 = 16129 points, together 16129.","hi-Latn":"PON/7 yahan jagah 2 par hai: 1000000 // 62 = 16129 points, kul 16129."},"panels":[{"type":"cells","rows":[["RAT/5","-"],["PON/7","-"],["CYC/2","-"]],"tones":[[null,"mute"],["main","mute"],[null,"mute"]],"rowNames":["1","2","3"],"colNames":["words","meaning"],"title":{"en":"Circulars by place","hi-Latn":"Jagah ke hisaab se circulars"}},{"type":"bars","names":["RAT/5","PON/7","CYC/2","WCD/9"],"values":[16390,16130,0,0],"range":[0,36000],"plain":true,"tones":["second","second","second","second"],"title":{"en":"Points so far","hi-Latn":"Ab tak ke points"}}]},{"caption":{"en":"CYC/2 is in place 3 here: 1000000 // 63 = 15873 points, together 15873.","hi-Latn":"CYC/2 yahan jagah 3 par hai: 1000000 // 63 = 15873 points, kul 15873."},"panels":[{"type":"cells","rows":[["RAT/5","-"],["PON/7","-"],["CYC/2","-"]],"tones":[[null,"mute"],[null,"mute"],["main","mute"]],"rowNames":["1","2","3"],"colNames":["words","meaning"],"title":{"en":"Circulars by place","hi-Latn":"Jagah ke hisaab se circulars"}},{"type":"bars","names":["RAT/5","PON/7","CYC/2","WCD/9"],"values":[16390,16130,15870,0],"range":[0,36000],"plain":true,"tones":["second","second","second","second"],"title":{"en":"Points so far","hi-Latn":"Ab tak ke points"}}]},{"caption":{"en":"RAT/5 wins with 16393. One engine's order is kept, and the screen is not empty.","hi-Latn":"RAT/5 16393 ke saath jeetta hai. Ek engine ka kram rehta hai, aur screen khaali nahi hai."},"panels":[{"type":"cells","rows":[["RAT/5","-"],["PON/7","-"],["CYC/2","-"]],"tones":[[null,"mute"],[null,"mute"],[null,"mute"]],"rowNames":["1","2","3"],"colNames":["words","meaning"],"title":{"en":"Circulars by place","hi-Latn":"Jagah ke hisaab se circulars"}},{"type":"bars","names":["RAT/5","PON/7","CYC/2","WCD/9"],"values":[16390,16130,15870,0],"range":[0,36000],"plain":true,"tones":["good","second","second","second"],"title":{"en":"Points so far","hi-Latn":"Ab tak ke points"}}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you join a search by words and a search by meaning, whose scores have nothing in common?",
+    "back": "By place. Sort each list in its own sense of better, let each document take one place, give points like 1 / (60 + place), and add them."
+  },
+  "related": [
+    "fde-every-circular-says-scheme",
+    "fde-question-in-other-words",
+    "ml-two-librarians-one-list"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do searches, ek screen",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `engines` aur `k`.",
+      "output_format": "Har case ke liye JSON ki ek line: `hits` aur `down`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of engines ≤ 4, with different names`\n- `0 ≤ rows of an engine ≤ 300, no part twice in one engine`\n- `0 ≤ number ≤ 100000, whole numbers`\n- `1 ≤ k ≤ 50`",
+      "statement_rules": {
+        "output_when_empty": "Kisi engine ke paas row na ho to hits khaali list hai; down phir bhi un engines ke naam deta hai jinhone jawab nahi diya.",
+        "ties": "Ek engine mein barabar numbers, aur aakhir mein barabar points, dono mein chhota circular pehle aata hai."
+      },
+      "hints": [
+        "Ek engine 390 kehta hai, doosra 210. Inme se kaunse numbers aapas mein mila sakte ho, aur unki jagah kya mila sakte ho?",
+        "Har engine ki rows ko circulars ki saaf list mein badlo, sabse achha pehle, har ek ek baar. Uske baad dono engines ek jaise dikhte hain.",
+        "`low` ke liye `(number, circular)` se aur `high` ke liye `(-number, circular)` se sort karo. Jagah sirf us circular ko do jo is engine mein abhi tak nahi dikha."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har circular ko engine mein uska sabse achha number do, phir uski jagah un circulars ki ginti se ek zyada hai jo usse pehle hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har engine ki rows ko uske apne better se sort karo, naye circulars ko jagah do, aur points ek dict mein jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Jagah 1 se 1000000 // 61 = 16393 points milte hain, jagah 2 se 1000000 // 62 = 16129. Case 1: CYC/2 words mein jagah 2 par aur matlab mein jagah 1 par hai, 16129 + 16393 = 32522. Case 2: ek engine down hai, doosra phir bhi jawab deta hai."
+            },
+            {
+              "explanation": "Words mein PEN/14 apne sabse achhe tukde ke saath pehla hai, uska doosra tukda hat jaata hai, aur CYC/2 jagah 2 par aata hai. Matlab mein 150, 400 se behtar hai; 150 wale do naam se sort hote hain, isliye CYC/2 pehla hai. Dono ka kul 32522 hai, aur chhota naam pehle aata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do result lists saath saath, ek ek jagah karke padhi jaati hain, aur neeche ki bars har circular ke points jodti hain. Ek switch dikhata hai ki matlab wali search jawab na de to kya hota hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Words wali aur matlab wali search ke scores ka koi mel nahi. Unhe kaise jodoge?",
+        "back": "Jagah se. Har list ko uske apne better se sort karo, har document ko ek hi jagah do, 1 / (60 + jagah) jaise points do, aur jodo."
+      }
+    }
+  }
+}

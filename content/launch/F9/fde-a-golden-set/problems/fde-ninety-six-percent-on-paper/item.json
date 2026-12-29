@@ -1,0 +1,400 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-ninety-six-percent-on-paper",
+  "version": 1,
+  "title": "Ninety-six percent on paper",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "evals",
+      "llm",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "word-overlap",
+      "follow-links",
+      "leak-check"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, prompt, calls and tests; the common practice of checking a test set against the examples in the prompt, here by origin and by word overlap.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f9",
+      "module": "A golden set",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON with `examples`, `golden`, `callbacks` and `limit`.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of examples ≤ 20`\n- `0 ≤ number of golden questions ≤ 400, at most 6000 in all`\n- `each text has 1 to 20 words and at least one letter or digit`\n- `1 ≤ limit ≤ 100`\n- `callbacks has at most 500 entries and never goes round in a circle`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "examples",
+      "type": "int",
+      "min": 0,
+      "max": 20
+    },
+    {
+      "name": "golden",
+      "type": "int",
+      "min": 0,
+      "max": 400,
+      "note": "in one case"
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 100,
+      "note": "percent"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without examples nothing is leaked, leaks is an empty list and clean equals shown. Without questions left, clean is [0, 0].",
+    "ties": "When several examples leak the same question, the first one in the order of examples is named, whichever of the two reasons it has.",
+    "case": "Capital and small letters are equal in texts."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-only-at-the-text.py"
+      },
+      "expect": "WA",
+      "why": "Compares words alone, so an example in English and a test question in Hindi from the same call are not noticed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-step-back.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the call before, so a farmer who called three times counts as two different talks."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-null-is-a-call.py"
+      },
+      "expect": "WA",
+      "why": "Takes two missing calls for the same one, and every question that somebody wrote by hand is thrown out."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-share-of-the-question.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the words of the test question alone, so a short question inside a long example counts as the same."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"limit\": 75, \"callbacks\": {}, \"examples\": [{\"id\": \"E1\", \"call\": \"C1\", \"text\": \"White fly on cotton, what to spray?\"}], \"golden\": [{\"id\": \"G1\", \"call\": \"C7\", \"text\": \"white fly on cotton what to spray today\", \"passed\": true}, {\"id\": \"G2\", \"call\": \"C8\", \"text\": \"seed rate for onion\", \"passed\": true}, {\"id\": \"G3\", \"call\": null, \"text\": \"yellow spots in paddy\", \"passed\": false}, {\"id\": \"G4\", \"call\": \"C9\", \"text\": \"rain before harvest\", \"passed\": true}]}\n",
+          "expected": "{\"clean\": [2, 3], \"leaks\": [[\"G1\", \"E1\"]], \"shown\": [3, 4]}\n",
+          "explanation": "G1 and E1 have 7 words in common out of 8 in all, 87.5 percent. The others share no word with E1 and come from other calls. Shown are 3 of 4, clean are 2 of 3."
+        },
+        {
+          "input": "2\n{\"limit\": 75, \"callbacks\": {\"C5\": \"C4\", \"C4\": \"C2\"}, \"examples\": [{\"id\": \"E1\", \"call\": null, \"text\": \"when to sow gram\"}, {\"id\": \"E2\", \"call\": \"C2\", \"text\": \"White fly on cotton\"}], \"golden\": [{\"id\": \"G1\", \"call\": \"C5\", \"text\": \"kapas par safed makkhi\", \"passed\": true}, {\"id\": \"G2\", \"call\": null, \"text\": \"salt in the soil\", \"passed\": false}, {\"id\": \"G3\", \"call\": \"C6\", \"text\": \"gram\", \"passed\": true}]}\n{\"limit\": 80, \"callbacks\": {}, \"examples\": [], \"golden\": [{\"id\": \"G1\", \"call\": \"C1\", \"text\": \"rain today?\", \"passed\": true}]}\n",
+          "expected": "{\"clean\": [1, 2], \"leaks\": [[\"G1\", \"E2\"]], \"shown\": [2, 3]}\n{\"clean\": [1, 1], \"leaks\": [], \"shown\": [1, 1]}\n",
+          "explanation": "Case 1: C5 goes back over C4 to C2, the call of E2, so G1 is the same talk in Hindi. E1 and G2 have no call, which makes no talk. Gram is 1 of the 4 words of E1, only 25 percent."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"limit\": 50, \"callbacks\": {}, \"examples\": [], \"golden\": []}\n",
+          "note": "no question and no example"
+        },
+        {
+          "input": "1\n{\"limit\": 100, \"callbacks\": {}, \"examples\": [{\"id\": \"E1\", \"call\": null, \"text\": \"rain today\"}], \"golden\": [{\"id\": \"G1\", \"call\": null, \"text\": \"Today: rain?\", \"passed\": true}, {\"id\": \"G2\", \"call\": null, \"text\": \"today, RAIN!\", \"passed\": true}]}\n",
+          "note": "the same question word for word"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"limit\": 75, \"callbacks\": {}, \"examples\": [{\"id\": \"E1\", \"call\": \"C1\", \"text\": \"when to sow gram\"}], \"golden\": [{\"id\": \"G1\", \"call\": \"C2\", \"text\": \"when to sow\", \"passed\": true}]}\n",
+          "note": "exactly at the limit: 3 of 4 words with 75"
+        },
+        {
+          "input": "1\n{\"limit\": 76, \"callbacks\": {}, \"examples\": [{\"id\": \"E1\", \"call\": \"C1\", \"text\": \"when to sow gram\"}], \"golden\": [{\"id\": \"G1\", \"call\": \"C2\", \"text\": \"when to sow\", \"passed\": true}]}\n",
+          "note": "just above it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"limit\": 90, \"callbacks\": {\"C2\": \"C1\", \"C3\": \"C1\", \"C4\": \"C3\"}, \"examples\": [{\"id\": \"E1\", \"call\": \"C2\", \"text\": \"leaf curl in chilli\"}], \"golden\": [{\"id\": \"G1\", \"call\": \"C4\", \"text\": \"mirch ke patte mud rahe hain\", \"passed\": true}, {\"id\": \"G2\", \"call\": \"C1\", \"text\": \"price of chilli\", \"passed\": false}, {\"id\": \"G3\", \"call\": \"C5\", \"text\": \"price of onion\", \"passed\": false}]}\n",
+          "note": "two later calls of the same first call"
+        },
+        {
+          "input": "1\n{\"limit\": 50, \"callbacks\": {}, \"examples\": [{\"id\": \"E1\", \"call\": \"C1\", \"text\": \"yellow spots on paddy\"}, {\"id\": \"E2\", \"call\": \"C2\", \"text\": \"drip pipe\"}], \"golden\": [{\"id\": \"G1\", \"call\": \"C2\", \"text\": \"yellow spots paddy\", \"passed\": true}]}\n",
+          "note": "the first example by words, the second by talk"
+        },
+        {
+          "input": "1\n{\"limit\": 100, \"callbacks\": {}, \"examples\": [{\"id\": \"E1\", \"call\": null, \"text\": \"rain rain go\"}], \"golden\": [{\"id\": \"G1\", \"call\": \"C1\", \"text\": \"go rain\", \"passed\": false}]}\n",
+          "note": "a word said twice counts once"
+        },
+        {
+          "input": "1\n{\"limit\": 60, \"callbacks\": {}, \"examples\": [{\"id\": \"E1\", \"call\": null, \"text\": \"white fly on cotton after rain what to spray\"}], \"golden\": [{\"id\": \"G1\", \"call\": null, \"text\": \"what to spray\", \"passed\": true}]}\n",
+          "note": "a short question inside a long example is not the same"
+        },
+        {
+          "input": "1\n{\"limit\": 80, \"callbacks\": {}, \"examples\": [{\"id\": \"E1\", \"call\": \"C1\", \"text\": \"a\"}, {\"id\": \"E2\", \"call\": \"C1\", \"text\": \"b\"}], \"golden\": [{\"id\": \"G1\", \"call\": \"C1\", \"text\": \"c\", \"passed\": true}, {\"id\": \"G2\", \"call\": \"C9\", \"text\": \"B!\", \"passed\": true}]}\n",
+          "note": "everything is leaked"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          10,
+          "near"
+        ],
+        [
+          4,
+          40,
+          8,
+          "chain"
+        ],
+        [
+          5,
+          40,
+          8,
+          "made"
+        ],
+        [
+          6,
+          40,
+          8,
+          "short"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          6,
+          400,
+          "full"
+        ],
+        [
+          12,
+          100,
+          40,
+          "near"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          20,
+          "chain"
+        ],
+        [
+          22,
+          150,
+          20,
+          "short"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two questions that somebody made up both have `null` as their call. Do they come from the same talk?",
+    "Write two helpers: one that follows `callbacks` to the first call, and one that turns a text into a set of words. Then one test for a pair of question and example.",
+    "With sets, `common` is `len(a & b)` and `all` is `len(a | b)`. Compare `100 * common >= limit * all` in whole numbers, and stop at the first example that fits."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(g * e * w^2) per case",
+      "space": "O(c)",
+      "summary": "Put the calls of one talk into a group by joining groups, and count common words by comparing every word of one text with every word of the other."
+    },
+    {
+      "name": "optimal",
+      "time": "O(g * e * w) per case",
+      "space": "O((g + e) * w)",
+      "summary": "Work out the first call and the word set of each example once, then test each question against the examples in order and stop at the first leak."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why check a test set against the examples in the prompt, and how?",
+    "back": "A question whose answer stands in the prompt measures memory. Look at the origin first (same call, also over call-backs), then at the words both share out of all their words. Report the score without the leaks."
+  },
+  "related": [
+    "fde-white-fly-asked-again",
+    "ml-ranking-after-leaked-rows",
+    "ml-leak-detector-for-whole-table"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaagaz par chhiyanve percent",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `examples`, `golden`, `callbacks` aur `limit`.",
+      "output_format": "Har case ke liye JSON ki ek line: wo dict jo tumne lautaya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of examples ≤ 20`\n- `0 ≤ number of golden questions ≤ 400, at most 6000 in all`\n- `each text has 1 to 20 words and at least one letter or digit`\n- `1 ≤ limit ≤ 100`\n- `callbacks has at most 500 entries and never goes round in a circle`",
+      "statement_rules": {
+        "output_when_empty": "Examples na hon to kuch leaked nahi, leaks khaali list hai aur clean shown ke barabar hai. Koi sawaal na bache to clean [0, 0] hai.",
+        "ties": "Kai examples ek hi sawaal ko leak karein to examples ke kram mein pehle ka naam aata hai, wajah dono mein se koi bhi ho.",
+        "case": "Texts mein capital aur small letters barabar hain."
+      },
+      "hints": [
+        "Do sawaal jo kisi ne khud banaye, dono ki call `null` hai. Kya wo ek hi baatcheet se aaye?",
+        "Do helper likho: ek jo `callbacks` par chal kar pehli call tak jaaye, aur ek jo text ko words ke set mein badle. Phir sawaal aur example ki jodi ke liye ek test.",
+        "Sets ke saath `common` hai `len(a & b)` aur `all` hai `len(a | b)`. Poore numbers mein `100 * common >= limit * all` jaancho, aur pehle fit hone wale example par ruk jao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek baatcheet ki calls ko groups jod kar ek group mein rakho, aur common words ginne ke liye ek text ke har word ko doosre ke har word se milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har example ki pehli call aur words ka set ek baar nikalo, phir har sawaal ko examples ke kram mein jaancho aur pehle leak par ruk jao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "G1 aur E1 mein kul 8 words mein se 7 common hain, 87.5 percent. Baaki sawaalon ka E1 ke saath koi word common nahi aur wo doosri calls se hain. Dikhaya score 4 mein se 3 hai, clean 3 mein se 2."
+            },
+            {
+              "explanation": "Case 1: C5 se C4 aur phir C2 tak jaate hain, jo E2 ki call hai, isliye G1 wahi baatcheet hai, bas Hindi mein. E1 aur G2 ki call nahi hai, aur isse koi baatcheet nahi banti. Gram E1 ke 4 words mein se 1 hai, sirf 25 percent."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Test set ko prompt ke examples se kyun aur kaise milaate hain?",
+        "back": "Jis sawaal ka jawab prompt mein likha hai wo yaaddaasht naapta hai. Pehle origin dekho (wahi call, call-backs ke paar bhi), phir dono ke saare words mein se common words. Leaks ke bina wala score batao."
+      }
+    }
+  }
+}

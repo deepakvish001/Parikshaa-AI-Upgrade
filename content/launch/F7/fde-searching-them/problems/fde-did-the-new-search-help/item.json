@@ -1,0 +1,383 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-did-the-new-search-help",
+  "version": 1,
+  "title": "Did the new search help?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "evals",
+      "retrieval"
+    ],
+    "patterns": [
+      "recall-at-k",
+      "before-after"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, helpline, report and tests; the common measure recall at k on a small set of real questions.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Searching them",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `questions`, `before`, `after` and `k`.",
+  "output_format": "For every case one line of JSON: `recall`, `worse` and `made_up`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of questions ≤ 100`\n- `0 ≤ needs of a question ≤ 5, each with 1 to 4 IDs`\n- `0 ≤ results for a question ≤ 30, without repeats`\n- `1 ≤ k ≤ 30`\n- `no language is called all`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 30,
+      "note": "how many results an operator looks at"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without questions return an empty recall, an empty worse and [0, 0].",
+    "ties": "A question that meets as many needs as before is not worse, even if they are other needs."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-hit-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Counts a question as solved when any of its needs is met, so a missing form behind a found amount stays hidden."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-wants-every-copy.py"
+      },
+      "expect": "WA",
+      "why": "Counts every ID as a need of its own, so a search that shows only the Hindi copy looks half as good."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-the-percent.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the percent instead of rounding it half up, so 2 of 3 is written as 66."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-failed.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out a question on which one of the searches failed, so the failures make the report look better."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"questions\": [{\"id\": \"Q1\", \"lang\": \"hi\", \"needs\": [[\"C10\"]]}, {\"id\": \"Q2\", \"lang\": \"en\", \"needs\": [[\"C20\"]]}, {\"id\": \"Q3\", \"lang\": \"en\", \"needs\": []}], \"before\": {\"Q1\": [\"C10\", \"C30\"], \"Q2\": [\"C31\", \"C32\", \"C20\"], \"Q3\": [\"C30\"]}, \"after\": {\"Q1\": [\"C31\", \"C32\", \"C10\"], \"Q2\": [\"C20\"], \"Q3\": []}, \"k\": 2}\n{\"questions\": [{\"id\": \"Q1\", \"lang\": \"hi\", \"needs\": []}], \"before\": {\"Q1\": []}, \"after\": {\"Q1\": [\"C10\"]}, \"k\": 3}\n",
+          "expected": "{\"made_up\": [1, 0], \"recall\": {\"all\": [50, 50], \"en\": [0, 100], \"hi\": [100, 0]}, \"worse\": [\"Q1\"]}\n{\"made_up\": [0, 1], \"recall\": {}, \"worse\": []}\n",
+          "explanation": "Case 1: over all questions nothing changed, 1 of 2. But English went from 0 to 100 and Hindi from 100 to 0, because C10 fell to place 3 in Q1. Case 2: the question has no answer, and the new search made one up."
+        },
+        {
+          "input": "1\n{\"questions\": [{\"id\": \"Q1\", \"lang\": \"hi\", \"needs\": [[\"C10\", \"C11\"], [\"C40\"]]}, {\"id\": \"Q2\", \"lang\": \"hi\", \"needs\": [[\"C20\"]]}], \"before\": {\"Q1\": [\"C11\", \"C30\"], \"Q2\": [\"C20\"]}, \"after\": {\"Q1\": [\"C10\", \"C40\"]}, \"k\": 5}\n",
+          "expected": "{\"made_up\": [0, 0], \"recall\": {\"all\": [67, 67], \"hi\": [67, 67]}, \"worse\": [\"Q2\"]}\n",
+          "explanation": "The old search meets the first need of Q1 through C11, not the second, and Q2: 2 of 3, which is 66.67 and rounds to 67. The new one meets both needs of Q1 and failed on Q2: again 2 of 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"questions\": [], \"before\": {}, \"after\": {}, \"k\": 1}\n",
+          "note": "no questions"
+        },
+        {
+          "input": "1\n{\"questions\": [{\"id\": \"Q1\", \"lang\": \"en\", \"needs\": [[\"C1\"]]}], \"before\": {\"Q1\": [\"C1\"]}, \"after\": {\"Q1\": [\"C1\"]}, \"k\": 1}\n",
+          "note": "one need, met by both"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"questions\": [{\"id\": \"Q1\", \"lang\": \"en\", \"needs\": [[\"C1\"]]}, {\"id\": \"Q2\", \"lang\": \"en\", \"needs\": [[\"C1\"]]}], \"before\": {\"Q1\": [\"C2\", \"C3\", \"C1\"], \"Q2\": [\"C2\", \"C3\", \"C4\", \"C1\"]}, \"after\": {\"Q1\": [\"C2\", \"C3\", \"C4\", \"C1\"], \"Q2\": [\"C2\", \"C3\", \"C1\"]}, \"k\": 3}\n",
+          "note": "found in place k, and in place k + 1"
+        },
+        {
+          "input": "1\n{\"questions\": [{\"id\": \"Q1\", \"lang\": \"en\", \"needs\": [[\"C1\"], [\"C2\"], [\"C3\"], [\"C4\"]]}, {\"id\": \"Q2\", \"lang\": \"ta\", \"needs\": [[\"C1\"], [\"C2\"], [\"C3\"], [\"C4\"]]}], \"before\": {\"Q1\": [\"C1\"], \"Q2\": []}, \"after\": {\"Q1\": [\"C1\", \"C2\", \"C3\"], \"Q2\": [\"C9\"]}, \"k\": 5}\n",
+          "note": "exactly half a percent goes up: 1 of 8 is 12.5"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"questions\": [{\"id\": \"Q1\", \"lang\": \"hi\", \"needs\": [[\"C1\", \"C2\"], [\"C1\", \"C3\"]]}], \"before\": {\"Q1\": [\"C1\"]}, \"after\": {\"Q1\": [\"C2\"]}, \"k\": 1}\n",
+          "note": "one circular that meets two needs"
+        },
+        {
+          "input": "1\n{\"questions\": [{\"id\": \"Q1\", \"lang\": \"hi\", \"needs\": [[\"C1\"], [\"C2\"]]}], \"before\": {\"Q1\": [\"C1\"]}, \"after\": {\"Q1\": [\"C2\"]}, \"k\": 4}\n",
+          "note": "other needs than before, but as many: not worse"
+        },
+        {
+          "input": "1\n{\"questions\": [{\"id\": \"Q1\", \"lang\": \"mr\", \"needs\": [[\"C1\"]]}], \"before\": {}, \"after\": {}, \"k\": 4}\n",
+          "note": "both searches failed on the only question"
+        },
+        {
+          "input": "1\n{\"questions\": [{\"id\": \"Q1\", \"lang\": \"mr\", \"needs\": []}, {\"id\": \"Q2\", \"lang\": \"en\", \"needs\": [[\"C5\"]]}, {\"id\": \"Q3\", \"lang\": \"mr\", \"needs\": []}], \"before\": {\"Q1\": [\"C5\"], \"Q2\": [\"C5\"], \"Q3\": [\"C5\"]}, \"after\": {\"Q1\": [\"C5\"], \"Q2\": [\"C6\"]}, \"k\": 2}\n",
+          "note": "a language whose questions have no needs is left out"
+        },
+        {
+          "input": "1\n{\"questions\": [{\"id\": \"Q1\", \"lang\": \"en\", \"needs\": [[\"C1\"], [\"C2\"], [\"C3\"], [\"C4\"], [\"C5\"]]}, {\"id\": \"Q2\", \"lang\": \"en\", \"needs\": [[\"C6\"]]}], \"before\": {\"Q1\": [\"C1\", \"C2\", \"C3\", \"C4\", \"C5\"], \"Q2\": []}, \"after\": {\"Q1\": [], \"Q2\": [\"C6\"]}, \"k\": 6}\n",
+          "note": "a question with many needs weighs more than one with a single need"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          80,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          80,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          8,
+          "copies"
+        ],
+        [
+          4,
+          80,
+          5,
+          "copies"
+        ],
+        [
+          5,
+          80,
+          8,
+          "failed"
+        ],
+        [
+          6,
+          100,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          10,
+          100,
+          "large"
+        ],
+        [
+          12,
+          10,
+          100,
+          "large"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          14,
+          "copies"
+        ],
+        [
+          22,
+          150,
+          14,
+          "failed"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A question needs the amount and the form, and only the amount is found. How much of it is met?",
+    "Write one helper that says how many needs of a question a result list meets within the first `k`. Everything else is counting.",
+    "Keep three sums for `all` and for each language: needs, met by the old, met by the new. Work out the percents at the very end."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(L · n · k) per case, with L languages",
+      "space": "O(n)",
+      "summary": "For every group of the report choose its questions, list all their needs, and count again from the beginning."
+    },
+    {
+      "name": "optimal",
+      "time": "O(R) per case, with R the size of the results and needs",
+      "space": "O(L + n)",
+      "summary": "One pass over the questions adds the needs and the met needs to all and to the question's language; the percents come last."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "The recall of a new search is the same as before. Why is the work not finished?",
+    "back": "The same average can hide a group that got better and a group that got worse. Show the numbers for each language, list the questions that got worse, and count the answers to questions that have none."
+  },
+  "related": [
+    "fde-clerks-own-short-words",
+    "fde-line-that-always-answers",
+    "ml-did-the-shelf-show-it"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kya nayi search se fayda hua?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `questions`, `before`, `after` aur `k`.",
+      "output_format": "Har case ke liye JSON ki ek line: `recall`, `worse` aur `made_up`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of questions ≤ 100`\n- `0 ≤ needs of a question ≤ 5, each with 1 to 4 IDs`\n- `0 ≤ results for a question ≤ 30, without repeats`\n- `1 ≤ k ≤ 30`\n- `no language is called all`",
+      "statement_rules": {
+        "output_when_empty": "Questions na hon to khaali recall, khaali worse aur [0, 0] return karo.",
+        "ties": "Jo question pehle jitni hi needs met karta hai wo worse nahi hai, chahe needs doosri hon."
+      },
+      "hints": [
+        "Ek question ko rakam aur form chahiye, aur sirf rakam mili. Uska kitna hissa met hua?",
+        "Ek helper likho jo bataye ki result list ke pehle `k` mein question ki kitni needs met hain. Baaki sab ginti hai.",
+        "`all` aur har language ke liye teen jod rakho: needs, purani se met, nayi se met. Percent sabse aakhir mein nikalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Report ke har group ke liye uske questions chuno, unki saari needs ki list banao, aur shuru se gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Questions par ek pass, jo needs aur met needs ko all aur question ki language mein jodta hai; percent sabse baad mein."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: saare questions par kuch nahi badla, 2 mein se 1. Par English 0 se 100 hui aur Hindi 100 se 0, kyunki Q1 mein C10 jagah 3 par gir gaya. Case 2: question ka jawab hai hi nahi, aur nayi search ne bana diya."
+            },
+            {
+              "explanation": "Purani search Q1 ki pehli need C11 se met karti hai, doosri nahi, aur Q2 bhi: 3 mein se 2, yaani 66.67, round hokar 67. Nayi search Q1 ki dono needs met karti hai aur Q2 par fail hui: phir 3 mein se 2."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Nayi search ka recall pehle jitna hi hai. Phir bhi kaam poora kyun nahi?",
+        "back": "Same average ke peeche ek group behtar aur ek group kharab ho sakta hai. Har language ke numbers dikhao, kharab hue questions ki list do, aur wo jawab gino jo bina jawab wale questions par diye gaye."
+      }
+    }
+  }
+}
