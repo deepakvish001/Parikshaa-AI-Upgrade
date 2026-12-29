@@ -1,0 +1,227 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-yesterdays-report-changed",
+  "version": 1,
+  "title": "Compare the Mailed Report with Current Totals",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "data-quality"
+    ],
+    "patterns": [
+      "as-of-snapshot",
+      "late-data",
+      "versioned-rows"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own customer story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "Doubled and missing",
+      "position": 8
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Find every plaza and day whose crossing count or toll total is different now from the report that was mailed.\n\nFinance ran the toll reports again a week later and got other totals. Nothing was changed by hand: plazas send rows late, and they send corrections.\n\n**Table** `crs_ver`, every version of every crossing\n\n| Column | Type | Meaning |\n|---|---|---|\n| `evt_id` | TEXT, not null | The crossing |\n| `rev` | INTEGER, not null | Version, 1, 2, 3, …. (`evt_id`, `rev`) is the primary key |\n| `plaza_cd` | TEXT, not null | |\n| `crossed_at` | TEXT, not null | `'YYYY-MM-DD HH:MM:SS'` |\n| `toll_ps` | INTEGER, not null | Toll in paise |\n| `st_cd` | TEXT, not null | `LIVE`, or `VOID` if the crossing was cancelled |\n| `recv_at` | TEXT, not null | When this version reached you |\n\n**How to read the table**\n\n1. At any moment, the truth about a crossing is its version with the largest `rev` **among those that had reached you by then**. Versions can arrive in the wrong order.\n2. A version replaces the earlier one completely. A correction can change the toll, the plaza or the time, even the day.\n3. A crossing whose true version is `VOID` counts nowhere.\n\n**The 2 reports**\n\n- **As mailed:** the report of day D counts the crossings with `crossed_at` on D, from what had reached you by `06:00:00` on the day after D (a row received exactly then is in). All of them have gone out.\n- **Now:** the same report from every row of the table.\n\n**Return** `plaza_cd`, `day`, `sent_n`, `sent_ps` (crossings and toll as mailed), `now_n` and `now_ps` (the same, now) for every plaza and day where the count or the toll total is different now.\n\nA plaza with no crossings on a day, then or now, has 0 there. Sort by `day`, then `plaza_cd`.",
+  "schema_sql": "CREATE TABLE crs_ver (\n  evt_id TEXT NOT NULL,\n  rev INTEGER NOT NULL,\n  plaza_cd TEXT NOT NULL,\n  crossed_at TEXT NOT NULL,\n  toll_ps INTEGER NOT NULL,\n  st_cd TEXT NOT NULL,\n  recv_at TEXT NOT NULL,\n  PRIMARY KEY (evt_id, rev)\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO crs_ver VALUES ('a1',1,'P1','2026-03-10 08:00:00',6500,'LIVE','2026-03-10 08:00:02'),('a2',1,'P1','2026-03-10 09:00:00',4000,'LIVE','2026-03-11 14:00:00'),('a3',1,'P2','2026-03-10 09:30:00',9000,'LIVE','2026-03-10 09:30:02');",
+      "expected": "P1\t2026-03-10\t1\t6500\t2\t10500\n",
+      "explanation": "Crossing a2 reached you at 14:00 on 11 March, after the report of 10 March had gone at 06:00. P1 grew from 1 crossing to 2. P2 did not change, so it has no row."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO crs_ver VALUES ('b1',1,'P1','2026-03-10 08:00:00',6500,'LIVE','2026-03-10 08:00:02'),('b1',2,'P1','2026-03-10 08:00:00',4000,'LIVE','2026-03-12 10:00:00'),('b2',1,'P1','2026-03-10 23:58:00',4000,'LIVE','2026-03-10 23:58:01'),('b2',2,'P1','2026-03-11 00:03:00',4000,'LIVE','2026-03-13 10:00:00'),('b3',1,'P2','2026-03-10 09:00:00',9000,'LIVE','2026-03-10 09:00:01'),('b3',2,'P2','2026-03-10 09:00:00',9000,'VOID','2026-03-12 09:00:00'),('b4',1,'P2','2026-03-11 04:00:00',6500,'LIVE','2026-03-12 05:59:00');",
+      "expected": "P1\t2026-03-10\t2\t10500\t1\t4000\nP2\t2026-03-10\t1\t9000\t0\t0\nP1\t2026-03-11\t0\t0\t1\t4000\n",
+      "explanation": "10 March, P1: the toll of b1 was corrected from 6500 to 4000, and b2 moved to 11 March, so 2 crossings and 10500 became 1 and 4000. b2 now makes 1 crossing on 11 March, where the report had 0. b3 was cancelled later. b4 came next morning but before 06:00, so its report was right."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "nothing-changed",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO crs_ver VALUES ('a',1,'P1','2026-03-10 08:00:00',6500,'LIVE','2026-03-10 08:00:02'),('b',1,'P1','2026-03-10 08:10:00',6500,'LIVE','2026-03-11 06:00:00'),('b',2,'P1','2026-03-10 08:11:00',6500,'LIVE','2026-03-14 08:00:00');"
+    },
+    {
+      "id": "six-in-the-morning",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO crs_ver VALUES ('a',1,'P1','2026-02-28 08:00:00',100,'LIVE','2026-03-01 06:00:00'),('b',1,'P1','2026-02-28 08:00:00',200,'LIVE','2026-03-01 06:00:01'),('c',1,'P2','2026-02-28 23:59:59',300,'LIVE','2026-03-01 05:59:59');"
+    },
+    {
+      "id": "plaza-missed-whole-day",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO crs_ver VALUES ('a',1,'P1','2026-03-10 08:00:00',6500,'LIVE','2026-03-10 08:00:01'),('b',1,'P3','2026-03-10 08:00:00',6500,'LIVE','2026-03-12 08:00:01'),('c',1,'P3','2026-03-10 09:00:00',4000,'LIVE','2026-03-12 08:00:01');"
+    },
+    {
+      "id": "cancelled-in-time-and-late",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO crs_ver VALUES ('a',1,'P1','2026-03-10 08:00:00',6500,'LIVE','2026-03-10 08:00:01'),('a',2,'P1','2026-03-10 08:00:00',6500,'VOID','2026-03-10 20:00:00'),('b',1,'P2','2026-03-10 08:00:00',4000,'LIVE','2026-03-10 08:00:01'),('b',2,'P2','2026-03-10 08:00:00',4000,'VOID','2026-03-11 07:00:00'),('c',1,'P4','2026-03-10 08:00:00',4000,'VOID','2026-03-10 08:00:01'),('c',2,'P4','2026-03-10 08:00:00',4000,'LIVE','2026-03-12 07:00:00');"
+    },
+    {
+      "id": "versions-out-of-order",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO crs_ver VALUES ('a',2,'P1','2026-03-10 08:00:00',4000,'LIVE','2026-03-10 09:00:00'),('a',1,'P1','2026-03-10 08:00:00',6500,'LIVE','2026-03-12 09:00:00'),('b',3,'P2','2026-03-10 08:00:00',100,'LIVE','2026-03-12 09:00:00'),('b',1,'P2','2026-03-10 08:00:00',200,'LIVE','2026-03-10 09:00:00'),('b',2,'P2','2026-03-10 08:00:00',300,'VOID','2026-03-13 09:00:00');"
+    },
+    {
+      "id": "moved-plaza",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO crs_ver VALUES ('a',1,'P1','2026-03-10 08:00:00',6500,'LIVE','2026-03-10 09:00:00'),('a',2,'P2','2026-03-10 08:00:00',6500,'LIVE','2026-03-11 09:00:00'),('b',1,'P2','2026-03-10 08:00:00',6500,'LIVE','2026-03-10 09:00:00'),('b',2,'P1','2026-03-10 08:00:00',4000,'LIVE','2026-03-11 09:00:00');"
+    },
+    {
+      "id": "same-count-other-toll",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO crs_ver VALUES ('a',1,'P1','2026-03-10 08:00:00',6500,'LIVE','2026-03-10 09:00:00'),('a',2,'P1','2026-03-10 08:00:00',0,'LIVE','2026-03-15 09:00:00'),('b',1,'P2','2026-03-10 08:00:00',0,'LIVE','2026-03-10 09:00:00'),('b',2,'P2','2026-03-10 08:00:00',0,'VOID','2026-03-15 09:00:00'),('c',1,'P3','2026-03-10 08:00:00',50,'LIVE','2026-03-10 09:00:00'),('d',1,'P3','2026-03-10 08:00:00',50,'LIVE','2026-03-15 09:00:00'),('c',2,'P3','2026-03-10 08:00:00',50,'VOID','2026-03-15 09:00:00');"
+    },
+    {
+      "id": "moved-to-day-before",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO crs_ver VALUES ('a',1,'P1','2026-03-11 00:01:00',4000,'LIVE','2026-03-11 00:01:01'),('a',2,'P1','2026-03-10 23:59:00',4000,'LIVE','2026-03-11 10:00:00'),('b',1,'P1','2026-01-01 00:00:00',4000,'LIVE','2026-01-01 00:00:01'),('b',2,'P1','2025-12-31 23:59:59',4000,'LIVE','2026-01-01 05:00:00');"
+    },
+    {
+      "id": "same-correction-twice",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO crs_ver VALUES ('a',1,'P1','2026-03-10 08:00:00',6500,'LIVE','2026-03-10 09:00:00'),('a',2,'P1','2026-03-10 08:00:00',4000,'LIVE','2026-03-12 09:00:00'),('a',3,'P1','2026-03-10 08:00:00',4000,'LIVE','2026-03-12 09:00:00');"
+    },
+    {
+      "id": "many-rows-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "9 4 400 6"
+      }
+    },
+    {
+      "id": "many-rows-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "33 12 2000 14"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-no-newer-version.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-only-the-last-version.sql"
+      },
+      "why": "Picks the last version first and asks afterwards when it came; a crossing corrected later looks as if it had never been in the mailed report."
+    },
+    {
+      "src": {
+        "$file": "wrong-void-dropped-first.sql"
+      },
+      "why": "Removes VOID rows before choosing the latest version, so the older LIVE version of a cancelled crossing comes back to life."
+    },
+    {
+      "src": {
+        "$file": "wrong-starts-from-sent.sql"
+      },
+      "why": "Starts from the mailed report, so a plaza that was not on it at all, because its whole day came late, is never named."
+    },
+    {
+      "src": {
+        "$file": "wrong-same-day-in-place-of-six.sql"
+      },
+      "why": "Cuts at midnight, not at 06:00, so rows that came in the night are called late though the report had them."
+    }
+  ],
+  "starter": "-- plaza_cd, day, sent_n, sent_ps, now_n, now_ps\nSELECT plaza_cd, date(crossed_at) AS day,\n       0 AS sent_n, 0 AS sent_ps, COUNT(*) AS now_n, SUM(toll_ps) AS now_ps\nFROM crs_ver\nGROUP BY plaza_cd, date(crossed_at)\nORDER BY day, plaza_cd;",
+  "hints": [
+    "Write the report of today first: the largest `rev` of each crossing, only `LIVE`, by plaza and day. The mailed report is the same query over fewer rows.",
+    "For day D, first throw away everything that came after `06:00:00` of the next day, and only then choose the largest `rev`. The other order gives a wrong past.",
+    "Put the lines of both reports under each other with `UNION ALL`, with 0 in the columns of the other one, and group once. So a plaza that is on only one of them stays."
+  ],
+  "approaches": [
+    {
+      "name": "Rebuild both reports",
+      "summary": "Rank versions once with the cut of each day and once with all rows, stack the 2 reports and compare in one GROUP BY."
+    },
+    {
+      "name": "Ask each version if it counted",
+      "summary": "For every LIVE version check with NOT EXISTS whether a newer one was known at mailing time, and whether one is known now."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "related": [
+    "sql-telecom-plan-on-report-date",
+    "sql-payments-settlement-reconciliation-summary",
+    "fde-plaza-totals-after-the-outage",
+    "fde-plaza-file-not-in-the-report"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mail Hui Report ko Abhi ke Totals se Milao",
+      "stem": "Har wo plaza aur din dhoondho jiski crossings ki ginti ya toll ka total ab mail hui report se alag hai.\n\nFinance ne toll reports ek hafte baad phir chalayi aur total alag aaye. Haath se kuch nahi badla: plazas kuch rows der se bhejte hain, aur corrections bhi bhejte hain.\n\n**Table** `crs_ver`, har crossing ka har version\n\n| Column | Type | Matlab |\n|---|---|---|\n| `evt_id` | TEXT, not null | Crossing |\n| `rev` | INTEGER, not null | Version, 1, 2, 3, …. (`evt_id`, `rev`) primary key hai |\n| `plaza_cd` | TEXT, not null | |\n| `crossed_at` | TEXT, not null | `'YYYY-MM-DD HH:MM:SS'` |\n| `toll_ps` | INTEGER, not null | Toll, paise me |\n| `st_cd` | TEXT, not null | `LIVE`, ya crossing cancel hui to `VOID` |\n| `recv_at` | TEXT, not null | Ye version tum tak kab pahuncha |\n\n**Table kaise padhni hai**\n\n1. Kisi bhi pal par crossing ka sach uska wo version hai jiska `rev` **tab tak tum tak pahunche versions me** sabse bada hai. Versions galat order me aa sakte hain.\n2. Naya version pehle wale ko poora badal deta hai. Correction toll, plaza ya time badal sakta hai, din bhi.\n3. Jis crossing ka sachcha version `VOID` hai, wo kahin nahi ginti.\n\n**2 reports**\n\n- **Mail wali:** din D ki report un crossings ko ginti hai jinka `crossed_at` D par hai, us data se jo D ke agle din `06:00:00` tak tum tak pahuncha tha (theek usi waqt aayi row andar hai). Ye saari reports ja chuki hain.\n- **Abhi wali:** wahi report, table ki har row se.\n\nHar us plaza aur din ke liye jahan ab ginti ya toll ka total alag hai, `plaza_cd`, `day`, `sent_n`, `sent_ps` (mail ke waqt ki crossings aur toll), `now_n` aur `now_ps` (wahi, abhi) **return karo**.\n\nJis plaza ki us din tab ya abhi koi crossing nahi, wahan 0. `day`, phir `plaza_cd` se sort karo.",
+      "hints": [
+        "Pehle aaj ki report likho: har crossing ka sabse bada `rev`, sirf `LIVE`, plaza aur din ke hisaab se. Mail wali report wahi query hai, bas kam rows par.",
+        "Din D ke liye pehle wo sab hatao jo agle din `06:00:00` ke baad aaya, uske baad hi sabse bada `rev` chuno. Ulta order beete hue kal ko galat dikhata hai.",
+        "Dono reports ki lines ko `UNION ALL` se ek ke neeche ek rakho, doosri ke columns me 0 likho, aur ek baar group karo. Isse sirf ek report me aane wala plaza bhi bacha rehta hai."
+      ],
+      "approaches": [
+        {
+          "name": "Rebuild both reports",
+          "summary": "Versions ko ek baar har din ki cut ke saath aur ek baar saari rows ke saath rank karo, 2 reports ko stack karo aur ek GROUP BY me compare karo."
+        },
+        {
+          "name": "Ask each version if it counted",
+          "summary": "Har LIVE version se NOT EXISTS ke zariye poochho: mail ke waqt koi naya version pata tha kya, aur abhi pata hai kya."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

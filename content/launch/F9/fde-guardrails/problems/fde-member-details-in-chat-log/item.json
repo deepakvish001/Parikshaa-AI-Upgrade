@@ -1,0 +1,367 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-member-details-in-chat-log",
+  "version": 1,
+  "title": "Mask Emails, Phones and PANs before Logging",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1080,
+  "tags": {
+    "topics": [
+      "security",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "pii-masking",
+      "regex-boundaries"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, messages and tests; the common practice of masking personal data before a text is stored in a log.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f9",
+      "module": "Guardrails",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of messages. Each of the next `t` lines is one case as JSON: `text`, the message. In a text, `\\u0020` is a space and `\\n` a new line.",
+  "output_format": "For every message one line of JSON: `text`, what you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of text ≤ 400`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty text comes back empty.",
+    "no_answer": "A text without such details comes back unchanged."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-phones-before-emails.py"
+      },
+      "expect": "WA",
+      "why": "Hides phones first, so an email that begins with a phone number is broken and its domain stays in the log."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-into-claim-numbers.py"
+      },
+      "expect": "WA",
+      "why": "Does not look at the neighbours, so ten digits inside a long claim number are hidden and the claim cannot be found any more."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-capital-pan.py"
+      },
+      "expect": "WA",
+      "why": "Expects the PAN in capitals, but people type it in small letters on a phone."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n{\"text\": \"Call me on +91 98765 43210, policy POL-88.\"}\n{\"text\": \"Bill sent from r.k@post.in. PAN is ABCDE1234F\"}\n{\"text\": \"Is my father covered?\"}\n",
+          "expected": "{\"text\": \"Call me on [phone ..210], policy POL-88.\"}\n{\"text\": \"Bill sent from [email]. PAN is [PAN]\"}\n{\"text\": \"Is my father covered?\"}\n",
+          "explanation": "In the first message the `+91` goes too, and three digits stay. In the second the full stop ends the sentence; it does not belong to the email."
+        },
+        {
+          "input": "4\n{\"text\": \"claim 98765432101234, call 8765432109\"}\n{\"text\": \"9876543210@post.in or 9876543210@okpay\"}\n{\"text\": \"pan abcde1234f, card ABCDE1234FX\"}\n{\"text\": \"98765.43210\"}\n",
+          "expected": "{\"text\": \"claim 98765432101234, call [phone ..109]\"}\n{\"text\": \"[email] or [phone ..210]@okpay\"}\n{\"text\": \"pan [PAN], card ABCDE1234FX\"}\n{\"text\": \"98765.43210\"}\n",
+          "explanation": "The claim number has 14 digits, so nothing in it is a phone. `9876543210@okpay` is no email, but the phone in it is still a phone. A letter right after the PAN form means that it is something else. A dot is not one of the two signs that may stand after the fifth digit."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"text\": \"\"}\n",
+          "note": "an empty message"
+        },
+        {
+          "input": "1\n{\"text\": \"6000000000\"}\n",
+          "note": "only a phone"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n{\"text\": \"987654321\"}\n{\"text\": \"9876543210\"}\n{\"text\": \"98765432100\"}\n{\"text\": \"5876543210\"}\n",
+          "note": "nine, ten and eleven digits, and a first digit that is too small"
+        },
+        {
+          "input": "4\n{\"text\": \"xABCDE1234F\"}\n{\"text\": \"ABCDE1234F1\"}\n{\"text\": \"(ABCDE1234F)\"}\n{\"text\": \"ABCD1234F\"}\n",
+          "note": "a PAN with a neighbour on each side"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"text\": \"919876543210\"}\n{\"text\": \"+919876543210\"}\n",
+          "note": "91 without the plus sign makes twelve digits"
+        },
+        {
+          "input": "3\n{\"text\": \"call 98765 \\u002043210\"}\n{\"text\": \"09876543210\"}\n{\"text\": \"0 9876543210\"}\n",
+          "note": "a zero in front is a digit before the phone, and two spaces are one too many"
+        },
+        {
+          "input": "2\n{\"text\": \"98765-43210/87654 32109\"}\n{\"text\": \"9876543210abc\"}\n",
+          "note": "two phones in one line and one with a letter after it"
+        },
+        {
+          "input": "2\n{\"text\": \"abcde1234f@post.in\"}\n{\"text\": \"mail abcde1234f @post.in\"}\n",
+          "note": "an email whose name looks like a PAN"
+        },
+        {
+          "input": "2\n{\"text\": \"Zo\\u00ebABCDE1234F\"}\n{\"text\": \"Ren\\u00e9e: ren\\u00e9e@post.co.in, \\u20b95,00,000\"}\n",
+          "note": "names with other letters around the details"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          4,
+          "phones"
+        ],
+        [
+          4,
+          80,
+          4,
+          "mails"
+        ],
+        [
+          5,
+          80,
+          4,
+          "pans"
+        ],
+        [
+          6,
+          100,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          20,
+          "phones"
+        ],
+        [
+          22,
+          200,
+          20,
+          "mails"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write three separate patterns and try each one alone on the samples before you join them.",
+    "For the phone, the hard part is what stands around it. A pattern can look at the neighbour letter without taking it in.",
+    "In Python's `re`, `(?<![0-9])` says \"no digit before here\" and `(?![0-9])` says \"no digit after here\". Replace emails first, then phones, then PANs."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) per message",
+      "space": "O(n)",
+      "summary": "Walk over the text letter by letter, and at every place try by hand whether an email, a phone or a PAN begins there."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per message",
+      "space": "O(n)",
+      "summary": "Three patterns with a look at the neighbours, replaced in the order email, phone, PAN."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why must a pattern for a phone number look at the letters around it?",
+    "back": "Because ten digits also stand inside claim, card and bill numbers. The rule is about the whole number: no digit directly before, none directly after."
+  },
+  "related": [
+    "fde-number-never-leaves-us",
+    "py-school-notice-hide-phones",
+    "fde-id-card-number-in-chat"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Log se Pehle Emails, Phones aur PANs Chhupao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, messages ki ginti. Agli `t` lines mein har ek case JSON mein hai: `text`, yaani message. Text mein `\\u0020` ek space hai aur `\\n` nayi line.",
+      "output_format": "Har message ke liye JSON ki ek line: `text`, jo tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of text ≤ 400`",
+      "statement_rules": {
+        "output_when_empty": "Khaali text khaali hi lautta hai.",
+        "no_answer": "Jis text mein aisi koi detail nahi, wo bina badle lautta hai."
+      },
+      "hints": [
+        "Teen alag patterns likho aur jodne se pehle har ek ko akele samples par chalao.",
+        "Phone mein mushkil baat ye hai ki uske aas paas kya hai. Pattern padosi letter ko dekh sakta hai, use andar liye bina.",
+        "Python ke `re` mein `(?<![0-9])` ka matlab hai \"yahan se pehle digit nahi\" aur `(?![0-9])` ka matlab \"yahan ke baad digit nahi\". Pehle emails badlo, phir phones, phir PAN."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Text par ek ek letter chalo, aur har jagah haath se dekho ki yahan se email, phone ya PAN shuru hota hai ya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Teen patterns jo padosi letters ko dekhte hain, aur is kram se badle jaate hain: email, phone, PAN."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle message mein `+91` bhi jaata hai, aur teen digits rehte hain. Doosre mein full stop vaakya ka ant hai; wo email ka hissa nahi hai."
+            },
+            {
+              "explanation": "Claim number mein 14 digits hain, isliye uske andar kuch bhi phone nahi hai. `9876543210@okpay` email nahi hai, par uske andar ka phone phir bhi phone hai. PAN form ke theek baad letter ho to wo kuch aur hai. Dot un do nishaanon mein nahi hai jo paanchve digit ke baad aa sakte hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Phone number ke pattern ko aas paas ke letters kyun dekhne chahiye?",
+        "back": "Kyunki das digits claim, card aur bill numbers ke andar bhi hote hain. Rule poore number ka hai: theek pehle koi digit nahi, theek baad koi digit nahi."
+      }
+    }
+  }
+}

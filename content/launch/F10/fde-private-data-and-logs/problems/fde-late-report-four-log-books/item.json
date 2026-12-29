@@ -1,0 +1,367 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-late-report-four-log-books",
+  "version": 1,
+  "title": "Pass One Request ID Through Every System",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "logs",
+      "apis"
+    ],
+    "patterns": [
+      "correlation-id",
+      "input-checking"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a pathology lab, with our own systems, names and tests; passing one request ID through every system is common practice.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f10",
+      "module": "Private data and logs",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `request`; `fresh`, the IDs that `new_id` gives in order; and `answers`, the status of each system that does not give `200`.",
+  "output_format": "For every case one line of JSON: `reply`, what you returned; `calls`, each system called with the ID it got; `log`, your lines; `made`, how many IDs you asked for.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(needs) ≤ 12`; a system may appear twice\n- Header values are texts of 0 to 80 characters. No two header names differ only in capital letters.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With an empty `needs` there are only the `in` and `out` lines, and the status is `200`.",
+    "no_answer": "An ID that breaks a rule is never repaired or cut, only replaced."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pattern-with-a-dollar.py"
+      },
+      "expect": "WA",
+      "why": "`re.match` with `$` accepts a line break at the end of the ID, which is exactly how a false line gets into a log."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-knows-one-spelling.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the header under one spelling only, so an ID sent as `x-request-id` is lost and the trail breaks at the first step."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-id-for-each-call.py"
+      },
+      "expect": "WA",
+      "why": "Gives every system a fresh ID, so the four log books are as separate as before."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"request\": {\"path\": \"/book/118\", \"headers\": {\"X-Request-Id\": \"gate-7f3a90\"}, \"needs\": [\"patients\"]}, \"fresh\": [\"new-00001\"], \"answers\": {}}\n{\"request\": {\"path\": \"/book/119\", \"headers\": {\"X-Request-Id\": \"abc\"}, \"needs\": [\"machines\", \"sms\"]}, \"fresh\": [\"new-00002\"], \"answers\": {\"machines\": 503}}\n",
+          "expected": "{\"calls\": [[\"patients\", \"gate-7f3a90\"]], \"log\": [{\"event\": \"in\", \"id\": \"gate-7f3a90\", \"path\": \"/book/118\"}, {\"event\": \"call\", \"id\": \"gate-7f3a90\", \"status\": 200, \"to\": \"patients\"}, {\"event\": \"out\", \"id\": \"gate-7f3a90\", \"status\": 200}], \"made\": 0, \"reply\": {\"headers\": {\"X-Request-Id\": \"gate-7f3a90\"}, \"status\": 200}}\n{\"calls\": [[\"machines\", \"new-00002\"]], \"log\": [{\"event\": \"in\", \"id\": \"new-00002\", \"path\": \"/book/119\"}, {\"event\": \"call\", \"id\": \"new-00002\", \"status\": 503, \"to\": \"machines\"}, {\"event\": \"out\", \"id\": \"new-00002\", \"status\": 502}], \"made\": 1, \"reply\": {\"headers\": {\"X-Request-Id\": \"new-00002\"}, \"status\": 502}}\n",
+          "explanation": "Case 1: the caller's ID is good and is used everywhere. Case 2: `abc` is too short, so a new ID is made; `machines` fails, so `sms` is not called, and the reply still has the ID."
+        },
+        {
+          "input": "2\n{\"request\": {\"path\": \"/book/120\", \"headers\": {}, \"needs\": []}, \"fresh\": [\"new-00003\"], \"answers\": {}}\n{\"request\": {\"path\": \"/book/121\", \"headers\": {\"x-request-id\": \"gate-7f3a91\"}, \"needs\": [\"patients\", \"machines\"]}, \"fresh\": [\"new-00004\"], \"answers\": {}}\n",
+          "expected": "{\"calls\": [], \"log\": [{\"event\": \"in\", \"id\": \"new-00003\", \"path\": \"/book/120\"}, {\"event\": \"out\", \"id\": \"new-00003\", \"status\": 200}], \"made\": 1, \"reply\": {\"headers\": {\"X-Request-Id\": \"new-00003\"}, \"status\": 200}}\n{\"calls\": [[\"patients\", \"gate-7f3a91\"], [\"machines\", \"gate-7f3a91\"]], \"log\": [{\"event\": \"in\", \"id\": \"gate-7f3a91\", \"path\": \"/book/121\"}, {\"event\": \"call\", \"id\": \"gate-7f3a91\", \"status\": 200, \"to\": \"patients\"}, {\"event\": \"call\", \"id\": \"gate-7f3a91\", \"status\": 200, \"to\": \"machines\"}, {\"event\": \"out\", \"id\": \"gate-7f3a91\", \"status\": 200}], \"made\": 0, \"reply\": {\"headers\": {\"X-Request-Id\": \"gate-7f3a91\"}, \"status\": 200}}\n",
+          "explanation": "Case 1: no ID came and no system is needed. The request still gets an ID and its two lines. Case 2: the header's name is in small letters, and it is the same header."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"request\": {\"path\": \"/a\", \"headers\": {\"X-Request-Id\": \"12345678\"}, \"needs\": [\"sms\"]}, \"fresh\": [\"new-1\"], \"answers\": {}}\n",
+          "note": "one system, a good ID"
+        },
+        {
+          "input": "1\n{\"request\": {\"path\": \"/a\", \"headers\": {}, \"needs\": [\"sms\"]}, \"fresh\": [\"new-1\"], \"answers\": {\"sms\": 0}}\n",
+          "note": "one system that fails, no ID"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n{\"request\": {\"path\": \"/a\", \"headers\": {\"X-Request-Id\": \"1234567\"}, \"needs\": []}, \"fresh\": [\"new-1\"], \"answers\": {}}\n{\"request\": {\"path\": \"/a\", \"headers\": {\"X-Request-Id\": \"--------\"}, \"needs\": []}, \"fresh\": [\"new-1\"], \"answers\": {}}\n{\"request\": {\"path\": \"/a\", \"headers\": {\"X-Request-Id\": \"abcdefghijklmnopqrstuvwxyz0123456789\"}, \"needs\": []}, \"fresh\": [\"new-1\"], \"answers\": {}}\n{\"request\": {\"path\": \"/a\", \"headers\": {\"X-Request-Id\": \"abcdefghijklmnopqrstuvwxyz0123456789A\"}, \"needs\": []}, \"fresh\": [\"new-1\"], \"answers\": {}}\n",
+          "note": "7, 8, 36 and 37 characters"
+        },
+        {
+          "input": "1\n{\"request\": {\"path\": \"/a\", \"headers\": {}, \"needs\": [\"patients\", \"sms\"]}, \"fresh\": [\"new-1\"], \"answers\": {\"sms\": 500}}\n",
+          "note": "the last system fails"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"request\": {\"path\": \"/a\", \"headers\": {\"X-Request-Id\": \"good-looking-1\\n\"}, \"needs\": [\"sms\"]}, \"fresh\": [\"new-1\"], \"answers\": {}}\n",
+          "note": "a line break at the end of the ID"
+        },
+        {
+          "input": "1\n{\"request\": {\"path\": \"/a\", \"headers\": {\"X-Request-Id\": \"abc12345\\npaid-in-full\"}, \"needs\": [\"sms\"]}, \"fresh\": [\"new-1\"], \"answers\": {}}\n",
+          "note": "a line break in the middle, with a false line behind it"
+        },
+        {
+          "input": "2\n{\"request\": {\"path\": \"/a\", \"headers\": {\"X-Request-Id\": \"abcdéfgh1\"}, \"needs\": [\"sms\"]}, \"fresh\": [\"new-1\"], \"answers\": {}}\n{\"request\": {\"path\": \"/a\", \"headers\": {\"X-Request-Id\": \"१२३४५६७८\"}, \"needs\": [\"sms\"]}, \"fresh\": [\"new-1\"], \"answers\": {}}\n",
+          "note": "letters and digits of other scripts"
+        },
+        {
+          "input": "2\n{\"request\": {\"path\": \"/a\", \"headers\": {}, \"needs\": [\"sms\", \"sms\", \"sms\"]}, \"fresh\": [\"new-1\", \"new-2\"], \"answers\": {}}\n{\"request\": {\"path\": \"/a\", \"headers\": {}, \"needs\": [\"billing\", \"sms\"]}, \"fresh\": [\"new-1\"], \"answers\": {\"billing\": 201}}\n",
+          "note": "201 is not 200, and the same system is needed twice"
+        },
+        {
+          "input": "2\n{\"request\": {\"path\": \"/a\", \"headers\": {\"X-Request-Id\": \" 12345678 \"}, \"needs\": []}, \"fresh\": [\"new-1\"], \"answers\": {}}\n{\"request\": {\"path\": \"/a\", \"headers\": {\"Request-Id\": \"12345678\"}, \"needs\": []}, \"fresh\": [\"new-1\"], \"answers\": {}}\n",
+          "note": "an ID with blanks around it, and a header that only looks like the right one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          4,
+          "odd"
+        ],
+        [
+          3,
+          40,
+          4,
+          "spelling"
+        ],
+        [
+          4,
+          40,
+          6,
+          "fails"
+        ],
+        [
+          5,
+          60,
+          6,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          8,
+          "odd"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          12,
+          "spelling"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          5,
+          "odd"
+        ],
+        [
+          22,
+          200,
+          5,
+          "spelling"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Settle the ID completely before anything is logged. After that line, the rest of the function never thinks about it again.",
+    "Look through all headers and compare `name.lower()`. Then test the length and every character of the value.",
+    "`str.isalnum` also accepts letters of other scripts, and a pattern that ends in `$` accepts a line break at the end. `re.fullmatch` does not."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(h + s) per case",
+      "space": "O(h + s)",
+      "summary": "Work out from the case what must happen, without calling anything: the ID, the calls up to the first failure, and then the lines one by one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(h + s) per case",
+      "space": "O(1)",
+      "summary": "Choose the ID once, then use the same variable in every call, every log line and the reply."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Where must a request's ID appear so that a late order can be followed?",
+    "back": "In every log line, in every call to another system, and in the reply, also when it failed. It is chosen once, and an ID from outside is checked before it is written anywhere."
+  },
+  "related": [
+    "fde-request-log-for-the-support-desk",
+    "fde-log-bill-above-the-rent",
+    "fde-councillors-report-in-the-paper"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek Request ID ko Har System Tak Pahunchao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `request`; `fresh`, yaani `new_id` jo IDs kram se deta hai; aur `answers`, un systems ka status jo `200` nahi dete.",
+      "output_format": "Har case ke liye JSON ki ek line: `reply`, jo tumne return kiya; `calls`, har call kiya hua system aur use mili ID; `log`, tumhari lines; `made`, kitni IDs tumne maangi.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(needs) ≤ 12`; ek system do baar aa sakta hai\n- Header ki values 0 se 80 characters ke text hain. Do header naam sirf capital letters mein alag nahi hote.",
+      "statement_rules": {
+        "output_when_empty": "`needs` khaali ho to sirf `in` aur `out` lines hoti hain, aur status `200` hai.",
+        "no_answer": "Jo ID niyam todti hai use kabhi theek ya chhota nahi karte, sirf badal dete hain."
+      },
+      "hints": [
+        "Kuch bhi log karne se pehle ID poori tarah tay kar lo. Us line ke baad baaki function uske baare mein phir nahi sochta.",
+        "Saare headers dekho aur `name.lower()` milao. Phir value ki lambai aur har character jaancho.",
+        "`str.isalnum` doosri lipi ke letters bhi maan leta hai, aur `$` par khatam hone wala pattern ant mein line break bhi maan leta hai. `re.fullmatch` aisa nahi karta."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bina kuch call kiye case se nikalo ki kya hona chahiye: ID, pehli failure tak ki calls, aur phir ek ek karke lines."
+        },
+        {
+          "name": "optimal",
+          "summary": "ID ek baar chuno, phir wahi variable har call, har log line aur reply mein lagao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: caller ki ID theek hai aur har jagah wahi lagti hai. Case 2: `abc` bahut chhoti hai, isliye nayi ID banti hai; `machines` fail hota hai to `sms` call nahi hota, aur reply mein ID phir bhi hai."
+            },
+            {
+              "explanation": "Case 1: koi ID nahi aayi aur koi system nahi chahiye. Request ko phir bhi ID aur uski do lines milti hain. Case 2: header ka naam chhote letters mein hai, par header wahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Late order ka peecha kar sakein, iske liye request ki ID kahan kahan honi chahiye?",
+        "back": "Har log line mein, doosre system ki har call mein, aur reply mein, fail hone par bhi. Wo ek baar chuni jaati hai, aur bahar se aayi ID kahin likhne se pehle jaanchi jaati hai."
+      }
+    }
+  }
+}

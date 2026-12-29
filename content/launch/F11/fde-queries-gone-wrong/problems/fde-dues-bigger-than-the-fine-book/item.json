@@ -1,0 +1,238 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-dues-bigger-than-the-fine-book",
+  "version": 1,
+  "title": "Fix: Branch Fine Totals Are Too High",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "joins",
+      "aggregation",
+      "reconciliation"
+    ],
+    "patterns": [
+      "aggregate-before-join"
+    ],
+    "extra": [
+      "fan-out",
+      "money",
+      "left-join",
+      "repair-a-query"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code",
+    "originality": "Written for Parikshaa: our own library network story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "Queries gone wrong",
+      "position": 8
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Repair the query that shows, for each library branch, the fines charged, paid, waived and still due.\n\nMr. Bhonsle, the treasurer, added up a branch's fine book by hand. The computer says the branch charged **far more** than the book. For one small branch both agree.\n\n**Table** `FN_CHG`, one row for each fine\n\n| Column | Type | Meaning |\n|---|---|---|\n| `FN_NO` | INTEGER, primary key | Number of the fine |\n| `BR_CD` | TEXT, not null | Branch that charged it |\n| `CHG_PS` | INTEGER, not null | Amount in paise, 0 or more |\n\n**Table** `FN_PAY`, payments. A reader may pay a fine in parts, also in equal parts\n\n| Column | Type | Meaning |\n|---|---|---|\n| `PAY_NO` | INTEGER, primary key | |\n| `FN_NO` | INTEGER, not null | The fine |\n| `PAY_PS` | INTEGER, not null | Amount in paise, more than 0 |\n| `ST_CD` | TEXT, not null | `OK`, or `BNC` if the money never came (it does not count) |\n\n**Table** `FN_WVR`, waivers: a librarian lowers a fine. This can happen several times to one fine\n\n| Column | Type | Meaning |\n|---|---|---|\n| `WVR_NO` | INTEGER, primary key | |\n| `FN_NO` | INTEGER, not null | The fine |\n| `WVR_PS` | INTEGER, not null | Amount in paise, more than 0 |\n\n- `FN_PAY` and `FN_WVR` also hold rows of old fines that are not in `FN_CHG`. Leave them out.\n- What is **due** on 1 fine is its amount minus its `OK` payments minus its waivers, never less than 0. Paying too much on one fine does not lower any other debt.\n\n**Return**, for each branch in `FN_CHG`, **`br_cd`, `charged`, `paid`** (only `OK`), **`waived` and `due`**: the sums over its fines, in paise. `paid` and `waived` are 0 if there is nothing, and are shown in full even if a fine was overpaid. **Sort by `due`, greatest first, then by `br_cd`.**",
+  "schema_sql": "CREATE TABLE FN_CHG (\n  FN_NO INTEGER PRIMARY KEY,\n  BR_CD TEXT NOT NULL,\n  CHG_PS INTEGER NOT NULL\n);\nCREATE TABLE FN_PAY (\n  PAY_NO INTEGER PRIMARY KEY,\n  FN_NO INTEGER NOT NULL,\n  PAY_PS INTEGER NOT NULL,\n  ST_CD TEXT NOT NULL\n);\nCREATE TABLE FN_WVR (\n  WVR_NO INTEGER PRIMARY KEY,\n  FN_NO INTEGER NOT NULL,\n  WVR_PS INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO FN_CHG VALUES (1, 'CIVIL', 5000), (2, 'CIVIL', 3000), (3, 'RIVER', 4000);\nINSERT INTO FN_PAY VALUES (71, 1, 2000, 'OK'), (72, 1, 1500, 'OK'), (73, 2, 1000, 'OK'), (74, 2, 2000, 'BNC'), (75, 3, 2500, 'OK');\nINSERT INTO FN_WVR VALUES (31, 1, 600), (32, 3, 700);",
+      "explanation": "Fine 1 was 5000: 3500 paid in 2 parts and 600 waived, so 900 is due. Fine 2 has 1 good payment of 1000, and 2000 is due. CIVIL: charged 8000, due 2900. The old query says that CIVIL charged 13000. RIVER is right in both.",
+      "expected": "CIVIL\t8000\t4500\t600\t2900\nRIVER\t4000\t2500\t700\t800\n"
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "two-of-each",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO FN_CHG VALUES (1, 'HILL', 10000), (2, 'PARK', 9000);\nINSERT INTO FN_PAY VALUES (1, 1, 1000, 'OK'), (2, 1, 2000, 'OK'), (3, 2, 4000, 'OK');\nINSERT INTO FN_WVR VALUES (1, 1, 300), (2, 1, 400), (3, 1, 500), (4, 2, 100), (5, 2, 200);"
+    },
+    {
+      "id": "same-amount-twice",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO FN_CHG VALUES (1, 'HILL', 2000), (2, 'PARK', 2000), (3, 'PARK', 2000);\nINSERT INTO FN_PAY VALUES (1, 1, 500, 'OK'), (2, 1, 500, 'OK'), (3, 2, 500, 'OK'), (4, 3, 500, 'OK');\nINSERT INTO FN_WVR VALUES (1, 2, 100), (2, 2, 100);"
+    },
+    {
+      "id": "paid-too-much",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO FN_CHG VALUES (1, 'HILL', 2000), (2, 'HILL', 3000), (3, 'PARK', 1000);\nINSERT INTO FN_PAY VALUES (1, 1, 2000, 'OK'), (2, 1, 2000, 'OK'), (3, 3, 1000, 'OK');\nINSERT INTO FN_WVR VALUES (1, 3, 500);"
+    },
+    {
+      "id": "nothing-paid-yet",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO FN_CHG VALUES (1, 'HILL', 2000), (2, 'HILL', 3000), (3, 'PARK', 1000), (4, 'PARK', 700);\nINSERT INTO FN_PAY VALUES (1, 4, 200, 'OK');"
+    },
+    {
+      "id": "only-waived",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO FN_CHG VALUES (1, 'HILL', 2000), (2, 'HILL', 3000);\nINSERT INTO FN_WVR VALUES (1, 1, 1000), (2, 1, 1000), (3, 2, 50);"
+    },
+    {
+      "id": "payment-came-back",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO FN_CHG VALUES (1, 'HILL', 2000), (2, 'PARK', 2000);\nINSERT INTO FN_PAY VALUES (1, 1, 2000, 'BNC'), (2, 1, 2000, 'BNC'), (3, 2, 2000, 'BNC'), (4, 2, 2000, 'OK');\nINSERT INTO FN_WVR VALUES (1, 1, 100);"
+    },
+    {
+      "id": "fines-of-the-old-register",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO FN_CHG VALUES (10, 'HILL', 2000);\nINSERT INTO FN_PAY VALUES (1, 4, 2000, 'OK'), (2, 10, 500, 'OK'), (3, 5, 100, 'OK');\nINSERT INTO FN_WVR VALUES (1, 4, 100), (2, 77, 900);"
+    },
+    {
+      "id": "equal-dues",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO FN_CHG VALUES (1, 'RIVER', 2000), (2, 'HILL', 2500), (3, 'PARK', 9000), (4, 'FORT', 300);\nINSERT INTO FN_PAY VALUES (1, 2, 500, 'OK'), (2, 3, 9000, 'OK'), (3, 4, 300, 'OK');"
+    },
+    {
+      "id": "fine-of-zero",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO FN_CHG VALUES (1, 'HILL', 0), (2, 'HILL', 100);\nINSERT INTO FN_PAY VALUES (1, 1, 50, 'OK'), (2, 2, 40, 'OK'), (3, 2, 60, 'OK');\nINSERT INTO FN_WVR VALUES (1, 2, 5), (2, 1, 1);"
+    },
+    {
+      "id": "no-entry-is-empty",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO FN_CHG VALUES (1, 'HILL', 1200);"
+    },
+    {
+      "id": "one-term",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "9 700"
+      }
+    },
+    {
+      "id": "three-years",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "31 5000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-one-list-of-entries.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-distinct-amounts.sql"
+      },
+      "why": "Hides the repeated rows with DISTINCT. A reader who really paid 500 twice has paid only 500 now."
+    },
+    {
+      "src": {
+        "$file": "wrong-only-payments-grouped.sql"
+      },
+      "why": "Groups the payments and forgets the waivers. A fine that was lowered 2 times is still charged and paid twice."
+    },
+    {
+      "src": {
+        "$file": "wrong-due-of-the-whole-branch.sql"
+      },
+      "why": "Subtracts the totals of the branch. What one reader paid too much makes the debt of another reader smaller."
+    },
+    {
+      "src": {
+        "$file": "wrong-fines-nobody-paid.sql"
+      },
+      "why": "Joins the grouped payments with an inner join. A fine without any payment, the biggest debt of all, is left out."
+    }
+  ],
+  "starter": "-- The fine statement of each branch.\nSELECT c.br_cd,\n       SUM(c.chg_ps) AS charged,\n       COALESCE(SUM(p.pay_ps), 0) AS paid,\n       COALESCE(SUM(w.wvr_ps), 0) AS waived,\n       SUM(c.chg_ps) - COALESCE(SUM(p.pay_ps), 0) - COALESCE(SUM(w.wvr_ps), 0) AS due\nFROM FN_CHG c\nLEFT JOIN FN_PAY p ON p.fn_no = c.fn_no AND p.st_cd = 'OK'\nLEFT JOIN FN_WVR w ON w.fn_no = c.fn_no\nGROUP BY c.br_cd\nORDER BY due DESC, c.br_cd;",
+  "hints": [
+    "Take `GROUP BY` and the sums away, and look at the joined rows of fine 1 in the sample. How often does its 5000 stand there?",
+    "A fine with 2 payments and 3 waivers becomes 6 rows after the 2 joins. `DISTINCT` cannot repair that: 2 equal payments are 2 payments. Which table must be made smaller, and when?",
+    "Bring payments and waivers down to 1 row for each `fn_no`, each by itself. Join both to `FN_CHG`, work out `MAX(chg_ps - paid - waived, 0)` on that 1 row for each fine, and add up the branch last."
+  ],
+  "approaches": [
+    {
+      "name": "Shrink each side, then join",
+      "summary": "Sum payments and waivers per fine first; then every join gives 1 row for 1 fine."
+    },
+    {
+      "name": "Stack the entries",
+      "summary": "Put charges, payments and waivers under each other with `UNION ALL` and group by fine; no join, so nothing can repeat."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 270
+  },
+  "revision_card": {
+    "front": "One parent row, two child tables joined to it, then SUM. What goes wrong?",
+    "back": "The children multiply each other and the parent: 2 payments and 3 waivers make 6 rows. Bring each child to 1 row per parent before joining."
+  },
+  "related": [
+    "fde-dairy-disputes-the-litres",
+    "fde-gas-paid-bills-without-money",
+    "fde-clerks-charge-too-much"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Branch ke Fines ka Total Zyada Aata Hai",
+      "stem": "Us query ko theek karo jo har library branch ke lagaye, bhare, maaf kiye aur baaki fines dikhati hai.\n\nTreasurer Mr. Bhonsle ne ek branch ki fine book haath se jodi. Computer kehta hai ki branch ne book se **kahin zyada** fine lagaya. Ek chhoti branch ke liye dono milte hain.\n\n**Table** `FN_CHG`, har fine ki ek row\n\n| Column | Type | Matlab |\n|---|---|---|\n| `FN_NO` | INTEGER, primary key | Fine ka number |\n| `BR_CD` | TEXT, not null | Fine lagane wali branch |\n| `CHG_PS` | INTEGER, not null | Amount paise mein, 0 ya zyada |\n\n**Table** `FN_PAY`, payments. Reader fine ko hisson mein bhar sakta hai, barabar hisson mein bhi\n\n| Column | Type | Matlab |\n|---|---|---|\n| `PAY_NO` | INTEGER, primary key | |\n| `FN_NO` | INTEGER, not null | Kaunsa fine |\n| `PAY_PS` | INTEGER, not null | Amount paise mein, 0 se zyada |\n| `ST_CD` | TEXT, not null | `OK`, ya `BNC` agar paisa kabhi aaya hi nahi (woh nahi gina jaata) |\n\n**Table** `FN_WVR`, waivers: librarian fine kam kar deta hai. Ek fine ke saath aisa kai baar ho sakta hai\n\n| Column | Type | Matlab |\n|---|---|---|\n| `WVR_NO` | INTEGER, primary key | |\n| `FN_NO` | INTEGER, not null | Kaunsa fine |\n| `WVR_PS` | INTEGER, not null | Amount paise mein, 0 se zyada |\n\n- `FN_PAY` aur `FN_WVR` mein purane fines ki rows bhi hain jo `FN_CHG` mein nahi hain. Unhe chhod do.\n- 1 fine par **due** hai uska amount, minus uske `OK` payments, minus uske waivers, kabhi 0 se kam nahi. Ek fine par zyada bharne se koi aur udhaar kam nahi hota.\n\n`FN_CHG` ki har branch ke liye **`br_cd`, `charged`, `paid`** (sirf `OK`), **`waived` aur `due` return karo**: uske fines ke jod, paise mein. Kuch na ho to `paid` aur `waived` 0 hain, aur zyada bhare fine par bhi poore dikhte hain. **`due` se sort karo, sabse zyada pehle, phir `br_cd` se.**",
+      "hints": [
+        "`GROUP BY` aur sums hata do, aur sample ke fine 1 ki joined rows dekho. Uska 5000 wahan kitni baar hai?",
+        "2 payments aur 3 waivers wala fine 2 joins ke baad 6 rows ban jaata hai. `DISTINCT` ise theek nahi kar sakta: 2 barabar payments 2 hi payments hain. Kaunsi table ko chhota karna hai, aur kab?",
+        "Payments aur waivers ko alag-alag har `fn_no` ki 1 row tak lao. Dono ko `FN_CHG` se jodo, har fine ki us 1 row par `MAX(chg_ps - paid - waived, 0)` nikalo, aur branch ko sabse aakhir mein jodo."
+      ],
+      "approaches": [
+        {
+          "name": "Shrink each side, then join",
+          "summary": "Pehle payments aur waivers ko har fine ke liye jodo; phir har join 1 fine ki 1 row deta hai."
+        },
+        {
+          "name": "Stack the entries",
+          "summary": "Charges, payments aur waivers ko `UNION ALL` se ek ke neeche ek rakho aur fine se group karo; join nahi, to kuch dohraya nahi ja sakta."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek parent row, usse judi do child tables, phir SUM. Kya bigadta hai?",
+        "back": "Children ek doosre ko aur parent ko multiply karte hain: 2 payments aur 3 waivers se 6 rows. Join se pehle har child ko parent par 1 row tak lao."
+      },
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

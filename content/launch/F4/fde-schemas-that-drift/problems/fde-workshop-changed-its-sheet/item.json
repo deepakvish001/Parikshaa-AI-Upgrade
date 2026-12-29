@@ -1,0 +1,367 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-workshop-changed-its-sheet",
+  "version": 1,
+  "title": "Compare Sheet Columns to Find Schema Drift",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "schemas",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "schema-diff",
+      "name-normalising"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, columns and tests; the common practice of comparing today's columns with the last known ones before a load.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Columns that move",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON with `before` and `now`, two lists of columns. Tidy names are never empty, and no name stands twice in `before`.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of columns in a sheet ≤ 40`\n- `type is one of whole, decimal, text, date, yesno, empty`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A sheet with no columns has nothing in it, so every column of the other sheet is new or lost.",
+    "ties": "Every list follows the order of a sheet, as said above."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-names-as-typed.py"
+      },
+      "expect": "WA",
+      "why": "Compares the headings exactly as typed, so a second space makes the same column both lost and new."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-is-a-type.py"
+      },
+      "expect": "WA",
+      "why": "Reports a column that was only left blank today as a changed type, and the workshop gets a call for nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-one-counts.py"
+      },
+      "expect": "WA",
+      "why": "Lets the second column of the same name replace the first, so the type of the wrong column is compared."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"before\": [{\"name\": \"Design No\", \"type\": \"text\"}, {\"name\": \"Net Wt\", \"type\": \"decimal\"}, {\"name\": \"Size\", \"type\": \"whole\"}], \"now\": [{\"name\": \"design no\", \"type\": \"text\"}, {\"name\": \"Size\", \"type\": \"text\"}, {\"name\": \"Finish\", \"type\": \"text\"}]}\n",
+          "expected": "{\"changed\": [[\"size\", \"whole\", \"text\"]], \"lost\": [\"net wt\"], \"new\": [\"finish\"], \"twice\": []}\n",
+          "explanation": "`finish` came and `net wt` went. `size` holds text now, and `design no` is the same column in small letters."
+        },
+        {
+          "input": "2\n{\"before\": [{\"name\": \"Metal\", \"type\": \"text\"}, {\"name\": \"Purity\", \"type\": \"whole\"}], \"now\": [{\"name\": \"purity\", \"type\": \"empty\"}, {\"name\": \"Metal\", \"type\": \"text\"}, {\"name\": \"METAL\", \"type\": \"whole\"}]}\n{\"before\": [{\"name\": \"Tray\", \"type\": \"whole\"}, {\"name\": \"Karigar\", \"type\": \"text\"}], \"now\": [{\"name\": \"Karigar \", \"type\": \"text\"}, {\"name\": \"tray\", \"type\": \"whole\"}]}\n",
+          "expected": "{\"changed\": [], \"lost\": [], \"new\": [], \"twice\": [\"metal\"]}\n{\"changed\": [], \"lost\": [], \"new\": [], \"twice\": []}\n",
+          "explanation": "Case 1: `purity` moved and is blank today, so nothing is said about it. `metal` stands twice; its first column is still text. Case 2: the two columns changed places and nothing else."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"before\": [], \"now\": []}\n",
+          "note": "two empty sheets"
+        },
+        {
+          "input": "1\n{\"before\": [{\"name\": \"size\", \"type\": \"whole\"}], \"now\": [{\"name\": \"size\", \"type\": \"whole\"}]}\n",
+          "note": "one column, the same"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"before\": [], \"now\": [{\"name\": \"Size\", \"type\": \"whole\"}, {\"name\": \"Colour\", \"type\": \"text\"}]}\n",
+          "note": "everything is new"
+        },
+        {
+          "input": "1\n{\"before\": [{\"name\": \"Size\", \"type\": \"whole\"}, {\"name\": \"Colour\", \"type\": \"text\"}], \"now\": []}\n",
+          "note": "everything is lost"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"before\": [{\"name\": \"Net Wt\", \"type\": \"decimal\"}], \"now\": [{\"name\": \"  net   WT \", \"type\": \"decimal\"}]}\n",
+          "note": "spaces inside a name"
+        },
+        {
+          "input": "1\n{\"before\": [{\"name\": \"Hallmark No\", \"type\": \"empty\"}], \"now\": [{\"name\": \"Hallmark No\", \"type\": \"text\"}]}\n",
+          "note": "from empty to a type is not a change"
+        },
+        {
+          "input": "1\n{\"before\": [{\"name\": \"Size\", \"type\": \"whole\"}], \"now\": [{\"name\": \"Stone\", \"type\": \"text\"}, {\"name\": \"Size\", \"type\": \"whole\"}, {\"name\": \"stone\", \"type\": \"whole\"}, {\"name\": \"STONE\", \"type\": \"date\"}]}\n",
+          "note": "a new column that stands three times"
+        },
+        {
+          "input": "1\n{\"before\": [{\"name\": \"Weight\", \"type\": \"decimal\"}], \"now\": [{\"name\": \"Weight\", \"type\": \"whole\"}, {\"name\": \"weight\", \"type\": \"decimal\"}]}\n",
+          "note": "the first of two columns decides the type"
+        },
+        {
+          "input": "1\n{\"before\": [], \"now\": [{\"name\": \"A\", \"type\": \"text\"}, {\"name\": \"B\", \"type\": \"text\"}, {\"name\": \"b\", \"type\": \"text\"}, {\"name\": \"a\", \"type\": \"text\"}]}\n",
+          "note": "twice follows the first appearance, not the second"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "blank"
+        ],
+        [
+          4,
+          40,
+          6,
+          "twice"
+        ],
+        [
+          5,
+          40,
+          6,
+          "lost"
+        ],
+        [
+          6,
+          40,
+          5,
+          "neat"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          36,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          36,
+          "twice"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "blank"
+        ],
+        [
+          22,
+          200,
+          12,
+          "twice"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Forget the positions. What would you look a column up by?",
+    "Make one dict for each sheet, from the tidy name to the type. For today's sheet, keep the first type when a name comes again.",
+    "`\" \".join(name.split()).lower()` tidies a name. After that each of the four lists is one short loop."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(b · w) per case",
+      "space": "O(b + w)",
+      "summary": "Take each column of one sheet and look through the whole other sheet for its name, as a person with two printed pages would."
+    },
+    {
+      "name": "optimal",
+      "time": "O(b + w) per case",
+      "space": "O(b + w)",
+      "summary": "Two dicts from tidy name to type; then one walk over each sheet fills the four lists."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you compare today's columns with yesterday's?",
+    "back": "By tidy name, never by position. Then ask four things: which are new, which are lost, which changed their type, and which stand twice."
+  },
+  "related": [
+    "fde-odd-values-for-the-owner",
+    "fde-which-sheets-may-load",
+    "py-two-ward-rounds-compared"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sheet ke Columns Milao aur Schema Drift Pakdo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `before` aur `now`, columns ki do lists. Saaf kiya naam kabhi khaali nahi hota, aur `before` mein koi naam do baar nahi aata.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhara return kiya hua dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of columns in a sheet ≤ 40`\n- `type is one of whole, decimal, text, date, yesno, empty`",
+      "statement_rules": {
+        "output_when_empty": "Jis sheet mein koi column nahi, uske saamne doosri sheet ka har column new ya lost hai.",
+        "ties": "Har list kisi sheet ke kram mein hoti hai, jaisa upar likha hai."
+      },
+      "hints": [
+        "Position ko bhool jao. Column ko kis cheez se dhoondhoge?",
+        "Har sheet ke liye ek dict banao, saaf naam se type tak. Aaj ki sheet mein naam dobara aaye to pehla type rakho.",
+        "`\" \".join(name.split()).lower()` naam saaf kar deta hai. Uske baad chaaron lists ek ek chhota loop hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek sheet ka har column lo aur doosri poori sheet mein uska naam dhoondho, jaise koi do chhape hue pannon ke saath karega."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saaf naam se type tak ke do dicts; phir har sheet par ek chakkar chaaron lists bhar deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`finish` aaya aur `net wt` gaya. `size` mein ab text hai, aur `design no` wahi column hai, bas chhote letters mein."
+            },
+            {
+              "explanation": "Case 1: `purity` ki jagah badli aur aaj khaali hai, isliye uske baare mein kuch nahi kehna. `metal` do baar hai; uska pehla column ab bhi text hai. Case 2: dono columns ne sirf jagah badli."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Aaj ke columns ko kal ke columns se kaise milaate hain?",
+        "back": "Saaf kiye hue naam se, position se kabhi nahi. Phir chaar sawaal: kaunse naye hain, kaunse gaye, kiska type badla, aur kaun do baar hai."
+      }
+    }
+  }
+}

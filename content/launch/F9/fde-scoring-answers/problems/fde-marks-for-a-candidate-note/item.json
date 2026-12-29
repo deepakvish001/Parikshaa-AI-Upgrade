@@ -1,0 +1,404 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-marks-for-a-candidate-note",
+  "version": 1,
+  "title": "Weighted Rubric Score with Must Lines and Faults",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1620,
+  "tags": {
+    "topics": [
+      "evals"
+    ],
+    "patterns": [
+      "weighted-rubric",
+      "exact-arithmetic"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of a weighted rubric with lines that must pass and points taken off for faults.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f9",
+      "module": "Scoring the answers",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `rubric`, and `notes`, a list of dicts with `marks` and `faults`.",
+  "output_format": "For every case one line of JSON: the list of the dicts you returned, one for each note.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of lines ≤ 10, 1 ≤ weight ≤ 20, 1 ≤ out_of ≤ 10`\n- The rubric has `0` to `6` faults, each takes off `1` to `100` points; every fault of a note is in the rubric\n- `0 ≤ cap ≤ 100, 1 ≤ number of notes ≤ 40`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "weight",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "out_of",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "cap",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A note whose lines are all \"na\" has the score None and an empty unmarked.",
+    "no_answer": "A line without a mark makes the whole score None.",
+    "floating": "Exact values inside; round once at the end, a half goes up."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-na-is-zero.py"
+      },
+      "expect": "WA",
+      "why": "Counts a line that does not fit as zero marks but keeps its weight, so a fresher loses points for having no notice period."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cap-before-the-faults.py"
+      },
+      "expect": "WA",
+      "why": "Applies the cap first and takes the faults off afterwards, so a failed note loses the points for a fault twice over."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rounds-every-line.py"
+      },
+      "expect": "WA",
+      "why": "Rounds the percent of every line before adding, so three lines with a third each no longer make the same total."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-time-it-was-noted.py"
+      },
+      "expect": "WA",
+      "why": "Takes the points off as often as the fault is in the list, so a note that names her age twice is punished twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-is-no-mark.py"
+      },
+      "expect": "WA",
+      "why": "Tests the mark for its truth, so a line that got 0 looks as if nobody had marked it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"rubric\": {\"lines\": [{\"id\": \"facts\", \"weight\": 3, \"out_of\": 2, \"must\": true}, {\"id\": \"short\", \"weight\": 1, \"out_of\": 4, \"must\": false}], \"faults\": {\"age\": 10}, \"cap\": 40}, \"notes\": [{\"marks\": {\"facts\": 2, \"short\": 1}, \"faults\": []}, {\"marks\": {\"facts\": 2, \"short\": 1}, \"faults\": [\"age\"]}, {\"marks\": {\"facts\": 1}, \"faults\": []}]}\n",
+          "expected": "[{\"score\": 81, \"unmarked\": []}, {\"score\": 71, \"unmarked\": []}, {\"score\": null, \"unmarked\": [\"short\"]}]\n",
+          "explanation": "Facts earn all 3 and short earns a quarter of 1, together 3.25 of 4, which is 81.25. The second note names the age and loses 10. In the third nobody marked \"short\", so there is no score."
+        },
+        {
+          "input": "1\n{\"rubric\": {\"lines\": [{\"id\": \"facts\", \"weight\": 1, \"out_of\": 1, \"must\": true}, {\"id\": \"notice\", \"weight\": 2, \"out_of\": 1, \"must\": false}, {\"id\": \"tone\", \"weight\": 3, \"out_of\": 3, \"must\": false}], \"faults\": {\"age\": 15, \"married\": 15}, \"cap\": 50}, \"notes\": [{\"marks\": {\"facts\": 0, \"notice\": 1, \"tone\": 3}, \"faults\": [\"age\", \"age\"]}, {\"marks\": {\"facts\": 1, \"notice\": \"na\", \"tone\": 2}, \"faults\": []}, {\"marks\": {\"facts\": \"na\", \"notice\": \"na\", \"tone\": \"na\"}, \"faults\": [\"married\"]}]}\n",
+          "expected": "[{\"score\": 50, \"unmarked\": []}, {\"score\": 75, \"unmarked\": []}, {\"score\": null, \"unmarked\": []}]\n",
+          "explanation": "Note 1 earns 5 of 6, 83.3, loses 15 once and has 68.3, but a must line failed, so 50. Note 2 leaves out the notice period and earns 3 of 4. In note 3 no question fits."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rubric\": {\"lines\": [{\"id\": \"facts\", \"weight\": 1, \"out_of\": 1, \"must\": false}], \"faults\": {}, \"cap\": 0}, \"notes\": [{\"marks\": {\"facts\": 1}, \"faults\": []}]}\n",
+          "note": "one line, full marks"
+        },
+        {
+          "input": "1\n{\"rubric\": {\"lines\": [{\"id\": \"facts\", \"weight\": 1, \"out_of\": 1, \"must\": true}], \"faults\": {}, \"cap\": 0}, \"notes\": [{\"marks\": {}, \"faults\": []}, {\"marks\": {\"facts\": null}, \"faults\": []}]}\n",
+          "note": "one line that nobody marked, and a null"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rubric\": {\"lines\": [{\"id\": \"a\", \"weight\": 1, \"out_of\": 8, \"must\": false}], \"faults\": {\"x\": 12, \"y\": 13}, \"cap\": 0}, \"notes\": [{\"marks\": {\"a\": 1}, \"faults\": []}, {\"marks\": {\"a\": 1}, \"faults\": [\"x\"]}, {\"marks\": {\"a\": 1}, \"faults\": [\"y\"]}]}\n",
+          "note": "exactly a half goes up: 1 of 8 is 12.5"
+        },
+        {
+          "input": "1\n{\"rubric\": {\"lines\": [{\"id\": \"a\", \"weight\": 1, \"out_of\": 2, \"must\": false}], \"faults\": {\"x\": 50, \"y\": 51}, \"cap\": 100}, \"notes\": [{\"marks\": {\"a\": 1}, \"faults\": [\"x\"]}, {\"marks\": {\"a\": 1}, \"faults\": [\"y\"]}, {\"marks\": {\"a\": 2}, \"faults\": [\"x\", \"y\"]}]}\n",
+          "note": "the faults take off more than there is"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rubric\": {\"lines\": [{\"id\": \"a\", \"weight\": 2, \"out_of\": 1, \"must\": true}, {\"id\": \"b\", \"weight\": 1, \"out_of\": 1, \"must\": false}], \"faults\": {}, \"cap\": 10}, \"notes\": [{\"marks\": {\"a\": \"na\", \"b\": 1}, \"faults\": []}, {\"marks\": {\"a\": 0, \"b\": 1}, \"faults\": []}]}\n",
+          "note": "a must line that does not fit is not failed"
+        },
+        {
+          "input": "1\n{\"rubric\": {\"lines\": [{\"id\": \"a\", \"weight\": 1, \"out_of\": 8, \"must\": false}, {\"id\": \"b\", \"weight\": 1, \"out_of\": 8, \"must\": false}, {\"id\": \"c\", \"weight\": 20, \"out_of\": 3, \"must\": false}], \"faults\": {}, \"cap\": 0}, \"notes\": [{\"marks\": {\"a\": 1, \"b\": 3, \"c\": \"na\"}, \"faults\": []}, {\"marks\": {\"a\": 5, \"b\": 7, \"c\": \"na\"}, \"faults\": []}, {\"marks\": {\"a\": 2, \"b\": 0, \"c\": 2}, \"faults\": []}]}\n",
+          "note": "eighths and thirds: rounding each line changes the total"
+        },
+        {
+          "input": "1\n{\"rubric\": {\"lines\": [{\"id\": \"a\", \"weight\": 1, \"out_of\": 1, \"must\": true}, {\"id\": \"b\", \"weight\": 1, \"out_of\": 1, \"must\": false}], \"faults\": {\"age\": 30}, \"cap\": 40}, \"notes\": [{\"marks\": {\"a\": 0, \"b\": 1}, \"faults\": [\"age\"]}, {\"marks\": {\"a\": 0, \"b\": 1}, \"faults\": []}]}\n",
+          "note": "the cap is above what remains after the faults"
+        },
+        {
+          "input": "1\n{\"rubric\": {\"lines\": [{\"id\": \"z\", \"weight\": 1, \"out_of\": 1, \"must\": false}, {\"id\": \"a\", \"weight\": 1, \"out_of\": 1, \"must\": true}, {\"id\": \"m\", \"weight\": 1, \"out_of\": 1, \"must\": false}], \"faults\": {}, \"cap\": 40}, \"notes\": [{\"marks\": {\"m\": null, \"a\": 0}, \"faults\": []}]}\n",
+          "note": "a mark is missing although a must line failed; the order of the ids is the rubric's"
+        },
+        {
+          "input": "1\n{\"rubric\": {\"lines\": [{\"id\": \"a\", \"weight\": 1, \"out_of\": 10, \"must\": true}, {\"id\": \"b\", \"weight\": 9, \"out_of\": 1, \"must\": false}], \"faults\": {}, \"cap\": 40}, \"notes\": [{\"marks\": {\"a\": 1, \"b\": 1}, \"faults\": []}, {\"marks\": {\"a\": 0, \"b\": 1}, \"faults\": []}]}\n",
+          "note": "a low mark on a must line that is not zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          4,
+          "must"
+        ],
+        [
+          3,
+          40,
+          4,
+          "third"
+        ],
+        [
+          4,
+          40,
+          5,
+          "must"
+        ],
+        [
+          5,
+          60,
+          4,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          4,
+          "third"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          90,
+          40,
+          "full"
+        ],
+        [
+          12,
+          90,
+          40,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "must"
+        ],
+        [
+          22,
+          200,
+          12,
+          "third"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Three things look alike and are not: no mark, the mark `\"na\"` and the mark `0`. What does each do to the score?",
+    "Look for lines without a mark first and stop there. Then keep only the lines that are not `\"na\"`, and add up the weights of those.",
+    "`Fraction(weight * mark, out_of)` stays exact. Follow the order: take off faults, then the cap, then zero, then round."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(lines)",
+      "space": "O(lines)",
+      "summary": "Bring all marks to one common scale of 2520 parts, which every highest mark from 1 to 10 divides, and stay with whole numbers."
+    },
+    {
+      "name": "optimal",
+      "time": "O(lines)",
+      "space": "O(lines)",
+      "summary": "Stop at lines without a mark, drop the \"na\" lines, add exact fractions, and apply faults, cap, zero and rounding in that order."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In a rubric, what is the difference between no mark, \"na\" and 0?",
+    "back": "No mark: the note cannot be scored yet. \"na\": the line leaves the score with its weight. 0: the line counts fully and was failed, and a must line then limits the score."
+  },
+  "related": [
+    "fde-quote-behind-the-answer",
+    "fde-judge-beside-three-recruiters",
+    "ml-judge-card-weighted-total"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Must Lines aur Faults wala Weighted Rubric Score",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `rubric`, aur `notes`, yaani `marks` aur `faults` wale dicts ki list.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhare return kiye hue dicts ki list, har note ke liye ek.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of lines ≤ 10, 1 ≤ weight ≤ 20, 1 ≤ out_of ≤ 10`\n- Rubric mein `0` se `6` faults hain, har ek `1` se `100` points kaatta hai; note ka har fault rubric mein hai\n- `0 ≤ cap ≤ 100, 1 ≤ number of notes ≤ 40`",
+      "statement_rules": {
+        "output_when_empty": "Jis note ki saari lines \"na\" hain uska score None aur unmarked khaali hai.",
+        "no_answer": "Bina mark wali ek line poore score ko None kar deti hai.",
+        "floating": "Andar exact values; ant mein ek baar round, aadha upar."
+      },
+      "hints": [
+        "Teen cheezein ek jaisi dikhti hain par hain nahi: mark hai hi nahi, mark `\"na\"`, aur mark `0`. Har ek score ke saath kya karta hai?",
+        "Pehle bina mark wali lines dhoondho aur wahin ruk jao. Phir sirf wo lines rakho jo `\"na\"` nahi hain, aur unhi ke weights jodo.",
+        "`Fraction(weight * mark, out_of)` exact rehta hai. Kram yahi rakho: faults kaato, phir cap, phir zero, phir round."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare marks ko 2520 hisson ke ek hi scale par lao, jise 1 se 10 tak ka har sabse bada mark divide karta hai, aur poore numbers mein raho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Bina mark wali lines par ruk jao, \"na\" wali lines hatao, exact fractions jodo, aur faults, cap, zero aur rounding isi kram mein lagao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Facts poore 3 kamaata hai aur short 1 ka chauthai, milakar 4 mein se 3.25, yaani 81.25. Doosre note mein umar likhi hai, isliye 10 kat-te hain. Teesre mein \"short\" ka mark kisi ne nahi diya, isliye score nahi hai."
+            },
+            {
+              "explanation": "Note 1 ko 6 mein se 5 milte hain, 83.3, 15 ek baar kat-te hain, 68.3 bachta hai, par must line fail hai, isliye 50. Note 2 notice period ko chhod deta hai aur 4 mein se 3 kamaata hai. Note 3 mein koi sawaal lagta hi nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Rubric mein mark na hona, \"na\" aur 0, teeno mein kya fark hai?",
+        "back": "Mark nahi: note abhi score nahi ho sakta. \"na\": line apne weight ke saath score se bahar jaati hai. 0: line poori ginti hai aur fail hui, aur must line ho to score par limit lagti hai."
+      }
+    }
+  }
+}

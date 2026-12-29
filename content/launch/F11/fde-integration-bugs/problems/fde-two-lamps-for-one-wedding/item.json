@@ -1,0 +1,608 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-two-lamps-for-one-wedding",
+  "version": 1,
+  "title": "Fix: One Order Reaches the Warehouse Twice",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "apis",
+      "debugging",
+      "retries"
+    ],
+    "patterns": [
+      "idempotency-key",
+      "key-made-before-the-retry"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own report, app, files, checks and editorial; the common practice of an idempotency key for a call that is tried again is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "The integration is broken",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Send Mr. Kurian's cart once and look at the warehouse's list and at our log. How many calls did we make, and how did each of them end?",
+    "The warehouse has a way to see that two calls are one order. What do we give it for that, and at which moment do we make it?",
+    "The key must be older than the first try, and also the same when the shop's page sends the cart again. So it comes from what the order is, not from chance. Then ask yourself what tells two gifts of one cart apart, even two equal ones."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "warehouse-client.js",
+        "content": {
+          "$file": "start/warehouse-client.js"
+        }
+      },
+      {
+        "path": "patiently.js",
+        "content": {
+          "$file": "start/patiently.js"
+        }
+      },
+      {
+        "path": "warehouse.js",
+        "content": {
+          "$file": "start/warehouse.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "line.json",
+        "content": {
+          "$file": "start/line.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    },
+    {
+      "path": "warehouse-client.js",
+      "content": {
+        "$file": "reference/warehouse-client.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "a-key-for-each-call",
+      "why": "Makes the key before the tries, but a new one for each request. When the page sends the cart again, the lamp is ordered again.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/a-key-for-each-call/server.js"
+          }
+        },
+        {
+          "path": "warehouse-client.js",
+          "content": {
+            "$file": "wrong/a-key-for-each-call/warehouse-client.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-key-for-the-cart",
+      "why": "Uses the cart's number for all its gifts. The warehouse takes the second gift for the first one, and never packs it.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/one-key-for-the-cart/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "key-from-the-gift",
+      "why": "Makes the key from the gift and the town. Two equal lamps for the same house become one.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/key-from-the-gift/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "asks-only-once",
+      "why": "Gives up the second try, so nothing is doubled. Now every short break of the line reaches the buyer as an error.",
+      "files": [
+        {
+          "path": "warehouse-client.js",
+          "content": {
+            "$file": "wrong/asks-only-once/warehouse-client.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "mr-kurians-lamp",
+      "hidden": false,
+      "title": {
+        "en": "The answer is lost once: one lamp",
+        "hg": "Jawab ek baar kho jaata hai: ek hi lamp"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/carts/C-88/orders",
+          "json": {
+            "gifts": [
+              {
+                "gift": "Brass lamp",
+                "to": "Kochi"
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "cart": "C-88",
+            "orders": [
+              "W-1"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/warehouse/orders"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "order": "W-1",
+              "gift": "Brass lamp",
+              "to": "Kochi"
+            }
+          ],
+          "say": {
+            "en": "The warehouse is going to pack more than one lamp.",
+            "hg": "Warehouse ek se zyada lamp pack karne wala hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-gifts-busy",
+      "hidden": false,
+      "title": {
+        "en": "Two gifts, and the warehouse is busy twice",
+        "hg": "Do gifts, aur warehouse do baar busy"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/carts/C-90/orders",
+          "json": {
+            "gifts": [
+              {
+                "gift": "Tea set",
+                "to": "Bhopal"
+              },
+              {
+                "gift": "Kite",
+                "to": "Surat"
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.cart",
+          "is": "C-90"
+        },
+        {
+          "expect": "json",
+          "at": "$.orders",
+          "is": [
+            "W-1",
+            "W-2"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/warehouse/orders"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].gift",
+          "is": [
+            "Tea set",
+            "Kite"
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "the-page-sends-again",
+      "hidden": false,
+      "title": {
+        "en": "The page sends the same cart again",
+        "hg": "Page wahi cart phir bhejta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/carts/C-91/orders",
+          "json": {
+            "gifts": [
+              {
+                "gift": "Silk stole",
+                "to": "Agra"
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/carts/C-91/orders",
+          "json": {
+            "gifts": [
+              {
+                "gift": "Silk stole",
+                "to": "Agra"
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "cart": "C-91",
+            "orders": [
+              "W-1"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/carts/C-92/orders",
+          "json": {
+            "gifts": [
+              {
+                "gift": "Silk stole",
+                "to": "Agra"
+              }
+            ]
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.orders",
+          "is": [
+            "W-2"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/warehouse/orders"
+        },
+        {
+          "expect": "json",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "a-pair-of-lamps",
+      "hidden": true,
+      "title": {
+        "en": "Two equal lamps to one house are two",
+        "hg": "Ek hi ghar ke do ek jaise lamp do hi hain"
+      },
+      "files": {
+        "line.json": "{\"Pune\": [\"lost\", \"ok\", \"ok\", \"lost\"]}"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/carts/C-93/orders",
+          "json": {
+            "gifts": [
+              {
+                "gift": "Brass lamp",
+                "to": "Pune"
+              },
+              {
+                "gift": "Brass lamp",
+                "to": "Pune"
+              }
+            ]
+          },
+          "save": {
+            "a": "$.orders[0]",
+            "b": "$.orders[1]"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.orders",
+          "is": [
+            "W-1",
+            "W-2"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/carts/C-93/orders",
+          "json": {
+            "gifts": [
+              {
+                "gift": "Brass lamp",
+                "to": "Pune"
+              },
+              {
+                "gift": "Brass lamp",
+                "to": "Pune"
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.orders",
+          "is": [
+            "{{a}}",
+            "{{b}}"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/warehouse/orders"
+        },
+        {
+          "expect": "json",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "a-bad-evening",
+      "hidden": true,
+      "title": {
+        "en": "Three tries fail, the page comes back later",
+        "hg": "Teen koshishen fail, page baad me phir aata hai"
+      },
+      "files": {
+        "line.json": "{\"Imphal\": [\"lost\", \"busy\", \"lost\"]}"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/carts/C-94/orders",
+          "json": {
+            "gifts": [
+              {
+                "gift": "Mug",
+                "to": "Agra"
+              },
+              {
+                "gift": "Chess board",
+                "to": "Imphal"
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The warehouse does not answer"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/carts/C-94/orders",
+          "json": {
+            "gifts": [
+              {
+                "gift": "Mug",
+                "to": "Agra"
+              },
+              {
+                "gift": "Chess board",
+                "to": "Imphal"
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.cart",
+          "is": "C-94"
+        },
+        {
+          "expect": "json",
+          "at": "$.orders",
+          "is": [
+            "W-1",
+            "W-2"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/warehouse/orders"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].gift",
+          "is": [
+            "Mug",
+            "Chess board"
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "After the page came back, a gift is in the warehouse twice, or not at all.",
+            "hg": "Page ke dobara aane ke baad koi gift warehouse me do baar hai, ya hai hi nahi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "nothing-in-it",
+      "hidden": true,
+      "title": {
+        "en": "An empty cart, then a good one",
+        "hg": "Khaali cart, phir ek sahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/carts/C-95/orders",
+          "json": {
+            "gifts": []
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/warehouse/orders"
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/carts/C-96/orders",
+          "json": {
+            "gifts": [
+              {
+                "gift": "Kite",
+                "to": "Surat"
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/warehouse/orders"
+        },
+        {
+          "expect": "json",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-press-again-and-more-go",
+    "fde-gifts-packed-but-no-label",
+    "fde-voucher-refused-at-food-court"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Ek Order Warehouse tak Do Baar Pahunchta Hai",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Mr. Kurian ka cart ek baar bhejo aur warehouse ki list aur hamara log dekho. Humne kitni calls ki, aur har ek kaise khatam hui?",
+        "Warehouse ke paas ye pehchaanne ka tareeka hai ki do calls ek hi order hain. Uske liye hum use kya dete hain, aur wo kis pal banta hai?",
+        "Key pehli koshish se purani honi chahiye, aur jab shop ka page cart phir bheje tab bhi wahi. Yaani wo is baat se aaye ki order kya hai, kismat se nahi. Phir socho ki ek cart ke do gifts ko alag kya karta hai, chahe dono ek jaise hon."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

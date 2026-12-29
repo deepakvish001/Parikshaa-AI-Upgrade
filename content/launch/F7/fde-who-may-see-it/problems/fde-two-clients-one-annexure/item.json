@@ -1,0 +1,390 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-two-clients-one-annexure",
+  "version": 1,
+  "title": "Batch Client Questions Without Mixing Their Files",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "llm",
+      "security"
+    ],
+    "patterns": [
+      "tenant-in-every-key",
+      "batching",
+      "same-answer-for-missing-and-forbidden"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own law firm, client questions and tests; the common practice of putting the customer into every key and of never batching two customers together.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Who may see it, and is it fresh",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `limit`, `files` and `questions`.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ limit ≤ 100000`\n- `0 ≤ number of files ≤ 80, 1 ≤ words ≤ 100000`\n- `1 ≤ number of questions ≤ 80, each needs 1 to 6 files`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "words"
+    },
+    {
+      "name": "words",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When every question is refused, `packs` is an empty list.",
+    "no_answer": "\"not found\" is checked before \"too long\"."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-file-by-name-only.py"
+      },
+      "expect": "WA",
+      "why": "Finds files by their name alone, so the hotel's annexure answers the sugar mill's question."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-file-paid-twice.py"
+      },
+      "expect": "WA",
+      "why": "Adds the lengths of all questions, so a file that three of them need is counted three times and packs break too early."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tells-that-it-exists.py"
+      },
+      "expect": "WA",
+      "why": "Gives another reason when the file is somebody else's, and so tells one client what another has sent."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-packs-only-neighbours.py"
+      },
+      "expect": "WA",
+      "why": "Keeps one open pack for the whole night and begins anew whenever the client changes, so the model is paid far too often."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"limit\": 1200, \"files\": [{\"client\": \"sugar mill\", \"name\": \"lease.pdf\", \"words\": 300}, {\"client\": \"hotel\", \"name\": \"bank.pdf\", \"words\": 500}, {\"client\": null, \"name\": \"court-rules.pdf\", \"words\": 200}], \"questions\": [{\"client\": \"sugar mill\", \"id\": 1, \"files\": [\"lease.pdf\", \"court-rules.pdf\"]}, {\"client\": \"hotel\", \"id\": 1, \"files\": [\"bank.pdf\"]}, {\"client\": \"hotel\", \"id\": 2, \"files\": [\"court-rules.pdf\", \"will.pdf\"]}]}\n",
+          "expected": "{\"packs\": [{\"client\": \"sugar mill\", \"files\": [\"court-rules.pdf\", \"lease.pdf\"], \"questions\": [1], \"words\": 500}, {\"client\": \"hotel\", \"files\": [\"bank.pdf\"], \"questions\": [1], \"words\": 500}], \"refused\": [{\"client\": \"hotel\", \"id\": 2, \"why\": \"not found\"}]}\n",
+          "explanation": "Everything would fit into 1200 words, but a pack never holds two clients. Nobody has a file `will.pdf`."
+        },
+        {
+          "input": "1\n{\"limit\": 600, \"files\": [{\"client\": \"sugar mill\", \"name\": \"annexure-1.pdf\", \"words\": 250}, {\"client\": \"hotel\", \"name\": \"annexure-1.pdf\", \"words\": 700}, {\"client\": \"sugar mill\", \"name\": \"deed.pdf\", \"words\": 300}, {\"client\": null, \"name\": \"deed.pdf\", \"words\": 90}], \"questions\": [{\"client\": \"sugar mill\", \"id\": 1, \"files\": [\"annexure-1.pdf\"]}, {\"client\": \"hotel\", \"id\": 1, \"files\": [\"deed.pdf\"]}, {\"client\": \"sugar mill\", \"id\": 2, \"files\": [\"annexure-1.pdf\", \"deed.pdf\"]}, {\"client\": \"hotel\", \"id\": 2, \"files\": [\"annexure-1.pdf\"]}, {\"client\": \"school trust\", \"id\": 1, \"files\": [\"annexure-1.pdf\"]}]}\n",
+          "expected": "{\"packs\": [{\"client\": \"sugar mill\", \"files\": [\"annexure-1.pdf\", \"deed.pdf\"], \"questions\": [1, 2], \"words\": 550}, {\"client\": \"hotel\", \"files\": [\"deed.pdf\"], \"questions\": [1], \"words\": 90}], \"refused\": [{\"client\": \"hotel\", \"id\": 2, \"why\": \"too long\"}, {\"client\": \"school trust\", \"id\": 1, \"why\": \"not found\"}]}\n",
+          "explanation": "The mill's two questions share its annexure, so the pack has 250 + 300 words. Its `deed.pdf` is its own, the hotel's is the firm's form. The trust has no annexure and is told no more than that."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"limit\": 5, \"files\": [{\"client\": \"hotel\", \"name\": \"a.pdf\", \"words\": 5}], \"questions\": [{\"client\": \"hotel\", \"id\": 1, \"files\": [\"a.pdf\"]}]}\n",
+          "note": "one question, one file"
+        },
+        {
+          "input": "1\n{\"limit\": 5, \"files\": [], \"questions\": [{\"client\": \"hotel\", \"id\": 1, \"files\": [\"a.pdf\"]}]}\n",
+          "note": "no files at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"limit\": 10, \"files\": [{\"client\": \"hotel\", \"name\": \"a.pdf\", \"words\": 4}, {\"client\": \"hotel\", \"name\": \"b.pdf\", \"words\": 6}], \"questions\": [{\"client\": \"hotel\", \"id\": 1, \"files\": [\"a.pdf\"]}, {\"client\": \"hotel\", \"id\": 2, \"files\": [\"b.pdf\"]}]}\n",
+          "note": "a pack that is filled exactly to the limit"
+        },
+        {
+          "input": "1\n{\"limit\": 9, \"files\": [{\"client\": \"hotel\", \"name\": \"a.pdf\", \"words\": 4}, {\"client\": \"hotel\", \"name\": \"b.pdf\", \"words\": 6}], \"questions\": [{\"client\": \"hotel\", \"id\": 1, \"files\": [\"a.pdf\"]}, {\"client\": \"hotel\", \"id\": 2, \"files\": [\"b.pdf\"]}, {\"client\": \"hotel\", \"id\": 3, \"files\": [\"b.pdf\", \"a.pdf\"]}]}\n",
+          "note": "one word over, for the pack and for a question"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"limit\": 10, \"files\": [{\"client\": \"hotel\", \"name\": \"a.pdf\", \"words\": 2}, {\"client\": \"hotel\", \"name\": \"b.pdf\", \"words\": 9}, {\"client\": \"hotel\", \"name\": \"c.pdf\", \"words\": 3}], \"questions\": [{\"client\": \"hotel\", \"id\": 1, \"files\": [\"a.pdf\"]}, {\"client\": \"hotel\", \"id\": 2, \"files\": [\"b.pdf\"]}, {\"client\": \"hotel\", \"id\": 3, \"files\": [\"c.pdf\"]}]}\n",
+          "note": "the newest pack only: the first one still had room"
+        },
+        {
+          "input": "1\n{\"limit\": 10, \"files\": [{\"client\": null, \"name\": \"rules.pdf\", \"words\": 7}], \"questions\": [{\"client\": \"hotel\", \"id\": 1, \"files\": [\"rules.pdf\"]}, {\"client\": \"sugar mill\", \"id\": 1, \"files\": [\"rules.pdf\"]}, {\"client\": \"hotel\", \"id\": 2, \"files\": [\"rules.pdf\"]}, {\"client\": \"sugar mill\", \"id\": 2, \"files\": [\"rules.pdf\"]}]}\n",
+          "note": "clients take turns, and their packs go on"
+        },
+        {
+          "input": "1\n{\"limit\": 10, \"files\": [{\"client\": \"Hotel\", \"name\": \"a.pdf\", \"words\": 1}, {\"client\": \"hotel\", \"name\": \"b.pdf\", \"words\": 1}], \"questions\": [{\"client\": \"hotel\", \"id\": 1, \"files\": [\"a.pdf\"]}, {\"client\": \"Hotel\", \"id\": 1, \"files\": [\"a.pdf\"]}]}\n",
+          "note": "names of clients that differ in one capital are two clients"
+        },
+        {
+          "input": "1\n{\"limit\": 10, \"files\": [{\"client\": \"hotel\", \"name\": \"a.pdf\", \"words\": 6}], \"questions\": [{\"client\": \"hotel\", \"id\": 1, \"files\": [\"a.pdf\", \"a.pdf\"]}]}\n",
+          "note": "the same file named twice in one question"
+        },
+        {
+          "input": "1\n{\"limit\": 10, \"files\": [{\"client\": \"hotel\", \"name\": \"a.pdf\", \"words\": 60}, {\"client\": \"sugar mill\", \"name\": \"b.pdf\", \"words\": 1}], \"questions\": [{\"client\": \"hotel\", \"id\": 1, \"files\": [\"a.pdf\", \"b.pdf\"]}, {\"client\": \"hotel\", \"id\": 2, \"files\": [\"a.pdf\"]}]}\n",
+          "note": "too long by itself and a name that is missing: not found comes first"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "exact"
+        ],
+        [
+          4,
+          40,
+          8,
+          "exact"
+        ],
+        [
+          5,
+          40,
+          8,
+          "one"
+        ],
+        [
+          6,
+          60,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          100,
+          80,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          80,
+          "one"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "exact"
+        ],
+        [
+          22,
+          200,
+          14,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What makes a file unique here? Not its name. Write the key down before the first line of code.",
+    "Look up `(client, name)` first and `(None, name)` second. No other owner is ever asked, so nothing can leak by accident.",
+    "Keep, for each client, the newest pack, and in it a dict from file name to words. The new length is the length of the joined dict."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c · q · f) per case",
+      "space": "O(q)",
+      "summary": "Do the whole night once for each client alone, with only that client's files on the table, and put the packs back into their order at the end."
+    },
+    {
+      "name": "optimal",
+      "time": "O(files + all names in the questions) per case",
+      "space": "O(files + questions)",
+      "summary": "Key every file by owner and name, ask only the client's own shelf and the firm's, and keep one newest pack for each client."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Several customers' questions go through one nightly job. Where must the customer's name stand?",
+    "back": "In the key of every file, in every question's number, and as the border of every batch. A file that belongs to someone else gives the same answer as one that does not exist."
+  },
+  "related": [
+    "fde-withdrawn-affidavit-still-quoted",
+    "fde-number-that-told-of-a-merger",
+    "py-same-berth-same-key"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Clients ke Sawaal Batch Karo, Files Mile Bina",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `limit`, `files` aur `questions`.",
+      "output_format": "Har case ke liye JSON ki ek line: jo dict tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ limit ≤ 100000`\n- `0 ≤ number of files ≤ 80, 1 ≤ words ≤ 100000`\n- `1 ≤ number of questions ≤ 80, each needs 1 to 6 files`",
+      "statement_rules": {
+        "output_when_empty": "Har sawaal mana ho jaaye to `packs` khaali list hai.",
+        "no_answer": "\"not found\" pehle dekha jaata hai, \"too long\" baad mein."
+      },
+      "hints": [
+        "Yahan file ko alag kya banata hai? Uska naam nahi. Code ki pehli line se pehle key likh lo.",
+        "Pehle `(client, name)` dekho, phir `(None, name)`. Kisi aur maalik se kabhi poochha hi nahi jaata, isliye galti se kuch leak nahi ho sakta.",
+        "Har client ka sabse naya pack rakho, aur usme file name se words tak ka dict. Nayi lambai jude hue dict ki lambai hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poori raat ka kaam har client ke liye alag karo, mez par sirf usi client ki files, aur aakhir mein packs ko wapas unke kram mein rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har file ko maalik aur naam se key do, sirf client ki apni shelf aur firm ki shelf se poocho, aur har client ka ek sabse naya pack rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sab kuch 1200 words mein aa jaata, par ek pack mein do clients kabhi nahi hote. `will.pdf` naam ki file kisi ke paas nahi hai."
+            },
+            {
+              "explanation": "Mill ke dono sawaal uska annexure baantte hain, isliye pack mein 250 + 300 words hain. Uska `deed.pdf` uska apna hai, hotel ke liye firm ka form hai. Trust ke paas annexure nahi hai, aur use bas itna hi bataya jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kai customers ke sawaal ek hi nightly job se jaate hain. Customer ka naam kahan-kahan hona chahiye?",
+        "back": "Har file ki key mein, har sawaal ke number ke saath, aur har batch ki seema par. Jo file kisi aur ki hai, uska jawab wahi hai jo na hone wali file ka."
+      }
+    }
+  }
+}

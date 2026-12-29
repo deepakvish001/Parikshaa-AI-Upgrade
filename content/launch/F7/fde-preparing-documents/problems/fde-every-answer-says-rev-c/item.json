@@ -1,0 +1,387 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-every-answer-says-rev-c",
+  "version": 1,
+  "title": "Remove Repeated Page Headers and Footers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "retrieval"
+    ],
+    "patterns": [
+      "frequency-count",
+      "page-furniture"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, manual, numbers and tests; the common practice of finding page headers and footers by how often they repeat.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Preparing the documents",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one manual as JSON: a list of pages, each a list of lines. No line is empty.",
+  "output_format": "For every case one line of JSON: the pages that you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ pages ≤ 60`\n- `0 ≤ lines ≤ 30` on a page",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "pages",
+      "type": "int",
+      "min": 0,
+      "max": 60
+    },
+    {
+      "name": "lines",
+      "type": "int",
+      "min": 0,
+      "max": 30,
+      "note": "of one page"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A manual without pages gives an empty list. A page without lines counts as a page and stays []."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-equal-lines.py"
+      },
+      "expect": "WA",
+      "why": "Compares the lines as they are, so \"Page 1\", \"Page 2\" and \"Page 3\" are three different lines and stay in the text."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-removed-everywhere.py"
+      },
+      "expect": "WA",
+      "why": "Takes a repeated line out of the middle of the page too, and the warning before a dangerous step is gone."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-more-than-half-of-the-pages.py"
+      },
+      "expect": "WA",
+      "why": "Asks for more than half of the pages, but left and right pages have different tops and neither reaches half."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-lines-not-pages.py"
+      },
+      "expect": "WA",
+      "why": "Counts every line, so a page with two rows of numbers in its edge counts twice and real content is thrown away."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n[[\"Service manual TR-20\", \"Switch off the motor.\", \"Close the valve.\", \"Open the cover.\", \"Rev C\"], [\"Service manual TR-20\", \"Lift out the impeller.\", \"Look at its edges.\", \"Clean the seat.\", \"Rev C\"]]\n",
+          "expected": "[[\"Switch off the motor.\", \"Close the valve.\", \"Open the cover.\"], [\"Lift out the impeller.\", \"Look at its edges.\", \"Clean the seat.\"]]\n",
+          "explanation": "The first line and the last line are in the edge of both pages. The other edge lines, like \"Open the cover.\", are on one page only."
+        },
+        {
+          "input": "1\n[[\"TR series service\", \"Page 9\", \"Let it cool.\", \"WARNING: hot oil.\", \"Open the plug.\", \"Wait an hour.\", \"Close the plug.\"], [\"Seal\", \"Page 10\", \"Pull the ring.\", \"WARNING: hot oil.\", \"Dry the seat.\", \"Oil the ring.\", \"Press it in.\"], [\"TR series service\", \"Page 11\", \"Start the motor.\", \"Listen.\", \"Look for leaks.\", \"Stop the motor.\", \"WARNING: hot oil.\"], [\"Seal\", \"Page 12\"], [\"TR series service\", \"Page 13\", \"WARNING: hot oil.\"]]\n",
+          "expected": "[[\"Let it cool.\", \"WARNING: hot oil.\", \"Open the plug.\", \"Wait an hour.\", \"Close the plug.\"], [\"Pull the ring.\", \"WARNING: hot oil.\", \"Dry the seat.\", \"Oil the ring.\", \"Press it in.\"], [\"Start the motor.\", \"Listen.\", \"Look for leaks.\", \"Stop the motor.\"], [], []]\n",
+          "explanation": "There are 5 pages, so 2 are enough. \"TR series service\" is on 3 pages and \"Seal\" on 2. The warning is in the edge of the last page and of page 11, which makes 2, so it is taken out of these edges. In the middle of the first two pages it stays."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[]\n",
+          "note": "no pages"
+        },
+        {
+          "input": "1\n[[\"Page 1\", \"Page 2\", \"Switch off.\"]]\n",
+          "note": "one page: nothing is repeated on 2 pages"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n[[\"Seal\", \"a\", \"b\", \"c\", \"d\"], [\"Seal\", \"e\", \"f\", \"g\", \"h\"], [\"i\", \"j\", \"k\", \"l\", \"m\"], [\"n\", \"o\", \"p\", \"q\", \"r\"], [\"s\", \"t\", \"u\", \"v\", \"w\"], [\"x\", \"y\", \"z\", \"A\", \"B\"]]\n[[\"Seal\", \"a\", \"b\", \"c\", \"d\"], [\"Seal\", \"e\", \"f\", \"g\", \"h\"], [\"i\", \"j\", \"k\", \"l\", \"m\"], [\"n\", \"o\", \"p\", \"q\", \"r\"], [\"s\", \"t\", \"u\", \"v\", \"w\"], [\"x\", \"y\", \"z\", \"A\", \"B\"], [\"C\", \"D\", \"E\", \"F\", \"G\"]]\n",
+          "note": "exactly a third of the pages, and one page more"
+        },
+        {
+          "input": "1\n[[\"a\", \"b\", \"Rev C\", \"c\", \"d\"], [\"e\", \"f\", \"Rev C\", \"g\", \"h\"], [\"i\", \"j\", \"k\", \"Rev C\", \"l\"], [\"m\", \"Rev C\", \"n\", \"o\", \"p\"]]\n",
+          "note": "the third line from the top and from the bottom is not in the edge"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[[\"M8 | 25 Nm\", \"M10 | 49 Nm\", \"a\", \"b\", \"c\", \"d\"], [\"e\", \"f\", \"g\", \"h\", \"i\"], [\"j\", \"k\", \"l\", \"m\", \"n\"]]\n",
+          "note": "two rows of numbers on one page count as one page"
+        },
+        {
+          "input": "1\n[[\"Page 1\", \"a\", \"b\", \"c\", \"d\"], [\"Page 1000\", \"e\", \"f\", \"g\", \"h\"], [\"Page x\", \"i\", \"j\", \"k\", \"l\"]]\n",
+          "note": "a long number and a short one have the same form"
+        },
+        {
+          "input": "1\n[[\"Rev C\", \"a\", \"b\", \"c\", \"d\"], [\"Rev C\", \"e\", \"f\", \"g\", \"h\"], [], [], [], [], []]\n",
+          "note": "empty pages count as pages"
+        },
+        {
+          "input": "1\n[[\"a\", \"Rev C\", \"b\", \"Rev C\"], [\"c\", \"d\", \"Rev C\", \"e\", \"f\"], [\"g\", \"Rev C\", \"h\"]]\n",
+          "note": "a page of exactly 4 lines is all edge, a page of 5 has a middle"
+        },
+        {
+          "input": "1\n[[\"REV C\", \"पंप 20\", \"a\", \"b\", \"c\", \"d\"], [\"Rev C\", \"पंप 21\", \"e\", \"f\", \"g\", \"h\"], [\"rev c\", \"पंप\", \"i\", \"j\", \"k\", \"l\"]]\n",
+          "note": "the letter case and letters outside English count"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          7,
+          "sides"
+        ],
+        [
+          4,
+          40,
+          7,
+          "middle"
+        ],
+        [
+          5,
+          40,
+          8,
+          "few"
+        ],
+        [
+          6,
+          60,
+          8,
+          "thin"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          12,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          12,
+          60,
+          "sides"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          10,
+          "middle"
+        ],
+        [
+          22,
+          150,
+          10,
+          "few"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What do \"Page 9\" and \"Page 10\" look like when you only care about their form?",
+    "Go over the manual twice: first count, for each form, on how many pages it is in the edge, then remove.",
+    "Collect the forms of one page's edge in a set before you count them. Compare with `3 * count >= len(pages)`, so no fraction is needed."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(p^2) for p pages",
+      "space": "O(p)",
+      "summary": "For each edge line go through all pages again and count those that have a line like it in their edge."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) for n lines",
+      "space": "O(p) for p pages",
+      "summary": "Count each form once per page with a set, then remove the edge lines whose form is on enough pages."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you find the printed top and bottom of a manual's pages without being told what they are?",
+    "back": "Look only at the edge lines, replace numbers by one sign, and count on how many pages each form appears. Remove it from the edges only."
+  },
+  "related": [
+    "fde-which-pump-is-it-about",
+    "fde-seal-number-nobody-finds",
+    "web-old-catalogue-search"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Baar Baar Aane wale Page Headers aur Footers Hatao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek mein ek manual JSON mein hai: pages ki list, har page lines ki list. Koi line khaali nahi hai.",
+      "output_format": "Har case ke liye JSON ki ek line: wo pages jo tumne lautaye.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ pages ≤ 60`\n- `0 ≤ lines ≤ 30`, ek page par",
+      "statement_rules": {
+        "output_when_empty": "Bina pages wale manual ka jawab khaali list hai. Bina lines wala page bhi page gina jaata hai aur [] rehta hai."
+      },
+      "hints": [
+        "\"Page 9\" aur \"Page 10\" kaise dikhte hain, agar tumhe sirf unke roop se matlab ho?",
+        "Manual do baar padho: pehle gino ki har roop kitne pages ke kinaare mein hai, phir hatao.",
+        "Ginne se pehle ek page ke kinaare ke roop ek set mein daalo. `3 * count >= len(pages)` se milao, taaki fraction na chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Kinaare ki har line ke liye saare pages phir se dekho aur gino ki kitno ke kinaare mein us jaisi line hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Set ki madad se har roop ko har page par ek baar gino, phir kinaare ki wo lines hatao jinka roop kaafi pages par hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli line aur aakhri line dono pages ke kinaare mein hain. Kinaare ki baaki lines, jaise \"Open the cover.\", sirf ek page par hain."
+            },
+            {
+              "explanation": "5 pages hain, isliye 2 kaafi hain. \"TR series service\" 3 pages par hai aur \"Seal\" 2 par. Warning aakhri page aur page 11 ke kinaare mein hai, yaani 2, isliye in kinaaron se hat jaati hai. Pehle do pages ke beech mein wo rehti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Manual ke pages ka chhapa hua upar aur neeche kaise dhoondhte ho, jab koi bataye nahi ki wo kya hai?",
+        "back": "Sirf kinaare ki lines dekho, numbers ki jagah ek nishaan rakho, aur gino ki har roop kitne pages par hai. Use sirf kinaaron se hatao."
+      }
+    }
+  }
+}

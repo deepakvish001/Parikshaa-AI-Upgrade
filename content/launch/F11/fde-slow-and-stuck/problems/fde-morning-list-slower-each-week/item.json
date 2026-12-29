@@ -1,0 +1,389 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-morning-list-slower-each-week",
+  "version": 1,
+  "title": "Fix: Order List Slows Down as Orders Grow",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "apis",
+      "performance"
+    ],
+    "patterns": [
+      "n-plus-one",
+      "batch-requests"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, card printer, numbers and tests; the common slip of making one call to another system for each row, and the common cure of asking in batches.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "Slow and stuck",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one morning as JSON: `most`; `orders`, a list of `{\"no\": ..., \"customer\": ...}`; and `customers`, what the desk knows, as `[id, name, phone]`. The given program reads it for you.",
+  "output_format": "For every case one line of JSON: `rows`, the list that `morning_list` returned, or `stopped` with the reason.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ most ≤ 50`\n- `0 ≤ number of orders ≤ 400`\n- `1 ≤ customer id ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "most",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "orders",
+      "type": "int",
+      "min": 0,
+      "max": 400,
+      "note": "how many orders"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without orders the list is empty and no call is made.",
+    "no_answer": "A customer that the desk does not know gives the name \"not found\" and the phone null."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "The program as it was found: one call for each order, even for a customer that was asked for a moment ago."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-slices-of-orders.py"
+      },
+      "expect": "WA",
+      "why": "Asks in batches, but slices the orders and not the customers, so a family with five orders is asked for five times."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-order-of-the-answer.py"
+      },
+      "expect": "WA",
+      "why": "Pairs the ids with the answer by position, although the desk sorts its answer and leaves out what it does not know."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-unknown-customers.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the orders whose customer the desk does not know, so nobody prints those cards."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"most\": 50, \"orders\": [{\"no\": 5001, \"customer\": 310}], \"customers\": [[310, \"Asha Rao\", \"9810012345\"]]}\n{\"most\": 50, \"orders\": [{\"no\": 5002, \"customer\": null}], \"customers\": []}\n",
+          "expected": "{\"rows\": [{\"name\": \"Asha Rao\", \"no\": 5001, \"phone\": \"9810012345\"}]}\n{\"rows\": [{\"name\": \"counter sale\", \"no\": 5002, \"phone\": null}]}\n",
+          "explanation": "Case 1: one customer, one call. Case 2: a sale over the counter has no customer to ask for, so there is no call."
+        },
+        {
+          "input": "1\n{\"most\": 2, \"orders\": [{\"no\": 5001, \"customer\": 740}, {\"no\": 5002, \"customer\": 310}, {\"no\": 5003, \"customer\": 740}, {\"no\": 5004, \"customer\": 55}], \"customers\": [[310, \"Asha Rao\", \"9810012345\"], [740, \"Imran Khan\", \"9720055511\"]]}\n",
+          "expected": "{\"rows\": [{\"name\": \"Imran Khan\", \"no\": 5001, \"phone\": \"9720055511\"}, {\"name\": \"Asha Rao\", \"no\": 5002, \"phone\": \"9810012345\"}, {\"name\": \"Imran Khan\", \"no\": 5003, \"phone\": \"9720055511\"}, {\"name\": \"not found\", \"no\": 5004, \"phone\": null}]}\n",
+          "explanation": "Three different customers with 2 in a call: 2 calls are allowed. The program as it is makes 4 and is stopped. The desk does not know 55, and that order stays in the list."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"most\": 50, \"orders\": [], \"customers\": [[310, \"Asha Rao\", \"9810012345\"]]}\n",
+          "note": "no orders, no call"
+        },
+        {
+          "input": "1\n{\"most\": 1, \"orders\": [{\"no\": 1, \"customer\": 9}], \"customers\": []}\n",
+          "note": "one order of an unknown customer"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"most\": 3, \"orders\": [{\"no\": 1, \"customer\": 9}, {\"no\": 2, \"customer\": 8}, {\"no\": 3, \"customer\": 7}], \"customers\": [[7, \"Om Sahu\", \"7000000001\"], [8, \"Zoya Khan\", \"7000000002\"], [9, \"Joseph Nair\", \"7000000003\"]]}\n",
+          "note": "exactly as many customers as one call takes"
+        },
+        {
+          "input": "1\n{\"most\": 3, \"orders\": [{\"no\": 1, \"customer\": 9}, {\"no\": 2, \"customer\": 8}, {\"no\": 3, \"customer\": 7}, {\"no\": 4, \"customer\": 6}], \"customers\": [[6, \"Tenzin Bora\", \"7000000004\"], [7, \"Om Sahu\", \"7000000001\"], [8, \"Zoya Khan\", \"7000000002\"], [9, \"Joseph Nair\", \"7000000003\"]]}\n",
+          "note": "one customer more needs a second call"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"most\": 2, \"orders\": [{\"no\": 1, \"customer\": 9}, {\"no\": 2, \"customer\": 9}, {\"no\": 3, \"customer\": 9}, {\"no\": 4, \"customer\": 9}, {\"no\": 5, \"customer\": 9}], \"customers\": [[9, \"Joseph Nair\", \"7000000003\"]]}\n",
+          "note": "one family with many orders needs one call"
+        },
+        {
+          "input": "1\n{\"most\": 2, \"orders\": [{\"no\": 1, \"customer\": null}, {\"no\": 2, \"customer\": null}], \"customers\": []}\n",
+          "note": "only sales over the counter"
+        },
+        {
+          "input": "1\n{\"most\": 2, \"orders\": [{\"no\": 1, \"customer\": null}, {\"no\": 2, \"customer\": 4}, {\"no\": 3, \"customer\": 3}], \"customers\": [[3, \"Kavita Gill\", \"7000000005\"], [4, \"Hardeep Gill\", \"7000000006\"]]}\n",
+          "note": "a counter sale must not take a place in a full call"
+        },
+        {
+          "input": "1\n{\"most\": 5, \"orders\": [{\"no\": 1, \"customer\": 2}, {\"no\": 2, \"customer\": 3}, {\"no\": 3, \"customer\": 4}], \"customers\": [[4, \"Hardeep Gill\", \"7000000006\"], [3, \"Kavita Gill\", \"7000000005\"]]}\n",
+          "note": "the first of the ids asked for is unknown"
+        },
+        {
+          "input": "1\n{\"most\": 1, \"orders\": [{\"no\": 1, \"customer\": 4}, {\"no\": 2, \"customer\": 3}, {\"no\": 3, \"customer\": 4}], \"customers\": [[3, \"Kavita Gill\", \"7000000005\"], [4, \"Hardeep Gill\", \"7000000006\"]]}\n",
+          "note": "only one id in a call is allowed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          9,
+          "family"
+        ],
+        [
+          4,
+          40,
+          12,
+          "exact"
+        ],
+        [
+          5,
+          60,
+          8,
+          "unknown"
+        ],
+        [
+          6,
+          60,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          6,
+          400,
+          "full"
+        ],
+        [
+          12,
+          200,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          30,
+          "family"
+        ],
+        [
+          22,
+          200,
+          24,
+          "exact"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Count the calls for sample 2 with the program as it is. Which of them ask for something that you could have asked together, or already know?",
+    "Split the work into two walks: first find out which customers you need, then build the rows from what you have learned.",
+    "Put the different ids in a list, ask for slices of `most` ids, and keep each answer in a dict from `id` to the customer. The rows then need no call at all."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * c) per case, for c customers",
+      "space": "O(n)",
+      "summary": "Without the desk: look each order's customer up in the case's own list of customers. It shows what the rows must be."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per case, with d / most calls",
+      "space": "O(d)",
+      "summary": "Collect the different customer ids, ask for them in slices of `most`, keep the answers in a dict, then build all rows from it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A list takes longer with each row, though each step is quick. What do you look for first?",
+    "back": "A call inside the loop. Collect the different ids first, ask for them in batches as large as the other side allows, keep the answers in a dict, and build the rows without a call."
+  },
+  "related": [
+    "fde-packing-table-waits-for-ticks",
+    "web-owners-page-is-slow",
+    "py-library-shelf-page-report"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Orders Badhne par List Dheemi hoti Hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek subah JSON mein hai: `most`; `orders`, `{\"no\": ..., \"customer\": ...}` ki list; aur `customers`, yaani desk jo jaanta hai, `[id, name, phone]` ki tarah. Diya gaya program ise khud padhta hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `rows`, wo list jo `morning_list` ne return ki, ya wajah ke saath `stopped`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ most ≤ 50`\n- `0 ≤ number of orders ≤ 400`\n- `1 ≤ customer id ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Orders na hon to list khaali hai aur koi call nahi hoti.",
+        "no_answer": "Jis customer ko desk nahi jaanta uska name \"not found\" aur phone null hota hai."
+      },
+      "hints": [
+        "Program jaisa hai waise hi sample 2 ki calls gino. Kaunsi calls wo poochhti hain jo ek saath poochha ja sakta tha, ya jo pehle se pata hai?",
+        "Kaam ko do chakkar mein baanto: pehle pata karo ki kaunse customers chahiye, phir jo pata chala usse rows banao.",
+        "Alag ids ki list banao, `most` ids ke tukdon mein poochho, aur har jawab ko `id` se customer tak ke dict mein rakho. Phir rows ko kisi call ki zaroorat nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Desk ke bina: har order ka customer case ki apni customers ki list mein dhoondo. Isse pata chalta hai ki rows kya honi chahiye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Alag customer ids jama karo, unhe `most` ke tukdon mein poochho, jawab dict mein rakho, phir usse saari rows banao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: ek customer, ek call. Case 2: counter ki bikri mein poochhne ke liye koi customer nahi, isliye koi call nahi."
+            },
+            {
+              "explanation": "Teen alag customers aur ek call mein 2: isliye 2 calls allowed hain. Program jaisa hai waise 4 karta hai aur roka jaata hai. Desk 55 ko nahi jaanta, aur wo order list mein rehta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Har row ke saath list aur dheemi hoti hai, jabki har kadam tez hai. Sabse pehle kya dhoondte ho?",
+        "back": "Loop ke andar ki call. Pehle alag ids jama karo, unhe utne bade batch mein poochho jitna saamne wala allow kare, jawab dict mein rakho, aur rows bina call ke banao."
+      }
+    }
+  }
+}

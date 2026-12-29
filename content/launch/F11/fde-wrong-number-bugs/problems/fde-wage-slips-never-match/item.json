@@ -1,0 +1,424 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-wage-slips-never-match",
+  "version": 1,
+  "title": "Fix: Wage Slips Off by a Few Rupees",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1420,
+  "tags": {
+    "topics": [
+      "payroll",
+      "money"
+    ],
+    "patterns": [
+      "round-once-at-the-end",
+      "exact-integer-arithmetic"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, bakery chain, numbers and tests; the common slip of rounding parts of a sum before adding them.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "The number is wrong",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one worker's month as JSON: `rate`, `extra`, `fund`, `advance`, and `shifts`, a list of `{\"minutes\": ..., \"night\": ...}`. The given program reads it for you.",
+  "output_format": "For every case one line of JSON: the dict that `month_slip` returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of shifts ≤ 31`\n- `1 ≤ minutes ≤ 720, 0 ≤ night ≤ minutes`\n- `1000 ≤ rate ≤ 50000`\n- `0 ≤ extra ≤ 100, 0 ≤ fund ≤ 20`\n- `0 ≤ advance ≤ 50000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "shifts",
+      "type": "int",
+      "min": 0,
+      "max": 31,
+      "note": "how many shifts"
+    },
+    {
+      "name": "minutes",
+      "type": "int",
+      "min": 1,
+      "max": 720
+    },
+    {
+      "name": "night",
+      "type": "int",
+      "min": 0,
+      "max": 720,
+      "note": "at most minutes"
+    },
+    {
+      "name": "rate",
+      "type": "int",
+      "min": 1000,
+      "max": 50000,
+      "note": "paise an hour"
+    },
+    {
+      "name": "extra",
+      "type": "int",
+      "min": 0,
+      "max": 100,
+      "note": "percent"
+    },
+    {
+      "name": "fund",
+      "type": "int",
+      "min": 0,
+      "max": 20,
+      "note": "percent"
+    },
+    {
+      "name": "advance",
+      "type": "int",
+      "min": 0,
+      "max": 50000,
+      "note": "rupees"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A month without shifts has pay 0 and fund 0; in_hand is then minus the advance.",
+    "floating": "No decimals anywhere: pay, fund, advance and in_hand are whole rupees."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "The program as it was found: it rounds each shift to a rupee before adding, and takes the fund from that sum."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rounds-each-shift-to-paise.py"
+      },
+      "expect": "WA",
+      "why": "Rounds each shift to a paisa instead of a rupee. The error is a hundred times smaller and still there in a long month."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fund-from-the-rounded-pay.py"
+      },
+      "expect": "WA",
+      "why": "The pay is right now, but the fund is taken from the pay after rounding and not from the exact earning."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-halves-to-the-even-rupee.py"
+      },
+      "expect": "WA",
+      "why": "Rounds once, but with Python's own round, which takes a half to the even neighbour and not up."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"rate\": 6000, \"extra\": 25, \"fund\": 12, \"advance\": 200, \"shifts\": [{\"minutes\": 480, \"night\": 0}, {\"minutes\": 480, \"night\": 60}]}\n",
+          "expected": "{\"advance\": 200, \"fund\": 117, \"in_hand\": 658, \"pay\": 975}\n",
+          "explanation": "At Rs 60 an hour a minute is one rupee. The shifts bring 480 and 480 + 15 for the night hour, together 975. The fund is 12 percent of it, 117, and 975 − 117 − 200 = 658."
+        },
+        {
+          "input": "2\n{\"rate\": 5500, \"extra\": 0, \"fund\": 10, \"advance\": 0, \"shifts\": [{\"minutes\": 487, \"night\": 0}, {\"minutes\": 487, \"night\": 0}, {\"minutes\": 487, \"night\": 0}, {\"minutes\": 487, \"night\": 0}, {\"minutes\": 487, \"night\": 0}]}\n{\"rate\": 3000, \"extra\": 0, \"fund\": 10, \"advance\": 0, \"shifts\": [{\"minutes\": 209, \"night\": 0}]}\n",
+          "expected": "{\"advance\": 0, \"fund\": 223, \"in_hand\": 2009, \"pay\": 2232}\n{\"advance\": 0, \"fund\": 10, \"in_hand\": 95, \"pay\": 105}\n",
+          "explanation": "Case 1 is Ramesh: 2435 minutes at Rs 55 an hour are Rs 2232.08, and 10 percent of that is 223.21. Case 2: the month is worth exactly 104.50, so the pay is 105, while the fund is 10 percent of 104.50, 10.45, so 10."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rate\": 6000, \"extra\": 25, \"fund\": 12, \"advance\": 0, \"shifts\": []}\n",
+          "note": "a month without shifts"
+        },
+        {
+          "input": "1\n{\"rate\": 6000, \"extra\": 0, \"fund\": 0, \"advance\": 0, \"shifts\": [{\"minutes\": 1, \"night\": 0}]}\n",
+          "note": "one minute"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rate\": 3000, \"extra\": 0, \"fund\": 0, \"advance\": 0, \"shifts\": [{\"minutes\": 1, \"night\": 0}]}\n",
+          "note": "exactly half a rupee goes up"
+        },
+        {
+          "input": "1\n{\"rate\": 2999, \"extra\": 0, \"fund\": 0, \"advance\": 0, \"shifts\": [{\"minutes\": 1, \"night\": 0}]}\n",
+          "note": "just below half a rupee"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rate\": 6000, \"extra\": 25, \"fund\": 12, \"advance\": 1500, \"shifts\": []}\n",
+          "note": "only an advance: the worker owes money"
+        },
+        {
+          "input": "1\n{\"rate\": 1000, \"extra\": 0, \"fund\": 0, \"advance\": 0, \"shifts\": [{\"minutes\": 2, \"night\": 0}, {\"minutes\": 2, \"night\": 0}, {\"minutes\": 2, \"night\": 0}, {\"minutes\": 2, \"night\": 0}, {\"minutes\": 2, \"night\": 0}, {\"minutes\": 2, \"night\": 0}]}\n",
+          "note": "many short shifts, each worth less than half a rupee"
+        },
+        {
+          "input": "1\n{\"rate\": 3100, \"extra\": 0, \"fund\": 10, \"advance\": 0, \"shifts\": [{\"minutes\": 1, \"night\": 0}, {\"minutes\": 1, \"night\": 0}, {\"minutes\": 1, \"night\": 0}, {\"minutes\": 1, \"night\": 0}, {\"minutes\": 1, \"night\": 0}, {\"minutes\": 1, \"night\": 0}]}\n",
+          "note": "each shift is a little over a half, so the month was too high"
+        },
+        {
+          "input": "1\n{\"rate\": 7777, \"extra\": 100, \"fund\": 20, \"advance\": 100, \"shifts\": [{\"minutes\": 421, \"night\": 421}, {\"minutes\": 1, \"night\": 1}]}\n",
+          "note": "a whole shift at night, with the extra doubled"
+        },
+        {
+          "input": "1\n{\"rate\": 6000, \"extra\": 0, \"fund\": 10, \"advance\": 0, \"shifts\": [{\"minutes\": 125, \"night\": 0}, {\"minutes\": 720, \"night\": 0}]}\n",
+          "note": "the fund ends in exactly a half"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "halves"
+        ],
+        [
+          4,
+          40,
+          8,
+          "hours"
+        ],
+        [
+          5,
+          60,
+          31,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          10,
+          "halves"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          31,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          31,
+          "halves"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          31,
+          "long"
+        ],
+        [
+          22,
+          200,
+          20,
+          "halves"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Work out Ramesh's month (sample 2, case 1) with a calculator, first the whole month at once, then shift by shift as the program does.",
+    "Count how often a number is rounded in the program. How often do the rules allow it?",
+    "Keep the month's earning as one whole number in a very small unit (`minutes * 100 + night * extra`, times `rate`), and divide only when `pay` and `fund` are asked for."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s) per worker, with slow fractions",
+      "space": "O(1)",
+      "summary": "Add up exact fractions of a rupee, one for the ordinary and one for the night minutes of each shift, and round the two results."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s) per worker",
+      "space": "O(1)",
+      "summary": "Add up whole numbers in a unit so small that nothing is lost, and round once for each figure on the slip."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A month's pay is a sum of many small earnings. Where do you round?",
+    "back": "Once, at the figure that is printed. Add up exact amounts in a small whole unit; rounding each part adds up to an error of rupees."
+  },
+  "related": [
+    "fde-coupon-bills-never-agree",
+    "fde-bills-short-by-nothing",
+    "py-scoreboard-rounds-halves-even"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Wage Slip mein Kuch Rupaye ka Fark",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek worker ka mahina JSON mein hai: `rate`, `extra`, `fund`, `advance`, aur `shifts`, `{\"minutes\": ..., \"night\": ...}` ki list. Diya gaya program ise khud padhta hai.",
+      "output_format": "Har case ke liye JSON ki ek line: wo dict jo `month_slip` ne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of shifts ≤ 31`\n- `1 ≤ minutes ≤ 720, 0 ≤ night ≤ minutes`\n- `1000 ≤ rate ≤ 50000`\n- `0 ≤ extra ≤ 100, 0 ≤ fund ≤ 20`\n- `0 ≤ advance ≤ 50000`",
+      "statement_rules": {
+        "output_when_empty": "Bina shift wale mahine mein pay 0 aur fund 0 hai; tab in_hand minus advance hai.",
+        "floating": "Kahin decimals nahi: pay, fund, advance aur in_hand poore rupaye hain."
+      },
+      "hints": [
+        "Ramesh ka mahina (sample 2, case 1) calculator se nikalo, pehle poora mahina ek saath, phir shift dar shift jaise program karta hai.",
+        "Gino ki program mein number kitni baar round hota hai. Niyam kitni baar ki ijaazat dete hain?",
+        "Mahine ki kamai ko bahut chhoti unit mein ek poora number rakho (`minutes * 100 + night * extra`, guna `rate`), aur divide tabhi karo jab `pay` aur `fund` chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Rupaye ke exact fractions jodo, har shift ke aam aur raat ke minutes ke liye alag alag, aur dono results ko round karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Itni chhoti unit mein poore numbers jodo ki kuch na khoye, aur slip ke har number ke liye ek hi baar round karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Rs 60 ghante par ek minute ek rupaya hai. Shifts se 480 aur 480 + 15 (raat ke ghante ke) milte hain, kul 975. Fund iska 12 percent, 117 hai, aur 975 − 117 − 200 = 658."
+            },
+            {
+              "explanation": "Case 1 Ramesh hai: Rs 55 ghante par 2435 minute Rs 2232.08 ke hain, aur iska 10 percent 223.21 hai. Case 2: mahina theek 104.50 ka hai, isliye pay 105 hai, jabki fund 104.50 ka 10 percent, 10.45, yaani 10 hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Mahine ki pay bahut si chhoti kamai ka jod hai. Round kahan karte ho?",
+        "back": "Ek hi baar, us number par jo print hota hai. Chhoti poori unit mein exact rakam jodo; har hisse ko round karne se rupayon ki galti ban jaati hai."
+      }
+    }
+  }
+}

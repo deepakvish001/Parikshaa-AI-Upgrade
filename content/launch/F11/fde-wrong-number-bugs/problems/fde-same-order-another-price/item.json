@@ -1,0 +1,419 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-same-order-another-price",
+  "version": 1,
+  "title": "Fix: Hill Branch Billed at Town Prices",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1480,
+  "tags": {
+    "topics": [
+      "billing",
+      "apis"
+    ],
+    "patterns": [
+      "cache-key",
+      "memoisation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, bakery chain, numbers and tests; the common slip of remembering an answer under too few of the things it depends on.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "The number is wrong",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one night as JSON: `zones`, a dict from branch to zone; `book`, a list of `[item, size, zone, weekend, price]`; and `orders`. The given program reads it and plays the price book.",
+  "output_format": "For every case one line of JSON: `orders`, the list that you returned, and `asked`, how often you asked the book.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of branches ≤ 6`\n- `0 ≤ number of orders ≤ 30, 1 ≤ lines of an order ≤ 6`\n- `1 ≤ size ≤ 5000, 1 ≤ qty ≤ 200`\n- `1 ≤ price ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "orders",
+      "type": "int",
+      "min": 0,
+      "max": 30,
+      "note": "how many orders"
+    },
+    {
+      "name": "lines",
+      "type": "int",
+      "min": 1,
+      "max": 6,
+      "note": "lines of one order"
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "grams"
+    },
+    {
+      "name": "qty",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 1000000,
+      "note": "paise"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A night without orders gives an empty list, and the book is not asked at all.",
+    "no_answer": "A line for which the book returns None adds nothing to the total and is named in unpriced."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "The program as it was found: it remembers a price by item and size only, so the first zone and the first kind of day win."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-weekend.py"
+      },
+      "expect": "WA",
+      "why": "Adds the zone, which cures the complaint, but a price of a weekday is still used at the weekend."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-remembers-too-exactly.py"
+      },
+      "expect": "WA",
+      "why": "Remembers by branch and date. The prices are right, but two branches of one zone ask the same question twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-glues-the-parts-together.py"
+      },
+      "expect": "WA",
+      "why": "Joins the four values into one text without a mark between them, so item C1 of 1500 g and item C11 of 500 g get the same name."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-again-without-a-price.py"
+      },
+      "expect": "WA",
+      "why": "Takes a remembered None for \"not asked yet\" and puts the same question to the book again."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"zones\": {\"Haldwani\": \"plain\"}, \"book\": [[\"C1\", 500, \"plain\", false, 30000], [\"C1\", 1000, \"plain\", false, 55000], [\"R7\", 200, \"plain\", false, 6000]], \"orders\": [{\"no\": 101, \"branch\": \"Haldwani\", \"day\": \"2026-03-13\", \"lines\": [{\"item\": \"C1\", \"size\": 500, \"qty\": 2}, {\"item\": \"R7\", \"size\": 200, \"qty\": 10}]}, {\"no\": 102, \"branch\": \"Haldwani\", \"day\": \"2026-03-13\", \"lines\": [{\"item\": \"C1\", \"size\": 500, \"qty\": 1}, {\"item\": \"C1\", \"size\": 1000, \"qty\": 1}]}]}\n",
+          "expected": "{\"asked\": 3, \"orders\": [{\"no\": 101, \"total\": 120000, \"unpriced\": []}, {\"no\": 102, \"total\": 85000, \"unpriced\": []}]}\n",
+          "explanation": "One branch on one Friday. Four lines, but only three different questions: the price of C1 of 500 g is remembered for order 102."
+        },
+        {
+          "input": "2\n{\"zones\": {\"Haldwani\": \"plain\", \"Mukteshwar\": \"hills\"}, \"book\": [[\"C1\", 500, \"plain\", false, 30000], [\"C1\", 500, \"hills\", false, 34000], [\"C1\", 500, \"plain\", true, 32000]], \"orders\": [{\"no\": 101, \"branch\": \"Haldwani\", \"day\": \"2026-03-13\", \"lines\": [{\"item\": \"C1\", \"size\": 500, \"qty\": 2}]}, {\"no\": 102, \"branch\": \"Mukteshwar\", \"day\": \"2026-03-13\", \"lines\": [{\"item\": \"C1\", \"size\": 500, \"qty\": 2}]}, {\"no\": 103, \"branch\": \"Haldwani\", \"day\": \"2026-03-14\", \"lines\": [{\"item\": \"C1\", \"size\": 500, \"qty\": 1}]}]}\n{\"zones\": {\"Haldwani\": \"plain\"}, \"book\": [[\"B1\", 100, \"plain\", false, 1500]], \"orders\": [{\"no\": 104, \"branch\": \"Haldwani\", \"day\": \"2026-03-13\", \"lines\": [{\"item\": \"C9\", \"size\": 500, \"qty\": 1}, {\"item\": \"B1\", \"size\": 100, \"qty\": 5}]}, {\"no\": 105, \"branch\": \"Haldwani\", \"day\": \"2026-03-13\", \"lines\": [{\"item\": \"C9\", \"size\": 500, \"qty\": 2}]}]}\n",
+          "expected": "{\"asked\": 3, \"orders\": [{\"no\": 101, \"total\": 60000, \"unpriced\": []}, {\"no\": 102, \"total\": 68000, \"unpriced\": []}, {\"no\": 103, \"total\": 32000, \"unpriced\": []}]}\n{\"asked\": 2, \"orders\": [{\"no\": 104, \"total\": 7500, \"unpriced\": [[\"C9\", 500]]}, {\"no\": 105, \"total\": 0, \"unpriced\": [[\"C9\", 500]]}]}\n",
+          "explanation": "Case 1: the same cake costs 30000 in the town, 34000 in the hills, and 32000 in the town on Saturday 14 March. Case 2: the book has no price for C9. It is asked once and named in both orders."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"zones\": {\"Haldwani\": \"plain\"}, \"book\": [], \"orders\": []}\n",
+          "note": "a night without orders"
+        },
+        {
+          "input": "1\n{\"zones\": {\"Haldwani\": \"plain\"}, \"book\": [], \"orders\": [{\"no\": 1, \"branch\": \"Haldwani\", \"day\": \"2026-03-13\", \"lines\": [{\"item\": \"C1\", \"size\": 500, \"qty\": 1}]}]}\n",
+          "note": "one line, no price"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"zones\": {\"Haldwani\": \"plain\"}, \"book\": [[\"C1\", 500, \"plain\", false, 100], [\"C1\", 500, \"plain\", true, 101]], \"orders\": [{\"no\": 1, \"branch\": \"Haldwani\", \"day\": \"2026-03-13\", \"lines\": [{\"item\": \"C1\", \"size\": 500, \"qty\": 1}]}, {\"no\": 2, \"branch\": \"Haldwani\", \"day\": \"2026-03-14\", \"lines\": [{\"item\": \"C1\", \"size\": 500, \"qty\": 1}]}, {\"no\": 3, \"branch\": \"Haldwani\", \"day\": \"2026-03-15\", \"lines\": [{\"item\": \"C1\", \"size\": 500, \"qty\": 1}]}, {\"no\": 4, \"branch\": \"Haldwani\", \"day\": \"2026-03-16\", \"lines\": [{\"item\": \"C1\", \"size\": 500, \"qty\": 1}]}]}\n",
+          "note": "Friday, Saturday, Sunday, Monday"
+        },
+        {
+          "input": "1\n{\"zones\": {\"Haldwani\": \"plain\"}, \"book\": [[\"C1\", 500, \"plain\", false, 1000000]], \"orders\": [{\"no\": 1, \"branch\": \"Haldwani\", \"day\": \"2026-03-13\", \"lines\": [{\"item\": \"C1\", \"size\": 500, \"qty\": 200}, {\"item\": \"C1\", \"size\": 500, \"qty\": 200}]}]}\n",
+          "note": "the same line twice in one order"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"zones\": {\"Mukteshwar\": \"hills\", \"Ramgarh\": \"hills\"}, \"book\": [[\"C1\", 500, \"hills\", false, 34000]], \"orders\": [{\"no\": 1, \"branch\": \"Mukteshwar\", \"day\": \"2026-03-12\", \"lines\": [{\"item\": \"C1\", \"size\": 500, \"qty\": 1}]}, {\"no\": 2, \"branch\": \"Ramgarh\", \"day\": \"2026-03-13\", \"lines\": [{\"item\": \"C1\", \"size\": 500, \"qty\": 2}]}]}\n",
+          "note": "two branches of one zone share the answer"
+        },
+        {
+          "input": "1\n{\"zones\": {\"Haldwani\": \"plain\"}, \"book\": [[\"C1\", 1500, \"plain\", false, 80000], [\"C11\", 500, \"plain\", false, 900]], \"orders\": [{\"no\": 1, \"branch\": \"Haldwani\", \"day\": \"2026-03-13\", \"lines\": [{\"item\": \"C1\", \"size\": 1500, \"qty\": 1}, {\"item\": \"C11\", \"size\": 500, \"qty\": 1}]}]}\n",
+          "note": "codes and sizes that look alike when they stand side by side"
+        },
+        {
+          "input": "1\n{\"zones\": {\"Haldwani\": \"plain\", \"Mukteshwar\": \"hills\"}, \"book\": [[\"C1\", 500, \"plain\", false, 30000]], \"orders\": [{\"no\": 1, \"branch\": \"Mukteshwar\", \"day\": \"2026-03-13\", \"lines\": [{\"item\": \"C1\", \"size\": 500, \"qty\": 1}]}, {\"no\": 2, \"branch\": \"Haldwani\", \"day\": \"2026-03-13\", \"lines\": [{\"item\": \"C1\", \"size\": 500, \"qty\": 1}]}]}\n",
+          "note": "a price in one zone, none in the other"
+        },
+        {
+          "input": "1\n{\"zones\": {\"Haldwani\": \"plain\"}, \"book\": [[\"C1\", 500, \"plain\", true, 32000]], \"orders\": [{\"no\": 1, \"branch\": \"Haldwani\", \"day\": \"2026-03-15\", \"lines\": [{\"item\": \"C1\", \"size\": 500, \"qty\": 1}]}, {\"no\": 2, \"branch\": \"Haldwani\", \"day\": \"2026-03-16\", \"lines\": [{\"item\": \"C1\", \"size\": 500, \"qty\": 1}]}, {\"no\": 3, \"branch\": \"Haldwani\", \"day\": \"2026-03-17\", \"lines\": [{\"item\": \"C1\", \"size\": 500, \"qty\": 1}]}]}\n",
+          "note": "a price only at the weekend"
+        },
+        {
+          "input": "2\n{\"zones\": {\"Haldwani\": \"plain\"}, \"book\": [[\"C1\", 500, \"plain\", false, 30000]], \"orders\": [{\"no\": 1, \"branch\": \"Haldwani\", \"day\": \"2026-03-12\", \"lines\": [{\"item\": \"C1\", \"size\": 500, \"qty\": 1}]}]}\n{\"zones\": {\"Haldwani\": \"plain\"}, \"book\": [[\"C1\", 500, \"plain\", false, 31000]], \"orders\": [{\"no\": 1, \"branch\": \"Haldwani\", \"day\": \"2026-03-13\", \"lines\": [{\"item\": \"C1\", \"size\": 500, \"qty\": 1}]}]}\n",
+          "note": "two nights with other prices: nothing is remembered from one night to the next"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "zones"
+        ],
+        [
+          3,
+          40,
+          5,
+          "days"
+        ],
+        [
+          4,
+          40,
+          5,
+          "codes"
+        ],
+        [
+          5,
+          40,
+          5,
+          "holes"
+        ],
+        [
+          6,
+          60,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          120,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          120,
+          30,
+          "zones"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          120,
+          10,
+          "codes"
+        ],
+        [
+          22,
+          120,
+          12,
+          "holes"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "An order is right alone and wrong in a full night. What is left over from the orders before it?",
+    "Write down, for two orders of sample 2, the question that goes to the book and the name under which the answer is kept. When do two different questions get the same name?",
+    "The name of a kept answer must hold everything that the answer depends on, and nothing more: too little mixes answers, too much asks again."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(l²) per night, for l lines in all",
+      "space": "O(l)",
+      "summary": "First write down every line's full question, then ask each different question once, looking for it in a plain list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(l) per night, for l lines in all",
+      "space": "O(q), for q different questions",
+      "summary": "Keep each answer, also \"no price\", under exactly the four values that the book was asked with."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "You remember answers to save calls. What belongs in the key?",
+    "back": "Everything the answer depends on, each part kept apart, and nothing more. Too little gives one customer another one's answer; too much asks again."
+  },
+  "related": [
+    "fde-tea-stall-billed-for-croissants",
+    "fde-coupon-bills-never-agree",
+    "py-records-room-two-doors-cache"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Pahaad ki Branch ka Bill Shehar ke Daam par",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek raat JSON mein hai: `zones`, branch se zone tak ka dict; `book`, `[item, size, zone, weekend, price]` ki list; aur `orders`. Diya gaya program ise padhta hai aur price book ban jaata hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `orders`, tumhari return ki hui list, aur `asked`, tumne book se kitni baar poocha.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of branches ≤ 6`\n- `0 ≤ number of orders ≤ 30, 1 ≤ lines of an order ≤ 6`\n- `1 ≤ size ≤ 5000, 1 ≤ qty ≤ 200`\n- `1 ≤ price ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Bina order wali raat khaali list deti hai, aur book se kuch nahi poocha jaata.",
+        "no_answer": "Jis line par book None lautaye, wo total mein kuch nahi jodti aur unpriced mein likhi jaati hai."
+      },
+      "hints": [
+        "Order akela sahi hai aur poori raat mein galat. Usse pehle ke orders se kya bacha rehta hai?",
+        "Sample 2 ke do orders ke liye likho ki book se kya sawaal jaata hai aur jawab kis naam se rakha jaata hai. Do alag sawaalon ko ek hi naam kab milta hai?",
+        "Rakhe hue jawab ke naam mein wo sab hona chahiye jis par jawab depend karta hai, aur usse zyada kuch nahi: kam ho to jawab mil jaate hain, zyada ho to phir poochna padta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle har line ka poora sawaal likho, phir har alag sawaal ek baar poocho, use ek seedhi list mein dhoondhkar."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har jawab ko, \"daam nahi hai\" ko bhi, theek un chaar values ke naam se rakho jinse book se poocha tha."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek branch, ek Friday. Chaar lines hain par alag sawaal teen: 500 g wale C1 ka daam order 102 ke liye yaad hai."
+            },
+            {
+              "explanation": "Case 1: wahi cake shehar mein 30000 ka hai, pahaad mein 34000 ka, aur shehar mein Saturday 14 March ko 32000 ka. Case 2: book mein C9 ka daam nahi hai. Ek hi baar poocha gaya aur dono orders mein likha gaya."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Calls bachane ke liye tum jawab yaad rakhte ho. Key mein kya kya hona chahiye?",
+        "back": "Wo sab jis par jawab depend karta hai, har hissa alag, aur usse zyada kuch nahi. Kam ho to ek customer ko doosre ka jawab milta hai; zyada ho to phir poochna padta hai."
+      }
+    }
+  }
+}

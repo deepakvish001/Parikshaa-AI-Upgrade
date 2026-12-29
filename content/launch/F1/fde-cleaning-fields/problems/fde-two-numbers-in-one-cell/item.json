@@ -1,0 +1,385 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-two-numbers-in-one-cell",
+  "version": 1,
+  "title": "Normalise Phone Numbers and Extensions in a Cell",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "data-cleaning"
+    ],
+    "patterns": [
+      "phone-normalisation",
+      "ordered-rules"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers, rules and tests; the common practice of keeping every phone number in one international form.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Cleaning the fields",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one shop's column as JSON: `std`, and `cells`, the cells as text.",
+  "output_format": "For every shop one line of JSON: `phones`, the list you returned for each cell, in order.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of cells ≤ 100`\n- `0 ≤ letters in a cell ≤ 80, English letters, digits and signs`\n- `2 ≤ digits in std ≤ 4, the first is not 0`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "cells",
+      "type": "int",
+      "min": 0,
+      "max": 100,
+      "note": "cells in one column"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A column with no cells gives an empty list; a cell with no readable number gives an empty list too.",
+    "no_answer": "Leave out a piece that cannot be read; never return a number with fewer or more than ten digits.",
+    "case": "ext, extn and x count in capital and small letters."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-drops-91.py"
+      },
+      "expect": "WA",
+      "why": "Drops 91 from ten digits too, so every mobile number that begins with 91 is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-strips-letters-of-plus-91.py"
+      },
+      "expect": "WA",
+      "why": "Uses lstrip with 91, which eats every 9 and 1 in front and not only the country code."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-ten-digits.py"
+      },
+      "expect": "WA",
+      "why": "Takes the last ten digits of whatever was typed, so a number in Singapore becomes an Indian one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sends-it-twice.py"
+      },
+      "expect": "WA",
+      "why": "Does not look whether the number is already in the list, so a patient gets the reminder twice."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"std\": \"141\", \"cells\": [\"088290-12345\", \"+91 88290 12345 / 2345678\", \"Mob. 70140 55555, 0141-2345678\"]}\n",
+          "expected": "{\"phones\": [[{\"ext\": null, \"number\": \"+918829012345\"}], [{\"ext\": null, \"number\": \"+918829012345\"}, {\"ext\": null, \"number\": \"+911412345678\"}], [{\"ext\": null, \"number\": \"+917014055555\"}, {\"ext\": null, \"number\": \"+911412345678\"}]]}\n",
+          "explanation": "`2345678` has seven digits and nothing was dropped, so the area code `141` goes in front. `0141-2345678` has the area code already: without its zero it is ten digits."
+        },
+        {
+          "input": "1\n{\"std\": \"80\", \"cells\": [\"9198290123\", \"919198290123\", \"+65 8123 4567\", \"2345 6789 Extn. 12\", \"98290 12345/46\", \"+91 (0) 98290 12345; 9829012345 x7\", \"NA\"]}\n",
+          "expected": "{\"phones\": [[{\"ext\": null, \"number\": \"+919198290123\"}], [{\"ext\": null, \"number\": \"+919198290123\"}], [], [{\"ext\": \"12\", \"number\": \"+918023456789\"}], [{\"ext\": null, \"number\": \"+919829012345\"}], [{\"ext\": null, \"number\": \"+919829012345\"}], []]}\n",
+          "explanation": "Ten digits that begin with `91` are a full number; in twelve digits the first `91` is the country. `+65` is another country. `46` alone is not a number. In the sixth cell the same number comes twice, so its first place stays."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"std\": \"141\", \"cells\": []}\n",
+          "note": "no cells"
+        },
+        {
+          "input": "1\n{\"std\": \"141\", \"cells\": [\"\", \" / ,;\", \"-\"]}\n",
+          "note": "an empty cell and separators only"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"std\": \"141\", \"cells\": [\"982901234\", \"9829012345\", \"98290123456\", \"09829012345\", \"009829012345\"]}\n",
+          "note": "nine, ten and eleven digits"
+        },
+        {
+          "input": "1\n{\"std\": \"2976\", \"cells\": [\"9198290123\", \"91982901234\", \"919829012345\", \"9109829012345\", \"912345\", \"91 912345\"]}\n",
+          "note": "91 in front of eight, nine and ten more digits"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"std\": \"11\", \"cells\": [\"+65 8123 4567\", \"0065 8123 4567\", \"+1 415 555 0123\", \"0044 20 7946 0123\", \"+0091 98290 12345\", \"0091 98290 12345\"]}\n",
+          "note": "other countries, with a plus and with two zeros"
+        },
+        {
+          "input": "1\n{\"std\": \"141\", \"cells\": [\"2345678x9\", \"2345678 EXT.  104\", \"0141 2345678 extn 77 / 2345678 ext 78\", \"2345678 ext 123456\", \"ext 12\", \"+91 98290 12345 X 00012 \"]}\n",
+          "note": "extensions in many forms, and one that is too long"
+        },
+        {
+          "input": "1\n{\"std\": \"11\", \"cells\": [\"+91 91919 19191\", \"9191919191\", \"+91 99119 11911\", \"0 91911 91911\", \"91 19191 91919\"]}\n",
+          "note": "numbers whose own digits look like the code"
+        },
+        {
+          "input": "1\n{\"std\": \"80\", \"cells\": [\"+91 2345 6789\", \"0 2345 6789\", \"2345 6789\", \"91 2345 6789\", \"0091 2345 6789\"]}\n",
+          "note": "a prefix and then too few digits is no local number"
+        },
+        {
+          "input": "1\n{\"std\": \"11\", \"cells\": [\"1829012345\", \"0 0829012345\", \"+91 (0) 0829012345\", \"11 2345 6789\", \"23456789\", \"011-23456789\"]}\n",
+          "note": "a zero stays in front after one was dropped"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "nines"
+        ],
+        [
+          4,
+          40,
+          6,
+          "strange"
+        ],
+        [
+          5,
+          40,
+          6,
+          "local"
+        ],
+        [
+          6,
+          60,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          40,
+          "nines"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          25,
+          "nines"
+        ],
+        [
+          22,
+          200,
+          25,
+          "strange"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take `9198290123` and `919829012345` through step 3 by hand. One begins with a country code, the other does not.",
+    "`lstrip` and the last ten digits are tempting. Try them on `+91 91982 90123` and on `+65 8123 4567`.",
+    "Work on one piece at a time: extension, then digits and `+`, then country code, then one zero, then the length. Remember whether you dropped anything."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c) per cell, c letters",
+      "space": "O(c)",
+      "summary": "Take the last ten digits as a guess, write down every way in which that number may be typed, and accept only if the digits are one of them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(c) per cell, c letters",
+      "space": "O(c)",
+      "summary": "Peel one piece from the front in a fixed order: extension, country code, one zero. Then its length decides what it is."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When is a leading `91` in a typed Indian phone number not the country code?",
+    "back": "When there is no `+` or `00` and only ten digits: many mobiles begin with 91. Decide by the sign and the length, never by the digits alone, and never with `lstrip`."
+  },
+  "related": [
+    "fde-patients-with-and-without-mr",
+    "fde-address-in-one-line",
+    "web-find-by-phone-number",
+    "py-school-notice-hide-phones"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Cell ke Phone Numbers aur Extensions Saaf Karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek line ek dukaan ka column hai, JSON mein: `std`, aur `cells`, cells text ki tarah.",
+      "output_format": "Har dukaan ke liye JSON ki ek line: `phones`, yaani har cell ke liye tumhari return ki hui list, kram se.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of cells ≤ 100`\n- `0 ≤ letters in a cell ≤ 80, English letters, digits and signs`\n- `2 ≤ digits in std ≤ 4, the first is not 0`",
+      "statement_rules": {
+        "output_when_empty": "Bina cells wale column ka jawab khaali list hai; jis cell mein koi padhne layak number nahi, uske liye bhi khaali list.",
+        "no_answer": "Jo tukda padha na jaaye use chhod do; das se kam ya zyada digits wala number kabhi return mat karo.",
+        "case": "ext, extn aur x bade aur chhote dono letters mein maane jaate hain."
+      },
+      "hints": [
+        "`9198290123` aur `919829012345` ko haath se step 3 se guzaaro. Ek country code se shuru hota hai, doosra nahi.",
+        "`lstrip` aur aakhri das digits lene ka mann karta hai. Unhe `+91 91982 90123` aur `+65 8123 4567` par chala kar dekho.",
+        "Ek baar mein ek tukda: extension, phir digits aur `+`, phir country code, phir ek zero, phir lambai. Yaad rakho ki kuch hataya tha ya nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Aakhri das digits ko andaaza maano, wo number jitne tareekon se type ho sakta hai sab likho, aur tabhi maano jab digits unme se ek hon."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek tukde ko tay kram mein chheelo: extension, country code, ek zero. Phir uski lambai batati hai ki wo kya hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`2345678` mein saat digits hain aur kuch hataya nahi gaya, isliye aage area code `141` lagta hai. `0141-2345678` mein area code pehle se hai: zero hatao to das digits hain."
+            },
+            {
+              "explanation": "`91` se shuru hone wale das digits poora number hain; baarah digits mein pehla `91` desh ka hai. `+65` doosra desh hai. Akela `46` number nahi hai. Chhathe cell mein wahi number do baar hai, isliye pehli jagah rehti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Type kiye hue Indian phone number ka shuruaati `91` kab country code nahi hota?",
+        "back": "Jab `+` ya `00` na ho aur sirf das digits hon: kai mobiles 91 se shuru hote hain. Faisla nishaan aur lambai se karo, sirf digits se nahi, aur `lstrip` se kabhi nahi."
+      }
+    }
+  }
+}

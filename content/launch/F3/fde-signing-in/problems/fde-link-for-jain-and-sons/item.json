@@ -1,0 +1,383 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-link-for-jain-and-sons",
+  "version": 1,
+  "title": "Canonical Query String for Request Signing",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "apis",
+      "security"
+    ],
+    "patterns": [
+      "canonical-form",
+      "percent-encoding",
+      "sort-by-two-keys"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of bringing a query into one canonical form before it is signed.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Signing in to an API",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one query as a JSON string. After every `%` there are two hex digits, in capital or small letters, and the bytes always make proper UTF-8 text.",
+  "output_format": "For every case one line: the fixed form as a JSON string.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of a query ≤ 3000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "query",
+      "type": "string"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no field is left, the answer is the empty string, \"\".",
+    "ties": "Fields with the same name are sorted by value; fields that are the same in both stay as many as they are.",
+    "case": "Capital and small letters are different, in names and in values. The field Sig is not sig."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sorts-the-finished-texts.py"
+      },
+      "expect": "WA",
+      "why": "Sorts texts like tax=1 and tax-year=2; the sign - stands before =, so tax-year comes first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-slash.py"
+      },
+      "expect": "WA",
+      "why": "Uses quote as it is, which leaves the slash alone, so a voucher number like 26/118 gets a wrong signature."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plus-stays-plus.py"
+      },
+      "expect": "WA",
+      "why": "Reads only the % codes, so the + of a name with a space becomes %2B and not %20."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sorts-before-writing.py"
+      },
+      "expect": "WA",
+      "why": "Sorts the names as people read them; a name with a letter like ā then stands last, though its new form begins with %."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n\"client=Jain%20%26%20Sons&page=2&page=10&sig=9f3a\"\n\"to=2026-04-30&client=N%c4%81gpur&note\"\n",
+          "expected": "\"client=Jain%20%26%20Sons&page=10&page=2\"\n\"client=N%C4%81gpur&note=&to=2026-04-30\"\n",
+          "explanation": "Case 1: `sig` is left out, and `10` stands before `2` because letters are compared, not numbers. Case 2: the hex digits become capitals, and `note` gets its `=`."
+        },
+        {
+          "input": "1\n\"voucher=26/118&&type=a=b&client=Jain+%26+Sons\"\n",
+          "expected": "\"client=Jain%20%26%20Sons&type=a%3Db&voucher=26%2F118\"\n",
+          "explanation": "The empty piece is skipped. The name `type` ends at the first `=`, so the value is `a=b`. Each `+` was a space, so it becomes `%20`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n\"\"\n",
+          "note": "nothing at all"
+        },
+        {
+          "input": "1\n\"page=1\"\n",
+          "note": "one field that is written right already"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n\"sig=9f3a\"\n\"&&&\"\n\"sig\"\n",
+          "note": "only the signature, and only empty pieces"
+        },
+        {
+          "input": "2\n\"=5&a=\"\n\"=\"\n",
+          "note": "an empty name and an empty value"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n\"tax-year=2026&tax=gst\"\n\"tax.type=1&tax=2&tax%20year=3&taxa=4\"\n",
+          "note": "a short name that begins a longer one"
+        },
+        {
+          "input": "1\n\"tag=tds&tag=gst&tag=tds&tag=\"\n",
+          "note": "the same field twice, and the same name with other values"
+        },
+        {
+          "input": "1\n\"%61=%7E%2d%5F%2E&b=~-_.\"\n",
+          "note": "letters that need no code but came with one"
+        },
+        {
+          "input": "1\n\"rate=50%25&sum=1%2B1&sum=1+1\"\n",
+          "note": "a real plus, and a percent sign"
+        },
+        {
+          "input": "2\n\"%C4%81bc=1&Zed=2&abc=3&9=4\"\n\"Sig=1&%73ig=2&sign=3\"\n",
+          "note": "names from another script are sorted by their new form"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          5,
+          "close"
+        ],
+        [
+          4,
+          60,
+          7,
+          "close"
+        ],
+        [
+          5,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          50,
+          "close"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          8,
+          "close"
+        ],
+        [
+          22,
+          200,
+          12,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the fixed form of `b=2&a=1+1&a=%7e` by hand, one rule at a time.",
+    "Keep a list of pairs (new name, new value). Sort the pairs, and only then make texts of them.",
+    "`unquote_plus` reads and `quote` writes. `quote` leaves `/` alone unless you give it `safe=\"\"`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(f² · n) per case",
+      "space": "O(n)",
+      "summary": "Work on bytes by hand: read the codes, write them again from the list of allowed letters, and put each field into its place among the ones before it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + f log f) per case",
+      "space": "O(n)",
+      "summary": "Read every field, write it again with one set of allowed letters, sort the pairs and join them."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What is a canonical form, and why does a signature need it?",
+    "back": "One fixed way to write a thing that can be written in many ways. Both sides make it for themselves and sign that, so + or %20, order and small hex letters no longer matter."
+  },
+  "related": [
+    "fde-ledger-key-in-the-log",
+    "fde-seal-on-every-voucher",
+    "web-who-signed-this-shop"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Request Signing ke liye Canonical Query String",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek query JSON string ke roop mein hai. Har `%` ke baad do hex digits hote hain, capital ya small letters mein, aur bytes hamesha sahi UTF-8 text banate hain.",
+      "output_format": "Har case ke liye ek line: pakki shakal, JSON string ke roop mein.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of a query ≤ 3000`",
+      "statement_rules": {
+        "output_when_empty": "Koi field na bache, to jawab khaali string hai, \"\".",
+        "ties": "Same naam wale fields value se sort hote hain; jo dono mein same hon wo jitne hain utne hi rehte hain.",
+        "case": "Naam aur value dono mein capital aur small letters alag hain. Sig naam ka field sig nahi hai."
+      },
+      "hints": [
+        "`b=2&a=1+1&a=%7e` ki pakki shakal haath se likho, ek ek rule lagakar.",
+        "Pairs (naya naam, nayi value) ki list rakho. Pehle pairs sort karo, uske baad hi unke text banao.",
+        "`unquote_plus` padhta hai aur `quote` likhta hai. `quote` `/` ko nahi chhedta, jab tak use `safe=\"\"` na do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bytes par haath se kaam karo: codes padho, allowed letters ki list se unhe phir likho, aur har field ko pehle walon ke beech uski jagah par rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har field padho, allowed letters ke ek hi set se phir likho, pairs sort karo aur jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: `sig` chhoot jaata hai, aur `10` `2` se pehle aata hai kyunki letters milaye jaate hain, numbers nahi. Case 2: hex digits capital ho jaate hain, aur `note` ko uska `=` milta hai."
+            },
+            {
+              "explanation": "Khaali tukda chhoot jaata hai. `type` naam pehle `=` par khatam hota hai, isliye value `a=b` hai. Har `+` space tha, isliye `%20` ban jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Canonical form kya hai, aur signature ko uski zaroorat kyun hai?",
+        "back": "Jo cheez kai tarah likhi ja sakti hai, use likhne ka ek pakka tareeka. Dono taraf khud wahi banate hain aur usi ko sign karte hain, isliye + ya %20, kram aur small hex letters ka farak nahi padta."
+      }
+    }
+  }
+}

@@ -115,7 +115,7 @@ const LEVELS_OF = (list: readonly { readonly difficulty: string; readonly status
 const PROGRESS = {
   solved: counts("solved"),
   available: counts("of"),
-  bySubject: { dsa: { solved: counts("solved"), available: counts("of") }, sql: { solved: { easy: 0, medium: 0, hard: 0, total: 0 }, available: { easy: 0, medium: 0, hard: 0, total: 0 } }, mcq: { solved: { easy: 0, medium: 0, hard: 0, total: 0 }, available: { easy: 0, medium: 0, hard: 0, total: 0 } } , ml: LEVELS_OF(LIST.slice(0, 30)), web: LEVELS_OF([]) },
+  bySubject: { dsa: { solved: counts("solved"), available: counts("of") }, sql: { solved: { easy: 0, medium: 0, hard: 0, total: 0 }, available: { easy: 0, medium: 0, hard: 0, total: 0 } }, mcq: { solved: { easy: 0, medium: 0, hard: 0, total: 0 }, available: { easy: 0, medium: 0, hard: 0, total: 0 } } , ml: LEVELS_OF(LIST.slice(0, 30)), web: LEVELS_OF([]), fde: LEVELS_OF(LIST.slice(0, 30)) },
   streak: 32,
   longestStreak: 32,
   activeDays: DAYS.length,
@@ -267,16 +267,21 @@ interface MlTrack {
   readonly title: string;
   readonly modules: readonly { readonly title: string }[];
 }
-const ML_TRACKS = (JSON.parse(readFileSync(join(import.meta.dirname, "../../../docs/content/curriculum/language-tracks.json"), "utf8")) as { readonly tracks: readonly MlTrack[] }).tracks.filter((x) => x.family === "ml");
-const ML_MODULES = ML_TRACKS.flatMap((x) => x.modules.map((m) => ({ title: m.title, stage: x.title, lang: "en", id: x.folder, track: x.slug })));
+const TRACKS = (JSON.parse(readFileSync(join(import.meta.dirname, "../../../docs/content/curriculum/language-tracks.json"), "utf8")) as { readonly tracks: readonly MlTrack[] }).tracks.filter((x) => x.family === "ml" || x.family === "fde");
+const modulesOf = (family: string) => TRACKS.filter((x) => x.family === family).flatMap((x) => x.modules.map((m) => ({ title: m.title, stage: x.title, lang: "en", id: x.folder, track: x.slug })));
+const ML_MODULES = modulesOf("ml");
 const ML_PROBLEMS = LIST.slice(0, 30).map((p, i) => ({ ...p, slug: `ml-${p.slug}`, languages: ["python"], companies: [], no: i + 1, module: Math.floor(i / 5) }));
 const ML_LIST = { problems: ML_PROBLEMS, course: { track: "ml", total: ML_PROBLEMS.length, modules: ML_MODULES } };
+// FDE Problems: cases (choice questions), then programs and queries, in one order.
+const FDE_PROBLEMS = LIST.slice(0, 30).map((p, i) => ({ ...p, slug: `fde-${p.slug}`, kind: i < 10 ? "mcq" : "code", languages: i < 10 ? [] : [i % 3 === 0 ? "sql" : "python"], companies: [], no: i + 1, module: Math.floor(i / 5) }));
+const FDE_LIST = { problems: FDE_PROBLEMS, course: { track: "fde", total: FDE_PROBLEMS.length, modules: modulesOf("fde") } };
+const EMPTY_WEB = { problems: [], course: { track: "web", total: 0, modules: [] } };
 
 const answer = (route: Route) => {
   const path = new URL(route.request().url()).pathname.split(`/practice/${SITE}`)[1]!;
   if (/^\/problems\/[^/]+\/submissions$/.test(path)) return route.fulfill({ json: { submissions: [{ id: "s1", language: "cpp", answer: "", status: "wrong_answer", passed: 22, total: 30, timeMs: 12, memoryKb: 900, createdAt: at(0, -90), inContest: false }] } });
   const family = new URL(route.request().url()).searchParams.get("family");
-  if (path === "/problems" && (family === "ml" || family === "web")) return route.fulfill({ json: family === "ml" ? ML_LIST : { problems: [], course: { track: "web", total: 0, modules: [] } } });
+  if (path === "/problems" && (family === "ml" || family === "web" || family === "fde")) return route.fulfill({ json: { ml: ML_LIST, web: EMPTY_WEB, fde: FDE_LIST }[family] });
   const body = ANSWERS[path];
   return body === undefined ? route.fulfill({ status: 404, json: { error: "not_found", message: "Not here" } }) : route.fulfill({ json: body });
 };
@@ -286,6 +291,7 @@ const PAGES: readonly (readonly [name: string, path: string, ready: (page: Page)
   ["problems", "practice", (page) => expect(page.getByRole("table")).toBeVisible()],
   ["ml", "ml", (page) => expect(page.getByRole("region", { name: "The path" })).toBeVisible()],
   ["web", "web", (page) => expect(page.getByRole("heading", { level: 2, name: "No web problems yet" })).toBeVisible()],
+  ["fde", "fde", (page) => expect(page.getByRole("region", { name: "The path" })).toBeVisible()],
   ["potd", "potd", (page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible()],
   ["contests", "contests", (page) => expect(page.getByRole("region", { name: "Warm up first" })).toBeVisible()],
   ["round", "contest/weekend-9/board", (page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible()],

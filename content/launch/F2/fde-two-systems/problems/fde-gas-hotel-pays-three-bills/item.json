@@ -1,0 +1,218 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-gas-hotel-pays-three-bills",
+  "version": 1,
+  "title": "Split One Transfer Across Bills, Oldest First",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "joins",
+      "reconciliation"
+    ],
+    "patterns": [
+      "running-total",
+      "allocation"
+    ],
+    "extra": [
+      "fan-out",
+      "oldest-first",
+      "left-join"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code",
+    "originality": "Written for Parikshaa: our own gas agency story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "Two systems, one truth",
+      "position": 5
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Divide each bank transfer among the bills of its note, and show what every bill still owes.\n\nHotels pay a cooking gas agency with 1 transfer for several bills, and a note says which ones. The software misses this and sends reminders for paid bills.\n\n**Table** `inv` (billing software)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `inv_no` | TEXT, primary key | |\n| `inv_dt` | TEXT, not null | ISO date of the bill |\n| `bill_paise` | INTEGER, not null | more than 0 |\n\n**Table** `bank_in` (bank)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `utr` | TEXT, primary key | reference of the transfer |\n| `got_on` | TEXT, not null | ISO date |\n| `paise` | INTEGER, not null | the whole transfer |\n\n**Table** `pay_note` (typed from the hotels' notes)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `inv_no` | TEXT, primary key | the bill, so a bill stands in at most 1 note |\n| `utr` | TEXT, not null | the transfer that shall pay it |\n\n**Rules**\n\n1. The money of a transfer pays the **oldest bill of its note first**, then the next one, until it is used up. Bills of the same date are paid in the order of `inv_no`.\n2. If the transfer is larger than its bills, each bill is paid in full and the rest is not shown.\n3. If the `utr` of a note is not in `bank_in` yet, its bills have received 0.\n4. An `inv_no` that is not in `inv` was mistyped: it takes no money and is not shown.\n\n**Return** for every bill that stands in a note: `utr`, `inv_no`, `inv_dt`, `bill_paise`, `got_paise` (what this bill receives from the transfer) and `still_due` (`bill_paise` minus `got_paise`). Sort by `utr`, `inv_dt`, `inv_no`.",
+  "schema_sql": "CREATE TABLE inv (\n  inv_no TEXT PRIMARY KEY,\n  inv_dt TEXT NOT NULL,\n  bill_paise INTEGER NOT NULL\n);\nCREATE TABLE bank_in (\n  utr TEXT PRIMARY KEY,\n  got_on TEXT NOT NULL,\n  paise INTEGER NOT NULL\n);\nCREATE TABLE pay_note (\n  inv_no TEXT PRIMARY KEY,\n  utr TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO inv VALUES ('H-310', '2026-11-04', 370000), ('H-322', '2026-11-11', 185000), ('H-335', '2026-11-18', 555000), ('H-318', '2026-11-09', 185000), ('H-340', '2026-11-20', 185000);\nINSERT INTO bank_in VALUES ('N5521', '2026-11-25', 910000), ('N5530', '2026-11-26', 185000);\nINSERT INTO pay_note VALUES ('H-335', 'N5521'), ('H-310', 'N5521'), ('H-322', 'N5521'), ('H-318', 'N5530');",
+      "explanation": "N5521 brings 910000 for 3 bills of 1110000. It pays H-310 and H-322 in full; for H-335 only 355000 are left, so 200000 are still due. N5530 pays 1 bill exactly. H-340 stands in no note."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "money-runs-out-early",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO inv VALUES ('H-1', '2026-11-01', 185000), ('H-2', '2026-11-02', 185000), ('H-3', '2026-11-03', 185000), ('H-4', '2026-11-04', 370000);\nINSERT INTO bank_in VALUES ('N1', '2026-11-10', 200000);\nINSERT INTO pay_note VALUES ('H-1', 'N1'), ('H-2', 'N1'), ('H-3', 'N1'), ('H-4', 'N1');"
+    },
+    {
+      "id": "same-date",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO inv VALUES ('H-9', '2026-11-05', 185000), ('H-7', '2026-11-05', 370000), ('H-8', '2026-11-05', 185000), ('H-2', '2026-11-06', 185000);\nINSERT INTO bank_in VALUES ('N1', '2026-11-12', 500000);\nINSERT INTO pay_note VALUES ('H-9', 'N1'), ('H-7', 'N1'), ('H-8', 'N1'), ('H-2', 'N1');"
+    },
+    {
+      "id": "note-before-money",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO inv VALUES ('H-1', '2026-11-01', 185000), ('H-2', '2026-11-02', 370000), ('H-3', '2026-11-02', 185000);\nINSERT INTO bank_in VALUES ('N2', '2026-11-10', 185000), ('N3', '2026-11-10', 370000);\nINSERT INTO pay_note VALUES ('H-1', 'N1'), ('H-2', 'N1'), ('H-3', 'N2');"
+    },
+    {
+      "id": "mistyped-bill",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO inv VALUES ('H-11', '2026-11-01', 185000), ('H-12', '2026-11-03', 185000);\nINSERT INTO bank_in VALUES ('N1', '2026-11-10', 300000);\nINSERT INTO pay_note VALUES ('H-11', 'N1'), ('H-1I', 'N1'), ('H-12', 'N1'), ('H-99', 'N4');"
+    },
+    {
+      "id": "too-much-money",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO inv VALUES ('H-21', '2026-10-31', 185000), ('H-22', '2026-11-01', 185000);\nINSERT INTO bank_in VALUES ('N1', '2026-11-10', 1000000), ('N2', '2026-11-10', 5000);\nINSERT INTO pay_note VALUES ('H-21', 'N1'), ('H-22', 'N1');"
+    },
+    {
+      "id": "numbers-against-dates",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO inv VALUES ('H-100', '2027-01-02', 185000), ('H-101', '2026-12-31', 185000), ('H-102', '2026-02-28', 185000);\nINSERT INTO bank_in VALUES ('N1', '2027-01-05', 277500);\nINSERT INTO pay_note VALUES ('H-100', 'N1'), ('H-101', 'N1'), ('H-102', 'N1');"
+    },
+    {
+      "id": "equal-bills-equal-money",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO inv VALUES ('H-1', '2026-11-01', 185000), ('H-2', '2026-11-01', 185000), ('H-3', '2026-11-01', 185000), ('H-4', '2026-11-01', 185000);\nINSERT INTO bank_in VALUES ('N1', '2026-11-08', 185000), ('N2', '2026-11-08', 185000);\nINSERT INTO pay_note VALUES ('H-4', 'N1'), ('H-3', 'N1'), ('H-2', 'N2'), ('H-1', 'N2');"
+    },
+    {
+      "id": "no-notes",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO inv VALUES ('H-1', '2026-11-01', 185000);\nINSERT INTO bank_in VALUES ('N1', '2026-11-08', 185000);"
+    },
+    {
+      "id": "big-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "13 60"
+      }
+    },
+    {
+      "id": "big-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "41 600"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-older-bills-by-subquery.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-no-floor-at-zero.sql"
+      },
+      "why": "When the money ends before a bill's turn, that bill receives a negative amount and seems to owe more than it is."
+    },
+    {
+      "src": {
+        "$file": "wrong-date-order-only.sql"
+      },
+      "why": "Bills of one date are peers in the default window frame, so each of them counts the others as older and gets too little."
+    },
+    {
+      "src": {
+        "$file": "wrong-waits-for-the-money.sql"
+      },
+      "why": "An inner join to the bank drops the bills whose note came before the money."
+    }
+  ],
+  "starter": "-- utr, inv_no, inv_dt, bill_paise, got_paise, still_due; sorted by utr, inv_dt, inv_no.\n-- This join gives the whole transfer to each of its bills.\nSELECT n.utr, i.inv_no, i.inv_dt, i.bill_paise, b.paise AS got_paise, i.bill_paise - b.paise AS still_due\nFROM pay_note AS n\nJOIN inv AS i ON i.inv_no = n.inv_no\nJOIN bank_in AS b ON b.utr = n.utr\nORDER BY n.utr, i.inv_dt, i.inv_no;",
+  "hints": [
+    "Think of the bills of 1 note as a queue, oldest first. What does a bill need to know to see how much money is left when its turn comes?",
+    "For each bill work out the sum of the bills **before** it in the same note: a running `SUM(...) OVER (PARTITION BY ... ORDER BY ...)` minus the bill itself. The order needs `inv_dt` and `inv_no`.",
+    "The money left is `paise - older_paise`. The bill gets the smaller one of that and `bill_paise`, but never less than 0. Use a `LEFT JOIN` and `COALESCE(paise, 0)` for a transfer that has not come."
+  ],
+  "approaches": [
+    {
+      "name": "Running total of older bills",
+      "summary": "A window sum tells each bill how much the older ones of its note take; the rest is cut to between 0 and the bill."
+    },
+    {
+      "name": "Subquery for older bills",
+      "summary": "For each bill add up the older bills of the same note in a correlated subquery, then use a CASE."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "1 payment covers several invoices. How do you share it out, oldest first?",
+    "back": "got = MAX(0, MIN(bill, payment - sum of older bills)). The sum of older bills is a running total minus the row itself, with a full tie-break."
+  },
+  "related": [
+    "fde-gas-passbook-gap-days",
+    "fde-gas-paid-bills-without-money"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek Transfer ko Bills mein Baanto, Purana Bill Pehle",
+      "stem": "Har bank transfer ko uske note ke bills mein baanto, aur dikhao ki har bill par kitna baaki hai.\n\nHotels ek cooking gas agency ko kai bills ke liye 1 transfer karte hain, aur note batata hai ki kaun se. Software yeh nahi samajhta aur paid bills ke reminders bhejta hai.\n\n**Table** `inv` (billing software)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `inv_no` | TEXT, primary key | |\n| `inv_dt` | TEXT, not null | bill ki ISO date |\n| `bill_paise` | INTEGER, not null | 0 se zyada |\n\n**Table** `bank_in` (bank)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `utr` | TEXT, primary key | transfer ka reference |\n| `got_on` | TEXT, not null | ISO date |\n| `paise` | INTEGER, not null | poora transfer |\n\n**Table** `pay_note` (hotels ke notes se type kiya hua)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `inv_no` | TEXT, primary key | bill, isliye ek bill zyada se zyada 1 note mein hota hai |\n| `utr` | TEXT, not null | woh transfer jo ise chukayega |\n\n**Rules**\n\n1. Transfer ka paisa **apne note ka sabse purana bill pehle** chukata hai, phir agla, jab tak paisa khatam na ho. Same date ke bills `inv_no` ke order mein chukaye jaate hain.\n2. Agar transfer apne bills se bada hai to har bill poora paid hai aur bacha hua paisa nahi dikhaya jaata.\n3. Note ka `utr` abhi `bank_in` mein nahi hai to uske bills ko 0 mila hai.\n4. Jo `inv_no` `inv` mein nahi hai woh galat type hua hai: woh paisa nahi leta aur dikhaya nahi jaata.\n\nNote mein aane wale har bill ke liye **return karo**: `utr`, `inv_no`, `inv_dt`, `bill_paise`, `got_paise` (is bill ko transfer se kitna mila) aur `still_due` (`bill_paise` minus `got_paise`). Sort `utr`, `inv_dt`, `inv_no` se karo.",
+      "hints": [
+        "1 note ke bills ko ek line ki tarah socho, sabse purana aage. Apni baari par kitna paisa bacha hai yeh jaanne ke liye bill ko kya pata hona chahiye?",
+        "Har bill ke liye usi note mein usse **pehle** ke bills ka sum nikalo: running `SUM(...) OVER (PARTITION BY ... ORDER BY ...)` minus bill khud. Order mein `inv_dt` aur `inv_no` dono chahiye.",
+        "Bacha hua paisa hai `paise - older_paise`. Bill ko uska aur `bill_paise` ka chhota wala milta hai, par 0 se kam kabhi nahi. Jo transfer abhi nahi aaya uske liye `LEFT JOIN` aur `COALESCE(paise, 0)` lagao."
+      ],
+      "approaches": [
+        {
+          "name": "Running total of older bills",
+          "summary": "Window sum har bill ko batata hai ki uske note ke purane bills kitna le lete hain; bacha hua 0 aur bill ke beech rakha jaata hai."
+        },
+        {
+          "name": "Subquery for older bills",
+          "summary": "Har bill ke liye usi note ke purane bills ko correlated subquery mein jodo, phir CASE lagao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "1 payment kai invoices ke liye hai. Sabse purane se shuru karke kaise baantoge?",
+        "back": "got = MAX(0, MIN(bill, payment - purane bills ka sum)). Purane bills ka sum matlab running total minus row khud, poore tie-break ke saath."
+      }
+    }
+  }
+}

@@ -1,0 +1,384 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-checks-cost-more-than-answers",
+  "version": 1,
+  "title": "Cheapest Order of Early-Exit Guard Checks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1590,
+  "tags": {
+    "topics": [
+      "llm",
+      "evals"
+    ],
+    "patterns": [
+      "subset-dp",
+      "early-exit"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, checks and tests; the common idea of running cheap and effective checks first, measured on a sample of real messages.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f9",
+      "module": "Guardrails",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `checks` and `sample`.",
+  "output_format": "For every case one line of JSON: `order`, what you returned, and `paise`, what the whole sample costs in this order.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of checks ≤ 8`\n- `0 ≤ number of messages in the sample ≤ 200`\n- `1 ≤ paise ≤ 5000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "paise",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without messages every order costs 0, so the first allowed order by names is the answer.",
+    "ties": "Among orders of the same cost, the list of names that compares as smallest."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cheapest-check-first.py"
+      },
+      "expect": "WA",
+      "why": "Runs the cheapest allowed check first and forgets how much a dearer one would stop."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-share-alone.py"
+      },
+      "expect": "WA",
+      "why": "Sorts by price for each message that a check stops alone, so a second check that stops the same messages runs far too early."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-one-step-ahead.py"
+      },
+      "expect": "WA",
+      "why": "Takes the best price for each stopped message among those still on their way, but never sees that a poor check opens the door to a good one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"checks\": [{\"name\": \"orders\", \"paise\": 40, \"after\": null}, {\"name\": \"words\", \"paise\": 1, \"after\": null}], \"sample\": [[\"words\"], [\"orders\", \"words\"], [], [\"words\"]]}\n",
+          "expected": "{\"order\": [\"words\", \"orders\"], \"paise\": 44}\n",
+          "explanation": "`words` runs on all 4 messages for 4 paise and stops three of them. `orders` then runs once for 40. The other way round it would be 160 and 3 more."
+        },
+        {
+          "input": "3\n{\"checks\": [{\"name\": \"advice\", \"paise\": 10, \"after\": null}, {\"name\": \"links\", \"paise\": 12, \"after\": null}, {\"name\": \"rude\", \"paise\": 20, \"after\": null}], \"sample\": [[\"advice\", \"links\"], [\"advice\", \"links\"], [\"advice\", \"links\"], [\"rude\"], [\"rude\"], []]}\n{\"checks\": [{\"name\": \"details\", \"paise\": 5, \"after\": null}, {\"name\": \"big\", \"paise\": 9, \"after\": \"details\"}, {\"name\": \"length\", \"paise\": 6, \"after\": null}], \"sample\": [[\"big\"], [\"big\"], [\"big\"], [\"length\"]]}\n{\"checks\": [{\"name\": \"b\", \"paise\": 3, \"after\": null}, {\"name\": \"a\", \"paise\": 3, \"after\": \"b\"}, {\"name\": \"c\", \"paise\": 3, \"after\": null}], \"sample\": []}\n",
+          "expected": "{\"order\": [\"advice\", \"rude\", \"links\"], \"paise\": 132}\n{\"order\": [\"details\", \"big\", \"length\"], \"paise\": 62}\n{\"order\": [\"b\", \"a\", \"c\"], \"paise\": 0}\n",
+          "explanation": "Case 1: `links` stops as many as `advice`, but the same ones, so it goes last: 60 + 60 + 12. Case 2: `details` stops nothing itself, but it opens the door for `big`: 20 + 36 + 6. Case 3: nothing to pay, so the names decide; `a` must wait for `b`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"checks\": [{\"name\": \"words\", \"paise\": 7, \"after\": null}], \"sample\": [[], [\"words\"]]}\n",
+          "note": "one check"
+        },
+        {
+          "input": "1\n{\"checks\": [{\"name\": \"b\", \"paise\": 7, \"after\": null}, {\"name\": \"a\", \"paise\": 9, \"after\": null}], \"sample\": []}\n",
+          "note": "no messages, two checks"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"checks\": [{\"name\": \"words\", \"paise\": 10, \"after\": null}, {\"name\": \"links\", \"paise\": 10, \"after\": null}], \"sample\": [[\"words\"], [\"links\"]]}\n",
+          "note": "both orders cost the same"
+        },
+        {
+          "input": "1\n{\"checks\": [{\"name\": \"words\", \"paise\": 9, \"after\": null}, {\"name\": \"links\", \"paise\": 10, \"after\": null}], \"sample\": [[\"words\"], [\"links\"]]}\n",
+          "note": "one paisa makes the difference"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"checks\": [{\"name\": \"c\", \"paise\": 1, \"after\": null}, {\"name\": \"b\", \"paise\": 50, \"after\": null}, {\"name\": \"a\", \"paise\": 9, \"after\": \"c\"}], \"sample\": [[], [], []]}\n",
+          "note": "nothing is ever stopped"
+        },
+        {
+          "input": "1\n{\"checks\": [{\"name\": \"c\", \"paise\": 8, \"after\": null}, {\"name\": \"b\", \"paise\": 50, \"after\": null}, {\"name\": \"a\", \"paise\": 9, \"after\": null}], \"sample\": [[\"a\", \"b\", \"c\"], [\"c\", \"b\", \"a\"]]}\n",
+          "note": "every message is stopped by every check"
+        },
+        {
+          "input": "1\n{\"checks\": [{\"name\": \"a\", \"paise\": 1, \"after\": \"b\"}, {\"name\": \"b\", \"paise\": 5, \"after\": \"c\"}, {\"name\": \"c\", \"paise\": 90, \"after\": null}, {\"name\": \"d\", \"paise\": 30, \"after\": null}], \"sample\": [[\"a\"], [\"a\"], [\"d\"], []]}\n",
+          "note": "a chain of demands against the names and the prices"
+        },
+        {
+          "input": "1\n{\"checks\": [{\"name\": \"a\", \"paise\": 10, \"after\": null}, {\"name\": \"b\", \"paise\": 11, \"after\": null}, {\"name\": \"c\", \"paise\": 14, \"after\": null}], \"sample\": [[\"a\", \"b\"], [\"a\", \"b\"], [\"a\", \"b\"], [\"a\", \"b\"], [\"c\"], [\"c\"], [\"c\"], []]}\n",
+          "note": "after the first check stopped its messages the picture changes"
+        },
+        {
+          "input": "1\n{\"checks\": [{\"name\": \"details\", \"paise\": 100, \"after\": null}, {\"name\": \"big\", \"paise\": 2, \"after\": \"details\"}, {\"name\": \"words\", \"paise\": 60, \"after\": null}], \"sample\": [[\"big\"], [\"big\"], [\"big\"], [\"big\"], [\"words\"]]}\n",
+          "note": "a dear check without use that a good one waits for"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          8,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          8,
+          4,
+          "ties"
+        ],
+        [
+          4,
+          50,
+          10,
+          5,
+          "near"
+        ],
+        [
+          5,
+          50,
+          10,
+          5,
+          "chain"
+        ],
+        [
+          6,
+          40,
+          12,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          200,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          200,
+          8,
+          "near"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          15,
+          5,
+          "near"
+        ],
+        [
+          22,
+          60,
+          15,
+          5,
+          "chain"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Work out the cost of one given order by hand first: how many messages are still on their way before each check?",
+    "That number depends only on **which** checks have run, not on the order in which they ran.",
+    "So keep for every set of checks that have run the cheapest way to finish. From a set, try each allowed next check: `paise` times the messages still on their way, plus the best for the larger set. There are only 256 sets."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k! · k · m) for k checks and m messages",
+      "space": "O(k)",
+      "summary": "Try every order of the checks, leave out those that break a demand, and add up what each message pays."
+    },
+    {
+      "name": "optimal",
+      "time": "O(2^k · (k + m)) for k checks and m messages",
+      "space": "O(2^k · k)",
+      "summary": "For every set of checks that have run, remember the cheapest way to finish; the messages still on their way depend on the set alone."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Checks run one after another and end at the first stop. Why is \"price per stopped message, measured alone\" a poor guide to the order?",
+    "back": "Because checks overlap. After one has run, a second that stops the same messages is worth nothing. What counts is how many are still on their way, and that depends on the set of checks that ran."
+  },
+  "related": [
+    "ml-guards-in-the-cheapest-order",
+    "fde-guard-stops-good-members",
+    "fde-line-inside-discharge-paper"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Early-Exit Guard Checks ka Sabse Sasta Kram",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `checks` aur `sample`.",
+      "output_format": "Har case ke liye JSON ki ek line: `order`, jo tumne return kiya, aur `paise`, is kram mein poore sample ka kharcha.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of checks ≤ 8`\n- `0 ≤ number of messages in the sample ≤ 200`\n- `1 ≤ paise ≤ 5000`",
+      "statement_rules": {
+        "output_when_empty": "Messages na hon to har kram ka kharcha 0 hai, isliye naamon ke hisaab se pehla allowed kram jawab hai.",
+        "ties": "Barabar kharche wale kramon mein naamon ki sabse chhoti list."
+      },
+      "hints": [
+        "Pehle kisi ek kram ka kharcha haath se nikalo: har check se pehle kitne messages abhi raaste mein hain?",
+        "Wo ginti sirf is par depend karti hai ki **kaunse** checks chal chuke hain, unke kram par nahi.",
+        "Isliye chal chuke checks ke har set ke liye khatam karne ka sabse sasta tareeka rakho. Set se har allowed agla check try karo: `paise` guna raaste mein bache messages, plus bade set ka best. Sets sirf 256 hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Checks ka har kram try karo, jo shart todta hai use chhodo, aur har message kitna deta hai wo jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Chal chuke checks ke har set ke liye khatam karne ka sabse sasta tareeka yaad rakho; raaste mein bache messages sirf set par depend karte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`words` sabhi 4 messages par 4 paise mein chalta hai aur teen rok leta hai. Phir `orders` ek baar 40 mein chalta hai. Ulte kram mein 160 aur 3 aur lagte."
+            },
+            {
+              "explanation": "Case 1: `links` utne hi rokta hai jitne `advice`, par wahi wale, isliye sabse aakhir mein: 60 + 60 + 12. Case 2: `details` khud kuch nahi rokta, par `big` ke liye raasta kholta hai: 20 + 36 + 6. Case 3: kuch dena nahi hai, isliye naam faisla karte hain; `a` ko `b` ka intezaar karna hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Checks ek ke baad ek chalte hain aur pehle stop par ruk jaate hain. \"Akele naapa hua daam har ruke message par\" kram ke liye kamzor guide kyun hai?",
+        "back": "Kyunki checks ek doosre par chadhte hain. Ek chal chuka ho to wahi messages rokne wala doosra kisi kaam ka nahi. Maayne ye rakhta hai ki kitne abhi raaste mein hain, aur wo chal chuke checks ke set par depend karta hai."
+      }
+    }
+  }
+}

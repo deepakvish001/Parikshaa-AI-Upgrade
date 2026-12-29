@@ -285,7 +285,8 @@ function editorial(lang, e, { fn, starter, sample, cost, visual }) {
   const inn = lines(sample.input);
   const out = lines(sample.expected);
   const wide = Math.max(5, ...inn.map((x) => x.length)) + 3;
-  const table = [`${"Input".padEnd(wide)}Output`, ...Array.from({ length: Math.max(inn.length, out.length) }, (_, i) => `${(inn[i] ?? "").padEnd(wide)}${out[i] ?? ""}`.trimEnd())].join("\n");
+  // Records as JSON are wide: the output stands under its input, not past the edge beside it.
+  const table = wide > 80 ? `Input\n${inn.join("\n")}\n\nOutput\n${out.join("\n")}` : [`${"Input".padEnd(wide)}Output`, ...Array.from({ length: Math.max(inn.length, out.length) }, (_, i) => `${(inn[i] ?? "").padEnd(wide)}${out[i] ?? ""}`.trimEnd())].join("\n");
   return `## ${w.h[0]}
 
 **${need("task")}**
@@ -424,6 +425,8 @@ export const HARD = {
 
 /** NumPy and pandas take most of a second to start, so their problems have fewer tests, each with several cases in it. */
 export const LIBRARY = { total: 18, random_small: 5, random_large: 2, anti: 2 };
+/** FDE Problems (docs/content/SESSION-BRIEF-FDE.md) are held to the same: each test holds many cases, whole records and replies. */
+const fewTests = (place) => place.library !== undefined || place.of?.family === "fde";
 
 /** What is missing for HARD, as one line, or null. */
 export function tooEasy(level, plan, solutions, language = false, library = false) {
@@ -715,7 +718,7 @@ export function make(text, place, { runSamples = true } = {}) {
     return { front: c.front, back: c.back };
   };
   if (place.hard) {
-    const missing = tooEasy(meta.level, plan, solutions, place.language !== undefined, place.library !== undefined);
+    const missing = tooEasy(meta.level, plan, solutions, place.language !== undefined, fewTests(place));
     if (missing !== null) bad(`the tests are too few or too easy for ${meta.level} here (COMPACT-PROBLEM.md, "Hard tests"): ${missing}`);
   }
   const judge = one("checker", true);
@@ -842,8 +845,8 @@ export function trackManifest(folder) {
       ...like.manifest,
       ...(track.language === "web" ? WEB_MANIFEST : {}),
       bundle_id: track.slug,
-      title: track.family === "web" ? `Web problems: ${track.title}` : track.title,
-      created_on: "2026-12-28",
+      title: track.family === "web" ? `Web problems: ${track.title}` : track.family === "fde" ? `FDE problems: ${track.title}` : track.title,
+      created_on: track.family === "fde" ? "2026-12-29" : "2026-12-28",
       tracks: [{ slug: track.slug, title: track.title, description: track.description, modules: track.modules.map((m) => m.title), translations: { "hi-Latn": { title: track.title_hg, description: track.description_hg, modules: track.modules.map((m) => m.title_hg) } } }],
     },
   };

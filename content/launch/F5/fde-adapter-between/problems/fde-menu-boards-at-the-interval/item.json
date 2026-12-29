@@ -1,0 +1,1155 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-menu-boards-at-the-interval",
+  "version": 1,
+  "title": "Menu Cache with Age Limits and Stale Fallback",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "cache-with-age",
+      "stale-if-error",
+      "single-flight"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common ideas of a cache with an age, of showing an old answer during a failure and of one question for many callers are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "An adapter between two systems",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Write down what you must remember for one outlet. It is more than the menu and its time.",
+    "A failure is remembered too, but it must not touch the menu or its age.",
+    "Boards that come while a question is under way can wait for the promise of the first one. Put that promise away when it is done, whatever the end was."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "stage.js",
+        "content": {
+          "$file": "start/stage.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "menus.json",
+        "content": {
+          "$file": "start/menus.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "every-board-asks",
+      "why": "Lets each board ask for itself, so an old menu brings all of them to billing at the same moment.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/every-board-asks/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "failure-makes-it-young",
+      "why": "Sets the time of the menu again on a failure, so an old menu says that it is new.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/failure-makes-it-young/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "asks-all-through-the-failure",
+      "why": "Does not leave billing alone after a failure: each request is a question again.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/asks-all-through-the-failure/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-without-an-end",
+      "why": "Shows the last good menu however old it is, so yesterday's prices stay up.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/old-without-an-end/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-minute",
+      "hidden": false,
+      "title": {
+        "en": "A minute from memory, then a new question",
+        "hg": "Ek minute memory se, phir naya sawaal"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/outlets/0417/menu"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "outlet": "0417",
+            "items": [
+              {
+                "name": "Tea",
+                "paise": 3000
+              },
+              {
+                "name": "Large popcorn",
+                "paise": 24000
+              }
+            ],
+            "ageSeconds": 0,
+            "old": false
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/stage",
+          "json": {
+            "seconds": 42.5,
+            "tea": 3500
+          }
+        },
+        {
+          "do": "request",
+          "path": "/outlets/0417/menu"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[0].paise",
+          "is": 3000
+        },
+        {
+          "expect": "json",
+          "at": "$.ageSeconds",
+          "is": 42
+        },
+        {
+          "expect": "json",
+          "at": "$.old",
+          "is": false
+        },
+        {
+          "expect": "log",
+          "has": "billing is asked for 0417",
+          "times": 1,
+          "say": {
+            "en": "By now billing should have been asked for 0417 this often: 1.",
+            "hg": "Ab tak billing se 0417 ke liye itni baar poochha jaana chahiye tha: 1."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/stage",
+          "json": {
+            "seconds": 17.5
+          }
+        },
+        {
+          "do": "request",
+          "path": "/outlets/0417/menu"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[0].paise",
+          "is": 3000
+        },
+        {
+          "expect": "json",
+          "at": "$.ageSeconds",
+          "is": 60
+        },
+        {
+          "expect": "json",
+          "at": "$.old",
+          "is": false
+        },
+        {
+          "expect": "log",
+          "has": "billing is asked for 0417",
+          "times": 1,
+          "say": {
+            "en": "By now billing should have been asked for 0417 this often: 1.",
+            "hg": "Ab tak billing se 0417 ke liye itni baar poochha jaana chahiye tha: 1."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/stage",
+          "json": {
+            "seconds": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/outlets/0417/menu"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[0].paise",
+          "is": 3500
+        },
+        {
+          "expect": "json",
+          "at": "$.ageSeconds",
+          "is": 0
+        },
+        {
+          "expect": "json",
+          "at": "$.old",
+          "is": false
+        },
+        {
+          "expect": "log",
+          "has": "billing is asked for 0417",
+          "times": 2,
+          "say": {
+            "en": "By now billing should have been asked for 0417 this often: 2.",
+            "hg": "Ab tak billing se 0417 ke liye itni baar poochha jaana chahiye tha: 2."
+          }
+        }
+      ]
+    },
+    {
+      "id": "billing-falls-over",
+      "hidden": false,
+      "title": {
+        "en": "Billing falls over, the board stays lit",
+        "hg": "Billing girta hai, board jalta rehta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/outlets/0417/menu"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[0].paise",
+          "is": 3000
+        },
+        {
+          "expect": "json",
+          "at": "$.ageSeconds",
+          "is": 0
+        },
+        {
+          "expect": "json",
+          "at": "$.old",
+          "is": false
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/stage",
+          "json": {
+            "seconds": 600,
+            "billing": "falls over"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/outlets/0417/menu"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[0].paise",
+          "is": 3000
+        },
+        {
+          "expect": "json",
+          "at": "$.ageSeconds",
+          "is": 600
+        },
+        {
+          "expect": "json",
+          "at": "$.old",
+          "is": true
+        },
+        {
+          "expect": "log",
+          "has": "billing is asked for 0417",
+          "times": 2,
+          "say": {
+            "en": "By now billing should have been asked for 0417 this often: 2.",
+            "hg": "Ab tak billing se 0417 ke liye itni baar poochha jaana chahiye tha: 2."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/stage",
+          "json": {
+            "seconds": 10
+          }
+        },
+        {
+          "do": "request",
+          "path": "/outlets/0417/menu"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[0].paise",
+          "is": 3000
+        },
+        {
+          "expect": "json",
+          "at": "$.ageSeconds",
+          "is": 610
+        },
+        {
+          "expect": "json",
+          "at": "$.old",
+          "is": true
+        },
+        {
+          "expect": "log",
+          "has": "billing is asked for 0417",
+          "times": 2,
+          "say": {
+            "en": "By now billing should have been asked for 0417 this often: 2.",
+            "hg": "Ab tak billing se 0417 ke liye itni baar poochha jaana chahiye tha: 2."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/stage",
+          "json": {
+            "seconds": 6,
+            "billing": "is well",
+            "tea": 3500
+          }
+        },
+        {
+          "do": "request",
+          "path": "/outlets/0417/menu"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[0].paise",
+          "is": 3500
+        },
+        {
+          "expect": "json",
+          "at": "$.ageSeconds",
+          "is": 0
+        },
+        {
+          "expect": "json",
+          "at": "$.old",
+          "is": false
+        },
+        {
+          "expect": "log",
+          "has": "billing is asked for 0417",
+          "times": 3,
+          "say": {
+            "en": "By now billing should have been asked for 0417 this often: 3.",
+            "hg": "Ab tak billing se 0417 ke liye itni baar poochha jaana chahiye tha: 3."
+          }
+        }
+      ]
+    },
+    {
+      "id": "many-boards",
+      "hidden": false,
+      "title": {
+        "en": "Six boards at the same moment",
+        "hg": "Chhe boards ek hi pal me"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "path": "/outlets/0417/menu"
+            },
+            {
+              "path": "/outlets/0417/menu"
+            },
+            {
+              "path": "/outlets/0417/menu"
+            },
+            {
+              "path": "/outlets/0417/menu"
+            },
+            {
+              "path": "/outlets/0417/menu"
+            },
+            {
+              "path": "/outlets/0033/menu"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.outlet",
+          "is": "0417",
+          "of": 4
+        },
+        {
+          "expect": "json",
+          "at": "$.items[1].name",
+          "is": "Nachos",
+          "of": 5
+        },
+        {
+          "expect": "log",
+          "has": "billing is asked for 0417",
+          "times": 1,
+          "say": {
+            "en": "By now billing should have been asked for 0417 this often: 1.",
+            "hg": "Ab tak billing se 0417 ke liye itni baar poochha jaana chahiye tha: 1."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "billing is asked for 0033",
+          "times": 1,
+          "say": {
+            "en": "By now billing should have been asked for 0033 this often: 1.",
+            "hg": "Ab tak billing se 0033 ke liye itni baar poochha jaana chahiye tha: 1."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/stage",
+          "json": {
+            "seconds": 61
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "path": "/outlets/0417/menu"
+            },
+            {
+              "path": "/outlets/0417/menu"
+            },
+            {
+              "path": "/outlets/0417/menu"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.ageSeconds",
+          "is": 0
+        },
+        {
+          "expect": "log",
+          "has": "billing is asked for 0417",
+          "times": 2,
+          "say": {
+            "en": "By now billing should have been asked for 0417 this often: 2.",
+            "hg": "Ab tak billing se 0417 ke liye itni baar poochha jaana chahiye tha: 2."
+          }
+        }
+      ]
+    },
+    {
+      "id": "never-had-one",
+      "hidden": true,
+      "title": {
+        "en": "No good menu yet",
+        "hg": "Abhi tak koi achha menu nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/outlets/0999/menu"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such outlet"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/stage",
+          "json": {
+            "billing": "shows a notice"
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "path": "/outlets/0417/menu"
+            },
+            {
+              "path": "/outlets/0417/menu"
+            },
+            {
+              "path": "/outlets/0417/menu"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No menu just now"
+          }
+        },
+        {
+          "expect": "log",
+          "has": "billing is asked for 0417",
+          "times": 1,
+          "say": {
+            "en": "By now billing should have been asked for 0417 this often: 1.",
+            "hg": "Ab tak billing se 0417 ke liye itni baar poochha jaana chahiye tha: 1."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/stage",
+          "json": {
+            "seconds": 14,
+            "billing": "is well"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/outlets/0417/menu"
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No menu just now"
+          }
+        },
+        {
+          "expect": "log",
+          "has": "billing is asked for 0417",
+          "times": 1,
+          "say": {
+            "en": "By now billing should have been asked for 0417 this often: 1.",
+            "hg": "Ab tak billing se 0417 ke liye itni baar poochha jaana chahiye tha: 1."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/outlets/0033/menu"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[0].paise",
+          "is": 2500
+        },
+        {
+          "expect": "json",
+          "at": "$.ageSeconds",
+          "is": 0
+        },
+        {
+          "expect": "json",
+          "at": "$.old",
+          "is": false
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/stage",
+          "json": {
+            "seconds": 2
+          }
+        },
+        {
+          "do": "request",
+          "path": "/outlets/0417/menu"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[0].paise",
+          "is": 3000
+        },
+        {
+          "expect": "json",
+          "at": "$.ageSeconds",
+          "is": 0
+        },
+        {
+          "expect": "json",
+          "at": "$.old",
+          "is": false
+        },
+        {
+          "expect": "log",
+          "has": "billing is asked for 0417",
+          "times": 2,
+          "say": {
+            "en": "By now billing should have been asked for 0417 this often: 2.",
+            "hg": "Ab tak billing se 0417 ke liye itni baar poochha jaana chahiye tha: 2."
+          }
+        }
+      ]
+    },
+    {
+      "id": "half-an-hour",
+      "hidden": true,
+      "title": {
+        "en": "Billing stays down for half an hour",
+        "hg": "Billing aadhe ghante tak down rehta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/outlets/0417/menu"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[0].paise",
+          "is": 3000
+        },
+        {
+          "expect": "json",
+          "at": "$.ageSeconds",
+          "is": 0
+        },
+        {
+          "expect": "json",
+          "at": "$.old",
+          "is": false
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/stage",
+          "json": {
+            "seconds": 900,
+            "billing": "breaks the line"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/outlets/0417/menu"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[0].paise",
+          "is": 3000
+        },
+        {
+          "expect": "json",
+          "at": "$.ageSeconds",
+          "is": 900
+        },
+        {
+          "expect": "json",
+          "at": "$.old",
+          "is": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/stage",
+          "json": {
+            "seconds": 900
+          }
+        },
+        {
+          "do": "request",
+          "path": "/outlets/0417/menu"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[0].paise",
+          "is": 3000
+        },
+        {
+          "expect": "json",
+          "at": "$.ageSeconds",
+          "is": 1800
+        },
+        {
+          "expect": "json",
+          "at": "$.old",
+          "is": true
+        },
+        {
+          "expect": "log",
+          "has": "billing is asked for 0417",
+          "times": 3,
+          "say": {
+            "en": "By now billing should have been asked for 0417 this often: 3.",
+            "hg": "Ab tak billing se 0417 ke liye itni baar poochha jaana chahiye tha: 3."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/stage",
+          "json": {
+            "seconds": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/outlets/0417/menu"
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No menu just now"
+          }
+        },
+        {
+          "expect": "log",
+          "has": "billing is asked for 0417",
+          "times": 3,
+          "say": {
+            "en": "By now billing should have been asked for 0417 this often: 3.",
+            "hg": "Ab tak billing se 0417 ke liye itni baar poochha jaana chahiye tha: 3."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/stage",
+          "json": {
+            "seconds": 30
+          }
+        },
+        {
+          "do": "request",
+          "path": "/outlets/0417/menu"
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No menu just now"
+          }
+        },
+        {
+          "expect": "log",
+          "has": "billing is asked for 0417",
+          "times": 4,
+          "say": {
+            "en": "By now billing should have been asked for 0417 this often: 4.",
+            "hg": "Ab tak billing se 0417 ke liye itni baar poochha jaana chahiye tha: 4."
+          }
+        },
+        {
+          "expect": "running"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/stage",
+          "json": {
+            "seconds": 20,
+            "billing": "is well"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/outlets/0417/menu"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[0].paise",
+          "is": 3000
+        },
+        {
+          "expect": "json",
+          "at": "$.ageSeconds",
+          "is": 0
+        },
+        {
+          "expect": "json",
+          "at": "$.old",
+          "is": false
+        }
+      ]
+    },
+    {
+      "id": "each-for-itself",
+      "hidden": true,
+      "title": {
+        "en": "One outlet rests, the other does not",
+        "hg": "Ek outlet aaraam karta hai, doosra nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/outlets/0417/menu"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[0].paise",
+          "is": 3000
+        },
+        {
+          "expect": "json",
+          "at": "$.ageSeconds",
+          "is": 0
+        },
+        {
+          "expect": "json",
+          "at": "$.old",
+          "is": false
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/stage",
+          "json": {
+            "seconds": 30
+          }
+        },
+        {
+          "do": "request",
+          "path": "/outlets/0033/menu"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[0].paise",
+          "is": 2500
+        },
+        {
+          "expect": "json",
+          "at": "$.ageSeconds",
+          "is": 0
+        },
+        {
+          "expect": "json",
+          "at": "$.old",
+          "is": false
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/stage",
+          "json": {
+            "seconds": 31,
+            "billing": "falls over"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/outlets/0417/menu"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[0].paise",
+          "is": 3000
+        },
+        {
+          "expect": "json",
+          "at": "$.ageSeconds",
+          "is": 61
+        },
+        {
+          "expect": "json",
+          "at": "$.old",
+          "is": true
+        },
+        {
+          "do": "request",
+          "path": "/outlets/0033/menu"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[0].paise",
+          "is": 2500
+        },
+        {
+          "expect": "json",
+          "at": "$.ageSeconds",
+          "is": 31
+        },
+        {
+          "expect": "json",
+          "at": "$.old",
+          "is": false
+        },
+        {
+          "expect": "log",
+          "has": "billing is asked for 0033",
+          "times": 1,
+          "say": {
+            "en": "By now billing should have been asked for 0033 this often: 1.",
+            "hg": "Ab tak billing se 0033 ke liye itni baar poochha jaana chahiye tha: 1."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/stage",
+          "json": {
+            "seconds": 5,
+            "billing": "is well"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/outlets/0417/menu"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[0].paise",
+          "is": 3000
+        },
+        {
+          "expect": "json",
+          "at": "$.ageSeconds",
+          "is": 66
+        },
+        {
+          "expect": "json",
+          "at": "$.old",
+          "is": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/stage",
+          "json": {
+            "seconds": 25
+          }
+        },
+        {
+          "do": "request",
+          "path": "/outlets/0033/menu"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[0].paise",
+          "is": 2500
+        },
+        {
+          "expect": "json",
+          "at": "$.ageSeconds",
+          "is": 0
+        },
+        {
+          "expect": "json",
+          "at": "$.old",
+          "is": false
+        },
+        {
+          "do": "request",
+          "path": "/outlets/0417/menu"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.items[0].paise",
+          "is": 3000
+        },
+        {
+          "expect": "json",
+          "at": "$.ageSeconds",
+          "is": 0
+        },
+        {
+          "expect": "json",
+          "at": "$.old",
+          "is": false
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-what-did-this-visitor-buy",
+    "fde-seat-booked-but-no-meal",
+    "web-trip-page-two-offices"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Age Limit aur Stale Fallback wala Menu Cache",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Likh lo ki ek outlet ke liye kya-kya yaad rakhna hai. Ye menu aur uske time se zyada hai.",
+        "Failure bhi yaad rakha jaata hai, par wo menu ya uski age ko nahi chhuta.",
+        "Jo boards sawaal ke raaste me hote hue aayein, wo pehle wale ke promise ka intezaar kar sakte hain. Kaam khatam hone par us promise ko hata do, ant jo bhi hua ho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

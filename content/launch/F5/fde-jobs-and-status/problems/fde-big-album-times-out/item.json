@@ -1,0 +1,615 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-big-album-times-out",
+  "version": 1,
+  "title": "Run Slow Album Orders as Background Jobs",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "accepted-with-location",
+      "background-job"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of answering 202 with an address to ask at is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "Long jobs and their status",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Which line of the starter keeps the studio waiting? What do you know already before that line?",
+    "Keep a record for each order: its id and its state. The answer needs only the record; the machine changes it later.",
+    "A promise that nobody awaits can still fail. Give it both: what to note when the album is out, and what to note when the machine stops."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "machine.js",
+        "content": {
+          "$file": "start/machine.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "gateway.js",
+        "content": {
+          "$file": "start/gateway.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "still-waits",
+      "why": "Awaits the print before it answers, so the gateway gives up as before.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/still-waits/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "deaf-to-a-jam",
+      "why": "Nobody catches the failed print, so one paper jam ends the whole server.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/deaf-to-a-jam/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "refuses-later",
+      "why": "Answers 202 to an order that can never be printed, and says so only in the job.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/refuses-later/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-job-for-all",
+      "why": "Keeps only the newest job, so the studio before it is told that its job does not exist.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/one-job-for-all/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "answered-at-once",
+      "hidden": false,
+      "title": {
+        "en": "A big album is answered at once",
+        "hg": "Bade album ka jawab turant"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/albums",
+          "json": {
+            "album": "Joshi wedding",
+            "photos": 1200
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202,
+          "say": {
+            "en": "The studio needs its answer while the album is still being printed.",
+            "hg": "Studio ko jawab tabhi chahiye jab album abhi chhap hi raha ho."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/jobs/1"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "working"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "working"
+          }
+        }
+      ]
+    },
+    {
+      "id": "comes-out",
+      "hidden": false,
+      "title": {
+        "en": "The album comes out, and the job says so",
+        "hg": "Album nikalta hai, aur job batata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/albums",
+          "json": {
+            "album": "Joshi wedding",
+            "photos": 1200
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/out",
+          "json": {
+            "album": "Joshi wedding"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "done",
+            "sheets": 300
+          }
+        }
+      ]
+    },
+    {
+      "id": "refused-now",
+      "hidden": false,
+      "title": {
+        "en": "Orders that can never be printed",
+        "hg": "Order jo kabhi chhap hi nahi sakte"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/albums",
+          "json": {
+            "album": "Joshi wedding",
+            "photos": 0
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "After a 202 the studio goes home. Say now that this order cannot be printed.",
+            "hg": "202 ke baad studio ghar chala jaata hai. Abhi batao ki ye order chhap nahi sakta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/albums",
+          "json": {
+            "photos": 40
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/albums",
+          "json": {
+            "album": "Haldi",
+            "photos": "many"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/albums",
+          "json": {
+            "album": "Haldi",
+            "photos": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "working"
+          }
+        }
+      ]
+    },
+    {
+      "id": "machine-stops",
+      "hidden": true,
+      "title": {
+        "en": "One album fails while another is on the machine",
+        "hg": "Ek album fail, doosra machine par"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/albums",
+          "json": {
+            "album": "Khan reception",
+            "photos": 90
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/albums",
+          "json": {
+            "album": "Deshmukh engagement",
+            "photos": 10
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/out",
+          "json": {
+            "album": "Khan reception",
+            "jam": "Ink is empty"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The failure of one album must not take the server with it.",
+            "hg": "Ek album ka fail hona server ko saath na le jaaye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "failed",
+            "error": "Ink is empty"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/2"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "state": "working"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/out",
+          "json": {
+            "album": "Deshmukh engagement"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/2"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "state": "done",
+            "sheets": 3
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/albums",
+          "json": {
+            "album": "Khan reception",
+            "photos": 90
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/jobs/3"
+        }
+      ]
+    },
+    {
+      "id": "many-studios",
+      "hidden": true,
+      "title": {
+        "en": "Three studios, out in another order",
+        "hg": "Teen studio, nikle kisi aur kram me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/albums",
+          "json": {
+            "album": "A",
+            "photos": 4
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/albums",
+          "json": {
+            "album": "B",
+            "photos": 5
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/albums",
+          "json": {
+            "album": "C",
+            "photos": 400
+          }
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/jobs/3"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/out",
+          "json": {
+            "album": "C"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "working"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/3"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "state": "done",
+            "sheets": 100
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/out",
+          "json": {
+            "album": "A"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "done",
+            "sheets": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/2"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "state": "working"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nobodys-job",
+      "hidden": true,
+      "title": {
+        "en": "A job that nobody ordered",
+        "hg": "Job jo kisi ne order nahi kiya"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such job"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/albums",
+          "json": {
+            "album": "Mehta naming day",
+            "photos": 2.5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/albums",
+          "json": {
+            "album": "Mehta naming day",
+            "photos": 25
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/2"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/jobs/abc"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-lost-and-found-desk",
+    "fde-label-printer-out-of-paper"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Slow Album Orders ko Background Jobs me Chalao",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Starter ki kaunsi line studio se intezaar karwati hai? Us line se pehle aapko kya-kya pata hai?",
+        "Har order ka ek record rakho: uski id aur state. Jawab ko sirf record chahiye; machine use baad me badalti hai.",
+        "Jis promise ka koi await nahi karta wo bhi fail ho sakta hai. Use dono batao: album nikle to kya likhna hai, aur machine ruke to kya."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

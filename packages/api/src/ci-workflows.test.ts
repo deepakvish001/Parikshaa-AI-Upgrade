@@ -746,6 +746,8 @@ describe("staging-admin.yml: Learn's commands", () => {
     "ml-page-off": "learn-family-page-cli.js --site 'demo' --family ml --off",
     "web-page-on": "learn-family-page-cli.js --site 'demo' --family web --on",
     "web-page-off": "learn-family-page-cli.js --site 'demo' --family web --off",
+    "fde-page-on": "learn-family-page-cli.js --site 'demo' --family fde --on",
+    "fde-page-off": "learn-family-page-cli.js --site 'demo' --family fde --off",
     "profile-page-on": "learn-profile-page-cli.js --site 'demo' --on",
     "profile-page-off": "learn-profile-page-cli.js --site 'demo' --off",
     "contest-checks-on": "contest-checks-cli.js --site 'demo' --on",

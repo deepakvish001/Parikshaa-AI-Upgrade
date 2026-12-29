@@ -1,0 +1,367 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-councillors-report-in-the-paper",
+  "version": 1,
+  "title": "Audit Trail: Who Saw a Patient's Report",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1540,
+  "tags": {
+    "topics": [
+      "logs",
+      "security"
+    ],
+    "patterns": [
+      "audit-trail",
+      "grouping"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a pathology lab, with our own staff, events and tests; answering \"who read what\" from an access log is common practice.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f10",
+      "module": "Private data and logs",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON with `patient`, `since`, `until`, `reports` and `events`.",
+  "output_format": "For every case one line of JSON with `readers` and `refused`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(reports) ≤ 60`, `0 ≤ len(events) ≤ 100`, `0 ≤ len(shown) ≤ 10`\n- `since ≤ until`; report IDs differ\n- An event may name a report that is not in `reports`; it is nobody's we know. Nobody can open, print or find a report before it is made.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without a matching event both parts are empty lists.",
+    "ties": "Readers with the same `first` are sorted by name."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-opens-count.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the reports somebody opened or printed; the clerk who saw the result in the search list is not named."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-day-cut-off.py"
+      },
+      "expect": "WA",
+      "why": "Compares the time a report was made with a day, so an export up to the 3rd misses everything made on the 3rd."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-blames-the-account.py"
+      },
+      "expect": "WA",
+      "why": "Names the account and not the person behind it, so a nurse is blamed for what support did under her name."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"patient\": \"LP-88\", \"since\": \"2026-11-01 00:00\", \"until\": \"2026-11-04 23:59\", \"reports\": [{\"id\": \"R501\", \"patient\": \"LP-88\", \"centre\": \"Hubli\", \"made\": \"2026-11-02 17:40\"}, {\"id\": \"R502\", \"patient\": \"LP-88\", \"centre\": \"Hubli\", \"made\": \"2026-11-03 09:00\"}, {\"id\": \"R503\", \"patient\": \"LP-12\", \"centre\": \"Hubli\", \"made\": \"2026-11-03 09:05\"}], \"events\": [{\"at\": \"2026-11-03 11:20\", \"staff\": \"meera\", \"act\": \"open\", \"report\": \"R502\"}, {\"at\": \"2026-11-02 18:00\", \"staff\": \"meera\", \"act\": \"print\", \"report\": \"R501\"}, {\"at\": \"2026-11-03 10:00\", \"staff\": \"zubin\", \"act\": \"open\", \"report\": \"R503\"}, {\"at\": \"2026-11-03 10:02\", \"staff\": \"zubin\", \"act\": \"open\", \"report\": \"R502\", \"refused\": true}, {\"at\": \"2026-11-05 08:00\", \"staff\": \"b.das\", \"act\": \"open\", \"report\": \"R502\"}]}\n",
+          "expected": "{\"readers\": [{\"first\": \"2026-11-02 18:00\", \"last\": \"2026-11-03 11:20\", \"reports\": [\"R501\", \"R502\"], \"times\": 2, \"who\": \"meera\"}], \"refused\": [\"zubin\"]}\n",
+          "explanation": "Meera saw both reports, first on the evening of the 2nd. Zubin opened another patient's report and was stopped at this one. B. Das came after `until`."
+        },
+        {
+          "input": "1\n{\"patient\": \"LP-88\", \"since\": \"2026-11-03 00:00\", \"until\": \"2026-11-03 23:59\", \"reports\": [{\"id\": \"R501\", \"patient\": \"LP-88\", \"centre\": \"Hubli\", \"made\": \"2026-11-02 17:40\"}, {\"id\": \"R502\", \"patient\": \"LP-88\", \"centre\": \"Hubli\", \"made\": \"2026-11-03 09:00\"}], \"events\": [{\"at\": \"2026-11-03 08:30\", \"staff\": \"a.kulkarni\", \"act\": \"export\", \"centre\": \"Hubli\", \"first\": \"2026-11-01\", \"last\": \"2026-11-03\"}, {\"at\": \"2026-11-03 21:00\", \"staff\": \"a.kulkarni\", \"act\": \"export\", \"centre\": \"Hubli\", \"first\": \"2026-11-03\", \"last\": \"2026-11-03\"}, {\"at\": \"2026-11-03 12:00\", \"staff\": \"r.iqbal\", \"by\": \"support.2\", \"act\": \"search\", \"shown\": [\"R777\", \"R502\", \"R501\"]}]}\n",
+          "expected": "{\"readers\": [{\"first\": \"2026-11-03 08:30\", \"last\": \"2026-11-03 21:00\", \"reports\": [\"R501\", \"R502\"], \"times\": 2, \"who\": \"a.kulkarni\"}, {\"first\": \"2026-11-03 12:00\", \"last\": \"2026-11-03 12:00\", \"reports\": [\"R501\", \"R502\"], \"times\": 1, \"who\": \"support.2\"}], \"refused\": []}\n",
+          "explanation": "At 08:30 the export held R501 only, because R502 was made at 09:00; the evening export held R502. The search showed both results, and support sat at the screen, not R. Iqbal."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"patient\": \"LP-1\", \"since\": \"2026-11-01 00:00\", \"until\": \"2026-11-01 00:00\", \"reports\": [], \"events\": []}\n",
+          "note": "no events"
+        },
+        {
+          "input": "1\n{\"patient\": \"LP-1\", \"since\": \"2026-11-01 00:00\", \"until\": \"2026-11-02 00:00\", \"reports\": [{\"id\": \"R1\", \"patient\": \"LP-1\", \"centre\": \"Hubli\", \"made\": \"2026-11-01 08:00\"}], \"events\": [{\"at\": \"2026-11-01 08:00\", \"staff\": \"meera\", \"act\": \"open\", \"report\": \"R1\"}]}\n",
+          "note": "one opening"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"patient\": \"LP-1\", \"since\": \"2026-11-02 08:00\", \"until\": \"2026-11-02 09:00\", \"reports\": [{\"id\": \"R1\", \"patient\": \"LP-1\", \"centre\": \"Hubli\", \"made\": \"2026-11-01 08:00\"}], \"events\": [{\"at\": \"2026-11-02 08:00\", \"staff\": \"a\", \"act\": \"open\", \"report\": \"R1\"}, {\"at\": \"2026-11-02 09:00\", \"staff\": \"b\", \"act\": \"open\", \"report\": \"R1\"}, {\"at\": \"2026-11-02 07:59\", \"staff\": \"c\", \"act\": \"open\", \"report\": \"R1\"}, {\"at\": \"2026-11-02 09:01\", \"staff\": \"d\", \"act\": \"open\", \"report\": \"R1\"}]}\n",
+          "note": "exactly at since and until, and a minute outside"
+        },
+        {
+          "input": "1\n{\"patient\": \"LP-1\", \"since\": \"2026-11-01 00:00\", \"until\": \"2026-11-09 00:00\", \"reports\": [{\"id\": \"R1\", \"patient\": \"LP-1\", \"centre\": \"Hubli\", \"made\": \"2026-11-03 09:00\"}], \"events\": [{\"at\": \"2026-11-03 09:00\", \"staff\": \"a\", \"act\": \"export\", \"centre\": \"Hubli\", \"first\": \"2026-11-03\", \"last\": \"2026-11-05\"}, {\"at\": \"2026-11-03 08:59\", \"staff\": \"b\", \"act\": \"export\", \"centre\": \"Hubli\", \"first\": \"2026-11-01\", \"last\": \"2026-11-05\"}, {\"at\": \"2026-11-04 08:59\", \"staff\": \"c\", \"act\": \"export\", \"centre\": \"Hubli\", \"first\": \"2026-11-01\", \"last\": \"2026-11-03\"}, {\"at\": \"2026-11-04 08:59\", \"staff\": \"d\", \"act\": \"export\", \"centre\": \"Hubli\", \"first\": \"2026-11-04\", \"last\": \"2026-11-04\"}, {\"at\": \"2026-11-04 08:59\", \"staff\": \"e\", \"act\": \"export\", \"centre\": \"Gadag\", \"first\": \"2026-11-01\", \"last\": \"2026-11-04\"}]}\n",
+          "note": "an export at the minute the report is made, and one minute earlier; first and last day"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"patient\": \"LP-1\", \"since\": \"2026-11-01 00:00\", \"until\": \"2026-11-09 00:00\", \"reports\": [{\"id\": \"R2\", \"patient\": \"LP-1\", \"centre\": \"Hubli\", \"made\": \"2026-11-01 09:00\"}, {\"id\": \"R1\", \"patient\": \"LP-1\", \"centre\": \"Hubli\", \"made\": \"2026-11-01 09:00\"}], \"events\": [{\"at\": \"2026-11-03 09:00\", \"staff\": \"a\", \"act\": \"search\", \"shown\": [\"R2\", \"R1\"]}, {\"at\": \"2026-11-03 10:00\", \"staff\": \"a\", \"act\": \"open\", \"report\": \"R1\"}]}\n",
+          "note": "one search that shows two reports counts once"
+        },
+        {
+          "input": "1\n{\"patient\": \"LP-1\", \"since\": \"2026-11-01 00:00\", \"until\": \"2026-11-09 00:00\", \"reports\": [{\"id\": \"R1\", \"patient\": \"LP-1\", \"centre\": \"Hubli\", \"made\": \"2026-11-01 09:00\"}], \"events\": [{\"at\": \"2026-11-05 09:00\", \"staff\": \"a\", \"by\": \"support.1\", \"act\": \"open\", \"report\": \"R1\"}, {\"at\": \"2026-11-04 09:00\", \"staff\": \"b\", \"by\": \"support.1\", \"act\": \"print\", \"report\": \"R1\"}, {\"at\": \"2026-11-03 09:00\", \"staff\": \"b\", \"by\": null, \"act\": \"open\", \"report\": \"R1\", \"refused\": false}]}\n",
+          "note": "support under two names, one of them an old event with by null"
+        },
+        {
+          "input": "1\n{\"patient\": \"LP-1\", \"since\": \"2026-11-01 00:00\", \"until\": \"2026-11-09 00:00\", \"reports\": [{\"id\": \"R1\", \"patient\": \"LP-1\", \"centre\": \"Hubli\", \"made\": \"2026-11-01 09:00\"}, {\"id\": \"R2\", \"patient\": \"LP-10\", \"centre\": \"Hubli\", \"made\": \"2026-11-01 09:00\"}], \"events\": [{\"at\": \"2026-11-03 09:00\", \"staff\": \"a\", \"act\": \"open\", \"report\": \"R1\", \"refused\": true}, {\"at\": \"2026-11-03 09:05\", \"staff\": \"a\", \"act\": \"open\", \"report\": \"R1\"}, {\"at\": \"2026-11-03 09:00\", \"staff\": \"b\", \"act\": \"open\", \"report\": \"R2\", \"refused\": true}, {\"at\": \"2026-11-03 09:00\", \"staff\": \"c\", \"act\": \"export\", \"centre\": \"Hubli\", \"first\": \"2026-11-01\", \"last\": \"2026-11-01\", \"refused\": true}]}\n",
+          "note": "stopped first, then let in; and stopped at another patient's report"
+        },
+        {
+          "input": "1\n{\"patient\": \"LP-1\", \"since\": \"2026-11-01 00:00\", \"until\": \"2026-11-09 00:00\", \"reports\": [{\"id\": \"R1\", \"patient\": \"LP-1\", \"centre\": \"Hubli\", \"made\": \"2026-11-01 09:00\"}], \"events\": [{\"at\": \"2026-11-03 09:00\", \"staff\": \"zubin\", \"act\": \"open\", \"report\": \"R1\"}, {\"at\": \"2026-11-03 09:00\", \"staff\": \"meera\", \"act\": \"open\", \"report\": \"R1\"}, {\"at\": \"2026-11-02 09:00\", \"staff\": \"b.das\", \"act\": \"amend\", \"report\": \"R1\"}, {\"at\": \"2026-11-02 09:00\", \"staff\": \"r.iqbal\", \"act\": \"login\"}, {\"at\": \"2026-11-02 09:00\", \"staff\": \"r.iqbal\", \"act\": \"search\", \"shown\": []}]}\n",
+          "note": "two readers in the same minute, and events that show nothing"
+        },
+        {
+          "input": "1\n{\"patient\": \"LP-1\", \"since\": \"2026-11-01 00:00\", \"until\": \"2026-11-09 00:00\", \"reports\": [{\"id\": \"R1\", \"patient\": \"LP-2\", \"centre\": \"Hubli\", \"made\": \"2026-11-01 09:00\"}], \"events\": [{\"at\": \"2026-11-03 09:00\", \"staff\": \"a\", \"act\": \"open\", \"report\": \"R404\"}, {\"at\": \"2026-11-03 09:00\", \"staff\": \"a\", \"act\": \"open\", \"report\": \"R1\"}]}\n",
+          "note": "a report nobody knows"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "export"
+        ],
+        [
+          3,
+          40,
+          6,
+          "search"
+        ],
+        [
+          4,
+          40,
+          8,
+          "support"
+        ],
+        [
+          5,
+          60,
+          8,
+          "export"
+        ],
+        [
+          6,
+          60,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          100,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          100,
+          "export"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "support"
+        ],
+        [
+          22,
+          200,
+          12,
+          "export"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one event, write down the set of report IDs it shows. Do this for each `act` before you think about people.",
+    "Then keep only the IDs that belong to the patient. If none is left, the event does not matter.",
+    "For an export compare days with days: the first 10 characters of `made` are its day. `\"2026-11-03 09:14\" <= \"2026-11-03\"` is false."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(p · e · r) per case",
+      "space": "O(e)",
+      "summary": "Sort the events by time, make one row for every person, event and report that was seen, and count the rows of each person at the end."
+    },
+    {
+      "name": "optimal",
+      "time": "O(e · r) per case",
+      "space": "O(r)",
+      "summary": "Keep only the patient's reports, turn each event into the set of those reports it showed, and add it to the person who sat at the screen."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Which events belong in the answer to \"who read this report\"?",
+    "back": "Every one that put it before somebody's eyes: opened, printed, listed in a search, or part of an export at that time. The reader is the person at the screen, not the account."
+  },
+  "related": [
+    "fde-audit-book-and-paper-slips",
+    "fde-late-report-four-log-books",
+    "fde-old-reports-and-a-court-case"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Audit Trail: Patient ki Report Kisne Dekhi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai, jismein `patient`, `since`, `until`, `reports` aur `events` hain.",
+      "output_format": "Har case ke liye JSON ki ek line, jismein `readers` aur `refused` hain.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(reports) ≤ 60`, `0 ≤ len(events) ≤ 100`, `0 ≤ len(shown) ≤ 10`\n- `since ≤ until`; report IDs alag hain\n- Event mein aisi report ka naam ho sakta hai jo `reports` mein nahi hai; hum nahi jaante wo kiski hai. Report banne se pehle use koi open, print ya search nahi kar sakta.",
+      "statement_rules": {
+        "output_when_empty": "Koi event na mile to dono hisse khaali list hain.",
+        "ties": "Jin readers ka `first` ek hi hai wo naam se sort hote hain."
+      },
+      "hints": [
+        "Ek event ke liye un report IDs ka set likho jo wo dikhata hai. Logon ke baare mein sochne se pehle har `act` ke liye ye karo.",
+        "Phir sirf wo IDs rakho jo is patient ki hain. Koi na bache to event maayne nahi rakhta.",
+        "Export mein din ko din se milao: `made` ke pehle 10 characters uska din hain. `\"2026-11-03 09:14\" <= \"2026-11-03\"` false hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Events ko time se sort karo, har dekhe gaye insaan, event aur report ke liye ek row banao, aur ant mein har insaan ki rows gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sirf patient ki reports rakho, har event ko un reports ke set mein badlo jo usne dikhayi, aur use screen par baithe insaan mein jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Meera ne dono reports dekhi, pehli 2 tareekh ki shaam ko. Zubin ne doosre patient ki report kholi aur is report par roka gaya. B. Das `until` ke baad aaya."
+            },
+            {
+              "explanation": "08:30 par export mein sirf R501 thi, kyunki R502 09:00 par bani; shaam ke export mein R502 thi. Search ne dono results dikhaye, aur screen par support baitha tha, R. Iqbal nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "\"Ye report kisne padhi\" ke jawab mein kaunse events aate hain?",
+        "back": "Har wo event jisne use kisi ki aankhon ke saamne rakha: khola, print kiya, search ki list mein dikha, ya us time ke export mein tha. Padhne wala screen par baitha insaan hai, account nahi."
+      }
+    }
+  }
+}

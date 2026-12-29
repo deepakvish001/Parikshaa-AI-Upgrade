@@ -1,0 +1,386 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-extinguishers-due-for-a-test",
+  "version": 1,
+  "title": "Count Due Extinguisher Tests per Site from an API",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "apis",
+      "reports"
+    ],
+    "patterns": [
+      "pagination",
+      "bounded-retry",
+      "honest-partial-result"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, pages and tests; the common practice of reading all pages with a limited number of tries.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f13",
+      "module": "Coding rounds",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of mornings. Each of the next `t` lines is one case as JSON: `day`, and `pages`, a dict from a mark (`\"first\"` stands for `None`) to the answers that the firm gives for it, one for each call. The last answer is repeated.",
+  "output_format": "For every case one line of JSON: `answer`, what you returned; `calls`, how many pages you asked for; `waits`, your waits in order.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- at most 40 pages, 50 items on a page, 8 answers for a mark\n- `1 ≤ version ≤ 1000, 1 ≤ retry_after ≤ 600`\n- two items with the same `id` and the same `version` are equal",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A list without items gives `{\"state\": \"done\", \"due\": {}}`. A page without items is not the end of the list; only `next` tells the end.",
+    "no_answer": "Whenever the list was not read to its end, no table is given, whatever was read."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-page-is-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Stops at a page without items although it has a next mark, and calls the short list done."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-four-tries-for-all-pages.py"
+      },
+      "expect": "WA",
+      "why": "Counts the tries over the whole list, so a long list with a few busy moments never comes to its end."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-one-seen-wins.py"
+      },
+      "expect": "WA",
+      "why": "Lets a later page overwrite an item, although the copy on the later page can be the older one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scrapped-never-seen.py"
+      },
+      "expect": "WA",
+      "why": "Leaves a scrapped item out while reading, so its older version, which was not scrapped, is counted."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-first-reading.py"
+      },
+      "expect": "WA",
+      "why": "Begins again after a 410 but keeps the old items, so extinguishers that left the list are still counted."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"day\": \"2026-05-01\", \"pages\": {\"first\": [{\"status\": 200, \"items\": [{\"id\": \"E-1\", \"site\": \"Airport\", \"version\": 3, \"test_by\": \"2026-04-30\"}, {\"id\": \"E-2\", \"site\": \"Airport\", \"version\": 1, \"test_by\": \"2026-05-01\"}], \"next\": \"m7\"}], \"m7\": [{\"status\": 503}, {\"status\": 429, \"retry_after\": 20}, {\"status\": 200, \"items\": [{\"id\": \"E-3\", \"site\": \"Old Port\", \"version\": 5, \"test_by\": null}, {\"id\": \"E-1\", \"site\": \"Airport\", \"version\": 3, \"test_by\": \"2026-04-30\"}], \"next\": null}]}}\n",
+          "expected": "{\"answer\": {\"due\": {\"Airport\": 1, \"Old Port\": 1}, \"state\": \"done\"}, \"calls\": 4, \"waits\": [1, 20]}\n",
+          "explanation": "The second page fails twice: a wait of 1, then the 20 that were asked for. `E-1` comes twice and counts once. `E-2` must be tested by 1 May itself, so it is not late yet. `E-3` was never tested."
+        },
+        {
+          "input": "3\n{\"day\": \"2026-05-01\", \"pages\": {\"first\": [{\"status\": 200, \"items\": [{\"id\": \"E-1\", \"site\": \"Airport\", \"version\": 4, \"test_by\": \"2026-01-10\", \"scrapped\": true}], \"next\": \"m2\"}], \"m2\": [{\"status\": 200, \"items\": [], \"next\": \"m3\"}], \"m3\": [{\"status\": 200, \"items\": [{\"id\": \"E-1\", \"site\": \"Airport\", \"version\": 2, \"test_by\": \"2026-01-10\"}, {\"id\": \"E-9\", \"site\": \"Old Port\", \"version\": 1, \"test_by\": \"2026-02-01\"}], \"next\": null}]}}\n{\"day\": \"2026-05-01\", \"pages\": {\"first\": [{\"status\": 200, \"items\": [{\"id\": \"E-1\", \"site\": \"Airport\", \"version\": 1, \"test_by\": null}, {\"id\": \"E-2\", \"site\": \"Airport\", \"version\": 1, \"test_by\": null}], \"next\": \"m2\"}], \"m2\": [{\"status\": 500}]}}\n{\"day\": \"2026-05-01\", \"pages\": {\"first\": [{\"status\": 200, \"items\": [{\"id\": \"E-1\", \"site\": \"Airport\", \"version\": 1, \"test_by\": null}], \"next\": \"m2\"}, {\"status\": 200, \"items\": [{\"id\": \"E-2\", \"site\": \"Old Port\", \"version\": 1, \"test_by\": null}], \"next\": null}], \"m2\": [{\"status\": 410}]}}\n",
+          "expected": "{\"answer\": {\"due\": {\"Old Port\": 1}, \"state\": \"done\"}, \"calls\": 3, \"waits\": []}\n{\"answer\": {\"read\": 2, \"state\": \"stopped\", \"status\": 500}, \"calls\": 5, \"waits\": [1, 2, 4]}\n{\"answer\": {\"due\": {\"Old Port\": 1}, \"state\": \"done\"}, \"calls\": 3, \"waits\": []}\n",
+          "explanation": "Case 1: version 4 says that `E-1` is scrapped, and the older copy on a later page does not change that. The empty page in the middle is not the end. Case 2: four tries, three waits, and no table. Case 3: after the 410 all begins anew, and `E-1` is no longer in the list."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"day\": \"2026-05-01\", \"pages\": {\"first\": [{\"status\": 200, \"items\": [], \"next\": null}]}}\n",
+          "note": "one empty page"
+        },
+        {
+          "input": "1\n{\"day\": \"2026-05-01\", \"pages\": {\"first\": [{\"status\": 401}]}}\n",
+          "note": "not allowed at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"day\": \"2026-05-01\", \"pages\": {\"first\": [{\"status\": 500}, {\"status\": 502}, {\"status\": 504}, {\"status\": 200, \"items\": [{\"id\": \"E-1\", \"site\": \"Airport\", \"version\": 1, \"test_by\": \"2026-04-30\"}], \"next\": null}]}}\n",
+          "note": "the fourth try succeeds"
+        },
+        {
+          "input": "1\n{\"day\": \"2026-05-01\", \"pages\": {\"first\": [{\"status\": 500}, {\"status\": 502}, {\"status\": 504}, {\"status\": 503, \"retry_after\": 9}, {\"status\": 200, \"items\": [], \"next\": null}]}}\n",
+          "note": "the fourth try fails, the fifth would have succeeded"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"day\": \"2026-05-01\", \"pages\": {\"first\": [{\"status\": 500}, {\"status\": 500}, {\"status\": 500}, {\"status\": 200, \"items\": [], \"next\": \"m2\"}], \"m2\": [{\"status\": 429, \"retry_after\": 3}, {\"status\": 500}, {\"status\": 429}, {\"status\": 200, \"items\": [{\"id\": \"E-1\", \"site\": \"Airport\", \"version\": 1, \"test_by\": null}], \"next\": null}]}}\n",
+          "note": "three failures on each of two pages"
+        },
+        {
+          "input": "1\n{\"day\": \"2026-05-01\", \"pages\": {\"first\": [{\"status\": 200, \"items\": [{\"id\": \"E-1\", \"site\": \"Airport\", \"version\": 1, \"test_by\": null}], \"next\": \"m2\"}], \"m2\": [{\"status\": 410}, {\"status\": 410}]}}\n",
+          "note": "the second 410 ends the work"
+        },
+        {
+          "input": "1\n{\"day\": \"2026-05-01\", \"pages\": {\"first\": [{\"status\": 200, \"items\": [{\"id\": \"E-1\", \"site\": \"Airport\", \"version\": 1, \"test_by\": null}, {\"id\": \"E-2\", \"site\": \"Airport\", \"version\": 1, \"test_by\": null}], \"next\": \"m2\"}, {\"status\": 200, \"items\": [{\"id\": \"E-3\", \"site\": \"Airport\", \"version\": 1, \"test_by\": null}], \"next\": \"m2\"}], \"m2\": [{\"status\": 410}, {\"status\": 403}]}}\n",
+          "note": "stopped after a new beginning: only the new reading counts"
+        },
+        {
+          "input": "1\n{\"day\": \"2026-05-01\", \"pages\": {\"first\": [{\"status\": 200, \"items\": [{\"id\": \"E-1\", \"site\": \"Airport\", \"version\": 1, \"test_by\": \"2026-01-01\"}, {\"id\": \"E-1\", \"site\": \"Old Port\", \"version\": 2, \"test_by\": \"2026-01-01\"}], \"next\": null}]}}\n",
+          "note": "a new version moves the extinguisher to another pump"
+        },
+        {
+          "input": "1\n{\"day\": \"2026-05-01\", \"pages\": {\"first\": [{\"status\": 500}, {\"status\": 500}, {\"status\": 500}, {\"status\": 410}, {\"status\": 500}, {\"status\": 500}, {\"status\": 500}, {\"status\": 200, \"items\": [], \"next\": null}]}}\n",
+          "note": "failures before and after a 410 are counted apart"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "busy"
+        ],
+        [
+          2,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          4,
+          "old"
+        ],
+        [
+          4,
+          40,
+          5,
+          "busy"
+        ],
+        [
+          5,
+          60,
+          5,
+          "old"
+        ],
+        [
+          6,
+          60,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          6,
+          40,
+          "busy"
+        ],
+        [
+          12,
+          6,
+          40,
+          "old"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          6,
+          "old"
+        ],
+        [
+          22,
+          150,
+          7,
+          "busy"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep the reading and the counting apart. The counting begins only when the whole list is there.",
+    "Which things begin anew with each page, which with each new beginning, and which never? Write three short lists.",
+    "Keep one item for each `id` and replace it only by a higher `version`. Look at `scrapped` and `test_by` at the very end."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(a + i²) for a answers and i items",
+      "space": "O(i)",
+      "summary": "Follow the answers from the case on paper, write every item read into one long list, and in the end look for the newest item of each id by going through that list again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(i) for i items read, and one step for each call",
+      "space": "O(i)",
+      "summary": "One loop with the mark, the tries of this page and the beginnings; a dict keeps the newest item of each id, and the table is counted only after the last page."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A count over many pages could not be finished. What do you hand over?",
+    "back": "Not the count so far: it looks like a finished one, only smaller. Say that it stopped, where and why, and count only after the last page was read."
+  },
+  "related": [
+    "fde-two-records-short",
+    "fde-labels-missing-from-batch",
+    "fde-who-holds-the-chain-pulley"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "API se har Site par Baaki Extinguisher Tests Gino",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, subahon ki ginti. Agli `t` lines mein har ek case JSON mein hai: `day`, aur `pages`, ek dict: mark se (`None` ki jagah `\"first\"`) un jawabon tak jo firm deti hai, har call ke liye ek. Aakhri jawab dohraaya jaata hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `answer`, jo tumne return kiya; `calls`, kitne pages maange; `waits`, tumhare wait order mein.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- zyada se zyada 40 pages, ek page par 50 items, ek mark ke 8 jawab\n- `1 ≤ version ≤ 1000, 1 ≤ retry_after ≤ 600`\n- ek hi `id` aur ek hi `version` wale do items barabar hote hain",
+      "statement_rules": {
+        "output_when_empty": "Bina items ki list ka jawab `{\"state\": \"done\", \"due\": {}}` hai. Bina items ka page list ka ant nahi hai; ant sirf `next` batata hai.",
+        "no_answer": "Jab bhi list ant tak nahi padhi gayi, koi table nahi di jaati, chahe jitna padha ho."
+      },
+      "hints": [
+        "Padhna aur ginna alag rakho. Ginti tabhi shuru hoti hai jab poori list aa chuki ho.",
+        "Kaunsi cheezein har page par nayi shuru hoti hain, kaunsi har nayi shuruaat par, aur kaunsi kabhi nahi? Teen chhoti lists likho.",
+        "Har `id` ke liye ek item rakho aur use sirf bade `version` se badlo. `scrapped` aur `test_by` bilkul ant mein dekho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Case ke jawabon ke saath kaagaz par chalo, padha hua har item ek lambi list mein likho, aur ant mein har id ka sabse naya item us list ko dobara dekhkar nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek loop jisme mark, is page ki tries aur shuruaat ki ginti hai; ek dict har id ka sabse naya item rakhta hai, aur table sirf aakhri page ke baad gini jaati hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosra page do baar fail hota hai: pehle 1 ka wait, phir 20 jo maanga gaya. `E-1` do baar aata hai aur ek baar gina jaata hai. `E-2` ka test 1 May tak hona hai, isliye abhi late nahi. `E-3` ka test kabhi hua hi nahi."
+            },
+            {
+              "explanation": "Case 1: version 4 kehta hai ki `E-1` scrapped hai, aur baad ke page par purani copy se ye nahi badalta. Beech ka khaali page ant nahi hai. Case 2: chaar tries, teen waits, aur koi table nahi. Case 3: 410 ke baad sab naye sire se shuru hota hai, aur `E-1` ab list mein hai hi nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kai pages ki ginti poori nahi ho paayi. Kya doge?",
+        "back": "Ab tak ki ginti nahi: wo poori jaisi hi dikhti hai, bas chhoti. Batao ki kaam ruka, kahan aur kyun, aur ginna tabhi shuru karo jab aakhri page padh liya ho."
+      }
+    }
+  }
+}

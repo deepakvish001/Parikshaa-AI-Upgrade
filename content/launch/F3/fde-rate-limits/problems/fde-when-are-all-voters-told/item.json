@@ -1,0 +1,410 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-when-are-all-voters-told",
+  "version": 1,
+  "title": "Finish Time of a Bulk Send Under Rate Limits",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "apis",
+      "planning"
+    ],
+    "patterns": [
+      "ceiling-division",
+      "simulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, plan, numbers and tests; the common practice of planning a long run from the limits of a service.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Living with rate limits",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one plan as JSON.",
+  "output_format": "For every case one line of JSON: the dict you returned, with `calls`, `clock` and `day`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ voters ≤ 200000`\n- `1 ≤ per_call, per_minute ≤ 1000`\n- `50 ≤ per_day ≤ 1000000`\n- `0 ≤ opens, opens + 60 ≤ closes ≤ 1440`\n- `0 ≤ start ≤ 1439`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "voters",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "per_call",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "per_minute",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "per_day",
+      "type": "int",
+      "min": 50,
+      "max": 1000000
+    },
+    {
+      "name": "opens",
+      "type": "int",
+      "min": 0,
+      "max": 1380,
+      "note": "minute of the day"
+    },
+    {
+      "name": "closes",
+      "type": "int",
+      "min": 60,
+      "max": 1440,
+      "note": "minute of the day"
+    },
+    {
+      "name": "start",
+      "type": "int",
+      "min": 0,
+      "max": 1439,
+      "note": "minute of day 1"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one voter, so there is always a last call."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-last-few.py"
+      },
+      "expect": "WA",
+      "why": "Divides and throws the rest away, so the last voters, who do not fill a call, are never told."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-minute-too-late.py"
+      },
+      "expect": "WA",
+      "why": "Divides the calls of the last day themselves by the minute's limit, so a last minute that is exactly full is counted as the next one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-day-limit.py"
+      },
+      "expect": "WA",
+      "why": "Believes that every day can hold the whole day's limit and forgets that the first day may be nearly over when the script starts."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"voters\": 80000, \"per_call\": 100, \"per_minute\": 40, \"per_day\": 500, \"opens\": 540, \"closes\": 1260, \"start\": 600}\n",
+          "expected": "{\"calls\": 800, \"clock\": \"09:07\", \"day\": 2}\n",
+          "explanation": "800 calls are needed. Day 1 takes 500 of them and is full. On day 2 the other 300 go at 40 a minute: 280 in the minutes 09:00 to 09:06, the last 20 at 09:07."
+        },
+        {
+          "input": "2\n{\"voters\": 2050, \"per_call\": 100, \"per_minute\": 5, \"per_day\": 500, \"opens\": 540, \"closes\": 1260, \"start\": 1258}\n{\"voters\": 300, \"per_call\": 1, \"per_minute\": 100, \"per_day\": 1000, \"opens\": 540, \"closes\": 1260, \"start\": 420}\n",
+          "expected": "{\"calls\": 21, \"clock\": \"09:02\", \"day\": 2}\n{\"calls\": 300, \"clock\": \"09:02\", \"day\": 1}\n",
+          "explanation": "Case 1: the last call carries only 50 voters. On day 1 just two minutes are open, 20:58 and 20:59, enough for 10 calls. Case 2: the script starts at 07:00 and waits until 09:00; the third minute is exactly full."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"voters\": 1, \"per_call\": 1, \"per_minute\": 1, \"per_day\": 50, \"opens\": 0, \"closes\": 60, \"start\": 0}\n",
+          "note": "one voter, told at once"
+        },
+        {
+          "input": "1\n{\"voters\": 1, \"per_call\": 100, \"per_minute\": 10, \"per_day\": 50, \"opens\": 540, \"closes\": 1260, \"start\": 1260}\n",
+          "note": "one voter, but it is too late today"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"voters\": 5000, \"per_call\": 100, \"per_minute\": 50, \"per_day\": 50, \"opens\": 600, \"closes\": 660, \"start\": 600}\n",
+          "note": "day 1 is exactly full"
+        },
+        {
+          "input": "1\n{\"voters\": 5001, \"per_call\": 100, \"per_minute\": 50, \"per_day\": 50, \"opens\": 600, \"closes\": 660, \"start\": 600}\n",
+          "note": "one voter more goes to day 2"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"voters\": 21, \"per_call\": 1, \"per_minute\": 20, \"per_day\": 100, \"opens\": 540, \"closes\": 1260, \"start\": 1259}\n",
+          "note": "started in the last open minute"
+        },
+        {
+          "input": "1\n{\"voters\": 1440, \"per_call\": 1, \"per_minute\": 1, \"per_day\": 5000, \"opens\": 0, \"closes\": 1440, \"start\": 0}\n",
+          "note": "the last minute of the day is 23:59"
+        },
+        {
+          "input": "1\n{\"voters\": 200, \"per_call\": 1, \"per_minute\": 1, \"per_day\": 1000000, \"opens\": 100, \"closes\": 160, \"start\": 130}\n",
+          "note": "the open minutes hold less than the day's limit"
+        },
+        {
+          "input": "1\n{\"voters\": 200000, \"per_call\": 1, \"per_minute\": 1, \"per_day\": 50, \"opens\": 0, \"closes\": 60, \"start\": 1439}\n",
+          "note": "the longest wait: many days"
+        },
+        {
+          "input": "1\n{\"voters\": 1000, \"per_call\": 1000, \"per_minute\": 1000, \"per_day\": 1000000, \"opens\": 65, \"closes\": 125, \"start\": 3}\n",
+          "note": "everything in one call"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          200,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          1000,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          3000,
+          "mix"
+        ],
+        [
+          4,
+          60,
+          3000,
+          "exact"
+        ],
+        [
+          5,
+          60,
+          3000,
+          "exact"
+        ],
+        [
+          6,
+          60,
+          1000,
+          "exact"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          200000,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          200000,
+          "exact"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          20000,
+          "exact"
+        ],
+        [
+          22,
+          200,
+          200000,
+          "exact"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "How many calls do 101 voters need when one call carries 100?",
+    "How many calls fit into one whole day? Two things limit it. Day 1 may have fewer minutes.",
+    "Take away the days that are used up completely. If `left` calls remain for a day, the last of them goes `(left - 1) // per_minute` minutes after the first."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(minutes until the end)",
+      "space": "O(1)",
+      "summary": "Let the clock run minute by minute, and make in every open minute as many calls as the minute and the day allow."
+    },
+    {
+      "name": "optimal",
+      "time": "O(days) per case",
+      "space": "O(1)",
+      "summary": "Work out how many calls each day can hold, take full days away, and place the last call inside its day with one division."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "80,000 records, 100 in a call, 40 calls a minute, 500 calls a day. Which limit decides how long it takes?",
+    "back": "The day's limit. 800 calls need 20 minutes by the minute's limit alone, but only 500 fit into a day, so the last ones go on day 2. Work out each limit alone and tell the customer the slowest."
+  },
+  "related": [
+    "fde-ward-office-texts-refused",
+    "fde-minute-free-day-full",
+    "fde-units-gone-by-noon"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Rate Limits mein Bulk Send Kab Khatam Hoga",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek plan JSON mein hai.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhara return kiya hua dict, `calls`, `clock` aur `day` ke saath.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ voters ≤ 200000`\n- `1 ≤ per_call, per_minute ≤ 1000`\n- `50 ≤ per_day ≤ 1000000`\n- `0 ≤ opens, opens + 60 ≤ closes ≤ 1440`\n- `0 ≤ start ≤ 1439`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek voter hamesha hota hai, isliye aakhri call hamesha hoti hai."
+      },
+      "hints": [
+        "Ek call mein 100 voters jaate hain to 101 voters ko kitni calls chahiye?",
+        "Ek poore din mein kitni calls aa sakti hain? Do cheezein use rokti hain. Day 1 mein minute kam ho sakte hain.",
+        "Jo din poore bhar jaate hain unhe hatao. Kisi din ke liye `left` calls bachi hon to unme se aakhri pehli ke `(left - 1) // per_minute` minute baad jaati hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ghadi ko minute by minute chalao, aur har khule minute mein utni calls karo jitni minute aur din dono dete hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Nikalo ki har din mein kitni calls aa sakti hain, poore din hatao, aur aakhri call ko ek division se uske din mein rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "800 calls chahiye. Day 1 unme se 500 leta hai aur bhar jaata hai. Day 2 ko baaki 300 har minute 40 ke hisaab se jaati hain: 09:00 se 09:06 tak 280, aakhri 20 09:07 par."
+            },
+            {
+              "explanation": "Case 1: aakhri call mein sirf 50 voters hain. Day 1 ko bas do minute khule hain, 20:58 aur 20:59, yaani 10 calls. Case 2: script 07:00 par shuru hoti hai aur 09:00 tak rukti hai; teesra minute poora bhar jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "80,000 records, ek call mein 100, minute mein 40 calls, din mein 500 calls. Kitna time lagega, ye kaunsi limit tay karti hai?",
+        "back": "Din ki limit. Sirf minute ki limit se 800 calls 20 minute mein ho jaati, par din mein 500 hi aati hain, isliye aakhri calls day 2 ko jaati hain. Har limit ko alag se nikalo aur customer ko sabse dheemi batao."
+      }
+    }
+  }
+}

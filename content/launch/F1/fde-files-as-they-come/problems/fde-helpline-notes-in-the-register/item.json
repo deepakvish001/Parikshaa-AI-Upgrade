@@ -1,0 +1,397 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-helpline-notes-in-the-register",
+  "version": 1,
+  "title": "CSV Parser with Quoted Cells and Line Numbers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "data-cleaning"
+    ],
+    "patterns": [
+      "csv-parsing",
+      "quoted-fields",
+      "state-machine"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, register, numbers and tests; the common rules of quoted cells in CSV files.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Files as they come",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of files. Each of the next `t` lines is one file as JSON: `text`, its whole content.",
+  "output_format": "For every file one line of JSON: `records`, each as `[line, cells]`, and `open_line`, a number or `null`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of text ≤ 5000`\n- Every record has 2 cells or more. A `\\r` stands only before a `\\n`.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "min": 0,
+      "max": 5000,
+      "note": "the whole file"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty file gives no records and `None`.",
+    "no_answer": "When every quoted cell is closed, `open_line` is `None`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-into-lines-first.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the file at its line ends and gives each piece to a CSV reader, so a note with a line break falls apart."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-records-not-lines.py"
+      },
+      "expect": "WA",
+      "why": "Uses the CSV module well, but gives the number of the record, which is not the line in the editor after the first long note."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-swallowed-record.py"
+      },
+      "expect": "WA",
+      "why": "The CSV module does not complain about a quote that is never closed, so the rest of the file is one cell and nobody is told."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-names-the-line-of-the-record.py"
+      },
+      "expect": "WA",
+      "why": "Reports the line on which the record begins, but the quote that was never closed can stand in a later cell, some lines below."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"text\": \"no,note,state\\n41,\\\"ice late, milk warm\\\",open\\n42,\\\"she said \\\"\\\"sour\\\"\\\"\\\",closed\\n\"}\n",
+          "expected": "{\"open_line\": null, \"records\": [[1, [\"no\", \"note\", \"state\"]], [2, [\"41\", \"ice late, milk warm\", \"open\"]], [3, [\"42\", \"she said \\\"sour\\\"\", \"closed\"]]]}\n",
+          "explanation": "The comma inside the quotes stays in the note, and `\"\"` becomes one `\"`. In JSON a `\"` inside a string is written as `\\\"`."
+        },
+        {
+          "input": "2\n{\"text\": \"41,\\\"ice late\\ncalled twice\\\",open\\n\\n42,6\\\" pipe,open\"}\n{\"text\": \"41,\\\"warm\\nmilk\\\",\\\"sent Ravi\\n42,ok,closed\\n\"}\n",
+          "expected": "{\"open_line\": null, \"records\": [[1, [\"41\", \"ice late\\ncalled twice\", \"open\"]], [4, [\"42\", \"6\\\" pipe\", \"open\"]]]}\n{\"open_line\": 2, \"records\": []}\n",
+          "explanation": "File 1: the first note takes lines 1 and 2, line 3 is empty, so the second record begins on line 4. File 2: the quote before `sent Ravi` is never closed. It stands on line 2, although its record begins on line 1, and it swallows the rest."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"text\": \"\"}\n",
+          "note": "an empty file"
+        },
+        {
+          "input": "1\n{\"text\": \",\"}\n",
+          "note": "two empty cells"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"text\": \"41,\\\"\\\"\"}\n",
+          "note": "a quoted cell that is empty, at the end of the file"
+        },
+        {
+          "input": "1\n{\"text\": \"41,ok\\n42,\\\"\"}\n",
+          "note": "a file that ends right after an opening quote"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"text\": \"41,\\\"he said \\\"\\\"no\\\"\\\"\\\"\\n42,\\\"\\\"\\\"\\\"\\n\"}\n",
+          "note": "a note that ends with a quote, and one that is only a quote"
+        },
+        {
+          "input": "1\n{\"text\": \"no,note\\r\\n41,\\\"a\\r\\nb\\\"\\r\\n\\r\\n42,c\\r\\n\"}\n",
+          "note": "line ends of two characters, inside and outside a cell"
+        },
+        {
+          "input": "1\n{\"text\": \"41, \\\"warm, sour\\\" ,open\\n\"}\n",
+          "note": "a space before the quote: the cell is not quoted"
+        },
+        {
+          "input": "1\n{\"text\": \"41,ok\\n42,\\\"said \\\"\\\"no\\\"\\\"\\n43,\\\"\\\"x\"}\n",
+          "note": "doubled quotes do not close the open cell"
+        },
+        {
+          "input": "1\n{\"text\": \"\\n\\n41,\\\"a\\n\\n\\nb\\\"\\n42,ok\\n\"}\n",
+          "note": "empty lines inside a cell count as lines"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          4,
+          "plain"
+        ],
+        [
+          4,
+          40,
+          3,
+          "open"
+        ],
+        [
+          5,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          4,
+          "open"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          100,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          100,
+          "open"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          20,
+          "open"
+        ],
+        [
+          22,
+          200,
+          20,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Read the file as one long string, not as lines. What does a comma mean, and what does it depend on?",
+    "Go character by character. Only at the beginning of a cell can a `\"` open it. Inside, look one character further when you meet a `\"`.",
+    "Keep two line numbers: the one where you are, and the one where this record began. Count line ends inside quoted cells too."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Match one whole cell at a time with a pattern, and work out each line number by counting the line ends before the place."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "One walk over the characters: a quote at the beginning of a cell reads on to its closing quote, and the line number is counted everywhere, inside cells too."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small CSV file as a grid of characters. The reading place moves over it, and the colour shows when it is inside a quoted cell; the finished cells appear beside it.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[],"marks":[],"scenes":[{"frames":[{"caption":{"en":"An ordinary character of a plain cell.","hi-Latn":"Saade cell ka ek saada character."},"panels":[{"type":"cells","rows":[["7",",","\"","i","c","e",",","/",null,null,null,null,null,null],["l","a","t","e","\"",",","o","k","/",null,null,null,null,null],["8",",","\"","a"," ","\"","\"","b","\"","\"","\"",",","-","/"]],"tones":[["main",null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["1","2","3"],"title":{"en":"Lines of the file (/ is a line end)","hi-Latn":"File ki lines (/ yaani line ka ant)"}},{"type":"cells","rows":[["1","7",null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["line","cell 1","cell 2","cell 3"],"title":{"en":"Records so far (/ is a line end)","hi-Latn":"Ab tak ke records (/ line ka ant hai)"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"1"},{"label":{"en":"In quotes","hi-Latn":"Quotes mein"},"value":"no","tone":"mute"},{"label":{"en":"Records done","hi-Latn":"Poore records"},"value":"0","tone":"good"}]},{"caption":{"en":"A comma outside: this cell is done.","hi-Latn":"Bahar ka comma: ye cell poora hua."},"panels":[{"type":"cells","rows":[["7",",","\"","i","c","e",",","/",null,null,null,null,null,null],["l","a","t","e","\"",",","o","k","/",null,null,null,null,null],["8",",","\"","a"," ","\"","\"","b","\"","\"","\"",",","-","/"]],"tones":[["mute","main",null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["1","2","3"],"title":{"en":"Lines of the file (/ is a line end)","hi-Latn":"File ki lines (/ yaani line ka ant)"}},{"type":"cells","rows":[["1","7","",null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["line","cell 1","cell 2","cell 3"],"title":{"en":"Records so far (/ is a line end)","hi-Latn":"Ab tak ke records (/ line ka ant hai)"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"1"},{"label":{"en":"In quotes","hi-Latn":"Quotes mein"},"value":"no","tone":"mute"},{"label":{"en":"Records done","hi-Latn":"Poore records"},"value":"0","tone":"good"}]},{"caption":{"en":"A quote at the beginning of a cell opens it.","hi-Latn":"Cell ki shuruaat ka quote use kholta hai."},"panels":[{"type":"cells","rows":[["7",",","\"","i","c","e",",","/",null,null,null,null,null,null],["l","a","t","e","\"",",","o","k","/",null,null,null,null,null],["8",",","\"","a"," ","\"","\"","b","\"","\"","\"",",","-","/"]],"tones":[["mute","mute","main",null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["1","2","3"],"title":{"en":"Lines of the file (/ is a line end)","hi-Latn":"File ki lines (/ yaani line ka ant)"}},{"type":"cells","rows":[["1","7","",null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["line","cell 1","cell 2","cell 3"],"title":{"en":"Records so far (/ is a line end)","hi-Latn":"Ab tak ke records (/ line ka ant hai)"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"1"},{"label":{"en":"In quotes","hi-Latn":"Quotes mein"},"value":"yes","tone":"second"},{"label":{"en":"Records done","hi-Latn":"Poore records"},"value":"0","tone":"good"}]},{"caption":{"en":"Inside the quoted cell, every character is kept.","hi-Latn":"Quoted cell ke andar har character rakha jaata hai."},"panels":[{"type":"cells","rows":[["7",",","\"","i","c","e",",","/",null,null,null,null,null,null],["l","a","t","e","\"",",","o","k","/",null,null,null,null,null],["8",",","\"","a"," ","\"","\"","b","\"","\"","\"",",","-","/"]],"tones":[["mute","mute","second","main",null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["1","2","3"],"title":{"en":"Lines of the file (/ is a line end)","hi-Latn":"File ki lines (/ yaani line ka ant)"}},{"type":"cells","rows":[["1","7","i",null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["line","cell 1","cell 2","cell 3"],"title":{"en":"Records so far (/ is a line end)","hi-Latn":"Ab tak ke records (/ line ka ant hai)"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"1"},{"label":{"en":"In quotes","hi-Latn":"Quotes mein"},"value":"yes","tone":"second"},{"label":{"en":"Records done","hi-Latn":"Poore records"},"value":"0","tone":"good"}]},{"caption":{"en":"Inside the quoted cell, every character is kept.","hi-Latn":"Quoted cell ke andar har character rakha jaata hai."},"panels":[{"type":"cells","rows":[["7",",","\"","i","c","e",",","/",null,null,null,null,null,null],["l","a","t","e","\"",",","o","k","/",null,null,null,null,null],["8",",","\"","a"," ","\"","\"","b","\"","\"","\"",",","-","/"]],"tones":[["mute","mute","second","second","main",null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["1","2","3"],"title":{"en":"Lines of the file (/ is a line end)","hi-Latn":"File ki lines (/ yaani line ka ant)"}},{"type":"cells","rows":[["1","7","ic",null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["line","cell 1","cell 2","cell 3"],"title":{"en":"Records so far (/ is a line end)","hi-Latn":"Ab tak ke records (/ line ka ant hai)"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"1"},{"label":{"en":"In quotes","hi-Latn":"Quotes mein"},"value":"yes","tone":"second"},{"label":{"en":"Records done","hi-Latn":"Poore records"},"value":"0","tone":"good"}]},{"caption":{"en":"Inside the quoted cell, every character is kept.","hi-Latn":"Quoted cell ke andar har character rakha jaata hai."},"panels":[{"type":"cells","rows":[["7",",","\"","i","c","e",",","/",null,null,null,null,null,null],["l","a","t","e","\"",",","o","k","/",null,null,null,null,null],["8",",","\"","a"," ","\"","\"","b","\"","\"","\"",",","-","/"]],"tones":[["mute","mute","second","second","second","main",null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["1","2","3"],"title":{"en":"Lines of the file (/ is a line end)","hi-Latn":"File ki lines (/ yaani line ka ant)"}},{"type":"cells","rows":[["1","7","ice",null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["line","cell 1","cell 2","cell 3"],"title":{"en":"Records so far (/ is a line end)","hi-Latn":"Ab tak ke records (/ line ka ant hai)"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"1"},{"label":{"en":"In quotes","hi-Latn":"Quotes mein"},"value":"yes","tone":"second"},{"label":{"en":"Records done","hi-Latn":"Poore records"},"value":"0","tone":"good"}]},{"caption":{"en":"A comma inside the cell is only a letter of the note.","hi-Latn":"Cell ke andar ka comma note ka hi ek akshar hai."},"panels":[{"type":"cells","rows":[["7",",","\"","i","c","e",",","/",null,null,null,null,null,null],["l","a","t","e","\"",",","o","k","/",null,null,null,null,null],["8",",","\"","a"," ","\"","\"","b","\"","\"","\"",",","-","/"]],"tones":[["mute","mute","second","second","second","second","main",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["1","2","3"],"title":{"en":"Lines of the file (/ is a line end)","hi-Latn":"File ki lines (/ yaani line ka ant)"}},{"type":"cells","rows":[["1","7","ice,",null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["line","cell 1","cell 2","cell 3"],"title":{"en":"Records so far (/ is a line end)","hi-Latn":"Ab tak ke records (/ line ka ant hai)"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"1"},{"label":{"en":"In quotes","hi-Latn":"Quotes mein"},"value":"yes","tone":"second"},{"label":{"en":"Records done","hi-Latn":"Poore records"},"value":"0","tone":"good"}]},{"caption":{"en":"A line end inside the cell: the line number grows, the record goes on.","hi-Latn":"Cell ke andar line ka ant: line number badhta hai, record chalta rehta hai."},"panels":[{"type":"cells","rows":[["7",",","\"","i","c","e",",","/",null,null,null,null,null,null],["l","a","t","e","\"",",","o","k","/",null,null,null,null,null],["8",",","\"","a"," ","\"","\"","b","\"","\"","\"",",","-","/"]],"tones":[["mute","mute","second","second","second","second","second","main",null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["1","2","3"],"title":{"en":"Lines of the file (/ is a line end)","hi-Latn":"File ki lines (/ yaani line ka ant)"}},{"type":"cells","rows":[["1","7","ice,/",null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["line","cell 1","cell 2","cell 3"],"title":{"en":"Records so far (/ is a line end)","hi-Latn":"Ab tak ke records (/ line ka ant hai)"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"1"},{"label":{"en":"In quotes","hi-Latn":"Quotes mein"},"value":"yes","tone":"second"},{"label":{"en":"Records done","hi-Latn":"Poore records"},"value":"0","tone":"good"}]},{"caption":{"en":"Inside the quoted cell, every character is kept.","hi-Latn":"Quoted cell ke andar har character rakha jaata hai."},"panels":[{"type":"cells","rows":[["7",",","\"","i","c","e",",","/",null,null,null,null,null,null],["l","a","t","e","\"",",","o","k","/",null,null,null,null,null],["8",",","\"","a"," ","\"","\"","b","\"","\"","\"",",","-","/"]],"tones":[["mute","mute","second","second","second","second","second","second",null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["1","2","3"],"title":{"en":"Lines of the file (/ is a line end)","hi-Latn":"File ki lines (/ yaani line ka ant)"}},{"type":"cells","rows":[["1","7","ice,/l",null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["line","cell 1","cell 2","cell 3"],"title":{"en":"Records so far (/ is a line end)","hi-Latn":"Ab tak ke records (/ line ka ant hai)"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"2"},{"label":{"en":"In quotes","hi-Latn":"Quotes mein"},"value":"yes","tone":"second"},{"label":{"en":"Records done","hi-Latn":"Poore records"},"value":"0","tone":"good"}]},{"caption":{"en":"Inside the quoted cell, every character is kept.","hi-Latn":"Quoted cell ke andar har character rakha jaata hai."},"panels":[{"type":"cells","rows":[["7",",","\"","i","c","e",",","/",null,null,null,null,null,null],["l","a","t","e","\"",",","o","k","/",null,null,null,null,null],["8",",","\"","a"," ","\"","\"","b","\"","\"","\"",",","-","/"]],"tones":[["mute","mute","second","second","second","second","second","second",null,null,null,null,null,null],["second","main",null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["1","2","3"],"title":{"en":"Lines of the file (/ is a line end)","hi-Latn":"File ki lines (/ yaani line ka ant)"}},{"type":"cells","rows":[["1","7","ice,/la",null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["line","cell 1","cell 2","cell 3"],"title":{"en":"Records so far (/ is a line end)","hi-Latn":"Ab tak ke records (/ line ka ant hai)"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"2"},{"label":{"en":"In quotes","hi-Latn":"Quotes mein"},"value":"yes","tone":"second"},{"label":{"en":"Records done","hi-Latn":"Poore records"},"value":"0","tone":"good"}]},{"caption":{"en":"Inside the quoted cell, every character is kept.","hi-Latn":"Quoted cell ke andar har character rakha jaata hai."},"panels":[{"type":"cells","rows":[["7",",","\"","i","c","e",",","/",null,null,null,null,null,null],["l","a","t","e","\"",",","o","k","/",null,null,null,null,null],["8",",","\"","a"," ","\"","\"","b","\"","\"","\"",",","-","/"]],"tones":[["mute","mute","second","second","second","second","second","second",null,null,null,null,null,null],["second","second","main",null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["1","2","3"],"title":{"en":"Lines of the file (/ is a line end)","hi-Latn":"File ki lines (/ yaani line ka ant)"}},{"type":"cells","rows":[["1","7","ice,/lat",null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["line","cell 1","cell 2","cell 3"],"title":{"en":"Records so far (/ is a line end)","hi-Latn":"Ab tak ke records (/ line ka ant hai)"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"2"},{"label":{"en":"In quotes","hi-Latn":"Quotes mein"},"value":"yes","tone":"second"},{"label":{"en":"Records done","hi-Latn":"Poore records"},"value":"0","tone":"good"}]},{"caption":{"en":"Inside the quoted cell, every character is kept.","hi-Latn":"Quoted cell ke andar har character rakha jaata hai."},"panels":[{"type":"cells","rows":[["7",",","\"","i","c","e",",","/",null,null,null,null,null,null],["l","a","t","e","\"",",","o","k","/",null,null,null,null,null],["8",",","\"","a"," ","\"","\"","b","\"","\"","\"",",","-","/"]],"tones":[["mute","mute","second","second","second","second","second","second",null,null,null,null,null,null],["second","second","second","main",null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["1","2","3"],"title":{"en":"Lines of the file (/ is a line end)","hi-Latn":"File ki lines (/ yaani line ka ant)"}},{"type":"cells","rows":[["1","7","ice,/late",null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["line","cell 1","cell 2","cell 3"],"title":{"en":"Records so far (/ is a line end)","hi-Latn":"Ab tak ke records (/ line ka ant hai)"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"2"},{"label":{"en":"In quotes","hi-Latn":"Quotes mein"},"value":"yes","tone":"second"},{"label":{"en":"Records done","hi-Latn":"Poore records"},"value":"0","tone":"good"}]},{"caption":{"en":"A quote with no quote behind it closes the cell.","hi-Latn":"Jis quote ke peeche quote nahi, wo cell band karta hai."},"panels":[{"type":"cells","rows":[["7",",","\"","i","c","e",",","/",null,null,null,null,null,null],["l","a","t","e","\"",",","o","k","/",null,null,null,null,null],["8",",","\"","a"," ","\"","\"","b","\"","\"","\"",",","-","/"]],"tones":[["mute","mute","second","second","second","second","second","second",null,null,null,null,null,null],["second","second","second","second","main",null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["1","2","3"],"title":{"en":"Lines of the file (/ is a line end)","hi-Latn":"File ki lines (/ yaani line ka ant)"}},{"type":"cells","rows":[["1","7","ice,/late",null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["line","cell 1","cell 2","cell 3"],"title":{"en":"Records so far (/ is a line end)","hi-Latn":"Ab tak ke records (/ line ka ant hai)"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"2"},{"label":{"en":"In quotes","hi-Latn":"Quotes mein"},"value":"no","tone":"mute"},{"label":{"en":"Records done","hi-Latn":"Poore records"},"value":"0","tone":"good"}]},{"caption":{"en":"A comma outside: this cell is done.","hi-Latn":"Bahar ka comma: ye cell poora hua."},"panels":[{"type":"cells","rows":[["7",",","\"","i","c","e",",","/",null,null,null,null,null,null],["l","a","t","e","\"",",","o","k","/",null,null,null,null,null],["8",",","\"","a"," ","\"","\"","b","\"","\"","\"",",","-","/"]],"tones":[["mute","mute","second","second","second","second","second","second",null,null,null,null,null,null],["second","second","second","second","second","main",null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["1","2","3"],"title":{"en":"Lines of the file (/ is a line end)","hi-Latn":"File ki lines (/ yaani line ka ant)"}},{"type":"cells","rows":[["1","7","ice,/late",""],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["line","cell 1","cell 2","cell 3"],"title":{"en":"Records so far (/ is a line end)","hi-Latn":"Ab tak ke records (/ line ka ant hai)"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"2"},{"label":{"en":"In quotes","hi-Latn":"Quotes mein"},"value":"no","tone":"mute"},{"label":{"en":"Records done","hi-Latn":"Poore records"},"value":"0","tone":"good"}]},{"caption":{"en":"An ordinary character of a plain cell.","hi-Latn":"Saade cell ka ek saada character."},"panels":[{"type":"cells","rows":[["7",",","\"","i","c","e",",","/",null,null,null,null,null,null],["l","a","t","e","\"",",","o","k","/",null,null,null,null,null],["8",",","\"","a"," ","\"","\"","b","\"","\"","\"",",","-","/"]],"tones":[["mute","mute","second","second","second","second","second","second",null,null,null,null,null,null],["second","second","second","second","second","mute","main",null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["1","2","3"],"title":{"en":"Lines of the file (/ is a line end)","hi-Latn":"File ki lines (/ yaani line ka ant)"}},{"type":"cells","rows":[["1","7","ice,/late","o"],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["line","cell 1","cell 2","cell 3"],"title":{"en":"Records so far (/ is a line end)","hi-Latn":"Ab tak ke records (/ line ka ant hai)"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"2"},{"label":{"en":"In quotes","hi-Latn":"Quotes mein"},"value":"no","tone":"mute"},{"label":{"en":"Records done","hi-Latn":"Poore records"},"value":"0","tone":"good"}]},{"caption":{"en":"An ordinary character of a plain cell.","hi-Latn":"Saade cell ka ek saada character."},"panels":[{"type":"cells","rows":[["7",",","\"","i","c","e",",","/",null,null,null,null,null,null],["l","a","t","e","\"",",","o","k","/",null,null,null,null,null],["8",",","\"","a"," ","\"","\"","b","\"","\"","\"",",","-","/"]],"tones":[["mute","mute","second","second","second","second","second","second",null,null,null,null,null,null],["second","second","second","second","second","mute","mute","main",null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["1","2","3"],"title":{"en":"Lines of the file (/ is a line end)","hi-Latn":"File ki lines (/ yaani line ka ant)"}},{"type":"cells","rows":[["1","7","ice,/late","ok"],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["line","cell 1","cell 2","cell 3"],"title":{"en":"Records so far (/ is a line end)","hi-Latn":"Ab tak ke records (/ line ka ant hai)"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"2"},{"label":{"en":"In quotes","hi-Latn":"Quotes mein"},"value":"no","tone":"mute"},{"label":{"en":"Records done","hi-Latn":"Poore records"},"value":"0","tone":"good"}]},{"caption":{"en":"A line end outside: the record is done. The next one begins on line 3.","hi-Latn":"Bahar line ka ant: record poora hua. Agla line 3 par shuru hota hai."},"panels":[{"type":"cells","rows":[["7",",","\"","i","c","e",",","/",null,null,null,null,null,null],["l","a","t","e","\"",",","o","k","/",null,null,null,null,null],["8",",","\"","a"," ","\"","\"","b","\"","\"","\"",",","-","/"]],"tones":[["mute","mute","second","second","second","second","second","second",null,null,null,null,null,null],["second","second","second","second","second","mute","mute","mute","main",null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["1","2","3"],"title":{"en":"Lines of the file (/ is a line end)","hi-Latn":"File ki lines (/ yaani line ka ant)"}},{"type":"cells","rows":[["1","7","ice,/late","ok"],["3","",null,null],[null,null,null,null]],"tones":[["good","good","good","good"],[null,null,null,null],[null,null,null,null]],"colNames":["line","cell 1","cell 2","cell 3"],"title":{"en":"Records so far (/ is a line end)","hi-Latn":"Ab tak ke records (/ line ka ant hai)"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"2"},{"label":{"en":"In quotes","hi-Latn":"Quotes mein"},"value":"no","tone":"mute"},{"label":{"en":"Records done","hi-Latn":"Poore records"},"value":"1","tone":"good"}]},{"caption":{"en":"An ordinary character of a plain cell.","hi-Latn":"Saade cell ka ek saada character."},"panels":[{"type":"cells","rows":[["7",",","\"","i","c","e",",","/",null,null,null,null,null,null],["l","a","t","e","\"",",","o","k","/",null,null,null,null,null],["8",",","\"","a"," ","\"","\"","b","\"","\"","\"",",","-","/"]],"tones":[["mute","mute","second","second","second","second","second","second",null,null,null,null,null,null],["second","second","second","second","second","mute","mute","mute","mute",null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["1","2","3"],"title":{"en":"Lines of the file (/ is a line end)","hi-Latn":"File ki lines (/ yaani line ka ant)"}},{"type":"cells","rows":[["1","7","ice,/late","ok"],["3","8",null,null],[null,null,null,null]],"tones":[["good","good","good","good"],[null,null,null,null],[null,null,null,null]],"colNames":["line","cell 1","cell 2","cell 3"],"title":{"en":"Records so far (/ is a line end)","hi-Latn":"Ab tak ke records (/ line ka ant hai)"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"3"},{"label":{"en":"In quotes","hi-Latn":"Quotes mein"},"value":"no","tone":"mute"},{"label":{"en":"Records done","hi-Latn":"Poore records"},"value":"1","tone":"good"}]},{"caption":{"en":"A comma outside: this cell is done.","hi-Latn":"Bahar ka comma: ye cell poora hua."},"panels":[{"type":"cells","rows":[["7",",","\"","i","c","e",",","/",null,null,null,null,null,null],["l","a","t","e","\"",",","o","k","/",null,null,null,null,null],["8",",","\"","a"," ","\"","\"","b","\"","\"","\"",",","-","/"]],"tones":[["mute","mute","second","second","second","second","second","second",null,null,null,null,null,null],["second","second","second","second","second","mute","mute","mute","mute",null,null,null,null,null],["mute","main",null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["1","2","3"],"title":{"en":"Lines of the file (/ is a line end)","hi-Latn":"File ki lines (/ yaani line ka ant)"}},{"type":"cells","rows":[["1","7","ice,/late","ok"],["3","8","",null],[null,null,null,null]],"tones":[["good","good","good","good"],[null,null,null,null],[null,null,null,null]],"colNames":["line","cell 1","cell 2","cell 3"],"title":{"en":"Records so far (/ is a line end)","hi-Latn":"Ab tak ke records (/ line ka ant hai)"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"3"},{"label":{"en":"In quotes","hi-Latn":"Quotes mein"},"value":"no","tone":"mute"},{"label":{"en":"Records done","hi-Latn":"Poore records"},"value":"1","tone":"good"}]},{"caption":{"en":"A quote at the beginning of a cell opens it.","hi-Latn":"Cell ki shuruaat ka quote use kholta hai."},"panels":[{"type":"cells","rows":[["7",",","\"","i","c","e",",","/",null,null,null,null,null,null],["l","a","t","e","\"",",","o","k","/",null,null,null,null,null],["8",",","\"","a"," ","\"","\"","b","\"","\"","\"",",","-","/"]],"tones":[["mute","mute","second","second","second","second","second","second",null,null,null,null,null,null],["second","second","second","second","second","mute","mute","mute","mute",null,null,null,null,null],["mute","mute","main",null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["1","2","3"],"title":{"en":"Lines of the file (/ is a line end)","hi-Latn":"File ki lines (/ yaani line ka ant)"}},{"type":"cells","rows":[["1","7","ice,/late","ok"],["3","8","",null],[null,null,null,null]],"tones":[["good","good","good","good"],[null,null,null,null],[null,null,null,null]],"colNames":["line","cell 1","cell 2","cell 3"],"title":{"en":"Records so far (/ is a line end)","hi-Latn":"Ab tak ke records (/ line ka ant hai)"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"3"},{"label":{"en":"In quotes","hi-Latn":"Quotes mein"},"value":"yes","tone":"second"},{"label":{"en":"Records done","hi-Latn":"Poore records"},"value":"1","tone":"good"}]},{"caption":{"en":"Inside the quoted cell, every character is kept.","hi-Latn":"Quoted cell ke andar har character rakha jaata hai."},"panels":[{"type":"cells","rows":[["7",",","\"","i","c","e",",","/",null,null,null,null,null,null],["l","a","t","e","\"",",","o","k","/",null,null,null,null,null],["8",",","\"","a"," ","\"","\"","b","\"","\"","\"",",","-","/"]],"tones":[["mute","mute","second","second","second","second","second","second",null,null,null,null,null,null],["second","second","second","second","second","mute","mute","mute","mute",null,null,null,null,null],["mute","mute","second","main",null,null,null,null,null,null,null,null,null,null]],"rowNames":["1","2","3"],"title":{"en":"Lines of the file (/ is a line end)","hi-Latn":"File ki lines (/ yaani line ka ant)"}},{"type":"cells","rows":[["1","7","ice,/late","ok"],["3","8","a",null],[null,null,null,null]],"tones":[["good","good","good","good"],[null,null,null,null],[null,null,null,null]],"colNames":["line","cell 1","cell 2","cell 3"],"title":{"en":"Records so far (/ is a line end)","hi-Latn":"Ab tak ke records (/ line ka ant hai)"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"3"},{"label":{"en":"In quotes","hi-Latn":"Quotes mein"},"value":"yes","tone":"second"},{"label":{"en":"Records done","hi-Latn":"Poore records"},"value":"1","tone":"good"}]},{"caption":{"en":"Inside the quoted cell, every character is kept.","hi-Latn":"Quoted cell ke andar har character rakha jaata hai."},"panels":[{"type":"cells","rows":[["7",",","\"","i","c","e",",","/",null,null,null,null,null,null],["l","a","t","e","\"",",","o","k","/",null,null,null,null,null],["8",",","\"","a"," ","\"","\"","b","\"","\"","\"",",","-","/"]],"tones":[["mute","mute","second","second","second","second","second","second",null,null,null,null,null,null],["second","second","second","second","second","mute","mute","mute","mute",null,null,null,null,null],["mute","mute","second","second","main",null,null,null,null,null,null,null,null,null]],"rowNames":["1","2","3"],"title":{"en":"Lines of the file (/ is a line end)","hi-Latn":"File ki lines (/ yaani line ka ant)"}},{"type":"cells","rows":[["1","7","ice,/late","ok"],["3","8","a ",null],[null,null,null,null]],"tones":[["good","good","good","good"],[null,null,null,null],[null,null,null,null]],"colNames":["line","cell 1","cell 2","cell 3"],"title":{"en":"Records so far (/ is a line end)","hi-Latn":"Ab tak ke records (/ line ka ant hai)"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"3"},{"label":{"en":"In quotes","hi-Latn":"Quotes mein"},"value":"yes","tone":"second"},{"label":{"en":"Records done","hi-Latn":"Poore records"},"value":"1","tone":"good"}]},{"caption":{"en":"A quote inside, and another one follows: the cell goes on.","hi-Latn":"Andar ek quote, aur uske peeche ek aur: cell chalta rehta hai."},"panels":[{"type":"cells","rows":[["7",",","\"","i","c","e",",","/",null,null,null,null,null,null],["l","a","t","e","\"",",","o","k","/",null,null,null,null,null],["8",",","\"","a"," ","\"","\"","b","\"","\"","\"",",","-","/"]],"tones":[["mute","mute","second","second","second","second","second","second",null,null,null,null,null,null],["second","second","second","second","second","mute","mute","mute","mute",null,null,null,null,null],["mute","mute","second","second","second","main",null,null,null,null,null,null,null,null]],"rowNames":["1","2","3"],"title":{"en":"Lines of the file (/ is a line end)","hi-Latn":"File ki lines (/ yaani line ka ant)"}},{"type":"cells","rows":[["1","7","ice,/late","ok"],["3","8","a \"",null],[null,null,null,null]],"tones":[["good","good","good","good"],[null,null,null,null],[null,null,null,null]],"colNames":["line","cell 1","cell 2","cell 3"],"title":{"en":"Records so far (/ is a line end)","hi-Latn":"Ab tak ke records (/ line ka ant hai)"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"3"},{"label":{"en":"In quotes","hi-Latn":"Quotes mein"},"value":"yes","tone":"second"},{"label":{"en":"Records done","hi-Latn":"Poore records"},"value":"1","tone":"good"}]},{"caption":{"en":"The second quote of a pair. The cell gets one quote.","hi-Latn":"Jodi ka doosra quote. Cell ko ek quote milta hai."},"panels":[{"type":"cells","rows":[["7",",","\"","i","c","e",",","/",null,null,null,null,null,null],["l","a","t","e","\"",",","o","k","/",null,null,null,null,null],["8",",","\"","a"," ","\"","\"","b","\"","\"","\"",",","-","/"]],"tones":[["mute","mute","second","second","second","second","second","second",null,null,null,null,null,null],["second","second","second","second","second","mute","mute","mute","mute",null,null,null,null,null],["mute","mute","second","second","second","second","main",null,null,null,null,null,null,null]],"rowNames":["1","2","3"],"title":{"en":"Lines of the file (/ is a line end)","hi-Latn":"File ki lines (/ yaani line ka ant)"}},{"type":"cells","rows":[["1","7","ice,/late","ok"],["3","8","a \"",null],[null,null,null,null]],"tones":[["good","good","good","good"],[null,null,null,null],[null,null,null,null]],"colNames":["line","cell 1","cell 2","cell 3"],"title":{"en":"Records so far (/ is a line end)","hi-Latn":"Ab tak ke records (/ line ka ant hai)"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"3"},{"label":{"en":"In quotes","hi-Latn":"Quotes mein"},"value":"yes","tone":"second"},{"label":{"en":"Records done","hi-Latn":"Poore records"},"value":"1","tone":"good"}]},{"caption":{"en":"Inside the quoted cell, every character is kept.","hi-Latn":"Quoted cell ke andar har character rakha jaata hai."},"panels":[{"type":"cells","rows":[["7",",","\"","i","c","e",",","/",null,null,null,null,null,null],["l","a","t","e","\"",",","o","k","/",null,null,null,null,null],["8",",","\"","a"," ","\"","\"","b","\"","\"","\"",",","-","/"]],"tones":[["mute","mute","second","second","second","second","second","second",null,null,null,null,null,null],["second","second","second","second","second","mute","mute","mute","mute",null,null,null,null,null],["mute","mute","second","second","second","second","second","main",null,null,null,null,null,null]],"rowNames":["1","2","3"],"title":{"en":"Lines of the file (/ is a line end)","hi-Latn":"File ki lines (/ yaani line ka ant)"}},{"type":"cells","rows":[["1","7","ice,/late","ok"],["3","8","a \"b",null],[null,null,null,null]],"tones":[["good","good","good","good"],[null,null,null,null],[null,null,null,null]],"colNames":["line","cell 1","cell 2","cell 3"],"title":{"en":"Records so far (/ is a line end)","hi-Latn":"Ab tak ke records (/ line ka ant hai)"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"3"},{"label":{"en":"In quotes","hi-Latn":"Quotes mein"},"value":"yes","tone":"second"},{"label":{"en":"Records done","hi-Latn":"Poore records"},"value":"1","tone":"good"}]},{"caption":{"en":"A quote inside, and another one follows: the cell goes on.","hi-Latn":"Andar ek quote, aur uske peeche ek aur: cell chalta rehta hai."},"panels":[{"type":"cells","rows":[["7",",","\"","i","c","e",",","/",null,null,null,null,null,null],["l","a","t","e","\"",",","o","k","/",null,null,null,null,null],["8",",","\"","a"," ","\"","\"","b","\"","\"","\"",",","-","/"]],"tones":[["mute","mute","second","second","second","second","second","second",null,null,null,null,null,null],["second","second","second","second","second","mute","mute","mute","mute",null,null,null,null,null],["mute","mute","second","second","second","second","second","second","main",null,null,null,null,null]],"rowNames":["1","2","3"],"title":{"en":"Lines of the file (/ is a line end)","hi-Latn":"File ki lines (/ yaani line ka ant)"}},{"type":"cells","rows":[["1","7","ice,/late","ok"],["3","8","a \"b\"",null],[null,null,null,null]],"tones":[["good","good","good","good"],[null,null,null,null],[null,null,null,null]],"colNames":["line","cell 1","cell 2","cell 3"],"title":{"en":"Records so far (/ is a line end)","hi-Latn":"Ab tak ke records (/ line ka ant hai)"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"3"},{"label":{"en":"In quotes","hi-Latn":"Quotes mein"},"value":"yes","tone":"second"},{"label":{"en":"Records done","hi-Latn":"Poore records"},"value":"1","tone":"good"}]},{"caption":{"en":"The second quote of a pair. The cell gets one quote.","hi-Latn":"Jodi ka doosra quote. Cell ko ek quote milta hai."},"panels":[{"type":"cells","rows":[["7",",","\"","i","c","e",",","/",null,null,null,null,null,null],["l","a","t","e","\"",",","o","k","/",null,null,null,null,null],["8",",","\"","a"," ","\"","\"","b","\"","\"","\"",",","-","/"]],"tones":[["mute","mute","second","second","second","second","second","second",null,null,null,null,null,null],["second","second","second","second","second","mute","mute","mute","mute",null,null,null,null,null],["mute","mute","second","second","second","second","second","second","second","main",null,null,null,null]],"rowNames":["1","2","3"],"title":{"en":"Lines of the file (/ is a line end)","hi-Latn":"File ki lines (/ yaani line ka ant)"}},{"type":"cells","rows":[["1","7","ice,/late","ok"],["3","8","a \"b\"",null],[null,null,null,null]],"tones":[["good","good","good","good"],[null,null,null,null],[null,null,null,null]],"colNames":["line","cell 1","cell 2","cell 3"],"title":{"en":"Records so far (/ is a line end)","hi-Latn":"Ab tak ke records (/ line ka ant hai)"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"3"},{"label":{"en":"In quotes","hi-Latn":"Quotes mein"},"value":"yes","tone":"second"},{"label":{"en":"Records done","hi-Latn":"Poore records"},"value":"1","tone":"good"}]},{"caption":{"en":"A quote with no quote behind it closes the cell.","hi-Latn":"Jis quote ke peeche quote nahi, wo cell band karta hai."},"panels":[{"type":"cells","rows":[["7",",","\"","i","c","e",",","/",null,null,null,null,null,null],["l","a","t","e","\"",",","o","k","/",null,null,null,null,null],["8",",","\"","a"," ","\"","\"","b","\"","\"","\"",",","-","/"]],"tones":[["mute","mute","second","second","second","second","second","second",null,null,null,null,null,null],["second","second","second","second","second","mute","mute","mute","mute",null,null,null,null,null],["mute","mute","second","second","second","second","second","second","second","second","main",null,null,null]],"rowNames":["1","2","3"],"title":{"en":"Lines of the file (/ is a line end)","hi-Latn":"File ki lines (/ yaani line ka ant)"}},{"type":"cells","rows":[["1","7","ice,/late","ok"],["3","8","a \"b\"",null],[null,null,null,null]],"tones":[["good","good","good","good"],[null,null,null,null],[null,null,null,null]],"colNames":["line","cell 1","cell 2","cell 3"],"title":{"en":"Records so far (/ is a line end)","hi-Latn":"Ab tak ke records (/ line ka ant hai)"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"3"},{"label":{"en":"In quotes","hi-Latn":"Quotes mein"},"value":"no","tone":"mute"},{"label":{"en":"Records done","hi-Latn":"Poore records"},"value":"1","tone":"good"}]},{"caption":{"en":"A comma outside: this cell is done.","hi-Latn":"Bahar ka comma: ye cell poora hua."},"panels":[{"type":"cells","rows":[["7",",","\"","i","c","e",",","/",null,null,null,null,null,null],["l","a","t","e","\"",",","o","k","/",null,null,null,null,null],["8",",","\"","a"," ","\"","\"","b","\"","\"","\"",",","-","/"]],"tones":[["mute","mute","second","second","second","second","second","second",null,null,null,null,null,null],["second","second","second","second","second","mute","mute","mute","mute",null,null,null,null,null],["mute","mute","second","second","second","second","second","second","second","second","second","main",null,null]],"rowNames":["1","2","3"],"title":{"en":"Lines of the file (/ is a line end)","hi-Latn":"File ki lines (/ yaani line ka ant)"}},{"type":"cells","rows":[["1","7","ice,/late","ok"],["3","8","a \"b\"",""],[null,null,null,null]],"tones":[["good","good","good","good"],[null,null,null,null],[null,null,null,null]],"colNames":["line","cell 1","cell 2","cell 3"],"title":{"en":"Records so far (/ is a line end)","hi-Latn":"Ab tak ke records (/ line ka ant hai)"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"3"},{"label":{"en":"In quotes","hi-Latn":"Quotes mein"},"value":"no","tone":"mute"},{"label":{"en":"Records done","hi-Latn":"Poore records"},"value":"1","tone":"good"}]},{"caption":{"en":"An ordinary character of a plain cell.","hi-Latn":"Saade cell ka ek saada character."},"panels":[{"type":"cells","rows":[["7",",","\"","i","c","e",",","/",null,null,null,null,null,null],["l","a","t","e","\"",",","o","k","/",null,null,null,null,null],["8",",","\"","a"," ","\"","\"","b","\"","\"","\"",",","-","/"]],"tones":[["mute","mute","second","second","second","second","second","second",null,null,null,null,null,null],["second","second","second","second","second","mute","mute","mute","mute",null,null,null,null,null],["mute","mute","second","second","second","second","second","second","second","second","second","mute","main",null]],"rowNames":["1","2","3"],"title":{"en":"Lines of the file (/ is a line end)","hi-Latn":"File ki lines (/ yaani line ka ant)"}},{"type":"cells","rows":[["1","7","ice,/late","ok"],["3","8","a \"b\"","-"],[null,null,null,null]],"tones":[["good","good","good","good"],[null,null,null,null],[null,null,null,null]],"colNames":["line","cell 1","cell 2","cell 3"],"title":{"en":"Records so far (/ is a line end)","hi-Latn":"Ab tak ke records (/ line ka ant hai)"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"3"},{"label":{"en":"In quotes","hi-Latn":"Quotes mein"},"value":"no","tone":"mute"},{"label":{"en":"Records done","hi-Latn":"Poore records"},"value":"1","tone":"good"}]},{"caption":{"en":"A line end outside: the record is done. The next one begins on line 4.","hi-Latn":"Bahar line ka ant: record poora hua. Agla line 4 par shuru hota hai."},"panels":[{"type":"cells","rows":[["7",",","\"","i","c","e",",","/",null,null,null,null,null,null],["l","a","t","e","\"",",","o","k","/",null,null,null,null,null],["8",",","\"","a"," ","\"","\"","b","\"","\"","\"",",","-","/"]],"tones":[["mute","mute","second","second","second","second","second","second",null,null,null,null,null,null],["second","second","second","second","second","mute","mute","mute","mute",null,null,null,null,null],["mute","mute","second","second","second","second","second","second","second","second","second","mute","mute","main"]],"rowNames":["1","2","3"],"title":{"en":"Lines of the file (/ is a line end)","hi-Latn":"File ki lines (/ yaani line ka ant)"}},{"type":"cells","rows":[["1","7","ice,/late","ok"],["3","8","a \"b\"","-"],["4","",null,null]],"tones":[["good","good","good","good"],["good","good","good","good"],[null,null,null,null]],"colNames":["line","cell 1","cell 2","cell 3"],"title":{"en":"Records so far (/ is a line end)","hi-Latn":"Ab tak ke records (/ line ka ant hai)"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"3"},{"label":{"en":"In quotes","hi-Latn":"Quotes mein"},"value":"no","tone":"mute"},{"label":{"en":"Records done","hi-Latn":"Poore records"},"value":"2","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why must a CSV file not be cut at its line ends first?",
+    "back": "A quoted cell may hold line ends. Read the text as a whole, let a quote at the beginning of a cell open it, treat two quotes as one, and report a quote that is never closed."
+  },
+  "related": [
+    "fde-feed-rates-from-nine-mills",
+    "fde-cooler-log-after-power-cut",
+    "py-shop-receipt-exact-json"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Quoted Cells aur Line Numbers wala CSV Parser",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, files ki ginti. Agli `t` lines mein har ek file JSON mein hai: `text`, uska poora content.",
+      "output_format": "Har file ke liye JSON ki ek line: `records`, har ek `[line, cells]` ki tarah, aur `open_line`, ek number ya `null`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of text ≤ 5000`\n- Har record mein 2 ya zyada cells hain. `\\r` sirf `\\n` se pehle aata hai.",
+      "statement_rules": {
+        "output_when_empty": "Khaali file se koi record nahi milta, aur `None`.",
+        "no_answer": "Har quoted cell band ho to `open_line` `None` hai."
+      },
+      "hints": [
+        "File ko ek lambi string ki tarah padho, lines ki tarah nahi. Comma ka matlab kya hai, aur wo kis baat par tika hai?",
+        "Character dar character chalo. `\"` cell ko sirf uski shuruaat mein khol sakta hai. Andar `\"` mile to ek character aage dekho.",
+        "Do line numbers rakho: jahan tum ho, aur jahan ye record shuru hua. Quoted cells ke andar ke line ke ant bhi gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pattern se ek baar mein ek poora cell pakdo, aur har line number us jagah se pehle ke line ke ant gin kar nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Characters par ek chakkar: cell ki shuruaat ka quote apne band karne wale quote tak padhta hai, aur line number har jagah gina jaata hai, cells ke andar bhi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Quotes ke andar ka comma note mein rehta hai, aur `\"\"` ek `\"` ban jaata hai. JSON mein string ke andar ka `\"` `\\\"` likha jaata hai."
+            },
+            {
+              "explanation": "File 1: pehla note lines 1 aur 2 leta hai, line 3 khaali hai, isliye doosra record line 4 par shuru hota hai. File 2: `sent Ravi` se pehle ka quote kabhi band nahi hota. Wo line 2 par hai, chahe uska record line 1 par shuru hota ho, aur baaki sab nigal jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek chhoti CSV file characters ke grid mein. Padhne ki jagah us par chalti hai, aur rang dikhata hai ki wo kab quoted cell ke andar hai; bane hue cells saath mein dikhte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "CSV file ko pehle line ke ant par kyun nahi kaatna chahiye?",
+        "back": "Quoted cell ke andar line ke ant ho sakte hain. Text ko poora padho, cell ki shuruaat ka quote use khole, do quotes ko ek maano, aur jo quote kabhi band na ho use batao."
+      }
+    }
+  }
+}

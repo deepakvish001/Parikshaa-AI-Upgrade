@@ -1,0 +1,694 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-incident-from-next-door",
+  "version": 1,
+  "title": "Fix: Guards Can Open Another Society's Incidents",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "security",
+      "apis",
+      "express"
+    ],
+    "patterns": [
+      "owner-check",
+      "404-hides-existence"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own customer story, API, files, checks and editorial; the common rule that a neighbour's id is answered with 404 is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f10",
+      "module": "Tenants and roles",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Try all the addresses as Meena with a number of Lotus Park. Which answers differ from those for the number 400?",
+    "There are two kinds of things with an id here, incidents and reports, and ids come in two ways: in the address and in a list in the body.",
+    "Write one small function that takes a record found by id and gives it back only if its society is mine, otherwise `undefined`. All later questions (closed, changed, in the report) then never see the neighbour's record."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "incidents.js",
+        "content": {
+          "$file": "start/incidents.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "book.js",
+        "content": {
+          "$file": "start/book.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "sign-in.js",
+        "content": {
+          "$file": "start/sign-in.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "incidents.json",
+        "content": {
+          "$file": "start/incidents.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "incidents.js",
+      "content": {
+        "$file": "reference/incidents.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "closed-comes-first",
+      "why": "Looks at the state before the society, so a neighbour's closed incident answers 409 and gives itself away.",
+      "files": [
+        {
+          "path": "incidents.js",
+          "content": {
+            "$file": "wrong/closed-comes-first/incidents.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "says-not-yours",
+      "why": "Answers 403 for the neighbour's incident: the reader now knows that it exists.",
+      "files": [
+        {
+          "path": "incidents.js",
+          "content": {
+            "$file": "wrong/says-not-yours/incidents.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "drops-them-quietly",
+      "why": "Leaves the neighbour's incidents out of the report and makes it all the same.",
+      "files": [
+        {
+          "path": "incidents.js",
+          "content": {
+            "$file": "wrong/drops-them-quietly/incidents.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "reports-left-open",
+      "why": "Guards the incidents and forgets the reports, which hold the same text.",
+      "files": [
+        {
+          "path": "incidents.js",
+          "content": {
+            "$file": "wrong/reports-left-open/incidents.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "own-incident",
+      "hidden": false,
+      "title": {
+        "en": "My society's incident",
+        "hg": "Meri society ka incident"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/incidents/1",
+          "headers": {
+            "x-person": "meena"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.place",
+          "is": "Lift 2"
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/incidents/1",
+          "headers": {
+            "x-person": "meena"
+          },
+          "json": {
+            "note": "Both are out, the mechanic is called"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.note",
+          "is": "Both are out, the mechanic is called"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/incidents/1/close",
+          "headers": {
+            "x-person": "harish"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.state",
+          "is": "closed"
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/incidents/1",
+          "headers": {
+            "x-person": "meena"
+          },
+          "json": {
+            "note": "x"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        }
+      ]
+    },
+    {
+      "id": "number-four",
+      "hidden": false,
+      "title": {
+        "en": "The neighbour's number answers like no number",
+        "hg": "Padosi ka number, jaise koi number hi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/incidents/4",
+          "headers": {
+            "x-person": "meena"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such incident"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/incidents/400",
+          "headers": {
+            "x-person": "meena"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such incident"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/incidents/4",
+          "headers": {
+            "x-person": "farida"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.place",
+          "is": "D block"
+        }
+      ]
+    },
+    {
+      "id": "change-and-close",
+      "hidden": false,
+      "title": {
+        "en": "The neighbour cannot change or close it",
+        "hg": "Padosi use badal ya band nahi kar sakta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/incidents/2",
+          "headers": {
+            "x-person": "meena"
+          },
+          "json": {
+            "note": "nothing happened"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such incident"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/incidents/2/close",
+          "headers": {
+            "x-person": "meena"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such incident"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/incidents/2",
+          "headers": {
+            "x-person": "farida"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "society": "lotus",
+            "place": "Gate 1",
+            "note": "Car hit the barrier, MH14 7702",
+            "state": "open"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-report",
+      "hidden": false,
+      "title": {
+        "en": "A report of my incidents",
+        "hg": "Mere incidents ki report"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reports",
+          "headers": {
+            "x-person": "meena"
+          },
+          "json": {
+            "incidents": [
+              5,
+              1
+            ]
+          },
+          "save": {
+            "id": "$.id"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "society": "tulip",
+            "incidents": [
+              {
+                "id": 5,
+                "society": "tulip",
+                "place": "Gate 2",
+                "note": "Cycle missing from the stand",
+                "state": "open"
+              },
+              {
+                "id": 1,
+                "society": "tulip",
+                "place": "Lift 2",
+                "note": "Stuck between floors 3 and 4, two people inside",
+                "state": "open"
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/reports/{{id}}",
+          "headers": {
+            "x-person": "harish"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.incidents[*].id",
+          "is": [
+            5,
+            1
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reports",
+          "headers": {
+            "x-person": "meena"
+          },
+          "json": {
+            "incidents": [
+              5,
+              2
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such incident"
+          }
+        }
+      ]
+    },
+    {
+      "id": "closed-next-door",
+      "hidden": true,
+      "title": {
+        "en": "Closed next door is still no such incident",
+        "hg": "Padosi ke yahan band, phir bhi aisa incident nahi"
+      },
+      "files": {
+        "incidents.json": "[\n  {\"id\": 1, \"society\": \"jasmine\", \"place\": \"Garden\", \"note\": \"Snake near the swing\", \"state\": \"open\"},\n  {\"id\": 2, \"society\": \"jasmine\", \"place\": \"Gate 1\", \"note\": \"Fight over parking\", \"state\": \"closed\"},\n  {\"id\": 3, \"society\": \"lotus\", \"place\": \"Lift 1\", \"note\": \"Light is out\", \"state\": \"open\"},\n  {\"id\": 4, \"society\": \"tulip\", \"place\": \"Shop 4\", \"note\": \"Glass broken at night\", \"state\": \"closed\"},\n  {\"id\": 5, \"society\": \"jasmine\", \"place\": \"Pool\", \"note\": \"Child slipped\", \"state\": \"open\"}\n]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/incidents/2/close",
+          "headers": {
+            "x-person": "farida"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such incident"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/incidents/4",
+          "headers": {
+            "x-person": "joseph"
+          },
+          "json": {
+            "note": "x"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such incident"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/incidents/5",
+          "headers": {
+            "x-person": "harish"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such incident"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/incidents/2/close",
+          "headers": {
+            "x-person": "joseph"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        }
+      ]
+    },
+    {
+      "id": "report-next-door",
+      "hidden": true,
+      "title": {
+        "en": "The neighbour's report, and a mixed one",
+        "hg": "Padosi ki report, aur mili-juli report"
+      },
+      "files": {
+        "incidents.json": "[\n  {\"id\": 1, \"society\": \"jasmine\", \"place\": \"Garden\", \"note\": \"Snake near the swing\", \"state\": \"open\"},\n  {\"id\": 2, \"society\": \"jasmine\", \"place\": \"Gate 1\", \"note\": \"Fight over parking\", \"state\": \"closed\"},\n  {\"id\": 3, \"society\": \"lotus\", \"place\": \"Lift 1\", \"note\": \"Light is out\", \"state\": \"open\"},\n  {\"id\": 4, \"society\": \"tulip\", \"place\": \"Shop 4\", \"note\": \"Glass broken at night\", \"state\": \"closed\"},\n  {\"id\": 5, \"society\": \"jasmine\", \"place\": \"Pool\", \"note\": \"Child slipped\", \"state\": \"open\"}\n]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reports",
+          "headers": {
+            "x-person": "joseph"
+          },
+          "json": {
+            "incidents": [
+              1,
+              3,
+              5
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such incident"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reports",
+          "headers": {
+            "x-person": "joseph"
+          },
+          "json": {
+            "incidents": [
+              1,
+              99
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such incident"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reports",
+          "headers": {
+            "x-person": "joseph"
+          },
+          "json": {
+            "incidents": [
+              2,
+              5
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.id",
+          "say": {
+            "en": "A refused report must not be kept: this one is the first.",
+            "hg": "Mana ki gayi report rakhni nahi hai: ye pehli report hai."
+          },
+          "is": 1
+        },
+        {
+          "do": "request",
+          "path": "/reports/1",
+          "headers": {
+            "x-person": "meena"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such report"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/reports/8",
+          "headers": {
+            "x-person": "meena"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such report"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/reports/1",
+          "headers": {
+            "x-person": "joseph"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.incidents[*].place",
+          "is": [
+            "Gate 1",
+            "Pool"
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-tulip-reads-lotus-visitors",
+    "fde-farida-guards-two-gates",
+    "web-parcels-at-the-gate"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Guard Doosri Society ke Incidents Khol Leta Hai",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Meena bankar saare addresses par Lotus Park ka number daalo. Number 400 ke jawab se kaunse jawab alag hain?",
+        "Yahan id wali do tarah ki cheezein hain, incidents aur reports. Aur id do tarah se aati hai: address me, aur body ki list me.",
+        "Ek chhota function likho jo id se mila record leta hai aur use tabhi lautata hai jab society meri ho, warna `undefined`. Phir aage ke saare sawaal (band hai, badlo, report me daalo) padosi ka record dekhte hi nahi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

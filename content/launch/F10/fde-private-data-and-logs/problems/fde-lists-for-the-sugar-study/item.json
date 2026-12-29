@@ -1,0 +1,378 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-lists-for-the-sugar-study",
+  "version": 1,
+  "title": "Pseudonymize Patient Rows with a Stable Code",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "security",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "pseudonymization",
+      "allow-list"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a pathology lab, with our own people, card forms and tests; replacing a person by a keyed code is common practice.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f10",
+      "module": "Private data and logs",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `study`, its name; `word`, the lab's secret word, which only `seal` uses; and `rows`.",
+  "output_format": "For every case one line of JSON: the list of new rows.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(rows) ≤ 100`\n- `card`, `phone`, `name` and `remark` are texts of up to 40 characters, or `null`, or missing.\n- `month`, `test` and `value` are always there.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "No rows give an empty list.",
+    "case": "Capital letters make no difference in a card or a name.",
+    "no_answer": "A row that belongs to nobody still goes out, with `who` as `null`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-walk-only.py"
+      },
+      "expect": "WA",
+      "why": "Links a row without a card only to cards seen before it, so the same person has two codes when the card comes later."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-phone-is-the-person.py"
+      },
+      "expect": "WA",
+      "why": "Takes the phone alone as the person, so a mother and her son become one patient in the study."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-removes-what-it-knows.py"
+      },
+      "expect": "WA",
+      "why": "Copies the row and removes the three private fields it knows, so the clerk's remark with the patient's name goes to the college."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-any-card.py"
+      },
+      "expect": "WA",
+      "why": "Links a pair to the first of its cards although it was seen with two, and mixes two people of the same name."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"study\": \"sugar\", \"word\": \"kept-in-the-drawer\", \"rows\": [{\"card\": \"LP-20417\", \"phone\": \"+91 55500 12345\", \"name\": \"Kavita Rao\", \"month\": \"2026-01\", \"test\": \"HbA1c\", \"value\": 71}, {\"phone\": \"5550012345\", \"name\": \"KAVITA rao\", \"month\": \"2026-04\", \"test\": \"HbA1c\", \"value\": 68}, {\"card\": \"lp 20417\", \"phone\": null, \"month\": \"2026-07\", \"test\": \"HbA1c\", \"value\": 64}, {\"phone\": \"5550067890\", \"name\": \"Arun Rao\", \"month\": \"2026-07\", \"test\": \"glucose\", \"value\": 102}]}\n",
+          "expected": "[{\"month\": \"2026-01\", \"test\": \"HbA1c\", \"value\": 71, \"who\": \"2ea69960fef8\"}, {\"month\": \"2026-04\", \"test\": \"HbA1c\", \"value\": 68, \"who\": \"2ea69960fef8\"}, {\"month\": \"2026-07\", \"test\": \"HbA1c\", \"value\": 64, \"who\": \"2ea69960fef8\"}, {\"month\": \"2026-07\", \"test\": \"glucose\", \"value\": 102, \"who\": \"b08d48efb273\"}]\n",
+          "explanation": "Rows 1 to 3 are one person: row 1 shows that the pair of row 2 has the card `LP20417`, and row 3 writes the same card in another way. Arun has no card, so his code comes from his pair."
+        },
+        {
+          "input": "2\n{\"study\": \"sugar\", \"word\": \"kept-in-the-drawer\", \"rows\": [{\"card\": \"-\", \"phone\": \"5550012345\", \"name\": \"Arun\", \"month\": \"2026-01\", \"test\": \"glucose\", \"value\": 92}, {\"card\": \"LP-1\", \"phone\": \"5550012345\", \"name\": \"Arun\", \"month\": \"2026-02\", \"test\": \"glucose\", \"value\": 90}, {\"card\": \"LP-2\", \"phone\": \"5550012345\", \"name\": \"Arun\", \"month\": \"2026-03\", \"test\": \"glucose\", \"value\": 140}]}\n{\"study\": \"heart\", \"word\": \"kept-in-the-drawer\", \"rows\": [{\"phone\": \"5550012345\", \"name\": \"Mei\", \"month\": \"2026-01\", \"test\": \"glucose\", \"value\": 95}, {\"card\": \"LP-1\", \"phone\": \"5550012345\", \"name\": \"Arun\", \"month\": \"2026-01\", \"test\": \"glucose\", \"value\": 90, \"remark\": \"Arun comes on Mondays\"}, {\"phone\": \"55500\", \"name\": \"Arun\", \"month\": \"2026-01\", \"test\": \"glucose\", \"value\": 97}]}\n",
+          "expected": "[{\"month\": \"2026-01\", \"test\": \"glucose\", \"value\": 92, \"who\": \"ff7334c6bbc1\"}, {\"month\": \"2026-02\", \"test\": \"glucose\", \"value\": 90, \"who\": \"5b563e9c28af\"}, {\"month\": \"2026-03\", \"test\": \"glucose\", \"value\": 140, \"who\": \"28a8c700541e\"}]\n[{\"month\": \"2026-01\", \"test\": \"glucose\", \"value\": 95, \"who\": \"d02cc3a8c9f6\"}, {\"month\": \"2026-01\", \"test\": \"glucose\", \"value\": 90, \"who\": \"68fd6b584a98\"}, {\"month\": \"2026-01\", \"test\": \"glucose\", \"value\": 97, \"who\": null}]\n",
+          "explanation": "Case 1: two cards share the pair, so the first row stays with the pair itself and has its own code. Case 2: another study, so `LP-1` has another code here. Mei only shares the phone. The remark does not go out. The last row has a broken phone and belongs to nobody."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"study\": \"sugar\", \"word\": \"kept-in-the-drawer\", \"rows\": []}\n",
+          "note": "no rows"
+        },
+        {
+          "input": "1\n{\"study\": \"sugar\", \"word\": \"kept-in-the-drawer\", \"rows\": [{\"month\": \"2026-01\", \"test\": \"glucose\", \"value\": 90}]}\n",
+          "note": "one row that belongs to nobody"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"study\": \"sugar\", \"word\": \"kept-in-the-drawer\", \"rows\": [{\"phone\": \"555001234\", \"name\": \"Li\", \"month\": \"2026-01\", \"test\": \"glucose\", \"value\": 90}, {\"phone\": \"5550012345\", \"name\": \"Li\", \"month\": \"2026-01\", \"test\": \"glucose\", \"value\": 91}, {\"phone\": \"91-5550012345\", \"name\": \"LI\", \"month\": \"2026-01\", \"test\": \"glucose\", \"value\": 92}]}\n",
+          "note": "phones of 9, 10 and 12 digits"
+        },
+        {
+          "input": "1\n{\"study\": \"sugar\", \"word\": \"kept-in-the-drawer\", \"rows\": [{\"phone\": \"5550012345\", \"name\": \"Li\", \"month\": \"2026-01\", \"test\": \"glucose\", \"value\": 90}, {\"card\": \"LP-9\", \"phone\": \"5550012345\", \"name\": \"Li\", \"month\": \"2026-02\", \"test\": \"glucose\", \"value\": 91}, {\"card\": \"lp9\", \"phone\": \"05550012345\", \"name\": \"li \", \"month\": \"2026-03\", \"test\": \"glucose\", \"value\": 92}]}\n",
+          "note": "the same card twice with one pair is one card"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"study\": \"sugar\", \"word\": \"kept-in-the-drawer\", \"rows\": [{\"phone\": \"5550012345\", \"name\": \"Li\", \"month\": \"2026-01\", \"test\": \"glucose\", \"value\": 90}, {\"phone\": \"5550012345\", \"name\": \"Li\", \"month\": \"2026-02\", \"test\": \"glucose\", \"value\": 91}, {\"card\": \"LP-9\", \"phone\": \"5550012345\", \"name\": \"Li\", \"month\": \"2026-03\", \"test\": \"glucose\", \"value\": 92}]}\n",
+          "note": "the card comes in the last row"
+        },
+        {
+          "input": "1\n{\"study\": \"sugar\", \"word\": \"kept-in-the-drawer\", \"rows\": [{\"card\": \"LP-9\", \"phone\": \"5550012345\", \"name\": \"Li\", \"month\": \"2026-01\", \"test\": \"glucose\", \"value\": 90}, {\"phone\": \"5550012345\", \"name\": \"Mei\", \"month\": \"2026-02\", \"test\": \"glucose\", \"value\": 91}, {\"phone\": \"5550012345\", \"month\": \"2026-03\", \"test\": \"glucose\", \"value\": 92}]}\n",
+          "note": "a family of three on one phone, one of them with a card"
+        },
+        {
+          "input": "1\n{\"study\": \"sugar\", \"word\": \"kept-in-the-drawer\", \"rows\": [{\"card\": \"--\", \"phone\": \"5550012345\", \"name\": \"Li\", \"month\": \"2026-01\", \"test\": \"glucose\", \"value\": 90}, {\"card\": \"कार्ड\", \"phone\": \"5550012345\", \"name\": \"Li\", \"month\": \"2026-02\", \"test\": \"glucose\", \"value\": 91}, {\"card\": \"é7\", \"month\": \"2026-03\", \"test\": \"glucose\", \"value\": 92}]}\n",
+          "note": "a card that holds no letter or digit, and one in another script"
+        },
+        {
+          "input": "1\n{\"study\": \"sugar\", \"word\": \"kept-in-the-drawer\", \"rows\": [{\"card\": \"LP-9\", \"email\": \"someone@lab.example\", \"mother\": \"Mei\", \"month\": \"2026-01\", \"test\": \"glucose\", \"value\": 90}]}\n",
+          "note": "fields nobody has thought of"
+        },
+        {
+          "input": "1\n{\"study\": \"heart\", \"word\": \"ask-the-lab-head\", \"rows\": [{\"phone\": \"5550012345\", \"name\": \"ZOË\\u0020 D'Mello\", \"month\": \"2026-01\", \"test\": \"HbA1c\", \"value\": \"above 14\"}, {\"phone\": \"+91 5550012345\", \"name\": \"zoë d'mello\", \"month\": \"2026-02\", \"test\": \"HbA1c\", \"value\": null}]}\n",
+          "note": "a value that is a text, and names outside English"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "nocard"
+        ],
+        [
+          3,
+          40,
+          8,
+          "twins"
+        ],
+        [
+          4,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          5,
+          60,
+          10,
+          "twins"
+        ],
+        [
+          6,
+          60,
+          12,
+          "nocard"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          100,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          100,
+          "twins"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          20,
+          "nocard"
+        ],
+        [
+          22,
+          100,
+          20,
+          "twins"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A row without a card may stand before the row that explains it. So one walk through the list is not enough.",
+    "In the first walk collect, for every pair, the set of cards it was seen with. In the second walk decide who each row is.",
+    "Build each new row from four named fields. Do not copy the old row and delete from it: the next new field would go out unseen."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r²) per case",
+      "space": "O(r)",
+      "summary": "For every row without a card, read the whole list again and look for rows with a card and the same pair."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r) per case",
+      "space": "O(r)",
+      "summary": "One walk collects the cards seen with each pair, a second walk turns every row into its person and builds the new row."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does a study see one person in many rows without knowing who it is?",
+    "back": "First decide who the row belongs to, from cleaned fields over the whole list. Then replace that person by a code made with a secret word and the study's name, and send only the fields that were agreed."
+  },
+  "related": [
+    "fde-request-log-for-the-support-desk",
+    "fde-send-me-all-you-have",
+    "fde-cheap-message-service-abroad"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Patient Rows mein Naam ki Jagah Pakka Code",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `study`, uska naam; `word`, lab ka secret word, jise sirf `seal` use karta hai; aur `rows`.",
+      "output_format": "Har case ke liye JSON ki ek line: nayi rows ki list.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(rows) ≤ 100`\n- `card`, `phone`, `name` aur `remark` 40 characters tak ke text hain, ya `null`, ya gaayab.\n- `month`, `test` aur `value` hamesha hain.",
+      "statement_rules": {
+        "output_when_empty": "Rows na hon to list khaali hai.",
+        "case": "Card aur naam mein capital letters se fark nahi padta.",
+        "no_answer": "Jo row kisi ki nahi wo bhi jaati hai, `who` `null` ke saath."
+      },
+      "hints": [
+        "Bina card wali row us row se pehle aa sakti hai jo use samjhati hai. Isliye list par ek baar chalna kaafi nahi.",
+        "Pehli baar mein har pair ke liye un cards ka set banao jinke saath wo dikha. Doosri baar mein tay karo ki har row kiski hai.",
+        "Har nayi row chaar naam wale fields se banao. Purani row copy karke usmein se delete mat karo: agla naya field bina dikhe bahar chala jaayega."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bina card wali har row ke liye poori list phir padho aur card wali wo rows dhoondho jinka pair wahi hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehli walk har pair ke saath dikhe cards ikatthe karti hai, doosri har row ko uske insaan tak le jaati hai aur nayi row banati hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Row 1 se 3 ek hi insaan hain: row 1 dikhati hai ki row 2 ke pair ka card `LP20417` hai, aur row 3 wahi card doosri tarah likhti hai. Arun ka card nahi hai, isliye uska code uske pair se banta hai."
+            },
+            {
+              "explanation": "Case 1: pair do cards ka hai, isliye pehli row khud pair ki rehti hai aur uska apna code hai. Case 2: study alag hai, isliye `LP-1` ka code yahan alag hai. Mei ka sirf phone wahi hai. Remark bahar nahi jaata. Aakhri row ka phone toota hua hai aur wo kisi ki nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Study ko kai rows mein ek hi insaan kaise dikhe, bina ye jaane ki wo kaun hai?",
+        "back": "Pehle saaf kiye fields se, poori list dekhkar, tay karo ki row kiski hai. Phir us insaan ki jagah secret word aur study ke naam se bana code rakho, aur sirf wahi fields bhejo jo tay hue the."
+      }
+    }
+  }
+}

@@ -1,0 +1,385 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-sentence-with-no-rule",
+  "version": 1,
+  "title": "Drop Answer Sentences Their Sources Do Not Support",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "llm",
+      "retrieval"
+    ],
+    "patterns": [
+      "groundedness-check",
+      "borrowed-citation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, sentences and tests; the common practice of dropping sentences that their cited source does not support.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Answers with sources",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `sentences`, `sources` and `need`.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of sentences ≤ 60`\n- `0 ≤ number of sources ≤ 20`\n- `0 ≤ need ≤ 100`\n- `0 ≤ a number in marks ≤ 99`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "need",
+      "type": "int",
+      "min": 0,
+      "max": 100,
+      "note": "percent"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without sentences both lists are empty.",
+    "no_answer": "When every sentence is dropped, `kept` is empty; the page then says that it has no sure answer.",
+    "floating": "At least `need` percent means `100 * found >= need * all`, in whole numbers. A sentence without words passes this test."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-sources-in-one-pot.py"
+      },
+      "expect": "WA",
+      "why": "Puts the cited sources together, so a number from one rule and the words of another make a sentence that no rule says."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-does-not-hear-the-no.py"
+      },
+      "expect": "WA",
+      "why": "Compares only words and numbers, so \"may stay\" passes against a rule that says \"may not stay\"."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-it-without-a-before.py"
+      },
+      "expect": "WA",
+      "why": "Keeps a sentence that begins with It after its first half was dropped, and the reader ties it to another sentence."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-mark-no-chance.py"
+      },
+      "expect": "WA",
+      "why": "Drops every sentence without its own mark, although the model put one mark behind both sentences."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"need\": 60, \"sources\": [\"Gates close at 9 pm.\", \"Guests may not stay overnight in the hostel.\"], \"sentences\": [{\"text\": \"Gates close at 9 pm.\", \"marks\": [1]}, {\"text\": \"Guests may stay overnight.\", \"marks\": [2]}]}\n",
+          "expected": "{\"dropped\": [1], \"kept\": [{\"marks\": [1], \"text\": \"Gates close at 9 pm.\"}]}\n",
+          "explanation": "The first sentence has its number and all its words in source 1. Source 2 says \"not\" and the second sentence does not, so it is dropped."
+        },
+        {
+          "input": "1\n{\"need\": 50, \"sources\": [\"Re-evaluation costs Rs 750 a paper.\", \"The late fee is Rs 200 a day.\"], \"sentences\": [{\"text\": \"Re-evaluation costs Rs 750.\", \"marks\": []}, {\"text\": \"This is for a paper.\", \"marks\": [1, 2]}, {\"text\": \"The late fee is Rs 750 a day.\", \"marks\": [2, 1]}, {\"text\": \"It is Rs 200 a day.\", \"marks\": [2]}, {\"text\": \"The fee is Rs 200.\", \"marks\": [7, 2]}]}\n",
+          "expected": "{\"dropped\": [2, 3], \"kept\": [{\"marks\": [1], \"text\": \"Re-evaluation costs Rs 750.\"}, {\"marks\": [1], \"text\": \"This is for a paper.\"}, {\"marks\": [2], \"text\": \"The fee is Rs 200.\"}]}\n",
+          "explanation": "Sentence 0 borrows the marks `[1, 2]`, and only source 1 supports it. Sentence 2 mixes two rules: source 2 lacks 750, and source 1 has only `rs` of its four words. Sentence 3 is true, but \"It\" pointed to the sentence that is gone. There is no source 7."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"need\": 50, \"sources\": [\"Gates close at 9 pm.\"], \"sentences\": []}\n",
+          "note": "an empty answer"
+        },
+        {
+          "input": "1\n{\"need\": 0, \"sources\": [], \"sentences\": [{\"text\": \"Yes.\", \"marks\": [1]}]}\n",
+          "note": "one sentence, no source at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"need\": 50, \"sources\": [\"The mess closes early.\"], \"sentences\": [{\"text\": \"The mess opens.\", \"marks\": [1]}]}\n{\"need\": 51, \"sources\": [\"The mess closes early.\"], \"sentences\": [{\"text\": \"The mess opens.\", \"marks\": [1]}]}\n",
+          "note": "exactly the percentage, and one more"
+        },
+        {
+          "input": "2\n{\"need\": 66, \"sources\": [\"mess fee\"], \"sentences\": [{\"text\": \"mess fee monthly\", \"marks\": [1]}]}\n{\"need\": 67, \"sources\": [\"mess fee\"], \"sentences\": [{\"text\": \"mess fee monthly\", \"marks\": [1]}]}\n",
+          "note": "two words of three are 66 percent, not 67"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"need\": 50, \"sources\": [\"The fine is Rs 1,500.\"], \"sentences\": [{\"text\": \"The fine is Rs 150.\", \"marks\": [1]}, {\"text\": \"The fine is Rs 1500.\", \"marks\": [1]}, {\"text\": \"The fine is Rs 500.\", \"marks\": [1]}]}\n",
+          "note": "half a number is not the number, a comma changes nothing"
+        },
+        {
+          "input": "1\n{\"need\": 50, \"sources\": [\"The form is free. It is given at the counter in Block B.\"], \"sentences\": [{\"text\": \"The form costs Rs 10.\", \"marks\": [1]}, {\"text\": \"It is given at the counter.\", \"marks\": [1]}, {\"text\": \"This is in Block B.\", \"marks\": [1]}, {\"text\": \"The counter is in Block B.\", \"marks\": [1]}, {\"text\": \"It is given there free.\", \"marks\": [1]}]}\n",
+          "note": "a row of sentences that point back falls together, until one stands by itself"
+        },
+        {
+          "input": "1\n{\"need\": 50, \"sources\": [\"The form is free.\", \"Gates close at 9 pm.\"], \"sentences\": [{\"text\": \"The form is free.\", \"marks\": []}, {\"text\": \"The form is free.\", \"marks\": []}, {\"text\": \"The form is free.\", \"marks\": [1]}, {\"text\": \"The form is free.\", \"marks\": []}]}\n",
+          "note": "marks are borrowed over several sentences, but never from an earlier one"
+        },
+        {
+          "input": "1\n{\"need\": 50, \"sources\": [\"The form is free.\", \"Gates close at 9 pm.\"], \"sentences\": [{\"text\": \"The form is free.\", \"marks\": []}, {\"text\": \"Gates close at 9 pm.\", \"marks\": [2]}, {\"text\": \"The form is free.\", \"marks\": []}, {\"text\": \"Gates close at 9 pm.\", \"marks\": [9]}, {\"text\": \"The form is free.\", \"marks\": [1]}]}\n",
+          "note": "borrowed marks may be of no use"
+        },
+        {
+          "input": "1\n{\"need\": 100, \"sources\": [\"This form is free.\", \"No form is needed.\"], \"sentences\": [{\"text\": \"It is free.\", \"marks\": [1, 2, 1]}, {\"text\": \"It is.\", \"marks\": [2, 1, 1]}, {\"text\": \"No.\", \"marks\": [1, 2]}]}\n",
+          "note": "a sentence without words, a repeated mark, and the first sentence pointing at nothing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          6,
+          "pair"
+        ],
+        [
+          4,
+          60,
+          8,
+          "chain"
+        ],
+        [
+          5,
+          100,
+          8,
+          "pair"
+        ],
+        [
+          6,
+          100,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          60,
+          "big"
+        ],
+        [
+          12,
+          60,
+          60,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          120,
+          12,
+          "chain"
+        ],
+        [
+          22,
+          120,
+          12,
+          "pair"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take the three questions one at a time for sample 2: which marks, which of these sources agree, and what stood before it.",
+    "Write a small function for \"does this source support this sentence\". Sets help: `<=` asks whether every number is there, `&` gives the common words.",
+    "Work out the borrowed marks from the last sentence to the first. Then go forward and remember only whether the sentence before was dropped."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m² + m · s) per case",
+      "space": "O(m)",
+      "summary": "For each sentence look forward for its marks, test each source by counting word by word, and drop sentences that point at a dropped one again and again until nothing changes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m · c) per case, c the marks of a sentence",
+      "space": "O(m)",
+      "summary": "One walk backwards hands the marks on to sentences without any, one walk forwards tests each cited source and remembers whether the last sentence was dropped."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "The mark is real and nine of ten words stand in the source. What can still be wrong with the sentence?",
+    "back": "A number that is not there, a \"not\" on one side only, or facts of two sources mixed. Check one source at a time: numbers, words, and the no."
+  },
+  "related": [
+    "fde-answer-points-to-rule-nine",
+    "fde-words-in-quote-marks",
+    "ml-which-note-backs-the-line"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jin Sentences ko Source ka Sahara Nahi Unhe Hatao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `sentences`, `sources` aur `need`.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhara return kiya hua dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of sentences ≤ 60`\n- `0 ≤ number of sources ≤ 20`\n- `0 ≤ need ≤ 100`\n- `0 ≤ a number in marks ≤ 99`",
+      "statement_rules": {
+        "output_when_empty": "Sentences na hon to dono lists khaali hain.",
+        "no_answer": "Har sentence hat jaaye to `kept` khaali hai; tab page kehta hai ki uske paas pakka jawab nahi.",
+        "floating": "Kam se kam `need` percent matlab `100 * found >= need * all`, poore numbers mein. Bina words wala sentence ye test paas karta hai."
+      },
+      "hints": [
+        "Sample 2 ke liye teen sawaal ek ek karke lo: kaunse marks, unme se kaunse sources maante hain, aur usse pehle kya tha.",
+        "\"Kya ye source is sentence ko sahara deta hai\" ke liye chhota function likho. Sets kaam aate hain: `<=` poochhta hai ki har number hai ya nahi, `&` saanjhe words deta hai.",
+        "Udhaar ke marks aakhri sentence se pehle ki taraf nikalo. Phir aage chalo aur bas itna yaad rakho ki pichhla sentence hata tha ya nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sentence ke liye aage dekh kar marks dhoondho, har source ko word word gin kar jaancho, aur jo hate hue par ishaara karte hain unhe baar baar hatao jab tak kuch na badle."
+        },
+        {
+          "name": "optimal",
+          "summary": "Peeche ki taraf ek chakkar bina marks wale sentences ko marks deta hai, aage ki taraf ek chakkar har bataye source ko jaanchta hai aur yaad rakhta hai ki pichhla sentence hata tha ya nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle sentence ka number aur saare words source 1 mein hain. Source 2 \"not\" kehta hai aur doosra sentence nahi, isliye wo hat jaata hai."
+            },
+            {
+              "explanation": "Sentence 0 marks `[1, 2]` udhaar leta hai, aur sirf source 1 use sahara deta hai. Sentence 2 do rules milata hai: source 2 mein 750 nahi, aur source 1 mein uske chaar words mein se sirf `rs` hai. Sentence 3 sach hai, par \"It\" us sentence par ishaara karta tha jo hat gaya. Source 7 hai hi nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Mark asli hai aur das mein se nau words source mein hain. Sentence mein phir bhi kya galat ho sakta hai?",
+        "back": "Ek number jo wahan nahi, sirf ek taraf ka \"not\", ya do sources ki mili hui baatein. Ek ek source ko alag jaancho: numbers, words, aur \"na\"."
+      }
+    }
+  }
+}

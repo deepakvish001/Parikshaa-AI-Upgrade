@@ -1,0 +1,397 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-tills-stuck-courier-down",
+  "version": 1,
+  "title": "Circuit Breaker with a Half-Open Trial Call",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "apis",
+      "retries"
+    ],
+    "patterns": [
+      "circuit-breaker",
+      "state-machine"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules for late answers, numbers and tests; the common idea of a circuit breaker with a half open state.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Retries that do no harm",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of evenings. Each of the next `t` lines is one evening as JSON: `limit`, `rest`, and `calls`, sorted by time, each `[at, takes, status]`: when the till asks, how long the call takes if it is let out, and how it ends. Calls are numbered from 0. When a result and an ask fall in the same second, the result comes first; results in the same second come in the order of their calls.",
+  "output_format": "For every evening one line of JSON: `refused`, the numbers of the refused calls; `waited`, the seconds that the other calls took together.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ limit ≤ 10`\n- `1 ≤ rest ≤ 600`\n- `0 ≤ calls ≤ 2000` in an evening\n- `0 ≤ at ≤ 100000` and `1 ≤ takes ≤ 60`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "rest",
+      "type": "int",
+      "min": 1,
+      "max": 600,
+      "note": "seconds"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without calls nothing is refused and nothing is waited: an empty list and 0.",
+    "ties": "In the same second results come before asks, both in the order of the calls."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-listens-to-old-news.py"
+      },
+      "expect": "WA",
+      "why": "Counts every result, so a slow call from before the opening closes the breaker or opens it again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lets-everybody-try.py"
+      },
+      "expect": "WA",
+      "why": "Lets every call out as soon as the rest is over, so all tills hang again when the courier is still down."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-error-is-a-failure.py"
+      },
+      "expect": "WA",
+      "why": "Counts a 404 or a 429 as a failure, so the breaker opens although the courier is there and answers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-failures-need-not-follow.py"
+      },
+      "expect": "WA",
+      "why": "Never sets the count back after a good result, so some failures spread over the evening open the breaker."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rest-counts-from-the-first-time.py"
+      },
+      "expect": "WA",
+      "why": "After a failed trial call the rest is not started again, so the next call goes straight out as another trial."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"limit\": 2, \"rest\": 20, \"calls\": [[0, 5, 0], [6, 5, 500], [12, 1, 200], [31, 1, 200], [33, 1, 200]]}\n",
+          "expected": "{\"refused\": [2], \"waited\": 12}\n",
+          "explanation": "The second failure in a row comes at second 11, and the breaker is open until 31. Call 2 is refused, call 3 asks at 31 and is the trial call. It is good, the breaker closes, and call 4 goes out as well."
+        },
+        {
+          "input": "2\n{\"limit\": 2, \"rest\": 10, \"calls\": [[0, 3, 0], [0, 20, 200], [1, 4, 503], [6, 1, 200], [15, 30, 0], [21, 1, 200], [46, 1, 200], [55, 2, 200], [56, 1, 200], [58, 1, 200]]}\n{\"limit\": 2, \"rest\": 10, \"calls\": [[0, 1, 0], [2, 1, 429], [4, 1, 0], [6, 1, 404], [8, 1, 200]]}\n",
+          "expected": "{\"refused\": [3, 5, 6, 8], \"waited\": 60}\n{\"refused\": [], \"waited\": 5}\n",
+          "explanation": "Evening 1: the failures at 3 and 5 open the breaker at 5. Call 4 is the trial call at 15. At 20 the good result of call 1 arrives, but that call was let out at 0, before the opening. So call 5 is still refused. The trial fails at 45, the breaker opens again, and call 7 is the next trial at 55. Evening 2: the good answers between keep the count below 2, so it stays closed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"limit\": 1, \"rest\": 1, \"calls\": []}\n",
+          "note": "an evening without calls"
+        },
+        {
+          "input": "1\n{\"limit\": 1, \"rest\": 50, \"calls\": [[0, 1, 0], [1, 1, 200], [2, 1, 200]]}\n",
+          "note": "one failure opens a breaker with limit 1"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"limit\": 1, \"rest\": 10, \"calls\": [[0, 5, 0], [14, 1, 200], [15, 1, 200]]}\n{\"limit\": 1, \"rest\": 10, \"calls\": [[0, 5, 0], [15, 1, 200], [15, 1, 200], [16, 1, 200]]}\n",
+          "note": "one second before the rest is over, and exactly then"
+        },
+        {
+          "input": "2\n{\"limit\": 1, \"rest\": 9, \"calls\": [[0, 1, 499], [1, 1, 200]]}\n{\"limit\": 1, \"rest\": 9, \"calls\": [[0, 1, 500], [1, 1, 200]]}\n",
+          "note": "499 is an answer, 500 is a failure"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"limit\": 1, \"rest\": 5, \"calls\": [[0, 2, 0], [1, 9, 0], [7, 6, 200], [11, 1, 200], [13, 1, 200], [14, 1, 200]]}\n",
+          "note": "an old failure comes while the trial call is under way"
+        },
+        {
+          "input": "1\n{\"limit\": 2, \"rest\": 5, \"calls\": [[0, 1, 0], [0, 2, 0], [0, 30, 0], [0, 31, 503], [7, 1, 200], [9, 1, 200], [32, 1, 200], [33, 1, 200]]}\n",
+          "note": "old failures come after the breaker has closed again"
+        },
+        {
+          "input": "1\n{\"limit\": 1, \"rest\": 20, \"calls\": [[0, 1, 0], [0, 6, 200], [7, 1, 200], [20, 1, 200], [21, 1, 200], [22, 1, 200]]}\n",
+          "note": "an old good result while the breaker is open"
+        },
+        {
+          "input": "1\n{\"limit\": 3, \"rest\": 10, \"calls\": [[0, 1, 0], [1, 1, 0], [2, 1, 0], [13, 5, 0], [14, 1, 200], [27, 1, 200], [28, 5, 504], [42, 1, 200], [43, 2, 500], [54, 1, 200], [55, 1, 200], [56, 1, 0], [57, 1, 0], [58, 1, 200]]}\n",
+          "note": "three failed trial calls one after another"
+        },
+        {
+          "input": "1\n{\"limit\": 2, \"rest\": 7, \"calls\": [[0, 6, 0], [1, 5, 200], [2, 4, 0], [3, 3, 0], [6, 1, 200], [7, 1, 200], [13, 1, 200]]}\n",
+          "note": "results in the same second count in the order of their calls"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          12,
+          "late"
+        ],
+        [
+          3,
+          40,
+          20,
+          "mix"
+        ],
+        [
+          4,
+          40,
+          20,
+          "late"
+        ],
+        [
+          5,
+          60,
+          15,
+          "sparse"
+        ],
+        [
+          6,
+          60,
+          20,
+          "late"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          8,
+          2000,
+          "late"
+        ],
+        [
+          12,
+          8,
+          2000,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          60,
+          "late"
+        ],
+        [
+          22,
+          100,
+          60,
+          "sparse"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For each of the three states write down what an ask does and what a result does.",
+    "A result needs to know when its call was let out. What could you write down for each call in `ask` that tells old news from fresh news later?",
+    "Count how often the breaker has opened. Store this number with each call that is let out; a result whose number is not the present one is ignored. Then the trial call is simply the only fresh call of its time."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * n)",
+      "space": "O(n)",
+      "summary": "Keep a diary of everything that happened, and for every ask read the diary from the last opening on to find out what holds now."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for each ask and result",
+      "space": "O(n)",
+      "summary": "Three states, a count of failures, the second of the last opening, and with every call the number of openings so far, which makes old results easy to ignore."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What do closed, open and half-open mean in a circuit breaker, and which results must it ignore?",
+    "back": "Closed: calls flow. Open: no call goes out. Half-open: one trial call after a rest. It ignores the results of calls that were let out before it last opened: they tell about an earlier time."
+  },
+  "related": [
+    "fde-courier-says-wait",
+    "fde-all-shops-come-back"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Half-Open Trial Call wala Circuit Breaker",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, shaamon ki ginti. Agli `t` lines mein har ek shaam JSON mein hai: `limit`, `rest`, aur `calls`, time ke kram mein, har ek `[at, takes, status]`: counter kab poochta hai, jaane diya to call kitni der leti hai, aur kaise khatam hoti hai. Calls 0 se gini jaati hain. Ek hi second mein result aur ask dono hon to result pehle aata hai; ek hi second ke results apni calls ke kram mein aate hain.",
+      "output_format": "Har shaam ke liye JSON ki ek line: `refused`, mana ki gayi calls ke number; `waited`, baaki calls ne milkar kitne second liye.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ limit ≤ 10`\n- `1 ≤ rest ≤ 600`\n- Ek shaam mein `0 ≤ calls ≤ 2000`\n- `0 ≤ at ≤ 100000` aur `1 ≤ takes ≤ 60`",
+      "statement_rules": {
+        "output_when_empty": "Calls na hon to na kuch mana hota hai na koi wait: khaali list aur 0.",
+        "ties": "Ek hi second mein results asks se pehle aate hain, dono calls ke kram mein."
+      },
+      "hints": [
+        "Teeno states mein se har ek ke liye likho ki ask kya karta hai aur result kya karta hai.",
+        "Result ko pata hona chahiye ki uski call kab jaane di gayi thi. `ask` mein har call ke liye kya likh lo jo baad mein purani khabar ko taazi se alag kare?",
+        "Gino ki breaker kitni baar open hua. Ye number har jaane di gayi call ke saath rakho; jis result ka number abhi wala nahi, use chhod do. Tab trial call bas apne time ki akeli taazi call hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Jo kuch hua uski diary rakho, aur har ask ke liye pichhli baar open hone ke baad ki diary padho ki abhi kya sahi hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Teen states, failures ki ginti, pichhli baar open hone ka second, aur har call ke saath ab tak open hone ki ginti, jisse purane results chhodna aasaan hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Lagataar doosri failure second 11 par aati hai, aur breaker 31 tak open hai. Call 2 mana hoti hai, call 3 second 31 par poochti hai aur trial call hai. Wo achhi hai, breaker closed ho jaata hai, aur call 4 bhi jaati hai."
+            },
+            {
+              "explanation": "Shaam 1: 3 aur 5 ki failures breaker ko 5 par open karti hain. Call 4 second 15 par trial call hai. Second 20 par call 1 ka achha result aata hai, par wo call 0 par gayi thi, open hone se pehle. Isliye call 5 phir bhi mana hai. Trial 45 par fail hota hai, breaker phir open hota hai, aur call 7 second 55 par agla trial hai. Shaam 2: beech ke achhe jawab ginti ko 2 se neeche rakhte hain, isliye wo closed rehta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Circuit breaker mein closed, open aur half-open ka matlab kya hai, aur kaunse results use chhodne hain?",
+        "back": "Closed: calls jaati hain. Open: koi call nahi jaati. Half-open: rest ke baad ek trial call. Wo un calls ke results chhod deta hai jo uske pichhli baar open hone se pehle gayi thi: wo purane time ki baat batate hain."
+      }
+    }
+  }
+}

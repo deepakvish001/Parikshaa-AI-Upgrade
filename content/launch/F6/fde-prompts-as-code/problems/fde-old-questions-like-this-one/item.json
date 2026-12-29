@@ -1,0 +1,390 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-old-questions-like-this-one",
+  "version": 1,
+  "title": "Pick Few-Shot Examples by Word Overlap",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1420,
+  "tags": {
+    "topics": [
+      "llm",
+      "retrieval"
+    ],
+    "patterns": [
+      "few-shot-selection",
+      "greedy-pick"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, questions and tests; the common practice of choosing few-shot examples by word overlap, without repeats.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "Prompts as code",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `question`, `library`, `k` and `per_kind`.",
+  "output_format": "For every case one line of JSON: the list of ids you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ size of the library ≤ 300, no id twice`\n- `1 ≤ k ≤ 10`\n- `1 ≤ per_kind ≤ 10`\n- `0 ≤ length of a text ≤ 300`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "per_kind",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no old question has a word in common with the guest's, return an empty list.",
+    "ties": "Equal likeness: the larger day first, then the smaller id.",
+    "no_answer": "Return fewer than k when there are no more good ones."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-long-ones-win.py"
+      },
+      "expect": "WA",
+      "why": "Ranks by the number of shared words alone, so a long old question about everything beats a short one about the same thing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-first-then-cleans.py"
+      },
+      "expect": "WA",
+      "why": "Takes the k most like ones first and removes repeats and full kinds after that, so places in the prompt stay empty."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-question-three-times.py"
+      },
+      "expect": "WA",
+      "why": "Compares only the ids, so three guests who asked the same thing fill all the places with one example."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-skipped-ones-count-too.py"
+      },
+      "expect": "WA",
+      "why": "Counts a kind before it looks for repeats, so an old question that was not taken uses up a place of its kind."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"question\": \"Is the lift big for a wheelchair?\", \"library\": [{\"id\": 1, \"day\": 5, \"kind\": \"access\", \"text\": \"Is a wheelchair in the hall?\"}, {\"id\": 2, \"day\": 3, \"kind\": \"food\", \"text\": \"Do you do live sweets?\"}, {\"id\": 3, \"day\": 9, \"kind\": \"access\", \"text\": \"Is the lift big?\"}, {\"id\": 4, \"day\": 2, \"kind\": \"access\", \"text\": \"Big hall, is it there for the band, the dj and 40 cars?\"}], \"k\": 2, \"per_kind\": 5}\n",
+          "expected": "[1, 3]\n",
+          "explanation": "The guest's words are lift, big, wheelchair. Number 3 shares 2 of 3 words. Number 1 shares 1 of 4 (wheelchair, hall, lift, big). Number 4 shares one of 10 different words. The best one stands last."
+        },
+        {
+          "input": "2\n{\"question\": \"Refund of the advance?\", \"library\": [{\"id\": 11, \"day\": 2, \"kind\": \"money\", \"text\": \"Advance refund?\"}, {\"id\": 12, \"day\": 6, \"kind\": \"money\", \"text\": \"The refund of the advance\"}, {\"id\": 13, \"day\": 6, \"kind\": \"money\", \"text\": \"Refund till May\"}, {\"id\": 14, \"day\": 1, \"kind\": \"music\", \"text\": \"Advance for the DJ and band\"}, {\"id\": 15, \"day\": 1, \"kind\": \"money\", \"text\": \"Advance price\"}], \"k\": 3, \"per_kind\": 2}\n{\"question\": \"Dhol?\", \"library\": [{\"id\": 21, \"day\": 1, \"kind\": \"food\", \"text\": \"Jain sweets\"}], \"k\": 3, \"per_kind\": 2}\n",
+          "expected": "[14, 15, 12]\n[]\n",
+          "explanation": "Case 1: 11 and 12 have the same words and likeness 1; 12 is newer, so 11 teaches nothing new. 15 has 1 of 3. 13 and 14 have 1 of 4; 13 is newer, but two of `money` are taken. Case 2: no word in common."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"question\": \"Any lift?\", \"library\": [], \"k\": 3, \"per_kind\": 1}\n",
+          "note": "an empty library"
+        },
+        {
+          "input": "1\n{\"question\": \"Any lift?\", \"library\": [{\"id\": 5, \"day\": 1, \"kind\": \"access\", \"text\": \"any LIFT\"}], \"k\": 1, \"per_kind\": 1}\n",
+          "note": "one old question, the same as the guest's"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"question\": \"Is the?\", \"library\": [{\"id\": 5, \"day\": 1, \"kind\": \"food\", \"text\": \"is the\"}, {\"id\": 6, \"day\": 1, \"kind\": \"food\", \"text\": \"Sweets\"}], \"k\": 2, \"per_kind\": 2}\n",
+          "note": "a question made of little words only has no words that count"
+        },
+        {
+          "input": "1\n{\"question\": \"dj\", \"library\": [{\"id\": 9, \"day\": 4, \"kind\": \"music\", \"text\": \"dj late\"}, {\"id\": 7, \"day\": 4, \"kind\": \"music\", \"text\": \"dj price\"}, {\"id\": 8, \"day\": 4, \"kind\": \"music\", \"text\": \"dj hall\"}], \"k\": 2, \"per_kind\": 2}\n",
+          "note": "equal likeness and equal day: the smaller id is the better one"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"question\": \"Own caterer possible?\", \"library\": [{\"id\": 1, \"day\": 1, \"kind\": \"food\", \"text\": \"Own caterer possible\"}, {\"id\": 2, \"day\": 2, \"kind\": \"food\", \"text\": \"Possible: own caterer?\"}, {\"id\": 3, \"day\": 3, \"kind\": \"food\", \"text\": \"own own caterer possible\"}, {\"id\": 4, \"day\": 1, \"kind\": \"food\", \"text\": \"Caterer and gas\"}], \"k\": 3, \"per_kind\": 3}\n",
+          "note": "the same question three times, then a worse one that is new"
+        },
+        {
+          "input": "1\n{\"question\": \"Own caterer possible?\", \"library\": [{\"id\": 1, \"day\": 1, \"kind\": \"food\", \"text\": \"Own caterer possible\"}, {\"id\": 2, \"day\": 2, \"kind\": \"food\", \"text\": \"Possible: own caterer?\"}, {\"id\": 4, \"day\": 1, \"kind\": \"food\", \"text\": \"Caterer and gas\"}], \"k\": 3, \"per_kind\": 2}\n",
+          "note": "a repeat does not use up a place of its kind"
+        },
+        {
+          "input": "1\n{\"question\": \"Late sangeet\", \"library\": [{\"id\": 1, \"day\": 9, \"kind\": \"music\", \"text\": \"sangeet late\"}, {\"id\": 2, \"day\": 3, \"kind\": \"money\", \"text\": \"late sangeet\"}, {\"id\": 3, \"day\": 3, \"kind\": \"money\", \"text\": \"late fee\"}], \"k\": 3, \"per_kind\": 1}\n",
+          "note": "a repeat in another kind is still a repeat"
+        },
+        {
+          "input": "1\n{\"question\": \"advance\", \"library\": [{\"id\": 1, \"day\": 9, \"kind\": \"money\", \"text\": \"advance\"}, {\"id\": 2, \"day\": 8, \"kind\": \"money\", \"text\": \"advance gst\"}, {\"id\": 3, \"day\": 7, \"kind\": \"food\", \"text\": \"gst advance\"}], \"k\": 3, \"per_kind\": 1}\n",
+          "note": "the kind is full, and a repeat of a question that was not taken may be taken"
+        },
+        {
+          "input": "1\n{\"question\": \"lift stairs\", \"library\": [{\"id\": 1, \"day\": 2, \"kind\": \"access\", \"text\": \"lift\"}, {\"id\": 2, \"day\": 3, \"kind\": \"access\", \"text\": \"lift stairs parking cars\"}], \"k\": 2, \"per_kind\": 2}\n",
+          "note": "equal fractions from different counts: 1 of 2 and 2 of 4"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "repeat"
+        ],
+        [
+          3,
+          40,
+          8,
+          "onekind"
+        ],
+        [
+          4,
+          40,
+          8,
+          "long"
+        ],
+        [
+          5,
+          60,
+          12,
+          "repeat"
+        ],
+        [
+          6,
+          60,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          12,
+          300,
+          "mix"
+        ],
+        [
+          12,
+          12,
+          300,
+          "repeat"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          9,
+          "repeat"
+        ],
+        [
+          22,
+          150,
+          9,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "An old question with thirty words shares four of them with the guest's. Another has four words and shares three. Which one is more like it?",
+    "Sort once, then walk and decide. If you cut the list to `k` first and remove repeats after it, some places stay empty.",
+    "`both = len(a & b)` and `either = len(a | b)`; sort by `(-both / either, -day, id)`. Keep the sets you have taken and a count for each kind, and turn the list round at the end."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k * n) per case",
+      "space": "O(n)",
+      "summary": "Again and again look at all that may still be taken and pull out the best one, with exact fractions."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n) per case",
+      "space": "O(n)",
+      "summary": "Work out each likeness once, sort by likeness, day and id, and walk down with the taken sets and a counter for each kind."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you choose examples for a prompt by likeness?",
+    "back": "Shared words divided by all different words, so that long ones do not win. Then walk from the best down, skip repeats and full kinds, and put the best one last."
+  },
+  "related": [
+    "fde-every-hall-its-own-note",
+    "fde-long-chat-about-the-sangeet",
+    "ml-context-aware-snack-tips"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Milte Shabdon se Few-Shot Examples Chuno",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `question`, `library`, `k` aur `per_kind`.",
+      "output_format": "Har case ke liye JSON ki ek line: ids ki jo list tumne return ki.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ size of the library ≤ 300, no id twice`\n- `1 ≤ k ≤ 10`\n- `1 ≤ per_kind ≤ 10`\n- `0 ≤ length of a text ≤ 300`",
+      "statement_rules": {
+        "output_when_empty": "Kisi purane sawaal mein guest ka ek bhi shabd na ho to khaali list return karo.",
+        "ties": "Samaanta barabar ho to bada day pehle, phir chhota id.",
+        "no_answer": "Aur achhe sawaal na hon to k se kam return karo."
+      },
+      "hints": [
+        "Tees shabdon wale purane sawaal mein guest ke chaar shabd hain. Doosre mein chaar shabd hain aur teen common. Kaunsa zyada milta julta hai?",
+        "Ek baar sort karo, phir chal kar faisla karo. Agar pehle list ko `k` par kaatoge aur dohraav baad mein hataoge, to kuch jagahein khaali rahengi.",
+        "`both = len(a & b)` aur `either = len(a | b)`; `(-both / either, -day, id)` se sort karo. Liye hue sets aur har kind ki ginti rakho, aur ant mein list ulti karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Baar baar un sab ko dekho jo ab bhi liye ja sakte hain aur sabse achha nikaalo, exact fractions ke saath."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har samaanta ek baar nikalo, samaanta, day aur id se sort karo, aur liye hue sets aur har kind ki ginti ke saath neeche chalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Guest ke shabd hain lift, big, wheelchair. Number 3 mein 3 mein se 2 common hain. Number 1 mein 4 mein se 1 (wheelchair, hall, lift, big). Number 4 mein 10 alag shabdon mein se ek common hai. Sabse achha sabse aakhir mein hai."
+            },
+            {
+              "explanation": "Case 1: 11 aur 12 ke shabd ek hi hain aur samaanta 1; 12 naya hai, isliye 11 kuch naya nahi sikhata. 15 mein 3 mein se 1. 13 aur 14 mein 4 mein se 1; 13 naya hai, par `money` ke do liye ja chuke. Case 2: koi shabd common nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Prompt ke examples samaanta se kaise chunte ho?",
+        "back": "Common shabd bhaag saare alag shabd, taaki lambe sawaal na jeetein. Phir sabse achhe se neeche chalo, dohraav aur bhare hue kinds chhodo, aur sabse achha aakhir mein rakho."
+      }
+    }
+  }
+}

@@ -1,0 +1,373 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-first-week-of-the-doubt-helper",
+  "version": 1,
+  "title": "Forecast a Monthly Bill from One Week",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "llm",
+      "reports"
+    ],
+    "patterns": [
+      "weekday-forecast",
+      "running-total"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, tuition company, holidays, numbers and tests; the common way of forecasting a month from the days of one week.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "Tokens and money",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `start`, `spent`, `holidays`, `month` and `budget`.",
+  "output_format": "For every case one line of JSON: the dict that you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ every amount in spent ≤ 10^9, 0 ≤ budget ≤ 10^11`\n- `0 ≤ number of holidays ≤ 40, at most 3 of them in the seven days`\n- `dates lie between 2026-01-01 and 2030-12-31`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "budget",
+      "type": "int64",
+      "min": 0,
+      "max": 100000000000,
+      "note": "paise"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "`spent` always holds seven amounts; `holidays` may be empty.",
+    "no_answer": "When the month never goes over the budget, `over_on` is `None`, printed as `null`. Exactly the budget is not over it."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-the-week-times-the-month.py"
+      },
+      "expect": "WA",
+      "why": "Takes the average day times the days of the month, which is right only in a February of 28 days without a holiday."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-charges-days-before-the-start.py"
+      },
+      "expect": "WA",
+      "why": "Fills the days before the helper went live too, so the first month looks as dear as a full one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-a-holiday-becomes-a-habit.py"
+      },
+      "expect": "WA",
+      "why": "Takes the amount of a holiday in the first week for a normal Tuesday, and so every Tuesday of the forecast is a holiday."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-coming-holidays-forgotten.py"
+      },
+      "expect": "WA",
+      "why": "Charges a coming holiday like any weekday, although the pupils sit at home and ask as on a Sunday."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"start\": \"2027-01-04\", \"spent\": [400, 380, 390, 410, 420, 600, 900], \"holidays\": [], \"month\": \"2027-02\", \"budget\": 15000}\n",
+          "expected": "{\"bill\": 14000, \"over_on\": null}\n",
+          "explanation": "2027-01-04 is a Monday, and the week cost 3500. February 2027 has 28 days, so every weekday comes four times: 4 × 3500 = 14000, below the budget."
+        },
+        {
+          "input": "2\n{\"start\": \"2027-01-20\", \"spent\": [400, 410, 420, 600, 900, 390, 880], \"holidays\": [\"2027-01-26\"], \"month\": \"2027-01\", \"budget\": 6000}\n{\"start\": \"2027-01-20\", \"spent\": [400, 410, 420, 600, 900, 390, 880], \"holidays\": [\"2027-01-26\", \"2027-02-15\"], \"month\": \"2027-02\", \"budget\": 14766}\n",
+          "expected": "{\"bill\": 6730, \"over_on\": \"2027-01-31\"}\n{\"bill\": 14766, \"over_on\": null}\n",
+          "explanation": "January: nothing before the 20th, seven real days with 4000, then 400, 410, 420, 600 and on Sunday the 31st 900. February: the logged Tuesday was a holiday, so Tuesdays get 2220 / 5 = 444. Four weeks of 3564 are 14256, and the holiday on Monday the 15th costs 900 in place of 390. Exactly the budget is not over it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"start\": \"2027-06-01\", \"spent\": [0, 0, 0, 0, 0, 0, 0], \"holidays\": [], \"month\": \"2027-06\", \"budget\": 0}\n",
+          "note": "nobody used it"
+        },
+        {
+          "input": "1\n{\"start\": \"2027-06-30\", \"spent\": [70, 1, 1, 1, 1, 1, 1], \"holidays\": [], \"month\": \"2027-06\", \"budget\": 69}\n",
+          "note": "live on the last day of a month"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"start\": \"2027-03-01\", \"spent\": [10, 10, 10, 10, 10, 10, 30], \"holidays\": [], \"month\": \"2027-03\", \"budget\": 90}\n",
+          "note": "the running total meets the budget exactly, then passes it a day later"
+        },
+        {
+          "input": "1\n{\"start\": \"2027-03-01\", \"spent\": [10, 11, 10, 11, 90, 90, 30], \"holidays\": [\"2027-03-05\", \"2027-03-06\"], \"month\": \"2027-04\", \"budget\": 100000}\n",
+          "note": "an average that ends in a half goes up"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"start\": \"2028-01-03\", \"spent\": [1, 2, 4, 8, 16, 32, 64], \"holidays\": [], \"month\": \"2028-02\", \"budget\": 508}\n",
+          "note": "a leap February"
+        },
+        {
+          "input": "1\n{\"start\": \"2026-11-16\", \"spent\": [100, 100, 100, 100, 100, 150, 300], \"holidays\": [\"2026-12-25\"], \"month\": \"2026-12\", \"budget\": 3700}\n",
+          "note": "December, and a budget passed on Christmas"
+        },
+        {
+          "input": "1\n{\"start\": \"2027-08-09\", \"spent\": [10, 20, 30, 40, 50, 60, 95], \"holidays\": [\"2027-08-15\", \"2027-08-22\"], \"month\": \"2027-08\", \"budget\": 400}\n",
+          "note": "a holiday that falls on a Sunday changes nothing"
+        },
+        {
+          "input": "1\n{\"start\": \"2027-04-28\", \"spent\": [500, 7, 7, 7, 9, 7, 7], \"holidays\": [], \"month\": \"2027-05\", \"budget\": 40}\n",
+          "note": "the seven days reach into the next month"
+        },
+        {
+          "input": "1\n{\"start\": \"2026-11-07\", \"spent\": [900, 800, 850, 700, 10, 21, 31], \"holidays\": [\"2026-11-07\", \"2026-11-09\", \"2026-11-10\", \"2026-12-25\"], \"month\": \"2026-12\", \"budget\": 1}\n",
+          "note": "three holidays in the first week"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          "first"
+        ],
+        [
+          4,
+          40,
+          "plain"
+        ],
+        [
+          5,
+          60,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          "first"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          "first"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          "mix"
+        ],
+        [
+          22,
+          200,
+          "plain"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write out one full week by hand. Then ask of each day of the month: which rule comes first?",
+    "`datetime.date` gives you `weekday()`, and `timedelta(days=1)` the next day. Turn the seven days into a dict from date to amount.",
+    "Prepare a table of six normal weekdays before you walk through the month. The gaps in it are the holidays of the first week."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m · 7) per case",
+      "space": "O(m)",
+      "summary": "Write the whole month as a list of dates, look through the seven days anew for each of them, and test every running total from the start."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m) per case",
+      "space": "O(1)",
+      "summary": "Make a table of normal weekdays from the seven days, fill its gaps with their average, then walk through the month with a running total."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "You know what seven days cost. How do you forecast a month?",
+    "back": "Day by day: each date gets the amount of its own weekday, holidays count as Sundays, and days before the launch cost nothing. A holiday inside the known week is no model for a normal day."
+  },
+  "related": [
+    "fde-which-button-eats-the-money",
+    "fde-after-the-nine-lakh-night",
+    "ml-plan-budget-from-small-runs"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek Hafte se Poore Mahine ke Bill ka Andaaza",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `start`, `spent`, `holidays`, `month` aur `budget`.",
+      "output_format": "Har case ke liye JSON ki ek line: jo dict tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ every amount in spent ≤ 10^9, 0 ≤ budget ≤ 10^11`\n- `0 ≤ number of holidays ≤ 40, at most 3 of them in the seven days`\n- `dates lie between 2026-01-01 and 2030-12-31`",
+      "statement_rules": {
+        "output_when_empty": "`spent` mein hamesha saat amounts hain; `holidays` khaali ho sakti hai.",
+        "no_answer": "Mahina budget ke paar na jaaye to `over_on` `None` hai, jo `null` print hota hai. Theek budget ke barabar hona paar hona nahi hai."
+      },
+      "hints": [
+        "Ek poora hafta haath se likho. Phir mahine ke har din se poocho: kaunsa rule pehle lagta hai?",
+        "`datetime.date` se `weekday()` milta hai, aur `timedelta(days=1)` se agla din. Saat dinon ko date se amount tak ke dict mein badlo.",
+        "Mahine par chalne se pehle chhe normal weekdays ki table banao. Usme jo khaali hai wo pehle hafte ki holidays hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poore mahine ki dates ki list likho, har date ke liye saat dinon ko naye sire se dekho, aur har chalta total shuru se jodkar jaancho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saat dinon se normal weekdays ki table banao, uski khaali jagah average se bharo, phir chalte total ke saath mahine par chalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "2027-01-04 Monday hai, aur hafta 3500 ka pada. February 2027 mein 28 din hain, isliye har weekday chaar baar aata hai: 4 × 3500 = 14000, budget se kam."
+            },
+            {
+              "explanation": "January: 20 se pehle kuch nahi, saat asli dinon ke 4000, phir 400, 410, 420, 600 aur Sunday 31 ko 900. February: log wala Tuesday holiday tha, isliye Tuesdays ko 2220 / 5 = 444 milta hai. 3564 ke chaar hafte 14256 hain, aur Monday 15 ki holiday 390 ki jagah 900 ki hai. Theek budget ke barabar hona paar hona nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Tumhe saat dinon ka kharcha pata hai. Mahine ka forecast kaise karoge?",
+        "back": "Din by din: har date ko apne weekday ka amount do, holiday ko Sunday gino, aur launch se pehle ke dinon ka koi kharcha nahi. Pata hafte ke andar ki holiday normal din ka namoona nahi hai."
+      }
+    }
+  }
+}

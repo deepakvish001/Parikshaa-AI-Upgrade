@@ -1,0 +1,378 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-sixty-stands-weekly-sheet",
+  "version": 1,
+  "title": "Bike Stands Project 1: Read a Messy Sheet",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "data-cleaning"
+    ],
+    "patterns": [
+      "parsing",
+      "normalisation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own customer, sheet, rules and tests; reading a delimited export with quoted cells is common practice.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f13",
+      "module": "The final project, in steps",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `export`, the text of one sheet.",
+  "output_format": "For every case one line of JSON: what you returned. The program around your function sorts `bad` by row and sorts each `why`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ rows of a sheet ≤ 200`\n- `each sheet has at most 20000 letters`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A sheet without a title row or without data gives empty `stands` and empty `bad`.",
+    "ties": "When a stand has several good rows, the lowest one counts; a bad row below a good one does not remove it."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-at-line-breaks.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the text at every line break and every ; and so breaks a quoted place into pieces."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-row-wins.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the first good row of a stand, although the lower one is the newer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fixed-columns.py"
+      },
+      "expect": "WA",
+      "why": "Takes the columns in the order of the first sheet it saw."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-date-without-permit.py"
+      },
+      "expect": "WA",
+      "why": "Asks for a date even when the stand has no permit, so good rows are called bad."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"export\": \"Weekly sheet;printed by Meenal\\nStand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\\n12;Old Market;CP-120;30/06/2027;\\ns 3;Fish Market;cp 131;31/02/2027;9\\nS-020;Law College;CP140;1-7-2027;15\\nTotal;;;;48\"}\n",
+          "expected": "{\"bad\": [{\"row\": 4, \"stand\": \"S-012\", \"why\": [\"cycles\"]}, {\"row\": 5, \"stand\": \"S-003\", \"why\": [\"valid_till\"]}], \"stands\": {\"S-007\": {\"cycles\": 24, \"permit\": \"CP-114\", \"place\": \"Lake Gate\", \"valid_till\": \"2027-03-31\"}, \"S-020\": {\"cycles\": 15, \"permit\": \"CP-140\", \"place\": \"Law College\", \"valid_till\": \"2027-07-01\"}}}\n",
+          "explanation": "Row 2 is the title row. Row 4 has no number of cycles and 31 February in row 5 is no real day, so both are bad. Stands 7 and 20 are good, and the total row is skipped."
+        },
+        {
+          "input": "1\n{\"export\": \"Cycles;Stand;Place;Permit;Phone;Valid till\\n18;5;\\\"River Road;\\nnear the \\\"\\\"old\\\"\\\" bridge\\\";-;2255;applied\\n\\n20;5;River Road;CP-151;;28/2/2027\\nx;gate 4;Tram Gate;CP-15\"}\n",
+          "expected": "{\"bad\": [{\"row\": 5, \"stand\": null, \"why\": [\"cycles\", \"permit\", \"stand\", \"valid_till\"]}], \"stands\": {\"S-005\": {\"cycles\": 20, \"permit\": \"CP-151\", \"place\": \"River Road\", \"valid_till\": \"2027-02-28\"}}}\n",
+          "explanation": "The place in row 2 has a `;` and a line break, so row 2 takes two lines of the text. Stand 5 comes again in row 4 and that row counts. In row 5 all four fields are wrong; `Valid till` is missing there."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"export\": \"\"}\n",
+          "note": "an empty sheet"
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\"}\n",
+          "note": "only a title row"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n999;Lake Gate;CP-999;31/12/9999;999\\n1000;Lake Gate;CP-999;31/12/2027;1000\\n0;Fort Park;CP-000;01/01/2027;0\"}\n",
+          "note": "three digits for the stand and the cycles, and one more"
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n1;Fort Park;CP-101;29/02/2028;4\\n2;Fort Park;CP-102;29/02/2027;4\\n3;Fort Park;CP-103;28/02/2027;4\"}\n",
+          "note": "the last day of February in two years"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;;31/03/2027;4\\n8;Lake Gate;-;never;4\\n9;Lake Gate\"}\n",
+          "note": "a stand without a permit has no date, whatever the cell says"
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;4\\nS-007;Lake Gate;CP-114;31/03/2027;many\\n7;Old Lake Gate;CP-115;30/04/2027;6\\ns7;Lake Gate;CP-114\"}\n",
+          "note": "a bad row below a good one does not remove it"
+        },
+        {
+          "input": "1\n{\"export\": \"\\nStand list\\nStand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;4\\n\\n;;;;\\nSTAND;PLACE;PERMIT;VALID TILL;CYCLES\\nS--8;Lake Gate;CP--114;31.03.2027;4 nos\"}\n",
+          "note": "the title row comes again on the next page and empty rows count"
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n5;Total Mart;CP-114;31/03/2027;4\\nTOTAL CYCLES;;;;4\\nTotals: 5;;;;\"}\n",
+          "note": "a total row and a place that begins with total"
+        },
+        {
+          "input": "1\n{\"export\": \"7;Lake Gate;CP-114;31/03/2027;4\\n8;Old Market;CP-115;31/03/2027;4\"}\n",
+          "note": "no title row at all, only data"
+        },
+        {
+          "input": "1\n{\"export\": \"No;Phone;Valid till;Cycles;Stand;Remark;Place;Permit\\n1;2255;1-1-2027;12;s-9;ok;\\\"Rose; \\\"\\\"new\\\"\\\" Park\\\";cP 909\\n2;;1-13-2027;12;10;;Rose Park;CP 909\"}\n",
+          "note": "other columns stand before and between ours"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          5,
+          "bad"
+        ],
+        [
+          3,
+          60,
+          5,
+          "none"
+        ],
+        [
+          4,
+          60,
+          6,
+          "clean"
+        ],
+        [
+          5,
+          80,
+          6,
+          "mix"
+        ],
+        [
+          6,
+          80,
+          8,
+          "bad"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          14,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          150,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          10,
+          "none"
+        ],
+        [
+          22,
+          200,
+          12,
+          "bad"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What happens to a place with a line break in it when you cut the text at every line break first?",
+    "Let one reader turn the text into rows of cells, then clean the cells, then find the title row. Only after that look at stands and permits.",
+    "Python's `csv` module knows this way of quoting; its `delimiter` can be `;`. Make a dict of title and cell for each row, and collect every fault of the row before you decide where it goes."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Read the text letter by letter with a flag for being inside quotes, and check stands, permits and days by hand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Let the csv reader make the rows, find the columns by their titles, and let a few small patterns clean each cell."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What do you settle first when a customer's export arrives as text?",
+    "back": "How cells and rows are really cut (quotes, line breaks inside cells), and where the title row is. Only then clean the cells, find columns by title, and keep every bad row with its number and reasons."
+  },
+  "related": [
+    "fde-stands-and-the-permit-register",
+    "fde-board-that-people-edit"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bike Stands Project 1: Bikhri Hui Sheet Padho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `export`, ek sheet ka text.",
+      "output_format": "Har case ke liye JSON ki ek line: jo tumne return kiya. Function ke aas paas ka program `bad` ko row se aur har `why` ko sort karta hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ rows of a sheet ≤ 200`\n- `each sheet has at most 20000 letters`",
+      "statement_rules": {
+        "output_when_empty": "Jis sheet mein title row ya data na ho, uske `stands` aur `bad` khaali hain.",
+        "ties": "Ek stand ki kai sahi rows hon to sabse neeche wali maani jaati hai; sahi row ke neeche ki bad row use nahi hataati."
+      },
+      "hints": [
+        "Agar text ko pehle hi har line break par kaat do, to jis place ke andar line break hai uska kya hoga?",
+        "Ek reader text ko cells ki rows banaye, phir cells saaf karo, phir title row dhoondho. Uske baad hi stands aur permits dekho.",
+        "Python ka `csv` module quotes ka ye tareeka jaanta hai; uska `delimiter` `;` ho sakta hai. Har row ke liye title aur cell ka dict banao, aur row ki saari galtiyan jama karke hi tay karo ki wo kahan jaayegi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Text ko letter by letter padho, ek flag ke saath ki abhi quotes ke andar ho ya nahi, aur stands, permits aur din haath se check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Rows csv reader se banwao, columns unke title se dhoondho, aur har cell ko kuch chhote patterns se saaf karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Row 2 title row hai. Row 4 mein cycles ka number nahi hai aur row 5 ka 31 February asli din nahi hai, isliye dono bad hain. Stand 7 aur 20 sahi hain, aur total wali row chhod di jaati hai."
+            },
+            {
+              "explanation": "Row 2 ke place mein `;` aur line break hai, isliye row 2 text ki do lines leti hai. Stand 5 row 4 mein dobara aata hai aur wahi row maani jaati hai. Row 5 mein chaaron fields galat hain; wahan `Valid till` hai hi nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Customer ka export text mein aaye to sabse pehle kya tay karte ho?",
+        "back": "Cells aur rows sach mein kahan katte hain (quotes, cell ke andar line break), aur title row kahan hai. Phir cells saaf karo, columns title se dhoondho, aur har bad row uske number aur wajah ke saath rakho."
+      }
+    }
+  }
+}

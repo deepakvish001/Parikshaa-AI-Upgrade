@@ -1,0 +1,236 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-every-student-owes-a-fine",
+  "version": 1,
+  "title": "Fix: Every Student Is Marked as Having Dues",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "null-handling",
+      "conditional-logic"
+    ],
+    "patterns": [
+      "anti-join"
+    ],
+    "extra": [
+      "not-in",
+      "not-exists",
+      "case",
+      "repair-a-query"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code",
+    "originality": "Written for Parikshaa: our own library network story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "Queries gone wrong",
+      "position": 3
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Repair the query that tells a college which students have an unpaid library fine.\n\nOnly students without one get their exam hall ticket. The daily list was right for years, but since Monday it says `dues` for **every** student, all 1,240. Nobody has touched the query.\n\n**Table** `MEM_MST`, the students of the college who are readers\n\n| Column | Type | Meaning |\n|---|---|---|\n| `MEM_NO` | TEXT, primary key | Number on the library card |\n| `MEM_NM` | TEXT, not null | Name |\n\n**Table** `FINE_DUE`, every fine of the whole library network\n\n| Column | Type | Meaning |\n|---|---|---|\n| `FN_NO` | INTEGER, primary key | Number of the fine; a later fine has a greater one |\n| `MEM_NO` | TEXT | Reader who has to pay. It can be a reader who is not in `MEM_MST`. NULL for a visitor without a card |\n| `WHY_TX` | TEXT, not null | Reason |\n| `PAISE` | INTEGER, not null | Amount |\n| `PAID_ON` | TEXT | Day it was paid; NULL while it is unpaid |\n\n**Return `mem_no`, `mem_nm` and `no_dues`** for **every** student of `MEM_MST`, on exactly 1 row each. `no_dues` is `'dues'` if the student has at least 1 unpaid fine (of any amount), else `'clear'`. **Sort by `mem_no`.**",
+  "schema_sql": "CREATE TABLE MEM_MST (\n  MEM_NO TEXT PRIMARY KEY,\n  MEM_NM TEXT NOT NULL\n);\nCREATE TABLE FINE_DUE (\n  FN_NO INTEGER PRIMARY KEY,\n  MEM_NO TEXT,\n  WHY_TX TEXT NOT NULL,\n  PAISE INTEGER NOT NULL,\n  PAID_ON TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO MEM_MST VALUES ('S-1101', 'Asha Kumari'), ('S-1102', 'Bilal Khan'), ('S-1103', 'Chitra Nair'), ('S-1104', 'Dev Oraon');\nINSERT INTO FINE_DUE VALUES (81, 'S-1102', 'late', 1500, NULL), (82, 'S-1103', 'late', 500, '2026-11-20'), (83, NULL, 'torn magazine', 4000, NULL);",
+      "explanation": "Only Bilal has an unpaid fine. Chitra has paid hers. Fine 83 is of a visitor and belongs to no student. The old query says `dues` for all 4.",
+      "expected": "S-1101\tAsha Kumari\tclear\nS-1102\tBilal Khan\tdues\nS-1103\tChitra Nair\tclear\nS-1104\tDev Oraon\tclear\n"
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "visitors-only",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO MEM_MST VALUES ('S-1', 'Asha Kumari'), ('S-2', 'Bilal Khan');\nINSERT INTO FINE_DUE VALUES (1, NULL, 'torn magazine', 4000, NULL), (2, NULL, 'lost locker key', 10000, NULL), (3, NULL, 'late', 500, '2026-10-01');"
+    },
+    {
+      "id": "visitor-has-paid",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO MEM_MST VALUES ('S-1', 'Asha Kumari'), ('S-2', 'Bilal Khan'), ('S-3', 'Chitra Nair');\nINSERT INTO FINE_DUE VALUES (1, NULL, 'torn magazine', 4000, '2026-11-02'), (2, 'S-3', 'late', 500, NULL);"
+    },
+    {
+      "id": "two-open-fines",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO MEM_MST VALUES ('S-1', 'Asha Kumari'), ('S-2', 'Bilal Khan'), ('S-3', 'Asha Kumari');\nINSERT INTO FINE_DUE VALUES (1, 'S-1', 'late', 500, NULL), (2, 'S-1', 'late', 500, NULL), (3, 'S-1', 'lost book', 32000, NULL), (4, 'S-2', 'late', 500, '2026-11-05'), (5, 'S-2', 'late', 500, '2026-11-05'), (6, NULL, 'late', 500, NULL);"
+    },
+    {
+      "id": "old-fine-forgotten",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO MEM_MST VALUES ('S-1', 'Asha Kumari'), ('S-2', 'Bilal Khan'), ('S-3', 'Chitra Nair');\nINSERT INTO FINE_DUE VALUES (1, 'S-1', 'late', 500, NULL), (2, 'S-1', 'late', 700, '2026-11-05'), (3, 'S-2', 'late', 500, '2026-11-05'), (4, 'S-2', 'late', 900, NULL), (5, NULL, 'late', 500, NULL);"
+    },
+    {
+      "id": "no-fines-at-all",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO MEM_MST VALUES ('S-1', 'Asha Kumari'), ('S-2', 'Bilal Khan');"
+    },
+    {
+      "id": "readers-of-another-college",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO MEM_MST VALUES ('S-1', 'Asha Kumari'), ('S-2', 'Bilal Khan');\nINSERT INTO FINE_DUE VALUES (1, 'P-900', 'late', 500, NULL), (2, 'S-11', 'late', 500, NULL), (3, 's-2', 'late', 500, NULL);"
+    },
+    {
+      "id": "everyone-really-owes",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO MEM_MST VALUES ('S-1', 'Asha Kumari');\nINSERT INTO FINE_DUE VALUES (1, 'S-1', 'late', 500, NULL);"
+    },
+    {
+      "id": "fine-of-zero",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO MEM_MST VALUES ('S-1', 'Asha Kumari'), ('S-2', 'Bilal Khan');\nINSERT INTO FINE_DUE VALUES (1, 'S-1', 'late', 0, NULL), (2, NULL, 'late', 0, NULL);"
+    },
+    {
+      "id": "same-name-other-card",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO MEM_MST VALUES ('S-30', 'Hari Das'), ('S-4', 'Hari Das'), ('S-200', 'Hari Das');\nINSERT INTO FINE_DUE VALUES (1, 'S-4', 'late', 500, NULL), (2, 'S-30', 'late', 500, '2026-11-02'), (3, NULL, 'late', 500, NULL);"
+    },
+    {
+      "id": "one-college",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "6 400 900 1"
+      }
+    },
+    {
+      "id": "all-colleges",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "14 3000 7000 40"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-not-in-without-the-visitors.sql"
+    },
+    {
+      "$file": "alt-count-the-open-fines.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-one-line-for-each-fine.sql"
+      },
+      "why": "A LEFT JOIN without grouping gives a student with 2 unpaid fines 2 lines, and the college counts them as 2 people."
+    },
+    {
+      "src": {
+        "$file": "wrong-last-fine-decides.sql"
+      },
+      "why": "Looks only at the newest fine of each student. An older one that was never paid is forgotten."
+    },
+    {
+      "src": {
+        "$file": "wrong-paid-something-once.sql"
+      },
+      "why": "Turns the question round and looks for a paid fine. A student with 1 paid and 1 unpaid fine is called clear."
+    }
+  ],
+  "starter": "-- The list for the college: who has no dues at the library.\nSELECT mem_no, mem_nm,\n       CASE WHEN mem_no NOT IN (SELECT mem_no FROM FINE_DUE WHERE paid_on IS NULL)\n            THEN 'clear' ELSE 'dues' END AS no_dues\nFROM MEM_MST\nORDER BY mem_no;",
+  "hints": [
+    "The query did not change, so the data did. Run the small query in the brackets, and look for a row that could not have been there last week.",
+    "`x NOT IN ('S-1102', NULL)` can be false, but it can never be true. What does `CASE WHEN` do with a condition that is neither true nor false?",
+    "Ask for the fault, not for its absence: `EXISTS` an unpaid fine with this `mem_no`? Then `'dues'`, `ELSE` `'clear'`."
+  ],
+  "approaches": [
+    {
+      "name": "Look for an unpaid fine",
+      "summary": "`EXISTS` is only ever true or false, so a fine without a reader changes nobody."
+    },
+    {
+      "name": "NOT IN without the visitors",
+      "summary": "Keep the query and leave the NULLs out of the list in the brackets."
+    },
+    {
+      "name": "Count the unpaid fines",
+      "summary": "LEFT JOIN the unpaid fines, group by student, and call 0 clear."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "CASE WHEN x NOT IN (list) THEN 'clear' ELSE 'dues': what happens when the list gets a NULL?",
+    "back": "NOT IN is never true again, so every row falls into ELSE. Use EXISTS, or keep NULLs out of the list."
+  },
+  "related": [
+    "fde-trips-without-a-bus",
+    "sql-hostel-not-with-null",
+    "fde-nobody-left-to-call"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Har Student par Dues Dikhte Hain",
+      "stem": "Us query ko theek karo jo college ko batati hai ki kin students ka library fine unpaid hai.\n\nExam ka hall ticket sirf unhe milta hai jinka aisa koi fine nahi. Roz ki list saalon tak sahi thi, par Monday se woh **har** student ke liye `dues` keh rahi hai, poore 1,240, aur query kisi ne nahi chhui.\n\n**Table** `MEM_MST`, college ke woh students jo readers hain\n\n| Column | Type | Matlab |\n|---|---|---|\n| `MEM_NO` | TEXT, primary key | Library card ka number |\n| `MEM_NM` | TEXT, not null | Naam |\n\n**Table** `FINE_DUE`, poore library network ka har fine\n\n| Column | Type | Matlab |\n|---|---|---|\n| `FN_NO` | INTEGER, primary key | Fine ka number; baad ke fine ka number bada hota hai |\n| `MEM_NO` | TEXT | Kis reader ko bharna hai. Woh aisa reader bhi ho sakta hai jo `MEM_MST` mein nahi hai. Bina card wale visitor ke liye NULL |\n| `WHY_TX` | TEXT, not null | Wajah |\n| `PAISE` | INTEGER, not null | Amount |\n| `PAID_ON` | TEXT | Kis din bhara gaya; jab tak unpaid hai NULL |\n\n`MEM_MST` ke **har** student ke liye theek 1 row mein **`mem_no`, `mem_nm` aur `no_dues` return karo**. `no_dues` `'dues'` hai agar student ka kam se kam 1 unpaid fine hai (kitne ka bhi), warna `'clear'`. **`mem_no` se sort karo.**",
+      "hints": [
+        "Query nahi badli, to data badla hai. Brackets wali chhoti query chalao, aur aisi row dhoondho jo pichhle hafte wahan nahi ho sakti thi.",
+        "`x NOT IN ('S-1102', NULL)` false ho sakta hai, par true kabhi nahi. Jo condition na true ho na false, uske saath `CASE WHEN` kya karta hai?",
+        "Galti ke na hone ka nahi, galti ka sawaal poocho: kya is `mem_no` ka koi unpaid fine `EXISTS`? Tab `'dues'`, `ELSE` `'clear'`."
+      ],
+      "approaches": [
+        {
+          "name": "Look for an unpaid fine",
+          "summary": "`EXISTS` sirf true ya false hota hai, isliye bina reader ka fine kisi ko nahi badalta."
+        },
+        {
+          "name": "NOT IN without the visitors",
+          "summary": "Query wahi rakho aur brackets ki list se NULL hata do."
+        },
+        {
+          "name": "Count the unpaid fines",
+          "summary": "Unpaid fines ko LEFT JOIN karo, student se group karo, aur 0 ko clear kaho."
+        }
+      ],
+      "revision_card": {
+        "front": "CASE WHEN x NOT IN (list) THEN 'clear' ELSE 'dues': list mein NULL aa jaaye to kya hota hai?",
+        "back": "NOT IN phir kabhi true nahi hota, isliye har row ELSE mein girti hai. EXISTS lo, ya list se NULL bahar rakho."
+      },
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,356 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-gate-screen-lost-wagons",
+  "version": 1,
+  "title": "Read Records with Old and New Field Names",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "apis",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "renamed-field",
+      "tolerant-reader"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, feed, names and tests; the common practice of reading both the old and the new name of a field.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "A contract that changes",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of records. Each of the next `t` lines is one record as JSON.",
+  "output_format": "For every record one line of JSON with `wagon`, `late`, `loaded` and `old`. The program sorts `old`, so its order does not matter.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `wagon`, `wagon_no`: text or `null`\n- `0 ≤ delay_min, late_min ≤ 5000`, whole numbers, or `null`\n- `loaded`, `is_loaded`: `true`, `false` or `null`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A record with none of the names gives three times `null` and an empty `old`.",
+    "ties": "When both names have a value, the new name wins."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-is-nothing.py"
+      },
+      "expect": "WA",
+      "why": "Tests the value itself, so 0 minutes and an unloaded wagon look like a missing value and the old name is used."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-name-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Is content when the new name is there, even with null under it, and never looks at the old name."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-name-first.py"
+      },
+      "expect": "WA",
+      "why": "Reads the old name first, so a zone that sends both names shows the stale value."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"wagon\": \"BX-41207\", \"delay_min\": 45, \"loaded\": true}\n{\"wagon_no\": \"BX-41208\", \"late_min\": 10, \"is_loaded\": true, \"zone\": \"east\"}\n",
+          "expected": "{\"late\": 45, \"loaded\": true, \"old\": [\"delay_min\", \"loaded\", \"wagon\"], \"wagon\": \"BX-41207\"}\n{\"late\": 10, \"loaded\": true, \"old\": [], \"wagon\": \"BX-41208\"}\n",
+          "explanation": "The first zone still sends the old names, so all three are listed in `old`. The second zone sends only the new names."
+        },
+        {
+          "input": "2\n{\"wagon_no\": \"HP-00917\", \"wagon\": \"HP-917\", \"late_min\": 0, \"delay_min\": 30, \"is_loaded\": false, \"loaded\": true}\n{\"wagon_no\": null, \"wagon\": \"TR-7\", \"delay_min\": null}\n",
+          "expected": "{\"late\": 0, \"loaded\": false, \"old\": [], \"wagon\": \"HP-00917\"}\n{\"late\": null, \"loaded\": null, \"old\": [\"wagon\"], \"wagon\": \"TR-7\"}\n",
+          "explanation": "First record: both names are there and the new ones win, also with `0` and `false`. Second record: `wagon_no` is `null`, so the old name is used. Nothing is known about the delay and the load."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{}\n",
+          "note": "an empty record"
+        },
+        {
+          "input": "1\n{\"wagon_no\": \"BX-1\"}\n",
+          "note": "one new name only"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"late_min\": 0, \"delay_min\": 5000}\n",
+          "note": "exactly on time under the new name, late under the old"
+        },
+        {
+          "input": "1\n{\"late_min\": null, \"delay_min\": 5000}\n",
+          "note": "the largest delay under the old name, null under the new"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"wagon_no\": \"BX-5\", \"is_loaded\": false, \"late_min\": 0}\n",
+          "note": "false under the new name and no old name"
+        },
+        {
+          "input": "1\n{\"wagon\": \"BX-6\", \"loaded\": false, \"delay_min\": 0}\n",
+          "note": "false and 0 under the old names count as used"
+        },
+        {
+          "input": "1\n{\"wagon\": null, \"wagon_no\": null, \"loaded\": null, \"is_loaded\": null, \"delay_min\": null, \"late_min\": null}\n",
+          "note": "null under every name"
+        },
+        {
+          "input": "1\n{\"wagon\": null, \"wagon_no\": \"BX-8\", \"delay_min\": null, \"late_min\": 3, \"loaded\": null, \"is_loaded\": true}\n",
+          "note": "the old value is null and the new one is there"
+        },
+        {
+          "input": "1\n{\"wagon\": \"कोरबा-3\", \"late_min\": 12, \"delay_min\": 90, \"is_loaded\": null, \"loaded\": false}\n",
+          "note": "each field comes in another way"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "both"
+        ],
+        [
+          3,
+          40,
+          "null"
+        ],
+        [
+          4,
+          40,
+          "old"
+        ],
+        [
+          5,
+          60,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          "both"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          "null"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          "both"
+        ],
+        [
+          22,
+          200,
+          "old"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does your code do with a wagon that is exactly `0` minutes late?",
+    "Write one small step for one field, and use it for all three pairs of names.",
+    "Read the new name with `get`. If the result `is None`, read the old name, and note the old name only when it gave a value."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) per record",
+      "space": "O(1)",
+      "summary": "First throw away every null, then ask for each field which of the two names is still in the record."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per record",
+      "space": "O(1)",
+      "summary": "A table of the pairs of names and one loop: the new name first, and the old name only when the new one gave nothing."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A field gets a new name while old and new records are both arriving. How do you read it?",
+    "back": "New name first, old name only when the new one is missing or null (`is None`, not `not value`), and count how often the old name was still needed."
+  },
+  "related": [
+    "fde-old-zones-and-new-zones",
+    "fde-courier-says-wait"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Purane aur Naye Field Naam wale Record Padho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, records ki ginti. Agli `t` lines mein har ek record JSON mein hai.",
+      "output_format": "Har record ke liye JSON ki ek line jisme `wagon`, `late`, `loaded` aur `old` hain. Program `old` ko sort kar deta hai, isliye uska order matter nahi karta.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `wagon`, `wagon_no`: text ya `null`\n- `0 ≤ delay_min, late_min ≤ 5000`, poore numbers, ya `null`\n- `loaded`, `is_loaded`: `true`, `false` ya `null`",
+      "statement_rules": {
+        "output_when_empty": "Jis record mein koi naam nahi, uska jawab teen baar `null` aur khaali `old` hai.",
+        "ties": "Dono naamon mein value ho to naya naam jeetta hai."
+      },
+      "hints": [
+        "Jo wagon theek `0` minute late hai, uske saath tumhara code kya karta hai?",
+        "Ek field ke liye ek chhota kadam likho, aur use teeno jodiyon par chalao.",
+        "Naya naam `get` se padho. Result `is None` ho to purana naam padho, aur purana naam tabhi note karo jab usse value mili."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle saare null hata do, phir har field ke liye dekho ki dono mein se kaunsa naam record mein bacha hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Naamon ki jodiyon ki ek table aur ek loop: pehle naya naam, aur purana tabhi jab naye se kuch na mile."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla zone abhi purane naam bhejta hai, isliye teeno `old` mein hain. Doosra zone sirf naye naam bhejta hai."
+            },
+            {
+              "explanation": "Pehla record: dono naam hain aur naye jeette hain, `0` aur `false` ke saath bhi. Doosra record: `wagon_no` `null` hai, isliye purana naam liya. Delay aur load ke baare mein kuch pata nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Field ka naam badal raha hai aur purane-naye dono record aa rahe hain. Ise kaise padhoge?",
+        "back": "Pehle naya naam, purana tabhi jab naya missing ya null ho (`is None`, `not value` nahi), aur gino ki purane naam ki zaroorat kitni baar padi."
+      }
+    }
+  }
+}

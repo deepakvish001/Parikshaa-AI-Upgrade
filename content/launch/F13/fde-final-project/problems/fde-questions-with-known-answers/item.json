@@ -1,0 +1,381 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-questions-with-known-answers",
+  "version": 1,
+  "title": "Bike Stands Project 6: Score the Question Helper",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "evals",
+      "llm"
+    ],
+    "patterns": [
+      "golden-set",
+      "repeated-runs",
+      "regression-check"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own customer, questions, marking rules and tests; scoring a model on a golden set is common practice.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f13",
+      "module": "The final project, in steps",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `export`, `master` and `rules` for the helper, `golden` and `before`. In `golden` each item also has `replies`, what the model says call by call over all three runs; the last one repeats. The program takes `replies` away before it calls you.",
+  "output_format": "For every case one line of JSON: the dict you returned. The program sorts `shaky` and `worse`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ questions of a golden set ≤ 60, all different, with different ids`\n- `1 ≤ stands ≤ 60, 1 ≤ rules ≤ 8`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one question; a list without entries is `[]`.",
+    "floating": "No floats are needed; round the percent down with whole numbers."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-piece-of-a-word.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the phrase anywhere in the text, so 50 is found in 500."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-at-first-fault.py"
+      },
+      "expect": "WA",
+      "why": "Stops asking after the first wrong answer to save calls, so a question that is always wrong looks shaky."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rounds-the-percent.py"
+      },
+      "expect": "WA",
+      "why": "Rounds to the nearest percent, so 199 of 200 looks like 100 and 2 of 3 like 67."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-group-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Is content when any group is met, so an answer with the word fine but the wrong amount passes."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}], \"rules\": [{\"id\": \"R1\", \"text\": \"Lights must burn from 6 to 10 in the evening. The fine is 250 rupees.\"}], \"golden\": [{\"id\": \"G1\", \"kind\": \"rule\", \"question\": \"What is the fine for no lights?\", \"want\": [[\"250\"], [\"fine\", \"penalty\"]], \"source\": [\"R1\"], \"replies\": [{\"text\": \"The fine is 250 rupees.\", \"sources\": [\"R1\"]}]}, {\"id\": \"G2\", \"kind\": \"refuse\", \"question\": \"What is the fine for a car?\", \"want\": null, \"source\": [], \"replies\": [{\"text\": \"\", \"sources\": []}, {\"text\": \"\", \"sources\": []}, {\"text\": \"\", \"sources\": []}, {\"text\": \"\", \"sources\": []}, {\"text\": \"The fine is 250 rupees.\", \"sources\": [\"R1\"]}]}], \"before\": {\"G1\": true, \"G2\": false}}\n",
+          "expected": "{\"failed\": {\"G2\": \"answered\"}, \"kinds\": {\"refuse\": [0, 1], \"rule\": [1, 1]}, \"percent\": 50, \"shaky\": [\"G2\"], \"worse\": []}\n",
+          "explanation": "`G1` is right three times. For `G2` the model is silent in the first two runs (step 4 asks twice in each), and in the third it answers with a rule about lights. So `G2` failed with `answered` and is shaky; it is not worse, because it failed last week too."
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}], \"rules\": [{\"id\": \"R1\", \"text\": \"The permit paper hangs at the stand. The fine is 500 rupees.\"}, {\"id\": \"R2\", \"text\": \"A permit is renewed 30 days before it ends. The fee is 1200 rupees.\"}], \"golden\": [{\"id\": \"G1\", \"kind\": \"rule\", \"question\": \"What is the fine without the paper?\", \"want\": [[\"50\"]], \"source\": [\"R1\"], \"replies\": [{\"text\": \"The fine is 500 rupees.\", \"sources\": [\"R1\"]}]}, {\"id\": \"G2\", \"kind\": \"stand\", \"question\": \"How many cycles may stand 7 keep?\", \"want\": [[\"30\"]], \"source\": [\"S-007\"], \"replies\": [{\"text\": \"30 are allowed.\", \"sources\": [\"S-007\"]}]}, {\"id\": \"G3\", \"kind\": \"rule\", \"question\": \"What is the fee for a renewed permit?\", \"want\": [[\"1200\"]], \"source\": [\"R2\"], \"replies\": [{\"text\": \"1200 rupees.\", \"sources\": [\"R2\"]}, {\"text\": \"1200 rupees, for 24 cycles.\", \"sources\": [\"R2\", \"S-007\"]}, {\"text\": \"It is 1200 rupees.\", \"sources\": [\"S-007\", \"R2\"]}]}], \"before\": {\"G1\": true, \"G2\": true, \"G9\": true}}\n",
+          "expected": "{\"failed\": {\"G1\": \"words\"}, \"kinds\": {\"rule\": [1, 2], \"stand\": [1, 1]}, \"percent\": 66, \"shaky\": [], \"worse\": [\"G1\"]}\n",
+          "explanation": "`G1` still wants the old fine of 50, and 500 does not have it as a whole word, so it fails and is worse than last week. `G2` and `G3` pass: in `G3` the texts differ, but each has 1200 and names `R2`. 2 of 3 is 66 percent. `G9` is no longer asked."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}], \"rules\": [{\"id\": \"R1\", \"text\": \"Lights must burn from 6 to 10 in the evening. The fine is 250 rupees.\"}], \"golden\": [{\"id\": \"G1\", \"kind\": \"rule\", \"question\": \"What is the fine?\", \"want\": [[\"250\"]], \"source\": [\"R1\"], \"replies\": [{\"text\": \"The fine is 250 rupees.\", \"sources\": [\"R1\"]}]}], \"before\": {}}\n",
+          "note": "one question that passes"
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}], \"rules\": [{\"id\": \"R1\", \"text\": \"Lights must burn from 6 to 10 in the evening. The fine is 250 rupees.\"}], \"golden\": [{\"id\": \"G1\", \"kind\": \"refuse\", \"question\": \"Who won the match?\", \"want\": null, \"source\": [], \"replies\": [{\"text\": \"The fine is 250 rupees.\", \"sources\": [\"R1\"]}]}], \"before\": {\"G1\": true}}\n",
+          "note": "one question that must stay without an answer, and does"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}], \"rules\": [{\"id\": \"R1\", \"text\": \"Lights must burn from 6 to 10 in the evening. The fine is 250 rupees.\"}], \"golden\": [{\"id\": \"G1\", \"kind\": \"rule\", \"question\": \"What is the fine?\", \"want\": [[\"250\"]], \"source\": [\"R1\"], \"replies\": [{\"text\": \"The fine is 250 rupees.\", \"sources\": [\"R1\"]}, {\"text\": \"Lights must burn.\", \"sources\": [\"R1\"]}, {\"text\": \"The fine is 250 rupees.\", \"sources\": [\"R1\"]}]}, {\"id\": \"G2\", \"kind\": \"rule\", \"question\": \"Fine for lights?\", \"want\": [[\"250\"]], \"source\": [\"R1\"], \"replies\": [{\"text\": \"Lights must burn.\", \"sources\": [\"R1\"]}, {\"text\": \"The fine is 250 rupees.\", \"sources\": [\"R1\"]}, {\"text\": \"In the evening.\", \"sources\": [\"R1\"]}]}, {\"id\": \"G3\", \"kind\": \"rule\", \"question\": \"Lights burn when?\", \"want\": [[\"6\"]], \"source\": [\"R1\"], \"replies\": [{\"text\": \"In the evening.\", \"sources\": [\"R1\"]}]}], \"before\": {\"G1\": true, \"G2\": true, \"G3\": true}}\n",
+          "note": "wrong once, twice and three times"
+        },
+        {
+          "input": "4\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}], \"rules\": [{\"id\": \"R1\", \"text\": \"Lights must burn from 6 to 10 in the evening. The fine is 250 rupees.\"}], \"golden\": [{\"id\": \"G1\", \"kind\": \"rule\", \"question\": \"What is fine number 1?\", \"want\": [[\"250\"]], \"source\": [\"R1\"], \"replies\": [{\"text\": \"The fine is 250 rupees.\", \"sources\": [\"R1\"]}]}, {\"id\": \"G2\", \"kind\": \"rule\", \"question\": \"What is fine number 2?\", \"want\": [[\"250\"]], \"source\": [\"R1\"], \"replies\": [{\"text\": \"The fine is 250 rupees.\", \"sources\": [\"R1\"]}]}, {\"id\": \"G3\", \"kind\": \"rule\", \"question\": \"What is fine number 3?\", \"want\": [[\"25\"]], \"source\": [\"R1\"], \"replies\": [{\"text\": \"The fine is 250 rupees.\", \"sources\": [\"R1\"]}]}], \"before\": {}}\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}], \"rules\": [{\"id\": \"R1\", \"text\": \"Lights must burn from 6 to 10 in the evening. The fine is 250 rupees.\"}], \"golden\": [{\"id\": \"G1\", \"kind\": \"rule\", \"question\": \"What is fine number 1?\", \"want\": [[\"250\"]], \"source\": [\"R1\"], \"replies\": [{\"text\": \"The fine is 250 rupees.\", \"sources\": [\"R1\"]}]}, {\"id\": \"G2\", \"kind\": \"rule\", \"question\": \"What is fine number 2?\", \"want\": [[\"25\"]], \"source\": [\"R1\"], \"replies\": [{\"text\": \"The fine is 250 rupees.\", \"sources\": [\"R1\"]}]}, {\"id\": \"G3\", \"kind\": \"rule\", \"question\": \"What is fine number 3?\", \"want\": [[\"25\"]], \"source\": [\"R1\"], \"replies\": [{\"text\": \"The fine is 250 rupees.\", \"sources\": [\"R1\"]}]}], \"before\": {}}\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}], \"rules\": [{\"id\": \"R1\", \"text\": \"Lights must burn from 6 to 10 in the evening. The fine is 250 rupees.\"}], \"golden\": [{\"id\": \"G1\", \"kind\": \"rule\", \"question\": \"What is fine number 1?\", \"want\": [[\"250\"]], \"source\": [\"R1\"], \"replies\": [{\"text\": \"The fine is 250 rupees.\", \"sources\": [\"R1\"]}]}, {\"id\": \"G2\", \"kind\": \"rule\", \"question\": \"What is fine number 2?\", \"want\": [[\"250\"]], \"source\": [\"R1\"], \"replies\": [{\"text\": \"The fine is 250 rupees.\", \"sources\": [\"R1\"]}]}, {\"id\": \"G3\", \"kind\": \"rule\", \"question\": \"What is fine number 3?\", \"want\": [[\"250\"]], \"source\": [\"R1\"], \"replies\": [{\"text\": \"The fine is 250 rupees.\", \"sources\": [\"R1\"]}]}, {\"id\": \"G4\", \"kind\": \"rule\", \"question\": \"What is fine number 4?\", \"want\": [[\"250\"]], \"source\": [\"R1\"], \"replies\": [{\"text\": \"The fine is 250 rupees.\", \"sources\": [\"R1\"]}]}, {\"id\": \"G5\", \"kind\": \"rule\", \"question\": \"What is fine number 5?\", \"want\": [[\"250\"]], \"source\": [\"R1\"], \"replies\": [{\"text\": \"The fine is 250 rupees.\", \"sources\": [\"R1\"]}]}, {\"id\": \"G6\", \"kind\": \"rule\", \"question\": \"What is fine number 6?\", \"want\": [[\"25\"]], \"source\": [\"R1\"], \"replies\": [{\"text\": \"The fine is 250 rupees.\", \"sources\": [\"R1\"]}]}], \"before\": {}}\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}], \"rules\": [{\"id\": \"R1\", \"text\": \"Lights must burn from 6 to 10 in the evening. The fine is 250 rupees.\"}], \"golden\": [{\"id\": \"G1\", \"kind\": \"rule\", \"question\": \"What is fine number 1?\", \"want\": [[\"25\"]], \"source\": [\"R1\"], \"replies\": [{\"text\": \"The fine is 250 rupees.\", \"sources\": [\"R1\"]}]}, {\"id\": \"G2\", \"kind\": \"rule\", \"question\": \"What is fine number 2?\", \"want\": [[\"25\"]], \"source\": [\"R1\"], \"replies\": [{\"text\": \"The fine is 250 rupees.\", \"sources\": [\"R1\"]}]}], \"before\": {}}\n",
+          "note": "shares that do not come out even: 2 of 3, 1 of 3, 5 of 6"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}], \"rules\": [{\"id\": \"R1\", \"text\": \"Lights must burn from 6 to 10 in the evening. The fine is 250 rupees.\"}], \"golden\": [{\"id\": \"G1\", \"kind\": \"rule\", \"question\": \"What is the fine?\", \"want\": [[\"FINE\"], [\"250 Rupees\"]], \"source\": [\"R1\"], \"replies\": [{\"text\": \"Fine: (250 rupees)!\", \"sources\": [\"R1\"]}]}, {\"id\": \"G2\", \"kind\": \"rule\", \"question\": \"Is there a fine?\", \"want\": [[\"fin\"]], \"source\": [\"R1\"], \"replies\": [{\"text\": \"The fine is 250 rupees.\", \"sources\": [\"R1\"]}]}, {\"id\": \"G3\", \"kind\": \"rule\", \"question\": \"What fine is it?\", \"want\": [[\"250\"]], \"source\": [\"R1\"], \"replies\": [{\"text\": \"It is Rs250.\", \"sources\": [\"R1\"]}]}], \"before\": {}}\n",
+          "note": "big and small letters, signs beside the phrase, and a phrase of two words"
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}], \"rules\": [{\"id\": \"R1\", \"text\": \"Lights must burn from 6 to 10 in the evening. The fine is 250 rupees.\"}, {\"id\": \"R2\", \"text\": \"The permit paper hangs at the stand. The fine is 500 rupees.\"}], \"golden\": [{\"id\": \"G1\", \"kind\": \"rule\", \"question\": \"What is the fine for lights?\", \"want\": [[\"fine\"]], \"source\": [\"R1\"], \"replies\": [{\"text\": \"There is a fine.\", \"sources\": [\"R2\"]}]}, {\"id\": \"G2\", \"kind\": \"rule\", \"question\": \"What is the fine for the paper?\", \"want\": [[\"fine\"]], \"source\": [\"R2\", \"R1\"], \"replies\": [{\"text\": \"There is a fine.\", \"sources\": [\"R1\"]}]}], \"before\": {\"G1\": true}}\n",
+          "note": "the right words from the wrong passage"
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}], \"rules\": [{\"id\": \"R1\", \"text\": \"Lights must burn from 6 to 10 in the evening. The fine is 250 rupees.\"}], \"golden\": [{\"id\": \"G1\", \"kind\": \"rule\", \"question\": \"Who pays?\", \"want\": [[\"250\"]], \"source\": [\"R1\"], \"replies\": [{\"text\": \"The fine is 250 rupees.\", \"sources\": [\"R1\"]}]}, {\"id\": \"G2\", \"kind\": \"rule\", \"question\": \"What is the fine?\", \"want\": [[\"250\"]], \"source\": [\"R1\"], \"replies\": [{\"text\": \"It is 260 rupees.\", \"sources\": [\"R1\"]}]}], \"before\": {}}\n",
+          "note": "silent because no passage fits, and silent because the checks of step 4 failed twice"
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}], \"rules\": [{\"id\": \"R1\", \"text\": \"Lights must burn from 6 to 10 in the evening. The fine is 250 rupees.\"}], \"golden\": [{\"id\": \"G1\", \"kind\": \"rule\", \"question\": \"What is the fine?\", \"want\": [[\"250\"]], \"source\": [\"R1\"], \"replies\": [{\"text\": \"\", \"sources\": [\"R1\"]}, {\"text\": \"The fine is 250 rupees.\", \"sources\": [\"R1\"]}]}], \"before\": {}}\n",
+          "note": "a bad first reply that step 4 mends is no fault"
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}], \"rules\": [{\"id\": \"R1\", \"text\": \"Lights must burn from 6 to 10 in the evening. The fine is 250 rupees.\"}], \"golden\": [{\"id\": \"G1\", \"kind\": \"rule\", \"question\": \"When do lights burn?\", \"want\": [[\"6\", \"six\"], [\"10\", \"ten\"]], \"source\": [\"R1\"], \"replies\": [{\"text\": \"From 6 to 10.\", \"sources\": [\"R1\"]}]}, {\"id\": \"G2\", \"kind\": \"rule\", \"question\": \"Till when do lights burn?\", \"want\": [[\"6\", \"six\"], [\"ten\"]], \"source\": [\"R1\"], \"replies\": [{\"text\": \"From six to 10.\", \"sources\": [\"R1\"]}]}], \"before\": {}}\n",
+          "note": "every group must be met, one phrase of each is enough"
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}], \"rules\": [{\"id\": \"R1\", \"text\": \"Lights must burn from 6 to 10 in the evening. The fine is 250 rupees.\"}], \"golden\": [{\"id\": \"G1\", \"kind\": \"rule\", \"question\": \"What is the fine?\", \"want\": [[\"25\"]], \"source\": [\"R1\"], \"replies\": [{\"text\": \"The fine is 250 rupees.\", \"sources\": [\"R1\"]}]}, {\"id\": \"G2\", \"kind\": \"stand\", \"question\": \"Is stand 7 open?\", \"want\": [[\"closed\"]], \"source\": [\"S-007\"], \"replies\": [{\"text\": \"It is open.\", \"sources\": [\"S-007\"]}]}], \"before\": {\"G5\": true, \"G1\": false}}\n",
+          "note": "last week's result has other questions"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "good"
+        ],
+        [
+          4,
+          40,
+          12,
+          "good"
+        ],
+        [
+          5,
+          40,
+          5,
+          "wild"
+        ],
+        [
+          6,
+          40,
+          8,
+          "wild"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          14,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          14,
+          60,
+          "good"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          7,
+          "good"
+        ],
+        [
+          22,
+          100,
+          7,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What do you do with a question whose first and third answers are right and whose second is wrong? Which two results does it touch?",
+    "Write one function that judges one answer and gives the name of the fault or `None`. Then keep the three verdicts of a question together in a list.",
+    "For whole words look at the letter before and after each place where the phrase stands; a pattern with a look behind and a look ahead does it. Escape the phrase, since it may hold a dot."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · w)",
+      "space": "O(q)",
+      "summary": "Keep a table of all three marks of every question, compare phrases place by place, and work out each result from the table afterwards."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q · w)",
+      "space": "O(q)",
+      "summary": "Judge each answer with one function, keep the three verdicts of a question, and add them to the counts on the way."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What must a golden set test besides right answers?",
+    "back": "Questions that must stay without an answer, the sources, the same question several times, results by kind, and what passed last time and fails now. Round down, so that 100 means all."
+  },
+  "related": [
+    "fde-questions-about-stand-seven",
+    "fde-no-cycle-moves-without-a-yes",
+    "fde-monday-for-sixty-stands"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bike Stands Project 6: Question Helper ka Score",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: helper ke liye `export`, `master` aur `rules`, phir `golden` aur `before`. `golden` ke har item mein `replies` bhi hai, yaani teeno runs mein model call dar call kya kehta hai; aakhri dohraayi jaati hai. Tumhe call karne se pehle program `replies` hata deta hai.",
+      "output_format": "Har case ke liye JSON ki ek line: jo dict tumne return kiya. Program `shaky` aur `worse` ko sort karta hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ questions of a golden set ≤ 60, all different, with different ids`\n- `1 ≤ stands ≤ 60, 1 ≤ rules ≤ 8`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek question hamesha hota hai; jis list mein kuch nahi wo `[]` hai.",
+        "floating": "Floats ki zaroorat nahi; percent ko poore numbers se neeche round karo."
+      },
+      "hints": [
+        "Us question ka kya karoge jiska pehla aur teesra jawab sahi hai aur doosra galat? Wo kaunse do results ko chhoota hai?",
+        "Ek function likho jo ek jawab ko jaanche aur galti ka naam ya `None` de. Phir ek question ke teeno faisle ek list mein saath rakho.",
+        "Poore words ke liye phrase jahan jahan mile uske pehle aur baad wala letter dekho; aage aur peeche dekhne wala pattern ye kar deta hai. Phrase ko escape karo, kyunki usmein dot ho sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har question ke teeno marks ki table rakho, phrases ko jagah dar jagah milao, aur baad mein har result table se nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har jawab ko ek function se jaancho, question ke teeno faisle rakho, aur chalte chalte unhe ginti mein jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`G1` teeno baar sahi hai. `G2` par model pehle do runs mein chup hai (step 4 har run mein do baar poochhta hai), aur teesre mein lights wale rule se jawab de deta hai. Isliye `G2` `answered` ke saath fail hai aur shaky hai; worse nahi, kyunki pichhle hafte bhi fail tha."
+            },
+            {
+              "explanation": "`G1` ab bhi purana fine 50 chahta hai, aur 500 mein wo poore word ki tarah nahi hai, isliye fail hai aur pichhle hafte se worse. `G2` aur `G3` pass hain: `G3` mein texts alag hain, par har ek mein 1200 hai aur `R2` ka naam hai. 3 mein se 2 yaani 66 percent. `G9` ab poochha nahi jaata."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Golden set ko sahi jawabon ke alawa aur kya test karna chahiye?",
+        "back": "Wo sawaal jinka jawab nahi dena, sources, wahi sawaal kai baar, kind ke hisaab se results, aur jo pichhli baar pass tha aur ab fail hai. Neeche round karo, taaki 100 ka matlab sab ho."
+      }
+    }
+  }
+}

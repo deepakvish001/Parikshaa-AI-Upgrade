@@ -1,0 +1,473 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-upi-money-came-order-unpaid",
+  "version": 1,
+  "title": "Fix: Webhook Signature Check Rejects UPI Payments",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "apis",
+      "security",
+      "debugging"
+    ],
+    "patterns": [
+      "raw-body-signature",
+      "parse-before-verify"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own report, app, files, checks and editorial; the common practice of signing the raw body with HMAC is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "The integration is broken",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Card events pass and UPI events do not, with the same secret. Put one body of each kind beside the other, sign by sign. The difference is not in what they say.",
+    "The page signs the text that it sends. Which text does our side work the signature out from, and where does that text come from?",
+    "A text that was read into an object and written again is another text. Our signature needs the bytes as they came in, so somebody has to keep them at the moment when the body is read. The parser can do that."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "env": {
+      "PAGE_SECRET": "under-the-counter"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "payments.js",
+        "content": {
+          "$file": "start/payments.js"
+        }
+      },
+      {
+        "path": "signature.js",
+        "content": {
+          "$file": "start/signature.js"
+        }
+      },
+      {
+        "path": "orders.js",
+        "content": {
+          "$file": "start/orders.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "payment-page.js",
+        "content": {
+          "$file": "start/payment-page.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "payments.js",
+      "content": {
+        "$file": "reference/payments.js"
+      }
+    },
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "lets-everyone-in",
+      "why": "Asks only that a signature is there. UPI works, and so does everybody who writes a payment by hand.",
+      "files": [
+        {
+          "path": "payments.js",
+          "content": {
+            "$file": "wrong/lets-everyone-in/payments.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-ways-of-writing",
+      "why": "Tries the text once close and once with spaces. `499.00` and a line break still fail, and so will the page's next version.",
+      "files": [
+        {
+          "path": "payments.js",
+          "content": {
+            "$file": "wrong/two-ways-of-writing/payments.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "letters-for-bytes",
+      "why": "Keeps the raw body, but turns it into text letter by letter. A gift note in Hindi breaks the signature.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/letters-for-bytes/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "raw-for-the-whole-shop",
+      "why": "Reads every body of the shop as raw bytes. Payments work, and nobody can order a gift any more.",
+      "files": [
+        {
+          "path": "payments.js",
+          "content": {
+            "$file": "wrong/raw-for-the-whole-shop/payments.js"
+          }
+        },
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/raw-for-the-whole-shop/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "paid-by-upi",
+      "hidden": false,
+      "title": {
+        "en": "A UPI payment of ₹499",
+        "hg": "₹499 ka UPI payment"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/page/send",
+          "json": {
+            "text": "{\"type\": \"paid\", \"order\": 1, \"amount\": 499.00, \"by\": \"upi\"}"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.status",
+          "is": 200,
+          "say": {
+            "en": "The payment page sent a rightly signed UPI event, and our shop did not answer 200.",
+            "hg": "Payment page ne sahi sign kiya hua UPI event bheja, aur hamari shop ne 200 nahi diya."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.answer",
+          "is": "{\"received\":true}"
+        },
+        {
+          "do": "request",
+          "path": "/orders/1"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": 1,
+            "gift": "Brass diya",
+            "price": 499,
+            "paid": 499,
+            "by": "upi"
+          }
+        }
+      ]
+    },
+    {
+      "id": "paid-by-card",
+      "hidden": false,
+      "title": {
+        "en": "A new order, paid by card",
+        "hg": "Naya order, card se paid"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "gift": "Silk stole",
+            "price": 899
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.no",
+          "is": 3
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/page/send",
+          "json": {
+            "text": "{\"type\":\"paid\",\"order\":3,\"amount\":899,\"by\":\"card\"}"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/orders/3"
+        },
+        {
+          "expect": "json",
+          "at": "$.paid",
+          "is": 899
+        },
+        {
+          "expect": "json",
+          "at": "$.by",
+          "is": "card"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/page/send",
+          "json": {
+            "text": "{\"type\":\"paid\",\"order\":77,\"amount\":899,\"by\":\"card\"}"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.status",
+          "is": 404
+        }
+      ]
+    },
+    {
+      "id": "a-stranger-signs",
+      "hidden": false,
+      "title": {
+        "en": "A stranger's event is refused",
+        "hg": "Ajnabi ka event nahi maana jaata"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/page/send",
+          "json": {
+            "text": "{\"type\":\"paid\",\"order\":2,\"amount\":1250,\"by\":\"card\"}",
+            "secret": "found-on-the-road"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "at": "$.answer",
+          "is": "{\"error\":\"Not signed by the payment page\"}"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/payments/events",
+          "json": {
+            "type": "paid",
+            "order": 2,
+            "amount": 1250,
+            "by": "card"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/orders/2"
+        },
+        {
+          "expect": "json",
+          "at": "$.paid",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "other-ways-to-write",
+      "hidden": true,
+      "title": {
+        "en": "The same news, written in other ways",
+        "hg": "Wahi khabar, doosre tareeke se likhi hui"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/page/send",
+          "json": {
+            "text": "{\n  \"order\": 2,\n  \"type\": \"paid\",\n  \"by\": \"upi\",\n  \"amount\": 1.25e3\n}\n"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/orders/2"
+        },
+        {
+          "expect": "json",
+          "at": "$.paid",
+          "is": 1250
+        },
+        {
+          "expect": "json",
+          "at": "$.by",
+          "is": "upi"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/page/send",
+          "json": {
+            "text": "{\"type\":\"paid\",\"order\":1,\"amount\":499,\"by\":\"upi\",\"note\":\"\\u20b9499 \\u2013 thanks\"}"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/orders/1"
+        },
+        {
+          "expect": "json",
+          "at": "$.paid",
+          "is": 499
+        }
+      ]
+    },
+    {
+      "id": "a-note-in-hindi",
+      "hidden": true,
+      "title": {
+        "en": "A buyer's note in Hindi",
+        "hg": "Kharidaar ka note Hindi me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/page/send",
+          "json": {
+            "text": "{\"type\": \"paid\", \"order\": 1, \"amount\": 499.00, \"by\": \"upi\", \"note\": \"दीदी के लिए\"}"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/orders/1"
+        },
+        {
+          "expect": "json",
+          "at": "$.by",
+          "is": "upi"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/page/send",
+          "json": {
+            "text": "{\"type\": \"paid\", \"order\": 2, \"amount\": 1250.00, \"by\": \"upi\", \"note\": \"दीदी के लिए\"}",
+            "secret": "found-on-the-road"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/orders/2"
+        },
+        {
+          "expect": "json",
+          "at": "$.paid",
+          "is": 0
+        },
+        {
+          "expect": "json",
+          "at": "$.by",
+          "is": null
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-jaipur-parcels-on-surats-bill",
+    "fde-payment-page-gives-up-on-us",
+    "fde-auditor-tries-odd-signatures"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Webhook Signature Check UPI Payments Mana Karta Hai",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Card ke events paas hote hain aur UPI ke nahi, secret ek hi hai. Dono ka ek-ek body saath rakho aur ek-ek sign milao. Fark is me nahi ki wo kehte kya hain.",
+        "Payment page usi text ko sign karta hai jo wo bhejta hai. Hamari taraf signature kis text se nikalta hai, aur wo text aata kahan se hai?",
+        "Jo text object me padha gaya aur phir se likha gaya, wo doosra text hai. Hamare signature ko wahi bytes chahiye jo aaye the, to body padhte hi koi unhe rakh le. Parser ye kar sakta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

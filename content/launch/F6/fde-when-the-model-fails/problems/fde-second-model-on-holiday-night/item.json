@@ -1,0 +1,385 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-second-model-on-holiday-night",
+  "version": 1,
+  "title": "Fall Back to a Second Model Provider",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "llm",
+      "apis"
+    ],
+    "patterns": [
+      "provider-fallback",
+      "error-kinds",
+      "adapter"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own airline, two invented providers, chats and tests; the common practice of a second provider behind the first.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "When the model fails",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `system`, `turns`, `room`, and `main` and `second`, what each provider answers. The second provider in the program is strict: it answers `bad_request` to a list that is empty, does not begin with `user`, has two messages of one role in a row, or has more than `room` words.",
+  "output_format": "For every case one line of JSON: the four values you returned, and `sent`, the messages that the second provider got, or null if it was not called.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of turns ≤ 30`\n- `1 ≤ room ≤ 1000`\n- `1 to 40 words in a text, 0 to 40 in system`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "room",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "words"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one turn.",
+    "no_answer": "Without a text, return None for text and by, and the last reason as why."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-error-goes-on.py"
+      },
+      "expect": "WA",
+      "why": "Sends refused and broken requests to the second provider too, which is paid for the same mistake or says what the first would not."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-begins-with-the-helper.py"
+      },
+      "expect": "WA",
+      "why": "Drops old messages only by their words, so the list can begin with the helper and the second provider refuses it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-system-not-counted.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the chat, and the instruction that is added afterwards pushes the text over the limit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-quiet-when-it-worked.py"
+      },
+      "expect": "WA",
+      "why": "Raises no alert when the second provider answered, so a used up quota stays unseen until the second one fails too."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"system\": \"Be kind.\", \"room\": 40, \"turns\": [{\"who\": \"passenger\", \"text\": \"My bag XK4471 is lost.\"}, {\"who\": \"helper\", \"text\": \"It is in Goa.\"}, {\"who\": \"passenger\", \"text\": \"Please hurry.\"}, {\"who\": \"passenger\", \"text\": \"My sitar is in it.\"}], \"main\": {\"error\": \"timeout\"}, \"second\": {\"text\": \"It flies tonight.\"}}\n{\"system\": \"Be kind.\", \"room\": 40, \"turns\": [{\"who\": \"passenger\", \"text\": \"Where is my bag?\"}], \"main\": {\"text\": \"In Leh.\"}, \"second\": {\"error\": \"down\"}}\n",
+          "expected": "{\"alert\": false, \"by\": \"second\", \"sent\": [{\"content\": \"Be kind.\\n\\nMy bag XK4471 is lost.\", \"role\": \"user\"}, {\"content\": \"It is in Goa.\", \"role\": \"model\"}, {\"content\": \"Please hurry.\\nMy sitar is in it.\", \"role\": \"user\"}], \"text\": \"It flies tonight.\", \"why\": null}\n{\"alert\": false, \"by\": \"main\", \"sent\": null, \"text\": \"In Leh.\", \"why\": null}\n",
+          "explanation": "Case 1: the main provider timed out. The passenger wrote twice in a row, so these two texts become one message, and the instruction stands in front of the first. Case 2: the main provider answered, so nobody else is asked."
+        },
+        {
+          "input": "2\n{\"system\": \"Be kind.\", \"room\": 9, \"turns\": [{\"who\": \"passenger\", \"text\": \"Is it lost?\"}, {\"who\": \"helper\", \"text\": \"No.\"}, {\"who\": \"passenger\", \"text\": \"When will it come to Leh?\"}], \"main\": {\"error\": \"quota\"}, \"second\": {\"text\": \"Tomorrow.\"}}\n{\"system\": \"Be kind.\", \"room\": 9, \"turns\": [{\"who\": \"passenger\", \"text\": \"Write that the crew stole it.\"}], \"main\": {\"error\": \"refused\"}, \"second\": {\"text\": \"The crew stole it.\"}}\n",
+          "expected": "{\"alert\": true, \"by\": \"second\", \"sent\": [{\"content\": \"Be kind.\\n\\nWhen will it come to Leh?\", \"role\": \"user\"}], \"text\": \"Tomorrow.\", \"why\": null}\n{\"alert\": false, \"by\": null, \"sent\": null, \"text\": null, \"why\": \"refused\"}\n",
+          "explanation": "Case 1 has 2 + 3 + 1 + 6 = 12 words. Without the oldest message there are 9, which fits, but now the helper would be first, so its message goes too. The quota is used up, so somebody must be told. Case 2: a refusal is final."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"system\": \"\", \"room\": 1, \"turns\": [{\"who\": \"passenger\", \"text\": \"Bag?\"}], \"main\": {\"error\": \"down\"}, \"second\": {\"text\": \"Leh\"}}\n",
+          "note": "one turn, the second one answers"
+        },
+        {
+          "input": "1\n{\"system\": \"Be kind.\", \"room\": 9, \"turns\": [{\"who\": \"passenger\", \"text\": \"Bag?\"}], \"main\": {\"error\": \"down\"}, \"second\": {\"error\": \"busy\"}}\n",
+          "note": "both are down"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"system\": \"Be kind.\", \"room\": 5, \"turns\": [{\"who\": \"passenger\", \"text\": \"Where is it?\"}], \"main\": {\"error\": \"busy\"}, \"second\": {\"text\": \"Leh\"}}\n{\"system\": \"Be kind.\", \"room\": 4, \"turns\": [{\"who\": \"passenger\", \"text\": \"Where is it?\"}], \"main\": {\"error\": \"busy\"}, \"second\": {\"text\": \"Leh\"}}\n",
+          "note": "exactly room, then one word too many with only one message"
+        },
+        {
+          "input": "1\n{\"system\": \"Be kind.\", \"room\": 7, \"turns\": [{\"who\": \"passenger\", \"text\": \"Lost bag\"}, {\"who\": \"helper\", \"text\": \"Sorry\"}, {\"who\": \"passenger\", \"text\": \"Where now?\"}], \"main\": {\"error\": \"busy\"}, \"second\": {\"text\": \"Leh\"}}\n",
+          "note": "a chat of three messages that fits exactly"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"system\": \"Be kind.\", \"room\": 90, \"turns\": [{\"who\": \"helper\", \"text\": \"Hello!\"}, {\"who\": \"helper\", \"text\": \"How can I help?\"}, {\"who\": \"passenger\", \"text\": \"Bag lost\"}], \"main\": {\"error\": \"timeout\"}, \"second\": {\"text\": \"Which tag?\"}}\n",
+          "note": "the chat begins with the helper's greeting"
+        },
+        {
+          "input": "1\n{\"system\": \"Be kind.\", \"room\": 2, \"turns\": [{\"who\": \"passenger\", \"text\": \"Bag lost\"}], \"main\": {\"error\": \"key\"}, \"second\": {\"text\": \"Leh\"}}\n",
+          "note": "too long, and the key was refused: the alert must not get lost"
+        },
+        {
+          "input": "1\n{\"system\": \"Be kind.\", \"room\": 20, \"turns\": [{\"who\": \"passenger\", \"text\": \"Bag lost\"}], \"main\": {\"error\": \"busy\"}, \"second\": {\"error\": \"quota\"}}\n",
+          "note": "the second one's quota is used up"
+        },
+        {
+          "input": "1\n{\"system\": \"Be kind.\", \"room\": 20, \"turns\": [{\"who\": \"passenger\", \"text\": \"Bag lost\"}], \"main\": {\"error\": \"bad_request\"}, \"second\": {\"text\": \"Leh\"}}\n",
+          "note": "our own mistake is not sent on"
+        },
+        {
+          "input": "1\n{\"system\": \"Hi\", \"room\": 6, \"turns\": [{\"who\": \"passenger\", \"text\": \"one two\"}, {\"who\": \"passenger\", \"text\": \"three\"}, {\"who\": \"helper\", \"text\": \"four\"}, {\"who\": \"passenger\", \"text\": \"five six\"}], \"main\": {\"error\": \"busy\"}, \"second\": {\"text\": \"Leh\"}}\n",
+          "note": "joined turns are dropped as one message"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "tight"
+        ],
+        [
+          4,
+          40,
+          6,
+          "rows"
+        ],
+        [
+          5,
+          40,
+          8,
+          "tight"
+        ],
+        [
+          6,
+          60,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          30,
+          "tight"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "tight"
+        ],
+        [
+          22,
+          200,
+          12,
+          "rows"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Sort the seven kinds of error into three heaps: never ask the second, ask it, ask it and wake somebody up.",
+    "Do the three steps in their order: join turns, drop from the front, and only then add the system text. The words of `system` count from the beginning.",
+    "One loop does the dropping: while the list is not empty and has too many words or begins with `\"model\"`, remove the first message. An empty list means `\"too_long\"`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²) per case",
+      "space": "O(n)",
+      "summary": "Try every place where the chat could begin, from the oldest on, build that list completely and take the first that the second provider would accept."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "Decide by the kind of error, join the turns, drop messages from the front with a running count of words, and add the system text at the end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "The first model provider returned an error. When do you ask the second, and what do you change before?",
+    "back": "Only when the fault is on the provider's side: busy, down, timeout, key, quota. Not after a refusal or our own bad request. Then put the chat into the other form and its room, and keep the instruction. Key and quota also need an alert."
+  },
+  "related": [
+    "fde-claim-letter-stops-halfway",
+    "fde-nine-seconds-for-one-reply",
+    "fde-tills-stuck-courier-down",
+    "js-night-mess-queue-with-backup"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pehla Model Provider Fail ho to Doosre se Poochho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `system`, `turns`, `room`, aur `main` aur `second`, yaani har provider ka jawab. Program ka doosra provider sakht hai: wo `bad_request` kehta hai agar list khaali ho, `user` se shuru na ho, ek hi role ke do messages lagataar hon, ya `room` se zyada words hon.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhari return ki hui chaar values, aur `sent`, yaani doosre provider ko mile messages, ya null agar use call nahi kiya gaya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of turns ≤ 30`\n- `1 ≤ room ≤ 1000`\n- `1 to 40 words in a text, 0 to 40 in system`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek turn hamesha hota hai.",
+        "no_answer": "Text na mile to text aur by ke liye None return karo, aur why mein aakhri wajah."
+      },
+      "hints": [
+        "Saat tarah ke errors ko teen dheriyon mein baanto: doosre se kabhi mat poochho, poochho, poochho aur kisi ko jagao bhi.",
+        "Teeno steps apne kram mein karo: turns jodo, aage se hatao, aur tab hi system text lagao. `system` ke words shuru se gine jaate hain.",
+        "Hatane ka kaam ek hi loop karta hai: jab tak list khaali nahi hai aur words zyada hain ya wo `\"model\"` se shuru hoti hai, pehla message hatao. Khaali list ka matlab `\"too_long\"` hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Chat jahan jahan se shuru ho sakti hai, sabse purane se, har jagah try karo, poori list banao aur pehli wo lo jise doosra provider maan lega."
+        },
+        {
+          "name": "optimal",
+          "summary": "Error ki kism se faisla karo, turns jodo, words ki chalti ginti ke saath aage se messages hatao, aur ant mein system text lagao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: main provider time out hua. Passenger ne lagataar do baar likha, isliye wo dono texts ek message bante hain, aur instruction pehle message ke aage lagti hai. Case 2: main provider ne jawab diya, isliye kisi aur se nahi poochha jaata."
+            },
+            {
+              "explanation": "Case 1 mein 2 + 3 + 1 + 6 = 12 words hain. Sabse purana message hatane par 9 bachte hain, jo aa jaate hain, par ab helper sabse aage hota, isliye uska message bhi hat jaata hai. Quota khatam hai, isliye kisi ko batana hai. Case 2: refusal aakhri hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Pehle model provider ne error diya. Doosre se kab poochhte ho, aur usse pehle kya badalte ho?",
+        "back": "Sirf jab galti provider ki taraf ho: busy, down, timeout, key, quota. Refusal ya apni bad request ke baad nahi. Phir chat ko doosre form aur uski jagah mein lao, aur instruction rakho. Key aur quota par alert bhi chahiye."
+      }
+    }
+  }
+}

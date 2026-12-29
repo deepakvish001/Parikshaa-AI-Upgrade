@@ -1,0 +1,373 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-send-me-all-you-have",
+  "version": 1,
+  "title": "Subject Access Export Across Merged Patient Cards",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1580,
+  "tags": {
+    "topics": [
+      "compliance",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "subject-access",
+      "record-linking"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a pathology lab, with our own cards, bills and tests; giving a person a copy of their own data is common practice.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f10",
+      "module": "Private data and logs",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON with `card`, `stores` and `staff_only`.",
+  "output_format": "For every case one line of JSON with `patients`, `reports`, `bills`, `messages` and `by_hand`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ len(patients) ≤ 40`, and at most 40 entries in each other list\n- `1 ≤ lines in a bill ≤ 6`, `0 ≤ paise ≤ 1000000`\n- `card` is in `patients`, and so is every card that another record names. `merged_into` never leads round in a circle.\n- Phones are texts of 10 digits. `staff_only` never names a field that this statement names.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "paise",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A list without a match is empty; `patients` always has at least one card.",
+    "no_answer": "What cannot be decided goes to `by_hand`, never to him on a guess."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-follows-one-step.py"
+      },
+      "expect": "WA",
+      "why": "Takes only the cards merged directly into the one he wrote with, so an old card behind an old card is left out."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-whole-family-bill.py"
+      },
+      "expect": "WA",
+      "why": "Sends every bill in which he has a line as it is, with the tests of his wife and children on it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-phone-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Takes every message to his phone as his, so his wife's \"your report is ready\" goes to him unread."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"card\": \"LP-9\", \"staff_only\": [\"doctor_note\"], \"stores\": {\"patients\": [{\"id\": \"LP-3\", \"name\": \"R. Kamble\", \"phone\": null, \"merged_into\": \"LP-9\"}, {\"id\": \"LP-9\", \"name\": \"Ravi Kamble\", \"phone\": \"5550012345\", \"merged_into\": null}, {\"id\": \"LP-10\", \"name\": \"Imran\", \"phone\": \"5550067890\", \"merged_into\": null}], \"reports\": [{\"id\": \"R1\", \"patient\": \"LP-3\", \"test\": \"TSH\", \"value\": 4, \"doctor_note\": \"nervous, call first\"}, {\"id\": \"R2\", \"patient\": \"LP-10\", \"test\": \"TSH\", \"value\": 2}], \"bills\": [{\"id\": \"B1\", \"lines\": [{\"patient\": \"LP-9\", \"test\": \"HbA1c\", \"paise\": 45000}], \"total\": 45000}], \"messages\": [{\"id\": \"M1\", \"phone\": \"5550012345\", \"about\": \"LP-9\", \"text\": \"Your report is ready.\"}, {\"id\": \"M2\", \"phone\": \"5550012345\", \"about\": null, \"text\": \"Lab closed on Friday.\"}]}}\n",
+          "expected": "{\"bills\": [{\"id\": \"B1\", \"lines\": [{\"paise\": 45000, \"patient\": \"LP-9\", \"test\": \"HbA1c\"}], \"total\": 45000}], \"by_hand\": [], \"messages\": [{\"about\": \"LP-9\", \"id\": \"M1\", \"phone\": \"5550012345\", \"text\": \"Your report is ready.\"}, {\"about\": null, \"id\": \"M2\", \"phone\": \"5550012345\", \"text\": \"Lab closed on Friday.\"}], \"patients\": [{\"id\": \"LP-3\", \"merged_into\": \"LP-9\", \"name\": \"R. Kamble\", \"phone\": null}, {\"id\": \"LP-9\", \"merged_into\": null, \"name\": \"Ravi Kamble\", \"phone\": \"5550012345\"}], \"reports\": [{\"id\": \"R1\", \"patient\": \"LP-3\", \"test\": \"TSH\", \"value\": 4}]}\n",
+          "explanation": "LP-3 is his old card, so report R1 is his, without the doctor's note. No other person has his phone, so M2 is his too."
+        },
+        {
+          "input": "1\n{\"card\": \"LP-3\", \"staff_only\": [], \"stores\": {\"patients\": [{\"id\": \"LP-9\", \"name\": \"Ravi Kamble\", \"phone\": \"5550012345\", \"merged_into\": null}, {\"id\": \"LP-3\", \"name\": \"R. Kamble\", \"phone\": null, \"merged_into\": \"LP-5\"}, {\"id\": \"LP-5\", \"name\": \"Ravi K\", \"phone\": \"5550012345\", \"merged_into\": \"LP-9\"}, {\"id\": \"LP-7\", \"name\": \"Sunita Kamble\", \"phone\": \"5550012345\", \"merged_into\": null}], \"reports\": [], \"bills\": [{\"id\": \"B4\", \"lines\": [{\"patient\": \"LP-7\", \"test\": \"CBC\", \"paise\": 30000}, {\"patient\": \"LP-5\", \"test\": \"lipids\", \"paise\": 60000}], \"total\": 90000}], \"messages\": [{\"id\": \"M5\", \"phone\": \"5550012345\", \"about\": null, \"text\": \"Your report is ready.\"}, {\"id\": \"M6\", \"phone\": \"5550012345\", \"about\": \"LP-7\", \"text\": \"Your report is ready.\"}]}}\n",
+          "expected": "{\"bills\": [{\"id\": \"B4\", \"lines\": [{\"paise\": 60000, \"patient\": \"LP-5\", \"test\": \"lipids\"}], \"total\": 60000}], \"by_hand\": [\"M5\"], \"messages\": [], \"patients\": [{\"id\": \"LP-9\", \"merged_into\": null, \"name\": \"Ravi Kamble\", \"phone\": \"5550012345\"}, {\"id\": \"LP-3\", \"merged_into\": \"LP-5\", \"name\": \"R. Kamble\", \"phone\": null}, {\"id\": \"LP-5\", \"merged_into\": \"LP-9\", \"name\": \"Ravi K\", \"phone\": \"5550012345\"}], \"reports\": []}\n",
+          "explanation": "LP-3 leads to LP-5 and on to LP-9, so all three are his. Sunita's line leaves the bill. Nobody can say whose report M5 meant, and M6 is about Sunita."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"card\": \"LP-1\", \"staff_only\": [\"desk_note\"], \"stores\": {\"patients\": [{\"id\": \"LP-1\", \"name\": \"Li\", \"phone\": null, \"merged_into\": null, \"desk_note\": \"x\"}], \"reports\": [], \"bills\": [], \"messages\": []}}\n",
+          "note": "one card and nothing else"
+        },
+        {
+          "input": "1\n{\"card\": \"LP-1\", \"staff_only\": [], \"stores\": {\"patients\": [{\"id\": \"LP-1\", \"name\": \"Li\", \"phone\": null, \"merged_into\": null}], \"reports\": [], \"bills\": [], \"messages\": [{\"id\": \"M1\", \"phone\": \"5550011111\", \"about\": null, \"text\": \"hello\"}]}}\n",
+          "note": "a message to a phone nobody has, and he has none"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"card\": \"LP-1\", \"staff_only\": [], \"stores\": {\"patients\": [{\"id\": \"LP-1\", \"name\": \"Li\", \"phone\": null, \"merged_into\": null}, {\"id\": \"LP-2\", \"name\": \"Mei\", \"phone\": null, \"merged_into\": null}], \"reports\": [], \"bills\": [{\"id\": \"B1\", \"lines\": [{\"patient\": \"LP-1\", \"test\": \"TSH\", \"paise\": 0}, {\"patient\": \"LP-2\", \"test\": \"TSH\", \"paise\": 500}], \"total\": 500}, {\"id\": \"B2\", \"lines\": [{\"patient\": \"LP-2\", \"test\": \"TSH\", \"paise\": 500}], \"total\": 500}], \"messages\": []}}\n",
+          "note": "a line of zero paise is still his"
+        },
+        {
+          "input": "1\n{\"card\": \"LP-2\", \"staff_only\": [], \"stores\": {\"patients\": [{\"id\": \"LP-1\", \"name\": \"Li\", \"phone\": null, \"merged_into\": \"LP-2\"}, {\"id\": \"LP-2\", \"name\": \"Li\", \"phone\": null, \"merged_into\": \"LP-3\"}, {\"id\": \"LP-3\", \"name\": \"Li\", \"phone\": null, \"merged_into\": \"LP-4\"}, {\"id\": \"LP-4\", \"name\": \"Li\", \"phone\": \"5550011111\", \"merged_into\": null}], \"reports\": [{\"id\": \"R1\", \"patient\": \"LP-1\"}, {\"id\": \"R4\", \"patient\": \"LP-4\"}], \"bills\": [], \"messages\": [{\"id\": \"M1\", \"phone\": \"5550011111\", \"about\": null, \"text\": \"hello\"}]}}\n",
+          "note": "four cards in a row, he writes with the middle one"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"card\": \"LP-1\", \"staff_only\": [], \"stores\": {\"patients\": [{\"id\": \"LP-1\", \"name\": \"Li\", \"phone\": \"5550011111\", \"merged_into\": \"LP-3\"}, {\"id\": \"LP-2\", \"name\": \"Li\", \"phone\": \"5550022222\", \"merged_into\": \"LP-3\"}, {\"id\": \"LP-3\", \"name\": \"Li\", \"phone\": null, \"merged_into\": null}], \"reports\": [{\"id\": \"R2\", \"patient\": \"LP-2\"}], \"bills\": [], \"messages\": [{\"id\": \"M1\", \"phone\": \"5550011111\", \"about\": null, \"text\": \"a\"}, {\"id\": \"M2\", \"phone\": \"5550022222\", \"about\": null, \"text\": \"b\"}]}}\n",
+          "note": "two old cards of one person that name the same new card"
+        },
+        {
+          "input": "1\n{\"card\": \"LP-1\", \"staff_only\": [], \"stores\": {\"patients\": [{\"id\": \"LP-1\", \"name\": \"Li\", \"phone\": \"5550011111\", \"merged_into\": null}, {\"id\": \"LP-2\", \"name\": \"Mei\", \"phone\": \"5550022222\", \"merged_into\": null}], \"reports\": [], \"bills\": [], \"messages\": [{\"id\": \"M1\", \"phone\": \"5550022222\", \"about\": \"LP-1\", \"text\": \"a\"}, {\"id\": \"M2\", \"phone\": \"5550022222\", \"about\": null, \"text\": \"b\"}, {\"id\": \"M3\", \"phone\": \"5550011111\", \"about\": \"LP-2\", \"text\": \"c\"}]}}\n",
+          "note": "about says he, the phone is another person's"
+        },
+        {
+          "input": "1\n{\"card\": \"LP-1\", \"staff_only\": [], \"stores\": {\"patients\": [{\"id\": \"LP-1\", \"name\": \"Li\", \"phone\": \"5550011111\", \"merged_into\": null}, {\"id\": \"LP-2\", \"name\": \"Mei\", \"phone\": \"5550011111\", \"merged_into\": \"LP-4\"}, {\"id\": \"LP-4\", \"name\": \"Mei\", \"phone\": null, \"merged_into\": null}], \"reports\": [], \"bills\": [], \"messages\": [{\"id\": \"M1\", \"phone\": \"5550011111\", \"about\": null, \"text\": \"a\"}]}}\n",
+          "note": "the phone is shared with an old card of another person"
+        },
+        {
+          "input": "1\n{\"card\": \"LP-1\", \"staff_only\": [\"desk_note\", \"doctor_note\"], \"stores\": {\"patients\": [{\"id\": \"LP-1\", \"name\": \"Li\", \"phone\": \"5550011111\", \"merged_into\": null, \"desk_note\": \"a\"}], \"reports\": [{\"id\": \"R1\", \"patient\": \"LP-1\", \"doctor_note\": \"b\", \"value\": 5}], \"bills\": [{\"id\": \"B1\", \"lines\": [{\"patient\": \"LP-1\", \"paise\": 100, \"desk_note\": \"c\"}], \"total\": 100, \"desk_note\": \"d\"}], \"messages\": [{\"id\": \"M1\", \"phone\": \"5550011111\", \"about\": null, \"text\": \"e\", \"desk_note\": \"f\"}]}}\n",
+          "note": "staff notes in every place"
+        },
+        {
+          "input": "1\n{\"card\": \"LP-1\", \"staff_only\": [], \"stores\": {\"patients\": [{\"id\": \"LP-1\", \"name\": \"Li\", \"phone\": null, \"merged_into\": null}, {\"id\": \"LP-10\", \"name\": \"Mei\", \"phone\": null, \"merged_into\": null}], \"reports\": [{\"id\": \"R1\", \"patient\": \"LP-10\"}, {\"id\": \"R2\", \"patient\": \"LP-1\"}], \"bills\": [], \"messages\": []}}\n",
+          "note": "cards whose names begin alike"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "merged"
+        ],
+        [
+          3,
+          40,
+          5,
+          "bills"
+        ],
+        [
+          4,
+          40,
+          5,
+          "phones"
+        ],
+        [
+          5,
+          60,
+          7,
+          "merged"
+        ],
+        [
+          6,
+          60,
+          7,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          40,
+          "merged"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          8,
+          "phones"
+        ],
+        [
+          22,
+          150,
+          8,
+          "merged"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First forget the stores. Which cards are his? Follow each card of the lab to its last card.",
+    "Collect two sets of phones: those on his cards, and those on all other cards. His old card is not another person.",
+    "When you cut a bill, build a new one: `{**bill, \"lines\": kept, \"total\": …}`. Then drop the staff fields in both places."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(p² + n · p) per case",
+      "space": "O(n)",
+      "summary": "Grow the set of his cards by joining card after card until nothing is added, then ask for every message whose cards hold its phone."
+    },
+    {
+      "name": "optimal",
+      "time": "O(p² + n) per case",
+      "space": "O(p)",
+      "summary": "Find the last card of every card, keep those that share his, and build one set of his phones and one of all the others; then every store needs one walk."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What must be settled before you can export \"all about one person\"?",
+    "back": "Which IDs are this person, old ones included. Then what in a shared record is theirs: their lines of a bill, not the bill; and a shared phone proves nothing."
+  },
+  "related": [
+    "fde-patient-asks-to-be-forgotten",
+    "fde-lists-for-the-sugar-study",
+    "fde-request-log-for-the-support-desk"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Patient ka Saara Data Uske Sab Cards se Export Karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai, jismein `card`, `stores` aur `staff_only` hain.",
+      "output_format": "Har case ke liye JSON ki ek line, jismein `patients`, `reports`, `bills`, `messages` aur `by_hand` hain.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ len(patients) ≤ 40`, aur baaki har list mein zyada se zyada 40 entries\n- `1 ≤ lines in a bill ≤ 6`, `0 ≤ paise ≤ 1000000`\n- `card` `patients` mein hai, aur har wo card bhi jiska naam kisi aur record mein hai. `merged_into` kabhi gol chakkar mein nahi le jaata.\n- Phone 10 digits ke text hain. `staff_only` mein kabhi wo field nahi hota jiska naam is statement mein hai.",
+      "statement_rules": {
+        "output_when_empty": "Jis list mein kuch na mile wo khaali hai; `patients` mein hamesha kam se kam ek card hota hai.",
+        "no_answer": "Jo tay nahi ho sakta wo `by_hand` mein jaata hai, andaaze se use kabhi nahi bhejte."
+      },
+      "hints": [
+        "Pehle stores bhool jao. Uske cards kaunse hain? Lab ke har card ko uske aakhri card tak le jao.",
+        "Phones ke do set banao: jo uske cards par hain, aur jo baaki saare cards par hain. Uska purana card koi doosra insaan nahi hai.",
+        "Bill kaatte waqt naya bill banao: `{**bill, \"lines\": kept, \"total\": …}`. Phir dono jagah se staff ke fields hatao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Uske cards ka set ek ek card jodkar tab tak badhao jab tak kuch naya na jude, phir har message ke liye dekho ki uska phone kin cards par hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har card ka aakhri card nikalo, jinka wahi hai jo uska hai unhe rakho, aur ek set uske phones ka aur ek baaki sabka banao; phir har store par ek hi baar chalna hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "LP-3 uska purana card hai, isliye report R1 uski hai, doctor ke note ke bina. Uska phone kisi aur ka nahi hai, isliye M2 bhi uska hai."
+            },
+            {
+              "explanation": "LP-3 se LP-5 aur wahan se LP-9, isliye teeno uske hain. Sunita ki line bill se hat jaati hai. M5 kiski report ke baare mein tha ye koi nahi bata sakta, aur M6 Sunita ke baare mein hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "\"Ek insaan ka sab kuch\" export karne se pehle kya tay hona chahiye?",
+        "back": "Kaunsi IDs is insaan ki hain, purani bhi. Phir share kiye record mein uska kya hai: bill ki uski lines, poora bill nahi; aur share kiya phone kuch saabit nahi karta."
+      }
+    }
+  }
+}

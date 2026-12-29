@@ -1,0 +1,212 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-gas-days-that-tally",
+  "version": 1,
+  "title": "Days with Equal Totals but Wrong Bills",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "grouping",
+      "aggregation",
+      "reconciliation"
+    ],
+    "patterns": [
+      "conditional-aggregation",
+      "grain"
+    ],
+    "extra": [
+      "having",
+      "union-all",
+      "totals"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code",
+    "originality": "Written for Parikshaa: our own gas agency story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "Two systems, one truth",
+      "position": 3
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Find the days on which the day book and the bank have the same total, although single bills differ.\n\nA cooking gas agency's totals agree every day, yet a customer has a receipt for a bill that is marked unpaid. One extra row can hide a missing one.\n\n**Table** `day_book` (billing software)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `entry_no` | INTEGER, primary key | |\n| `book_dt` | TEXT, not null | ISO date |\n| `memo_no` | TEXT, not null | the bill |\n| `amt_paise` | INTEGER, not null | more than 0 |\n\n**Table** `cash_slip` (cash deposited at the bank, one line for each bill)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `slip_line` | INTEGER, primary key | |\n| `dep_dt` | TEXT, not null | ISO date |\n| `memo_ref` | TEXT, not null | the bill, written as in the day book |\n| `amt_paise` | INTEGER, not null | more than 0 |\n\n**Rules**\n\n- Some customers pay in parts, so a bill can have several rows on one day. Compare its **sum for that day** on each side; with no row there, the sum is 0.\n- A bill with different sums is a **bad memo** of that day.\n\n**Return** `day`, `total_paise` (the total, the same on both sides) and `bad_memos` (how many bills are bad on that day) for each day whose totals are equal and that has bad memos. Sort by `day`.",
+  "schema_sql": "CREATE TABLE day_book (\n  entry_no INTEGER PRIMARY KEY,\n  book_dt TEXT NOT NULL,\n  memo_no TEXT NOT NULL,\n  amt_paise INTEGER NOT NULL\n);\nCREATE TABLE cash_slip (\n  slip_line INTEGER PRIMARY KEY,\n  dep_dt TEXT NOT NULL,\n  memo_ref TEXT NOT NULL,\n  amt_paise INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO day_book VALUES (1, '2026-11-02', 'C-81', 90300), (2, '2026-11-02', 'C-82', 90300), (3, '2026-11-03', 'C-83', 90300), (4, '2026-11-03', 'C-84', 185000), (5, '2026-11-03', 'C-85', 45000), (6, '2026-11-04', 'C-86', 90300), (7, '2026-11-04', 'C-87', 90300);\nINSERT INTO cash_slip VALUES (1, '2026-11-02', 'C-81', 90300), (2, '2026-11-02', 'C-82', 90300), (3, '2026-11-03', 'C-83', 185000), (4, '2026-11-03', 'C-84', 90300), (5, '2026-11-03', 'C-85', 45000), (6, '2026-11-04', 'C-86', 90300), (7, '2026-11-04', 'C-87', 93000);",
+      "explanation": "2 November is right row by row. On 3 November both totals are 320300, but the amounts of C-83 and C-84 are swapped: 2 bad memos. 4 November does not tally at all, so the manager sees that day himself."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "one-extra-one-missing",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO day_book VALUES (1, '2026-11-05', 'C-1', 90300), (2, '2026-11-05', 'C-2', 90300), (3, '2026-11-06', 'C-3', 90300);\nINSERT INTO cash_slip VALUES (1, '2026-11-05', 'C-1', 90300), (2, '2026-11-05', 'C-9', 90300), (3, '2026-11-06', 'C-3', 90300);"
+    },
+    {
+      "id": "entered-twice",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO day_book VALUES (1, '2026-11-05', 'C-1', 90300), (2, '2026-11-05', 'C-1', 90300), (3, '2026-11-05', 'C-2', 45000), (4, '2026-11-06', 'C-4', 50000), (5, '2026-11-06', 'C-4', 50000);\nINSERT INTO cash_slip VALUES (1, '2026-11-05', 'C-1', 90300), (2, '2026-11-05', 'C-2', 45000), (3, '2026-11-05', 'C-3', 90300), (4, '2026-11-06', 'C-4', 100000);"
+    },
+    {
+      "id": "paid-in-parts",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO day_book VALUES (1, '2026-11-07', 'C-1', 90300), (2, '2026-11-07', 'C-2', 100000), (3, '2026-11-08', 'C-5', 60000), (4, '2026-11-08', 'C-5', 30300);\nINSERT INTO cash_slip VALUES (1, '2026-11-07', 'C-1', 50300), (2, '2026-11-07', 'C-1', 40000), (3, '2026-11-07', 'C-2', 100000), (4, '2026-11-08', 'C-5', 45300), (5, '2026-11-08', 'C-6', 45000);"
+    },
+    {
+      "id": "over-midnight",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO day_book VALUES (1, '2026-11-30', 'C-1', 90300), (2, '2026-11-30', 'C-2', 90300), (3, '2026-12-01', 'C-3', 90300);\nINSERT INTO cash_slip VALUES (1, '2026-11-30', 'C-1', 90300), (2, '2026-11-30', 'C-3', 90300), (3, '2026-12-01', 'C-2', 90300);"
+    },
+    {
+      "id": "bank-splits-a-bill",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO day_book VALUES (1, '2028-02-29', 'C-1', 185000);\nINSERT INTO cash_slip VALUES (1, '2028-02-29', 'C-2', 90000), (2, '2028-02-29', 'C-3', 95000);"
+    },
+    {
+      "id": "one-side-only",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO day_book VALUES (1, '2026-11-09', 'C-1', 90300), (2, '2026-11-10', 'C-2', 90300);\nINSERT INTO cash_slip VALUES (1, '2026-11-11', 'C-1', 90300), (2, '2026-11-12', 'C-2', 90300);"
+    },
+    {
+      "id": "same-totals-every-day",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO day_book VALUES (1, '2026-11-15', 'C-1', 90300), (2, '2026-11-14', 'C-2', 90300), (3, '2026-11-13', 'C-3', 90300);\nINSERT INTO cash_slip VALUES (1, '2026-11-15', 'C-4', 90300), (2, '2026-11-14', 'C-2', 90300), (3, '2026-11-13', 'C-5', 90300);"
+    },
+    {
+      "id": "big-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "3 60 12"
+      }
+    },
+    {
+      "id": "big-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "23 200 25"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-signed-amounts.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-union-drops-twins.sql"
+      },
+      "why": "UNION removes equal rows, so a bill entered twice with the same amount is counted once and the mistake is gone."
+    },
+    {
+      "src": {
+        "$file": "wrong-billing-side-only.sql"
+      },
+      "why": "Starts from the day book, so a bill that is only on the bank's slip is never counted as a bad memo."
+    },
+    {
+      "src": {
+        "$file": "wrong-forgets-the-day.sql"
+      },
+      "why": "Matches a bill with the bank over all days, so a bill booked on one day and deposited on another looks right."
+    }
+  ],
+  "starter": "-- day, total_paise, bad_memos; only days that tally but have bad memos, sorted by day.\nSELECT book_dt AS day, SUM(amt_paise) AS total_paise, 0 AS bad_memos\nFROM day_book\nGROUP BY book_dt\nORDER BY day;",
+  "hints": [
+    "A total for the day can hide 2 mistakes that cancel each other. Go down one level: compare each bill of each day.",
+    "Stack both tables with `UNION ALL`: the amount in a `book` column for one, in a `bank` column for the other, 0 in the empty one. Then group by day and bill.",
+    "Group that result again by day. In `HAVING` ask 2 things: the sums are equal, and at least 1 bill has `book <> bank`."
+  ],
+  "approaches": [
+    {
+      "name": "Group twice",
+      "summary": "Sum both sides for each day and bill, then group by day and count the bills whose sums differ."
+    },
+    {
+      "name": "Signed amounts",
+      "summary": "Count billing as plus and the bank as minus: a bad bill has a sum that is not 0, a lucky day has bad bills that add up to 0."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "revision_card": {
+    "front": "The totals agree. Is the data right?",
+    "back": "Not proven. Compare at the level of the row's key (day and bill): 2 opposite mistakes cancel in a total."
+  },
+  "related": [
+    "fde-gas-upi-lists-of-one-day",
+    "fde-gas-reason-for-each-row"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Woh Din Jinka Total Sahi par Bills Galat",
+      "stem": "Woh din dhoondho jinme day book aur bank ka total same hai, par alag-alag bills nahi milte.\n\nEk cooking gas agency ke totals roz milte hain, phir bhi ek customer ke paas unpaid likhe bill ki receipt hai. Ek extra row kisi missing row ko chhupa sakti hai.\n\n**Table** `day_book` (billing software)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `entry_no` | INTEGER, primary key | |\n| `book_dt` | TEXT, not null | ISO date |\n| `memo_no` | TEXT, not null | bill |\n| `amt_paise` | INTEGER, not null | 0 se zyada |\n\n**Table** `cash_slip` (bank mein jama cash, har bill ki ek line)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `slip_line` | INTEGER, primary key | |\n| `dep_dt` | TEXT, not null | ISO date |\n| `memo_ref` | TEXT, not null | bill, waisa hi likha jaisa day book mein |\n| `amt_paise` | INTEGER, not null | 0 se zyada |\n\n**Rules**\n\n- Kuch customers hisson mein pay karte hain, isliye ek bill ki ek din mein kai rows ho sakti hain. Har side par uska **us din ka sum** compare karo; wahan koi row nahi to sum 0 hai.\n- Jis bill ke sums alag hain woh us din ka **bad memo** hai.\n\nHar us din ke liye jiska total dono side par same hai aur jisme bad memos hain, `day`, `total_paise` (total, jo dono side par same hai) aur `bad_memos` (us din kitne bills bad hain) **return karo**. Sort `day` se karo.",
+      "hints": [
+        "Din ka total 2 aisi galtiyan chhupa sakta hai jo ek doosre ko cancel karti hain. Ek level neeche jao: har din ke har bill ko compare karo.",
+        "Dono tables ko `UNION ALL` se jodo: ek ka amount `book` column mein, doosre ka `bank` column mein, aur khaali wale mein 0. Phir day aur bill par group karo.",
+        "Us result ko phir se day par group karo. `HAVING` mein 2 baatein poocho: sums barabar hain, aur kam se kam 1 bill ka `book <> bank` hai."
+      ],
+      "approaches": [
+        {
+          "name": "Group twice",
+          "summary": "Har din aur bill ke liye dono sides ka sum nikalo, phir day par group karke woh bills gino jinke sums alag hain."
+        },
+        {
+          "name": "Signed amounts",
+          "summary": "Billing ko plus aur bank ko minus gino: bad bill ka sum 0 nahi hota, aur lucky din ke bad bills ka jod 0 hota hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Totals milte hain. To kya data sahi hai?",
+        "back": "Yeh saabit nahi hota. Row ki key ke level par compare karo (day aur bill): 2 ulti galtiyan total mein cancel ho jaati hain."
+      }
+    }
+  }
+}

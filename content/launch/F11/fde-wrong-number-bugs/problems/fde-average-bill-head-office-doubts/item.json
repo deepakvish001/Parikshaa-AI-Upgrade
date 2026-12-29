@@ -1,0 +1,396 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-average-bill-head-office-doubts",
+  "version": 1,
+  "title": "Fix: Chain's Average Bill Is Far Too High",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "reports",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "average-of-averages",
+      "weighted-mean"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, bakery chain, numbers and tests; the common slip of taking the mean of group means where the groups are not equally large.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "The number is wrong",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `days`, a list of `{\"branch\": ..., \"bills\": ..., \"paise\": ...}`. The given program reads it for you.",
+  "output_format": "For every case one line of JSON: the dict that `average_bill` returned. `None` is printed as `null`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of rows ≤ 60`\n- `0 ≤ bills ≤ 5000`\n- `0 ≤ paise ≤ 1000000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "rows",
+      "type": "int",
+      "min": 0,
+      "max": 60,
+      "note": "how many rows"
+    },
+    {
+      "name": "bills",
+      "type": "int",
+      "min": 0,
+      "max": 5000
+    },
+    {
+      "name": "paise",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000,
+      "note": "0 when bills is 0"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without rows, branches is an empty dict and chain is None.",
+    "no_answer": "A branch, or a chain, without any bill has the average None."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "The program as it was found: it averages the days to get a branch and averages the branches to get the chain."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-chain-is-mended.py"
+      },
+      "expect": "WA",
+      "why": "Divides all the money by all the bills for the chain, but a branch is still the mean of its days."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-branches-are-mended.py"
+      },
+      "expect": "WA",
+      "why": "Each branch is right now, but the kiosk with eleven bills still weighs as much in the chain as the shop with nine hundred."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-weighs-rounded-averages.py"
+      },
+      "expect": "WA",
+      "why": "Weighs each branch by its bills, but starts from averages that are already rounded, so the chain is off by a paisa now and then."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"days\": [{\"branch\": \"Sadar\", \"bills\": 10, \"paise\": 200000}, {\"branch\": \"Mall Road\", \"bills\": 10, \"paise\": 300000}, {\"branch\": \"Sadar\", \"bills\": 10, \"paise\": 220000}, {\"branch\": \"Mall Road\", \"bills\": 10, \"paise\": 320000}]}\n",
+          "expected": "{\"branches\": {\"Mall Road\": 31000, \"Sadar\": 21000}, \"chain\": 26000}\n",
+          "explanation": "Sadar has 420000 paise on 20 bills, so 21000. Mall Road has 620000 on 20, so 31000. The chain has 1040000 paise on 40 bills, so 26000."
+        },
+        {
+          "input": "2\n{\"days\": [{\"branch\": \"Airport\", \"bills\": 1, \"paise\": 100000}, {\"branch\": \"Station Road\", \"bills\": 9, \"paise\": 90000}]}\n{\"days\": [{\"branch\": \"Sadar\", \"bills\": 0, \"paise\": 0}, {\"branch\": \"Kothrud\", \"bills\": 2, \"paise\": 5}, {\"branch\": \"Kothrud\", \"bills\": 1, \"paise\": 9}]}\n",
+          "expected": "{\"branches\": {\"Airport\": 100000, \"Station Road\": 10000}, \"chain\": 19000}\n{\"branches\": {\"Kothrud\": 5, \"Sadar\": null}, \"chain\": 5}\n",
+          "explanation": "Case 1: 190000 paise on 10 bills is 19000, not the middle between the two branches. Case 2: Sadar was closed. Kothrud has 14 paise on 3 bills, 4.67, so 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"days\": []}\n",
+          "note": "no rows"
+        },
+        {
+          "input": "1\n{\"days\": [{\"branch\": \"Sadar\", \"bills\": 0, \"paise\": 0}]}\n",
+          "note": "one closed day"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"days\": [{\"branch\": \"Sadar\", \"bills\": 2, \"paise\": 5}]}\n",
+          "note": "exactly half a paisa goes up"
+        },
+        {
+          "input": "1\n{\"days\": [{\"branch\": \"Sadar\", \"bills\": 5000, \"paise\": 1000000000}, {\"branch\": \"Airport\", \"bills\": 1, \"paise\": 1}]}\n",
+          "note": "the largest row beside the smallest"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"days\": [{\"branch\": \"Sadar\", \"bills\": 1, \"paise\": 50000}, {\"branch\": \"Sadar\", \"bills\": 99, \"paise\": 990000}]}\n",
+          "note": "one branch, two very different days"
+        },
+        {
+          "input": "1\n{\"days\": [{\"branch\": \"Sadar\", \"bills\": 3, \"paise\": 4}, {\"branch\": \"Kothrud\", \"bills\": 3, \"paise\": 4}, {\"branch\": \"Airport\", \"bills\": 1, \"paise\": 3}]}\n",
+          "note": "rounding each branch first would lose a paisa"
+        },
+        {
+          "input": "1\n{\"days\": [{\"branch\": \"Sadar\", \"bills\": 4, \"paise\": 80000}, {\"branch\": \"Sadar\", \"bills\": 0, \"paise\": 0}, {\"branch\": \"Kothrud\", \"bills\": 4, \"paise\": 40000}]}\n",
+          "note": "a closed day does not pull the average down"
+        },
+        {
+          "input": "1\n{\"days\": [{\"branch\": \"Sadar\", \"bills\": 3, \"paise\": 0}, {\"branch\": \"Sadar\", \"bills\": 1, \"paise\": 400}]}\n",
+          "note": "bills on which nothing was paid count as bills"
+        },
+        {
+          "input": "1\n{\"days\": [{\"branch\": \"Sadar\", \"bills\": 0, \"paise\": 0}, {\"branch\": \"Kothrud\", \"bills\": 0, \"paise\": 0}]}\n",
+          "note": "all branches closed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "few"
+        ],
+        [
+          3,
+          40,
+          6,
+          "closed"
+        ],
+        [
+          4,
+          40,
+          6,
+          "paisa"
+        ],
+        [
+          5,
+          60,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          8,
+          "paisa"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          60,
+          "paisa"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "paisa"
+        ],
+        [
+          22,
+          200,
+          12,
+          "few"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Work out the chain's average for one row of 1 bill of Rs 100 and one row of 9 bills of Rs 10 each, first by the rule and then as the program does it.",
+    "In which two places does the program make one average out of others? How much weight does a day with one bill get there?",
+    "For each group keep two sums, the money and the bills, and divide only once."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(b · r) per case, for b branches and r rows",
+      "space": "O(b)",
+      "summary": "For the chain and for each branch on its own, walk through all rows again and collect the money and the bills that belong to it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r) per case",
+      "space": "O(b)",
+      "summary": "One pass adds the money and the bills of each branch, and every average is one division of two sums."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "You have the average of each branch. How do you get the average of the chain?",
+    "back": "Not from the averages alone. Add up the money and the number of bills, and divide once; else a tiny branch weighs as much as a huge one."
+  },
+  "related": [
+    "fde-branch-that-sent-its-report",
+    "ml-share-the-mean-in-groups",
+    "sql-courier-hubs-above-average"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Chain ka Average Bill Bahut Zyada Aata Hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `days`, `{\"branch\": ..., \"bills\": ..., \"paise\": ...}` ki list. Diya gaya program ise khud padhta hai.",
+      "output_format": "Har case ke liye JSON ki ek line: wo dict jo `average_bill` ne return kiya. `None` ki jagah `null` print hota hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of rows ≤ 60`\n- `0 ≤ bills ≤ 5000`\n- `0 ≤ paise ≤ 1000000000`",
+      "statement_rules": {
+        "output_when_empty": "Rows na hon to branches khaali dict hai aur chain None hai.",
+        "no_answer": "Jis branch ya chain mein ek bhi bill nahi, uska average None hai."
+      },
+      "hints": [
+        "Ek row 1 bill ki lo, Rs 100 ka, aur ek row 9 bills ki, har ek Rs 10 ka. Chain ka average pehle niyam se nikalo, phir jaise program nikalta hai.",
+        "Program kin do jagahon par kai averages se ek average banata hai? Ek bill wale din ko wahan kitna wazan milta hai?",
+        "Har group ke liye do jod rakho, paisa aur bills, aur divide sirf ek baar karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Chain ke liye aur har branch ke liye alag alag, saari rows phir se dekho aur uska paisa aur bills jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek baar mein har branch ka paisa aur bills jod lo, aur har average do jodon ka ek hi division hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sadar ke 20 bills par 420000 paise hain, yaani 21000. Mall Road ke 20 bills par 620000, yaani 31000. Chain ke 40 bills par 1040000 paise hain, yaani 26000."
+            },
+            {
+              "explanation": "Case 1: 10 bills par 190000 paise, yaani 19000, dono branches ke beech ka number nahi. Case 2: Sadar band tha. Kothrud ke 3 bills par 14 paise hain, 4.67, isliye 5."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Tumhare paas har branch ka average hai. Chain ka average kaise nikaloge?",
+        "back": "Sirf averages se nahi. Paisa aur bills ki ginti jodo aur ek baar divide karo; warna chhoti si branch bhi badi branch jitna wazan le leti hai."
+      }
+    }
+  }
+}

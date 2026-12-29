@@ -1,0 +1,397 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-branch-that-sent-its-report",
+  "version": 1,
+  "title": "Fix: Branch Shown as Waiting After It Reported",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1050,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "reports"
+    ],
+    "patterns": [
+      "falsy-zero",
+      "missing-versus-zero"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, bakery chain, numbers and tests; the common slip of testing a number for truth when only its absence was meant.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "The number is wrong",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one night as JSON: `branches`, a list of different names, and `reports`, a list of `{\"branch\": ..., \"sold\": ...}` where `sold` may be `null`. The given program reads it for you.",
+  "output_format": "For every case one line of JSON: the dict that `morning_sheet` returned. `None` is printed as `null`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of branches ≤ 40`\n- `0 ≤ number of reports ≤ 120`\n- `0 ≤ sold ≤ 10000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "branches",
+      "type": "int",
+      "min": 1,
+      "max": 40,
+      "note": "how many names"
+    },
+    {
+      "name": "reports",
+      "type": "int",
+      "min": 0,
+      "max": 120,
+      "note": "how many reports"
+    },
+    {
+      "name": "sold",
+      "type": "int",
+      "min": 0,
+      "max": 10000000,
+      "note": "paise, or null"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no number at all, sent is empty, total is 0, and average and lowest are None.",
+    "ties": "If several branches have the smallest number, lowest is the one that comes first in branches."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "The program as it was found: it asks whether the number is true, so a sale of 0 counts as no report."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mends-one-place-only.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the 0 while reading, but still asks for a true number when it makes the two lists."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-form-wipes-the-number.py"
+      },
+      "expect": "WA",
+      "why": "Takes every report as it is, so an empty form sent after a number puts the branch back among those who have not sent."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-form-is-zero.py"
+      },
+      "expect": "WA",
+      "why": "Cures the complaint by reading an empty form as a sale of 0, so a branch that said nothing looks as if it had reported."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"branches\": [\"Hazratganj\", \"Civil Lines\", \"Sadar\"], \"reports\": [{\"branch\": \"Sadar\", \"sold\": 41000}, {\"branch\": \"Hazratganj\", \"sold\": 90000}, {\"branch\": \"Civil Lines\", \"sold\": 50000}, {\"branch\": \"Sadar\", \"sold\": 40000}]}\n",
+          "expected": "{\"average\": 60000, \"lowest\": \"Sadar\", \"sent\": [\"Hazratganj\", \"Civil Lines\", \"Sadar\"], \"total\": 180000, \"waiting\": []}\n",
+          "explanation": "A quiet night. Sadar corrected 41000 to 40000, so the total is 90000 + 50000 + 40000 = 180000, and a third of it is 60000."
+        },
+        {
+          "input": "2\n{\"branches\": [\"Hazratganj\", \"Civil Lines\", \"Sadar\"], \"reports\": [{\"branch\": \"Hazratganj\", \"sold\": 90000}, {\"branch\": \"Civil Lines\", \"sold\": 0}, {\"branch\": \"Sadar\", \"sold\": null}]}\n{\"branches\": [\"Alambagh\", \"Kothrud\"], \"reports\": [{\"branch\": \"Alambagh\", \"sold\": 7000}, {\"branch\": \"Kothrud\", \"sold\": 300}, {\"branch\": \"Alambagh\", \"sold\": 0}, {\"branch\": \"Kothrud\", \"sold\": null}]}\n",
+          "expected": "{\"average\": 45000, \"lowest\": \"Civil Lines\", \"sent\": [\"Hazratganj\", \"Civil Lines\"], \"total\": 90000, \"waiting\": [\"Sadar\"]}\n{\"average\": 150, \"lowest\": \"Alambagh\", \"sent\": [\"Alambagh\", \"Kothrud\"], \"total\": 300, \"waiting\": []}\n",
+          "explanation": "Case 1 is the night of the complaint: Civil Lines sold nothing and said so, Sadar sent an empty form. Case 2: Alambagh corrected 7000 to 0, and the empty form of Kothrud leaves its 300 as it was."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"branches\": [\"Sadar\"], \"reports\": []}\n",
+          "note": "one branch, no report"
+        },
+        {
+          "input": "1\n{\"branches\": [\"Sadar\"], \"reports\": [{\"branch\": \"Sadar\", \"sold\": null}]}\n",
+          "note": "one branch, one empty form"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"branches\": [\"Sadar\"], \"reports\": [{\"branch\": \"Sadar\", \"sold\": 0}]}\n",
+          "note": "the smallest number there is"
+        },
+        {
+          "input": "1\n{\"branches\": [\"Sadar\", \"Kothrud\"], \"reports\": [{\"branch\": \"Sadar\", \"sold\": 1}, {\"branch\": \"Kothrud\", \"sold\": 10000000}]}\n",
+          "note": "one paisa, and the largest number"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"branches\": [\"Sadar\", \"Kothrud\", \"Alambagh\"], \"reports\": [{\"branch\": \"Alambagh\", \"sold\": 0}, {\"branch\": \"Kothrud\", \"sold\": 0}, {\"branch\": \"Sadar\", \"sold\": 0}]}\n",
+          "note": "a holiday: every branch sold nothing"
+        },
+        {
+          "input": "1\n{\"branches\": [\"Sadar\", \"Kothrud\"], \"reports\": [{\"branch\": \"Sadar\", \"sold\": 500}, {\"branch\": \"Sadar\", \"sold\": 0}, {\"branch\": \"Kothrud\", \"sold\": 0}, {\"branch\": \"Kothrud\", \"sold\": 800}]}\n",
+          "note": "corrected to 0 and back to a number"
+        },
+        {
+          "input": "1\n{\"branches\": [\"Sadar\", \"Kothrud\"], \"reports\": [{\"branch\": \"Sadar\", \"sold\": 0}, {\"branch\": \"Sadar\", \"sold\": null}]}\n",
+          "note": "an empty form after a 0"
+        },
+        {
+          "input": "1\n{\"branches\": [\"Sadar\", \"Kothrud\", \"Mall Road\"], \"reports\": [{\"branch\": \"Mall Road\", \"sold\": 200}, {\"branch\": \"Kothrud\", \"sold\": 200}, {\"branch\": \"Sadar\", \"sold\": 900}]}\n",
+          "note": "equal smallest numbers: the earlier branch of the list, not of the reports"
+        },
+        {
+          "input": "1\n{\"branches\": [\"Sadar\", \"Kothrud\", \"Caf\\u00e9 Nilgiri\"], \"reports\": [{\"branch\": \"Sadar\", \"sold\": 4}, {\"branch\": \"Kothrud\", \"sold\": 1}]}\n",
+          "note": "an average that ends in a half"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "power"
+        ],
+        [
+          3,
+          40,
+          5,
+          "empty"
+        ],
+        [
+          4,
+          40,
+          6,
+          "close"
+        ],
+        [
+          5,
+          60,
+          6,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          3,
+          "power"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          40,
+          "big"
+        ],
+        [
+          12,
+          200,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "power"
+        ],
+        [
+          22,
+          200,
+          12,
+          "empty"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take sample 2 and follow the Civil Lines report by hand through the program. At which line does it disappear?",
+    "Three different things can be known about a branch: a number, an empty form, or nothing at all. Which of them does each `if` keep?",
+    "In Python, a condition that only names a value asks \"is it something other than empty or zero?\" Say what you really mean to ask, in every place where it is asked."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(b · r) per case",
+      "space": "O(b)",
+      "summary": "For each branch walk through the reports from the last to the first and stop at the first one that holds a number."
+    },
+    {
+      "name": "optimal",
+      "time": "O(b + r) per case",
+      "space": "O(b)",
+      "summary": "One pass keeps the last number of each branch, and every question about a report asks whether the number is there, not how big it is."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A report holds a number that may be missing. How do you keep the zeros and drop only the missing ones?",
+    "back": "Ask for absence by name (`is not None`, `in`), in every place. A bare `if value` throws away 0 together with the missing ones."
+  },
+  "related": [
+    "fde-best-seller-nobody-believes",
+    "fde-average-bill-head-office-doubts",
+    "sql-hostel-average-with-missing"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Report Bheji, Phir bhi Branch Waiting mein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek raat JSON mein hai: `branches`, alag alag naamon ki list, aur `reports`, `{\"branch\": ..., \"sold\": ...}` ki list, jahan `sold` `null` bhi ho sakta hai. Diya gaya program ise khud padhta hai.",
+      "output_format": "Har case ke liye JSON ki ek line: wo dict jo `morning_sheet` ne return kiya. `None` ki jagah `null` print hota hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of branches ≤ 40`\n- `0 ≤ number of reports ≤ 120`\n- `0 ≤ sold ≤ 10000000`",
+      "statement_rules": {
+        "output_when_empty": "Ek bhi number na ho to sent khaali hai, total 0 hai, aur average aur lowest None hain.",
+        "ties": "Kai branches ka number sabse chhota ho to lowest wo hai jo branches mein pehle aati hai."
+      },
+      "hints": [
+        "Sample 2 lo aur Civil Lines ki report ko haath se program mein chalao. Kis line par wo gayab hoti hai?",
+        "Branch ke baare mein teen alag baatein ho sakti hain: ek number, khaali form, ya kuch bhi nahi. Har `if` inme se kise rakhta hai?",
+        "Python mein jo condition sirf value ka naam leti hai, wo poochti hai \"kya ye khaali ya zero se alag hai?\" Jo sach mein poochna hai wahi likho, har us jagah jahan ye poocha gaya hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har branch ke liye reports ko aakhri se pehli tak dekho aur pehli number wali report par ruk jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek hi baar mein har branch ka aakhri number rakh lo, aur report ke baare mein har sawaal ye pooche ki number hai ya nahi, ye nahi ki kitna bada hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek aam raat. Sadar ne 41000 ko 40000 kar diya, isliye total 90000 + 50000 + 40000 = 180000 hai, aur uska teesra hissa 60000 hai."
+            },
+            {
+              "explanation": "Case 1 shikayat wali raat hai: Civil Lines mein kuch nahi bika aur usne bataya, Sadar ne khaali form bheja. Case 2: Alambagh ne 7000 ko 0 kiya, aur Kothrud ka khaali form uske 300 ko waisa hi chhodta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Report mein ek number hai jo missing ho sakta hai. Zero ko rakhkar sirf missing ko kaise hatate ho?",
+        "back": "Har jagah saaf poocho ki value hai ya nahi (`is not None`, `in`). Sirf `if value` likhne se 0 bhi missing ke saath chala jaata hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,390 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-who-left-the-warehouse",
+  "version": 1,
+  "title": "Find Who Left from One Site's Full List",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "sync",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "snapshot-diff",
+      "scoped-delete"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, agency, numbers and tests; the common practice of finding deletes by comparing a full list with the table.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Changed, new and gone",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `table` and `listing`.",
+  "output_format": "For every case one line of JSON: the dict you returned. The program sorts the three lists for you.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ rows in table, codes in the list ≤ 400`\n- `0 ≤ made_at, saved_at ≤ 10^6`\n- `a site has no code twice in table; a code can stand in the list more than once`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "made_at",
+      "type": "int",
+      "min": 0,
+      "max": 1000000,
+      "note": "minutes"
+    },
+    {
+      "name": "saved_at",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty list of codes is a list too: every row that can be judged is `gone`. Whether to believe it is another check's job.",
+    "multiple_answers": "The order inside the three lists does not matter."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-clears-the-other-sites.py"
+      },
+      "expect": "WA",
+      "why": "Compares one site's list with the whole table, so the workers of every other site count as gone."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-removes-our-own-people.py"
+      },
+      "expect": "WA",
+      "why": "Marks workers whom our office typed in as gone, although the client's system never knew them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-believes-the-older-list.py"
+      },
+      "expect": "WA",
+      "why": "Lets a list overrule rows that were saved after it was written, so a worker who joined meanwhile is removed at once."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-late-rows-look-new.py"
+      },
+      "expect": "WA",
+      "why": "Throws the later rows out before comparing, so a worker who is in both places is reported as new and gets a second row."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"table\": [{\"site\": \"Bhiwandi\", \"code\": \"B-1\", \"by_hand\": false, \"saved_at\": 50, \"gone\": false}, {\"site\": \"Bhiwandi\", \"code\": \"B-2\", \"by_hand\": false, \"saved_at\": 50, \"gone\": false}, {\"site\": \"Bhiwandi\", \"code\": \"B-3\", \"by_hand\": false, \"saved_at\": 40, \"gone\": true}], \"listing\": {\"site\": \"Bhiwandi\", \"made_at\": 120, \"codes\": [\"B-1\", \"B-3\", \"B-4\"]}}\n",
+          "expected": "{\"back\": [\"B-3\"], \"gone\": [\"B-2\"], \"new\": [\"B-4\"]}\n",
+          "explanation": "`B-1` is in both places. `B-2` is missing from the list, `B-3` had left and is in it again, and `B-4` has no row yet."
+        },
+        {
+          "input": "1\n{\"table\": [{\"site\": \"Hosur\", \"code\": \"B-1\", \"by_hand\": false, \"saved_at\": 50, \"gone\": false}, {\"site\": \"Bhiwandi\", \"code\": \"H-1\", \"by_hand\": true, \"saved_at\": 50, \"gone\": false}, {\"site\": \"Bhiwandi\", \"code\": \"B-8\", \"by_hand\": false, \"saved_at\": 130, \"gone\": false}, {\"site\": \"Bhiwandi\", \"code\": \"B-9\", \"by_hand\": false, \"saved_at\": 125, \"gone\": true}], \"listing\": {\"site\": \"Bhiwandi\", \"made_at\": 120, \"codes\": [\"B-1\", \"B-9\", \"B-1\"]}}\n",
+          "expected": "{\"back\": [], \"gone\": [], \"new\": [\"B-1\"]}\n",
+          "explanation": "`B-1` of Hosur is another person, so `B-1` is new in Bhiwandi. `H-1` was typed in by hand. `B-8` joined and `B-9` left after the list was written: both rows know better."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"table\": [], \"listing\": {\"site\": \"Bhiwandi\", \"made_at\": 0, \"codes\": []}}\n",
+          "note": "nothing on either side"
+        },
+        {
+          "input": "1\n{\"table\": [], \"listing\": {\"site\": \"Bhiwandi\", \"made_at\": 10, \"codes\": [\"B-2\", \"B-1\", \"B-2\"]}}\n",
+          "note": "the first list of a site"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"table\": [{\"site\": \"Hosur\", \"code\": \"B-1\", \"by_hand\": false, \"saved_at\": 120, \"gone\": false}, {\"site\": \"Hosur\", \"code\": \"B-2\", \"by_hand\": false, \"saved_at\": 120, \"gone\": true}], \"listing\": {\"site\": \"Hosur\", \"made_at\": 120, \"codes\": [\"B-2\"]}}\n",
+          "note": "saved in the minute of the list: judged as usual"
+        },
+        {
+          "input": "1\n{\"table\": [{\"site\": \"Hosur\", \"code\": \"B-1\", \"by_hand\": false, \"saved_at\": 121, \"gone\": false}, {\"site\": \"Hosur\", \"code\": \"B-2\", \"by_hand\": false, \"saved_at\": 121, \"gone\": true}], \"listing\": {\"site\": \"Hosur\", \"made_at\": 120, \"codes\": [\"B-2\"]}}\n",
+          "note": "saved one minute later: left alone"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"table\": [{\"site\": \"Hosur\", \"code\": \"B-1\", \"by_hand\": false, \"saved_at\": 1, \"gone\": false}, {\"site\": \"Hosur\", \"code\": \"B-2\", \"by_hand\": false, \"saved_at\": 1, \"gone\": true}, {\"site\": \"Hosur\", \"code\": \"H-1\", \"by_hand\": true, \"saved_at\": 1, \"gone\": false}, {\"site\": \"Sanand\", \"code\": \"B-1\", \"by_hand\": false, \"saved_at\": 1, \"gone\": false}], \"listing\": {\"site\": \"Hosur\", \"made_at\": 9, \"codes\": []}}\n",
+          "note": "an empty list: everyone who can be judged is gone"
+        },
+        {
+          "input": "1\n{\"table\": [{\"site\": \"Hosur\", \"code\": \"B-1\", \"by_hand\": false, \"saved_at\": 1, \"gone\": true}], \"listing\": {\"site\": \"Hosur\", \"made_at\": 9, \"codes\": [\"B-7\"]}}\n",
+          "note": "marked as gone already: not reported again"
+        },
+        {
+          "input": "1\n{\"table\": [{\"site\": \"Sanand\", \"code\": \"B-1\", \"by_hand\": false, \"saved_at\": 1, \"gone\": true}, {\"site\": \"Hosur\", \"code\": \"B-1\", \"by_hand\": false, \"saved_at\": 1, \"gone\": false}], \"listing\": {\"site\": \"Hosur\", \"made_at\": 9, \"codes\": [\"B-1\"]}}\n",
+          "note": "gone at another site, working at this one"
+        },
+        {
+          "input": "1\n{\"table\": [{\"site\": \"Hosur\", \"code\": \"B-1\", \"by_hand\": false, \"saved_at\": 20, \"gone\": false}], \"listing\": {\"site\": \"Hosur\", \"made_at\": 9, \"codes\": [\"B-1\"]}}\n",
+          "note": "a row saved later is in the list: it is not new"
+        },
+        {
+          "input": "1\n{\"table\": [{\"site\": \"Hosur\", \"code\": \"B-1\", \"by_hand\": false, \"saved_at\": 2, \"gone\": true}], \"listing\": {\"site\": \"Hosur\", \"made_at\": 9, \"codes\": [\"B-1\", \"B-1\"]}}\n",
+          "note": "a worker back in the list twice is reported once"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          5,
+          "late"
+        ],
+        [
+          4,
+          40,
+          5,
+          "hand"
+        ],
+        [
+          5,
+          40,
+          5,
+          "sites"
+        ],
+        [
+          6,
+          60,
+          5,
+          "empty"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          10,
+          180,
+          "mix"
+        ],
+        [
+          12,
+          10,
+          180,
+          "late"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          80,
+          25,
+          "hand"
+        ],
+        [
+          22,
+          80,
+          25,
+          "late"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which rows of our table can this list say anything about? Write down the conditions.",
+    "First pick the rows of this site into a dict from code to row. Workers of other sites are then out of the way.",
+    "A code is `new` only when it has no row at all here. A code whose row was saved after `made_at` is not new: it is in no list."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r · c) per case",
+      "space": "O(r + c)",
+      "summary": "Ask the three questions for every possible code, each time walking through the whole table and the whole list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r + c) per case",
+      "space": "O(r + c)",
+      "summary": "Take only this site's rows into a dict and the list into a set, then settle each row and each code by one lookup."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A full list says who is there. Before you call a missing row \"gone\", what do you ask?",
+    "back": "Could this list know the row at all? It must be of the same site, come from the same system, and not have been saved after the list was written."
+  },
+  "related": [
+    "fde-cook-who-came-back",
+    "fde-guards-missing-from-tonights-list",
+    "py-two-ward-rounds-compared",
+    "web-old-register-new-register"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek Site ki Poori List se Chhodne walon ko Dhoondhna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `table` aur `listing`.",
+      "output_format": "Har case ke liye JSON ki ek line: wo dict jo tumne return kiya. Teeno lists ko program khud sort karta hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ rows in table, codes in the list ≤ 400`\n- `0 ≤ made_at, saved_at ≤ 10^6`\n- `a site has no code twice in table; a code can stand in the list more than once`",
+      "statement_rules": {
+        "output_when_empty": "Codes ki khaali list bhi list hai: jis row ko dekha ja sakta hai wo `gone` hai. Us par bharosa karna hai ya nahi, ye doosre check ka kaam hai.",
+        "multiple_answers": "Teeno lists ke andar ka kram matter nahi karta."
+      },
+      "hints": [
+        "Hamare table ki kin rows ke baare mein ye list kuch keh sakti hai? Conditions likh lo.",
+        "Pehle is site ki rows ko code se row wale dict mein nikaalo. Baaki sites ke workers tab raaste se hat jaate hain.",
+        "Code tabhi `new` hai jab uski yahan koi row hi na ho. Jis code ki row `made_at` ke baad save hui, wo naya nahi hai: wo kisi list mein nahi aata."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har mumkin code ke liye teeno sawaal poocho, aur har baar poora table aur poori list dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sirf is site ki rows ko dict mein aur list ko set mein lo, phir har row aur har code ek lookup se tay karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`B-1` dono jagah hai. `B-2` list mein nahi hai, `B-3` ja chuka tha aur phir list mein hai, aur `B-4` ki abhi koi row nahi."
+            },
+            {
+              "explanation": "Hosur ka `B-1` koi aur hai, isliye Bhiwandi mein `B-1` naya hai. `H-1` haath se type hua tha. List likhne ke baad `B-8` juda aur `B-9` gaya: dono rows ko zyada pata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Poori list batati hai kaun maujood hai. Gayab row ko \"gone\" kehne se pehle kya poochoge?",
+        "back": "Kya ye list us row ko jaan bhi sakti thi? Row usi site ki ho, usi system se aayi ho, aur list likhne ke baad save na hui ho."
+      }
+    }
+  }
+}

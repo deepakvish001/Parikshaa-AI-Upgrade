@@ -1,0 +1,389 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-best-seller-nobody-believes",
+  "version": 1,
+  "title": "Fix: Top Seller Missing from the Best Seller List",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1120,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "reports"
+    ],
+    "patterns": [
+      "text-versus-number-order",
+      "stable-sort"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, bakery chain, numbers and tests; the common slip of ordering numbers after they were turned into text.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "The number is wrong",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one day as JSON: `top`, and `rows`, a list of `{\"item\": ..., \"qty\": ...}`. The given program reads it for you.",
+  "output_format": "For every case one line of JSON: the list that `best_sellers` returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ top ≤ 10`\n- `0 ≤ number of rows ≤ 60`\n- `-99999 ≤ total of an item ≤ 99999`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "top",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "rows",
+      "type": "int",
+      "min": 0,
+      "max": 60,
+      "note": "how many rows"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A day without rows gives an empty list.",
+    "ties": "Items with the same total stand in the order of their names, A to Z."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "The program as it was found: it turns each total into text for the message and then sorts by that text."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-longer-text-first.py"
+      },
+      "expect": "WA",
+      "why": "Repairs the text order by putting longer texts first, which fails for totals below zero: \"-6\" is longer than \"5\"."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-items-backwards.py"
+      },
+      "expect": "WA",
+      "why": "Sorts by the pair of number and name turned round, so items with the same total come from Z to A."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hides-the-returned.py"
+      },
+      "expect": "WA",
+      "why": "Drops the items whose total is not above zero, although the message has room for them."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"top\": 3, \"rows\": [{\"item\": \"pav\", \"qty\": \"85\"}, {\"item\": \"khari\", \"qty\": \"40\"}, {\"item\": \"pav\", \"qty\": \" 10\"}, {\"item\": \"bun\", \"qty\": \"62\"}, {\"item\": \"rusk\", \"qty\": \"17\"}]}\n",
+          "expected": "[[\"pav\", \"95\"], [\"bun\", \"62\"], [\"khari\", \"40\"]]\n",
+          "explanation": "A small day. Two tills sold pav, 85 and 10, together 95. With `top` 3 the rusk with 17 is left out."
+        },
+        {
+          "input": "2\n{\"top\": 3, \"rows\": [{\"item\": \"plum cake\", \"qty\": \"98\"}, {\"item\": \"pav\", \"qty\": \"1,240\"}, {\"item\": \"bun\", \"qty\": \"640\"}, {\"item\": \"khari\", \"qty\": \"75\"}]}\n{\"top\": 5, \"rows\": [{\"item\": \"rusk\", \"qty\": \"9\"}, {\"item\": \"bun\", \"qty\": \"9\"}, {\"item\": \"khari\", \"qty\": \"4\"}, {\"item\": \"khari\", \"qty\": \"-6\"}, {\"item\": \"pav\", \"qty\": \"10\"}]}\n",
+          "expected": "[[\"pav\", \"1,240\"], [\"bun\", \"640\"], [\"plum cake\", \"98\"]]\n[[\"pav\", \"10\"], [\"bun\", \"9\"], [\"rusk\", \"9\"], [\"khari\", \"-2\"]]\n",
+          "explanation": "Case 1 is the day of the complaint, in its right order. Case 2: bun and rusk are equal, so their names decide, and khari ends at 4 − 6 = −2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"top\": 3, \"rows\": []}\n",
+          "note": "a day without rows"
+        },
+        {
+          "input": "1\n{\"top\": 1, \"rows\": [{\"item\": \"pav\", \"qty\": \"1\"}]}\n",
+          "note": "one item"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"top\": 1, \"rows\": [{\"item\": \"bun\", \"qty\": \"9\"}, {\"item\": \"pav\", \"qty\": \"10\"}]}\n",
+          "note": "nine against ten"
+        },
+        {
+          "input": "1\n{\"top\": 2, \"rows\": [{\"item\": \"bun\", \"qty\": \"999\"}, {\"item\": \"pav\", \"qty\": \"1,000\"}]}\n",
+          "note": "999 against 1,000"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"top\": 3, \"rows\": [{\"item\": \"bun\", \"qty\": \"-12\"}, {\"item\": \"pav\", \"qty\": \"-6\"}, {\"item\": \"rusk\", \"qty\": \"-100\"}]}\n",
+          "note": "everything came back: all totals below zero"
+        },
+        {
+          "input": "1\n{\"top\": 4, \"rows\": [{\"item\": \"bun\", \"qty\": \"5\"}, {\"item\": \"bun\", \"qty\": \"-5\"}, {\"item\": \"pav\", \"qty\": \"-1\"}, {\"item\": \"rusk\", \"qty\": \"3\"}]}\n",
+          "note": "a total of zero stands above one below zero"
+        },
+        {
+          "input": "1\n{\"top\": 4, \"rows\": [{\"item\": \"rusk\", \"qty\": \"7\"}, {\"item\": \"bun\", \"qty\": \"7\"}, {\"item\": \"Pav\", \"qty\": \"7\"}, {\"item\": \"pav\", \"qty\": \"7\"}]}\n",
+          "note": "all equal: names decide, and capital letters come first"
+        },
+        {
+          "input": "1\n{\"top\": 2, \"rows\": [{\"item\": \"bun\", \"qty\": \"60\"}, {\"item\": \"pav\", \"qty\": \"55\"}, {\"item\": \"pav\", \"qty\": \"55\"}]}\n",
+          "note": "the order changes only after the tills are added"
+        },
+        {
+          "input": "1\n{\"top\": 10, \"rows\": [{\"item\": \"bun\", \"qty\": \"8\"}, {\"item\": \"pav\", \"qty\": \"99,999\"}, {\"item\": \"rusk\", \"qty\": \" 10,000 \"}, {\"item\": \"khari\", \"qty\": \"9999\"}]}\n",
+          "note": "the largest total"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          8,
+          "ties"
+        ],
+        [
+          4,
+          40,
+          8,
+          "back"
+        ],
+        [
+          5,
+          60,
+          12,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          12,
+          "ties"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          60,
+          "back"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          25,
+          "back"
+        ],
+        [
+          22,
+          200,
+          25,
+          "ties"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The numbers in the message are right and only their order is not. Which line decides the order, and what does it look at?",
+    "Print the values that the sort compares, with `repr`. Are they the same kind of thing that you compare in your head?",
+    "Python compares strings letter by letter, so \"98\" stands above \"1,240\". Let the totals stay numbers until the order is fixed."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k · m) per case, for m items and k = top",
+      "space": "O(m)",
+      "summary": "Take the best remaining item again and again, comparing whole numbers and then names, until the list is long enough."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r + m log m) per case",
+      "space": "O(m)",
+      "summary": "Add up whole numbers, sort by the number and then by the name, and make the text for the message only at the very end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A list of numbers comes out as 98, 640, 1,240 in a \"biggest first\" order. What do you look at first?",
+    "back": "At the type of the sort's key. Text is compared letter by letter, so keep numbers as numbers and format them only when they are shown."
+  },
+  "related": [
+    "fde-branch-that-sent-its-report",
+    "fde-average-bill-head-office-doubts",
+    "py-mailbag-tag-sorter"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Sabse Zyada Bikne Wala Item List mein Nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek din JSON mein hai: `top`, aur `rows`, `{\"item\": ..., \"qty\": ...}` ki list. Diya gaya program ise khud padhta hai.",
+      "output_format": "Har case ke liye JSON ki ek line: wo list jo `best_sellers` ne return ki.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ top ≤ 10`\n- `0 ≤ number of rows ≤ 60`\n- `-99999 ≤ total of an item ≤ 99999`",
+      "statement_rules": {
+        "output_when_empty": "Bina rows wale din khaali list milti hai.",
+        "ties": "Barabar total wale items apne naam ke kram mein hote hain, A se Z."
+      },
+      "hints": [
+        "Message ke numbers sahi hain, sirf unka kram galat hai. Kram kaunsi line tay karti hai, aur wo kya dekhti hai?",
+        "Sort jin values ko compare karta hai unhe `repr` ke saath print karo. Kya wo wahi cheez hain jo tum mann mein compare karte ho?",
+        "Python strings ko akshar dar akshar compare karta hai, isliye \"98\" \"1,240\" se upar aata hai. Kram tay hone tak totals ko number hi rehne do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Baar baar bache hue items mein se sabse achha uthao, pehle poore numbers aur phir naam compare karke, jab tak list poori na ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Poore numbers jodo, number se aur phir naam se sort karo, aur message ka text sabse ant mein banao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Kam bikri ka din. Do tills ne pav beche, 85 aur 10, milakar 95. `top` 3 hai, isliye 17 wala rusk bahar rehta hai."
+            },
+            {
+              "explanation": "Case 1 shikayat wala din hai, sahi kram mein. Case 2: bun aur rusk barabar hain, isliye naam se kram bana, aur khari 4 − 6 = −2 par khatam hota hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Numbers ki list \"sabse bada pehle\" ke kram mein 98, 640, 1,240 nikalti hai. Tum sabse pehle kya dekhte ho?",
+        "back": "Sort ki key ka type. Text akshar dar akshar compare hota hai, isliye number ko number hi rakho aur format sirf dikhate waqt karo."
+      }
+    }
+  }
+}

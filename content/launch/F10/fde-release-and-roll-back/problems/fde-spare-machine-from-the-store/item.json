@@ -1,0 +1,385 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-spare-machine-from-the-store",
+  "version": 1,
+  "title": "Highest Data Format That Every Machine Understands",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1530,
+  "tags": {
+    "topics": [
+      "releases",
+      "apis"
+    ],
+    "patterns": [
+      "compatibility",
+      "set-intersection",
+      "fallback"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, records, numbers and tests; the common practice of agreeing on a message format while old and new versions run side by side.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f10",
+      "module": "Release and roll back",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `server`, `machines` and `away_days`.",
+  "output_format": "For every case one line of JSON: the dict that you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- The server writes `1` to `12` different formats, in any order.\n- `0 ≤ machines ≤ 40`, all names different\n- Every list of a machine holds `0` to `12` different formats, in any order.\n- `1 ≤ format ≤ 99`\n- `0 ≤ seen ≤ 1000`\n- `0 ≤ away_days ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "machines",
+      "type": "int",
+      "min": 0,
+      "max": 40
+    },
+    {
+      "name": "format",
+      "type": "int",
+      "min": 1,
+      "max": 99
+    },
+    {
+      "name": "away_days",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no machine counts, nothing holds the server back, so write is its highest format.",
+    "no_answer": "write is None (printed as null) when no format is understood by every counted machine."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-fallback.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the software that runs today, so a machine that falls back after a power cut cannot read the table."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-newer-reads-all-older.py"
+      },
+      "expect": "WA",
+      "why": "Compares only the highest number that a machine reads, as if every machine could read all older formats too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-store-room-holds-all.py"
+      },
+      "expect": "WA",
+      "why": "Lets a machine that has been in the store for months hold the whole station back."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"server\": [3, 4, 5, 6], \"machines\": [{\"name\": \"TM-07\", \"seen\": 0, \"reads\": [3, 4, 5, 6], \"fallback\": [3, 4, 5, 6]}, {\"name\": \"TM-02\", \"seen\": 1, \"reads\": [3, 4, 5], \"fallback\": null}, {\"name\": \"TM-05\", \"seen\": 0, \"reads\": [3, 4, 5], \"fallback\": [3, 4, 5]}], \"away_days\": 7}\n",
+          "expected": "{\"before_return\": [], \"held_back\": [[6, [\"TM-02\", \"TM-05\"]]], \"write\": 5}\n",
+          "explanation": "Format 6 is too new for two machines. All three understand 5, `TM-02` without any previous software."
+        },
+        {
+          "input": "2\n{\"server\": [4, 5, 6], \"machines\": [{\"name\": \"TM-01\", \"seen\": 0, \"reads\": [4, 5, 6], \"fallback\": [4, 5]}, {\"name\": \"TM-09\", \"seen\": 40, \"reads\": [3, 4], \"fallback\": null}], \"away_days\": 7}\n{\"server\": [4, 5, 6], \"machines\": [{\"name\": \"TM-01\", \"seen\": 0, \"reads\": [6, 5], \"fallback\": [4]}, {\"name\": \"TM-09\", \"seen\": 40, \"reads\": [3, 4], \"fallback\": null}], \"away_days\": 7}\n",
+          "expected": "{\"before_return\": [\"TM-09\"], \"held_back\": [[6, [\"TM-01\"]]], \"write\": 5}\n{\"before_return\": [], \"held_back\": [[6, [\"TM-01\"]], [5, [\"TM-01\"]], [4, [\"TM-01\"]]], \"write\": null}\n",
+          "explanation": "Case 1: `TM-01` may fall back to software that knows only 4 and 5. `TM-09` is in the store and needs an update before it returns. Case 2: today's software and the fallback of `TM-01` share no format, so nothing is safe."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"server\": [2, 9, 4], \"machines\": [], \"away_days\": 0}\n",
+          "note": "no machines"
+        },
+        {
+          "input": "1\n{\"server\": [1], \"machines\": [{\"name\": \"TM-01\", \"seen\": 0, \"reads\": [], \"fallback\": null}], \"away_days\": 0}\n",
+          "note": "one format, one machine that reads nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"server\": [1, 2], \"machines\": [{\"name\": \"TM-01\", \"seen\": 7, \"reads\": [1], \"fallback\": null}, {\"name\": \"TM-02\", \"seen\": 0, \"reads\": [1, 2], \"fallback\": null}], \"away_days\": 7}\n",
+          "note": "seen exactly away_days ago counts"
+        },
+        {
+          "input": "1\n{\"server\": [1, 2], \"machines\": [{\"name\": \"TM-01\", \"seen\": 8, \"reads\": [1], \"fallback\": null}, {\"name\": \"TM-02\", \"seen\": 0, \"reads\": [1, 2], \"fallback\": null}], \"away_days\": 7}\n",
+          "note": "one day longer does not"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"server\": [3, 4, 5], \"machines\": [{\"name\": \"TM-01\", \"seen\": 0, \"reads\": [3, 5, 6], \"fallback\": [3, 4]}, {\"name\": \"TM-02\", \"seen\": 0, \"reads\": [3, 4, 5], \"fallback\": [3, 4, 5]}], \"away_days\": 3}\n",
+          "note": "a machine reads newer formats, but the middle one was dropped"
+        },
+        {
+          "input": "1\n{\"server\": [1, 2], \"machines\": [{\"name\": \"TM-01\", \"seen\": 0, \"reads\": [1, 2], \"fallback\": []}, {\"name\": \"TM-02\", \"seen\": 0, \"reads\": [1, 2], \"fallback\": null}], \"away_days\": 3}\n",
+          "note": "the previous software reads nothing: that is not the same as having none"
+        },
+        {
+          "input": "1\n{\"server\": [1, 2], \"machines\": [{\"name\": \"TM-04\", \"seen\": 90, \"reads\": [1], \"fallback\": null}, {\"name\": \"TM-03\", \"seen\": 91, \"reads\": [1, 2], \"fallback\": [1]}, {\"name\": \"TM-02\", \"seen\": 92, \"reads\": [2], \"fallback\": [2]}], \"away_days\": 30}\n",
+          "note": "all machines are away"
+        },
+        {
+          "input": "1\n{\"server\": [1, 2, 3], \"machines\": [{\"name\": \"TM-01\", \"seen\": 0, \"reads\": [1, 2], \"fallback\": null}, {\"name\": \"TM-02\", \"seen\": 0, \"reads\": [2, 3], \"fallback\": null}, {\"name\": \"TM-03\", \"seen\": 0, \"reads\": [1, 3], \"fallback\": null}, {\"name\": \"TM-04\", \"seen\": 99, \"reads\": [], \"fallback\": null}], \"away_days\": 30}\n",
+          "note": "each machine understands something, all together nothing; one is away"
+        },
+        {
+          "input": "1\n{\"server\": [10, 20], \"machines\": [{\"name\": \"TM-01\", \"seen\": 0, \"reads\": [30, 15, 10], \"fallback\": [30, 10]}], \"away_days\": 0}\n",
+          "note": "machines read formats that this server cannot write"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          4,
+          "gaps"
+        ],
+        [
+          4,
+          40,
+          5,
+          "one"
+        ],
+        [
+          5,
+          60,
+          6,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          6,
+          "gaps"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          40,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          8,
+          "one"
+        ],
+        [
+          22,
+          200,
+          8,
+          "gaps"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one machine, which formats are safe on every day, also on the day it falls back?",
+    "Go through the server's formats from the highest down. For each, list the counted machines that do not understand it.",
+    "The first format with an empty list is `write`, and the lists you made on the way are `held_back`. Only then look at the machines that do not count."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(f · m) for f formats and m machines",
+      "space": "O(f + m)",
+      "summary": "Work with sets: cut the server's formats with each counted machine's safe set, take the largest that is left, then build the lists in a second round."
+    },
+    {
+      "name": "optimal",
+      "time": "O(f · m) for f formats and m machines",
+      "space": "O(m) beside the answer",
+      "summary": "Walk down from the highest format, listing who does not understand it, and stop at the first format with nobody on the list."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A new server can write a new message format. When may it really use it?",
+    "back": "When every machine that is in service can read it, with today's software and with the one it falls back to; machines from the store are updated before they return."
+  },
+  "related": [
+    "fde-plan-from-the-depot-engineer",
+    "fde-ten-stations-before-the-rest"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse Bada Data Format jo Har Machine Samjhe",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `server`, `machines` aur `away_days`.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhara return kiya hua dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- Server `1` se `12` alag formats likhta hai, kisi bhi kram mein.\n- `0 ≤ machines ≤ 40`, saare naam alag\n- Machine ki har list mein `0` se `12` alag formats hain, kisi bhi kram mein.\n- `1 ≤ format ≤ 99`\n- `0 ≤ seen ≤ 1000`\n- `0 ≤ away_days ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Koi machine ginti mein na ho to server ko koi nahi rokta, isliye write uska sabse bada format hai.",
+        "no_answer": "write None hai (null chhapta hai) jab koi format ginti wali har machine nahi samajhti."
+      },
+      "hints": [
+        "Ek machine ke liye kaunse formats har din safe hain, us din bhi jab wo purane software par laute?",
+        "Server ke formats par bade se chhote ki taraf chalo. Har ek ke liye ginti wali un machines ki list banao jo use nahi samajhti.",
+        "Jis pehle format ki list khaali ho wahi `write` hai, aur raaste mein bani lists `held_back` hain. Uske baad hi un machines ko dekho jo ginti mein nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sets se kaam karo: server ke formats ko ginti wali har machine ke safe set se kaato, bacha hua sabse bada lo, phir doosre round mein lists banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sabse bade format se neeche chalo, likhte jao kaun nahi samajhta, aur us pehle format par ruko jiski list khaali hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Format 6 do machines ke liye bahut naya hai. 5 teeno samajhti hain, `TM-02` bina kisi pichhle software ke."
+            },
+            {
+              "explanation": "Case 1: `TM-01` aise software par laut sakti hai jo sirf 4 aur 5 jaanta hai. `TM-09` store mein hai aur wapas aane se pehle use update chahiye. Case 2: `TM-01` ke aaj ke software aur fallback mein ek bhi format common nahi, isliye kuch bhi safe nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Naya server naya message format likh sakta hai. Wo use sach mein kab istemal kare?",
+        "back": "Jab service mein lagi har machine use padh sake, aaj ke software se bhi aur us software se bhi jis par wo lautti hai; store ki machines wapas aane se pehle update hoti hain."
+      }
+    }
+  }
+}

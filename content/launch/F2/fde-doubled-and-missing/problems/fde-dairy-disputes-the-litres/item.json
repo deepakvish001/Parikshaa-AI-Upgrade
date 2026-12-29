@@ -1,0 +1,195 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-dairy-disputes-the-litres",
+  "version": 1,
+  "title": "Fix: Van Statement Shows Too Many Litres",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "joins",
+      "aggregation"
+    ],
+    "patterns": [
+      "join-fan-out",
+      "aggregate-before-join"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own customer story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "Doubled and missing",
+      "position": 2
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "**Repair the query in the editor.** For each milk van it should give the trips, the litres carried and the toll paid.\n\nA dairy writes about this monthly statement: \"Van 14 holds 2,000 litres. You say it carried 6,000 in one trip.\" The toll is right.\n\n**Table** `van_trip`, one row for each trip\n\n| Column | Type | Meaning |\n|---|---|---|\n| `trip_id` | INTEGER, primary key | |\n| `van_no` | TEXT, not null | |\n| `litres` | INTEGER | Milk on that trip; NULL if the meter slip was lost |\n\n**Table** `toll_evt`, one row each time a van paid at a booth\n\n| Column | Type | Meaning |\n|---|---|---|\n| `evt_id` | INTEGER, primary key | |\n| `trip_id` | INTEGER | The trip; NULL if the booth could not tell. Leave those rows out |\n| `toll_ps` | INTEGER, not null | Toll in paise |\n\nA trip can pass 0, 1 or many booths.\n\n**Return** for each van in `van_trip`: `van_no`, `trips`, `litres` (total of the known litres, 0 if none is known) and `toll_ps` (total toll of its trips, 0 if none). Vans that paid no toll must be there too. Sort by `van_no`.",
+  "schema_sql": "CREATE TABLE van_trip (\n  trip_id INTEGER PRIMARY KEY,\n  van_no TEXT NOT NULL,\n  litres INTEGER\n);\nCREATE TABLE toll_evt (\n  evt_id INTEGER PRIMARY KEY,\n  trip_id INTEGER,\n  toll_ps INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO van_trip VALUES (1,'V03',1800),(2,'V03',1500),(3,'V09',900);\nINSERT INTO toll_evt VALUES (1,1,6500),(2,2,6500),(3,3,4000);",
+      "expected": "V03\t2\t3300\t13000\nV09\t1\t900\t4000\n",
+      "explanation": "Each trip passed exactly 1 booth, so the old query is right here. V03: 1800 + 1500 = 3300 litres and 6500 + 6500 = 13000 paise."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO van_trip VALUES (1,'V14',2000),(2,'V20',1200),(3,'V20',1200);\nINSERT INTO toll_evt VALUES (1,1,6500),(2,1,4000),(3,1,6500),(4,2,4000),(5,NULL,9000);",
+      "expected": "V14\t1\t2000\t17000\nV20\t2\t2400\t4000\n",
+      "explanation": "V14 made 1 trip past 3 booths: 2000 litres, not 6000, and 17000 paise. V20 made 2 trips of 1200 litres each, and 1 of them paid no toll. Event 5 has no trip and is left out."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "no-toll-at-all",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO van_trip VALUES (1,'V01',700),(2,'V01',800),(3,'V02',NULL);"
+    },
+    {
+      "id": "lost-slips",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO van_trip VALUES (1,'V01',NULL),(2,'V01',1100),(3,'V02',NULL);\nINSERT INTO toll_evt VALUES (1,1,4000),(2,1,4000),(3,2,4000),(4,3,6500),(5,3,6500);"
+    },
+    {
+      "id": "equal-loads",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO van_trip VALUES (1,'V01',1000),(2,'V01',1000),(3,'V01',1000);\nINSERT INTO toll_evt VALUES (1,1,4000),(2,2,4000),(3,3,4000);"
+    },
+    {
+      "id": "uneven-booths",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO van_trip VALUES (1,'V01',300),(2,'V01',2000),(3,'V02',500);\nINSERT INTO toll_evt VALUES (1,1,4000),(2,1,4000),(3,1,4000),(4,2,6500),(5,3,100),(6,3,200);"
+    },
+    {
+      "id": "events-without-trip",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO van_trip VALUES (5,'V05',0);\nINSERT INTO toll_evt VALUES (1,NULL,4000),(2,NULL,4000),(3,99,6500);"
+    },
+    {
+      "id": "many-rows-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "3 60 400"
+      }
+    },
+    {
+      "id": "many-rows-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "41 15 2500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-sum-per-trip.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-distinct-litres.sql"
+      },
+      "why": "SUM(DISTINCT litres) adds two trips with the same load only once, so a van with equal loads carries too little."
+    },
+    {
+      "src": {
+        "$file": "wrong-inner-join.sql"
+      },
+      "why": "The litres no longer multiply, but the inner join drops every trip that paid no toll, and its milk."
+    },
+    {
+      "src": {
+        "$file": "wrong-divide-by-average.sql"
+      },
+      "why": "Divides the swollen sum by the average number of booths; that is right only when every trip passes the same number of booths."
+    }
+  ],
+  "starter": "-- The query behind the monthly statement\nSELECT t.van_no, COUNT(*) AS trips, SUM(t.litres) AS litres, SUM(e.toll_ps) AS toll_ps\nFROM van_trip t\nJOIN toll_evt e ON e.trip_id = t.trip_id\nGROUP BY t.van_no\nORDER BY t.van_no;",
+  "hints": [
+    "Take off the `GROUP BY` and look at the joined rows of one trip that passed 3 booths. How often do its litres appear?",
+    "The litres belong to the trip, the toll to the booth. Before you join, make both sides one row for each trip.",
+    "Add up `toll_evt` by `trip_id` in a CTE first. Then `LEFT JOIN` it to `van_trip`, so that a trip without a toll stays."
+  ],
+  "approaches": [
+    {
+      "name": "Add up before the join",
+      "summary": "Bring the tolls down to one row for each trip, then join one row to one row and nothing can multiply."
+    },
+    {
+      "name": "Ask for the toll of each trip",
+      "summary": "Read van_trip alone, and fetch the toll of each trip with a correlated subquery."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "related": [
+    "sql-factory-supplier-balances",
+    "fde-booth-counter-shows-more",
+    "fde-plaza-totals-after-the-outage"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Van Statement mein Litres Zyada Dikhte Hain",
+      "stem": "**Editor wali query ko theek karo.** Use har milk van ke trips, dhoye gaye litres aur diya gaya toll batana hai.\n\nIs monthly statement par ek dairy likhti hai: \"Van 14 me 2,000 litre aata hai. Statement kehta hai ki usne ek trip me 6,000 dhoya.\" Toll sahi hai.\n\n**Table** `van_trip`, har trip ki ek row\n\n| Column | Type | Matlab |\n|---|---|---|\n| `trip_id` | INTEGER, primary key | |\n| `van_no` | TEXT, not null | |\n| `litres` | INTEGER | Us trip ka doodh; meter ki slip kho gayi to NULL |\n\n**Table** `toll_evt`, van ne jab bhi kisi booth par paisa diya, ek row\n\n| Column | Type | Matlab |\n|---|---|---|\n| `evt_id` | INTEGER, primary key | |\n| `trip_id` | INTEGER | Kaunsa trip; booth ko pata na chala to NULL. In rows ko chhod do |\n| `toll_ps` | INTEGER, not null | Toll, paise me |\n\nEk trip 0, 1 ya kai booths se guzar sakta hai.\n\n`van_trip` ki har van ke liye `van_no`, `trips`, `litres` (jitne litre pata hain unka total, ek bhi pata nahi to 0) aur `toll_ps` (uske trips ka total toll, kuch nahi to 0) **return karo**. Jin vans ne koi toll nahi diya, wo bhi honi chahiye. `van_no` se sort karo.",
+      "hints": [
+        "`GROUP BY` hatao aur ek aise trip ki joined rows dekho jo 3 booths se guzra. Uske litres kitni baar aate hain?",
+        "Litres trip ke hain, toll booth ka. Join se pehle dono taraf har trip ki ek hi row banao.",
+        "Pehle ek CTE me `toll_evt` ko `trip_id` se jod lo. Phir use `van_trip` se `LEFT JOIN` karo, taaki bina toll wala trip bana rahe."
+      ],
+      "approaches": [
+        {
+          "name": "Add up before the join",
+          "summary": "Toll ko har trip ki ek row tak le aao, phir ek row se ek row join karo; kuch bhi multiply nahi ho sakta."
+        },
+        {
+          "name": "Ask for the toll of each trip",
+          "summary": "Sirf van_trip padho, aur har trip ka toll correlated subquery se mangwao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}
