@@ -23,7 +23,7 @@ The breaker is in one of three states and starts **closed**.
 
 - **Closed:** every message is sent. After `limit` failures in a row it opens. A success sets the count of failures to 0.
 - **Open:** every message is refused. When `rest` seconds or more have passed since it opened, the next `allow` makes it half open and is answered by the rules of half open.
-- **Half open:** the first `probes` messages are sent and all others are refused. When all `probes` of them have succeeded, the breaker closes, with 0 failures. One failure opens it again, and the rest starts anew at that moment.
+- **Half open:** the first `probes` messages are sent and all others are refused. When all `probes` of them have succeeded, the breaker closes, with 0 failures. One failure opens it again, and `rest` is counted anew from that moment.
 
 **Late answers count for nothing.** Ignore a `done` whose message was sent before the last change of state. The token is there to tell you.
 
@@ -39,9 +39,9 @@ Breaker teen states me se ek me hota hai aur **closed** se shuru karta hai.
 
 - **Closed:** har message jaata hai. Lagataar `limit` failures ke baad wo open ho jaata hai. Ek success failures ki ginti 0 kar deta hai.
 - **Open:** har message mana hota hai. Open hone ke baad `rest` ya zyada seconds beet jaayein, to agla `allow` use half open karta hai aur uska jawab half open ke niyam se milta hai.
-- **Half open:** pehle `probes` messages jaate hain aur baaki sab mana hote hain. Jab saare `probes` messages safal ho jaayein, breaker closed ho jaata hai, 0 failures ke saath. Ek bhi failure use phir open karta hai, aur aaram usi pal se naya shuru hota hai.
+- **Half open:** pehle `probes` messages jaate hain aur baaki sab mana hote hain. Jab saare `probes` messages safal ho jaayein, breaker closed ho jaata hai, 0 failures ke saath. Ek bhi failure use phir open karta hai, aur `rest` ki ginti usi pal se nayi shuru hoti hai.
 
-**Der se aaye jawab ginti me nahi aate.** Jo message state ke aakhri badlaav se pehle gaya tha, uska `done` chhod do. Ye batane ke liye hi token hai.
+**Der se aaye jawab ginti me nahi aate.** Jo message state ke pichhli baar badalne se pehle bheja gaya tha, uske `done` par kuch mat karo. Ye batane ke liye hi token hai.
 
 === input.en
 The first line is `q`, the number of lines after it. The second line is `limit rest probes`. Every other line is `ask <now> <name>`, a message that wants to go out, or `ok <now> <name>` or `bad <now> <name>`, the gateway's answer to a message that was allowed.
@@ -73,7 +73,7 @@ ties: Several lines may have the same time; they happen in the order given.
 
 === rules.hg
 output_when_empty: Settings ke baad kam se kam ek line hamesha hoti hai.
-ties: Kai lines ka samay ek ho sakta hai; wo diye hue kram me hoti hain.
+ties: Kai lines ka samay same ho sakta hai; unhe usi kram me lo jisme wo di gayi hain.
 
 === hints.en
 - Write down the state, the count and the time of opening after each line of sample 1. Which of them does each state really need?
@@ -286,7 +286,7 @@ e refused
 f refused
 g sent
 en: Two failures in a row open the breaker at 3. At 13 the rest of 10 is over: `d` is the one probe, `e` is refused. The probe fails at 15, so the next rest ends at 25.
-hg: Lagataar 2 failures se breaker 3 par open hota hai. 13 par 10 ka aaram poora: `d` akela probe hai, `e` mana. Probe 15 par fail hota hai, isliye agla aaram 25 par khatam.
+hg: Lagataar 2 failures se breaker 3 par open hota hai. 13 par 10 seconds poore ho jaate hain: `d` akela probe hai, `e` mana. Probe 15 par fail hota hai, isliye agla intezaar 25 par khatam hota hai.
 
 === sample
 11
