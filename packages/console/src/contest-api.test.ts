@@ -112,6 +112,11 @@ async function callEverything(api: ContestApi): Promise<void> {
     () => api.mcqBank(),
     () => api.mcqResults(c),
     () => api.mcqResultsCsv(c),
+    // the contest checks
+    () => api.checksAllowed(),
+    () => api.checks(c),
+    () => api.findByCode(c, "AB12"),
+    () => api.candidateChecks(c, "a1"),
   ];
   for (const call of calls) await call();
 }

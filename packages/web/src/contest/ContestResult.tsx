@@ -19,6 +19,9 @@ import { whenOf } from "./time.ts";
 /** The MCQ part, in its own chunk (it carries the Markdown renderer); only a contest with MCQs loads it. */
 const ContestMcqResult = lazy(() => import("./ContestMcqResult.tsx").then((m) => ({ default: m.ContestMcqResult })));
 
+/** The questions on their own code (P3), in their own chunk; only a contest that asks them loads it. */
+const CodeRound = lazy(() => import("./CodeRound.tsx").then((m) => ({ default: m.CodeRound })));
+
 /** What each kind of finding is about, as a learner reads it. */
 export const KIND_LABEL: Readonly<Record<IntegrityKind, string>> = {
   tab_switches: "Leaving the contest's tab",
@@ -163,6 +166,12 @@ function ResultBody({ result }: { readonly result: Result }) {
           </span>
         ) : null}
       </section>
+
+      {result.codeQuestions === true ? (
+        <Suspense fallback={null}>
+          <CodeRound slug={result.slug} />
+        </Suspense>
+      ) : null}
 
       <section className="ct-card ct-card-flush" aria-labelledby="ct-problems-h">
         <h2 className="ct-card-title ct-pad" id="ct-problems-h">

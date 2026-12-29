@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Dialog, Drawer, Tabs, useToast } from "@parikshaa/brand/ui";
 import type { CodePlayback, ConsoleClient } from "../api.ts";
@@ -16,7 +16,9 @@ import { ago, EVENT_WORDS, failureText, Gate, identityDecider, IdentityWho, ist,
  * reviewer's (§6.1). What is recorded is for a person to weigh: the drawer says so and decides nothing.
  */
 
-type Tab = "live" | "timeline" | "submissions" | "identity" | "integrity" | "actions";
+type Tab = "live" | "timeline" | "submissions" | "identity" | "integrity" | "checks" | "actions";
+
+const CandidateChecksTab = lazy(() => import("./ContestChecksPanel.tsx").then((m) => ({ default: m.CandidateChecksTab })));
 
 const VERDICT_WORDS: Readonly<Record<string, string>> = {
   pending: "Judging",
@@ -74,6 +76,7 @@ export function CandidateDrawer({ api, client, contest, attemptId, can, onClose 
     { id: "submissions", label: "Submissions" },
     { id: "identity", label: "Identity" },
     ...(can.review ? [{ id: "integrity" as const, label: "Integrity" }] : []),
+    ...(can.review && Object.values(contest.checks ?? {}).some(Boolean) ? [{ id: "checks" as const, label: "Checks" }] : []),
     ...(actions ? [{ id: "actions" as const, label: "Actions" }] : []),
   ];
   return (
@@ -94,6 +97,11 @@ export function CandidateDrawer({ api, client, contest, attemptId, can, onClose 
             {tab === "submissions" ? <SubmissionsTab api={api} client={client} contest={contest} record={record.data} can={can} /> : null}
             {tab === "identity" ? <IdentityTab client={client} record={record.data} can={can} onClose={onClose} /> : null}
             {tab === "integrity" ? <IntegrityTab api={api} contest={contest} attemptId={attemptId} /> : null}
+            {tab === "checks" ? (
+              <Suspense fallback={<SkeletonRows rows={3} columns={2} label="Loading their checks…" />}>
+                <CandidateChecksTab api={api} contest={contest} attemptId={attemptId} />
+              </Suspense>
+            ) : null}
             {tab === "actions" ? <ActionsTab api={api} contest={contest} record={record.data} can={can} /> : null}
           </div>
         </>
