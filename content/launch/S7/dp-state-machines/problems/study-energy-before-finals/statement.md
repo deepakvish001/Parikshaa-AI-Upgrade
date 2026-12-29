@@ -1,9 +1,10 @@
-Meera has `n` days before her finals. Her energy is a number from 0 to `cap`, and she starts day 1 with full energy, `cap`.
+Decide each day whether to study or rest, for the most marks with limited energy.
 
-Each day she does one of two things:
-- **Study**: allowed only if her energy is at least 1. Energy drops by 1 and she gains `gain[i]` marks.
-- **Rest**: she gains nothing, and energy goes up by 2, but never above `cap`.
+There are `n` days. Energy is a number from 0 to `cap`, and you start day 1 with `cap`. Each day you do one of two things:
 
-**Find the largest total marks she can gain.**
+- **Study**: allowed only if your energy is at least 1. Energy drops by 1 and you gain `gain[i]` marks.
+- **Rest**: you gain nothing, and energy goes up by 2, but never above `cap`.
+
+**Return the largest total marks you can gain.**
 
 Write the function `bestMarks(n, cap, gain)` (in Python and C: `best_marks`) that returns it.

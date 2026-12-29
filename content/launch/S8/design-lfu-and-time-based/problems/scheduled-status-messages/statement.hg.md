@@ -1,6 +1,8 @@
-Ek chat app me log apna status pehle se plan kar sakte hain. Ek planned entry kehti hai: `time` se `person` ka status `status` dikhega. Wo us person ke agle planned time tak rehta hai. Log entries **time ke kisi bhi kram me** jodte aur hataate hain.
+Aisa status planner design karo jisme kisi bhi time ki entries jod, hata aur dhoondh sakein.
 
-- `schedule(person, time, status)`: entry jodo. Agar person ki theek isi `time` par entry pehle se hai, to uska status badal do. Entry badli ho to `1` lautao, warna `0`.
+Planned entry kehti hai: `time` se `person` ka status `status` dikhega, us person ke agle planned time tak. Entries **time ke kisi bhi order me** judti aur hatti hain.
+
+- `schedule(person, time, status)`: entry jodo. Person ki theek isi `time` par entry pehle se hai to uska status badal do. Entry badli ho to `1` lautao, warna `0`.
 - `cancel(person, time)`: person ki theek is `time` wali entry hatao. Entry thi to `1` lautao, warna `0`.
 - `statusAt(person, time)`: person ki us sabse baad wali entry ka status lautao jiska time `time` **ke baad nahi** hai, ya aisi entry na ho to `0`. Status positive numbers hain.
 

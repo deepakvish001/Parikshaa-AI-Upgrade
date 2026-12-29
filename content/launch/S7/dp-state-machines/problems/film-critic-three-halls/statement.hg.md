@@ -1,9 +1,10 @@
-Ek film critic `n` din ke festival me jaata hai jisme teen hall hain, number 1, 2 aur 3. Har din critic **theek ek** hall me show dekhta hai. Din `i` par hall `h` ke show ke `joy[i][h]` points hain.
+Har din teen me se ek hall chuno taaki total sabse bada ho aur har hall kam se kam ek baar aaye.
 
-Ek din se agle din doosre hall tak paidal jaana thakane wala hai. Har baar hall badalne par `walk` points katte hain. Usi hall me rehne par kuch nahi katta, aur pehle din koi kharcha nahi.
+Festival `n` din ka hai aur hall 1, 2 aur 3 hain. Har din **theek ek** hall me show dekhte ho, aur din `i` par hall `h` ke `joy[i][h]` points hain.
 
-Critic ne organisers se vaada kiya hai ki festival me **teeno hall me kam se kam ek baar** zaroor jayega.
+- Ek din se agle din hall badalne par har baar `walk` points katte hain. Usi hall me rehne par kuch nahi, aur pehle din koi kharcha nahi.
+- **Teeno hall me kam se kam ek baar** jaana zaroori hai.
 
-**Sabse bada total batao: joy points minus chalne ka kharcha.**
+**Sabse bada total return karo: joy points minus chalne ka kharcha.**
 
 Function `bestFestival(n, walk, joy)` likho (Python aur C me: `best_festival`) jo ye total lautaye.

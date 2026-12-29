@@ -1,4 +1,6 @@
-Ek library har kitaab ki late fine uske **book code** ke saamne likhti hai. Nayi kitaabon ke code positive hain, purani reference kitaabon ke code negative. Librarian din bhar fine badalta, padhta aur kaatta hai.
+Apna key-value store banao jo har book code ke liye ek fine rakhe.
+
+Nayi kitaabon ke codes positive hain, purani reference kitaabon ke negative.
 
 **Class `FineBook` banao jo har code ke liye ek fine rakhe.** Ready-made map lene ke bajaye store khud banao.
 

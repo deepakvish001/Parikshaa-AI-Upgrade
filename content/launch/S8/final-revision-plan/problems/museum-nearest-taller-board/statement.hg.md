@@ -1,7 +1,9 @@
-Museum ke ek hall me `n` display boards ek seedhi line me hain, baayein se `1` se `n` tak number ke saath. Board `i` ki height `h_i` hai. Audio guide app har board par ek line jodna chahta hai: "yahan se board number ... par jao".
+Har board ke liye usse strictly oonche sabse paas wale board ka number nikaalo.
 
-Kisi board ke liye line me wo board aana chahiye jo usse **strictly ooncha** ho aur **sabse paas** ho. Boards `i` aur `j` ki doori `|i − j|` hai. Agar baayein aur daayein dono taraf ooncha board barabar doori par ho, to **baayein** wala lo. Agar kahin bhi koi ooncha board nahi hai, to line me `-1` aata hai.
+`n` boards ek seedhi line me hain, left se `1` se `n` tak numbered. Board `i` ki height `h_i` hai. Boards `i` aur `j` ki doori `|i − j|` hai.
 
-**Har board ke liye ye number batao.**
+Left aur right dono taraf ooncha board barabar doori par ho to **left** wala lo. Kahin bhi koi ooncha board na ho to jawab `-1` hai.
+
+**Har board ka jawab return karo.**
 
 Function `closestTaller(heights)` likho (Python aur C me: `closest_taller`) jo `n` numbers lautaye.

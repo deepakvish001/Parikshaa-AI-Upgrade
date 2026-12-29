@@ -1,5 +1,10 @@
-Farida travels from the top-left town to the bottom-right town of a map with `n` rows and `m` columns, moving only **right** or **down**. Each town changes her money by a number: positive means she **earns** there (a day of work), negative means she **pays** (food and stay). Her wallet holds at most `cap` rupees. Money above `cap` is **lost at once**. Her money must **never fall below 0** after any town, including the first.
+Find the least money you must start with to cross a grid without ever going below 0.
 
-**Find the smallest money she must start with**, between `0` and `cap`, so that some route works. If even a full wallet is not enough, the answer is `-1`.
+The map has `n` rows and `m` columns of towns. You go from the top-left town to the bottom-right town, moving only **right** or **down**. Each town changes your money by a number: positive means you **earn** there, negative means you **pay**.
+
+- The wallet holds at most `cap` rupees. Money above `cap` is **lost at once**.
+- Your money must **never fall below 0** after any town, including the first.
+
+**Return the smallest starting money**, between `0` and `cap`, for which some path works. If even a full wallet is not enough, return `-1`.
 
 Write the function `startMoney(change, cap)` (in Python and C: `start_money`) that returns it.

@@ -1,7 +1,9 @@
-A town hall has one stage. `n` theatre troupes ask for it. Troupe `i` wants the stage from minute `start[i]` to minute `end[i]` and pays `fee[i]`. The hall manager either accepts a request fully or refuses it.
+Accept bookings for one stage so that the total fee is largest, leaving cleaning time between shows.
 
-After one show ends, the stage needs `g` minutes of cleaning before the next show may start. So the next show can start at minute `end + g` or later. No cleaning is needed before the first show.
+There are `n` requests. Request `i` wants the stage from minute `start[i]` to minute `end[i]` and pays `fee[i]`. A request is accepted fully or refused.
 
-**Find the largest total fee the manager can collect.**
+After one show ends, the stage needs `g` minutes of cleaning. So the next show can start at minute `end + g` or later. No cleaning is needed before the first show.
+
+**Return the largest total fee.**
 
 Write the function `bestFees(shows, g)` (in Python and C: `best_fees`) that returns it. Each show is `start, end, fee`.

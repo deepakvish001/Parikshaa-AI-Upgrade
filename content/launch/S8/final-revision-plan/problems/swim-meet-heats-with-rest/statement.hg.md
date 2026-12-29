@@ -1,5 +1,7 @@
-Ek swimming meet me `n` heats hain, ek ke baad ek. Meera inme se kuch me tair sakti hai. Heat `i` me tairne par use `p_i` points milte hain, par wo thak jaati hai: uske baad ki **agli `r_i` heats chhodni padti hain**. Niyam ke hisaab se poore meet me wo **zyada se zyada `k` heats** hi tair sakti hai.
+Zyada se zyada `k` heats chuno ki points sabse zyada hon, jab har chuni heat ke baad kuch heats chhodni padti hain.
 
-**Wo sabse bada total batao jo wo kama sakti hai.**
+`n` heats hain, ek ke baad ek. Heat `i` me tairne par `p_i` points milte hain, par uske baad ki **agli `r_i` heats chhodni padti hain**. Poore meet me **zyada se zyada `k` heats** hi tair sakte ho.
+
+**Sabse bada total return karo jo kama sakte ho.**
 
 Function `bestPoints(p, r, k)` likho (Python aur C me: `best_points`) jo ye total lautaye.

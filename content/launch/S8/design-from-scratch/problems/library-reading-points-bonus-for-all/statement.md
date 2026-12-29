@@ -1,4 +1,6 @@
-A library keeps reading points for its members. Now and then it gives a **bonus** to everyone who is a member at that moment. People who join later do not get old bonuses.
+Design a points store where one operation adds a bonus to every current member at once.
+
+A bonus goes to everyone who is a member at that moment. People who join later do not get old bonuses.
 
 **Build the class `PointsBook`.**
 

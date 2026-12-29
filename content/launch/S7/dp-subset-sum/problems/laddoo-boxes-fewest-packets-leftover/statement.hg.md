@@ -1,7 +1,7 @@
-Ek festival kitchen me laddoo ke `n` packets hain, aur packet `i` me `a[i]` laddoo hain. Cook kuch packets (kam se kam ek) kholti hai, saare laddoo ek saath karti hai aur unhe theek `m` laddoo wale dabbon me bharti hai, jitne dabbe bhar saken utne.
+Sabse kam packets kholo taaki `m` wale dabbe bharne ke baad theek `r` laddoo bachein.
 
-Wo chahti hai ki **theek `r` laddoo bach jaayen**, jo kitchen me bachchon ko mil sakein.
+`n` packets hain, packet `i` me `a[i]` laddoo hain. Kuch packets (kam se kam ek) kholte ho, saare laddoo ek saath karte ho aur theek `m` laddoo wale dabbe bharte ho, jitne bhar sakein.
 
-**Use kam se kam kitne packets kholne honge?** Agar koi choice theek `r` na bachaye to `-1` print karo.
+**Theek `r` laddoo bachane ke liye kam se kam kitne packets kholne honge, return karo.** Koi choice theek `r` na bachaye to `-1` print karo.
 
 Function `fewestPackets(n, m, r, a)` likho (Python aur C me: `fewest_packets`) jo use lautaye.
