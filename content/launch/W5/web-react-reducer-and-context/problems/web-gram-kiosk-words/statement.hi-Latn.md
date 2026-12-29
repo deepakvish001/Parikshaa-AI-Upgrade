@@ -1,4 +1,4 @@
-Gaon ke daftar ka kiosk English aur Hinglish bolta hai, aur uske do look hain: din aur raat. Parts `office.tsx` me taiyaar hain, par switches abhi kuch nahi karte. **`kiosk.tsx` aur `switches.tsx` likho.** Exported naam, classes aur labels wahi rakho; baaki files fixed hain.
+**`kiosk.tsx` aur `switches.tsx` likho**: ek kiosk jo English aur Hinglish bolta hai aur jiske din aur raat ke do look hain. Parts `office.tsx` me taiyaar hain, par switches abhi kuch nahi karte. Exported naam, classes aur labels wahi rakho; baaki files fixed hain.
 
 - **Shuru me** page English me hai aur look din ka hai.
 - **Switches.** Page ki language wale button par `aria-pressed="true"` hai, doosre par `"false"`. Raat me **Night look** par tick hai.

@@ -1,4 +1,4 @@
-Director ka desk prompter box ko hukm deta hai. Box abhi jawab nahi deta. **`prompt-box.jsx` likho.** Baaki files fixed hain. Class `prompt` aur har line ka ek `li` rakho.
+**`prompt-box.jsx` likho**: ek prompter box jise director ka desk `ref` se chalata hai. Abhi box jawab nahi deta. Baaki files fixed hain. Class `prompt` aur har line ka ek `li` rakho.
 
 - **Desk ke `ref`** ko sirf in chaar functions ka object milta hai, element nahi: `next()`, `back()`, `toStart()`, `toRole(name)`. Aakhri line par `next` aur pehli par `back` kuch nahi karte. Ek press ke do calls do gine jaate hain.
 - **`toRole`** us role ki agli line par jaata hai, abhi wali ke baad, aur end se ghoom kar shuru par. Wo `true` lautata hai, ya `false` agar uski koi line nahi: tab kuch nahi hilta.

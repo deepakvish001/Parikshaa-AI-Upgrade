@@ -1,4 +1,4 @@
-Each part of this page, such as a counter or the queue board, asks for the window that it stands in. Now every part hears of a made-up window 9. **Write `PostWindow` and `usePostWindow` in `post-window.tsx`, and `Unit` and `useUnit` in `unit.tsx`.** The hall and the parts are fixed and use all four.
+**Write `PostWindow` and `usePostWindow` in `post-window.tsx`, and `Unit` and `useUnit` in `unit.tsx`.** Each part of a post office page asks for the window it stands in, and now every part hears of a made-up window 9. The hall and the parts are fixed and use all four.
 
 - **`usePostWindow()`** gives the `WindowData` (see `office.ts`) of the `<PostWindow>` that the part stands in, however deep.
 - **Each window keeps its own tokens.** At the start `served` is `null` and `waiting` is `queue`. `callNext()` moves the first waiting token to `served`. With nobody waiting it does nothing.

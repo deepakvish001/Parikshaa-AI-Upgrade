@@ -1,4 +1,4 @@
-On this floor you pick a powder and touch a dot. The dot takes the colour, and so does its **twin**, the dot at the same place on the other side of the middle row. That works. But **Undo** brings nothing back, and **Start pattern** shows a spoiled pattern. **Repair `rangoli.tsx`.** Keep the names of the buttons and the id `steps`.
+**Repair `rangoli.tsx`.** You colour a dot of a rangoli, and its **twin**, the dot at the same place on the other side of the middle row, takes the colour too. That works. But **Undo** brings nothing back, and **Start pattern** shows a spoiled pattern. Keep the names of the buttons and the id `steps`.
 
 - **Undo** takes back the last step, a dot together with its twin. Each press goes one more step back, as far as the first one. With no step left the button is disabled.
 - **Start pattern** brings back the floor as it was at the beginning. It is a step too, so Undo can take it back.

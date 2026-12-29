@@ -1,4 +1,4 @@
-Mele me 19 stalls hain, aur box ek baar me thode hi dikhata hai. **Food** se **Help** tak ke chhe buttons abhi kuch nahi karte. **`directory.jsx` badlo.** Baaki files fixed hain. Naam, texts, class `box` aur har stall ka `StallRow` waise hi rakho.
+**`directory.jsx` badlo** taaki **Food** se **Help** tak ke kind buttons mele ke 19 stalls wali scroll list me stall tak le jaayein. Abhi wo kuch nahi karte. Baaki files fixed hain. Naam, texts, class `box` aur har stall ka `StallRow` waise hi rakho.
 
 - **Kisi kind ka button** us kind ke pehle stall par jaata hai, **list abhi jaisi hai usme**: **Start at the other gate** se ulti, ya **Only open now** se chhoti.
 - **Wo row** box ke upar wale kinare par hoti hai, turant, dheere khiske bina. List ke ant ke paas box utna aage nahi ja sakta: tab wo apne ant tak scroll hota hai, aur poori row andar hoti hai.

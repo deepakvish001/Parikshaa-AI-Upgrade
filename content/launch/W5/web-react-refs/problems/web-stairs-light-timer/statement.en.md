@@ -1,4 +1,4 @@
-The hostel wants to save power on its stairs. Each floor has one light, a switch, and a **Keep on** button. Now a lit light burns for ever, and nobody counts. **Change `stair-light.jsx`.** The other files are fixed. Keep the names of the buttons, the texts, the classes and the ids.
+**Change `stair-light.jsx`** so each floor's light goes off by itself and presses are counted. Now a lit light burns for ever. The other files are fixed. Keep the names of the buttons, the texts, the classes and the ids.
 
 - **Switch.** The light is on at once. It goes off by itself `LIGHT_TIME` after the press: 10 seconds, from `times.js`.
 - **Switch while it is on.** The time starts again, so the light goes off 10 seconds after the **last** press.

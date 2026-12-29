@@ -1,4 +1,4 @@
-The kiosk at a village office speaks English and Hinglish, and has a day and a night look. The parts are ready in `office.tsx`, but the switches do nothing yet. **Write `kiosk.tsx` and `switches.tsx`.** Keep the exported names, classes and labels; the other files are fixed.
+**Write `kiosk.tsx` and `switches.tsx`**: a kiosk that speaks English and Hinglish and has a day and a night look. The parts are ready in `office.tsx`, but the switches do nothing yet. Keep the exported names, classes and labels; the other files are fixed.
 
 - **At first** the page is in English with the day look.
 - **Switches.** The button of the page's language has `aria-pressed="true"`, the other `"false"`. The checkbox **Night look** is ticked at night.
