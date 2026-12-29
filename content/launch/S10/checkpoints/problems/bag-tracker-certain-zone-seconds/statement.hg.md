@@ -1,7 +1,11 @@
-Ek bag lambe baggage hall me chalta hai jo ek line me zones `1, 2, ..., m` me bata hai. Ek tracker ko `n` seconds tak har second bag ka zone likhna hai. Ek second me bag **apne zone me rehta hai ya agle ya pichhle zone me jaata hai**.
+Wo seconds gino jin par bag ka zone pakka hai.
 
-Tracker ne kuch seconds miss kiye aur unke liye `0` likh diya.
+- Zones `1, 2, ..., m` ek line me hain. Tracker `n` seconds tak har second zone likhta hai.
+- Ek second me bag **wahin rehta hai ya agle ya pichhle zone me jaata hai**.
+- Miss hue seconds `0` likhe hain.
 
-**Wo seconds gino jin par bag ka zone pakka hai.** Ek second pakka hai agar log se milti har possible asli journey me bag us second par usi ek zone me ho. Jo seconds likhe hue hain wo bhi gine jaate hain. Agar koi journey log se milti hi nahi, to jawab `-1` hai.
+Second **pakka** hai agar log se milti har asli journey me bag us waqt ek hi zone me ho. Likhe hue seconds bhi gine jaate hain.
+
+**Pakke seconds gino.** Koi journey log se na mile to `-1`.
 
 Function `certainSeconds(n, m, log)` likho (Python aur C me: `certain_seconds`).

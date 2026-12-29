@@ -1,7 +1,9 @@
-Passengers of a small aircraft board one after another in a fixed order. Each one sits on the left side or on the right side. Some have already chosen: the string `s` has `L` or `R` for them. The others have `?`, and **you choose their sides**.
+Choose a side for every undecided passenger so that the largest left-right difference during boarding is as small as possible.
 
-After each passenger sits down, the **tilt** is the difference between the number of people on the left and on the right (without sign). The pilot wants the largest tilt seen at any time during boarding to be as small as possible.
+- Passengers board one by one. String `s` has `L` or `R` for those who already chose, and `?` for the rest.
+- **You choose** all the `?` sides before boarding, knowing the whole string.
+- After each passenger sits, the **tilt** is the difference between the counts on the left and right, without sign.
 
-You choose all the `?` sides before boarding starts, knowing the whole string. **Find the smallest possible value of the largest tilt.**
+**Find the smallest possible value of the largest tilt.**
 
 Write the function `smallestTilt(s)` (in Python and C: `smallest_tilt`).

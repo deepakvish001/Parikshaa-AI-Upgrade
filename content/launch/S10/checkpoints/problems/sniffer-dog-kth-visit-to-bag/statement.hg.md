@@ -1,7 +1,10 @@
-Ek sniffer dog `n` bags ki line check karta hai, jinke number `1` se `n` hain. Second `0` par dog bag `s` par hai aur uska muh bag `n` ki taraf hai. Har second wo jis taraf muh hai us taraf agle bag par jaata hai. **Bag `n` par wo bag `1` ki taraf mud jaata hai, aur bag `1` par wapas bag `n` ki taraf**, bina ruke. Wo kabhi nahi rukta. Agar `n = 1` hai, to dog usi ek bag par rehta hai.
+Har sawaal ke liye wo second batao jab dog bag `p` ko `k`-vi baar sniff karta hai.
 
-Dog jis bag par hai use **sniff** karta hai, har second `0, 1, 2, ...` par ek baar.
+- `n` bags `1` se `n`. Second `0` par dog bag `s` par, muh bag `n` ki taraf.
+- Har second muh wali taraf agle bag par. **Bag `n` par bag `1` ki taraf mudta hai, bag `1` par bag `n` ki taraf**, bina ruke. `n = 1` ho to wahin rehta hai.
+- Jis bag par hai use har second `0, 1, 2, ...` par ek baar sniff karta hai.
+- `q` alag sawaal, har ek ke apne `n`, `s`, `p`, `k`.
 
-Tumse `q` alag sawal pooche jaate hain, har ek ke apne `n`, `s`, `p` aur `k` hain. **Dog bag `p` ko `k`-vi baar kis second par sniff karta hai?**
+**Bag `p` ko `k`-vi baar kis second par sniff karta hai?**
 
-Function `sniffTimes(queries)` likho (Python aur C me: `sniff_times`) jo har sawal ka jawab lautaye.
+Function `sniffTimes(queries)` likho (Python aur C me: `sniff_times`) jo har jawab lautaye.

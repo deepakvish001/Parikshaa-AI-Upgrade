@@ -1,7 +1,9 @@
-`n` bags wait in a row, numbered `1` to `n`. Some of them have metal inside. A detector arch is moved along the row and stops at every bag. At bag `i` it **beeps if at least one metal bag is at a distance of at most `r`** from bag `i`, that is, among bags `i−r` to `i+r`. The readings are a string `beep`: character `i` is `1` for a beep and `0` for silence.
+Find the fewest and most bags that can contain metal and still match all readings.
 
-Officers have also opened some bags by hand. In the string `opened`, character `i` is `1` if bag `i` was opened and had **no metal**. Character `0` means that nobody opened it.
+- There are `n` bags in a row, numbered `1` to `n`.
+- At bag `i` the detector **beeps if at least one metal bag is at distance at most `r`**, among bags `i−r` to `i+r`. String `beep` has `1` for a beep, `0` for silence.
+- In string `opened`, `1` means bag `i` was opened and had **no metal**; `0` means nobody opened it.
 
-**Find the fewest and the most bags that can have metal, so that every reading and every opened bag agree.** If no choice of metal bags agrees with them, the answer is `-1`.
+**Find the fewest and the most bags that can have metal, agreeing with every reading and opened bag.** If none agrees, answer `-1`.
 
 Write the function `metalRange(n, r, beep, opened)` (in Python and C: `metal_range`).

@@ -1,6 +1,10 @@
-Ek station par `n` stall spots aur `m` vendors hain. Vendor `j` spot `u_j` ya spot `v_j` lene ko taiyaar hai (dono ek hi spot ho sakte hain), aur `f_j` fee deta hai. Ek spot par zyada se zyada ek vendor. Ek vendor zyada se zyada ek spot leta hai, ya koi nahi.
+Vendors chuno aur har chune hue ko ek spot do taaki kul fee zyada se zyada ho.
 
-Tum chunte ho ki kin vendors ko lena hai aur kaun kahan jaayega. Liye gaye vendor ko uske dono me se kisi bhi spot par rakh sakte ho.
+- `n` stall spots aur `m` vendors.
+- Vendor `j` spot `u_j` ya spot `v_j` leta hai (dono ek hi spot ho sakte hain), aur `f_j` fee deta hai.
+- Ek spot par zyada se zyada ek vendor. Ek vendor zyada se zyada ek spot leta hai, ya koi nahi.
+
+Tum chunte ho ki kin vendors ko lena hai, aur har ek ko uske do spots me se kisi par rakhte ho.
 
 **Zyada se zyada kitni kul fee mil sakti hai?**
 

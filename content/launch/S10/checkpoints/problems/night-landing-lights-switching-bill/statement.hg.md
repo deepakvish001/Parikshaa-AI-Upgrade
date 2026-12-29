@@ -1,9 +1,10 @@
-Ek chhota airfield apna runway tabhi roshan karta hai jab zaroorat ho. Aaj raat `n` planes utrenge, sab shaam `18:00` se agli subah `05:59` ke beech. Har landing time `HH:MM` me likha hai. List kisi order me **nahi** hai.
+Saari landings ke liye lamps on rakhne ka sabse chhota bill batao.
 
-Jo plane minute `T` par utarta hai, uske liye lamps `T` se shuru hone wale poore `d` minute on rehne chahiye. Raat shuru hone se pehle lamps off hain aur aakhir me off hone chahiye.
+- `n` planes utarte hain, sab shaam `18:00` se agli subah `05:59` ke beech. Time `HH:MM` me, kisi order me **nahi**.
+- Minute `T` par utarne wale plane ke liye `T` se poore `d` minute lamps on.
+- Raat se pehle lamps off, aur ant me off hone chahiye.
+- On lamps har minute `1` rupaya. Har off se on karne par `w` rupaye extra. Zaroorat na ho tab bhi on rakh sakte ho.
 
-On lamps har minute `1` rupaya kharch karte hain. Har baar off se on karne par `w` rupaye alag se lagte hain. Keeper lamps ko tab bhi on rakh sakta hai jab kisi plane ko zaroorat nahi.
-
-**Poori raat ka sabse chhota total bill nikalo.**
+**Raat ka sabse chhota total bill batao.**
 
 Function `cheapestNight(times, d, w)` likho (Python aur C me: `cheapest_night`) jo ye bill lautaye.

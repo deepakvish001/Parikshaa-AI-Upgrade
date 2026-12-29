@@ -1,6 +1,8 @@
-At gate 4 the passengers board one by one. Each row of the aircraft has six seats, `A B C`, then the aisle, then `D E F`. So on the left side `C` is next to the aisle and `A` is at the window. On the right side `D` is next to the aisle and `F` is at the window.
+Count how many times seated passengers must stand up to let others in.
 
-A passenger reaches their row and goes to their seat before the next one boards. Every already seated passenger who sits **in the same row, on the same side, between the aisle and the new seat** must stand up once to let them in, and then sits down again. The same person may have to stand up many times.
+- Each row has seats `A B C`, the aisle, then `D E F`. `C` and `D` are next to the aisle; `A` and `F` are at the window.
+- Passengers board one by one; each sits before the next boards.
+- Every seated passenger **in the same row, on the same side, between the aisle and the new seat** stands up once and sits again. The same person may stand many times.
 
 **Find the total number of stand-ups.**
 

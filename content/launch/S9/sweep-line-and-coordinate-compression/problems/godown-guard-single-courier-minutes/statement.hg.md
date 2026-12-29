@@ -1,7 +1,10 @@
-Ek godown courier visits ki list rakhta hai. Courier `i` minute `l_i` se minute `r_i` tak andar rehta hai, yani visit `r_i - l_i` minute ki hai. Jo courier minute `t` par nikalta hai aur jo minute `t` par aata hai, wo kabhi saath andar nahi hote.
+Godown me kul kitne minute theek ek courier andar hota hai, wo batao.
 
-Guard ko tabhi nazar rakhni hai jab courier **akela** ho: do ya zyada andar hon to wo ek doosre par nazar rakhte hain, aur koi na ho to dekhne ko kuch nahi.
+- `n` visits hain. Courier `i` minute `l_i` se minute `r_i` tak andar hai, yani visit `r_i - l_i` minute ki hai.
+- Jo courier minute `t` par nikalta hai aur jo minute `t` par aata hai, wo kabhi saath nahi hote.
 
-**Batao total kitne minute aise hain jab theek ek courier andar hota hai.**
+Guard tabhi nazar rakhta hai jab courier **akela** ho. Do ya zyada andar hon, ya koi na ho, to nahi.
+
+**Theek ek courier wale total minute print karo.**
 
 Function `watchMinutes(visits)` likho (Python aur C me: `watch_minutes`).

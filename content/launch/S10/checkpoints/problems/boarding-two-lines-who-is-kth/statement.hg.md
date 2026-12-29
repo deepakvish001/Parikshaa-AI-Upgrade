@@ -1,7 +1,9 @@
-Gate par do lines hain. Line A me `p` passengers aur line B me `q` passengers hain, har line me aage se `1` se number diye gaye hain.
+Har `k` ke liye batao ki gate se `k`-wa passenger kaun nikalta hai.
 
-Agent unhe baari-baari se jaane deta hai: pehle line A se `a` passengers, phir line B se `b` passengers, phir A se `a`, aur aise hi. Agar kisi line me uski baari se kam passengers bache hain, to wo sab chale jaate hain. Jab ek line khali ho jaaye, to doosri line ke bache hue sab log order me nikal jaate hain.
+- Line A me `p` aur line B me `q` passengers, aage se `1` se numbered.
+- Baari-baari: line A se `a`, phir line B se `b`, phir A se `a`, aise hi.
+- Baari se kam bache hon to sab nikal jaate hain. Ek line khaali ho jaaye to doosri ke bache log order me.
 
-Tumse `n` alag sawaal poochhe jaate hain. **Har `k` ke liye batao ki gate se `k`-wa passenger kaun nikalta hai: line, aur us line me uska number.**
+`n` alag sawaal hain. **Har `k` ke liye line aur us line me number batao.**
 
 Function `whoIsKth(p, q, a, b, k)` likho (Python aur C me: `who_is_kth`) jo ek sawaal ka jawab de.

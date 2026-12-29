@@ -1,7 +1,9 @@
-A shop front has one strong beam and `n` signboards. Board `i` has weight `w[i]` and a fixed hanging place: either the beam (`p[i] = 0`) or the hook under board `p[i]`. So board `i` can be up only if board `p[i]` is up too. Any number of boards may hang from the same place.
+Choose boards that can hang together so that their total weight is as large as possible but at most `c`.
 
-The beam can carry at most `c` in total.
+- There are `n` boards. Board `i` weighs `w[i]` and hangs from the beam (`p[i] = 0`) or under board `p[i]`.
+- So board `i` can be up only if board `p[i]` is up too. Any number of boards may hang from one place.
+- The beam carries at most `c` in total.
 
-**Choose a set of boards that can all be up together, so that their total weight is as large as possible but not more than `c`. Find that total.**
+**Find the largest total weight not more than `c`.**
 
 Write the function `heaviestLoad(c, p, w)` (in Python and C: `heaviest_load`) that returns it.

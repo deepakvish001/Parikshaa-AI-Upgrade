@@ -1,7 +1,9 @@
-Ek lost-and-found office me `m` khaali shelves hain, number `1` se `m`. Aaj `n` chhatriyan aayi. Har chhatri ke tag par do shelf number `a[i]` aur `b[i]` likhe hain. Use inhi do shelves me se ek par rakhna hai. Dono number same bhi ho sakte hain, tab uske liye ek hi shelf hai.
+Saari chhatriyan shelves par rakhne ke tareeke gino.
 
-Ek shelf par **zyada se zyada ek** chhatri aa sakti hai. Saari chhatriyan alag dikhti hain.
+- `m` khaali shelves hain, `1` se `m`, aur `n` chhatriyan, sab alag.
+- Chhatri ke tag par do shelves `a[i]` aur `b[i]` hain; unme se ek par rakhni hai. Dono same bhi ho sakte hain, tab ek hi shelf.
+- Ek shelf par **zyada se zyada ek** chhatri.
 
-**Saari `n` chhatriyon ko shelves par rakhne ke tareeke gino. Ginti ko `1000000007` se modulo karke print karo.** Do tareeke alag hain agar koi chhatri alag shelf par pahunchti hai.
+**Saari `n` chhatriyan rakhne ke tareeke modulo `1000000007` batao.** Koi chhatri alag shelf par ho to tareeka alag.
 
 Function `countPlacings(m, a, b)` likho (Python aur C me: `count_placings`) jo ye ginti lautaye.

@@ -1,9 +1,9 @@
-The airport has `n` shuttle stops joined by `n - 1` two-way roads, so there is exactly one route between any two stops. Each road has a length in metres.
+For each trip, find the fewest times the shuttle must charge on the way.
 
-An electric shuttle can drive at most `r` metres on a full battery. It can charge only at a stop, and charging fills the battery completely. No single road is longer than `r`.
+- There are `n` stops and `n - 1` two-way roads, so one route exists between any two stops. Each road has a length in metres.
+- The shuttle drives at most `r` metres on a full battery. It charges only at a stop, filling the battery fully. No road is longer than `r`.
+- There are `q` trips. Each starts at stop `a` with a full battery and drives the route to stop `b`.
 
-You get `q` trips. In each trip the shuttle starts at stop `a` with a full battery and drives the route to stop `b`.
+**For each trip, find the smallest number of charges.**
 
-**For each trip, find the smallest number of times the shuttle must charge on the way.**
-
-Write the function `chargeCounts(n, r, parent, length, queries)` (in Python and C: `charge_counts`) that returns one number for each trip.
+Write the function `chargeCounts(n, r, parent, length, queries)` (in Python and C: `charge_counts`) that returns one number per trip.

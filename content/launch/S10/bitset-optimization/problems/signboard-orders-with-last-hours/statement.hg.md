@@ -1,7 +1,9 @@
-Baldev signboard paint karta hai aur uske paas `n` orders hain. Order `i` me `t[i]` ghante ka kaam hai aur wo **ghante `d[i]` tak poora** hona chahiye. Baldev ghante `0` par shuru karta hai aur ek baar me ek hi board paint karta hai. Wo ruk sakta hai, par kisi board ko beech me chhod kar doosra nahi karta.
+Orders aur unka kram aise chuno ki time par poore hue orders ke painting ghante sabse zyada hon.
 
-Paisa har painting ghante ka milta hai, sirf un orders ka jo time par poore hon. Wo koi bhi order mana kar sakta hai.
+- `n` orders hain. Order `i` me `t[i]` ghante lagte hain aur wo **ghante `d[i]` tak poora** hona chahiye.
+- Kaam ghante `0` se shuru, ek baar me ek board. Ruk sakte ho, par board beech me chhod kar doosra nahi.
+- Paisa sirf time par poore orders ka milta hai. Koi bhi order mana kar sakte ho.
 
-**Orders aur unka kram aise chuno ki poore hue orders ke painting ghanton ka total sabse bada ho. Wo total batao.**
+**Poore hue orders ke painting ghanton ka sabse bada total batao.**
 
 Function `busiestHours(t, d)` likho (Python aur C me: `busiest_hours`) jo ise lautaye.

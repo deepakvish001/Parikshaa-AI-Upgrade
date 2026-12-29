@@ -1,7 +1,10 @@
-Ek sorting ring par gol ghere me `n` jagah hain, number 1 se `n`; jagah `n` ke baad jagah 1 aati hai. Ring par `n` shelves hain, har ek par ek parcel. Shelf `i` ka parcel jagah `d[i]` wale door ka hai. Kai parcels ek hi door ke ho sakte hain.
+Shelves wali ring ko `s` jagah aise ghumao ki saare parcels ko unke doors tak le jaane ke total steps sabse kam hon.
 
-Unload karne se pehle tum poori ring ko `s` jagah ghumate ho, jahan `0 ≤ s < n`. Tab shelf `i` jagah `((i - 1 + s) mod n) + 1` par khadi hoti hai. Uske baad har parcel apni shelf se apne door tak ghere par chhote wale raaste se le jaaya jaata hai. Ek jagah se agli jagah 1 step hai.
+- Ring par `n` jagah hain, number 1 se `n`; jagah `n` ke baad jagah 1 aati hai.
+- `n` shelves hain, har ek par ek parcel. Shelf `i` ka parcel jagah `d[i]` wale door ka hai. Kai parcels ek hi door ke ho sakte hain.
+- Tum ring ko ek baar `s` jagah ghumate ho, `0 ≤ s < n`. Tab shelf `i` jagah `((i - 1 + s) mod n) + 1` par hoti hai.
+- Phir har parcel ghere par chhote raaste se apne door jaata hai. Ek jagah se agli 1 step hai.
 
-**Aisa `s` chuno ki saare parcels ke steps ka total sabse kam ho.** Agar kai `s` par total same aaye, to sabse chhota lo.
+**Sabse kam total steps wala `s` chuno.** Barabari me sabse chhota `s` lo.
 
 Function `bestTurn(n, d)` likho (Python aur C me: `best_turn`) jo total aur `s` lautaye.
