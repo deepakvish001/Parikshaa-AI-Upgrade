@@ -1,0 +1,398 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-portal-gateway-picks-service",
+  "version": 1,
+  "title": "Which Office Serves This Path",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "system-design",
+      "api-gateway",
+      "routing"
+    ],
+    "patterns": [
+      "longest-prefix-match",
+      "routing-table"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of a gateway's routing table with the longest prefix winning.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h2",
+      "module": "API pieces in code",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. First come the lines `route <prefix> <methods> <service>`, with commas and no spaces between the methods. After them come the lines `ask <method> <path>`.",
+  "output_format": "For each `ask`, a line with the string your `answer` returned.",
+  "constraints": "- `2 ≤ q ≤ 2000`, at least 1 `route` line and at least 1 `ask` line\n- A method is one of `GET`, `POST`, `PUT`, `PATCH`, `DELETE`\n- A path starts with `/`, has at most 12 parts and 120 characters, and never has `//` before a `?`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2000,
+      "note": "lines after the first"
+    },
+    {
+      "name": "prefix",
+      "type": "string",
+      "min": 1,
+      "max": 120
+    },
+    {
+      "name": "path",
+      "type": "string",
+      "min": 1,
+      "max": 120
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one request.",
+    "ties": "Two covering prefixes with the same number of parts are the same prefix, so their routes count together.",
+    "no_answer": "A path no prefix covers gives 404; a known path with a method not listed gives 405 and the listed methods."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compares-letters.py"
+      },
+      "expect": "WA",
+      "why": "Compares the letters of the prefix with the start of the path, so a route for one office also catches paths that only begin with the same letters."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-falls-back-for-the-method.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the longest prefix that also has the method, so a request a service refuses goes to a more general service instead."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-line-of-a-prefix-wins.py"
+      },
+      "expect": "WA",
+      "why": "A second route with the same prefix replaces the first one, so reading is lost when writing goes to another service."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-question-mark.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the text after the question mark in the path, so a slash or a word in it changes the route."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10\nroute /bill GET,POST powerdesk\nroute /land GET,DELETE revenue\nroute /land/records GET patwari\nroute /land/records/ PUT tehsil\nask GET /bill/pay\nask GET /billing\nask GET /land/map\nask PUT /land/records/17\nask DELETE /land/records/17\nask POST /land/\n",
+          "expected": "to powerdesk\n404\nto revenue\nto tehsil\n405 GET PUT\n405 DELETE GET\n",
+          "explanation": "`billing` is another part than `bill`. The two lines for `/land/records` are one prefix with GET and PUT. It is longer than `/land`, so its refusal of DELETE stands."
+        },
+        {
+          "input": "8\nroute / GET home\nroute /bus/pass POST transport\nask GET /\nask GET /bus\nask GET /bus/pass?from=/depot\nask POST /bus/pass/?next=/bill\nask POST /bus?x=/pass\nask GET /Bus/pass\n",
+          "expected": "to home\nto home\n405 POST\nto transport\n405 GET\nto home\n",
+          "explanation": "`/` covers every path, so nothing is 404 here. The text after `?` is not part of the path, and `Bus` is not `bus`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nroute /a GET s\nask GET /a\n",
+          "note": "one route, one request"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nroute /a/b/c/d/e/f/g/h/i/j/k/l GET deep\nask GET /a/b/c/d/e/f/g/h/i/j/k/l/\nask GET /a/b/c/d/e/f/g/h/i/j/k\n",
+          "note": "12 parts, and the same path with one part less"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nroute / GET home\nask GET /anything/at/all\nask POST /anything/at/all\n",
+          "note": "only the root is known, and its method is wrong"
+        },
+        {
+          "input": "3\nroute /pension GET s1\nask GET /\nask GET /?x=/pension\n",
+          "note": "no root: the bare slash is unknown"
+        },
+        {
+          "input": "4\nroute /records GET s1\nroute /land GET s2\nask GET /land/records\nask GET /my/records\n",
+          "note": "the prefix in the middle of a path does not count"
+        },
+        {
+          "input": "6\nroute /land GET revenue\nroute /land/tax POST cash\nask POST /land/taxes\nask GET /land/taxes\nask POST /land/tax/2026\nask GET /land/tax/2026\n",
+          "note": "a part that begins with another part, under a longer and a shorter prefix"
+        },
+        {
+          "input": "7\nroute /cert DELETE c\nroute /cert/ POST b\nroute /cert GET a\nask GET /cert/9\nask POST /cert/9\nask DELETE /cert/9\nask PATCH /cert/9\n",
+          "note": "three lines for one prefix, each with its own service"
+        },
+        {
+          "input": "5\nroute /a GET one\nroute /a/b/c POST three\nask GET /a/b\nask POST /a/b\nask GET /a/b/c/d\n",
+          "note": "a gap: the longer prefix exists, the one between does not"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          15,
+          3,
+          "few"
+        ],
+        [
+          2,
+          8,
+          20,
+          3,
+          "noroot"
+        ],
+        [
+          3,
+          10,
+          25,
+          2,
+          "mix"
+        ],
+        [
+          4,
+          12,
+          30,
+          4,
+          "few"
+        ],
+        [
+          5,
+          6,
+          20,
+          3,
+          "mix"
+        ],
+        [
+          6,
+          9,
+          25,
+          3,
+          "noroot"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          900,
+          1100,
+          5,
+          "wide"
+        ],
+        [
+          8,
+          300,
+          1700,
+          4,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          60,
+          900,
+          4,
+          "noroot"
+        ],
+        [
+          10,
+          1000,
+          1000,
+          12,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which question comes first: is the path known, or is the method allowed? The answers `404` and `405` tell you.",
+    "Compare lists of parts, not letters. Then `/bill` and `/billing` have nothing in common.",
+    "Put all routes of one prefix into one table from method to service. For a request, try all its parts, then one part less, and stop at the first prefix that is in the table."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r) per request",
+      "space": "O(r)",
+      "summary": "Go through every route for every request, note those that cover the path, and keep the ones with the longest prefix."
+    },
+    {
+      "name": "optimal",
+      "time": "O(p²) per request for p parts",
+      "space": "O(r)",
+      "summary": "One dictionary from the prefix's parts to its methods. Try the request's parts from the longest cut to the shortest, whatever the number of routes."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In a gateway, when is the answer 404 and when 405?",
+    "back": "Find the longest prefix that covers the path in whole parts. None: 404. Found, but the method is not in its list: 405 with the list. Never fall back to a shorter prefix."
+  },
+  "related": [
+    "hld-mandi-rates-next-page",
+    "hld-temple-queue-edge-cache",
+    "hld-train-meal-screen-merger"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Is path ko kaunsa daftar sambhalega",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Pehle `route <prefix> <methods> <service>` wali lines aati hain, methods ke beech comma hai aur space nahi. Unke baad `ask <method> <path>` wali lines aati hain.",
+      "output_format": "Har `ask` ke liye ek line: wo string jo tumhare `answer` ne lautayi.",
+      "constraints": "- `2 ≤ q ≤ 2000`, kam se kam 1 `route` line aur kam se kam 1 `ask` line\n- Method inme se ek hai: `GET`, `POST`, `PUT`, `PATCH`, `DELETE`\n- Path `/` se shuru hota hai, usme zyada se zyada 12 parts aur 120 characters hain, aur `?` se pehle `//` kabhi nahi hota",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek request hamesha hoti hai.",
+        "ties": "Barabar parts wale do cover karne wale prefix ek hi prefix hote hain, isliye unke routes saath maane jaate hain.",
+        "no_answer": "Jis path ko koi prefix cover nahi karta uska jawab 404 hai; jaane hue path par method list me na ho to 405 aur list ke methods."
+      },
+      "hints": [
+        "Kaunsa sawaal pehle hai: path jaana hua hai, ya method ki ijaazat hai? `404` aur `405` jawab yahi batate hain.",
+        "Parts ki lists milao, letters nahi. Tab `/bill` aur `/billing` me kuch bhi ek jaisa nahi.",
+        "Ek prefix ke saare routes ko method se service ki ek table me rakho. Request ke liye pehle uske saare parts try karo, phir ek part kam, aur table me mile pehle prefix par ruk jao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har request ke liye har route dekho, path ko cover karne wale note karo, aur sabse lambe prefix wale rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Prefix ke parts se uske methods tak ek dictionary. Request ke parts ko sabse lambe se sabse chhote tak try karo, routes kitne bhi hon."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`billing` `bill` se alag part hai. `/land/records` ki dono lines ek hi prefix hain, GET aur PUT ke saath. Wo `/land` se lamba hai, isliye DELETE par uska inkaar hi chalta hai."
+            },
+            {
+              "explanation": "`/` har path ko cover karta hai, isliye yahan kuch bhi 404 nahi hai. `?` ke baad ka text path ka hissa nahi, aur `Bus` `bus` nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Gateway me jawab 404 kab hota hai aur 405 kab?",
+        "back": "Wo sabse lamba prefix dhoondho jo path ko poore parts me cover kare. Koi nahi: 404. Mila, par method uski list me nahi: 405 aur list. Chhote prefix par kabhi wapas mat jao."
+      }
+    }
+  }
+}

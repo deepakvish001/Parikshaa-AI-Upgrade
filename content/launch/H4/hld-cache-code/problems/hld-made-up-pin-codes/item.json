@@ -1,0 +1,439 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-made-up-pin-codes",
+  "version": 1,
+  "title": "Made-Up PIN Codes at the Counter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "system-design",
+      "caching",
+      "hashing"
+    ],
+    "patterns": [
+      "negative-cache",
+      "bloom-filter",
+      "bounded-cache"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, formulas, numbers and tests; the well-known ideas of a Bloom filter and of remembering what is not there.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h4",
+      "module": "Cache pieces in code",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `size life limit`. Then come zero or more lines `have <pin> <office>`, the PIN codes that exist at the start. Every line after them is `look <now> <pin>`, `open <now> <pin> <office>` or `close <now> <pin>`.",
+  "output_format": "For each `look`, a line with the PIN, the office's name or `unknown`, and how many times the database was asked for it.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ size ≤ 10^5`, `1 ≤ life ≤ 1000`, `1 ≤ limit ≤ 500`\n- `0 ≤ now ≤ 10^6`, `100000 ≤ pin ≤ 999999`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "life",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "pin",
+      "type": "int",
+      "min": 100000,
+      "max": 999999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no line is a `look`, nothing is printed.",
+    "ties": "Several lines may have the same time; they happen in the order given, so of two marks of one second the earlier line's was made first."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-office-without-bits.py"
+      },
+      "expect": "WA",
+      "why": "Turns no bits on for a PIN that opens later, so the filter refuses a real office for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-office-keeps-its-mark.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the mark \"not there\" standing when the office opens, so people are told `unknown` until the mark dies."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-spot-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Lets a PIN pass when any one of its spots is on, so most made-up codes reach the database after all."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-marks-for-refused-codes.py"
+      },
+      "expect": "WA",
+      "why": "Makes a mark also for a code the bits have already refused, so a scan pushes the useful marks out."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-mark-in-the-old-place.py"
+      },
+      "expect": "WA",
+      "why": "Writes a new mark over the dead one, which keeps the old place in the dictionary, so the newest mark is dropped as if it were the oldest."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "13\n10 5 2\nhave 110001 centre\nhave 560034 lake\nlook 0 110001\nlook 0 400002\nlook 1 560011\nlook 5 560011\nlook 6 560011\nopen 7 560011 hill\nlook 7 560011\nopen 8 400002 port\nlook 8 400002\nlook 8 560034\n",
+          "expected": "110001 centre 1\n400002 unknown 0\n560011 unknown 1\n560011 unknown 0\n560011 unknown 1\n560011 hill 1\n400002 port 1\n560034 lake 1\n",
+          "explanation": "The bits 1, 2, 3 and 4 are on. 400002 has the spots 2, 3 and 6, and 6 is off. 560011 has 1, 1 and 3, all on by chance, so the database is asked; the mark from 1 serves at 5 and is dead at 6. The two PIN codes that open are found at once."
+        },
+        {
+          "input": "13\n10 20 2\nhave 110001 centre\nhave 560034 lake\nlook 0 560011\nlook 1 560014\nlook 2 560011\nlook 3 560021\nlook 4 560014\nlook 5 560011\nclose 6 110001\nlook 7 110001\nlook 8 560011\nlook 9 560014\n",
+          "expected": "560011 unknown 1\n560014 unknown 1\n560011 unknown 0\n560021 unknown 1\n560014 unknown 0\n560011 unknown 1\n110001 unknown 1\n560011 unknown 0\n560014 unknown 1\n",
+          "explanation": "560011 and 560014 fill the limit of 2. The mark of 560021 drops the one of 560011: it was made first, though it was used at 2. So 560011 is asked again at 5, which drops 560014. 110001 has closed, but its bits stay on: the database is asked, and its mark drops 560021."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1 1\nlook 0 100000\n",
+          "note": "no PIN exists at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n1 3 1\nhave 200000 a\nlook 1 300000\nlook 3 300000\nlook 4 300000\nlook 6 300000\nlook 7 300000\n",
+          "note": "one bit, so every PIN passes; the last second of a mark and the first after it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\n1 5 2\nhave 200000 a\nlook 0 300001\nlook 3 300002\nlook 5 300001\nlook 6 300003\nlook 7 300001\nlook 7 300002\nlook 7 300003\n",
+          "note": "a new mark for the same PIN is the newest one, not the oldest"
+        },
+        {
+          "input": "9\n10 50 1\nhave 110001 a\nhave 560034 b\nlook 0 560011\nlook 1 400002\nlook 1 400003\nlook 1 400005\nlook 2 560011\nlook 2 560014\n",
+          "note": "a scan refused by the bits must not push a mark out"
+        },
+        {
+          "input": "10\n100 50 3\nhave 110001 a\nopen 1 654321 b\nlook 1 654321\nclose 2 654321\nlook 2 654321\nlook 3 654321\nopen 4 654321 c\nlook 4 654321\nlook 5 654321\n",
+          "note": "opened, closed and opened again"
+        },
+        {
+          "input": "8\n1 4 3\nhave 200000 a\nlook 0 300001\nlook 1 300001\nlook 2 300001\nlook 3 300001\nlook 4 300001\nlook 7 300001\n",
+          "note": "a mark that is used to the end does not live longer"
+        },
+        {
+          "input": "10\n1 90 2\nhave 200000 a\nlook 0 300001\nlook 0 300002\nopen 1 300002 b\nlook 1 300003\nlook 1 300001\nlook 1 300002\nlook 2 300004\nlook 2 300001\n",
+          "note": "an opened PIN frees its mark's place, so nobody else is dropped"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          12,
+          4,
+          2,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          20,
+          9,
+          2,
+          3,
+          "scan"
+        ],
+        [
+          3,
+          40,
+          8,
+          20,
+          3,
+          2,
+          "mix"
+        ],
+        [
+          4,
+          60,
+          30,
+          6,
+          1,
+          4,
+          "mix"
+        ],
+        [
+          5,
+          60,
+          40,
+          15,
+          4,
+          6,
+          "scan"
+        ],
+        [
+          6,
+          60,
+          1,
+          8,
+          3,
+          1,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2000,
+          2000,
+          60,
+          40,
+          300,
+          "scan"
+        ],
+        [
+          8,
+          2000,
+          100000,
+          1000,
+          500,
+          900,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          90,
+          25,
+          6,
+          20,
+          "scan"
+        ],
+        [
+          10,
+          1500,
+          400,
+          12,
+          10,
+          90,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For sample 1, write down which bits are on. For which of the PIN codes that do not exist are all spots on by chance?",
+    "All marks live equally long. So the mark that was made first is also the first to die, and one order serves both rules.",
+    "When a PIN gets a new mark, its old, dead one must leave its place in the order. And `opened` has two things to change, not one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) per call",
+      "space": "O(n)",
+      "summary": "Work out the bits anew for each look from all PIN codes ever told, and keep the marks in a plain list that is filtered each time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per call",
+      "space": "O(size + limit)",
+      "summary": "A row of bits that only turns on, and a dictionary of marks in the order they were made, never longer than the limit."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What can a Bloom filter say for certain, and what only perhaps?",
+    "back": "\"Not there\" is certain, if every key that exists was added. \"There\" is only perhaps, so the database must still be asked."
+  },
+  "related": [
+    "hld-report-pdf-bytes",
+    "hld-seed-stock-late-delete"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Counter par banaye hue PIN codes",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `size life limit` hai. Phir zero ya zyada lines `have <pin> <office>`, yaani shuru ke PIN codes. Unke baad har line `look <now> <pin>`, `open <now> <pin> <office>` ya `close <now> <pin>` hai.",
+      "output_format": "Har `look` ke liye ek line: PIN, office ka naam ya `unknown`, aur is look ke liye database se kitni baar poocha gaya.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ size ≤ 10^5`, `1 ≤ life ≤ 1000`, `1 ≤ limit ≤ 500`\n- `0 ≤ now ≤ 10^6`, `100000 ≤ pin ≤ 999999`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi line `look` nahi hai, to kuch print nahi hota.",
+        "ties": "Kai lines ka samay same ho sakta hai; wo diye hue kram me hoti hain, isliye same second ke do marks me pehli line wala pehle bana hai."
+      },
+      "hints": [
+        "Sample 1 ke liye likho ki kaunse bits on hain. Jo PIN codes nahi hain, unme se kiske saare spots ittefaq se on hain?",
+        "Saare marks barabar samay jeete hain. Isliye jo mark pehle bana wahi pehle marta hai, aur ek hi kram dono niyamon ke kaam aata hai.",
+        "Jab PIN ko naya mark mile, to uske purane, mare hue mark ko kram me apni jagah chhodni hogi. Aur `opened` ko do cheezein badalni hain, sirf ek nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har look par ab tak bataye gaye saare PIN codes se bits naye sire se nikalo, aur marks ek seedhi list me rakho jise har baar filter karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Bits ki ek line jo sirf on hoti hai, aur marks ki ek dictionary banne ke kram me, limit se lambi kabhi nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Bits 1, 2, 3 aur 4 on hain. 400002 ke spots 2, 3 aur 6 hain, aur 6 off hai. 560011 ke spots 1, 1 aur 3 hain, ittefaq se sab on, isliye database se poocha jaata hai; 1 par bana mark 5 par kaam aata hai aur 6 par mar chuka hai. Jo dono PIN codes khulte hain wo turant milte hain."
+            },
+            {
+              "explanation": "560011 aur 560014 se 2 ki limit bhar jaati hai. 560021 ka mark 560011 wale ko hataata hai: wo pehle bana tha, chahe 2 par use hua ho. Isliye 5 par 560011 phir poocha jaata hai, jo 560014 ko hataata hai. 110001 band ho chuka hai, par uske bits on rehte hain: database se poocha jaata hai, aur uska mark 560021 ko hataata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Bloom filter kya pakka keh sakta hai, aur kya sirf shayad?",
+        "back": "\"Nahi hai\" pakka hai, agar har maujood key jodi gayi thi. \"Hai\" sirf shayad hai, isliye database se phir bhi poochna padta hai."
+      }
+    }
+  }
+}

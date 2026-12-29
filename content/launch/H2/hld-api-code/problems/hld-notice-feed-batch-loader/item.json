@@ -1,0 +1,411 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-notice-feed-batch-loader",
+  "version": 1,
+  "title": "One Trip for All the Names",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "system-design",
+      "batching",
+      "api"
+    ],
+    "patterns": [
+      "batching",
+      "deduplication"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of a loader that joins many small reads into one call.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h2",
+      "module": "API pieces in code",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `limit`. Every other line is one of these:\n\n- `set <key> <name>`: from now on the register knows this name for the key.\n- `drop <key>`: the register forgets the key.\n- `ask <notice> <key>`: a notice asks for a key. With a second key, `ask <notice> <key> <key2>`, its reply asks for `key2` at once, whatever the first answer was.\n- `fail <k>`: call number `k` of the next tick will fail. If that tick makes fewer calls, none of them fails.\n- `tick`: the tick is over.",
+  "output_format": "For each call of `fetch`, a line `call` and its keys. For each reply, a line with the notice and the name, `unknown` for `None` or `failed` for `FAILED`. The lines stand in the order in which these things happen.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ limit ≤ 100`\n- `1 ≤ k ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A tick with nothing waiting prints nothing. Asks still waiting after the last line get no reply.",
+    "ties": "Two asks for one key are two replies, in the order of the asks.",
+    "no_answer": "A key the register does not know gets `None`, and each key of a failed call gets `FAILED`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-order-of-rows.py"
+      },
+      "expect": "WA",
+      "why": "Pairs the rows with the keys by position, so a register with another order, or one unknown key, gives names to the wrong people."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-clears-after-the-replies.py"
+      },
+      "expect": "WA",
+      "why": "Empties the waiting list at the end of the tick, so what a reply asked for is thrown away and never answered."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sends-repeated-keys.py"
+      },
+      "expect": "WA",
+      "why": "Sends a key as often as it was asked for, so the calls are longer and more than needed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-failure-looks-like-unknown.py"
+      },
+      "expect": "WA",
+      "why": "Treats a failed call as an empty list, so the feed says that a person does not exist when the register was only down."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-failure-fails-the-tick.py"
+      },
+      "expect": "WA",
+      "why": "Gives up the whole tick after the first failed call, although the other calls are healthy."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "11\n2\nset p4 Kavita\nset p7 Harish\nset p9 Zoya\nask n1 p9\nask n2 p4\nask n3 p9 p7\nask n4 p5\ntick\ntick\ntick\n",
+          "expected": "call p9 p4\ncall p5\nn1 Zoya\nn2 Kavita\nn3 Zoya\nn4 unknown\ncall p7\nn3 Harish\n",
+          "explanation": "Three different keys and a limit of 2 give two calls. `p9` travels once and answers two notices. The reply of `n3` asks for `p7`, which waits for the second tick. In the third tick nothing waits."
+        },
+        {
+          "input": "12\n2\nset a Imran\nset b Leela\nset c Omkar\nask n1 c\nask n2 b a\nask n3 a\nfail 1\ntick\nset b Lata\nask n4 b\ntick\n",
+          "expected": "call c b\ncall a\nn1 failed\nn2 failed\nn3 Imran\ncall a b\nn2 Imran\nn4 Lata\n",
+          "explanation": "Call 1 fails, so `c` and `b` get `FAILED`; call 2 is healthy. The reply of `n2` asks for `a` still, and that ask stands before the one of `n4`. `b` is fetched afresh."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1\ntick\n",
+          "note": "a tick with nothing to do"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\n2\nset a A1\nset b B1\nask n1 b\nask n2 a\ntick\nask n3 b\nask n4 a\nask n5 c\ntick\n",
+          "note": "exactly the limit, then one more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n1\nset a A1\nset b B1\nask n1 b\nask n2 a\nask n3 b\ntick\n",
+          "note": "a limit of 1: a call for each different key"
+        },
+        {
+          "input": "6\n3\nset a A1\nask n1 a a\ntick\nset a A2\ntick\n",
+          "note": "a reply asks for the key it has just been given"
+        },
+        {
+          "input": "5\n5\nask n1 x\nask n2 y\nask n3 x\ntick\n",
+          "note": "nobody is known"
+        },
+        {
+          "input": "12\n1\nset a A1\nset b B1\nset c C1\nask n1 c\nask n2 b\nask n3 a\nask n4 b\nfail 2\ntick\nask n5 b\ntick\n",
+          "note": "the second of three calls fails"
+        },
+        {
+          "input": "11\n2\nset a A1\nset b B1\nset c C1\nask n1 a\nfail 2\ntick\nask n2 a\nask n3 b\nask n4 c\ntick\n",
+          "note": "a failure for a call that is never made is gone after the tick"
+        },
+        {
+          "input": "12\n2\nset a A1\nset b B1\nset c C1\nask n1 a c\nask n2 b c\nask n3 a b\nask n4 b a\ntick\nask n5 a\ntick\ntick\n",
+          "note": "many replies ask at once, and their keys meet a new ask"
+        },
+        {
+          "input": "7\n4\nset a A1\nset b B1\nask n1 a\nask n2 b\nset a A2\ntick\n",
+          "note": "a name changes and a key is dropped between the ask and the tick"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          25,
+          2,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          3,
+          6,
+          "chain"
+        ],
+        [
+          3,
+          40,
+          1,
+          3,
+          "chain"
+        ],
+        [
+          4,
+          50,
+          2,
+          8,
+          "mix"
+        ],
+        [
+          5,
+          60,
+          4,
+          9,
+          "busy"
+        ],
+        [
+          6,
+          60,
+          3,
+          5,
+          "chain"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2000,
+          40,
+          300,
+          "bulk"
+        ],
+        [
+          8,
+          2000,
+          100,
+          500,
+          "busy"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          3,
+          12,
+          "chain"
+        ],
+        [
+          10,
+          2000,
+          7,
+          60,
+          "busy"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two different lists are at work in a tick: the asks, with repeats, and the keys, without. Which one goes to `fetch`, and which one do the replies follow?",
+    "The rows come back in another order and with gaps. How do you find the row for a key without counting on its position?",
+    "Take the waiting list away and put an empty one in its place before you call anything. Then a reply may ask what it likes."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(a²) per tick for a asks",
+      "space": "O(a)",
+      "summary": "Play the register and the loader together with plain lists: find each key's number among the different keys, and from it the call it travels in."
+    },
+    {
+      "name": "optimal",
+      "time": "O(a) per tick for a asks",
+      "space": "O(a)",
+      "summary": "Swap the waiting list for an empty one, take each key once in order, cut the keys into calls, gather the rows in a dictionary by key, and answer the asks from it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What three things does a batching loader do at the end of a tick?",
+    "back": "It takes the waiting asks away, fetches each different key once in calls of limited size, and answers each ask by its key, in the asked order. What a reply asks for waits for the next tick."
+  },
+  "related": [
+    "hld-train-meal-screen-merger",
+    "hld-temple-queue-edge-cache",
+    "hld-mandi-rates-next-page"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Saare naamon ke liye ek chakkar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `limit` hai. Baaki har line inme se ek hai:\n\n- `set <key> <name>`: ab se register is key ke liye ye naam jaanta hai.\n- `drop <key>`: register is key ko bhool jaata hai.\n- `ask <notice> <key>`: ek notice ek key maangta hai. Doosri key ke saath, `ask <notice> <key> <key2>`, uska reply turant `key2` maangta hai, pehla jawab kuch bhi ho.\n- `fail <k>`: agle tick ki call number `k` fail hogi. Agar us tick me itni calls nahi hoti, to koi call fail nahi hoti.\n- `tick`: tick poora hua.",
+      "output_format": "`fetch` ki har call ke liye ek line: `call` aur uski keys. Har reply ke liye ek line: notice aur naam, `None` ke liye `unknown` ya `FAILED` ke liye `failed`. Lines usi kram me hain jisme ye baatein hoti hain.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ limit ≤ 100`\n- `1 ≤ k ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Jis tick me kuch intezaar me nahi, wo kuch print nahi karta. Aakhri line ke baad bhi intezaar karte asks ko reply nahi milta.",
+        "ties": "Ek key ke do asks matlab do replies, asks ke kram me.",
+        "no_answer": "Jis key ko register nahi jaanta use `None` milta hai, aur fail hui call ki har key ko `FAILED`."
+      },
+      "hints": [
+        "Tick me do alag lists kaam karti hain: asks, dohraav ke saath, aur keys, bina dohraav ke. `fetch` ko kaunsi jaati hai, aur replies kis ke kram me chalte hain?",
+        "Rows doosre kram me aur beech ki kami ke saath aati hain. Jagah par bharosa kiye bina kisi key ki row kaise dhoondhoge?",
+        "Kuch bhi call karne se pehle intezaar wali list uthao aur uski jagah khaali list rakho. Phir reply jo chaahe maang sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Register aur loader ko saath me seedhi lists se chalao: alag keys me har key ka number nikalo, aur usse wo call jisme wo jaati hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Intezaar wali list ki jagah khaali list rakho, har key kram se ek baar lo, keys ko calls me kaato, rows ko key se dictionary me jodo, aur asks ka jawab usse do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teen alag keys aur 2 ki limit se do calls bante hain. `p9` ek baar jaati hai aur do notices ko jawab deti hai. `n3` ka reply `p7` maangta hai, jo doosre tick ka intezaar karti hai. Teesre tick me kuch intezaar me nahi."
+            },
+            {
+              "explanation": "Call 1 fail hoti hai, isliye `c` aur `b` ko `FAILED` milta hai; call 2 theek hai. `n2` ka reply phir bhi `a` maangta hai, aur wo ask `n4` ke ask se pehle hai. `b` naye sire se fetch hoti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Tick ke ant me batching loader kaunsi teen cheezein karta hai?",
+        "back": "Intezaar wale asks utha leta hai, har alag key ko limited size ki calls me ek baar fetch karta hai, aur har ask ko uski key se jawab deta hai, maange gaye kram me. Reply jo maange wo agle tick me jaata hai."
+      }
+    }
+  }
+}

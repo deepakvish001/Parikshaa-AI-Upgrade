@@ -1,0 +1,394 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-gas-booking-weighted-turns",
+  "version": 1,
+  "title": "Strong and Weak Gas Booking Servers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "system-design",
+      "load-balancing",
+      "simulation"
+    ],
+    "patterns": [
+      "smooth-weighted-round-robin",
+      "greedy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the well-known idea of smooth weighted round robin.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h2",
+      "module": "A load balancer in code",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line holds the servers in order, each as `<name> <weight>`. Every other line is `book <k>`, that is `k` bookings one after the other, or `weight <name> <w>`, a call of `change`.",
+  "output_format": "For each `book`, a line with the `k` names in the order of the calls, with spaces between them. `None` is printed as `none`.",
+  "constraints": "- `2 ≤ q ≤ 501`\n- 1 to 20 servers with different names\n- `0 ≤ weight ≤ 100`\n- `1 ≤ k ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 501,
+      "note": "lines after the first"
+    },
+    {
+      "name": "weight",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When there is no `book`, nothing is printed.",
+    "ties": "Of equal scores, the server that stands first in the list wins.",
+    "no_answer": "When all weights are 0, each booking gets `none`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-turns-in-a-row.py"
+      },
+      "expect": "WA",
+      "why": "Gives a server all its turns one after the other, so the strong server gets a burst and then stands idle."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-scores-stay.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the scores after a change of weight, so debts from the old weights decide who gets the next bookings."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-of-equals.py"
+      },
+      "expect": "WA",
+      "why": "Lets a later server win a tie, so the order differs whenever two scores are equal."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pays-own-weight.py"
+      },
+      "expect": "WA",
+      "why": "Takes only the server's own weight away, so the scores only grow and the strongest server gets more than its share."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\nbig 3 mid 1 old 1\nbook 5\nbook 2\n",
+          "expected": "big mid big old big\nbig mid\n",
+          "explanation": "Scores after adding are 3 1 1, then 1 2 2, then 4 -2 3, then 2 -1 4, then 5 0 0. The highest wins and pays 5. After 5 bookings all scores are 0, and the same order starts again."
+        },
+        {
+          "input": "8\nbig 2 old 1\nbook 1\nweight old 2\nbook 3\nweight big 0\nbook 2\nweight old 0\nbook 1\n",
+          "expected": "big\nbig old big\nold old\nnone\n",
+          "explanation": "After the first booking the scores are -1 and 1, but the change sets both to 0, so `big` wins the tie 2 against 2. With weight 0 `big` gets nothing, and when both weights are 0 the answer is `none`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\na 1\nbook 1\n",
+          "note": "one server and one booking"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\na 100 b 1\nbook 100\nbook 100\n",
+          "note": "the largest weight beside the smallest: one booking in 101"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nc 4 a 4 b 4\nbook 7\n",
+          "note": "equal weights give plain turns in the order of the list"
+        },
+        {
+          "input": "5\na 1 b 1\nbook 1\nweight a 1\nbook 1\nbook 3\n",
+          "note": "the same weight again still sets the scores back"
+        },
+        {
+          "input": "6\na 2 b 0 c 1\nbook 6\nweight b 3\nbook 6\nweight b 0\nbook 4\n",
+          "note": "a server of weight 0 gets nothing, then comes back"
+        },
+        {
+          "input": "5\na 0 b 0\nbook 3\nweight b 5\nweight a 5\nbook 4\n",
+          "note": "all weights 0, then one server wakes up"
+        },
+        {
+          "input": "4\na 5 b 1 c 1\nbook 4\nweight c 2\nbook 8\n",
+          "note": "a change in the middle of a round"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          12,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          15,
+          4,
+          5,
+          "zero"
+        ],
+        [
+          3,
+          20,
+          2,
+          3,
+          "zero"
+        ],
+        [
+          4,
+          20,
+          5,
+          6,
+          "mix"
+        ],
+        [
+          5,
+          20,
+          4,
+          3,
+          "equal"
+        ],
+        [
+          6,
+          25,
+          6,
+          9,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          500,
+          20,
+          100,
+          "mix"
+        ],
+        [
+          8,
+          500,
+          20,
+          100,
+          "zero"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          60,
+          3,
+          7,
+          "mix"
+        ],
+        [
+          10,
+          60,
+          8,
+          12,
+          "equal"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take weights 3, 1, 1 and write the 3 scores after each step for 5 bookings. What are they at the end?",
+    "You need one score for each server, kept from call to call, and nothing else.",
+    "For the tie, walk through the list in order and take a server only when its score is greater than the best so far."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) per booking",
+      "space": "O(n)",
+      "summary": "Keep no scores. Count the bookings since the last change and those of each server: the score is then bookings times weight minus the server's own count times the sum."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per booking",
+      "space": "O(n)",
+      "summary": "One score a server. Everyone earns their weight at each booking, and the chosen one pays the whole sum, so nobody who has just been chosen leads again too soon."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does smooth weighted round robin choose the next server?",
+    "back": "Each server's score grows by its own weight, the highest score wins, and the winner pays the sum of all weights. A server of weight 3 beside two of weight 1 gets 3 of every 5, spread out."
+  },
+  "related": [
+    "hld-toll-booths-take-turns",
+    "hld-video-server-least-watched",
+    "hld-bus-pass-servers-health"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gas booking ke tez aur dheeme server",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line me servers kram se hain, har ek `<name> <weight>`. Baaki har line `book <k>` hai, yaani ek ke baad ek `k` bookings, ya `weight <name> <w>`, yaani `change` ki ek call.",
+      "output_format": "Har `book` ke liye ek line: `k` naam, calls ke kram me, beech me space. `None` ki jagah `none` print hota hai.",
+      "constraints": "- `2 ≤ q ≤ 501`\n- alag naam ke 1 se 20 servers\n- `0 ≤ weight ≤ 100`\n- `1 ≤ k ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Koi `book` na ho to kuch print nahi hota.",
+        "ties": "Barabar scores me list me pehle wala server jeetta hai.",
+        "no_answer": "Saare weights 0 hon to har booking ko `none` milta hai."
+      },
+      "hints": [
+        "Weights 3, 1, 1 lo aur 5 bookings tak har step ke baad ke 3 scores likho. End me wo kya hain?",
+        "Har server ka ek score chahiye jo ek call se doosri call tak rahe, aur kuch nahi.",
+        "Barabari ke liye list me kram se chalo aur server ko tabhi lo jab uska score ab tak ke best se bada ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Koi score mat rakho. Pichhle badlaav ke baad ki bookings aur har server ki bookings gino: score tab bookings guna weight, minus server ki apni ginti guna sum hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har server ka ek score. Har booking par sab apna weight kamaate hain, aur chuna hua poora sum deta hai, isliye abhi chuna gaya server bahut jaldi phir aage nahi aata."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Jodne ke baad scores 3 1 1, phir 1 2 2, phir 4 -2 3, phir 2 -1 4, phir 5 0 0 hain. Sabse bade score wala server jeetta hai aur uske score me se 5 ghatta hai. 5 bookings ke baad saare scores 0 hain, aur wahi kram phir shuru hota hai."
+            },
+            {
+              "explanation": "Pehli booking ke baad scores -1 aur 1 hain, par badlaav dono ko 0 karta hai, isliye 2 aur 2 ki barabari me `big` jeetta hai. Weight 0 par `big` ko kuch nahi milta, aur dono weights 0 hon to jawab `none` hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Smooth weighted round robin agla server kaise chunta hai?",
+        "back": "Har server ka score apne weight se badhta hai, sabse bada score jeetta hai, aur jeetne wala saare weights ka sum deta hai. Weight 1 ke do servers ke saath weight 3 wale ko har 5 me se 3 milte hain, faile hue."
+      }
+    }
+  }
+}

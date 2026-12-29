@@ -1,0 +1,406 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-report-pdf-bytes",
+  "version": 1,
+  "title": "Report PDFs in a Fixed Space",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "system-design",
+      "caching",
+      "eviction"
+    ],
+    "patterns": [
+      "lru-cache",
+      "byte-budget",
+      "ordered-map"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of evicting the least recently used, with a budget in bytes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h4",
+      "module": "Cache pieces in code",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `budget`. Every other line is `put <name> <size> <copy>`, `get <name>` or `used`.",
+  "output_format": "For each `put`, a line with `evicted` and the names in order, or `evicted nobody`. For each `get`, the copy or `miss`. For each `used`, the number of bytes.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ budget ≤ 10^9`\n- `1 ≤ size ≤ 2 × 10^9`\n- `1 ≤ len(name), len(copy) ≤ 8`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "size",
+      "type": "int64",
+      "min": 1,
+      "max": 2000000000
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 8,
+      "note": "small letters and digits"
+    },
+    {
+      "name": "copy",
+      "type": "string",
+      "min": 1,
+      "max": 8,
+      "note": "small letters and digits"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line after the budget.",
+    "ties": "No two uses happen at once, so the oldest last use is always one PDF."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-get-is-no-use.py"
+      },
+      "expect": "WA",
+      "why": "A read does not move the PDF, so the report that everybody opens is thrown out as if nobody wanted it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-too-large-empties-shelf.py"
+      },
+      "expect": "WA",
+      "why": "Evicts before it looks at the size, so a PDF that can never fit empties the whole shelf for nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-too-large-keeps-old-copy.py"
+      },
+      "expect": "WA",
+      "why": "Sends the too large PDF away before it removes the old copy, so readers go on getting last term's report."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-replace-leaks-bytes.py"
+      },
+      "expect": "WA",
+      "why": "Forgets to give back the bytes of the copy it replaces, so the shelf believes it is full and evicts too much."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\n100\nput asha 40 a1\nput ravi 30 r1\nput meena 30 m1\nget asha\nput kabir 50 k1\nused\nget ravi\nget asha\n",
+          "expected": "evicted nobody\nevicted nobody\nevicted nobody\na1\nevicted ravi meena\n90\nmiss\na1\n",
+          "explanation": "The shelf is full with exactly 100 bytes. The `get` made `asha` the newest, so for the 50 bytes of `kabir` first `ravi` goes, and then `meena`, because 30 free bytes are not enough. `asha` and `kabir` use 90."
+        },
+        {
+          "input": "10\n60\nput asha 20 a1\nput ravi 30 r1\nput asha 30 a2\nused\nput ravi 61 r2\nget ravi\nget asha\nused\nput meena 60 m1\n",
+          "expected": "evicted nobody\nevicted nobody\nevicted nobody\n60\nevicted nobody\nmiss\na2\n30\nevicted asha\n",
+          "explanation": "The new copy of `asha` first gets the old 20 bytes back, so 30 and 30 fit. 61 bytes for `ravi` can never fit: the new copy is not kept, the old one is gone, and `asha` stays. `meena` needs the whole shelf."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1\nused\n",
+          "note": "an empty shelf"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n10\nput a 10 x1\nused\nput b 11 x2\nused\nget a\nput c 10 x3\nused\n",
+          "note": "exactly the budget fits, 1 byte more does not"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\n10\nput a 6 x1\nput b 4 x2\nput a 1 x3\nused\nput c 5 x4\nput d 1 x5\nused\nget b\n",
+          "note": "a smaller copy frees bytes, and the put is a use"
+        },
+        {
+          "input": "8\n10\nput a 3 x1\nput b 3 x2\nput c 3 x3\nput b 8 x4\nused\nget b\nget a\n",
+          "note": "the replaced name is not listed, even when others must go for its larger copy"
+        },
+        {
+          "input": "8\n4\nput a 2 x1\nget z\nput b 2 x2\nget z\nput c 2 x3\nget a\nget b\n",
+          "note": "a get that finds nothing keeps nothing and moves nothing"
+        },
+        {
+          "input": "7\n9\nput a 4 x1\nput b 5 x2\nput c 18 x3\nused\nget a\nget b\n",
+          "note": "a PDF that is too large, for a name not there: everyone stays"
+        },
+        {
+          "input": "8\n9\nput a 4 x1\nput b 5 x2\nput a 10 x3\nused\nput c 4 x4\nget a\nget b\n",
+          "note": "too large for a name that is there: its bytes are free again"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          10,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          7,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          20,
+          6,
+          "write"
+        ],
+        [
+          4,
+          60,
+          100,
+          8,
+          "mix"
+        ],
+        [
+          5,
+          60,
+          12,
+          5,
+          "write"
+        ],
+        [
+          6,
+          60,
+          3,
+          4,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2000,
+          1000000000,
+          40,
+          "mix"
+        ],
+        [
+          8,
+          2000,
+          1000000,
+          300,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          500,
+          25,
+          "mix"
+        ],
+        [
+          10,
+          1500,
+          900000000,
+          30,
+          "write"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "After each line of sample 1, write the names from the oldest use to the newest, with their sizes. Which lines move a name?",
+    "A dictionary in Python remembers the order in which keys went in. Taking a key out and putting it in again moves it to the end.",
+    "In `put`, first take the old copy out and give its bytes back. Only then look at the size, and only then evict from the front."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) per call",
+      "space": "O(n)",
+      "summary": "Give every PDF the number of its last use, and search all of them for the smallest whenever one has to go."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per call, evictions spread over the puts",
+      "space": "O(n) for n PDFs kept",
+      "summary": "One dictionary in the order of use, oldest first, and one running sum of the bytes."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In what order does a cache with a byte budget work when a key gets a new value?",
+    "back": "Remove the old value and free its bytes; refuse a value larger than the whole budget; evict the least recently used until it fits; then store."
+  },
+  "related": [
+    "hld-metro-balance-expiry",
+    "hld-made-up-pin-codes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Report PDFs ek tay jagah me",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `budget` hai. Baaki har line `put <name> <size> <copy>`, `get <name>` ya `used` hai.",
+      "output_format": "Har `put` ke liye ek line: `evicted` aur naam kram se, ya `evicted nobody`. Har `get` ke liye copy ya `miss`. Har `used` ke liye bytes ki ginti.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ budget ≤ 10^9`\n- `1 ≤ size ≤ 2 × 10^9`\n- `1 ≤ len(name), len(copy) ≤ 8`",
+      "statement_rules": {
+        "output_when_empty": "Budget ke baad kam se kam ek line hamesha hoti hai.",
+        "ties": "Koi do use ek saath nahi hote, isliye sabse purana aakhri use hamesha ek hi PDF ka hota hai."
+      },
+      "hints": [
+        "Sample 1 ki har line ke baad naam likho, sabse purane use se sabse naye tak, sizes ke saath. Kaunsi line kisi naam ko hilati hai?",
+        "Python ki dictionary yaad rakhti hai ki keys kis kram me aayi. Key ko nikal kar phir daalne se wo aakhir me chali jaati hai.",
+        "`put` me pehle purani copy nikalo aur uske bytes wapas do. Uske baad hi size dekho, aur uske baad hi aage se evict karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har PDF ko uske aakhri use ka number do, aur jab bhi kisi ko jaana ho, sab me sabse chhota dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek dictionary use ke kram me, sabse purana aage, aur bytes ka ek chalta hua jod."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Shelf theek 100 bytes par bhari hai. `get` ne `asha` ko sabse naya bana diya, isliye `kabir` ke 50 bytes ke liye pehle `ravi` jaata hai, phir `meena`, kyunki 30 khaali bytes kaafi nahi hain. `asha` aur `kabir` milkar 90 lete hain."
+            },
+            {
+              "explanation": "`asha` ki nayi copy ko pehle purane 20 bytes wapas milte hain, isliye 30 aur 30 fit ho jaate hain. `ravi` ke 61 bytes kabhi fit nahi ho sakte: nayi copy rakhi nahi jaati, purani ja chuki hai, aur `asha` rehta hai. `meena` ko poori shelf chahiye."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Bytes ke budget wala cache kis kram me kaam karta hai jab key ko nayi value milti hai?",
+        "back": "Purani value hatao aur uske bytes khaali karo; poore budget se badi value ko mana karo; fit hone tak least recently used ko evict karo; phir rakho."
+      }
+    }
+  }
+}

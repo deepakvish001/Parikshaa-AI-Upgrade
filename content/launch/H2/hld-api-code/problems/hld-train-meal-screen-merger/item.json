@@ -1,0 +1,397 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-train-meal-screen-merger",
+  "version": 1,
+  "title": "One Meal Screen from Three Services",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "system-design",
+      "api",
+      "deadlines"
+    ],
+    "patterns": [
+      "fan-out",
+      "partial-response"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of one request that gathers its fields from several services under a deadline.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h2",
+      "module": "API pieces in code",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. Each line is one screen, a JSON object with `fields`, `needs`, `deadline` and `services`. `services` tells the program how each fake service behaves: its `ms`, and its `data`, which is `null` when it fails.",
+  "output_format": "For each screen: a line `calls` with the calls you made, sorted by service, each as `service(names)` with sorted names, and `<-` and the given value if it is not `None`. Then a line with `ms` and `whole` or `partial`. Then each entry of `data` in your order, with its reason if `why` has one.",
+  "constraints": "- `1 ≤ q ≤ 200`\n- 1 to 9 names in `fields`, 1 to 3 services\n- `1 ≤ ms ≤ 5000`, `1 ≤ deadline ≤ 5000`\n- A value is a whole number or a word",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 200,
+      "note": "screens"
+    },
+    {
+      "name": "ms",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "deadline",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every screen has at least one field, so there is always at least one call.",
+    "ties": "An answer that comes exactly at the deadline counts as in time.",
+    "no_answer": "A field without a value is null, with the reason late, failed or skipped."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-time-of-the-giver.py"
+      },
+      "expect": "WA",
+      "why": "Starts every service at 0, so a service that had to wait for a value seems to be in time when it is late."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-after-the-other.py"
+      },
+      "expect": "WA",
+      "why": "Calls the services one after the other, so the times of independent services add up and the screen is late for nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-late-at-the-deadline.py"
+      },
+      "expect": "WA",
+      "why": "Throws away an answer that comes exactly at the deadline."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-failure-empties-the-screen.py"
+      },
+      "expect": "WA",
+      "why": "Shows nothing as soon as one service has no answer, although the others did their work."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-calls-with-nothing-left.py"
+      },
+      "expect": "WA",
+      "why": "Calls a service whose needed value came exactly at the deadline, so a kitchen works for a screen that has already gone out."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"fields\":[\"kitchen.dishes\",\"trip.delay\",\"offers.best\"],\"needs\":{\"kitchen\":\"trip.station\"},\"deadline\":300,\"services\":{\"trip\":{\"ms\":120,\"data\":{\"station\":\"Nagpur\",\"delay\":12}},\"kitchen\":{\"ms\":180,\"data\":{\"dishes\":\"thali\"}},\"offers\":{\"ms\":90,\"data\":{\"best\":20}}}}\n{\"fields\":[\"kitchen.dishes\",\"trip.delay\",\"offers.best\"],\"needs\":{\"kitchen\":\"trip.station\"},\"deadline\":300,\"services\":{\"trip\":{\"ms\":130,\"data\":{\"station\":\"Itarsi\",\"delay\":0}},\"kitchen\":{\"ms\":180,\"data\":{\"dishes\":\"poha\"}},\"offers\":{\"ms\":90,\"data\":null}}}\n",
+          "expected": "calls kitchen(dishes<-Nagpur) offers(best) trip(delay,station)\n300 whole\nkitchen.dishes thali\ntrip.delay 12\noffers.best 20\ncalls kitchen(dishes<-Itarsi) offers(best) trip(delay,station)\n300 partial\nkitchen.dishes null late\ntrip.delay 0\noffers.best null failed\n",
+          "explanation": "The kitchen starts at 120 and answers at 300, exactly at the deadline. In the second screen it would answer at 310, so the screen goes out at 300 without it. `station` is asked for the kitchen and not shown."
+        },
+        {
+          "input": "2\n{\"fields\":[\"offers.best\"],\"needs\":{\"offers\":\"kitchen.code\",\"kitchen\":\"trip.station\"},\"deadline\":200,\"services\":{\"trip\":{\"ms\":50,\"data\":{\"station\":\"Bhopal\"}},\"kitchen\":{\"ms\":60,\"data\":null},\"offers\":{\"ms\":10,\"data\":{\"best\":5}}}}\n{\"fields\":[\"trip.coach\",\"kitchen.dishes\"],\"needs\":{\"kitchen\":\"trip.station\",\"offers\":\"trip.coach\"},\"deadline\":80,\"services\":{\"trip\":{\"ms\":80,\"data\":{\"station\":\"Bhopal\",\"coach\":\"B2\"}},\"kitchen\":{\"ms\":5,\"data\":{\"dishes\":\"idli\"}},\"offers\":{\"ms\":10,\"data\":{\"best\":5}}}}\n",
+          "expected": "calls kitchen(code<-Bhopal) trip(station)\n110 partial\noffers.best null skipped\ncalls trip(coach,station)\n80 partial\ntrip.coach B2\nkitchen.dishes null skipped\n",
+          "explanation": "The kitchen fails at 110, so the offers are never called and nothing is left to wait for. In the second screen the station comes exactly at the deadline, too late to call the kitchen; nobody wants the offers."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"fields\":[\"trip.delay\"],\"needs\":{},\"deadline\":1,\"services\":{\"trip\":{\"ms\":1,\"data\":{\"delay\":0}}}}\n",
+          "note": "one field of one service"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n{\"fields\":[\"trip.delay\"],\"needs\":{},\"deadline\":100,\"services\":{\"trip\":{\"ms\":99,\"data\":{\"delay\":3}}}}\n{\"fields\":[\"trip.delay\"],\"needs\":{},\"deadline\":100,\"services\":{\"trip\":{\"ms\":100,\"data\":{\"delay\":4}}}}\n{\"fields\":[\"trip.delay\"],\"needs\":{},\"deadline\":100,\"services\":{\"trip\":{\"ms\":101,\"data\":{\"delay\":5}}}}\n",
+          "note": "one millisecond before, at, and after the deadline"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"fields\":[\"trip.delay\"],\"needs\":{},\"deadline\":100,\"services\":{\"trip\":{\"ms\":100,\"data\":null}}}\n{\"fields\":[\"trip.delay\"],\"needs\":{},\"deadline\":100,\"services\":{\"trip\":{\"ms\":101,\"data\":null}}}\n",
+          "note": "a failure at the deadline is failed, a failure after it is late"
+        },
+        {
+          "input": "1\n{\"fields\":[\"trip.delay\",\"offers.best\",\"trip.coach\",\"offers.ends\",\"trip.station\"],\"needs\":{},\"deadline\":50,\"services\":{\"offers\":{\"ms\":10,\"data\":{\"best\":1,\"ends\":\"noon\"}},\"trip\":{\"ms\":40,\"data\":{\"coach\":\"S4\",\"delay\":2,\"station\":\"Katni\"}}}}\n",
+          "note": "fields of one service stand apart on the screen, and one call brings them all"
+        },
+        {
+          "input": "2\n{\"fields\":[\"offers.best\"],\"needs\":{\"kitchen\":\"trip.station\",\"offers\":\"kitchen.code\"},\"deadline\":60,\"services\":{\"kitchen\":{\"ms\":20,\"data\":{\"code\":7}},\"offers\":{\"ms\":30,\"data\":{\"best\":9}},\"trip\":{\"ms\":10,\"data\":{\"station\":\"Satna\"}}}}\n{\"fields\":[\"offers.best\"],\"needs\":{\"kitchen\":\"trip.station\",\"offers\":\"kitchen.code\"},\"deadline\":59,\"services\":{\"kitchen\":{\"ms\":20,\"data\":{\"code\":7}},\"offers\":{\"ms\":30,\"data\":{\"best\":9}},\"trip\":{\"ms\":10,\"data\":{\"station\":\"Satna\"}}}}\n",
+          "note": "a chain of three that just fits, and one that does not"
+        },
+        {
+          "input": "1\n{\"fields\":[\"offers.best\",\"kitchen.dishes\"],\"needs\":{\"kitchen\":\"trip.station\",\"offers\":\"trip.coach\"},\"deadline\":100,\"services\":{\"kitchen\":{\"ms\":20,\"data\":{\"dishes\":\"dosa\"}},\"offers\":{\"ms\":70,\"data\":{\"best\":15}},\"trip\":{\"ms\":30,\"data\":{\"coach\":\"A1\",\"station\":\"Erode\"}}}}\n",
+          "note": "two services need two different fields of the third, none of them shown"
+        },
+        {
+          "input": "1\n{\"fields\":[\"offers.best\",\"kitchen.dishes\",\"trip.delay\"],\"needs\":{\"kitchen\":\"trip.station\",\"offers\":\"kitchen.code\"},\"deadline\":100,\"services\":{\"kitchen\":{\"ms\":20,\"data\":{\"code\":1,\"dishes\":\"dosa\"}},\"offers\":{\"ms\":70,\"data\":{\"best\":15}},\"trip\":{\"ms\":130,\"data\":{\"delay\":9,\"station\":\"Erode\"}}}}\n",
+          "note": "the giver is late, and the whole chain behind it is skipped"
+        },
+        {
+          "input": "1\n{\"fields\":[\"kitchen.dishes\",\"trip.delay\"],\"needs\":{\"kitchen\":\"trip.delay\"},\"deadline\":100,\"services\":{\"kitchen\":{\"ms\":20,\"data\":{\"dishes\":0}},\"trip\":{\"ms\":30,\"data\":{\"delay\":0}}}}\n",
+          "note": "a value of 0 is a value, also when it is the needed one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          10,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          20,
+          "mix"
+        ],
+        [
+          3,
+          8,
+          10,
+          "chain"
+        ],
+        [
+          4,
+          10,
+          50,
+          "mix"
+        ],
+        [
+          5,
+          10,
+          30,
+          "chain"
+        ],
+        [
+          6,
+          12,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          200,
+          5000,
+          "mix"
+        ],
+        [
+          8,
+          200,
+          3000,
+          "chain"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          150,
+          100,
+          "chain"
+        ],
+        [
+          10,
+          200,
+          10,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Before any call, write down for each service the names you want from it. Do not forget the names that only another service needs.",
+    "When does a service start, and when does its answer come? Both are sums of numbers you already have. Nobody has to wait for real.",
+    "Work out one service at a time. If it needs a value, work out the giver first; its result tells the start, or that there is no call."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(deadline) per screen",
+      "space": "O(fields)",
+      "summary": "Play the clock from 0 to the deadline, one millisecond at a time, and look at each one which services can start and which have answered."
+    },
+    {
+      "name": "optimal",
+      "time": "O(fields) per screen",
+      "space": "O(fields)",
+      "summary": "First gather the names for each service, needed ones too. Then work out each service once, its giver before it, and add the times along the chain."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "One screen needs fields from three services and has a deadline. What does it send?",
+    "back": "At the deadline or earlier, everything that has come. Each missing field is marked with its reason: late, failed or skipped, so that the app can tell \"no offer\" from \"not known\"."
+  },
+  "related": [
+    "hld-notice-feed-batch-loader",
+    "hld-portal-gateway-picks-service",
+    "hld-temple-queue-edge-cache"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Teen services se khaane ki ek screen",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Har line ek screen hai, ek JSON object jisme `fields`, `needs`, `deadline` aur `services` hain. `services` program ko batata hai ki har fake service kaise chalti hai: uska `ms`, aur uska `data`, jo fail hone par `null` hai.",
+      "output_format": "Har screen ke liye: ek line `calls` tumhari calls ke saath, service ke naam se sort, har ek `service(names)` ki tarah jisme naam sort hain, aur given value `None` na ho to `<-` aur wo value. Phir ek line `ms` aur `whole` ya `partial` ke saath. Phir `data` ki har entry tumhare kram me, aur `why` me ho to uska kaaran.",
+      "constraints": "- `1 ≤ q ≤ 200`\n- `fields` me 1 se 9 naam, 1 se 3 services\n- `1 ≤ ms ≤ 5000`, `1 ≤ deadline ≤ 5000`\n- Value ek poora number ya ek shabd hai",
+      "statement_rules": {
+        "output_when_empty": "Har screen me kam se kam ek field hai, isliye kam se kam ek call hamesha hoti hai.",
+        "ties": "Theek deadline par aaya jawab samay par maana jaata hai.",
+        "no_answer": "Bina value wala field null hai, kaaran late, failed ya skipped ke saath."
+      },
+      "hints": [
+        "Kisi bhi call se pehle har service ke liye likho ki usse kaunse naam chahiye. Wo naam mat bhoolna jo sirf doosri service ko chahiye.",
+        "Service kab shuru hoti hai, aur uska jawab kab aata hai? Dono un numbers ke jod hain jo tumhare paas hain. Sach me kisi ko rukna nahi hai.",
+        "Ek-ek service ka hisaab karo. Use koi value chahiye to pehle dene wali ka hisaab karo; uska nateeja shuruaat batata hai, ya ye ki call hogi hi nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ghadi ko 0 se deadline tak ek-ek millisecond chalao, aur har baar dekho ki kaunsi services shuru ho sakti hain aur kaunsi jawab de chuki hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehle har service ke naam jama karo, zaroorat wale bhi. Phir har service ka hisaab ek baar karo, dene wali ka usse pehle, aur chain ke samay jodte jao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Kitchen 120 par shuru hoti hai aur 300 par jawab deti hai, theek deadline par. Doosri screen me uska jawab 310 par aata, isliye screen 300 par uske bina jaati hai. `station` kitchen ke liye maanga gaya hai, dikhaya nahi jaata."
+            },
+            {
+              "explanation": "Kitchen 110 par fail hoti hai, isliye offers ko call hi nahi jaati aur kisi ka intezaar nahi bachta. Doosri screen me station theek deadline par aata hai, kitchen ko call karne ke liye der ho chuki; offers kisi ko nahi chahiye."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek screen ko teen services ke fields chahiye aur ek deadline hai. Wo kya bhejti hai?",
+        "back": "Deadline par ya usse pehle, jo bhi aa chuka hai. Har chhoote field par kaaran likha hota hai: late, failed ya skipped, taaki app \"offer nahi hai\" ko \"pata nahi\" se alag kar sake."
+      }
+    }
+  }
+}
