@@ -1,0 +1,377 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-delux-room-refused-reply",
+  "version": 1,
+  "title": "The model tried delux eleven times",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "agents",
+      "llm",
+      "security"
+    ],
+    "patterns": [
+      "error-mapping",
+      "safe-messages"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hotel story, error classes, messages and tests; the common practice of turning an exception into a message the model can act on.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "Tools and arguments",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `args` and `tool`, what the tool does when it is called. `tool` has one of these keys: `gives` (the result), `bad` (a field and its allowed texts), `busy`, or `breaks` (the kind of another exception and its text).",
+  "output_format": "For every case one line of JSON: `reply`, the dict that you returned; `log`, the lines in the log; `runs`, how often the tool was called.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of fields in args ≤ 10`\n- `1 ≤ number of allowed texts ≤ 30`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty or null result of a tool that works is still a result.",
+    "no_answer": "When the tool fails, the reply always has `ok`, `next` and `message`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tells-the-inside.py"
+      },
+      "expect": "WA",
+      "why": "Puts the text of the program error into the message, so the server's name reaches the guest."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-null-called-missing.py"
+      },
+      "expect": "WA",
+      "why": "Asks get() for the value, so a field sent as null is called missing and the model sends the null again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-python-words.py"
+      },
+      "expect": "WA",
+      "why": "Shows the value in Python's form, True and None and quotes of another kind, which is not what the model sent."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-the-rest-not-told.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the list at five and does not say so, so the model believes that these are all the rooms."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"args\": {\"room_type\": \"delux\", \"nights\": 2}, \"tool\": {\"bad\": [\"room_type\", [\"single\", \"twin\", \"deluxe\"]]}}\n",
+          "expected": "{\"log\": [], \"reply\": {\"message\": \"room_type was \\\"delux\\\". Use one of: single, twin, deluxe.\", \"next\": \"fix\", \"ok\": false}, \"runs\": 1}\n",
+          "explanation": "The model sees what it sent and what it may send, so the next call can be right. In the JSON output the quotes inside the message are written `\\\"`."
+        },
+        {
+          "input": "3\n{\"args\": {\"room\": \"204\"}, \"tool\": {\"breaks\": [\"RuntimeError\", \"cannot reach pms-db-2 on port 5432\"]}}\n{\"args\": {\"nights\": 2}, \"tool\": {\"bad\": [\"slot\", [\"07:00\", \"08:00\", \"09:00\", \"10:00\", \"11:00\", \"12:00\", \"13:00\"]]}}\n{\"args\": {}, \"tool\": {\"busy\": true}}\n",
+          "expected": "{\"log\": [\"cannot reach pms-db-2 on port 5432\"], \"reply\": {\"message\": \"This tool does not work now. Offer the guest the front desk.\", \"next\": \"stop\", \"ok\": false}, \"runs\": 1}\n{\"log\": [], \"reply\": {\"message\": \"slot is missing. Use one of: 07:00, 08:00, 09:00, 10:00, 11:00 and 2 more.\", \"next\": \"fix\", \"ok\": false}, \"runs\": 1}\n{\"log\": [], \"reply\": {\"message\": \"The hotel system is busy. Make the same call once more.\", \"next\": \"repeat\", \"ok\": false}, \"runs\": 1}\n",
+          "explanation": "The server's name goes to the log only. In case 2 seven slots are allowed: five are named and 2 are left. A busy system is no program error, so the log stays empty."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"args\": {}, \"tool\": {\"gives\": \"booked\"}}\n",
+          "note": "it simply works"
+        },
+        {
+          "input": "1\n{\"args\": {\"meal\": \"lunch\"}, \"tool\": {\"bad\": [\"meal\", [\"breakfast\"]]}}\n",
+          "note": "one allowed text"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"args\": {\"city\": \"Goa \"}, \"tool\": {\"bad\": [\"city\", [\"Pune\", \"Kochi\", \"Goa\", \"Jaipur\", \"Leh\"]]}}\n",
+          "note": "exactly five allowed texts"
+        },
+        {
+          "input": "1\n{\"args\": {\"city\": \"\"}, \"tool\": {\"bad\": [\"city\", [\"Pune\", \"Kochi\", \"Goa\", \"Jaipur\", \"Leh\", \"Agra\"]]}}\n",
+          "note": "six allowed texts: one more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n{\"args\": {}, \"tool\": {\"gives\": null}}\n{\"args\": {}, \"tool\": {\"gives\": {\"ok\": false}}}\n{\"args\": {}, \"tool\": {\"gives\": 0}}\n",
+          "note": "the result is null, or itself says that something is not ok"
+        },
+        {
+          "input": "4\n{\"args\": {\"meal\": null}, \"tool\": {\"bad\": [\"meal\", [\"none\", \"all\"]]}}\n{\"args\": {\"meal\": true}, \"tool\": {\"bad\": [\"meal\", [\"none\", \"all\"]]}}\n{\"args\": {\"meal\": 0}, \"tool\": {\"bad\": [\"meal\", [\"none\", \"all\"]]}}\n{\"args\": {\"meal\": [\"all\"]}, \"tool\": {\"bad\": [\"meal\", [\"none\", \"all\"]]}}\n",
+          "note": "null, true, 0 and a list were sent"
+        },
+        {
+          "input": "2\n{\"args\": {\"room_type\": \"कमरा\"}, \"tool\": {\"bad\": [\"room_type\", [\"single\"]]}}\n{\"args\": {\"room_type\": \"king \\\"size\\\"\"}, \"tool\": {\"bad\": [\"room_type\", [\"king\"]]}}\n",
+          "note": "a value in another script and one with quotes"
+        },
+        {
+          "input": "3\n{\"args\": {\"room\": \"1\"}, \"tool\": {\"breaks\": [\"KeyError\", \"rate\"]}}\n{\"args\": {\"room\": \"1\"}, \"tool\": {\"breaks\": [\"ValueError\", \"\"]}}\n{\"args\": {\"room\": \"1\"}, \"tool\": {\"breaks\": [\"TimeoutError\", \"timed out after 30 s\"]}}\n",
+          "note": "other exceptions, also a KeyError and one without a text"
+        },
+        {
+          "input": "1\n{\"args\": {}, \"tool\": {\"bad\": [\"room\", [\"101\", \"102\", \"103\", \"104\", \"105\", \"106\", \"107\", \"108\", \"109\", \"110\", \"201\", \"202\", \"203\", \"204\", \"205\", \"206\", \"207\", \"208\", \"209\", \"210\", \"301\", \"302\", \"303\", \"304\", \"305\", \"306\", \"307\", \"308\", \"309\", \"310\"]]}}\n",
+          "note": "thirty allowed texts"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          3,
+          "bad"
+        ],
+        [
+          3,
+          40,
+          3,
+          "breaks"
+        ],
+        [
+          4,
+          60,
+          4,
+          "mix"
+        ],
+        [
+          5,
+          60,
+          4,
+          "bad"
+        ],
+        [
+          6,
+          60,
+          4,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          4,
+          "bad"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          4,
+          "bad"
+        ],
+        [
+          22,
+          200,
+          4,
+          "breaks"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One `try` with several `except` parts is enough. Which of them must come last?",
+    "\"Not sent\" and \"sent as null\" are two things. `args.get(field)` cannot tell them apart; `in` can.",
+    "Build the second sentence in two steps: join the first five, then add the words about the rest only if something is left."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(size of the case)",
+      "space": "O(size of the case)",
+      "summary": "Work out the reply from the description of the tool, without running anything or raising an error."
+    },
+    {
+      "name": "optimal",
+      "time": "O(size of the case)",
+      "space": "O(size of the case)",
+      "summary": "One try with an except for each kind of failure, the general one last, and a message that says what was sent and what is allowed."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A tool failed. What should the model read, and what should it never read?",
+    "back": "What was sent, what is allowed, and what to do next: fix, repeat or stop. Never the text of a program error: names of servers and tables belong in your log."
+  },
+  "related": [
+    "fde-minibar-tool-nobody-built",
+    "fde-room-booking-call-checks",
+    "fde-nights-sent-as-text"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Model ne delux gyarah baar try kiya",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `args` aur `tool`, yaani call hone par tool kya karta hai. `tool` mein inme se ek key hoti hai: `gives` (result), `bad` (ek field aur uske allowed texts), `busy`, ya `breaks` (kisi aur exception ki kind aur uska text).",
+      "output_format": "Har case ke liye JSON ki ek line: `reply`, wo dict jo tumne return kiya; `log`, log ki lines; `runs`, tool kitni baar call hua.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of fields in args ≤ 10`\n- `1 ≤ number of allowed texts ≤ 30`",
+      "statement_rules": {
+        "output_when_empty": "Chalne wale tool ka khaali ya null result bhi result hai.",
+        "no_answer": "Tool fail ho to reply mein hamesha `ok`, `next` aur `message` hote hain."
+      },
+      "hints": [
+        "Ek `try` aur kai `except` hisse kaafi hain. Inme se kaunsa sabse aakhri hona chahiye?",
+        "\"Bheja nahi\" aur \"null bheja\" do alag baatein hain. `args.get(field)` inme farak nahi kar sakta; `in` kar sakta hai.",
+        "Doosra sentence do steps mein banao: pehle paanch ko jodo, phir baaki wali baat tabhi jodo jab kuch bacha ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Tool ke description se hi reply nikalo, bina kuch chalaye ya koi error raise kiye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek try, har tarah ki failure ka apna except, sabse general wala aakhir mein, aur ek message jo batata hai kya bheja gaya aur kya allowed hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Model ko dikhta hai ki usne kya bheja aur kya bhej sakta hai, isliye agli call sahi ho sakti hai. JSON output mein message ke andar ke quotes `\\\"` likhe jaate hain."
+            },
+            {
+              "explanation": "Server ka naam sirf log mein jaata hai. Case 2 mein saat slots allowed hain: paanch ke naam aate hain aur 2 bachte hain. Busy system program ka error nahi hai, isliye log khaali rehta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek tool fail hua. Model ko kya padhna chahiye, aur kya kabhi nahi?",
+        "back": "Kya bheja gaya, kya allowed hai, aur aage kya karna hai: fix, repeat ya stop. Program ke error ka text kabhi nahi: servers aur tables ke naam tumhare log mein rehte hain."
+      }
+    }
+  }
+}

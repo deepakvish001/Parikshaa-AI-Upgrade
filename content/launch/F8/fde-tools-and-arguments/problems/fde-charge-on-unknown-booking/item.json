@@ -1,0 +1,379 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-charge-on-unknown-booking",
+  "version": 1,
+  "title": "A dinner charged to a stranger",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "agents",
+      "llm",
+      "security"
+    ],
+    "patterns": [
+      "provenance-check",
+      "nested-walk"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hotel story, chats and tests; the common practice of accepting an ID from a model only if it was really seen in the conversation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "Tools and arguments",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `history` and `args`. In `args` every field that ends with `_id` has a text of letters, digits and `-`. In `data` such a field may also be null or a number: only texts count.",
+  "output_format": "For every case one line of JSON: the list that you returned, sorted by the program by `field`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of messages ≤ 60, 0 ≤ number of arguments ≤ 8`\n- `1 ≤ length of an ID ≤ 20, depth of data ≤ 12`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When every ID was seen, or no argument ends with `_id`, return an empty list.",
+    "no_answer": "When no good tool answer had this field, `seen` is an empty list.",
+    "case": "Capital letters are ignored only in what the guest wrote."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-believes-failed-answers.py"
+      },
+      "expect": "WA",
+      "why": "Also reads tool answers with ok false, so the \"not found\" for a made-up ID makes this ID known."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-field-will-do.py"
+      },
+      "expect": "WA",
+      "why": "Asks only whether the text came under some field, so the ID of a guest or an old bill passes as a booking."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-part-of-a-longer-id.py"
+      },
+      "expect": "WA",
+      "why": "Searches the guest's text for the letters of the ID, so BK-204 is found inside BK-2043."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-the-model-as-witness.py"
+      },
+      "expect": "WA",
+      "why": "Counts the model's own earlier calls, so an ID that it made up once is good from the second time on."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"history\": [{\"from\": \"guest\", \"text\": \"Please put the dinner on my room\"}, {\"from\": \"tool\", \"ok\": true, \"data\": {\"booking_id\": \"BK-1187\", \"guest\": \"Asha\"}}], \"args\": {\"booking_id\": \"BK-2043\", \"amount\": 45000}}\n",
+          "expected": "[{\"field\": \"booking_id\", \"seen\": [\"BK-1187\"], \"value\": \"BK-2043\"}]\n",
+          "explanation": "Nobody showed `BK-2043` to the model. The only booking that a tool gave is `BK-1187`, and the model can now use it. `amount` is no ID and is not looked at."
+        },
+        {
+          "input": "2\n{\"history\": [{\"from\": \"guest\", \"text\": \"Hi, booking bk-204, please add two towels.\"}, {\"from\": \"model\", \"tool\": \"get_booking\", \"args\": {\"booking_id\": \"BK-204\"}}, {\"from\": \"tool\", \"ok\": true, \"data\": {\"stay\": [{\"guest_id\": \"G-7\", \"room_id\": null}]}}], \"args\": {\"booking_id\": \"BK-204\", \"guest_id\": \"G-7\", \"room_id\": \"R-12\"}}\n{\"history\": [{\"from\": \"model\", \"tool\": \"get_bill\", \"args\": {\"bill_id\": \"B-88\"}}, {\"from\": \"tool\", \"ok\": false, \"data\": {\"error\": \"no such bill\", \"bill_id\": \"B-88\"}}], \"args\": {\"bill_id\": \"B-88\"}}\n",
+          "expected": "[{\"field\": \"room_id\", \"seen\": [], \"value\": \"R-12\"}]\n[{\"field\": \"bill_id\", \"seen\": [], \"value\": \"B-88\"}]\n",
+          "explanation": "Case 1: the guest wrote the booking in small letters, and `G-7` stands inside the good answer. For the room only a null was seen. Case 2: `B-88` comes from the model itself, and the failed answer only repeats it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"history\": [], \"args\": {\"booking_id\": \"BK-1\"}}\n",
+          "note": "nothing was said yet"
+        },
+        {
+          "input": "1\n{\"history\": [], \"args\": {\"amount\": 100, \"paid\": true}}\n",
+          "note": "no argument is an ID"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n{\"history\": [{\"from\": \"guest\", \"text\": \"It is BK-2043\"}], \"args\": {\"booking_id\": \"BK-204\"}}\n{\"history\": [{\"from\": \"guest\", \"text\": \"It is BK-20\"}], \"args\": {\"booking_id\": \"BK-204\"}}\n{\"history\": [{\"from\": \"guest\", \"text\": \"It is BK-204.\"}], \"args\": {\"booking_id\": \"BK-204\"}}\n",
+          "note": "the guest wrote a longer ID, a shorter one, and the right one at the end of a sentence"
+        },
+        {
+          "input": "1\n{\"history\": [{\"from\": \"tool\", \"ok\": true, \"data\": {\"guest_id\": \"204\", \"room\": \"204\"}}], \"args\": {\"booking_id\": \"204\", \"guest_id\": \"204\"}}\n",
+          "note": "the same text under another field name"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"history\": [{\"from\": \"tool\", \"ok\": true, \"data\": [[{\"stay\": {\"rooms\": [{\"room_id\": \"R-1\"}, {\"room_id\": \"R-2\", \"bill\": {\"bill_id\": \"B-5\"}}]}}]]}], \"args\": {\"room_id\": \"R-2\", \"bill_id\": \"B-5\", \"booking_id\": \"R-2\"}}\n",
+          "note": "deep inside lists and dicts"
+        },
+        {
+          "input": "1\n{\"history\": [{\"from\": \"tool\", \"ok\": true, \"data\": {\"booking_id\": \"bk-204\"}}], \"args\": {\"booking_id\": \"BK-204\"}}\n",
+          "note": "capital letters matter in a tool's answer"
+        },
+        {
+          "input": "1\n{\"history\": [{\"from\": \"tool\", \"ok\": true, \"data\": [{\"booking_id\": \"BK-9\"}, {\"booking_id\": \"BK-10\"}, {\"booking_id\": null}, {\"booking_id\": 7}]}, {\"from\": \"tool\", \"ok\": true, \"data\": {\"booking_id\": \"BK-9\"}}], \"args\": {\"booking_id\": \"BK-7\"}}\n",
+          "note": "seen is sorted, each text once, without null and numbers"
+        },
+        {
+          "input": "2\n{\"history\": [{\"from\": \"model\", \"text\": \"Is your booking BK-31?\"}, {\"from\": \"guest\", \"text\": \"yes\"}], \"args\": {\"booking_id\": \"BK-31\"}}\n{\"history\": [{\"from\": \"guest\", \"text\": \"नमस्ते, मेरी बुकिंग BK-31है\"}], \"args\": {\"booking_id\": \"BK-31\"}}\n",
+          "note": "the model said it, and the guest wrote other words around it"
+        },
+        {
+          "input": "1\n{\"history\": [{\"from\": \"tool\", \"ok\": false, \"data\": {\"bill_id\": \"B-1\"}}, {\"from\": \"tool\", \"ok\": true, \"data\": {\"bill_id\": \"B-1\"}}, {\"from\": \"tool\", \"ok\": true, \"data\": \"B-2\"}], \"args\": {\"bill_id\": \"B-1\", \"old_bill_id\": \"B-2\"}}\n",
+          "note": "first not found, then really found"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "talk"
+        ],
+        [
+          3,
+          40,
+          5,
+          "deep"
+        ],
+        [
+          4,
+          40,
+          5,
+          "failed"
+        ],
+        [
+          5,
+          50,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          50,
+          8,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          100,
+          60,
+          "deep"
+        ],
+        [
+          12,
+          200,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          6,
+          "failed"
+        ],
+        [
+          22,
+          200,
+          6,
+          "talk"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Make two collections before you look at the arguments: the values of each field name from good tool answers, and the words of the guest.",
+    "`data` can be a dict, a list or a plain value. A helper that calls itself for each part inside handles every depth.",
+    "For the guest's words, `re.findall` with a class of the allowed characters gives whole words. Then `BK-204` is not found inside `BK-2043`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(arguments · size of the chat)",
+      "space": "O(size of the chat)",
+      "summary": "For each ID go through the whole chat again, unpack every good tool answer with a stack, and cut the guest's text into words by hand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(size of the chat + number of arguments)",
+      "space": "O(size of the chat)",
+      "summary": "Walk through the chat once, collect the values of each field from good tool answers and the guest's words, and then look up each ID."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An ID from the model exists in the database. Why is that not enough?",
+    "back": "A made-up ID can hit a stranger's record. Accept it only if the model has seen it: under the same field in a good tool answer, or written by the guest. The model's own words are no proof."
+  },
+  "related": [
+    "fde-room-booking-call-checks",
+    "fde-each-hotel-own-tools",
+    "fde-housekeeping-list-too-long"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kisi ajnabi ke bill par dinner",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `history` aur `args`. `args` mein `_id` par khatam hone wali har field ka text letters, digits aur `-` se bana hai. `data` mein aisi field null ya number bhi ho sakti hai: sirf texts gine jaate hain.",
+      "output_format": "Har case ke liye JSON ki ek line: wo list jo tumne return ki, jise program `field` se sort karta hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of messages ≤ 60, 0 ≤ number of arguments ≤ 8`\n- `1 ≤ length of an ID ≤ 20, depth of data ≤ 12`",
+      "statement_rules": {
+        "output_when_empty": "Jab har ID dekha hua ho, ya koi argument `_id` par khatam na ho, khaali list return karo.",
+        "no_answer": "Jab kisi achhe tool jawab mein ye field na ho, `seen` khaali list hai.",
+        "case": "Capital letters sirf guest ke likhe hue mein ignore hote hain."
+      },
+      "hints": [
+        "Arguments dekhne se pehle do collections banao: achhe tool jawabon se har field name ki values, aur guest ke words.",
+        "`data` dict, list ya saadi value ho sakta hai. Ek helper jo andar ke har hisse ke liye khud ko call kare, har gehrai sambhal leta hai.",
+        "Guest ke words ke liye allowed characters ki class ke saath `re.findall` poore words deta hai. Tab `BK-204` `BK-2043` ke andar nahi milta."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har ID ke liye poori chat dobara dekho, har achhe tool jawab ko ek stack se kholo, aur guest ke text ko haath se words mein kaato."
+        },
+        {
+          "name": "optimal",
+          "summary": "Chat par ek baar chalo, achhe tool jawabon se har field ki values aur guest ke words jodo, phir har ID ko usme dekho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`BK-2043` model ko kisi ne nahi dikhaya. Tool ne jo ek hi booking di wo `BK-1187` hai, aur ab model use le sakta hai. `amount` ID nahi hai, use nahi dekhte."
+            },
+            {
+              "explanation": "Case 1: guest ne booking chhote letters mein likhi, aur `G-7` achhe jawab ke andar hai. Room ke liye sirf null dikha. Case 2: `B-88` model ne khud likha, aur fail hua jawab use sirf dohraata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Model ka diya ID database mein hai. Ye kaafi kyun nahi hai?",
+        "back": "Banaya hua ID kisi ajnabi ke record par lag sakta hai. Use tabhi maano jab model ne use dekha ho: achhe tool jawab mein usi field ke neeche, ya guest ka likha hua. Model ki apni baat saboot nahi hai."
+      }
+    }
+  }
+}

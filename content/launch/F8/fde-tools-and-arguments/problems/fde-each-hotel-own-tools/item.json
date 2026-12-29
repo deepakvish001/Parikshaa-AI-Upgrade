@@ -1,0 +1,378 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-each-hotel-own-tools",
+  "version": 1,
+  "title": "Each hotel has its own list of tools",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "agents",
+      "security"
+    ],
+    "patterns": [
+      "allow-list",
+      "check-at-call-time"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hotel group, settings, rights and tests; the common practice of deciding by a deny-first list and checking again when the tool is called.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "Tools and arguments",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `catalog` and `steps`. A step is a list that begins with the method's name, followed by its arguments in order.",
+  "output_format": "For every case one line of JSON: the answers of all `offer` and `call` steps, in order.",
+  "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ number of tools ≤ 40, 0 ≤ number of steps ≤ 60`\n- `0 ≤ number of entries in on, in off ≤ 15`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no tool may be used, `offer` returns an empty list.",
+    "no_answer": "A forbidden tool, an unknown tool and an unknown hotel all give `\"not_available\"`.",
+    "case": "Names are compared exactly, capital letters too."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-believes-the-offer.py"
+      },
+      "expect": "WA",
+      "why": "Remembers what was offered in the hotel and lets a call through because of it, so a tool switched off at noon still runs at one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-the-dot-forgotten.py"
+      },
+      "expect": "WA",
+      "why": "Compares a group without its dot, so bill.* also opens billing.export."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-off-only-by-full-name.py"
+      },
+      "expect": "WA",
+      "why": "Reads groups in the on list but not in the off list, so switching off bill.* changes nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-right-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Lets a person through who has one of the needed rights, and shuts out everyone from a tool that needs none."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"catalog\": [{\"name\": \"bill.show\", \"needs\": [\"desk\"]}, {\"name\": \"bill.refund\", \"needs\": [\"desk\", \"money\"]}, {\"name\": \"spa.book\", \"needs\": []}], \"steps\": [[\"change\", \"hill\", [\"bill.*\"], []], [\"offer\", \"hill\", [\"desk\", \"money\"]], [\"call\", \"hill\", [\"desk\", \"money\"], \"bill.refund\"], [\"call\", \"hill\", [\"desk\"], \"spa.book\"]]}\n",
+          "expected": "[[\"bill.refund\", \"bill.show\"], \"run\", \"not_available\"]\n",
+          "explanation": "The hill hotel has only the tools of the group `bill`. The spa tool exists, but not for this hotel, and the answer does not say more than that it is not available."
+        },
+        {
+          "input": "1\n{\"catalog\": [{\"name\": \"bill.show\", \"needs\": [\"desk\"]}, {\"name\": \"bill.refund\", \"needs\": [\"desk\", \"money\"]}, {\"name\": \"billing.export\", \"needs\": []}, {\"name\": \"taxi\", \"needs\": []}], \"steps\": [[\"call\", \"city\", [\"desk\"], \"taxi\"], [\"change\", \"city\", [\"bill.*\", \"taxi\"], []], [\"offer\", \"city\", [\"desk\"]], [\"offer\", \"city\", [\"money\", \"desk\"]], [\"change\", \"city\", [\"*\"], [\"bill.refund\"]], [\"call\", \"city\", [\"money\", \"desk\"], \"bill.refund\"], [\"offer\", \"city\", []]]}\n",
+          "expected": "[\"not_available\", [\"bill.show\", \"taxi\"], [\"bill.refund\", \"bill.show\", \"taxi\"], \"not_available\", [\"billing.export\", \"taxi\"]]\n",
+          "explanation": "Before its first change the city hotel has nothing. `bill.*` does not fit `billing.export`. After the second change the refund is off, although it was offered before and `*` fits it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"catalog\": [{\"name\": \"taxi\", \"needs\": []}], \"steps\": []}\n",
+          "note": "no steps"
+        },
+        {
+          "input": "1\n{\"catalog\": [{\"name\": \"taxi\", \"needs\": []}], \"steps\": [[\"offer\", \"hill\", [\"desk\"]], [\"call\", \"hill\", [\"desk\"], \"taxi\"]]}\n",
+          "note": "a hotel that nobody has set up"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"catalog\": [{\"name\": \"spa.book\", \"needs\": []}, {\"name\": \"spa.slots\", \"needs\": []}], \"steps\": [[\"change\", \"lake\", [\"spa.book\", \"spa.*\"], [\"spa.book\"]], [\"offer\", \"lake\", []], [\"change\", \"lake\", [\"*\"], [\"*\"]], [\"offer\", \"lake\", []]]}\n",
+          "note": "off is stronger, also the same entry in both lists"
+        },
+        {
+          "input": "1\n{\"catalog\": [{\"name\": \"bill\", \"needs\": []}, {\"name\": \"billing.export\", \"needs\": []}, {\"name\": \"bill.show\", \"needs\": []}, {\"name\": \"my.bill.show\", \"needs\": []}], \"steps\": [[\"change\", \"lake\", [\"bill.*\"], []], [\"offer\", \"lake\", []], [\"change\", \"lake\", [\"*\"], [\"bill.*\"]], [\"offer\", \"lake\", []]]}\n",
+          "note": "a group does not fit the word alone, nor a longer word"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"catalog\": [{\"name\": \"taxi\", \"needs\": []}, {\"name\": \"spa.book\", \"needs\": []}], \"steps\": [[\"change\", \"hill\", [\"taxi\"], [\"spa.book\"]], [\"change\", \"hill\", [\"spa.*\"], []], [\"offer\", \"hill\", []], [\"call\", \"hill\", [], \"taxi\"], [\"change\", \"hill\", [], []], [\"offer\", \"hill\", []]]}\n",
+          "note": "a change replaces both lists and does not add to them"
+        },
+        {
+          "input": "1\n{\"catalog\": [{\"name\": \"taxi\", \"needs\": []}, {\"name\": \"spa.book\", \"needs\": []}], \"steps\": [[\"change\", \"hill\", [\"*\"], []], [\"change\", \"city\", [\"taxi\"], []], [\"offer\", \"hill\", []], [\"call\", \"city\", [], \"spa.book\"], [\"change\", \"city\", [\"*\"], [\"taxi\"]], [\"call\", \"hill\", [], \"taxi\"], [\"call\", \"city\", [], \"taxi\"]]}\n",
+          "note": "two hotels do not see each other's change"
+        },
+        {
+          "input": "1\n{\"catalog\": [{\"name\": \"bill.refund\", \"needs\": [\"money\", \"desk\"]}], \"steps\": [[\"change\", \"hill\", [\"*\"], []], [\"offer\", \"hill\", [\"desk\", \"money\", \"keys\"]], [\"call\", \"hill\", [\"desk\"], \"bill.refund\"], [\"call\", \"hill\", [], \"bill.refund\"], [\"call\", \"hill\", [\"money\", \"desk\"], \"bill.refund\"]]}\n",
+          "note": "offered to the manager, called by the trainee"
+        },
+        {
+          "input": "1\n{\"catalog\": [{\"name\": \"bill.show\", \"needs\": []}], \"steps\": [[\"change\", \"hill\", [\"*\", \"bill.*\"], []], [\"call\", \"hill\", [], \"bill.*\"], [\"call\", \"hill\", [], \"*\"], [\"call\", \"hill\", [], \"Bill.show\"], [\"call\", \"hill\", [], \"bill.show\"]]}\n",
+          "note": "a call with an entry as its name, or with other capitals"
+        },
+        {
+          "input": "1\n{\"catalog\": [{\"name\": \"bill.refund\", \"needs\": []}, {\"name\": \"bill.show\", \"needs\": []}], \"steps\": [[\"change\", \"city\", [\"bill.*\"], []], [\"offer\", \"city\", []], [\"change\", \"city\", [\"bill.*\"], [\"bill.refund\", \"gym.*\"]], [\"call\", \"city\", [], \"bill.refund\"], [\"change\", \"city\", [\"bill.refund\"], []], [\"call\", \"city\", [], \"bill.refund\"], [\"call\", \"city\", [], \"bill.show\"]]}\n",
+          "note": "switched off after the offer, then on again"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          8,
+          "switch"
+        ],
+        [
+          3,
+          30,
+          8,
+          "groups"
+        ],
+        [
+          4,
+          40,
+          14,
+          "mix"
+        ],
+        [
+          5,
+          40,
+          14,
+          "switch"
+        ],
+        [
+          6,
+          40,
+          14,
+          "groups"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          100,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          100,
+          60,
+          "switch"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          30,
+          "switch"
+        ],
+        [
+          22,
+          100,
+          30,
+          "groups"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`offer` and `call` answer the same question for one tool. Write that question once.",
+    "Which facts can change between an `offer` and a later `call`? What must therefore not be kept from the offer?",
+    "For a group, take the entry without its star. `bill.` is the beginning of `bill.refund` but not of `billing.export`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(steps · tools · entries)",
+      "space": "O(steps + tools)",
+      "summary": "Keep the list of changes, and for each question look back for the hotel's last change and turn its entries into two sets of real names."
+    },
+    {
+      "name": "optimal",
+      "time": "O(entries) for a call, O(tools · entries) for an offer",
+      "space": "O(tools + entries)",
+      "summary": "One method decides for one tool from the settings of this moment, and both offer and call use it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "The model was shown only the tools it may use. Why check again when it calls one?",
+    "back": "Between the offer and the call the settings, the person or the chat may have changed, and a model can write any name. The offer is a help for the model; the check at the call is the lock."
+  },
+  "related": [
+    "fde-minibar-tool-nobody-built",
+    "fde-hotel-tool-cards-from-code",
+    "web-gate-token-number"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har hotel ki apni tools ki list",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `catalog` aur `steps`. Step ek list hai jo method ke naam se shuru hoti hai, phir uske arguments kram se.",
+      "output_format": "Har case ke liye JSON ki ek line: saare `offer` aur `call` steps ke jawab, kram se.",
+      "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ number of tools ≤ 40, 0 ≤ number of steps ≤ 60`\n- `0 ≤ number of entries in on, in off ≤ 15`",
+      "statement_rules": {
+        "output_when_empty": "Jab koi tool use nahi ho sakta, `offer` khaali list return karta hai.",
+        "no_answer": "Mana kiya hua tool, anjaan tool aur anjaan hotel, teeno par `\"not_available\"` milta hai.",
+        "case": "Naam bilkul exact milaye jaate hain, capital letters bhi."
+      },
+      "hints": [
+        "`offer` aur `call` ek tool ke liye ek hi sawaal ka jawab dete hain. Wo sawaal ek hi baar likho.",
+        "`offer` aur baad ke `call` ke beech kaunsi baatein badal sakti hain? To offer se kya yaad nahi rakhna chahiye?",
+        "Group ke liye entry se star hatao. `bill.` se `bill.refund` shuru hota hai, par `billing.export` nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Changes ki list rakho, aur har sawaal ke liye hotel ka aakhri change peeche jaakar dekho aur uski entries ko asli naamon ke do sets mein badlo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek method isi waqt ki settings se ek tool ka faisla karta hai, aur offer aur call dono usi ko use karte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pahaad wale hotel ke paas sirf `bill` group ke tools hain. Spa wala tool hai, par is hotel ke liye nahi, aur jawab isse zyada kuch nahi batata ki wo available nahi hai."
+            },
+            {
+              "explanation": "Pehle change se pehle city hotel ke paas kuch nahi hai. `bill.*` `billing.export` par nahi baithta. Doosre change ke baad refund band hai, chahe wo pehle offer hua tha aur `*` us par baithta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Model ko sirf wahi tools dikhaye gaye jo wo use kar sakta hai. Call par dobara check kyun?",
+        "back": "Offer aur call ke beech settings, insaan ya chat badal sakti hai, aur model koi bhi naam likh sakta hai. Offer model ki madad hai; call par check hi taala hai."
+      }
+    }
+  }
+}

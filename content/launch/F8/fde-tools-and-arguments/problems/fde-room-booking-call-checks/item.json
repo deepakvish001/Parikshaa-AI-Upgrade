@@ -1,0 +1,376 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-room-booking-call-checks",
+  "version": 1,
+  "title": "A booking for zero guests",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "agents",
+      "llm"
+    ],
+    "patterns": [
+      "schema-check",
+      "collect-all-errors"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hotel story, schema form, records and tests; the common practice of checking a tool's arguments against a schema.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "Tools and arguments",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `schema` and `args`. `min` and `max` come only with integers, `allowed` only with strings and integers.",
+  "output_format": "For every case one line of JSON: your problems as pairs of field and problem, sorted by the program.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of fields in schema, in args ≤ 20`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When nothing is wrong, return an empty list.",
+    "ties": "If more than one problem fits a field, only the first in the numbered list is returned."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-true-is-a-number.py"
+      },
+      "expect": "WA",
+      "why": "In Python True is an int, so a booking for true nights passes the type check."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-is-missing.py"
+      },
+      "expect": "WA",
+      "why": "Takes every value that is false in Python for a missing one, so 0 guests is called missing, or passes when the field is not required."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-fields-pass.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the fields of the schema, so an invented discount goes through to the booking."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-problem-only.py"
+      },
+      "expect": "WA",
+      "why": "Stops at the first problem, so the model mends one field at a time and the guest waits through several rounds."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"schema\": {\"room_type\": {\"type\": \"string\", \"required\": true, \"allowed\": [\"single\", \"twin\", \"deluxe\"]}, \"nights\": {\"type\": \"integer\", \"required\": true, \"min\": 1, \"max\": 30}, \"breakfast\": {\"type\": \"boolean\"}}, \"args\": {\"room_type\": \"twin\", \"nights\": 45}}\n",
+          "expected": "[[\"nights\", \"too_big\"]]\n",
+          "explanation": "45 nights is above the maximum of 30. `breakfast` is not required, so leaving it out is fine."
+        },
+        {
+          "input": "2\n{\"schema\": {\"guests\": {\"type\": \"integer\", \"required\": true, \"min\": 1, \"max\": 4}, \"nights\": {\"type\": \"integer\", \"required\": true, \"min\": 1}, \"guest_name\": {\"type\": \"string\", \"required\": true}}, \"args\": {\"guests\": 0, \"nights\": true, \"guest_name\": null, \"discount\": 20}}\n{\"schema\": {\"floor\": {\"type\": \"integer\", \"min\": 1}, \"room_type\": {\"type\": \"string\", \"allowed\": [\"single\", \"twin\"]}}, \"args\": {\"floor\": null, \"room_type\": \"Twin\"}}\n",
+          "expected": "[[\"discount\", \"unknown\"], [\"guest_name\", \"missing\"], [\"guests\", \"too_small\"], [\"nights\", \"type\"]]\n[[\"room_type\", \"not_allowed\"]]\n",
+          "explanation": "Case 1: 0 is a number and too small, true is not a number, a null name is missing and `discount` is not in the schema. Case 2: a null floor is fine because it is not required, but `Twin` is not `twin`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"schema\": {}, \"args\": {}}\n",
+          "note": "nothing to check"
+        },
+        {
+          "input": "1\n{\"schema\": {\"nights\": {\"type\": \"integer\", \"required\": true}}, \"args\": {}}\n",
+          "note": "one required field, not sent"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n{\"schema\": {\"nights\": {\"type\": \"integer\", \"min\": 1, \"max\": 30}}, \"args\": {\"nights\": 1}}\n{\"schema\": {\"nights\": {\"type\": \"integer\", \"min\": 1, \"max\": 30}}, \"args\": {\"nights\": 30}}\n{\"schema\": {\"nights\": {\"type\": \"integer\", \"min\": 1, \"max\": 30}}, \"args\": {\"nights\": 0}}\n{\"schema\": {\"nights\": {\"type\": \"integer\", \"min\": 1, \"max\": 30}}, \"args\": {\"nights\": 31}}\n",
+          "note": "exactly the minimum and the maximum, and one past each"
+        },
+        {
+          "input": "2\n{\"schema\": {\"cots\": {\"type\": \"integer\", \"required\": true, \"min\": 0, \"max\": 2}}, \"args\": {\"cots\": 0}}\n{\"schema\": {\"cots\": {\"type\": \"integer\", \"required\": true, \"min\": 0, \"max\": 2}}, \"args\": {\"cots\": -1}}\n",
+          "note": "a minimum of 0"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n{\"schema\": {\"guests\": {\"type\": \"integer\", \"min\": 1, \"max\": 4}}, \"args\": {\"guests\": true}}\n{\"schema\": {\"guests\": {\"type\": \"integer\", \"allowed\": [1, 2]}}, \"args\": {\"guests\": true}}\n{\"schema\": {\"guests\": {\"type\": \"integer\", \"min\": 1, \"max\": 4}}, \"args\": {\"guests\": 2.0}}\n{\"schema\": {\"guests\": {\"type\": \"integer\", \"min\": 1, \"max\": 4}}, \"args\": {\"guests\": \"2\"}}\n",
+          "note": "booleans and whole decimals are not integers"
+        },
+        {
+          "input": "2\n{\"schema\": {\"breakfast\": {\"type\": \"boolean\", \"required\": true}, \"note\": {\"type\": \"string\", \"required\": true}}, \"args\": {\"breakfast\": false, \"note\": \"\"}}\n{\"schema\": {\"note\": {\"type\": \"string\", \"allowed\": [\"none\", \"quiet\"]}}, \"args\": {\"note\": \"\"}}\n",
+          "note": "false and an empty text are values"
+        },
+        {
+          "input": "2\n{\"schema\": {\"breakfast\": {\"type\": \"boolean\"}}, \"args\": {\"breakfast\": 1}}\n{\"schema\": {\"breakfast\": {\"type\": \"boolean\"}}, \"args\": {\"breakfast\": 0}}\n",
+          "note": "0 and 1 are not booleans"
+        },
+        {
+          "input": "2\n{\"schema\": {\"nights\": {\"type\": \"integer\"}}, \"args\": {\"vip\": null}}\n{\"schema\": {}, \"args\": {\"vip\": true, \"price\": 1}}\n",
+          "note": "an unknown field with a null, and only unknown fields"
+        },
+        {
+          "input": "2\n{\"schema\": {\"nights\": {\"type\": \"integer\", \"required\": false}}, \"args\": {}}\n{\"schema\": {\"nights\": {\"type\": \"integer\", \"required\": false, \"min\": 1}}, \"args\": {\"nights\": []}}\n",
+          "note": "required is written, but false"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          4,
+          "edge"
+        ],
+        [
+          3,
+          40,
+          5,
+          "nearly"
+        ],
+        [
+          4,
+          60,
+          6,
+          "mix"
+        ],
+        [
+          5,
+          60,
+          6,
+          "edge"
+        ],
+        [
+          6,
+          80,
+          8,
+          "nearly"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          15,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          15,
+          "nearly"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          10,
+          "edge"
+        ],
+        [
+          22,
+          200,
+          10,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two walks are needed: over the fields that came and over the fields of the schema. Which problem does only the first walk see?",
+    "In Python, try `isinstance(True, int)`. What does that mean for a booking of `true` nights?",
+    "For one field, go down the numbered list with `if` and `elif`. Ask `is None` for a missing value, because 0, `False` and an empty text are values."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(f · log f) per case",
+      "space": "O(f)",
+      "summary": "Take every name of both dicts and write one small question for each rule of the list, asked in turn."
+    },
+    {
+      "name": "optimal",
+      "time": "O(f) per case",
+      "space": "O(f)",
+      "summary": "Collect the fields the schema does not know, then go through the schema once and note the first problem of each field."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why check a tool's arguments when the model was given the schema?",
+    "back": "The model usually follows the schema, not always. Refuse unknown fields, missing ones, wrong types and values out of range, and name all problems at once so that one more try can mend them."
+  },
+  "related": [
+    "fde-minibar-tool-nobody-built",
+    "fde-nights-sent-as-text",
+    "fde-delux-room-refused-reply"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Zero guests ki booking",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `schema` aur `args`. `min` aur `max` sirf integers ke saath aate hain, `allowed` sirf strings aur integers ke saath.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhari problems, field aur problem ke jode mein, jinhe program sort karta hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of fields in schema, in args ≤ 20`",
+      "statement_rules": {
+        "output_when_empty": "Jab kuch galat na ho, khaali list return karo.",
+        "ties": "Ek field par ek se zyada problem lagu ho to numbered list ki sirf pehli wali return hoti hai."
+      },
+      "hints": [
+        "Do baar chalna hai: aayi hui fields par aur schema ki fields par. Kaunsi problem sirf pehli walk ko dikhti hai?",
+        "Python mein `isinstance(True, int)` try karo. `true` nights ki booking ke liye iska kya matlab hai?",
+        "Ek field ke liye numbered list par `if` aur `elif` se neeche jao. Gayab value ke liye `is None` poocho, kyunki 0, `False` aur khaali text bhi values hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dono dicts ke saare naam lo aur list ke har rule ke liye ek chhota sawaal likho, jo baari baari poocha jaaye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehle wo fields jodo jinhe schema nahi jaanta, phir schema par ek baar chalo aur har field ki pehli problem likho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "45 nights maximum 30 se zyada hai. `breakfast` required nahi hai, isliye use chhodna theek hai."
+            },
+            {
+              "explanation": "Case 1: 0 ek number hai aur bahut chhota hai, true number nahi hai, null naam missing hai aur `discount` schema mein nahi hai. Case 2: null floor theek hai kyunki wo required nahi, par `Twin` aur `twin` same nahi hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Model ko schema diya tha, phir bhi tool ke arguments kyun check karte hain?",
+        "back": "Model aksar schema maanta hai, hamesha nahi. Unknown fields, missing fields, galat type aur range se bahar ki values ko roko, aur saari problems ek saath batao taaki ek aur koshish mein sab theek ho jaaye."
+      }
+    }
+  }
+}

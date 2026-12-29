@@ -1,0 +1,376 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-hotel-tool-cards-from-code",
+  "version": 1,
+  "title": "The tool card that told an old story",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "agents",
+      "llm"
+    ],
+    "patterns": [
+      "introspection",
+      "single-source-of-truth"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hotel functions, card form and tests; the common practice of making a tool's description from the function's signature and docstring.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "Tools and arguments",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is a JSON text: the code of one function. The program makes the function from it and gives it to you.",
+  "output_format": "For every case one line of JSON: the dict that you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of arguments ≤ 12`\n- `1 ≤ length of the code ≤ 2000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A function without arguments has an empty `parameters` and an empty `required`.",
+    "no_answer": "Without a docstring, or with one of spaces only, `description` is an empty text."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-false-default-required.py"
+      },
+      "expect": "WA",
+      "why": "Tests whether the default is true, so an argument with the default None, 0 or False is called required."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-server-arguments-shown.py"
+      },
+      "expect": "WA",
+      "why": "Shows the argument that the server fills in, so the model can write there who is logged in."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-first-line.py"
+      },
+      "expect": "WA",
+      "why": "Takes the first line of the docstring, so a description that goes on in the next line is cut in the middle."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-whole-docstring.py"
+      },
+      "expect": "WA",
+      "why": "Takes the whole docstring, with the notes for programmers below the empty line."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n\"def book_room(guest: str, nights: int, bed: str = \\\"twin\\\"):\\n \\\"\\\"\\\"Book a room for a guest.\\\"\\\"\\\"\\n return None\\n\"\n",
+          "expected": "{\"description\": \"Book a room for a guest.\", \"name\": \"book_room\", \"parameters\": {\"bed\": {\"default\": \"twin\", \"type\": \"string\"}, \"guest\": {\"type\": \"string\"}, \"nights\": {\"type\": \"integer\"}}, \"required\": [\"guest\", \"nights\"]}\n",
+          "explanation": "`bed` has a default, so the model may leave it out. The other two are required, in the order of the code."
+        },
+        {
+          "input": "2\n\"def free_rooms(city, floor: int = None, quiet: bool = False, _staff: str = \\\"\\\"):\\n \\\"\\\"\\\"\\n Give the rooms that are free,\\n cheapest first.\\n\\n Uses the table folio_v2.\\n \\\"\\\"\\\"\\n return []\\n\"\n\"def rooms_to_clean():\\n return []\\n\"\n",
+          "expected": "{\"description\": \"Give the rooms that are free, cheapest first.\", \"name\": \"free_rooms\", \"parameters\": {\"city\": {\"type\": \"any\"}, \"floor\": {\"default\": null, \"type\": \"integer\"}, \"quiet\": {\"default\": false, \"type\": \"boolean\"}}, \"required\": [\"city\"]}\n{\"description\": \"\", \"name\": \"rooms_to_clean\", \"parameters\": {}, \"required\": []}\n",
+          "explanation": "`None` and `False` are defaults, so only `city` is required. `_staff` is not shown, and the note about the table stands below the empty line. The second function has no docstring and no arguments."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n\"def ping():\\n return None\\n\"\n",
+          "note": "nothing but a name"
+        },
+        {
+          "input": "1\n\"def ping(room):\\n return None\\n\"\n",
+          "note": "one plain argument"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n\"def add_charge(a: int = 0, b: float = 0.0, c: bool = False, d: str = \\\"\\\", e: list = None, f=None):\\n \\\"\\\"\\\"Add a charge.\\\"\\\"\\\"\\n return None\\n\"\n",
+          "note": "every default that is false in Python"
+        },
+        {
+          "input": "1\n\"def end_shift(_staff: str, _hotel: str = \\\"H1\\\"):\\n \\\"\\\"\\\"Close the shift.\\\"\\\"\\\"\\n return None\\n\"\n",
+          "note": "only arguments of the server"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n\"def move_guest(guest: str, *, room: str, note: str = None, urgent: bool):\\n \\\"\\\"\\\"Move a guest to another room.\\\"\\\"\\\"\\n return None\\n\"\n",
+          "note": "arguments after a star, some without a default"
+        },
+        {
+          "input": "2\n\"def a(x: int):\\n \\\"\\\"\\\" \\\"\\\"\\\"\\n return None\\n\"\n\"def b(x: int):\\n \\\"\\\"\\\"\\\"\\\"\\\"\\n return None\\n\"\n",
+          "note": "a docstring of spaces, and one that is empty"
+        },
+        {
+          "input": "1\n\"def bill_total(bill: str):\\n \\\"\\\"\\\"\\n Give the total of a bill\\n in paise.\\n \\n TODO: old bills.\\n \\\"\\\"\\\"\\n return 0\\n\"\n",
+          "note": "the empty line holds a space, and the text starts on the second line"
+        },
+        {
+          "input": "1\n\"def send_towels(room: str, _staff: str, count: int = 2):\\n \\\"\\\"\\\"Send towels.\\\"\\\"\\\"\\n return None\\n\"\n",
+          "note": "a server argument between the others"
+        },
+        {
+          "input": "1\n\"def book_table(guest_name: str, seats: int = 2):\\n \\\"\\\"\\\"Book a table.\\\"\\\"\\\"\\n _x = 1\\n return _x\\n\"\n",
+          "note": "an underscore inside a name is fine, and the code after the docstring does not matter"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          4,
+          "server"
+        ],
+        [
+          3,
+          30,
+          4,
+          "star"
+        ],
+        [
+          4,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          5,
+          40,
+          6,
+          "server"
+        ],
+        [
+          6,
+          40,
+          6,
+          "star"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          11,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          11,
+          "star"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          8,
+          "server"
+        ],
+        [
+          22,
+          200,
+          8,
+          "star"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Print `inspect.signature(fn).parameters` for a small function of your own and look at `.default` and `.annotation` of each entry.",
+    "An argument without a default does not have `None` there. Which special value does `inspect` use, and how do you compare with it?",
+    "For the description: `inspect.getdoc` takes away the indentation, a split at the first empty line gives the paragraph, and `\" \".join(text.split())` puts it on one line."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(length of the code)",
+      "space": "O(length of the code)",
+      "summary": "Do not make the function at all: read its code as a tree and take names, annotations, defaults and docstring from there."
+    },
+    {
+      "name": "optimal",
+      "time": "O(length of the docstring + number of arguments)",
+      "space": "O(number of arguments)",
+      "summary": "Ask the function for its signature, compare each default with inspect's own mark for \"none\", and take the first paragraph of the docstring."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why make a tool's description from its code and not write it by hand?",
+    "back": "Because the code changes and a second text is forgotten. Signature and docstring give the name, the types, the defaults and the purpose, and arguments that the server fills in stay hidden."
+  },
+  "related": [
+    "fde-front-desk-helper-tools",
+    "fde-room-booking-call-checks",
+    "fde-each-hotel-own-tools"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tool card jo purani kahani suna raha tha",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek line ek JSON text hai: ek function ka code. Program usse function banakar tumhe deta hai.",
+      "output_format": "Har case ke liye JSON ki ek line: wo dict jo tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of arguments ≤ 12`\n- `1 ≤ length of the code ≤ 2000`",
+      "statement_rules": {
+        "output_when_empty": "Bina arguments wale function mein `parameters` aur `required` dono khaali hote hain.",
+        "no_answer": "Docstring na ho, ya usme sirf spaces hon, to `description` khaali text hai."
+      },
+      "hints": [
+        "Apne ek chhote function ke liye `inspect.signature(fn).parameters` print karo aur har entry ka `.default` aur `.annotation` dekho.",
+        "Bina default wale argument mein wahan `None` nahi hota. `inspect` kaunsi khaas value rakhta hai, aur usse compare kaise karte hain?",
+        "Description ke liye: `inspect.getdoc` indentation hata deta hai, pehli khaali line par split karne se paragraph milta hai, aur `\" \".join(text.split())` use ek line mein le aata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Function banao hi mat: code ko tree ki tarah padho aur naam, annotations, defaults aur docstring wahin se lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Function se hi uska signature poocho, har default ko inspect ke \"koi nahi\" wale nishaan se milao, aur docstring ka pehla paragraph lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`bed` ka default hai, isliye model use chhod sakta hai. Baaki do required hain, code ke kram mein."
+            },
+            {
+              "explanation": "`None` aur `False` bhi defaults hain, isliye sirf `city` required hai. `_staff` nahi dikhaya jaata, aur table wali baat khaali line ke neeche hai. Doosre function mein na docstring hai na arguments."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Tool ka description haath se likhne ke bajaye uske code se kyun banaate hain?",
+        "back": "Kyunki code badalta hai aur doosra text bhool jaate hain. Signature aur docstring se naam, types, defaults aur kaam milta hai, aur jo arguments server bharta hai wo chhupe rehte hain."
+      }
+    }
+  }
+}
