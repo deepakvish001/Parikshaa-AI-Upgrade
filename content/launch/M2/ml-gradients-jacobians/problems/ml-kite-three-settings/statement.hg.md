@@ -1,17 +1,19 @@
-Tani hui dor par patang ki jagah teen settings se tay hoti hai: dor ki lambai `L` metre mein, zameen se dor ka angle `u`, aur compass angle `c`, jo north se shuru hokar east ki taraf ghoomta hai. Dono angles **degrees** mein hain. Dor pakadne wale haath se dekho to patang yahan hai:
+Kite ki position ka Jacobian, chhote setting badlav ka predicted move, aur prediction kitna chooki, nikaalo.
+
+Settings: string lambai `L` (metres), zameen se upar angle `u`, aur compass angle `c` (north se east ki taraf), dono angles **degrees** me:
 
 $$\text{east} = L \cos u \, \sin c, \quad \text{north} = L \cos u \, \cos c, \quad \text{height} = L \sin u$$
 
-Position ka **Jacobian** `J` shape `(3, 3)` ki table hai: rows east, north, height hain; columns `L`, `u`, `c`. Har entry us row ki value ka exact slope hai jab sirf us column ki setting chale, metre **per metre** dor ya metre **per degree** angle mein.
-
-Agar settings chhote $\Delta$ se badlein, to Jacobian move ka andaaza deta hai:
+**Jacobian** `J` ki shape `(3, 3)` hai: rows east, north, height; columns `L`, `u`, `c`. Har entry exact slope hai, string ke **per metre** ya angle ke **per degree** me metres. Chhote badlav $\Delta$ ke liye:
 
 $$\text{move} = J \, \Delta$$
 
-**`kite_moves(settings, changes)` likho.** Dono shape `(n, 3)` ke float arrays hain: row `i` mein patang `i` ke `L, u, c` hain, aur teeno ka badlaav. Teen float arrays return karo:
+**`kite_moves(settings, changes)` likho.** Dono shape `(n, 3)` ke float arrays hain: row `i` me kite `i` ke `L, u, c`, aur unke badlav.
 
-- `J`, shape `(n, 3, 3)`, badlaav se pehle ki settings par,
-- `move`, shape `(n, 3)`, har patang ka andaaze wala move,
-- `miss`, length `n`, andaaze wali nayi position aur `settings + changes` par asli nayi position ke beech ki seedhi doori.
+**Teen float arrays return karo:**
 
-Inputs ko mat badalna. Function ke aas paas ka program cases padhta hai aur result print karta hai.
+- `J`, shape `(n, 3, 3)`, badlav se pehle ki settings par;
+- `move`, shape `(n, 3)`, predicted move;
+- `miss`, lambai `n`, `settings + changes` par predicted aur asli position ke beech seedhi doori.
+
+Inputs ko mat badalna. Aas paas ka program cases padhta hai aur results print karta hai.

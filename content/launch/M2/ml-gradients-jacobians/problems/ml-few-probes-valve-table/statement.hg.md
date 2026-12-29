@@ -1,15 +1,15 @@
-Ek pahadi kasbe ke paani ke network mein $n$ valves aur $m$ gauges hain. Hume **Jacobian** $J$ ka table chahiye: entry $J_{rc}$ batati hai ki valve $c$ thoda sa kholne par gauge $r$ kitni tezi se hilta hai.
+`probe` ko zyada se zyada `limit` baar call karke sparse Jacobian ki non-zero entries nikaalo.
 
-Zyada tar entries 0 hain, kyunki gauge ko sirf paas ke valves ka asar milta hai. Pipes ke nakshe se engineers ko wo $p$ jagah pata hain jahan entry 0 se alag ho sakti hai. Baaki saari jagah pakka 0 hai.
+$J$ me `m` gauges aur `n` valves hain: $J_{rc}$ batata hai ki valve $c$ thoda kholne par gauge $r$ kitni tezi se hilta hai. Zyadatar entries 0 hain. Map `p` jagah deta hai jo non-zero ho sakti hain; baaki pakka 0.
 
-Ek **trial** kuch valves ko ek saath, sabko barabar thoda sa, kholta hai aur saare gauges padhta hai. Use $n$ numbers ka vector $v$ batata hai, khule valve ke liye 1 aur band ke liye 0, aur reading hai
+**Trial** `n` numbers ka vector $v$ hai, khule valve ke liye 1 aur band ke liye 0, aur padhta hai
 
 $$\text{probe}(v) = J v$$
 
-Yaani gauge $r$ khule valves $c$ par $J_{rc}$ ka sum dikhata hai. Trials mein paani lagta hai, isliye sirf `limit` trials ki ijaazat hai.
+yaani gauge $r$ khule valves $c$ par $J_{rc}$ ka jod dikhata hai. Sirf `limit` trials allowed hain.
 
-**`read_slopes(m, n, rows, cols, limit, probe)` likho.** `rows` aur `cols` $p$ lambai ke integer arrays hain: entry number $i$ row `rows[i]` aur column `cols[i]` par hai, dono 0 se gine hue. Koi jagah do baar nahi aati, aur jagahein kisi bhi kram mein aati hain. `probe(v)` ko `(n,)` shape ke NumPy array ke saath call karo; wo `(m,)` shape ka array deta hai. $p$ values ka array list ke kram mein return karo. List ki koi value 0 bhi nikal sakti hai.
+**`read_slopes(m, n, rows, cols, limit, probe)` likho.** `rows` aur `cols` lambai $p$ ke integer arrays hain: entry $i$ row `rows[i]`, column `cols[i]` par, 0 se. Koi jagah do baar nahi; order koi bhi. `probe(v)` shape `(n,)` ka NumPy array leta hai aur `(m,)` wala lautata hai.
 
-`limit` sahi soch kar rakha gaya hai: ek seedha plan hai jo valves par ek baar chalta hai, valve 0 se valve $n - 1$ tak, pehle liya hua faisla kabhi nahi badalta, aur uska kaam isme hamesha ho jaata hai. Trials ki sabse chhoti ginti dhoondhna zaroori nahi.
+**$p$ values ka array list ke order me return karo.** Listed value 0 bhi nikal sakti hai.
 
-Ek bhi trial zyada hua to program `Too many trials` ke saath ruk jaata hai. Vector mein 0 aur 1 ke alawa kuch ho to `Bad trial` ke saath.
+`limit` sahi rakha gaya hai: valves 0 se $n - 1$ tak ek baar ghumne wala seedha plan, jo pichhla faisla kabhi nahi badalta, hamesha chal jaata hai. Sabse kam trials zaroori nahi. Ek bhi zyada trial par `Too many trials`; 0 aur 1 ke alawa kuch wale vector par `Bad trial`.
