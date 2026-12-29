@@ -1,0 +1,398 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-report-guard-by-role",
+  "version": 1,
+  "title": "Report Behind a Guard by Role",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "access-control"
+    ],
+    "patterns": [
+      "proxy",
+      "protection-proxy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own office reports, roles, rules and tests; the common idea of a stand-in that checks the right to do something before it passes the call on.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d5",
+      "module": "Proxy",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. The program has two reports of its own, `sales` and `salary`; `salary` is of another kind and answers `sealed` to every `read`, `write` and `clear` that reaches it.\n\n- `allow role action`, `forbid role action`, `can role action`\n- `user name role`: a new user, or a new role for this user\n- `title name report`, `read name report section`, `write name report section word`, `clear name report section`: the user does this through a guard. The guard of a user and a report is made at its first use and then kept\n- `lend owner name report section`: the user `name` reads through a new guard that stands in front of the owner's guard\n- `log report`: the calls that reached the real report since its last `log`\n\nA user is always made before it is used.",
+  "output_format": "One line for every command except `allow`, `forbid` and `user`. `can` prints `yes` or `no`. The report `sales` answers `none` for a section without text, `saved` after a write and `cleared` after clearing a text. `log` prints words like `title`, `read:jan`, `write:jan`, `clear:jan` joined by spaces, or `-` when there is none.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ length of a name or word ≤ 12`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "role",
+      "type": "string",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "word",
+      "type": "string",
+      "min": 1,
+      "max": 12
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A log with no calls is printed as `-`. At least one line is printed."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-role-copied-at-start.py"
+      },
+      "expect": "WA",
+      "why": "Copies the role when the guard is made, so a user keeps rights that were taken away."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-real-report-first.py"
+      },
+      "expect": "WA",
+      "why": "Reads the real report first and checks afterwards, so a refused call has already reached it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-clear-needs-one-right.py"
+      },
+      "expect": "WA",
+      "why": "Checks only the action clear, so a role that may not write can still remove a text."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-allowed-twice-counts-twice.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the allowed actions in a list, so an action allowed twice survives one forbid."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\nuser asha editor\nallow editor read\nallow editor write\nwrite asha sales jan 40\nread asha sales jan\nclear asha sales jan\ntitle asha sales\nuser ravi guest\nread ravi sales jan\n",
+          "expected": "saved\n40\ndenied\nsales-report\ndenied\n",
+          "explanation": "An editor may read and write, but clearing also needs the action clear. The role guest was never allowed anything."
+        },
+        {
+          "input": "12\nallow editor read\nuser asha guest\nread asha sales jan\nuser asha editor\nread asha sales jan\nuser ravi guest\nlend asha ravi sales jan\nuser ravi editor\nlend asha ravi sales jan\nwrite asha salary jan 5\nlog sales\nlog salary\n",
+          "expected": "denied\nnone\ndenied\nnone\ndenied\nread:jan read:jan\n-\n",
+          "explanation": "The same guard refuses asha as a guest and lets her in as an editor. Only the two allowed reads reach the sales report, and the refused write never reaches the salary report."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nuser asha boss\nread asha sales jan\nlog sales\n",
+          "note": "nothing is allowed at the start"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nuser om boss\nallow boss clear\nclear om sales jan\nallow boss write\nclear om sales jan\nwrite om sales jan 7\nclear om sales jan\nlog sales\n",
+          "note": "clearing needs both actions, one after the other"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nallow boss read\nallow boss read\nforbid boss read\ncan boss read\nforbid cook write\ncan cook write\n",
+          "note": "allowed twice, forbidden once"
+        },
+        {
+          "input": "7\nuser om boss\nallow boss read\nread om sales jan\nforbid boss read\nread om sales jan\ntitle om sales\nlog sales\n",
+          "note": "rights taken away after the guard was made"
+        },
+        {
+          "input": "7\nuser om chief\nallow chief read\nallow chief write\nread om salary jan\nwrite om salary jan 3\nread om salary jan\nlog salary\n",
+          "note": "the other kind of report answers in its own words"
+        },
+        {
+          "input": "9\nuser om boss\nuser ravi guest\nallow boss read\nlend om ravi sales jan\nlend ravi om sales jan\nlend om om sales jan\nallow guest read\nlend om ravi sales jan\nlog sales\n",
+          "note": "lending needs the right of both users"
+        },
+        {
+          "input": "9\nuser om boss\nuser ravi boss\nallow boss write\nallow guest read\nwrite om sales jan 11\nuser ravi guest\nread ravi sales jan\nwrite ravi sales jan 12\nlog sales\n",
+          "note": "two users with one role share the text, and a changed role is seen at once"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "change"
+        ],
+        [
+          4,
+          80,
+          "change"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "mix"
+        ],
+        [
+          12,
+          2000,
+          "change"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "change"
+        ],
+        [
+          22,
+          500,
+          "change"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The guard needs three things: the real report, the user and the rules. Keep the objects, not what they say today.",
+    "Every guarded method has the same shape: may the user do it? If yes, pass the call on, otherwise `denied`.",
+    "A set of allowed actions for each role makes allowing twice harmless, and an unknown role has an empty set."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a call",
+      "space": "O(r) for r roles",
+      "summary": "Write the check with role names inside the report itself. Each kind of report repeats it, and a new role means changing them all."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a call",
+      "space": "O(r) for r roles",
+      "summary": "The rules live in one object, the check in one guard with the interface of a report, and the reports know nothing of roles."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A guard stands in front of a report and checks the user's role. What should it keep: the role, or the user?",
+    "back": "The user, and the rules object. Both may change after the guard is made, so it asks them at each call, before it touches the real report."
+  },
+  "related": [
+    "lld-picture-loads-on-show",
+    "lld-question-service-daily-limit"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Role ke hisaab se guard ke peeche report",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Program ki apni do reports hain, `sales` aur `salary`; `salary` alag kism ki hai aur apne tak pahunche har `read`, `write` aur `clear` par `sealed` kehti hai.\n\n- `allow role action`, `forbid role action`, `can role action`\n- `user name role`: naya user, ya is user ka naya role\n- `title name report`, `read name report section`, `write name report section word`, `clear name report section`: user guard ke through ye karta hai. Ek user aur ek report ka guard pehle istemal par banta hai aur phir rakha rehta hai\n- `lend owner name report section`: user `name` ek naye guard se padhta hai jo owner ke guard ke aage khada hai\n- `log report`: us report ke pichhle `log` ke baad asli report tak pahunchi calls\n\nUser hamesha istemal se pehle banaya jaata hai.",
+      "output_format": "`allow`, `forbid` aur `user` ko chhodkar har command ke liye ek line. `can` par `yes` ya `no`. Report `sales` bina text wale section par `none`, likhne ke baad `saved` aur text mitane par `cleared` kehti hai. `log` par `title`, `read:jan`, `write:jan`, `clear:jan` jaise words space se jude hue, ya koi na ho to `-`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ naam ya word ki lambai ≤ 12`",
+      "statement_rules": {
+        "output_when_empty": "Jis log mein koi call na ho wo `-` chhapta hai. Kam se kam ek line chhapti hai."
+      },
+      "hints": [
+        "Guard ko teen cheezein chahiye: asli report, user aur rules. Objects rakho, wo nahi jo wo aaj keh rahe hain.",
+        "Har guarded method ka roop ek hi hai: kya user kar sakta hai? Haan to call aage bhejo, warna `denied`.",
+        "Har role ke allowed actions ka set rakho to do baar allow karna nuksaan nahi karta, aur anjaan role ka set khaali hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Role ke naamon wala check report ke andar hi likho. Har kism ki report use dohrati hai, aur naya role matlab sabko badalna."
+        },
+        {
+          "name": "optimal",
+          "summary": "Rules ek object mein hain, check ek guard mein jiska interface report jaisa hai, aur reports ko roles ka kuch pata nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Editor padh aur likh sakta hai, par clear ke liye action clear bhi chahiye. Role guest ko kabhi kuch allow nahi hua."
+            },
+            {
+              "explanation": "Wahi guard asha ko guest hone par rokta hai aur editor hone par aane deta hai. Sirf do allowed read sales report tak pahunchte hain, aur roka gaya write salary report tak nahi pahunchta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Guard report ke aage khada hai aur user ka role dekhta hai. Wo kya rakhe: role, ya user?",
+        "back": "User, aur rules ka object. Guard banne ke baad dono badal sakte hain, isliye wo har call par unse poochta hai, asli report ko chhoone se pehle."
+      }
+    }
+  }
+}

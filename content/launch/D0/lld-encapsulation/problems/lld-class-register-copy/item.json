@@ -1,0 +1,383 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-class-register-copy",
+  "version": 1,
+  "title": "Class Register Nobody Can Edit from Outside",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "oop",
+      "clean-code",
+      "encapsulation"
+    ],
+    "patterns": [
+      "encapsulation",
+      "defensive-copy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own school register, rules, numbers and tests; the common idea of giving out a copy of a list and not the list itself.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d0",
+      "module": "Encapsulation",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `new`: start a new register (one is open at the beginning); the program's own list stays as it is\n- `add name`, `remove name`, `roll name`: call the method\n- `names`: call `names()`, print the list, and keep it as the program's own list\n- `write name`: the program adds the name at the end of its own list\n- `cut`: the program deletes the first name of its own list, if there is one\n- `mine`: print the program's own list, which is empty at the beginning",
+  "output_format": "One line for each command except `new`, `write` and `cut`: `yes` or `no` for `add` and `remove`, the number for `roll`, the names joined by spaces for `names` and `mine`, or `-` for an empty list.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- A name has 1 to 12 letters from `a` to `z`; there are at most 40 different names.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 12,
+      "note": "letters a to z"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty list is printed as `-`. At least one command prints something."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gives-its-own-list.py"
+      },
+      "expect": "WA",
+      "why": "Returns the inner list, so the program's edits land in the register."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-copy-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Makes a copy once after each change and gives the same copy out again, with the caller's edits in it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-roll-stored-at-add.py"
+      },
+      "expect": "WA",
+      "why": "Stores the roll number when the name is added, so it is old once an earlier name is removed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nadd asha\nadd ravi\nadd asha\nnames\nremove asha\nroll ravi\nnames\n",
+          "expected": "yes\nyes\nno\nasha ravi\nyes\n1\nravi\n",
+          "explanation": "Asha is there already, so the second time is refused. When she is struck out, ravi moves up to number 1."
+        },
+        {
+          "input": "9\nadd joy\nnames\nwrite tara\ncut\nmine\nnames\nadd ravi\nmine\nroll tara\n",
+          "expected": "yes\njoy\ntara\njoy\nyes\njoy\n0\n",
+          "explanation": "The program edits its own list to `tara`, but the register still says `joy`. The second list was given out before ravi came, so it stays `joy`. Tara was never in the register."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nnames\n",
+          "note": "an empty register gives an empty list"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nadd asha\nremove asha\nnames\nremove asha\nroll asha\nadd asha\nroll asha\n",
+          "note": "one name, struck out and added again"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nnames\nwrite asha\nnames\nadd asha\nnames\n",
+          "note": "the list of an empty register is edited"
+        },
+        {
+          "input": "8\nadd asha\nadd ravi\nnames\ncut\ncut\ncut\nmine\nnames\n",
+          "note": "every name deleted from the given list"
+        },
+        {
+          "input": "7\nadd asha\nnames\nwrite ravi\nnames\nwrite ravi\nnames\nroll ravi\n",
+          "note": "asked twice without a change in between"
+        },
+        {
+          "input": "8\nadd asha\nadd ravi\nnames\nremove asha\nmine\nadd joy\nmine\nnames\n",
+          "note": "a list given out earlier does not follow the register"
+        },
+        {
+          "input": "8\nadd asha\nadd ravi\nadd joy\nremove asha\nroll ravi\nroll joy\nadd asha\nroll asha\n",
+          "note": "removing the first name moves all roll numbers"
+        },
+        {
+          "input": "7\nadd asha\nnames\nnew\nmine\nnames\nadd asha\nroll asha\n",
+          "note": "a new register is empty, the old list stays"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          "mix"
+        ],
+        [
+          4,
+          120,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "mix"
+        ],
+        [
+          22,
+          1500,
+          "large"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If `names()` returns the list you keep inside, how many lists are there? Who can change it?",
+    "Make the copy when the question is asked, a new one each time. A copy that you keep and give out twice is again shared.",
+    "A roll number is a place in the list. Look for it when asked; a number stored at `add` is old after the first `remove`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for names, O(n) for the rest",
+      "space": "O(n)",
+      "summary": "Return the inner list itself. It costs nothing, and the first caller who edits it has edited the register."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) for a call",
+      "space": "O(n), and O(n) for each list given out",
+      "summary": "The register keeps its list to itself and gives a fresh copy at every question."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A class keeps a list and has a method that returns it. How do you stop callers from changing the list inside?",
+    "back": "Return a new copy at every call. The caller may do what it likes with its copy; the inner list changes only through the class's own methods."
+  },
+  "related": [
+    "lld-cold-room-thermostat",
+    "lld-cart-lines-and-total",
+    "lld-timetable-copied-in"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Class register jise bahar se koi badal nahi sakta",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `new`: naya register shuru karo (shuru mein ek khula hota hai); program ki apni list waisi hi rehti hai\n- `add name`, `remove name`, `roll name`: wo method call karo\n- `names`: `names()` call karo, list chhapo, aur use program ki apni list bana lo\n- `write name`: program apni list ke aakhir mein naam jodta hai\n- `cut`: program apni list ka pehla naam hataata hai, agar ho\n- `mine`: program ki apni list chhapo, jo shuru mein khaali hai",
+      "output_format": "`new`, `write` aur `cut` ko chhodkar har command ke liye ek line: `add` aur `remove` ke liye `yes` ya `no`, `roll` ke liye number, `names` aur `mine` ke liye space se jude naam, ya khaali list ke liye `-`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- Naam mein `a` se `z` tak ke 1 se 12 akshar hote hain; alag alag naam zyada se zyada 40 hain.",
+      "statement_rules": {
+        "output_when_empty": "Khaali list `-` chhapti hai. Kam se kam ek command kuch chhapta hai."
+      },
+      "hints": [
+        "`names()` agar wahi list de jo tum andar rakhte ho, to kul kitni lists hain? Use kaun badal sakta hai?",
+        "Copy tab banao jab sawaal aaye, har baar nayi. Jo copy tum rakh lo aur do baar do, wo phir saajhi ho jaati hai.",
+        "Roll number list mein jagah hai. Poochhne par dhoondho; `add` par rakha number pehle `remove` ke baad purana ho jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Andar wali list hi lauta do. Kharcha kuch nahi, aur jo pehla caller use edit karega wo register edit kar dega."
+        },
+        {
+          "name": "optimal",
+          "summary": "Register apni list apne paas rakhta hai aur har sawaal par nayi copy deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Asha pehle se hai, isliye doosri baar mana hai. Uska naam kate to ravi number 1 par aa jaata hai."
+            },
+            {
+              "explanation": "Program apni list ko `tara` bana deta hai, par register ab bhi `joy` kehta hai. Doosri list ravi ke aane se pehle di gayi thi, isliye `joy` hi rehti hai. Tara register mein kabhi thi hi nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Class ek list rakhti hai aur ek method use lautata hai. Callers ko andar ki list badalne se kaise rokoge?",
+        "back": "Har call par nayi copy do. Caller apni copy ke saath jo chaahe kare; andar ki list sirf class ke apne methods se badalti hai."
+      }
+    }
+  }
+}

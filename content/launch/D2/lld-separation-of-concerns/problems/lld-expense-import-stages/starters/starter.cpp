@@ -1,0 +1,132 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+struct Expense {
+    int day = 0;
+    string category;
+    int amount = 0;
+};
+
+struct Parsed {
+    Expense expense;
+    string error; // "" when expense is there
+    static Parsed good(const Expense& expense) { return {expense, ""}; }
+    static Parsed bad(const string& error) { return {Expense(), error}; }
+};
+
+struct Check {
+    virtual ~Check() = default;
+    virtual string problem(const Expense& expense) const = 0;
+};
+
+struct ExpenseStore {
+    virtual ~ExpenseStore() = default;
+    virtual bool save(const Expense& expense) = 0;
+};
+
+struct Report {
+    virtual ~Report() = default;
+    virtual void saved(int row, const Expense& expense) = 0;
+    virtual void failed(int row, const string& stage, const string& why) = 0;
+};
+
+class RowParser {
+public:
+    Parsed parse(const string& row) const { return Parsed::bad("columns"); } // TODO
+};
+class LimitCheck : public Check {
+public:
+    explicit LimitCheck(int most) {}
+    string problem(const Expense& expense) const override { return ""; }
+};
+class LineReport : public Report {
+public:
+    void saved(int row, const Expense& expense) override {}
+    void failed(int row, const string& stage, const string& why) override {}
+    vector<string> lines() const { return {}; }
+    string summary() const { return ""; }
+};
+class Importer {
+    shared_ptr<ExpenseStore> store;
+    shared_ptr<Report> report;
+public:
+    Importer(shared_ptr<RowParser> parser, shared_ptr<Check> check, shared_ptr<ExpenseStore> store,
+             shared_ptr<Report> report)
+        : store(store), report(report) {}
+    // The old run: everything in one loop, and one word for every mistake.
+    int run(const vector<string>& rows) {
+        int done = 0, number = 0;
+        for (const string& row : rows) {
+            number++;
+            istringstream words(row);
+            Expense expense;
+            if (words >> expense.day >> expense.category >> expense.amount && expense.day <= 31 &&
+                expense.amount <= 1000) {
+                store->save(expense);
+                report->saved(number, expense);
+                done++;
+            } else {
+                report->failed(number, "row", "bad");
+            }
+        }
+        return done;
+    }
+};
+
+// ---- The program around your classes. ----
+class BanCheck : public Check {
+    string category;
+
+public:
+    explicit BanCheck(string category) : category(move(category)) {}
+    string problem(const Expense& expense) const override { return expense.category == category ? "banned" : ""; }
+};
+
+class RoomStore : public ExpenseStore {
+    int room;
+
+public:
+    explicit RoomStore(int room) : room(room) {}
+    bool save(const Expense&) override {
+        if (room == 0) return false;
+        room--;
+        return true;
+    }
+};
+
+struct SumReport : Report {
+    long long rupees = 0;
+    int bad = 0;
+    void saved(int, const Expense& expense) override { rupees += expense.amount; }
+    void failed(int, const string&, const string&) override { bad++; }
+};
+
+int main() {
+    shared_ptr<Check> check = make_shared<LimitCheck>(1000);
+    shared_ptr<ExpenseStore> store = make_shared<RoomStore>(100);
+    vector<string> rows;
+    int q;
+    cin >> q;
+    while (q--) {
+        string name, rest;
+        cin >> name;
+        if (name == "run") {
+            auto report = make_shared<LineReport>();
+            Importer(make_shared<RowParser>(), check, store, report).run(rows);
+            for (const string& text : report->lines()) cout << text << "\n";
+            cout << report->summary() << "\n";
+            rows.clear();
+        } else if (name == "sum") {
+            auto report = make_shared<SumReport>();
+            int done = Importer(make_shared<RowParser>(), check, store, report).run(rows);
+            cout << done << " " << report->rupees << " " << report->bad << "\n";
+            rows.clear();
+        } else {
+            getline(cin >> ws, rest);
+            if (name == "row") rows.push_back(rest);
+            else if (name == "most") check = make_shared<LimitCheck>(stoi(rest));
+            else if (name == "ban") check = make_shared<BanCheck>(rest);
+            else store = make_shared<RoomStore>(stoi(rest));
+        }
+    }
+}

@@ -1,0 +1,397 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-snack-vending-machine",
+  "version": 1,
+  "title": "Snack Machine with Coins and Change",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "oop",
+      "machine-coding",
+      "clean-code",
+      "vending-machine"
+    ],
+    "patterns": [
+      "state",
+      "strategy",
+      "encapsulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own machine, rules, numbers and tests; the common exercise of modelling a machine that sells for coins.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d9",
+      "module": "Machines and lifts",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command; `m` is the name of a machine:\n\n- `new m maker`: a new machine with this name; `maker` is `largest` or `smallest`\n- `open m`, `close m`: open or close the service\n- `load m slot price count`, `coins m value count`: `load` and `addCoins`\n- `insert m value`, `buy m slot`, `cancel m`\n- `take m`: `takeTray`\n- `credit m`, `cash m`",
+  "output_format": "One line for every command except `new`: `yes` or `no` for true or false, the word of `buy`, the number, or the coins of the tray with spaces between them (`-` for an empty tray).",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ price, value ≤ 100`\n- `1 ≤ count ≤ 50`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 100,
+      "note": "rupees"
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": 1,
+      "max": 100,
+      "note": "rupees"
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty tray is printed as -. At least one command prints something."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lends-its-own-map.py"
+      },
+      "expect": "WA",
+      "why": "Gives the change maker the map it goes on using, so coins taken there are taken twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-coins-of-failed-sale.py"
+      },
+      "expect": "WA",
+      "why": "Moves the inserted coins into the machine before it knows whether there is change, and does not undo it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-cash-box-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the coins in one static map, so every machine pays from the same cash box."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "11\nnew m1 largest\nopen m1\nload m1 chips 12 5\ncoins m1 5 2\ncoins m1 1 4\nclose m1\ninsert m1 10\ninsert m1 10\nbuy m1 chips\ntake m1\ncash m1\n",
+          "expected": "yes\nyes\nyes\nyes\nyes\nyes\nyes\nok\n5 1 1 1\n26\n",
+          "explanation": "The buyer puts in 20 for chips at 12, so 8 is change: one 5 and three 1s. The machine had 14 of its own, gets 20 and gives 8, which leaves 26."
+        },
+        {
+          "input": "14\nnew a largest\nnew b smallest\nopen b\nload b nuts 7 1\ncoins b 2 2\ncoins b 1 1\nclose b\ninsert b 10\nbuy b nuts\ntake b\ncash b\nbuy b nuts\ncash a\nbuy a nuts\n",
+          "expected": "yes\nyes\nyes\nyes\nyes\nyes\nok\n1 2\n12\nsold_out\n0\nunknown\n",
+          "explanation": "Machine b must give 3 and picks the smallest coins first: 1 and 2. It had 5, gets 10 and gives 3, so 12 is left. The only nuts are sold. Machine a has no coins and no slots of its own."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nnew m1 largest\ntake m1\n",
+          "note": "an empty tray of a new machine"
+        },
+        {
+          "input": "3\nnew m1 smallest\ncancel m1\ncredit m1\n",
+          "note": "cancel and credit with nothing inserted"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\nnew m1 largest\nopen m1\nload m1 cola 6 1\nclose m1\ninsert m1 5\nbuy m1 cola\ninsert m1 1\nbuy m1 cola\ntake m1\ncash m1\n",
+          "note": "the credit is one below the price, then exactly the price"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "14\nnew m1 largest\nopen m1\nload m1 chips 3 2\nclose m1\ninsert m1 5\ninsert m1 5\nbuy m1 chips\ncash m1\ncredit m1\ncancel m1\ntake m1\ntake m1\ncash m1\nbuy m1 chips\n",
+          "note": "no change: nothing moves, and cancel gives the same coins back"
+        },
+        {
+          "input": "11\nnew m1 largest\nopen m1\nload m1 chips 4 2\ncoins m1 5 1\ncoins m1 2 3\nclose m1\ninsert m1 10\nbuy m1 chips\ncash m1\ncredit m1\ntake m1\n",
+          "note": "the largest coins first run into a dead end: 6 from one 5 and three 2s"
+        },
+        {
+          "input": "11\nnew m1 largest\nopen m1\nload m1 nuts 5 1\nclose m1\ninsert m1 5\ninsert m1 2\ninsert m1 2\nbuy m1 nuts\ntake m1\ncash m1\ncredit m1\n",
+          "note": "an inserted coin comes back as change"
+        },
+        {
+          "input": "15\nnew m1 largest\nload m1 nuts 5 1\ncoins m1 5 1\nopen m1\nopen m1\ninsert m1 5\nbuy m1 nuts\nload m1 nuts 5 1\nclose m1\nclose m1\ninsert m1 5\nopen m1\ninsert m1 3\nbuy m1 nuts\nopen m1\n",
+          "note": "service mode refuses a buyer, and credit refuses service"
+        },
+        {
+          "input": "16\nnew m1 largest\nopen m1\nload m1 nuts 3 1\nload m1 nuts 4 1\ncoins m1 1 5\ncoins m1 4 5\nclose m1\ninsert m1 5\nbuy m1 nuts\ninsert m1 2\ninsert m1 5\nbuy m1 nuts\ninsert m1 1\nbuy m1 nuts\ntake m1\ncash m1\n",
+          "note": "loading again: a new price, more snacks; the tray fills up from two sales"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "poor"
+        ],
+        [
+          3,
+          80,
+          "own"
+        ],
+        [
+          4,
+          120,
+          "poor"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "mix"
+        ],
+        [
+          12,
+          2000,
+          "large"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "own"
+        ],
+        [
+          22,
+          800,
+          "poor"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep three groups of coins apart: the machine's own, the inserted ones, and the tray. Which of them does each method touch?",
+    "A sale can still fail at the last step, the change. Work it out on a copy and store the result only when it has succeeded.",
+    "Copy the machine's coins, add the inserted ones, give a second copy to the change maker, and take the picked coins out of the first."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c) for a sale of c coins",
+      "space": "O(c)",
+      "summary": "One class with one pile of coins and one number for the credit, which changes the pile first and repairs it when there is no change."
+    },
+    {
+      "name": "optimal",
+      "time": "O(c) for a sale of c coins",
+      "space": "O(c)",
+      "summary": "The machine keeps own coins, inserted coins and tray apart, works a sale out on a copy, and leaves the choice of change to another object."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A sale may fail at the very last step, when there is no change. How does the machine stay as it was?",
+    "back": "Work the sale out on a copy of the coins and store the copy only when everything has succeeded. A failed sale then has nothing to repair."
+  },
+  "related": [
+    "lld-car-park-with-tickets",
+    "lld-coffee-machine-with-refills"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Snack machine jo coins le aur chhutta de",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai; `m` machine ka naam hai:\n\n- `new m maker`: is naam ki nayi machine; `maker` `largest` ya `smallest` hai\n- `open m`, `close m`: service kholo ya band karo\n- `load m slot price count`, `coins m value count`: `load` aur `addCoins`\n- `insert m value`, `buy m slot`, `cancel m`\n- `take m`: `takeTray`\n- `credit m`, `cash m`",
+      "output_format": "`new` ke alawa har command ke liye ek line: true ya false ke liye `yes` ya `no`, `buy` ka word, number, ya tray ke coins beech mein space ke saath (khaali tray ke liye `-`).",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ price, value ≤ 100`\n- `1 ≤ count ≤ 50`",
+      "statement_rules": {
+        "output_when_empty": "Khaali tray - print hoti hai. Kam se kam ek command kuch print karta hai."
+      },
+      "hints": [
+        "Coins ke teen group alag rakho: machine ke apne, daale gaye, aur tray. Kaun sa method kisko chhoota hai?",
+        "Bikri aakhri kadam, yaani chhutte, par bhi fail ho sakti hai. Use copy par nikalo aur safal hone par hi result rakho.",
+        "Machine ke coins ki copy lo, daale gaye coins jodo, doosri copy change maker ko do, aur chune hue coins pehli copy se nikaalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek class jisme coins ka ek dher aur credit ka ek number ho, jo pehle dher badalti hai aur chhutta na mile to use theek karti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Machine apne coins, daale gaye coins aur tray alag rakhti hai, bikri copy par nikalti hai, aur chhutta chunna doosre object par chhodti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Khareedne wala 12 ke chips ke liye 20 daalta hai, isliye 8 chhutta hai: ek 5 aur teen 1. Machine ke paas apne 14 the, 20 mile aur 8 diye, isliye 26 bache."
+            },
+            {
+              "explanation": "Machine b ko 3 dena hai aur wo sabse chhote coins pehle chunti hai: 1 aur 2. Uske paas 5 the, 10 mile aur 3 diye, isliye 12 bache. Ek hi nuts tha, bik gaya. Machine a ke paas apne na coins hain na slots."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Bikri bilkul aakhri kadam par fail ho sakti hai, jab chhutta na ho. Machine pehle jaisi kaise rahegi?",
+        "back": "Bikri coins ki copy par nikalo aur copy tabhi rakho jab sab safal ho. Phir fail hui bikri mein theek karne ko kuch nahi hota."
+      }
+    }
+  }
+}

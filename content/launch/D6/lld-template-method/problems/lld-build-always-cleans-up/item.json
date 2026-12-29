@@ -1,0 +1,387 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-build-always-cleans-up",
+  "version": 1,
+  "title": "Build Pipeline That Always Cleans Up",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "error-handling"
+    ],
+    "patterns": [
+      "template-method",
+      "hook-method"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own build steps, skip rules, failures and tests; the common idea of a fixed run with a last step that nothing can stop.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Template method",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines makes a build and runs it once:\n\n- `library`, `quick`: yours\n- `script skipped failing`: the program's. Each of the two is a list of step names joined by commas, or `-` for none; `clean` may be in both. Every step adds its name to the log when it is called, and then throws if it is in `failing`\n- `changed x`: the program's, with `x` 0 or 1. Its `compile` finds out whether anything is new (`1`) or not (`0`). After a `compile` with nothing new it skips `test` and `pack`. Its `compile`, `test`, `pack` and `clean` add their names\n- `again`: run the last build once more, the same object",
+  "output_format": "One line for every command: the words that this run added to the log, in order, and then what `run()` returned, joined by single spaces.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- The first command is not `again`\n- In a list no name stands twice",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every run calls at least clean and returns a word, so no line is empty."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-clean-only-after-success.py"
+      },
+      "expect": "WA",
+      "why": "Returns as soon as a step fails, so the clean-up is reached only after a good run."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plan-made-at-the-start.py"
+      },
+      "expect": "WA",
+      "why": "Asks about all the skips before the first step, so what compile finds out comes too late."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-clean-can-be-skipped.py"
+      },
+      "expect": "WA",
+      "why": "Treats the clean-up as one more step, so a kind can skip what must always happen."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-failure-wins.py"
+      },
+      "expect": "WA",
+      "why": "Lets a failing clean-up overwrite the step that failed first, so the real reason is lost."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\nlibrary\nquick\nscript fetch,test -\n",
+          "expected": "compile test pack clean ok\ncompile pack clean ok\ncompile pack clean ok\n",
+          "explanation": "The library build has no `fetch` of its own, so nothing is added for it. The quick build skips `test`. The script skips two steps and nothing fails."
+        },
+        {
+          "input": "5\nscript clean compile\nscript - test,clean\nscript - clean\nchanged 0\nagain\n",
+          "expected": "fetch compile clean failed-compile\nfetch compile test clean failed-test\nfetch compile test pack clean failed-clean\ncompile clean ok\ncompile clean ok\n",
+          "explanation": "A failing step ends the steps, and the clean-up still runs, even when a kind would like to skip it. The first failure is the one returned. The fourth build finds nothing new and skips `test` and `pack`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nlibrary\n",
+          "note": "one build of the simplest kind"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nscript fetch,compile,test,pack -\nscript fetch,compile,test,pack,clean -\n",
+          "note": "all four steps skipped, then all five"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nscript - fetch\nscript - pack\n",
+          "note": "the first and the last step fail"
+        },
+        {
+          "input": "3\nscript test test\nscript compile compile,pack\nscript fetch,compile,test,pack clean\n",
+          "note": "a step that would fail is skipped"
+        },
+        {
+          "input": "2\nscript - fetch,compile,test,pack,clean\nagain\n",
+          "note": "everything fails: the first one is returned"
+        },
+        {
+          "input": "4\nchanged 1\nchanged 0\nagain\nchanged 1\n",
+          "note": "what compile finds out decides about the later steps"
+        },
+        {
+          "input": "5\nscript clean test\nagain\nquick\nagain\nlibrary\n",
+          "note": "a failed build runs again from the start"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          "script"
+        ],
+        [
+          4,
+          60,
+          "late"
+        ],
+        [
+          5,
+          100,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "mix"
+        ],
+        [
+          12,
+          2000,
+          "script"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "script"
+        ],
+        [
+          22,
+          300,
+          "late"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the four names and the four calls down as one list, in order, and go through it in a loop.",
+    "Ask `skips` inside the loop, just before the call. What an earlier step found out may change the answer.",
+    "Catch the failure of a step, remember its name and leave the loop. Then call `clean()` after the loop, with a catch of its own that does not overwrite the name."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a run",
+      "space": "O(1)",
+      "summary": "Every kind writes the whole run, with its own checks and its own clean-up after each step that can fail. One return is always forgotten."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a run",
+      "space": "O(1)",
+      "summary": "One run in the base class asks, calls and catches in a loop, and has a single way out, on which the clean-up stands."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A run has steps that may be skipped or may fail, and a last step that must always happen. How do you keep a kind from breaking that?",
+    "back": "Keep the run in the base class with one way out. Ask the skip hook before each step, catch the failure, then call the clean-up without asking anybody."
+  },
+  "related": [
+    "lld-import-with-optional-hook",
+    "lld-match-day-with-vetoes",
+    "lld-stall-drinks-same-steps"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Build pipeline jo hamesha safaai karti hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek ek build banati hai aur use ek baar run karti hai:\n\n- `library`, `quick`: tumhari\n- `script skipped failing`: program ki. Dono mein step ke naamon ki list hai, comma se judi hui, ya koi nahi to `-`; `clean` dono mein ho sakta hai. Har step call hote hi log mein apna naam jodta hai, aur phir `failing` mein ho to throw karta hai\n- `changed x`: program ki, `x` 0 ya 1 hai. Uska `compile` pata karta hai ki kuch naya hai (`1`) ya nahi (`0`). Jis `compile` mein kuch naya nahi mila, uske baad wo `test` aur `pack` skip karta hai. Uske `compile`, `test`, `pack` aur `clean` apna naam jodte hain\n- `again`: pichhla build ek baar aur run karo, wahi object",
+      "output_format": "Har command ke liye ek line: is run ne log mein jo words jode, kram se, aur phir `run()` ne jo return kiya, single space se jude hue.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- Pehla command `again` nahi hai\n- List mein koi naam do baar nahi aata",
+      "statement_rules": {
+        "output_when_empty": "Har run kam se kam clean ko call karta hai aur ek word return karta hai, isliye koi line khaali nahi hoti."
+      },
+      "hints": [
+        "Chaar naam aur chaar calls ko ek list mein likho, kram se, aur loop mein us par chalo.",
+        "`skips` loop ke andar poochho, call se theek pehle. Pehle ke step ne jo pata kiya usse jawab badal sakta hai.",
+        "Step ka failure catch karo, uska naam yaad rakho aur loop chhodo. Phir loop ke baad `clean()` call karo, apne alag catch ke saath jo wo naam na mitaye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har kism poora run likhti hai, apne checks aur har fail ho sakne wale step ke baad apni safaai ke saath. Ek return hamesha chhoot jaata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Base class ka ek run loop mein poochhta, call karta aur catch karta hai, aur bahar jaane ka ek hi raasta hai, jis par safaai khadi hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Library build ka apna `fetch` nahi hai, isliye uske liye kuch nahi judta. Quick build `test` skip karta hai. Script do steps skip karta hai aur kuch fail nahi hota."
+            },
+            {
+              "explanation": "Fail hua step baaki steps rok deta hai, aur safaai phir bhi hoti hai, chahe kism use skip karna chahe. Pehla failure return hota hai. Chautha build kuch naya nahi paata aur `test` aur `pack` skip karta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek run mein aise steps hain jo skip ya fail ho sakte hain, aur ek aakhri step jo hamesha hona hai. Koi kism ise tod na sake, ye kaise pakka karoge?",
+        "back": "Run ko base class mein rakho, bahar jaane ka ek hi raasta. Har step se pehle skip hook se poocho, failure catch karo, phir bina kisi se poochhe clean-up call karo."
+      }
+    }
+  }
+}

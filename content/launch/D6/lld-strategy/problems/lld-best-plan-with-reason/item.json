@@ -1,0 +1,406 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-best-plan-with-reason",
+  "version": 1,
+  "title": "Cheapest Phone Plan with the Reason Told",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "phone-plans"
+    ],
+    "patterns": [
+      "strategy",
+      "value-object"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own phone shop, plans, words and tests; the common idea of asking many rules for a price and keeping the best answer.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Strategy",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command.\n\n- `use name perMinute perGig`: add a `PayPerUse`\n- `pack name price minutes gigs`: add a `Pack`\n- `trial name price`: add the program's own plan; it is always possible, and its reason is `asked K times`\n- `remove name`\n- `advise minutes gigs`",
+  "output_format": "One line for every command: `added` or `taken` for a new plan, `removed` or `unknown` for `remove`, and the text returned for `advise`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ minutes, gigs ≤ 1000`\n- `0 ≤ price ≤ 100000`\n- `0 ≤ perMinute, perGig ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "minutes",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "gigs",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "rupees"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "note": "1 to 12 characters of a-z, 0-9, _ and -, never \"none\""
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without a possible plan `advise` gives `none`. Every command prints a line.",
+    "ties": "The plan that was added first wins."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-again-for-the-reason.py"
+      },
+      "expect": "WA",
+      "why": "Finds the cheapest plan first and then asks it a second time for the reason, so a plan is asked twice in one advice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-writes-the-reason-itself.py"
+      },
+      "expect": "WA",
+      "why": "The adviser writes the reason by the class of the plan, so a plan it does not know gets a wrong one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-of-equals-wins.py"
+      },
+      "expect": "WA",
+      "why": "Replaces the best plan also when the price is equal, so the plan added last wins a tie."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-asking-when-one-is-free.py"
+      },
+      "expect": "WA",
+      "why": "Stops at a price of 0 because nothing can be cheaper, so the plans after it are not asked and count wrong later."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nuse basic 1 10\npack family 200 300 20\nadvise 50 5\nadvise 250 15\nadvise 400 2\n",
+          "expected": "added\nadded\nbasic 100 counted 50 minutes and 5 gb\nfamily 200 unused 50 minutes and 5 gb\nbasic 420 counted 400 minutes and 2 gb\n",
+          "explanation": "Counted, the first usage costs 50 + 50 = 100, less than the pack. The second would cost 400, so the pack wins. The third has more minutes than the pack, so only counting is possible."
+        },
+        {
+          "input": "8\nadvise 5 5\ntrial night 30\npack gold 30 10 10\nadvise 5 5\npack night 1 10 10\nremove night\nadvise 5 5\nadvise 11 0\n",
+          "expected": "none\nadded\nadded\nnight 30 asked 1 times\ntaken\nremoved\ngold 30 unused 5 minutes and 5 gb\nnone\n",
+          "explanation": "Night and gold both cost 30, and night was added first. It was asked once. After night is gone, gold wins, and for 11 minutes no plan is possible."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nuse basic 5 5\nadvise 0 0\n",
+          "note": "nothing used, counted price 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\npack gold 10 7 3\nadvise 7 3\nadvise 8 3\nadvise 7 4\n",
+          "note": "a pack used up exactly, then one minute and one gb more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\ntrial night 50\nuse basic 1 1\nadvise 1 1\nadvise 2 2\nremove basic\nadvise 1 1\n",
+          "note": "a plan that did not win was asked all the same"
+        },
+        {
+          "input": "7\npack gold 10 9 9\npack talk 10 8 8\nadvise 1 1\nremove gold\npack gold 10 9 9\nadvise 1 1\nremove basic\n",
+          "note": "removed and added again: it stands at the end and loses the tie"
+        },
+        {
+          "input": "6\npack free 0 5 5\ntrial night 3\nadvise 1 1\nadvise 2 2\nremove free\nadvise 3 3\n",
+          "note": "a free plan first, the ones after it are asked too"
+        },
+        {
+          "input": "5\npack talk 1 5 0\npack gold 90 50 50\nadvise 6 0\nadvise 5 1\nadvise 5 0\n",
+          "note": "a cheap pack that is not possible does not win"
+        },
+        {
+          "input": "6\ntrial a 4\ntrial b 4\nadvise 0 0\nadvise 0 0\nremove a\nadvise 0 0\n",
+          "note": "three trials with one price"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "own"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "own"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Who knows why a plan costs what it costs: the adviser or the plan?",
+    "Price and reason come together in one `Quote`. Keep the best whole quote, not only its price.",
+    "Go through the plans in the order of adding, ask each once, skip the ones that return nothing, and replace the best only when the new price is really lower."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(p) for an advice",
+      "space": "O(p)",
+      "summary": "The adviser has an if for each kind of plan, works out the price and then writes the reason itself. A plan it does not know gets no reason."
+    },
+    {
+      "name": "optimal",
+      "time": "O(p) for an advice",
+      "space": "O(p)",
+      "summary": "Each plan gives price and reason in one quote; the adviser asks each plan once and keeps the best quote."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "The adviser must tell the cheapest plan and why it costs that much. Who writes the reason?",
+    "back": "The plan. It returns price and reason together in one `Quote`, and the adviser keeps the best quote without asking twice."
+  },
+  "related": [
+    "lld-counter-offer-of-day",
+    "lld-ride-fare-rules-and-cap"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse sasta phone plan, wajah ke saath",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai.\n\n- `use name perMinute perGig`: `PayPerUse` jodo\n- `pack name price minutes gigs`: `Pack` jodo\n- `trial name price`: program ka apna plan jodo; wo hamesha mumkin hai, aur uski wajah `asked K times` hai\n- `remove name`\n- `advise minutes gigs`",
+      "output_format": "Har command ke liye ek line: naye plan ke liye `added` ya `taken`, `remove` ke liye `removed` ya `unknown`, aur `advise` ke liye jo text return hua.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ minutes, gigs ≤ 1000`\n- `0 ≤ price ≤ 100000`\n- `0 ≤ perMinute, perGig ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Koi plan mumkin na ho to `advise` `none` deta hai. Har command ek line print karta hai.",
+        "ties": "Jo plan pehle joda gaya wo jeetta hai."
+      },
+      "hints": [
+        "Plan ka daam itna kyun hai, ye kaun jaanta hai: adviser ya plan?",
+        "Daam aur wajah ek `Quote` mein saath aate hain. Sabse accha poora quote rakho, sirf uska daam nahi.",
+        "Plans par jodne ke kram mein jao, har ek se ek baar poocho, jo kuch nahi dete unhe chhodo, aur best tabhi badlo jab naya daam sach mein kam ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Adviser mein har tarah ke plan ka if hai, wo daam nikalta hai aur phir wajah khud likhta hai. Jis plan ko nahi jaanta uski wajah nahi milti."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har plan daam aur wajah ek quote mein deta hai; adviser har plan se ek baar poochta hai aur sabse accha quote rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla usage gin kar 50 + 50 = 100 ka hai, pack se kam. Doosra 400 ka hota, isliye pack jeetta hai. Teesre mein pack se zyada minutes hain, isliye sirf ginna mumkin hai."
+            },
+            {
+              "explanation": "Night aur gold dono 30 ke hain, aur night pehle joda gaya. Usse ek baar poochha gaya. Night ke jaane ke baad gold jeetta hai, aur 11 minutes ke liye koi plan mumkin nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Adviser ko sabse sasta plan aur uski wajah batani hai. Wajah kaun likhta hai?",
+        "back": "Plan. Wo daam aur wajah ek `Quote` mein saath deta hai, aur adviser do baar poochhe bina sabse accha quote rakhta hai."
+      }
+    }
+  }
+}

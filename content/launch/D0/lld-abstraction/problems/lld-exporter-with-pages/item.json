@@ -1,0 +1,393 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-exporter-with-pages",
+  "version": 1,
+  "title": "Exporter with Pages and Abstract Steps",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "oop",
+      "abstraction"
+    ],
+    "patterns": [
+      "abstraction",
+      "template-method"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own dues list, page rules, formats and tests; the common idea of a frame that calls abstract steps and an optional one.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d0",
+      "module": "Abstraction",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `row name amount`: the program adds a row to its list\n- `clear`: the program empties its list\n- `csv perPage`, `text perPage least`, `tags perPage`: make a new exporter and use it from now on; `tags` is the program's own, which keeps only even amounts (at the beginning `csv 3` is in use)\n- `export`: call `exportRows` with the list",
+  "output_format": "For every `export` the lines returned, one on each line.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ perPage ≤ 50`\n- `1 ≤ amount, least ≤ 10000`\n- `at most 200 rows in the list, at most 100 exports`\n- `names: 1 to 12 characters from a-z, 0-9, _ and -`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "perPage",
+      "type": "int",
+      "min": 1,
+      "max": 50,
+      "note": "rows on a page"
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "rupees"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no row to export there is one page with a header and a footer of count 0 and sum 0. At least one export is asked for."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-numbers-kept-in-a-field.py"
+      },
+      "expect": "WA",
+      "why": "Counts the rows in a field of the exporter, so the second export goes on where the first one stopped."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-an-empty-page-at-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Opens the next page as soon as one is full, so a list that fits exactly ends with an empty page."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-frame-knows-its-children.py"
+      },
+      "expect": "WA",
+      "why": "The frame looks for the least amount itself and never asks keeps, so the rule of a child it does not know is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-left-out-rows-are-counted.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the pages first and leaves rows out afterwards, so numbers have gaps and pages are not full."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\ntext 2 10\nrow asha 40\nrow ravi 20\nrow meera 30\nrow zoya 10\nrow kabir 15\nexport\n",
+          "expected": "Page 1\n1. asha 40\n2. ravi 20\n2 rows, 60 rupees\nPage 2\n3. meera 30\n4. zoya 10\n2 rows, 40 rupees\nPage 3\n5. kabir 15\n1 rows, 15 rupees\n",
+          "explanation": "Five rows with two on a page make three pages. The numbers run on from 1 to 5, and each footer counts only its own page."
+        },
+        {
+          "input": "9\nrow asha 40\nrow ravi 7\nrow meera 30\nexport\ntags 2\nexport\nexport\ntext 2 50\nexport\n",
+          "expected": "name,amount\nasha,40\nravi,7\nmeera,30\n#3,77\n[h 1]\n[r 1 asha 40]\n[r 2 meera 30]\n[f 2 70]\n[h 1]\n[r 1 asha 40]\n[r 2 meera 30]\n[f 2 70]\nPage 1\n0 rows, 0 rupees\n",
+          "explanation": "Three rows fill the first page of `csv 3` exactly, and no empty page follows. The program's own exporter leaves out the odd 7, and `meera` gets number 2. No row reaches 50, so the last export is one page without rows."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nexport\n",
+          "note": "no rows at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\ntext 1 5\nrow asha 5\nrow ravi 4\nrow meera 6\nexport\n",
+          "note": "one row for each page, and an amount equal to the least"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\ncsv 2\nrow a 1\nrow b 2\nrow c 3\nrow d 4\nexport\n",
+          "note": "exactly two full pages"
+        },
+        {
+          "input": "8\ntext 2 10\nrow a 10\nrow b 9\nrow c 8\nrow d 11\nrow e 1\nrow f 12\nexport\n",
+          "note": "the rows that are left out stand between the others"
+        },
+        {
+          "input": "6\ntags 1\nrow a 2\nexport\nrow b 4\nexport\nexport\n",
+          "note": "the same exporter twice, with one more row"
+        },
+        {
+          "input": "4\ntags 3\nrow a 1\nrow b 3\nexport\n",
+          "note": "everything is left out"
+        },
+        {
+          "input": "7\nrow a 1\nexport\nclear\nexport\nrow b 2\nrow a 3\nexport\n",
+          "note": "the list is emptied and filled again"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          25,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "own"
+        ],
+        [
+          4,
+          100,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          1000,
+          "large"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          220,
+          "own"
+        ],
+        [
+          22,
+          220,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do it in two steps: first choose the rows that are kept, then cut them into pages.",
+    "Page `p` begins at the place `(p − 1) × perPage` of the kept rows. The number of a row is its place plus one.",
+    "Keep every count inside `exportRows` as a local variable. A field would still hold the old number at the next export."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) for an export",
+      "space": "O(n)",
+      "summary": "Write the loop over pages in every child. The hard part, numbers, sums and the last page, is then written and mended once for each format."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) for an export",
+      "space": "O(n)",
+      "summary": "The parent owns the loop, the counts and the page breaks; the children only say what a line looks like and which rows count."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An exporter has fixed steps, some without a sensible default and one with. How do you write each kind?",
+    "back": "Steps without a default are abstract, every child must write them. A step with a default is an ordinary method that a child may change. The parent calls both in a fixed order."
+  },
+  "related": [
+    "lld-report-common-frame",
+    "lld-store-two-backings"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pages aur abstract steps wala exporter",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `row name amount`: program apni list mein ek row jodta hai\n- `clear`: program apni list khaali karta hai\n- `csv perPage`, `text perPage least`, `tags perPage`: naya exporter banao aur ab se wahi istemal karo; `tags` program ka apna hai, jo sirf even amounts rakhta hai (shuru mein `csv 3` chalta hai)\n- `export`: list ke saath `exportRows` call karo",
+      "output_format": "Har `export` ke liye jo lines mili, har ek apni line par.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ perPage ≤ 50`\n- `1 ≤ amount, least ≤ 10000`\n- `list mein zyada se zyada 200 rows, zyada se zyada 100 exports`\n- `naam: a-z, 0-9, _ aur - ke 1 se 12 characters`",
+      "statement_rules": {
+        "output_when_empty": "Export karne ko koi row na ho to ek page hota hai, header aur count 0, sum 0 wala footer. Kam se kam ek export hota hai."
+      },
+      "hints": [
+        "Do kadam mein karo: pehle wo rows chuno jo rakhni hain, phir unhe pages mein kaato.",
+        "Page `p` rakhi hui rows ki jagah `(p − 1) × perPage` se shuru hota hai. Row ka number uski jagah se ek zyada hai.",
+        "Har ginti ko `exportRows` ke andar local variable mein rakho. Field mein agle export par purana number pada rehta."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pages ka loop har bachche mein likho. Tab mushkil hissa, number, sum aur aakhri page, har format ke liye alag likhna aur sudhaarna padta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Loop, ginti aur page todna parent ka kaam hai; bachche sirf batate hain ki line kaisi dikhe aur kaunsi rows ginni hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Paanch rows, ek page par do, to teen pages bante hain. Number 1 se 5 tak chalte rehte hain, aur har footer sirf apna page ginta hai."
+            },
+            {
+              "explanation": "Teen rows `csv 3` ka pehla page theek bhar deti hain, aur koi khaali page nahi aata. Program ka apna exporter odd 7 ko chhod deta hai, aur `meera` ko number 2 milta hai. Koi row 50 tak nahi pahunchti, isliye aakhri export bina rows ka ek page hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Exporter ke steps tay hain, kuch ka koi sahi default nahi aur ek ka hai. Har kism kaise likhoge?",
+        "back": "Jinka default nahi wo abstract hain, har bachche ko likhne padte hain. Jiska default hai wo aam method hai jise bachcha badal sakta hai. Parent dono ko tay kram mein call karta hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,384 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-picture-loads-on-show",
+  "version": 1,
+  "title": "Picture That Loads on First Show",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "proxy"
+    ],
+    "patterns": [
+      "proxy",
+      "lazy-loading"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own photo album, files and tests; the common idea of a stand-in that does the costly work only when it is needed.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d5",
+      "module": "Proxy",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `file name size`: put a file on the disk, or change it. A file that was never put there has size 0\n- `add name`: add a `LazyPicture` to the album. Pictures are numbered 1, 2, 3, … in the order of adding\n- `plain name`: add the program's `PlainPicture`, which loads its file at once\n- `name i`, `show i`, `ready i`: ask picture `i`, which is in the album\n- `log`: the names loaded since the last `log`",
+  "output_format": "One line for every `name`, `show`, `ready` and `log`. `ready` prints `yes` or `no`. `log` prints the names in the order of loading, joined by spaces, or `-` when there is none.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ size ≤ 9999`\n- `1 ≤ i ≤ pictures in the album`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 0,
+      "max": 9999,
+      "note": "KB"
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A log with no loads is printed as `-`. At least one question is asked."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-loads-when-made.py"
+      },
+      "expect": "WA",
+      "why": "Loads the file in the constructor, so pictures nobody looks at are loaded too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-means-not-loaded.py"
+      },
+      "expect": "WA",
+      "why": "Uses size 0 as the sign for not loaded yet, so an empty file is loaded again at every show."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-size-for-a-name.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the sizes in one shared table by name, so a second picture of that name never loads its own file."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nfile goa 40\nadd goa\nname 1\nshow 1\nshow 1\nlog\n",
+          "expected": "goa\ngoa 40\ngoa 40\ngoa\n",
+          "explanation": "The first show loads goa, the second one uses the size already loaded. The log holds one load only."
+        },
+        {
+          "input": "10\nfile agra 12\nadd agra\nplain puri\nlog\nready 1\nshow 1\nfile agra 15\nshow 1\nready 1\nlog\n",
+          "expected": "puri\nno\nagra 12\nagra 12\nyes\nagra\n",
+          "explanation": "Only the plain picture loads when it is added. The first picture loads at its first show and keeps 12, although the file changes later."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nadd goa\nlog\n",
+          "note": "a picture that is never shown is never loaded"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nadd leh\nshow 1\nfile leh 9999\nshow 1\nlog\n",
+          "note": "the file is missing at first show, and put there later"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nfile ooty 0\nadd ooty\nshow 1\nshow 1\nready 1\nlog\n",
+          "note": "a file of size 0 is loaded once"
+        },
+        {
+          "input": "9\nfile goa 5\nadd goa\nadd goa\nshow 1\nfile goa 7\nshow 2\nshow 1\nshow 2\nlog\n",
+          "note": "two pictures of one name load once each and keep their own size"
+        },
+        {
+          "input": "5\nadd puri\nname 1\nready 1\nready 1\nlog\n",
+          "note": "asking the name and ready loads nothing"
+        },
+        {
+          "input": "6\nadd goa\nadd agra\nshow 2\nready 1\nready 2\nlog\n",
+          "note": "only the shown picture becomes ready"
+        },
+        {
+          "input": "6\nfile goa 3\nadd goa\nfile goa 8\nshow 1\nlog\nlog\n",
+          "note": "the size is taken at the first show, not when the picture is added"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          "mix"
+        ],
+        [
+          3,
+          50,
+          "zero"
+        ],
+        [
+          4,
+          60,
+          "same"
+        ],
+        [
+          5,
+          200,
+          "zero"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "zero"
+        ],
+        [
+          22,
+          400,
+          "same"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does the picture need to keep so that it can load later? The name and the loader.",
+    "Loading in the constructor is too early: many pictures of an album are never looked at.",
+    "Keep apart \"not loaded yet\" and \"loaded, and the size is 0\". A size of 0 cannot mean both."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a call, with one load for every picture added",
+      "space": "O(1)",
+      "summary": "Load the file in the constructor. The album shows the right sizes, but it waits for files that nobody opens."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a call, with one load at the first show",
+      "space": "O(1)",
+      "summary": "The picture keeps the name and the loader, loads inside the first show, and remembers the size together with the fact that it was loaded."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An album holds a thousand pictures and people open ten. How do you avoid loading the rest without changing the album?",
+    "back": "Put a stand-in with the same interface in the album. It keeps the name and the loader, loads at the first show, and remembers the result."
+  },
+  "related": [
+    "lld-weather-cache-age-and-size",
+    "lld-report-guard-by-role"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Picture jo pehli baar dikhne par load ho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `file name size`: disk par file rakho ya badlo. Jo file kabhi rakhi nahi gayi uska size 0 hai\n- `add name`: album mein ek `LazyPicture` jodo. Pictures ke number jodne ke kram mein 1, 2, 3, … hain\n- `plain name`: program ki `PlainPicture` jodo, jo apni file turant load karti hai\n- `name i`, `show i`, `ready i`: picture `i` se poocho, jo album mein hai\n- `log`: pichhle `log` ke baad load hue naam",
+      "output_format": "Har `name`, `show`, `ready` aur `log` ke liye ek line. `ready` par `yes` ya `no`. `log` par load hone ke kram mein naam, space se jude hue, ya koi na ho to `-`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ size ≤ 9999`\n- `1 ≤ i ≤ album ki pictures`",
+      "statement_rules": {
+        "output_when_empty": "Jis log mein koi load na ho wo `-` chhapta hai. Kam se kam ek sawaal poochha jaata hai."
+      },
+      "hints": [
+        "Baad mein load kar paane ke liye picture ko kya rakhna hoga? Naam aur loader.",
+        "Constructor mein load karna bahut jaldi hai: album ki kai pictures kabhi dekhi hi nahi jaati.",
+        "\"Abhi load nahi hua\" aur \"load hua, aur size 0 hai\" ko alag rakho. Size 0 ka matlab dono nahi ho sakta."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "File constructor mein hi load karo. Album sahi size dikhata hai, par un files ka bhi intezaar karta hai jo koi nahi kholta."
+        },
+        {
+          "name": "optimal",
+          "summary": "Picture naam aur loader rakhti hai, pehle show ke andar load karti hai, aur size ke saath ye bhi yaad rakhti hai ki load ho chuka hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla show goa ko load karta hai, doosra pehle se load hua size leta hai. Log mein sirf ek load hai."
+            },
+            {
+              "explanation": "Jodte waqt sirf plain picture load hoti hai. Pehli picture apne pehle show par load hoti hai aur 12 rakhti hai, jabki file baad mein badal jaati hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Album mein hazaar pictures hain aur log das kholte hain. Album badle bina baaki ko load hone se kaise bachaoge?",
+        "back": "Album mein usi interface wala stand-in rakho. Wo naam aur loader rakhta hai, pehle show par load karta hai, aur nateeja yaad rakhta hai."
+      }
+    }
+  }
+}

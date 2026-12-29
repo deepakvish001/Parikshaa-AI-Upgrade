@@ -1,0 +1,422 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-minefield-reveal-and-flags",
+  "version": 1,
+  "title": "Minefield Board with Flags and Watchers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "oop",
+      "machine-coding",
+      "grid"
+    ],
+    "patterns": [
+      "strategy",
+      "observer",
+      "open-closed"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own contract, words, neighbour rules and tests; the common idea of a board with hidden mines and numbers.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d9",
+      "module": "Boards and games",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command; the first is `new`:\n\n- `new rows cols near k r1 c1 ... rk ck`: a new board with `k` mines, all in different cells. `near` is `all`, `sides` or `jumps`; `jumps` is the program's own: the 8 cells a chess knight jumps to.\n- `watch name`: add the program's watcher to the board\n- `reveal row col`, `flag row col`, `around row col` (it calls `revealAround`)\n- `state`, `left`, `show`",
+  "output_format": "`reveal`, `flag`, `around`, `state` and `left` print what was returned; `show` prints its rows, one a line. The program's watcher prints when it is told: `name opened cells state`, where it asks your board for the state, or `name ended state`. These lines come before the word returned.",
+  "constraints": "- `1 ≤ q ≤ 400`\n- `1 ≤ rows, cols ≤ 16`\n- `0 ≤ k < rows × cols`\n- `0 ≤ row, col ≤ 20`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    },
+    {
+      "name": "rows",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "cols",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 255,
+      "note": "fewer than the cells"
+    },
+    {
+      "name": "row",
+      "type": "int",
+      "min": 0,
+      "max": 20
+    },
+    {
+      "name": "col",
+      "type": "int",
+      "min": 0,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A board without watchers prints only the returned words. At least one line is printed."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-knows-only-two-rules.py"
+      },
+      "expect": "WA",
+      "why": "Asks which class the neighbour rule is and treats every other one as the four sides."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-spreads-over-flags.py"
+      },
+      "expect": "WA",
+      "why": "The spreading opens cells that carry a flag."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tells-in-the-middle.py"
+      },
+      "expect": "WA",
+      "why": "Tells the watchers at every single cell, while the board is still changing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-flags-win-the-game.py"
+      },
+      "expect": "WA",
+      "why": "Calls the game won as soon as every mine carries a flag, although safe cells are still closed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nnew 3 4 all 2 0 0 2 3\nreveal 0 3\nshow\nflag 0 0\naround 1 1\nstate\nleft\n",
+          "expected": "safe\n#100\n#111\n####\nset\nsafe\nwon\n1\n",
+          "explanation": "The cells 0.3 and 0.2 have number 0, so the cells near them open too. The cell 1.1 has number 1 and one flag near it: `around` opens the rest, and the game is won with one mine still without a flag."
+        },
+        {
+          "input": "12\nnew 3 3 jumps 1 1 1\nwatch dev\nreveal 0 0\nnew 1 4 sides 1 0 1\nwatch tara\nwatch om\nreveal 0 3\nflag 0 1\nreveal 0 1\nflag 0 1\nreveal 0 1\nshow\n",
+          "expected": "dev opened 8 won\ndev ended won\nsafe\ntara opened 2 playing\nom opened 2 playing\nsafe\nset\nflagged\nremoved\ntara opened 1 lost\nom opened 1 lost\ntara ended lost\nom ended lost\nboom\n#*10\n",
+          "explanation": "With the program's own neighbours nobody jumps to the middle, so one call opens the other 8 cells and wins. On the second board both watchers hear `opened` before anyone hears `ended`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nnew 1 1 all 0\nwatch dev\nreveal 0 0\nflag 0 0\n",
+          "note": "one cell without a mine: the first call wins"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nnew 2 2 all 1 0 0\nreveal 2 0\nflag 0 2\naround 2 2\nreveal 1 1\nshow\n",
+          "note": "the last cell, and one past it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\nnew 1 5 sides 0\nwatch tara\nflag 0 2\nreveal 0 0\nshow\nflag 0 2\naround 0 1\nshow\nstate\nleft\n",
+          "note": "spreading goes round a flag; the flag comes off and around opens the cell"
+        },
+        {
+          "input": "7\nnew 3 3 all 1 0 0\nwatch om\nreveal 1 1\nflag 2 2\naround 1 1\nshow\nreveal 2 2\n",
+          "note": "a wrong flag: around opens the mine and all the others"
+        },
+        {
+          "input": "7\nnew 2 3 all 1 0 0\nflag 0 0\nstate\nleft\nreveal 0 1\nflag 0 0\nflag 9 9\n",
+          "note": "all mines flagged is not a win yet"
+        },
+        {
+          "input": "8\nnew 3 3 jumps 1 0 0\nwatch dev\nreveal 1 2\nreveal 1 1\nshow\nflag 0 0\naround 1 2\nshow\n",
+          "note": "the program's own neighbours"
+        },
+        {
+          "input": "9\nnew 2 2 sides 1 1 1\nflag 0 0\nflag 0 1\nleft\nreveal 0 0\nflag 0 0\nreveal 0 0\nreveal 0 0\nshow\n",
+          "note": "more flags than mines, and a flag protects its cell"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "own"
+        ],
+        [
+          4,
+          100,
+          "mix"
+        ],
+        [
+          5,
+          150,
+          "own"
+        ],
+        [
+          6,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          400,
+          "large"
+        ],
+        [
+          12,
+          400,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "mix"
+        ],
+        [
+          22,
+          400,
+          "own"
+        ],
+        [
+          23,
+          300,
+          "large"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The board should use `neighbours` for three things: the numbers, the spreading and `revealAround`. One small method that also drops the outside cells serves all.",
+    "`reveal` and `revealAround` differ only in the cells they start from. Let both hand a list of cells to one opening method.",
+    "Collect all changes first. Only when the last cell is open and `state()` gives the right answer, tell the watchers."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(rows · cols) for a call",
+      "space": "O(rows · cols)",
+      "summary": "One class with the 8 directions written into it three times and a print after every opened cell."
+    },
+    {
+      "name": "optimal",
+      "time": "O(rows · cols) for a call that opens cells",
+      "space": "O(rows · cols)",
+      "summary": "The board gets its neighbour rule from outside, opens cells in one method, and tells the watchers when that is finished."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A board changes many cells in one call and has watchers. When should it tell them?",
+    "back": "After the last change, once for the call. A watcher may ask the board at that moment, and it must see the finished state."
+  },
+  "related": [
+    "lld-chess-king-stays-safe",
+    "lld-cricket-score-with-undo"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Minefield board, flags aur watchers ke saath",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai; pehli `new` hai:\n\n- `new rows cols near k r1 c1 ... rk ck`: `k` mines wala naya board, sab alag cells mein. `near` hai `all`, `sides` ya `jumps`; `jumps` program ka apna hai: wo 8 cells jahan chess ka knight koodta hai.\n- `watch name`: board par program ka watcher jodo\n- `reveal row col`, `flag row col`, `around row col` (ye `revealAround` call karta hai)\n- `state`, `left`, `show`",
+      "output_format": "`reveal`, `flag`, `around`, `state` aur `left` wahi chhapte hain jo return hua; `show` apni rows chhapta hai, ek line mein ek. Program ka watcher bataye jaane par chhapta hai: `name opened cells state`, jahan wo state tumhare board se poochta hai, ya `name ended state`. Ye lines return hue word se pehle aati hain.",
+      "constraints": "- `1 ≤ q ≤ 400`\n- `1 ≤ rows, cols ≤ 16`\n- `0 ≤ k < rows × cols`\n- `0 ≤ row, col ≤ 20`",
+      "statement_rules": {
+        "output_when_empty": "Bina watcher wala board sirf return hue words chhapta hai. Kam se kam ek line chhapti hai."
+      },
+      "hints": [
+        "Board ko `neighbours` teen jagah chahiye: number, failna aur `revealAround`. Ek chhota method jo bahar ke cells bhi hata de, teeno ke kaam aata hai.",
+        "`reveal` aur `revealAround` mein fark sirf shuru ke cells ka hai. Dono ek hi kholne wale method ko cells ki list dein.",
+        "Pehle saare badlav poore karo. Jab aakhri cell khul jaaye aur `state()` sahi jawab de, tabhi watchers ko batao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek class jisme 8 dishaayein teen baar likhi hon aur har khule cell ke baad ek print ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Board ko neighbour ka niyam bahar se milta hai, cells ek hi method mein khulte hain, aur kaam poora hone par watchers ko bataya jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Cells 0.3 aur 0.2 ka number 0 hai, isliye unke paas ke cells bhi khulte hain. Cell 1.1 ka number 1 hai aur paas mein ek flag hai: `around` baaki sab kholta hai, aur game jeet jaate hain jabki ek mine par flag nahi hai."
+            },
+            {
+              "explanation": "Program ke apne neighbours mein beech wale cell tak koi nahi koodta, isliye ek call baaki 8 cells kholkar jeet jaati hai. Doosre board par dono watchers pehle `opened` sunte hain, uske baad hi `ended`."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Board ek call mein kai cells badalta hai aur uske watchers hain. Unhe kab bataye?",
+        "back": "Aakhri badlav ke baad, call ke liye ek baar. Watcher usi waqt board se pooch sakta hai, aur use poora badla hua state dikhna chahiye."
+      }
+    }
+  }
+}

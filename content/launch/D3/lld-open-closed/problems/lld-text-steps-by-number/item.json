@@ -1,0 +1,408 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-text-steps-by-number",
+  "version": 1,
+  "title": "Text Pipeline with Numbered Steps",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "solid",
+      "design-patterns"
+    ],
+    "patterns": [
+      "open-closed",
+      "pipeline"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own notice board texts, steps, numbers and tests; the common idea of a chain of small steps behind one interface.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d3",
+      "module": "Open/closed",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `new`: start a new pipeline (one is open at the beginning)\n- `hide order word`, `keep order limit`: add one of your steps\n- `flip order`, `count order`: add one of the program's own steps\n- `remove order`: ask `removeSteps(order)`\n- `run k text`: ask `run(text)`; the text has `k` words\n- `upto order k text`: ask `runUpTo(order, text)`",
+  "output_format": "One line for every `run`, `upto` and `remove`: the text or the number returned.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ order ≤ 100`\n- `1 ≤ limit ≤ 20`\n- `1 ≤ k ≤ 20`\n- `word: 1 to 10 characters a-z, 0-9`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "order",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20,
+      "note": "words in the text"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A pipeline without steps returns the text unchanged, and removeSteps returns 0. A text has at least one word. At least one question is asked.",
+    "ties": "Steps with the same number run in the order of adding."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-order-of-adding.py"
+      },
+      "expect": "WA",
+      "why": "Runs the steps in the order in which they were added and never looks at their numbers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-newest-first-on-equal-numbers.py"
+      },
+      "expect": "WA",
+      "why": "Puts a new step in front of the older ones with the same number."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-step-for-a-number.py"
+      },
+      "expect": "WA",
+      "why": "Uses the number as a key, so a second step with the same number throws out the first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-runs-only-its-own-steps.py"
+      },
+      "expect": "WA",
+      "why": "Asks which class a step is and jumps over those it does not know."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nhide 10 pin\nkeep 20 4\nrun 6 the pin of room 7 changed\nupto 10 5 my pin or your pins\nremove 20\nrun 5 pin and pins and pin\n",
+          "expected": "the *** of room\nmy *** or your pins\n1\n*** and pins and ***\n",
+          "explanation": "The word is hidden first, then four words are kept. Up to number 10 only the hiding runs. After step 20 is gone, all five words stay."
+        },
+        {
+          "input": "9\ncount 30\nflip 20\nkeep 20 2\nrun 3 gate opens late\nupto 20 3 gate opens late\nflip 10\nrun 3 gate opens late\nremove 20\nrun 3 gate opens late\n",
+          "expected": "late opens 2\nlate opens\ngate opens 2\n2\nlate opens gate 3\n",
+          "explanation": "Number 20 has two steps: `flip` was added first, so the words are turned before two are kept. The later `flip` with number 10 runs before all of them."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nrun 2 good night\nupto 5 1 hello\nremove 1\n",
+          "note": "no steps at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nkeep 1 3\nrun 3 a b c\nrun 2 a b\nrun 4 a b c d\nupto 1 4 a b c d\n",
+          "note": "a limit equal to the number of words, and one less"
+        },
+        {
+          "input": "5\nflip 50\nupto 49 2 a b\nupto 50 2 a b\nupto 51 2 a b\nupto 1 2 a b\n",
+          "note": "runUpTo just under, at and over a number"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nhide 1 pin\nrun 5 pin pins spin pin 4pin\nhide 1 3\ncount 1\nrun 3 3 pin 33\n",
+          "note": "only whole words are hidden, and every one of them"
+        },
+        {
+          "input": "6\nhide 5 2\ncount 5\nrun 2 a 2\nhide 5 2\nrun 2 a 2\nremove 5\n",
+          "note": "a counted number can be hidden by a later step only"
+        },
+        {
+          "input": "7\nkeep 7 2\nflip 7\nrun 3 a b c\nremove 7\nflip 7\nkeep 7 2\nrun 3 a b c\n",
+          "note": "steps with one number, in the order of adding"
+        },
+        {
+          "input": "5\nflip 1\nrun 2 a b\nnew\nrun 2 a b\nremove 1\n",
+          "note": "a new pipeline has no steps"
+        },
+        {
+          "input": "6\ncount 3\ncount 3\nremove 4\nremove 3\nremove 3\nrun 1 a\n",
+          "note": "removing twice, and a number that nobody has"
+        },
+        {
+          "input": "4\ncount 9\ncount 9\nrun 1 a\nupto 8 1 a\n",
+          "note": "the same step twice runs twice"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "same"
+        ],
+        [
+          3,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          80,
+          "same"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "wide"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "same"
+        ],
+        [
+          22,
+          500,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`run` and `runUpTo` differ only in which steps take part. Can one of them use the other's loop?",
+    "Keep the list sorted by `order()` all the time. Where does a new step go when others have its number already? Behind them.",
+    "A stable sort after each adding keeps equal numbers in the order of adding. Then `run` is one loop: the text of one step is the input of the next."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s) steps for a run",
+      "space": "O(s)",
+      "summary": "One long run with a line for each step and a switch for each step that may be off. Every new step is a change in the middle of it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s) steps for a run, O(s log s) for adding",
+      "space": "O(s)",
+      "summary": "Steps are objects with a number and one method; the pipeline keeps them sorted and hands the text from one to the next."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Steps change a text one after the other, and new steps come from anywhere. What does the pipeline need from a step?",
+    "back": "Its number and one method from text to text. The pipeline keeps a list sorted by number, equal numbers in the order of adding, and passes the text along."
+  },
+  "related": [
+    "lld-tax-rules-that-stop",
+    "lld-charts-and-formats-apart"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Number wale steps ki text pipeline",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `new`: nayi pipeline shuru karo (shuru mein ek khuli hoti hai)\n- `hide order word`, `keep order limit`: apna ek step jodo\n- `flip order`, `count order`: program ka apna ek step jodo\n- `remove order`: `removeSteps(order)` poocho\n- `run k text`: `run(text)` poocho; text mein `k` words hain\n- `upto order k text`: `runUpTo(order, text)` poocho",
+      "output_format": "Har `run`, `upto` aur `remove` ke liye ek line: jo text ya number return hua.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ order ≤ 100`\n- `1 ≤ limit ≤ 20`\n- `1 ≤ k ≤ 20`\n- `word: 1 se 10 characters a-z, 0-9`",
+      "statement_rules": {
+        "output_when_empty": "Bina steps wali pipeline text ko waisa hi deti hai, aur removeSteps 0 deta hai. Text mein kam se kam ek word hota hai. Kam se kam ek sawaal poochha jaata hai.",
+        "ties": "Same number wale steps judne ke order mein chalte hain."
+      },
+      "hints": [
+        "`run` aur `runUpTo` mein fark sirf itna hai ki kaun se steps chalte hain. Kya ek doosre ka loop istemal kar sakta hai?",
+        "List ko hamesha `order()` se sorted rakho. Naya step kahan jaayega jab uske number wale pehle se hon? Unke peeche.",
+        "Har baar jodne ke baad stable sort same numbers ko judne ke order mein rakhta hai. Phir `run` ek loop hai: ek step ka text agle ka input hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek lamba run jisme har step ki ek line ho aur band ho sakne wale step ka ek switch. Har naya step uske beech mein ek badlaav hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Steps number aur ek method wale object hain; pipeline unhe sorted rakhti hai aur text ek se doosre ko deti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle word chhupta hai, phir chaar words bachte hain. Number 10 tak sirf chhupana chalta hai. Step 20 hatne ke baad paanchon words rehte hain."
+            },
+            {
+              "explanation": "Number 20 ke do steps hain: `flip` pehle juda tha, isliye words pehle ulte hote hain, phir do rakhe jaate hain. Baad mein juda number 10 wala `flip` un sabse pehle chalta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Steps ek ke baad ek text badalte hain, aur naye steps kahin se bhi aate hain. Pipeline ko step se kya chahiye?",
+        "back": "Uska number aur text se text wala ek method. Pipeline number se sorted list rakhti hai, same number judne ke order mein, aur text aage deti jaati hai."
+      }
+    }
+  }
+}

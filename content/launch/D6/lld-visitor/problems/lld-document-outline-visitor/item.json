@@ -1,0 +1,411 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-document-outline-visitor",
+  "version": 1,
+  "title": "Outline and Word Count of a Document Tree",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "visitor"
+    ],
+    "patterns": [
+      "visitor",
+      "composite",
+      "enter-leave"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own documents, rules and tests; the common idea of a tree that walks itself and tells a visitor when it enters and leaves a part.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Visitor",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `doc title`: start a new document, a section with that title; it is now the open section. The first command is always this one.\n- `open title`: add a new section to the open one, and open it\n- `close`: open the section around it again; nothing happens at the top of a document\n- `para words`, `picture name`: add to the open section\n- `outline depth`, `count`, `trace title`: a new visitor visits the newest document from its top; `trace` stays out of sections with that title\n- `shelf depth`, `shelfcount`: one new `Outline` or `WordCount` visits all documents, oldest first",
+  "output_format": "One line for every question: the list, joined by spaces. `trace` prints `<title` for enter, `>title` for leave, `p5` for a paragraph of 5 words and `@name` for a picture.",
+  "constraints": "- `2 ≤ q ≤ 300`\n- `1 ≤ words ≤ 1000, 1 ≤ depth ≤ 12`\n- at most `12` sections lie inside one another, the document itself included",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 300
+    },
+    {
+      "name": "words",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "depth",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always a document, so no list is empty. A section without paragraphs counts 0. At least one question is asked."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-leave-after-no.py"
+      },
+      "expect": "WA",
+      "why": "Leaves a section only when the visitor went in, so a visitor that says no never hears the end and its stack grows."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-its-own-words.py"
+      },
+      "expect": "WA",
+      "why": "Drops the sum of a section on leave, so the section around it counts only its own paragraphs."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sums-by-title.py"
+      },
+      "expect": "WA",
+      "why": "Uses the title to tell sections apart, so two sections with one title are mixed up."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-paragraphs-before-sections.py"
+      },
+      "expect": "WA",
+      "why": "Sends the visitor into the sections last, as if they were kept in a list of their own, so the order of the parts is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-the-visitor-for-its-class.py"
+      },
+      "expect": "WA",
+      "why": "Cares for the answer of `enter_section` only from its own `Outline`, so the program's visitor is sent into sections it refused."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10\ndoc trip\npara 30\nopen food\npara 12\nclose\nopen bus\npicture map\noutline 2\ncount\ntrace none\n",
+          "expected": "1:trip 1.1:food 1.2:bus\ntrip=42 food=12 bus=0\n<trip p30 <food p12 >food <bus @map >bus >trip\n",
+          "explanation": "`trip` holds 30 words of its own and 12 in `food`. The trace shows that each section is entered, its parts are visited in order, and it is left."
+        },
+        {
+          "input": "12\ndoc fest\nopen food\nopen menu\npara 5\nclose\nclose\nopen bus\noutline 2\ntrace food\ndoc notes\npara 7\nshelf 3\n",
+          "expected": "1:fest 1.1:food 1.2:bus\n<fest <food >food <bus >bus >fest\n1:fest 1.1:food 1.1.1:menu 1.2:bus 2:notes\n",
+          "explanation": "With depth 2 the section `menu` is not listed, and `bus` still gets 1.2. The trace says no to `food`, and hears its leave all the same. On the shelf the second document is number 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\ndoc a\ncount\noutline 1\ntrace a\n",
+          "note": "an empty document"
+        },
+        {
+          "input": "3\ndoc a\npara 1\ncount\n",
+          "note": "one paragraph"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "16\ndoc a\nopen b\nopen c\nopen d\nopen e\nopen f\nopen g\nopen h\nopen i\nopen j\nopen k\nopen l\npara 1000\noutline 12\noutline 1\ncount\n",
+          "note": "twelve sections inside one another, cut at each end"
+        },
+        {
+          "input": "6\ndoc a\nclose\nclose\npara 3\nopen b\ncount\n",
+          "note": "close at the top does nothing"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\ndoc notes\npara 1\nopen notes\npara 2\nclose\nopen notes\npara 4\ncount\noutline 2\n",
+          "note": "sections with one title keep their own words"
+        },
+        {
+          "input": "9\ndoc a\nopen b\npara 1\nclose\npara 2\npicture map\nopen c\ntrace x\ncount\n",
+          "note": "a paragraph after an inner section keeps its place"
+        },
+        {
+          "input": "10\ndoc a\nopen b\nopen c\nclose\nopen d\nclose\nclose\nopen e\nopen f\noutline 3\n",
+          "note": "numbers start again in every section"
+        },
+        {
+          "input": "11\ndoc a\nopen b\nopen c\npara 9\nclose\nclose\nopen d\npara 5\ntrace b\noutline 2\ntrace d\n",
+          "note": "no to a section, then its neighbours"
+        },
+        {
+          "input": "9\ndoc a\nopen b\npara 3\ndoc a\npara 4\ndoc c\nopen b\nshelfcount\nshelf 1\n",
+          "note": "one visitor on many documents"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "flat"
+        ],
+        [
+          4,
+          80,
+          "deep"
+        ],
+        [
+          5,
+          100,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          300,
+          "large"
+        ],
+        [
+          12,
+          300,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          "flat"
+        ],
+        [
+          22,
+          200,
+          "deep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A visitor cannot see the tree, but it hears every enter and every leave. What is the state of the sections that are open right now?",
+    "`Outline` needs a stack of counters: enter raises the top one and puts a new 0 on it, leave takes that one off.",
+    "`WordCount` needs a stack of open sections, by their place in the list. On leave, the sum of a section goes to the one around it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) for a question",
+      "space": "O(n)",
+      "summary": "Give `Section` a recursive `outline` and a recursive `count`. Every new question then writes its own walk into the tree classes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) for a question",
+      "space": "O(n)",
+      "summary": "The walk is written once, in `Section.accept`; a visitor keeps a stack that grows on enter and shrinks on leave."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A visitor must number the sections of a document, but the tree does the walking. How does the visitor know where it is?",
+    "back": "The tree tells it on enter and on leave. The visitor keeps a stack: enter puts a level on it, leave takes it off, also when it did not go in."
+  },
+  "related": [
+    "lld-inbox-search-and-export",
+    "lld-expression-tree-simplifier",
+    "lld-cart-visitors-tax-weight"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Document tree ka outline aur word count",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `doc title`: naya document shuru karo, us title ka section; ab wahi khula section hai. Pehla command hamesha yahi hai.\n- `open title`: khule section mein naya section jodo, aur use kholo\n- `close`: uske bahar wala section phir kholo; document ke sabse upar kuch nahi hota\n- `para words`, `picture name`: khule section mein jodo\n- `outline depth`, `count`, `trace title`: ek naya visitor sabse naye document par upar se jaata hai; `trace` us title ke sections ke andar nahi jaata\n- `shelf depth`, `shelfcount`: ek naya `Outline` ya `WordCount` saare documents par jaata hai, sabse purana pehle",
+      "output_format": "Har sawaal ke liye ek line: list, space se judi hui. `trace` enter ke liye `<title`, leave ke liye `>title`, 5 words ke paragraph ke liye `p5` aur picture ke liye `@name` print karta hai.",
+      "constraints": "- `2 ≤ q ≤ 300`\n- `1 ≤ words ≤ 1000, 1 ≤ depth ≤ 12`\n- ek ke andar ek zyada se zyada `12` sections hote hain, document ko milakar",
+      "statement_rules": {
+        "output_when_empty": "Ek document hamesha hota hai, isliye koi list khaali nahi hoti. Bina paragraph ka section 0 ginta hai. Kam se kam ek sawaal poochha jaata hai."
+      },
+      "hints": [
+        "Visitor tree ko nahi dekh sakta, par har enter aur har leave sunta hai. Abhi jo sections khule hain unki haalat kaise yaad rakhoge?",
+        "`Outline` ko counters ka stack chahiye: enter sabse upar wala badhata hai aur uspar naya 0 rakhta hai, leave use hata deta hai.",
+        "`WordCount` ko khule sections ka stack chahiye, list mein unki jagah ke saath. Leave par section ka jod uske bahar wale mein jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "`Section` mein recursive `outline` aur recursive `count` likho. Phir har naya sawaal tree ki classes mein apna alag walk likhta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Walk ek hi baar likha jaata hai, `Section.accept` mein; visitor ek stack rakhta hai jo enter par badhta aur leave par ghatta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`trip` mein 30 apne words hain aur 12 `food` ke. Trace dikhata hai ki har section mein enter hota hai, uske hisse kram se visit hote hain, phir leave hota hai."
+            },
+            {
+              "explanation": "Depth 2 par `menu` list mein nahi aata, aur `bus` ko phir bhi 1.2 milta hai. Trace `food` ko mana karta hai, aur uska leave phir bhi sunta hai. Shelf par doosra document number 2 hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Visitor ko document ke sections par number lagane hain, par chalta tree hai. Visitor ko kaise pata chale ki wo kahan hai?",
+        "back": "Tree use enter aur leave par batata hai. Visitor stack rakhta hai: enter ek level rakhta hai, leave hataata hai, tab bhi jab wo andar nahi gaya."
+      }
+    }
+  }
+}

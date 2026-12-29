@@ -1,0 +1,372 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-newsletter-who-got-what",
+  "version": 1,
+  "title": "Newsletter That Tells Its Subscribers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "newsletter"
+    ],
+    "patterns": [
+      "observer",
+      "open-closed"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own newsletter, commands and tests; the common idea of one object telling a list of others.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Observer",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `inbox name`, `bell name`: make a subscriber with a new name\n- `join name`, `leave name`\n- `publish issue`\n- `show name`: ask an inbox for `received()`, print the list, then empty that list",
+  "output_format": "For `join` and `leave`: `yes` for true, `no` for false. For `publish`: the number returned, then the names of the bells in the order they rang. For `show`: the issues, or `-` when there are none. The other commands print nothing.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- names and issues are 1 to 12 characters from `a-z`, `0-9`, `_`, `-`\n- each name is made once, before it is used; `show` is only for an inbox",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An inbox without issues prints -, and publishing to nobody prints 0. At least one command prints something."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gives-away-its-own-list.py"
+      },
+      "expect": "WA",
+      "why": "Hands out the list the inbox works with, so the caller can empty the inbox."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-knows-only-inboxes.py"
+      },
+      "expect": "WA",
+      "why": "Asks for the class of a subscriber, so one it does not know is counted but never told."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-joins-twice.py"
+      },
+      "expect": "WA",
+      "why": "Adds a subscriber who is already in, so that one gets every issue twice."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\ninbox asha\ninbox ravi\njoin asha\npublish monday\njoin ravi\npublish tuesday\nshow asha\nshow ravi\n",
+          "expected": "yes\n1\nyes\n2\nmonday tuesday\ntuesday\n",
+          "explanation": "Only asha was in on monday, so one was told. Both were told on tuesday. Ravi joined later and does not get the old issue."
+        },
+        {
+          "input": "12\ninbox asha\nbell gate\njoin gate\njoin asha\njoin asha\npublish mon\nshow asha\nshow asha\nleave gate\nleave gate\npublish tue\nshow asha\n",
+          "expected": "yes\nyes\nno\n2 gate\nmon\nmon\nyes\nno\n1\nmon tue\n",
+          "explanation": "The second join of asha changes nothing, so mon comes once. The program empties the list it got, yet the inbox still shows mon. After the bell leaves, only asha is told."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\npublish mon\n",
+          "note": "nobody has joined"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\ninbox a\njoin a\nshow a\n",
+          "note": "an inbox that joined but got nothing"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nbell a\nbell b\njoin a\njoin b\npublish x\nleave a\njoin a\npublish y\nleave b\n",
+          "note": "leaving and coming back puts a bell at the end"
+        },
+        {
+          "input": "5\ninbox a\njoin a\npublish x\npublish x\nshow a\n",
+          "note": "the same issue twice is kept twice"
+        },
+        {
+          "input": "5\ninbox a\nleave a\njoin a\npublish x\nshow a\n",
+          "note": "leaving without having joined, then joining"
+        },
+        {
+          "input": "7\ninbox a\njoin a\njoin a\njoin a\npublish x\nshow a\nleave a\n",
+          "note": "joining three times still means one copy"
+        },
+        {
+          "input": "8\ninbox a\ninbox b\njoin a\npublish x\nleave a\njoin b\npublish y\nshow b\n",
+          "note": "two inboxes do not share their issues"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "few"
+        ],
+        [
+          2,
+          40,
+          "few"
+        ],
+        [
+          3,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          100,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "few"
+        ],
+        [
+          22,
+          600,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does the newsletter need to know about someone who has joined? Only that `receive` can be called.",
+    "Keep the subscribers in one list, in the order of joining. Look into it before you add or remove.",
+    "The list inside an inbox belongs to the inbox. Hand out a copy."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s) for a command",
+      "space": "O(s + issues)",
+      "summary": "The newsletter holds the issues of every reader itself, by name. A subscriber that wants to do something else with an issue has no place in it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s) for a command",
+      "space": "O(s + issues)",
+      "summary": "The newsletter keeps only a list of subscribers and calls one method on each; every subscriber decides what to do with an issue."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "One object has news for many others of different classes. What does it keep, and what does it call?",
+    "back": "A list of whoever joined, seen only through one interface. It calls one method on each. What they do with the news is their own business."
+  },
+  "related": [
+    "lld-price-alerts-own-limit",
+    "lld-weather-only-what-changed",
+    "lld-channel-round-is-fixed"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Newsletter jo apne subscribers ko batata hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `inbox name`, `bell name`: naye naam ka subscriber banao\n- `join name`, `leave name`\n- `publish issue`\n- `show name`: inbox se `received()` maango, list print karo, phir wo list khaali karo",
+      "output_format": "`join` aur `leave` ke liye: true par `yes`, false par `no`. `publish` ke liye: jo number return hua, phir bells ke naam jis kram mein wo baje. `show` ke liye: issues, ya kuch na ho to `-`. Baaki commands kuch print nahi karte.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- naam aur issues 1 se 12 characters ke hain, `a-z`, `0-9`, `_`, `-` se\n- har naam ek baar banta hai, istemal se pehle; `show` sirf inbox ke liye hai",
+      "statement_rules": {
+        "output_when_empty": "Bina issue wala inbox - print karta hai, aur kisi ko na bheja jaaye to 0. Kam se kam ek command kuch print karta hai."
+      },
+      "hints": [
+        "Jo join kar chuka hai uske baare mein newsletter ko kya jaanna hai? Sirf itna ki `receive` call ho sakta hai.",
+        "Subscribers ko ek list mein rakho, join karne ke kram mein. Jodne ya hatane se pehle usme dekho.",
+        "Inbox ke andar ki list inbox ki hai. Bahar copy do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Newsletter khud har reader ke issues naam se rakhta hai. Jo subscriber issue ke saath kuch aur karna chahe uski isme koi jagah nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Newsletter sirf subscribers ki list rakhta hai aur har ek par ek method call karta hai; issue ka kya karna hai ye har subscriber khud tay karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Monday ko sirf asha andar thi, isliye ek ko bataya gaya. Tuesday ko dono ko. Ravi baad mein aaya, use purana issue nahi milta."
+            },
+            {
+              "explanation": "Asha ka doosra join kuch nahi badalta, isliye mon ek baar aata hai. Program ne mili hui list khaali ki, phir bhi inbox mon dikhata hai. Bell ke jaane ke baad sirf asha ko bataya jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek object ke paas alag alag classes ke kai objects ke liye khabar hai. Wo kya rakhta hai aur kya call karta hai?",
+        "back": "Jo join hue unki list, sirf ek interface ke zariye. Har ek par ek method call karta hai. Khabar ka kya karna hai ye unka apna kaam hai."
+      }
+    }
+  }
+}

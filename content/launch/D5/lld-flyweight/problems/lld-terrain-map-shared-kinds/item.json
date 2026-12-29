@@ -1,0 +1,405 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-terrain-map-shared-kinds",
+  "version": 1,
+  "title": "Terrain Maps That Share Tile Kinds",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "object-sharing"
+    ],
+    "patterns": [
+      "flyweight",
+      "registry"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own maps of fields and mud, rules, numbers and tests; the common idea of tiles that point to one shared kind.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d5",
+      "module": "Flyweight",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. All maps use one `Kinds`.\n\n- `define name symbol cost`, `derive name from`: call that method\n- `tax name extra`: the program takes the kind with `get` and raises its cost by `extra`\n- `map id rows cols name`: open a new map under this id; an old map with the id is thrown away\n- `set id row col name`, `row id number`, `cost id row col`, `total id`: call that method of a map\n\nA `map` line names a known kind. The other map lines name an open map, and `row` and `cost` stay inside it.",
+  "output_format": "One line for every command except `map`: `define` prints `new` or `changed`, `derive` and `set` print `yes` or `no`, `tax` prints the new cost or `unknown`, and `row`, `cost` and `total` print what is returned.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ rows, cols ≤ 20`\n- `1 ≤ row, col ≤ 25`\n- `1 ≤ cost, extra ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "rows",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "cols",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "symbol",
+      "type": "string",
+      "min": 1,
+      "max": 1,
+      "note": "one of a-z"
+    },
+    {
+      "name": "cost",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "when it is defined"
+    },
+    {
+      "name": "extra",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no kind defined, tax prints unknown and derive prints no. At least one command prints a line.",
+    "ties": "Defining a known name with the values it already has prints changed. Setting a tile to the kind it already has returns true."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-replaces-the-kind.py"
+      },
+      "expect": "WA",
+      "why": "Puts a new object under a known name, so tiles that were laid before still point to the old one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-derived-kind-is-an-alias.py"
+      },
+      "expect": "WA",
+      "why": "Puts the source object itself under the second name, so a change to one kind changes the other."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-remembers-the-total.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the total from the first question until a tile is set, so a change of a kind does not reach it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\ndefine mud m 3\ndefine road r 1\nmap north 2 3 mud\nset north 1 2 road\nrow north 1\ntotal north\ntax mud 2\ncost north 2 3\ncost north 1 2\n",
+          "expected": "new\nnew\nyes\nmrm\n16\n5\n5\n1\n",
+          "explanation": "Five tiles of mud and one of road cost 16. The program raises the cost of mud to 5, and every mud tile knows it at once. The road tile keeps 1."
+        },
+        {
+          "input": "11\ndefine mud m 3\nmap north 1 2 mud\nmap south 1 1 mud\nderive bog mud\nset north 1 2 bog\ndefine mud w 7\nrow north 1\ntotal north\ntotal south\nset south 2 1 mud\nderive bog mud\n",
+          "expected": "new\nyes\nyes\nchanged\nwm\n10\n7\nno\nno\n",
+          "explanation": "The new values of mud show on both maps. The bog was made from the old mud and stays as it is, so the north costs 7 + 3. A tile outside the map and a known name are refused."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\ntax mud 1\nderive bog mud\n",
+          "note": "no kind is known"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\ndefine mud m 1000\nmap dot 1 1 mud\nset dot 1 2 mud\nset dot 2 1 mud\nset dot 1 1 mud\nrow dot 1\ntotal dot\n",
+          "note": "a map of one tile, and tiles just outside"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\ndefine mud m 3\nmap north 2 2 mud\ntotal north\ndefine mud w 5\ntotal north\nrow north 2\n",
+          "note": "a kind defined again is seen on tiles laid before"
+        },
+        {
+          "input": "9\ndefine mud m 3\nderive bog mud\nmap north 1 2 mud\nset north 1 1 bog\ntax bog 4\ncost north 1 1\ncost north 1 2\ndefine mud s 9\nrow north 1\n",
+          "note": "a derived kind goes its own way, both ways"
+        },
+        {
+          "input": "6\ndefine mud m 3\ndefine ice i 1\nmap north 3 3 mud\nset north 2 2 ice\nrow north 1\nrow north 2\n",
+          "note": "one tile changes, its row and the other rows do not"
+        },
+        {
+          "input": "5\ndefine mud m 3\nmap north 1 1 mud\nset north 1 1 ice\nrow north 1\ntotal north\n",
+          "note": "an unknown kind leaves the tile as it is"
+        },
+        {
+          "input": "7\ndefine mud m 3\ndefine ice i 1\nmap north 1 2 mud\nset north 1 1 ice\ntax mud 5\nmap north 1 2 mud\ntotal north\n",
+          "note": "a map opened again starts fresh, the kinds do not"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "derive"
+        ],
+        [
+          4,
+          80,
+          "derive"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "derive"
+        ],
+        [
+          22,
+          500,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "After `define` changes mud, which objects should notice? If you had to walk over all tiles of all maps, who would keep the list of maps?",
+    "Let a tile hold a reference to its kind, not a copy of symbol and cost. Then a change inside the kind needs no walk.",
+    "For this to work the object behind a name may never be replaced: a known name is changed with `change`. Only `derive` makes a second object, with copied values."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m) for a change, m tiles on all maps",
+      "space": "O(m) copies of symbol and cost",
+      "summary": "Copy symbol and cost into every tile and, on a change, walk over all tiles of all maps. It needs a list of all maps, and it misses a change made on the kind itself."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a change, O(rows · cols) for a total",
+      "space": "O(m) references and O(k) kinds",
+      "summary": "Tiles hold references to one object for each name. A change happens in that one object, and every map reads it at the next question."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Mud gets dearer on every tile of every map. How can this be one step?",
+    "back": "Each tile holds a reference to the one mud object, not a copy of its cost. Change that object, never replace it, and every map reads the new cost."
+  },
+  "related": [
+    "lld-board-pieces-shared-looks",
+    "lld-forest-few-tree-models"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Terrain maps jo tile kinds share karte hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Saare maps ek hi `Kinds` istemal karte hain.\n\n- `define name symbol cost`, `derive name from`: wahi method call karo\n- `tax name extra`: program `get` se kind leta hai aur uska cost `extra` se badhata hai\n- `map id rows cols name`: is id se naya map kholo; is id ka purana map phenk diya jaata hai\n- `set id row col name`, `row id number`, `cost id row col`, `total id`: map ka wahi method call karo\n\n`map` wali line mein jaana hua kind hota hai. Map ki baaki lines mein khula map hota hai, aur `row` aur `cost` uske andar rehte hain.",
+      "output_format": "`map` ke alawa har command ke liye ek line: `define` `new` ya `changed` print karta hai, `derive` aur `set` `yes` ya `no`, `tax` naya cost ya `unknown`, aur `row`, `cost` aur `total` wahi print karte hain jo return hua.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ rows, cols ≤ 20`\n- `1 ≤ row, col ≤ 25`\n- `1 ≤ cost, extra ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Koi kind define na ho to tax unknown aur derive no print karta hai. Kam se kam ek command ek line print karti hai.",
+        "ties": "Jaane hue naam ko wahi values dekar define karna jo uske paas hain, changed print karta hai. Tile ko wahi kind dena jo uska hai, true deta hai."
+      },
+      "hints": [
+        "Jab `define` mud ko badalta hai, to kin objects ko pata chalna chahiye? Agar saare maps ki saari tiles par chalna pade, to maps ki list kaun rakhega?",
+        "Tile ke paas uske kind ka reference ho, symbol aur cost ki copy nahi. Tab kind ke andar ke badlaav ke liye kahin chalna nahi padta.",
+        "Ye tabhi chalta hai jab naam ke peeche ka object kabhi badla na jaaye: jaana hua naam `change` se badalta hai. Sirf `derive` doosra object banata hai, copy ki hui values ke saath."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har tile mein symbol aur cost copy karo aur badlaav par saare maps ki saari tiles par chalo. Iske liye saare maps ki list chahiye, aur jo badlaav seedhe kind par hua wo chhoot jaata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Tiles har naam ke ek object ka reference rakhti hain. Badlaav usi ek object mein hota hai, aur har map agle sawaal par use padh leta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Mud ki paanch tiles aur road ki ek, kul 16. Program mud ka cost 5 kar deta hai, aur mud ki har tile ko turant pata hai. Road ki tile 1 par hi rehti hai."
+            },
+            {
+              "explanation": "Mud ki nayi values dono maps par dikhti hain. Bog purane mud se bana tha aur waisa hi rehta hai, isliye north ka jod 7 + 3 hai. Map ke bahar ki tile aur pehle se jaana hua naam mana hote hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Har map ki har tile par mud mehenga ho jaata hai. Ye ek hi kadam mein kaise ho?",
+        "back": "Har tile ke paas usi ek mud object ka reference ho, cost ki copy nahi. Us object ko badlo, uski jagah naya mat rakho, aur har map naya cost padh leta hai."
+      }
+    }
+  }
+}

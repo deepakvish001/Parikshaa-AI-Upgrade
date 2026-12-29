@@ -1,0 +1,393 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-copied-order-own-lines",
+  "version": 1,
+  "title": "An Order Copied with Its Own Lines",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "oop",
+      "composition"
+    ],
+    "patterns": [
+      "composition",
+      "deep-copy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own order book, rules, numbers and tests; the common idea that a copied whole needs parts of its own.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d1",
+      "module": "Composition",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command; `o` is the name of an order. An order that is named for the first time starts empty.\n\n- `add o item price quantity`, `set o item quantity`, `total o`: call the order\n- `show o`: print the lines\n- `scribble o`: send the rude helper to the order\n- `copy o p`: from now on `p` is a copy of `o` (an older `p` is forgotten)",
+  "output_format": "- `set`: `yes` or `no`\n- `total`: the number\n- `show`: every line as `item:price:quantity`, separated by spaces, or `-` when there is none\n\nThe other commands print nothing.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ price ≤ 10000`\n- `1 ≤ quantity ≤ 100 in add, 0 ≤ quantity ≤ 100 in set`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "rupees"
+    },
+    {
+      "name": "quantity",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty order has total 0 and shows `-`. At least one line is printed."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copies-only-the-list.py"
+      },
+      "expect": "WA",
+      "why": "The copy has a new list with the same line objects in it, so a quantity set in one order shows in the other."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gives-its-own-lines-away.py"
+      },
+      "expect": "WA",
+      "why": "Gives the caller its own line objects, so the helper can write over the order's quantities."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copy-is-the-same-order.py"
+      },
+      "expect": "WA",
+      "why": "Returns the order itself as its copy, so there is only one order with two names."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-line-stays.py"
+      },
+      "expect": "WA",
+      "why": "Leaves a line with quantity 0 in the order, so it is still shown and keeps its old price and place."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nadd mon rice 40 2\nadd mon dal 90 1\ncopy mon tue\nadd tue tea 25 2\nshow mon\nshow tue\ntotal tue\n",
+          "expected": "rice:40:2 dal:90:1\nrice:40:2 dal:90:1 tea:25:2\n220\n",
+          "explanation": "`tue` starts with the two lines of `mon`. The tea goes only into `tue`: 80 + 90 + 50 = 220."
+        },
+        {
+          "input": "11\nadd mon rice 40 2\nadd mon rice 55 1\ncopy mon tue\nset mon rice 7\nshow tue\nscribble tue\ntotal tue\nset tue rice 0\nset tue rice 4\nshow tue\ntotal mon\n",
+          "expected": "yes\nrice:40:3\n120\nyes\nno\n-\n280\n",
+          "explanation": "The second rice only raises the quantity to 3, the price stays 40. Changing `mon` to 7 leaves `tue` at 3, and the helper changes nothing. After quantity 0 the line is gone from `tue` alone."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nshow mon\ntotal mon\n",
+          "note": "an empty order"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nadd mon oil 10000 100\ntotal mon\nshow mon\n",
+          "note": "the largest line"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\ncopy mon tue\nadd tue tea 5 1\nshow mon\nadd mon tea 6 1\nshow tue\n",
+          "note": "a copy of an empty order fills on its own"
+        },
+        {
+          "input": "4\nadd mon tea 5 2\ncopy mon mon\nset mon tea 3\nshow mon\n",
+          "note": "an order copied to its own name"
+        },
+        {
+          "input": "8\nadd mon tea 5 2\ncopy mon tue\ncopy tue wed\nset wed tea 9\nset tue tea 4\nshow mon\nshow tue\nshow wed\n",
+          "note": "a copy of a copy"
+        },
+        {
+          "input": "6\nadd mon tea 5 2\nadd mon oil 9 1\nset mon tea 0\nadd mon tea 7 1\nshow mon\ntotal mon\n",
+          "note": "a line that was taken out comes back at the end with the new price"
+        },
+        {
+          "input": "6\nadd mon tea 5 2\ncopy mon tue\nscribble mon\nscribble tue\nshow mon\ntotal tue\n",
+          "note": "the helper on an order and on its copy"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          "two"
+        ],
+        [
+          2,
+          40,
+          "two"
+        ],
+        [
+          3,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          100,
+          "two"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "two"
+        ],
+        [
+          22,
+          600,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Copying the list is not copying the lines. How many `Line` objects exist after your `copy()`?",
+    "A copy with n lines needs n new `Line` objects in a new list.",
+    "`lines()` and `copy()` need the same step: a fresh list with a fresh `Line` for each old one. Write that step once."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) for a copy",
+      "space": "O(n)",
+      "summary": "Copy only the list of lines. The two orders then hold the same line objects, and a quantity set in one changes the other."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) for a copy",
+      "space": "O(n)",
+      "summary": "Every order owns its line objects. A copy and an answer to the outside get new lines, never the order's own."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "You copy an order by copying its list of lines. What goes wrong later?",
+    "back": "Both lists hold the same line objects, so a quantity set in one order changes the other. A copied whole needs new parts."
+  },
+  "related": [
+    "lld-house-builds-its-rooms",
+    "lld-document-numbers-after-move",
+    "lld-timeline-split-clip"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Copy kiya order, apni khud ki lines ke saath",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai; `o` order ka naam hai. Jis order ka naam pehli baar aaye wo khaali shuru hota hai.\n\n- `add o item price quantity`, `set o item quantity`, `total o`: order ko call karo\n- `show o`: lines print karo\n- `scribble o`: badtameez helper ko order ke paas bhejo\n- `copy o p`: ab se `p`, `o` ki copy hai (purana `p` bhula diya jaata hai)",
+      "output_format": "- `set`: `yes` ya `no`\n- `total`: number\n- `show`: har line `item:price:quantity` ki tarah, beech mein space, ya `-` jab koi line nahi hai\n\nBaaki commands kuch print nahi karte.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ price ≤ 10000`\n- `1 ≤ quantity ≤ 100 in add, 0 ≤ quantity ≤ 100 in set`",
+      "statement_rules": {
+        "output_when_empty": "Khaali order ka total 0 hai aur wo `-` dikhata hai. Kam se kam ek line print hoti hai."
+      },
+      "hints": [
+        "List copy karna lines copy karna nahi hai. Tumhare `copy()` ke baad kitne `Line` objects hain?",
+        "n lines wali copy ko nayi list mein n naye `Line` objects chahiye.",
+        "`lines()` aur `copy()` ko ek hi kadam chahiye: nayi list, aur har purani line ke liye ek nayi `Line`. Wo kadam ek hi baar likho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sirf lines ki list copy karo. Tab dono orders ke paas wahi line objects hain, aur ek mein set ki quantity doosre ko badal deti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har order apne line objects ka maalik hai. Copy ko aur bahar jaane wale jawab ko nayi lines milti hain, order ki apni kabhi nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`tue`, `mon` ki do lines se shuru hota hai. Tea sirf `tue` mein jaati hai: 80 + 90 + 50 = 220."
+            },
+            {
+              "explanation": "Doosra rice sirf quantity 3 karta hai, price 40 hi rehta hai. `mon` ko 7 karne par `tue` 3 par rehta hai, aur helper kuch nahi badalta. Quantity 0 ke baad line sirf `tue` se jaati hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Tum order ki copy uski lines ki list copy karke banate ho. Baad mein kya bigadta hai?",
+        "back": "Dono lists mein wahi line objects hain, isliye ek order mein set ki quantity doosre ko badalti hai. Copy kiye poore ko naye hisse chahiye."
+      }
+    }
+  }
+}

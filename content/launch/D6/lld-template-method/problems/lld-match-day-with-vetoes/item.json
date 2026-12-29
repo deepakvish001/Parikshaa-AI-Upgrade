@@ -1,0 +1,399 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-match-day-with-vetoes",
+  "version": 1,
+  "title": "Match Day with Hooks That Can Veto",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "inheritance"
+    ],
+    "patterns": [
+      "template-method",
+      "hook-method"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own tournament, rules, points and tests; the common idea of hooks whose answer can stop a fixed run.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Template method",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `kind league`, `kind knockout`: the next matches are of this kind (at the beginning it is league)\n- `kind limit parts gap`: the program's, extends `LeagueDay`. It goes on only while `part` is at most `parts` and the goals so far differ by less than `gap`\n- `kind gate team`: the program's, extends `KnockoutDay`. It does not start a match in which `team` plays\n- `play home away k` and then `2 × k` numbers: a match of `k` parts\n- `points team`: ask the table, which is one for the whole input and starts at 0 for every team\n- `told`: ask what `limit` and `gate` were told by `announce` since the last `told`",
+  "output_format": "One line for every `play` (the result), `points` (the number) and `told` (the results joined by single spaces, or `-` when there are none).",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ k ≤ 5`\n- `0 ≤ g ≤ 50` for each goal number `g` of a part\n- `0 ≤ parts ≤ 5, 1 ≤ gap ≤ 100`\n- `home` and `away` are different; a name has 1 to 10 characters `a-z`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "parts",
+      "type": "int",
+      "min": 0,
+      "max": 5
+    },
+    {
+      "name": "gap",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A told with nothing announced prints -. At least one command prints a line."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-knockout-with-its-own-play.py"
+      },
+      "expect": "WA",
+      "why": "KnockoutDay puts its rule in front of play instead of answering a hook, so a draw is found before the start is asked and is never announced."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-points-before-the-veto.py"
+      },
+      "expect": "WA",
+      "why": "Gives the points first and asks whether the result is accepted afterwards, so a match to be replayed has already changed the table."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-silent-after-a-no.py"
+      },
+      "expect": "WA",
+      "why": "Announces only a finished match, so nobody hears that a match was called off, abandoned or must be replayed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-after-the-part.py"
+      },
+      "expect": "WA",
+      "why": "Adds the goals of a part before it asks whether that part may be played, so the hook sees a score it should not know yet."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nplay kites lions 2 1 0 2 1\nplay lions foxes 1 2 2\nkind knockout\nplay foxes kites 1 0 4\nplay foxes bears 2 1 0 0 1\npoints kites\npoints lions\n",
+          "expected": "3-1\n2-2\n0-4\nreplay\n4\n1\n",
+          "explanation": "The kites get 3 for the league win and 1 for the knockout win. The lions have 1 from the draw; the replay gives nobody anything."
+        },
+        {
+          "input": "9\nkind limit 3 4\nplay kites lions 3 4 0 0 1 0 0\nplay kites lions 1 9 0\nkind gate foxes\nplay foxes bears 1 1 1\nplay lions bears 1 1 1\ntold\npoints kites\npoints bears\n",
+          "expected": "abandoned\n9-0\ncalled-off\nreplay\nabandoned 9-0 called-off replay\n3\n0\n",
+          "explanation": "Before part 2 the goals differ by 4, so the first match is abandoned. In the second no part follows the 9 goals, so nobody asks again. The foxes' match never starts, although its goals are equal."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\ntold\n",
+          "note": "nothing was announced"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nkind limit 2 3\nplay kites lions 2 2 0 0 0\nplay kites lions 2 3 0 0 0\nplay kites lions 3 0 0 0 0 0 0\nkind limit 0 5\nplay kites lions 1 1 0\npoints kites\n",
+          "note": "the limit reached exactly, and no part allowed at all"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nkind knockout\nplay kites lions 1 0 0\nplay kites lions 3 1 0 0 1 2 2\npoints kites\npoints lions\n",
+          "note": "a replay leaves the table alone"
+        },
+        {
+          "input": "7\nkind gate kites\nplay kites lions 1 1 0\nplay lions kites 1 2 2\nplay lions bears 1 3 3\nplay lions bears 1 3 2\ntold\ntold\n",
+          "note": "every no is announced once"
+        },
+        {
+          "input": "4\nplay kites lions 1 1 0\nkind knockout\nplay kites lions 1 1 1\ntold\n",
+          "note": "yours announce to nobody"
+        },
+        {
+          "input": "4\nkind limit 5 2\nplay kites lions 3 1 0 0 1 5 5\nplay kites lions 3 1 0 1 0 0 2\npoints lions\n",
+          "note": "the gap opens and closes again inside a match"
+        },
+        {
+          "input": "8\nplay lions kites 1 0 1\nkind knockout\nplay lions kites 1 0 1\nkind limit 5 100\nplay lions kites 1 50 0\nkind gate bears\nplay lions kites 1 2 1\npoints lions\n",
+          "note": "one table for all the kinds"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "limit"
+        ],
+        [
+          4,
+          60,
+          "gate"
+        ],
+        [
+          5,
+          150,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "mix"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "gate"
+        ],
+        [
+          22,
+          400,
+          "limit"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A kind only answers questions. Who should decide what a no means: the kind or the base class?",
+    "Find the result in one private method with early returns, and let `play` announce what it gets back.",
+    "Ask `mayGoOn` with the goals before the part, add the part after a yes, and touch the table only when `accepts` has said yes."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k) for a match",
+      "space": "O(1)",
+      "summary": "Each kind writes play again with its own checks inside. Two rules cannot be put together, and points and announcements differ from kind to kind."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k) for a match",
+      "space": "O(1)",
+      "summary": "The base class owns the order, the table and the meaning of a no; the kinds only answer small questions that default to yes."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A hook may stop a fixed run. What should the hook do, and what should it leave to the base class?",
+    "back": "The hook only answers yes or no. The base class asks at the right moment, decides what a no means, and does the last step on every way out."
+  },
+  "related": [
+    "lld-build-always-cleans-up",
+    "lld-import-with-optional-hook",
+    "lld-stall-drinks-same-steps"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Match day, jiske hooks mana kar sakte hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `kind league`, `kind knockout`: agle match is kism ke hain (shuru mein league hai)\n- `kind limit parts gap`: program ki, `LeagueDay` ko extend karti hai. Wo tabhi tak aage badhti hai jab tak `part` zyada se zyada `parts` hai aur ab tak ke goals ka antar `gap` se kam hai\n- `kind gate team`: program ki, `KnockoutDay` ko extend karti hai. Jis match mein `team` khelti hai use wo shuru nahi karti\n- `play home away k` aur phir `2 × k` numbers: `k` parts ka match\n- `points team`: table se poocho, jo poore input ke liye ek hai aur har team ke liye 0 se shuru hoti hai\n- `told`: poocho ki pichhle `told` ke baad `announce` ne `limit` aur `gate` ko kya bataya",
+      "output_format": "Har `play` (result), `points` (number) aur `told` (results single space se jude hue, ya koi na ho to `-`) ke liye ek line.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ k ≤ 5`\n- `0 ≤ g ≤ 50`, part ke har goal number `g` ke liye\n- `0 ≤ parts ≤ 5, 1 ≤ gap ≤ 100`\n- `home` aur `away` alag hain; naam mein 1 se 10 characters `a-z` hain",
+      "statement_rules": {
+        "output_when_empty": "Jab kuch announce nahi hua to told - print karta hai. Kam se kam ek command line print karta hai."
+      },
+      "hints": [
+        "Kism sirf sawaalon ke jawab deti hai. Mana karne ka matlab kaun tay kare: kism ya base class?",
+        "Result ek private method mein nikalo jisme jaldi return hon, aur `play` jo wapas mile use announce kare.",
+        "`mayGoOn` part se pehle ke goals ke saath poocho, haan par part jodo, aur table ko tabhi chhuo jab `accepts` haan keh de."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har kism apne checks ke saath play dobara likhti hai. Do niyam saath nahi jud paate, aur points aur announcement har kism mein alag ho jaate hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Kram, table aur mana karne ka matlab base class ke paas hai; kism sirf chhote sawaalon ke jawab deti hai, jinka default haan hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Kites ko league ki jeet ke 3 aur knockout ki jeet ka 1 milta hai. Lions ke paas draw ka 1 hai; replay se kisi ko kuch nahi milta."
+            },
+            {
+              "explanation": "Part 2 se pehle goals ka antar 4 hai, isliye pehla match abandon hota hai. Doosre mein 9 goals ke baad koi part nahi, isliye koi dobara nahi poochhta. Foxes ka match shuru hi nahi hota, chahe uske goals barabar hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Hook ek fixed run ko rok sakta hai. Hook kya kare, aur base class par kya chhode?",
+        "back": "Hook sirf haan ya nahi kehta hai. Base class sahi waqt par poochhti hai, nahi ka matlab tay karti hai, aur har raaste par aakhri step karti hai."
+      }
+    }
+  }
+}

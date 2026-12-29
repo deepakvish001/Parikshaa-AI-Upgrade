@@ -1,0 +1,421 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-plugin-host-with-needs",
+  "version": 1,
+  "title": "Plug-in Host That Starts Needs First",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "plug-ins"
+    ],
+    "patterns": [
+      "plug-in",
+      "dependency-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own commands, rules and tests; the common idea of a host that starts and stops plug-ins by their needs.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d7",
+      "module": "Event bus and plug-ins",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. The next `q` lines hold one command each:\n\n- `new`: start a new host (one is there at the beginning)\n- `add name fails k` and then `k` names: add a plug-in with these needs; its first `fails` calls of `start()` fail\n- `start`: call `startAll`\n- `stop name`, `stopall`, `state name`\n- `running`: the program prints the list and then empties the list it got",
+  "output_format": "- `add`: `ok` or `no`.\n- `state`: the state.\n- `start`, `stop`, `stopall`, `running`: the names returned with spaces between them, `-` when there are none. Before that line each plug-in prints `+name` when it starts, `!name` when its start fails and `-name` when it stops.",
+  "constraints": "- `1 ≤ q ≤ 300`\n- `0 ≤ fails ≤ 9`\n- `0 ≤ k ≤ 6, the needs of one plug-in are all different`\n- `names: 1 to 12 of a-z, 0-9, _ and -, a letter first`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "fails",
+      "type": "int",
+      "min": 0,
+      "max": 9,
+      "note": "starts that fail before the first good one"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 6,
+      "note": "needs of the plug-in"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A host without plug-ins starts and stops nothing and prints \"-\". At least one line is printed."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-starts-without-its-need.py"
+      },
+      "expect": "WA",
+      "why": "Brings the needs up first but never looks whether they came up, so a plug-in starts on top of a failed one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-only-direct-users.py"
+      },
+      "expect": "WA",
+      "why": "Stops only the plug-ins that name it in their needs, so those behind them run on without a base."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hands-out-its-own-list.py"
+      },
+      "expect": "WA",
+      "why": "Gives the host's own list of running plug-ins away, so a caller that empties it breaks the host."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walks-in-a-circle.py"
+      },
+      "expect": "RE",
+      "why": "Does not mark the plug-ins it is working on, so two that need each other call one another without end."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-failed-is-final.py"
+      },
+      "expect": "WA",
+      "why": "Treats a plug-in that once failed as failed for ever, so a second start of the host never helps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nadd screen 0 1 power\nadd power 0 0\nstart\nstate screen\nstop power\nstate power\n",
+          "expected": "ok\nok\n+power\n+screen\npower screen\nrunning\n-screen\n-power\nscreen power\noff\n",
+          "explanation": "The screen was added first, but it needs power, so power starts first. Stopping power takes the screen down before it."
+        },
+        {
+          "input": "12\nadd net 1 0\nadd chat 0 1 net\nadd game 0 2 chat sound\nadd sound 0 0\nstart\nstate net\nstate game\nstart\nrunning\nstop net\nrunning\nstopall\n",
+          "expected": "ok\nok\nok\nok\n!net\n+sound\nsound\nfailed\nblocked\n+net\n+chat\n+game\nnet chat game\nsound net chat game\n-game\n-chat\n-net\ngame chat net\nsound\n-sound\nsound\n",
+          "explanation": "The net fails once, so chat and game are blocked, while sound comes up all the same. The second start works. The game needs the net only through chat, and still it stops with it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nstart\nstopall\nrunning\nstop power\nstate power\n",
+          "note": "an empty host"
+        },
+        {
+          "input": "3\nadd power 0 0\nstart\nstart\n",
+          "note": "one plug-in without needs"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nadd d 0 1 c\nadd c 0 1 b\nadd b 0 1 a\nadd a 0 0\nstart\nstop b\nrunning\nstart\n",
+          "note": "a chain of four, added from the top down"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nadd a 0 1 b\nadd b 0 2 c a\nadd c 0 0\nadd d 0 1 a\nstart\nstate a\nstate b\nstate d\nrunning\n",
+          "note": "two in a circle, one that needs them, one beside them"
+        },
+        {
+          "input": "3\nadd a 0 1 a\nstart\nstate a\n",
+          "note": "needs itself"
+        },
+        {
+          "input": "7\nadd chat 0 1 net\nstart\nstate chat\nstate net\nadd net 0 0\nstart\nstate chat\n",
+          "note": "a need that nobody added, then somebody does"
+        },
+        {
+          "input": "4\nadd a 0 0\nadd a 5 1 ghost\nstart\nstate a\n",
+          "note": "the same name twice: the first one stays"
+        },
+        {
+          "input": "4\nadd game 0 3 ghost sound disk\nadd disk 0 0\nadd sound 0 0\nstart\n",
+          "note": "the other needs come up even after one that is missing"
+        },
+        {
+          "input": "9\nadd base 0 0\nadd left 0 1 base\nadd right 0 1 base\nadd top 0 2 right left\nstart\nstop left\nstart\nstop base\nstate top\n",
+          "note": "two ways to one base, stopped and started again"
+        },
+        {
+          "input": "8\nadd a 2 0\nadd b 0 0\nstart\nstopall\nstate a\nnew\nstate a\nstart\n",
+          "note": "a failed one keeps its state while others stop, and a new host knows nothing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          25,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "fail"
+        ],
+        [
+          3,
+          40,
+          "circle"
+        ],
+        [
+          4,
+          60,
+          "mix"
+        ],
+        [
+          5,
+          60,
+          "fail"
+        ],
+        [
+          6,
+          100,
+          "circle"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          300,
+          "large"
+        ],
+        [
+          12,
+          300,
+          "circle"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          "fail"
+        ],
+        [
+          22,
+          200,
+          "circle"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "\"Bring up\" is one method that calls itself for the needs and answers one question: is this plug-in running now?",
+    "Mark a plug-in as `blocked` before you look at its needs. Whoever comes back to it in a circle then finds an answer.",
+    "Keep the running ones in a list in the order of starting. A plug-in stands after all its needs there, so one walk finds everything that depends on a name."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(p · p) for a start, p plug-ins",
+      "space": "O(p)",
+      "summary": "Go round and round over all plug-ins and start each one whose needs are running, until a round starts nothing new."
+    },
+    {
+      "name": "optimal",
+      "time": "O(p + n) for a start, p plug-ins with n needs in all",
+      "space": "O(p + n)",
+      "summary": "One method brings a plug-in up after its needs, each at most once in a call, and the list of starts read backwards is the order of stopping."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A host starts plug-ins that need each other. In which order does it stop them, and what happens to those above a failed one?",
+    "back": "In the reverse order of starting, so nobody loses what it stands on. Those above a failed one are blocked: they are not started, and the others go on."
+  },
+  "related": [
+    "lld-plugin-slot-never-empty",
+    "lld-bus-priority-stop-fail",
+    "lld-outbox-after-the-save"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Plug-in host jo pehle zaroorat wale chalata hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein ek-ek command hai:\n\n- `new`: naya host shuru karo (shuru mein ek hota hai)\n- `add name fails k` aur phir `k` naam: in zarooraton wala plug-in add karo; uske `start()` ke pehle `fails` call fail hote hain\n- `start`: `startAll` call karo\n- `stop name`, `stopall`, `state name`\n- `running`: program list print karta hai aur phir mili hui list ko khaali kar deta hai",
+      "output_format": "- `add`: `ok` ya `no`.\n- `state`: state.\n- `start`, `stop`, `stopall`, `running`: return hue naam, beech mein space ke saath, `-` jab koi na ho. Us line se pehle har plug-in start hone par `+name`, start fail hone par `!name` aur rukne par `-name` print karta hai.",
+      "constraints": "- `1 ≤ q ≤ 300`\n- `0 ≤ fails ≤ 9`\n- `0 ≤ k ≤ 6, the needs of one plug-in are all different`\n- `names: 1 to 12 of a-z, 0-9, _ and -, a letter first`",
+      "statement_rules": {
+        "output_when_empty": "Bina plug-in ka host na kuch chalata hai na rokta hai aur \"-\" print karta hai. Kam se kam ek line print hoti hai."
+      },
+      "hints": [
+        "\"Upar lana\" ek method hai jo zarooraton ke liye khud ko call karta hai aur ek sawaal ka jawab deta hai: kya ye plug-in ab chal raha hai?",
+        "Plug-in ki zarooratein dekhne se pehle hi use `blocked` likh do. Ghere mein jo wapas uske paas aaye use jawab mil jaata hai.",
+        "Chalte hue plug-ins ko start hone ke kram ki list mein rakho. Usme plug-in apni saari zarooraton ke baad khada hota hai, isliye ek hi chakkar mein us naam par tike sab mil jaate hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare plug-ins par baar baar ghoomo aur jiski zarooratein chal rahi hain use start karo, jab tak ek chakkar mein kuch naya na chale."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek method plug-in ko uski zarooraton ke baad upar laata hai, ek call mein har ek ko zyada se zyada ek baar, aur start ki list ulti padho to rukne ka kram hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Screen pehle add hua tha, par use power chahiye, isliye pehle power start hota hai. Power rokne par us se pehle screen band hota hai."
+            },
+            {
+              "explanation": "Net ek baar fail hota hai, isliye chat aur game blocked hain, jabki sound phir bhi chal padta hai. Doosra start kaam karta hai. Game ko net sirf chat ke zariye chahiye, phir bhi wo uske saath rukta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Host aise plug-ins chalata hai jinhe ek doosre ki zaroorat hai. Wo kis kram mein rokta hai, aur fail hue ke upar walon ka kya hota hai?",
+        "back": "Start ke ulte kram mein, taaki kisi ke neeche se zameen na nikle. Fail hue ke upar wale blocked hain: wo start nahi hote, aur baaki chalte rehte hain."
+      }
+    }
+  }
+}

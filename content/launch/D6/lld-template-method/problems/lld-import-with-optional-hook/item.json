@@ -1,0 +1,387 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-import-with-optional-hook",
+  "version": 1,
+  "title": "Data Import with an Optional Hook",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "inheritance"
+    ],
+    "patterns": [
+      "template-method",
+      "hook-method"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own importer, row formats, hooks and tests; the common idea of a hook with a default that does nothing.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Template method",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is `kind k` and then `k` rows. The kinds:\n\n- `plain`, `pair`: yours\n- `first`: the program's, extends `Importer` and writes only `parse`: the first character of the row\n- `tagged`: the program's, extends `PairImporter`; its `change` puts `vip-` in front\n- `once`: the program's, extends `PlainImporter`; its `change` returns the empty text for a record it has been given before, in any run\n\nThere is one object of each kind for the whole input.",
+  "output_format": "One line for every command: the number that `run` returned, then what the store was told in this run: each saved record and `closed-<saved>`, joined by single spaces.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ k ≤ 8`\n- Each row has 1 to 9 characters: `a-z`, `0-9` and `=`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no record is saved, run returns 0 and the store is still closed with 0."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-own-copy-of-run.py"
+      },
+      "expect": "WA",
+      "why": "PairImporter writes its own copy of run and forgets the hook, so a kind built on it cannot change a record."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-count-kept-in-the-object.py"
+      },
+      "expect": "WA",
+      "why": "Counts the saved records in a field that no run sets back, so the second run also counts the first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hook-also-for-bad-rows.py"
+      },
+      "expect": "WA",
+      "why": "Gives bad rows to the hook too, and a hook that adds a word in front turns them into records."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hook-called-twice.py"
+      },
+      "expect": "WA",
+      "why": "Asks the hook once for the check and once more for the save, so a hook that remembers gives another answer."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\npair 3 ravi=20 mina= x=1\nplain 2 bus7 bus7\n",
+          "expected": "2 ravi:20 x:1 closed-2\n2 bus7 bus7 closed-2\n",
+          "explanation": "`mina=` has nothing after the sign, so it is bad and only two records are saved. The plain kind saves every row."
+        },
+        {
+          "input": "4\ntagged 2 a=1 oops\nonce 3 tea tea milk\nonce 2 milk rice\nfirst 2 rice dal\n",
+          "expected": "1 vip-a:1 closed-1\n2 tea milk closed-2\n1 rice closed-1\n2 r d closed-2\n",
+          "explanation": "`tagged` changes only the good row. `once` drops a record that it was given before, also in an earlier run. `first` writes no `change` and still works."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\npair 1 =\n",
+          "note": "one bad row"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\npair 1 a=b\npair 1 =b\npair 1 a=\npair 1 a==b\n",
+          "note": "exactly one sign, with one character on each side"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nplain 2 a b\nplain 1 c\nplain 3 d e f\n",
+          "note": "the same object runs twice"
+        },
+        {
+          "input": "2\ntagged 4 a=1 b c= d=4\ntagged 1 zz\n",
+          "note": "the hook of a kind built on pairs, with bad rows"
+        },
+        {
+          "input": "3\nonce 1 tea\nonce 3 tea tea tea\nplain 1 tea\n",
+          "note": "the hook drops every record"
+        },
+        {
+          "input": "2\nfirst 3 mina = 7up\nfirst 1 a=b\n",
+          "note": "a kind without a hook of its own"
+        },
+        {
+          "input": "3\npair 3 a=b=c == a=b\ntagged 2 === x=y\nplain 2 = a=b=c\n",
+          "note": "rows with many signs"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          "hook"
+        ],
+        [
+          4,
+          60,
+          "bad"
+        ],
+        [
+          5,
+          100,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "mix"
+        ],
+        [
+          12,
+          2000,
+          "hook"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "hook"
+        ],
+        [
+          22,
+          300,
+          "bad"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`run` is the same for every kind. Which class should hold it, and how often should it be written?",
+    "A hook is an ordinary method with a harmless answer in the base class. Here that answer is the record itself.",
+    "Count the saved records in a variable inside `run`, not in a field, so that a second run starts from 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k) for a run",
+      "space": "O(1)",
+      "summary": "Each kind writes its own run with its own loop. A step added later must be added in every one of them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k) for a run",
+      "space": "O(1)",
+      "summary": "One run in the base class calls an open step that each kind must write and a hook whose default changes nothing."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What is the difference between an open step and a hook in a base class?",
+    "back": "An open step has no answer in the base class, so each kind must write it. A hook has a harmless default, so a kind writes it only when it needs to."
+  },
+  "related": [
+    "lld-stall-drinks-same-steps",
+    "lld-build-always-cleans-up",
+    "lld-match-day-with-vetoes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Data import, ek optional hook ke saath",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek `kind k` aur phir `k` rows hai. Kism:\n\n- `plain`, `pair`: tumhari\n- `first`: program ki, `Importer` ko extend karti hai aur sirf `parse` likhti hai: row ka pehla character\n- `tagged`: program ki, `PairImporter` ko extend karti hai; uska `change` aage `vip-` lagata hai\n- `once`: program ki, `PlainImporter` ko extend karti hai; jo record use pehle kisi bhi run mein mil chuka hai uske liye uska `change` khaali text return karta hai\n\nPoore input ke liye har kism ka ek hi object hai.",
+      "output_format": "Har command ke liye ek line: `run` ne jo number return kiya, phir is run mein store ko jo bataya gaya: har save hua record aur `closed-<saved>`, single space se jude hue.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ k ≤ 8`\n- Har row mein 1 se 9 characters hain: `a-z`, `0-9` aur `=`",
+      "statement_rules": {
+        "output_when_empty": "Jab koi record save nahi hota, run 0 return karta hai aur store phir bhi 0 ke saath close hota hai."
+      },
+      "hints": [
+        "`run` har kism ke liye same hai. Use kaun si class rakhe, aur wo kitni baar likha jaye?",
+        "Hook ek aam method hai jiska base class mein bina nuksaan wala jawab hota hai. Yahan wo jawab khud record hai.",
+        "Save hue records `run` ke andar ek variable mein gino, field mein nahi, taaki doosra run 0 se shuru ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har kism apna run likhti hai, apne loop ke saath. Baad mein aaya step har ek mein jodna padta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Base class ka ek hi run ek khula step call karta hai jo har kism ko likhna hai, aur ek hook jiska default kuch nahi badalta."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`mina=` mein sign ke baad kuch nahi, isliye wo kharab hai aur do hi records save hote hain. Plain kism har row save karti hai."
+            },
+            {
+              "explanation": "`tagged` sirf achhi row badalta hai. `once` us record ko chhod deta hai jo use pehle mil chuka hai, pichhle run mein bhi. `first` koi `change` nahi likhta aur phir bhi chalta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Base class mein khule step aur hook mein kya farak hai?",
+        "back": "Khule step ka base class mein jawab nahi hota, isliye har kism ko likhna hi hai. Hook ka bina nuksaan wala default hota hai, isliye kism use tabhi likhti hai jab zaroorat ho."
+      }
+    }
+  }
+}

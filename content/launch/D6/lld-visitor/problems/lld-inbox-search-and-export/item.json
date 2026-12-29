@@ -1,0 +1,402 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-inbox-search-and-export",
+  "version": 1,
+  "title": "Inbox Search and Export with Visitors",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "visitor"
+    ],
+    "patterns": [
+      "visitor",
+      "nested-visitor"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own inbox, messages, rules and tests; the common idea of a visitor that decides itself how to go into a wrapped object.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Visitor",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `inbox name`: go to that inbox; it is made the first time (`main` is open at the beginning)\n- `text sender k w1 ... wk`: add a text of `k` words\n- `voice sender seconds`: add a voice message\n- `forward sender place`: add a forward of the message at `place` (from 1) of the open inbox\n- `count`, `search word`, `export`, `people`: a new visitor visits the open inbox\n- `searchall word`: one new `SearchVisitor` visits every inbox, in the order they were made",
+  "output_format": "One line for every question. `count`: texts, voices and forwards. `search`, `searchall`: the places. `export`: the lines, joined by spaces. `people`: the different senders in alphabetical order. An empty list is printed as `-`.",
+  "constraints": "- `1 ≤ q ≤ 400`\n- `1 ≤ k ≤ 5, 1 ≤ seconds ≤ 600`\n- `1 ≤ place ≤ number of messages in the open inbox`\n- at most `8` forwards lie around one message",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "seconds",
+      "type": "int",
+      "min": 1,
+      "max": 600
+    },
+    {
+      "name": "place",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "On an empty inbox `count` prints `0 0 0` and every other question `-`. At least one question is asked."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-inner-takes-a-place.py"
+      },
+      "expect": "WA",
+      "why": "Hands the same search on to the message inside, which then takes a place of its own and moves all later places."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-one-level-deep.py"
+      },
+      "expect": "WA",
+      "why": "Asks for the class of the inner message and only looks into a text, so a forward of a forward is never found."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-inside-forwards.py"
+      },
+      "expect": "WA",
+      "why": "The count goes into every forward, so a forwarded text is counted as a text of the inbox as well."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sorts-the-message-itself.py"
+      },
+      "expect": "WA",
+      "why": "Sorts the words of the message to search them faster, which changes the message for every later export."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\ntext asha 2 bus exam\nvoice ravi 12\ntext meena 1 exam\nforward john 2\nsearch exam\npeople\nexport\n",
+          "expected": "1 3\nasha john meena ravi\nasha:bus+exam ravi:[12s] meena:exam john>ravi:[12s]\n",
+          "explanation": "`exam` is in the messages at places 1 and 3. Four people wrote. The line of the forward holds the voice inside."
+        },
+        {
+          "input": "8\ntext ravi 2 hi tea\nforward asha 1\nforward zoya 2\nvoice john 5\ntext john 1 tea\nsearch tea\npeople\nexport\n",
+          "expected": "1 2 3 5\nasha john ravi zoya\nravi:hi+tea asha>ravi:hi+tea zoya>asha>ravi:hi+tea john:[5s] john:tea\n",
+          "explanation": "Both forwards hold `tea`, the second one two levels down. Each forward takes only one place, so the last text is at place 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\ncount\nsearch hi\nexport\npeople\nsearchall hi\n",
+          "note": "every question on an empty inbox"
+        },
+        {
+          "input": "4\nvoice hi 1\nsearch hi\nexport\npeople\n",
+          "note": "one voice message holds no word"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "12\ntext asha 5 a b c d e\nforward f1 1\nforward f2 2\nforward f3 3\nforward f4 4\nforward f5 5\nforward f6 6\nforward f7 7\nforward f8 8\nsearch e\nexport\ncount\n",
+          "note": "eight forwards around one text"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\ntext exam 1 exams\nforward exam 1\ntext asha 1 exam\nsearch exam\nsearch exams\n",
+          "note": "a sender or a part of a word is not a hit"
+        },
+        {
+          "input": "9\ntext asha 1 hi\nforward ravi 1\ninbox class\nvoice asha 3\ntext ravi 1 hi\ninbox main\ntext zoya 1 hi\nsearchall hi\nsearch hi\n",
+          "note": "places go on over several inboxes"
+        },
+        {
+          "input": "4\ntext asha 3 hi hi hi\nforward ravi 1\nsearch hi\nsearch hi\n",
+          "note": "a word twice in one message is one hit"
+        },
+        {
+          "input": "5\ntext asha 4 tea bus hi exam\nexport\nsearch bus\nexport\nsearchall hi\n",
+          "note": "searching leaves the words in their order"
+        },
+        {
+          "input": "6\nvoice asha 9\nforward ravi 1\nforward zoya 2\ncount\nsearch hi\nexport\n",
+          "note": "a forward of a voice counts as a forward only"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "deep"
+        ],
+        [
+          3,
+          60,
+          "boxes"
+        ],
+        [
+          4,
+          90,
+          "deep"
+        ],
+        [
+          5,
+          120,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          400,
+          "large"
+        ],
+        [
+          12,
+          400,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          250,
+          "deep"
+        ],
+        [
+          22,
+          250,
+          "boxes"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If the search hands itself to `inner`, the inner message takes a place of its own. Who else could look inside?",
+    "In `visitForward` make a second visitor of the same kind, send it into `inner`, and read its answer.",
+    "That second visitor meets a forward too and does the same again, so any depth works. The outer one takes one place or adds one line."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) for a question",
+      "space": "O(n)",
+      "summary": "One loop for each question that asks every message for its class, with a second set of the same questions for what lies in a forward."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) for a question",
+      "space": "O(n)",
+      "summary": "One visitor class for each question; for a forward it sends a fresh visitor of its own kind inside and uses the answer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A forwarded message holds another message, any number deep. How does a search visitor look inside and still count one place?",
+    "back": "In `visitForward` it sends a new visitor of its own kind into `inner`, reads that visitor's answer, and takes one place itself."
+  },
+  "related": [
+    "lld-cart-visitors-tax-weight",
+    "lld-document-outline-visitor"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Visitors se inbox mein search aur export",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `inbox name`: us inbox par jao; pehli baar mein wo banta hai (shuru mein `main` khula hota hai)\n- `text sender k w1 ... wk`: `k` words ka text daalo\n- `voice sender seconds`: voice message daalo\n- `forward sender place`: khule inbox ke `place` (1 se) wale message ka forward daalo\n- `count`, `search word`, `export`, `people`: ek naya visitor khule inbox par jaata hai\n- `searchall word`: ek naya `SearchVisitor` har inbox par jaata hai, jis kram mein wo bane",
+      "output_format": "Har sawaal ke liye ek line. `count`: texts, voices aur forwards. `search`, `searchall`: jagahein. `export`: lines, space se jude hue. `people`: alag alag senders, alphabetical kram mein. Khaali list `-` print hoti hai.",
+      "constraints": "- `1 ≤ q ≤ 400`\n- `1 ≤ k ≤ 5, 1 ≤ seconds ≤ 600`\n- `1 ≤ place ≤ khule inbox ke messages ki ginti`\n- ek message ke upar zyada se zyada `8` forwards hote hain",
+      "statement_rules": {
+        "output_when_empty": "Khaali inbox par `count` `0 0 0` print karta hai aur baaki har sawaal `-`. Kam se kam ek sawaal poochha jaata hai."
+      },
+      "hints": [
+        "Agar search khud `inner` par chala jaaye, to andar ka message apni alag jagah le leta hai. Andar aur kaun dekh sakta hai?",
+        "`visitForward` mein usi tarah ka doosra visitor banao, use `inner` par bhejo, aur uska jawab padho.",
+        "Us doosre visitor ko bhi forward mile to wo phir yahi karta hai, isliye koi bhi gehraai chalti hai. Bahar wala ek jagah leta hai ya ek line jodta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal ka ek loop jo har message se uski class poochta hai, aur forward ke andar ke liye wahi sawaal dobara."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har sawaal ki ek visitor class; forward ke liye wo apni hi kism ka naya visitor andar bhejta hai aur uska jawab leta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`exam` jagah 1 aur 3 ke messages mein hai. Chaar logon ne likha. Forward ki line mein andar ka voice dikhta hai."
+            },
+            {
+              "explanation": "Dono forwards mein `tea` hai, doosre mein do level andar. Har forward ek hi jagah leta hai, isliye aakhri text jagah 5 par hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Forward kiye message ke andar doosra message hai, kitna bhi gehra. Search visitor andar kaise dekhe aur phir bhi ek hi jagah gine?",
+        "back": "`visitForward` mein wo apni kism ka naya visitor `inner` par bhejta hai, uska jawab padhta hai, aur khud ek hi jagah leta hai."
+      }
+    }
+  }
+}

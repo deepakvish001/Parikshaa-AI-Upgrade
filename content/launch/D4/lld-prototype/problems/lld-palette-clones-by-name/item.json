@@ -1,0 +1,407 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-palette-clones-by-name",
+  "version": 1,
+  "title": "A Palette That Clones Widgets by Name",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "object-copying"
+    ],
+    "patterns": [
+      "prototype",
+      "prototype-registry",
+      "open-closed"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own screen editor, widgets, rules and tests; the common idea of a registry of prototypes that are cloned by name.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d4",
+      "module": "Prototype",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. The widgets on the screen are numbered 1, 2, 3, … as they are made; `p` is the palette, `1` or `2`.\n\n- `button label width`, `slider low high width`, `stamp text width`: make a widget with its constructor\n- `save p name i`: save widget `i`\n- `create p name`: if a widget comes back, it is shown and gets the next number\n- `resize i width`, `show i`\n- `remove p name`, `names p`\n\nEvery word is 1 to 12 small letters, digits, `-` or `_`.",
+  "output_format": "- `create` and `show`: what `show()` returned. `create` prints `none` when nothing came back.\n- `remove`: `yes` or `no`. `names`: the names with single spaces, `-` when there are none.\n- `save`, `resize` and `show` with a number that no widget has yet print `none` and do nothing.\n\nThe other commands print nothing.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ width ≤ 1000`\n- `0 ≤ low < high ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "width",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "low",
+      "type": "int",
+      "min": 0,
+      "max": 999
+    },
+    {
+      "name": "high",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty palette prints `-` for `names`. At least one command prints a line.",
+    "no_answer": "An unknown name or a widget number that does not exist prints `none`."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hands-out-the-saved-one.py"
+      },
+      "expect": "WA",
+      "why": "Returns the saved widget itself, so a change on the screen changes every later copy."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-callers-widget.py"
+      },
+      "expect": "WA",
+      "why": "Saves the caller's own object, so the palette changes when the caller resizes it afterwards."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copies-only-known-kinds.py"
+      },
+      "expect": "WA",
+      "why": "Rebuilds the kinds it knows by hand and has no answer for a widget written by somebody else."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-map-for-all-palettes.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the saved widgets in the class and not in the object, so both palettes show the same names."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nbutton send 40\nslider 0 10 5\nsave 1 mail 1\nsave 1 volume 2\ncreate 1 volume\ncreate 1 mail\nnames 1\n",
+          "expected": "slider:0-10:20\nbutton:send:40\nmail volume\n",
+          "explanation": "The slider was made with width 5, and 20 is the least. Both widgets come out of palette 1 by name."
+        },
+        {
+          "input": "12\nstamp paid 30\nsave 1 logo 1\nresize 1 50\ncreate 1 logo\nresize 2 80\ncreate 1 logo\nshow 2\nshow 1\ncreate 2 logo\nremove 1 logo\nnames 1\nshow 9\n",
+          "expected": "stamp:paid:30:0\nstamp:paid:30:0\nstamp:paid:80:1\nstamp:paid:50:1\nnone\nyes\n-\nnone\n",
+          "explanation": "The palette holds the stamp as it was at `save`: neither the caller's resize nor the one on the first copy reaches it. Palette 2 is empty, and no widget has number 9."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nnames 2\ncreate 2 ok\nremove 2 ok\n",
+          "note": "an empty palette"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nslider 0 1 19\nslider 0 1 20\nslider 0 1 21\nshow 1\nshow 2\nshow 3\nresize 3 1\nshow 3\n",
+          "note": "the least width of a slider: 19, 20 and 21"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nbutton ok 10\nbutton no 11\nsave 1 b 1\ncreate 1 b\nsave 1 b 2\ncreate 1 b\nshow 3\nnames 1\ncreate 1 b\n",
+          "note": "a name saved again gets the new widget, and old copies stay"
+        },
+        {
+          "input": "6\nbutton ok 10\nsave 1 b 1\nresize 1 99\ncreate 1 b\nshow 1\ncreate 1 b\n",
+          "note": "the caller changes its widget after save"
+        },
+        {
+          "input": "7\nstamp new 10\nresize 1 11\nresize 1 12\nsave 2 s 1\ncreate 2 s\nresize 2 13\nshow 2\n",
+          "note": "the copy count of a stamp comes along"
+        },
+        {
+          "input": "9\nbutton left 10\nbutton right 20\nsave 1 b 1\nsave 2 b 2\ncreate 1 b\ncreate 2 b\nremove 1 b\nnames 2\nnames 1\n",
+          "note": "the same name in two palettes"
+        },
+        {
+          "input": "7\nbutton x 1\nsave 1 pear 1\nsave 1 apple 1\nsave 1 b-2 1\nsave 1 b 1\nnames 1\nsave 1 apple 5\n",
+          "note": "names are sorted, whatever the order of saving"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          "own"
+        ],
+        [
+          4,
+          120,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ],
+        [
+          6,
+          200,
+          "own"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "wide"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "own"
+        ],
+        [
+          22,
+          500,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Who knows how to copy a `Stamp`: the palette, or the stamp? What may the palette call?",
+    "One saved widget meets two dangers: the caller changes it after `save`, and the user changes what `create` gave out.",
+    "So clone twice: once on the way into the palette, once on each way out."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k) for each creation with k kinds",
+      "space": "O(m) for m names",
+      "summary": "Save the kind and its numbers, and build the widget again with an if for each kind. The program's stamp has no branch there and cannot be made."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for save and create, O(m log m) for names",
+      "space": "O(m) for m names",
+      "summary": "The palette keeps clones and hands out clones, and only ever calls the interface, so any widget can be saved."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A registry hands out copies of objects by name. Where does it have to clone?",
+    "back": "Twice: when an object is put in, so the caller cannot change it later, and on every way out, so no user holds the prototype itself."
+  },
+  "related": [
+    "lld-kit-with-own-items",
+    "lld-enemy-wave-prototypes",
+    "lld-clone-filled-form"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Palette jo naam se widget clone karti hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Screen ke widgets ko bante hi number milta hai: 1, 2, 3, …; `p` palette hai, `1` ya `2`.\n\n- `button label width`, `slider low high width`, `stamp text width`: constructor se widget banao\n- `save p name i`: widget `i` save karo\n- `create p name`: widget wapas aaye to wo dikhaya jaata hai aur use agla number milta hai\n- `resize i width`, `show i`\n- `remove p name`, `names p`\n\nHar word 1 se 12 chhote letters, digits, `-` ya `_` ka hai.",
+      "output_format": "- `create` aur `show`: jo `show()` ne return kiya. Kuch wapas na aaye to `create` `none` print karta hai.\n- `remove`: `yes` ya `no`. `names`: naam, beech mein ek space; koi na ho to `-`.\n- `save`, `resize` aur `show` mein aisa number ho jo abhi kisi widget ka nahi, to `none` print hota hai aur kuch nahi hota.\n\nBaaki commands kuch print nahi karte.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ width ≤ 1000`\n- `0 ≤ low < high ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Khaali palette `names` par `-` print karti hai. Kam se kam ek command line print karta hai.",
+        "no_answer": "Naam pata na ho ya us number ka widget na ho, to `none` print hota hai."
+      },
+      "hints": [
+        "`Stamp` ko copy karna kise aata hai: palette ko, ya stamp ko? Palette kya call kar sakti hai?",
+        "Save kiye hue widget ko do khatre hain: caller use `save` ke baad badal deta hai, aur user use badal deta hai jo `create` ne diya.",
+        "Isliye do baar clone karo: ek baar palette ke andar jaate waqt, aur har baar bahar aate waqt."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Kism aur uske numbers save karo, aur har kism ke if se widget phir se banao. Program ke stamp ka wahan koi branch nahi, isliye wo ban nahi sakta."
+        },
+        {
+          "name": "optimal",
+          "summary": "Palette clones rakhti hai aur clones deti hai, aur sirf interface ko call karti hai, isliye koi bhi widget save ho sakta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Slider width 5 ke saath bana tha, aur kam se kam 20 hoti hai. Dono widgets palette 1 se naam lekar nikalte hain."
+            },
+            {
+              "explanation": "Palette mein stamp waisa hi hai jaisa `save` par tha: na caller ka resize us tak pahunchta hai, na pehli copy ka. Palette 2 khaali hai, aur number 9 ka koi widget nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Registry naam se objects ki copies deti hai. Use clone kahan karna padta hai?",
+        "back": "Do jagah: jab object andar rakha jaata hai, taaki caller use baad mein na badal sake, aur har baar bahar dete waqt, taaki prototype kisi user ke haath na lage."
+      }
+    }
+  }
+}

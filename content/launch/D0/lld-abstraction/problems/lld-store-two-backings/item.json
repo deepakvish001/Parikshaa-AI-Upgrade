@@ -1,0 +1,397 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-store-two-backings",
+  "version": 1,
+  "title": "One Store Kept in Memory or in a File",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "oop",
+      "abstraction"
+    ],
+    "patterns": [
+      "abstraction",
+      "contract"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own settings store, line format, rules and tests; the common idea of one contract that two backings keep in the same way.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d0",
+      "module": "Abstraction",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `put key value`, `get key fallback`, `remove key`, `keys`: call the method on both stores\n- `open`: the program makes a new `FileStore` on the same file; the store in memory stays\n- `file`: ask the program how many lines the file has and what the last one is",
+  "output_format": "One line for every command but `open`. For a call the answer: `true` or `false`, the word, or the keys with single spaces (`-` for an empty list). If the two answers differ, the program prints `memory: x file: y`, which never happens with right classes. For `file` the number of lines and the last line, or `0 -`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `keys and values: 1 to 12 characters from a-z, 0-9, _ and -`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "key",
+      "type": "string",
+      "min": 1,
+      "max": 12,
+      "note": "length"
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "min": 1,
+      "max": 12,
+      "note": "length"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty store gives the fallback for every key and an empty list of keys, printed as -. At least one line is printed."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-writes-a-drop-for-a-missing-key.py"
+      },
+      "expect": "WA",
+      "why": "The file store writes the drop down before it looks, and says true for a key that was never there."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-drops.py"
+      },
+      "expect": "WA",
+      "why": "Reads only the put lines when the file is opened, so removed keys come back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-replays-through-its-own-put.py"
+      },
+      "expect": "WA",
+      "why": "Fills the new store with its own methods, so opening a file writes all its lines a second time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asking-adds-the-key.py"
+      },
+      "expect": "WA",
+      "why": "The store in memory keeps the fallback when a key is missing, so a question changes what is stored."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nput theme dark\nput lang hindi\nput theme light\nget theme none\nkeys\nfile\n",
+          "expected": "true\ntrue\nfalse\nlight\nlang theme\n3 put theme light\n",
+          "explanation": "The third `put` replaces a value, so it returns false, but it is still one more line in the file. Both stores agree, so each answer is printed once."
+        },
+        {
+          "input": "11\nremove font\nget font none\nkeys\nfile\nput font big\nremove font\nopen\nget font small\nfile\nput font big\nfile\n",
+          "expected": "false\nnone\n-\n0 -\ntrue\ntrue\nsmall\n2 drop font\ntrue\n3 put font big\n",
+          "explanation": "Neither the refused `remove` nor the `get` adds a key or a line. After `open` the new store reads the `put` and the `drop`, so `font` is missing, and the next `put` makes it new."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nkeys\nfile\n",
+          "note": "an empty store"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nput a a\nremove a\nremove a\nput a a\nput a a\nkeys\nfile\n",
+          "note": "one key comes, goes twice, and comes again"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nopen\nput mode on\nopen\nopen\nget mode off\nput mode on\nfile\n",
+          "note": "opening an empty file, then opening twice"
+        },
+        {
+          "input": "5\nput sound none\nget sound none\nremove sound\nget sound on\nkeys\n",
+          "note": "the value is the same word as the fallback"
+        },
+        {
+          "input": "6\nput lang hindi\nput lang tamil\nput font big\nopen\nget lang none\nkeys\n",
+          "note": "the last put before the opening counts"
+        },
+        {
+          "input": "5\nput b 1\nput a 1\nkeys\nkeys\nfile\n",
+          "note": "the caller empties the list of keys it got"
+        },
+        {
+          "input": "7\nput a_1 x\nput a-1 x\nput a1 x\nput a x\nopen\nkeys\nfile\n",
+          "note": "keys that differ only a little, in alphabetical order"
+        },
+        {
+          "input": "7\nput drop put\nput put drop\nremove drop\nopen\nkeys\nget put none\nfile\n",
+          "note": "keys named like the words of the file"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          25,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          "open"
+        ],
+        [
+          3,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          100,
+          "open"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "open"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the four rules of `Store` once in your head: what does each method answer for a missing key? Both classes give the same answer.",
+    "The file remembers everything. `FileStore` can also hold a map in memory, filled once from the lines when it is made.",
+    "When the lines are read again, `put` sets the key and `drop` takes it out, in the order of the file. Do not call your own `put` for this, because it adds lines."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) for a question",
+      "space": "O(n)",
+      "summary": "Let FileStore read the whole file for every question and look for the key from the end. It is right, but each answer costs a walk over all lines."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for put, get and remove, O(k log k) for keys",
+      "space": "O(n)",
+      "summary": "Both keep a map and give the same answers; the file store also writes each change down and replays the lines when it is made."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Two stores have the same methods. When may one take the place of the other?",
+    "back": "When every answer is the same, also for a missing key, a second remove and a replaced value. The contract is what the methods promise, not only their names."
+  },
+  "related": [
+    "lld-player-any-track",
+    "lld-exporter-with-pages"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek store, memory mein ya file mein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `put key value`, `get key fallback`, `remove key`, `keys`: dono stores par method call karo\n- `open`: program usi file par naya `FileStore` banata hai; memory wala store wahi rehta hai\n- `file`: program se poocho ki file mein kitni lines hain aur aakhri kaunsi hai",
+      "output_format": "`open` ko chhodkar har command ke liye ek line. Call ka jawab: `true` ya `false`, wo shabd, ya keys ek ek space ke saath (khaali list ke liye `-`). Dono jawab alag hon to program `memory: x file: y` chhaapta hai, jo sahi classes ke saath kabhi nahi hota. `file` ke liye lines ki ginti aur aakhri line, ya `0 -`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `keys aur values: a-z, 0-9, _ aur - ke 1 se 12 characters`",
+      "statement_rules": {
+        "output_when_empty": "Khaali store har key ke liye fallback deta hai aur keys ki khaali list, jo - chhapti hai. Kam se kam ek line chhapti hai."
+      },
+      "hints": [
+        "`Store` ke chaar niyam ek baar soch lo: key na ho to har method kya jawab deta hai? Dono classes ka jawab ek hai.",
+        "File ko sab yaad hai. `FileStore` memory mein ek map bhi rakh sakta hai, jo bante waqt lines se ek baar bhara jaaye.",
+        "Lines dobara padhte waqt `put` key ko set karta hai aur `drop` use nikaalta hai, file ke kram mein. Iske liye apna `put` call mat karo, kyunki wo lines jodta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "FileStore har sawaal par poori file padhe aur key ko ant se dhoondhe. Sahi hai, par har jawab ke liye saari lines par chalna padta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono ek map rakhte hain aur ek jaise jawab dete hain; file wala har badlaav likhta bhi hai aur bante waqt lines dohrata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teesra `put` value badalta hai, isliye false deta hai, par file mein ek line phir bhi judti hai. Dono stores ek jaisa bolte hain, isliye har jawab ek baar chhapta hai."
+            },
+            {
+              "explanation": "Na mana kiya hua `remove`, na `get`, koi key ya line jodta hai. `open` ke baad naya store `put` aur `drop` padhta hai, isliye `font` nahi hai, aur agla `put` use nayi banata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Do stores ke methods ek jaise hain. Ek kab doosre ki jagah le sakta hai?",
+        "back": "Jab har jawab ek jaisa ho, key na hone par bhi, doosre remove par bhi, aur value badalne par bhi. Contract wo hai jiska methods vaada karte hain, sirf unke naam nahi."
+      }
+    }
+  }
+}

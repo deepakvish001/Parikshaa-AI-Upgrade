@@ -1,0 +1,396 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-expense-goes-up",
+  "version": 1,
+  "title": "Expense That Goes Up to an Approver",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "expense-approval"
+    ],
+    "patterns": [
+      "chain-of-responsibility",
+      "polymorphism"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own office, limits, commands and tests; the common idea of handing a request to the next one who may decide.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Chain of responsibility",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `officer name limit`, `board name step`: a new person, or the program's own board\n- `next lower upper`: `upper` stands above `lower`; `upper` was made later than `lower`\n- `away name`, `back name`: the officer goes away or comes back\n- `claim name amount`: ask this officer to approve\n- `signed name`: ask this officer for the sum",
+  "output_format": "One line for every `claim` (the name returned) and every `signed` (the sum).",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ limit, amount ≤ 1000000`\n- `2 ≤ step ≤ 1000`\n- at most 100 officers and boards, all names different",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 1000000,
+      "note": "rupees"
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": 1,
+      "max": 1000000,
+      "note": "rupees"
+    },
+    {
+      "name": "step",
+      "type": "int",
+      "min": 2,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one claim or sum is asked, so there is always a line. A claim that no one may approve prints `nobody`."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-class-above.py"
+      },
+      "expect": "WA",
+      "why": "Passes the expense on only when the one above is an Officer, so the program's board is never asked."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sums-on-the-way.py"
+      },
+      "expect": "WA",
+      "why": "Adds the amount before deciding, so an officer who only passed it up counts it as approved."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-away-says-nobody.py"
+      },
+      "expect": "WA",
+      "why": "Lets an officer who is away end the chain with nobody instead of passing the expense on."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nofficer asha 500\nofficer binod 5000\nnext asha binod\nclaim asha 300\nclaim asha 4000\nclaim asha 9000\nsigned binod\n",
+          "expected": "asha\nbinod\nnobody\n4000\n",
+          "explanation": "Asha approves 300 herself. 4000 is over her limit, so Binod approves it. 9000 is over both limits and nobody stands above Binod. Binod has approved 4000."
+        },
+        {
+          "input": "12\nofficer asha 500\nofficer binod 5000\nboard trust 1000\nnext asha binod\nnext binod trust\naway binod\nclaim asha 4000\nclaim asha 4100\nback binod\nclaim asha 4100\nsigned asha\nsigned binod\n",
+          "expected": "trust\nnobody\nbinod\n0\n4100\n",
+          "explanation": "While Binod is away the expense passes him. The board approves 4000, which divides by 1000, and refuses 4100. Back at work, Binod approves 4100. Asha has only passed expenses on, so her sum is 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nofficer ravi 10\nclaim ravi 10\nclaim ravi 11\n",
+          "note": "one officer, nobody above"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nofficer a 100\nofficer b 200\nnext a b\nclaim a 100\nclaim a 101\nclaim a 200\nclaim a 201\nsigned b\n",
+          "note": "exactly the limit at each step, and one rupee over it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nofficer a 50\nofficer b 20\nofficer c 90\nnext a b\nnext b c\nclaim a 60\n",
+          "note": "the one above has a smaller limit"
+        },
+        {
+          "input": "8\nofficer a 10\nofficer b 100\nofficer c 100\nnext a b\nclaim a 50\nnext a c\nclaim a 50\nsigned b\n",
+          "note": "a second setNext replaces the first"
+        },
+        {
+          "input": "8\nofficer a 10\nofficer b 20\nofficer c 500\nnext a c\nnext b c\nclaim a 100\nclaim b 200\nsigned c\n",
+          "note": "two officers under the same one"
+        },
+        {
+          "input": "6\nofficer a 10\nofficer b 20\nnext a b\naway a\naway b\nclaim a 5\n",
+          "note": "everyone is away"
+        },
+        {
+          "input": "6\nofficer a 1\nboard z 7\nnext a z\nclaim a 49\nclaim a 50\nsigned a\n",
+          "note": "only the board decides"
+        },
+        {
+          "input": "7\nofficer a 1000\nofficer b 100\nofficer c 1000\nnext a b\nnext b c\nclaim b 500\nsigned a\n",
+          "note": "an expense may enter in the middle"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          "mix"
+        ],
+        [
+          3,
+          50,
+          "away"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "away"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "away"
+        ],
+        [
+          22,
+          1500,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "An officer has only two choices: decide, or ask the one above. Which facts does he need for the choice?",
+    "Keep a reference to the one above as an `Approver`, empty at first. Do not look past it.",
+    "Test \"at work and within the limit\" first and add to the own sum there. Otherwise return what `next.approve(amount)` returns, or `nobody` when there is no next."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k) for a claim that passes k people",
+      "space": "O(k)",
+      "summary": "One function that walks over a list of officers and compares limits. It must know every kind of approver, and the board has no limit to compare."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k) for a claim that passes k people",
+      "space": "O(k)",
+      "summary": "Each officer knows the own rule and the one above, and either answers or passes the question on."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A request must go from one person to the next until someone may decide. What does each one keep?",
+    "back": "The own rule and a reference to the next one behind an interface. Each either answers or returns what the next one answers."
+  },
+  "related": [
+    "lld-log-writers-in-chain",
+    "lld-request-filters-pipeline",
+    "lld-support-desk-router"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kharcha jo upar jaata hai jab tak koi haan na kahe",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `officer name limit`, `board name step`: naya officer, ya program ka apna board\n- `next lower upper`: `upper` ab `lower` ke upar hai; `upper` hamesha `lower` ke baad bana hai\n- `away name`, `back name`: officer chhutti par jaata hai ya wapas aata hai\n- `claim name amount`: is officer se approve karne ko kaho\n- `signed name`: is officer se jod poocho",
+      "output_format": "Har `claim` (return hua naam) aur har `signed` (jod) ke liye ek line.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ limit, amount ≤ 1000000`\n- `2 ≤ step ≤ 1000`\n- officers aur boards milakar 100 tak, sab naam alag",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek claim ya jod poochha jaata hai, isliye ek line hamesha hoti hai. Jise koi approve nahi kar sakta uske liye `nobody` chhapta hai."
+      },
+      "hints": [
+        "Officer ke paas do hi raaste hain: khud tay karo, ya upar wale se poocho. Is faisle ke liye use kya pata hona chahiye?",
+        "Upar wale ko `Approver` ke roop mein rakho, shuru mein khaali. Uske aage mat dekho.",
+        "Pehle dekho \"kaam par hai aur limit ke andar hai\", aur wahin apna jod badhao. Warna `next.approve(amount)` ka jawab return karo, aur next na ho to `nobody`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek function jo officers ki list par chalkar limits milata hai. Use har kism ke approver ko jaanna padta hai, aur board ke paas milane ko limit hi nahi hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har officer apna niyam aur upar wale ko jaanta hai, aur ya to jawab deta hai ya sawaal aage badhata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "300 Asha khud approve karti hai. 4000 uski limit se zyada hai, isliye Binod approve karta hai. 9000 dono ki limit se zyada hai aur Binod ke upar koi nahi. Binod ne 4000 approve kiye hain."
+            },
+            {
+              "explanation": "Binod chhutti par hai to kharcha usse aage chala jaata hai. Board 4000 approve karta hai kyunki wo 1000 se poora banta hai, aur 4100 nahi. Wapas aakar Binod 4100 approve karta hai. Asha ne sirf aage badhaya hai, isliye uska jod 0 hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek request ek insaan se agle tak jaani hai jab tak koi tay na kar sake. Har ek apne paas kya rakhta hai?",
+        "back": "Apna niyam, aur interface ke peeche agle ka reference. Har ek ya to jawab deta hai ya agle ka jawab return karta hai."
+      }
+    }
+  }
+}

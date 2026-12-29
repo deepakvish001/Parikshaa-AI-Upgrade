@@ -1,0 +1,383 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-player-any-track",
+  "version": 1,
+  "title": "Music Player for Tracks of Any Format",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "oop",
+      "abstraction"
+    ],
+    "patterns": [
+      "abstraction",
+      "information-hiding"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own small player, packings, rules and tests; the common idea of hiding how data is stored behind one interface.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d0",
+      "module": "Abstraction",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command; `p` is player `1` or `2`:\n\n- `plain name notes ...`, `runs name note times ...`, `steps name first step ...`: make a track and keep it under this name, in place of an older one\n- `loop name other times`: the program's own track, `other` repeated; `other` is a known track that is not a loop\n- `load p name`, `play p count`, `left p`, `rewind p`: call the player; only known names are loaded",
+  "output_format": "One line for every `play` and `left`: the notes with single spaces, `-` for an empty list, or the number returned.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ note ≤ 127`\n- `1 to 10 notes, 1 to 5 pairs, 0 to 9 steps`\n- `1 ≤ times ≤ 100 (runs), 1 ≤ times ≤ 5 (loop)`\n- `1 ≤ count ≤ 50`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "note",
+      "type": "int",
+      "min": 0,
+      "max": 127
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 1,
+      "max": 50,
+      "note": "seconds"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A player without a track, or at the end, plays an empty list and has 0 seconds left. At least one question is asked."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-place-for-all-players.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the place in the class and not in the object, so two players push each other forward."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-unpacks-the-kinds-it-knows.py"
+      },
+      "expect": "WA",
+      "why": "The player opens the inside of the three formats itself, so a track of another class stays silent."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-loads-at-the-old-place.py"
+      },
+      "expect": "WA",
+      "why": "Changes the track but not the place, so the next track starts in the middle."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nruns beat 60 3 64 1\nload 1 beat\nplay 1 2\nleft 1\nplay 1 5\nplay 1 1\nleft 1\n",
+          "expected": "60 60\n2\n60 64\n-\n0\n",
+          "explanation": "The track sounds as `60 60 60 64`. After two seconds two are left. The third call gets only those two, and then the track has ended."
+        },
+        {
+          "input": "11\nsteps tune 60 2 -1\nloop round tune 2\nload 1 round\nload 2 round\nplay 1 4\nplay 2 2\nleft 1\nrewind 1\nplay 1 1\nload 2 tune\nplay 2 9\n",
+          "expected": "60 62 61 60\n60 62\n2\n60\n60 62 61\n",
+          "explanation": "`tune` is `60 62 61`, and the program's loop plays it twice. Player 2 starts at its own beginning, though player 1 is already ahead on the same track."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nleft 1\nplay 2 3\nrewind 2\nplay 2 1\n",
+          "note": "players without a track"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nsteps one 0\nload 1 one\nplay 1 1\nleft 1\nplay 1 1\nrewind 1\nplay 1 50\n",
+          "note": "a step track of one note, and playing exactly to the end"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nruns beat 10 1 20 2 30 1\nload 2 beat\nplay 2 1\nplay 2 1\nplay 2 2\nleft 2\n",
+          "note": "the place where one run ends and the next begins"
+        },
+        {
+          "input": "6\nplain bell 5 6 7\nplain beat 1 2 3\nload 1 bell\nplay 1 2\nload 1 beat\nplay 1 2\n",
+          "note": "a new track starts at its beginning"
+        },
+        {
+          "input": "6\nplain bell 5 6 7\nload 1 bell\nplain bell 9 9 9\nplay 1 3\nload 1 bell\nplay 1 3\n",
+          "note": "a name is used again, the player keeps the old track"
+        },
+        {
+          "input": "6\nruns beat 0 2 127 1\nloop round beat 5\nload 1 round\nplay 1 4\nplay 1 50\nleft 1\n",
+          "note": "a loop of runs, longer than one play"
+        },
+        {
+          "input": "8\nplain bell 1 2 3 4\nload 1 bell\nplay 1 3\nload 2 bell\nplay 2 1\nplay 1 1\nplay 2 2\nleft 1\n",
+          "note": "two players change places on one track"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "own"
+        ],
+        [
+          4,
+          100,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "own"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The player needs two things to go on: the track and its own place in it. Which of the two may two players share?",
+    "Let every track answer `noteAt` for any second without remembering anything about the last question.",
+    "`play(count)` runs from the place to the smaller of `place + count` and `seconds()`, asks for each note, and then moves the place."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) for a question",
+      "space": "O(n)",
+      "summary": "Let the player unpack each format itself, with an if for each kind. Then it knows all the packings, and a looped track has no branch."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k) to play k notes",
+      "space": "O(n)",
+      "summary": "A track answers for any second and remembers no place; the player holds the place and uses only the interface."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Two players play the same track, stored in a packed form. What belongs to the track, and what to the player?",
+    "back": "The track hides its packing and answers for any second. The place belongs to the player. So any track fits any player, and two never disturb each other."
+  },
+  "related": [
+    "lld-floor-tile-estimate",
+    "lld-store-two-backings"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kisi bhi format ke track ka music player",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai; `p` player `1` ya `2` hai:\n\n- `plain name notes ...`, `runs name note times ...`, `steps name first step ...`: track banao aur is naam se rakho, purane ki jagah\n- `loop name other times`: program ka apna track, `other` dohraya hua; `other` ek jaana hua track hai jo loop nahi hai\n- `load p name`, `play p count`, `left p`, `rewind p`: player ko call karo; sirf jaane hue naam load hote hain",
+      "output_format": "Har `play` aur `left` ke liye ek line: notes ek ek space ke saath, khaali list ke liye `-`, ya jo number return hua.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ note ≤ 127`\n- `1 se 10 notes, 1 se 5 jode, 0 se 9 steps`\n- `1 ≤ times ≤ 100 (runs), 1 ≤ times ≤ 5 (loop)`\n- `1 ≤ count ≤ 50`",
+      "statement_rules": {
+        "output_when_empty": "Bina track ka player, ya jo ant par ho, khaali list bajata hai aur uske paas 0 second bache hote hain. Kam se kam ek sawaal poochha jaata hai."
+      },
+      "hints": [
+        "Aage badhne ke liye player ko do cheezein chahiye: track aur usme apni jagah. In dono mein se kya do players baant sakte hain?",
+        "Har track kisi bhi second ka `noteAt` bataye, pichhle sawaal ke baare mein kuch yaad rakhe bina.",
+        "`play(count)` apni jagah se `place + count` aur `seconds()` mein se chhote tak chalta hai, har note maangta hai, phir jagah aage karta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Player khud har format khole, har kism ke liye ek if. Tab use saari packing pata honi chahiye, aur loop wale track ki koi branch nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Track kisi bhi second ka jawab deta hai aur koi jagah yaad nahi rakhta; jagah player ke paas hai aur wo sirf interface istemal karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Track aise bajta hai: `60 60 60 64`. Do second ke baad do bachte hain. Teesre play ko sirf wahi do milte hain, phir track khatam hai."
+            },
+            {
+              "explanation": "`tune` hai `60 62 61`, aur program ka loop use do baar bajata hai. Player 2 apni shuruaat se chalta hai, chahe player 1 usi track par aage ho."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Do players ek hi track bajate hain, jo pack karke rakha hai. Track ka kya hai, aur player ka kya?",
+        "back": "Track apni packing chhupata hai aur kisi bhi second ka jawab deta hai. Jagah player ki hai. Isliye koi bhi track kisi bhi player mein chalta hai, aur do players takraate nahi."
+      }
+    }
+  }
+}

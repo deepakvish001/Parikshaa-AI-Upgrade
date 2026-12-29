@@ -1,0 +1,358 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-registry-makes-each-once",
+  "version": 1,
+  "title": "Registry That Makes Each Service Once",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "concurrency",
+      "clean-code",
+      "lazy-loading"
+    ],
+    "patterns": [
+      "lazy-initialization",
+      "lock-per-key"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own registry, commands and tests; the common idea of making a costly object lazily and only once for each key.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d8",
+      "module": "Safe shared state",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. The program's maker makes a service with the label `key#n`, where `n` counts how often it was called for this key. Each of the next `q` lines is one command:\n\n- `get key`, `forget key`, `size`\n- `fail key`: forget the key; its next making will throw\n- `crowd key k`: `k` threads ask for the key at once\n- `pair key key`: forget both keys, then two threads ask at once, each for its own key",
+  "output_format": "One line for every command but `fail`. `get`: the label, or `failed` when the exception came. `forget`: `yes` or `no`. `size`: the number. `crowd`: how many different objects the threads got, and the label. `pair`: `together` when both makers ran at the same time, else `in turn`, then both labels.",
+  "constraints": "- `1 ≤ q ≤ 300`\n- `a key is made of a-z, 0-9, _ or -`\n- `2 ≤ k ≤ 8`\n- `after fail, that key comes in get before it comes in crowd or pair`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 2,
+      "max": 8,
+      "note": "threads"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one command prints a line. An empty registry has size 0."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-looks-then-makes.java"
+      },
+      "expect": "WA",
+      "why": "Looks into a thread-safe map and makes the service when it is missing, but the two steps are not one, so each thread of a crowd makes its own."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-one-lock-for-all-keys.java"
+      },
+      "expect": "WA",
+      "why": "Makes every service under the lock of the registry, so a second key waits for the first."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-makes-inside-the-map.java"
+      },
+      "expect": "WA",
+      "why": "Calls the maker inside computeIfAbsent; the map locks a whole bin meanwhile, so another key of the same bin waits."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-remembers-the-failure.java"
+      },
+      "expect": "WA",
+      "why": "Notes that the key was asked before the maker has finished, so after an exception nobody tries again."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nsize\nget mail\nget mail\nsize\nforget mail\nforget mail\nget mail\n",
+          "expected": "0\nmail#1\nmail#1\n1\nyes\nno\nmail#2\n",
+          "explanation": "Nothing is made before the first get. The second get returns the kept service. After forget the maker is called a second time."
+        },
+        {
+          "input": "7\nfail sms\nget sms\nsize\nget sms\ncrowd pay 5\npair a q\nsize\n",
+          "expected": "failed\n0\nsms#2\n1 pay#1\ntogether a#1 q#1\n4\n",
+          "explanation": "The first making of sms throws and nothing is kept, so the next get calls the maker again. Five threads share one pay. The services a and q are made at the same time."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nsize\n",
+          "note": "an empty registry"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\ncrowd a 2\ncrowd b 8\ncrowd b 8\nget a\nsize\n",
+          "note": "the smallest and the largest crowd, then a crowd for a kept service"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\npair a q\npair q a\npair b r\npair r b\npair c s\nsize\n",
+          "note": "pairs of names that may lie close together in a table"
+        },
+        {
+          "input": "8\nfail pay\nget pay\nfail pay\nget pay\nsize\nget pay\nget pay\nsize\n",
+          "note": "two failures in a row, then it works"
+        },
+        {
+          "input": "6\nget a\nforget a\nfail a\nget a\nsize\ncrowd a 6\n",
+          "note": "a failure after forget"
+        },
+        {
+          "input": "6\nforget a\nget a\npair a b\nforget a\nforget a\nsize\n",
+          "note": "forget what was never made, or was dropped by a pair"
+        },
+        {
+          "input": "6\nget a\nfail a\nget b\nforget a\nget a\nget a\n",
+          "note": "a kept service is dropped by fail; other keys are not touched"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          15,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          "mix"
+        ],
+        [
+          3,
+          30,
+          "race"
+        ],
+        [
+          4,
+          40,
+          "calm"
+        ],
+        [
+          5,
+          40,
+          "race"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          150,
+          "mix"
+        ],
+        [
+          12,
+          300,
+          "calm"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          "race"
+        ],
+        [
+          22,
+          80,
+          "race"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "\"Is it there? No. Then make it.\" What if a second thread asks between these two sentences?",
+    "One lock for the registry makes different keys wait. What small thing could each key have of its own, before its service exists?",
+    "Let a `ConcurrentHashMap` hand out one empty slot for each key at once. Make the service while you hold the lock of that slot, after a second look into it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a call besides the making",
+      "space": "O(n)",
+      "summary": "One lock around the whole `get`. Every service is made once, but the slow making of one key stops all the others."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a call besides the making",
+      "space": "O(n)",
+      "summary": "The map gives every key its own empty slot at once; the slow making happens under the lock of that slot only."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Many threads ask a registry for a service that is slow to make. How is it made once per key, without stopping other keys?",
+    "back": "Let a concurrent map hand out one empty slot per key at once, then make the service under the lock of that slot, after looking into it again. Store it only when the making has succeeded."
+  },
+  "related": [
+    "lld-counter-board-many-threads",
+    "lld-settings-swapped-one-step"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Registry jo har service ek hi baar banati hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Program ka maker `key#n` label wali service banata hai, jahan `n` ginta hai ki wo is key ke liye kitni baar call hua. Agli `q` lines mein har ek mein ek command hai:\n\n- `get key`, `forget key`, `size`\n- `fail key`: key forget karo; uska agla banana throw karega\n- `crowd key k`: `k` threads ek saath key maangte hain\n- `pair key key`: dono keys forget karo, phir do threads ek saath maangte hain, har ek apni key",
+      "output_format": "`fail` ke alawa har command ke liye ek line. `get`: label, ya exception aane par `failed`. `forget`: `yes` ya `no`. `size`: number. `crowd`: threads ko kitne alag objects mile, aur label. `pair`: dono maker ek hi waqt chale to `together`, warna `in turn`, phir dono labels.",
+      "constraints": "- `1 ≤ q ≤ 300`\n- `a key is made of a-z, 0-9, _ or -`\n- `2 ≤ k ≤ 8`\n- `after fail, that key comes in get before it comes in crowd or pair`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command line print karti hai. Khaali registry ka size 0 hota hai."
+      },
+      "hints": [
+        "\"Hai kya? Nahi. To banao.\" In do vaakyon ke beech doosra thread pooch le to?",
+        "Registry ka ek lock alag keys ko bhi wait karata hai. Har key ke paas apni kaunsi chhoti cheez ho sakti hai, service banne se pehle?",
+        "`ConcurrentHashMap` se har key ka ek khaali slot turant lo. Us slot ka lock pakadkar, usme phir se dekhkar, service banao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poore `get` par ek lock. Har service ek baar banti hai, par ek key ka slow banana baaki sabko rok deta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Map har key ko turant uska apna khaali slot deta hai; slow banana sirf us slot ke lock mein hota hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle get se pehle kuch nahi banta. Doosra get rakhi hui service deta hai. forget ke baad maker doosri baar call hota hai."
+            },
+            {
+              "explanation": "sms ka pehla banana throw karta hai aur kuch rakha nahi jaata, isliye agla get maker ko phir call karta hai. Paanch threads ko ek hi pay milti hai. a aur q services ek hi waqt banti hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kai threads registry se aisi service maangte hain jo slow banti hai. Har key ke liye ek hi baar kaise bane, doosri keys ko roke bina?",
+        "back": "Concurrent map se har key ka ek khaali slot turant lo, phir us slot ke lock mein, dobara dekhkar, service banao. Rakho tabhi jab banana safal ho."
+      }
+    }
+  }
+}

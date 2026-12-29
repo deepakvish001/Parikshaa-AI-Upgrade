@@ -1,0 +1,411 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-three-delivery-partners",
+  "version": 1,
+  "title": "Three Delivery Partners, One Promise",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "oop",
+      "solid",
+      "liskov-substitution"
+    ],
+    "patterns": [
+      "liskov-substitution",
+      "template-method",
+      "contract-test"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own courier office, partners, prices and tests; the common idea that a child may not ask for more or give back less than its parent.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d3",
+      "module": "Liskov substitution",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `partner name kind`: add a partner; `kind` is `cycle`, `van`, `drone` or `walk`, the program's own\n- `test name`: run the program's test on this partner. It books and cancels parcels of its own\n- `quote name grams km`, `due name`: ask this partner\n- `send id grams km`, `cancel id`, `total`: ask the dispatcher",
+  "output_format": "One line for each command but `partner`:\n\n- `test`: `ok`, or a word for the first broken promise: `refused` (a wish that the promise allows was refused), `price` (a quote under 1), `money` (`due()` is wrong), `twice` (an id was booked or cancelled twice)\n- `quote`, `due`, `total`: the number (`refused` if `quote` throws)\n- `send`: the name or `-`; `cancel`: `yes` or `no`",
+  "constraints": "- `1 ≤ q ≤ 1000`\n- `1 ≤ grams ≤ 20000, 1 ≤ km ≤ 60`\n- 0 to 8 partners",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "grams",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "km",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without partners `send` prints `-` and `total` prints 0. At least one line is printed.",
+    "ties": "At equal quotes the partner that was added first gets the parcel."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-means-cannot.py"
+      },
+      "expect": "WA",
+      "why": "The cycle answers 0 for a parcel that it cannot carry in one trip, and the dispatcher takes 0 for the cheapest price."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-ledger-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the bookings on the class, so all partners share one ledger and each owes the money of the others."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-partner-for-ids.py"
+      },
+      "expect": "WA",
+      "why": "The dispatcher only asks the cheapest partner whether the id is new, so another partner takes the same parcel again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-books-over-the-old-one.py"
+      },
+      "expect": "WA",
+      "why": "A second booking of the same id replaces the first one and says true, which is looser than the promise."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\npartner raju cycle\npartner sky drone\nquote sky 450 20\nsend p1 450 20\nsend p2 450 3\nquote raju 450 3\ncancel p1\n",
+          "expected": "30\nsky\nraju\n16\nyes\n",
+          "explanation": "The drone takes 2550 + 450 = 3000 paise, so 30 rupees; the cycle would take 50. For 3 km the cycle takes 16 and gets the parcel."
+        },
+        {
+          "input": "12\npartner raju cycle\npartner big van\npartner foot walk\ntest raju\ntest big\nquote raju 5001 10\nquote big 1 10\nsend p1 5001 10\nsend p1 100 1\ndue raju\ncancel p1\ncancel p1\n",
+          "expected": "ok\nok\n60\n78\nraju\n-\n60\nyes\nno\n",
+          "explanation": "5001 grams are two trips of 30. The van charges 1 gram like 2000: 60 + 10 + 8. For 5001 grams and 10 km raju's 60 beats the 94 of big and the 84 of foot. For the second p1 foot would be cheapest, but p1 is on its way with raju. It can be cancelled only once."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nsend p1 1 1\ncancel p1\ntotal\n",
+          "note": "an office without partners"
+        },
+        {
+          "input": "3\npartner a van\nsend p 1 1\ndue a\n",
+          "note": "one partner, one parcel"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\npartner c cycle\nquote c 5000 1\nquote c 5001 1\nquote c 10000 60\nquote c 20000 60\n",
+          "note": "the last gram of a trip and the first of the next"
+        },
+        {
+          "input": "4\npartner v van\nquote v 1999 1\nquote v 2000 1\nquote v 2001 1\n",
+          "note": "the edges of the van"
+        },
+        {
+          "input": "5\npartner d drone\nquote d 50 20\nquote d 51 20\nquote d 50 21\nquote d 20000 60\n",
+          "note": "a new flight after 20 km, and one paisa over a rupee"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\npartner second walk\npartner first walk\nsend a 1000 5\nsend b 1000 5\ndue second\ndue first\n",
+          "note": "equal quotes go to the partner that came first"
+        },
+        {
+          "input": "8\npartner c cycle\npartner d drone\nsend p 100 1\nsend p 100 20\ndue c\ndue d\ncancel p\nsend p 100 20\n",
+          "note": "the same id would be cheaper with another partner"
+        },
+        {
+          "input": "6\npartner a drone\npartner b drone\nsend p 5 5\ndue a\ndue b\ntotal\n",
+          "note": "two partners of one kind keep separate books"
+        },
+        {
+          "input": "6\npartner v van\nsend p 3000 9\ndue v\ntest v\ndue v\ncancel p\n",
+          "note": "the test leaves the books as they were"
+        },
+        {
+          "input": "6\npartner v van\nsend p 100 1\npartner w walk\nsend q 100 1\ntotal\ncancel p\n",
+          "note": "a partner that comes later is asked for the next parcel"
+        },
+        {
+          "input": "8\npartner a cycle\npartner b van\npartner c drone\npartner d walk\ntest a\ntest b\ntest c\ntest d\n",
+          "note": "every kind passes the one test"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "twins"
+        ],
+        [
+          4,
+          100,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "twins"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          1000,
+          "large"
+        ],
+        [
+          12,
+          1000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "twins"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Compare each old method with the promise: does it refuse something that was allowed, or return something that was not?",
+    "Booking, cancelling and adding up are the same for all three. Only the price differs, so let one parent keep the bookings and ask its child for the quote.",
+    "The dispatcher needs one map from the id to the partner. A second partner knows nothing of an id that went with the first."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(p) for a parcel",
+      "space": "O(b)",
+      "summary": "Let the dispatcher know the habits of each partner: no heavy parcels for the cycle, no light ones for the van, divide by 100 for the drone. Every caller must learn them again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(p) for a parcel",
+      "space": "O(b)",
+      "summary": "One parent keeps the bookings and the promise about money; each partner hides its own limits behind quote, so the dispatcher treats all alike."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A parent class promises a price for every parcel. In which two ways can a child break this without a compile error?",
+    "back": "It can ask for more, by refusing parcels the parent allows, or give back less, by returning 0 or paise where rupees were promised."
+  },
+  "related": [
+    "lld-queue-one-check-for-all",
+    "lld-gift-wallet-festival-bonus"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Teen delivery partners, ek vaada",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `partner name kind`: partner jodo; `kind` `cycle`, `van`, `drone` ya program ka apna `walk` hai\n- `test name`: is partner par program ka test chalao. Wo apne parcels book aur cancel karta hai\n- `quote name grams km`, `due name`: is partner se poocho\n- `send id grams km`, `cancel id`, `total`: dispatcher se poocho",
+      "output_format": "`partner` ko chhod kar har command ke liye ek line:\n\n- `test`: `ok`, ya pehle toote vaade ka shabd: `refused` (vaade ke andar ki maang ko mana kiya), `price` (quote 1 se kam), `money` (`due()` galat hai), `twice` (ek id do baar book ya cancel hui)\n- `quote`, `due`, `total`: number (`quote` exception phenke to `refused`)\n- `send`: naam ya `-`; `cancel`: `yes` ya `no`",
+      "constraints": "- `1 ≤ q ≤ 1000`\n- `1 ≤ grams ≤ 20000, 1 ≤ km ≤ 60`\n- 0 se 8 partners",
+      "statement_rules": {
+        "output_when_empty": "Bina partners ke `send` `-` aur `total` 0 print karta hai. Kam se kam ek line print hoti hai.",
+        "ties": "Quote barabar hon to parcel us partner ko milta hai jo pehle joda gaya."
+      },
+      "hints": [
+        "Har purane method ko vaade se milao: kya wo allowed cheez ko mana karta hai, ya aisa kuch return karta hai jo allowed nahi?",
+        "Booking, cancel aur jod teeno mein ek jaise hain. Sirf daam alag hai, isliye ek parent bookings rakhe aur child se quote maange.",
+        "Dispatcher ko id se partner tak ka ek map chahiye. Jo id pehle partner ke saath gayi, doosra partner use nahi jaanta."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dispatcher ko har partner ki aadat yaad karwao: cycle ko bhaari parcel nahi, van ko halka nahi, drone ke liye 100 se bhaag. Har caller ko ye phir seekhna padega."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek parent bookings aur paise ka vaada rakhta hai; har partner apni limits quote ke peeche chhupata hai, isliye dispatcher sabko ek jaisa maanta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Drone 2550 + 450 = 3000 paise leta hai, yaani 30 rupaye; cycle 50 leti. 3 km ke liye cycle 16 leti hai, isliye parcel use milta hai."
+            },
+            {
+              "explanation": "5001 grams matlab 30 ki do trips. Van 1 gram ko 2000 jaisa ginti hai: 60 + 10 + 8. 5001 grams aur 10 km ke liye raju ke 60, big ke 94 aur foot ke 84 se kam hain. Doosre p1 ke liye foot sabse sasta hota, par p1 raju ke saath raaste mein hai. Wo ek hi baar cancel ho sakta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Parent class har parcel ke liye daam ka vaada karti hai. Child ise bina compile error ke kin do tariko se tod sakta hai?",
+        "back": "Wo zyada maang sakta hai, yaani parent ke allowed parcels ko mana karke, ya kam lauta sakta hai, yaani rupaye ki jagah 0 ya paise dekar."
+      }
+    }
+  }
+}

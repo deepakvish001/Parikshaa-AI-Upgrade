@@ -1,0 +1,383 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-player-buttons-by-state",
+  "version": 1,
+  "title": "Music Player Buttons That Change Meaning",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "state-pattern"
+    ],
+    "patterns": [
+      "state",
+      "polymorphism"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own player, buttons, advertisement state and tests; the common idea that one button does what the present state says.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "State pattern",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `player name tracks`: make a player; an older one of this name is replaced\n- `press name`, `skip name`, `hold name`: a button of this player\n- `ad name skips`: the program puts its own state into the player; it ends at skip number `skips`",
+  "output_format": "One line for every command except `player`: what `show()` returns after it.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ tracks ≤ 100`\n- `1 ≤ skips ≤ 10`\n- `1 ≤ length of name ≤ 10`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "tracks",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "skips",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one command shows something, and a player is always made before it is used."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-decides-by-name.py"
+      },
+      "expect": "WA",
+      "why": "The player chooses by the name of the state, so skipping does nothing in a state it does not know."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-remembers-only-the-name.py"
+      },
+      "expect": "WA",
+      "why": "The held state remembers a name and builds a new state from it, so an unknown state is lost and becomes stopped."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-memory-for-all.py"
+      },
+      "expect": "WA",
+      "why": "The state to come back to sits on the class, so the last player that was held decides for all."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "11\nplayer bus 3\nskip bus\npress bus\nskip bus\npress bus\nhold bus\nskip bus\nhold bus\npress bus\nskip bus\npress bus\n",
+          "expected": "stopped 2\nplaying 2\nplaying 3\npaused 3\nheld 3\nheld 3\npaused 3\nplaying 3\nstopped 1\nplaying 1\n",
+          "explanation": "The big button plays, pauses and plays on. While the player is held, a skip does nothing. A skip on the last track stops it on track 1."
+        },
+        {
+          "input": "9\nplayer gym 5\npress gym\nad gym 2\npress gym\nskip gym\nhold gym\nhold gym\nskip gym\nskip gym\n",
+          "expected": "playing 1\nad 1\nad 1\nad 1\nheld 1\nad 1\nplaying 1\nplaying 2\n",
+          "explanation": "The program's advertisement ends at the second skip. Holding in between brings back the same object, so the first skip still counts."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nplayer a 1\npress a\n",
+          "note": "one press"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nplayer a 1\nskip a\npress a\nskip a\npress a\nskip a\n",
+          "note": "a player with one track: every skip lands on track 1"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nplayer a 2\nskip a\nhold a\npress a\nhold a\npress a\n",
+          "note": "hold in the stopped state comes back to stopped"
+        },
+        {
+          "input": "6\nplayer a 4\nskip a\npress a\npress a\nskip a\npress a\n",
+          "note": "skip while paused stops and goes to track 1"
+        },
+        {
+          "input": "7\nplayer a 3\npress a\nhold a\nad a 1\nhold a\nhold a\nskip a\n",
+          "note": "an advertisement comes while the player is held"
+        },
+        {
+          "input": "8\nplayer a 3\nplayer b 3\npress a\nhold a\nhold b\nhold a\nhold b\npress b\n",
+          "note": "two players held at the same time"
+        },
+        {
+          "input": "7\nplayer a 2\nad a 2\nskip a\nad a 1\nskip a\nskip a\nskip a\n",
+          "note": "an advertisement inside an advertisement"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "two"
+        ],
+        [
+          3,
+          60,
+          "ads"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "ads"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "ads"
+        ],
+        [
+          22,
+          400,
+          "two"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write down for each state what each button does. Every row of that small table becomes one class.",
+    "`Player` has no rules. Its three buttons are one line each: call the state and give it the player.",
+    "`HeldState` keeps an object, not a name. That is why it can bring back even a state it does not know."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a button",
+      "space": "O(1) for a player",
+      "summary": "Each button method has an if for each state name, and a flag says whether the player is held. A state from outside has no branch."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a button",
+      "space": "O(1) for each state on hold",
+      "summary": "One class for each state says what the buttons mean; the held state wraps the state object that it brings back."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A player must go on hold and later be exactly as it was, whatever it was doing. What does the held state keep?",
+    "back": "The state object that was there before, not its name. Putting the same object back restores even states it does not know."
+  },
+  "related": [
+    "lld-door-three-state-objects",
+    "lld-order-states-own-actions"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Music player ke button jinka matlab badalta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `player name tracks`: player banao; is naam ka purana player hat jaata hai\n- `press name`, `skip name`, `hold name`: is player ka button\n- `ad name skips`: program apna state player mein rakhta hai; wo skip number `skips` par khatam hota hai",
+      "output_format": "`player` ke alawa har command ke liye ek line: uske baad `show()` jo return kare.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ tracks ≤ 100`\n- `1 ≤ skips ≤ 10`\n- `1 ≤ length of name ≤ 10`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command kuch dikhata hai, aur player hamesha istemal se pehle banta hai."
+      },
+      "hints": [
+        "Har state ke liye likho ki har button kya karta hai. Us chhoti table ki har row ek class banti hai.",
+        "`Player` mein koi niyam nahi. Uske teeno button ek ek line ke hain: state ko call karo aur player do.",
+        "`HeldState` ek object rakhta hai, naam nahi. Isiliye wo anjaan state ko bhi wapas la sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har button ke method mein har state ke naam ka if hai, aur ek flag batata hai ki player held hai. Bahar se aaye state ke liye koi branch nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har state ki ek class batati hai ki button ka matlab kya hai; held state us object ko andar rakhta hai jise wapas laana hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Bada button bajata hai, pause karta hai aur phir bajata hai. Player held ho to skip kuch nahi karta. Aakhri track par skip use track 1 par rok deta hai."
+            },
+            {
+              "explanation": "Program ka vigyapan doosre skip par khatam hota hai. Beech mein hold karne se wahi object wapas aata hai, isliye pehla skip ab bhi gina jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Player ko hold par jaana hai aur baad mein bilkul waisa hona hai jaisa tha. Held state kya rakhta hai?",
+        "back": "Pehle wala state object, uska naam nahi. Wahi object wapas rakhne se anjaan state bhi laut aata hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,394 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-nested-music-folders",
+  "version": 1,
+  "title": "Nested Music Folders as One Walk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "iterator",
+      "composite"
+    ],
+    "patterns": [
+      "iterator",
+      "composite",
+      "lazy-evaluation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own music library, rules, names and tests; the common idea of a lazy iterator over a tree of parts.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Iterator",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. The folder `lib` is there from the start.\n\n- `folder parent name`: a new empty folder in the folder `parent`\n- `song parent name`\n- `remote parent name n`: a `Remote` with the songs `name-1` to `name-n`\n- `walk w folder`: `w` is a new walk over that folder\n- `more w`: ask `hasNext()`\n- `next w k`: call `next()` `k` times\n- `log`: what the remote folders wrote down since the last `log`\n\nAfter `folder`, `song` or `remote` the program drops all its open walks.",
+  "output_format": "One line for each of these commands:\n\n- `more`: `yes` or `no`\n- `next`: the `k` answers, joined by single spaces\n- `log`: in the order of the calls, `open:name` for a `walk()` and `take:song` for a song taken, joined by single spaces, or `-` when there is nothing",
+  "constraints": "- `1 ≤ q ≤ 2000`, `0 ≤ n ≤ 1000`, `1 ≤ k ≤ 20`\n- A folder is at most `20` folders deep; `lib` is at depth `1`\n- Names have `1` to `12` characters of `a-z` and `0-9`; a song is never `none`\n- Folder and remote names are all different; the `parent`, `folder` and `w` in a command exist",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A walk over a folder without songs says no and none; an empty log is -. At least one question is asked."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-collects-it-all-first.py"
+      },
+      "expect": "WA",
+      "why": "Empties every entry into one list when the walk starts, so all the remote folders are opened and read for nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-an-entry-left-means-a-song.py"
+      },
+      "expect": "WA",
+      "why": "Says that there is more as soon as an entry is left, though that entry may be an empty folder."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-opens-the-next-entry-at-once.py"
+      },
+      "expect": "WA",
+      "why": "Moves on right after the last song of an entry, so a remote folder is opened before anybody asked for a song of it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-place-in-the-folder.py"
+      },
+      "expect": "WA",
+      "why": "The folder keeps one walk and starts it again, so two walks over the same folder share a place."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\nsong lib raag\nfolder lib old\nsong old sur\nfolder old older\nsong older taal\nsong lib dhun\nwalk w lib\nmore w\nnext w 5\n",
+          "expected": "yes\nraag sur taal dhun none\n",
+          "explanation": "`old` stands second in `lib`, so its songs, with those of `older`, come before `dhun`. After the fourth song there is nothing."
+        },
+        {
+          "input": "14\nsong lib raag\nfolder lib empty\nremote lib far 2\nremote lib last 3\nwalk w lib\nlog\nnext w 1\nlog\nmore w\nlog\nnext w 2\nlog\nmore w\nlog\n",
+          "expected": "-\nraag\n-\nyes\nopen:far\nfar-1 far-2\ntake:far-1 take:far-2\nyes\nopen:last\n",
+          "explanation": "Starting a walk opens nothing, and neither does taking `raag`. The first `more` passes the empty folder and opens `far`. After its two songs `last` stays shut until the next `more`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nwalk w lib\nmore w\nnext w 2\nlog\n",
+          "note": "an empty library"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nremote lib far 0\nwalk w lib\nmore w\nnext w 1\nlog\n",
+          "note": "a remote without songs is opened, and passed over"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nsong lib raag\nfolder lib a\nfolder a b\nfolder lib c\nwalk w lib\nnext w 1\nmore w\nnext w 1\n",
+          "note": "only empty folders are left after the last song"
+        },
+        {
+          "input": "9\nsong lib raag\nremote lib far 2\nwalk w lib\nwalk v lib\nnext w 2\nnext v 1\nnext w 1\nnext v 2\nlog\n",
+          "note": "two walks over the same library"
+        },
+        {
+          "input": "8\nfolder lib old\nsong old sur\nsong old taal\nwalk w old\nwalk v lib\nnext w 1\nnext v 3\nnext w 2\n",
+          "note": "a walk over an inner folder and one over all"
+        },
+        {
+          "input": "8\nremote lib one 1\nremote lib two 1\nwalk w lib\nmore w\nmore w\nnext w 1\nmore w\nlog\n",
+          "note": "more is asked again and again"
+        },
+        {
+          "input": "7\nremote lib a 0\nremote lib b 0\nremote lib c 1\nremote lib d 1\nwalk w lib\nnext w 1\nlog\n",
+          "note": "many empty remotes stand before the first song"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          25,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          "deep"
+        ],
+        [
+          4,
+          60,
+          "remote"
+        ],
+        [
+          5,
+          150,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          1500,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "remote"
+        ],
+        [
+          22,
+          300,
+          "deep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A walk of a folder does not need the songs. What does it need? Which entry comes next, and the walk of the entry it is in.",
+    "`hasNext()` is a loop: while there is no open walk with a song, open the next entry, or answer false when there is no entry left.",
+    "An entry's walk may itself be a folder's walk. Do not go down yourself, ask it `hasNext()` and `next()`, whatever it is."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(N) to start a walk over N songs",
+      "space": "O(N) for a walk",
+      "summary": "Go through the whole tree when the walk starts and collect all the names in one list. The order is right, but every remote folder is opened and emptied, even for one song."
+    },
+    {
+      "name": "optimal",
+      "time": "O(d^2) for a song d folders deep, plus the entries passed over",
+      "space": "O(d) for a walk",
+      "summary": "Each folder's walk holds its place and the walk of the one entry it is in, and opens the next entry only when that walk is used up."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Folders lie in folders, some of them far away. How do you walk over all the songs without collecting them first?",
+    "back": "A folder's walk keeps its place and the walk of one entry. It opens the next entry only when that walk is used up, and never asks what kind of entry it is."
+  },
+  "related": [
+    "lld-bookshelf-many-readers",
+    "lld-catalogue-page-by-page"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Folder ke andar folder, ek hi walk",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. `lib` folder shuru se hai.\n\n- `folder parent name`: `parent` folder mein naya khaali folder\n- `song parent name`\n- `remote parent name n`: ek `Remote` jisme `name-1` se `name-n` tak gaane hain\n- `walk w folder`: `w` us folder par naya walk hai\n- `more w`: `hasNext()` poocho\n- `next w k`: `next()` ko `k` baar call karo\n- `log`: remote folders ne pichhle `log` ke baad kya likha\n\n`folder`, `song` ya `remote` ke baad program apne saare khule walks hata deta hai.",
+      "output_format": "In commands ke liye ek ek line:\n\n- `more`: `yes` ya `no`\n- `next`: `k` jawab, ek ek space se jude hue\n- `log`: calls ke kram mein, `walk()` ke liye `open:name` aur liye gaye gaane ke liye `take:song`, ek ek space se jude hue, ya `-` jab kuch na ho",
+      "constraints": "- `1 ≤ q ≤ 2000`, `0 ≤ n ≤ 1000`, `1 ≤ k ≤ 20`\n- Folder zyada se zyada `20` folder gehra hai; `lib` ki gehraai `1` hai\n- Naam mein `1` se `12` characters hain, `a-z` aur `0-9` mein se; gaana kabhi `none` nahi hota\n- Folder aur remote ke naam sab alag hain; command mein aaye `parent`, `folder` aur `w` maujood hote hain",
+      "statement_rules": {
+        "output_when_empty": "Bina gaanon wale folder ka walk no aur none deta hai; khaali log - hai. Kam se kam ek sawaal poochha jaata hai."
+      },
+      "hints": [
+        "Folder ke walk ko gaane rakhne ki zaroorat nahi. Phir kya chahiye? Agli entry kaunsi hai, aur jis entry mein abhi hai uska walk.",
+        "`hasNext()` ek loop hai: jab tak gaane wala khula walk na ho, agli entry kholo, ya koi entry na bachi ho to false do.",
+        "Kisi entry ka walk khud folder ka walk ho sakta hai. Khud neeche mat utro, use `hasNext()` aur `next()` poocho, wo jo bhi ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Walk shuru hote hi poora tree ghoom kar saare naam ek list mein jama karo. Kram sahi hai, par har remote folder khul kar khaali ho jaata hai, chahe ek hi gaana chahiye ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har folder ka walk apni jagah aur sirf us entry ka walk rakhta hai jisme wo abhi hai, aur agli entry tabhi kholta hai jab wo khatam ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`old` `lib` mein doosri jagah par hai, isliye uske aur `older` ke gaane `dhun` se pehle aate hain. Chauthe gaane ke baad kuch nahi hai."
+            },
+            {
+              "explanation": "Walk shuru karne se kuch nahi khulta, aur `raag` lene se bhi nahi. Pehla `more` khaali folder ke aage nikal kar `far` kholta hai. Uske do gaanon ke baad `last` agle `more` tak band rehta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Folder ke andar folder hain, kuch bahut door. Saare gaane pehle jama kiye bina un par kaise chaloge?",
+        "back": "Folder ka walk apni jagah aur ek entry ka walk rakhta hai. Agli entry tabhi khulti hai jab wo khatam ho, aur wo kabhi nahi poochta ki entry kis kism ki hai."
+      }
+    }
+  }
+}

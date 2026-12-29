@@ -1,0 +1,424 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-remote-store-batches-in-order",
+  "version": 1,
+  "title": "Remote Store That Batches Calls in Order",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "batching"
+    ],
+    "patterns": [
+      "proxy",
+      "remote-proxy",
+      "batching"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own shop counters, far-away store, rules and tests; the common idea of a stand-in for a remote object that sends many calls in one trip.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d5",
+      "module": "Proxy",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `store name maxBatch`: a new `BatchedStore` for the program's one remote. Each name is used once\n- `put name key value`, `flush name`, `waiting name`: use the store `name`\n- `get name key`: the program keeps the `Later`. They are numbered 1, 2, 3, … over all stores\n- `ready i`, `value i`: ask the `Later` with number `i`\n- `trips`: the trips that reached the remote since the last `trips`",
+  "output_format": "One line for every `waiting`, `ready`, `value` and `trips`. `ready` prints `yes` or `no`. `trips` prints a word for each trip, joined by spaces, or `-` when there is none. The word holds the operations of the trip joined by commas, such as `put:a=5,get:a`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ maxBatch ≤ 1000`\n- `1 ≤ value ≤ 9999`\n- `1 ≤ i ≤ gets so far`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "maxBatch",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": 1,
+      "max": 9999,
+      "note": "handed over as text"
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "No trips are printed as `-`. At least one question is asked.",
+    "no_answer": "A key that was never put has the value `none`."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shares-across-a-write.py"
+      },
+      "expect": "WA",
+      "why": "Shares a waiting get even when the key was written after it, so the second reader gets the old value."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empties-the-sent-list.py"
+      },
+      "expect": "WA",
+      "why": "Hands its own list to the remote and empties it afterwards, so the list that the remote kept is empty too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-writes-before-reads.py"
+      },
+      "expect": "WA",
+      "why": "Sends all writes of a batch before its reads, so a read sees a value that was written after it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-read-jumps-the-line.py"
+      },
+      "expect": "WA",
+      "why": "Fetches a value that is needed now with a trip of its own, past the writes that wait before it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-trip.py"
+      },
+      "expect": "WA",
+      "why": "Makes a trip on every flush, also when nothing waits."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\nstore shop 3\nput shop a 5\nget shop a\nready 1\nget shop b\nready 1\nvalue 1\nvalue 2\nwaiting shop\n",
+          "expected": "no\nyes\n5\nnone\n0\n",
+          "explanation": "Two operations wait when ready 1 is asked first. The get of b is the third, so all three are sent in one trip. The write of a went before its read, so the value is 5."
+        },
+        {
+          "input": "14\nstore shop 10\nput shop a 1\nget shop a\nget shop a\nput shop a 2\nget shop a\nwaiting shop\ntrips\nvalue 1\nvalue 2\nvalue 3\ntrips\nflush shop\ntrips\n",
+          "expected": "4\n-\n1\n1\n2\nput:a=1,get:a,put:a=2,get:a\n-\n",
+          "explanation": "The second get shares the operation of the first one. The third cannot, because a was written in between. value 1 sends all four in one trip, and the later flush has nothing to send."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nstore shop 2\nflush shop\ntrips\nwaiting shop\n",
+          "note": "nothing to send"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nstore shop 1\nget shop a\nready 1\nput shop a 4\nget shop a\nvalue 2\ntrips\n",
+          "note": "a batch of one: every operation is a trip"
+        },
+        {
+          "input": "8\nstore shop 2\nget shop a\nget shop a\nwaiting shop\nready 2\nget shop b\nready 2\ntrips\n",
+          "note": "a shared get does not fill the batch"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nstore shop 9\nget shop a\nput shop b 3\nget shop a\nwaiting shop\nflush shop\nready 2\ntrips\n",
+          "note": "a write of another key does not stop the sharing"
+        },
+        {
+          "input": "8\nstore shop 5\nput shop a 1\nget shop a\nvalue 1\nput shop a 2\nflush shop\nvalue 1\ntrips\n",
+          "note": "a value that has come does not change"
+        },
+        {
+          "input": "7\nstore shop 5\nget shop a\nflush shop\nget shop a\nready 2\nwaiting shop\ntrips\n",
+          "note": "a get after a trip is a new operation"
+        },
+        {
+          "input": "11\nstore shop 5\nstore van 5\nput shop a 7\nget van a\nget shop a\nvalue 1\nwaiting shop\nvalue 2\nget van a\nvalue 3\ntrips\n",
+          "note": "two stores on one remote, and a value flushes its own store only"
+        },
+        {
+          "input": "8\nstore shop 9\nput shop a 1\nget shop a\nput shop a 2\nput shop b 3\nvalue 1\nwaiting shop\ntrips\n",
+          "note": "asking for a value sends the writes that wait before and after it"
+        },
+        {
+          "input": "9\nstore shop 2\nput shop a 1\nput shop b 2\nput shop a 3\nget shop b\nget shop b\nwaiting shop\nvalue 1\ntrips\n",
+          "note": "the batch fills up again after a trip"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "small"
+        ],
+        [
+          2,
+          60,
+          "tight"
+        ],
+        [
+          3,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          80,
+          "small"
+        ],
+        [
+          5,
+          200,
+          "tight"
+        ],
+        [
+          6,
+          300,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          600,
+          "tight"
+        ],
+        [
+          22,
+          600,
+          "small"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What can `get` give back when no trip was made yet? An object that knows its store and gets its text later.",
+    "Keep one line of waiting operations for reads and writes together, and beside each `get` the `Later` that waits for its reply.",
+    "For sharing, remember for each key the `Later` whose `get` still waits. A `put` of the key, or a trip, ends that."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a call, with one trip for each call",
+      "space": "O(1)",
+      "summary": "Send every call at once as a list of one operation. The answers are right, but a hundred calls make a hundred slow trips."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a call, O(b) for a trip of b operations",
+      "space": "O(b)",
+      "summary": "Keep one ordered line of operations, give out a promise for each read, and fill the promises from the replies of the trip."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A stand-in for a far-away store sends reads and writes in batches. What does a read give back before the trip, and what keeps it right?",
+    "back": "A promise that is filled when the replies come, and that sends the batch if somebody needs it now. Reads and writes wait in one line and go in that order."
+  },
+  "related": [
+    "lld-weather-cache-age-and-size",
+    "lld-question-service-daily-limit"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Remote store jo calls ko kram mein batch kare",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `store name maxBatch`: program ke ek hi remote ke liye ek naya `BatchedStore`. Har naam ek hi baar aata hai\n- `put name key value`, `flush name`, `waiting name`: store `name` ko istemal karo\n- `get name key`: program `Later` ko rakh leta hai. Unke number saare stores milakar 1, 2, 3, … hain\n- `ready i`, `value i`: number `i` wale `Later` se poocho\n- `trips`: pichhle `trips` ke baad remote tak pahunchi trips",
+      "output_format": "Har `waiting`, `ready`, `value` aur `trips` ke liye ek line. `ready` par `yes` ya `no`. `trips` par har trip ka ek word, space se jude hue, ya koi na ho to `-`. Word mein us trip ke operations comma se jude hote hain, jaise `put:a=5,get:a`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ maxBatch ≤ 1000`\n- `1 ≤ value ≤ 9999`\n- `1 ≤ i ≤ ab tak ke get`",
+      "statement_rules": {
+        "output_when_empty": "Koi trip na ho to `-` chhapta hai. Kam se kam ek sawaal poochha jaata hai.",
+        "no_answer": "Jis key ka kabhi put nahi hua uski value `none` hai."
+      },
+      "hints": [
+        "Jab trip hui hi nahi to `get` kya de sakta hai? Ek object jo apne store ko jaanta hai aur jise text baad mein milta hai.",
+        "Reads aur writes ke liye waiting operations ki ek hi line rakho, aur har `get` ke saath wo `Later` jo uske jawab ka intezaar kar raha hai.",
+        "Share karne ke liye har key ka wo `Later` yaad rakho jiska `get` abhi wait kar raha hai. Us key ka `put`, ya ek trip, ise khatam kar deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har call ko turant ek operation ki list banakar bhejo. Jawab sahi hain, par sau calls matlab sau dheemi trips."
+        },
+        {
+          "name": "optimal",
+          "summary": "Operations ki ek kram wali line rakho, har read ke liye ek vaada do, aur trip ke jawabon se un vaadon ko bharo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle ready 1 par do operations wait kar rahe hain. b ka get teesra hai, isliye teeno ek trip mein jaate hain. a ka write uske read se pehle gaya, isliye value 5 hai."
+            },
+            {
+              "explanation": "Doosra get pehle wale ka operation share karta hai. Teesra nahi kar sakta, kyunki beech mein a likha gaya. value 1 chaaro ko ek trip mein bhejta hai, aur baad ke flush ke paas bhejne ko kuch nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Door ke store ka stand-in reads aur writes batch mein bhejta hai. Trip se pehle read kya deta hai, aur wo sahi kaise rehta hai?",
+        "back": "Ek vaada jo jawab aane par bharta hai, aur kisi ko abhi chahiye ho to batch bhej deta hai. Reads aur writes ek hi line mein wait karte hain aur usi kram mein jaate hain."
+      }
+    }
+  }
+}

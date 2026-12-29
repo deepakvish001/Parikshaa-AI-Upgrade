@@ -1,0 +1,388 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-reusable-report-query",
+  "version": 1,
+  "title": "Report Query Builder You Can Reuse",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns"
+    ],
+    "patterns": [
+      "builder",
+      "immutable-object",
+      "defensive-copy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own school reports, rules, words and tests; the common idea of a builder that makes several unchangeable objects.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d4",
+      "module": "Builder",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. `b` is a builder: `a`, `b` or `c`, each on the table `exam` at the start. `r` is the name of a report.\n\n- `table b name`: a new builder on that table\n- `column b name`, `where b column value`, `order b column`, `limit b count`\n- `top b`: the chain `column(\"marks\").orderBy(\"marks\").limit(3)`\n- `build b r`: build and keep the report as `r`, in place of an older `r`; prints `refused` when it is refused, and then `r` stays what it was\n- `show r`: the text of the report\n- `scribble r`: take `columns()`, add the word `scribble` to that list and print the list\n- `edit r b`: `b` becomes the builder that `toBuilder()` of the report returns",
+  "output_format": "One line for every `show` and `scribble`, and one for a refused `build`. The words of a scribbled list have a space between them. `show`, `scribble` and `edit` of a report that does not exist print `none`; the program sees to that.",
+  "constraints": "- `1 ≤ q ≤ 500`\n- `1 ≤ count ≤ 1000`\n- `1 ≤ length of a name or value ≤ 12`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "the limit"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A report without parts is `select * from` and the table. At least one report is shown."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shares-the-lists.py"
+      },
+      "expect": "WA",
+      "why": "The report keeps the lists of the builder, so a finished report grows when the builder goes on."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-build-empties-the-builder.py"
+      },
+      "expect": "WA",
+      "why": "Starts the builder again after a build, so the next report has lost the common parts."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hands-out-its-own-list.py"
+      },
+      "expect": "WA",
+      "why": "Returns the inner list of the report, so a caller can write into a finished report."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-limit-dropped-in-silence.py"
+      },
+      "expect": "WA",
+      "why": "Drops a limit without an order in silence instead of refusing it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\ncolumn a name\nlimit a 5\norder a marks\nwhere a city pune\ncolumn a marks\nbuild a toppers\nshow toppers\n",
+          "expected": "select name, marks from exam where city = pune order by marks limit 5\n",
+          "explanation": "The steps came in a mixed order. The text always has the same order: columns, table, conditions, order, limit."
+        },
+        {
+          "input": "11\ncolumn b name\nbuild b all\nwhere b year 2026\nbuild b new\nscribble all\nshow all\nshow new\nedit all c\nlimit c 9\nbuild c all\nshow all\n",
+          "expected": "name scribble\nselect name from exam\nselect name from exam where year = 2026\nrefused\nselect name from exam\n",
+          "explanation": "One builder gives two reports. Neither the later condition nor the scribbled list reaches `all`. The edited copy has a limit without an order, so it is refused and `all` stays."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nbuild a r1\nshow r1\n",
+          "note": "a report with no parts"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nlimit a 1\nbuild a r1\nshow r1\norder a marks\nbuild a r1\nshow r1\n",
+          "note": "the limit is refused until an order is there"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\ncolumn a name\nbuild a r1\ncolumn a city\nbuild a r2\nwhere a city pune\nbuild a r3\nshow r1\nshow r2\nshow r3\n",
+          "note": "one builder, three reports, each keeps its own columns"
+        },
+        {
+          "input": "8\ncolumn a name\nbuild a r1\nscribble r1\nscribble r1\nshow r1\nedit r1 b\nbuild b r2\nshow r2\n",
+          "note": "the scribbled list does not reach the report or its builder"
+        },
+        {
+          "input": "11\ncolumn a name\nwhere a year 2025\nbuild a r1\nedit r1 b\ncolumn b city\nwhere b city surat\nbuild b r2\nbuild a r3\nshow r1\nshow r2\nshow r3\n",
+          "note": "working on the edited builder leaves the report and the first builder alone"
+        },
+        {
+          "input": "8\ncolumn a marks\ncolumn a marks\nwhere a year 2025\nwhere a year 2025\ntop a\nbuild a r1\nscribble r1\nshow r1\n",
+          "note": "the same column once, the same condition twice"
+        },
+        {
+          "input": "9\nshow r9\nscribble r9\nedit r9 a\ntop a\nbuild a r1\nedit r1 c\norder c name\nbuild c r2\nshow r2\n",
+          "note": "reports that do not exist, and an edit that keeps order and limit"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "copies"
+        ],
+        [
+          4,
+          80,
+          "copies"
+        ],
+        [
+          5,
+          150,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          500,
+          "mix"
+        ],
+        [
+          12,
+          500,
+          "copies"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "copies"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A builder changes all the time and a report never does. Which lists can they share? None.",
+    "Copy when a list crosses a border: from the builder into the report, and from the report to a caller.",
+    "`toBuilder()` can use the public steps: make a new builder for the table and call `column`, `where`, `orderBy` and `limit` with the parts of the report."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(p) for a call",
+      "space": "O(p) for a report",
+      "summary": "Let the builder and the report hold the same lists. It is short and right until the builder is used once more, and then old reports change."
+    },
+    {
+      "name": "optimal",
+      "time": "O(p) for a call",
+      "space": "O(p) for a report",
+      "summary": "Each report owns copies of its parts, so the builder, the callers and the reports cannot disturb each other."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A builder is used again after build(). What keeps the object it made from changing?",
+    "back": "The object owns copies of the lists. Copy when parts go from the builder into the object, and again when the object hands a list to a caller."
+  },
+  "related": [
+    "lld-email-step-by-step",
+    "lld-ticket-steps-in-order",
+    "lld-one-recipe-two-trip-sheets"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Report query builder jo baar baar chale",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. `b` ek builder hai: `a`, `b` ya `c`, shuru mein har ek `exam` table par. `r` report ka naam hai.\n\n- `table b name`: us table par naya builder\n- `column b name`, `where b column value`, `order b column`, `limit b count`\n- `top b`: ye chain `column(\"marks\").orderBy(\"marks\").limit(3)`\n- `build b r`: report banao aur `r` naam se rakho, purani `r` ki jagah; mana ho to `refused` print hota hai, aur `r` jaisi thi waisi rehti hai\n- `show r`: report ka text\n- `scribble r`: `columns()` lo, us list mein `scribble` word jodo aur list print karo\n- `edit r b`: `b` wo builder ban jaata hai jo report ka `toBuilder()` return karta hai",
+      "output_format": "Har `show` aur `scribble` ke liye ek line, aur mana hue `build` ke liye ek. Scribble ki hui list ke words ke beech space hai. Jo report hai hi nahi uske `show`, `scribble` aur `edit` par `none` print hota hai; ye program khud dekhta hai.",
+      "constraints": "- `1 ≤ q ≤ 500`\n- `1 ≤ count ≤ 1000`\n- `1 ≤ length of a name or value ≤ 12`",
+      "statement_rules": {
+        "output_when_empty": "Bina hisson wali report `select * from` aur table hai. Kam se kam ek report dikhayi jaati hai."
+      },
+      "hints": [
+        "Builder har waqt badalta hai aur report kabhi nahi. Wo kaunsi lists share kar sakte hain? Koi nahi.",
+        "List jab seema paar kare tab copy karo: builder se report mein, aur report se caller ko.",
+        "`toBuilder()` public steps se hi ban sakta hai: table ke liye naya builder lo aur report ke hisson ke saath `column`, `where`, `orderBy` aur `limit` call karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Builder aur report ko ek hi lists rakhne do. Chhota hai aur tab tak sahi hai jab tak builder dobara na chale, phir purani reports badal jaati hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har report ke paas apne hisson ki copy hai, isliye builder, callers aur reports ek doosre ko chhed nahi sakte."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Steps mile jule kram mein aaye. Text ka kram hamesha ek hi hai: columns, table, conditions, order, limit."
+            },
+            {
+              "explanation": "Ek builder do reports deta hai. Na baad ki shart `all` tak pahunchti hai, na scribble ki hui list. Badli hui copy mein bina order ke limit hai, isliye mana hota hai aur `all` waisi hi rehti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Builder build() ke baad phir chalta hai. Jo object ban chuka hai use badalne se kya rokta hai?",
+        "back": "Object ke paas lists ki apni copy hai. Hisse builder se object mein jaayein tab copy karo, aur object kisi caller ko list de tab phir copy karo."
+      }
+    }
+  }
+}

@@ -1,0 +1,397 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-scholarship-rule-joiners",
+  "version": 1,
+  "title": "Join Scholarship Rules with And, Or, Not",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "clean-code",
+      "rules-as-objects"
+    ],
+    "patterns": [
+      "specification",
+      "composite"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own scholarship office, rules, numbers and tests; the common idea of a rule as an object that can be joined with others.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d7",
+      "module": "Rules as objects (specification)",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `student marks income distance`: this student is asked about from now on (at the beginning all three are 0)\n- `least name field n`: make an `AtLeast` with this name\n- `below name field n`: make the program's own rule\n- `all name k r1 ... rk`, `any name k r1 ... rk`: join `k` rules that already have names\n- `not name r`\n- `more name r`: the program adds rule `r` to the list it once gave to the `all` or `any` rule `name`\n- `check name`: ask this rule about the student",
+  "output_format": "One line for every `check`: `yes` or `no`, and then the names that `Below` rules wrote down during this check, in order, or `-` when there are none.",
+  "constraints": "- `1 ≤ q ≤ 2000, 0 ≤ k ≤ 6`\n- `0 ≤ marks, income, distance, n ≤ 1000000`\n- Each name is given to one rule only, and has at most 12 characters of `a-z`, `0-9`, `-`, `_`.\n- `more name r`: rule `r` was made before rule `name`.\n- A rule with all its parts, and their parts, counted each time they are used, is at most 200 rules.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 6
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "AllOf with no rules passes, AnyOf with no rules does not. At least one check is asked."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-callers-list.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the list it was given, so the rule changes when the program adds to its own list."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-everybody.py"
+      },
+      "expect": "WA",
+      "why": "Asks all the parts first and joins the answers afterwards, so parts are asked after the answer is certain."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-remembers-the-first-student.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the first answer inside the rule, so the next student gets the answer of the one before."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nleast good marks 80\nbelow poor income 200000\nbelow near distance 5\nnot far near\nall grant 3 good poor far\nstudent 85 150000 12\ncheck grant\n",
+          "expected": "yes poor near\n",
+          "explanation": "The marks are enough, the income is below 200000, and 12 km is not near, so `far` passes. Both `Below` rules were asked, in the order of the list."
+        },
+        {
+          "input": "10\nbelow poor income 200000\nbelow near distance 5\nany help 2 poor near\nall none 0\nstudent 40 90000 3\ncheck help\nmore none poor\nstudent 40 300000 9\ncheck none\ncheck help\n",
+          "expected": "yes poor\nyes -\nno poor near\n",
+          "explanation": "`poor` passes, so `help` does not ask `near`. Then the program adds to the list of `none`, but the rule stays empty and passes. For the second student `help` asks both, and neither passes."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nany none 0\ncheck none\n",
+          "note": "an empty list for AnyOf"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nleast a marks 50\nbelow b marks 50\nstudent 50 0 0\ncheck a\ncheck b\nstudent 49 0 0\n",
+          "note": "exactly the least value and exactly the limit"
+        },
+        {
+          "input": "4\nleast a income 0\nbelow b income 0\ncheck a\ncheck b\n",
+          "note": "zero against zero: AtLeast passes, Below does not"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nbelow b marks 5\nall twice 3 b b b\ncheck twice\ncheck b\n",
+          "note": "one rule used twice in a list is asked twice"
+        },
+        {
+          "input": "5\nbelow a marks 0\nbelow b marks 9\nall both 2 a b\ncheck both\ncheck both\n",
+          "note": "AllOf stops at the first one that fails"
+        },
+        {
+          "input": "8\nbelow a marks 5\nbelow b income 5\nany one 2 a b\nnot neither one\ncheck neither\nstudent 7 7 0\ncheck neither\ncheck one\n",
+          "note": "a Not over an AnyOf, with two students"
+        },
+        {
+          "input": "6\nbelow a marks 5\nbelow b marks 0\nall only 1 a\nmore only b\ncheck only\ncheck only\n",
+          "note": "the list given to AllOf grows later"
+        },
+        {
+          "input": "6\nbelow a marks 0\nbelow b marks 5\nany only 1 a\nmore only b\ncheck only\ncheck only\n",
+          "note": "the list given to AnyOf grows later"
+        },
+        {
+          "input": "8\nbelow a marks 5\nleast c income 3\nall in 2 c a\nany mid 2 in a\nnot top mid\ncheck top\nstudent 6 3 0\ncheck top\n",
+          "note": "an AllOf inside an AnyOf inside a Not"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          25,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "calm"
+        ],
+        [
+          4,
+          80,
+          "wide"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ],
+        [
+          6,
+          120,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          600,
+          "mix"
+        ],
+        [
+          22,
+          900,
+          "calm"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does `AllOf` need to know about its parts? One method, `passes`. A part may itself be an `AllOf`, and it does not matter.",
+    "The list you are given belongs to somebody else. What can you do in the constructor so that it no longer concerns you?",
+    "Walk over the list in order and return as soon as the answer is certain. After the loop only one answer is left, and it is also right for the empty list."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r) for a check",
+      "space": "O(r)",
+      "summary": "One long function with an if for each scholarship. Each new scholarship copies old conditions, and a rule made while the program runs cannot be written at all."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r) for a check",
+      "space": "O(r)",
+      "summary": "Each rule is an object with one method, and the joiners are rules too, so any rule fits where a rule is wanted."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "And, or, not over rules: how can they be joined to any depth without a new class for each case?",
+    "back": "The joiners are rules too. AllOf, AnyOf and Not have the same one method as a plain rule, so a joined rule fits wherever a rule is wanted."
+  },
+  "related": [
+    "lld-parcel-refusal-reasons",
+    "lld-help-desk-rules-table"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Scholarship ke rules ko and, or, not se jodo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `student marks income distance`: ab se isi student ke baare mein poochha jaata hai (shuru mein teeno 0 hain)\n- `least name field n`: is naam ka `AtLeast` banao\n- `below name field n`: program ka apna rule banao\n- `all name k r1 ... rk`, `any name k r1 ... rk`: `k` rules ko jodo jinke naam pehle se hain\n- `not name r`\n- `more name r`: program rule `r` ko us list mein jodta hai jo usne kabhi `all` ya `any` rule `name` ko di thi\n- `check name`: is rule se student ke baare mein poocho",
+      "output_format": "Har `check` ke liye ek line: `yes` ya `no`, aur phir wo naam jo `Below` rules ne is check mein likhe, kram se, ya `-` agar koi nahi.",
+      "constraints": "- `1 ≤ q ≤ 2000, 0 ≤ k ≤ 6`\n- `0 ≤ marks, income, distance, n ≤ 1000000`\n- Har naam ek hi rule ko milta hai, aur usme `a-z`, `0-9`, `-`, `_` ke zyada se zyada 12 akshar hain.\n- `more name r`: rule `r` rule `name` se pehle bana tha.\n- Ek rule apne saare hisson aur unke hisson ke saath, har istemal ko alag ginkar, zyada se zyada 200 rules ka hai.",
+      "statement_rules": {
+        "output_when_empty": "Bina rules ka AllOf pass hota hai, bina rules ka AnyOf nahi. Kam se kam ek check poochha jaata hai."
+      },
+      "hints": [
+        "`AllOf` ko apne hisson ke baare mein kya jaanna hai? Ek method, `passes`. Hissa khud `AllOf` ho sakta hai, usse farak nahi padta.",
+        "Jo list mili hai wo kisi aur ki hai. Constructor mein kya karo ki baad mein uska tumpar asar na ho?",
+        "List par kram se chalo aur jaise hi jawab pakka ho, return karo. Loop ke baad ek hi jawab bachta hai, aur khaali list ke liye bhi wahi sahi hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek lamba function jisme har scholarship ka apna if ho. Har nayi scholarship purani shartein copy karti hai, aur program chalte waqt bana rule likha hi nahi ja sakta."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har rule ek method wala object hai, aur jodne wale bhi rule hi hain, isliye jahan rule chahiye wahan koi bhi rule lag jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Marks kaafi hain, income 200000 se kam hai, aur 12 km paas nahi hai, isliye `far` pass hota hai. Dono `Below` rules se list ke kram mein poochha gaya."
+            },
+            {
+              "explanation": "`poor` pass hota hai, isliye `help` `near` se nahi poochta. Phir program `none` ki list mein jodta hai, par rule khaali hi rehta hai aur pass hota hai. Doosre student ke liye `help` dono se poochta hai, aur koi pass nahi hota."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Rules par and, or, not: har case ki nayi class banaye bina unhe kitni bhi gehrai tak kaise jodein?",
+        "back": "Jodne wale bhi rule hi hain. AllOf, AnyOf aur Not ke paas wahi ek method hai jo saade rule ke paas hai, isliye juda hua rule har jagah lag jaata hai."
+      }
+    }
+  }
+}

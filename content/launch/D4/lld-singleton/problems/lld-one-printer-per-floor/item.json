@@ -1,0 +1,382 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-one-printer-per-floor",
+  "version": 1,
+  "title": "One Printer Object for Each Floor",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "registry"
+    ],
+    "patterns": [
+      "multiton",
+      "registry"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own office tower, rules, names and tests; the common idea of a registry with one object for each key.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d4",
+      "module": "Singleton",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `add floor paper`, `next floor`, `waiting floor`, `home floor`: the program calls `forFloor(floor)`, so this can make a printer, and then the method\n- `same floor1 floor2`: do both asks give the same object?\n- `share floor other`, `floors`, `made`",
+  "output_format": "One line for every command, except an `add` that worked:\n\n- `next`, `waiting`, `home`, `made`: what was returned\n- `same`, `share`: `yes` or `no`\n- `floors`: the floors with single spaces, or `-` when there are none\n- `no-floor` when `forFloor` returned nothing (for `same`: for one of the two)",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ floor, other ≤ 40`\n- `paper: 1 to 12 characters of a-z, 0-9 and _`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "floor",
+      "type": "int",
+      "min": 0,
+      "max": 40
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Before the first ask `floors` prints a single `-` and `made` prints 0. At least one line is printed."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shares-a-copy.py"
+      },
+      "expect": "WA",
+      "why": "Gives the second floor a copy of the printer with the papers of that moment, so the two lines drift apart."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-makes-before-it-refuses.py"
+      },
+      "expect": "WA",
+      "why": "Asks for the printer of the other floor before it checks, so a refused share still makes a printer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hands-out-its-own-list.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the list of floors and hands out that very list, so it is gone after the program empties it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nadd 5 map\nadd 2 notes\nadd 2 bill\nnext 2\nwaiting 2\nwaiting 5\nfloors\nmade\n",
+          "expected": "notes\n1\n1\n2 5\n2\n",
+          "explanation": "Floors 5 and 2 get one printer each, with separate lines. Floor 2 prints `notes` first, because it came first. The list of floors is sorted."
+        },
+        {
+          "input": "10\nshare 9 5\nadd 9 map\nnext 5\nhome 9\nsame 5 9\nshare 5 3\nfloors\nfloors\nmade\nhome 31\n",
+          "expected": "yes\nmap\n5\nyes\nno\n5 9\n5 9\n1\nno-floor\n",
+          "explanation": "Floor 9 uses the printer of floor 5, which is made for it, so the paper added on 9 comes out on 5. Floor 5 has a printer, so its share is refused and nothing is made for floor 3. The second `floors` is the same although the program emptied the first list."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nfloors\nmade\n",
+          "note": "nothing was asked for yet"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nhome 0\nhome 1\nhome 30\nhome 31\nfloors\nmade\n",
+          "note": "the first and the last floor, and the numbers beside them"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nshare 4 4\nshare 0 6\nshare 6 31\nfloors\nhome 4\nmade\n",
+          "note": "a refused share must not make a printer"
+        },
+        {
+          "input": "5\nwaiting 7\nshare 7 8\nmade\nshare 8 7\nmade\n",
+          "note": "an ask for a floor makes its printer, so a share comes too late"
+        },
+        {
+          "input": "7\nadd 3 bill\nshare 4 3\nadd 4 form\nadd 3 map\nnext 4\nnext 4\nwaiting 3\n",
+          "note": "papers wait in the shared printer before and after the share"
+        },
+        {
+          "input": "6\nshare 2 1\nshare 3 2\nsame 1 3\nhome 3\nmade\nfloors\n",
+          "note": "a floor shares with a floor that shares itself"
+        },
+        {
+          "input": "5\nshare 2 1\nshare 2 3\nhome 2\nfloors\nmade\n",
+          "note": "a floor that uses a shared printer can not be shared again"
+        },
+        {
+          "input": "5\nnext 6\nadd 6 bill\nnext 6\nnext 6\nwaiting 6\n",
+          "note": "an empty line gives a dash, and the printer stays usable"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "few"
+        ],
+        [
+          3,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          80,
+          "share"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "share"
+        ],
+        [
+          22,
+          300,
+          "few"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A class with one object keeps it in one static field. What do you keep when there is one object for each floor?",
+    "Two floors that share a printer are two keys with the same object behind them. No printer has to know about it.",
+    "In `share`, check every reason to refuse before you ask for the printer of `other`, because asking can make one. The waiting line is a field of each object, not a static one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a command",
+      "space": "O(f) for f floors",
+      "summary": "A static field for each floor and an if for each number. It is thirty times the same code, and sharing has no place in it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a command, O(f log f) for the list",
+      "space": "O(f) for f floors",
+      "summary": "One static map from floor to printer; asking fills it, sharing puts the same object behind a second key."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "One object for each key: what does the class keep, and how do two keys share an object?",
+    "back": "A static map from key to object, filled at the first ask. Two keys share when the map holds the same object behind both."
+  },
+  "related": [
+    "lld-one-app-config",
+    "lld-shared-token-counter",
+    "lld-two-schools-no-singleton"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har floor ke liye ek printer object",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `add floor paper`, `next floor`, `waiting floor`, `home floor`: program `forFloor(floor)` call karta hai, isliye printer ban sakta hai, aur phir method\n- `same floor1 floor2`: kya dono baar wahi object milta hai?\n- `share floor other`, `floors`, `made`",
+      "output_format": "Har command ke liye ek line, sirf us `add` ko chhod kar jo ho gaya:\n\n- `next`, `waiting`, `home`, `made`: jo return hua\n- `same`, `share`: `yes` ya `no`\n- `floors`: floors ek ek space ke saath, ya `-` jab koi na ho\n- `no-floor` jab `forFloor` ne kuch nahi diya (`same` mein: do mein se kisi ek ke liye)",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ floor, other ≤ 40`\n- `paper: 1 to 12 characters of a-z, 0-9 and _`",
+      "statement_rules": {
+        "output_when_empty": "Pehli baar maangne se pehle `floors` ek `-` chhaapta hai aur `made` 0. Kam se kam ek line chhapti hai."
+      },
+      "hints": [
+        "Jis class ka ek object ho wo use ek static field mein rakhti hai. Har floor ka ek object ho to kya rakhoge?",
+        "Printer baantne wale do floors do keys hain jinke peeche wahi object hai. Kisi printer ko ye jaanne ki zaroorat nahi.",
+        "`share` mein mana karne ki har wajah pehle dekho, phir `other` ka printer maango, kyunki maangne se printer ban sakta hai. Papers ki line har object ka field hai, static nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har floor ke liye ek static field aur har number ke liye ek if. Wahi code tees baar, aur baantne ki usme koi jagah nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Floor se printer ka ek static map; maangne se bharta hai, aur baantna wahi object doosri key ke peeche rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Floor 5 aur 2 ko ek ek printer milta hai, dono ki line alag. Floor 2 pehle `notes` print karta hai, kyunki wo pehle aaya. Floors ki list sorted hai."
+            },
+            {
+              "explanation": "Floor 9 floor 5 ka printer istemal karta hai, jo isi ke liye banta hai, isliye 9 par daala paper 5 par nikalta hai. Floor 5 ke paas printer hai, isliye uska share mana hota hai aur floor 3 ke liye kuch nahi banta. Program ne pehli list khaali kar di, phir bhi doosra `floors` wahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Har key ka ek object: class kya rakhti hai, aur do keys ek object kaise baantti hain?",
+        "back": "Key se object ka ek static map, jo pehli baar maangne par bharta hai. Do keys tab baantti hain jab map mein dono ke peeche wahi object ho."
+      }
+    }
+  }
+}

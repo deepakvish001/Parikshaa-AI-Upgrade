@@ -1,0 +1,413 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-tax-rules-that-stop",
+  "version": 1,
+  "title": "Tax Engine with Rules That Stop",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "solid",
+      "design-patterns"
+    ],
+    "patterns": [
+      "open-closed",
+      "chain-of-responsibility"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own shop taxes, rules, limits and tests; the common idea of a list of rules in which one may end the walk.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d3",
+      "module": "Open/closed",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. In the first three, `place` is `-` for `addRule`, or the name of a rule for `addRuleBefore`:\n\n- `percent place name kind percent`, `free place name limit`: add one of your rules\n- `cess place name from flat stop`: add the program's own rule. It applies to every kind when the amount is at least `from`, its tax is `flat`, and it stops when `stop` is `yes`\n- `tax kind amount`, `trail kind amount`: ask the engine\n- `asked`: how often the program's rules were asked `applies` since the last `new`\n- `new`: start a new engine (one is open at the beginning)",
+  "output_format": "One line for every command except `new`: `yes` or `no` for an added or refused rule, the number for `tax` and `asked`, the names joined by single spaces for `trail`, or `-` when there are none.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ amount, limit, from ≤ 1000000`\n- `1 ≤ percent ≤ 50, 0 ≤ flat ≤ 10000`\n- `name, kind: 1 to 10 letters a-z`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": 1,
+      "max": 1000000,
+      "note": "rupees"
+    },
+    {
+      "name": "percent",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "flat",
+      "type": "int",
+      "min": 0,
+      "max": 10000,
+      "note": "rupees"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without rules, or when none applies, the tax is 0 and the trail is an empty list, printed as a dash.",
+    "no_answer": "A refused rule returns false and changes nothing."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-without-applying.py"
+      },
+      "expect": "WA",
+      "why": "Looks at stops even when the rule does not apply, so a free limit ends the walk for dear goods too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-everybody-first.py"
+      },
+      "expect": "WA",
+      "why": "Asks all rules whether they apply and cuts the list afterwards, so rules after the stop are asked too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-free-below-stops.py"
+      },
+      "expect": "WA",
+      "why": "Decides by the class which rule stops, so a stopping rule of the program lets the others go on."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stopping-rule-not-counted.py"
+      },
+      "expect": "WA",
+      "why": "Ends the walk before the tax of the stopping rule itself is taken."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\npercent - vat food 10\npercent - green food 3\ntax food 90\nfree vat small 50\ntax food 40\ntrail food 40\ntrail food 50\n",
+          "expected": "yes\nyes\n11\nyes\n0\nsmall\nvat green\n",
+          "explanation": "On 90 the two taxes are 9 and 2. The rule `small` is put before `vat`: for 40 it applies and stops, for 50 it does not apply and stops nothing."
+        },
+        {
+          "input": "8\ncess - luxury 200 30 yes\ncess - road 100 5 no\npercent luxury vat gadget 18\ntax gadget 250\ntrail gadget 150\ntrail book 60\nasked\ncess road vat 1 1 no\n",
+          "expected": "yes\nyes\nyes\n75\nvat road\n-\n5\nno\n",
+          "explanation": "For 250 the tax is 45 and 30, and `luxury` stops before `road` is asked. So the program's rules were asked 1, 2 and 2 times. The name `vat` is taken."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\ntax food 100\ntrail food 100\nasked\n",
+          "note": "no rules"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nfree - small 100\npercent - vat food 50\ntax food 99\ntax food 100\ntrail food 99\n",
+          "note": "at the free limit and one rupee under it"
+        },
+        {
+          "input": "4\ncess - road 100 7 no\ntax book 99\ntax book 100\nasked\n",
+          "note": "the program's rule from its first rupee on"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\ncess - luxury 1 30 yes\npercent - vat food 10\ntax food 100\ntrail food 100\nasked\n",
+          "note": "a stopping rule is counted itself"
+        },
+        {
+          "input": "5\nfree vat small 50\ncess - road 1 1 no\nfree road small 50\npercent small vat food 10\ntrail food 20\n",
+          "note": "before a rule that does not exist"
+        },
+        {
+          "input": "6\npercent - vat food 10\npercent - vat book 20\npercent vat vat book 20\ntax book 100\ntax food 100\ntrail food 100\n",
+          "note": "a taken name is refused in both ways and changes nothing"
+        },
+        {
+          "input": "4\ncess - road 1 1 no\ncess road city 1 1 no\ncess - city 5 5 yes\nasked\n",
+          "note": "adding does not ask the rules"
+        },
+        {
+          "input": "4\npercent - vat food 5\npercent - green food 5\ntax food 19\ntax food 30\n",
+          "note": "tax is rounded down for each rule on its own"
+        },
+        {
+          "input": "7\ncess - road 1 9 yes\ntax food 5\nnew\nasked\ntrail food 5\ncess - road 1 2 yes\ntax food 5\n",
+          "note": "a new engine has no rules and no questions"
+        },
+        {
+          "input": "7\ncess - city 1 1 no\ncess - luxury 50 10 yes\ncess - road 1 100 no\ntax food 49\ntax food 50\nasked\ntrail food 50\n",
+          "note": "a stop in the middle leaves out only what comes after it"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "own"
+        ],
+        [
+          3,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          80,
+          "own"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "own"
+        ],
+        [
+          22,
+          500,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`taxOn` and `trail` speak about the same rules. Write the walk once and let both use it.",
+    "In the walk: skip a rule that does not apply; take a rule that does; after taking it, ask whether it stops.",
+    "`addRuleBefore` needs two checks before anything changes: is the new name free, and where does the other rule stand?"
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r) for a question",
+      "space": "O(r)",
+      "summary": "Nested ifs in one method, one for each kind and limit. Every rule that ends the walk is an early return, and each new rule must find its place between them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r) for a question",
+      "space": "O(r)",
+      "summary": "Each rule answers for itself whether it applies, what it costs and whether it stops; the engine walks the list once and ends early."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Tax rules run in a list, and some of them end the walk. Who decides that a rule stops?",
+    "back": "The rule itself, through a method like stops(). The engine asks it only after the rule applied, takes that rule's tax, and then ends the loop."
+  },
+  "related": [
+    "lld-text-steps-by-number",
+    "lld-shipping-charges-by-zone"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tax engine jisme rule baaki ko rok sake",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Pehle teen mein `place` ya to `-` hai, yaani `addRule`, ya kisi rule ka naam, yaani `addRuleBefore`:\n\n- `percent place name kind percent`, `free place name limit`: apna ek rule jodo\n- `cess place name from flat stop`: program ka apna rule jodo. Ye har kism par lagta hai jab amount kam se kam `from` ho, uska tax `flat` hai, aur `stop` `yes` ho to wo rokta hai\n- `tax kind amount`, `trail kind amount`: engine se poocho\n- `asked`: pichhle `new` ke baad program ke rules se `applies` kitni baar poochha gaya\n- `new`: naya engine shuru karo (shuru mein ek khula hota hai)",
+      "output_format": "`new` ko chhodkar har command ke liye ek line: rule juda to `yes`, mana hua to `no`; `tax` aur `asked` ke liye number; `trail` ke liye naam ek ek space ke saath, ya `-` jab koi na ho.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ amount, limit, from ≤ 1000000`\n- `1 ≤ percent ≤ 50, 0 ≤ flat ≤ 10000`\n- `name, kind: 1 se 10 letters a-z`",
+      "statement_rules": {
+        "output_when_empty": "Rules na hon, ya koi na lage, to tax 0 hai aur trail khaali list hai, jo dash ki tarah print hoti hai.",
+        "no_answer": "Mana kiya hua rule false deta hai aur kuch nahi badalta."
+      },
+      "hints": [
+        "`taxOn` aur `trail` unhi rules ki baat karte hain. Ye chaal ek baar likho aur dono ko istemal karne do.",
+        "Chaal mein: jo rule nahi lagta use chhodo; jo lagta hai use lo; lene ke baad poocho ki wo rokta hai ya nahi.",
+        "`addRuleBefore` mein kuch badalne se pehle do jaanch hain: naya naam khaali hai kya, aur doosra rule kahan khada hai?"
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek method mein ek ke andar ek if, har kism aur limit ke liye. Rokne wala har rule ek jaldi return hai, aur har naye rule ko unke beech apni jagah dhoondni padti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har rule khud batata hai ki wo lagta hai ya nahi, kitna leta hai aur rokta hai ya nahi; engine list par ek baar chalta hai aur jaldi rukta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "90 par do tax 9 aur 2 hain. `small` rule `vat` se pehle rakha jaata hai: 40 par wo lagta hai aur rokta hai, 50 par lagta nahi, isliye kuch nahi rokta."
+            },
+            {
+              "explanation": "250 par tax 45 aur 30 hai, aur `luxury` rok deta hai, `road` se poochha hi nahi jaata. Isliye program ke rules se 1, 2 aur 2 baar poochha gaya. `vat` naam liya hua hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Tax rules ek list mein chalte hain, aur kuch unme se chaal khatam kar dete hain. Rule rokega, ye kaun tay karta hai?",
+        "back": "Rule khud, stops() jaise method se. Engine ye tabhi poochta hai jab rule laga ho, us rule ka tax leta hai, aur phir loop khatam karta hai."
+      }
+    }
+  }
+}

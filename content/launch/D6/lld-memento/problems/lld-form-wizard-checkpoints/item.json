@@ -1,0 +1,390 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-form-wizard-checkpoints",
+  "version": 1,
+  "title": "Form Wizard with Checkpoints",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "memento"
+    ],
+    "patterns": [
+      "memento",
+      "history"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own admission form, rules, words and tests; the common idea of a form that returns to an earlier checkpoint.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Memento",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `way page field value target`: a new rule of the route: from `page`, if `field` has `value`, go to `target`. With `any any` in place of field and value it always holds. The newest rule that holds decides; if none does, the next page is `end`.\n- `use w`: talk to wizard `1` or `2` (wizard `1` at the beginning; both open the page `start`)\n- `fill field value`, `forward`, `page`, `form`\n- `mark name`, `back name`, `marks`\n- `asked`: how often the route was asked, by both wizards",
+  "output_format": "- `fill`, `back`: `yes` or `no`\n- `forward`: `yes` or `no`, then the page that is open now\n- `page`: the open page\n- `form`, `marks`: the list joined by spaces, `-` when empty\n- `asked`: a number",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- all words: 1 to 10 letters `a-z`\n- `field`: never `any`, except in a `way` together with the value `any`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty form and an empty list of checkpoints are shown as `-`. At least one command prints something.",
+    "ties": "Checkpoint names are unique in one wizard; the same name in the other wizard is another checkpoint."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-page-is-kept.py"
+      },
+      "expect": "WA",
+      "why": "The checkpoint keeps the live form, so going back opens the old page with the new answers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fills-in-the-checkpoint.py"
+      },
+      "expect": "WA",
+      "why": "After going back the wizard writes into the checkpoint's own form, so the second return finds the answers of the first way."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-later-ones-stay.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the checkpoints of the way that was given up, so one can jump into a past that no longer exists."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-used-only-once.py"
+      },
+      "expect": "WA",
+      "why": "Takes the checkpoint off like an undo step, so nobody can return to it a second time."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\nway start any any food\nway start stay yes hostel\nmark begin\nforward\nback begin\nfill stay yes\nforward\nform\nasked\n",
+          "expected": "yes food\nyes\nyes\nyes hostel\nstay=yes\n2\n",
+          "explanation": "The first way leads to the page `food`. Back at `begin` the form gets `stay=yes`, and now the newer rule holds and opens `hostel`. The route was asked twice; going back did not ask it."
+        },
+        {
+          "input": "20\nway start any any food\nfill bus yes\nmark one\nforward\nfill bus no\nmark two\nway start any any fees\nback one\npage\nform\nmarks\nfill bus late\nforward\nback one\nform\nback two\nuse 2\nform\nmarks\nasked\n",
+          "expected": "yes\nyes food\nyes\nyes\nstart\nbus=yes\none\nyes\nyes fees\nyes\nbus=yes\nno\n-\n-\n2\n",
+          "explanation": "Going back to `one` brings back the page and `bus=yes`, and removes `two`. The new value `late` belongs to the second way only, so the next return shows `yes` again. Wizard 2 has its own empty form."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\npage\nform\nmarks\nback one\n",
+          "note": "a new wizard"
+        },
+        {
+          "input": "2\nforward\nasked\n",
+          "note": "no rule at all leads to the end"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nforward\nfill bus yes\nforward\nform\nmark one\nback one\nasked\n",
+          "note": "at the end nothing is filled and the route is not asked"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nfill stay no\nmark one\nforward\nback one\npage\nfill stay yes\nform\nasked\n",
+          "note": "from the end back into the form"
+        },
+        {
+          "input": "10\nmark one\nfill food veg\nmark two\nfill food egg\nmark one\nmarks\nback two\nmarks\nform\nback one\n",
+          "note": "the same name again: the new checkpoint is the latest"
+        },
+        {
+          "input": "9\nway start any any mess\nforward\nmark one\nway start any any fees\nforward\nback one\npage\nasked\nmarks\n",
+          "note": "a rule changed after the checkpoint does not move it"
+        },
+        {
+          "input": "9\nmark one\nfill food veg\nback one\nform\nfill bus no\nback one\nform\nback one\nmarks\n",
+          "note": "back to the same checkpoint three times, filling between"
+        },
+        {
+          "input": "10\nfill bus yes\nmark one\nuse 2\nback one\nfill bus no\nmark one\nuse 1\nback one\nform\nmarks\n",
+          "note": "the same names in two wizards"
+        },
+        {
+          "input": "10\nway start any any start\nmark one\nfill food veg\nforward\nmark two\nfill food egg\nback two\nform\nback one\nform\n",
+          "note": "a loop: the same page twice with different forms"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "one"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "one"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "one"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does a wizard need in order to stand exactly where it stood? Two things: the page and the form. Keep both.",
+    "Why not walk from the first page again? The route may answer differently now, and every question is counted.",
+    "Keep the checkpoints in a list, oldest first. Going back finds one, cuts everything after it and copies its form out."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s) to go back over s steps",
+      "space": "O(s)",
+      "summary": "Write down every step and walk again from the first page. The route is asked again, and by now it may lead somewhere else."
+    },
+    {
+      "name": "optimal",
+      "time": "O(f) to mark or go back with f fields",
+      "space": "O(c · f) for c checkpoints",
+      "summary": "A checkpoint holds the page and a copy of the form; going back copies it out and cuts the later checkpoints."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A form goes back to a checkpoint and takes another way. What is kept, and what is thrown away?",
+    "back": "Kept: the page and a copy of the whole form, so nothing is worked out again. Thrown away: every later checkpoint, because it belongs to the way that was given up."
+  },
+  "related": [
+    "lld-game-save-slots",
+    "lld-document-version-history"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Checkpoints wala form wizard",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `way page field value target`: route ka naya rule: `page` se, agar `field` mein `value` hai, to `target` par jao. Field aur value ki jagah `any any` ho to rule hamesha lagta hai. Jo sabse naya rule lagta hai wahi chalta hai; koi na lage to agla page `end` hai.\n- `use w`: wizard `1` ya `2` se baat karo (shuru mein wizard `1`; dono `start` page kholte hain)\n- `fill field value`, `forward`, `page`, `form`\n- `mark name`, `back name`, `marks`\n- `asked`: route se kitni baar poocha gaya, dono wizards ne milkar",
+      "output_format": "- `fill`, `back`: `yes` ya `no`\n- `forward`: `yes` ya `no`, phir jo page ab khula hai\n- `page`: khula hua page\n- `form`, `marks`: list space se judi hui, khaali ho to `-`\n- `asked`: ek number",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- saare words: 1 se 10 letters `a-z`\n- `field`: kabhi `any` nahi, sirf `way` mein value `any` ke saath",
+      "statement_rules": {
+        "output_when_empty": "Khaali form aur checkpoints ki khaali list `-` dikhti hai. Kam se kam ek command kuch print karta hai.",
+        "ties": "Ek wizard mein checkpoint ke naam alag alag hote hain; doosre wizard mein wahi naam ek alag checkpoint hai."
+      },
+      "hints": [
+        "Wizard ko theek wahin khada hone ke liye kya chahiye jahan wo tha? Do cheezein: page aur form. Dono rakho.",
+        "Pehle page se phir kyun nahi chal sakte? Route ab alag jawab de sakta hai, aur har sawaal gina jaata hai.",
+        "Checkpoints ko list mein rakho, sabse purana pehle. Wapas jaane par ek dhoondho, uske baad ka sab kaato aur uska form copy karke nikalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har step likho aur pehle page se phir chalo. Route se dobara poochna padta hai, aur ab wo kahin aur le ja sakta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Checkpoint mein page aur form ki copy hoti hai; wapas jaane par use copy karke nikalte hain aur baad ke checkpoints kaat dete hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla raasta `food` page par le jaata hai. `begin` par wapas aakar form mein `stay=yes` bharta hai, aur ab naya rule lagta hai aur `hostel` khulta hai. Route se do baar poocha gaya; wapas jaane mein nahi poocha."
+            },
+            {
+              "explanation": "`one` par wapas jaane se page aur `bus=yes` wapas aate hain, aur `two` hat jaata hai. Nayi value `late` sirf doosre raaste ki hai, isliye agli baar wapas aane par phir `yes` dikhta hai. Wizard 2 ka apna khaali form hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Form ek checkpoint par wapas jaakar doosra raasta leta hai. Kya rakha jaata hai, aur kya phenka jaata hai?",
+        "back": "Rakha jaata hai: page aur poore form ki copy, taaki kuch phir se nikalna na pade. Phenka jaata hai: baad ka har checkpoint, kyunki wo chhode hue raaste ka hai."
+      }
+    }
+  }
+}

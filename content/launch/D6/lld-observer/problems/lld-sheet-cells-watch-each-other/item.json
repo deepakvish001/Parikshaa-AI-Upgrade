@@ -1,0 +1,403 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-sheet-cells-watch-each-other",
+  "version": 1,
+  "title": "Spreadsheet Cells That Watch Each Other",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "spreadsheet"
+    ],
+    "patterns": [
+      "observer",
+      "dependency-graph",
+      "topological-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own sheet, contract, rules and tests; the common idea of cells that depend on other cells.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Observer",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `set cell number`: `setNumber`\n- `formula cell kind k cell ... cell`: `setFormula` with a formula of the program over `k` cells; `kind` is `sum`, `max` or `min`\n- `watch cell other`: add a new watcher to `cell`; when told, it also reads `other` from the sheet\n- `value cell`",
+  "output_format": "For `value`: the number. For `set` and `formula`: the names of the cells that were computed, in alphabetical order (a cell computed twice stands there twice), or `-`; then `|`; then what the watchers noted, in order, each as `cell=value/other=value`, or `-`. For a refused formula the line begins with `loop`. A `watch` prints nothing.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ number ≤ 1000, 1 ≤ k ≤ 5`\n- a cell name is a letter `a-z` and a digit; at most 20 different names are used\n- the cells of one formula are different; it may name the cell itself, which is a loop",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "number",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A cell that was never set is 0. A part of the line with nothing in it is -. At least one command prints something."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tells-each-user-at-once.py"
+      },
+      "expect": "WA",
+      "why": "Every cell that changes makes its users compute straight away, so a cell with two changed inputs is computed twice, the first time with an old value."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-still-watches-the-old-inputs.py"
+      },
+      "expect": "WA",
+      "why": "A cell that gets a new formula is never taken off the lists of its old inputs, so loops are seen where there are none."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-watchers-told-too-early.py"
+      },
+      "expect": "WA",
+      "why": "Tells the outside watchers as soon as one cell has its value, so a watcher that reads another cell sees an old one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-computes-all-it-can-reach.py"
+      },
+      "expect": "WA",
+      "why": "Computes every cell behind the change, also those whose inputs all kept their values."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-for-loops-one-step-deep.py"
+      },
+      "expect": "RE",
+      "why": "Refuses only a formula that names its own cell, so a loop through a second cell is let in and the walk over the users goes wrong."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nset a1 5\nformula b1 sum 2 a1 a2\nformula c1 sum 1 b1\nwatch c1 a1\nset a1 7\nformula a1 sum 1 a1\nvalue c1\n",
+          "expected": "- | -\nb1 | -\nc1 | -\nb1 c1 | c1=7/a1=7\nloop - | -\n7\n",
+          "explanation": "The cell a2 was never set and counts as 0. Changing a1 computes b1 and then c1, and the watcher of c1 is told once. A cell made of itself is refused."
+        },
+        {
+          "input": "12\nformula b1 sum 1 a1\nformula c1 max 2 a1 k1\nformula d1 sum 2 b1 c1\nwatch a1 d1\nwatch d1 b1\nset k1 9\nset a1 4\nset a1 10\nformula a1 sum 1 d1\nset c1 1\nset k1 3\nvalue d1\n",
+          "expected": "b1 | -\nc1 | -\nd1 | -\nc1 d1 | d1=9/b1=0\nb1 c1 d1 | a1=4/d1=13 d1=13/b1=4\nb1 c1 d1 | a1=10/d1=20 d1=20/b1=10\nloop - | -\nd1 | d1=11/b1=10\n- | -\n11\n",
+          "explanation": "The cell d1 has two inputs behind a1, yet it is computed once, with both new values. The watcher of a1 already sees the new d1. After c1 becomes the number 1, a change of k1 reaches nobody."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nvalue a1\n",
+          "note": "a cell nobody ever set"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nformula b1 sum 1 a1\nwatch b1 a1\nset a1 3\nset a1 3\nset b1 3\n",
+          "note": "setting the same number again computes nothing"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nformula b1 sum 1 a1\nformula c1 sum 1 b1\nformula d1 sum 1 c1\nformula e1 sum 2 a1 d1\nwatch e1 d1\nwatch b1 e1\nset a1 2\nset a1 5\nvalue e1\n",
+          "note": "a long way and a short way to the same cell"
+        },
+        {
+          "input": "6\nset k1 9\nformula b1 max 2 a1 k1\nformula c1 sum 1 b1\nwatch c1 b1\nset a1 4\nset a1 12\n",
+          "note": "max keeps its value, so nothing behind it is computed"
+        },
+        {
+          "input": "9\nformula b1 sum 1 a1\nformula c1 sum 1 b1\nset z1 6\nformula a1 sum 1 z1\nformula a1 sum 2 z1 c1\nset z1 8\nvalue a1\nvalue c1\nformula b1 sum 1 b1\n",
+          "note": "a loop through three cells is refused and the old formula stays"
+        },
+        {
+          "input": "7\nformula b1 sum 1 a1\nformula b1 sum 1 z1\nformula a1 sum 1 b1\nset z1 5\nvalue a1\nset b1 2\nformula z1 sum 1 a1\n",
+          "note": "a new formula turns the direction round, which is no loop"
+        },
+        {
+          "input": "7\nwatch a1 a1\nwatch a1 b1\nset a1 4\nset b1 4\nformula a1 sum 1 b1\nset b1 6\nvalue a1\n",
+          "note": "two watchers on one cell, and a formula with the value it had"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "links"
+        ],
+        [
+          4,
+          100,
+          "links"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "links"
+        ],
+        [
+          22,
+          600,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each cell needs to know two sides: its inputs, and the cells that use it. When a formula is replaced, both sides must be put right.",
+    "If a change runs on from cell to cell at once, a cell with two inputs is computed too early. First find all the cells the change can reach, and put them in an order where inputs come first.",
+    "That same set of reachable cells answers the question of the loop: may one of the new inputs be in it? Tell the outside watchers in a second pass, after the last cell has its value."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(all cells and links) for a change",
+      "space": "O(cells + links)",
+      "summary": "Compute every formula again after each change, over and over until nothing moves. The values come out right, but cells are computed many times and for nothing."
+    },
+    {
+      "name": "optimal",
+      "time": "O(reachable cells and links) for a change",
+      "space": "O(cells + links)",
+      "summary": "Order the reachable cells so that inputs come first, compute each at most once and only if an input changed, then tell the watchers."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Cells watch each other, and one cell has two inputs that both change. How is it computed once and with the right values?",
+    "back": "Do not let each change run on by itself. Collect the cells the change can reach, order them with inputs first, compute each once if an input changed, and tell outside watchers at the end."
+  },
+  "related": [
+    "lld-channel-round-is-fixed",
+    "lld-weather-only-what-changed",
+    "lld-price-alerts-own-limit"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Spreadsheet ke cells jo ek doosre ko dekhte hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `set cell number`: `setNumber`\n- `formula cell kind k cell ... cell`: `k` cells par program ke formula ke saath `setFormula`; `kind` `sum`, `max` ya `min` hai\n- `watch cell other`: `cell` par naya watcher jodo; bataye jaane par wo sheet se `other` bhi padhta hai\n- `value cell`",
+      "output_format": "`value` ke liye: number. `set` aur `formula` ke liye: jo cells compute hue unke naam, alphabetical kram mein (do baar compute hua cell do baar likha jaata hai), ya `-`; phir `|`; phir watchers ne jo likha, kram se, har ek `cell=value/other=value` jaisa, ya `-`. Mana kiye gaye formula ki line `loop` se shuru hoti hai. `watch` kuch print nahi karta.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ number ≤ 1000, 1 ≤ k ≤ 5`\n- cell ka naam ek letter `a-z` aur ek digit hai; zyada se zyada 20 alag naam aate hain\n- ek formula ke cells alag alag hote hain; wo khud us cell ka naam le sakta hai, jo loop hai",
+      "statement_rules": {
+        "output_when_empty": "Jo cell kabhi set nahi hua wo 0 hai. Line ka jo hissa khaali ho wo - hai. Kam se kam ek command kuch print karta hai."
+      },
+      "hints": [
+        "Har cell ko do taraf pata honi chahiye: uske inputs, aur wo cells jo use istemal karte hain. Formula badle to dono taraf theek karni hain.",
+        "Badlaav ek cell se agle mein turant daudega to do inputs wala cell jaldi compute ho jaayega. Pehle wo saare cells dhoondho jahan tak badlaav pahunch sakta hai, aur unhe aise kram mein rakho ki inputs pehle aayein.",
+        "Pahunch wale cells ka wahi set loop ka jawab bhi deta hai: kya naye inputs mein se koi usme ho sakta hai? Bahar ke watchers ko doosre chakkar mein batao, jab aakhri cell ko bhi value mil jaaye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har badlaav ke baad har formula phir se compute karo, jab tak kuch hilna band na ho. Values sahi aati hain, par cells kai baar aur bekaar mein compute hote hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pahunch wale cells ko aise kram mein rakho ki inputs pehle aayein, har ek ko zyada se zyada ek baar aur sirf input badalne par compute karo, phir watchers ko batao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "a2 kabhi set nahi hua, wo 0 gina jaata hai. a1 badalne par b1 aur phir c1 compute hote hain, aur c1 ke watcher ko ek baar bataya jaata hai. Khud se bana cell mana hai."
+            },
+            {
+              "explanation": "d1 ke dono inputs a1 ke peeche hain, phir bhi wo ek hi baar compute hota hai, dono nayi values ke saath. a1 ka watcher naya d1 hi dekhta hai. c1 ke number 1 ban jaane ke baad k1 ka badlaav kisi tak nahi jaata."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Cells ek doosre ko dekhte hain, aur ek cell ke do inputs dono badalte hain. Wo ek baar aur sahi values se kaise compute ho?",
+        "back": "Har badlaav ko khud aage mat daudne do. Jahan tak badlaav pahunche wo cells jama karo, inputs pehle rakho, input badla ho to har ek ko ek baar compute karo, aur bahar ke watchers ko aakhir mein batao."
+      }
+    }
+  }
+}
