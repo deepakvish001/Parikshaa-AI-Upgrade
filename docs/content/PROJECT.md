@@ -44,6 +44,7 @@ content/projects/<slug without prj->/item.json
 - **Memory** is 192 MB, a request 5 s, the whole Submit under 20 s on the judge (Seat Hold takes 6).
 - **SQLite** is in both (`node:sqlite`, `sqlite3`); a file in the project's folder outlives a `restart`. Ask it by requests, never by a query.
 - `fix`: every bug is a group or a check of its own, and what worked must still work: a group of 20 points that the starter already has. The README gives complaints, never the cause. Whole ones: `canteen-wallet`, `who-can-see-my-marks`.
+- `design`: `allow_new` is true and the README says so ("and may add files of your own"). It fixes requests, answers and rules, never tables or files, and the checks ask only by requests. Whole ones: `mess-booking`, `exam-seating`.
 - `ai`: the model is a program of ours with fixed answers. No key, no network. It refuses a conversation that a real one would refuse. Whole one: `desk-agent`.
 - A group's checks use only what the group is about: a wrong answer that loses a group by accident hides what the learner got wrong.
 

@@ -1,0 +1,21 @@
+# What stands on the shelves when the shop opens. It is finished.
+BOOKS = [
+    ("Physics for Class 11", "R. Sharma", 250),
+    ("Physics for Class 12", "R. Sharma", 270),
+    ("Organic Chemistry Made Short", "N. Rao", 320),
+    ("100% Marks in Maths", "R. Sharma", 180),
+    ("Maths Puzzles for Train Rides", "K. Iyer", 120),
+    ("snake_case and Other Habits", "D. Khan", 210),
+    ("First Steps in C++", "D. Khan", 230),
+    ("Cooking in a Hostel Room", "M. Das", 150),
+    ("Cricket and Physics", "A. Bose", 160),
+    ("Short Stories from Patna", "S. Jha", 90),
+    ("Question Papers 2021", "College Press", 60),
+    ("Question Papers 2022", "College Press", 60),
+    ("Question Papers 2023", "College Press", 60),
+    ("Question Papers 2024", "College Press", 60),
+    ("Question Papers 2025", "College Press", 60),
+    ("Question Papers 2026", "College Press", 60),
+    ("The Sharma Family Cookbook", "M. Das", 140),
+    ("My Life on the C:\\ Drive", "D. Khan", 110),
+]
