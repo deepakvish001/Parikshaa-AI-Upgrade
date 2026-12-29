@@ -1338,6 +1338,7 @@ Naya sabse upar.
 
 | Tareekh | PR | Kya bana |
 |---|---|---|
+| 29 Dec 2026 | [#231](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/231) | **LLD Problems ka plan** (row 199), sirf docs: 11 stage, 60 chapter, 320 sawaal, FDE ke neeche apna page. Code aur content owner ki haan ke baad |
 | 29 Dec 2026 | [#225](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/225) | **Hire: saat lanes ek saath** (rows 106, 108, 116–119, 192, 194): company, super admin aur candidate ke saare screens; strict proctoring aur phone camera; apna video room; Safe Exam Browser; AI se sawaal ke draft; Learn aur Jobs ka ek login. Migrations 0133, 0134, 0136, 0137, 0139 |
 | 29 Dec 2026 | [#222](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/222) | **Hire H7: super admin ka backend** (row 117): company verify karna, roki hui jobs, job ki shikayat, ek candidate ki madad, hafte ke numbers. Migration 0132 |
 | 29 Dec 2026 | [#222](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/222) | **Hire H5b: apne aap jaanch, tulna, job report** (rows 115, 193). Apply ke notice me ab likha hai ki AI test ki photo mila sakta hai. Migration 0135 |
