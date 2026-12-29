@@ -173,6 +173,9 @@ export const TEST_WORK_ROUTE = /^stage-tests\/attempts\/([a-z0-9][a-z0-9-]{0,63}
 /** A project run's workspace, `build/work/<run>`: a focus screen. Group: the run. */
 export const PROJECT_WORK_ROUTE = /^build\/work\/([a-z0-9][a-z0-9-]{0,63})$/;
 
+/** A lab, `labs/<lab>`: a focus screen. The free notebooks, `labs/notebook/<id>`, are in the shell. Group: the lab. */
+export const LAB_ROUTE = /^labs\/([a-z0-9][a-z0-9-]{0,79})$/;
+
 /** Screens that came after the first sites had saved their settings: core put these at the end of what a site had. */
 const CAME_LATER: ReadonlySet<string> = new Set(["core-cs", "blog", "achievements", "ide", "hall-of-fame", "pricing", "referral", "help", "saved-code", "reports", "posts", "account"]);
 

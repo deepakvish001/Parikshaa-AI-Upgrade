@@ -23,14 +23,14 @@ import { FoldersContext, FoldersPane, type FoldersHead } from "./side-folders.ts
 import { FORGOT, isRecoverPath, RESET } from "./reset-link.ts";
 import { screenOn } from "./screen-on.ts";
 import { useSignOut } from "./sign-out.tsx";
-import { lanePage, ProjectWork, TestWorkspace } from "./lane-pages.tsx";
+import { lanePage, LabWork, ProjectWork, TestWorkspace } from "./lane-pages.tsx";
 import { ShellSlot } from "./lane-slots.tsx";
 import { useCourseIdValid } from "./catalog-id.ts";
 import { courseFromAddress, FULL_CONFIG, homeOf, LAUNCH_HOME, launchRoute, launchShows, learnFullOn, placeQuery, routeSetting } from "./launch.ts";
 import { dropScreenEarly } from "./early.ts";
 import { CHUNKS, fromChunk } from "./screen-chunks.tsx";
 import { NewCount, useNews } from "./news.tsx";
-import { EDITORIAL_ROUTE, LANE_ROUTE, LEARN_GROUPS, navScreens, opensAt, PROJECT_WORK_ROUTE, screenById, screenOfRoute, SUB_ROUTE, tabOf, TEST_WORK_ROUTE, type LearnScreen, type Tri } from "./screens.ts";
+import { EDITORIAL_ROUTE, LAB_ROUTE, LANE_ROUTE, LEARN_GROUPS, navScreens, opensAt, PROJECT_WORK_ROUTE, screenById, screenOfRoute, SUB_ROUTE, tabOf, TEST_WORK_ROUTE, type LearnScreen, type Tri } from "./screens.ts";
 import { A, AI, D, fill, T, useLearnLang } from "./text.ts";
 import { TopStreak } from "./top-streak.tsx";
 import "./learn.css";
@@ -464,7 +464,8 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
   const focus = route === null ? null : FOCUS.exec(route);
   const work = testWorkOf(route);
   const project = route === null || !config.features.projects ? null : PROJECT_WORK_ROUTE.exec(route);
-  if (focus !== null || work !== null || project !== null) {
+  const lab = route === null ? null : LAB_ROUTE.exec(route);
+  if (focus !== null || work !== null || project !== null || lab !== null) {
     return (
       <LearnProvider value={state}>
         <div className="ln-app ln-focus" lang="en">
@@ -484,6 +485,8 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
               <Suspense fallback={<Loading shape="workspace" />}>
                 {project !== null ? (
                   <ProjectWork key={project[1]} id={project[1]!} more={<FocusMore />} />
+                ) : lab !== null ? (
+                  <LabWork key={lab[1]} slug={lab[1]!} more={<FocusMore />} />
                 ) : work !== null ? (
                   <TestWorkspace key={`${work[1]} ${work[2]}`} attempt={work[1]!} slug={work[2]!} more={<FocusMore />} />
                 ) : (

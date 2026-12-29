@@ -65,6 +65,8 @@ const Interview = page("interview", () => import("./LearnInterview.tsx"), (m) =>
 const AiLab = page("ai-track", () => import("./LearnAiLab.tsx"), (m) => m.AiLab);
 const AiWork = page("ai-track", () => import("./LearnAiWork.tsx"), (m) => m.AiWork);
 // ---- Labs ----
+/** A lab: a focus screen, as a problem's. */
+export const LabWork = page("lab-work", () => import("./labs/LabWork.tsx"), (m) => m.LabWork);
 const Labs = page("labs", () => import("./LearnLabs.tsx"), (m) => m.Labs);
 // ---- Verified solves and the Pramaan Score ----
 const Pramaan = page("pramaan", () => import("./LearnProof.tsx"), (m) => m.Pramaan);
