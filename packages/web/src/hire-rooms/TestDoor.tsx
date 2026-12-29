@@ -33,7 +33,7 @@ import { Stepper } from "./RoomSteps.tsx";
 
 /** Neither is for most who come. */
 const OnComputer = lazy(() => import("./OnComputer.tsx"));
-const InSafeBrowser = lazy(() => import("./InSafeBrowser.tsx"));
+const SafeBrowserGuide = lazy(() => import("../safe-browser/Guide.tsx"));
 
 type StepKey = "notice" | "computer" | "camera" | "screen" | "rules";
 const STEP: Readonly<Record<StepKey, { readonly icon: RoomIcon; readonly title: string; readonly sub: string }>> = {
@@ -200,9 +200,12 @@ export default function TestDoor({ application, client: portal, refresh }: RoomP
 
   if (brief.safeBrowser === true || shut?.kind === "safe") return one(
       <Suspense fallback={<Waiting label="Opening your test…" />}>
-        <InSafeBrowser client={client} id={id}>
-          {mine}
-        </InSafeBrowser>
+        <PreferencesProvider>
+          <div className="hj-box hr-card hr-check hr-guide">
+            <SafeBrowserGuide clock={brief.started ? "running" : "waiting"} enter={() => client.safeBrowser(id)} />
+            {mine}
+          </div>
+        </PreferencesProvider>
       </Suspense>,
     );
 

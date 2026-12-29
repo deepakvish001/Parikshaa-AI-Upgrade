@@ -90,7 +90,7 @@ describe("what is done next", () => {
     expect(screen.queryByRole("button", { name: /^Move to AI/ })).not.toBeInTheDocument();
   });
   it("says it is the candidate's turn", async () => {
-    open("", application({ roundId: "r2", results: [{ roundId: "r2", status: "invited", score: null, detail: {}, invitedAt: null, completedAt: null, decidedBy: null, decidedAt: null }] }));
+    open("", application({ roundId: "r2", results: [{ roundId: "r2", status: "invited", score: null, detail: {}, invitedAt: null, completedAt: null, attemptId: null, decidedBy: null, decidedAt: null }] }));
     expect(await screen.findByText("Waiting for Dev: online test")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "More for Dev Sharma" }));
     expect(screen.getAllByRole("menuitem").map((m) => m.textContent)).toEqual(["Remind of the test", "Give more days for the test", "Have the AI read the resume", "Move to a round…"]);

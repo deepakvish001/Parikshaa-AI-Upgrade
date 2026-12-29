@@ -150,7 +150,7 @@ describe("a job's online test", () => {
     expect(brief).toMatchObject({ title: "Java test", started: false, questionCount: 2 });
 
     const { attemptId } = await sit(asha, id, ["1", "0"]);
-    expect((await drawer(id)).results[0]).toMatchObject({ status: "done", score: null, detail: { graded: false } });
+    expect((await drawer(id)).results[0]).toMatchObject({ status: "done", score: null, attemptId, detail: { graded: false } });
     expect((await mine(asha, id)).test).toBeNull();
     expect((await call(asha, "POST", `/candidate/applications/${id}/test`, {})).json().problems).toEqual(["no_test"]);
     await grade(attemptId);

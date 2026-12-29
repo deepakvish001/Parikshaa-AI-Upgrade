@@ -147,6 +147,8 @@ export interface ApplicationDetail {
     readonly detail: Readonly<Record<string, unknown>>;
     readonly invitedAt: string | null;
     readonly completedAt: string | null;
+    /** The test's attempt, once it has begun: what its photos, answers and code hang on. */
+    readonly attemptId: string | null;
     readonly decidedBy: string | null;
     readonly decidedAt: string | null;
   }[];
@@ -430,10 +432,11 @@ export class HirePipelineStore {
         detail: Record<string, unknown> | string;
         invited_at: string | Date | null;
         completed_at: string | Date | null;
+        attempt_id: string | null;
         decided_by: string | null;
         decided_at: string | Date | null;
       }>(
-        `SELECT r.round_id, r.status, r.score, r.detail, r.invited_at, r.completed_at, r.decided_by, r.decided_at
+        `SELECT r.round_id, r.status, r.score, r.detail, r.invited_at, r.completed_at, r.attempt_id, r.decided_by, r.decided_at
            FROM hire_round_results r JOIN hire_rounds x ON x.org_id = r.org_id AND x.id = r.round_id
           WHERE r.org_id = $1 AND r.application_id = $2 ORDER BY x.position`,
         [orgId, applicationId],
@@ -483,6 +486,7 @@ export class HirePipelineStore {
           detail: json(r.detail),
           invitedAt: isoOrNull(r.invited_at),
           completedAt: isoOrNull(r.completed_at),
+          attemptId: r.attempt_id,
           decidedBy: r.decided_by,
           decidedAt: isoOrNull(r.decided_at),
         })),

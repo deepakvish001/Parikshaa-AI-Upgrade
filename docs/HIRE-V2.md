@@ -657,6 +657,10 @@ item there is ADOPTED unless listed under "Not adopted / changed" below. Builder
 - B43 (P15, F6) The hiring home is one reading, `GET /hire/home`: per job, how many applications wait for the company and what for (read, send the test,
   look at it, send or book the interview, decide on it, integrity signs, the team's review, the offer). It counts over every job the reader sees and
   names nobody. Where it is the candidate's turn (a test sent, an offer out) nothing is counted.
+- B44 (P15) Lanes, 29 Dec 2026: what each decided is binding too, and stands in its own notes: strict tests and one sign-in
+  ([L5](hire/lanes/L5.md), D1 to D13), live video, recording and Safe Exam Browser ([L6](hire/lanes/L6.md)), question drafts
+  ([L7](hire/lanes/L7.md): a draft has a table of its own, in place of §7's `status`), the console ([L1](hire/lanes/L1.md),
+  [L2](hire/lanes/L2.md)) and the candidate's pages ([L3](hire/lanes/L3.md), [L4](hire/lanes/L4.md)).
 - Migration numbers moved on: H2b took 0072, so H4b's `no_show` and H5b's room signals take the next free numbers.
 
 ### After the owner's mock (29 Dec 2026, binding for the slices below)
