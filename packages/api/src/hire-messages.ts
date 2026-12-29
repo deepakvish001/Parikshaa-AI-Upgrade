@@ -320,8 +320,8 @@ export class HireMessages {
               "",
               // Without the job's contact address a reply would reach no one at the company (P14).
               facts.job.contactEmail === null
-                ? `See the conversation at ${portal}. Replies to this mail do not reach ${org.name}.`
-                : `Reply to this mail, or see the conversation at ${portal}.`,
+                ? `Answer on your application's page at ${portal}. Replies to this mail do not reach ${org.name}.`
+                : `Reply to this mail, or on your application's page at ${portal}.`,
             ]
           : [`Hello ${facts.name},`, "", `${org.name} sent you a message about your application for ${job}.`, `Read it at ${portal}. Sign in there with this email address.`];
         break;
