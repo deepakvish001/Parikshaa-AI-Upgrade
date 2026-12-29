@@ -11,6 +11,8 @@ export type BattleLevel = "easy" | "medium" | "hard";
 export const BATTLE_LEVELS: readonly BattleLevel[] = ["easy", "medium", "hard"];
 /** The lengths a battle may have. */
 export const BATTLE_MINUTES: readonly number[] = [10, 20, 30, 45];
+/** A battle's problem takes answers in each of these at least: one written for a single language's course would shut out whoever came with another. */
+export const BATTLE_LANGUAGES: readonly string[] = ["cpp", "java", "python"];
 /** The length each level starts from. */
 export const LEVEL_MINUTES: Readonly<Record<BattleLevel, number>> = { easy: 10, medium: 20, hard: 45 };
 
