@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, AudioLines, CalendarCheck, ClipboardCheck, CodeXml, ExternalLink, FileSearch, FileSignature, Plus, ShieldAlert, Users, type LucideIcon } from "lucide-react";
-import type { JobSummary, Pipeline } from "./hire-api.ts";
-import { Box, BtnTo, careersUrl, count, daysSince, Head, LinkBox, Loading, None, Note, plural, Read, Tile, To, Trouble, useHire, wordsOf, type Tone } from "./hire-kit.tsx";
-import { hasOpenSigns, kindIn, useGoing, waitingFor, waitingRows, type Going, type WaitingFor } from "./hire-counts.ts";
+import type { HomeJob, JobSummary, Pipeline, WaitingFor } from "./hire-api.ts";
+import { Box, BtnTo, careersUrl, count, daysSince, Head, LinkBox, Loading, None, Note, plural, Read, Tile, To, Trouble, useHire, type Tone } from "./hire-kit.tsx";
+import { pipelineKey, wholePipeline } from "./hire-counts.ts";
 import type { HireRoute } from "./hire-nav.ts";
 import "./jobs.css";
 
@@ -28,14 +28,14 @@ const ASKS: readonly (readonly [WaitingFor | "signs", string, string, LucideIcon
 export default function HireHome() {
   const { api, me, can } = useHire();
   const jobs = useQuery({ queryKey: ["hire", "jobs"], queryFn: () => api.jobs() });
-  const going = useGoing(jobs.data);
-  const waiting = [...going.pipelines.values()].reduce((n, p) => n + waitingRows(p).length, 0);
+  const home = useQuery({ queryKey: ["hire", "home"], queryFn: () => api.home() });
+  const waiting = home.data?.reduce((n, j) => n + j.waiting, 0);
   const publicId = me.organisation.publicId ?? "";
   return (
     <div className="hr-page">
       <Head
         title={`${greeting(Date.now())}, ${me.name.split(" ")[0]}`}
-        {...(going.pending || jobs.data?.length === 0 || going.error !== null ? {} : { sub: waiting === 0 ? "Nobody is waiting for your team." : `${plural(waiting, "candidate")} waiting for your team.` })}
+        {...(waiting === undefined || jobs.data === undefined || jobs.data.length === 0 ? {} : { sub: waiting === 0 ? "Nobody is waiting for your team." : `${plural(waiting, "candidate")} waiting for your team.` })}
       >
         {can("hire:manage") ? (
           <BtnTo to={{ page: "new" }} kind="main" icon={Plus}>
@@ -62,8 +62,10 @@ export default function HireHome() {
           ) : (
             <div className="hr-two">
               <div className="hr-stack hr-stack-l">
-                <Needs jobs={rows} going={going} />
-                <Busiest jobs={rows} going={going} />
+                <Read query={home} what="Looking at what waits for you">
+                  {(waits) => <Needs jobs={rows} waits={waits} />}
+                </Read>
+                <Busiest jobs={rows} />
               </div>
               <div className="hr-stack hr-stack-l">
                 {can("attempt:review") ? <Today /> : null}
@@ -90,24 +92,16 @@ export default function HireHome() {
   );
 }
 
-function Needs({ jobs, going }: { jobs: readonly JobSummary[]; going: Going }) {
+function Needs({ jobs, waits }: { jobs: readonly JobSummary[]; waits: readonly HomeJob[] }) {
   const { has } = useHire();
-  if (going.pending) return <Loading what="Looking at what waits for you" rows={3} />;
-  if (going.error !== null && going.pipelines.size === 0) return <Trouble error={going.error} />;
   const asks = ASKS.flatMap(([ask, one, many, icon, tone]) => {
-    const of = [...going.pipelines.values()]
-      .map((p) => {
-        const rows = p.rows.filter((r) => (ask === "signs" ? hasOpenSigns(r) : waitingFor(r, kindIn(p, r.roundId)) === ask));
-        return { p, n: rows.length, round: rows[0]?.roundId ?? null };
-      })
-      .filter((x) => x.n > 0)
-      .sort((a, b) => b.n - a.n);
+    const of = waits.flatMap((job) => job.asks.filter((x) => x.ask === ask).map((x) => ({ ...x, job }))).sort((x, y) => y.n - x.n);
+    const first = of[0];
+    if (first === undefined) return [];
     const n = of.reduce((sum, x) => sum + x.n, 0);
-    if (n === 0) return [];
-    const first = of[0]!;
-    const to: HireRoute = ask === "signs" ? (has("integrity") ? { page: "integrity" } : { page: "job", jobId: first.p.job.id }) : { page: "job", jobId: first.p.job.id, ...(first.round === null ? {} : { round: first.round }) };
+    const to: HireRoute = ask === "signs" && has("integrity") ? { page: "integrity" } : { page: "job", jobId: first.job.id, ...(first.roundId === null ? {} : { round: first.roundId }) };
     // More than one job: which, and how many in each. The link opens the one with the most.
-    const where = of.length === 1 ? first.p.job.title : of.map((x) => `${x.p.job.title} ${count(x.n)}`).join(", ");
+    const where = of.length === 1 ? first.job.title : of.map((x) => `${x.job.title} ${count(x.n)}`).join(", ");
     return [{ ask, n, words: n === 1 ? one : many, icon, tone, to, where }];
   });
   const held = jobs.filter((j) => j.status === "held");
@@ -142,11 +136,6 @@ function Needs({ jobs, going }: { jobs: readonly JobSummary[]; going: Going }) {
           ))}
         </ul>
       )}
-      {going.error === null && !going.more ? null : (
-        <div className="hr-foot">
-          <p className="hr-mut hr-sm">{going.error === null ? "Counted over the jobs with the most people in progress." : `Some jobs could not be counted. ${wordsOf(going.error)}`}</p>
-        </div>
-      )}
     </Box>
   );
 }
@@ -158,10 +147,14 @@ export function reached(p: Pipeline): readonly { readonly name: string; readonly
   return [{ name: "Applied", n: rows.length }, ...p.job.rounds.filter((r) => r.position > 0 || r.kind !== "screen").map((r) => ({ name: r.title, n: rows.filter((x) => (at.get(x.roundId ?? "") ?? -1) >= r.position).length }))];
 }
 
-function Busiest({ jobs, going }: { jobs: readonly JobSummary[]; going: Going }) {
-  const job = jobs.filter((j) => going.pipelines.has(j.id)).sort((a, b) => b.active - a.active)[0];
+function Busiest({ jobs }: { jobs: readonly JobSummary[] }) {
+  const { api } = useHire();
+  const job = jobs.filter((j) => j.active > 0).sort((a, b) => b.active - a.active)[0];
+  const read = useQuery({ queryKey: pipelineKey(job?.id ?? ""), queryFn: () => wholePipeline(api, job!.id), enabled: job !== undefined });
   if (job === undefined) return null;
-  const steps = reached(going.pipelines.get(job.id)!);
+  if (read.error !== null) return <Trouble error={read.error} again={() => void read.refetch()} />;
+  if (read.data === undefined) return <Loading what={`Loading ${job.title}`} rows={3} />;
+  const steps = reached(read.data);
   const most = Math.max(1, ...steps.map((s) => s.n));
   const open = job.publishedAt === null ? null : daysSince(job.publishedAt);
   return (

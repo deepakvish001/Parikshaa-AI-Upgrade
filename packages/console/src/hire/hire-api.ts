@@ -368,6 +368,24 @@ export interface HireSettings {
   readonly ownKeepDays: number | null;
 }
 
+export type WaitingFor = "read" | "send_test" | "test" | "send_interview" | "interview" | "review" | "offer";
+/** What waits for the company, over every job the reader sees: only jobs where something does, the most first. */
+export interface HomeJob {
+  readonly id: string;
+  readonly title: string;
+  readonly waiting: number;
+  /** `roundId`: where most of them stand; null for signs, which are over the whole job. */
+  readonly asks: readonly { readonly ask: WaitingFor | "signs"; readonly n: number; readonly roundId: string | null }[];
+}
+
+/** Whether a job's interviews may be recorded. Even then only with the candidate's yes, when someone on the panel begins it. */
+export interface RecordingSetting {
+  readonly record: boolean;
+  readonly keepDays: number;
+  /** The server can record at all. */
+  readonly available: boolean;
+}
+
 const at = encodeURIComponent;
 
 export class HireApi {
@@ -382,6 +400,10 @@ export class HireApi {
   }
   #send<T>(method: "POST" | "PUT" | "DELETE", path: string, body?: unknown): Promise<T> {
     return this.#client.request<T>(`/hire${path}`, { method, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+  }
+
+  async home(): Promise<readonly HomeJob[]> {
+    return (await this.#get<{ jobs: readonly HomeJob[] }>("/home")).jobs;
   }
 
   // --- jobs -------------------------------------------------------------------
@@ -407,6 +429,12 @@ export class HireApi {
   /** Close the job and turn down everyone still going; those with an offer out stay. */
   closeAndTell(id: string, tell = true): Promise<{ readonly rejected: number; readonly offered: number }> {
     return this.#send("POST", `/jobs/${at(id)}/close-and-tell`, { tell });
+  }
+  recording(jobId: string): Promise<RecordingSetting> {
+    return this.#get(`/jobs/${at(jobId)}/interview-recording`);
+  }
+  setRecording(jobId: string, setting: { readonly record: boolean; readonly keepDays: number }): Promise<RecordingSetting> {
+    return this.#send("PUT", `/jobs/${at(jobId)}/interview-recording`, setting);
   }
   report(jobId: string): Promise<JobReport> {
     return this.#get(`/jobs/${at(jobId)}/report`);

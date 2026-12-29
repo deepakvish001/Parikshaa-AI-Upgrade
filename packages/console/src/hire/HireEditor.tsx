@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check as Tick, Plus, Send, Sparkles, X } from "lucide-react";
 import { useToast } from "@parikshaa/brand/ui";
+import { ConsoleError } from "../api.ts";
 import type { Job, ScreeningQuestion } from "./hire-api.ts";
 import { Num, Words } from "./editor-parts.tsx";
 import { People, RoundsEditor } from "./editor-rounds.tsx";
 import { opened } from "./job-actions.tsx";
-import { asKind, draftOf, emptyDraft, inputOf, missing, newQuestion, ruleLine, withReading, type Draft } from "./job-draft.ts";
+import { asKind, draftOf, emptyDraft, inputOf, missing, newQuestion, ruleLine, watchingOf, withReading, type Draft } from "./job-draft.ts";
 import { Area, Btn, Check, day, Field, Foot, Head, IconBtn, Note, Pick, plural, Read, Switch, useAct, useHire, wordsOf } from "./hire-kit.tsx";
 import type { HireRoute } from "./hire-nav.ts";
 import { EMPLOYMENT, WORK_MODE } from "./hire-words.ts";
@@ -131,6 +132,7 @@ function Editor({ from, job }: { from: Draft; job: Job | null }) {
         {step === 1 ? <RoundsEditor rounds={draft.rounds} onRounds={(rounds) => change({ rounds })} /> : null}
         {step === 2 ? <Questions questions={draft.questions} onQuestions={(questions) => change({ questions })} /> : null}
         {step === 3 ? <LastLook draft={draft} change={change} gaps={gaps} /> : null}
+        {step === 3 && draft.rounds.some((r) => r.kind === "interview" || r.kind === "final_check") ? <Recording jobId={saved.current?.id ?? null} /> : null}
         {failed === null ? null : (
           <div className="hr-pad">
             <Note tone="bad">{wordsOf(failed)}</Note>
@@ -320,6 +322,47 @@ function Question({ n, q, onChange, onRemove }: { n: number; q: ScreeningQuestio
   );
 }
 
+/**
+ * Whether interviews may be recorded (lane L6): a setting of its own on the server, so it is saved by itself and not with
+ * the job. A server without it says 404, and nothing is shown.
+ */
+function Recording({ jobId }: { jobId: string | null }) {
+  const { api } = useHire();
+  const read = useQuery({ queryKey: ["hire", "recording", jobId], queryFn: () => api.recording(jobId!), enabled: jobId !== null });
+  const [days, setDays] = useState<number | null>(null);
+  const save = useAct((setting: { readonly record: boolean; readonly keepDays: number }) => api.setRecording(jobId!, setting), {
+    quiet: true,
+    said: (s) => (s.record ? `Interviews may be recorded, and are kept ${plural(s.keepDays, "day")}.` : "Interviews are not recorded."),
+    then: () => setDays(null),
+  });
+  if (jobId === null) return <p className="hr-pad hr-line-top hr-mut hr-sm">Whether interviews may be recorded can be set once the draft is saved.</p>;
+  if (read.error instanceof ConsoleError && read.error.status === 404) return null;
+  if (read.error !== null) return <div className="hr-pad hr-line-top"><Note tone="bad">{wordsOf(read.error)}</Note></div>;
+  if (read.data === undefined) return null;
+  const s = save.isPending ? { ...read.data, ...save.variables } : read.data;
+  const keepDays = days ?? s.keepDays;
+  return (
+    <div className="hr-pad hr-line-top hr-stack">
+      <Switch
+        label="Interviews may be recorded"
+        hint={s.available ? "Only when the candidate says yes, and someone on the panel begins it. Saved at once, not with the job." : "This server is not set up for recording yet."}
+        on={s.record}
+        disabled={save.isPending || (!s.available && !s.record)}
+        onSet={(record) => save.mutate({ record, keepDays })}
+      />
+      {s.record ? (
+        <div className="hr-row hr-wrap hr-days">
+          <Num key={s.keepDays} label="Days a recording is kept" value={keepDays} empty={s.keepDays} hint="1 to 180. Fewer days count for recordings there are already; more only for candidates asked from now on." onNum={(n) => setDays(n)} />
+          <Btn busy={save.isPending} disabled={keepDays === s.keepDays} onClick={() => save.mutate({ record: true, keepDays })}>
+            Save the days
+          </Btn>
+        </div>
+      ) : null}
+      {save.error === null ? null : <Note tone="bad">{wordsOf(save.error)}</Note>}
+    </div>
+  );
+}
+
 function LastLook({ draft: d, change, gaps }: Part & { gaps: readonly string[] }) {
   const pay = d.ctcMinLpa === null && d.ctcMaxLpa === null ? "Not said" : `₹${[d.ctcMinLpa, d.ctcMaxLpa].filter((x) => x !== null).join(" to ")} lakh a year${d.showCtc ? "" : ", not shown"}`;
   return (
@@ -344,6 +387,7 @@ function LastLook({ draft: d, change, gaps }: Part & { gaps: readonly string[] }
             ["Seats", String(d.openings)],
             ["Must know", d.skillsMust.length === 0 ? "Nothing named" : d.skillsMust.join(", ")],
             ["Rounds", d.rounds.map((r) => r.title).join(", ")],
+            ...d.rounds.filter((r) => r.kind === "assessment").map((r) => [r.title, `Watched: ${watchingOf(r)[1].toLowerCase()}`] as const),
             ["Questions", d.questions.length === 0 ? "None" : String(d.questions.length)],
           ] as const
         ).map(([name, value]) => (
