@@ -1,6 +1,6 @@
-The school mess notes how many rotis each of `c` players of the sports team eats on each of `r` days. The chart is kept in **one block** of `r * c` numbers: all of day `0` first, then all of day `1`, and so on.
+Write four functions for a chart that keeps `r * c` numbers in **one block**: the rotis eaten by each of `c` players on each of `r` days.
 
-**Write these four functions.**
+All of day `0` is stored first, then all of day `1`, and so on.
 
 - `int *make_chart(int r, int c)`: one block of `r * c` numbers, all `0`.
 - `int *cell(int *chart, int r, int c, int day, int player)`: the address of that day and player inside the block.

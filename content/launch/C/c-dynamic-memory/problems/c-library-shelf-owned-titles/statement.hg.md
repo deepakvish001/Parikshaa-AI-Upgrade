@@ -1,6 +1,6 @@
-Ek librarian books ke titles ki shelf list aur uska ek backup rakhti hai. Shelf badalne se backup kabhi nahi badalna chahiye.
+**`struct Shelf { char **t; int n; int cap; }` ke functions likho:** book titles ki list jiski backup copy ban sake. Shelf badalne se backup kabhi nahi badalna chahiye.
 
-**`struct Shelf { char **t; int n; int cap; }` ke functions likho.** Har title ek alag block hai jiski maalik shelf hai. Jo buffer milta hai use `main` dobara use karta hai, isliye copy rakho.
+Har title ek alag block hai jiski maalik shelf hai. Jo buffer milta hai use `main` dobara use karta hai, isliye copy rakho.
 
 - `void shelf_add(struct Shelf *s, const char *title)` end mein jodta hai.
 - `void shelf_rename(struct Shelf *s, int i, const char *title)` title `i` badalta hai.
