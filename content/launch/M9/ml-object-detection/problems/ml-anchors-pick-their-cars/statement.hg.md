@@ -1,18 +1,16 @@
-Car detector ke paas bahut se pehle se bane boxes hote hain, yaani **anchors**. Training se pehle har anchor ko batana padta hai ki kya seekhna hai: koi ek asli car, ya "yahan kuch nahi hai". Hum sirf ye dekhte hain ki har anchor har car ko kitna dhakta hai.
+IoU table se decide karo ki detector training se pehle har anchor kya seekhega.
 
-`iou` ek `(A, G)` array hai: row `i` anchor `i` hai, column `j` car `j` hai, aur value unka overlap hai, 0 se 1 tak.
+`iou` `(A, G)` hai: row `i` anchor `i`, column `j` car `j`, values 0 se 1.
 
-**Step 1, har anchor car dhoondhta hai.** Anchor ki row ki sabse badi value lo. Agar wo kai cars mein barabar ho, to sabse chhote index wali car lo. Phir
+**Step 1, har anchor ek car chunta hai:** apni row ki sabse badi value (tie: sabse chhota car index). Phir:
 
-- value `high` ke barabar ya zyada ho, to anchor ko us car ka index milta hai
-- value `low` se kam ho, to anchor ko `-1` milta hai: background
-- warna `-2` milta hai: pakka nahi, training ise chhod deti hai
+- value kam se kam `high`: anchor ko us car ka index;
+- value `low` se neeche: `-1` (background);
+- warna `-2` (pakka nahi, training se bahar).
 
-**Step 2, har car anchor dhoondhti hai.** Chhoti car ke liye shayad koi anchor `high` se upar na ho. Isliye har car apne column ki sabse badi value wala anchor leti hai, aur kai anchors mein wo barabar ho to sabse chhote index wala. Ab us anchor ko yahi car milti hai, step 1 ne kuch bhi diya ho. Do apvaad hain:
+**Step 2, har car ek anchor chunti hai:** apne column ki sabse badi value (tie: sabse chhota anchor index). Wo anchor ab is car ko milta hai, step 1 ne jo bhi diya ho. Exceptions:
 
-- jis car ki sabse badi value 0 hai wo kuch nahi leti
-- agar kai cars ek hi anchor lein, to wo us car ko milta hai jiska overlap uske saath sabse bada hai, aur barabar hone par sabse chhote index wali ko. Baaki cars doosra anchor nahi dhoondhti.
+- jis car ki sabse badi value 0 ho wo kuch nahi leti;
+- kai cars ek hi anchor lein to wo sabse zyada overlap wali car ko jaata hai (tie: sabse chhota car index). Baaki cars doosra anchor nahi dhoondhti.
 
-**`match_anchors(iou, low, high)` likho.** Do integer arrays return karo: har anchor ka result, `A` numbers, aur ant mein har car ke paas kitne anchors hain, `G` numbers. Agar koi car nahi hai (`G = 0`), to har anchor background hai aur doosra array khaali hai. `iou` ko mat badalna.
-
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+**`match_anchors(iou, low, high)` likho.** Do integer arrays return karo: har anchor ka result (`A` numbers) aur end mein har car ke paas kitne anchors (`G` numbers). Koi car na ho (`G = 0`) to har anchor background aur doosra array khaali. `iou` ko mat badalna.
