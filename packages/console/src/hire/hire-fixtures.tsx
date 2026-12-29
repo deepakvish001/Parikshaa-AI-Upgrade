@@ -107,6 +107,7 @@ export const row = (id: string, name: string, patch: Partial<PipelineRow> = {}):
   rounds: { r1: { status: "pending", score: null } },
   screening: null,
   integrity: { level: "not_checked", verdict: null },
+  unread: false,
   ...patch,
 });
 export const ROWS: readonly PipelineRow[] = [
@@ -153,6 +154,7 @@ export const application = (patch: Partial<Application> = {}): Application => ({
   results: [{ roundId: "r1", status: "pending", score: null, detail: {}, invitedAt: null, completedAt: null, attemptId: null, decidedBy: null, decidedAt: null }],
   screening: { status: "done", score: 78, recommendation: "advance" },
   integrity: { level: "not_checked", verdict: null },
+  unread: false,
   timeline: [{ id: "e1", at: "2026-12-26T05:00:00.000Z", kind: "applied", roundId: "r1", by: "candidate", text: null, candidateVisible: true }],
   contact: {
     email: "dev@example.com",

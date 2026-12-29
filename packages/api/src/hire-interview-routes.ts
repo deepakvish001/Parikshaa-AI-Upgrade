@@ -202,6 +202,27 @@ export function registerHireInterviewRoutes(
     },
   );
 
+  routes.delete(
+    "/hire/jobs/:jobId/applications/:applicationId/interview/panel/:userId",
+    {
+      schema: {
+        tags: HIRING,
+        summary: "Take someone off the interview's panel",
+        description: "The interview goes on with the others, and closes if they have all scored. They alone are told. 409 `last_on_panel`, `scored` (whoever has scored stays), `not_on_panel`, `not_scheduled`. For who may arrange it. Audited.",
+        security: SECURED,
+        params: both.extend({ userId: z.string().min(1).max(80) }),
+        response: { 200: S.okResponse, ...hireRefusals },
+      },
+    },
+    async (request, reply) => {
+      const actor = await staff(request, reply, "hire:decide");
+      if (actor === null) return;
+      const { jobId, applicationId, userId } = request.params;
+      const out = await answer(reply, () => interviews.takeOffPanel(actor, jobId, applicationId, userId));
+      if (out !== REFUSED) return reply.send({ ok: true });
+    },
+  );
+
   // --- the applicant (B25) --------------------------------------------------------------------------
 
   /** Run it for the signed-in candidate on an application of theirs, or answer why not. */

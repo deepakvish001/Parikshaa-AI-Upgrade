@@ -67,7 +67,8 @@ function Applicant({ a, job, at }: { a: Application; job: Job; at: Extract<HireR
       <div className="hr-tabs" ref={row} role="group" aria-label={`About ${a.name}`}>
         {shown.map((t) => (
           <button key={t.id} type="button" aria-pressed={t.id === tab.id} onClick={() => go({ page: "applicant", jobId: job.id, applicationId: a.id, tab: t.id }, { replace: true })}>
-            {t.name}
+            {t.name}{" "}
+            {t.id === "messages" && a.unread ? <span className="hr-new">New</span> : null}
           </button>
         ))}
       </div>

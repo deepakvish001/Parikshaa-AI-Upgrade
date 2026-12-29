@@ -128,6 +128,48 @@ describe("the pipeline", () => {
     expect((await call(null, "GET", "/hire/home")).statusCode).toBe(401);
   });
 
+  it("marks a candidate's message until someone who may decide has opened it, for the whole team", async () => {
+    const asha = await applicant("asha@example.com", "Asha Rao");
+    await applicant("ravi@example.com", "Ravi Kumar");
+    const write = async (text: string) => {
+      const out = await call(asha.token, "POST", `/candidate/applications/${asha.id}/messages`, { text });
+      expect(out.statusCode, out.payload).toBeLessThan(300);
+      clock += 1000;
+    };
+    const asks = async (who = "owner") => (await call(staff[who]!, "GET", "/hire/home")).json().jobs[0].asks.filter((x: { ask: string }) => x.ask === "message");
+    const marked = async (who = "owner") => (await call(staff[who]!, "GET", `/hire/jobs/${jobId}/applications`)).json().rows.filter((r: { unread: boolean }) => r.unread).map((r: { name: string }) => r.name);
+    const view = async () => (await call(staff["recruiter"]!, "GET", `/hire/applications/${asha.id}`)).json();
+    const last = async () => (await view()).timeline.filter((e: { kind: string }) => e.kind === "candidate_message").at(-1).id as string;
+    const read = (messageId: string, who = "recruiter") => call(staff[who]!, "POST", `/hire/applications/${asha.id}/messages/read`, { messageId });
+    expect([await asks(), await marked()]).toEqual([[], []]);
+    await write("Is the office near a metro?");
+    await write("And is there parking?");
+    // Two messages, one person.
+    expect(await asks()).toEqual([{ ask: "message", n: 1, roundId: null }]);
+    expect(await marked()).toEqual(["Asha Rao"]);
+    // Whoever may not read them is not told of them, and cannot say they were read.
+    expect([await asks("viewer"), await marked("viewer")]).toEqual([[], []]);
+    expect((await read(await last(), "viewer")).statusCode).toBe(403);
+    expect((await read(await last(), "beta")).statusCode).toBe(404);
+    expect((await read("another")).statusCode).toBe(404);
+    expect((await view()).unread).toBe(true);
+    // One that came while the page was open is still to be read, and reading an older one again brings nothing back.
+    const seen = await last();
+    await write("One more thing");
+    expect((await read(seen)).statusCode).toBe(200);
+    expect(await marked()).toEqual(["Asha Rao"]);
+    expect((await read(await last())).json()).toEqual({ ok: true });
+    await read(seen);
+    expect([await asks(), await marked(), (await view()).unread]).toEqual([[], [], false]);
+    // A message of the company's own marks nothing; a withdrawn application is not marked either.
+    await call(staff["owner"]!, "POST", `/hire/applications/${asha.id}/messages`, { text: "Yes, five minutes away." });
+    expect(await marked()).toEqual([]);
+    await write("Thank you");
+    expect(await marked()).toEqual(["Asha Rao"]);
+    await call(asha.token, "POST", `/candidate/applications/${asha.id}/withdraw`);
+    expect([await asks(), await marked()]).toEqual([[], []]);
+  });
+
   it("is not found by another organisation's staff", async () => {
     const asha = await applicant("asha@example.com", "Asha Rao");
     expect((await call(staff["beta"]!, "GET", `/hire/jobs/${jobId}/applications`)).statusCode).toBe(404);

@@ -426,6 +426,42 @@ describe("a job's interview with people", () => {
     expect(to("asha@example.com").slice(before).map((m) => m.subject.split(":")[0])).toEqual(["Coming up"]);
   });
 
+  it("lets whoever arranges it take someone off the panel, and closes once those left have scored", async () => {
+    const j = await job([LIVE], { managers: [ids["manager"]!] });
+    const asha = await candidate("asha@example.com");
+    const id = await apply(asha, j.publicCode);
+    const room = (await interview(j.id, id, "", { scheduledAt: at(0), panel: [ids["manager"]!, ids["reviewer"]!] })).json().interviewId as string;
+    await deliver();
+    const off = (user: string, who = "owner") => call(staff[who]!, "DELETE", `/hire/jobs/${j.id}/applications/${id}/interview/panel/${user}`);
+    const score = (who: string) => call(staff[who]!, "POST", `/interviews/${room}/scorecard`, card({ Go: 4, Design: 4 }));
+    // Taken off the job: the interview waits for someone who can no longer score it.
+    await asOwner(`UPDATE hire_jobs SET managers = '{}' WHERE id = $1`, [j.id]);
+    expect((await score("manager")).statusCode).toBe(404);
+    expect((await score("reviewer")).json().status).toBe("scheduled");
+    for (const [who, status] of [["viewer", 403], ["other", 404], ["beta", 404]] as const) expect((await off(ids["manager"]!, who)).statusCode, who).toBe(status);
+    expect((await off("nobody")).json().problems).toEqual(["not_on_panel"]);
+    expect((await off(ids["reviewer"]!)).json().problems).toEqual(["scored"]);
+    const done = await off(ids["manager"]!);
+    expect(done.statusCode, done.payload).toBe(200);
+    expect((await call(staff["owner"]!, "GET", `/interviews/${room}`)).json()).toMatchObject({ status: "done", interviewer: "Ravi Reviewer", panel: [{ userId: ids["reviewer"], scored: true }] });
+    expect((await drawer(id)).results[0]).toMatchObject({ status: "done", score: 80 });
+    // They alone are told, and it leaves their calendar.
+    await deliver();
+    const told = mailed("manager@acme.test", "You are off the panel");
+    expect(told.text).toContain("The interview goes on without you.");
+    expect(ics(told)).toContain("METHOD:CANCEL");
+    expect(to("reviewer@acme.test").some((m) => /Cancelled|off the panel/.test(m.subject))).toBe(false);
+  });
+
+  it("keeps someone on the panel of an interview still ahead", async () => {
+    const j = await job([LIVE]);
+    const asha = await candidate("asha@example.com");
+    const id = await apply(asha, j.publicCode);
+    await interview(j.id, id, "", { scheduledAt: at(0), panel: [ids["reviewer"]!] });
+    const off = await call(staff["owner"]!, "DELETE", `/hire/jobs/${j.id}/applications/${id}/interview/panel/${ids["reviewer"]!}`);
+    expect(off.json().problems).toEqual(["last_on_panel"]);
+  });
+
   it("is refused to a panel that is busy or cannot score, and to staff who may not book", async () => {
     const j = await job([LIVE]);
     const asha = await candidate("asha@example.com");
