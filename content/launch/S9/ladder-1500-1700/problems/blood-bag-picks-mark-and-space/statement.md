@@ -1,6 +1,6 @@
-A blood bank has `n` different bags. Bag `i` takes `v[i]` millilitres of space and carries a **mark** `g[i]`, a whole number.
+There are `n` different bags. Bag `i` takes `v[i]` millilitres of space and carries a **mark** `g[i]`, a whole number.
 
-A courier will pick some of the bags, maybe none, for one cool box. A pick is **accepted** when both rules hold:
+You pick some of the bags, maybe none. A pick is **accepted** when both rules hold:
 
 - the total space of the picked bags is **at most** `C`, and
 - the **XOR** of their marks is **exactly** `T`.

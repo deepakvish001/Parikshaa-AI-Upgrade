@@ -1,6 +1,6 @@
-Ek blood bank me `n` alag bags hain. Bag `i` `v[i]` millilitre jagah leta hai aur us par ek **mark** `g[i]` hai, ek poora number.
+`n` alag bags hain. Bag `i` `v[i]` millilitre jagah leta hai aur us par ek **mark** `g[i]` hai, ek poora number.
 
-Ek courier ek cool box ke liye kuch bags chunega, shayad ek bhi nahi. Choice **accepted** tab hai jab dono rules sahi hon:
+Tum kuch bags chunte ho, shayad ek bhi nahi. Choice **accepted** tab hai jab dono rules sahi hon:
 
 - chune hue bags ki total jagah `C` se **zyada nahi**, aur
 - unke marks ka **XOR** **theek** `T` hai.
