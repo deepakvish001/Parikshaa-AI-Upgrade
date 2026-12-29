@@ -14,7 +14,7 @@ export const TABS: readonly { readonly id: ApplicantTab; readonly name: string; 
   { id: "overview", name: "Overview", panel: lazy(() => import("./ApplicantOverview.tsx")) },
   { id: "resume", name: "Resume", panel: lazy(() => import("./ApplicantResume.tsx")) },
   { id: "test", name: "Test" },
-  { id: "ai", name: "AI interview" },
+  { id: "ai", name: "AI interview", panel: lazy(() => import("./ai-panel.tsx")) },
   { id: "live", name: "Live", panel: lazy(() => import("./interview-panel.tsx").then((m) => ({ default: m.LiveTab }))) },
   { id: "integrity", name: "Integrity", panel: lazy(() => import("./integrity-panel.tsx").then((m) => ({ default: m.IntegrityTab }))) },
   { id: "timeline", name: "Timeline", panel: lazy(() => import("./ApplicantTimeline.tsx")) },
