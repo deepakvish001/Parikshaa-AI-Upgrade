@@ -1,8 +1,8 @@
-Station par do boards aur ek clerk server se baar-baar wahi baatein poochhte hain. **`enquiry.ts` me do types aur do functions likho.** Baaki files fixed hain; pehle `server.ts` padho.
+**`enquiry.ts` me do types aur do functions likho**, taaki station ke boards server se wahi baat baar-baar na poochhein. Baaki files fixed hain; pehle `server.ts` padho.
 
 - `Question`: `runningStatus` ke arguments. `Status`: uska promise jo deta hai. Dono ko `typeof runningStatus` se nikaalo.
 - `statusLine(question, status)` deta hai `421 today: platform 3, 10 min late`. Platform `null` ho to `platform not given yet`; 0 minute ho to `on time`.
-- `remember(ask)` promise dene wala koi bhi function leta hai, aur waise hi arguments aur waise hi jawab wala function wapas deta hai:
+- `remember(ask)` promise dene wala koi bhi function leta hai, aur waise hi arguments aur jawab wala function wapas deta hai:
   - Pehle poochhe gaye sawaal ko pehle wala jawab milta hai, `0` ho tab bhi, server ke bina.
   - Wahi sawaal **ek hi pal me** do baar aaye to bhi ek hi baar poochha jaata hai.
   - Fail hua jawab nahi rakha jaata: agli koshish phir se poochhti hai.

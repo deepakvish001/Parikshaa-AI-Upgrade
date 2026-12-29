@@ -1,4 +1,4 @@
-Sehat Lab's page keeps `loading`, `error` and `report` in separate variables. They contradict each other: choose `Blood sugar`, then `Kidney`, and the old report stands below the new error. **Rebuild `viewer.ts` around one variable whose type cannot hold such a mix.** The other files are fixed; `reportCard` in `parts.ts` draws a report.
+**Rebuild `viewer.ts` around one variable whose type cannot hold a mixed state.** A lab report page keeps `loading`, `error` and `report` apart, and they contradict each other: choose `Blood sugar`, then `Kidney`, and the old report stands below the new error. The other files are fixed; `reportCard` in `parts.ts` draws a report.
 
 | Now | Status line | Panel |
 |---|---|---|

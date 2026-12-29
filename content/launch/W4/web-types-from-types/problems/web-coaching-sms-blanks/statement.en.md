@@ -1,4 +1,4 @@
-A coaching centre fills blanks in ready messages. One forgotten blank, and a parent reads "class at undefined". **Write the type `Blanks` and the function `fill` in `sms.ts`.** The other files are fixed.
+**Write the type `Blanks` and the function `fill` in `sms.ts`**, which fill the blanks of a ready SMS so that a forgotten one is a type error, not "class at undefined". The other files are fixed.
 
 - `Blanks<T>` gives the names of the blanks in the template `T`, small letters only. For `"Test in {subject} on {day}"` it is `"subject" | "day"`; with no blanks it is `never`.
 - `fill(template, values)` gives the finished message. `values` holds a text for every blank. A missing or misspelt one is a type error. A template with no blanks is called with `{}`.
@@ -6,7 +6,7 @@ A coaching centre fills blanks in ready messages. One forgotten blank, and a par
   - An empty value leaves its blank as it stands, `{name}`.
   - A value goes in letter for letter. If it is `{time}` or `$&`, that is what the parent reads.
 
-**A new word, `infer`.** A type can ask what a text looks like, and name a part of it:
+**`infer`** lets a type ask what a text looks like, and name a part of it:
 
 ```ts
 type Day<T> = T extends `${infer D} at ${string}` ? D : never;

@@ -1,4 +1,4 @@
-A shop rents scooters by the hour. It has two forms, and the types follow from each form's shape. **Write `checkers.ts`.** The other files are fixed: `forms.ts` has the shapes, `return.ts` the second form's checkers.
+**Write `checkers.ts`**: typed validation for the two forms of a scooter rental shop, with types that follow from each form's shape. The other files are fixed: `forms.ts` has the shapes, `return.ts` the second form's checkers.
 
 - `Checkers<F>`: one checker for **each** field of `F`. It takes the field's value, in its own type, and the whole form. It gives a text, or `null` if all is well.
 - `Problems<F>`: a text for some of the fields of `F`, or for none.
