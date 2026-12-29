@@ -1,0 +1,374 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-one-truck-stops-the-map",
+  "version": 1,
+  "title": "Drain a Queue with Retries and Dead Letters",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1430,
+  "tags": {
+    "topics": [
+      "apis",
+      "retries",
+      "logs"
+    ],
+    "patterns": [
+      "dead-letter-queue",
+      "bounded-retries"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, trucks, numbers and tests; the common practice of putting a message that can never be handled into a dead letter list.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Late and out of order",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `max_tries`, `messages`, and `plays`: for the `id` of a message, what its calls of `handle` do, in order. After the last one it is repeated. A message that is not in `plays` is `\"ok\"` at once.",
+  "output_format": "For every case one line of JSON: `done`, the ids handled, in order; `dead`, what you returned; `left`, the ids still in the queue from the left; `calls`, how many calls of `handle` you made.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(messages) ≤ 300`\n- `1 ≤ max_tries ≤ 10`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "max_tries",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty queue gives an empty list of dead letters and no call.",
+    "no_answer": "When the service is down, return the dead letters made so far."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-outage-fills-the-dead-letters.py"
+      },
+      "expect": "WA",
+      "why": "Treats an outage of the whole service like one bad message, so in a quarter of an hour every good message is a dead letter."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tries-again-at-the-front.py"
+      },
+      "expect": "WA",
+      "why": "Puts a message that may work later back at the front, so everything behind it waits for all its tries."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-try-too-many.py"
+      },
+      "expect": "WA",
+      "why": "Compares with greater than, so a message gets one try more than was allowed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"max_tries\": 3, \"messages\": [{\"id\": \"m1\", \"truck\": \"GA-03\", \"temp\": -18}, {\"id\": \"m2\", \"truck\": \"KL-08\", \"temp\": \"-1x8\"}, {\"id\": \"m3\", \"truck\": \"GA-03\", \"temp\": -17}, {\"id\": \"m4\", \"truck\": \"KL-08\", \"temp\": -15}], \"plays\": {\"m2\": [\"Unreadable\"], \"m4\": [\"Busy\", \"ok\"]}}\n",
+          "expected": "{\"calls\": 5, \"dead\": [{\"message\": {\"id\": \"m2\", \"temp\": \"-1x8\", \"truck\": \"KL-08\"}, \"reason\": \"Unreadable\", \"tries\": 1}], \"done\": [\"m1\", \"m3\", \"m4\"], \"left\": []}\n",
+          "explanation": "m2 can never be read, so it is put aside after one call and m3 goes on. m4 was busy once and is done at its second try."
+        },
+        {
+          "input": "2\n{\"max_tries\": 2, \"messages\": [{\"id\": \"a\", \"temp\": -9}, {\"id\": \"b\", \"temp\": -8}, {\"id\": \"c\", \"temp\": -7}], \"plays\": {\"a\": [\"Busy\"], \"b\": [\"KeyError\", \"ok\"]}}\n{\"max_tries\": 2, \"messages\": [{\"id\": \"a\", \"temp\": -9}, {\"id\": \"b\", \"temp\": -8}, {\"id\": \"c\", \"temp\": -7}], \"plays\": {\"a\": [\"Busy\", \"ok\"], \"b\": [\"Down\"]}}\n",
+          "expected": "{\"calls\": 5, \"dead\": [{\"message\": {\"id\": \"a\", \"temp\": -9}, \"reason\": \"Busy\", \"tries\": 2}], \"done\": [\"c\", \"b\"], \"left\": []}\n{\"calls\": 2, \"dead\": [], \"done\": [], \"left\": [\"b\", \"c\", \"a\"]}\n",
+          "explanation": "Case 1: a and b go to the back, c is done, a fails a second time and is dead, b is done. Case 2: a goes to the back, then the service is down. b returns to the front and nothing is lost."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"max_tries\": 3, \"messages\": [], \"plays\": {}}\n",
+          "note": "an empty queue"
+        },
+        {
+          "input": "1\n{\"max_tries\": 1, \"messages\": [{\"id\": \"x\", \"temp\": 2}], \"plays\": {}}\n",
+          "note": "one good message"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"max_tries\": 1, \"messages\": [{\"id\": \"x\", \"temp\": 2}, {\"id\": \"y\", \"temp\": 3}], \"plays\": {\"x\": [\"Busy\", \"ok\"]}}\n",
+          "note": "one try only: the first failure is the last"
+        },
+        {
+          "input": "1\n{\"max_tries\": 3, \"messages\": [{\"id\": \"x\", \"temp\": 2}, {\"id\": \"y\", \"temp\": 3}], \"plays\": {\"x\": [\"Busy\", \"Busy\", \"ok\"], \"y\": [\"Busy\", \"Busy\", \"KeyError\", \"ok\"]}}\n",
+          "note": "it works at the very last try, and fails at the very last try"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"max_tries\": 1, \"messages\": [{\"id\": \"x\", \"temp\": 2}, {\"id\": \"y\", \"temp\": 3}, {\"id\": \"z\", \"temp\": 4}], \"plays\": {\"x\": [\"Down\"]}}\n",
+          "note": "down at the first call: everything stays in order"
+        },
+        {
+          "input": "1\n{\"max_tries\": 5, \"messages\": [{\"id\": \"x\", \"temp\": 2}, {\"id\": \"y\", \"temp\": 3}], \"plays\": {\"x\": [\"Busy\", \"Unreadable\"]}}\n",
+          "note": "busy first, then unreadable: two tries, the last reason"
+        },
+        {
+          "input": "1\n{\"max_tries\": 2, \"messages\": [{\"id\": \"x\", \"temp\": null}, {\"id\": \"y\", \"temp\": 3}, {\"id\": \"z\", \"temp\": 4}, {\"id\": \"w\", \"temp\": 5}], \"plays\": {\"x\": [\"Unreadable\"], \"y\": [\"ValueError\"], \"z\": [\"Busy\", \"Down\"]}}\n",
+          "note": "down after some dead letters were made"
+        },
+        {
+          "input": "1\n{\"max_tries\": 3, \"messages\": [{\"id\": \"x\", \"temp\": 2}, {\"id\": \"y\", \"temp\": 3}, {\"id\": \"z\", \"temp\": 4}], \"plays\": {\"x\": [\"Busy\"], \"y\": [\"KeyError\"], \"z\": [\"ValueError\"]}}\n",
+          "note": "all of them fail for ever, one after the other"
+        },
+        {
+          "input": "1\n{\"max_tries\": 2, \"messages\": [{\"id\": \"x\", \"tries\": 7, \"note\": \"ठंडा\"}], \"plays\": {\"x\": [\"Busy\"]}}\n",
+          "note": "a message with a field called tries of its own"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          8,
+          "busy"
+        ],
+        [
+          3,
+          60,
+          8,
+          "down"
+        ],
+        [
+          4,
+          60,
+          10,
+          "down"
+        ],
+        [
+          5,
+          60,
+          5,
+          "busy"
+        ],
+        [
+          6,
+          100,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          8,
+          300,
+          "busy"
+        ],
+        [
+          12,
+          8,
+          300,
+          "down"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          20,
+          "down"
+        ],
+        [
+          22,
+          200,
+          20,
+          "busy"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the four outcomes in four lines: where does the message go, and does the loop go on?",
+    "The number of tries must live somewhere, but not in the message. A dict from `id` to a number is enough.",
+    "The order of the `except` parts matters: first `Unreadable`, then `Down`, and last `Exception as e` for all the rest."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c · n) per case, for c calls of handle",
+      "space": "O(c)",
+      "summary": "Go round by round: a round is the whole list of waiting messages from left to right, and those that may work later form the list of the next round."
+    },
+    {
+      "name": "optimal",
+      "time": "O(c) per case, for c calls of handle",
+      "space": "O(n)",
+      "summary": "One loop over the queue with four ends for a call, and a dict of tries that stays outside the messages."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A message fails. When does it go to the dead letters, when to the back of the queue, and when do you stop?",
+    "back": "Never readable: dead letters at once. May work later: to the back, dead letters after the last allowed try. The service itself is down: put it back and stop, because the message is not at fault."
+  },
+  "related": [
+    "fde-openings-more-than-stops",
+    "fde-messages-put-aside-last-week",
+    "fde-map-hours-behind"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Retries aur Dead Letters ke Saath Queue Khaali Karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `max_tries`, `messages`, aur `plays`: message ke `id` ke liye, uski `handle` calls kya karengi, kram se. Aakhri ke baad wahi dohraaya jaata hai. Jo message `plays` mein nahi hai wo turant `\"ok\"` hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `done`, jo ids ho gayi, kram se; `dead`, jo tumne return kiya; `left`, jo ids queue mein bachi, baayein se; `calls`, tumne `handle` ki kitni calls ki.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(messages) ≤ 300`\n- `1 ≤ max_tries ≤ 10`",
+      "statement_rules": {
+        "output_when_empty": "Khaali queue se dead letters ki khaali list milti hai aur koi call nahi hoti.",
+        "no_answer": "Service down ho to ab tak bane dead letters return karo."
+      },
+      "hints": [
+        "Chaaron nateeje chaar lines mein likho: message kahan jaata hai, aur loop chalta hai ya nahi?",
+        "Tries ki ginti kahin rakhni hai, par message ke andar nahi. `id` se number ka ek dict kaafi hai.",
+        "`except` ka kram matter karta hai: pehle `Unreadable`, phir `Down`, aur ant mein baaki sab ke liye `Exception as e`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Round by round chalo: ek round mein intezaar karte saare messages baayein se daayein, aur jo baad mein chal sakte hain wo agle round ki list bante hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Queue par ek loop, har call ke chaar nateeje, aur tries ka dict jo messages ke baahar rehta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "m2 kabhi padha nahi ja sakta, isliye ek call ke baad alag rakh diya jaata hai aur m3 aage badhta hai. m4 ek baar busy tha aur doosre try mein ho gaya."
+            },
+            {
+              "explanation": "Case 1: a aur b peeche jaate hain, c ho jaata hai, a doosri baar fail hokar dead letter banta hai, b ho jaata hai. Case 2: a peeche jaata hai, phir service down hai. b wapas aage aata hai aur kuch khota nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek message fail hua. Wo dead letters mein kab jaata hai, queue ke peeche kab jaata hai, aur tum poora kaam kab rok dete ho?",
+        "back": "Kabhi padha nahi ja sakta: turant dead letters. Baad mein chal sakta hai: peeche, aur aakhri try ke baad dead letters. Service khud band hai: wapas rakho aur ruko, kyunki galti message ki nahi hai."
+      }
+    }
+  }
+}

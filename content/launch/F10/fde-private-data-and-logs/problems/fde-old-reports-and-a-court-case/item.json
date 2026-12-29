@@ -1,0 +1,367 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-old-reports-and-a-court-case",
+  "version": 1,
+  "title": "Nightly Retention Cleanup with Legal Holds",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1430,
+  "tags": {
+    "topics": [
+      "compliance",
+      "security"
+    ],
+    "patterns": [
+      "retention",
+      "legal-hold"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a pathology lab, with our own periods, cases and tests; deleting old records except those on legal hold is common practice.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f10",
+      "module": "Private data and logs",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON with `today`, `keep`, `records` and `holds`.",
+  "output_format": "For every case one line of JSON with `delete`, `held` and `ask`. The program sorts the lists and drops repeated case names, so their order does not matter.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(records) ≤ 60`, `0 ≤ len(holds) ≤ 10`\n- `0 ≤` days in `keep` `≤ 4000`; all dates are from `2015-01-01` to `2030-12-31`\n- Record IDs in a case are different. `from ≤ to` and `placed ≤ lifted`. `made` and `amended` are never after `today`.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without records all three parts are empty.",
+    "no_answer": "What the job cannot decide goes into `ask`; it is never deleted on a guess."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-photo-on-its-own.py"
+      },
+      "expect": "WA",
+      "why": "Judges a slide photo by its own kind and dates, so the photo is gone while the report it belongs to is still held."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lifted-day-still-holds.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the day a hold is placed and lets it run on the day it is lifted, so free reports stay in the store."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-period-by-last-correction.py"
+      },
+      "expect": "WA",
+      "why": "Tests the hold's period with the day of the last correction, so a report made in the period but amended later loses its protection."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"today\": \"2026-11-30\", \"keep\": {\"report\": 90, \"note\": 10}, \"records\": [{\"id\": \"R1\", \"kind\": \"report\", \"patient\": \"LP-7\", \"made\": \"2026-08-31\", \"amended\": null}, {\"id\": \"R2\", \"kind\": \"report\", \"patient\": \"LP-7\", \"made\": \"2026-09-01\", \"amended\": null}, {\"id\": \"R3\", \"kind\": \"report\", \"patient\": \"LP-9\", \"made\": \"2026-05-02\", \"amended\": null}, {\"id\": \"N1\", \"kind\": \"note\", \"patient\": \"LP-9\", \"made\": \"2026-05-02\", \"amended\": \"2026-11-25\"}, {\"id\": \"C1\", \"kind\": \"consent\", \"patient\": \"LP-7\", \"made\": \"2020-01-01\", \"amended\": null}], \"holds\": [{\"case\": \"court-41\", \"patient\": \"LP-9\", \"from\": \"2026-05-01\", \"to\": \"2026-05-31\", \"placed\": \"2026-10-01\", \"lifted\": null}]}\n",
+          "expected": "{\"ask\": [\"C1\"], \"delete\": [\"R1\"], \"held\": {\"R3\": [\"court-41\"]}}\n",
+          "explanation": "31 August plus 90 days is 29 November, so R1 goes tonight; R2 has its 90th day today and stays. R3 is old but held. N1 was corrected five days ago and is not old. Nobody has set a period for `consent`."
+        },
+        {
+          "input": "2\n{\"today\": \"2026-11-30\", \"keep\": {\"report\": 30}, \"records\": [{\"id\": \"R1\", \"kind\": \"report\", \"patient\": \"LP-2\", \"made\": \"2026-06-10\", \"amended\": null}], \"holds\": [{\"case\": \"court-8\", \"patient\": \"LP-2\", \"from\": \"2026-06-10\", \"to\": \"2026-06-10\", \"placed\": \"2026-07-01\", \"lifted\": \"2026-11-30\"}]}\n{\"today\": \"2026-11-30\", \"keep\": {\"report\": 30, \"photo\": 5}, \"records\": [{\"id\": \"R3\", \"kind\": \"report\", \"patient\": \"LP-9\", \"made\": \"2026-05-02\", \"amended\": \"2026-06-20\"}, {\"id\": \"P3\", \"kind\": \"photo\", \"patient\": \"LP-9\", \"made\": \"2026-06-01\", \"amended\": null, \"of\": \"R3\"}, {\"id\": \"P9\", \"kind\": \"photo\", \"patient\": \"LP-9\", \"made\": \"2026-01-01\", \"amended\": null, \"of\": \"R77\"}], \"holds\": [{\"case\": \"court-41\", \"patient\": \"LP-9\", \"from\": \"2026-05-01\", \"to\": \"2026-05-31\", \"placed\": \"2026-10-01\", \"lifted\": null}]}\n",
+          "expected": "{\"ask\": [], \"delete\": [\"R1\"], \"held\": {}}\n{\"ask\": [\"P9\"], \"delete\": [], \"held\": {\"P3\": [\"court-41\"], \"R3\": [\"court-41\"]}}\n",
+          "explanation": "Case 1: the hold was lifted today, so R1 is free tonight. Case 2: R3 was made in the period of the hold, and the correction in June changes nothing about that. Its photo P3 is held with it, although it was made later. The report of P9 is not there, so somebody must look."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"today\": \"2026-01-01\", \"keep\": {}, \"records\": [], \"holds\": []}\n",
+          "note": "nothing to clean"
+        },
+        {
+          "input": "1\n{\"today\": \"2026-01-01\", \"keep\": {\"note\": 0}, \"records\": [{\"id\": \"N1\", \"kind\": \"note\", \"patient\": \"LP-1\", \"made\": \"2026-01-01\", \"amended\": null}, {\"id\": \"N2\", \"kind\": \"note\", \"patient\": \"LP-1\", \"made\": \"2025-12-31\", \"amended\": null}], \"holds\": []}\n",
+          "note": "kept for zero days, made today and yesterday"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"today\": \"2026-12-01\", \"keep\": {\"report\": 1}, \"records\": [{\"id\": \"A\", \"kind\": \"report\", \"patient\": \"LP-1\", \"made\": \"2026-03-01\", \"amended\": null}, {\"id\": \"B\", \"kind\": \"report\", \"patient\": \"LP-1\", \"made\": \"2026-03-31\", \"amended\": null}, {\"id\": \"C\", \"kind\": \"report\", \"patient\": \"LP-1\", \"made\": \"2026-04-01\", \"amended\": null}, {\"id\": \"D\", \"kind\": \"report\", \"patient\": \"LP-1\", \"made\": \"2026-02-28\", \"amended\": null}], \"holds\": [{\"case\": \"x\", \"patient\": \"LP-1\", \"from\": \"2026-03-01\", \"to\": \"2026-03-31\", \"placed\": \"2026-12-01\", \"lifted\": null}]}\n",
+          "note": "the first and the last day of a hold's period, and one day outside"
+        },
+        {
+          "input": "3\n{\"today\": \"2026-12-01\", \"keep\": {\"report\": 1}, \"records\": [{\"id\": \"A\", \"kind\": \"report\", \"patient\": \"LP-1\", \"made\": \"2026-03-01\", \"amended\": null}], \"holds\": [{\"case\": \"x\", \"patient\": \"LP-1\", \"from\": \"2026-03-01\", \"to\": \"2026-03-31\", \"placed\": \"2026-12-02\", \"lifted\": null}]}\n{\"today\": \"2026-12-01\", \"keep\": {\"report\": 1}, \"records\": [{\"id\": \"A\", \"kind\": \"report\", \"patient\": \"LP-1\", \"made\": \"2026-03-01\", \"amended\": null}], \"holds\": [{\"case\": \"x\", \"patient\": \"LP-1\", \"from\": \"2026-03-01\", \"to\": \"2026-03-31\", \"placed\": \"2026-06-01\", \"lifted\": \"2026-12-01\"}]}\n{\"today\": \"2026-12-01\", \"keep\": {\"report\": 1}, \"records\": [{\"id\": \"A\", \"kind\": \"report\", \"patient\": \"LP-1\", \"made\": \"2026-03-01\", \"amended\": null}], \"holds\": [{\"case\": \"x\", \"patient\": \"LP-1\", \"from\": \"2026-03-01\", \"to\": \"2026-03-31\", \"placed\": \"2026-06-01\", \"lifted\": \"2026-12-02\"}]}\n",
+          "note": "a hold that starts tomorrow, one lifted today, one lifted tomorrow"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"today\": \"2026-12-01\", \"keep\": {\"report\": 5}, \"records\": [{\"id\": \"A\", \"kind\": \"report\", \"patient\": \"LP-1\", \"made\": \"2026-03-10\", \"amended\": \"2026-07-01\"}, {\"id\": \"B\", \"kind\": \"report\", \"patient\": \"LP-1\", \"made\": \"2026-01-10\", \"amended\": \"2026-03-15\"}], \"holds\": [{\"case\": \"x\", \"patient\": \"LP-1\", \"from\": \"2026-03-01\", \"to\": \"2026-03-31\", \"placed\": \"2026-04-01\", \"lifted\": null}]}\n",
+          "note": "made in the period, amended after it"
+        },
+        {
+          "input": "1\n{\"today\": \"2026-12-01\", \"keep\": {\"report\": 5}, \"records\": [{\"id\": \"A\", \"kind\": \"report\", \"patient\": \"LP-1\", \"made\": \"2026-03-10\", \"amended\": null}], \"holds\": [{\"case\": \"police-3\", \"patient\": \"LP-1\", \"from\": \"2026-03-01\", \"to\": \"2026-03-31\", \"placed\": \"2026-04-01\", \"lifted\": null}, {\"case\": \"court-1\", \"patient\": \"LP-1\", \"from\": \"2026-01-01\", \"to\": \"2026-12-31\", \"placed\": \"2026-04-01\", \"lifted\": null}, {\"case\": \"court-2\", \"patient\": \"LP-10\", \"from\": \"2026-01-01\", \"to\": \"2026-12-31\", \"placed\": \"2026-04-01\", \"lifted\": null}]}\n",
+          "note": "two holds on one report, one of them for another patient"
+        },
+        {
+          "input": "1\n{\"today\": \"2026-12-01\", \"keep\": {\"report\": 500}, \"records\": [{\"id\": \"A\", \"kind\": \"report\", \"patient\": \"LP-1\", \"made\": \"2026-03-10\", \"amended\": null}], \"holds\": [{\"case\": \"x\", \"patient\": \"LP-1\", \"from\": \"2026-03-01\", \"to\": \"2026-03-31\", \"placed\": \"2026-04-01\", \"lifted\": null}]}\n",
+          "note": "held, but not old enough: not named"
+        },
+        {
+          "input": "1\n{\"today\": \"2026-12-01\", \"keep\": {\"report\": 30, \"photo\": 30}, \"records\": [{\"id\": \"PA\", \"kind\": \"photo\", \"patient\": \"LP-1\", \"made\": \"2026-11-30\", \"amended\": null, \"of\": \"RA\"}, {\"id\": \"RA\", \"kind\": \"report\", \"patient\": \"LP-1\", \"made\": \"2026-03-10\", \"amended\": null}, {\"id\": \"PB\", \"kind\": \"photo\", \"patient\": \"LP-1\", \"made\": \"2026-03-10\", \"amended\": null, \"of\": \"RB\"}, {\"id\": \"RB\", \"kind\": \"report\", \"patient\": \"LP-1\", \"made\": \"2026-03-10\", \"amended\": \"2026-11-20\"}], \"holds\": []}\n",
+          "note": "a young photo of an old report, and an old photo of a young one"
+        },
+        {
+          "input": "1\n{\"today\": \"2024-03-01\", \"keep\": {\"report\": 1}, \"records\": [{\"id\": \"A\", \"kind\": \"report\", \"patient\": \"LP-1\", \"made\": \"2024-02-28\", \"amended\": null}, {\"id\": \"B\", \"kind\": \"report\", \"patient\": \"LP-1\", \"made\": \"2024-02-29\", \"amended\": null}, {\"id\": \"C\", \"kind\": \"will\", \"patient\": \"LP-1\", \"made\": \"2015-02-28\", \"amended\": null}, {\"id\": \"D\", \"kind\": \"photo\", \"patient\": \"LP-1\", \"made\": \"2015-02-28\", \"amended\": null, \"of\": \"C\"}], \"holds\": [{\"case\": \"x\", \"patient\": \"LP-1\", \"from\": \"2015-01-01\", \"to\": \"2015-12-31\", \"placed\": \"2016-04-01\", \"lifted\": null}]}\n",
+          "note": "over a leap day, and an unknown kind under a hold"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "limit"
+        ],
+        [
+          3,
+          40,
+          6,
+          "holds"
+        ],
+        [
+          4,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          5,
+          60,
+          8,
+          "holds"
+        ],
+        [
+          6,
+          60,
+          8,
+          "limit"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          120,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          120,
+          60,
+          "holds"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          14,
+          "holds"
+        ],
+        [
+          22,
+          200,
+          14,
+          "limit"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one record without `of`, there are only four ends: ask, stays, held, deleted. In which order do you test for them?",
+    "First find the record that decides: the record itself, or its report. Everything after that looks only at the deciding one.",
+    "Texts like `\"2026-11-30\"` can be compared directly. For the days use `date.fromisoformat` and `timedelta`: a record goes when `start + keep < today`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r · (r + h)) per case",
+      "space": "O(r)",
+      "summary": "Go hold by hold and mark every report it protects, then go through the records and search the list for the report each one follows."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r · h) per case",
+      "space": "O(r)",
+      "summary": "Look up the record that decides, then ask in this order: known kind, old enough, any hold in force."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In which order does a cleaning job ask its questions about a record?",
+    "back": "Do I know its period? Is it old enough, counted from its last change? Is a hold in force on what it belongs to? Only then is it deleted, and what is unclear goes to a person."
+  },
+  "related": [
+    "fde-cheap-message-service-abroad",
+    "fde-councillors-report-in-the-paper",
+    "fde-patient-asks-to-be-forgotten"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Legal Holds ke Saath Purane Records ki Safai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai, jismein `today`, `keep`, `records` aur `holds` hain.",
+      "output_format": "Har case ke liye JSON ki ek line, jismein `delete`, `held` aur `ask` hain. Program lists ko sort karta hai aur dohraaye gaye case naam hata deta hai, isliye unka kram maayne nahi rakhta.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(records) ≤ 60`, `0 ≤ len(holds) ≤ 10`\n- `0 ≤` `keep` ke din `≤ 4000`; saari dates `2015-01-01` se `2030-12-31` tak hain\n- Ek case mein record ki IDs alag hain. `from ≤ to` aur `placed ≤ lifted`. `made` aur `amended` kabhi `today` ke baad nahi hote.",
+      "statement_rules": {
+        "output_when_empty": "Records na hon to teeno hisse khaali hain.",
+        "no_answer": "Job jo tay nahi kar sakta wo `ask` mein jaata hai; andaaze se kabhi delete nahi hota."
+      },
+      "hints": [
+        "Bina `of` wale ek record ke chaar hi ant hain: ask, rehta hai, held, delete. Inhe kis kram mein jaanchoge?",
+        "Pehle wo record dhoondho jo faisla karta hai: khud wahi, ya uski report. Uske baad sab kuch sirf faisla karne wale ko dekhkar hota hai.",
+        "`\"2026-11-30\"` jaise text seedhe compare ho sakte hain. Dinon ke liye `date.fromisoformat` aur `timedelta` lo: record tab jaata hai jab `start + keep < today`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek ek hold lekar uski bachayi har report par nishaan lagao, phir records par chalo aur har ek ke liye list mein wo report dhoondho jiske saath wo hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Faisla karne wala record nikalo, phir is kram mein poochho: kism pata hai, kaafi purana hai, koi hold laagu hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "31 August mein 90 din jodo to 29 November, isliye R1 aaj raat jaata hai; R2 ka 90va din aaj hai aur wo rehta hai. R3 purana hai par held hai. N1 paanch din pehle sudhaara gaya tha aur purana nahi hai. `consent` ke liye kisi ne samay tay nahi kiya."
+            },
+            {
+              "explanation": "Case 1: hold aaj hata diya gaya, isliye R1 aaj raat ja sakta hai. Case 2: R3 hold ke period mein bana tha, aur June ka sudhaar isse nahi badalta. Uski photo P3 uske saath held hai, jabki wo baad mein bani. P9 ki report hai hi nahi, isliye kisi ko dekhna hoga."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Safai wala job ek record ke baare mein kis kram mein sawaal poochhta hai?",
+        "back": "Kya mujhe iska samay pata hai? Kya aakhri badlaav se ginkar ye kaafi purana hai? Jiska ye hissa hai us par koi hold laagu hai? Tabhi delete hota hai, aur jo saaf nahi wo insaan ke paas jaata hai."
+      }
+    }
+  }
+}

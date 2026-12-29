@@ -1,0 +1,393 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-why-can-she-open-it",
+  "version": 1,
+  "title": "Explain File Access Through Nested Groups",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "security",
+      "retrieval"
+    ],
+    "patterns": [
+      "nested-groups",
+      "breadth-first-search",
+      "deny-wins"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own law firm, staff directory and tests; the common practice of groups inside groups and of a walk level by level that keeps the way.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Who may see it, and is it fresh",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `groups`, and `asks`, a list of questions, each with `person`, `readers` and `walls`.",
+  "output_format": "For every case one line of JSON: a list with what you returned for each question.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of groups ≤ 60`\n- `0 ≤ members of a group ≤ 12`\n- `1 ≤ number of asks ≤ 20`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When both lists of a file are empty, it is closed and the way is `[]`.",
+    "ties": "Among equally short ways the smallest list of names, compared from the start.",
+    "no_answer": "When no name on either list leads to the person, `open` is False and the way is `[]`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-two-levels.py"
+      },
+      "expect": "WA",
+      "why": "Looks at the person's groups and at the groups around those, and stops there; the directory is deeper."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-wall-by-name-only.py"
+      },
+      "expect": "WA",
+      "why": "Checks the wall only for the person's own name and direct groups, so a wall around the whole department does not hold her team."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-way-found.py"
+      },
+      "expect": "WA",
+      "why": "Goes down one way to its end before it tries the next, so it shows a long way through five groups when one step was enough."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-runs-in-a-circle.py"
+      },
+      "expect": "RE",
+      "why": "Asks each group for the groups around it without noting where it has been, and never comes back from two groups that hold each other."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"groups\": {\"@appeals\": [\"@interns\", \"rohan\"], \"@interns\": [\"meera\"], \"@partners\": [\"vikram\"]}, \"asks\": [{\"person\": \"meera\", \"readers\": [\"@appeals\", \"@partners\"], \"walls\": []}, {\"person\": \"vikram\", \"readers\": [\"vikram\", \"@partners\"], \"walls\": [\"@appeals\"]}, {\"person\": \"rohan\", \"readers\": [\"@interns\"], \"walls\": []}]}\n",
+          "expected": "[{\"open\": true, \"way\": [\"meera\", \"@interns\", \"@appeals\"]}, {\"open\": true, \"way\": [\"vikram\"]}, {\"open\": false, \"way\": []}]\n",
+          "explanation": "Meera is an intern, and the interns are in the appeals team. Vikram stands on the list himself, which is shorter than the way through the partners. Rohan is in the appeals team, but that does not make him an intern."
+        },
+        {
+          "input": "1\n{\"groups\": {\"@litigation\": [\"@appeals\", \"@seniors\"], \"@appeals\": [\"@interns\", \"@litigation\"], \"@interns\": [\"meera\"], \"@bank-desk\": [\"meera\", \"@appeals\"], \"@all\": [\"@litigation\"]}, \"asks\": [{\"person\": \"meera\", \"readers\": [\"@all\"], \"walls\": []}, {\"person\": \"meera\", \"readers\": [\"meera\"], \"walls\": [\"@litigation\"]}, {\"person\": \"meera\", \"readers\": [\"@litigation\", \"@bank-desk\"], \"walls\": [\"@seniors\"]}]}\n",
+          "expected": "[{\"open\": true, \"way\": [\"meera\", \"@interns\", \"@appeals\", \"@litigation\", \"@all\"]}, {\"open\": false, \"way\": [\"meera\", \"@interns\", \"@appeals\", \"@litigation\"]}, {\"open\": true, \"way\": [\"meera\", \"@bank-desk\"]}]\n",
+          "explanation": "`@appeals` and `@litigation` hold each other, which changes nothing. In the second question the wall stands around the whole department, and it is stronger than Meera's own name among the readers. In the third the direct way is the shortest."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"groups\": {}, \"asks\": [{\"person\": \"meera\", \"readers\": [], \"walls\": []}, {\"person\": \"meera\", \"readers\": [\"meera\"], \"walls\": []}]}\n",
+          "note": "no groups at all"
+        },
+        {
+          "input": "1\n{\"groups\": {\"@interns\": [\"meera\"]}, \"asks\": [{\"person\": \"meera\", \"readers\": [\"@interns\"], \"walls\": [\"meera\"]}]}\n",
+          "note": "the person's own name on the wall"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"groups\": {\"@a\": [\"meera\"], \"@b\": [\"@a\"], \"@c\": [\"@b\"], \"@d\": [\"@c\"]}, \"asks\": [{\"person\": \"meera\", \"readers\": [\"@d\"], \"walls\": []}, {\"person\": \"meera\", \"readers\": [\"@a\"], \"walls\": [\"@d\"]}]}\n",
+          "note": "four groups deep"
+        },
+        {
+          "input": "1\n{\"groups\": {\"@a\": [\"@a\", \"meera\"], \"@b\": [\"@b\"]}, \"asks\": [{\"person\": \"meera\", \"readers\": [\"@b\"], \"walls\": []}, {\"person\": \"meera\", \"readers\": [\"@a\"], \"walls\": [\"@b\"]}]}\n",
+          "note": "a group that holds itself"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"groups\": {\"@x\": [\"meera\"], \"@b\": [\"meera\"], \"@court\": [\"@x\"], \"@tax\": [\"@b\"]}, \"asks\": [{\"person\": \"meera\", \"readers\": [\"@court\", \"@tax\"], \"walls\": []}]}\n",
+          "note": "two ways of the same length: the smaller first group wins, not the smaller last one"
+        },
+        {
+          "input": "1\n{\"groups\": {\"@seniors\": [\"meera\"], \"@appeals\": [\"meera\"], \"@office\": [\"@seniors\", \"@appeals\"]}, \"asks\": [{\"person\": \"meera\", \"readers\": [\"@office\"], \"walls\": []}]}\n",
+          "note": "one group reached by two ways"
+        },
+        {
+          "input": "1\n{\"groups\": {\"@office\": [\"@closed-in-2019\"]}, \"asks\": [{\"person\": \"meera\", \"readers\": [\"@closed-in-2019\", \"@office\"], \"walls\": []}]}\n",
+          "note": "a member group that is not in the directory any more"
+        },
+        {
+          "input": "1\n{\"groups\": {\"@interns\": [\"meera\"], \"@appeals\": [\"@interns\"], \"@litigation\": [\"@appeals\"]}, \"asks\": [{\"person\": \"meera\", \"readers\": [\"@interns\"], \"walls\": [\"@litigation\", \"@appeals\"]}]}\n",
+          "note": "two walls, the nearer one is shown"
+        },
+        {
+          "input": "1\n{\"groups\": {\"@interns\": [\"meera\"], \"@tax\": [\"rohan\"], \"@office\": [\"@tax\", \"@interns\"]}, \"asks\": [{\"person\": \"meera\", \"readers\": [\"@office\"], \"walls\": [\"@tax\", \"rohan\"]}, {\"person\": \"rohan\", \"readers\": [\"@office\"], \"walls\": [\"@tax\"]}]}\n",
+          "note": "a wall for others only"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          5,
+          "circle"
+        ],
+        [
+          4,
+          40,
+          8,
+          "circle"
+        ],
+        [
+          5,
+          30,
+          8,
+          "deep"
+        ],
+        [
+          6,
+          40,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          40,
+          "circle"
+        ],
+        [
+          12,
+          60,
+          60,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          30,
+          60,
+          "deep"
+        ],
+        [
+          22,
+          200,
+          9,
+          "circle"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Walls and readers ask the same thing with another list. One helper gives the way from the person to the nearest name of a list, or nothing.",
+    "Begin with the person and go outwards: first all groups that hold them directly, then the groups that hold those. Never enter a group twice.",
+    "Keep a queue of whole ways and take the groups of each name in alphabetical order. The first way whose last name is on the list is the answer."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(g · members · g) per question",
+      "space": "O(g · depth)",
+      "summary": "Give each group the best way known so far and go over the whole directory again and again until no way gets better."
+    },
+    {
+      "name": "optimal",
+      "time": "O(g · m) per question",
+      "space": "O(g · depth)",
+      "summary": "Walk from the person level by level to the groups that hold them, in alphabetical order, and stop at the first name of the list; first for the walls, then for the readers."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small staff directory as a net. From one person the walk goes outwards to the groups that hold her, level by level, until a name on the list is reached; two groups that hold each other do not trap it.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"goal","kind":"choice","label":{"en":"Name on the list","hi-Latn":"List ka naam"},"values":["@registry","@all-staff","@partners"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"We ask: is asha in @registry? The walk begins with her own name.","hi-Latn":"Sawaal: kya asha @registry mein hai? Chalna uske apne naam se shuru hota hai."},"panels":[{"type":"net","nodes":[{"id":"asha","x":0.06,"y":0.5,"text":"asha · 0","tone":"main"},{"id":"@typists","x":0.3,"y":0.8,"text":"@typists","tone":"mute"},{"id":"@night","x":0.3,"y":0.2,"text":"@night","tone":"mute"},{"id":"@office","x":0.56,"y":0.8,"text":"@office","tone":"mute"},{"id":"@court","x":0.56,"y":0.2,"text":"@court","tone":"mute"},{"id":"@all-staff","x":0.86,"y":0.8,"text":"@all-staff","tone":"mute"},{"id":"@registry","x":0.86,"y":0.2,"text":"@registry","tone":"mute"}],"edges":[{"from":"asha","to":"@typists","text":"","tone":"mute"},{"from":"asha","to":"@night","text":"","tone":"mute"},{"from":"@typists","to":"@office","text":"","tone":"mute"},{"from":"@all-staff","to":"@office","text":"","tone":"mute"},{"from":"@night","to":"@court","text":"","tone":"mute"},{"from":"@typists","to":"@court","text":"","tone":"mute"},{"from":"@office","to":"@all-staff","text":"","tone":"mute"},{"from":"@court","to":"@registry","text":"","tone":"mute"}],"title":{"en":"From a member to its group","hi-Latn":"Member se uske group tak"}}],"readouts":[{"label":{"en":"groups reached","hi-Latn":"groups mile"},"value":"0"},{"label":{"en":"waiting","hi-Latn":"baaki"},"value":"1"},{"label":{"en":"steps of this way","hi-Latn":"is raaste ke kadam"},"value":"0"}]},{"caption":{"en":"asha is a direct member of @night and @typists.","hi-Latn":"asha seedha member hai: @night aur @typists."},"panels":[{"type":"net","nodes":[{"id":"asha","x":0.06,"y":0.5,"text":"asha · 0","tone":"main"},{"id":"@typists","x":0.3,"y":0.8,"text":"@typists · 1","tone":"second"},{"id":"@night","x":0.3,"y":0.2,"text":"@night · 1","tone":"second"},{"id":"@office","x":0.56,"y":0.8,"text":"@office","tone":"mute"},{"id":"@court","x":0.56,"y":0.2,"text":"@court","tone":"mute"},{"id":"@all-staff","x":0.86,"y":0.8,"text":"@all-staff","tone":"mute"},{"id":"@registry","x":0.86,"y":0.2,"text":"@registry","tone":"mute"}],"edges":[{"from":"asha","to":"@typists","text":"","tone":"mute"},{"from":"asha","to":"@night","text":"","tone":"mute"},{"from":"@typists","to":"@office","text":"","tone":"mute"},{"from":"@all-staff","to":"@office","text":"","tone":"mute"},{"from":"@night","to":"@court","text":"","tone":"mute"},{"from":"@typists","to":"@court","text":"","tone":"mute"},{"from":"@office","to":"@all-staff","text":"","tone":"mute"},{"from":"@court","to":"@registry","text":"","tone":"mute"}],"title":{"en":"From a member to its group","hi-Latn":"Member se uske group tak"}}],"readouts":[{"label":{"en":"groups reached","hi-Latn":"groups mile"},"value":"2"},{"label":{"en":"waiting","hi-Latn":"baaki"},"value":"2"},{"label":{"en":"steps of this way","hi-Latn":"is raaste ke kadam"},"value":"0"}]},{"caption":{"en":"@night is a direct member of @court.","hi-Latn":"@night seedha member hai: @court."},"panels":[{"type":"net","nodes":[{"id":"asha","x":0.06,"y":0.5,"text":"asha · 0","tone":"second"},{"id":"@typists","x":0.3,"y":0.8,"text":"@typists · 1","tone":"second"},{"id":"@night","x":0.3,"y":0.2,"text":"@night · 1","tone":"main"},{"id":"@office","x":0.56,"y":0.8,"text":"@office","tone":"mute"},{"id":"@court","x":0.56,"y":0.2,"text":"@court · 2","tone":"second"},{"id":"@all-staff","x":0.86,"y":0.8,"text":"@all-staff","tone":"mute"},{"id":"@registry","x":0.86,"y":0.2,"text":"@registry","tone":"mute"}],"edges":[{"from":"asha","to":"@typists","text":"","tone":"mute"},{"from":"asha","to":"@night","text":"","tone":"main"},{"from":"@typists","to":"@office","text":"","tone":"mute"},{"from":"@all-staff","to":"@office","text":"","tone":"mute"},{"from":"@night","to":"@court","text":"","tone":"mute"},{"from":"@typists","to":"@court","text":"","tone":"mute"},{"from":"@office","to":"@all-staff","text":"","tone":"mute"},{"from":"@court","to":"@registry","text":"","tone":"mute"}],"title":{"en":"From a member to its group","hi-Latn":"Member se uske group tak"}}],"readouts":[{"label":{"en":"groups reached","hi-Latn":"groups mile"},"value":"3"},{"label":{"en":"waiting","hi-Latn":"baaki"},"value":"2"},{"label":{"en":"steps of this way","hi-Latn":"is raaste ke kadam"},"value":"1"}]},{"caption":{"en":"@typists is a direct member of @office and @court. Reached before, not entered again: @court.","hi-Latn":"@typists seedha member hai: @office aur @court. Pehle mil chuka, dobara nahi jaate: @court."},"panels":[{"type":"net","nodes":[{"id":"asha","x":0.06,"y":0.5,"text":"asha · 0","tone":"second"},{"id":"@typists","x":0.3,"y":0.8,"text":"@typists · 1","tone":"main"},{"id":"@night","x":0.3,"y":0.2,"text":"@night · 1","tone":"second"},{"id":"@office","x":0.56,"y":0.8,"text":"@office · 2","tone":"second"},{"id":"@court","x":0.56,"y":0.2,"text":"@court · 2","tone":"second"},{"id":"@all-staff","x":0.86,"y":0.8,"text":"@all-staff","tone":"mute"},{"id":"@registry","x":0.86,"y":0.2,"text":"@registry","tone":"mute"}],"edges":[{"from":"asha","to":"@typists","text":"","tone":"main"},{"from":"asha","to":"@night","text":"","tone":"mute"},{"from":"@typists","to":"@office","text":"","tone":"mute"},{"from":"@all-staff","to":"@office","text":"","tone":"mute"},{"from":"@night","to":"@court","text":"","tone":"mute"},{"from":"@typists","to":"@court","text":"","tone":"mute"},{"from":"@office","to":"@all-staff","text":"","tone":"mute"},{"from":"@court","to":"@registry","text":"","tone":"mute"}],"title":{"en":"From a member to its group","hi-Latn":"Member se uske group tak"}}],"readouts":[{"label":{"en":"groups reached","hi-Latn":"groups mile"},"value":"4"},{"label":{"en":"waiting","hi-Latn":"baaki"},"value":"2"},{"label":{"en":"steps of this way","hi-Latn":"is raaste ke kadam"},"value":"1"}]},{"caption":{"en":"@court is a direct member of @registry.","hi-Latn":"@court seedha member hai: @registry."},"panels":[{"type":"net","nodes":[{"id":"asha","x":0.06,"y":0.5,"text":"asha · 0","tone":"second"},{"id":"@typists","x":0.3,"y":0.8,"text":"@typists · 1","tone":"second"},{"id":"@night","x":0.3,"y":0.2,"text":"@night · 1","tone":"second"},{"id":"@office","x":0.56,"y":0.8,"text":"@office · 2","tone":"second"},{"id":"@court","x":0.56,"y":0.2,"text":"@court · 2","tone":"main"},{"id":"@all-staff","x":0.86,"y":0.8,"text":"@all-staff","tone":"mute"},{"id":"@registry","x":0.86,"y":0.2,"text":"@registry · 3","tone":"second"}],"edges":[{"from":"asha","to":"@typists","text":"","tone":"mute"},{"from":"asha","to":"@night","text":"","tone":"main"},{"from":"@typists","to":"@office","text":"","tone":"mute"},{"from":"@all-staff","to":"@office","text":"","tone":"mute"},{"from":"@night","to":"@court","text":"","tone":"main"},{"from":"@typists","to":"@court","text":"","tone":"mute"},{"from":"@office","to":"@all-staff","text":"","tone":"mute"},{"from":"@court","to":"@registry","text":"","tone":"mute"}],"title":{"en":"From a member to its group","hi-Latn":"Member se uske group tak"}}],"readouts":[{"label":{"en":"groups reached","hi-Latn":"groups mile"},"value":"5"},{"label":{"en":"waiting","hi-Latn":"baaki"},"value":"2"},{"label":{"en":"steps of this way","hi-Latn":"is raaste ke kadam"},"value":"2"}]},{"caption":{"en":"@office is a direct member of @all-staff.","hi-Latn":"@office seedha member hai: @all-staff."},"panels":[{"type":"net","nodes":[{"id":"asha","x":0.06,"y":0.5,"text":"asha · 0","tone":"second"},{"id":"@typists","x":0.3,"y":0.8,"text":"@typists · 1","tone":"second"},{"id":"@night","x":0.3,"y":0.2,"text":"@night · 1","tone":"second"},{"id":"@office","x":0.56,"y":0.8,"text":"@office · 2","tone":"main"},{"id":"@court","x":0.56,"y":0.2,"text":"@court · 2","tone":"second"},{"id":"@all-staff","x":0.86,"y":0.8,"text":"@all-staff · 3","tone":"second"},{"id":"@registry","x":0.86,"y":0.2,"text":"@registry · 3","tone":"second"}],"edges":[{"from":"asha","to":"@typists","text":"","tone":"main"},{"from":"asha","to":"@night","text":"","tone":"mute"},{"from":"@typists","to":"@office","text":"","tone":"main"},{"from":"@all-staff","to":"@office","text":"","tone":"mute"},{"from":"@night","to":"@court","text":"","tone":"mute"},{"from":"@typists","to":"@court","text":"","tone":"mute"},{"from":"@office","to":"@all-staff","text":"","tone":"mute"},{"from":"@court","to":"@registry","text":"","tone":"mute"}],"title":{"en":"From a member to its group","hi-Latn":"Member se uske group tak"}}],"readouts":[{"label":{"en":"groups reached","hi-Latn":"groups mile"},"value":"6"},{"label":{"en":"waiting","hi-Latn":"baaki"},"value":"2"},{"label":{"en":"steps of this way","hi-Latn":"is raaste ke kadam"},"value":"2"}]},{"caption":{"en":"Found @registry after 3 steps. No shorter way exists: all nearer names were looked at before.","hi-Latn":"@registry 3 kadam ke baad mila. Isse chhota raasta nahi hai: paas ke saare naam pehle dekhe ja chuke hain."},"panels":[{"type":"net","nodes":[{"id":"asha","x":0.06,"y":0.5,"text":"asha · 0","tone":"good"},{"id":"@typists","x":0.3,"y":0.8,"text":"@typists · 1","tone":"second"},{"id":"@night","x":0.3,"y":0.2,"text":"@night · 1","tone":"good"},{"id":"@office","x":0.56,"y":0.8,"text":"@office · 2","tone":"second"},{"id":"@court","x":0.56,"y":0.2,"text":"@court · 2","tone":"good"},{"id":"@all-staff","x":0.86,"y":0.8,"text":"@all-staff · 3","tone":"second"},{"id":"@registry","x":0.86,"y":0.2,"text":"@registry · 3","tone":"good"}],"edges":[{"from":"asha","to":"@typists","text":"","tone":"mute"},{"from":"asha","to":"@night","text":"","tone":"good"},{"from":"@typists","to":"@office","text":"","tone":"mute"},{"from":"@all-staff","to":"@office","text":"","tone":"mute"},{"from":"@night","to":"@court","text":"","tone":"good"},{"from":"@typists","to":"@court","text":"","tone":"mute"},{"from":"@office","to":"@all-staff","text":"","tone":"mute"},{"from":"@court","to":"@registry","text":"","tone":"good"}],"title":{"en":"From a member to its group","hi-Latn":"Member se uske group tak"}}],"readouts":[{"label":{"en":"groups reached","hi-Latn":"groups mile"},"value":"6"},{"label":{"en":"waiting","hi-Latn":"baaki"},"value":"1"},{"label":{"en":"steps of this way","hi-Latn":"is raaste ke kadam"},"value":"3"}]}]},{"frames":[{"caption":{"en":"We ask: is asha in @all-staff? The walk begins with her own name.","hi-Latn":"Sawaal: kya asha @all-staff mein hai? Chalna uske apne naam se shuru hota hai."},"panels":[{"type":"net","nodes":[{"id":"asha","x":0.06,"y":0.5,"text":"asha · 0","tone":"main"},{"id":"@typists","x":0.3,"y":0.8,"text":"@typists","tone":"mute"},{"id":"@night","x":0.3,"y":0.2,"text":"@night","tone":"mute"},{"id":"@office","x":0.56,"y":0.8,"text":"@office","tone":"mute"},{"id":"@court","x":0.56,"y":0.2,"text":"@court","tone":"mute"},{"id":"@all-staff","x":0.86,"y":0.8,"text":"@all-staff","tone":"mute"},{"id":"@registry","x":0.86,"y":0.2,"text":"@registry","tone":"mute"}],"edges":[{"from":"asha","to":"@typists","text":"","tone":"mute"},{"from":"asha","to":"@night","text":"","tone":"mute"},{"from":"@typists","to":"@office","text":"","tone":"mute"},{"from":"@all-staff","to":"@office","text":"","tone":"mute"},{"from":"@night","to":"@court","text":"","tone":"mute"},{"from":"@typists","to":"@court","text":"","tone":"mute"},{"from":"@office","to":"@all-staff","text":"","tone":"mute"},{"from":"@court","to":"@registry","text":"","tone":"mute"}],"title":{"en":"From a member to its group","hi-Latn":"Member se uske group tak"}}],"readouts":[{"label":{"en":"groups reached","hi-Latn":"groups mile"},"value":"0"},{"label":{"en":"waiting","hi-Latn":"baaki"},"value":"1"},{"label":{"en":"steps of this way","hi-Latn":"is raaste ke kadam"},"value":"0"}]},{"caption":{"en":"asha is a direct member of @night and @typists.","hi-Latn":"asha seedha member hai: @night aur @typists."},"panels":[{"type":"net","nodes":[{"id":"asha","x":0.06,"y":0.5,"text":"asha · 0","tone":"main"},{"id":"@typists","x":0.3,"y":0.8,"text":"@typists · 1","tone":"second"},{"id":"@night","x":0.3,"y":0.2,"text":"@night · 1","tone":"second"},{"id":"@office","x":0.56,"y":0.8,"text":"@office","tone":"mute"},{"id":"@court","x":0.56,"y":0.2,"text":"@court","tone":"mute"},{"id":"@all-staff","x":0.86,"y":0.8,"text":"@all-staff","tone":"mute"},{"id":"@registry","x":0.86,"y":0.2,"text":"@registry","tone":"mute"}],"edges":[{"from":"asha","to":"@typists","text":"","tone":"mute"},{"from":"asha","to":"@night","text":"","tone":"mute"},{"from":"@typists","to":"@office","text":"","tone":"mute"},{"from":"@all-staff","to":"@office","text":"","tone":"mute"},{"from":"@night","to":"@court","text":"","tone":"mute"},{"from":"@typists","to":"@court","text":"","tone":"mute"},{"from":"@office","to":"@all-staff","text":"","tone":"mute"},{"from":"@court","to":"@registry","text":"","tone":"mute"}],"title":{"en":"From a member to its group","hi-Latn":"Member se uske group tak"}}],"readouts":[{"label":{"en":"groups reached","hi-Latn":"groups mile"},"value":"2"},{"label":{"en":"waiting","hi-Latn":"baaki"},"value":"2"},{"label":{"en":"steps of this way","hi-Latn":"is raaste ke kadam"},"value":"0"}]},{"caption":{"en":"@night is a direct member of @court.","hi-Latn":"@night seedha member hai: @court."},"panels":[{"type":"net","nodes":[{"id":"asha","x":0.06,"y":0.5,"text":"asha · 0","tone":"second"},{"id":"@typists","x":0.3,"y":0.8,"text":"@typists · 1","tone":"second"},{"id":"@night","x":0.3,"y":0.2,"text":"@night · 1","tone":"main"},{"id":"@office","x":0.56,"y":0.8,"text":"@office","tone":"mute"},{"id":"@court","x":0.56,"y":0.2,"text":"@court · 2","tone":"second"},{"id":"@all-staff","x":0.86,"y":0.8,"text":"@all-staff","tone":"mute"},{"id":"@registry","x":0.86,"y":0.2,"text":"@registry","tone":"mute"}],"edges":[{"from":"asha","to":"@typists","text":"","tone":"mute"},{"from":"asha","to":"@night","text":"","tone":"main"},{"from":"@typists","to":"@office","text":"","tone":"mute"},{"from":"@all-staff","to":"@office","text":"","tone":"mute"},{"from":"@night","to":"@court","text":"","tone":"mute"},{"from":"@typists","to":"@court","text":"","tone":"mute"},{"from":"@office","to":"@all-staff","text":"","tone":"mute"},{"from":"@court","to":"@registry","text":"","tone":"mute"}],"title":{"en":"From a member to its group","hi-Latn":"Member se uske group tak"}}],"readouts":[{"label":{"en":"groups reached","hi-Latn":"groups mile"},"value":"3"},{"label":{"en":"waiting","hi-Latn":"baaki"},"value":"2"},{"label":{"en":"steps of this way","hi-Latn":"is raaste ke kadam"},"value":"1"}]},{"caption":{"en":"@typists is a direct member of @office and @court. Reached before, not entered again: @court.","hi-Latn":"@typists seedha member hai: @office aur @court. Pehle mil chuka, dobara nahi jaate: @court."},"panels":[{"type":"net","nodes":[{"id":"asha","x":0.06,"y":0.5,"text":"asha · 0","tone":"second"},{"id":"@typists","x":0.3,"y":0.8,"text":"@typists · 1","tone":"main"},{"id":"@night","x":0.3,"y":0.2,"text":"@night · 1","tone":"second"},{"id":"@office","x":0.56,"y":0.8,"text":"@office · 2","tone":"second"},{"id":"@court","x":0.56,"y":0.2,"text":"@court · 2","tone":"second"},{"id":"@all-staff","x":0.86,"y":0.8,"text":"@all-staff","tone":"mute"},{"id":"@registry","x":0.86,"y":0.2,"text":"@registry","tone":"mute"}],"edges":[{"from":"asha","to":"@typists","text":"","tone":"main"},{"from":"asha","to":"@night","text":"","tone":"mute"},{"from":"@typists","to":"@office","text":"","tone":"mute"},{"from":"@all-staff","to":"@office","text":"","tone":"mute"},{"from":"@night","to":"@court","text":"","tone":"mute"},{"from":"@typists","to":"@court","text":"","tone":"mute"},{"from":"@office","to":"@all-staff","text":"","tone":"mute"},{"from":"@court","to":"@registry","text":"","tone":"mute"}],"title":{"en":"From a member to its group","hi-Latn":"Member se uske group tak"}}],"readouts":[{"label":{"en":"groups reached","hi-Latn":"groups mile"},"value":"4"},{"label":{"en":"waiting","hi-Latn":"baaki"},"value":"2"},{"label":{"en":"steps of this way","hi-Latn":"is raaste ke kadam"},"value":"1"}]},{"caption":{"en":"@court is a direct member of @registry.","hi-Latn":"@court seedha member hai: @registry."},"panels":[{"type":"net","nodes":[{"id":"asha","x":0.06,"y":0.5,"text":"asha · 0","tone":"second"},{"id":"@typists","x":0.3,"y":0.8,"text":"@typists · 1","tone":"second"},{"id":"@night","x":0.3,"y":0.2,"text":"@night · 1","tone":"second"},{"id":"@office","x":0.56,"y":0.8,"text":"@office · 2","tone":"second"},{"id":"@court","x":0.56,"y":0.2,"text":"@court · 2","tone":"main"},{"id":"@all-staff","x":0.86,"y":0.8,"text":"@all-staff","tone":"mute"},{"id":"@registry","x":0.86,"y":0.2,"text":"@registry · 3","tone":"second"}],"edges":[{"from":"asha","to":"@typists","text":"","tone":"mute"},{"from":"asha","to":"@night","text":"","tone":"main"},{"from":"@typists","to":"@office","text":"","tone":"mute"},{"from":"@all-staff","to":"@office","text":"","tone":"mute"},{"from":"@night","to":"@court","text":"","tone":"main"},{"from":"@typists","to":"@court","text":"","tone":"mute"},{"from":"@office","to":"@all-staff","text":"","tone":"mute"},{"from":"@court","to":"@registry","text":"","tone":"mute"}],"title":{"en":"From a member to its group","hi-Latn":"Member se uske group tak"}}],"readouts":[{"label":{"en":"groups reached","hi-Latn":"groups mile"},"value":"5"},{"label":{"en":"waiting","hi-Latn":"baaki"},"value":"2"},{"label":{"en":"steps of this way","hi-Latn":"is raaste ke kadam"},"value":"2"}]},{"caption":{"en":"@office is a direct member of @all-staff.","hi-Latn":"@office seedha member hai: @all-staff."},"panels":[{"type":"net","nodes":[{"id":"asha","x":0.06,"y":0.5,"text":"asha · 0","tone":"second"},{"id":"@typists","x":0.3,"y":0.8,"text":"@typists · 1","tone":"second"},{"id":"@night","x":0.3,"y":0.2,"text":"@night · 1","tone":"second"},{"id":"@office","x":0.56,"y":0.8,"text":"@office · 2","tone":"main"},{"id":"@court","x":0.56,"y":0.2,"text":"@court · 2","tone":"second"},{"id":"@all-staff","x":0.86,"y":0.8,"text":"@all-staff · 3","tone":"second"},{"id":"@registry","x":0.86,"y":0.2,"text":"@registry · 3","tone":"second"}],"edges":[{"from":"asha","to":"@typists","text":"","tone":"main"},{"from":"asha","to":"@night","text":"","tone":"mute"},{"from":"@typists","to":"@office","text":"","tone":"main"},{"from":"@all-staff","to":"@office","text":"","tone":"mute"},{"from":"@night","to":"@court","text":"","tone":"mute"},{"from":"@typists","to":"@court","text":"","tone":"mute"},{"from":"@office","to":"@all-staff","text":"","tone":"mute"},{"from":"@court","to":"@registry","text":"","tone":"mute"}],"title":{"en":"From a member to its group","hi-Latn":"Member se uske group tak"}}],"readouts":[{"label":{"en":"groups reached","hi-Latn":"groups mile"},"value":"6"},{"label":{"en":"waiting","hi-Latn":"baaki"},"value":"2"},{"label":{"en":"steps of this way","hi-Latn":"is raaste ke kadam"},"value":"2"}]},{"caption":{"en":"@registry is a direct member of no group.","hi-Latn":"@registry seedha member hai: kisi group ka nahi."},"panels":[{"type":"net","nodes":[{"id":"asha","x":0.06,"y":0.5,"text":"asha · 0","tone":"second"},{"id":"@typists","x":0.3,"y":0.8,"text":"@typists · 1","tone":"second"},{"id":"@night","x":0.3,"y":0.2,"text":"@night · 1","tone":"second"},{"id":"@office","x":0.56,"y":0.8,"text":"@office · 2","tone":"second"},{"id":"@court","x":0.56,"y":0.2,"text":"@court · 2","tone":"second"},{"id":"@all-staff","x":0.86,"y":0.8,"text":"@all-staff · 3","tone":"second"},{"id":"@registry","x":0.86,"y":0.2,"text":"@registry · 3","tone":"main"}],"edges":[{"from":"asha","to":"@typists","text":"","tone":"mute"},{"from":"asha","to":"@night","text":"","tone":"main"},{"from":"@typists","to":"@office","text":"","tone":"mute"},{"from":"@all-staff","to":"@office","text":"","tone":"mute"},{"from":"@night","to":"@court","text":"","tone":"main"},{"from":"@typists","to":"@court","text":"","tone":"mute"},{"from":"@office","to":"@all-staff","text":"","tone":"mute"},{"from":"@court","to":"@registry","text":"","tone":"main"}],"title":{"en":"From a member to its group","hi-Latn":"Member se uske group tak"}}],"readouts":[{"label":{"en":"groups reached","hi-Latn":"groups mile"},"value":"6"},{"label":{"en":"waiting","hi-Latn":"baaki"},"value":"1"},{"label":{"en":"steps of this way","hi-Latn":"is raaste ke kadam"},"value":"3"}]},{"caption":{"en":"Found @all-staff after 3 steps. No shorter way exists: all nearer names were looked at before.","hi-Latn":"@all-staff 3 kadam ke baad mila. Isse chhota raasta nahi hai: paas ke saare naam pehle dekhe ja chuke hain."},"panels":[{"type":"net","nodes":[{"id":"asha","x":0.06,"y":0.5,"text":"asha · 0","tone":"good"},{"id":"@typists","x":0.3,"y":0.8,"text":"@typists · 1","tone":"good"},{"id":"@night","x":0.3,"y":0.2,"text":"@night · 1","tone":"second"},{"id":"@office","x":0.56,"y":0.8,"text":"@office · 2","tone":"good"},{"id":"@court","x":0.56,"y":0.2,"text":"@court · 2","tone":"second"},{"id":"@all-staff","x":0.86,"y":0.8,"text":"@all-staff · 3","tone":"good"},{"id":"@registry","x":0.86,"y":0.2,"text":"@registry · 3","tone":"second"}],"edges":[{"from":"asha","to":"@typists","text":"","tone":"good"},{"from":"asha","to":"@night","text":"","tone":"mute"},{"from":"@typists","to":"@office","text":"","tone":"good"},{"from":"@all-staff","to":"@office","text":"","tone":"mute"},{"from":"@night","to":"@court","text":"","tone":"mute"},{"from":"@typists","to":"@court","text":"","tone":"mute"},{"from":"@office","to":"@all-staff","text":"","tone":"good"},{"from":"@court","to":"@registry","text":"","tone":"mute"}],"title":{"en":"From a member to its group","hi-Latn":"Member se uske group tak"}}],"readouts":[{"label":{"en":"groups reached","hi-Latn":"groups mile"},"value":"6"},{"label":{"en":"waiting","hi-Latn":"baaki"},"value":"0"},{"label":{"en":"steps of this way","hi-Latn":"is raaste ke kadam"},"value":"3"}]}]},{"frames":[{"caption":{"en":"We ask: is asha in @partners? The walk begins with her own name.","hi-Latn":"Sawaal: kya asha @partners mein hai? Chalna uske apne naam se shuru hota hai."},"panels":[{"type":"net","nodes":[{"id":"asha","x":0.06,"y":0.5,"text":"asha · 0","tone":"main"},{"id":"@typists","x":0.3,"y":0.8,"text":"@typists","tone":"mute"},{"id":"@night","x":0.3,"y":0.2,"text":"@night","tone":"mute"},{"id":"@office","x":0.56,"y":0.8,"text":"@office","tone":"mute"},{"id":"@court","x":0.56,"y":0.2,"text":"@court","tone":"mute"},{"id":"@all-staff","x":0.86,"y":0.8,"text":"@all-staff","tone":"mute"},{"id":"@registry","x":0.86,"y":0.2,"text":"@registry","tone":"mute"}],"edges":[{"from":"asha","to":"@typists","text":"","tone":"mute"},{"from":"asha","to":"@night","text":"","tone":"mute"},{"from":"@typists","to":"@office","text":"","tone":"mute"},{"from":"@all-staff","to":"@office","text":"","tone":"mute"},{"from":"@night","to":"@court","text":"","tone":"mute"},{"from":"@typists","to":"@court","text":"","tone":"mute"},{"from":"@office","to":"@all-staff","text":"","tone":"mute"},{"from":"@court","to":"@registry","text":"","tone":"mute"}],"title":{"en":"From a member to its group","hi-Latn":"Member se uske group tak"}}],"readouts":[{"label":{"en":"groups reached","hi-Latn":"groups mile"},"value":"0"},{"label":{"en":"waiting","hi-Latn":"baaki"},"value":"1"},{"label":{"en":"steps of this way","hi-Latn":"is raaste ke kadam"},"value":"0"}]},{"caption":{"en":"asha is a direct member of @night and @typists.","hi-Latn":"asha seedha member hai: @night aur @typists."},"panels":[{"type":"net","nodes":[{"id":"asha","x":0.06,"y":0.5,"text":"asha · 0","tone":"main"},{"id":"@typists","x":0.3,"y":0.8,"text":"@typists · 1","tone":"second"},{"id":"@night","x":0.3,"y":0.2,"text":"@night · 1","tone":"second"},{"id":"@office","x":0.56,"y":0.8,"text":"@office","tone":"mute"},{"id":"@court","x":0.56,"y":0.2,"text":"@court","tone":"mute"},{"id":"@all-staff","x":0.86,"y":0.8,"text":"@all-staff","tone":"mute"},{"id":"@registry","x":0.86,"y":0.2,"text":"@registry","tone":"mute"}],"edges":[{"from":"asha","to":"@typists","text":"","tone":"mute"},{"from":"asha","to":"@night","text":"","tone":"mute"},{"from":"@typists","to":"@office","text":"","tone":"mute"},{"from":"@all-staff","to":"@office","text":"","tone":"mute"},{"from":"@night","to":"@court","text":"","tone":"mute"},{"from":"@typists","to":"@court","text":"","tone":"mute"},{"from":"@office","to":"@all-staff","text":"","tone":"mute"},{"from":"@court","to":"@registry","text":"","tone":"mute"}],"title":{"en":"From a member to its group","hi-Latn":"Member se uske group tak"}}],"readouts":[{"label":{"en":"groups reached","hi-Latn":"groups mile"},"value":"2"},{"label":{"en":"waiting","hi-Latn":"baaki"},"value":"2"},{"label":{"en":"steps of this way","hi-Latn":"is raaste ke kadam"},"value":"0"}]},{"caption":{"en":"@night is a direct member of @court.","hi-Latn":"@night seedha member hai: @court."},"panels":[{"type":"net","nodes":[{"id":"asha","x":0.06,"y":0.5,"text":"asha · 0","tone":"second"},{"id":"@typists","x":0.3,"y":0.8,"text":"@typists · 1","tone":"second"},{"id":"@night","x":0.3,"y":0.2,"text":"@night · 1","tone":"main"},{"id":"@office","x":0.56,"y":0.8,"text":"@office","tone":"mute"},{"id":"@court","x":0.56,"y":0.2,"text":"@court · 2","tone":"second"},{"id":"@all-staff","x":0.86,"y":0.8,"text":"@all-staff","tone":"mute"},{"id":"@registry","x":0.86,"y":0.2,"text":"@registry","tone":"mute"}],"edges":[{"from":"asha","to":"@typists","text":"","tone":"mute"},{"from":"asha","to":"@night","text":"","tone":"main"},{"from":"@typists","to":"@office","text":"","tone":"mute"},{"from":"@all-staff","to":"@office","text":"","tone":"mute"},{"from":"@night","to":"@court","text":"","tone":"mute"},{"from":"@typists","to":"@court","text":"","tone":"mute"},{"from":"@office","to":"@all-staff","text":"","tone":"mute"},{"from":"@court","to":"@registry","text":"","tone":"mute"}],"title":{"en":"From a member to its group","hi-Latn":"Member se uske group tak"}}],"readouts":[{"label":{"en":"groups reached","hi-Latn":"groups mile"},"value":"3"},{"label":{"en":"waiting","hi-Latn":"baaki"},"value":"2"},{"label":{"en":"steps of this way","hi-Latn":"is raaste ke kadam"},"value":"1"}]},{"caption":{"en":"@typists is a direct member of @office and @court. Reached before, not entered again: @court.","hi-Latn":"@typists seedha member hai: @office aur @court. Pehle mil chuka, dobara nahi jaate: @court."},"panels":[{"type":"net","nodes":[{"id":"asha","x":0.06,"y":0.5,"text":"asha · 0","tone":"second"},{"id":"@typists","x":0.3,"y":0.8,"text":"@typists · 1","tone":"main"},{"id":"@night","x":0.3,"y":0.2,"text":"@night · 1","tone":"second"},{"id":"@office","x":0.56,"y":0.8,"text":"@office · 2","tone":"second"},{"id":"@court","x":0.56,"y":0.2,"text":"@court · 2","tone":"second"},{"id":"@all-staff","x":0.86,"y":0.8,"text":"@all-staff","tone":"mute"},{"id":"@registry","x":0.86,"y":0.2,"text":"@registry","tone":"mute"}],"edges":[{"from":"asha","to":"@typists","text":"","tone":"main"},{"from":"asha","to":"@night","text":"","tone":"mute"},{"from":"@typists","to":"@office","text":"","tone":"mute"},{"from":"@all-staff","to":"@office","text":"","tone":"mute"},{"from":"@night","to":"@court","text":"","tone":"mute"},{"from":"@typists","to":"@court","text":"","tone":"mute"},{"from":"@office","to":"@all-staff","text":"","tone":"mute"},{"from":"@court","to":"@registry","text":"","tone":"mute"}],"title":{"en":"From a member to its group","hi-Latn":"Member se uske group tak"}}],"readouts":[{"label":{"en":"groups reached","hi-Latn":"groups mile"},"value":"4"},{"label":{"en":"waiting","hi-Latn":"baaki"},"value":"2"},{"label":{"en":"steps of this way","hi-Latn":"is raaste ke kadam"},"value":"1"}]},{"caption":{"en":"@court is a direct member of @registry.","hi-Latn":"@court seedha member hai: @registry."},"panels":[{"type":"net","nodes":[{"id":"asha","x":0.06,"y":0.5,"text":"asha · 0","tone":"second"},{"id":"@typists","x":0.3,"y":0.8,"text":"@typists · 1","tone":"second"},{"id":"@night","x":0.3,"y":0.2,"text":"@night · 1","tone":"second"},{"id":"@office","x":0.56,"y":0.8,"text":"@office · 2","tone":"second"},{"id":"@court","x":0.56,"y":0.2,"text":"@court · 2","tone":"main"},{"id":"@all-staff","x":0.86,"y":0.8,"text":"@all-staff","tone":"mute"},{"id":"@registry","x":0.86,"y":0.2,"text":"@registry · 3","tone":"second"}],"edges":[{"from":"asha","to":"@typists","text":"","tone":"mute"},{"from":"asha","to":"@night","text":"","tone":"main"},{"from":"@typists","to":"@office","text":"","tone":"mute"},{"from":"@all-staff","to":"@office","text":"","tone":"mute"},{"from":"@night","to":"@court","text":"","tone":"main"},{"from":"@typists","to":"@court","text":"","tone":"mute"},{"from":"@office","to":"@all-staff","text":"","tone":"mute"},{"from":"@court","to":"@registry","text":"","tone":"mute"}],"title":{"en":"From a member to its group","hi-Latn":"Member se uske group tak"}}],"readouts":[{"label":{"en":"groups reached","hi-Latn":"groups mile"},"value":"5"},{"label":{"en":"waiting","hi-Latn":"baaki"},"value":"2"},{"label":{"en":"steps of this way","hi-Latn":"is raaste ke kadam"},"value":"2"}]},{"caption":{"en":"@office is a direct member of @all-staff.","hi-Latn":"@office seedha member hai: @all-staff."},"panels":[{"type":"net","nodes":[{"id":"asha","x":0.06,"y":0.5,"text":"asha · 0","tone":"second"},{"id":"@typists","x":0.3,"y":0.8,"text":"@typists · 1","tone":"second"},{"id":"@night","x":0.3,"y":0.2,"text":"@night · 1","tone":"second"},{"id":"@office","x":0.56,"y":0.8,"text":"@office · 2","tone":"main"},{"id":"@court","x":0.56,"y":0.2,"text":"@court · 2","tone":"second"},{"id":"@all-staff","x":0.86,"y":0.8,"text":"@all-staff · 3","tone":"second"},{"id":"@registry","x":0.86,"y":0.2,"text":"@registry · 3","tone":"second"}],"edges":[{"from":"asha","to":"@typists","text":"","tone":"main"},{"from":"asha","to":"@night","text":"","tone":"mute"},{"from":"@typists","to":"@office","text":"","tone":"main"},{"from":"@all-staff","to":"@office","text":"","tone":"mute"},{"from":"@night","to":"@court","text":"","tone":"mute"},{"from":"@typists","to":"@court","text":"","tone":"mute"},{"from":"@office","to":"@all-staff","text":"","tone":"mute"},{"from":"@court","to":"@registry","text":"","tone":"mute"}],"title":{"en":"From a member to its group","hi-Latn":"Member se uske group tak"}}],"readouts":[{"label":{"en":"groups reached","hi-Latn":"groups mile"},"value":"6"},{"label":{"en":"waiting","hi-Latn":"baaki"},"value":"2"},{"label":{"en":"steps of this way","hi-Latn":"is raaste ke kadam"},"value":"2"}]},{"caption":{"en":"@registry is a direct member of no group.","hi-Latn":"@registry seedha member hai: kisi group ka nahi."},"panels":[{"type":"net","nodes":[{"id":"asha","x":0.06,"y":0.5,"text":"asha · 0","tone":"second"},{"id":"@typists","x":0.3,"y":0.8,"text":"@typists · 1","tone":"second"},{"id":"@night","x":0.3,"y":0.2,"text":"@night · 1","tone":"second"},{"id":"@office","x":0.56,"y":0.8,"text":"@office · 2","tone":"second"},{"id":"@court","x":0.56,"y":0.2,"text":"@court · 2","tone":"second"},{"id":"@all-staff","x":0.86,"y":0.8,"text":"@all-staff · 3","tone":"second"},{"id":"@registry","x":0.86,"y":0.2,"text":"@registry · 3","tone":"main"}],"edges":[{"from":"asha","to":"@typists","text":"","tone":"mute"},{"from":"asha","to":"@night","text":"","tone":"main"},{"from":"@typists","to":"@office","text":"","tone":"mute"},{"from":"@all-staff","to":"@office","text":"","tone":"mute"},{"from":"@night","to":"@court","text":"","tone":"main"},{"from":"@typists","to":"@court","text":"","tone":"mute"},{"from":"@office","to":"@all-staff","text":"","tone":"mute"},{"from":"@court","to":"@registry","text":"","tone":"main"}],"title":{"en":"From a member to its group","hi-Latn":"Member se uske group tak"}}],"readouts":[{"label":{"en":"groups reached","hi-Latn":"groups mile"},"value":"6"},{"label":{"en":"waiting","hi-Latn":"baaki"},"value":"1"},{"label":{"en":"steps of this way","hi-Latn":"is raaste ke kadam"},"value":"3"}]},{"caption":{"en":"@all-staff is a direct member of @office. Reached before, not entered again: @office.","hi-Latn":"@all-staff seedha member hai: @office. Pehle mil chuka, dobara nahi jaate: @office."},"panels":[{"type":"net","nodes":[{"id":"asha","x":0.06,"y":0.5,"text":"asha · 0","tone":"second"},{"id":"@typists","x":0.3,"y":0.8,"text":"@typists · 1","tone":"second"},{"id":"@night","x":0.3,"y":0.2,"text":"@night · 1","tone":"second"},{"id":"@office","x":0.56,"y":0.8,"text":"@office · 2","tone":"second"},{"id":"@court","x":0.56,"y":0.2,"text":"@court · 2","tone":"second"},{"id":"@all-staff","x":0.86,"y":0.8,"text":"@all-staff · 3","tone":"main"},{"id":"@registry","x":0.86,"y":0.2,"text":"@registry · 3","tone":"second"}],"edges":[{"from":"asha","to":"@typists","text":"","tone":"main"},{"from":"asha","to":"@night","text":"","tone":"mute"},{"from":"@typists","to":"@office","text":"","tone":"main"},{"from":"@all-staff","to":"@office","text":"","tone":"mute"},{"from":"@night","to":"@court","text":"","tone":"mute"},{"from":"@typists","to":"@court","text":"","tone":"mute"},{"from":"@office","to":"@all-staff","text":"","tone":"main"},{"from":"@court","to":"@registry","text":"","tone":"mute"}],"title":{"en":"From a member to its group","hi-Latn":"Member se uske group tak"}}],"readouts":[{"label":{"en":"groups reached","hi-Latn":"groups mile"},"value":"6"},{"label":{"en":"waiting","hi-Latn":"baaki"},"value":"0"},{"label":{"en":"steps of this way","hi-Latn":"is raaste ke kadam"},"value":"3"}]},{"caption":{"en":"Nobody is left to look at. asha is not in @partners.","hi-Latn":"Dekhne ko koi nahi bacha. asha @partners mein nahi hai."},"panels":[{"type":"net","nodes":[{"id":"asha","x":0.06,"y":0.5,"text":"asha · 0","tone":"main"},{"id":"@typists","x":0.3,"y":0.8,"text":"@typists · 1","tone":"second"},{"id":"@night","x":0.3,"y":0.2,"text":"@night · 1","tone":"second"},{"id":"@office","x":0.56,"y":0.8,"text":"@office · 2","tone":"second"},{"id":"@court","x":0.56,"y":0.2,"text":"@court · 2","tone":"second"},{"id":"@all-staff","x":0.86,"y":0.8,"text":"@all-staff · 3","tone":"second"},{"id":"@registry","x":0.86,"y":0.2,"text":"@registry · 3","tone":"second"}],"edges":[{"from":"asha","to":"@typists","text":"","tone":"mute"},{"from":"asha","to":"@night","text":"","tone":"mute"},{"from":"@typists","to":"@office","text":"","tone":"mute"},{"from":"@all-staff","to":"@office","text":"","tone":"mute"},{"from":"@night","to":"@court","text":"","tone":"mute"},{"from":"@typists","to":"@court","text":"","tone":"mute"},{"from":"@office","to":"@all-staff","text":"","tone":"mute"},{"from":"@court","to":"@registry","text":"","tone":"mute"}],"title":{"en":"From a member to its group","hi-Latn":"Member se uske group tak"}}],"readouts":[{"label":{"en":"groups reached","hi-Latn":"groups mile"},"value":"6"},{"label":{"en":"waiting","hi-Latn":"baaki"},"value":"0"},{"label":{"en":"steps of this way","hi-Latn":"is raaste ke kadam"},"value":"0"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Groups are members of groups. How do you find whether a person is in one of them, and by which way?",
+    "back": "Walk from the person outwards, level by level, to the groups that hold each name. Note where you have been, because groups can hold each other. The first name of the list that you meet has the shortest way."
+  },
+  "related": [
+    "fde-rohan-changed-teams-at-noon",
+    "fde-intern-finds-almost-nothing",
+    "sql-upi-referral-chain-path"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Nested Groups se File Access ki Wajah Batao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `groups`, aur `asks`, sawaalon ki list, har ek mein `person`, `readers` aur `walls`.",
+      "output_format": "Har case ke liye JSON ki ek line: har sawaal par jo tumne return kiya, uski list.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of groups ≤ 60`\n- `0 ≤ members of a group ≤ 12`\n- `1 ≤ number of asks ≤ 20`",
+      "statement_rules": {
+        "output_when_empty": "File ki dono lists khaali hon to wo band hai aur way `[]` hai.",
+        "ties": "Barabar chhote raaston mein naamon ki sabse chhoti list, shuru se compare karke.",
+        "no_answer": "Kisi bhi list ka koi naam person tak na le jaaye to `open` False hai aur way `[]`."
+      },
+      "hints": [
+        "Walls aur readers ek hi baat poochhte hain, bas list alag hai. Ek helper person se list ke sabse paas wale naam tak ka raasta de, ya kuch nahi.",
+        "Person se shuru karo aur bahar ki taraf jao: pehle wo saare groups jinme wo seedha hai, phir wo groups jinme ye groups hain. Kisi group mein do baar mat jao.",
+        "Poore raaston ki queue rakho aur har naam ke groups alphabetical kram mein lo. Pehla raasta jiska aakhri naam list mein hai, wahi jawab hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har group ko ab tak ka sabse achha raasta do aur poori directory par baar-baar chalo jab tak koi raasta behtar na ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Person se level by level un groups tak chalo jinme wo hai, alphabetical kram mein, aur list ke pehle naam par ruko; pehle walls ke liye, phir readers ke liye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Meera intern hai, aur interns appeals team mein hain. Vikram khud list mein hai, jo partners wale raaste se chhota hai. Rohan appeals team mein hai, par isse wo intern nahi ban jaata."
+            },
+            {
+              "explanation": "`@appeals` aur `@litigation` ek doosre ko rakhte hain, isse kuch nahi badalta. Doosre sawaal mein wall poore department ke charon taraf hai, aur wo readers mein Meera ke apne naam se bhi mazboot hai. Teesre mein seedha raasta sabse chhota hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek chhoti staff directory net ki tarah. Ek person se chalna bahar ki taraf jaata hai, level by level un groups tak jinme wo hai, jab tak list ka koi naam na mil jaaye; ek doosre ko rakhne wale do groups ise nahi phansaate."
+        }
+      ],
+      "revision_card": {
+        "front": "Groups groups ke members hain. Kaise pata karoge ki person unme se kisi mein hai, aur kis raaste se?",
+        "back": "Person se bahar ki taraf level by level un groups tak chalo jinme har naam hai. Jahan ho aaye use yaad rakho, kyunki groups ek doosre ko rakh sakte hain. List ka jo naam pehle mile, uska raasta sabse chhota hai."
+      }
+    }
+  }
+}

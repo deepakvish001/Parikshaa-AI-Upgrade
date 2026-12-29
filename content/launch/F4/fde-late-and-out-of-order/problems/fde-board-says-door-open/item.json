@@ -1,0 +1,385 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-board-says-door-open",
+  "version": 1,
+  "title": "Latest State per Truck from Out-of-Order Messages",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "logs"
+    ],
+    "patterns": [
+      "version-compare",
+      "group-maximum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, trucks, numbers and tests; the common practice of keeping the record with the highest version and not the one that came last.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Late and out of order",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `messages`, in the order in which they reached us.",
+  "output_format": "For every case one line of JSON: the dict you returned, `None` printed as `null`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(messages) ≤ 500`\n- `0 ≤ boot ≤ 1000, 1 ≤ n ≤ 10^6`\n- `-40 ≤ temp ≤ 60`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "boot",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "temp",
+      "type": "int",
+      "min": -40,
+      "max": 60
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "No messages give an empty dict.",
+    "ties": "The same boot and n means the same message once more: it counts as late and changes nothing."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-restart.py"
+      },
+      "expect": "WA",
+      "why": "Compares only n, so after a restart the board stays on the last message from before it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repeat-is-not-late.py"
+      },
+      "expect": "WA",
+      "why": "Lets a message with the same version in once more, so a repeat is not counted as late."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-old-temperature.py"
+      },
+      "expect": "WA",
+      "why": "Skips a missing temperature and leaves the old one on the board, as if the sensor still worked."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"messages\": [{\"truck\": \"KA-51\", \"boot\": 3, \"n\": 41, \"door\": \"open\", \"temp\": -14}, {\"truck\": \"KA-51\", \"boot\": 3, \"n\": 43, \"door\": \"shut\", \"temp\": -17}, {\"truck\": \"TN-07\", \"boot\": 0, \"n\": 8, \"door\": \"shut\", \"temp\": -18}, {\"truck\": \"KA-51\", \"boot\": 3, \"n\": 42, \"door\": \"open\", \"temp\": -12}]}\n",
+          "expected": "{\"KA-51\": {\"door\": \"shut\", \"late\": 1, \"temp\": -17}, \"TN-07\": {\"door\": \"shut\", \"late\": 0, \"temp\": -18}}\n",
+          "explanation": "For KA-51 message 42 comes after 43. The board stays on 43, door shut, and one message was late."
+        },
+        {
+          "input": "2\n{\"messages\": [{\"truck\": \"MH-43\", \"boot\": 3, \"n\": 900, \"door\": \"open\", \"temp\": -9}, {\"truck\": \"MH-43\", \"boot\": 4, \"n\": 1, \"door\": \"shut\", \"temp\": null}, {\"truck\": \"MH-43\", \"boot\": 3, \"n\": 901, \"door\": \"open\", \"temp\": -8}, {\"truck\": \"MH-43\", \"boot\": 4, \"n\": 1, \"door\": \"shut\", \"temp\": null}]}\n{\"messages\": []}\n",
+          "expected": "{\"MH-43\": {\"door\": \"shut\", \"late\": 2, \"temp\": null}}\n{}\n",
+          "explanation": "Case 1: the box restarted, so boot 4 with number 1 is newer than boot 3 with number 901. The last message is a repeat. The sensor gave nothing, so temp is null. Case 2: no messages."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"messages\": []}\n",
+          "note": "nothing at all"
+        },
+        {
+          "input": "1\n{\"messages\": [{\"truck\": \"GJ-01\", \"boot\": 0, \"n\": 1, \"door\": \"open\", \"temp\": 4}]}\n",
+          "note": "one message"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"messages\": [{\"truck\": \"GJ-01\", \"boot\": 2, \"n\": 9, \"door\": \"open\", \"temp\": -2}, {\"truck\": \"GJ-01\", \"boot\": 2, \"n\": 10, \"door\": \"shut\", \"temp\": -3}, {\"truck\": \"GJ-01\", \"boot\": 10, \"n\": 2, \"door\": \"open\", \"temp\": -4}, {\"truck\": \"GJ-01\", \"boot\": 9, \"n\": 30, \"door\": \"shut\", \"temp\": -5}]}\n",
+          "note": "number 10 is above number 9"
+        },
+        {
+          "input": "1\n{\"messages\": [{\"truck\": \"GJ-01\", \"boot\": 999, \"n\": 1000000, \"door\": \"open\", \"temp\": 60}, {\"truck\": \"GJ-01\", \"boot\": 1000, \"n\": 1, \"door\": \"shut\", \"temp\": -40}]}\n",
+          "note": "the largest number, then a restart"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"messages\": [{\"truck\": \"KL-08\", \"boot\": 1, \"n\": 5, \"door\": \"shut\", \"temp\": -20}, {\"truck\": \"KL-08\", \"boot\": 1, \"n\": 6, \"door\": \"shut\", \"temp\": null}]}\n",
+          "note": "the newest temperature is missing, the older one is not kept"
+        },
+        {
+          "input": "1\n{\"messages\": [{\"truck\": \"KL-08\", \"boot\": 1, \"n\": 5, \"door\": \"open\", \"temp\": -20}, {\"truck\": \"KL-08\", \"boot\": 1, \"n\": 5, \"door\": \"open\", \"temp\": -20}, {\"truck\": \"KL-08\", \"boot\": 1, \"n\": 5, \"door\": \"open\", \"temp\": -20}]}\n",
+          "note": "the same message three times"
+        },
+        {
+          "input": "1\n{\"messages\": [{\"truck\": \"KL-08\", \"boot\": 1, \"n\": 4, \"door\": \"shut\", \"temp\": 0}, {\"truck\": \"KL-08\", \"boot\": 1, \"n\": 3, \"door\": \"open\", \"temp\": 1}, {\"truck\": \"KL-08\", \"boot\": 1, \"n\": 2, \"door\": \"open\", \"temp\": 2}, {\"truck\": \"KL-08\", \"boot\": 0, \"n\": 77, \"door\": \"open\", \"temp\": 3}]}\n",
+          "note": "everything comes backwards"
+        },
+        {
+          "input": "1\n{\"messages\": [{\"truck\": \"KL-08\", \"boot\": 1, \"n\": 4, \"door\": \"shut\", \"temp\": 0}, {\"truck\": \"ठंडी-1\", \"boot\": 1, \"n\": 3, \"door\": \"open\", \"temp\": 1}, {\"truck\": \"KL-08\", \"boot\": 1, \"n\": 3, \"door\": \"open\", \"temp\": 2}, {\"truck\": \"ठंडी-1\", \"boot\": 1, \"n\": 4, \"door\": \"shut\", \"temp\": null}]}\n",
+          "note": "two trucks with the same numbers do not disturb each other"
+        },
+        {
+          "input": "1\n{\"messages\": [{\"truck\": \"KL-08\", \"boot\": 2, \"n\": 9, \"door\": \"shut\", \"temp\": -1}, {\"truck\": \"KL-08\", \"boot\": 2, \"n\": 3, \"door\": \"open\", \"temp\": -2}, {\"truck\": \"KL-08\", \"boot\": 2, \"n\": 5, \"door\": \"open\", \"temp\": -3}, {\"truck\": \"KL-08\", \"boot\": 2, \"n\": 10, \"door\": \"open\", \"temp\": -4}]}\n",
+          "note": "late is counted against what the board shows, not against the message before it"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          12,
+          "near"
+        ],
+        [
+          3,
+          60,
+          12,
+          "restart"
+        ],
+        [
+          4,
+          60,
+          12,
+          "again"
+        ],
+        [
+          5,
+          60,
+          9,
+          "calm"
+        ],
+        [
+          6,
+          100,
+          18,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          300,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          300,
+          "near"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          30,
+          "restart"
+        ],
+        [
+          22,
+          200,
+          30,
+          "again"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In sample 2 the message with `n` = 1 is newer than the one with `n` = 900. What tells you so?",
+    "Remember for every truck the `boot` and `n` of the message that the board shows now, next to its `door` and `temp`.",
+    "Python compares pairs from left to right: `(4, 1) > (3, 900)` is true."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m) per case, for m trucks",
+      "space": "O(n)",
+      "summary": "For every truck sort its messages by boot and number and take the last; then walk the arrivals again and count those that are not above everything before them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per case",
+      "space": "O(m) for m trucks",
+      "summary": "Keep the pair of boot and number that each truck shows now, and let a message in only when its own pair is greater."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Messages reach you out of order. Which one is the truth on the board?",
+    "back": "The one with the highest version given by the sender. If the sender's counter can restart, the restart count is the first part of the version."
+  },
+  "related": [
+    "fde-openings-more-than-stops",
+    "fde-flower-truck-missing-number",
+    "fde-cranes-last-heard-from"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bina Kram ke Messages se Har Truck ka Latest State",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `messages`, usi kram mein jis mein wo pahunche.",
+      "output_format": "Har case ke liye JSON ki ek line: jo dict tumne return kiya, `None` ki jagah `null`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(messages) ≤ 500`\n- `0 ≤ boot ≤ 1000, 1 ≤ n ≤ 10^6`\n- `-40 ≤ temp ≤ 60`",
+      "statement_rules": {
+        "output_when_empty": "Koi message na ho to khaali dict.",
+        "ties": "Same boot aur n matlab wahi message dobara: wo late mein ginta hai aur kuch nahi badalta."
+      },
+      "hints": [
+        "Sample 2 mein `n` = 1 wala message `n` = 900 wale se naya hai. Ye kis cheez se pata chalta hai?",
+        "Har truck ke liye us message ka `boot` aur `n` yaad rakho jo abhi board par hai, uske `door` aur `temp` ke saath.",
+        "Python pairs ko baayein se daayein milata hai: `(4, 1) > (3, 900)` true hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har truck ke messages boot aur number se sort karo aur aakhri lo; phir aane ka kram dobara chalo aur unhe gino jo apne se pehle walon se upar nahi hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har truck ka boot aur number ka pair rakho jo abhi dikh raha hai, aur message ko tabhi andar lo jab uska pair bada ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "KA-51 ka message 42, 43 ke baad aata hai. Board 43 par hi rehta hai, darwaza band, aur ek message late tha."
+            },
+            {
+              "explanation": "Case 1: box restart hua, isliye boot 4 ka number 1, boot 3 ke number 901 se naya hai. Aakhri message dobara aaya hua hai. Sensor ne kuch nahi diya, isliye temp null hai. Case 2: koi message nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Messages ulte kram mein pahunchte hain. Board par sach kaunsa hai?",
+        "back": "Jiska version sabse bada ho, wo version jo bhejne wale ne diya. Agar uska counter restart ho sakta hai, to restart ki ginti version ka pehla hissa hai."
+      }
+    }
+  }
+}

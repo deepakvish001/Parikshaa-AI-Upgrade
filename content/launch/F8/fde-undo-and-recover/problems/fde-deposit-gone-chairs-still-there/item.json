@@ -1,0 +1,385 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-deposit-gone-chairs-still-there",
+  "version": 1,
+  "title": "Order Plan Steps to Run Irreversible Ones Last",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1420,
+  "tags": {
+    "topics": [
+      "agents",
+      "planning"
+    ],
+    "patterns": [
+      "topological-order",
+      "point-of-no-return"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own furniture rental story, plans and tests; the common practice of ordering a plan so that steps without an undo run as late as their dependencies allow.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "Undo and recover",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one plan as a JSON list of steps.",
+  "output_format": "For every case one line of JSON: the dict that you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ steps in a plan ≤ 60`\n- `0 ≤ needs of one step ≤ 5, all different`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "steps",
+      "type": "int",
+      "min": 0,
+      "max": 60,
+      "note": "steps in one plan"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty plan gives three empty lists.",
+    "ties": "Between two equal choices the step that stands first in the plan is taken.",
+    "no_answer": "When some steps can never run, only stuck is filled."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-undo-to-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Moves every step without an undo behind all the others, even when a step with an undo needs it first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-what-is-needed.py"
+      },
+      "expect": "WA",
+      "why": "Respects the needs but takes the first ready step whatever it is, so the deposit is paid while the van is not booked."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-whole-rounds.py"
+      },
+      "expect": "WA",
+      "why": "Runs all ready steps of a round, those without an undo last, and only then looks which new steps have become ready."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-unknown-needs.py"
+      },
+      "expect": "WA",
+      "why": "Ignores a need that is not in the plan, and runs a step whose first half nobody has planned."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n[{\"name\": \"count_chairs\", \"undo\": \"forget_count\", \"needs\": []}, {\"name\": \"book_van\", \"undo\": \"cancel_van\", \"needs\": [\"count_chairs\"]}, {\"name\": \"pay_deposit\", \"undo\": null, \"needs\": [\"count_chairs\", \"book_van\"]}]\n[{\"name\": \"book_van\", \"undo\": \"cancel_van\", \"needs\": [\"book_lift\"]}, {\"name\": \"book_lift\", \"undo\": \"cancel_lift\", \"needs\": []}]\n",
+          "expected": "{\"order\": [\"count_chairs\", \"book_van\", \"pay_deposit\"], \"stuck\": [], \"watch\": []}\n{\"order\": [\"book_lift\", \"book_van\"], \"stuck\": [], \"watch\": []}\n",
+          "explanation": "Case 1: this plan already waits for the van before it pays, and nothing comes after the payment. Case 2: the van needs the lift, so the lift goes first. No step there is without an undo."
+        },
+        {
+          "input": "2\n[{\"name\": \"count_chairs\", \"undo\": \"forget_count\", \"needs\": []}, {\"name\": \"pay_deposit\", \"undo\": null, \"needs\": [\"count_chairs\"]}, {\"name\": \"book_van\", \"undo\": \"cancel_van\", \"needs\": [\"count_chairs\"]}, {\"name\": \"close_bill\", \"undo\": \"open_bill\", \"needs\": [\"pay_deposit\"]}]\n[{\"name\": \"book_van\", \"undo\": \"cancel_van\", \"needs\": [\"book_lift\"]}, {\"name\": \"book_lift\", \"undo\": \"cancel_lift\", \"needs\": [\"book_van\"]}, {\"name\": \"send_letter\", \"undo\": null, \"needs\": [\"book_van\"]}, {\"name\": \"hold_bed\", \"undo\": \"release_item\", \"needs\": []}]\n",
+          "expected": "{\"order\": [\"count_chairs\", \"book_van\", \"pay_deposit\", \"close_bill\"], \"stuck\": [], \"watch\": [\"close_bill\"]}\n{\"order\": [], \"stuck\": [\"book_van\", \"book_lift\", \"send_letter\"], \"watch\": []}\n",
+          "explanation": "Case 1: after the count, the deposit and the van are ready. The van has an undo, so it goes first. If it fails now, nothing is lost. `close_bill` needs the payment and has to be watched. Case 2: the van waits for the lift and the lift for the van, and the letter waits behind them. The bed could be held, but a plan with stuck steps does not start."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[]\n",
+          "note": "an empty plan"
+        },
+        {
+          "input": "1\n[{\"name\": \"pay_deposit\", \"undo\": null, \"needs\": []}]\n",
+          "note": "one step that cannot be taken back"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[{\"name\": \"book_van\", \"undo\": \"cancel_van\", \"needs\": [\"book_van\"]}]\n",
+          "note": "a step that needs itself"
+        },
+        {
+          "input": "1\n[{\"name\": \"send_letter\", \"undo\": null, \"needs\": [\"pay_deposit\"]}, {\"name\": \"pay_deposit\", \"undo\": null, \"needs\": []}, {\"name\": \"wipe_file\", \"undo\": null, \"needs\": []}]\n",
+          "note": "no step has an undo"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[{\"name\": \"book_van\", \"undo\": \"cancel_van\", \"needs\": [\"ask_owner\"]}, {\"name\": \"hold_bed\", \"undo\": \"release_item\", \"needs\": []}]\n",
+          "note": "a need that is not in the plan"
+        },
+        {
+          "input": "1\n[{\"name\": \"send_letter\", \"undo\": null, \"needs\": []}, {\"name\": \"pay_deposit\", \"undo\": null, \"needs\": []}, {\"name\": \"book_van\", \"undo\": \"cancel_van\", \"needs\": [\"send_letter\"]}, {\"name\": \"book_lift\", \"undo\": \"cancel_lift\", \"needs\": [\"book_van\"]}]\n",
+          "note": "a step without an undo opens the way for one with an undo, and another without waits on"
+        },
+        {
+          "input": "1\n[{\"name\": \"scrap_chair\", \"undo\": null, \"needs\": []}, {\"name\": \"c\", \"undo\": \"x\", \"needs\": [\"b\"]}, {\"name\": \"b\", \"undo\": \"x\", \"needs\": [\"a\"]}, {\"name\": \"a\", \"undo\": \"x\", \"needs\": []}]\n",
+          "note": "a long safe chain goes before a ready step without an undo"
+        },
+        {
+          "input": "1\n[{\"name\": \"book_lift\", \"undo\": \"cancel_lift\", \"needs\": [\"book_van\"]}, {\"name\": \"book_van\", \"undo\": \"cancel_van\", \"needs\": []}, {\"name\": \"hold_bed\", \"undo\": \"release_item\", \"needs\": []}]\n",
+          "note": "newly ready, but earlier in the plan than another ready step"
+        },
+        {
+          "input": "1\n[{\"name\": \"pay_deposit\", \"undo\": null, \"needs\": [\"book_van\"]}, {\"name\": \"send_letter\", \"undo\": null, \"needs\": []}, {\"name\": \"book_van\", \"undo\": \"cancel_van\", \"needs\": []}, {\"name\": \"close_bill\", \"undo\": \"open_bill\", \"needs\": [\"send_letter\"]}]\n",
+          "note": "two steps without an undo, in the order of the plan"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "final"
+        ],
+        [
+          4,
+          40,
+          6,
+          "chain"
+        ],
+        [
+          5,
+          40,
+          6,
+          "stuck"
+        ],
+        [
+          6,
+          60,
+          9,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          60,
+          "chain"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          10,
+          "final"
+        ],
+        [
+          22,
+          200,
+          10,
+          "stuck"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do case 1 of sample 2 by hand. After each step, write down again which steps are ready: the list changes every time.",
+    "Keep the set of finished names. In each round look through the plan twice: first for a ready step with an undo, then for one without.",
+    "After taking a step without an undo, go back to rule 1. It may have made steps with an undo ready. When nothing is ready, what is left is stuck."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s³) per case",
+      "space": "O(s)",
+      "summary": "First find the stuck steps by striking out startable names until nothing changes. Then sort the ready steps by the pair (no undo, place in the plan) before each choice."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s²) per case",
+      "space": "O(s)",
+      "summary": "Choose step by step: the first ready one with an undo, else the first ready one without, and look again from the start after every choice."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An agent's plan has a step that nobody can take back. Where does it go?",
+    "back": "As late as the needs allow. All ready steps that have an undo run first, so that a failure comes while everything can still be taken back. What must run after it is watched by a person."
+  },
+  "related": [
+    "fde-van-came-for-nothing",
+    "fde-wardrobe-stuck-on-the-van",
+    "fde-agent-stopped-mid-swap"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Plan ke Wapas Na Hone wale Steps Aakhir mein Chalana",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek plan hai, steps ki JSON list.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhara return kiya hua dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ steps in a plan ≤ 60`\n- `0 ≤ needs of one step ≤ 5, all different`",
+      "statement_rules": {
+        "output_when_empty": "Khaali plan se teen khaali lists milti hain.",
+        "ties": "Do barabar ke steps mein se plan mein pehle wala liya jaata hai.",
+        "no_answer": "Jab kuch steps kabhi nahi chal sakte, to sirf stuck bhara hota hai."
+      },
+      "hints": [
+        "Sample 2 ka case 1 haath se karo. Har step ke baad dobara likho kaunse steps ready hain: list har baar badalti hai.",
+        "Poore hue naamon ka set rakho. Har round mein plan ko do baar dekho: pehle undo wala ready step, phir bina undo wala.",
+        "Bina undo wala step lene ke baad wapas rule 1 par jao. Ho sakta hai usse undo wale steps ready ho gaye hon. Jab kuch bhi ready nahi, to jo bacha wo stuck hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle stuck steps dhoondho: shuru ho sakne wale naam tab tak kaato jab tak kuch badalta hai. Phir har chunaav se pehle ready steps ko (undo nahi, plan mein jagah) ke pair se sort karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Step dar step chuno: undo wala pehla ready step, warna bina undo wala pehla ready step, aur har chunaav ke baad shuru se dekho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: ye plan pehle se hi paise dene se pehle van ka intezaar karta hai, aur payment ke baad kuch nahi aata. Case 2: van ko lift chahiye, isliye lift pehle. Wahan bina undo wala koi step nahi hai."
+            },
+            {
+              "explanation": "Case 1: ginti ke baad deposit aur van dono ready hain. Van ka undo hai, isliye wo pehle. Ab wo fail bhi ho to kuch nahi jaata. `close_bill` ko payment chahiye, aur us par nazar rakhni hai. Case 2: van lift ka intezaar karti hai aur lift van ka, aur chitthi unke peeche khadi hai. Bed hold ho sakta tha, par jis plan mein stuck steps hon wo shuru nahi hota."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Agent ke plan mein ek step hai jise koi wapas nahi le sakta. Wo kahan jaayega?",
+        "back": "Itna baad mein jitna needs allow karein. Undo wale saare ready steps pehle chalte hain, taaki failure tab aaye jab sab wapas liya ja sake. Jo uske baad chalna hi hai, us par insaan nazar rakhta hai."
+      }
+    }
+  }
+}

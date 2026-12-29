@@ -1,0 +1,401 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-log-bill-above-the-rent",
+  "version": 1,
+  "title": "Tail-Based Log Sampling by Whole Request",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1610,
+  "tags": {
+    "topics": [
+      "logs"
+    ],
+    "patterns": [
+      "tail-sampling",
+      "buffering"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a pathology lab, with our own bills, lines and tests; deciding at the end of a request whether its log is kept is common practice.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f10",
+      "module": "Private data and logs",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON with `percent`, `slow_ms` and `lines`.",
+  "output_format": "For every case one line of JSON. `written` has a pair for each call of `take` that returned something: the `n` of the line that came, and the `n`s you returned. `close` holds the `n`s of the last lines.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ percent ≤ 100`, `1 ≤ slow_ms ≤ 10000`\n- `0 ≤ len(lines) ≤ 200`\n- `n` grows from line to line. Only a line with the event `end` has `ms`, and it always has an `id`.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "percent",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "slow_ms",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without lines both lists are empty.",
+    "ties": "A request with `ms` equal to `slow_ms` is slow."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-debug-at-the-door.py"
+      },
+      "expect": "WA",
+      "why": "Throws `debug` lines away as they come, so they are gone when the error arrives that they would have explained."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-forgets-a-failure.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the ID among the failed ones after its `end`, so a second try with the same ID is written in full although it went well."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-id-is-a-request.py"
+      },
+      "expect": "WA",
+      "why": "Treats all lines without an ID as one request; the start of the app is held until it stops, and one error there opens everything."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-unfinished.py"
+      },
+      "expect": "WA",
+      "why": "Returns nothing at the end, so the request during which the app fell over leaves no trace."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"percent\": 0, \"slow_ms\": 3000, \"lines\": [{\"n\": 1, \"id\": \"rq-1\", \"level\": \"info\", \"event\": \"book\"}, {\"n\": 2, \"id\": \"rq-2\", \"level\": \"info\", \"event\": \"book\"}, {\"n\": 3, \"id\": \"rq-1\", \"level\": \"error\", \"event\": \"machine\"}, {\"n\": 4, \"id\": \"rq-2\", \"level\": \"info\", \"event\": \"end\", \"ms\": 210}, {\"n\": 5, \"id\": \"rq-3\", \"level\": \"debug\", \"event\": \"query\"}, {\"n\": 6, \"id\": \"rq-1\", \"level\": \"info\", \"event\": \"end\", \"ms\": 90}, {\"n\": 7, \"id\": \"rq-3\", \"level\": \"info\", \"event\": \"end\", \"ms\": 3000}]}\n",
+          "expected": "{\"close\": [], \"written\": [[3, [1, 3]], [6, [6]], [7, [7]]]}\n",
+          "explanation": "The error in line 3 brings line 1 with it, and line 6 follows at once. `rq-2` was normal, and with `percent` 0 it is dropped. `rq-3` took 3000 ms, so it is slow and kept, without its `debug` line."
+        },
+        {
+          "input": "2\n{\"percent\": 100, \"slow_ms\": 3000, \"lines\": [{\"n\": 1, \"id\": null, \"level\": \"info\", \"event\": \"start\"}, {\"n\": 2, \"id\": \"rq-5\", \"level\": \"debug\", \"event\": \"query\"}, {\"n\": 3, \"id\": \"rq-5\", \"level\": \"error\", \"event\": \"machine\"}, {\"n\": 4, \"id\": \"rq-5\", \"level\": \"info\", \"event\": \"end\", \"ms\": 40}, {\"n\": 5, \"id\": \"rq-5\", \"level\": \"info\", \"event\": \"book\"}, {\"n\": 6, \"id\": \"rq-5\", \"level\": \"info\", \"event\": \"end\", \"ms\": 35}]}\n{\"percent\": 0, \"slow_ms\": 3000, \"lines\": [{\"n\": 1, \"id\": \"rq-6\", \"level\": \"info\", \"event\": \"book\"}, {\"n\": 2, \"id\": \"rq-7\", \"level\": \"warn\", \"event\": \"sms\"}, {\"n\": 3, \"id\": \"rq-6\", \"level\": \"debug\", \"event\": \"query\"}, {\"n\": 4, \"id\": \"rq-7\", \"level\": \"info\", \"event\": \"end\", \"ms\": 12}]}\n",
+          "expected": "{\"close\": [], \"written\": [[1, [1]], [3, [2, 3]], [4, [4]], [6, [5, 6]]]}\n{\"close\": [1, 3], \"written\": [[4, [2, 4]]]}\n",
+          "explanation": "Case 1: line 1 has no request and is written at once. The `debug` line 2 is there when the error comes. Lines 5 and 6 are a new request with the same ID, held until its own `end`. Case 2: `rq-7` has a warning. `rq-6` never ended, so `close` returns both its lines."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"percent\": 50, \"slow_ms\": 100, \"lines\": []}\n",
+          "note": "no lines"
+        },
+        {
+          "input": "2\n{\"percent\": 100, \"slow_ms\": 100, \"lines\": [{\"n\": 1, \"id\": \"rq-1\", \"level\": \"info\", \"event\": \"end\", \"ms\": 5}]}\n{\"percent\": 100, \"slow_ms\": 100, \"lines\": [{\"n\": 1, \"id\": \"rq-1\", \"level\": \"debug\", \"event\": \"end\", \"ms\": 5}]}\n",
+          "note": "a request that is only its end"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"percent\": 0, \"slow_ms\": 500, \"lines\": [{\"n\": 1, \"id\": \"rq-1\", \"level\": \"info\", \"event\": \"end\", \"ms\": 499}, {\"n\": 2, \"id\": \"rq-2\", \"level\": \"info\", \"event\": \"end\", \"ms\": 500}, {\"n\": 3, \"id\": \"rq-3\", \"level\": \"warn\", \"event\": \"end\", \"ms\": 1}]}\n",
+          "note": "one ms below slow, exactly slow"
+        },
+        {
+          "input": "2\n{\"percent\": 21, \"slow_ms\": 500, \"lines\": [{\"n\": 1, \"id\": \"rq-1\", \"level\": \"info\", \"event\": \"book\"}, {\"n\": 2, \"id\": \"rq-1\", \"level\": \"info\", \"event\": \"end\", \"ms\": 4}]}\n{\"percent\": 22, \"slow_ms\": 500, \"lines\": [{\"n\": 1, \"id\": \"rq-1\", \"level\": \"info\", \"event\": \"book\"}, {\"n\": 2, \"id\": \"rq-1\", \"level\": \"info\", \"event\": \"end\", \"ms\": 4}]}\n",
+          "note": "a bucket equal to percent, then one below it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"percent\": 0, \"slow_ms\": 500, \"lines\": [{\"n\": 1, \"id\": \"rq-1\", \"level\": \"debug\", \"event\": \"book\"}, {\"n\": 2, \"id\": \"rq-1\", \"level\": \"error\", \"event\": \"end\", \"ms\": 4}, {\"n\": 3, \"id\": \"rq-1\", \"level\": \"info\", \"event\": \"book\"}, {\"n\": 4, \"id\": \"rq-1\", \"level\": \"info\", \"event\": \"end\", \"ms\": 4}]}\n",
+          "note": "the end line is itself the error, then the ID comes again"
+        },
+        {
+          "input": "1\n{\"percent\": 0, \"slow_ms\": 500, \"lines\": [{\"n\": 3, \"id\": null, \"level\": \"debug\", \"event\": \"config\"}, {\"n\": 4, \"id\": null, \"level\": \"error\", \"event\": \"config\"}, {\"n\": 9, \"id\": null, \"level\": \"warn\", \"event\": \"tick\"}, {\"n\": 10, \"id\": null, \"level\": \"debug\", \"event\": \"tick\"}]}\n",
+          "note": "lines without a request, one of them an error and one debug"
+        },
+        {
+          "input": "1\n{\"percent\": 0, \"slow_ms\": 500, \"lines\": [{\"n\": 1, \"id\": \"rq-2\", \"level\": \"info\", \"event\": \"book\"}, {\"n\": 2, \"id\": \"rq-1\", \"level\": \"debug\", \"event\": \"book\"}, {\"n\": 3, \"id\": \"rq-3\", \"level\": \"error\", \"event\": \"book\"}, {\"n\": 4, \"id\": \"rq-2\", \"level\": \"debug\", \"event\": \"sms\"}, {\"n\": 5, \"id\": \"rq-1\", \"level\": \"info\", \"event\": \"sms\"}, {\"n\": 6, \"id\": \"rq-3\", \"level\": \"debug\", \"event\": \"sms\"}]}\n",
+          "note": "two unfinished requests mixed, and a failed one without an end"
+        },
+        {
+          "input": "1\n{\"percent\": 0, \"slow_ms\": 500, \"lines\": [{\"n\": 1, \"id\": \"rq-1\", \"level\": \"info\", \"event\": \"book\"}, {\"n\": 2, \"id\": \"rq-1\", \"level\": \"error\", \"event\": \"sms\"}, {\"n\": 3, \"id\": \"rq-1\", \"level\": \"debug\", \"event\": \"sms\"}, {\"n\": 4, \"id\": \"rq-1\", \"level\": \"error\", \"event\": \"sms\"}, {\"n\": 5, \"id\": \"rq-1\", \"level\": \"debug\", \"event\": \"end\", \"ms\": 4}, {\"n\": 6, \"id\": \"rq-1\", \"level\": \"debug\", \"event\": \"book\"}]}\n",
+          "note": "two errors in one request, debug after the first"
+        },
+        {
+          "input": "1\n{\"percent\": 0, \"slow_ms\": 500, \"lines\": [{\"n\": 1, \"id\": \"rq-1\", \"level\": \"warn\", \"event\": \"book\"}, {\"n\": 2, \"id\": \"rq-1\", \"level\": \"info\", \"event\": \"end\", \"ms\": 4}, {\"n\": 3, \"id\": \"rq-1\", \"level\": \"info\", \"event\": \"book\"}, {\"n\": 4, \"id\": \"rq-1\", \"level\": \"info\", \"event\": \"end\", \"ms\": 4}]}\n",
+          "note": "a normal request, then the same ID with a warning"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          10,
+          "errors"
+        ],
+        [
+          3,
+          40,
+          10,
+          "noid"
+        ],
+        [
+          4,
+          40,
+          12,
+          "edge"
+        ],
+        [
+          5,
+          60,
+          16,
+          "errors"
+        ],
+        [
+          6,
+          60,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          200,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          200,
+          "errors"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          30,
+          "edge"
+        ],
+        [
+          22,
+          200,
+          30,
+          "errors"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What must you remember about a request between two of its lines? Two things are enough.",
+    "Keep a dictionary from ID to the held lines, and a set of the IDs that already had an error. Both must forget the ID at its `end`.",
+    "Take the parts of `take` in this order: no ID, the ID is already open, a new `error`, `end`, everything else."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²) per case",
+      "space": "O(n)",
+      "summary": "Take the whole log at the end, cut it into requests, judge each of them, and note beside every line when it would have been written."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per case, and O(h log h) for closing with h lines held",
+      "space": "O(h)",
+      "summary": "A dictionary of held lines and a set of requests that already had an error; each line is stored once and written or dropped once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Log lines of three requests arrive one after the other, each in the row of its request: ? is held, ok is written, x is dropped. Each is held first; when its request ends or fails, all its lines turn to written or to dropped together. The slider sets how many of the normal requests are kept.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"percent","kind":"slider","label":{"en":"percent kept","hi-Latn":"kitne percent rakhein"},"values":["0","40","100"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Line 1: a line of A comes and is held. Nobody knows yet how A will end.","hi-Latn":"Line 1: A ki ek line aati hai aur ruk jaati hai. Abhi koi nahi jaanta A kaise khatam hogi."},"panels":[{"type":"cells","rows":[["?",null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"tones":[["second",null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["A (35)","B (80)","C (62)"],"colNames":["1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Requests (bucket) and their lines","hi-Latn":"Requests (bucket) aur unki lines"}}],"readouts":[{"label":{"en":"held","hi-Latn":"ruki"},"value":"1"},{"label":{"en":"written","hi-Latn":"likhi"},"value":"0","tone":"good"},{"label":{"en":"dropped","hi-Latn":"chhodi"},"value":"0"}]},{"caption":{"en":"Line 2: a line of B comes and is held. Nobody knows yet how B will end.","hi-Latn":"Line 2: B ki ek line aati hai aur ruk jaati hai. Abhi koi nahi jaanta B kaise khatam hogi."},"panels":[{"type":"cells","rows":[["?",null,null,null,null,null,null,null,null,null,null],[null,"?",null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"tones":[["second",null,null,null,null,null,null,null,null,null,null],[null,"second",null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["A (35)","B (80)","C (62)"],"colNames":["1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Requests (bucket) and their lines","hi-Latn":"Requests (bucket) aur unki lines"}}],"readouts":[{"label":{"en":"held","hi-Latn":"ruki"},"value":"2"},{"label":{"en":"written","hi-Latn":"likhi"},"value":"0","tone":"good"},{"label":{"en":"dropped","hi-Latn":"chhodi"},"value":"0"}]},{"caption":{"en":"Line 3: a line of A comes and is held. Nobody knows yet how A will end.","hi-Latn":"Line 3: A ki ek line aati hai aur ruk jaati hai. Abhi koi nahi jaanta A kaise khatam hogi."},"panels":[{"type":"cells","rows":[["?",null,"?",null,null,null,null,null,null,null,null],[null,"?",null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"tones":[["second",null,"second",null,null,null,null,null,null,null,null],[null,"second",null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["A (35)","B (80)","C (62)"],"colNames":["1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Requests (bucket) and their lines","hi-Latn":"Requests (bucket) aur unki lines"}}],"readouts":[{"label":{"en":"held","hi-Latn":"ruki"},"value":"3"},{"label":{"en":"written","hi-Latn":"likhi"},"value":"0","tone":"good"},{"label":{"en":"dropped","hi-Latn":"chhodi"},"value":"0"}]},{"caption":{"en":"Line 4: a line of C comes and is held. Nobody knows yet how C will end.","hi-Latn":"Line 4: C ki ek line aati hai aur ruk jaati hai. Abhi koi nahi jaanta C kaise khatam hogi."},"panels":[{"type":"cells","rows":[["?",null,"?",null,null,null,null,null,null,null,null],[null,"?",null,null,null,null,null,null,null,null,null],[null,null,null,"?",null,null,null,null,null,null,null]],"tones":[["second",null,"second",null,null,null,null,null,null,null,null],[null,"second",null,null,null,null,null,null,null,null,null],[null,null,null,"second",null,null,null,null,null,null,null]],"rowNames":["A (35)","B (80)","C (62)"],"colNames":["1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Requests (bucket) and their lines","hi-Latn":"Requests (bucket) aur unki lines"}}],"readouts":[{"label":{"en":"held","hi-Latn":"ruki"},"value":"4"},{"label":{"en":"written","hi-Latn":"likhi"},"value":"0","tone":"good"},{"label":{"en":"dropped","hi-Latn":"chhodi"},"value":"0"}]},{"caption":{"en":"Line 5: a line of B comes and is held. Nobody knows yet how B will end.","hi-Latn":"Line 5: B ki ek line aati hai aur ruk jaati hai. Abhi koi nahi jaanta B kaise khatam hogi."},"panels":[{"type":"cells","rows":[["?",null,"?",null,null,null,null,null,null,null,null],[null,"?",null,null,"?",null,null,null,null,null,null],[null,null,null,"?",null,null,null,null,null,null,null]],"tones":[["second",null,"second",null,null,null,null,null,null,null,null],[null,"second",null,null,"second",null,null,null,null,null,null],[null,null,null,"second",null,null,null,null,null,null,null]],"rowNames":["A (35)","B (80)","C (62)"],"colNames":["1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Requests (bucket) and their lines","hi-Latn":"Requests (bucket) aur unki lines"}}],"readouts":[{"label":{"en":"held","hi-Latn":"ruki"},"value":"5"},{"label":{"en":"written","hi-Latn":"likhi"},"value":"0","tone":"good"},{"label":{"en":"dropped","hi-Latn":"chhodi"},"value":"0"}]},{"caption":{"en":"Line 6: A ended well. Its bucket 35 is not below 0: drop all its lines.","hi-Latn":"Line 6: A theek khatam hui. Uska bucket 35 0 se kam nahi: saari lines chhodo."},"panels":[{"type":"cells","rows":[["x",null,"x",null,null,"x",null,null,null,null,null],[null,"?",null,null,"?",null,null,null,null,null,null],[null,null,null,"?",null,null,null,null,null,null,null]],"tones":[["mute",null,"mute",null,null,"mute",null,null,null,null,null],[null,"second",null,null,"second",null,null,null,null,null,null],[null,null,null,"second",null,null,null,null,null,null,null]],"rowNames":["A (35)","B (80)","C (62)"],"colNames":["1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Requests (bucket) and their lines","hi-Latn":"Requests (bucket) aur unki lines"}}],"readouts":[{"label":{"en":"held","hi-Latn":"ruki"},"value":"3"},{"label":{"en":"written","hi-Latn":"likhi"},"value":"0","tone":"good"},{"label":{"en":"dropped","hi-Latn":"chhodi"},"value":"3"}]},{"caption":{"en":"Line 7: a line of C comes and is held. Nobody knows yet how C will end.","hi-Latn":"Line 7: C ki ek line aati hai aur ruk jaati hai. Abhi koi nahi jaanta C kaise khatam hogi."},"panels":[{"type":"cells","rows":[["x",null,"x",null,null,"x",null,null,null,null,null],[null,"?",null,null,"?",null,null,null,null,null,null],[null,null,null,"?",null,null,"?",null,null,null,null]],"tones":[["mute",null,"mute",null,null,"mute",null,null,null,null,null],[null,"second",null,null,"second",null,null,null,null,null,null],[null,null,null,"second",null,null,"second",null,null,null,null]],"rowNames":["A (35)","B (80)","C (62)"],"colNames":["1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Requests (bucket) and their lines","hi-Latn":"Requests (bucket) aur unki lines"}}],"readouts":[{"label":{"en":"held","hi-Latn":"ruki"},"value":"4"},{"label":{"en":"written","hi-Latn":"likhi"},"value":"0","tone":"good"},{"label":{"en":"dropped","hi-Latn":"chhodi"},"value":"3"}]},{"caption":{"en":"Line 8: an error in B. All 3 lines held for it are written, debug too.","hi-Latn":"Line 8: B mein error. Uski ruki hui saari 3 lines likhi jaati hain, debug bhi."},"panels":[{"type":"cells","rows":[["x",null,"x",null,null,"x",null,null,null,null,null],[null,"ok",null,null,"ok",null,null,"ok",null,null,null],[null,null,null,"?",null,null,"?",null,null,null,null]],"tones":[["mute",null,"mute",null,null,"mute",null,null,null,null,null],[null,"good",null,null,"good",null,null,"good",null,null,null],[null,null,null,"second",null,null,"second",null,null,null,null]],"rowNames":["A (35)","B (80)","C (62)"],"colNames":["1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Requests (bucket) and their lines","hi-Latn":"Requests (bucket) aur unki lines"}}],"readouts":[{"label":{"en":"held","hi-Latn":"ruki"},"value":"2"},{"label":{"en":"written","hi-Latn":"likhi"},"value":"3","tone":"good"},{"label":{"en":"dropped","hi-Latn":"chhodi"},"value":"3"}]},{"caption":{"en":"Line 9: C ended well. Its bucket 62 is not below 0: drop all its lines.","hi-Latn":"Line 9: C theek khatam hui. Uska bucket 62 0 se kam nahi: saari lines chhodo."},"panels":[{"type":"cells","rows":[["x",null,"x",null,null,"x",null,null,null,null,null],[null,"ok",null,null,"ok",null,null,"ok",null,null,null],[null,null,null,"x",null,null,"x",null,"x",null,null]],"tones":[["mute",null,"mute",null,null,"mute",null,null,null,null,null],[null,"good",null,null,"good",null,null,"good",null,null,null],[null,null,null,"mute",null,null,"mute",null,"mute",null,null]],"rowNames":["A (35)","B (80)","C (62)"],"colNames":["1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Requests (bucket) and their lines","hi-Latn":"Requests (bucket) aur unki lines"}}],"readouts":[{"label":{"en":"held","hi-Latn":"ruki"},"value":"0"},{"label":{"en":"written","hi-Latn":"likhi"},"value":"3","tone":"good"},{"label":{"en":"dropped","hi-Latn":"chhodi"},"value":"6"}]},{"caption":{"en":"Line 10: request B has failed already, so this line is written at once.","hi-Latn":"Line 10: request B pehle hi fail ho chuki hai, isliye ye line turant likhi jaati hai."},"panels":[{"type":"cells","rows":[["x",null,"x",null,null,"x",null,null,null,null,null],[null,"ok",null,null,"ok",null,null,"ok",null,"ok",null],[null,null,null,"x",null,null,"x",null,"x",null,null]],"tones":[["mute",null,"mute",null,null,"mute",null,null,null,null,null],[null,"good",null,null,"good",null,null,"good",null,"good",null],[null,null,null,"mute",null,null,"mute",null,"mute",null,null]],"rowNames":["A (35)","B (80)","C (62)"],"colNames":["1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Requests (bucket) and their lines","hi-Latn":"Requests (bucket) aur unki lines"}}],"readouts":[{"label":{"en":"held","hi-Latn":"ruki"},"value":"0"},{"label":{"en":"written","hi-Latn":"likhi"},"value":"4","tone":"good"},{"label":{"en":"dropped","hi-Latn":"chhodi"},"value":"6"}]},{"caption":{"en":"Line 11: request B has failed already, so this line is written at once.","hi-Latn":"Line 11: request B pehle hi fail ho chuki hai, isliye ye line turant likhi jaati hai."},"panels":[{"type":"cells","rows":[["x",null,"x",null,null,"x",null,null,null,null,null],[null,"ok",null,null,"ok",null,null,"ok",null,"ok","ok"],[null,null,null,"x",null,null,"x",null,"x",null,null]],"tones":[["mute",null,"mute",null,null,"mute",null,null,null,null,null],[null,"good",null,null,"good",null,null,"good",null,"good","good"],[null,null,null,"mute",null,null,"mute",null,"mute",null,null]],"rowNames":["A (35)","B (80)","C (62)"],"colNames":["1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Requests (bucket) and their lines","hi-Latn":"Requests (bucket) aur unki lines"}}],"readouts":[{"label":{"en":"held","hi-Latn":"ruki"},"value":"0"},{"label":{"en":"written","hi-Latn":"likhi"},"value":"5","tone":"good"},{"label":{"en":"dropped","hi-Latn":"chhodi"},"value":"6"}]}]},{"frames":[{"caption":{"en":"Line 1: a line of A comes and is held. Nobody knows yet how A will end.","hi-Latn":"Line 1: A ki ek line aati hai aur ruk jaati hai. Abhi koi nahi jaanta A kaise khatam hogi."},"panels":[{"type":"cells","rows":[["?",null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"tones":[["second",null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["A (35)","B (80)","C (62)"],"colNames":["1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Requests (bucket) and their lines","hi-Latn":"Requests (bucket) aur unki lines"}}],"readouts":[{"label":{"en":"held","hi-Latn":"ruki"},"value":"1"},{"label":{"en":"written","hi-Latn":"likhi"},"value":"0","tone":"good"},{"label":{"en":"dropped","hi-Latn":"chhodi"},"value":"0"}]},{"caption":{"en":"Line 2: a line of B comes and is held. Nobody knows yet how B will end.","hi-Latn":"Line 2: B ki ek line aati hai aur ruk jaati hai. Abhi koi nahi jaanta B kaise khatam hogi."},"panels":[{"type":"cells","rows":[["?",null,null,null,null,null,null,null,null,null,null],[null,"?",null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"tones":[["second",null,null,null,null,null,null,null,null,null,null],[null,"second",null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["A (35)","B (80)","C (62)"],"colNames":["1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Requests (bucket) and their lines","hi-Latn":"Requests (bucket) aur unki lines"}}],"readouts":[{"label":{"en":"held","hi-Latn":"ruki"},"value":"2"},{"label":{"en":"written","hi-Latn":"likhi"},"value":"0","tone":"good"},{"label":{"en":"dropped","hi-Latn":"chhodi"},"value":"0"}]},{"caption":{"en":"Line 3: a line of A comes and is held. Nobody knows yet how A will end.","hi-Latn":"Line 3: A ki ek line aati hai aur ruk jaati hai. Abhi koi nahi jaanta A kaise khatam hogi."},"panels":[{"type":"cells","rows":[["?",null,"?",null,null,null,null,null,null,null,null],[null,"?",null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"tones":[["second",null,"second",null,null,null,null,null,null,null,null],[null,"second",null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["A (35)","B (80)","C (62)"],"colNames":["1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Requests (bucket) and their lines","hi-Latn":"Requests (bucket) aur unki lines"}}],"readouts":[{"label":{"en":"held","hi-Latn":"ruki"},"value":"3"},{"label":{"en":"written","hi-Latn":"likhi"},"value":"0","tone":"good"},{"label":{"en":"dropped","hi-Latn":"chhodi"},"value":"0"}]},{"caption":{"en":"Line 4: a line of C comes and is held. Nobody knows yet how C will end.","hi-Latn":"Line 4: C ki ek line aati hai aur ruk jaati hai. Abhi koi nahi jaanta C kaise khatam hogi."},"panels":[{"type":"cells","rows":[["?",null,"?",null,null,null,null,null,null,null,null],[null,"?",null,null,null,null,null,null,null,null,null],[null,null,null,"?",null,null,null,null,null,null,null]],"tones":[["second",null,"second",null,null,null,null,null,null,null,null],[null,"second",null,null,null,null,null,null,null,null,null],[null,null,null,"second",null,null,null,null,null,null,null]],"rowNames":["A (35)","B (80)","C (62)"],"colNames":["1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Requests (bucket) and their lines","hi-Latn":"Requests (bucket) aur unki lines"}}],"readouts":[{"label":{"en":"held","hi-Latn":"ruki"},"value":"4"},{"label":{"en":"written","hi-Latn":"likhi"},"value":"0","tone":"good"},{"label":{"en":"dropped","hi-Latn":"chhodi"},"value":"0"}]},{"caption":{"en":"Line 5: a line of B comes and is held. Nobody knows yet how B will end.","hi-Latn":"Line 5: B ki ek line aati hai aur ruk jaati hai. Abhi koi nahi jaanta B kaise khatam hogi."},"panels":[{"type":"cells","rows":[["?",null,"?",null,null,null,null,null,null,null,null],[null,"?",null,null,"?",null,null,null,null,null,null],[null,null,null,"?",null,null,null,null,null,null,null]],"tones":[["second",null,"second",null,null,null,null,null,null,null,null],[null,"second",null,null,"second",null,null,null,null,null,null],[null,null,null,"second",null,null,null,null,null,null,null]],"rowNames":["A (35)","B (80)","C (62)"],"colNames":["1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Requests (bucket) and their lines","hi-Latn":"Requests (bucket) aur unki lines"}}],"readouts":[{"label":{"en":"held","hi-Latn":"ruki"},"value":"5"},{"label":{"en":"written","hi-Latn":"likhi"},"value":"0","tone":"good"},{"label":{"en":"dropped","hi-Latn":"chhodi"},"value":"0"}]},{"caption":{"en":"Line 6: A ended well. Its bucket 35 is below 40: keep it, without debug.","hi-Latn":"Line 6: A theek khatam hui. Uska bucket 35 40 se kam hai: rakho, debug ke bina."},"panels":[{"type":"cells","rows":[["ok",null,"x",null,null,"ok",null,null,null,null,null],[null,"?",null,null,"?",null,null,null,null,null,null],[null,null,null,"?",null,null,null,null,null,null,null]],"tones":[["good",null,"mute",null,null,"good",null,null,null,null,null],[null,"second",null,null,"second",null,null,null,null,null,null],[null,null,null,"second",null,null,null,null,null,null,null]],"rowNames":["A (35)","B (80)","C (62)"],"colNames":["1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Requests (bucket) and their lines","hi-Latn":"Requests (bucket) aur unki lines"}}],"readouts":[{"label":{"en":"held","hi-Latn":"ruki"},"value":"3"},{"label":{"en":"written","hi-Latn":"likhi"},"value":"2","tone":"good"},{"label":{"en":"dropped","hi-Latn":"chhodi"},"value":"1"}]},{"caption":{"en":"Line 7: a line of C comes and is held. Nobody knows yet how C will end.","hi-Latn":"Line 7: C ki ek line aati hai aur ruk jaati hai. Abhi koi nahi jaanta C kaise khatam hogi."},"panels":[{"type":"cells","rows":[["ok",null,"x",null,null,"ok",null,null,null,null,null],[null,"?",null,null,"?",null,null,null,null,null,null],[null,null,null,"?",null,null,"?",null,null,null,null]],"tones":[["good",null,"mute",null,null,"good",null,null,null,null,null],[null,"second",null,null,"second",null,null,null,null,null,null],[null,null,null,"second",null,null,"second",null,null,null,null]],"rowNames":["A (35)","B (80)","C (62)"],"colNames":["1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Requests (bucket) and their lines","hi-Latn":"Requests (bucket) aur unki lines"}}],"readouts":[{"label":{"en":"held","hi-Latn":"ruki"},"value":"4"},{"label":{"en":"written","hi-Latn":"likhi"},"value":"2","tone":"good"},{"label":{"en":"dropped","hi-Latn":"chhodi"},"value":"1"}]},{"caption":{"en":"Line 8: an error in B. All 3 lines held for it are written, debug too.","hi-Latn":"Line 8: B mein error. Uski ruki hui saari 3 lines likhi jaati hain, debug bhi."},"panels":[{"type":"cells","rows":[["ok",null,"x",null,null,"ok",null,null,null,null,null],[null,"ok",null,null,"ok",null,null,"ok",null,null,null],[null,null,null,"?",null,null,"?",null,null,null,null]],"tones":[["good",null,"mute",null,null,"good",null,null,null,null,null],[null,"good",null,null,"good",null,null,"good",null,null,null],[null,null,null,"second",null,null,"second",null,null,null,null]],"rowNames":["A (35)","B (80)","C (62)"],"colNames":["1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Requests (bucket) and their lines","hi-Latn":"Requests (bucket) aur unki lines"}}],"readouts":[{"label":{"en":"held","hi-Latn":"ruki"},"value":"2"},{"label":{"en":"written","hi-Latn":"likhi"},"value":"5","tone":"good"},{"label":{"en":"dropped","hi-Latn":"chhodi"},"value":"1"}]},{"caption":{"en":"Line 9: C ended well. Its bucket 62 is not below 40: drop all its lines.","hi-Latn":"Line 9: C theek khatam hui. Uska bucket 62 40 se kam nahi: saari lines chhodo."},"panels":[{"type":"cells","rows":[["ok",null,"x",null,null,"ok",null,null,null,null,null],[null,"ok",null,null,"ok",null,null,"ok",null,null,null],[null,null,null,"x",null,null,"x",null,"x",null,null]],"tones":[["good",null,"mute",null,null,"good",null,null,null,null,null],[null,"good",null,null,"good",null,null,"good",null,null,null],[null,null,null,"mute",null,null,"mute",null,"mute",null,null]],"rowNames":["A (35)","B (80)","C (62)"],"colNames":["1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Requests (bucket) and their lines","hi-Latn":"Requests (bucket) aur unki lines"}}],"readouts":[{"label":{"en":"held","hi-Latn":"ruki"},"value":"0"},{"label":{"en":"written","hi-Latn":"likhi"},"value":"5","tone":"good"},{"label":{"en":"dropped","hi-Latn":"chhodi"},"value":"4"}]},{"caption":{"en":"Line 10: request B has failed already, so this line is written at once.","hi-Latn":"Line 10: request B pehle hi fail ho chuki hai, isliye ye line turant likhi jaati hai."},"panels":[{"type":"cells","rows":[["ok",null,"x",null,null,"ok",null,null,null,null,null],[null,"ok",null,null,"ok",null,null,"ok",null,"ok",null],[null,null,null,"x",null,null,"x",null,"x",null,null]],"tones":[["good",null,"mute",null,null,"good",null,null,null,null,null],[null,"good",null,null,"good",null,null,"good",null,"good",null],[null,null,null,"mute",null,null,"mute",null,"mute",null,null]],"rowNames":["A (35)","B (80)","C (62)"],"colNames":["1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Requests (bucket) and their lines","hi-Latn":"Requests (bucket) aur unki lines"}}],"readouts":[{"label":{"en":"held","hi-Latn":"ruki"},"value":"0"},{"label":{"en":"written","hi-Latn":"likhi"},"value":"6","tone":"good"},{"label":{"en":"dropped","hi-Latn":"chhodi"},"value":"4"}]},{"caption":{"en":"Line 11: request B has failed already, so this line is written at once.","hi-Latn":"Line 11: request B pehle hi fail ho chuki hai, isliye ye line turant likhi jaati hai."},"panels":[{"type":"cells","rows":[["ok",null,"x",null,null,"ok",null,null,null,null,null],[null,"ok",null,null,"ok",null,null,"ok",null,"ok","ok"],[null,null,null,"x",null,null,"x",null,"x",null,null]],"tones":[["good",null,"mute",null,null,"good",null,null,null,null,null],[null,"good",null,null,"good",null,null,"good",null,"good","good"],[null,null,null,"mute",null,null,"mute",null,"mute",null,null]],"rowNames":["A (35)","B (80)","C (62)"],"colNames":["1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Requests (bucket) and their lines","hi-Latn":"Requests (bucket) aur unki lines"}}],"readouts":[{"label":{"en":"held","hi-Latn":"ruki"},"value":"0"},{"label":{"en":"written","hi-Latn":"likhi"},"value":"7","tone":"good"},{"label":{"en":"dropped","hi-Latn":"chhodi"},"value":"4"}]}]},{"frames":[{"caption":{"en":"Line 1: a line of A comes and is held. Nobody knows yet how A will end.","hi-Latn":"Line 1: A ki ek line aati hai aur ruk jaati hai. Abhi koi nahi jaanta A kaise khatam hogi."},"panels":[{"type":"cells","rows":[["?",null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"tones":[["second",null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["A (35)","B (80)","C (62)"],"colNames":["1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Requests (bucket) and their lines","hi-Latn":"Requests (bucket) aur unki lines"}}],"readouts":[{"label":{"en":"held","hi-Latn":"ruki"},"value":"1"},{"label":{"en":"written","hi-Latn":"likhi"},"value":"0","tone":"good"},{"label":{"en":"dropped","hi-Latn":"chhodi"},"value":"0"}]},{"caption":{"en":"Line 2: a line of B comes and is held. Nobody knows yet how B will end.","hi-Latn":"Line 2: B ki ek line aati hai aur ruk jaati hai. Abhi koi nahi jaanta B kaise khatam hogi."},"panels":[{"type":"cells","rows":[["?",null,null,null,null,null,null,null,null,null,null],[null,"?",null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"tones":[["second",null,null,null,null,null,null,null,null,null,null],[null,"second",null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["A (35)","B (80)","C (62)"],"colNames":["1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Requests (bucket) and their lines","hi-Latn":"Requests (bucket) aur unki lines"}}],"readouts":[{"label":{"en":"held","hi-Latn":"ruki"},"value":"2"},{"label":{"en":"written","hi-Latn":"likhi"},"value":"0","tone":"good"},{"label":{"en":"dropped","hi-Latn":"chhodi"},"value":"0"}]},{"caption":{"en":"Line 3: a line of A comes and is held. Nobody knows yet how A will end.","hi-Latn":"Line 3: A ki ek line aati hai aur ruk jaati hai. Abhi koi nahi jaanta A kaise khatam hogi."},"panels":[{"type":"cells","rows":[["?",null,"?",null,null,null,null,null,null,null,null],[null,"?",null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"tones":[["second",null,"second",null,null,null,null,null,null,null,null],[null,"second",null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["A (35)","B (80)","C (62)"],"colNames":["1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Requests (bucket) and their lines","hi-Latn":"Requests (bucket) aur unki lines"}}],"readouts":[{"label":{"en":"held","hi-Latn":"ruki"},"value":"3"},{"label":{"en":"written","hi-Latn":"likhi"},"value":"0","tone":"good"},{"label":{"en":"dropped","hi-Latn":"chhodi"},"value":"0"}]},{"caption":{"en":"Line 4: a line of C comes and is held. Nobody knows yet how C will end.","hi-Latn":"Line 4: C ki ek line aati hai aur ruk jaati hai. Abhi koi nahi jaanta C kaise khatam hogi."},"panels":[{"type":"cells","rows":[["?",null,"?",null,null,null,null,null,null,null,null],[null,"?",null,null,null,null,null,null,null,null,null],[null,null,null,"?",null,null,null,null,null,null,null]],"tones":[["second",null,"second",null,null,null,null,null,null,null,null],[null,"second",null,null,null,null,null,null,null,null,null],[null,null,null,"second",null,null,null,null,null,null,null]],"rowNames":["A (35)","B (80)","C (62)"],"colNames":["1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Requests (bucket) and their lines","hi-Latn":"Requests (bucket) aur unki lines"}}],"readouts":[{"label":{"en":"held","hi-Latn":"ruki"},"value":"4"},{"label":{"en":"written","hi-Latn":"likhi"},"value":"0","tone":"good"},{"label":{"en":"dropped","hi-Latn":"chhodi"},"value":"0"}]},{"caption":{"en":"Line 5: a line of B comes and is held. Nobody knows yet how B will end.","hi-Latn":"Line 5: B ki ek line aati hai aur ruk jaati hai. Abhi koi nahi jaanta B kaise khatam hogi."},"panels":[{"type":"cells","rows":[["?",null,"?",null,null,null,null,null,null,null,null],[null,"?",null,null,"?",null,null,null,null,null,null],[null,null,null,"?",null,null,null,null,null,null,null]],"tones":[["second",null,"second",null,null,null,null,null,null,null,null],[null,"second",null,null,"second",null,null,null,null,null,null],[null,null,null,"second",null,null,null,null,null,null,null]],"rowNames":["A (35)","B (80)","C (62)"],"colNames":["1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Requests (bucket) and their lines","hi-Latn":"Requests (bucket) aur unki lines"}}],"readouts":[{"label":{"en":"held","hi-Latn":"ruki"},"value":"5"},{"label":{"en":"written","hi-Latn":"likhi"},"value":"0","tone":"good"},{"label":{"en":"dropped","hi-Latn":"chhodi"},"value":"0"}]},{"caption":{"en":"Line 6: A ended well. Its bucket 35 is below 100: keep it, without debug.","hi-Latn":"Line 6: A theek khatam hui. Uska bucket 35 100 se kam hai: rakho, debug ke bina."},"panels":[{"type":"cells","rows":[["ok",null,"x",null,null,"ok",null,null,null,null,null],[null,"?",null,null,"?",null,null,null,null,null,null],[null,null,null,"?",null,null,null,null,null,null,null]],"tones":[["good",null,"mute",null,null,"good",null,null,null,null,null],[null,"second",null,null,"second",null,null,null,null,null,null],[null,null,null,"second",null,null,null,null,null,null,null]],"rowNames":["A (35)","B (80)","C (62)"],"colNames":["1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Requests (bucket) and their lines","hi-Latn":"Requests (bucket) aur unki lines"}}],"readouts":[{"label":{"en":"held","hi-Latn":"ruki"},"value":"3"},{"label":{"en":"written","hi-Latn":"likhi"},"value":"2","tone":"good"},{"label":{"en":"dropped","hi-Latn":"chhodi"},"value":"1"}]},{"caption":{"en":"Line 7: a line of C comes and is held. Nobody knows yet how C will end.","hi-Latn":"Line 7: C ki ek line aati hai aur ruk jaati hai. Abhi koi nahi jaanta C kaise khatam hogi."},"panels":[{"type":"cells","rows":[["ok",null,"x",null,null,"ok",null,null,null,null,null],[null,"?",null,null,"?",null,null,null,null,null,null],[null,null,null,"?",null,null,"?",null,null,null,null]],"tones":[["good",null,"mute",null,null,"good",null,null,null,null,null],[null,"second",null,null,"second",null,null,null,null,null,null],[null,null,null,"second",null,null,"second",null,null,null,null]],"rowNames":["A (35)","B (80)","C (62)"],"colNames":["1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Requests (bucket) and their lines","hi-Latn":"Requests (bucket) aur unki lines"}}],"readouts":[{"label":{"en":"held","hi-Latn":"ruki"},"value":"4"},{"label":{"en":"written","hi-Latn":"likhi"},"value":"2","tone":"good"},{"label":{"en":"dropped","hi-Latn":"chhodi"},"value":"1"}]},{"caption":{"en":"Line 8: an error in B. All 3 lines held for it are written, debug too.","hi-Latn":"Line 8: B mein error. Uski ruki hui saari 3 lines likhi jaati hain, debug bhi."},"panels":[{"type":"cells","rows":[["ok",null,"x",null,null,"ok",null,null,null,null,null],[null,"ok",null,null,"ok",null,null,"ok",null,null,null],[null,null,null,"?",null,null,"?",null,null,null,null]],"tones":[["good",null,"mute",null,null,"good",null,null,null,null,null],[null,"good",null,null,"good",null,null,"good",null,null,null],[null,null,null,"second",null,null,"second",null,null,null,null]],"rowNames":["A (35)","B (80)","C (62)"],"colNames":["1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Requests (bucket) and their lines","hi-Latn":"Requests (bucket) aur unki lines"}}],"readouts":[{"label":{"en":"held","hi-Latn":"ruki"},"value":"2"},{"label":{"en":"written","hi-Latn":"likhi"},"value":"5","tone":"good"},{"label":{"en":"dropped","hi-Latn":"chhodi"},"value":"1"}]},{"caption":{"en":"Line 9: C ended well. Its bucket 62 is below 100: keep it, without debug.","hi-Latn":"Line 9: C theek khatam hui. Uska bucket 62 100 se kam hai: rakho, debug ke bina."},"panels":[{"type":"cells","rows":[["ok",null,"x",null,null,"ok",null,null,null,null,null],[null,"ok",null,null,"ok",null,null,"ok",null,null,null],[null,null,null,"x",null,null,"ok",null,"ok",null,null]],"tones":[["good",null,"mute",null,null,"good",null,null,null,null,null],[null,"good",null,null,"good",null,null,"good",null,null,null],[null,null,null,"mute",null,null,"good",null,"good",null,null]],"rowNames":["A (35)","B (80)","C (62)"],"colNames":["1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Requests (bucket) and their lines","hi-Latn":"Requests (bucket) aur unki lines"}}],"readouts":[{"label":{"en":"held","hi-Latn":"ruki"},"value":"0"},{"label":{"en":"written","hi-Latn":"likhi"},"value":"7","tone":"good"},{"label":{"en":"dropped","hi-Latn":"chhodi"},"value":"2"}]},{"caption":{"en":"Line 10: request B has failed already, so this line is written at once.","hi-Latn":"Line 10: request B pehle hi fail ho chuki hai, isliye ye line turant likhi jaati hai."},"panels":[{"type":"cells","rows":[["ok",null,"x",null,null,"ok",null,null,null,null,null],[null,"ok",null,null,"ok",null,null,"ok",null,"ok",null],[null,null,null,"x",null,null,"ok",null,"ok",null,null]],"tones":[["good",null,"mute",null,null,"good",null,null,null,null,null],[null,"good",null,null,"good",null,null,"good",null,"good",null],[null,null,null,"mute",null,null,"good",null,"good",null,null]],"rowNames":["A (35)","B (80)","C (62)"],"colNames":["1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Requests (bucket) and their lines","hi-Latn":"Requests (bucket) aur unki lines"}}],"readouts":[{"label":{"en":"held","hi-Latn":"ruki"},"value":"0"},{"label":{"en":"written","hi-Latn":"likhi"},"value":"8","tone":"good"},{"label":{"en":"dropped","hi-Latn":"chhodi"},"value":"2"}]},{"caption":{"en":"Line 11: request B has failed already, so this line is written at once.","hi-Latn":"Line 11: request B pehle hi fail ho chuki hai, isliye ye line turant likhi jaati hai."},"panels":[{"type":"cells","rows":[["ok",null,"x",null,null,"ok",null,null,null,null,null],[null,"ok",null,null,"ok",null,null,"ok",null,"ok","ok"],[null,null,null,"x",null,null,"ok",null,"ok",null,null]],"tones":[["good",null,"mute",null,null,"good",null,null,null,null,null],[null,"good",null,null,"good",null,null,"good",null,"good","good"],[null,null,null,"mute",null,null,"good",null,"good",null,null]],"rowNames":["A (35)","B (80)","C (62)"],"colNames":["1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Requests (bucket) and their lines","hi-Latn":"Requests (bucket) aur unki lines"}}],"readouts":[{"label":{"en":"held","hi-Latn":"ruki"},"value":"0"},{"label":{"en":"written","hi-Latn":"likhi"},"value":"9","tone":"good"},{"label":{"en":"dropped","hi-Latn":"chhodi"},"value":"2"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does cheap logging decide at the end of a request and not line by line?",
+    "back": "Only at the end is it known whether the request failed or was slow. Hold its lines, then write or drop them together; choose the normal ones by the ID, so that every system keeps the same ones."
+  },
+  "related": [
+    "fde-late-report-four-log-books",
+    "fde-request-log-for-the-support-desk",
+    "fde-councillors-report-in-the-paper"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Poori Request ke Hisaab se Log Sampling",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai, jismein `percent`, `slow_ms` aur `lines` hain.",
+      "output_format": "Har case ke liye JSON ki ek line. `written` mein `take` ki har us call ke liye ek pair hai jisne kuch lautaya: aayi hui line ka `n`, aur tumhare lautaye hue `n`. `close` mein aakhri lines ke `n` hain.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ percent ≤ 100`, `1 ≤ slow_ms ≤ 10000`\n- `0 ≤ len(lines) ≤ 200`\n- `n` line se line badhta hai. Sirf `end` event wali line mein `ms` hota hai, aur uski `id` hamesha hoti hai.",
+      "statement_rules": {
+        "output_when_empty": "Lines na hon to dono lists khaali hain.",
+        "ties": "Jis request ka `ms` `slow_ms` ke barabar hai wo slow hai."
+      },
+      "hints": [
+        "Ek request ki do lines ke beech tumhe uske baare mein kya yaad rakhna hai? Do cheezein kaafi hain.",
+        "ID se ruki hui lines ki ek dictionary rakho, aur un IDs ka set jinmein error aa chuka hai. Dono ko `end` par ID bhool jaani chahiye.",
+        "`take` ke hisse is kram mein lo: ID nahi hai, ID pehle se khuli hai, naya `error`, `end`, baaki sab."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ant mein poora log lo, use requests mein kaato, har ek ko parkho, aur har line ke saath likho ki wo kab likhi jaati."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ruki hui lines ki ek dictionary aur un requests ka set jinmein error aa chuka hai; har line ek baar rakhi jaati hai aur ek baar likhi ya chhodi jaati hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Line 3 ka error apne saath line 1 ko laata hai, aur line 6 turant likhi jaati hai. `rq-2` normal thi, aur `percent` 0 hone se chhod di jaati hai. `rq-3` ne 3000 ms liye, isliye wo slow hai aur rakhi jaati hai, apni `debug` line ke bina."
+            },
+            {
+              "explanation": "Case 1: line 1 ki koi request nahi, wo turant likhi jaati hai. Error aane par `debug` line 2 maujood hai. Line 5 aur 6 usi ID ki nayi request hain, jo apne `end` tak ruki rehti hai. Case 2: `rq-7` mein warning hai. `rq-6` kabhi khatam nahi hui, isliye `close` uski dono lines lautata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen requests ki log lines ek ke baad ek aati hain, har ek apni request ki row mein: ? ruki, ok likhi, x chhodi. Har line pehle ruki rehti hai; jab uski request khatam ya fail hoti hai, to uski saari lines ek saath likhi ya chhodi jaati hain. Slider tay karta hai ki kitni normal requests rakhi jaayein."
+        }
+      ],
+      "revision_card": {
+        "front": "Sasti logging request ke ant mein kyun faisla karti hai, line dar line kyun nahi?",
+        "back": "Ant mein hi pata chalta hai ki request fail hui ya slow thi. Uski lines roko, phir ek saath likho ya chhodo; normal wali ID se chuno, taaki har system wahi requests rakhe."
+      }
+    }
+  }
+}

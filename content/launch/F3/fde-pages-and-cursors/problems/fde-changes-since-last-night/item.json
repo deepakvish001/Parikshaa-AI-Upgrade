@@ -1,0 +1,390 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-changes-since-last-night",
+  "version": 1,
+  "title": "Incremental Sync with a High-Water Mark",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "apis",
+      "data-pipelines"
+    ],
+    "patterns": [
+      "updated-since",
+      "high-water-mark",
+      "equal-timestamps"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of an incremental pull by change time, with care for equal times.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Pages and cursors",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `mark`; `size`, how many objects the server sends at most; `objects`, all objects of the museum with their latest change, in any order.",
+  "output_format": "For every case one line of JSON: `changed`, your list, and `mark`, your new mark.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ size ≤ 20`\n- `0 ≤ number of objects ≤ 300`\n- `at most 50 objects with the same updated_at, at most 50 in nos`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 20,
+      "note": "objects in one answer"
+    },
+    {
+      "name": "objects",
+      "type": "int",
+      "min": 0,
+      "max": 300
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When nothing is new, return an empty list and the old mark.",
+    "ties": "Objects with the same time come in the order of their `no`, compared as texts."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-later-than-the-mark.py"
+      },
+      "expect": "WA",
+      "why": "Takes only times after the mark, so an object saved in the same second as the last run is never carried over."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-known-by-number-alone.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out every number of the old mark, even when the object has been changed again since then."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-nothing-new-means-end.py"
+      },
+      "expect": "WA",
+      "why": "Never skips, and stops when an answer brings only known objects, which happens as soon as one time fills a whole answer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-skips-everything-seen.py"
+      },
+      "expect": "RE",
+      "why": "Stays at the old mark and lets skip grow with every answer, until the server refuses it on a busy night."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"mark\": {\"time\": \"2026-11-03T18:05:00Z\", \"nos\": [\"A-7\"]}, \"size\": 3, \"objects\": [{\"no\": \"A-2\", \"updated_at\": \"2026-11-03T09:00:00Z\"}, {\"no\": \"A-7\", \"updated_at\": \"2026-11-03T18:05:00Z\"}, {\"no\": \"A-9\", \"updated_at\": \"2026-11-04T10:30:00Z\"}, {\"no\": \"A-4\", \"updated_at\": \"2026-11-04T11:00:00Z\"}]}\n",
+          "expected": "{\"changed\": [\"A-9\", \"A-4\"], \"mark\": {\"nos\": [\"A-4\"], \"time\": \"2026-11-04T11:00:00Z\"}}\n",
+          "explanation": "A-2 is older than the mark, A-7 is done. A-9 and A-4 are new. The latest time is that of A-4, and only A-4 is done at that time."
+        },
+        {
+          "input": "2\n{\"mark\": {\"time\": \"2026-11-03T18:05:00Z\", \"nos\": [\"A-7\", \"A-9\"]}, \"size\": 2, \"objects\": [{\"no\": \"A-7\", \"updated_at\": \"2026-11-03T18:05:00Z\"}, {\"no\": \"A-8\", \"updated_at\": \"2026-11-03T18:05:00Z\"}, {\"no\": \"A-1\", \"updated_at\": \"2026-11-04T12:00:00Z\"}, {\"no\": \"A-3\", \"updated_at\": \"2026-11-04T12:00:00Z\"}, {\"no\": \"A-5\", \"updated_at\": \"2026-11-04T12:00:00Z\"}, {\"no\": \"A-9\", \"updated_at\": \"2026-11-04T16:20:00Z\"}]}\n{\"mark\": {\"time\": \"2026-11-03T18:05:00Z\", \"nos\": [\"A-7\"]}, \"size\": 2, \"objects\": [{\"no\": \"A-7\", \"updated_at\": \"2026-11-03T18:05:00Z\"}, {\"no\": \"A-8\", \"updated_at\": \"2026-11-03T18:05:00Z\"}]}\n",
+          "expected": "{\"changed\": [\"A-8\", \"A-1\", \"A-3\", \"A-5\", \"A-9\"], \"mark\": {\"nos\": [\"A-9\"], \"time\": \"2026-11-04T16:20:00Z\"}}\n{\"changed\": [\"A-8\"], \"mark\": {\"nos\": [\"A-7\", \"A-8\"], \"time\": \"2026-11-03T18:05:00Z\"}}\n",
+          "explanation": "Case 1: A-8 was saved in the second of the mark, after the last run. Three objects share 12:00, more than one answer holds. A-9 is in the old `nos`, but it was changed again. Case 2: nothing is later than the mark, so A-8 is added to the old `nos`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"mark\": {\"time\": \"2026-11-03T18:05:00Z\", \"nos\": []}, \"size\": 1, \"objects\": []}\n",
+          "note": "an empty museum"
+        },
+        {
+          "input": "1\n{\"mark\": {\"time\": \"2026-11-03T18:05:00Z\", \"nos\": []}, \"size\": 1, \"objects\": [{\"no\": \"A-1\", \"updated_at\": \"2026-11-03T18:05:00Z\"}]}\n",
+          "note": "one new object at the time of the mark"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"mark\": {\"time\": \"2026-11-03T18:05:00Z\", \"nos\": []}, \"size\": 2, \"objects\": [{\"no\": \"A-1\", \"updated_at\": \"2026-11-04T10:00:00Z\"}, {\"no\": \"A-2\", \"updated_at\": \"2026-11-04T10:00:00Z\"}, {\"no\": \"A-3\", \"updated_at\": \"2026-11-04T10:01:00Z\"}]}\n",
+          "note": "one time fills exactly one answer"
+        },
+        {
+          "input": "1\n{\"mark\": {\"time\": \"2026-11-03T18:05:00Z\", \"nos\": []}, \"size\": 2, \"objects\": [{\"no\": \"A-1\", \"updated_at\": \"2026-11-04T10:00:00Z\"}, {\"no\": \"A-2\", \"updated_at\": \"2026-11-04T10:00:00Z\"}, {\"no\": \"A-3\", \"updated_at\": \"2026-11-04T10:00:00Z\"}]}\n",
+          "note": "one time needs one object more than an answer holds"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"mark\": {\"time\": \"2026-11-03T18:05:00Z\", \"nos\": [\"A-2\", \"A-1\"]}, \"size\": 1, \"objects\": [{\"no\": \"A-1\", \"updated_at\": \"2026-11-03T18:05:00Z\"}, {\"no\": \"A-2\", \"updated_at\": \"2026-11-03T18:05:00Z\"}]}\n",
+          "note": "all is done already"
+        },
+        {
+          "input": "1\n{\"mark\": {\"time\": \"2026-11-03T18:05:00Z\", \"nos\": [\"A-1\", \"A-2\", \"A-3\", \"A-4\"]}, \"size\": 2, \"objects\": [{\"no\": \"A-1\", \"updated_at\": \"2026-11-03T18:05:00Z\"}, {\"no\": \"A-2\", \"updated_at\": \"2026-11-03T18:05:00Z\"}, {\"no\": \"A-3\", \"updated_at\": \"2026-11-03T18:05:00Z\"}, {\"no\": \"A-4\", \"updated_at\": \"2026-11-03T18:05:00Z\"}, {\"no\": \"A-5\", \"updated_at\": \"2026-11-03T18:05:00Z\"}]}\n",
+          "note": "done objects fill the first answers, a new one stands behind them"
+        },
+        {
+          "input": "1\n{\"mark\": {\"time\": \"2026-11-03T18:05:00Z\", \"nos\": [\"A-1\"]}, \"size\": 3, \"objects\": [{\"no\": \"A-1\", \"updated_at\": \"2026-11-04T08:00:00Z\"}]}\n",
+          "note": "the only object of the mark was changed again"
+        },
+        {
+          "input": "1\n{\"mark\": {\"time\": \"2026-11-03T18:05:00Z\", \"nos\": [\"A-1\", \"A-2\"]}, \"size\": 3, \"objects\": [{\"no\": \"A-2\", \"updated_at\": \"2026-11-03T18:05:00Z\"}, {\"no\": \"A-3\", \"updated_at\": \"2026-11-03T18:05:00Z\"}, {\"no\": \"A-1\", \"updated_at\": \"2026-11-03T18:06:00Z\"}]}\n",
+          "note": "one of the old numbers has moved on, a new one is at the old time: the old numbers stay in the mark"
+        },
+        {
+          "input": "1\n{\"mark\": {\"time\": \"2026-11-03T18:05:00Z\", \"nos\": []}, \"size\": 1, \"objects\": [{\"no\": \"A-9\", \"updated_at\": \"2026-11-04T08:00:00Z\"}, {\"no\": \"A-10\", \"updated_at\": \"2026-11-04T08:00:00Z\"}]}\n",
+          "note": "numbers are compared as texts: A-10 stands before A-9"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          12,
+          "bulk"
+        ],
+        [
+          4,
+          40,
+          8,
+          "again"
+        ],
+        [
+          5,
+          60,
+          10,
+          "quiet"
+        ],
+        [
+          6,
+          60,
+          14,
+          "again"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          150,
+          "bulk"
+        ],
+        [
+          12,
+          20,
+          300,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          100,
+          "bulk"
+        ],
+        [
+          22,
+          100,
+          60,
+          "again"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Five objects have the same time and the server sends two. You ask again with that time. What comes, and what must change in the call to get further?",
+    "Always ask from the last time you have seen. Then `skip` has to count only the objects at that one time, and this can never pass 50.",
+    "An object is done only if its number is in `nos` **and** its time is the mark's time. The count for `skip` includes the done ones too."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n log n) per case, n objects",
+      "space": "O(n)",
+      "summary": "With the whole museum in one table, sort it by time and number, strike out what is done, and read the new mark off the end."
+    },
+    {
+      "name": "optimal",
+      "time": "O(c) per case, c changes",
+      "space": "O(c)",
+      "summary": "Move the starting time along with the last object seen and skip only the objects already seen at that very time."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "You pull \"all that was updated since T\". Which three things go wrong with equal times?",
+    "back": "Later rows of the same second are missed, one time larger than a page never ends, and a row changed again looks as if it were done. Keep the time and the keys done at that time, and page inside one time."
+  },
+  "related": [
+    "fde-export-that-died-at-night",
+    "fde-one-diary-from-many-desks",
+    "fde-two-records-short"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "High-Water Mark ke saath Incremental Sync",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `mark`; `size`, server zyada se zyada kitne objects bhejta hai; `objects`, museum ke saare objects apne aakhri change ke saath, kisi bhi kram mein.",
+      "output_format": "Har case ke liye JSON ki ek line: `changed`, tumhari list, aur `mark`, tumhara naya mark.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ size ≤ 20`\n- `0 ≤ number of objects ≤ 300`\n- `at most 50 objects with the same updated_at, at most 50 in nos`",
+      "statement_rules": {
+        "output_when_empty": "Kuch naya na ho to khaali list aur purana mark return karo.",
+        "ties": "Ek hi time wale objects apne `no` ke kram mein aate hain, text ki tarah compare karke."
+      },
+      "hints": [
+        "Paanch objects ka time ek hai aur server do bhejta hai. Tum usi time se phir maangte ho. Kya aayega, aur aage badhne ke liye call mein kya badalna hoga?",
+        "Hamesha us aakhri time se maango jo dekha hai. Tab `skip` ko sirf us ek time ke objects ginne hain, aur ye 50 se upar ja hi nahi sakta.",
+        "Object tabhi ho chuka hai jab uska number `nos` mein ho **aur** uska time mark ka time ho. `skip` ki ginti mein ho chuke wale bhi aate hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poora museum ek table mein ho to use time aur number se sort karo, jo ho chuka hai kaato, aur naya mark ant se padh lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Shuru ka time aakhri dekhe object ke saath aage badhao aur sirf wahi objects skip karo jo theek usi time par dekhe ja chuke hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "A-2 mark se purana hai, A-7 ho chuka hai. A-9 aur A-4 naye hain. Sabse baad ka time A-4 ka hai, aur us time par sirf A-4 hua hai."
+            },
+            {
+              "explanation": "Case 1: A-8 mark wale second mein hi save hua, pichhle run ke baad. Teen objects ka time 12:00 hai, ek jawab mein itne nahi aate. A-9 purane `nos` mein hai, par wo phir badla. Case 2: mark ke baad ka kuch nahi, isliye A-8 purane `nos` mein judta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Tum \"T ke baad jo update hua\" laate ho. Barabar times se kaunsi teen cheezein bigadti hain?",
+        "back": "Usi second ki baad wali rows chhoot jaati hain, page se bada ek time kabhi khatam nahi hota, aur phir se badli row ho chuki lagti hai. Time aur us time par ho chuki keys rakho, aur ek time ke andar page karo."
+      }
+    }
+  }
+}

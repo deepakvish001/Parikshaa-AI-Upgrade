@@ -1,0 +1,703 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-farida-guards-two-gates",
+  "version": 1,
+  "title": "Fix: Visits Saved in the Wrong Society's Register",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "security",
+      "apis",
+      "express"
+    ],
+    "patterns": [
+      "role-for-each-tenant",
+      "tenant-from-the-address"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own customer story, API, files, checks and editorial; the common rule that a role belongs to one tenant is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f10",
+      "module": "Tenants and roles",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Role and society belong together: \"supervisor\" alone is half an answer. Where in the program is the pair looked up, and where is it lost?",
+    "The middleware for `/s/:society` can do most of the work: it finds the one entry of her list whose society the address names, or answers 404. Everything after it uses this entry.",
+    "Put the entry on `req`, never in a variable of the file. Before deleting, look for a visit that has this id and this society. For `GET /inside` go through her whole sorted list."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "gates.js",
+        "content": {
+          "$file": "start/gates.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "people.js",
+        "content": {
+          "$file": "start/people.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "register.js",
+        "content": {
+          "$file": "start/register.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "sign-in.js",
+        "content": {
+          "$file": "start/sign-in.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "people.json",
+        "content": {
+          "$file": "start/people.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "visits.json",
+        "content": {
+          "$file": "start/visits.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "gates.js",
+      "content": {
+        "$file": "reference/gates.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "supervisor-somewhere",
+      "why": "Asks whether the person is a supervisor in any society, not in this one.",
+      "files": [
+        {
+          "path": "gates.js",
+          "content": {
+            "$file": "wrong/supervisor-somewhere/gates.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-place-in-a-variable",
+      "why": "Keeps the current place in a variable of the module, so two requests at the same moment mix.",
+      "files": [
+        {
+          "path": "gates.js",
+          "content": {
+            "$file": "wrong/the-place-in-a-variable/gates.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "any-of-her-visits",
+      "why": "Deletes a visit of any society where she works, whatever society the address names.",
+      "files": [
+        {
+          "path": "gates.js",
+          "content": {
+            "$file": "wrong/any-of-her-visits/gates.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tells-that-it-exists",
+      "why": "Answers 403 for a society of ours where she does not work, and 404 only for unknown names.",
+      "files": [
+        {
+          "path": "gates.js",
+          "content": {
+            "$file": "wrong/tells-that-it-exists/gates.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "me",
+      "hidden": false,
+      "title": {
+        "en": "Her two places",
+        "hg": "Uski do jagah"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "x-person": "farida"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "person": "farida",
+            "places": [
+              {
+                "society": "lotus",
+                "role": "supervisor"
+              },
+              {
+                "society": "tulip",
+                "role": "guard"
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/inside",
+          "headers": {
+            "x-person": "farida"
+          }
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "society": "lotus",
+              "inside": 2
+            },
+            {
+              "society": "tulip",
+              "inside": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "writes-at-lotus",
+      "hidden": false,
+      "title": {
+        "en": "What she writes at Lotus Park stays there",
+        "hg": "Lotus Park par likha wahin rehta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/s/lotus/visits",
+          "headers": {
+            "x-person": "farida"
+          },
+          "json": {
+            "visitor": "Asif Shaikh",
+            "flat": "C-110"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 6,
+            "society": "lotus",
+            "visitor": "Asif Shaikh",
+            "flat": "C-110",
+            "inside": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/s/tulip/visits",
+          "headers": {
+            "x-person": "farida"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            1,
+            5
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/s/lotus/visits",
+          "headers": {
+            "x-person": "farida"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            2,
+            3,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "supervisor-there",
+      "hidden": false,
+      "title": {
+        "en": "Supervisor at night, guard by day",
+        "hg": "Raat me supervisor, din me guard"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/s/lotus/visits/3",
+          "headers": {
+            "x-person": "farida"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/s/tulip/visits/1",
+          "headers": {
+            "x-person": "farida"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/s/tulip/visits",
+          "headers": {
+            "x-person": "meena"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            1,
+            5
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/s/lotus/visits",
+          "headers": {
+            "x-person": "joseph"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "not-her-society",
+      "hidden": false,
+      "title": {
+        "en": "Where she does not work",
+        "hg": "Jahan wo kaam nahi karti"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/s/jasmine/visits",
+          "headers": {
+            "x-person": "farida"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such society"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/s/orchid/visits",
+          "headers": {
+            "x-person": "farida"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such society"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/s/lotus/visits",
+          "headers": {
+            "x-person": "meena"
+          },
+          "json": {
+            "visitor": "Me",
+            "flat": "A-1"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such society"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wrong-address-right-id",
+      "hidden": true,
+      "title": {
+        "en": "The visit stands in her other society",
+        "hg": "Visit uski doosri society me hai"
+      },
+      "files": {
+        "people.json": "{\n  \"farida\": [\n    {\n      \"society\": \"palm\",\n      \"role\": \"guard\"\n    }\n  ],\n  \"gopal\": [\n    {\n      \"society\": \"rose\",\n      \"role\": \"supervisor\"\n    },\n    {\n      \"society\": \"palm\",\n      \"role\": \"guard\"\n    },\n    {\n      \"society\": \"iris\",\n      \"role\": \"supervisor\"\n    }\n  ]\n}\n",
+        "visits.json": "[\n  {\"id\": 1, \"society\": \"palm\", \"visitor\": \"Asha Rao\", \"flat\": \"P-1\", \"inside\": true},\n  {\"id\": 2, \"society\": \"rose\", \"visitor\": \"Carpenter\", \"flat\": \"R-9\", \"inside\": true},\n  {\"id\": 3, \"society\": \"palm\", \"visitor\": \"Imran Ali\", \"flat\": \"P-4\", \"inside\": true},\n  {\"id\": 4, \"society\": \"rose\", \"visitor\": \"Painter\", \"flat\": \"R-2\", \"inside\": false}\n]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/s/rose/visits/1",
+          "headers": {
+            "x-person": "gopal"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such visit"
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/s/iris/visits/2",
+          "headers": {
+            "x-person": "gopal"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/s/rose/visits/77",
+          "headers": {
+            "x-person": "gopal"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/s/palm/visits/3",
+          "headers": {
+            "x-person": "gopal"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "do": "request",
+          "path": "/s/palm/visits",
+          "headers": {
+            "x-person": "farida"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            1,
+            3
+          ]
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/s/rose/visits/2",
+          "headers": {
+            "x-person": "gopal"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/inside",
+          "headers": {
+            "x-person": "gopal"
+          }
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "society": "iris",
+              "inside": 0
+            },
+            {
+              "society": "palm",
+              "inside": 2
+            },
+            {
+              "society": "rose",
+              "inside": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "both-at-once",
+      "hidden": true,
+      "title": {
+        "en": "Phone and tablet at the same moment",
+        "hg": "Phone aur tablet ek hi pal me"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/s/tulip/visits",
+              "headers": {
+                "x-person": "farida"
+              },
+              "json": {
+                "visitor": "Tulip one",
+                "flat": "A-1"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/s/lotus/visits",
+              "headers": {
+                "x-person": "farida"
+              },
+              "json": {
+                "visitor": "Lotus one",
+                "flat": "A-1"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/s/tulip/visits",
+              "headers": {
+                "x-person": "farida"
+              },
+              "json": {
+                "visitor": "Tulip two",
+                "flat": "A-2"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/s/lotus/visits",
+              "headers": {
+                "x-person": "farida"
+              },
+              "json": {
+                "visitor": "Lotus two",
+                "flat": "A-2"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/s/jasmine/visits",
+              "headers": {
+                "x-person": "joseph"
+              },
+              "json": {
+                "visitor": "Jasmine one",
+                "flat": "A-3"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/s/lotus/visits",
+              "headers": {
+                "x-person": "joseph"
+              },
+              "json": {
+                "visitor": "Lotus three",
+                "flat": "A-3"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/s/tulip/visits",
+          "headers": {
+            "x-person": "farida"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[*].visitor",
+          "anyOrder": true,
+          "is": [
+            "Ramesh Pawar",
+            "Milk van",
+            "Tulip one",
+            "Tulip two"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/s/lotus/visits",
+          "headers": {
+            "x-person": "farida"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[*].visitor",
+          "anyOrder": true,
+          "is": [
+            "Sunil Pawar",
+            "Tara Bai",
+            "Lotus one",
+            "Lotus two",
+            "Lotus three"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/s/jasmine/visits",
+          "headers": {
+            "x-person": "joseph"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[*].visitor",
+          "anyOrder": true,
+          "is": [
+            "Plumber",
+            "Jasmine one"
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-tulip-reads-lotus-visitors",
+    "fde-incident-from-next-door",
+    "fde-guard-sent-home-at-nine"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Visits Galat Society ke Register me Save Hote Hain",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Role aur society saath-saath chalte hain: akela \"supervisor\" aadha jawab hai. Program me ye jodi kahan dekhi jaati hai, aur kahan kho jaati hai?",
+        "`/s/:society` ka middleware zyada kaam kar sakta hai: uski list me wo ek entry dhoondho jiski society address me hai, warna 404. Baad ka sab kuch isi entry se chale.",
+        "Entry ko `req` par rakho, file ke variable me kabhi nahi. Delete se pehle aisa visit dhoondho jiski id bhi ye ho aur society bhi. `GET /inside` ke liye uski poori sorted list par chalo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

@@ -513,6 +513,17 @@ describe("the problem workspace", () => {
     expect(await violations(container)).toEqual([]);
   });
 
+  it("shows the customer's brief a case is about above its question", async () => {
+    api.routes["GET /practice/demo/problems/pair-sum"] = () => ({
+      body: { ...PAIR, question: { id: "q3", kind: "mcq", stem: "What do you ask first?", maxScore: 1, translations: {}, images: [], passage: { id: "mill", title: "The mill's night report", text: "The report takes **40 minutes**.", images: [] }, options: ["Who reads it?", "Which server?"], multiple: false, negativeMarks: 0 } },
+    });
+    const { container } = renderLearn();
+    const brief = await screen.findByRole("heading", { level: 3, name: "The mill's night report" });
+    expect(brief.compareDocumentPosition(screen.getByText("What do you ask first?")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByText("40 minutes")).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
   it("signed out: reads the problem; Run, Submit, hints and submissions ask to sign in", async () => {
     localStorage.removeItem(SESSION);
     const { container } = await workspace().then(() => ({ container: document.body }));

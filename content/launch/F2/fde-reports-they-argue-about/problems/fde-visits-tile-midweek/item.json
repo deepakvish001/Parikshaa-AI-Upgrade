@@ -1,0 +1,223 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-visits-tile-midweek",
+  "version": 1,
+  "title": "Week-to-Date Visits Against the Same Days Last Week",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "reports",
+      "dates",
+      "sql"
+    ],
+    "patterns": [
+      "conditional-aggregation"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "An AI coding assistant",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any other site or book.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "The report they argue about",
+      "position": 3
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "For each gym, compare the visits of this week so far with the same weekdays of last week.\n\nA gym chain's dashboard compares a running week with a full one, so every Wednesday visits look far down. The owners want a tile that is fair on any day.\n\n**Table** `gyms`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `gym_code` | TEXT, primary key | |\n| `area` | TEXT, not null | |\n\n**Table** `door_log`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `swipe_id` | INTEGER, primary key | |\n| `gym_code` | TEXT, not null | |\n| `member_no` | INTEGER, not null | |\n| `swiped_at` | TEXT, not null | `'YYYY-MM-DD HH:MM'`, never later than the export |\n\n**Table** `export_info`: 1 row, with `taken_at` (TEXT, `'YYYY-MM-DD HH:MM'`), when the data was copied. (In an empty database this table is empty too.)\n\n- A **visit** is 1 member in 1 gym on 1 day, however often they swipe. The same member in 2 gyms on one day is 2 visits.\n- The day of the export is not over, so leave it out. The **last full day** is the day before `taken_at`.\n- Weeks go from **Monday to Sunday**. \"This week\" contains the last full day and runs from its Monday up to that day.\n\n**Return** one row for **every** gym in `gyms`:\n\n- `gym_code`\n- `days`: how many days this week has so far (1 to 7)\n- `so_far`: visits this week\n- `same_days`: visits in the week before, only from Monday up to the weekday of the last full day\n- `full_week`: visits in the whole week before\n- `verdict`: `'up'`, `'down'` or `'same'`, `so_far` compared with `same_days`\n\n**Sort by `gym_code`.**",
+  "schema_sql": "CREATE TABLE gyms (\n  gym_code TEXT PRIMARY KEY,\n  area TEXT NOT NULL\n);\nCREATE TABLE door_log (\n  swipe_id INTEGER PRIMARY KEY,\n  gym_code TEXT NOT NULL,\n  member_no INTEGER NOT NULL,\n  swiped_at TEXT NOT NULL\n);\nCREATE TABLE export_info (\n  taken_at TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "wednesday-morning",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO gyms VALUES ('BNR', 'Baner'), ('KTD', 'Kothrud');\nINSERT INTO export_info VALUES ('2026-06-24 04:30');\nINSERT INTO door_log VALUES\n(1, 'BNR', 11, '2026-06-15 06:10'),\n(2, 'BNR', 12, '2026-06-16 07:00'),\n(3, 'BNR', 11, '2026-06-18 06:05'),\n(4, 'BNR', 13, '2026-06-19 19:30'),\n(5, 'BNR', 12, '2026-06-21 09:00'),\n(6, 'BNR', 11, '2026-06-22 06:12'),\n(7, 'BNR', 12, '2026-06-22 07:03'),\n(8, 'BNR', 13, '2026-06-23 18:45'),\n(9, 'KTD', 41, '2026-06-15 08:00'),\n(10, 'KTD', 42, '2026-06-16 08:30'),\n(11, 'KTD', 41, '2026-06-20 08:00'),\n(12, 'KTD', 41, '2026-06-23 08:10');",
+      "expected": "BNR\t2\t3\t2\t5\tup\nKTD\t2\t1\t2\t3\tdown\n",
+      "explanation": "The data was copied on Wednesday 24 June 2026 before opening, so the last full day is Tuesday 23 June and `days` is 2. Baner has 3 visits on Monday and Tuesday, against 2 on the same days of last week: up, although the whole last week had 5. Kothrud has 1 against 2: really down."
+    },
+    {
+      "id": "monday-export",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO gyms VALUES ('AUN', 'Aundh');\nINSERT INTO export_info VALUES ('2026-06-22 11:00');\nINSERT INTO door_log VALUES\n(1, 'AUN', 7, '2026-06-08 06:00'),\n(2, 'AUN', 8, '2026-06-14 06:00'),\n(3, 'AUN', 7, '2026-06-15 06:00'),\n(4, 'AUN', 7, '2026-06-15 06:50'),\n(5, 'AUN', 8, '2026-06-21 20:15'),\n(6, 'AUN', 7, '2026-06-22 06:00');",
+      "expected": "AUN\t7\t2\t2\t2\tsame\n",
+      "explanation": "22 June 2026 is a Monday. The last full day is Sunday 21 June, so this week is 15 to 21 June, all 7 days, and `same_days` equals `full_week`. Member 7 swiped twice on 15 June: 1 visit. The swipe on 22 June is left out."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "closed-for-repairs",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO gyms VALUES ('BNR', 'Baner'), ('KTD', 'Kothrud');\nINSERT INTO export_info VALUES ('2026-06-25 10:00');\nINSERT INTO door_log VALUES (1, 'BNR', 5, '2026-05-02 08:00');"
+    },
+    {
+      "id": "tuesday-export",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO gyms VALUES ('BNR', 'Baner'), ('KTD', 'Kothrud');\nINSERT INTO export_info VALUES ('2026-06-23 09:00');\nINSERT INTO door_log VALUES (1, 'BNR', 1, '2026-06-22 06:00'), (2, 'BNR', 2, '2026-06-22 07:00'), (3, 'BNR', 1, '2026-06-15 06:00'), (4, 'BNR', 1, '2026-06-16 06:00'), (5, 'BNR', 1, '2026-06-08 06:00'), (6, 'KTD', 4, '2026-06-15 23:59'), (7, 'KTD', 4, '2026-06-22 00:00');"
+    },
+    {
+      "id": "sunday-export",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO gyms VALUES ('BNR', 'Baner'), ('KTD', 'Kothrud');\nINSERT INTO export_info VALUES ('2026-06-28 21:00');\nINSERT INTO door_log VALUES (1, 'BNR', 1, '2026-06-22 06:00'), (2, 'BNR', 1, '2026-06-27 06:00'), (3, 'BNR', 1, '2026-06-28 06:00'), (4, 'BNR', 2, '2026-06-28 08:00'), (5, 'BNR', 1, '2026-06-21 06:00'), (6, 'BNR', 1, '2026-06-20 06:00'), (7, 'KTD', 3, '2026-06-21 06:00');"
+    },
+    {
+      "id": "new-year-week",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO gyms VALUES ('BNR', 'Baner'), ('KTD', 'Kothrud');\nINSERT INTO export_info VALUES ('2027-01-02 07:00');\nINSERT INTO door_log VALUES (1, 'BNR', 1, '2026-12-28 06:00'), (2, 'BNR', 1, '2027-01-01 06:00'), (3, 'BNR', 1, '2026-12-25 06:00'), (4, 'BNR', 1, '2026-12-26 06:00'), (5, 'KTD', 2, '2026-12-21 06:00'), (6, 'KTD', 2, '2026-12-27 06:00');"
+    },
+    {
+      "id": "phone-calls-outside",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO gyms VALUES ('BNR', 'Baner'), ('KTD', 'Kothrud');\nINSERT INTO export_info VALUES ('2026-06-26 06:00');\nINSERT INTO door_log VALUES (1, 'BNR', 1, '2026-06-24 06:00'), (2, 'BNR', 1, '2026-06-24 06:20'), (3, 'BNR', 1, '2026-06-24 06:40'), (4, 'BNR', 2, '2026-06-17 06:40'), (5, 'BNR', 3, '2026-06-17 06:40'), (6, 'KTD', 1, '2026-06-24 19:00');"
+    },
+    {
+      "id": "level-weeks",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO gyms VALUES ('BNR', 'Baner'), ('KTD', 'Kothrud');\nINSERT INTO export_info VALUES ('2026-06-26 06:00');\nINSERT INTO door_log VALUES (1, 'BNR', 1, '2026-06-25 23:59'), (2, 'BNR', 1, '2026-06-18 05:00'), (3, 'BNR', 1, '2026-06-19 05:00'), (4, 'KTD', 1, '2026-06-26 05:59');"
+    },
+    {
+      "id": "midnight-export",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO gyms VALUES ('BNR', 'Baner'), ('KTD', 'Kothrud');\nINSERT INTO export_info VALUES ('2026-06-29 00:00');\nINSERT INTO door_log VALUES (1, 'BNR', 1, '2026-06-28 23:59'), (2, 'BNR', 1, '2026-06-21 05:00'), (3, 'BNR', 2, '2026-06-20 05:00'), (4, 'KTD', 1, '2026-06-22 05:59');"
+    },
+    {
+      "id": "thursday-many",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "3 2026-06-25 14:20 4 300"
+      }
+    },
+    {
+      "id": "tuesday-many",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "4 2026-03-03 08:05 10 5000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-day-distance.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-export-day-counted.sql"
+      },
+      "why": "Counts the swipes of the export day, which is not over yet."
+    },
+    {
+      "src": {
+        "$file": "wrong-swipes-as-visits.sql"
+      },
+      "why": "Counts every swipe, so a member who steps out and comes back is counted twice."
+    },
+    {
+      "src": {
+        "$file": "wrong-monday-goes-back.sql"
+      },
+      "why": "Finds the Monday with 'weekday 1' and 7 days back, which gives the Monday before when the last full day is itself a Monday."
+    },
+    {
+      "src": {
+        "$file": "wrong-week-of-the-export.sql"
+      },
+      "why": "Takes the week of the export moment. On a Monday that is a new week without a single full day."
+    }
+  ],
+  "starter": "-- gym_code, days, so_far, same_days, full_week, verdict: one row for every gym.\nSELECT gym_code, 7 AS days, 0 AS so_far, 0 AS same_days, 0 AS full_week, 'same' AS verdict\nFROM gyms\nORDER BY gym_code;",
+  "hints": [
+    "On Wednesday morning, how many days of this week are in the data, and how many days of last week is it compared with?",
+    "Work out 2 dates first: the last full day and the Monday of its week. In SQLite, 'weekday 0' moves a date forward to the next Sunday (or leaves it there if it is a Sunday); 6 days back is the Monday.",
+    "Make a list with 1 row per gym, member and day. LEFT JOIN it to the gyms and count 3 ranges of days with CASE: Monday to the last full day, both ends moved 7 days back, and the full week before."
+  ],
+  "approaches": [
+    {
+      "name": "Two dates, three ranges",
+      "summary": "Compute the last full day and its Monday once, then count distinct visits in three date ranges with CASE."
+    },
+    {
+      "name": "Days ago",
+      "summary": "Turn each visit into \"how many days before the last full day\" and count ranges of that number."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "revision_card": {
+    "front": "A weekly number in the middle of the week: compare it with what?",
+    "back": "Leave out the day that is not over. Compare Monday up to the last full day with the same weekdays one week before (both ends minus 7 days). Show the full last week separately."
+  },
+  "related": [
+    "fde-three-counts-of-active-members",
+    "fde-training-income-after-the-flood",
+    "sql-learning-app-monthly-learner-status"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Is Hafte ke Visits, Pichhle Hafte ke Unhi Dino se",
+      "stem": "Har gym ke liye is hafte ke ab tak ke visits ko pichhle hafte ke unhi weekdays se compare karo.\n\nGym chain ka dashboard chalte hafte ko poore hafte se milaata hai, isliye har Wednesday visits bahut gire hue dikhte hain. Owners ko aisa tile chahiye jo kisi bhi din sahi ho.\n\n**Table** `gyms`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `gym_code` | TEXT, primary key | |\n| `area` | TEXT, not null | |\n\n**Table** `door_log`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `swipe_id` | INTEGER, primary key | |\n| `gym_code` | TEXT, not null | |\n| `member_no` | INTEGER, not null | |\n| `swiped_at` | TEXT, not null | `'YYYY-MM-DD HH:MM'`, export ke baad ka kabhi nahi |\n\n**Table** `export_info`: 1 row, jisme `taken_at` hai (TEXT, `'YYYY-MM-DD HH:MM'`), yaani data kab copy hua. (Khaali database me yeh table bhi khaali hai.)\n\n- Ek **visit** matlab 1 member, 1 gym me, 1 din, chahe woh kitni baar swipe kare. Wahi member ek din me 2 gyms me jaaye to 2 visits.\n- Export wala din abhi khatam nahi hua, isliye use chhod do. **Aakhri poora din** `taken_at` se ek din pehle ka din hai.\n- Hafta **Monday se Sunday** tak hai. \"Yeh hafta\" woh hai jisme aakhri poora din aata hai, uske Monday se us din tak.\n\n`gyms` ke **har** gym ki ek row **return karo**:\n\n- `gym_code`\n- `days`: is hafte ke ab tak kitne din hue (1 se 7)\n- `so_far`: is hafte ke visits\n- `same_days`: usse pehle wale hafte ke visits, sirf Monday se aakhri poore din wale weekday tak\n- `full_week`: usse pehle wale poore hafte ke visits\n- `verdict`: `'up'`, `'down'` ya `'same'`, `so_far` ko `same_days` se compare karke\n\n**`gym_code` se sort karo.**",
+      "hints": [
+        "Wednesday subah data me is hafte ke kitne din hain, aur unki tulna pichhle hafte ke kitne dinon se ho rahi hai?",
+        "Pehle 2 dates nikaalo: aakhri poora din aur uske hafte ka Monday. SQLite me 'weekday 0' date ko aage wale Sunday par le jaata hai (Sunday ho to wahin rehti hai); usse 6 din peeche Monday hai.",
+        "Aisi list banao jisme har gym, member aur din ki 1 row ho. Use gyms se LEFT JOIN karo aur CASE se dinon ki 3 ranges gino: Monday se aakhri poora din, dono kinare 7 din peeche, aur usse pehle ka poora hafta."
+      ],
+      "approaches": [
+        {
+          "name": "Two dates, three ranges",
+          "summary": "Aakhri poora din aur uska Monday ek baar nikaalo, phir distinct visits ko teen date ranges me CASE se gino."
+        },
+        {
+          "name": "Days ago",
+          "summary": "Har visit ko \"aakhri poore din se kitne din pehle\" me badlo aur us number ki ranges gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Hafte ke beech me weekly number: kis se compare karein?",
+        "back": "Jo din khatam nahi hua use chhodo. Monday se aakhri poore din tak ko ek hafte pehle ke unhi weekdays se compare karo (dono kinare minus 7 din). Pichhla poora hafta alag dikhao."
+      }
+    }
+  }
+}

@@ -1,0 +1,392 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-new-mall-and-its-guards",
+  "version": 1,
+  "title": "Load Linked Rows Without a Foreign Key Error",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1780,
+  "tags": {
+    "topics": [
+      "sync",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "dependency-order",
+      "foreign-keys",
+      "fixpoint"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, agency, numbers and tests; the common practice of saving parents before children and deleting children before parents.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Changed, new and gone",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `rows` (the database before), `save` and `delete`.",
+  "output_format": "For every case one line of JSON: `held`, the ids you returned (sorted by the program), and `rows`, the database after the load: every `id` with the list of its parents. After a refusal the line is only `refused`, the `id` that was refused.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ rows, save, delete ≤ 150 each`\n- `an id comes at most once in save and delete together; nobody is his own boss`\n- `every parent of a row in rows is in rows`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty batch changes nothing, and `held` is an empty list.",
+    "multiple_answers": "The order of the returned ids does not matter, and neither does the order of your saves and deletes, as long as nothing is refused."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-table-by-table-only.py"
+      },
+      "expect": "WA",
+      "why": "Sorts by table and goes over the rows once, so a guard who stands above his supervisor in the export is held for no reason."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-batch.py"
+      },
+      "expect": "WA",
+      "why": "Takes a parent that stands somewhere in the batch as good enough, although that parent is held itself."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-deletes-first.py"
+      },
+      "expect": "WA",
+      "why": "Deletes before it saves, so an old site cannot go although its shifts move to the new site in the same batch."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-deletes-in-table-order.py"
+      },
+      "expect": "WA",
+      "why": "Deletes shifts, workers, sites, clients in that order and never asks whether a row outside the batch still points there."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"rows\": [{\"table\": \"client\", \"id\": \"CL-1\"}, {\"table\": \"site\", \"id\": \"ST-1\", \"client\": \"CL-1\"}], \"save\": [{\"table\": \"shift\", \"id\": \"SH-1\", \"site\": \"ST-2\", \"worker\": \"W-1\"}, {\"table\": \"site\", \"id\": \"ST-2\", \"client\": \"CL-2\"}, {\"table\": \"worker\", \"id\": \"W-1\", \"boss\": null}, {\"table\": \"client\", \"id\": \"CL-2\"}, {\"table\": \"shift\", \"id\": \"SH-2\", \"site\": \"ST-7\", \"worker\": null}], \"delete\": [\"ST-1\"]}\n",
+          "expected": "{\"held\": [\"SH-2\"], \"rows\": {\"CL-1\": [], \"CL-2\": [], \"SH-1\": [\"ST-2\", \"W-1\"], \"ST-2\": [\"CL-2\"], \"W-1\": []}}\n",
+          "explanation": "`CL-2`, then `ST-2`, then `SH-1` can go in; `W-1` needs nobody. Nobody knows the site `ST-7`, so `SH-2` is held. No row points to `ST-1`, so it goes."
+        },
+        {
+          "input": "1\n{\"rows\": [{\"table\": \"client\", \"id\": \"CL-1\"}, {\"table\": \"site\", \"id\": \"ST-1\", \"client\": \"CL-1\"}, {\"table\": \"worker\", \"id\": \"W-1\", \"boss\": null}, {\"table\": \"shift\", \"id\": \"SH-1\", \"site\": \"ST-1\", \"worker\": \"W-1\"}], \"save\": [{\"table\": \"worker\", \"id\": \"W-2\", \"boss\": \"W-3\"}, {\"table\": \"worker\", \"id\": \"W-3\", \"boss\": null}, {\"table\": \"site\", \"id\": \"ST-2\", \"client\": \"CL-1\"}, {\"table\": \"shift\", \"id\": \"SH-1\", \"site\": \"ST-2\", \"worker\": \"W-1\"}], \"delete\": [\"ST-1\", \"W-1\", \"SH-8\"]}\n",
+          "expected": "{\"held\": [\"W-1\"], \"rows\": {\"CL-1\": [], \"SH-1\": [\"ST-2\", \"W-1\"], \"ST-2\": [\"CL-1\"], \"W-1\": [], \"W-2\": [\"W-3\"], \"W-3\": []}}\n",
+          "explanation": "`W-3` must go in before `W-2`. The shift `SH-1` moves to `ST-2`, and then `ST-1` can go. But `SH-1` still points to `W-1`, so that delete is held. `SH-8` is not there at all."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rows\": [], \"save\": [], \"delete\": []}\n",
+          "note": "an empty batch on an empty database"
+        },
+        {
+          "input": "1\n{\"rows\": [], \"save\": [{\"table\": \"client\", \"id\": \"CL-1\"}], \"delete\": []}\n",
+          "note": "one client"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rows\": [], \"save\": [{\"table\": \"worker\", \"id\": \"W-1\", \"boss\": \"W-2\"}, {\"table\": \"worker\", \"id\": \"W-2\", \"boss\": \"W-3\"}, {\"table\": \"worker\", \"id\": \"W-3\", \"boss\": \"W-1\"}, {\"table\": \"worker\", \"id\": \"W-4\", \"boss\": \"W-1\"}, {\"table\": \"worker\", \"id\": \"W-5\", \"boss\": null}], \"delete\": []}\n",
+          "note": "three new supervisors in a ring: nobody can be first"
+        },
+        {
+          "input": "2\n{\"rows\": [{\"table\": \"worker\", \"id\": \"W-1\", \"boss\": \"W-2\"}, {\"table\": \"worker\", \"id\": \"W-2\", \"boss\": null}], \"save\": [{\"table\": \"worker\", \"id\": \"W-2\", \"boss\": \"W-1\"}], \"delete\": []}\n{\"rows\": [{\"table\": \"worker\", \"id\": \"W-1\", \"boss\": \"W-2\"}, {\"table\": \"worker\", \"id\": \"W-2\", \"boss\": \"W-1\"}], \"save\": [], \"delete\": [\"W-1\", \"W-2\"]}\n",
+          "note": "a ring between two workers who are there already is allowed, and cannot be deleted"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rows\": [{\"table\": \"worker\", \"id\": \"W-1\", \"boss\": null}], \"save\": [{\"table\": \"site\", \"id\": \"ST-1\", \"client\": \"CL-9\"}, {\"table\": \"shift\", \"id\": \"SH-1\", \"site\": \"ST-1\", \"worker\": \"W-1\"}, {\"table\": \"shift\", \"id\": \"SH-2\", \"site\": \"ST-1\", \"worker\": null}], \"delete\": []}\n",
+          "note": "a held site holds its shift, although the site stands in the batch"
+        },
+        {
+          "input": "1\n{\"rows\": [{\"table\": \"client\", \"id\": \"CL-1\"}, {\"table\": \"site\", \"id\": \"ST-1\", \"client\": \"CL-1\"}, {\"table\": \"shift\", \"id\": \"SH-1\", \"site\": \"ST-1\", \"worker\": null}], \"save\": [{\"table\": \"shift\", \"id\": \"SH-1\", \"site\": \"ST-5\", \"worker\": null}], \"delete\": [\"ST-1\"]}\n",
+          "note": "a held new version leaves the old one in place, and the old one still holds its site"
+        },
+        {
+          "input": "1\n{\"rows\": [{\"table\": \"client\", \"id\": \"CL-1\"}, {\"table\": \"site\", \"id\": \"ST-1\", \"client\": \"CL-1\"}, {\"table\": \"worker\", \"id\": \"W-1\", \"boss\": null}, {\"table\": \"shift\", \"id\": \"SH-1\", \"site\": \"ST-1\", \"worker\": \"W-1\"}], \"save\": [], \"delete\": [\"CL-1\", \"ST-1\", \"W-1\", \"SH-1\"]}\n",
+          "note": "a whole client goes, parents first in the list"
+        },
+        {
+          "input": "1\n{\"rows\": [{\"table\": \"client\", \"id\": \"CL-1\"}], \"save\": [{\"table\": \"site\", \"id\": \"ST-1\", \"client\": \"CL-1\"}], \"delete\": [\"CL-1\"]}\n",
+          "note": "a new site needs the client that should be deleted: the client is held"
+        },
+        {
+          "input": "1\n{\"rows\": [{\"table\": \"worker\", \"id\": \"W-9\", \"boss\": null}], \"save\": [{\"table\": \"worker\", \"id\": \"W-1\", \"boss\": \"W-2\"}, {\"table\": \"worker\", \"id\": \"W-2\", \"boss\": \"W-3\"}, {\"table\": \"worker\", \"id\": \"W-3\", \"boss\": \"W-4\"}, {\"table\": \"worker\", \"id\": \"W-4\", \"boss\": \"W-9\"}], \"delete\": [\"W-9\", \"W-7\"]}\n",
+          "note": "four new guards, each above his supervisor; the last supervisor should go, but is needed now"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "new"
+        ],
+        [
+          4,
+          40,
+          6,
+          "moves"
+        ],
+        [
+          5,
+          40,
+          5,
+          "ring"
+        ],
+        [
+          6,
+          60,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          5,
+          60,
+          "bosses"
+        ],
+        [
+          12,
+          5,
+          60,
+          "clean"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          14,
+          "moves"
+        ],
+        [
+          22,
+          60,
+          14,
+          "bosses"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Clients, then sites, then workers, then shifts: is that enough? Think of a guard whose supervisor stands below him in the export.",
+    "Do not look for the perfect order. Go over the waiting rows, save each one whose parents are all there, and go over the rest again.",
+    "When a whole round saves nothing, the rest is held. Then do the same with the deletes, where a row may go once `db.children` is empty. Think about why the saves come first."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(chains of parents and children) per case",
+      "space": "O(rows)",
+      "summary": "Decide each row by itself: follow its parents (or, for a delete, its children) to the end of every chain and see whether all of them hold."
+    },
+    {
+      "name": "optimal",
+      "time": "O(rounds · b) calls per case",
+      "space": "O(b)",
+      "summary": "Save in rounds whatever has all its parents, until a round saves nothing; then delete in rounds whatever has no children left."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Rows of a new client arrive in the order of typing, drawn as boxes with a line to each row they need. A box is waiting until everything above it is in the database.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Seven rows were typed for a new client. A line will lead from each row up to the rows it needs.","hi-Latn":"Naye client ke liye saat rows type hui. Har row se ek line un rows tak jaayegi jinki use zaroorat hai."},"panels":[{"type":"net","nodes":[{"id":"CL-1","x":0.3,"y":0.92,"text":"CL-1","tone":"mute"},{"id":"ST-1","x":0.3,"y":0.52,"text":"ST-1","tone":"mute"},{"id":"W-1","x":0.68,"y":0.92,"text":"W-1","tone":"mute"},{"id":"W-2","x":0.68,"y":0.52,"text":"W-2","tone":"mute"},{"id":"SH-1","x":0.5,"y":0.1,"text":"SH-1","tone":"mute"},{"id":"SH-3","x":0.14,"y":0.1,"text":"SH-3","tone":"mute"},{"id":"ST-9","x":0.92,"y":0.52,"text":"ST-9","tone":"mute"},{"id":"SH-2","x":0.92,"y":0.1,"text":"SH-2","tone":"mute"}],"edges":[]}],"readouts":[{"label":{"en":"in the database","hi-Latn":"database mein"},"value":"0","tone":"good"},{"label":{"en":"waiting","hi-Latn":"intezaar mein"},"value":"0","tone":"second"}]},{"caption":{"en":"SH-1 is typed next. It needs ST-1 and W-2, not in the database yet: it waits.","hi-Latn":"Ab SH-1 aati hai. Use ST-1 aur W-2 chahiye, jo abhi database mein nahi: wo ruki hai."},"panels":[{"type":"net","nodes":[{"id":"CL-1","x":0.3,"y":0.92,"text":"CL-1","tone":"mute"},{"id":"ST-1","x":0.3,"y":0.52,"text":"ST-1","tone":"mute"},{"id":"W-1","x":0.68,"y":0.92,"text":"W-1","tone":"mute"},{"id":"W-2","x":0.68,"y":0.52,"text":"W-2","tone":"mute"},{"id":"SH-1","x":0.5,"y":0.1,"text":"SH-1","tone":"second"},{"id":"SH-3","x":0.14,"y":0.1,"text":"SH-3","tone":"mute"},{"id":"ST-9","x":0.92,"y":0.52,"text":"ST-9","tone":"mute"},{"id":"SH-2","x":0.92,"y":0.1,"text":"SH-2","tone":"mute"}],"edges":[{"from":"SH-1","to":"ST-1","tone":"mute"},{"from":"SH-1","to":"W-2","tone":"mute"}]}],"readouts":[{"label":{"en":"in the database","hi-Latn":"database mein"},"value":"0","tone":"good"},{"label":{"en":"waiting","hi-Latn":"intezaar mein"},"value":"1","tone":"second"}]},{"caption":{"en":"ST-1 is typed next. It needs CL-1, not in the database yet: it waits.","hi-Latn":"Ab ST-1 aati hai. Use CL-1 chahiye, jo abhi database mein nahi: wo ruki hai."},"panels":[{"type":"net","nodes":[{"id":"CL-1","x":0.3,"y":0.92,"text":"CL-1","tone":"mute"},{"id":"ST-1","x":0.3,"y":0.52,"text":"ST-1","tone":"second"},{"id":"W-1","x":0.68,"y":0.92,"text":"W-1","tone":"mute"},{"id":"W-2","x":0.68,"y":0.52,"text":"W-2","tone":"mute"},{"id":"SH-1","x":0.5,"y":0.1,"text":"SH-1","tone":"second"},{"id":"SH-3","x":0.14,"y":0.1,"text":"SH-3","tone":"mute"},{"id":"ST-9","x":0.92,"y":0.52,"text":"ST-9","tone":"mute"},{"id":"SH-2","x":0.92,"y":0.1,"text":"SH-2","tone":"mute"}],"edges":[{"from":"SH-1","to":"ST-1","tone":"mute"},{"from":"SH-1","to":"W-2","tone":"mute"},{"from":"ST-1","to":"CL-1","tone":"mute"}]}],"readouts":[{"label":{"en":"in the database","hi-Latn":"database mein"},"value":"0","tone":"good"},{"label":{"en":"waiting","hi-Latn":"intezaar mein"},"value":"2","tone":"second"}]},{"caption":{"en":"W-2 is typed next. It needs W-1, not in the database yet: it waits.","hi-Latn":"Ab W-2 aati hai. Use W-1 chahiye, jo abhi database mein nahi: wo ruki hai."},"panels":[{"type":"net","nodes":[{"id":"CL-1","x":0.3,"y":0.92,"text":"CL-1","tone":"mute"},{"id":"ST-1","x":0.3,"y":0.52,"text":"ST-1","tone":"second"},{"id":"W-1","x":0.68,"y":0.92,"text":"W-1","tone":"mute"},{"id":"W-2","x":0.68,"y":0.52,"text":"W-2","tone":"second"},{"id":"SH-1","x":0.5,"y":0.1,"text":"SH-1","tone":"second"},{"id":"SH-3","x":0.14,"y":0.1,"text":"SH-3","tone":"mute"},{"id":"ST-9","x":0.92,"y":0.52,"text":"ST-9","tone":"mute"},{"id":"SH-2","x":0.92,"y":0.1,"text":"SH-2","tone":"mute"}],"edges":[{"from":"SH-1","to":"ST-1","tone":"mute"},{"from":"SH-1","to":"W-2","tone":"mute"},{"from":"ST-1","to":"CL-1","tone":"mute"},{"from":"W-2","to":"W-1","tone":"mute"}]}],"readouts":[{"label":{"en":"in the database","hi-Latn":"database mein"},"value":"0","tone":"good"},{"label":{"en":"waiting","hi-Latn":"intezaar mein"},"value":"3","tone":"second"}]},{"caption":{"en":"CL-1 is typed next. It lacks nothing, so it can go in at once.","hi-Latn":"Ab CL-1 aati hai. Use kisi ki kami nahi, isliye wo turant ja sakti hai."},"panels":[{"type":"net","nodes":[{"id":"CL-1","x":0.3,"y":0.92,"text":"CL-1","tone":"main"},{"id":"ST-1","x":0.3,"y":0.52,"text":"ST-1","tone":"second"},{"id":"W-1","x":0.68,"y":0.92,"text":"W-1","tone":"mute"},{"id":"W-2","x":0.68,"y":0.52,"text":"W-2","tone":"second"},{"id":"SH-1","x":0.5,"y":0.1,"text":"SH-1","tone":"second"},{"id":"SH-3","x":0.14,"y":0.1,"text":"SH-3","tone":"mute"},{"id":"ST-9","x":0.92,"y":0.52,"text":"ST-9","tone":"mute"},{"id":"SH-2","x":0.92,"y":0.1,"text":"SH-2","tone":"mute"}],"edges":[{"from":"SH-1","to":"ST-1","tone":"mute"},{"from":"SH-1","to":"W-2","tone":"mute"},{"from":"ST-1","to":"CL-1","tone":"mute"},{"from":"W-2","to":"W-1","tone":"mute"}]}],"readouts":[{"label":{"en":"in the database","hi-Latn":"database mein"},"value":"1","tone":"good"},{"label":{"en":"waiting","hi-Latn":"intezaar mein"},"value":"3","tone":"second"}]},{"caption":{"en":"Now ST-1 has everything it needs and can go in too.","hi-Latn":"Ab ST-1 ke paas sab kuch hai, wo bhi ja sakti hai."},"panels":[{"type":"net","nodes":[{"id":"CL-1","x":0.3,"y":0.92,"text":"CL-1","tone":"good"},{"id":"ST-1","x":0.3,"y":0.52,"text":"ST-1","tone":"main"},{"id":"W-1","x":0.68,"y":0.92,"text":"W-1","tone":"mute"},{"id":"W-2","x":0.68,"y":0.52,"text":"W-2","tone":"second"},{"id":"SH-1","x":0.5,"y":0.1,"text":"SH-1","tone":"second"},{"id":"SH-3","x":0.14,"y":0.1,"text":"SH-3","tone":"mute"},{"id":"ST-9","x":0.92,"y":0.52,"text":"ST-9","tone":"mute"},{"id":"SH-2","x":0.92,"y":0.1,"text":"SH-2","tone":"mute"}],"edges":[{"from":"SH-1","to":"ST-1","tone":"mute"},{"from":"SH-1","to":"W-2","tone":"mute"},{"from":"ST-1","to":"CL-1","tone":"good"},{"from":"W-2","to":"W-1","tone":"mute"}]}],"readouts":[{"label":{"en":"in the database","hi-Latn":"database mein"},"value":"2","tone":"good"},{"label":{"en":"waiting","hi-Latn":"intezaar mein"},"value":"2","tone":"second"}]},{"caption":{"en":"SH-2 is typed next. It needs ST-9, not in the database yet: it waits.","hi-Latn":"Ab SH-2 aati hai. Use ST-9 chahiye, jo abhi database mein nahi: wo ruki hai."},"panels":[{"type":"net","nodes":[{"id":"CL-1","x":0.3,"y":0.92,"text":"CL-1","tone":"good"},{"id":"ST-1","x":0.3,"y":0.52,"text":"ST-1","tone":"good"},{"id":"W-1","x":0.68,"y":0.92,"text":"W-1","tone":"mute"},{"id":"W-2","x":0.68,"y":0.52,"text":"W-2","tone":"second"},{"id":"SH-1","x":0.5,"y":0.1,"text":"SH-1","tone":"second"},{"id":"SH-3","x":0.14,"y":0.1,"text":"SH-3","tone":"mute"},{"id":"ST-9","x":0.92,"y":0.52,"text":"ST-9","tone":"mute"},{"id":"SH-2","x":0.92,"y":0.1,"text":"SH-2","tone":"second"}],"edges":[{"from":"SH-1","to":"ST-1","tone":"mute"},{"from":"SH-1","to":"W-2","tone":"mute"},{"from":"ST-1","to":"CL-1","tone":"good"},{"from":"W-2","to":"W-1","tone":"mute"},{"from":"SH-2","to":"ST-9","tone":"mute"}]}],"readouts":[{"label":{"en":"in the database","hi-Latn":"database mein"},"value":"2","tone":"good"},{"label":{"en":"waiting","hi-Latn":"intezaar mein"},"value":"3","tone":"second"}]},{"caption":{"en":"W-1 is typed next. It lacks nothing, so it can go in at once.","hi-Latn":"Ab W-1 aati hai. Use kisi ki kami nahi, isliye wo turant ja sakti hai."},"panels":[{"type":"net","nodes":[{"id":"CL-1","x":0.3,"y":0.92,"text":"CL-1","tone":"good"},{"id":"ST-1","x":0.3,"y":0.52,"text":"ST-1","tone":"good"},{"id":"W-1","x":0.68,"y":0.92,"text":"W-1","tone":"main"},{"id":"W-2","x":0.68,"y":0.52,"text":"W-2","tone":"second"},{"id":"SH-1","x":0.5,"y":0.1,"text":"SH-1","tone":"second"},{"id":"SH-3","x":0.14,"y":0.1,"text":"SH-3","tone":"mute"},{"id":"ST-9","x":0.92,"y":0.52,"text":"ST-9","tone":"mute"},{"id":"SH-2","x":0.92,"y":0.1,"text":"SH-2","tone":"second"}],"edges":[{"from":"SH-1","to":"ST-1","tone":"mute"},{"from":"SH-1","to":"W-2","tone":"mute"},{"from":"ST-1","to":"CL-1","tone":"good"},{"from":"W-2","to":"W-1","tone":"mute"},{"from":"SH-2","to":"ST-9","tone":"mute"}]}],"readouts":[{"label":{"en":"in the database","hi-Latn":"database mein"},"value":"3","tone":"good"},{"label":{"en":"waiting","hi-Latn":"intezaar mein"},"value":"3","tone":"second"}]},{"caption":{"en":"Now W-2 has everything it needs and can go in too.","hi-Latn":"Ab W-2 ke paas sab kuch hai, wo bhi ja sakti hai."},"panels":[{"type":"net","nodes":[{"id":"CL-1","x":0.3,"y":0.92,"text":"CL-1","tone":"good"},{"id":"ST-1","x":0.3,"y":0.52,"text":"ST-1","tone":"good"},{"id":"W-1","x":0.68,"y":0.92,"text":"W-1","tone":"good"},{"id":"W-2","x":0.68,"y":0.52,"text":"W-2","tone":"main"},{"id":"SH-1","x":0.5,"y":0.1,"text":"SH-1","tone":"second"},{"id":"SH-3","x":0.14,"y":0.1,"text":"SH-3","tone":"mute"},{"id":"ST-9","x":0.92,"y":0.52,"text":"ST-9","tone":"mute"},{"id":"SH-2","x":0.92,"y":0.1,"text":"SH-2","tone":"second"}],"edges":[{"from":"SH-1","to":"ST-1","tone":"mute"},{"from":"SH-1","to":"W-2","tone":"mute"},{"from":"ST-1","to":"CL-1","tone":"good"},{"from":"W-2","to":"W-1","tone":"good"},{"from":"SH-2","to":"ST-9","tone":"mute"}]}],"readouts":[{"label":{"en":"in the database","hi-Latn":"database mein"},"value":"4","tone":"good"},{"label":{"en":"waiting","hi-Latn":"intezaar mein"},"value":"2","tone":"second"}]},{"caption":{"en":"Now SH-1 has everything it needs and can go in too.","hi-Latn":"Ab SH-1 ke paas sab kuch hai, wo bhi ja sakti hai."},"panels":[{"type":"net","nodes":[{"id":"CL-1","x":0.3,"y":0.92,"text":"CL-1","tone":"good"},{"id":"ST-1","x":0.3,"y":0.52,"text":"ST-1","tone":"good"},{"id":"W-1","x":0.68,"y":0.92,"text":"W-1","tone":"good"},{"id":"W-2","x":0.68,"y":0.52,"text":"W-2","tone":"good"},{"id":"SH-1","x":0.5,"y":0.1,"text":"SH-1","tone":"main"},{"id":"SH-3","x":0.14,"y":0.1,"text":"SH-3","tone":"mute"},{"id":"ST-9","x":0.92,"y":0.52,"text":"ST-9","tone":"mute"},{"id":"SH-2","x":0.92,"y":0.1,"text":"SH-2","tone":"second"}],"edges":[{"from":"SH-1","to":"ST-1","tone":"good"},{"from":"SH-1","to":"W-2","tone":"good"},{"from":"ST-1","to":"CL-1","tone":"good"},{"from":"W-2","to":"W-1","tone":"good"},{"from":"SH-2","to":"ST-9","tone":"mute"}]}],"readouts":[{"label":{"en":"in the database","hi-Latn":"database mein"},"value":"5","tone":"good"},{"label":{"en":"waiting","hi-Latn":"intezaar mein"},"value":"1","tone":"second"}]},{"caption":{"en":"SH-3 is typed next. It lacks nothing, so it can go in at once.","hi-Latn":"Ab SH-3 aati hai. Use kisi ki kami nahi, isliye wo turant ja sakti hai."},"panels":[{"type":"net","nodes":[{"id":"CL-1","x":0.3,"y":0.92,"text":"CL-1","tone":"good"},{"id":"ST-1","x":0.3,"y":0.52,"text":"ST-1","tone":"good"},{"id":"W-1","x":0.68,"y":0.92,"text":"W-1","tone":"good"},{"id":"W-2","x":0.68,"y":0.52,"text":"W-2","tone":"good"},{"id":"SH-1","x":0.5,"y":0.1,"text":"SH-1","tone":"good"},{"id":"SH-3","x":0.14,"y":0.1,"text":"SH-3","tone":"main"},{"id":"ST-9","x":0.92,"y":0.52,"text":"ST-9","tone":"mute"},{"id":"SH-2","x":0.92,"y":0.1,"text":"SH-2","tone":"second"}],"edges":[{"from":"SH-1","to":"ST-1","tone":"good"},{"from":"SH-1","to":"W-2","tone":"good"},{"from":"ST-1","to":"CL-1","tone":"good"},{"from":"W-2","to":"W-1","tone":"good"},{"from":"SH-2","to":"ST-9","tone":"mute"},{"from":"SH-3","to":"ST-1","tone":"good"}]}],"readouts":[{"label":{"en":"in the database","hi-Latn":"database mein"},"value":"6","tone":"good"},{"label":{"en":"waiting","hi-Latn":"intezaar mein"},"value":"1","tone":"second"}]},{"caption":{"en":"The export is over. SH-2 still needs ST-9, which nobody typed: it is held, and the office gets a note.","hi-Latn":"Export khatam. SH-2 ko ab bhi ST-9 chahiye, jo kisi ne type nahi ki: wo rukti hai, aur office ko note jaata hai."},"panels":[{"type":"net","nodes":[{"id":"CL-1","x":0.3,"y":0.92,"text":"CL-1","tone":"good"},{"id":"ST-1","x":0.3,"y":0.52,"text":"ST-1","tone":"good"},{"id":"W-1","x":0.68,"y":0.92,"text":"W-1","tone":"good"},{"id":"W-2","x":0.68,"y":0.52,"text":"W-2","tone":"good"},{"id":"SH-1","x":0.5,"y":0.1,"text":"SH-1","tone":"good"},{"id":"SH-3","x":0.14,"y":0.1,"text":"SH-3","tone":"good"},{"id":"ST-9","x":0.92,"y":0.52,"text":"ST-9","tone":"mute"},{"id":"SH-2","x":0.92,"y":0.1,"text":"SH-2","tone":"second"}],"edges":[{"from":"SH-1","to":"ST-1","tone":"good"},{"from":"SH-1","to":"W-2","tone":"good"},{"from":"ST-1","to":"CL-1","tone":"good"},{"from":"W-2","to":"W-1","tone":"good"},{"from":"SH-2","to":"ST-9","tone":"mute"},{"from":"SH-3","to":"ST-1","tone":"good"}]}],"readouts":[{"label":{"en":"in the database","hi-Latn":"database mein"},"value":"6","tone":"good"},{"label":{"en":"waiting","hi-Latn":"intezaar mein"},"value":"1","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "One batch holds new rows, changed rows and deletes of linked tables. In which order do you write?",
+    "back": "Saves first, parents before children; then deletes, children before parents. What still lacks a parent, or still has a child, is held and reported."
+  },
+  "related": [
+    "fde-shift-changes-from-the-basement",
+    "fde-power-cut-during-overtime",
+    "py-festival-godown-importer",
+    "web-market-office-key"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Foreign Key Error ke Bina Judi Hui Rows Load Karna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `rows` (pehle ka database), `save` aur `delete`.",
+      "output_format": "Har case ke liye JSON ki ek line: `held`, jo ids tumne return kiye (program sort karta hai), aur `rows`, load ke baad ka database: har `id` apne parents ki list ke saath. Refusal hone par line mein sirf `refused` hota hai, yaani wo `id` jise mana kiya gaya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ rows, save, delete ≤ 150 each`\n- `an id comes at most once in save and delete together; nobody is his own boss`\n- `every parent of a row in rows is in rows`",
+      "statement_rules": {
+        "output_when_empty": "Khaali batch kuch nahi badalta, aur `held` khaali list hai.",
+        "multiple_answers": "Return kiye ids ka kram matter nahi karta, aur tumhare saves aur deletes ka bhi nahi, jab tak kuch refuse na ho."
+      },
+      "hints": [
+        "Pehle clients, phir sites, phir workers, phir shifts: kya itna kaafi hai? Us guard ko socho jiska supervisor export mein usse neeche hai.",
+        "Perfect kram mat dhoondho. Intezaar kar rahi rows par chalo, jiske saare parents wahan hain use save karo, aur bachi hui rows par phir chalo.",
+        "Jab poore round mein kuch save na ho, to baaki rows ruk jaati hain. Phir deletes ke saath yahi karo, jahan row tab ja sakti hai jab `db.children` khaali ho. Socho saves pehle kyun aate hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har row ka faisla akele karo: uske parents (ya delete mein uske children) ki har chain ko ant tak dekho ki sab theek hai ya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Rounds mein wo sab save karo jiske saare parents maujood hain, jab tak koi round khaali na jaaye; phir rounds mein wo delete karo jiske children nahi bache."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`CL-2`, phir `ST-2`, phir `SH-1` ja sakte hain; `W-1` ko kisi ki zaroorat nahi. Site `ST-7` ko koi nahi jaanta, isliye `SH-2` rukti hai. `ST-1` ko koi row point nahi karti, isliye wo jaati hai."
+            },
+            {
+              "explanation": "`W-3` ko `W-2` se pehle jaana hai. Shift `SH-1` `ST-2` par chali jaati hai, aur tab `ST-1` ja sakti hai. Par `SH-1` ab bhi `W-1` ko point karti hai, isliye wo delete rukta hai. `SH-8` wahan hai hi nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Naye client ki rows type karne ke kram mein aati hain, boxes ki tarah, har zaroori row tak ek line ke saath. Box tab tak intezaar karta hai jab tak uske upar ka sab kuch database mein na ho."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek batch mein judi hui tables ki nayi rows, badli rows aur deletes hain. Kis kram mein likhoge?",
+        "back": "Pehle saves, parents children se pehle; phir deletes, children parents se pehle. Jiska parent ab bhi nahi hai, ya jiska child ab bhi hai, use roko aur report karo."
+      }
+    }
+  }
+}

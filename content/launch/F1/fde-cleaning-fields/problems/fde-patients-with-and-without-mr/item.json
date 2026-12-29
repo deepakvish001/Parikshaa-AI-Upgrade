@@ -1,0 +1,382 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-patients-with-and-without-mr",
+  "version": 1,
+  "title": "Normalise Person Names: Titles, Initials and Capitals",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "data-cleaning"
+    ],
+    "patterns": [
+      "word-splitting",
+      "name-normalisation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, names, rules and tests; the common practice of bringing names to one form before comparing them.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Cleaning the fields",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one register as JSON: `names`, the names as they were written. In every name at least one word is not a title.",
+  "output_format": "For every register one line of JSON: `tidy`, the names you returned, in the same order.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of names ≤ 200`\n- `1 ≤ letters in a name ≤ 60`\n- `a name holds only letters, spaces, dots, ' and -`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "names",
+      "type": "int",
+      "min": 0,
+      "max": 200,
+      "note": "names in one register"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A register with no names gives an empty list.",
+    "case": "Titles count in capital and small letters."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-into-mridula.py"
+      },
+      "expect": "WA",
+      "why": "Cuts a title wherever the name begins with its letters, so Mridula loses its first two letters."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-one-title.py"
+      },
+      "expect": "WA",
+      "why": "Takes away one title only, so Shri Dr S K Verma still has a title left."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-small-after-the-apostrophe.py"
+      },
+      "expect": "WA",
+      "why": "Uses capitalize, which makes every letter but the first small, so D'Souza becomes D'souza."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-md-is-two-initials.py"
+      },
+      "expect": "WA",
+      "why": "Opens Md up like initials, although it is a very common name."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"names\": [\"MR. RAMESH KUMAR\", \"ramesh   kumar\", \"Shri Ramesh Kumar\", \"dr.s.k.VERMA\", \"RK nair\"]}\n",
+          "expected": "{\"tidy\": [\"Ramesh Kumar\", \"Ramesh Kumar\", \"Ramesh Kumar\", \"S K Verma\", \"R K Nair\"]}\n",
+          "explanation": "The first three are one man in three registers. In the fourth the dots separate `dr`, `s`, `k` and `VERMA`. `RK` is two consonants, so it is two initials."
+        },
+        {
+          "input": "1\n{\"names\": [\"mridula joshi\", \"Shri Dr. Imran KHAN\", \"MARY-ANN D'SOUZA\", \"Md Ali\", \"Smt. José-Marie\", \"Om Das\"]}\n",
+          "expected": "{\"tidy\": [\"Mridula Joshi\", \"Imran Khan\", \"Mary-Ann D'Souza\", \"Md Ali\", \"José-Marie\", \"Om Das\"]}\n",
+          "explanation": "`mridula` is one word, not the title `mr`. Two titles go from the second name. `Md` is the exception, and `Om` has a vowel, so both stay."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"names\": []}\n",
+          "note": "no names"
+        },
+        {
+          "input": "1\n{\"names\": [\"k\"]}\n",
+          "note": "one letter"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"names\": [\"pv rao\", \"krs rao\", \"krsh rao\", \"p rao\"]}\n",
+          "note": "two, three and four consonants"
+        },
+        {
+          "input": "1\n{\"names\": [\"Shri Shri Dr Rao\", \"Rao Dr\", \"miss Smita\"]}\n",
+          "note": "three titles, and a title that is not in front"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"names\": [\"Mrinal Bose\", \"DRISHTI RAO\", \"shrikant\", \"Missy Das\", \"Smita Smt\"]}\n",
+          "note": "names that begin with a title's letters"
+        },
+        {
+          "input": "1\n{\"names\": [\"..mr...a.b..c...\", \"S.K.\", \" .Ravi. \"]}\n",
+          "note": "dots everywhere"
+        },
+        {
+          "input": "1\n{\"names\": [\"o'BRIEN\", \"patel-SHAH\", \"d'souza-o'brien\", \"Mary- Ann\"]}\n",
+          "note": "letters after an apostrophe and a hyphen"
+        },
+        {
+          "input": "1\n{\"names\": [\"ZOË KHAN\", \"élodie\", \"né rao\", \"ÑK\"]}\n",
+          "note": "letters with marks are not English consonants"
+        },
+        {
+          "input": "1\n{\"names\": [\"OM ALI\", \"YS Rao\", \"Uma\", \"sy das\", \"MD MD KHAN\"]}\n",
+          "note": "short words with a vowel or a y stay whole"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "titles"
+        ],
+        [
+          4,
+          40,
+          6,
+          "initials"
+        ],
+        [
+          5,
+          60,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          8,
+          "titles"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          60,
+          "initials"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          30,
+          "titles"
+        ],
+        [
+          22,
+          200,
+          30,
+          "initials"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does your code do with `Mridula` and with `Drishti`? Both begin with the letters of a title.",
+    "Get the list of words first. After that, titles are a question about the first word only, asked again and again.",
+    "`split()` without an argument swallows any number of spaces. While the first word is a title, drop it; then build a new list of words, where `RK` adds two."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c) per name, c letters",
+      "space": "O(c)",
+      "summary": "Read the name letter by letter, close a word at every space or dot, and write each word's letters with a flag that says \"the next one is capital\"."
+    },
+    {
+      "name": "optimal",
+      "time": "O(c) per name, c letters",
+      "space": "O(c)",
+      "summary": "Split into words, drop title words from the front, open up joined initials, and write each word in title case."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why do you split a name into words before you remove `Mr` or `Dr`?",
+    "back": "Because a title is a whole word in front. `startswith(\"mr\")` or `replace` also cuts Mridula, and a second title is found only if you ask again about the new first word."
+  },
+  "related": [
+    "fde-dash-nil-or-zero",
+    "fde-one-name-for-each-city",
+    "py-cricket-quick-knock-names"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Naam Saaf Karo: Titles, Initials aur Capitals",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek line ek register hai, JSON mein: `names`, naam jaise likhe gaye the. Har naam mein kam se kam ek word title nahi hai.",
+      "output_format": "Har register ke liye JSON ki ek line: `tidy`, yaani tumhare return kiye hue naam, usi kram mein.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of names ≤ 200`\n- `1 ≤ letters in a name ≤ 60`\n- `a name holds only letters, spaces, dots, ' and -`",
+      "statement_rules": {
+        "output_when_empty": "Bina naam wale register ka jawab khaali list hai.",
+        "case": "Titles bade aur chhote dono letters mein maane jaate hain."
+      },
+      "hints": [
+        "`Mridula` aur `Drishti` ke saath tumhara code kya karta hai? Dono title ke letters se shuru hote hain.",
+        "Pehle words ki list banao. Uske baad title ka sawaal sirf pehle word ka hai, jo baar baar poocha jaata hai.",
+        "`split()` bina argument ke kitne bhi spaces sambhaal leta hai. Jab tak pehla word title hai use hatao; phir words ki nayi list banao, jisme `RK` do words jodta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Naam ko letter by letter padho, har space ya dot par word band karo, aur har word ke letters ek flag ke saath likho jo kehta hai \"agla letter bada\"."
+        },
+        {
+          "name": "optimal",
+          "summary": "Words mein baanto, shuru se title wale words hatao, jude hue initials kholo, aur har word title case mein likho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle teen ek hi aadmi hain, teen registers mein. Chauthe mein dots `dr`, `s`, `k` aur `VERMA` ko alag karte hain. `RK` do consonants hain, yaani do initials."
+            },
+            {
+              "explanation": "`mridula` ek word hai, title `mr` nahi. Doosre naam se do titles hatte hain. `Md` alag niyam wala hai aur `Om` mein vowel hai, isliye dono waise hi rehte hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`Mr` ya `Dr` hatane se pehle naam ko words mein kyun baant-te hain?",
+        "back": "Kyunki title shuruaat ka poora word hota hai. `startswith(\"mr\")` ya `replace` Mridula ko bhi kaat deta hai, aur doosra title tabhi milta hai jab naye pehle word ke baare mein phir poocho."
+      }
+    }
+  }
+}

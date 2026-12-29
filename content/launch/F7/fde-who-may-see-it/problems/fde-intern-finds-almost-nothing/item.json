@@ -1,0 +1,373 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-intern-finds-almost-nothing",
+  "version": 1,
+  "title": "Top K Search over Permitted Files Only",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "retrieval",
+      "security"
+    ],
+    "patterns": [
+      "filter-before-top-k",
+      "deny-by-default"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own law firm, files, people and tests; the common practice of checking access rights before the best results are cut.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Who may see it, and is it fresh",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `person`, `words`, `k` and `files`.",
+  "output_format": "For every case one line of JSON: the list you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of files ≤ 60, no two with the same id`\n- `1 ≤ number of words ≤ 6, a word may stand there twice`\n- `1 ≤ k ≤ 20`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no files, or none that the person may open, return an empty list.",
+    "ties": "With equal scores the smaller id comes first."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-before-the-rights.py"
+      },
+      "expect": "WA",
+      "why": "Takes the best k of the whole firm and then throws out what the person may not open, so an intern is left with one result or none."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-list-means-everybody.py"
+      },
+      "expect": "WA",
+      "why": "Reads a missing list of readers as \"no limits\", so the half finished files are open to the whole firm."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-finds-parts-of-words.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the letters anywhere in the text, so bail is found in bailiff and a wrong file comes up."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"person\": {\"name\": \"meera\", \"groups\": [\"@interns\"]}, \"words\": [\"bail\", \"order\"], \"k\": 2, \"files\": [{\"id\": \"F-14\", \"text\": \"order on costs\", \"readers\": [\"@interns\"]}, {\"id\": \"F-20\", \"text\": \"bail order of may\", \"readers\": [\"@partners\", \"meera\"]}, {\"id\": \"F-31\", \"text\": \"rent deed\", \"readers\": [\"@interns\"]}]}\n{\"person\": {\"name\": \"vikram\", \"groups\": [\"@partners\"]}, \"words\": [\"will\"], \"k\": 3, \"files\": [{\"id\": \"F-31\", \"text\": \"rent deed\", \"readers\": [\"@partners\"]}]}\n",
+          "expected": "[\"F-20\", \"F-14\"]\n[]\n",
+          "explanation": "Case 1: `F-20` holds both words and names Meera herself; `F-14` holds one word and is open to interns; `F-31` holds none. Case 2: Vikram may open the file, but it does not have the word."
+        },
+        {
+          "input": "1\n{\"person\": {\"name\": \"meera\", \"groups\": [\"@interns\"]}, \"words\": [\"bail\", \"order\"], \"k\": 2, \"files\": [{\"id\": \"F-02\", \"text\": \"bail order\", \"readers\": [\"@partners\"]}, {\"id\": \"F-03\", \"text\": \"order for bail\", \"readers\": null}, {\"id\": \"F-07\", \"text\": \"the bailiff came with an order\", \"readers\": [\"@interns\"]}, {\"id\": \"F-05\", \"text\": \"bail bail bail\", \"readers\": [\"@interns\", \"@partners\"]}]}\n",
+          "expected": "[\"F-05\", \"F-07\"]\n",
+          "explanation": "The two best files of the firm are `F-02` and `F-03`. Meera may not open the first, and nobody may open the second. Among the rest, `F-05` and `F-07` have one word each (`bailiff` is not `bail`), so the smaller ID comes first."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"person\": {\"name\": \"meera\", \"groups\": []}, \"words\": [\"bail\"], \"k\": 1, \"files\": []}\n",
+          "note": "no files at all"
+        },
+        {
+          "input": "1\n{\"person\": {\"name\": \"vikram\", \"groups\": [\"@partners\"]}, \"words\": [\"bail\"], \"k\": 1, \"files\": [{\"id\": \"F-1\", \"text\": \"bail\"}]}\n",
+          "note": "one file with no list of readers"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"person\": {\"name\": \"meera\", \"groups\": [\"@interns\"]}, \"words\": [\"will\"], \"k\": 2, \"files\": [{\"id\": \"F-3\", \"text\": \"a will\", \"readers\": [\"@interns\"]}, {\"id\": \"F-2\", \"text\": \"a will\", \"readers\": [\"@partners\"]}, {\"id\": \"F-1\", \"text\": \"the last will\", \"readers\": [\"meera\"]}]}\n",
+          "note": "exactly k files that may be opened"
+        },
+        {
+          "input": "1\n{\"person\": {\"name\": \"meera\", \"groups\": [\"@interns\"]}, \"words\": [\"will\"], \"k\": 2, \"files\": [{\"id\": \"F-3\", \"text\": \"a will\", \"readers\": [\"@interns\"]}, {\"id\": \"F-2\", \"text\": \"a will\", \"readers\": [\"@interns\"]}, {\"id\": \"F-1\", \"text\": \"the last will\", \"readers\": [\"meera\"]}]}\n",
+          "note": "one more than k, all with the same score"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"person\": {\"name\": \"zoë\", \"groups\": []}, \"words\": [\"tax\"], \"k\": 3, \"files\": [{\"id\": \"F-8\", \"text\": \"tax notice\", \"readers\": [\"zoë\"]}, {\"id\": \"F-9\", \"text\": \"tax order\", \"readers\": [\"@tax\"]}]}\n",
+          "note": "a person in no group, named herself"
+        },
+        {
+          "input": "1\n{\"person\": {\"name\": \"farida\", \"groups\": [\"@tax\"]}, \"words\": [\"tax\"], \"k\": 1, \"files\": [{\"id\": \"F-9\", \"text\": \"tax\", \"readers\": [\"@tax\"]}, {\"id\": \"F-10\", \"text\": \"tax\", \"readers\": [\"@tax\"]}]}\n",
+          "note": "IDs are compared as text"
+        },
+        {
+          "input": "1\n{\"person\": {\"name\": \"farida\", \"groups\": [\"@tax\"]}, \"words\": [\"tax\", \"tax\", \"stay\", \"land\"], \"k\": 1, \"files\": [{\"id\": \"F-1\", \"text\": \"tax demand\", \"readers\": [\"@tax\"]}, {\"id\": \"F-2\", \"text\": \"stay on land\", \"readers\": [\"@tax\"]}]}\n",
+          "note": "the same word asked twice counts once"
+        },
+        {
+          "input": "1\n{\"person\": {\"name\": \"vikram\", \"groups\": [\"@partners\", \"@tax\"]}, \"words\": [\"tax\"], \"k\": 5, \"files\": [{\"id\": \"F-1\", \"text\": \"tax\", \"readers\": []}, {\"id\": \"F-2\", \"text\": \"tax\", \"readers\": null}, {\"id\": \"F-3\", \"text\": \"tax\"}, {\"id\": \"F-4\", \"text\": \"tax\", \"readers\": [\"@tax\"]}]}\n",
+          "note": "an empty list of readers is nobody"
+        },
+        {
+          "input": "1\n{\"person\": {\"name\": \"rohan\", \"groups\": [\"@property\"]}, \"words\": [\"land\", \"rent\"], \"k\": 5, \"files\": [{\"id\": \"F-1\", \"text\": \"landlord and rental\", \"readers\": [\"@property\"]}]}\n",
+          "note": "only parts of words"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          4,
+          40,
+          8,
+          "intern"
+        ],
+        [
+          5,
+          40,
+          12,
+          "intern"
+        ],
+        [
+          6,
+          40,
+          6,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          60,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          30,
+          "intern"
+        ],
+        [
+          22,
+          200,
+          12,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take sample 2 and mark first the files that the person may open. Look at nothing else.",
+    "First keep, then score, then sort, then cut to `k`. The cut comes last.",
+    "`file.get(\"readers\") or []` turns a missing list and `None` into an empty one. For whole words, make a set of `text.split()`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(f · w) per case",
+      "space": "O(f)",
+      "summary": "Go down from the highest possible score to 1 and collect, for each score, the files that may be opened, in the order of their IDs."
+    },
+    {
+      "name": "optimal",
+      "time": "O(f · w + f log f) per case",
+      "space": "O(f)",
+      "summary": "Keep the files that the person may open, score only those, sort by score and ID, and cut to k at the very end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why must access rights be checked before the best k results are taken?",
+    "back": "After the cut it is too late: results the person may not open have already used up the places, so they get few or none. Keep what may be opened, then score, sort and cut."
+  },
+  "related": [
+    "fde-withdrawn-affidavit-still-quoted",
+    "fde-number-that-told-of-a-merger",
+    "ml-shop-search-word-roots"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sirf Khulne Laayak Files mein Top K Search",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `person`, `words`, `k` aur `files`.",
+      "output_format": "Har case ke liye JSON ki ek line: jo list tumne return ki.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of files ≤ 60, no two with the same id`\n- `1 ≤ number of words ≤ 6, a word may stand there twice`\n- `1 ≤ k ≤ 20`",
+      "statement_rules": {
+        "output_when_empty": "Files na hon, ya person koi bhi na khol sake, to khaali list return karo.",
+        "ties": "Score barabar ho to chhoti id pehle."
+      },
+      "hints": [
+        "Sample 2 lo aur pehle sirf wo files mark karo jo person khol sakta hai. Aur kuch mat dekho.",
+        "Pehle chhaanto, phir score do, phir sort karo, phir `k` par kaato. Kaatna sabse aakhir mein.",
+        "`file.get(\"readers\") or []` missing list aur `None` dono ko khaali list bana deta hai. Poore words ke liye `text.split()` ka set banao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sabse bade score se 1 tak neeche aao aur har score par wo files uthao jo kholi ja sakti hain, IDs ke kram mein."
+        },
+        {
+          "name": "optimal",
+          "summary": "Wo files rakho jo person khol sakta hai, sirf unhe score do, score aur ID se sort karo, aur k par sabse aakhir mein kaato."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: `F-20` mein dono words hain aur readers mein Meera ka apna naam hai; `F-14` mein ek word hai aur interns khol sakte hain; `F-31` mein ek bhi nahi. Case 2: Vikram file khol sakta hai, par usme wo word nahi hai."
+            },
+            {
+              "explanation": "Firm ki do sabse achhi files `F-02` aur `F-03` hain. Pehli Meera nahi khol sakti, aur doosri koi nahi khol sakta. Baaki mein `F-05` aur `F-07` mein ek-ek word hai (`bailiff` `bail` nahi hai), isliye chhoti ID pehle."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Access rights best k results lene se pehle kyun check karne chahiye?",
+        "back": "Kaatne ke baad der ho chuki hoti hai: jo results person nahi khol sakta, wo jagah le chuke hote hain, isliye use kam ya kuch nahi milta. Pehle chhaanto, phir score, sort aur cut."
+      }
+    }
+  }
+}

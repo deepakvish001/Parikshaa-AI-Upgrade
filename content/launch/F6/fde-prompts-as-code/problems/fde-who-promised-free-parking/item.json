@@ -1,0 +1,376 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-who-promised-free-parking",
+  "version": 1,
+  "title": "Prompt Version History with Answer Tracing",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1260,
+  "tags": {
+    "topics": [
+      "llm",
+      "logs"
+    ],
+    "patterns": [
+      "prompt-versions",
+      "record-at-the-moment"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, answers and tests; the common practice of numbering prompt versions and noting with each answer the version that made it.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "Prompts as code",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: a list of steps. A step is a list: the method's name, then its arguments. Each case starts with a new `PromptBook`.",
+  "output_format": "For every case one line of JSON: a list of what your methods returned, step by step, without the `go_live` steps. The program sorts the ids of `answers` itself.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of steps ≤ 300`\n- `1 ≤ length of a name ≤ 30`\n- `0 ≤ length of a text ≤ 300`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A version without answers gives an empty list.",
+    "no_answer": "None for an unknown answer, and for a prompt without a live version."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-what-is-live-now.py"
+      },
+      "expect": "WA",
+      "why": "Keeps only the prompt's name with the answer and looks up the live version when asked, so last week's answer gets today's prompt."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-text-new-number.py"
+      },
+      "expect": "WA",
+      "why": "Gives a new number to a text that is saved again, so the same prompt has two numbers and its answers are split."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-saved-means-live.py"
+      },
+      "expect": "WA",
+      "why": "Puts every saved text to use at once, before anyone has released it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-answer-stays.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the first entry of an answer that was made again, although the guest saw the last one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n[[\"save\", \"parking\", \"Parking is free.\"], [\"go_live\", \"parking\", 1], [\"use\", \"a1\", \"parking\"], [\"source\", \"a1\"], [\"save\", \"parking\", \"Parking costs 50 rupees a car.\"], [\"go_live\", \"parking\", 2], [\"use\", \"a2\", \"parking\"], [\"source\", \"a2\"], [\"answers\", \"parking\", 1]]\n",
+          "expected": "[1, \"Parking is free.\", {\"name\": \"parking\", \"version\": 1}, 2, \"Parking costs 50 rupees a car.\", {\"name\": \"parking\", \"version\": 2}, [\"a1\"]]\n",
+          "explanation": "`go_live` prints nothing. The first answer came from version 1, the second from version 2. So free parking was promised only in `a1`."
+        },
+        {
+          "input": "2\n[[\"save\", \"menu\", \"Be short.\"], [\"use\", \"a1\", \"menu\"], [\"go_live\", \"menu\", 1], [\"source\", \"a1\"], [\"use\", \"a1\", \"menu\"], [\"save\", \"menu\", \"Name every dish.\"], [\"save\", \"menu\", \"Be short.\"], [\"use\", \"a2\", \"menu\"], [\"go_live\", \"menu\", 2], [\"source\", \"a1\"]]\n[[\"save\", \"menu\", \"Be short.\"], [\"save\", \"menu\", \"Be long.\"], [\"go_live\", \"menu\", 1], [\"use\", \"a1\", \"menu\"], [\"go_live\", \"menu\", 2], [\"use\", \"a1\", \"menu\"], [\"answers\", \"menu\", 1], [\"answers\", \"menu\", 2]]\n",
+          "expected": "[1, null, null, \"Be short.\", 2, 1, \"Be short.\", {\"name\": \"menu\", \"version\": 1}]\n[1, 2, \"Be short.\", \"Be long.\", [], [\"a1\"]]\n",
+          "explanation": "Case 1: at first nothing is live, so `a1` is not remembered. Version 2 is saved, but it goes live only after `a2`. The text saved again keeps its number 1. Case 2: `a1` was made again by version 2, so version 1 has no answers."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[[\"source\", \"a1\"]]\n",
+          "note": "one question about nothing"
+        },
+        {
+          "input": "1\n[[\"use\", \"a1\", \"menu\"]]\n",
+          "note": "a prompt that was never saved"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[[\"save\", \"menu\", \"\"], [\"go_live\", \"menu\", 1], [\"use\", \"a1\", \"menu\"], [\"source\", \"a1\"]]\n",
+          "note": "an empty text is a text too"
+        },
+        {
+          "input": "1\n[[\"save\", \"menu\", \"Be short.\"], [\"save\", \"menu\", \"Be short. \"], [\"save\", \"menu\", \"Be short.\"]]\n",
+          "note": "texts that differ by one space are two versions"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[[\"save\", \"menu\", \"A\"], [\"save\", \"menu\", \"B\"], [\"go_live\", \"menu\", 2], [\"use\", \"a1\", \"menu\"], [\"go_live\", \"menu\", 1], [\"use\", \"a2\", \"menu\"], [\"source\", \"a1\"], [\"answers\", \"menu\", 1]]\n",
+          "note": "back to the older version: an answer from the newer one stays there"
+        },
+        {
+          "input": "1\n[[\"save\", \"menu\", \"A\"], [\"save\", \"refund\", \"B\"], [\"save\", \"refund\", \"A\"], [\"go_live\", \"refund\", 2], [\"use\", \"a1\", \"refund\"], [\"answers\", \"menu\", 1], [\"source\", \"a1\"]]\n",
+          "note": "the same text under two names, each with its own number 1"
+        },
+        {
+          "input": "1\n[[\"save\", \"menu\", \"A\"], [\"go_live\", \"menu\", 1], [\"use\", \"a1\", \"menu\"], [\"save\", \"refund\", \"B\"], [\"use\", \"a1\", \"refund\"], [\"source\", \"a1\"]]\n",
+          "note": "an answer made again by another prompt that is not live keeps its source"
+        },
+        {
+          "input": "1\n[[\"save\", \"menu\", \"A\"], [\"go_live\", \"menu\", 1], [\"use\", \"a1\", \"menu\"], [\"save\", \"refund\", \"B\"], [\"go_live\", \"refund\", 1], [\"use\", \"a1\", \"refund\"], [\"answers\", \"menu\", 1], [\"answers\", \"refund\", 1]]\n",
+          "note": "the answer moves from one prompt to another"
+        },
+        {
+          "input": "1\n[[\"save\", \"menu\", \"A\"], [\"answers\", \"menu\", 1], [\"answers\", \"menu\", 7], [\"answers\", \"food\", 1]]\n",
+          "note": "a version nobody used, and one that does not exist"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          15,
+          "one"
+        ],
+        [
+          3,
+          40,
+          15,
+          "again"
+        ],
+        [
+          4,
+          40,
+          25,
+          "mix"
+        ],
+        [
+          5,
+          40,
+          25,
+          "again"
+        ],
+        [
+          6,
+          40,
+          25,
+          "one"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          300,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          300,
+          "again"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          40,
+          "one"
+        ],
+        [
+          22,
+          150,
+          40,
+          "again"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The prompt has changed since that answer was made. Where can you still read which version was live then?",
+    "Write the version down at the moment of `use`. Later it cannot be worked out from what is live now.",
+    "Three dicts are enough: name to its list of texts, name to its live version, answer id to the pair of name and version."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s^2) per case",
+      "space": "O(s)",
+      "summary": "Keep only a diary of all steps and read it again from the beginning for every question."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for most steps, O(a) for answers",
+      "space": "O(s)",
+      "summary": "Give each text a number for its name, keep the live number, and write name and number down with the answer when it is made."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When do you write down which prompt version made an answer?",
+    "back": "At the moment the answer is made, together with the answer. What is live today says nothing about last week."
+  },
+  "related": [
+    "fde-every-hall-its-own-note",
+    "fde-hindi-helper-skips-the-advance",
+    "py-lost-and-found-labels"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Prompt ke Versions aur Unke Jawabon ka Record",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: kadmon ki list. Har kadam ek list hai: method ka naam, phir uske arguments. Har case naye `PromptBook` se shuru hota hai.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhare methods ne kadam dar kadam jo lautaya uski list, `go_live` wale kadmon ke bina. `answers` ki ids program khud sort karta hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of steps ≤ 300`\n- `1 ≤ length of a name ≤ 30`\n- `0 ≤ length of a text ≤ 300`",
+      "statement_rules": {
+        "output_when_empty": "Jis version se koi jawab nahi bana, uske liye khaali list.",
+        "no_answer": "Anjaan jawab ke liye None, aur us prompt ke liye bhi jiska live version nahi hai."
+      },
+      "hints": [
+        "Us jawab ke baad prompt badal chuka hai. Tab kaunsa version live tha, ye ab kahan se padhoge?",
+        "Version ko `use` ke waqt hi likh lo. Baad mein jo live hai usse ye nikala nahi ja sakta.",
+        "Teen dicts kaafi hain: naam se uske texts ki list, naam se uska live version, answer id se naam aur version ki jodi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sirf saare kadmon ki diary rakho, aur har sawaal par use shuru se dobara padho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har text ko uske naam ke andar number do, live number rakho, aur jawab bante waqt naam aur number uske saath likh lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`go_live` kuch print nahi karta. Pehla jawab version 1 se aaya, doosra version 2 se. Isliye free parking ka waada sirf `a1` mein hua."
+            },
+            {
+              "explanation": "Case 1: shuru mein kuch live nahi, isliye `a1` yaad nahi rakha gaya. Version 2 save hua, par live `a2` ke baad hi gaya. Dobara save hua text apna number 1 rakhta hai. Case 2: `a1` version 2 se dobara bana, isliye version 1 ka koi jawab nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kaunse prompt version ne jawab banaya, ye kab likhte ho?",
+        "back": "Jis pal jawab banta hai, usi waqt, jawab ke saath. Aaj jo live hai wo pichhle hafte ke baare mein kuch nahi batata."
+      }
+    }
+  }
+}

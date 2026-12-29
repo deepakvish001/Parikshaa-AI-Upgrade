@@ -1,0 +1,390 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-permit-before-the-jeep",
+  "version": 1,
+  "title": "Run an Agent Plan with Dependencies in Rounds",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "agents",
+      "llm"
+    ],
+    "patterns": [
+      "dependency-graph",
+      "rounds",
+      "failure-spreads"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own border trip story, plans and tests; the common practice of running a plan's parts in the order of what they need.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "The loop and its state",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `parts` (different names), `hands`, and `fails`, the names of the parts that will fail if they are run.",
+  "output_format": "For every case one line of JSON: `rounds`, the lists of names that you gave to the desk; `parts`, your dict.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of parts ≤ 40`\n- `1 ≤ hands ≤ 10`\n- `0 ≤ names in needs and in after ≤ 6 each`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "hands",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty plan gives an empty dict, and the desk is never called.",
+    "ties": "When more than `hands` parts can start, those that stand earlier in the plan go first; the rest wait for the next round.",
+    "no_answer": "A part that needs a failed part is blocked, even if it also waits for a stuck one."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-after-means-done.py"
+      },
+      "expect": "WA",
+      "why": "Treats after like needs, so the price sheet never comes when one part of the trip has failed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-next-one-blocked.py"
+      },
+      "expect": "WA",
+      "why": "Blocks the parts right behind a failed one but not those behind them, so the camp is called stuck and nobody learns why."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-names-the-blocked-one.py"
+      },
+      "expect": "WA",
+      "why": "Gives as the reason the parts right before it and not the ones that failed, so the customer hears that the jeep is the problem and not the permit."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"parts\": [{\"name\": \"camp\", \"needs\": [\"jeep\"], \"after\": []}, {\"name\": \"jeep\", \"needs\": [\"permit\"], \"after\": []}, {\"name\": \"permit\", \"needs\": [], \"after\": []}, {\"name\": \"bus\", \"needs\": [], \"after\": []}], \"hands\": 2, \"fails\": [\"permit\"]}\n",
+          "expected": "{\"parts\": {\"bus\": {\"is\": \"done\"}, \"camp\": {\"because\": [\"permit\"], \"is\": \"blocked\"}, \"jeep\": {\"because\": [\"permit\"], \"is\": \"blocked\"}, \"permit\": {\"is\": \"failed\"}}, \"rounds\": [[\"permit\", \"bus\"]]}\n",
+          "explanation": "Only `permit` and `bus` need nothing. The permit fails, so the jeep is blocked and with it the camp. For both the reason is the permit."
+        },
+        {
+          "input": "2\n{\"parts\": [{\"name\": \"bus\", \"needs\": [], \"after\": []}, {\"name\": \"guide\", \"needs\": [], \"after\": []}, {\"name\": \"hotel\", \"needs\": [], \"after\": []}, {\"name\": \"price sheet\", \"needs\": [], \"after\": [\"guide\", \"raft\"]}, {\"name\": \"raft\", \"needs\": [\"guide\"], \"after\": []}], \"hands\": 2, \"fails\": [\"guide\"]}\n{\"parts\": [{\"name\": \"jeep\", \"needs\": [\"guide\"], \"after\": []}, {\"name\": \"guide\", \"needs\": [\"jeep\"], \"after\": []}, {\"name\": \"lunch\", \"needs\": [\"helicopter\"], \"after\": []}], \"hands\": 1, \"fails\": []}\n",
+          "expected": "{\"parts\": {\"bus\": {\"is\": \"done\"}, \"guide\": {\"is\": \"failed\"}, \"hotel\": {\"is\": \"done\"}, \"price sheet\": {\"is\": \"done\"}, \"raft\": {\"because\": [\"guide\"], \"is\": \"blocked\"}}, \"rounds\": [[\"bus\", \"guide\"], [\"hotel\", \"price sheet\"]]}\n{\"parts\": {\"guide\": {\"is\": \"stuck\"}, \"jeep\": {\"is\": \"stuck\"}, \"lunch\": {\"is\": \"stuck\"}}, \"rounds\": []}\n",
+          "explanation": "Case 1: `hotel` waits only because there are two hands. After the guide failed, the raft is blocked, so both are over and the price sheet can start. Case 2: jeep and guide wait for each other, and nobody plans a helicopter."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"parts\": [], \"hands\": 1, \"fails\": []}\n",
+          "note": "an empty plan"
+        },
+        {
+          "input": "1\n{\"parts\": [{\"name\": \"bus\", \"needs\": [], \"after\": []}], \"hands\": 3, \"fails\": [\"bus\"]}\n",
+          "note": "one part that fails"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"parts\": [{\"name\": \"bus\", \"needs\": [], \"after\": []}, {\"name\": \"jeep\", \"needs\": [], \"after\": []}], \"hands\": 2, \"fails\": []}\n",
+          "note": "exactly as many parts as hands"
+        },
+        {
+          "input": "1\n{\"parts\": [{\"name\": \"camp\", \"needs\": [\"bus\"], \"after\": []}, {\"name\": \"bus\", \"needs\": [], \"after\": []}, {\"name\": \"jeep\", \"needs\": [], \"after\": []}, {\"name\": \"guide\", \"needs\": [], \"after\": []}], \"hands\": 2, \"fails\": []}\n",
+          "note": "one part more than hands, and a newly ready one stands earlier"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"parts\": [{\"name\": \"bus\", \"needs\": [\"bus\"], \"after\": []}, {\"name\": \"jeep\", \"needs\": [], \"after\": [\"bus\"]}], \"hands\": 2, \"fails\": []}\n",
+          "note": "a part that needs itself"
+        },
+        {
+          "input": "1\n{\"parts\": [{\"name\": \"jeep\", \"needs\": [\"guide\", \"permit\"], \"after\": []}, {\"name\": \"guide\", \"needs\": [\"jeep\"], \"after\": []}, {\"name\": \"permit\", \"needs\": [], \"after\": []}], \"hands\": 2, \"fails\": [\"permit\"]}\n",
+          "note": "two parts that need each other, and one of them needs a failed part"
+        },
+        {
+          "input": "1\n{\"parts\": [{\"name\": \"camp\", \"needs\": [\"permit\", \"helicopter\"], \"after\": []}, {\"name\": \"permit\", \"needs\": [], \"after\": []}], \"hands\": 1, \"fails\": [\"permit\"]}\n",
+          "note": "blocked although it also waits for a part that is not in the plan"
+        },
+        {
+          "input": "1\n{\"parts\": [{\"name\": \"raft\", \"needs\": [\"guide\"], \"after\": []}, {\"name\": \"guide\", \"needs\": [\"permit\", \"bus\"], \"after\": []}, {\"name\": \"bus\", \"needs\": [], \"after\": []}, {\"name\": \"permit\", \"needs\": [], \"after\": []}], \"hands\": 1, \"fails\": [\"permit\", \"bus\"]}\n",
+          "note": "two failed parts are both named"
+        },
+        {
+          "input": "1\n{\"parts\": [{\"name\": \"price sheet\", \"needs\": [\"bus\"], \"after\": [\"jeep\", \"camp\"]}, {\"name\": \"camp\", \"needs\": [\"jeep\"], \"after\": []}, {\"name\": \"jeep\", \"needs\": [], \"after\": []}, {\"name\": \"bus\", \"needs\": [], \"after\": []}], \"hands\": 4, \"fails\": [\"jeep\"]}\n",
+          "note": "a failed part in after is no reason, and a blocked one frees the last part"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          7,
+          "after"
+        ],
+        [
+          4,
+          40,
+          7,
+          "loop"
+        ],
+        [
+          5,
+          40,
+          8,
+          "chain"
+        ],
+        [
+          6,
+          60,
+          10,
+          "loop"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          40,
+          "after"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          10,
+          "chain"
+        ],
+        [
+          22,
+          200,
+          12,
+          "loop"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep one dict from name to state. A name that is not in it yet is neither done nor over. That already covers parts missing from the plan.",
+    "Before each round spread the blocking until nothing changes any more. A blocked part can block the next, in any order of the plan, and it can also free a part that has it in `after`.",
+    "For `because`, follow `needs` from a blocked part and keep a set of the names already seen, for two blocked parts may need each other."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n³) per case",
+      "space": "O(n²)",
+      "summary": "Work out for every part all names it needs, near or far, first; then a part is blocked exactly when one of those names has failed."
+    },
+    {
+      "name": "optimal",
+      "time": "O(rounds · (n + links)) per case, a little more where blocking spreads backwards",
+      "space": "O(n + links)",
+      "summary": "Keep a state for each part, spread the blocking before each round, start what is ready, and in the end follow the needs back to the failed parts."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A trip plan as boxes with arrows from each part to the parts that need it. Round after round parts turn green when done, red when failed, and what stands behind a failed part is marked as blocked, while the bill still runs at the end.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"bad","kind":"choice","label":{"en":"What fails","hi-Latn":"Kya fail hota hai"},"values":[{"en":"nothing","hi-Latn":"kuch nahi"},"pass","guide","bus"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Arrows go from a part to the parts that need it. The bill only comes after the bus and the island.","hi-Latn":"Arrow part se un parts tak jaate hain jinhe wo chahiye. Bill bas bus aur island ke baad aata hai."},"panels":[{"type":"net","nodes":[{"id":"bus","x":0.12,"y":0.15,"text":"bus","tone":"mute"},{"id":"pass","x":0.12,"y":0.7,"text":"pass","tone":"mute"},{"id":"boat","x":0.38,"y":0.5,"text":"boat","tone":"mute"},{"id":"guide","x":0.38,"y":0.9,"text":"guide","tone":"mute"},{"id":"island","x":0.65,"y":0.7,"text":"island","tone":"mute"},{"id":"bill","x":0.9,"y":0.4,"text":"bill","tone":"mute"}],"edges":[{"from":"pass","to":"boat"},{"from":"pass","to":"guide"},{"from":"boat","to":"island"},{"from":"guide","to":"island"},{"from":"bus","to":"bill","text":"after"},{"from":"island","to":"bill","text":"after"}]}],"readouts":[{"label":"round","value":"0"},{"label":"done","value":"0","tone":"good"},{"label":"failed","value":"0","tone":"bad"},{"label":"blocked","value":"0","tone":"third"}]},{"caption":{"en":"Round 1, two hands at most: bus done, pass done.","hi-Latn":"Round 1, zyada se zyada do haath: bus done, pass done."},"panels":[{"type":"net","nodes":[{"id":"bus","x":0.12,"y":0.15,"text":"bus: done","tone":"good"},{"id":"pass","x":0.12,"y":0.7,"text":"pass: done","tone":"good"},{"id":"boat","x":0.38,"y":0.5,"text":"boat","tone":"mute"},{"id":"guide","x":0.38,"y":0.9,"text":"guide","tone":"mute"},{"id":"island","x":0.65,"y":0.7,"text":"island","tone":"mute"},{"id":"bill","x":0.9,"y":0.4,"text":"bill","tone":"mute"}],"edges":[{"from":"pass","to":"boat"},{"from":"pass","to":"guide"},{"from":"boat","to":"island"},{"from":"guide","to":"island"},{"from":"bus","to":"bill","text":"after"},{"from":"island","to":"bill","text":"after"}]}],"readouts":[{"label":"round","value":"1"},{"label":"done","value":"2","tone":"good"},{"label":"failed","value":"0","tone":"bad"},{"label":"blocked","value":"0","tone":"third"}]},{"caption":{"en":"Round 2, two hands at most: boat done, guide done.","hi-Latn":"Round 2, zyada se zyada do haath: boat done, guide done."},"panels":[{"type":"net","nodes":[{"id":"bus","x":0.12,"y":0.15,"text":"bus: done","tone":"good"},{"id":"pass","x":0.12,"y":0.7,"text":"pass: done","tone":"good"},{"id":"boat","x":0.38,"y":0.5,"text":"boat: done","tone":"good"},{"id":"guide","x":0.38,"y":0.9,"text":"guide: done","tone":"good"},{"id":"island","x":0.65,"y":0.7,"text":"island","tone":"mute"},{"id":"bill","x":0.9,"y":0.4,"text":"bill","tone":"mute"}],"edges":[{"from":"pass","to":"boat"},{"from":"pass","to":"guide"},{"from":"boat","to":"island"},{"from":"guide","to":"island"},{"from":"bus","to":"bill","text":"after"},{"from":"island","to":"bill","text":"after"}]}],"readouts":[{"label":"round","value":"2"},{"label":"done","value":"4","tone":"good"},{"label":"failed","value":"0","tone":"bad"},{"label":"blocked","value":"0","tone":"third"}]},{"caption":{"en":"Round 3, two hands at most: island done.","hi-Latn":"Round 3, zyada se zyada do haath: island done."},"panels":[{"type":"net","nodes":[{"id":"bus","x":0.12,"y":0.15,"text":"bus: done","tone":"good"},{"id":"pass","x":0.12,"y":0.7,"text":"pass: done","tone":"good"},{"id":"boat","x":0.38,"y":0.5,"text":"boat: done","tone":"good"},{"id":"guide","x":0.38,"y":0.9,"text":"guide: done","tone":"good"},{"id":"island","x":0.65,"y":0.7,"text":"island: done","tone":"good"},{"id":"bill","x":0.9,"y":0.4,"text":"bill","tone":"mute"}],"edges":[{"from":"pass","to":"boat"},{"from":"pass","to":"guide"},{"from":"boat","to":"island"},{"from":"guide","to":"island"},{"from":"bus","to":"bill","text":"after"},{"from":"island","to":"bill","text":"after"}]}],"readouts":[{"label":"round","value":"3"},{"label":"done","value":"5","tone":"good"},{"label":"failed","value":"0","tone":"bad"},{"label":"blocked","value":"0","tone":"third"}]},{"caption":{"en":"Round 4, two hands at most: bill done.","hi-Latn":"Round 4, zyada se zyada do haath: bill done."},"panels":[{"type":"net","nodes":[{"id":"bus","x":0.12,"y":0.15,"text":"bus: done","tone":"good"},{"id":"pass","x":0.12,"y":0.7,"text":"pass: done","tone":"good"},{"id":"boat","x":0.38,"y":0.5,"text":"boat: done","tone":"good"},{"id":"guide","x":0.38,"y":0.9,"text":"guide: done","tone":"good"},{"id":"island","x":0.65,"y":0.7,"text":"island: done","tone":"good"},{"id":"bill","x":0.9,"y":0.4,"text":"bill: done","tone":"good"}],"edges":[{"from":"pass","to":"boat"},{"from":"pass","to":"guide"},{"from":"boat","to":"island"},{"from":"guide","to":"island"},{"from":"bus","to":"bill","text":"after"},{"from":"island","to":"bill","text":"after"}]}],"readouts":[{"label":"round","value":"4"},{"label":"done","value":"6","tone":"good"},{"label":"failed","value":"0","tone":"bad"},{"label":"blocked","value":"0","tone":"third"}]},{"caption":{"en":"Nothing can start any more: 6 of 6 parts are done.","hi-Latn":"Ab kuch shuru nahi ho sakta: 6 mein se 6 parts done hain."},"panels":[{"type":"net","nodes":[{"id":"bus","x":0.12,"y":0.15,"text":"bus: done","tone":"good"},{"id":"pass","x":0.12,"y":0.7,"text":"pass: done","tone":"good"},{"id":"boat","x":0.38,"y":0.5,"text":"boat: done","tone":"good"},{"id":"guide","x":0.38,"y":0.9,"text":"guide: done","tone":"good"},{"id":"island","x":0.65,"y":0.7,"text":"island: done","tone":"good"},{"id":"bill","x":0.9,"y":0.4,"text":"bill: done","tone":"good"}],"edges":[{"from":"pass","to":"boat"},{"from":"pass","to":"guide"},{"from":"boat","to":"island"},{"from":"guide","to":"island"},{"from":"bus","to":"bill","text":"after"},{"from":"island","to":"bill","text":"after"}]}],"readouts":[{"label":"round","value":"4"},{"label":"done","value":"6","tone":"good"},{"label":"failed","value":"0","tone":"bad"},{"label":"blocked","value":"0","tone":"third"}]}]},{"frames":[{"caption":{"en":"Arrows go from a part to the parts that need it. The bill only comes after the bus and the island.","hi-Latn":"Arrow part se un parts tak jaate hain jinhe wo chahiye. Bill bas bus aur island ke baad aata hai."},"panels":[{"type":"net","nodes":[{"id":"bus","x":0.12,"y":0.15,"text":"bus","tone":"mute"},{"id":"pass","x":0.12,"y":0.7,"text":"pass","tone":"mute"},{"id":"boat","x":0.38,"y":0.5,"text":"boat","tone":"mute"},{"id":"guide","x":0.38,"y":0.9,"text":"guide","tone":"mute"},{"id":"island","x":0.65,"y":0.7,"text":"island","tone":"mute"},{"id":"bill","x":0.9,"y":0.4,"text":"bill","tone":"mute"}],"edges":[{"from":"pass","to":"boat"},{"from":"pass","to":"guide"},{"from":"boat","to":"island"},{"from":"guide","to":"island"},{"from":"bus","to":"bill","text":"after"},{"from":"island","to":"bill","text":"after"}]}],"readouts":[{"label":"round","value":"0"},{"label":"done","value":"0","tone":"good"},{"label":"failed","value":"0","tone":"bad"},{"label":"blocked","value":"0","tone":"third"}]},{"caption":{"en":"Round 1, two hands at most: bus done, pass failed.","hi-Latn":"Round 1, zyada se zyada do haath: bus done, pass failed."},"panels":[{"type":"net","nodes":[{"id":"bus","x":0.12,"y":0.15,"text":"bus: done","tone":"good"},{"id":"pass","x":0.12,"y":0.7,"text":"pass: failed","tone":"bad"},{"id":"boat","x":0.38,"y":0.5,"text":"boat","tone":"mute"},{"id":"guide","x":0.38,"y":0.9,"text":"guide","tone":"mute"},{"id":"island","x":0.65,"y":0.7,"text":"island","tone":"mute"},{"id":"bill","x":0.9,"y":0.4,"text":"bill","tone":"mute"}],"edges":[{"from":"pass","to":"boat"},{"from":"pass","to":"guide"},{"from":"boat","to":"island"},{"from":"guide","to":"island"},{"from":"bus","to":"bill","text":"after"},{"from":"island","to":"bill","text":"after"}]}],"readouts":[{"label":"round","value":"1"},{"label":"done","value":"1","tone":"good"},{"label":"failed","value":"1","tone":"bad"},{"label":"blocked","value":"0","tone":"third"}]},{"caption":{"en":"What needs pass can never run now. Blocked: boat, guide, island.","hi-Latn":"Jise pass chahiye wo ab kabhi nahi chalega. Blocked: boat, guide, island."},"panels":[{"type":"net","nodes":[{"id":"bus","x":0.12,"y":0.15,"text":"bus: done","tone":"good"},{"id":"pass","x":0.12,"y":0.7,"text":"pass: failed","tone":"bad"},{"id":"boat","x":0.38,"y":0.5,"text":"boat: blocked","tone":"third"},{"id":"guide","x":0.38,"y":0.9,"text":"guide: blocked","tone":"third"},{"id":"island","x":0.65,"y":0.7,"text":"island: blocked","tone":"third"},{"id":"bill","x":0.9,"y":0.4,"text":"bill","tone":"mute"}],"edges":[{"from":"pass","to":"boat"},{"from":"pass","to":"guide"},{"from":"boat","to":"island"},{"from":"guide","to":"island"},{"from":"bus","to":"bill","text":"after"},{"from":"island","to":"bill","text":"after"}]}],"readouts":[{"label":"round","value":"1"},{"label":"done","value":"1","tone":"good"},{"label":"failed","value":"1","tone":"bad"},{"label":"blocked","value":"3","tone":"third"}]},{"caption":{"en":"Round 2, two hands at most: bill done.","hi-Latn":"Round 2, zyada se zyada do haath: bill done."},"panels":[{"type":"net","nodes":[{"id":"bus","x":0.12,"y":0.15,"text":"bus: done","tone":"good"},{"id":"pass","x":0.12,"y":0.7,"text":"pass: failed","tone":"bad"},{"id":"boat","x":0.38,"y":0.5,"text":"boat: blocked","tone":"third"},{"id":"guide","x":0.38,"y":0.9,"text":"guide: blocked","tone":"third"},{"id":"island","x":0.65,"y":0.7,"text":"island: blocked","tone":"third"},{"id":"bill","x":0.9,"y":0.4,"text":"bill: done","tone":"good"}],"edges":[{"from":"pass","to":"boat"},{"from":"pass","to":"guide"},{"from":"boat","to":"island"},{"from":"guide","to":"island"},{"from":"bus","to":"bill","text":"after"},{"from":"island","to":"bill","text":"after"}]}],"readouts":[{"label":"round","value":"2"},{"label":"done","value":"2","tone":"good"},{"label":"failed","value":"1","tone":"bad"},{"label":"blocked","value":"3","tone":"third"}]},{"caption":{"en":"Nothing can start any more: 2 of 6 parts are done.","hi-Latn":"Ab kuch shuru nahi ho sakta: 6 mein se 2 parts done hain."},"panels":[{"type":"net","nodes":[{"id":"bus","x":0.12,"y":0.15,"text":"bus: done","tone":"good"},{"id":"pass","x":0.12,"y":0.7,"text":"pass: failed","tone":"bad"},{"id":"boat","x":0.38,"y":0.5,"text":"boat: blocked","tone":"third"},{"id":"guide","x":0.38,"y":0.9,"text":"guide: blocked","tone":"third"},{"id":"island","x":0.65,"y":0.7,"text":"island: blocked","tone":"third"},{"id":"bill","x":0.9,"y":0.4,"text":"bill: done","tone":"good"}],"edges":[{"from":"pass","to":"boat"},{"from":"pass","to":"guide"},{"from":"boat","to":"island"},{"from":"guide","to":"island"},{"from":"bus","to":"bill","text":"after"},{"from":"island","to":"bill","text":"after"}]}],"readouts":[{"label":"round","value":"2"},{"label":"done","value":"2","tone":"good"},{"label":"failed","value":"1","tone":"bad"},{"label":"blocked","value":"3","tone":"third"}]}]},{"frames":[{"caption":{"en":"Arrows go from a part to the parts that need it. The bill only comes after the bus and the island.","hi-Latn":"Arrow part se un parts tak jaate hain jinhe wo chahiye. Bill bas bus aur island ke baad aata hai."},"panels":[{"type":"net","nodes":[{"id":"bus","x":0.12,"y":0.15,"text":"bus","tone":"mute"},{"id":"pass","x":0.12,"y":0.7,"text":"pass","tone":"mute"},{"id":"boat","x":0.38,"y":0.5,"text":"boat","tone":"mute"},{"id":"guide","x":0.38,"y":0.9,"text":"guide","tone":"mute"},{"id":"island","x":0.65,"y":0.7,"text":"island","tone":"mute"},{"id":"bill","x":0.9,"y":0.4,"text":"bill","tone":"mute"}],"edges":[{"from":"pass","to":"boat"},{"from":"pass","to":"guide"},{"from":"boat","to":"island"},{"from":"guide","to":"island"},{"from":"bus","to":"bill","text":"after"},{"from":"island","to":"bill","text":"after"}]}],"readouts":[{"label":"round","value":"0"},{"label":"done","value":"0","tone":"good"},{"label":"failed","value":"0","tone":"bad"},{"label":"blocked","value":"0","tone":"third"}]},{"caption":{"en":"Round 1, two hands at most: bus done, pass done.","hi-Latn":"Round 1, zyada se zyada do haath: bus done, pass done."},"panels":[{"type":"net","nodes":[{"id":"bus","x":0.12,"y":0.15,"text":"bus: done","tone":"good"},{"id":"pass","x":0.12,"y":0.7,"text":"pass: done","tone":"good"},{"id":"boat","x":0.38,"y":0.5,"text":"boat","tone":"mute"},{"id":"guide","x":0.38,"y":0.9,"text":"guide","tone":"mute"},{"id":"island","x":0.65,"y":0.7,"text":"island","tone":"mute"},{"id":"bill","x":0.9,"y":0.4,"text":"bill","tone":"mute"}],"edges":[{"from":"pass","to":"boat"},{"from":"pass","to":"guide"},{"from":"boat","to":"island"},{"from":"guide","to":"island"},{"from":"bus","to":"bill","text":"after"},{"from":"island","to":"bill","text":"after"}]}],"readouts":[{"label":"round","value":"1"},{"label":"done","value":"2","tone":"good"},{"label":"failed","value":"0","tone":"bad"},{"label":"blocked","value":"0","tone":"third"}]},{"caption":{"en":"Round 2, two hands at most: boat done, guide failed.","hi-Latn":"Round 2, zyada se zyada do haath: boat done, guide failed."},"panels":[{"type":"net","nodes":[{"id":"bus","x":0.12,"y":0.15,"text":"bus: done","tone":"good"},{"id":"pass","x":0.12,"y":0.7,"text":"pass: done","tone":"good"},{"id":"boat","x":0.38,"y":0.5,"text":"boat: done","tone":"good"},{"id":"guide","x":0.38,"y":0.9,"text":"guide: failed","tone":"bad"},{"id":"island","x":0.65,"y":0.7,"text":"island","tone":"mute"},{"id":"bill","x":0.9,"y":0.4,"text":"bill","tone":"mute"}],"edges":[{"from":"pass","to":"boat"},{"from":"pass","to":"guide"},{"from":"boat","to":"island"},{"from":"guide","to":"island"},{"from":"bus","to":"bill","text":"after"},{"from":"island","to":"bill","text":"after"}]}],"readouts":[{"label":"round","value":"2"},{"label":"done","value":"3","tone":"good"},{"label":"failed","value":"1","tone":"bad"},{"label":"blocked","value":"0","tone":"third"}]},{"caption":{"en":"What needs guide can never run now. Blocked: island.","hi-Latn":"Jise guide chahiye wo ab kabhi nahi chalega. Blocked: island."},"panels":[{"type":"net","nodes":[{"id":"bus","x":0.12,"y":0.15,"text":"bus: done","tone":"good"},{"id":"pass","x":0.12,"y":0.7,"text":"pass: done","tone":"good"},{"id":"boat","x":0.38,"y":0.5,"text":"boat: done","tone":"good"},{"id":"guide","x":0.38,"y":0.9,"text":"guide: failed","tone":"bad"},{"id":"island","x":0.65,"y":0.7,"text":"island: blocked","tone":"third"},{"id":"bill","x":0.9,"y":0.4,"text":"bill","tone":"mute"}],"edges":[{"from":"pass","to":"boat"},{"from":"pass","to":"guide"},{"from":"boat","to":"island"},{"from":"guide","to":"island"},{"from":"bus","to":"bill","text":"after"},{"from":"island","to":"bill","text":"after"}]}],"readouts":[{"label":"round","value":"2"},{"label":"done","value":"3","tone":"good"},{"label":"failed","value":"1","tone":"bad"},{"label":"blocked","value":"1","tone":"third"}]},{"caption":{"en":"Round 3, two hands at most: bill done.","hi-Latn":"Round 3, zyada se zyada do haath: bill done."},"panels":[{"type":"net","nodes":[{"id":"bus","x":0.12,"y":0.15,"text":"bus: done","tone":"good"},{"id":"pass","x":0.12,"y":0.7,"text":"pass: done","tone":"good"},{"id":"boat","x":0.38,"y":0.5,"text":"boat: done","tone":"good"},{"id":"guide","x":0.38,"y":0.9,"text":"guide: failed","tone":"bad"},{"id":"island","x":0.65,"y":0.7,"text":"island: blocked","tone":"third"},{"id":"bill","x":0.9,"y":0.4,"text":"bill: done","tone":"good"}],"edges":[{"from":"pass","to":"boat"},{"from":"pass","to":"guide"},{"from":"boat","to":"island"},{"from":"guide","to":"island"},{"from":"bus","to":"bill","text":"after"},{"from":"island","to":"bill","text":"after"}]}],"readouts":[{"label":"round","value":"3"},{"label":"done","value":"4","tone":"good"},{"label":"failed","value":"1","tone":"bad"},{"label":"blocked","value":"1","tone":"third"}]},{"caption":{"en":"Nothing can start any more: 4 of 6 parts are done.","hi-Latn":"Ab kuch shuru nahi ho sakta: 6 mein se 4 parts done hain."},"panels":[{"type":"net","nodes":[{"id":"bus","x":0.12,"y":0.15,"text":"bus: done","tone":"good"},{"id":"pass","x":0.12,"y":0.7,"text":"pass: done","tone":"good"},{"id":"boat","x":0.38,"y":0.5,"text":"boat: done","tone":"good"},{"id":"guide","x":0.38,"y":0.9,"text":"guide: failed","tone":"bad"},{"id":"island","x":0.65,"y":0.7,"text":"island: blocked","tone":"third"},{"id":"bill","x":0.9,"y":0.4,"text":"bill: done","tone":"good"}],"edges":[{"from":"pass","to":"boat"},{"from":"pass","to":"guide"},{"from":"boat","to":"island"},{"from":"guide","to":"island"},{"from":"bus","to":"bill","text":"after"},{"from":"island","to":"bill","text":"after"}]}],"readouts":[{"label":"round","value":"3"},{"label":"done","value":"4","tone":"good"},{"label":"failed","value":"1","tone":"bad"},{"label":"blocked","value":"1","tone":"third"}]}]},{"frames":[{"caption":{"en":"Arrows go from a part to the parts that need it. The bill only comes after the bus and the island.","hi-Latn":"Arrow part se un parts tak jaate hain jinhe wo chahiye. Bill bas bus aur island ke baad aata hai."},"panels":[{"type":"net","nodes":[{"id":"bus","x":0.12,"y":0.15,"text":"bus","tone":"mute"},{"id":"pass","x":0.12,"y":0.7,"text":"pass","tone":"mute"},{"id":"boat","x":0.38,"y":0.5,"text":"boat","tone":"mute"},{"id":"guide","x":0.38,"y":0.9,"text":"guide","tone":"mute"},{"id":"island","x":0.65,"y":0.7,"text":"island","tone":"mute"},{"id":"bill","x":0.9,"y":0.4,"text":"bill","tone":"mute"}],"edges":[{"from":"pass","to":"boat"},{"from":"pass","to":"guide"},{"from":"boat","to":"island"},{"from":"guide","to":"island"},{"from":"bus","to":"bill","text":"after"},{"from":"island","to":"bill","text":"after"}]}],"readouts":[{"label":"round","value":"0"},{"label":"done","value":"0","tone":"good"},{"label":"failed","value":"0","tone":"bad"},{"label":"blocked","value":"0","tone":"third"}]},{"caption":{"en":"Round 1, two hands at most: bus failed, pass done.","hi-Latn":"Round 1, zyada se zyada do haath: bus failed, pass done."},"panels":[{"type":"net","nodes":[{"id":"bus","x":0.12,"y":0.15,"text":"bus: failed","tone":"bad"},{"id":"pass","x":0.12,"y":0.7,"text":"pass: done","tone":"good"},{"id":"boat","x":0.38,"y":0.5,"text":"boat","tone":"mute"},{"id":"guide","x":0.38,"y":0.9,"text":"guide","tone":"mute"},{"id":"island","x":0.65,"y":0.7,"text":"island","tone":"mute"},{"id":"bill","x":0.9,"y":0.4,"text":"bill","tone":"mute"}],"edges":[{"from":"pass","to":"boat"},{"from":"pass","to":"guide"},{"from":"boat","to":"island"},{"from":"guide","to":"island"},{"from":"bus","to":"bill","text":"after"},{"from":"island","to":"bill","text":"after"}]}],"readouts":[{"label":"round","value":"1"},{"label":"done","value":"1","tone":"good"},{"label":"failed","value":"1","tone":"bad"},{"label":"blocked","value":"0","tone":"third"}]},{"caption":{"en":"Round 2, two hands at most: boat done, guide done.","hi-Latn":"Round 2, zyada se zyada do haath: boat done, guide done."},"panels":[{"type":"net","nodes":[{"id":"bus","x":0.12,"y":0.15,"text":"bus: failed","tone":"bad"},{"id":"pass","x":0.12,"y":0.7,"text":"pass: done","tone":"good"},{"id":"boat","x":0.38,"y":0.5,"text":"boat: done","tone":"good"},{"id":"guide","x":0.38,"y":0.9,"text":"guide: done","tone":"good"},{"id":"island","x":0.65,"y":0.7,"text":"island","tone":"mute"},{"id":"bill","x":0.9,"y":0.4,"text":"bill","tone":"mute"}],"edges":[{"from":"pass","to":"boat"},{"from":"pass","to":"guide"},{"from":"boat","to":"island"},{"from":"guide","to":"island"},{"from":"bus","to":"bill","text":"after"},{"from":"island","to":"bill","text":"after"}]}],"readouts":[{"label":"round","value":"2"},{"label":"done","value":"3","tone":"good"},{"label":"failed","value":"1","tone":"bad"},{"label":"blocked","value":"0","tone":"third"}]},{"caption":{"en":"Round 3, two hands at most: island done.","hi-Latn":"Round 3, zyada se zyada do haath: island done."},"panels":[{"type":"net","nodes":[{"id":"bus","x":0.12,"y":0.15,"text":"bus: failed","tone":"bad"},{"id":"pass","x":0.12,"y":0.7,"text":"pass: done","tone":"good"},{"id":"boat","x":0.38,"y":0.5,"text":"boat: done","tone":"good"},{"id":"guide","x":0.38,"y":0.9,"text":"guide: done","tone":"good"},{"id":"island","x":0.65,"y":0.7,"text":"island: done","tone":"good"},{"id":"bill","x":0.9,"y":0.4,"text":"bill","tone":"mute"}],"edges":[{"from":"pass","to":"boat"},{"from":"pass","to":"guide"},{"from":"boat","to":"island"},{"from":"guide","to":"island"},{"from":"bus","to":"bill","text":"after"},{"from":"island","to":"bill","text":"after"}]}],"readouts":[{"label":"round","value":"3"},{"label":"done","value":"4","tone":"good"},{"label":"failed","value":"1","tone":"bad"},{"label":"blocked","value":"0","tone":"third"}]},{"caption":{"en":"Round 4, two hands at most: bill done.","hi-Latn":"Round 4, zyada se zyada do haath: bill done."},"panels":[{"type":"net","nodes":[{"id":"bus","x":0.12,"y":0.15,"text":"bus: failed","tone":"bad"},{"id":"pass","x":0.12,"y":0.7,"text":"pass: done","tone":"good"},{"id":"boat","x":0.38,"y":0.5,"text":"boat: done","tone":"good"},{"id":"guide","x":0.38,"y":0.9,"text":"guide: done","tone":"good"},{"id":"island","x":0.65,"y":0.7,"text":"island: done","tone":"good"},{"id":"bill","x":0.9,"y":0.4,"text":"bill: done","tone":"good"}],"edges":[{"from":"pass","to":"boat"},{"from":"pass","to":"guide"},{"from":"boat","to":"island"},{"from":"guide","to":"island"},{"from":"bus","to":"bill","text":"after"},{"from":"island","to":"bill","text":"after"}]}],"readouts":[{"label":"round","value":"4"},{"label":"done","value":"5","tone":"good"},{"label":"failed","value":"1","tone":"bad"},{"label":"blocked","value":"0","tone":"third"}]},{"caption":{"en":"Nothing can start any more: 5 of 6 parts are done.","hi-Latn":"Ab kuch shuru nahi ho sakta: 6 mein se 5 parts done hain."},"panels":[{"type":"net","nodes":[{"id":"bus","x":0.12,"y":0.15,"text":"bus: failed","tone":"bad"},{"id":"pass","x":0.12,"y":0.7,"text":"pass: done","tone":"good"},{"id":"boat","x":0.38,"y":0.5,"text":"boat: done","tone":"good"},{"id":"guide","x":0.38,"y":0.9,"text":"guide: done","tone":"good"},{"id":"island","x":0.65,"y":0.7,"text":"island: done","tone":"good"},{"id":"bill","x":0.9,"y":0.4,"text":"bill: done","tone":"good"}],"edges":[{"from":"pass","to":"boat"},{"from":"pass","to":"guide"},{"from":"boat","to":"island"},{"from":"guide","to":"island"},{"from":"bus","to":"bill","text":"after"},{"from":"island","to":"bill","text":"after"}]}],"readouts":[{"label":"round","value":"4"},{"label":"done","value":"5","tone":"good"},{"label":"failed","value":"1","tone":"bad"},{"label":"blocked","value":"0","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In a plan with parts that wait, what are the two kinds of waiting, and what does a failure do?",
+    "back": "\"Needs it done\" and \"comes after it, whatever happened\". A failure blocks everything that needs it, near or far, and frees what only comes after it."
+  },
+  "related": [
+    "fde-many-room-calls-one-turn",
+    "fde-jeep-nobody-had-booked",
+    "fde-trip-agent-up-all-night"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dependencies wala Agent Plan Rounds mein Chalana",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `parts` (alag alag naam), `hands`, aur `fails`, yaani un parts ke naam jo chalane par fail honge.",
+      "output_format": "Har case ke liye JSON ki ek line: `rounds`, naamon ki wo lists jo tumne desk ko di; `parts`, tumhara dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of parts ≤ 40`\n- `1 ≤ hands ≤ 10`\n- `0 ≤ names in needs and in after ≤ 6 each`",
+      "statement_rules": {
+        "output_when_empty": "Khaali plan par khaali dict, aur desk kabhi call nahi hoti.",
+        "ties": "`hands` se zyada parts shuru ho sakte hon to plan mein pehle likhe hue pehle jaate hain; baaki agle round ka wait karte hain.",
+        "no_answer": "Jis part ko failed part chahiye wo blocked hai, chahe wo kisi stuck part ka bhi wait kar raha ho."
+      },
+      "hints": [
+        "Naam se state tak ek dict rakho. Jo naam abhi usme nahi hai wo na done hai na over. Plan se gayab parts bhi isi se sambhal jaate hain.",
+        "Har round se pehle blocking ko tab tak failao jab tak kuch badalna band na ho. Blocked part agle ko block kar sakta hai, plan ke kisi bhi kram mein, aur us part ko khol bhi sakta hai jiske `after` mein wo hai.",
+        "`because` ke liye blocked part se `needs` par chalo aur dekhe hue naamon ka set rakho, kyunki do blocked parts ek doosre ko need kar sakte hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle har part ke liye wo saare naam nikaalo jo use paas ya door se chahiye; phir part theek tab blocked hai jab un naamon mein se koi fail hua ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har part ki state rakho, har round se pehle blocking failao, jo ready hai use shuru karo, aur ant mein needs par peeche failed parts tak jao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sirf `permit` aur `bus` ko kuch nahi chahiye. Permit fail hota hai, isliye jeep blocked hai aur uske saath camp bhi. Dono ki wajah permit hai."
+            },
+            {
+              "explanation": "Case 1: `hotel` sirf isliye rukta hai kyunki do hi haath hain. Guide fail hone ke baad raft blocked hai, yaani dono over hain aur price sheet shuru ho sakti hai. Case 2: jeep aur guide ek doosre ka wait karte hain, aur helicopter kisi ke plan mein nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Trip ka plan boxes mein, har part se un parts tak arrows jinhe wo chahiye. Round dar round parts done hone par green, fail hone par red hote hain, aur failed part ke peeche ke parts blocked dikhte hain, jabki bill ant mein phir bhi chalti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Jis plan mein parts wait karte hain, usme wait ki do tarah kya hain, aur failure kya karta hai?",
+        "back": "\"Iska done hona chahiye\" aur \"iske baad, chahe kuch bhi ho\". Failure un sabko block karta hai jinhe wo paas ya door se chahiye, aur unhe kholta hai jo bas uske baad aate hain."
+      }
+    }
+  }
+}

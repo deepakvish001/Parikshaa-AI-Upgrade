@@ -1,0 +1,403 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-score-fell-nobody-touched-it",
+  "version": 1,
+  "title": "Tell Model Drift from a Change of Mix",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "evals"
+    ],
+    "patterns": [
+      "drift",
+      "mix-shift",
+      "reweighting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of telling a changed mix of cases from a changed quality.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f9",
+      "module": "May it go out",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `last`, `now` and `alarm`.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of kinds in a month ≤ 20`\n- `1 ≤ checked ≤ came ≤ 100000, checked ≤ 500`\n- `0 ≤ right ≤ checked`\n- `1 ≤ alarm ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "came",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "checked",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "right",
+      "type": "int",
+      "min": 0,
+      "max": 500
+    },
+    {
+      "name": "alarm",
+      "type": "int",
+      "min": 1,
+      "max": 100,
+      "note": "percentage points"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Each month has at least one kind.",
+    "floating": "Work with exact fractions; round half up only for the three scores that are printed.",
+    "ties": "Exactly alarm points below is enough for the verdict."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-by-what-was-checked.py"
+      },
+      "expect": "WA",
+      "why": "Weighs each kind by the number that was checked, so a rare kind of which all were checked counts as much as a huge one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-the-total-first.py"
+      },
+      "expect": "WA",
+      "why": "Says steady as soon as the total did not fall, and misses a sorter that got worse in a month of easy complaints."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-absent-kind-is-all-wrong.py"
+      },
+      "expect": "WA",
+      "why": "Takes a kind that did not come this month as never right, so a quiet month blames the sorter."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compares-the-rounded-scores.py"
+      },
+      "expect": "WA",
+      "why": "Compares the rounded scores, so a fall just short of the line is called an alarm."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"last\": {\"late\": {\"came\": 100, \"checked\": 10, \"right\": 9}, \"spilt\": {\"came\": 100, \"checked\": 10, \"right\": 7}}, \"now\": {\"late\": {\"came\": 100, \"checked\": 10, \"right\": 9}, \"spilt\": {\"came\": 300, \"checked\": 30, \"right\": 21}}, \"alarm\": 3}\n",
+          "expected": "{\"last\": 8000, \"new_kinds\": [], \"now\": 7500, \"same_mix\": 8000, \"verdict\": \"mix\"}\n",
+          "explanation": "Late is right in 90 percent and spilt in 70, in both months. Spilt came three times as often, and that alone brings the score from 80 to 75."
+        },
+        {
+          "input": "2\n{\"last\": {\"late\": {\"came\": 100, \"checked\": 50, \"right\": 45}, \"spilt\": {\"came\": 300, \"checked\": 50, \"right\": 30}}, \"now\": {\"late\": {\"came\": 700, \"checked\": 50, \"right\": 42}, \"spilt\": {\"came\": 100, \"checked\": 50, \"right\": 27}}, \"alarm\": 5}\n{\"last\": {\"late\": {\"came\": 200, \"checked\": 20, \"right\": 18}, \"payment\": {\"came\": 40, \"checked\": 40, \"right\": 20}}, \"now\": {\"late\": {\"came\": 300, \"checked\": 20, \"right\": 18}, \"coupon\": {\"came\": 20, \"checked\": 20, \"right\": 9}}, \"alarm\": 5}\n",
+          "expected": "{\"last\": 6750, \"new_kinds\": [], \"now\": 8025, \"same_mix\": 6150, \"verdict\": \"sorter\"}\n{\"last\": 8333, \"new_kinds\": [\"coupon\"], \"now\": 8719, \"same_mix\": 8333, \"verdict\": \"steady\"}\n",
+          "explanation": "Case 1: the score rose, since July was full of easy late complaints. With June's complaints it would have fallen by 6 points: the sorter got worse in both kinds. Case 2: payment did not come in July, so its old half is kept."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"last\": {\"late\": {\"came\": 1, \"checked\": 1, \"right\": 1}}, \"now\": {\"late\": {\"came\": 1, \"checked\": 1, \"right\": 1}}, \"alarm\": 1}\n",
+          "note": "one kind, nothing changed"
+        },
+        {
+          "input": "1\n{\"last\": {\"late\": {\"came\": 1, \"checked\": 1, \"right\": 1}}, \"now\": {\"late\": {\"came\": 1, \"checked\": 1, \"right\": 0}}, \"alarm\": 100}\n",
+          "note": "from all right to all wrong"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"last\": {\"late\": {\"came\": 200, \"checked\": 100, \"right\": 90}}, \"now\": {\"late\": {\"came\": 200, \"checked\": 100, \"right\": 87}}, \"alarm\": 3}\n{\"last\": {\"late\": {\"came\": 200, \"checked\": 100, \"right\": 90}}, \"now\": {\"late\": {\"came\": 200, \"checked\": 200, \"right\": 175}}, \"alarm\": 3}\n",
+          "note": "exactly alarm points below, and a little less"
+        },
+        {
+          "input": "1\n{\"last\": {\"late\": {\"came\": 500, \"checked\": 32, \"right\": 27}}, \"now\": {\"late\": {\"came\": 500, \"checked\": 160, \"right\": 135}}, \"alarm\": 1}\n",
+          "note": "a score that ends in exactly half a hundredth is rounded up"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"last\": {\"late\": {\"came\": 100, \"checked\": 10, \"right\": 9}}, \"now\": {\"cold\": {\"came\": 100, \"checked\": 10, \"right\": 2}, \"app\": {\"came\": 50, \"checked\": 10, \"right\": 2}}, \"alarm\": 5}\n",
+          "note": "no kind of the last month came again"
+        },
+        {
+          "input": "1\n{\"last\": {\"late\": {\"came\": 100, \"checked\": 50, \"right\": 45}}, \"now\": {\"late\": {\"came\": 100, \"checked\": 50, \"right\": 45}, \"coupon\": {\"came\": 100, \"checked\": 50, \"right\": 10}}, \"alarm\": 5}\n",
+          "note": "a new hard kind pulls the score down"
+        },
+        {
+          "input": "1\n{\"last\": {\"late\": {\"came\": 9000, \"checked\": 50, \"right\": 47}, \"unsafe_food\": {\"came\": 60, \"checked\": 60, \"right\": 30}}, \"now\": {\"late\": {\"came\": 9000, \"checked\": 50, \"right\": 47}, \"unsafe_food\": {\"came\": 60, \"checked\": 60, \"right\": 10}}, \"alarm\": 2}\n",
+          "note": "a rare kind was checked completely"
+        },
+        {
+          "input": "1\n{\"last\": {\"late\": {\"came\": 1100, \"checked\": 11, \"right\": 9}}, \"now\": {\"late\": {\"came\": 1100, \"checked\": 85, \"right\": 67}}, \"alarm\": 3}\n",
+          "note": "just short of the line, though the rounded scores reach it"
+        },
+        {
+          "input": "1\n{\"last\": {\"late\": {\"came\": 100, \"checked\": 50, \"right\": 48}, \"spilt\": {\"came\": 100, \"checked\": 50, \"right\": 40}}, \"now\": {\"late\": {\"came\": 100, \"checked\": 50, \"right\": 40}, \"spilt\": {\"came\": 300, \"checked\": 50, \"right\": 30}}, \"alarm\": 10}\n",
+          "note": "sorter and mix both changed: the sorter is named"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          4,
+          "masked"
+        ],
+        [
+          4,
+          60,
+          2,
+          "mix"
+        ],
+        [
+          5,
+          60,
+          3,
+          "line"
+        ],
+        [
+          6,
+          60,
+          6,
+          "masked"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          120,
+          20,
+          "big"
+        ],
+        [
+          12,
+          200,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          5,
+          "line"
+        ],
+        [
+          22,
+          200,
+          8,
+          "masked"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take two kinds, one easy and one hard. Leave the sorter as it is and let the hard one come three times as often. What happens to the score?",
+    "All three scores have the same form: a sum of `came` times the share right, divided by the sum of `came`. Only the month from which each part comes differs.",
+    "Write one helper that takes `came` from one month and the share right from another, and `fractions.Fraction` for the shares. Ask for the sorter before you ask for the mix."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k) big-number steps per case",
+      "space": "O(k)",
+      "summary": "Bring all shares to one common denominator, the product of all checked numbers, and stay in whole numbers to the end."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k log k) per case",
+      "space": "O(k)",
+      "summary": "One helper gives a score for the complaints of one month and the quality of another; three calls of it and two comparisons answer everything."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "The score of a running system fell and nobody changed it. What do you work out first?",
+    "back": "This month's quality on last month's mix of cases. If that is lower, the system got worse. If only the plain score is lower, harder cases came more often."
+  },
+  "related": [
+    "fde-better-but-spilt-food-worse",
+    "fde-moved-by-hand-at-dinner",
+    "ml-merged-group-distance-drift"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Model Drift aur Badle Hue Mix mein Farak Karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `last`, `now` aur `alarm`.",
+      "output_format": "Har case ke liye JSON ki ek line: jo dict tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of kinds in a month ≤ 20`\n- `1 ≤ checked ≤ came ≤ 100000, checked ≤ 500`\n- `0 ≤ right ≤ checked`\n- `1 ≤ alarm ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Har mahine mein kam se kam ek kind hai.",
+        "floating": "Exact fractions mein kaam karo; half up rounding sirf print hone wale teen scores ke liye.",
+        "ties": "Theek alarm point neeche hona verdict ke liye kaafi hai."
+      },
+      "hints": [
+        "Do kinds lo, ek aasaan aur ek mushkil. Sorter waisa hi rehne do aur mushkil wali teen guna aane do. Score ka kya hota hai?",
+        "Teeno scores ka roop ek hi hai: `came` guna sahi ke hisse ka jod, `came` ke jod se divide kiya hua. Bas har hissa kis mahine se aata hai, ye alag hai.",
+        "Ek helper likho jo `came` ek mahine se aur sahi ka hissa doosre se le, aur hisson ke liye `fractions.Fraction`. Mix se pehle sorter ke baare mein poocho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare hisson ko ek hi denominator par lao, yaani saare checked numbers ka product, aur ant tak poore numbers mein raho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek helper ek mahine ki complaints aur doosre ki quality ke liye score deta hai; uske teen call aur do comparison sab bata dete hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Late 90 percent aur spilt 70 percent sahi hai, dono mahinon mein. Spilt teen guna aaya, aur sirf isi se score 80 se 75 par aa jaata hai."
+            },
+            {
+              "explanation": "Case 1: score badha, kyunki July aasaan late complaints se bhara tha. June ki complaints par wo 6 point girta: sorter dono kinds mein kharab hua. Case 2: payment July mein aaya hi nahi, isliye uska purana aadha rakha jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Chalte hue system ka score gira aur kisi ne use badla nahi. Pehle kya nikaloge?",
+        "back": "Is mahine ki quality pichhle mahine ke cases ke mix par. Wo kam ho to system kharab hua. Sirf seedha score kam ho to mushkil cases zyada aaye."
+      }
+    }
+  }
+}

@@ -1,0 +1,227 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-three-route-tables",
+  "version": 1,
+  "title": "Find the Route Table That Recent Trips Use",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "joins"
+    ],
+    "patterns": [
+      "union-all",
+      "semi-join"
+    ],
+    "extra": [
+      "source-of-truth",
+      "freshness",
+      "exists",
+      "date-window"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own bus depot story, tables, datasets, queries and editorial; the common practice of profiling an unknown table.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "An unknown schema",
+      "position": 9
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Compare 3 route tables by how many recent trips have a route in each of them.\n\nA bus depot has 3 lists of routes, and a name such as `RT_MST_NEW` does not prove which one is in use. The trips show it.\n\n**Tables** `RT_MST`, `RT_MST_NEW` and `RT_2019` (same columns)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `RTNO` | TEXT, not null | Route number. No key: a route can be on 2 rows. |\n| `NM` | TEXT | Name of the route |\n| `UPD_ON` | TEXT | Day of the last change, `YYYY-MM-DD`, or NULL |\n\n**Table** `TRIP_LOG` (one row for each trip)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `TLNO` | INTEGER, primary key | Row number |\n| `TDT` | TEXT, not null | Day of the trip, `YYYY-MM-DD` |\n| `RTNO` | TEXT | Route that the bus drove; NULL if nobody wrote it |\n| `BUSCD` | TEXT | Bus |\n\n**Recent trips** are those of 30 days: the latest `TDT` in `TRIP_LOG` and the 29 days before it. Do not use today's date.\n\n**Return** exactly 3 rows, one for each route table:\n\n- `tbl`: its name as text, `RT_MST`, `RT_MST_NEW` or `RT_2019`\n- `rows_ct`: the number of its rows\n- `last_change`: its greatest `UPD_ON`, or NULL\n- `trips_found`: how many recent trips have an `RTNO` that is in this table. Count each trip once.\n\nA table with no rows is still in the result, with 0, NULL and 0.\n\nSort by `trips_found`, greatest first; then by `last_change`, latest first, with NULL last; then by `tbl`.",
+  "schema_sql": "CREATE TABLE RT_MST (\n  RTNO TEXT NOT NULL,\n  NM TEXT,\n  UPD_ON TEXT\n);\nCREATE TABLE RT_MST_NEW (\n  RTNO TEXT NOT NULL,\n  NM TEXT,\n  UPD_ON TEXT\n);\nCREATE TABLE RT_2019 (\n  RTNO TEXT NOT NULL,\n  NM TEXT,\n  UPD_ON TEXT\n);\nCREATE TABLE TRIP_LOG (\n  TLNO INTEGER PRIMARY KEY,\n  TDT TEXT NOT NULL,\n  RTNO TEXT,\n  BUSCD TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO RT_MST VALUES ('4', 'Market - Station', '2026-08-14'), ('9', 'Lake - College', '2024-02-02'), ('21', 'Airport Link', '2026-10-30');\nINSERT INTO RT_MST_NEW VALUES ('4', 'Market - Stn', '2026-11-01'), ('5', 'Old Mill Loop', '2026-11-01');\nINSERT INTO RT_2019 VALUES ('4', 'Market - Stn', '2019-04-01'), ('9', 'Lake - College', '2019-04-01');\nINSERT INTO TRIP_LOG VALUES (1, '2026-11-08', '4', 'B-12'), (2, '2026-11-09', '9', 'B-15'), (3, '2026-11-10', '21', 'B-12');",
+      "explanation": "All 3 trips are recent, on routes 4, 9 and 21. `RT_MST` has all 3 routes. `RT_2019` has 4 and 9, so it finds 2 trips. `RT_MST_NEW` has only route 4 of them, although it has the latest date: all its rows were stamped on one day.",
+      "expected": "RT_MST\t3\t2026-10-30\t3\nRT_2019\t2\t2019-04-01\t2\nRT_MST_NEW\t2\t2026-11-01\t1\n"
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO RT_MST VALUES ('4', 'Market - Station', '2025-05-05'), ('4', 'Market - Station (AC)', '2025-06-01');\nINSERT INTO RT_MST_NEW VALUES ('5', 'Old Mill Loop', NULL);\nINSERT INTO TRIP_LOG VALUES (1, '2026-11-30', '4', 'B-12'), (2, '2026-11-30', '4', 'B-15'), (3, '2026-11-01', '5', 'B-15'), (4, '2026-10-31', '5', 'B-15'), (5, '2026-11-29', NULL, 'B-12');",
+      "explanation": "The latest trip is on 30 November, so recent means 1 to 30 November. Route 4 is on 2 rows of `RT_MST`, but its 2 trips are counted once each: 2. Of the 2 trips on route 5, only the one of 1 November is recent. Trip 5 has no route. `RT_2019` has no rows and is listed all the same.",
+      "expected": "RT_MST\t2\t2025-06-01\t2\nRT_MST_NEW\t1\tNULL\t1\nRT_2019\t0\tNULL\t0\n"
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "no-trips",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO RT_MST VALUES ('4', 'A', '2020-01-01');\nINSERT INTO RT_MST_NEW VALUES ('4', 'A', '2021-01-01');\nINSERT INTO RT_2019 VALUES ('4', 'A', NULL), ('5', 'B', NULL);"
+    },
+    {
+      "id": "no-dates",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO RT_MST VALUES ('4', 'A', NULL);\nINSERT INTO RT_MST_NEW VALUES ('4', 'A', NULL), ('5', 'B', '2012-01-01');\nINSERT INTO RT_2019 VALUES ('4', 'A', NULL);\nINSERT INTO TRIP_LOG VALUES (1, '2026-11-30', '4', 'B-12'), (2, '2026-11-30', NULL, 'B-12');"
+    },
+    {
+      "id": "day-thirty",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO RT_MST VALUES ('1', 'A', '2020-01-01');\nINSERT INTO RT_MST_NEW VALUES ('2', 'B', '2020-01-01');\nINSERT INTO RT_2019 VALUES ('3', 'C', '2020-01-01');\nINSERT INTO TRIP_LOG VALUES (1, '2024-03-15', '9', 'B-1'), (2, '2024-02-15', '1', 'B-1'), (3, '2024-02-14', '2', 'B-1'), (4, '2024-02-13', '3', 'B-1'), (5, '2024-02-15', '3', 'B-1'), (6, '2024-02-16', '3', 'B-1');"
+    },
+    {
+      "id": "old-routes-old-table",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO RT_MST VALUES ('50', 'New A', '2026-01-01');\nINSERT INTO RT_MST_NEW VALUES ('1', 'Old A', '2011-01-01'), ('2', 'Old B', '2011-01-01');\nINSERT INTO RT_2019 VALUES ('2', 'Old B', '2019-04-01');\nINSERT INTO TRIP_LOG VALUES (1, '2010-05-01', '1', 'B-1'), (2, '2010-05-02', '1', 'B-1'), (3, '2010-05-02', '2', 'B-1'), (4, '2026-11-02', '50', 'B-1');"
+    },
+    {
+      "id": "copied-twice",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO RT_MST VALUES ('4', 'A', '2025-01-01'), ('5', 'B', '2025-01-01');\nINSERT INTO RT_MST_NEW VALUES ('4', 'A', '2024-01-01'), ('4', 'A', '2024-01-01'), ('4', 'A', '2024-01-01');\nINSERT INTO RT_2019 VALUES ('5', 'B', '2019-04-01'), ('5', 'B', '2019-04-01');\nINSERT INTO TRIP_LOG VALUES (1, '2026-11-02', '4', 'B-1'), (2, '2026-11-02', '5', 'B-1'), (3, '2026-11-02', '5', 'B-1');"
+    },
+    {
+      "id": "three-the-same",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO RT_MST VALUES ('4', 'A', '2025-01-01');\nINSERT INTO RT_MST_NEW VALUES ('4', 'A', '2025-01-01');\nINSERT INTO RT_2019 VALUES ('4', 'A', '2025-01-01');\nINSERT INTO TRIP_LOG VALUES (1, '2026-11-02', '4', 'B-1'), (2, '2026-11-03', '4', 'B-1');"
+    },
+    {
+      "id": "one-list-one-trip",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO RT_2019 VALUES ('4', 'A', '2019-04-01');\nINSERT INTO TRIP_LOG VALUES (1, '2026-11-02', '4', 'B-1');"
+    },
+    {
+      "id": "one-year",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 80 3000 365"
+      }
+    },
+    {
+      "id": "ten-years",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "21 300 10000 3600"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-stack-the-tables.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-route-on-two-rows.sql"
+      },
+      "why": "Joins trips to route rows, so a trip whose route is on 2 rows is counted twice."
+    },
+    {
+      "src": {
+        "$file": "wrong-all-years.sql"
+      },
+      "why": "Counts the trips of all years, so an old table that knew the old routes wins."
+    },
+    {
+      "src": {
+        "$file": "wrong-empty-table-lost.sql"
+      },
+      "why": "Groups the stacked rows by table, so a table with no rows is not in the result."
+    },
+    {
+      "src": {
+        "$file": "wrong-routes-not-trips.sql"
+      },
+      "why": "Counts different routes in place of trips, which hides how much the missing routes matter."
+    }
+  ],
+  "starter": "-- tbl, rows_ct, last_change, trips_found: 3 rows, best evidence first.\nSELECT 'RT_MST' AS tbl, COUNT(*) AS rows_ct, MAX(upd_on) AS last_change\nFROM RT_MST\nUNION ALL\nSELECT 'RT_MST_NEW', COUNT(*), MAX(upd_on)\nFROM RT_MST_NEW;",
+  "hints": [
+    "Solve it for 1 table first: its number of rows, its greatest `UPD_ON`, and the recent trips that it knows. `COUNT` and `MAX` without `GROUP BY` give 1 row even for an empty table.",
+    "30 days with the latest one in them: `tdt >= DATE(MAX(tdt), '-29 days')`. Put the recent trips in a CTE, so that you write this only once.",
+    "Ask for each trip whether its route is in the table, with `IN` or `EXISTS`. A join would count the trip twice if the route is on 2 rows. Then put the 3 answers together with `UNION ALL`."
+  ],
+  "approaches": [
+    {
+      "name": "One SELECT for each table",
+      "summary": "Write the 3 numbers for one table, with `IN` for the trips, repeat it for the others and join them with `UNION ALL`."
+    },
+    {
+      "name": "Stack the tables first",
+      "summary": "Put all 3 lists in one, with the name of the table in a column, and join it to a fixed list of the 3 names."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 290
+  },
+  "revision_card": {
+    "front": "3 tables look like the same list. How do you find the one that is used?",
+    "back": "Not by name or change date alone. Count how many recent rows of the daily work find their match in each table."
+  },
+  "related": [
+    "fde-trips-without-a-bus",
+    "fde-fleet-number-on-buses",
+    "sql-payments-settlement-reconciliation-summary"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Recent Trips Kaun si Route Table Use Karti Hain",
+      "stem": "3 route tables ko compare karo: kitni recent trips ka route har table mein milta hai.\n\nEk bus depot mein routes ki 3 lists hain, aur `RT_MST_NEW` jaise naam se saabit nahi hota ki kaun si use mein hai. Trips se pata chalta hai.\n\n**Tables** `RT_MST`, `RT_MST_NEW` aur `RT_2019` (same columns)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `RTNO` | TEXT, not null | Route number. Key nahi hai: ek route 2 rows par ho sakta hai. |\n| `NM` | TEXT | Route ka naam |\n| `UPD_ON` | TEXT | Aakhri badlaav ka din, `YYYY-MM-DD`, ya NULL |\n\n**Table** `TRIP_LOG` (har trip ki ek row)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `TLNO` | INTEGER, primary key | Row number |\n| `TDT` | TEXT, not null | Trip ka din, `YYYY-MM-DD` |\n| `RTNO` | TEXT | Bus kis route par chali; kisi ne nahi likha to NULL |\n| `BUSCD` | TEXT | Bus |\n\n**Recent trips** 30 dinon ki trips hain: `TRIP_LOG` ka sabse baad ka `TDT` aur usse pehle ke 29 din. Aaj ki date mat lo.\n\nTheek 3 rows **return karo**, har route table ki ek:\n\n- `tbl`: uska naam text mein, `RT_MST`, `RT_MST_NEW` ya `RT_2019`\n- `rows_ct`: uski rows ki ginti\n- `last_change`: uska sabse bada `UPD_ON`, ya NULL\n- `trips_found`: kitni recent trips ka `RTNO` is table mein hai. Har trip ko ek hi baar gino.\n\nJis table mein koi row nahi woh bhi result mein hai, 0, NULL aur 0 ke saath.\n\n`trips_found` se sort karo, sabse zyada pehle; phir `last_change` se, sabse baad ka pehle, NULL aakhir mein; phir `tbl` se.",
+      "hints": [
+        "Pehle 1 table ke liye hal karo: uski rows ki ginti, uska sabse bada `UPD_ON`, aur woh recent trips jinhe woh jaanti hai. Bina `GROUP BY` ke `COUNT` aur `MAX` khaali table ke liye bhi 1 row dete hain.",
+        "Sabse baad ke din ko mila kar 30 din: `tdt >= DATE(MAX(tdt), '-29 days')`. Recent trips ko CTE mein rakho, taaki ye ek hi baar likhna pade.",
+        "Har trip ke liye `IN` ya `EXISTS` se poocho ki uska route table mein hai ya nahi. Route 2 rows par ho to join trip ko do baar gin lega. Phir 3 jawabon ko `UNION ALL` se jod do."
+      ],
+      "approaches": [
+        {
+          "name": "One SELECT for each table",
+          "summary": "Ek table ke liye 3 numbers likho, trips ke liye `IN` ke saath, baaki ke liye wahi dohrao aur `UNION ALL` se jod do."
+        },
+        {
+          "name": "Stack the tables first",
+          "summary": "3 lists ko ek mein rakho, table ka naam ek column mein, aur use 3 naamon ki pakki list se join karo."
+        }
+      ],
+      "revision_card": {
+        "front": "3 tables ek hi list jaisi dikhti hain. Kaam mein aane wali kaise pehchanoge?",
+        "back": "Sirf naam ya badlaav ki date se nahi. Gino ki roz ke kaam ki kitni recent rows ko har table mein apna match milta hai."
+      },
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

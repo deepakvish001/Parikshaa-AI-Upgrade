@@ -1,0 +1,27 @@
+import json
+
+
+def to_turns(log):
+    turns = []
+    for entry in sorted(log, key=lambda e: e["at"]):
+        if entry["who"] == "note" or not entry["text"].strip():
+            continue
+        role = "user" if entry["who"] == "guest" else "assistant"
+        text = entry["text"]
+        if entry["who"] == "staff":
+            text = "(staff) " + text
+        if turns and turns[-1]["role"] == role:
+            turns[-1]["content"] += "\n" + text
+        elif turns or role == "user":
+            turns.append({"role": role, "content": text})
+    if turns and turns[-1]["role"] != "user":
+        turns.pop()
+    return turns
+
+
+def main():
+    for _ in range(int(input())):
+        print(json.dumps(to_turns(json.loads(input())), sort_keys=True))
+
+
+main()

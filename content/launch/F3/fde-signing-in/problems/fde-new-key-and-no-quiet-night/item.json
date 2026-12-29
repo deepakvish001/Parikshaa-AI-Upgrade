@@ -1,0 +1,430 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-new-key-and-no-quiet-night",
+  "version": 1,
+  "title": "Rotate an API Key Without Downtime",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "apis",
+      "security"
+    ],
+    "patterns": [
+      "key-rotation",
+      "resume-after-a-stop",
+      "roll-back"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of rotating a key while the old and the new one are both valid.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Signing in to an API",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `today`, `quiet`, `nights`, `keys`, `programs` and `others`. A program has its `name`, its `key`, `every` (it calls every so many days), `next` (in how many days its next call is), and `with_new`, the status it gets when it tries the newer key. `others` are the programs nobody has on the list; each has `key`, `every` and `next`. Your function does not see `every`, `next`, `with_new` and `others`.",
+  "output_format": "For every case one line of JSON: `result`, what you returned; `log`, everything you did that changes or tries something, in order; `days`, how often you waited; `keys`, the keys that live at the end; `stopped`, how many calls of all programs were refused, counted until 40 days after your function returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of programs ≤ 30, 0 ≤ number of others ≤ 10`\n- `1 ≤ quiet ≤ 40, 0 ≤ nights ≤ 60`\n- `1 ≤ every ≤ 40, 1 ≤ next ≤ every`\n- `1 ≤ today ≤ 10000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "programs",
+      "type": "int",
+      "min": 1,
+      "max": 30,
+      "note": "number of programs"
+    },
+    {
+      "name": "quiet",
+      "type": "int",
+      "min": 1,
+      "max": 40,
+      "note": "days"
+    },
+    {
+      "name": "nights",
+      "type": "int",
+      "min": 0,
+      "max": 60,
+      "note": "days"
+    },
+    {
+      "name": "today",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The list has at least one program; when none uses the old key, go straight to step 4.",
+    "no_answer": "When a program was set back the result is \"not moved\"; when the nights are used up it is \"still used\".",
+    "ties": "A difference of exactly quiet days is quiet enough."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-creates-one.py"
+      },
+      "expect": "WA",
+      "why": "Creates a key even when a change is half done, so the service switches the oldest off and the programs not yet moved stand still."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-waits-without-looking.py"
+      },
+      "expect": "WA",
+      "why": "Waits the quiet days and then revokes, without asking whether somebody not on the list still uses the old key."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-order.py"
+      },
+      "expect": "WA",
+      "why": "Takes the first key of the answer as the old one; K10 stands before K9, so the programs move back to the key that must go."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leaves-the-failed-one.py"
+      },
+      "expect": "WA",
+      "why": "Does not give the old key back to a program whose first call failed, so it stands still from tonight."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-used-means-now.py"
+      },
+      "expect": "WA",
+      "why": "Counts a key that was never used as used today, and waits for days that are not needed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"today\": 100, \"quiet\": 2, \"nights\": 5, \"keys\": [{\"id\": \"K7\", \"made\": 60, \"last_used\": 100}], \"programs\": [{\"name\": \"bills\", \"key\": \"K7\", \"every\": 1, \"next\": 1, \"with_new\": 200}, {\"name\": \"tax\", \"key\": \"K7\", \"every\": 7, \"next\": 3, \"with_new\": 200}], \"others\": []}\n",
+          "expected": "{\"days\": 2, \"keys\": [\"K8\"], \"log\": [\"create K8\", \"set bills K8\", \"try bills\", \"set tax K8\", \"try tax\", \"revoke K7\"], \"result\": \"done\", \"stopped\": 0}\n",
+          "explanation": "Both programs move to `K8`. `K7` was last used on day 100, so it is quiet for 2 days on day 102."
+        },
+        {
+          "input": "2\n{\"today\": 100, \"quiet\": 4, \"nights\": 6, \"keys\": [{\"id\": \"K10\", \"made\": 98, \"last_used\": 100}, {\"id\": \"K9\", \"made\": 60, \"last_used\": 100}], \"programs\": [{\"name\": \"bills\", \"key\": \"K10\", \"every\": 1, \"next\": 1, \"with_new\": 200}, {\"name\": \"tax\", \"key\": \"K9\", \"every\": 7, \"next\": 3, \"with_new\": 200}], \"others\": [{\"key\": \"K9\", \"every\": 30, \"next\": 3}]}\n{\"today\": 100, \"quiet\": 1, \"nights\": 9, \"keys\": [{\"id\": \"K7\", \"made\": 60, \"last_used\": 99}], \"programs\": [{\"name\": \"bills\", \"key\": \"K7\", \"every\": 1, \"next\": 1, \"with_new\": 403}, {\"name\": \"tax\", \"key\": \"K7\", \"every\": 7, \"next\": 3, \"with_new\": 200}], \"others\": []}\n",
+          "expected": "{\"days\": 6, \"keys\": [\"K10\", \"K9\"], \"log\": [\"set tax K10\", \"try tax\"], \"result\": \"still used\", \"stopped\": 0}\n{\"days\": 0, \"keys\": [\"K7\", \"K8\"], \"log\": [\"create K8\", \"set bills K8\", \"try bills\", \"set bills K7\", \"set tax K8\", \"try tax\"], \"result\": \"not moved\", \"stopped\": 0}\n",
+          "explanation": "Case 1: two keys live, so none is created; `K9` is the older one. All listed programs are moved, but on day 103 somebody uses `K9`. On day 106 it is quiet for only 3 days, and the nights are used up. Case 2: `bills` gets `403` with the new key and goes back to `K7`; `tax` is still moved."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"today\": 10, \"quiet\": 1, \"nights\": 1, \"keys\": [{\"id\": \"K1\", \"made\": 1, \"last_used\": 10}], \"programs\": [{\"name\": \"bills\", \"key\": \"K1\", \"every\": 1, \"next\": 1, \"with_new\": 200}], \"others\": []}\n",
+          "note": "one program, one quiet day"
+        },
+        {
+          "input": "1\n{\"today\": 10, \"quiet\": 1, \"nights\": 0, \"keys\": [{\"id\": \"K1\", \"made\": 1, \"last_used\": 10}], \"programs\": [{\"name\": \"bills\", \"key\": \"K1\", \"every\": 1, \"next\": 1, \"with_new\": 200}], \"others\": []}\n",
+          "note": "no night to wait"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"today\": 50, \"quiet\": 5, \"nights\": 5, \"keys\": [{\"id\": \"K1\", \"made\": 1, \"last_used\": 50}], \"programs\": [{\"name\": \"bills\", \"key\": \"K1\", \"every\": 1, \"next\": 1, \"with_new\": 200}], \"others\": []}\n{\"today\": 50, \"quiet\": 5, \"nights\": 4, \"keys\": [{\"id\": \"K1\", \"made\": 1, \"last_used\": 50}], \"programs\": [{\"name\": \"bills\", \"key\": \"K1\", \"every\": 1, \"next\": 1, \"with_new\": 200}], \"others\": []}\n",
+          "note": "the last allowed night is just enough, and one night too few"
+        },
+        {
+          "input": "2\n{\"today\": 50, \"quiet\": 5, \"nights\": 0, \"keys\": [{\"id\": \"K1\", \"made\": 1, \"last_used\": 45}, {\"id\": \"K2\", \"made\": 44, \"last_used\": 50}], \"programs\": [{\"name\": \"bills\", \"key\": \"K2\", \"every\": 1, \"next\": 1, \"with_new\": 200}], \"others\": []}\n{\"today\": 50, \"quiet\": 5, \"nights\": 0, \"keys\": [{\"id\": \"K1\", \"made\": 1, \"last_used\": 46}, {\"id\": \"K2\", \"made\": 44, \"last_used\": 50}], \"programs\": [{\"name\": \"bills\", \"key\": \"K2\", \"every\": 1, \"next\": 1, \"with_new\": 200}], \"others\": []}\n",
+          "note": "quiet already on the first day: no waiting"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"today\": 50, \"quiet\": 7, \"nights\": 10, \"keys\": [{\"id\": \"K1\", \"made\": 45, \"last_used\": null}, {\"id\": \"K2\", \"made\": 48, \"last_used\": null}], \"programs\": [{\"name\": \"bills\", \"key\": \"K2\", \"every\": 30, \"next\": 20, \"with_new\": 200}], \"others\": []}\n",
+          "note": "an old key that was never used counts from the day it was made"
+        },
+        {
+          "input": "1\n{\"today\": 50, \"quiet\": 2, \"nights\": 10, \"keys\": [{\"id\": \"K9\", \"made\": 5, \"last_used\": 50}], \"programs\": [{\"name\": \"bills\", \"key\": \"K9\", \"every\": 1, \"next\": 1, \"with_new\": 200}, {\"name\": \"tax\", \"key\": \"K9\", \"every\": 2, \"next\": 1, \"with_new\": 200}], \"others\": []}\n",
+          "note": "K10 stands before K9 in the answer"
+        },
+        {
+          "input": "1\n{\"today\": 50, \"quiet\": 3, \"nights\": 10, \"keys\": [{\"id\": \"K4\", \"made\": 5, \"last_used\": 50}, {\"id\": \"K5\", \"made\": 49, \"last_used\": 50}], \"programs\": [{\"name\": \"bills\", \"key\": \"K5\", \"every\": 1, \"next\": 1, \"with_new\": 200}, {\"name\": \"tax\", \"key\": \"K4\", \"every\": 2, \"next\": 1, \"with_new\": 500}, {\"name\": \"bank\", \"key\": \"K4\", \"every\": 1, \"next\": 1, \"with_new\": 200}], \"others\": []}\n",
+          "note": "stopped halfway, and creating a key now would switch off the old one"
+        },
+        {
+          "input": "1\n{\"today\": 50, \"quiet\": 7, \"nights\": 20, \"keys\": [{\"id\": \"K4\", \"made\": 5, \"last_used\": 50}], \"programs\": [{\"name\": \"bills\", \"key\": \"K4\", \"every\": 1, \"next\": 1, \"with_new\": 200}], \"others\": [{\"key\": \"K4\", \"every\": 30, \"next\": 26}]}\n",
+          "note": "the PC in the store room calls once a month, later than we can wait"
+        },
+        {
+          "input": "1\n{\"today\": 50, \"quiet\": 5, \"nights\": 30, \"keys\": [{\"id\": \"K4\", \"made\": 5, \"last_used\": 50}], \"programs\": [{\"name\": \"bills\", \"key\": \"K4\", \"every\": 1, \"next\": 1, \"with_new\": 200}], \"others\": [{\"key\": \"K4\", \"every\": 40, \"next\": 5}]}\n",
+          "note": "somebody uses the old key on the very day it would have gone, and then stays away"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          5,
+          "half"
+        ],
+        [
+          4,
+          40,
+          5,
+          "hidden"
+        ],
+        [
+          5,
+          40,
+          5,
+          "fails"
+        ],
+        [
+          6,
+          60,
+          7,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          30,
+          "half"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          8,
+          "hidden"
+        ],
+        [
+          22,
+          200,
+          8,
+          "half"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "After all programs on the list are moved, who could still use the old key? Which number tells you?",
+    "Read the living keys, and decide from `made` which is old. Only then do you know whether to create one, and nothing of yesterday must be remembered elsewhere.",
+    "For step 4 read `service.keys()` anew every day. The loop looks `nights + 1` times and waits `nights` times."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((d + 40) · p) per case",
+      "space": "O(p)",
+      "summary": "Work out on paper all days on which somebody uses the old key, then find the first day that is quiet, without waiting day by day."
+    },
+    {
+      "name": "optimal",
+      "time": "O(p + d) steps per case, d the days waited",
+      "space": "O(1)",
+      "summary": "Read the state, never assume it: the living keys say what is old and new, each program says what it uses, and last_used says when nobody needs the old key."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table with four programs as rows and the days 1 to 14 as columns. Each call shows the key it used, A or B. On day 4 the three listed programs move to B; the old PC keeps using A. You choose how many quiet days to wait before A goes.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"quiet","kind":"choice","label":{"en":"Quiet days to wait","hi-Latn":"Kitne shaant din rukna"},"values":["2","4","6"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Day 1: key A was last used on day 1.","hi-Latn":"Din 1: key A aakhri baar din 1 ko use hui."},"panels":[{"type":"cells","rows":[["A","","","","","","","","","","","","",""],["","","","","","","","","","","","","",""],["A","","","","","","","","","","","","",""],["","","","","","","","","","","","","",""]],"tones":[["second",null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],["second",null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"0","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"0","tone":"bad"}]},{"caption":{"en":"Day 2: key A was last used on day 2.","hi-Latn":"Din 2: key A aakhri baar din 2 ko use hui."},"panels":[{"type":"cells","rows":[["A","A","","","","","","","","","","","",""],["","A","","","","","","","","","","","",""],["A","","","","","","","","","","","","",""],["","A","","","","","","","","","","","",""]],"tones":[["second","second",null,null,null,null,null,null,null,null,null,null,null,null],[null,"second",null,null,null,null,null,null,null,null,null,null,null,null],["second",null,null,null,null,null,null,null,null,null,null,null,null,null],[null,"second",null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"0","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"0","tone":"bad"}]},{"caption":{"en":"Day 3: key A was last used on day 3.","hi-Latn":"Din 3: key A aakhri baar din 3 ko use hui."},"panels":[{"type":"cells","rows":[["A","A","A","","","","","","","","","","",""],["","A","","","","","","","","","","","",""],["A","","","","","","","","","","","","",""],["","A","","","","","","","","","","","",""]],"tones":[["second","second","second",null,null,null,null,null,null,null,null,null,null,null],[null,"second",null,null,null,null,null,null,null,null,null,null,null,null],["second",null,null,null,null,null,null,null,null,null,null,null,null,null],[null,"second",null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"0","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"0","tone":"bad"}]},{"caption":{"en":"Day 4: in the evening the three programs on the list get key B.","hi-Latn":"Din 4: shaam ko list ke teen programs ko key B milti hai."},"panels":[{"type":"cells","rows":[["A","A","A","A","","","","","","","","","",""],["","A","","A","","","","","","","","","",""],["A","","","A","","","","","","","","","",""],["","A","","","","","","","","","","","",""]],"tones":[["second","second","second","second",null,null,null,null,null,null,null,null,null,null],[null,"second",null,"second",null,null,null,null,null,null,null,null,null,null],["second",null,null,"second",null,null,null,null,null,null,null,null,null,null],[null,"second",null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"0","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"0","tone":"bad"}]},{"caption":{"en":"Day 5: key A was last used on day 4.","hi-Latn":"Din 5: key A aakhri baar din 4 ko use hui."},"panels":[{"type":"cells","rows":[["A","A","A","A","B","","","","","","","","",""],["","A","","A","","","","","","","","","",""],["A","","","A","","","","","","","","","",""],["","A","","","","","","","","","","","",""]],"tones":[["second","second","second","second","good",null,null,null,null,null,null,null,null,null],[null,"second",null,"second",null,null,null,null,null,null,null,null,null,null],["second",null,null,"second",null,null,null,null,null,null,null,null,null,null],[null,"second",null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"1","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"0","tone":"bad"}]},{"caption":{"en":"Day 6: key A has been quiet for 2 days and is switched off.","hi-Latn":"Din 6: key A 2 din se shaant hai aur band ki jaati hai."},"panels":[{"type":"cells","rows":[["A","A","A","A","B","B","","","","","","","",""],["","A","","A","","B","","","","","","","",""],["A","","","A","","","","","","","","","",""],["","A","","","","","","","","","","","",""]],"tones":[["second","second","second","second","good","good",null,null,null,null,null,null,null,null],[null,"second",null,"second",null,"good",null,null,null,null,null,null,null,null],["second",null,null,"second",null,null,null,null,null,null,null,null,null,null],[null,"second",null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"off","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"0","tone":"bad"}]},{"caption":{"en":"Day 7: the old PC calls with key A and is refused. It was on nobody's list.","hi-Latn":"Din 7: purana PC key A se call karta hai aur mana ho jaata hai. Wo kisi ki list mein nahi tha."},"panels":[{"type":"cells","rows":[["A","A","A","A","B","B","B","","","","","","",""],["","A","","A","","B","","","","","","","",""],["A","","","A","","","B","","","","","","",""],["","A","","","","","x","","","","","","",""]],"tones":[["second","second","second","second","good","good","good",null,null,null,null,null,null,null],[null,"second",null,"second",null,"good",null,null,null,null,null,null,null,null],["second",null,null,"second",null,null,"good",null,null,null,null,null,null,null],[null,"second",null,null,null,null,"bad",null,null,null,null,null,null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"off","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"1","tone":"bad"}]},{"caption":{"en":"Day 8: key A is off. The programs on the list work with key B.","hi-Latn":"Din 8: key A band hai. List ke programs key B se kaam karte hain."},"panels":[{"type":"cells","rows":[["A","A","A","A","B","B","B","B","","","","","",""],["","A","","A","","B","","B","","","","","",""],["A","","","A","","","B","","","","","","",""],["","A","","","","","x","","","","","","",""]],"tones":[["second","second","second","second","good","good","good","good",null,null,null,null,null,null],[null,"second",null,"second",null,"good",null,"good",null,null,null,null,null,null],["second",null,null,"second",null,null,"good",null,null,null,null,null,null,null],[null,"second",null,null,null,null,"bad",null,null,null,null,null,null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"off","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"1","tone":"bad"}]},{"caption":{"en":"Day 9: key A is off. The programs on the list work with key B.","hi-Latn":"Din 9: key A band hai. List ke programs key B se kaam karte hain."},"panels":[{"type":"cells","rows":[["A","A","A","A","B","B","B","B","B","","","","",""],["","A","","A","","B","","B","","","","","",""],["A","","","A","","","B","","","","","","",""],["","A","","","","","x","","","","","","",""]],"tones":[["second","second","second","second","good","good","good","good","good",null,null,null,null,null],[null,"second",null,"second",null,"good",null,"good",null,null,null,null,null,null],["second",null,null,"second",null,null,"good",null,null,null,null,null,null,null],[null,"second",null,null,null,null,"bad",null,null,null,null,null,null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"off","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"1","tone":"bad"}]},{"caption":{"en":"Day 10: key A is off. The programs on the list work with key B.","hi-Latn":"Din 10: key A band hai. List ke programs key B se kaam karte hain."},"panels":[{"type":"cells","rows":[["A","A","A","A","B","B","B","B","B","B","","","",""],["","A","","A","","B","","B","","B","","","",""],["A","","","A","","","B","","","B","","","",""],["","A","","","","","x","","","","","","",""]],"tones":[["second","second","second","second","good","good","good","good","good","good",null,null,null,null],[null,"second",null,"second",null,"good",null,"good",null,"good",null,null,null,null],["second",null,null,"second",null,null,"good",null,null,"good",null,null,null,null],[null,"second",null,null,null,null,"bad",null,null,null,null,null,null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"off","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"1","tone":"bad"}]},{"caption":{"en":"Day 11: key A is off. The programs on the list work with key B.","hi-Latn":"Din 11: key A band hai. List ke programs key B se kaam karte hain."},"panels":[{"type":"cells","rows":[["A","A","A","A","B","B","B","B","B","B","B","","",""],["","A","","A","","B","","B","","B","","","",""],["A","","","A","","","B","","","B","","","",""],["","A","","","","","x","","","","","","",""]],"tones":[["second","second","second","second","good","good","good","good","good","good","good",null,null,null],[null,"second",null,"second",null,"good",null,"good",null,"good",null,null,null,null],["second",null,null,"second",null,null,"good",null,null,"good",null,null,null,null],[null,"second",null,null,null,null,"bad",null,null,null,null,null,null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"off","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"1","tone":"bad"}]},{"caption":{"en":"Day 12: the old PC calls with key A and is refused. It was on nobody's list.","hi-Latn":"Din 12: purana PC key A se call karta hai aur mana ho jaata hai. Wo kisi ki list mein nahi tha."},"panels":[{"type":"cells","rows":[["A","A","A","A","B","B","B","B","B","B","B","B","",""],["","A","","A","","B","","B","","B","","B","",""],["A","","","A","","","B","","","B","","","",""],["","A","","","","","x","","","","","x","",""]],"tones":[["second","second","second","second","good","good","good","good","good","good","good","good",null,null],[null,"second",null,"second",null,"good",null,"good",null,"good",null,"good",null,null],["second",null,null,"second",null,null,"good",null,null,"good",null,null,null,null],[null,"second",null,null,null,null,"bad",null,null,null,null,"bad",null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"off","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"2","tone":"bad"}]},{"caption":{"en":"Day 13: key A is off. The programs on the list work with key B.","hi-Latn":"Din 13: key A band hai. List ke programs key B se kaam karte hain."},"panels":[{"type":"cells","rows":[["A","A","A","A","B","B","B","B","B","B","B","B","B",""],["","A","","A","","B","","B","","B","","B","",""],["A","","","A","","","B","","","B","","","B",""],["","A","","","","","x","","","","","x","",""]],"tones":[["second","second","second","second","good","good","good","good","good","good","good","good","good",null],[null,"second",null,"second",null,"good",null,"good",null,"good",null,"good",null,null],["second",null,null,"second",null,null,"good",null,null,"good",null,null,"good",null],[null,"second",null,null,null,null,"bad",null,null,null,null,"bad",null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"off","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"2","tone":"bad"}]},{"caption":{"en":"Day 14: key A is off. The programs on the list work with key B.","hi-Latn":"Din 14: key A band hai. List ke programs key B se kaam karte hain."},"panels":[{"type":"cells","rows":[["A","A","A","A","B","B","B","B","B","B","B","B","B","B"],["","A","","A","","B","","B","","B","","B","","B"],["A","","","A","","","B","","","B","","","B",""],["","A","","","","","x","","","","","x","",""]],"tones":[["second","second","second","second","good","good","good","good","good","good","good","good","good","good"],[null,"second",null,"second",null,"good",null,"good",null,"good",null,"good",null,"good"],["second",null,null,"second",null,null,"good",null,null,"good",null,null,"good",null],[null,"second",null,null,null,null,"bad",null,null,null,null,"bad",null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"off","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"2","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Day 1: key A was last used on day 1.","hi-Latn":"Din 1: key A aakhri baar din 1 ko use hui."},"panels":[{"type":"cells","rows":[["A","","","","","","","","","","","","",""],["","","","","","","","","","","","","",""],["A","","","","","","","","","","","","",""],["","","","","","","","","","","","","",""]],"tones":[["second",null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],["second",null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"0","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"0","tone":"bad"}]},{"caption":{"en":"Day 2: key A was last used on day 2.","hi-Latn":"Din 2: key A aakhri baar din 2 ko use hui."},"panels":[{"type":"cells","rows":[["A","A","","","","","","","","","","","",""],["","A","","","","","","","","","","","",""],["A","","","","","","","","","","","","",""],["","A","","","","","","","","","","","",""]],"tones":[["second","second",null,null,null,null,null,null,null,null,null,null,null,null],[null,"second",null,null,null,null,null,null,null,null,null,null,null,null],["second",null,null,null,null,null,null,null,null,null,null,null,null,null],[null,"second",null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"0","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"0","tone":"bad"}]},{"caption":{"en":"Day 3: key A was last used on day 3.","hi-Latn":"Din 3: key A aakhri baar din 3 ko use hui."},"panels":[{"type":"cells","rows":[["A","A","A","","","","","","","","","","",""],["","A","","","","","","","","","","","",""],["A","","","","","","","","","","","","",""],["","A","","","","","","","","","","","",""]],"tones":[["second","second","second",null,null,null,null,null,null,null,null,null,null,null],[null,"second",null,null,null,null,null,null,null,null,null,null,null,null],["second",null,null,null,null,null,null,null,null,null,null,null,null,null],[null,"second",null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"0","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"0","tone":"bad"}]},{"caption":{"en":"Day 4: in the evening the three programs on the list get key B.","hi-Latn":"Din 4: shaam ko list ke teen programs ko key B milti hai."},"panels":[{"type":"cells","rows":[["A","A","A","A","","","","","","","","","",""],["","A","","A","","","","","","","","","",""],["A","","","A","","","","","","","","","",""],["","A","","","","","","","","","","","",""]],"tones":[["second","second","second","second",null,null,null,null,null,null,null,null,null,null],[null,"second",null,"second",null,null,null,null,null,null,null,null,null,null],["second",null,null,"second",null,null,null,null,null,null,null,null,null,null],[null,"second",null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"0","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"0","tone":"bad"}]},{"caption":{"en":"Day 5: key A was last used on day 4.","hi-Latn":"Din 5: key A aakhri baar din 4 ko use hui."},"panels":[{"type":"cells","rows":[["A","A","A","A","B","","","","","","","","",""],["","A","","A","","","","","","","","","",""],["A","","","A","","","","","","","","","",""],["","A","","","","","","","","","","","",""]],"tones":[["second","second","second","second","good",null,null,null,null,null,null,null,null,null],[null,"second",null,"second",null,null,null,null,null,null,null,null,null,null],["second",null,null,"second",null,null,null,null,null,null,null,null,null,null],[null,"second",null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"1","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"0","tone":"bad"}]},{"caption":{"en":"Day 6: key A was last used on day 4.","hi-Latn":"Din 6: key A aakhri baar din 4 ko use hui."},"panels":[{"type":"cells","rows":[["A","A","A","A","B","B","","","","","","","",""],["","A","","A","","B","","","","","","","",""],["A","","","A","","","","","","","","","",""],["","A","","","","","","","","","","","",""]],"tones":[["second","second","second","second","good","good",null,null,null,null,null,null,null,null],[null,"second",null,"second",null,"good",null,null,null,null,null,null,null,null],["second",null,null,"second",null,null,null,null,null,null,null,null,null,null],[null,"second",null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"2","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"0","tone":"bad"}]},{"caption":{"en":"Day 7: somebody still uses key A. The count of quiet days begins again.","hi-Latn":"Din 7: koi ab bhi key A use kar raha hai. Shaant dinon ki ginti phir se shuru."},"panels":[{"type":"cells","rows":[["A","A","A","A","B","B","B","","","","","","",""],["","A","","A","","B","","","","","","","",""],["A","","","A","","","B","","","","","","",""],["","A","","","","","A","","","","","","",""]],"tones":[["second","second","second","second","good","good","good",null,null,null,null,null,null,null],[null,"second",null,"second",null,"good",null,null,null,null,null,null,null,null],["second",null,null,"second",null,null,"good",null,null,null,null,null,null,null],[null,"second",null,null,null,null,"second",null,null,null,null,null,null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"0","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"0","tone":"bad"}]},{"caption":{"en":"Day 8: key A was last used on day 7.","hi-Latn":"Din 8: key A aakhri baar din 7 ko use hui."},"panels":[{"type":"cells","rows":[["A","A","A","A","B","B","B","B","","","","","",""],["","A","","A","","B","","B","","","","","",""],["A","","","A","","","B","","","","","","",""],["","A","","","","","A","","","","","","",""]],"tones":[["second","second","second","second","good","good","good","good",null,null,null,null,null,null],[null,"second",null,"second",null,"good",null,"good",null,null,null,null,null,null],["second",null,null,"second",null,null,"good",null,null,null,null,null,null,null],[null,"second",null,null,null,null,"second",null,null,null,null,null,null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"1","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"0","tone":"bad"}]},{"caption":{"en":"Day 9: key A was last used on day 7.","hi-Latn":"Din 9: key A aakhri baar din 7 ko use hui."},"panels":[{"type":"cells","rows":[["A","A","A","A","B","B","B","B","B","","","","",""],["","A","","A","","B","","B","","","","","",""],["A","","","A","","","B","","","","","","",""],["","A","","","","","A","","","","","","",""]],"tones":[["second","second","second","second","good","good","good","good","good",null,null,null,null,null],[null,"second",null,"second",null,"good",null,"good",null,null,null,null,null,null],["second",null,null,"second",null,null,"good",null,null,null,null,null,null,null],[null,"second",null,null,null,null,"second",null,null,null,null,null,null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"2","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"0","tone":"bad"}]},{"caption":{"en":"Day 10: key A was last used on day 7.","hi-Latn":"Din 10: key A aakhri baar din 7 ko use hui."},"panels":[{"type":"cells","rows":[["A","A","A","A","B","B","B","B","B","B","","","",""],["","A","","A","","B","","B","","B","","","",""],["A","","","A","","","B","","","B","","","",""],["","A","","","","","A","","","","","","",""]],"tones":[["second","second","second","second","good","good","good","good","good","good",null,null,null,null],[null,"second",null,"second",null,"good",null,"good",null,"good",null,null,null,null],["second",null,null,"second",null,null,"good",null,null,"good",null,null,null,null],[null,"second",null,null,null,null,"second",null,null,null,null,null,null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"3","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"0","tone":"bad"}]},{"caption":{"en":"Day 11: key A has been quiet for 4 days and is switched off.","hi-Latn":"Din 11: key A 4 din se shaant hai aur band ki jaati hai."},"panels":[{"type":"cells","rows":[["A","A","A","A","B","B","B","B","B","B","B","","",""],["","A","","A","","B","","B","","B","","","",""],["A","","","A","","","B","","","B","","","",""],["","A","","","","","A","","","","","","",""]],"tones":[["second","second","second","second","good","good","good","good","good","good","good",null,null,null],[null,"second",null,"second",null,"good",null,"good",null,"good",null,null,null,null],["second",null,null,"second",null,null,"good",null,null,"good",null,null,null,null],[null,"second",null,null,null,null,"second",null,null,null,null,null,null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"off","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"0","tone":"bad"}]},{"caption":{"en":"Day 12: the old PC calls with key A and is refused. It was on nobody's list.","hi-Latn":"Din 12: purana PC key A se call karta hai aur mana ho jaata hai. Wo kisi ki list mein nahi tha."},"panels":[{"type":"cells","rows":[["A","A","A","A","B","B","B","B","B","B","B","B","",""],["","A","","A","","B","","B","","B","","B","",""],["A","","","A","","","B","","","B","","","",""],["","A","","","","","A","","","","","x","",""]],"tones":[["second","second","second","second","good","good","good","good","good","good","good","good",null,null],[null,"second",null,"second",null,"good",null,"good",null,"good",null,"good",null,null],["second",null,null,"second",null,null,"good",null,null,"good",null,null,null,null],[null,"second",null,null,null,null,"second",null,null,null,null,"bad",null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"off","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"1","tone":"bad"}]},{"caption":{"en":"Day 13: key A is off. The programs on the list work with key B.","hi-Latn":"Din 13: key A band hai. List ke programs key B se kaam karte hain."},"panels":[{"type":"cells","rows":[["A","A","A","A","B","B","B","B","B","B","B","B","B",""],["","A","","A","","B","","B","","B","","B","",""],["A","","","A","","","B","","","B","","","B",""],["","A","","","","","A","","","","","x","",""]],"tones":[["second","second","second","second","good","good","good","good","good","good","good","good","good",null],[null,"second",null,"second",null,"good",null,"good",null,"good",null,"good",null,null],["second",null,null,"second",null,null,"good",null,null,"good",null,null,"good",null],[null,"second",null,null,null,null,"second",null,null,null,null,"bad",null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"off","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"1","tone":"bad"}]},{"caption":{"en":"Day 14: key A is off. The programs on the list work with key B.","hi-Latn":"Din 14: key A band hai. List ke programs key B se kaam karte hain."},"panels":[{"type":"cells","rows":[["A","A","A","A","B","B","B","B","B","B","B","B","B","B"],["","A","","A","","B","","B","","B","","B","","B"],["A","","","A","","","B","","","B","","","B",""],["","A","","","","","A","","","","","x","",""]],"tones":[["second","second","second","second","good","good","good","good","good","good","good","good","good","good"],[null,"second",null,"second",null,"good",null,"good",null,"good",null,"good",null,"good"],["second",null,null,"second",null,null,"good",null,null,"good",null,null,"good",null],[null,"second",null,null,null,null,"second",null,null,null,null,"bad",null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"off","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"1","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Day 1: key A was last used on day 1.","hi-Latn":"Din 1: key A aakhri baar din 1 ko use hui."},"panels":[{"type":"cells","rows":[["A","","","","","","","","","","","","",""],["","","","","","","","","","","","","",""],["A","","","","","","","","","","","","",""],["","","","","","","","","","","","","",""]],"tones":[["second",null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null],["second",null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"0","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"0","tone":"bad"}]},{"caption":{"en":"Day 2: key A was last used on day 2.","hi-Latn":"Din 2: key A aakhri baar din 2 ko use hui."},"panels":[{"type":"cells","rows":[["A","A","","","","","","","","","","","",""],["","A","","","","","","","","","","","",""],["A","","","","","","","","","","","","",""],["","A","","","","","","","","","","","",""]],"tones":[["second","second",null,null,null,null,null,null,null,null,null,null,null,null],[null,"second",null,null,null,null,null,null,null,null,null,null,null,null],["second",null,null,null,null,null,null,null,null,null,null,null,null,null],[null,"second",null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"0","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"0","tone":"bad"}]},{"caption":{"en":"Day 3: key A was last used on day 3.","hi-Latn":"Din 3: key A aakhri baar din 3 ko use hui."},"panels":[{"type":"cells","rows":[["A","A","A","","","","","","","","","","",""],["","A","","","","","","","","","","","",""],["A","","","","","","","","","","","","",""],["","A","","","","","","","","","","","",""]],"tones":[["second","second","second",null,null,null,null,null,null,null,null,null,null,null],[null,"second",null,null,null,null,null,null,null,null,null,null,null,null],["second",null,null,null,null,null,null,null,null,null,null,null,null,null],[null,"second",null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"0","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"0","tone":"bad"}]},{"caption":{"en":"Day 4: in the evening the three programs on the list get key B.","hi-Latn":"Din 4: shaam ko list ke teen programs ko key B milti hai."},"panels":[{"type":"cells","rows":[["A","A","A","A","","","","","","","","","",""],["","A","","A","","","","","","","","","",""],["A","","","A","","","","","","","","","",""],["","A","","","","","","","","","","","",""]],"tones":[["second","second","second","second",null,null,null,null,null,null,null,null,null,null],[null,"second",null,"second",null,null,null,null,null,null,null,null,null,null],["second",null,null,"second",null,null,null,null,null,null,null,null,null,null],[null,"second",null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"0","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"0","tone":"bad"}]},{"caption":{"en":"Day 5: key A was last used on day 4.","hi-Latn":"Din 5: key A aakhri baar din 4 ko use hui."},"panels":[{"type":"cells","rows":[["A","A","A","A","B","","","","","","","","",""],["","A","","A","","","","","","","","","",""],["A","","","A","","","","","","","","","",""],["","A","","","","","","","","","","","",""]],"tones":[["second","second","second","second","good",null,null,null,null,null,null,null,null,null],[null,"second",null,"second",null,null,null,null,null,null,null,null,null,null],["second",null,null,"second",null,null,null,null,null,null,null,null,null,null],[null,"second",null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"1","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"0","tone":"bad"}]},{"caption":{"en":"Day 6: key A was last used on day 4.","hi-Latn":"Din 6: key A aakhri baar din 4 ko use hui."},"panels":[{"type":"cells","rows":[["A","A","A","A","B","B","","","","","","","",""],["","A","","A","","B","","","","","","","",""],["A","","","A","","","","","","","","","",""],["","A","","","","","","","","","","","",""]],"tones":[["second","second","second","second","good","good",null,null,null,null,null,null,null,null],[null,"second",null,"second",null,"good",null,null,null,null,null,null,null,null],["second",null,null,"second",null,null,null,null,null,null,null,null,null,null],[null,"second",null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"2","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"0","tone":"bad"}]},{"caption":{"en":"Day 7: somebody still uses key A. The count of quiet days begins again.","hi-Latn":"Din 7: koi ab bhi key A use kar raha hai. Shaant dinon ki ginti phir se shuru."},"panels":[{"type":"cells","rows":[["A","A","A","A","B","B","B","","","","","","",""],["","A","","A","","B","","","","","","","",""],["A","","","A","","","B","","","","","","",""],["","A","","","","","A","","","","","","",""]],"tones":[["second","second","second","second","good","good","good",null,null,null,null,null,null,null],[null,"second",null,"second",null,"good",null,null,null,null,null,null,null,null],["second",null,null,"second",null,null,"good",null,null,null,null,null,null,null],[null,"second",null,null,null,null,"second",null,null,null,null,null,null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"0","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"0","tone":"bad"}]},{"caption":{"en":"Day 8: key A was last used on day 7.","hi-Latn":"Din 8: key A aakhri baar din 7 ko use hui."},"panels":[{"type":"cells","rows":[["A","A","A","A","B","B","B","B","","","","","",""],["","A","","A","","B","","B","","","","","",""],["A","","","A","","","B","","","","","","",""],["","A","","","","","A","","","","","","",""]],"tones":[["second","second","second","second","good","good","good","good",null,null,null,null,null,null],[null,"second",null,"second",null,"good",null,"good",null,null,null,null,null,null],["second",null,null,"second",null,null,"good",null,null,null,null,null,null,null],[null,"second",null,null,null,null,"second",null,null,null,null,null,null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"1","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"0","tone":"bad"}]},{"caption":{"en":"Day 9: key A was last used on day 7.","hi-Latn":"Din 9: key A aakhri baar din 7 ko use hui."},"panels":[{"type":"cells","rows":[["A","A","A","A","B","B","B","B","B","","","","",""],["","A","","A","","B","","B","","","","","",""],["A","","","A","","","B","","","","","","",""],["","A","","","","","A","","","","","","",""]],"tones":[["second","second","second","second","good","good","good","good","good",null,null,null,null,null],[null,"second",null,"second",null,"good",null,"good",null,null,null,null,null,null],["second",null,null,"second",null,null,"good",null,null,null,null,null,null,null],[null,"second",null,null,null,null,"second",null,null,null,null,null,null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"2","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"0","tone":"bad"}]},{"caption":{"en":"Day 10: key A was last used on day 7.","hi-Latn":"Din 10: key A aakhri baar din 7 ko use hui."},"panels":[{"type":"cells","rows":[["A","A","A","A","B","B","B","B","B","B","","","",""],["","A","","A","","B","","B","","B","","","",""],["A","","","A","","","B","","","B","","","",""],["","A","","","","","A","","","","","","",""]],"tones":[["second","second","second","second","good","good","good","good","good","good",null,null,null,null],[null,"second",null,"second",null,"good",null,"good",null,"good",null,null,null,null],["second",null,null,"second",null,null,"good",null,null,"good",null,null,null,null],[null,"second",null,null,null,null,"second",null,null,null,null,null,null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"3","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"0","tone":"bad"}]},{"caption":{"en":"Day 11: key A was last used on day 7.","hi-Latn":"Din 11: key A aakhri baar din 7 ko use hui."},"panels":[{"type":"cells","rows":[["A","A","A","A","B","B","B","B","B","B","B","","",""],["","A","","A","","B","","B","","B","","","",""],["A","","","A","","","B","","","B","","","",""],["","A","","","","","A","","","","","","",""]],"tones":[["second","second","second","second","good","good","good","good","good","good","good",null,null,null],[null,"second",null,"second",null,"good",null,"good",null,"good",null,null,null,null],["second",null,null,"second",null,null,"good",null,null,"good",null,null,null,null],[null,"second",null,null,null,null,"second",null,null,null,null,null,null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"4","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"0","tone":"bad"}]},{"caption":{"en":"Day 12: somebody still uses key A. The count of quiet days begins again.","hi-Latn":"Din 12: koi ab bhi key A use kar raha hai. Shaant dinon ki ginti phir se shuru."},"panels":[{"type":"cells","rows":[["A","A","A","A","B","B","B","B","B","B","B","B","",""],["","A","","A","","B","","B","","B","","B","",""],["A","","","A","","","B","","","B","","","",""],["","A","","","","","A","","","","","A","",""]],"tones":[["second","second","second","second","good","good","good","good","good","good","good","good",null,null],[null,"second",null,"second",null,"good",null,"good",null,"good",null,"good",null,null],["second",null,null,"second",null,null,"good",null,null,"good",null,null,null,null],[null,"second",null,null,null,null,"second",null,null,null,null,"second",null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"0","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"0","tone":"bad"}]},{"caption":{"en":"Day 13: key A was last used on day 12.","hi-Latn":"Din 13: key A aakhri baar din 12 ko use hui."},"panels":[{"type":"cells","rows":[["A","A","A","A","B","B","B","B","B","B","B","B","B",""],["","A","","A","","B","","B","","B","","B","",""],["A","","","A","","","B","","","B","","","B",""],["","A","","","","","A","","","","","A","",""]],"tones":[["second","second","second","second","good","good","good","good","good","good","good","good","good",null],[null,"second",null,"second",null,"good",null,"good",null,"good",null,"good",null,null],["second",null,null,"second",null,null,"good",null,null,"good",null,null,"good",null],[null,"second",null,null,null,null,"second",null,null,null,null,"second",null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"1","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"0","tone":"bad"}]},{"caption":{"en":"Day 14: key A was last used on day 12.","hi-Latn":"Din 14: key A aakhri baar din 12 ko use hui."},"panels":[{"type":"cells","rows":[["A","A","A","A","B","B","B","B","B","B","B","B","B","B"],["","A","","A","","B","","B","","B","","B","","B"],["A","","","A","","","B","","","B","","","B",""],["","A","","","","","A","","","","","A","",""]],"tones":[["second","second","second","second","good","good","good","good","good","good","good","good","good","good"],[null,"second",null,"second",null,"good",null,"good",null,"good",null,"good",null,"good"],["second",null,null,"second",null,null,"good",null,null,"good",null,null,"good",null],[null,"second",null,null,null,null,"second",null,null,null,null,"second",null,null]],"rowNames":["bills","backup","tax","old PC"],"colNames":["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":{"en":"Quiet days of A","hi-Latn":"A ke shaant din"},"value":"2","tone":"second"},{"label":{"en":"Refused calls","hi-Latn":"Mana hui calls"},"value":"0","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you change an API key without anybody standing still?",
+    "back": "Two keys live together. Move the programs one by one and try each; set back what fails. Switch the old key off only when its last use is long enough ago, because the list of programs is never complete."
+  },
+  "related": [
+    "fde-ledger-key-in-the-log",
+    "fde-seal-on-every-voucher",
+    "fde-wrong-shops-cash-book",
+    "web-market-office-key"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bina Downtime ke API Key Rotate Karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `today`, `quiet`, `nights`, `keys`, `programs` aur `others`. Program mein uska `name`, `key`, `every` (kitne din mein ek call karta hai), `next` (agli call kitne din baad hai), aur `with_new` hai, yaani nayi wali key try karne par milne wala status. `others` wo programs hain jo kisi ki list mein nahi; har ek mein `key`, `every` aur `next`. Tumhare function ko `every`, `next`, `with_new` aur `others` nahi dikhte.",
+      "output_format": "Har case ke liye JSON ki ek line: `result`, tumne kya return kiya; `log`, tumne jo kuch badla ya try kiya, kram se; `days`, tum kitni baar ruke; `keys`, ant mein chalu keys; `stopped`, saare programs ki kitni calls mana hui, tumhare function ke return ke 40 din baad tak gin kar.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of programs ≤ 30, 0 ≤ number of others ≤ 10`\n- `1 ≤ quiet ≤ 40, 0 ≤ nights ≤ 60`\n- `1 ≤ every ≤ 40, 1 ≤ next ≤ every`\n- `1 ≤ today ≤ 10000`",
+      "statement_rules": {
+        "output_when_empty": "List mein kam se kam ek program hai; purani key koi use na kare to seedhe step 4 par jao.",
+        "no_answer": "Kisi program ko wapas karna pada to result \"not moved\" hai; nights khatam ho jaayein to \"still used\".",
+        "ties": "Theek quiet din ka farak kaafi hai."
+      },
+      "hints": [
+        "List ke saare programs badal gaye, ab purani key kaun use kar sakta hai? Kaunsa number batata hai?",
+        "Chalu keys padho, aur `made` se tay karo ki purani kaunsi hai. Tabhi pata chalega ki nayi banani hai ya nahi, aur kal ka kuch kahin aur yaad rakhna nahi padta.",
+        "Step 4 mein `service.keys()` har din naye sire se padho. Loop `nights + 1` baar dekhta hai aur `nights` baar rukta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Kaagaz par wo saare din nikalo jab koi purani key use karta hai, phir pehla shaant din dhoondho, din din ruke bina."
+        },
+        {
+          "name": "optimal",
+          "summary": "Haalat padho, maan mat lo: chalu keys batati hain purani aur nayi kaunsi, har program batata hai wo kya use karta hai, aur last_used batata hai ki purani key kab kisi ko nahi chahiye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono programs `K8` par jaate hain. `K7` aakhri baar din 100 ko use hui, isliye din 102 ko wo 2 din se shaant hai."
+            },
+            {
+              "explanation": "Case 1: do keys chalu hain, isliye nayi nahi banti; purani `K9` hai. List ke saare programs badal gaye, par din 103 ko koi `K9` use karta hai. Din 106 ko wo sirf 3 din se shaant hai, aur nights khatam. Case 2: `bills` ko nayi key se `403` milta hai aur wo `K7` par wapas jaata hai; `tax` phir bhi badalta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Table mein chaar programs rows hain aur din 1 se 14 columns. Har call dikhati hai ki kaunsi key use hui, A ya B. Din 4 par list ke teen programs B par jaate hain; purana PC A use karta rehta hai. Tum chunte ho ki A ko hatane se pehle kitne shaant din rukna hai."
+        }
+      ],
+      "revision_card": {
+        "front": "API key aise kaise badlo ki koi program na ruke?",
+        "back": "Do keys saath chalti hain. Programs ek ek karke badlo aur har ek ko try karo; jo fail ho use wapas karo. Purani key tabhi band karo jab uska aakhri use kaafi pehle ka ho, kyunki programs ki list kabhi poori nahi hoti."
+      }
+    }
+  }
+}

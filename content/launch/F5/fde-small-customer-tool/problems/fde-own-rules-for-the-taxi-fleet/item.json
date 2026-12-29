@@ -1,0 +1,733 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-own-rules-for-the-taxi-fleet",
+  "version": 1,
+  "title": "Settings per Customer with Defaults and a Secret Key",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "apis",
+      "security"
+    ],
+    "patterns": [
+      "settings-per-customer",
+      "defaults",
+      "write-only-secret"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, pages, data, files, checks and editorial; the common ideas of defaults with overrides and of a secret that is never shown are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "A small tool for their team",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "For each rule write down three cases: the fleet says 0 or no, the fleet says something else, the fleet says nothing. Can your code tell the first from the third?",
+    "Save only what was filled in, and put the fleet's own rules over those for everyone when somebody reads. Two spreads in the right order do it.",
+    "Look at the trimmed text before you make a number of it, since an empty text becomes 0. Start from an empty `own` and add what is there; the key alone comes over from the old one."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "fleets.js",
+        "content": {
+          "$file": "start/fleets.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "fleets.json",
+        "content": {
+          "$file": "start/fleets.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "defaults.json",
+        "content": {
+          "$file": "start/defaults.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "page.js",
+        "content": {
+          "$file": "start/page.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "public/style.css",
+        "content": {
+          "$file": "start/public/style.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "zero-is-nothing",
+      "why": "Drops an own rule that is 0 and takes the one for everyone: the taxi fleet gets a month of credit.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/zero-is-nothing/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "copies-todays-rules",
+      "why": "Saves the rules for everyone as the fleet's own, so it no longer follows head office.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/copies-todays-rules/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-key-wipes",
+      "why": "Takes the empty key field for a wish to have no key, so every save cuts the fleet's system off.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/empty-key-wipes/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "key-in-the-page",
+      "why": "Puts the saved key into the password field: dots on the screen, plain text in the page.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/key-in-the-page/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "pays-on-the-spot",
+      "hidden": false,
+      "title": {
+        "en": "Raftaar Taxi: 0 credit days, and the key stays",
+        "hg": "Raftaar Taxi: 0 credit days, aur key rehti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/fleets/taxi/rules"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "creditDays": 30,
+            "discount": 12,
+            "sms": true,
+            "hasKey": true
+          }
+        },
+        {
+          "do": "open",
+          "path": "/fleets/taxi/settings"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Credit days"
+          },
+          "is": ""
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Discount, %"
+          },
+          "is": "12"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "SMS to the driver"
+          },
+          "is": ""
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Credit days"
+          },
+          "text": "0",
+          "clear": true
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "SMS to the driver"
+          },
+          "value": "No"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "[role=\"status\"]"
+          },
+          "is": "Saved for Raftaar Taxi."
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Credit days"
+          },
+          "is": "0"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "SMS to the driver"
+          },
+          "is": "no"
+        },
+        {
+          "do": "request",
+          "path": "/fleets/taxi/rules"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "creditDays": 0,
+            "discount": 12,
+            "sms": false,
+            "hasKey": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-slip",
+      "hidden": false,
+      "title": {
+        "en": "Wrong numbers: nothing is saved, the typed stays",
+        "hg": "Galat numbers: kuch save nahi, likha hua rehta hai"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/fleets/bank/settings"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Credit days"
+          },
+          "text": "120",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Discount, %"
+          },
+          "text": "7",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Save"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "[role=\"alert\"]"
+          },
+          "is": "Credit days: a whole number from 0 to 90."
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Credit days"
+          },
+          "is": "120"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Discount, %"
+          },
+          "is": "7"
+        },
+        {
+          "do": "request",
+          "path": "/fleets/bank/rules"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "creditDays": 60,
+            "discount": 5,
+            "sms": false,
+            "hasKey": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "head-office",
+      "hidden": false,
+      "title": {
+        "en": "Head office changes the rule for everyone",
+        "hg": "Head office sabke liye niyam badalta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/fleets/school/settings",
+          "form": {
+            "creditDays": "",
+            "discount": "0",
+            "sms": "",
+            "key": ""
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/fleets/school/settings?saved=1"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/defaults",
+          "json": {
+            "creditDays": 15,
+            "discount": 8
+          }
+        },
+        {
+          "do": "request",
+          "path": "/fleets/school/rules"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "creditDays": 15,
+            "discount": 0,
+            "sms": true,
+            "hasKey": false
+          }
+        },
+        {
+          "do": "request",
+          "path": "/fleets/bank/rules"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "creditDays": 60,
+            "discount": 8,
+            "sms": false,
+            "hasKey": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-key",
+      "hidden": false,
+      "title": {
+        "en": "The key is never in a page",
+        "hg": "Key kisi page me nahi hoti"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/fleets/taxi/settings"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Raftaar Taxi"
+        },
+        {
+          "expect": "body",
+          "lacks": "kept-in-the-drawer",
+          "say": {
+            "en": "The saved key stands in the page.",
+            "hg": "Saved key page me dikh rahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/fleets/taxi/settings",
+          "form": {
+            "creditDays": "x",
+            "discount": "",
+            "sms": "",
+            "key": "a-new-key-of-theirs"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "body",
+          "lacks": "kept-in-the-drawer",
+          "say": {
+            "en": "The saved key stands in the page.",
+            "hg": "Saved key page me dikh rahi hai."
+          }
+        },
+        {
+          "expect": "body",
+          "lacks": "a-new-key-of-theirs",
+          "say": {
+            "en": "The saved key stands in the page.",
+            "hg": "Saved key page me dikh rahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/fleets/taxi/rules"
+        },
+        {
+          "expect": "body",
+          "lacks": "kept-in-the-drawer",
+          "say": {
+            "en": "The saved key stands in the page.",
+            "hg": "Saved key page me dikh rahi hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "creditDays": 30,
+            "discount": 12,
+            "sms": true,
+            "hasKey": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "back-to-everyone",
+      "hidden": true,
+      "title": {
+        "en": "Own rules taken away; a first key; the others stay",
+        "hg": "Apne niyam hataye; pehli key; baaki waise hi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/fleets/bank/settings",
+          "form": {
+            "creditDays": "  ",
+            "discount": " 40 ",
+            "sms": "",
+            "key": "put-the-key-here"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "do": "request",
+          "path": "/fleets/bank/rules"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "creditDays": 30,
+            "discount": 40,
+            "sms": true,
+            "hasKey": true
+          }
+        },
+        {
+          "expect": "file",
+          "path": "fleets.json",
+          "at": "$.bank.own",
+          "is": {
+            "discount": 40,
+            "key": "put-the-key-here"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/fleets/school/rules"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "creditDays": 30,
+            "discount": 5,
+            "sms": true,
+            "hasKey": false
+          }
+        },
+        {
+          "do": "request",
+          "path": "/fleets/taxi/rules"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "creditDays": 30,
+            "discount": 12,
+            "sms": true,
+            "hasKey": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "odd-numbers",
+      "hidden": true,
+      "title": {
+        "en": "Odd numbers, both fields wrong, no such fleet",
+        "hg": "Ajeeb numbers, dono fields galat, aisi fleet nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/fleets/school/settings",
+          "form": {
+            "creditDays": "-1",
+            "discount": "41",
+            "sms": "no",
+            "key": ""
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "body",
+          "has": "Credit days: a whole number from 0 to 90."
+        },
+        {
+          "expect": "body",
+          "has": "Discount: a whole number from 0 to 40."
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/fleets/school/settings",
+          "form": {
+            "creditDays": "1e1",
+            "discount": "",
+            "sms": "",
+            "key": ""
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "body",
+          "has": "Credit days: a whole number from 0 to 90."
+        },
+        {
+          "expect": "body",
+          "lacks": "Discount: a whole number from 0 to 40."
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/fleets/school/settings",
+          "form": {
+            "creditDays": "7.5",
+            "discount": "",
+            "sms": "",
+            "key": ""
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/fleets/school/rules"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "creditDays": 30,
+            "discount": 5,
+            "sms": true,
+            "hasKey": false
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/fleets/school/settings",
+          "form": {
+            "creditDays": "90",
+            "discount": "0",
+            "sms": "",
+            "key": ""
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "do": "request",
+          "path": "/fleets/school/rules"
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "creditDays": 90,
+            "discount": 0,
+            "sms": true,
+            "hasKey": false
+          }
+        },
+        {
+          "do": "request",
+          "path": "/fleets/hotel/settings"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/fleets/hotel/rules"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/fleets/hotel/settings",
+          "form": {
+            "creditDays": "1",
+            "discount": "",
+            "sms": "",
+            "key": ""
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-workshop-word-for-oil-change",
+    "fde-who-touched-the-phone-number",
+    "web-branch-office-settings"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har Customer ki Settings, Defaults aur Secret Key",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Har niyam ke teen case likho: fleet 0 ya no kehti hai, fleet kuch aur kehti hai, fleet kuch nahi kehti. Kya tumhara code pehle aur teesre me fark kar paata hai?",
+        "Sirf wo save karo jo bhara gaya, aur padhte waqt fleet ke apne niyam sabke niyamon ke upar rakho. Sahi kram me do spread kaafi hain.",
+        "Number banane se pehle trim kiya hua text dekho, kyonki khaali text 0 ban jaata hai. Khaali `own` se shuru karo aur jo hai wo jodo; sirf key purane se aati hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

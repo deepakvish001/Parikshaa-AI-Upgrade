@@ -1,0 +1,390 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-block-sheet-last-line",
+  "version": 1,
+  "title": "Check Subtotals and Grand Totals in a Sheet",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "reconciliation"
+    ],
+    "patterns": [
+      "control-totals",
+      "running-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, sheets, numbers and tests; the common practice of checking an import against its control lines.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Telling them what is wrong",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of sheets. Each of the next `t` lines is one sheet as JSON: a list of lines from top to bottom.",
+  "output_format": "For every sheet one line of JSON: the list you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ lines of a sheet ≤ 200`\n- `0 ≤ number ≤ 10000000` for a number in a cell\n- the row numbers grow from line to line",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "lines",
+      "type": "int",
+      "min": 1,
+      "max": 200,
+      "note": "lines of one sheet"
+    },
+    {
+      "name": "number",
+      "type": "int",
+      "min": 0,
+      "max": 10000000,
+      "note": "a number in a cell"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When every line adds up, return an empty list.",
+    "ties": "The order is by line, then `schools`, `boys`, `girls`, `total`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-block-from-the-clusters.py"
+      },
+      "expect": "WA",
+      "why": "Adds up the clusters for the block line, so a school that stands under no cluster is left out."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mends-the-total-first.py"
+      },
+      "expect": "WA",
+      "why": "Uses boys plus girls in place of the typed total, so one slip in a school is blamed on the cluster and the block as well."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-blank-total-is-zero.py"
+      },
+      "expect": "WA",
+      "why": "Takes a school's blank total as 0, and then the correct cluster line looks wrong."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-blank-is-a-wrong-zero.py"
+      },
+      "expect": "WA",
+      "why": "Compares blank cells as if 0 was typed, and sends the office a list of cells that nobody filled in."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n[{\"row\": 2, \"kind\": \"school\", \"boys\": 40, \"girls\": 35, \"total\": 75}, {\"row\": 3, \"kind\": \"school\", \"boys\": 21, \"girls\": 30, \"total\": 51}, {\"row\": 4, \"kind\": \"cluster\", \"schools\": 2, \"boys\": 61, \"girls\": 56, \"total\": 126}, {\"row\": 5, \"kind\": \"school\", \"boys\": 10, \"girls\": 12, \"total\": 22}, {\"row\": 6, \"kind\": \"cluster\", \"schools\": 1, \"boys\": 10, \"girls\": 12, \"total\": 22}, {\"row\": 7, \"kind\": \"block\", \"schools\": 4, \"boys\": 71, \"girls\": 77, \"total\": 148}]\n",
+          "expected": "[{\"column\": \"girls\", \"right\": 65, \"row\": 4, \"typed\": 56}, {\"column\": \"schools\", \"right\": 3, \"row\": 7, \"typed\": 4}]\n",
+          "explanation": "In row 4 the girls are 35 + 30 = 65, and 56 was typed. The block line has three schools above it, not 4. All other sums are right."
+        },
+        {
+          "input": "1\n[{\"row\": 2, \"kind\": \"school\", \"boys\": 20, \"girls\": 20, \"total\": 49}, {\"row\": 3, \"kind\": \"school\", \"boys\": null, \"girls\": 18, \"total\": null}, {\"row\": 4, \"kind\": \"cluster\", \"schools\": 2, \"boys\": 20, \"girls\": 38, \"total\": 67}, {\"row\": 5, \"kind\": \"school\", \"boys\": 5, \"girls\": 5, \"total\": 10}, {\"row\": 6, \"kind\": \"block\", \"schools\": null, \"boys\": 25, \"girls\": 43, \"total\": 58}]\n",
+          "expected": "[{\"column\": \"total\", \"right\": 40, \"row\": 2, \"typed\": 49}, {\"column\": \"total\", \"right\": 77, \"row\": 6, \"typed\": 58}]\n",
+          "explanation": "In row 2 the total should be 40. The cluster is still right, because it adds 49 as typed and 18 for the blank. The school in row 5 has no cluster, but the block must hold it: 49 + 18 + 10 = 77."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[{\"row\": 2, \"kind\": \"block\", \"schools\": 0, \"boys\": 0, \"girls\": 0, \"total\": 0}]\n",
+          "note": "a block with no schools"
+        },
+        {
+          "input": "1\n[{\"row\": 2, \"kind\": \"school\", \"boys\": 3, \"girls\": 4, \"total\": 7}, {\"row\": 3, \"kind\": \"block\", \"schools\": 1, \"boys\": 3, \"girls\": 4, \"total\": 7}]\n",
+          "note": "one school, everything right"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[{\"row\": 2, \"kind\": \"cluster\", \"schools\": 0, \"boys\": 0, \"girls\": 1, \"total\": 0}, {\"row\": 3, \"kind\": \"school\", \"boys\": 1, \"girls\": 1, \"total\": 2}, {\"row\": 4, \"kind\": \"block\", \"schools\": 2, \"boys\": 1, \"girls\": 1, \"total\": 2}]\n",
+          "note": "a cluster line with no school above it"
+        },
+        {
+          "input": "1\n[{\"row\": 2, \"kind\": \"school\", \"boys\": 0, \"girls\": 6, \"total\": 0}, {\"row\": 3, \"kind\": \"block\", \"schools\": 0, \"boys\": 0, \"girls\": 0, \"total\": 0}]\n",
+          "note": "a typed zero is a number, not a blank"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[{\"row\": 2, \"kind\": \"school\", \"boys\": 5, \"girls\": 6, \"total\": 11}, {\"row\": 3, \"kind\": \"school\", \"boys\": 1, \"girls\": 2, \"total\": 3}, {\"row\": 9, \"kind\": \"block\", \"schools\": 2, \"boys\": 6, \"girls\": 8, \"total\": 14}]\n",
+          "note": "all the schools stand outside clusters"
+        },
+        {
+          "input": "1\n[{\"row\": 2, \"kind\": \"school\", \"boys\": 14, \"girls\": 14, \"total\": 82}, {\"row\": 3, \"kind\": \"cluster\", \"schools\": 1, \"boys\": 14, \"girls\": 14, \"total\": 82}, {\"row\": 4, \"kind\": \"block\", \"schools\": 1, \"boys\": 14, \"girls\": 14, \"total\": 82}]\n",
+          "note": "one slip in a school is named once"
+        },
+        {
+          "input": "1\n[{\"row\": 2, \"kind\": \"school\", \"boys\": null, \"girls\": null, \"total\": null}, {\"row\": 3, \"kind\": \"cluster\", \"schools\": null, \"boys\": null, \"girls\": null, \"total\": null}, {\"row\": 4, \"kind\": \"block\", \"schools\": null, \"boys\": null, \"girls\": null, \"total\": null}]\n",
+          "note": "blank cells everywhere, nothing to name"
+        },
+        {
+          "input": "1\n[{\"row\": 2, \"kind\": \"school\", \"boys\": null, \"girls\": null, \"total\": 31}, {\"row\": 3, \"kind\": \"cluster\", \"schools\": 1, \"boys\": 0, \"girls\": 0, \"total\": 31}, {\"row\": 4, \"kind\": \"block\", \"schools\": 1, \"boys\": 0, \"girls\": 0, \"total\": 0}]\n",
+          "note": "a school with only its total typed"
+        },
+        {
+          "input": "1\n[{\"row\": 2, \"kind\": \"school\", \"boys\": 10, \"girls\": 10, \"total\": 20}, {\"row\": 3, \"kind\": \"cluster\", \"schools\": 1, \"boys\": 10, \"girls\": 19, \"total\": 29}, {\"row\": 4, \"kind\": \"school\", \"boys\": 1, \"girls\": 1, \"total\": 2}, {\"row\": 5, \"kind\": \"cluster\", \"schools\": 2, \"boys\": 1, \"girls\": 1, \"total\": 2}, {\"row\": 6, \"kind\": \"block\", \"schools\": 2, \"boys\": 11, \"girls\": 20, \"total\": 31}]\n",
+          "note": "the block line repeats a cluster's mistake"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "clean"
+        ],
+        [
+          3,
+          40,
+          8,
+          "blank"
+        ],
+        [
+          4,
+          40,
+          8,
+          "loose"
+        ],
+        [
+          5,
+          40,
+          14,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          10,
+          "blank"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          200,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          200,
+          "loose"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          30,
+          "clean"
+        ],
+        [
+          22,
+          100,
+          30,
+          "loose"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two running sums are needed: one that begins again after every `cluster` line and one that never does.",
+    "Work out a school's three numbers with the blanks filled in first, and add them to both sums.",
+    "One small helper can compare a line's typed cells with the right ones and skip the blanks."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²) for n lines",
+      "space": "O(n)",
+      "summary": "For each cluster or block line, walk back over the sheet to gather its school lines and add their columns again from nothing."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) for n lines",
+      "space": "O(1) besides the answer",
+      "summary": "Keep one sum for the cluster and one for the block while walking down; compare each control line with its sum and begin the cluster's sum again."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "The customer's control total and yours differ. What do you do before you look for a bug?",
+    "back": "Add up their own sheet, level by level, always from the detail lines. Then name the line and the column where the typed number leaves the right one."
+  },
+  "related": [
+    "fde-one-page-for-the-officer",
+    "fde-half-a-file-went-in",
+    "pd-cricket-average-table-with-totals"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sheet ke Subtotals aur Grand Total Check Karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, sheets ki ginti. Agli `t` lines mein har ek sheet JSON mein hai: upar se neeche tak lines ki list.",
+      "output_format": "Har sheet ke liye JSON ki ek line: tumhari return ki hui list.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ lines of a sheet ≤ 200`\n- `0 ≤ number ≤ 10000000`, cell ke number ke liye\n- line by line row number badhta jaata hai",
+      "statement_rules": {
+        "output_when_empty": "Har line ka jod sahi ho to khaali list return karo.",
+        "ties": "Kram pehle line se, phir `schools`, `boys`, `girls`, `total`."
+      },
+      "hints": [
+        "Do chalte jod chahiye: ek jo har `cluster` line ke baad phir se shuru hota hai, aur ek jo kabhi nahi hota.",
+        "Pehle school ke teeno numbers nikalo, khaali cells bharkar, phir dono jodon mein daalo.",
+        "Ek chhota helper line ke type kiye cells ko sahi numbers se mila sakta hai aur khaali cells chhod sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har cluster ya block line ke liye sheet par peeche chalo, uski school lines jama karo, aur unke columns shuru se jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Neeche chalte hue ek jod cluster ka aur ek block ka rakho; har jod wali line ko uske jod se milao aur cluster ka jod phir se shuru karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Row 4 mein girls 35 + 30 = 65 hain, aur 56 type hua. Block line ke upar teen schools hain, 4 nahi. Baaki saare jod sahi hain."
+            },
+            {
+              "explanation": "Row 2 mein total 40 hona chahiye. Cluster phir bhi sahi hai, kyunki wo 49 jaisa type hai waisa jodta hai aur khaali ke liye 18. Row 5 ke school ka cluster nahi, par block mein wo aana chahiye: 49 + 18 + 10 = 77."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Customer ka control total aur tumhara alag hain. Bug dhoondne se pehle kya karte ho?",
+        "back": "Unki apni sheet ko level by level jodo, hamesha detail lines se. Phir wo line aur column batao jahan type kiya number sahi number se alag hota hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,696 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-gifts-packed-but-no-label",
+  "version": 1,
+  "title": "Fix: Paid and Packed Gifts Without a Label",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "apis",
+      "concurrency",
+      "debugging"
+    ],
+    "patterns": [
+      "lost-update",
+      "one-at-a-time-per-record"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own report, app, files, checks and editorial; the common idea of a lost update between two events, and of a queue for each record, is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "The integration is broken",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Send the two events one after the other, and then both in one `Promise.all`. Look at the gift after each. Which of the two facts is missing the second time?",
+    "Write down, line by line, what each of the two events reads and writes when they walk side by side. What does the later one know about the earlier one at the moment when it writes?",
+    "For one gift, the reading, the thinking, the printing and the writing must be over before the next event of this gift may begin. A chain of promises for each gift does that. Then let the printer fail once, and see whether the chain lives on."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "gifts.js",
+        "content": {
+          "$file": "start/gifts.js"
+        }
+      },
+      {
+        "path": "store.js",
+        "content": {
+          "$file": "start/store.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "printer.js",
+        "content": {
+          "$file": "start/printer.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "gifts.json",
+        "content": {
+          "$file": "start/gifts.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "gifts.js",
+      "content": {
+        "$file": "reference/gifts.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "queue-that-stays-broken",
+      "why": "Lets the events of a gift wait for each other, but one error ends the queue. After an empty printer the gift takes no event any more.",
+      "files": [
+        {
+          "path": "gifts.js",
+          "content": {
+            "$file": "wrong/queue-that-stays-broken/gifts.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-queue-for-each-sender",
+      "why": "Two events of the payment page wait for each other, and so do two of the table. A payment and a packing still meet.",
+      "files": [
+        {
+          "path": "gifts.js",
+          "content": {
+            "$file": "wrong/a-queue-for-each-sender/gifts.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "reads-once-more",
+      "why": "Reads the gift again just before writing and adds only its own field. Both events do so at the same moment, and one is lost as before.",
+      "files": [
+        {
+          "path": "gifts.js",
+          "content": {
+            "$file": "wrong/reads-once-more/gifts.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "drops-the-second",
+      "why": "Leaves out an event while another one of this gift is at work, and still answers `200`. The sender never sends it again.",
+      "files": [
+        {
+          "path": "gifts.js",
+          "content": {
+            "$file": "wrong/drops-the-second/gifts.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-after-the-other",
+      "hidden": false,
+      "title": {
+        "en": "Paid, then packed: one label",
+        "hg": "Pehle paid, phir packed: ek label"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/payments/events",
+          "json": {
+            "type": "paid",
+            "gift": 71,
+            "by": "upi"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "received": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/printer/labels"
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/table/events",
+          "json": {
+            "type": "packed",
+            "gift": 71,
+            "by": "Zoya"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/gifts/71"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": 71,
+            "to": "Mysuru",
+            "paidBy": "upi",
+            "packedBy": "Zoya",
+            "label": "L-1"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/printer/labels"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "gift": 71,
+              "to": "Mysuru"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/payments/events",
+          "json": {
+            "type": "paid",
+            "gift": 99,
+            "by": "upi"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such gift"
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-same-second",
+      "hidden": false,
+      "title": {
+        "en": "Paid and packed in the same second",
+        "hg": "Ek hi second me paid aur packed"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/payments/events",
+              "json": {
+                "type": "paid",
+                "gift": 72,
+                "by": "card"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/table/events",
+              "json": {
+                "type": "packed",
+                "gift": 72,
+                "by": "Rafiq"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/gifts/72"
+        },
+        {
+          "expect": "json",
+          "at": "$.paidBy",
+          "is": "card",
+          "say": {
+            "en": "The payment was answered with 200, and the gift does not know of it.",
+            "hg": "Payment ko 200 mila, aur gift ko uska pata nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.packedBy",
+          "is": "Rafiq"
+        },
+        {
+          "expect": "json",
+          "at": "$.label",
+          "is": "L-1"
+        },
+        {
+          "do": "request",
+          "path": "/printer/labels"
+        },
+        {
+          "expect": "json",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "the-table-taps-twice",
+      "hidden": false,
+      "title": {
+        "en": "The table's tablet sends its event twice",
+        "hg": "Table ka tablet event do baar bhejta hai"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/table/events",
+              "json": {
+                "type": "packed",
+                "gift": 73,
+                "by": "Zoya"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/table/events",
+              "json": {
+                "type": "packed",
+                "gift": 73,
+                "by": "Zoya"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/printer/labels"
+        },
+        {
+          "expect": "json",
+          "count": 1,
+          "say": {
+            "en": "Two labels came out for one gift.",
+            "hg": "Ek gift ke do label nikle."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/table/events",
+          "json": {
+            "type": "packed",
+            "gift": 73,
+            "by": "Zoya"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/printer/labels"
+        },
+        {
+          "expect": "json",
+          "count": 1
+        },
+        {
+          "do": "request",
+          "path": "/gifts/73"
+        },
+        {
+          "expect": "json",
+          "at": "$.label",
+          "is": "L-1"
+        }
+      ]
+    },
+    {
+      "id": "a-full-evening",
+      "hidden": true,
+      "title": {
+        "en": "Three gifts, seven events, one moment",
+        "hg": "Teen gifts, saat events, ek hi pal"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/table/events",
+              "json": {
+                "type": "packed",
+                "gift": 74,
+                "by": "Zoya"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/payments/events",
+              "json": {
+                "type": "paid",
+                "gift": 71,
+                "by": "card"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/payments/events",
+              "json": {
+                "type": "paid",
+                "gift": 74,
+                "by": "upi"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/table/events",
+              "json": {
+                "type": "packed",
+                "gift": 73,
+                "by": "Rafiq"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/table/events",
+              "json": {
+                "type": "packed",
+                "gift": 71,
+                "by": "Zoya"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/payments/events",
+              "json": {
+                "type": "paid",
+                "gift": 74,
+                "by": "upi"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/table/events",
+              "json": {
+                "type": "packed",
+                "gift": 74,
+                "by": "Zoya"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/printer/labels"
+        },
+        {
+          "expect": "json",
+          "count": 3
+        },
+        {
+          "expect": "json",
+          "at": "$[*].gift",
+          "is": [
+            71,
+            73,
+            74
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/gifts/74"
+        },
+        {
+          "expect": "json",
+          "at": "$.paidBy",
+          "is": "upi"
+        },
+        {
+          "expect": "json",
+          "at": "$.packedBy",
+          "is": "Zoya"
+        },
+        {
+          "expect": "json",
+          "at": "$.label",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/gifts/71"
+        },
+        {
+          "expect": "json",
+          "at": "$.paidBy",
+          "is": "card"
+        },
+        {
+          "expect": "json",
+          "at": "$.packedBy",
+          "is": "Zoya"
+        },
+        {
+          "do": "request",
+          "path": "/gifts/73"
+        },
+        {
+          "expect": "json",
+          "at": "$.packedBy",
+          "is": "Rafiq"
+        }
+      ]
+    },
+    {
+      "id": "no-paper",
+      "hidden": true,
+      "title": {
+        "en": "The printer has no paper, and the event comes again",
+        "hg": "Printer me kaagaz nahi, aur event phir aata hai"
+      },
+      "env": {
+        "PAPER_OUT_AT": "74"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/payments/events",
+          "json": {
+            "type": "paid",
+            "gift": 74,
+            "by": "upi"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/table/events",
+          "json": {
+            "type": "packed",
+            "gift": 74,
+            "by": "Zoya"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 503
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/printer/labels"
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/table/events",
+          "json": {
+            "type": "packed",
+            "gift": 74,
+            "by": "Zoya"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The printer has paper again, and still this gift's event is refused.",
+            "hg": "Printer me kaagaz aa gaya, phir bhi is gift ka event nahi liya jaata."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/gifts/74"
+        },
+        {
+          "expect": "json",
+          "at": "$.paidBy",
+          "is": "upi"
+        },
+        {
+          "expect": "json",
+          "at": "$.packedBy",
+          "is": "Zoya"
+        },
+        {
+          "expect": "json",
+          "at": "$.label",
+          "is": "L-1"
+        },
+        {
+          "do": "request",
+          "path": "/printer/labels"
+        },
+        {
+          "expect": "json",
+          "count": 1
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/table/events",
+              "json": {
+                "type": "packed",
+                "gift": 71,
+                "by": "Zoya"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/payments/events",
+              "json": {
+                "type": "paid",
+                "gift": 71,
+                "by": "upi"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/printer/labels"
+        },
+        {
+          "expect": "json",
+          "count": 2
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-payment-page-gives-up-on-us",
+    "fde-paid-while-we-updated",
+    "web-last-seat-given-twice"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Paid aur Packed Gifts par Label Nahi",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Dono events ek ke baad ek bhejo, phir dono ek hi `Promise.all` me. Har baar gift ko dekho. Doosri baar dono me se kaunsi baat gayab hai?",
+        "Line by line likho ki jab dono events saath-saath chalte hain to har ek kya padhta hai aur kya likhta hai. Baad wala, likhte waqt, pehle wale ke baare me kya jaanta hai?",
+        "Ek gift ke liye padhna, sochna, print karna aur likhna khatam ho, tabhi us gift ka agla event shuru ho. Har gift ke liye promises ki ek chain ye kar deti hai. Phir printer ko ek baar fail hone do, aur dekho ki chain chalti rehti hai ya nahi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

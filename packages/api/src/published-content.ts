@@ -78,7 +78,7 @@ export interface PublishedProblems {
   readonly slugs: ReadonlyMap<string, ReadonlySet<string>>;
   /** The course's code problems numbered in its order (course-order.ts); null on a site without the course. */
   readonly course: CourseOrder | null;
-  /** The order of ML Problems and of Web Problems (problem-families.ts). */
+  /** The order of ML Problems, of Web Problems and of FDE Problems (problem-families.ts). */
   readonly families: Readonly<Record<OwnFamily, FamilyOrder>>;
 }
 
@@ -89,14 +89,14 @@ export function publishedProblems(store: PracticeStore, now?: () => number): Sta
     read: async (orgId) => {
       const scope = practiceLearner(orgId, null);
       const placesOf = (family: OwnFamily) => store.trackPlaces(scope, familySlugs(family));
-      const [briefs, titles, course, ml, web] = await Promise.all([store.problemBriefs(scope), store.problemTitles(scope), store.courseOrder(scope, COURSE_TRACK, COURSE_CHAPTERS, COURSE_MODULES), placesOf("ml"), placesOf("web")]);
+      const [briefs, titles, course, ml, web, fde] = await Promise.all([store.problemBriefs(scope), store.problemTitles(scope), store.courseOrder(scope, COURSE_TRACK, COURSE_CHAPTERS, COURSE_MODULES), placesOf("ml"), placesOf("web"), placesOf("fde")]);
       return {
         briefs,
         titles,
         patterns: new Map(briefs.map((p) => [p.id, patternsOf(p.tags)])),
         slugs: new Map(briefs.map((p) => [p.id, new Set(p.tags.map(tagSlug))])),
         course,
-        families: { ml: familyOrder("ml", ml), web: familyOrder("web", web) },
+        families: { ml: familyOrder("ml", ml), web: familyOrder("web", web), fde: familyOrder("fde", fde) },
       };
     },
     ...(now === undefined ? {} : { now }),

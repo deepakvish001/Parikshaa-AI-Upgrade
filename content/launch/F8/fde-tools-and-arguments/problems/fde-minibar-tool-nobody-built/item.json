@@ -1,0 +1,369 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-minibar-tool-nobody-built",
+  "version": 1,
+  "title": "Handle Model Calls to an Unknown Tool",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 950,
+  "tags": {
+    "topics": [
+      "agents",
+      "llm"
+    ],
+    "patterns": [
+      "unknown-name-reply",
+      "normalised-compare"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hotel story, tool names and tests; the common practice of answering a call of an unknown tool instead of crashing.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "Tools and arguments",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `tools`, a map from each name to the result that this tool gives, and `calls`.",
+  "output_format": "For every case one line of JSON: `answers`, the list that you returned, and `ran`, the names of the tools that ran, in order.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of tools ≤ 15`\n- `0 ≤ number of calls ≤ 20`\n- No two tools of a table have the same name after ignoring those signs",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When there are no calls, return an empty list.",
+    "no_answer": "When no tool has a name like the asked one, `did_you_mean` is `None`.",
+    "case": "A tool runs only when its name is exactly the same, capital letters too."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-runs-the-look-alike.py"
+      },
+      "expect": "WA",
+      "why": "Runs the tool whose name is nearly the same, so the hotel acts on something the model did not ask for."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ends-the-turn.py"
+      },
+      "expect": "WA",
+      "why": "Stops at the first unknown tool, so the later calls of the same turn get no answer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-capitals-ignored.py"
+      },
+      "expect": "WA",
+      "why": "Ignores capital letters but not the signs, so \"Room-Status\" finds no tool to suggest."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"tools\": {\"room_status\": \"clean\", \"book_taxi\": \"Taxi at 18:30\"}, \"calls\": [{\"id\": \"c1\", \"tool\": \"book_taxi\", \"args\": {\"time\": \"18:30\"}}, {\"id\": \"c2\", \"tool\": \"check_minibar\", \"args\": {\"room\": \"204\"}}]}\n",
+          "expected": "{\"answers\": [{\"id\": \"c1\", \"ok\": true, \"result\": \"Taxi at 18:30\"}, {\"did_you_mean\": null, \"error\": \"unknown_tool\", \"id\": \"c2\", \"ok\": false, \"tools\": [\"book_taxi\", \"room_status\"]}], \"ran\": [\"book_taxi\"]}\n",
+          "explanation": "The taxi is booked. `check_minibar` is not in the table and no name is like it, so the model gets the error and the list of the two tools it may choose from."
+        },
+        {
+          "input": "1\n{\"tools\": {\"room_status\": \"clean\", \"late_checkout\": null}, \"calls\": [{\"id\": \"a\", \"tool\": \"Room-Status\", \"args\": {\"room\": \"204\"}}, {\"id\": \"b\", \"tool\": \"late_checkout\", \"args\": {}}]}\n",
+          "expected": "{\"answers\": [{\"did_you_mean\": \"room_status\", \"error\": \"unknown_tool\", \"id\": \"a\", \"ok\": false, \"tools\": [\"late_checkout\", \"room_status\"]}, {\"id\": \"b\", \"ok\": true, \"result\": null}], \"ran\": [\"late_checkout\"]}\n",
+          "explanation": "`Room-Status` is `room_status` when capitals and signs are ignored. It is suggested and not run. The next call still gets its answer."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"tools\": {\"room_status\": \"clean\"}, \"calls\": []}\n",
+          "note": "no calls"
+        },
+        {
+          "input": "1\n{\"tools\": {}, \"calls\": [{\"id\": \"c1\", \"tool\": \"room_status\", \"args\": {}}]}\n",
+          "note": "no tools at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"tools\": {\"bill_due\": 0}, \"calls\": [{\"id\": \"c1\", \"tool\": \"Bill_Due\", \"args\": {}}, {\"id\": \"c2\", \"tool\": \"bill_due\", \"args\": {}}]}\n",
+          "note": "only the capitals differ"
+        },
+        {
+          "input": "1\n{\"tools\": {\"spa_slots\": [\"17:00\"]}, \"calls\": [{\"id\": \"c1\", \"tool\": \"spa_slot\", \"args\": {}}, {\"id\": \"c2\", \"tool\": \"spaslots\", \"args\": {}}]}\n",
+          "note": "one letter less is not the same name"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"tools\": {\"book_taxi\": \"ok\", \"key_card\": \"ok\"}, \"calls\": [{\"id\": \"c1\", \"tool\": \"open_door\", \"args\": {}}, {\"id\": \"c2\", \"tool\": \"key_card\", \"args\": {}}, {\"id\": \"c3\", \"tool\": \"book_taxi\", \"args\": {}}]}\n",
+          "note": "the unknown tool comes first"
+        },
+        {
+          "input": "1\n{\"tools\": {\"book_taxi\": \"ok\"}, \"calls\": [{\"id\": \"c1\", \"tool\": \"\", \"args\": {}}, {\"id\": \"c2\", \"tool\": \"-\", \"args\": {}}]}\n",
+          "note": "an empty name"
+        },
+        {
+          "input": "1\n{\"tools\": {\"wake_up_call\": \"06:15\"}, \"calls\": [{\"id\": \"c1\", \"tool\": \" wake up call \", \"args\": {}}, {\"id\": \"c2\", \"tool\": \"Wake.Up-Call\", \"args\": {}}]}\n",
+          "note": "spaces at the ends and in the middle"
+        },
+        {
+          "input": "1\n{\"tools\": {\"Spa.Slots\": [], \"roomStatus\": \"dirty\"}, \"calls\": [{\"id\": \"c1\", \"tool\": \"spa_slots\", \"args\": {}}, {\"id\": \"c2\", \"tool\": \"room_status\", \"args\": {}}, {\"id\": \"c3\", \"tool\": \"roomStatus\", \"args\": {}}]}\n",
+          "note": "the table's own names have capitals and dots"
+        },
+        {
+          "input": "1\n{\"tools\": {\"room_status\": \"clean\"}, \"calls\": [{\"id\": \"c1\", \"tool\": \"कमरा\", \"args\": {}}, {\"id\": \"c2\", \"tool\": \"room_status\", \"args\": {}}]}\n",
+          "note": "a name in another script"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          4,
+          "alike"
+        ],
+        [
+          3,
+          40,
+          5,
+          "few"
+        ],
+        [
+          4,
+          50,
+          6,
+          "mix"
+        ],
+        [
+          5,
+          50,
+          6,
+          "alike"
+        ],
+        [
+          6,
+          60,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          20,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          20,
+          "alike"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "alike"
+        ],
+        [
+          22,
+          200,
+          12,
+          "few"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First decide only one thing for each call: is this exact name in the table or not?",
+    "To compare two names loosely, write a small helper that gives the plain form of a name, and compare the two plain forms.",
+    "For an unknown name, append the error dict and let the loop go on. A `return` or an exception there would lose the later calls."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c · n) per case",
+      "space": "O(c · n)",
+      "summary": "Compare the asked name with every tool letter by letter, skipping the signs that do not count."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + c) per case, plus the size of the answers",
+      "space": "O(n)",
+      "summary": "Build a second dict from the plain form of each name to the real name, and answer each unknown call from it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "The model calls a tool that does not exist. What do you send back?",
+    "back": "An answer for that call: an error, the nearest real name if there is one, and the list of real tools. Run nothing in its place, and go on with the other calls."
+  },
+  "related": [
+    "fde-front-desk-helper-tools",
+    "fde-delux-room-refused-reply",
+    "fde-each-hotel-own-tools"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Unknown Tool ki Calls Sambhalo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `tools`, yaani har naam se us result tak ka map jo ye tool deta hai, aur `calls`.",
+      "output_format": "Har case ke liye JSON ki ek line: `answers`, wo list jo tumne return ki, aur `ran`, un tools ke naam jo chale, kram se.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of tools ≤ 15`\n- `0 ≤ number of calls ≤ 20`\n- Table ke koi do tools un signs ko ignore karne ke baad same naam ke nahi hote",
+      "statement_rules": {
+        "output_when_empty": "Jab koi call na ho, khaali list return karo.",
+        "no_answer": "Jab kisi tool ka naam milta julta na ho, `did_you_mean` `None` hai.",
+        "case": "Tool tabhi chalta hai jab naam bilkul same ho, capital letters bhi."
+      },
+      "hints": [
+        "Har call ke liye pehle sirf ek baat tay karo: ye exact naam table mein hai ya nahi?",
+        "Do naamon ko dheele tareeke se milane ke liye ek chhota helper likho jo naam ka saada roop de, phir dono saade roop milao.",
+        "Anjaan naam ke liye error wala dict jodo aur loop chalne do. Wahan `return` ya exception hua to baad ki calls kho jaayengi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Maange gaye naam ko har tool se letter by letter milao, un signs ko chhodkar jo ginti mein nahi hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har naam ke saade roop se asli naam tak ek doosra dict banao, aur har anjaan call ka jawab usse do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Taxi book ho gayi. `check_minibar` table mein nahi hai aur koi naam uske jaisa nahi hai, isliye model ko error milta hai aur un do tools ki list jinme se wo chun sakta hai."
+            },
+            {
+              "explanation": "Capitals aur signs ignore karne par `Room-Status` hi `room_status` hai. Uska sujhaav diya jaata hai, use chalaya nahi jaata. Agli call ko phir bhi apna jawab milta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Model aisa tool call karta hai jo hai hi nahi. Tum kya wapas bhejte ho?",
+        "back": "Us call ka jawab: ek error, sabse milta julta asli naam agar ho, aur asli tools ki list. Uski jagah kuch mat chalao, aur baaki calls karte raho."
+      }
+    }
+  }
+}

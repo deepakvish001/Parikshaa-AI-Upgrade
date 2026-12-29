@@ -1,0 +1,379 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-owner-away-for-a-week",
+  "version": 1,
+  "title": "Agent Permissions with Delegation While the Owner Is Away",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "agents",
+      "security"
+    ],
+    "patterns": [
+      "acting-on-behalf",
+      "least-privilege",
+      "event-replay"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a wholesale grocer's staff, its covers and tests; the common practice that an agent acts with the rights of the person who asked and writes down in whose name.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "Ask before you act",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `agent` and `events`. Every job is asked for once, before anything else about it. Nobody covers himself.",
+  "output_format": "For every case one line of JSON: the list that you returned. The program sorts `whom`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of events ≤ 120`\n- `0 ≤ day ≤ until ≤ 1000, days never go down`\n- `0 ≤ any limit ≤ 10^9, 1 ≤ amount ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without steps, return an empty list.",
+    "ties": "A limit equal to the amount covers it. A cover still holds on the day `until`.",
+    "no_answer": "When nobody's own limit covers the amount, the verdict is `stop` with `nobody`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-one-who-wrote.py"
+      },
+      "expect": "WA",
+      "why": "Takes whoever wrote last about the job as the one who asked, so a word from the owner lends her rights to the job."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rights-of-the-asking-day.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the rights as they were when the job was asked for, so a clerk who has left goes on paying."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cover-worth-its-number.py"
+      },
+      "expect": "WA",
+      "why": "Believes the number on the cover, although the person who gave it may do less than that himself."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-strongest-name-first.py"
+      },
+      "expect": "WA",
+      "why": "Acts in the name of the most powerful person although a smaller right would have been enough."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"agent\": {\"pay\": 500000, \"order\": 100000}, \"events\": [{\"day\": 1, \"do\": \"give\", \"who\": \"Devika\", \"right\": \"pay\", \"up_to\": 500000}, {\"day\": 1, \"do\": \"ask\", \"job\": \"J1\", \"who\": \"Sonu\"}, {\"day\": 1, \"do\": \"step\", \"job\": \"J1\", \"right\": \"pay\", \"amount\": 200000}, {\"day\": 2, \"do\": \"cover\", \"of\": \"Devika\", \"by\": \"Arjun\", \"right\": \"pay\", \"up_to\": 250000, \"until\": 8}, {\"day\": 3, \"do\": \"ask\", \"job\": \"J2\", \"who\": \"Arjun\"}, {\"day\": 3, \"do\": \"step\", \"job\": \"J2\", \"right\": \"pay\", \"amount\": 200000}, {\"day\": 3, \"do\": \"step\", \"job\": \"J2\", \"right\": \"order\", \"amount\": 150000}, {\"day\": 9, \"do\": \"step\", \"job\": \"J2\", \"right\": \"pay\", \"amount\": 200000}]}\n",
+          "expected": "[{\"verdict\": \"ask\", \"whom\": [\"Devika\"]}, {\"asked_by\": \"Arjun\", \"name\": \"Devika\", \"verdict\": \"run\"}, {\"verdict\": \"stop\", \"why\": \"agent\"}, {\"verdict\": \"ask\", \"whom\": [\"Devika\"]}]\n",
+          "explanation": "Sonu has no right to pay, but Devika may be asked. On day 3 Arjun pays in her name. An order of 150000 is more than the agent itself may place. On day 9 the cover is over."
+        },
+        {
+          "input": "2\n{\"agent\": {\"pay\": 500000}, \"events\": [{\"day\": 1, \"do\": \"give\", \"who\": \"Devika\", \"right\": \"pay\", \"up_to\": 500000}, {\"day\": 1, \"do\": \"give\", \"who\": \"Farhan\", \"right\": \"pay\", \"up_to\": 60000}, {\"day\": 1, \"do\": \"cover\", \"of\": \"Devika\", \"by\": \"Arjun\", \"right\": \"pay\", \"up_to\": 100000, \"until\": 5}, {\"day\": 1, \"do\": \"cover\", \"of\": \"Farhan\", \"by\": \"Arjun\", \"right\": \"pay\", \"up_to\": 200000, \"until\": 5}, {\"day\": 1, \"do\": \"ask\", \"job\": \"J1\", \"who\": \"Arjun\"}, {\"day\": 2, \"do\": \"step\", \"job\": \"J1\", \"right\": \"pay\", \"amount\": 50000}, {\"day\": 2, \"do\": \"step\", \"job\": \"J1\", \"right\": \"pay\", \"amount\": 80000}, {\"day\": 3, \"do\": \"leave\", \"who\": \"Arjun\"}, {\"day\": 3, \"do\": \"step\", \"job\": \"J1\", \"right\": \"pay\", \"amount\": 50000}]}\n{\"agent\": {\"pay\": 500000}, \"events\": [{\"day\": 1, \"do\": \"give\", \"who\": \"Devika\", \"right\": \"pay\", \"up_to\": 500000}, {\"day\": 1, \"do\": \"ask\", \"job\": \"J1\", \"who\": \"Sonu\"}, {\"day\": 1, \"do\": \"say\", \"job\": \"J1\", \"who\": \"Devika\", \"text\": \"What is this about?\"}, {\"day\": 1, \"do\": \"step\", \"job\": \"J1\", \"right\": \"pay\", \"amount\": 5000}]}\n",
+          "expected": "[{\"asked_by\": \"Arjun\", \"name\": \"Farhan\", \"verdict\": \"run\"}, {\"asked_by\": \"Arjun\", \"name\": \"Devika\", \"verdict\": \"run\"}, {\"verdict\": \"ask\", \"whom\": [\"Devika\", \"Farhan\"]}]\n[{\"verdict\": \"ask\", \"whom\": [\"Devika\"]}]\n",
+          "explanation": "Case 1: Farhan's cover says 200000, but he himself may pay only 60000, so it is worth 60000. That is enough for 50000 and less than Devika's 100000. For 80000 only hers will do. After Arjun has left, his job has no right behind it. Case 2: Devika wrote something, but the job is still Sonu's."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"agent\": {}, \"events\": []}\n",
+          "note": "nothing happens"
+        },
+        {
+          "input": "1\n{\"agent\": {\"pay\": 10}, \"events\": [{\"day\": 0, \"do\": \"ask\", \"job\": \"J\", \"who\": \"Sonu\"}, {\"day\": 0, \"do\": \"step\", \"job\": \"J\", \"right\": \"pay\", \"amount\": 10}]}\n",
+          "note": "a step with nobody who has any right"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"agent\": {\"pay\": 10}, \"events\": [{\"day\": 0, \"do\": \"give\", \"who\": \"Devika\", \"right\": \"pay\", \"up_to\": 10}, {\"day\": 0, \"do\": \"cover\", \"of\": \"Devika\", \"by\": \"Arjun\", \"right\": \"pay\", \"up_to\": 10, \"until\": 4}, {\"day\": 0, \"do\": \"ask\", \"job\": \"J\", \"who\": \"Arjun\"}, {\"day\": 4, \"do\": \"step\", \"job\": \"J\", \"right\": \"pay\", \"amount\": 10}, {\"day\": 5, \"do\": \"step\", \"job\": \"J\", \"right\": \"pay\", \"amount\": 10}]}\n",
+          "note": "the last day of a cover, and the day after"
+        },
+        {
+          "input": "1\n{\"agent\": {\"pay\": 10, \"order\": 9}, \"events\": [{\"day\": 0, \"do\": \"give\", \"who\": \"Arjun\", \"right\": \"pay\", \"up_to\": 10}, {\"day\": 0, \"do\": \"ask\", \"job\": \"J\", \"who\": \"Arjun\"}, {\"day\": 0, \"do\": \"step\", \"job\": \"J\", \"right\": \"pay\", \"amount\": 10}, {\"day\": 0, \"do\": \"step\", \"job\": \"J\", \"right\": \"order\", \"amount\": 10}, {\"day\": 0, \"do\": \"give\", \"who\": \"Arjun\", \"right\": \"pay\", \"up_to\": 9}, {\"day\": 0, \"do\": \"step\", \"job\": \"J\", \"right\": \"pay\", \"amount\": 10}]}\n",
+          "note": "each limit exactly at the amount and one below it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"agent\": {\"pay\": 100}, \"events\": [{\"day\": 0, \"do\": \"give\", \"who\": \"Devika\", \"right\": \"pay\", \"up_to\": 100}, {\"day\": 0, \"do\": \"cover\", \"of\": \"Devika\", \"by\": \"Arjun\", \"right\": \"pay\", \"up_to\": 100, \"until\": 9}, {\"day\": 0, \"do\": \"cover\", \"of\": \"Arjun\", \"by\": \"Sonu\", \"right\": \"pay\", \"up_to\": 100, \"until\": 9}, {\"day\": 0, \"do\": \"ask\", \"job\": \"J\", \"who\": \"Sonu\"}, {\"day\": 1, \"do\": \"step\", \"job\": \"J\", \"right\": \"pay\", \"amount\": 50}]}\n",
+          "note": "a cover cannot be passed on"
+        },
+        {
+          "input": "1\n{\"agent\": {\"pay\": 100}, \"events\": [{\"day\": 0, \"do\": \"give\", \"who\": \"Devika\", \"right\": \"pay\", \"up_to\": 100}, {\"day\": 0, \"do\": \"cover\", \"of\": \"Devika\", \"by\": \"Arjun\", \"right\": \"pay\", \"up_to\": 100, \"until\": 9}, {\"day\": 0, \"do\": \"ask\", \"job\": \"J\", \"who\": \"Arjun\"}, {\"day\": 1, \"do\": \"leave\", \"who\": \"Devika\"}, {\"day\": 1, \"do\": \"step\", \"job\": \"J\", \"right\": \"pay\", \"amount\": 50}, {\"day\": 2, \"do\": \"give\", \"who\": \"Devika\", \"right\": \"pay\", \"up_to\": 100}, {\"day\": 2, \"do\": \"step\", \"job\": \"J\", \"right\": \"pay\", \"amount\": 50}]}\n",
+          "note": "the giver leaves and comes back: his old cover does not"
+        },
+        {
+          "input": "1\n{\"agent\": {\"order\": 100}, \"events\": [{\"day\": 0, \"do\": \"ask\", \"job\": \"J\", \"who\": \"Sonu\"}, {\"day\": 0, \"do\": \"step\", \"job\": \"J\", \"right\": \"order\", \"amount\": 5}, {\"day\": 1, \"do\": \"give\", \"who\": \"Sonu\", \"right\": \"order\", \"up_to\": 5}, {\"day\": 1, \"do\": \"step\", \"job\": \"J\", \"right\": \"order\", \"amount\": 5}, {\"day\": 1, \"do\": \"step\", \"job\": \"J\", \"right\": \"order\", \"amount\": 6}]}\n",
+          "note": "a right that came after the asking counts"
+        },
+        {
+          "input": "1\n{\"agent\": {\"pay\": 100}, \"events\": [{\"day\": 0, \"do\": \"give\", \"who\": \"Leela\", \"right\": \"pay\", \"up_to\": 60}, {\"day\": 0, \"do\": \"give\", \"who\": \"Devika\", \"right\": \"pay\", \"up_to\": 60}, {\"day\": 0, \"do\": \"cover\", \"of\": \"Leela\", \"by\": \"Arjun\", \"right\": \"pay\", \"up_to\": 60, \"until\": 9}, {\"day\": 0, \"do\": \"cover\", \"of\": \"Devika\", \"by\": \"Arjun\", \"right\": \"pay\", \"up_to\": 90, \"until\": 9}, {\"day\": 0, \"do\": \"ask\", \"job\": \"J\", \"who\": \"Arjun\"}, {\"day\": 0, \"do\": \"step\", \"job\": \"J\", \"right\": \"pay\", \"amount\": 50}, {\"day\": 0, \"do\": \"cover\", \"of\": \"Devika\", \"by\": \"Arjun\", \"right\": \"pay\", \"up_to\": 10, \"until\": 9}, {\"day\": 0, \"do\": \"step\", \"job\": \"J\", \"right\": \"pay\", \"amount\": 50}]}\n",
+          "note": "two covers of the same worth, and a new cover in the place of an old one"
+        },
+        {
+          "input": "1\n{\"agent\": {\"pay\": 100}, \"events\": [{\"day\": 0, \"do\": \"give\", \"who\": \"Arjun\", \"right\": \"pay\", \"up_to\": 90}, {\"day\": 0, \"do\": \"give\", \"who\": \"Devika\", \"right\": \"pay\", \"up_to\": 60}, {\"day\": 0, \"do\": \"cover\", \"of\": \"Devika\", \"by\": \"Arjun\", \"right\": \"pay\", \"up_to\": 60, \"until\": 9}, {\"day\": 0, \"do\": \"ask\", \"job\": \"J\", \"who\": \"Arjun\"}, {\"day\": 0, \"do\": \"step\", \"job\": \"J\", \"right\": \"pay\", \"amount\": 50}]}\n",
+          "note": "the own right comes before any cover"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          14,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          20,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          20,
+          "covers"
+        ],
+        [
+          4,
+          40,
+          25,
+          "covers"
+        ],
+        [
+          5,
+          50,
+          25,
+          "mix"
+        ],
+        [
+          6,
+          50,
+          30,
+          "covers"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          120,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          120,
+          "covers"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          25,
+          "covers"
+        ],
+        [
+          22,
+          200,
+          30,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep three things while you walk over the events: each person's own limits, the covers, and who asked for each job. Which events change none of them?",
+    "A cover does not store a right. It stores a permission to borrow one, so its worth is worked out at each step, from what the giver has at that moment.",
+    "With pairs `(worth, of)` for all covers that reach the amount, `min` gives the smallest worth and then the first name."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(e * e * p) per case",
+      "space": "O(e)",
+      "summary": "For each step look backwards through the events for the last word on each limit and each cover, and keep no state at all."
+    },
+    {
+      "name": "optimal",
+      "time": "O(e * (p + c)) per case, for p people and c covers",
+      "space": "O(p + c)",
+      "summary": "Replay the events into a small state of limits, covers and askers, and judge each step against that state as it stands."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An agent can do more than the person who asks it. Which rights count for a step?",
+    "back": "Both must allow it: the agent's own limit and the asker's, by right or by a cover, at the moment of the step. The log names who asked and in whose name."
+  },
+  "related": [
+    "fde-advance-for-the-dal-mill",
+    "fde-stop-pressed-at-the-second-mill",
+    "fde-each-hotel-own-tools"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Owner ke Bahar Hone par Agent Permissions aur Delegation",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `agent` aur `events`. Har job ek hi baar maanga jaata hai, us par kuch bhi aur hone se pehle. Koi apna hi cover nahi hota.",
+      "output_format": "Har case ke liye JSON ki ek line: wo list jo tumne return ki. `whom` ko program sort karta hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of events ≤ 120`\n- `0 ≤ day ≤ until ≤ 1000, days never go down`\n- `0 ≤ any limit ≤ 10^9, 1 ≤ amount ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Koi step na ho to khaali list return karo.",
+        "ties": "Amount ke barabar limit use cover karti hai. Din `until` ko cover abhi chalta hai.",
+        "no_answer": "Jab kisi ki apni limit amount tak na pahunche, verdict `nobody` ke saath `stop` hai."
+      },
+      "hints": [
+        "Events par chalte hue teen cheezein rakho: har insaan ki apni limits, covers, aur har job kisne maanga. Kaunse events inme se kuch nahi badalte?",
+        "Cover right ko store nahi karta. Wo use udhaar lene ki ijaazat store karta hai, isliye uski keemat har step par nikalti hai, us se jo dene wale ke paas us pal hai.",
+        "Amount tak pahunchne wale saare covers ke liye `(worth, of)` pairs lo: `min` sabse kam keemat deta hai aur phir pehla naam."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har step ke liye events mein peeche jaakar har limit aur har cover ki aakhri baat dhoondho, koi state rakhe bina."
+        },
+        {
+          "name": "optimal",
+          "summary": "Events ko limits, covers aur maangne walon ki ek chhoti state mein chalao, aur har step ko us state se jaancho jaisi wo us pal hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sonu ko payment ka haq nahi hai, par Devika se poochha ja sakta hai. Din 3 ko Arjun uske naam se payment karta hai. 150000 ka order khud agent ki limit se zyada hai. Din 9 ko cover khatam ho chuka hai."
+            },
+            {
+              "explanation": "Case 1: Farhan ke cover par 200000 likha hai, par wo khud sirf 60000 de sakta hai, isliye cover ki keemat 60000 hai. 50000 ke liye ye kaafi hai aur Devika ke 100000 se kam. 80000 ke liye sirf Devika wala chalta hai. Arjun ke jaane ke baad uske job ke peeche koi haq nahi. Case 2: Devika ne kuch likha, par job Sonu ka hi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Agent us insaan se zyada kar sakta hai jo usse kaam maangta hai. Step ke liye kiske rights ginte hain?",
+        "back": "Dono ki ijaazat chahiye: agent ki apni limit aur maangne wale ki, apne right se ya cover se, step ke pal par. Log mein likha hota hai kisne maanga aur kiske naam se."
+      }
+    }
+  }
+}

@@ -1,0 +1,392 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-claim-letter-stops-halfway",
+  "version": 1,
+  "title": "Continue a Cut-Off Reply Within a Token Budget",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "llm",
+      "apis"
+    ],
+    "patterns": [
+      "continue-on-length",
+      "overlap-join"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own airline, letters, fake model and tests; the common practice of continuing a text that was cut by the token limit.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "When the model fails",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `per_call`, `room` and `pieces`. The program plays the model: call number `i` gets piece `i` (after the last one the model repeats it). Here one token is 4 characters. If a piece does not fit into your `limit`, you get its first `4 * limit` characters and the stop `\"length\"`, and the rest of that piece is lost.",
+  "output_format": "For every case one line of JSON: `text` and `whole` as you returned them, and `calls`, a list with `[length of so_far, limit]` for each call.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of pieces ≤ 30`\n- `0 ≤ length of a piece ≤ 400`\n- `1 ≤ per_call ≤ 200`\n- `1 ≤ room ≤ 4000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "per_call",
+      "type": "int",
+      "min": 1,
+      "max": 200,
+      "note": "tokens"
+    },
+    {
+      "name": "room",
+      "type": "int",
+      "min": 1,
+      "max": 4000,
+      "note": "tokens"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty piece with the stop `end` finishes the letter as it is.",
+    "no_answer": "A cut letter without any end mark gives the empty text and whole false.",
+    "ties": "Of several texts that match, leave out the longest."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pieces-stripped.py"
+      },
+      "expect": "WA",
+      "why": "Strips each piece before joining, so words at a cut run together: \"silvertea\"."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-match-is-overlap.py"
+      },
+      "expect": "WA",
+      "why": "Takes a single equal letter for a repetition, so a word cut between two equal letters loses one of them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-room-only-checked-between.py"
+      },
+      "expect": "WA",
+      "why": "Always asks for the full per_call, so the last call can spend more than the room that is left."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-end-with-nothing-new-is-a-failure.py"
+      },
+      "expect": "WA",
+      "why": "Tests for nothing new before the stop word, so a letter that is finished by an empty last piece is cut and called unfinished."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"per_call\": 50, \"room\": 200, \"pieces\": [[\"I lost one silver tea str\", \"length\"], [\"lver tea strainer and a coat. Thank\", \"length\"], [\" you.\", \"end\"]]}\n{\"per_call\": 50, \"room\": 200, \"pieces\": [[\"Dear Sir. I lost a sitar\", \"length\"], [\"st a sitar\", \"length\"]]}\n",
+          "expected": "{\"calls\": [[0, 50], [25, 50], [48, 50]], \"text\": \"I lost one silver tea strainer and a coat. Thank you.\", \"whole\": true}\n{\"calls\": [[0, 50], [24, 50]], \"text\": \"Dear Sir.\", \"whole\": false}\n",
+          "explanation": "Case 1: \"lver tea str\" is the end of the letter and the beginning of the second piece, so it is written once. Case 2: the second piece only repeats, nothing is added, and the letter is cut after its last full sentence."
+        },
+        {
+          "input": "1\n{\"per_call\": 6, \"room\": 10, \"pieces\": [[\"My bag. It had 2 bel\", \"length\"], [\"ls and a drum, all new.\", \"end\"]]}\n",
+          "expected": "{\"calls\": [[0, 6], [20, 5]], \"text\": \"My bag.\", \"whole\": false}\n",
+          "explanation": "The first piece has 20 characters, that is 5 tokens, so 5 are left. The second piece needs 6 and is cut to \"ls and a drum, all n\" (20 characters). An \"l\" stands on both sides of the join, but one letter is chance, so both stay. Now no tokens are left, and the letter goes back to its last full sentence."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"per_call\": 10, \"room\": 10, \"pieces\": [[\"Dear Sir.\", \"end\"]]}\n",
+          "note": "finished in one call"
+        },
+        {
+          "input": "1\n{\"per_call\": 1, \"room\": 1, \"pieces\": [[\"Dear Sir\", \"end\"]]}\n",
+          "note": "one token, no end mark"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"per_call\": 50, \"room\": 90, \"pieces\": [[\"I lost abcdefgh\", \"length\"], [\"abcdefgh ij.\", \"end\"]]}\n{\"per_call\": 50, \"room\": 90, \"pieces\": [[\"I lost bcdefgh\", \"length\"], [\"bcdefgh ij.\", \"end\"]]}\n",
+          "note": "8 equal characters are a repetition, 7 are chance"
+        },
+        {
+          "input": "2\n{\"per_call\": 50, \"room\": 5, \"pieces\": [[\"One. Two\", \"length\"], [\" and three.\", \"end\"]]}\n{\"per_call\": 50, \"room\": 4, \"pieces\": [[\"One. Two\", \"length\"], [\" and three.\", \"end\"]]}\n",
+          "note": "the room ends exactly with the last piece, or one token before"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"per_call\": 50, \"room\": 90, \"pieces\": [[\"Twenty bel\", \"length\"], [\"ls.\", \"length\"], [\". And so on.\", \"end\"]]}\n",
+          "note": "a cut between two equal letters"
+        },
+        {
+          "input": "1\n{\"per_call\": 50, \"room\": 90, \"pieces\": [[\"I lost a coat\", \"length\"], [\"\", \"end\"]]}\n",
+          "note": "an empty last piece says that the letter was finished"
+        },
+        {
+          "input": "1\n{\"per_call\": 50, \"room\": 90, \"pieces\": [[\"ha ha ha ha ha ha ha ha\", \"length\"], [\"ha ha ha ha ha ha ha ha.\", \"end\"]]}\n",
+          "note": "the longest repetition counts, not the first one found"
+        },
+        {
+          "input": "1\n{\"per_call\": 50, \"room\": 90, \"pieces\": [[\"\", \"length\"], [\"Dear Sir.\", \"end\"]]}\n",
+          "note": "an empty first piece"
+        },
+        {
+          "input": "1\n{\"per_call\": 50, \"room\": 90, \"pieces\": [[\"one silver \", \"length\"], [\"tea strainer\", \"length\"], [\" and a coat\\n\", \"end\"]]}\n",
+          "note": "spaces at a cut belong to the letter"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "tight"
+        ],
+        [
+          4,
+          40,
+          6,
+          "twins"
+        ],
+        [
+          5,
+          40,
+          8,
+          "tight"
+        ],
+        [
+          6,
+          60,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          120,
+          29,
+          "mix"
+        ],
+        [
+          12,
+          120,
+          29,
+          "tight"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          12,
+          "twins"
+        ],
+        [
+          22,
+          150,
+          12,
+          "tight"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep only two things from call to call: the letter and the tokens left.",
+    "For the join, try lengths from the longest possible down to 8 and take the first `k` for which the letter ends with `piece[:k]`.",
+    "Look at `stop` before you look at whether the piece added something: an `end` always finishes the letter."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(p · n²) per case",
+      "space": "O(n)",
+      "summary": "Play the calls on the list of pieces and look for the overlap by trying every place of the letter where it could begin."
+    },
+    {
+      "name": "optimal",
+      "time": "O(p · n²) per case",
+      "space": "O(n)",
+      "summary": "One loop with the letter and the tokens left; join by the longest repeated end, stop at an end, at nothing new or at no tokens, and cut only an unfinished letter."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A model's text was cut by the token limit and you let it go on. What three things must your loop watch?",
+    "back": "The join (leave out a long repetition, keep chance letters and spaces), the tokens left for the whole text, and a piece that adds nothing."
+  },
+  "related": [
+    "fde-empty-bubble-in-the-chat",
+    "fde-saved-answer-other-bag",
+    "fde-school-trip-list-cut-short"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kati Hui Reply ko Token Budget ke Andar Poora Karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `per_call`, `room` aur `pieces`. Program model ban jaata hai: call number `i` ko tukda `i` milta hai (aakhri ke baad model use hi dohraata hai). Yahan ek token 4 characters ka hai. Agar tukda tumhare `limit` mein nahi aata, to tumhe uske pehle `4 * limit` characters aur stop `\"length\"` milta hai, aur us tukde ka baaki hissa kho jaata hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `text` aur `whole` jaisa tumne return kiya, aur `calls`, har call ke liye `[length of so_far, limit]` ki list.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of pieces ≤ 30`\n- `0 ≤ length of a piece ≤ 400`\n- `1 ≤ per_call ≤ 200`\n- `1 ≤ room ≤ 4000`",
+      "statement_rules": {
+        "output_when_empty": "Stop `end` wala khaali tukda letter ko jaisa hai waisa poora kar deta hai.",
+        "no_answer": "Kata hua letter jisme koi ant wala nishaan nahi, khaali text aur whole false deta hai.",
+        "ties": "Kai texts milte hon to sabse lamba hatao."
+      },
+      "hints": [
+        "Ek call se doosri call tak sirf do cheezein rakho: letter aur bache hue tokens.",
+        "Jodne ke liye sabse badi mumkin length se 8 tak neeche aao aur pehla `k` lo jiske liye letter `piece[:k]` par khatam hota hai.",
+        "Pehle `stop` dekho, uske baad ye ki tukde ne kuch joda ya nahi: `end` hamesha letter ko poora karta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Tukdon ki list par calls chalao aur overlap ke liye letter ki har wo jagah try karo jahan se wo shuru ho sakta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Letter aur bache tokens wala ek loop; sabse lambe dohraaye ant se jodo, end par, kuch naya na hone par ya tokens khatam hone par ruko, aur sirf adhoore letter ko kaato."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: \"lver tea str\" letter ka ant hai aur doosre tukde ki shuruaat bhi, isliye ek hi baar likha jaata hai. Case 2: doosra tukda sirf dohraata hai, kuch nahi judta, aur letter aakhri poore sentence ke baad kaata jaata hai."
+            },
+            {
+              "explanation": "Pehle tukde mein 20 characters hain, yaani 5 tokens, isliye 5 bache. Doosre tukde ko 6 chahiye, wo \"ls and a drum, all n\" (20 characters) par kat jaata hai. Jod ke dono taraf \"l\" hai, par ek letter sanyog hai, isliye dono rehte hain. Ab tokens nahi bache, aur letter apne aakhri poore sentence tak wapas jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Model ka text token limit se kat gaya aur tum use aage likhne dete ho. Loop ko kaunsi teen baatein dekhni hain?",
+        "back": "Jod (lambi repetition hatao, sanyog wale letters aur spaces rakho), poore text ke bache hue tokens, aur aisa tukda jo kuch nahi jodta."
+      }
+    }
+  }
+}

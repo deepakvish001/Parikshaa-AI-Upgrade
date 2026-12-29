@@ -1,0 +1,372 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-old-readings-month-by-month",
+  "version": 1,
+  "title": "Split a Date Range into Requests Within One Month",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "data-sync",
+      "dates"
+    ],
+    "patterns": [
+      "chunking",
+      "half-open-interval"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, archive rule, numbers and tests; the common practice of cutting a long period into small requests.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Running the past again",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `first`, `last` and `days`.",
+  "output_format": "For every case one line: the list you returned, as JSON.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ days ≤ 60`\n- `2001-01-01 ≤ first, last ≤ 2034-12-31`\n- `last` is at most 1100 days after `first`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "days",
+      "type": "int",
+      "min": 1,
+      "max": 60,
+      "note": "the most days in one request"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If last is before first, the list is empty and the line is []."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-month.py"
+      },
+      "expect": "WA",
+      "why": "Cuts only by the number of days, so a request runs over the end of a month and the archive refuses it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ends-on-the-last-of-the-month.py"
+      },
+      "expect": "WA",
+      "why": "Gives the last day of the month as the end, but the end is not included, so that day never comes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-old-steps.py"
+      },
+      "expect": "WA",
+      "why": "Cuts at every multiple of days from the first day and also at the months, so after a month's end the next request is short for no reason."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"first\": \"2025-04-03\", \"last\": \"2025-04-12\", \"days\": 4}\n{\"first\": \"2025-06-30\", \"last\": \"2025-06-30\", \"days\": 7}\n",
+          "expected": "[[\"2025-04-03\", \"2025-04-07\"], [\"2025-04-07\", \"2025-04-11\"], [\"2025-04-11\", \"2025-04-13\"]]\n[[\"2025-06-30\", \"2025-07-01\"]]\n",
+          "explanation": "Case 1: two full requests of 4 days, then 11 and 12 April. The last one ends at 13 April, because its end is not included. Case 2: one day, 30 June, needs `to` on 1 July."
+        },
+        {
+          "input": "1\n{\"first\": \"2025-01-27\", \"last\": \"2025-03-09\", \"days\": 14}\n",
+          "expected": "[[\"2025-01-27\", \"2025-02-01\"], [\"2025-02-01\", \"2025-02-15\"], [\"2025-02-15\", \"2025-03-01\"], [\"2025-03-01\", \"2025-03-10\"]]\n",
+          "explanation": "January gives only 5 days, because the file ends there. February has 28 days, exactly two full requests. The last one holds 1 to 9 March."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"first\": \"2025-05-10\", \"last\": \"2025-05-10\", \"days\": 1}\n",
+          "note": "one day, one day a request"
+        },
+        {
+          "input": "1\n{\"first\": \"2025-05-10\", \"last\": \"2025-05-09\", \"days\": 5}\n",
+          "note": "nothing to bring"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"first\": \"2025-04-24\", \"last\": \"2025-05-03\", \"days\": 7}\n",
+          "note": "a request that ends exactly with the month"
+        },
+        {
+          "input": "1\n{\"first\": \"2025-08-01\", \"last\": \"2025-08-31\", \"days\": 31}\n",
+          "note": "the period is exactly one full request"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"first\": \"2024-02-20\", \"last\": \"2024-03-05\", \"days\": 10}\n",
+          "note": "a leap year's February"
+        },
+        {
+          "input": "1\n{\"first\": \"2024-12-30\", \"last\": \"2025-01-04\", \"days\": 5}\n",
+          "note": "over the new year"
+        },
+        {
+          "input": "1\n{\"first\": \"2025-01-31\", \"last\": \"2025-04-01\", \"days\": 60}\n",
+          "note": "longer than a month allowed: the month decides"
+        },
+        {
+          "input": "1\n{\"first\": \"2025-10-31\", \"last\": \"2025-11-01\", \"days\": 3}\n",
+          "note": "the last day of a month alone"
+        },
+        {
+          "input": "1\n{\"first\": \"2025-10-31\", \"last\": \"2023-11-01\", \"days\": 3}\n",
+          "note": "last far before first"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          20,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          45,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          40,
+          "edge"
+        ],
+        [
+          4,
+          40,
+          70,
+          "edge"
+        ],
+        [
+          5,
+          60,
+          100,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          5,
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          400,
+          "wide"
+        ],
+        [
+          12,
+          200,
+          1100,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          100,
+          "edge"
+        ],
+        [
+          22,
+          200,
+          90,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the requests for 27 January to 9 March by hand with `days` 7. Where does the last one of January end?",
+    "Turn `last` into the first day that is not wanted. Then all three limits are of the same kind: a day that is not included any more.",
+    "From the day you stand on, `to` is the smallest of three: that day plus `days`, the first day of the next month, and the day after `last`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(d) per case, d days",
+      "space": "O(d)",
+      "summary": "Write down every single day of the period, and close a group when it is full or when the month changes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r) per case, r requests",
+      "space": "O(r)",
+      "summary": "Jump from request to request: the end is the nearest of the full length, the next month and the day after the period."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A customer says \"from 1 to 31 March\", an API wants an end that is not included. What do you do first?",
+    "back": "Turn the last wanted day into the first unwanted one (1 April), once, at the start. After that every chunk's end is the next chunk's beginning."
+  },
+  "related": [
+    "fde-night-load-stopped",
+    "fde-busy-days-come-up-short",
+    "py-postage-price-on-any-day"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Date Range ko Ek Mahine ke Andar ki Requests mein Baantna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `first`, `last` aur `days`.",
+      "output_format": "Har case ke liye ek line: tumhari return ki hui list, JSON mein.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ days ≤ 60`\n- `2001-01-01 ≤ first, last ≤ 2034-12-31`\n- `last`, `first` ke zyada se zyada 1100 din baad hai",
+      "statement_rules": {
+        "output_when_empty": "Agar last, first se pehle hai, to list khaali hai aur line [] hai."
+      },
+      "hints": [
+        "`days` 7 lekar 27 January se 9 March ki requests haath se likho. January ki aakhri request kahan khatam hoti hai?",
+        "`last` ko us pehle din mein badlo jo nahi chahiye. Tab teenon limits ek hi tarah ki ho jaati hain: wo din jo ab shaamil nahi.",
+        "Jis din par khade ho wahan se `to` teen mein sabse chhota hai: wo din plus `days`, agle mahine ka pehla din, aur `last` ke baad wala din."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Period ka har ek din likho, aur group tab band karo jab wo bhar jaaye ya mahina badal jaaye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Request se request par koodo: ant wo hai jo sabse paas ho, poori lambai, agla mahina, ya period ke baad wala din."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: 4 din ki do poori requests, phir 11 aur 12 April. Aakhri request 13 April par khatam hoti hai, kyunki uska ant shaamil nahi hota. Case 2: ek hi din, 30 June, ke liye `to` 1 July hai."
+            },
+            {
+              "explanation": "January se sirf 5 din aate hain, kyunki file wahin khatam hoti hai. February mein 28 din hain, theek do poori requests. Aakhri mein 1 se 9 March hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Customer kehta hai \"1 se 31 March tak\", aur API ko aisa ant chahiye jo shaamil nahi hota. Sabse pehle kya karoge?",
+        "back": "Aakhri chahiye wale din ko pehle na-chahiye wale din mein badlo (1 April), ek hi baar, shuru mein. Phir har chunk ka ant hi agle chunk ki shuruaat hai."
+      }
+    }
+  }
+}

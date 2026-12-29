@@ -1,0 +1,384 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-flat-from-builder-to-portal",
+  "version": 1,
+  "title": "Map Builder Records to Our Listing Fields",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "apis",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "record-mapping",
+      "exact-money"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, codes and tests; the everyday work of mapping one system's record to another's with an agreed table.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Requests and answers",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one record of the builder as JSON.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `area` is a whole number up to `100000`, a text or `null`; every other value is a text or `null`\n- a text has at most `40` characters; `price_lakh` has at most `6` digits before the point",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "area",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty record gives all eight names of the builder's fields as problems.",
+    "no_answer": "Only `price_lakh` may be null; null in any other field is a problem, and so is a missing `price_lakh`.",
+    "ties": "The names of the problems may come in any order; the program sorts them."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-money-as-a-float.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies a float and cuts it to a whole number, so some prices come out one paisa too low."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-unknown-code-is-available.py"
+      },
+      "expect": "WA",
+      "why": "Gives an unknown code a friendly default, so flats that are blocked for the owner's family go on sale."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-problem-only.py"
+      },
+      "expect": "WA",
+      "why": "Reports one problem at a time, so the builder's team mends a record, sends it again and is refused again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-the-area.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the square feet instead of rounding them, so half of the metric flats are one square foot too small."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"prj\": \"GRN\", \"unit_no\": \"T2-1104\", \"config\": \"3 BHK\", \"area\": 1240, \"area_unit\": \"SQFT\", \"price_lakh\": \"72.5\", \"stat\": \"AV\", \"possession\": \"03/2027\"}\n{\"prj\": \"GRN\", \"unit_no\": \"T2-1105\", \"config\": \"shop\", \"area\": 1240, \"area_unit\": \"SQFT\", \"price_lakh\": \"80\", \"stat\": \"SD\", \"possession\": \"RTM\"}\n",
+          "expected": "{\"listing\": {\"area_sqft\": 1240, \"bedrooms\": 3, \"price_paise\": 725000000, \"ready_from\": \"2027-03\", \"ref\": \"GRN/T2-1104\", \"status\": \"available\"}}\n{\"problems\": [\"config\"]}\n",
+          "explanation": "72.5 lakh is 7250000 rupees, or 725000000 paise. The second flat has a `config` outside the table, so there is no listing for it."
+        },
+        {
+          "input": "2\n{\"prj\": \"SKY\", \"unit_no\": \"904\", \"config\": \"1rk\", \"area\": 52, \"area_unit\": \"SQM\", \"price_lakh\": null, \"stat\": \"RG\", \"possession\": \"RTM\"}\n{\"prj\": \"SKY\", \"unit_no\": \"905\", \"config\": \"2BHK\", \"area\": 60, \"area_unit\": \"SQM\", \"stat\": \"HD\", \"possession\": \"13/2027\"}\n",
+          "expected": "{\"listing\": {\"area_sqft\": 560, \"bedrooms\": 0, \"price_paise\": null, \"ready_from\": \"now\", \"ref\": \"SKY/904\", \"status\": \"sold\"}}\n{\"problems\": [\"possession\", \"price_lakh\", \"stat\"]}\n",
+          "explanation": "52 square metres are 559.728 square feet, so 560, and the null price stays null. The second record has three problems: a month 13, no `price_lakh` at all, and the code `HD`, which nobody explained."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{}\n",
+          "note": "an empty record"
+        },
+        {
+          "input": "1\n{\"prj\": \"A\", \"unit_no\": \"1\", \"config\": \"1BHK\", \"area\": 1, \"area_unit\": \"SQFT\", \"price_lakh\": \"1\", \"stat\": \"BK\", \"possession\": \"RTM\"}\n",
+          "note": "one good record"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"prj\": \"A\", \"unit_no\": \"1\", \"config\": \"9BHK\", \"area\": 100000, \"area_unit\": \"SQM\", \"price_lakh\": \"0.01\", \"stat\": \"AV\", \"possession\": \"12/2031\"}\n",
+          "note": "the largest area in metres, the smallest price"
+        },
+        {
+          "input": "1\n{\"prj\": \"A\", \"unit_no\": \"1\", \"config\": \"2BHK\", \"area\": 125, \"area_unit\": \"SQM\", \"price_lakh\": \"999999.99\", \"stat\": \"AV\", \"possession\": \"01/2027\"}\n",
+          "note": "exactly half a square foot goes up"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n{\"prj\": \"A\", \"unit_no\": \"1\", \"config\": \"2BHK\", \"area\": 900, \"area_unit\": \"SQFT\", \"price_lakh\": \"4.02\", \"stat\": \"AV\", \"possession\": \"RTM\"}\n{\"prj\": \"A\", \"unit_no\": \"2\", \"config\": \"2BHK\", \"area\": 900, \"area_unit\": \"SQFT\", \"price_lakh\": \"1.13\", \"stat\": \"AV\", \"possession\": \"RTM\"}\n{\"prj\": \"A\", \"unit_no\": \"3\", \"config\": \"2BHK\", \"area\": 900, \"area_unit\": \"SQFT\", \"price_lakh\": \"64.07\", \"stat\": \"AV\", \"possession\": \"RTM\"}\n",
+          "note": "prices that a float gets wrong"
+        },
+        {
+          "input": "2\n{\"prj\": \"A\", \"unit_no\": \"1\", \"config\": \"2BHK\", \"area\": 900, \"area_unit\": \"SQFT\", \"stat\": \"AV\", \"possession\": \"RTM\"}\n{\"prj\": \"A\", \"unit_no\": \"1\", \"config\": \"2BHK\", \"area\": 900, \"area_unit\": \"SQFT\", \"price_lakh\": null, \"stat\": \"AV\", \"possession\": \"RTM\"}\n",
+          "note": "a price that is missing is not a price on request"
+        },
+        {
+          "input": "1\n{\"prj\": \"\", \"unit_no\": null, \"config\": \"2.5 BHK\", \"area\": \"900\", \"area_unit\": \"SQYD\", \"price_lakh\": \"72,5\", \"stat\": \"av\", \"possession\": \"3/2027\"}\n",
+          "note": "everything is there and everything is wrong"
+        },
+        {
+          "input": "4\n{\"prj\": \"A\", \"unit_no\": \"1\", \"config\": \"4 \\u0020 bHk\", \"area\": 900, \"area_unit\": \"SQFT\", \"price_lakh\": \"07.50\", \"stat\": \"SD\", \"possession\": \"RTM\"}\n{\"prj\": \"A\", \"unit_no\": \"1\", \"config\": \"1 RK\", \"area\": 200, \"area_unit\": \"SQFT\", \"price_lakh\": \"7\", \"stat\": \"SD\", \"possession\": \"RTM\"}\n{\"prj\": \"A\", \"unit_no\": \"1\", \"config\": \"2RK\", \"area\": 200, \"area_unit\": \"SQFT\", \"price_lakh\": \"7\", \"stat\": \"SD\", \"possession\": \"RTM\"}\n{\"prj\": \"A\", \"unit_no\": \"1\", \"config\": \"3 BHK \", \"area\": 200, \"area_unit\": \"SQFT\", \"price_lakh\": \"7\", \"stat\": \"SD\", \"possession\": \"RTM\"}\n",
+          "note": "spaces and letters in config"
+        },
+        {
+          "input": "3\n{\"prj\": \"A\", \"unit_no\": \"1\", \"config\": \"2BHK\", \"area\": 0, \"area_unit\": \"SQM\", \"price_lakh\": \"7\", \"stat\": \"SD\", \"possession\": \"RTM\"}\n{\"prj\": \"A\", \"unit_no\": \"1\", \"config\": \"2BHK\", \"area\": 80, \"area_unit\": \"sqm\", \"price_lakh\": \"7\", \"stat\": \"SD\", \"possession\": \"RTM\"}\n{\"prj\": \"A\", \"unit_no\": \"1\", \"config\": \"2BHK\", \"area\": -1, \"area_unit\": null, \"price_lakh\": \"7\", \"stat\": \"SD\", \"possession\": \"RTM\", \"remarks\": \"check\"}\n",
+          "note": "area and its unit are two problems"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          8,
+          "bad"
+        ],
+        [
+          4,
+          40,
+          1,
+          "good"
+        ],
+        [
+          5,
+          60,
+          4,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          1,
+          "money"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          1,
+          "good"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          1,
+          "money"
+        ],
+        [
+          22,
+          200,
+          8,
+          "bad"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Work out `int(float(\"64.07\") * 10000000)` in Python. What does the builder's price come to?",
+    "Handle one field of theirs after another. Each either fills its place in the listing or adds its name to a list.",
+    "`re.fullmatch` describes `config`, `price_lakh` and `possession`. For money, take the rupee part and the two digits after the point as whole numbers. For square metres use `(area * 10764 + 500) // 1000`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Check every field with plain string steps, one small function each that returns a value or raises an error."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "One pass over their eight fields with patterns and whole numbers, collecting every name that does not fit."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A field of theirs holds a code that is not in the agreed table. What do you put in your record?",
+    "back": "Nothing. Refuse the record and name the field, together with every other problem. A friendly default turns a question into a wrong fact that nobody sees."
+  },
+  "related": [
+    "fde-price-list-would-not-open",
+    "fde-phone-numbers-went-blank",
+    "py-bank-note-rupee-amounts"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Builder ke Records ko Hamari Listing Fields mein Badlo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek line builder ka ek record hai, JSON mein.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhara return kiya hua dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `area` `100000` tak ka poora number, text ya `null` hai; baaki har value text ya `null` hai\n- text mein zyada se zyada `40` characters; `price_lakh` mein point se pehle zyada se zyada `6` digits",
+      "statement_rules": {
+        "output_when_empty": "Khaali record se builder ke aathon fields ke naam problems mein aate hain.",
+        "no_answer": "Sirf `price_lakh` null ho sakta hai; kisi aur field mein null problem hai, aur `price_lakh` ka na hona bhi.",
+        "ties": "Problems ke naam kisi bhi kram mein ho sakte hain; program unhe sort karta hai."
+      },
+      "hints": [
+        "Python mein `int(float(\"64.07\") * 10000000)` nikaalo. Builder ka price kitna bana?",
+        "Unke fields ek ke baad ek dekho. Har ek ya to listing mein apni jagah bharta hai ya apna naam ek list mein daalta hai.",
+        "`re.fullmatch` se `config`, `price_lakh` aur `possession` ka roop likho. Paise ke liye point se pehle ka hissa aur baad ke do digits poore numbers ki tarah lo. Square metre ke liye `(area * 10764 + 500) // 1000`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har field ko seedhe string ke kadam se jaancho, ek chhota function har ek ke liye, jo value lautaaye ya error uthaye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Unke aathon fields par ek baar chalo, patterns aur poore numbers ke saath, aur jo naam na baithe use jama karte jao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "72.5 lakh yaani 7250000 rupees, yaani 725000000 paise. Doosre flat ka `config` table mein nahi hai, isliye uski listing nahi banti."
+            },
+            {
+              "explanation": "52 square metre 559.728 square feet hai, yaani 560, aur null price null hi rehta hai. Doosre record mein teen problems hain: month 13, `price_lakh` hai hi nahi, aur code `HD`, jiska matlab kisi ne nahi bataya."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Unke ek field mein aisa code hai jo tay ki hui table mein nahi. Apne record mein kya likhoge?",
+        "back": "Kuch nahi. Record mana karo aur field ka naam batao, baaki saari problems ke saath. Apni taraf se default likhna sawaal ko galat jaankari bana deta hai, jo kisi ko dikhti nahi."
+      }
+    }
+  }
+}

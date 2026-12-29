@@ -1,0 +1,914 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-guard-sent-home-at-nine",
+  "version": 1,
+  "title": "Fix: Login Pass Still Works After Removal",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "security",
+      "login",
+      "express"
+    ],
+    "patterns": [
+      "fresh-role-each-request",
+      "round-number-in-the-pass"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own customer story, API, files, checks and editorial; the common practice of a version number in a session is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f10",
+      "module": "Tenants and roles",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The pass is a letter that was sealed at eight. What in it may have changed by nine, and what is still true?",
+    "Look up the person at every request and take the role from there. One case is left: he was sent home and taken back, and today's role alone cannot tell the old phone from the new one.",
+    "Give each person a number, the round, kept with the person and written into each pass. Sending home raises it; a pass from an earlier round is dead. A change to another role leaves it as it is."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "jsonwebtoken"
+    ],
+    "env": {
+      "PASS_SECRET": "kept-in-the-drawer"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "passes.js",
+        "content": {
+          "$file": "start/passes.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "people.js",
+        "content": {
+          "$file": "start/people.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "people.json",
+        "content": {
+          "$file": "start/people.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "passes.js",
+      "content": {
+        "$file": "reference/passes.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "remembers-the-role",
+      "why": "Looks up the person once and keeps the answer in memory, so an open pass goes on with the old role.",
+      "files": [
+        {
+          "path": "passes.js",
+          "content": {
+            "$file": "wrong/remembers-the-role/passes.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-pass-lives-again",
+      "why": "Asks only for today's role: once Ravi is taken back, the phone that he lost works again.",
+      "files": [
+        {
+          "path": "passes.js",
+          "content": {
+            "$file": "wrong/old-pass-lives-again/passes.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list-in-memory",
+      "why": "Keeps the dead passes' round in a variable, so a restart brings all of them back to life.",
+      "files": [
+        {
+          "path": "passes.js",
+          "content": {
+            "$file": "wrong/list-in-memory/passes.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "everyone-signs-in-again",
+      "why": "Ends the passes at every change of role, so a guard who becomes supervisor is thrown out on duty.",
+      "files": [
+        {
+          "path": "passes.js",
+          "content": {
+            "$file": "wrong/everyone-signs-in-again/passes.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "sent-home",
+      "hidden": false,
+      "title": {
+        "en": "Sent home: the next request is refused",
+        "hg": "Ghar bheja: agli hi request mana"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "person": "ravi",
+            "pin": "2020"
+          },
+          "save": {
+            "ravi": "$.pass"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "person": "anita",
+            "pin": "1010"
+          },
+          "save": {
+            "anita": "$.pass"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/visits/export",
+          "headers": {
+            "authorization": "Bearer {{ravi}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/people/ravi/role",
+          "headers": {
+            "authorization": "Bearer {{anita}}"
+          },
+          "json": {
+            "role": "none"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "person": "ravi",
+            "role": "none"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/visits/export",
+          "headers": {
+            "authorization": "Bearer {{ravi}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/visits",
+          "headers": {
+            "authorization": "Bearer {{ravi}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "person": "ravi",
+            "pin": "2020"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        }
+      ]
+    },
+    {
+      "id": "another-role",
+      "hidden": false,
+      "title": {
+        "en": "Another role, the same pass",
+        "hg": "Doosra role, wahi pass"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "person": "meena",
+            "pin": "3030"
+          },
+          "save": {
+            "meena": "$.pass"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "person": "ravi",
+            "pin": "2020"
+          },
+          "save": {
+            "ravi": "$.pass"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "person": "anita",
+            "pin": "1010"
+          },
+          "save": {
+            "anita": "$.pass"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/visits/export",
+          "headers": {
+            "authorization": "Bearer {{meena}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/people/meena/role",
+          "headers": {
+            "authorization": "Bearer {{anita}}"
+          },
+          "json": {
+            "role": "supervisor"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/visits/export",
+          "headers": {
+            "authorization": "Bearer {{meena}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "authorization": "Bearer {{meena}}"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "person": "meena",
+            "society": "tulip",
+            "role": "supervisor"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/people/ravi/role",
+          "headers": {
+            "authorization": "Bearer {{anita}}"
+          },
+          "json": {
+            "role": "guard"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "authorization": "Bearer {{ravi}}"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.role",
+          "is": "guard"
+        },
+        {
+          "do": "request",
+          "path": "/visits/export",
+          "headers": {
+            "authorization": "Bearer {{ravi}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        }
+      ]
+    },
+    {
+      "id": "taken-back",
+      "hidden": false,
+      "title": {
+        "en": "Taken back: only a new pass works",
+        "hg": "Wapas liya: sirf naya pass chalta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "person": "ravi",
+            "pin": "2020"
+          },
+          "save": {
+            "old": "$.pass"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "person": "anita",
+            "pin": "1010"
+          },
+          "save": {
+            "anita": "$.pass"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/people/ravi/role",
+          "headers": {
+            "authorization": "Bearer {{anita}}"
+          },
+          "json": {
+            "role": "none"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/people/ravi/role",
+          "headers": {
+            "authorization": "Bearer {{anita}}"
+          },
+          "json": {
+            "role": "guard"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "authorization": "Bearer {{old}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "person": "ravi",
+            "pin": "2020"
+          },
+          "save": {
+            "new": "$.pass"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "authorization": "Bearer {{new}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.role",
+          "is": "guard"
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "authorization": "Bearer {{old}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        }
+      ]
+    },
+    {
+      "id": "whom-an-admin-may-change",
+      "hidden": false,
+      "title": {
+        "en": "Whom an admin may change",
+        "hg": "Admin kise badal sakta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "person": "anita",
+            "pin": "1010"
+          },
+          "save": {
+            "anita": "$.pass"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/people/joseph/role",
+          "headers": {
+            "authorization": "Bearer {{anita}}"
+          },
+          "json": {
+            "role": "none"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such person"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/people/nobody/role",
+          "headers": {
+            "authorization": "Bearer {{anita}}"
+          },
+          "json": {
+            "role": "guard"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such person"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/people/anita/role",
+          "headers": {
+            "authorization": "Bearer {{anita}}"
+          },
+          "json": {
+            "role": "guard"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/people/meena/role",
+          "headers": {
+            "authorization": "Bearer {{anita}}"
+          },
+          "json": {
+            "role": "owner"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "authorization": "Bearer {{anita}}"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.role",
+          "is": "admin"
+        }
+      ]
+    },
+    {
+      "id": "after-a-restart",
+      "hidden": true,
+      "title": {
+        "en": "A restart brings no pass back",
+        "hg": "Restart se koi pass zinda nahi hota"
+      },
+      "files": {
+        "people.json": "[\n  {\"id\": \"kiran\", \"society\": \"rose\", \"name\": \"Kiran Bedekar\", \"pin\": \"6161\", \"role\": \"admin\"},\n  {\"id\": \"salim\", \"society\": \"rose\", \"name\": \"Salim Khan\", \"pin\": \"7171\", \"role\": \"supervisor\"},\n  {\"id\": \"tara\", \"society\": \"rose\", \"name\": \"Tara More\", \"pin\": \"8181\", \"role\": \"none\"},\n  {\"id\": \"john\", \"society\": \"palm\", \"name\": \"John Mathew\", \"pin\": \"9191\", \"role\": \"guard\"}\n]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "person": "salim",
+            "pin": "7171"
+          },
+          "save": {
+            "one": "$.pass"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "person": "salim",
+            "pin": "7171"
+          },
+          "save": {
+            "two": "$.pass"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "person": "kiran",
+            "pin": "6161"
+          },
+          "save": {
+            "kiran": "$.pass"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "person": "john",
+            "pin": "9191"
+          },
+          "save": {
+            "john": "$.pass"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/people/salim/role",
+          "headers": {
+            "authorization": "Bearer {{kiran}}"
+          },
+          "json": {
+            "role": "none"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/people/salim/role",
+          "headers": {
+            "authorization": "Bearer {{kiran}}"
+          },
+          "json": {
+            "role": "supervisor"
+          }
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "path": "/visits",
+          "headers": {
+            "authorization": "Bearer {{one}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/visits/export",
+          "headers": {
+            "authorization": "Bearer {{two}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "authorization": "Bearer {{john}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "authorization": "Bearer {{kiran}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "others-notice-nothing",
+      "hidden": true,
+      "title": {
+        "en": "Others, and somebody who was away before",
+        "hg": "Baaki log, aur jo pehle se bahar tha"
+      },
+      "files": {
+        "people.json": "[\n  {\"id\": \"kiran\", \"society\": \"rose\", \"name\": \"Kiran Bedekar\", \"pin\": \"6161\", \"role\": \"admin\"},\n  {\"id\": \"salim\", \"society\": \"rose\", \"name\": \"Salim Khan\", \"pin\": \"7171\", \"role\": \"supervisor\"},\n  {\"id\": \"tara\", \"society\": \"rose\", \"name\": \"Tara More\", \"pin\": \"8181\", \"role\": \"none\"},\n  {\"id\": \"john\", \"society\": \"palm\", \"name\": \"John Mathew\", \"pin\": \"9191\", \"role\": \"guard\"}\n]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "person": "john",
+            "pin": "9191"
+          },
+          "save": {
+            "john": "$.pass"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "person": "salim",
+            "pin": "7171"
+          },
+          "save": {
+            "salim": "$.pass"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "person": "kiran",
+            "pin": "6161"
+          },
+          "save": {
+            "kiran": "$.pass"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "person": "tara",
+            "pin": "8181"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/people/tara/role",
+          "headers": {
+            "authorization": "Bearer {{kiran}}"
+          },
+          "json": {
+            "role": "guard"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sign-in",
+          "json": {
+            "person": "tara",
+            "pin": "8181"
+          },
+          "save": {
+            "tara": "$.pass"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "authorization": "Bearer {{tara}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/people/tara/role",
+          "headers": {
+            "authorization": "Bearer {{kiran}}"
+          },
+          "json": {
+            "role": "none"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "authorization": "Bearer {{tara}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "authorization": "Bearer {{salim}}"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.role",
+          "is": "supervisor"
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "authorization": "Bearer {{john}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/people/tara/role",
+          "headers": {
+            "authorization": "Bearer {{salim}}"
+          },
+          "json": {
+            "role": "guard"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "do": "request",
+          "path": "/visits",
+          "headers": {
+            "authorization": "Bearer {{john}}x"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-gate-staff-from-their-list",
+    "fde-farida-guards-two-gates",
+    "web-edit-my-details"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Role Hatane ke Baad bhi Login Pass Chalta Hai",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pass ek chitthi hai jispar aath baje mohar lagi. Uski kaunsi baat nau baje tak badal sakti hai, aur kaunsi ab bhi sach hai?",
+        "Har request par insaan ko dekho aur role wahin se lo. Ek case bachta hai: use ghar bheja aur phir wapas liya. Sirf aaj ka role purane aur naye phone me fark nahi kar sakta.",
+        "Har insaan ko ek number do, round. Wo insaan ke saath rakha jaata hai aur har pass me likha jaata hai. Ghar bhejne se wo badhta hai; pichle round ka pass band hai. Doosra role dene par wo wahi rehta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

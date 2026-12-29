@@ -1,0 +1,1068 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-fuel-station-three-systems",
+  "version": 1,
+  "title": "Status Page for Three Outside Systems",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "apis",
+      "logs"
+    ],
+    "patterns": [
+      "shared-answer",
+      "health-check",
+      "two-in-a-row"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of a status page that asks seldom and shows a failure only when it lasts is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f13",
+      "module": "Integration rounds",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Write one small function for each firm that says yes or no, and one that wraps any of them: a failure of any kind is a no.",
+    "Both routes call one function that gives the present knowledge. Only this function decides whether to ask again.",
+    "When three people come at once, the first begins the asking. What can the other two wait for? Keep the promise, not only the result."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "zod"
+    ],
+    "env": {
+      "ASK_MS": "300"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "systems.js",
+        "content": {
+          "$file": "start/systems.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "clock.js",
+        "content": {
+          "$file": "start/clock.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "advice.js",
+        "content": {
+          "$file": "start/advice.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "day.json",
+        "content": {
+          "$file": "start/day.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "result-kept-too-late",
+      "why": "Keeps the time only when the answers are there, so screens that open together all ask.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/result-kept-too-late/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ok-is-enough",
+      "why": "Believes the status 200 of the tank gauge without reading what it says.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/ok-is-enough/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "alarm-at-once",
+      "why": "Shows a system as broken after a single failed ask.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/alarm-at-once/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "since-creeps-along",
+      "why": "Moves `since` at every failed ask, so nobody knows when it began.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/since-creeps-along/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "cards-fail",
+      "hidden": false,
+      "title": {
+        "en": "The card machines fail twice and come back",
+        "hg": "Card machines do baar fail, phir wapas"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/status"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "checkedAt": "2027-01-18T04:30:00.000Z",
+            "systems": [
+              {
+                "name": "tanks",
+                "works": true,
+                "since": null
+              },
+              {
+                "name": "cards",
+                "works": true,
+                "since": null
+              },
+              {
+                "name": "board",
+                "works": true,
+                "since": null
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "seconds": 30
+          }
+        },
+        {
+          "do": "request",
+          "path": "/status"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "checkedAt": "2027-01-18T04:30:30.000Z",
+            "systems": [
+              {
+                "name": "tanks",
+                "works": true,
+                "since": null
+              },
+              {
+                "name": "cards",
+                "works": true,
+                "since": null
+              },
+              {
+                "name": "board",
+                "works": true,
+                "since": null
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "seconds": 30
+          }
+        },
+        {
+          "do": "request",
+          "path": "/status"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "checkedAt": "2027-01-18T04:31:00.000Z",
+            "systems": [
+              {
+                "name": "tanks",
+                "works": true,
+                "since": null
+              },
+              {
+                "name": "cards",
+                "works": false,
+                "since": "2027-01-18T04:31:00.000Z"
+              },
+              {
+                "name": "board",
+                "works": true,
+                "since": null
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "seconds": 30
+          }
+        },
+        {
+          "do": "request",
+          "path": "/status"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "checkedAt": "2027-01-18T04:31:30.000Z",
+            "systems": [
+              {
+                "name": "tanks",
+                "works": true,
+                "since": null
+              },
+              {
+                "name": "cards",
+                "works": true,
+                "since": "2027-01-18T04:31:30.000Z"
+              },
+              {
+                "name": "board",
+                "works": true,
+                "since": null
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "seconds": 45
+          }
+        },
+        {
+          "do": "request",
+          "path": "/status"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "checkedAt": "2027-01-18T04:32:15.000Z",
+            "systems": [
+              {
+                "name": "tanks",
+                "works": true,
+                "since": null
+              },
+              {
+                "name": "cards",
+                "works": true,
+                "since": "2027-01-18T04:31:30.000Z"
+              },
+              {
+                "name": "board",
+                "works": true,
+                "since": null
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "forty-screens",
+      "hidden": false,
+      "title": {
+        "en": "Many screens, one asking",
+        "hg": "Bahut screens, ek hi poochhna"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "path": "/status"
+            },
+            {
+              "path": "/"
+            },
+            {
+              "path": "/status"
+            },
+            {
+              "path": "/status"
+            },
+            {
+              "path": "/"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "log",
+          "has": "cards is asked",
+          "times": 1,
+          "say": {
+            "en": "Times that cards was asked: this should be 1.",
+            "hg": "cards se kitni baar poochha gaya: ye 1 hona chahiye."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "tanks is asked",
+          "times": 1,
+          "say": {
+            "en": "Times that tanks was asked: this should be 1.",
+            "hg": "tanks se kitni baar poochha gaya: ye 1 hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "seconds": 29
+          }
+        },
+        {
+          "do": "request",
+          "path": "/status"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "checkedAt": "2027-01-18T04:30:00.000Z",
+            "systems": [
+              {
+                "name": "tanks",
+                "works": true,
+                "since": null
+              },
+              {
+                "name": "cards",
+                "works": true,
+                "since": null
+              },
+              {
+                "name": "board",
+                "works": true,
+                "since": null
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "log",
+          "has": "cards is asked",
+          "times": 1,
+          "say": {
+            "en": "Times that cards was asked: this should be 1.",
+            "hg": "cards se kitni baar poochha gaya: ye 1 hona chahiye."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "board is asked",
+          "times": 1,
+          "say": {
+            "en": "Times that board was asked: this should be 1.",
+            "hg": "board se kitni baar poochha gaya: ye 1 hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "seconds": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/status"
+        },
+        {
+          "expect": "json",
+          "at": "$.checkedAt",
+          "is": "2027-01-18T04:30:30.000Z"
+        },
+        {
+          "expect": "log",
+          "has": "cards is asked",
+          "times": 2,
+          "say": {
+            "en": "Times that cards was asked: this should be 2.",
+            "hg": "cards se kitni baar poochha gaya: ye 2 hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "page-for-the-cabin",
+      "hidden": false,
+      "title": {
+        "en": "The page says what to do",
+        "hg": "Page batata hai ki kya karna hai"
+      },
+      "files": {
+        "day.json": "{\"tanks\":[\"well\",\"fail\",\"error 500\"],\"cards\":[\"well\"],\"board\":[\"well\",\"breaks the line\",\"notice\"]}"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "text/html"
+        },
+        {
+          "expect": "body",
+          "has": "Everything works."
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "seconds": 30
+          }
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "body",
+          "has": "Everything works."
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "seconds": 30
+          }
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "body",
+          "has": "The tank levels are not known. Use the dipstick, then call Gaugewell."
+        },
+        {
+          "expect": "body",
+          "has": "The price board does not change."
+        },
+        {
+          "expect": "body",
+          "lacks": "Take cash or UPI"
+        },
+        {
+          "expect": "body",
+          "lacks": "Everything works."
+        }
+      ]
+    },
+    {
+      "id": "each-in-its-way",
+      "hidden": false,
+      "title": {
+        "en": "A warning is no failure, a silent board is",
+        "hg": "Warning failure nahi, chup board hai"
+      },
+      "files": {
+        "day.json": "{\"tanks\":[\"warn\"],\"cards\":[\"BUSY\"],\"board\":[\"301\",\"3600\",\"300\"]}"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/status"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "seconds": 30
+          }
+        },
+        {
+          "do": "request",
+          "path": "/status"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "checkedAt": "2027-01-18T04:30:30.000Z",
+            "systems": [
+              {
+                "name": "tanks",
+                "works": true,
+                "since": null
+              },
+              {
+                "name": "cards",
+                "works": false,
+                "since": "2027-01-18T04:30:30.000Z"
+              },
+              {
+                "name": "board",
+                "works": false,
+                "since": "2027-01-18T04:30:30.000Z"
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "seconds": 30
+          }
+        },
+        {
+          "do": "request",
+          "path": "/status"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "checkedAt": "2027-01-18T04:31:00.000Z",
+            "systems": [
+              {
+                "name": "tanks",
+                "works": true,
+                "since": null
+              },
+              {
+                "name": "cards",
+                "works": false,
+                "since": "2027-01-18T04:30:30.000Z"
+              },
+              {
+                "name": "board",
+                "works": true,
+                "since": "2027-01-18T04:31:00.000Z"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "since-stays",
+      "hidden": true,
+      "title": {
+        "en": "Down for a while, with one good ask between",
+        "hg": "Kuch der band, beech me ek achha ask"
+      },
+      "files": {
+        "day.json": "{\"tanks\":[\"fail\",\"error 500\",\"breaks the line\",\"fail\",\"well\",\"fail\"],\"cards\":[\"error 500\",\"well\",\"error 500\",\"notice\"],\"board\":[\"well\"]}"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/status"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "seconds": 40
+          }
+        },
+        {
+          "do": "request",
+          "path": "/status"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "checkedAt": "2027-01-18T04:30:40.000Z",
+            "systems": [
+              {
+                "name": "tanks",
+                "works": false,
+                "since": "2027-01-18T04:30:40.000Z"
+              },
+              {
+                "name": "cards",
+                "works": true,
+                "since": null
+              },
+              {
+                "name": "board",
+                "works": true,
+                "since": null
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "seconds": 40
+          }
+        },
+        {
+          "do": "request",
+          "path": "/status"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "checkedAt": "2027-01-18T04:31:20.000Z",
+            "systems": [
+              {
+                "name": "tanks",
+                "works": false,
+                "since": "2027-01-18T04:30:40.000Z"
+              },
+              {
+                "name": "cards",
+                "works": true,
+                "since": null
+              },
+              {
+                "name": "board",
+                "works": true,
+                "since": null
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "seconds": 40
+          }
+        },
+        {
+          "do": "request",
+          "path": "/status"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "checkedAt": "2027-01-18T04:32:00.000Z",
+            "systems": [
+              {
+                "name": "tanks",
+                "works": false,
+                "since": "2027-01-18T04:30:40.000Z"
+              },
+              {
+                "name": "cards",
+                "works": false,
+                "since": "2027-01-18T04:32:00.000Z"
+              },
+              {
+                "name": "board",
+                "works": true,
+                "since": null
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "seconds": 40
+          }
+        },
+        {
+          "do": "request",
+          "path": "/status"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "checkedAt": "2027-01-18T04:32:40.000Z",
+            "systems": [
+              {
+                "name": "tanks",
+                "works": true,
+                "since": "2027-01-18T04:32:40.000Z"
+              },
+              {
+                "name": "cards",
+                "works": false,
+                "since": "2027-01-18T04:32:00.000Z"
+              },
+              {
+                "name": "board",
+                "works": true,
+                "since": null
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "seconds": 40
+          }
+        },
+        {
+          "do": "request",
+          "path": "/status"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "checkedAt": "2027-01-18T04:33:20.000Z",
+            "systems": [
+              {
+                "name": "tanks",
+                "works": true,
+                "since": "2027-01-18T04:32:40.000Z"
+              },
+              {
+                "name": "cards",
+                "works": false,
+                "since": "2027-01-18T04:32:00.000Z"
+              },
+              {
+                "name": "board",
+                "works": true,
+                "since": null
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "seconds": 40
+          }
+        },
+        {
+          "do": "request",
+          "path": "/status"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "checkedAt": "2027-01-18T04:34:00.000Z",
+            "systems": [
+              {
+                "name": "tanks",
+                "works": false,
+                "since": "2027-01-18T04:34:00.000Z"
+              },
+              {
+                "name": "cards",
+                "works": false,
+                "since": "2027-01-18T04:32:00.000Z"
+              },
+              {
+                "name": "board",
+                "works": true,
+                "since": null
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-late",
+      "hidden": true,
+      "title": {
+        "en": "All three are late, the page still stands",
+        "hg": "Teeno late, page phir bhi khada"
+      },
+      "files": {
+        "day.json": "{\"tanks\":[\"late\"],\"cards\":[\"late\"],\"board\":[\"late\"]}"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/status"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "checkedAt": "2027-01-18T04:30:00.000Z",
+            "systems": [
+              {
+                "name": "tanks",
+                "works": true,
+                "since": null
+              },
+              {
+                "name": "cards",
+                "works": true,
+                "since": null
+              },
+              {
+                "name": "board",
+                "works": true,
+                "since": null
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "seconds": 3600
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "path": "/status"
+            },
+            {
+              "path": "/status"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "checkedAt": "2027-01-18T05:30:00.000Z",
+            "systems": [
+              {
+                "name": "tanks",
+                "works": false,
+                "since": "2027-01-18T05:30:00.000Z"
+              },
+              {
+                "name": "cards",
+                "works": false,
+                "since": "2027-01-18T05:30:00.000Z"
+              },
+              {
+                "name": "board",
+                "works": false,
+                "since": "2027-01-18T05:30:00.000Z"
+              }
+            ]
+          }
+        },
+        {
+          "expect": "log",
+          "has": "board is asked",
+          "times": 2,
+          "say": {
+            "en": "Times that board was asked: this should be 2.",
+            "hg": "board se kitni baar poochha gaya: ye 2 hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "seconds": 30
+          }
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "body",
+          "has": "Take cash or UPI"
+        },
+        {
+          "expect": "body",
+          "has": "Write today"
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-status-page-for-the-help-desk",
+    "fde-pest-control-web-form",
+    "fde-pickle-jars-by-courier"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Teen Bahar ke Systems ka Status Page",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Har company ke liye ek chhota function likho jo haan ya na kahe, aur ek function jo unme se kisi ko bhi lapet le: kisi bhi tarah ki failure na hai.",
+        "Dono routes ek hi function call karte hain jo abhi ki jaankari deta hai. Dobara poochhna hai ya nahi, ye sirf wahi function tay karta hai.",
+        "Teen log ek saath aayein to pehla poochhna shuru karta hai. Baaki do kis cheez ka wait kar sakte hain? Sirf result nahi, promise rakho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

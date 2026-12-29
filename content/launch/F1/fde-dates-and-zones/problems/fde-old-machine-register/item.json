@@ -1,0 +1,368 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-old-machine-register",
+  "version": 1,
+  "title": "Resolve Two-Digit Years in an Old Register",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "dates"
+    ],
+    "patterns": [
+      "century-window",
+      "latest-not-after",
+      "earliest-not-before"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, register, numbers and tests; the common need to give two digit years their century back.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Dates and time zones",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `today` and `machines`. Every date in the answer is a real date of the calendar.",
+  "output_format": "For every case one line of JSON: the list you returned, with `null` for `None`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(machines) ≤ 100`\n- `2015-01-01 ≤ today ≤ 2035-12-31`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "No machines give an empty list.",
+    "ties": "A date equal to today can be the day of purchase, and one equal to the day of purchase can end the insurance."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-library-pivot-year.py"
+      },
+      "expect": "WA",
+      "why": "Uses the fixed window of most date libraries, where 69 to 99 is the last century and 00 to 68 is this one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compares-only-the-year.py"
+      },
+      "expect": "WA",
+      "why": "Compares years and not dates, so a day later in this year is taken as a purchase that has already happened."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-insurance-ends-in-our-century.py"
+      },
+      "expect": "WA",
+      "why": "Puts every insurance into the years from 2000 on, so a cover that ended in 1965 is still good."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"today\": \"2026-12-29\", \"machines\": [{\"id\": \"TC-01\", \"bought\": \"14/08/98\", \"insured_until\": \"31/03/27\"}, {\"id\": \"TC-02\", \"bought\": \"05/01/2019\", \"insured_until\": \"04/01/24\"}, {\"id\": \"MC-03\", \"bought\": \"20/11/26\", \"insured_until\": null}]}\n",
+          "expected": "[{\"bought\": \"1998-08-14\", \"id\": \"TC-01\", \"insured\": true, \"insured_until\": \"2027-03-31\"}, {\"bought\": \"2019-01-05\", \"id\": \"TC-02\", \"insured\": false, \"insured_until\": \"2024-01-04\"}, {\"bought\": \"2026-11-20\", \"id\": \"MC-03\", \"insured\": false, \"insured_until\": null}]\n",
+          "explanation": "2098 lies after today, so TC-01 is from 1998. Its insurance ends in 2027, the first year 27 after that. TC-02 ran out in 2024, and MC-03 never had any."
+        },
+        {
+          "input": "1\n{\"today\": \"2026-06-10\", \"machines\": [{\"id\": \"TC-04\", \"bought\": \"10/06/26\", \"insured_until\": \"10/06/26\"}, {\"id\": \"TC-05\", \"bought\": \"11/06/26\", \"insured_until\": \"01/01/31\"}, {\"id\": \"TC-06\", \"bought\": \"02/02/62\", \"insured_until\": \"02/02/65\"}]}\n",
+          "expected": "[{\"bought\": \"2026-06-10\", \"id\": \"TC-04\", \"insured\": true, \"insured_until\": \"2026-06-10\"}, {\"bought\": \"1926-06-11\", \"id\": \"TC-05\", \"insured\": false, \"insured_until\": \"1931-01-01\"}, {\"bought\": \"1962-02-02\", \"id\": \"TC-06\", \"insured\": false, \"insured_until\": \"1965-02-02\"}]\n",
+          "explanation": "TC-04 was bought today and is insured for today only. 11 June 2026 is tomorrow, so TC-05 is a show piece from 1926, and the first year 31 after that is 1931."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"today\": \"2026-01-01\", \"machines\": []}\n",
+          "note": "an empty register"
+        },
+        {
+          "input": "1\n{\"today\": \"2026-01-01\", \"machines\": [{\"id\": \"LD-01\", \"bought\": \"01/01/00\", \"insured_until\": null}]}\n",
+          "note": "one machine without insurance"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"today\": \"2027-03-15\", \"machines\": [{\"id\": \"a\", \"bought\": \"15/03/27\", \"insured_until\": \"15/03/28\"}, {\"id\": \"b\", \"bought\": \"16/03/27\", \"insured_until\": \"15/03/28\"}]}\n",
+          "note": "bought today and bought tomorrow"
+        },
+        {
+          "input": "1\n{\"today\": \"2027-03-15\", \"machines\": [{\"id\": \"a\", \"bought\": \"01/04/20\", \"insured_until\": \"15/03/27\"}, {\"id\": \"b\", \"bought\": \"01/04/20\", \"insured_until\": \"14/03/27\"}]}\n",
+          "note": "insured until today, and until yesterday"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"today\": \"2026-12-29\", \"machines\": [{\"id\": \"a\", \"bought\": \"01/07/99\", \"insured_until\": \"30/06/00\"}, {\"id\": \"b\", \"bought\": \"31/12/99\", \"insured_until\": \"31/12/99\"}]}\n",
+          "note": "the insurance crosses from one century into the next"
+        },
+        {
+          "input": "1\n{\"today\": \"2028-02-29\", \"machines\": [{\"id\": \"a\", \"bought\": \"29/02/00\", \"insured_until\": \"29/02/28\"}, {\"id\": \"b\", \"bought\": \"29/02/28\", \"insured_until\": \"28/02/29\"}]}\n",
+          "note": "29 February of 2000"
+        },
+        {
+          "input": "1\n{\"today\": \"2026-12-29\", \"machines\": [{\"id\": \"a\", \"bought\": \"20/05/40\", \"insured_until\": \"19/05/40\"}, {\"id\": \"b\", \"bought\": \"20/05/40\", \"insured_until\": \"20/05/40\"}]}\n",
+          "note": "the insurance has the same two digits as the purchase, but an earlier day"
+        },
+        {
+          "input": "1\n{\"today\": \"2026-12-29\", \"machines\": [{\"id\": \"a\", \"bought\": \"20/05/1920\", \"insured_until\": \"19/05/25\"}, {\"id\": \"b\", \"bought\": \"20/05/1920\", \"insured_until\": \"19/05/2027\"}]}\n",
+          "note": "four digits are taken as they stand"
+        },
+        {
+          "input": "1\n{\"today\": \"2026-12-29\", \"machines\": [{\"id\": \"a\", \"bought\": \"01/01/68\", \"insured_until\": \"01/01/69\"}, {\"id\": \"b\", \"bought\": \"01/01/69\", \"insured_until\": \"01/01/27\"}, {\"id\": \"c\", \"bought\": \"01/01/70\", \"insured_until\": \"01/01/68\"}]}\n",
+          "note": "the years around 68 and 69, where many libraries change the century"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "old"
+        ],
+        [
+          3,
+          40,
+          5,
+          "near"
+        ],
+        [
+          4,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          5,
+          60,
+          8,
+          "near"
+        ],
+        [
+          6,
+          60,
+          8,
+          "old"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          100,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          100,
+          "old"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          60,
+          "near"
+        ],
+        [
+          22,
+          100,
+          60,
+          "old"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Today is 10 June 2026. In which year was a machine bought whose paper says `11/06/26`?",
+    "Compare whole dates, never only the years: a year can be right for March and wrong for November.",
+    "As `YYYY-MM-DD` texts, dates compare like numbers. Try the century of the date you compare with, and go one hundred years back or forward when the result lies on the wrong side."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) per case, with up to 200 years tried for each date",
+      "space": "O(n)",
+      "summary": "Try the years one by one, back from today for the purchase and forward from the purchase for the insurance, until the last two digits and the side are right."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "Put the two digits into the century of the date that limits them, and move by a hundred years when the result falls on the wrong side."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A paper says 14/08/62. How do you find the century without guessing?",
+    "back": "Ask what must be true. A purchase cannot lie after today: take the latest such date that does not. An end cannot lie before its beginning: take the earliest such date that does not."
+  },
+  "related": [
+    "fde-delivery-sheets-from-three-yards",
+    "fde-handover-dates-as-numbers",
+    "py-farm-harvest-register-by-day"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Purane Register ke Do Digit wale Saal Samjho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `today` aur `machines`. Jawab ki har date calendar ki asli date hoti hai.",
+      "output_format": "Har case ke liye JSON ki ek line: jo list tumne return ki, `None` ki jagah `null`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(machines) ≤ 100`\n- `2015-01-01 ≤ today ≤ 2035-12-31`",
+      "statement_rules": {
+        "output_when_empty": "Koi machine na ho to khaali list.",
+        "ties": "today ke barabar ki date kharidne ka din ho sakti hai, aur kharidne ke din ke barabar ki date insurance ka aakhri din."
+      },
+      "hints": [
+        "Aaj 10 June 2026 hai. Jis machine ke kaagaz par `11/06/26` likha hai, wo kis saal kharidi gayi?",
+        "Poori date milao, sirf saal nahi: ek saal March ke liye sahi aur November ke liye galat ho sakta hai.",
+        "`YYYY-MM-DD` text mein dates numbers ki tarah milti hain. Jis date se milana hai uski sadi lo, aur nateeja galat taraf ho to sau saal peeche ya aage jao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saal ek ek karke aazmao: kharid ke liye aaj se peeche, insurance ke liye kharid se aage, jab tak aakhri do digit aur taraf dono sahi na hon."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do digit ko us date ki sadi mein rakho jo unhe rokti hai, aur nateeja galat taraf gire to sau saal khisko."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "2098 aaj ke baad hai, isliye TC-01 1998 ki hai. Uska insurance 2027 mein khatam hota hai, uske baad ka pehla saal 27. TC-02 ka 2024 mein khatam ho gaya, aur MC-03 ka kabhi tha hi nahi."
+            },
+            {
+              "explanation": "TC-04 aaj hi kharidi gayi aur sirf aaj tak insured hai. 11 June 2026 kal hai, isliye TC-05 1926 ki purani machine hai, aur uske baad ka pehla saal 31 hai 1931."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kaagaz par 14/08/62 likha hai. Bina andaaze ke sadi kaise nikaloge?",
+        "back": "Poocho ki kya sach hona hi chahiye. Kharid aaj ke baad nahi ho sakti: waisi sabse nayi date lo. Ant shuruaat se pehle nahi ho sakta: waisi sabse purani date lo."
+      }
+    }
+  }
+}

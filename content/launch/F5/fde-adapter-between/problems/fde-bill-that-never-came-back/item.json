@@ -1,0 +1,598 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-bill-that-never-came-back",
+  "version": 1,
+  "title": "Billing Adapter with Timeouts and Unknown Outcomes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "timeout",
+      "unknown-outcome"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea that a timeout leaves the outcome unknown is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "An adapter between two systems",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Let one function talk to billing. It has the time limit, and both routes use it.",
+    "An answer comes in two parts. Does your limit still run while the second part is read?",
+    "Sort billing's replies into a clear yes, a clear no and all the rest. Only the first two tell you whether there is a bill."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "env": {
+      "BILL_MS": "200"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "billing.js",
+        "content": {
+          "$file": "start/billing.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "interval.json",
+        "content": {
+          "$file": "start/interval.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "limit-ends-too-early",
+      "why": "Stops its timer when the head of the answer is here, so a body that stops in the middle is waited for.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/limit-ends-too-early/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sends-it-again",
+      "why": "Sends the order a second time when billing is late, and billing makes a second bill.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/sends-it-again/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "late-means-no",
+      "why": "Tells the counter `not billed` when billing was only slow, so the counter orders again.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/late-means-no/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ref-as-it-is",
+      "why": "Puts the ref into the address as it is, so a ref with `&` is cut and its bill is not found.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/ref-as-it-is/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "yes-and-no",
+      "hidden": false,
+      "title": {
+        "en": "Billed, and refused",
+        "hg": "Bill bana, aur mana hua"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "ref": "C7-117",
+            "item": "MC04"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ref": "C7-117",
+            "state": "billed",
+            "bill": 8801
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "ref": "C7-119",
+            "item": "MC04"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ref": "C7-119",
+            "state": "not billed",
+            "error": "Item finished"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/C7-117"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ref": "C7-117",
+            "state": "billed",
+            "bill": 8801
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/C7-119"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ref": "C7-119",
+            "state": "not billed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "late-but-billed",
+      "hidden": false,
+      "title": {
+        "en": "Billing is late, and the bill is made all the same",
+        "hg": "Billing late hai, phir bhi bill banta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "ref": "C7-118",
+            "item": "MC04"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 504
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ref": "C7-118",
+            "state": "not known",
+            "error": "Billing is slow"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/C7-118"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ref": "C7-118",
+            "state": "billed",
+            "bill": 8801
+          }
+        },
+        {
+          "expect": "log",
+          "has": "a new bill for C7-118",
+          "times": 1,
+          "say": {
+            "en": "Billing has made two bills for one order.",
+            "hg": "Billing ne ek order ke do bill bana diye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "falls-over",
+      "hidden": false,
+      "title": {
+        "en": "Billing falls over",
+        "hg": "Billing gir jaata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "ref": "C7-120",
+            "item": "MC04"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ref": "C7-120",
+            "state": "not known",
+            "error": "Billing has a problem"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/C7-120"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ref": "C7-120",
+            "state": "not billed"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "ref": "C7-121",
+            "item": "MC04"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        }
+      ]
+    },
+    {
+      "id": "half-an-answer",
+      "hidden": true,
+      "title": {
+        "en": "An answer that stops in the middle, and a broken line",
+        "hg": "Beech me ruka jawab, aur tooti line"
+      },
+      "files": {
+        "interval.json": "{\"A-1\":{\"POST\":\"stops in the middle\"},\"A-2\":{\"POST\":\"breaks the line\"}}"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "ref": "A-1",
+            "item": "MC04"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 504
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ref": "A-1",
+            "state": "not known",
+            "error": "Billing is slow"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "ref": "A-2",
+            "item": "MC04"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ref": "A-2",
+            "state": "not known",
+            "error": "Billing has a problem"
+          }
+        },
+        {
+          "expect": "log",
+          "has": "a new bill for A-2",
+          "times": 1,
+          "say": {
+            "en": "Billing has made two bills for one order.",
+            "hg": "Billing ne ek order ke do bill bana diye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/A-2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ref": "A-2",
+            "state": "billed",
+            "bill": 8802
+          }
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    },
+    {
+      "id": "the-question-is-slow-too",
+      "hidden": true,
+      "title": {
+        "en": "The question itself is late or fails",
+        "hg": "Sawaal hi late hai ya fail hota hai"
+      },
+      "files": {
+        "interval.json": "{\"B-1\":{\"GET\":\"answers late\"},\"B-2\":{\"GET\":\"falls over\"},\"B-3\":{\"GET\":\"breaks the line\"}}"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/orders/B-1"
+        },
+        {
+          "expect": "status",
+          "is": 504
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ref": "B-1",
+            "state": "not known",
+            "error": "Billing is slow"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/B-2"
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ref": "B-2",
+            "state": "not known",
+            "error": "Billing has a problem"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/B-3"
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ref": "B-3",
+            "state": "not known",
+            "error": "Billing has a problem"
+          }
+        }
+      ]
+    },
+    {
+      "id": "odd-refs-at-once",
+      "hidden": true,
+      "title": {
+        "en": "Two counters at once, and odd refs",
+        "hg": "Do counter ek saath, aur ajeeb ref"
+      },
+      "files": {
+        "interval.json": "{\"C7&118\":{\"POST\":\"answers late\"}}"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/orders",
+              "json": {
+                "ref": "C7&118",
+                "item": "MC04"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/orders",
+              "json": {
+                "ref": "C9 4/2",
+                "item": "MC04"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 504,
+          "of": 0
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "of": 1
+        },
+        {
+          "do": "request",
+          "path": "/orders/C7%26118"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.state",
+          "is": "billed"
+        },
+        {
+          "expect": "json",
+          "at": "$.ref",
+          "is": "C7&118"
+        },
+        {
+          "do": "request",
+          "path": "/orders/C9%204%2F2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.state",
+          "is": "billed"
+        },
+        {
+          "expect": "log",
+          "has": "a new bill for C7&118",
+          "times": 1,
+          "say": {
+            "en": "Billing has made two bills for one order.",
+            "hg": "Billing ne ek order ke do bill bana diye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/C7"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ref": "C7",
+            "state": "not billed"
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-status-page-for-the-help-desk",
+    "fde-seat-booked-but-no-meal",
+    "web-where-is-bus-now"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Timeout aur Unknown Outcome wala Billing Adapter",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Billing se ek hi function baat kare. Time limit usi me ho, aur dono routes use hi use karein.",
+        "Jawab do hisson me aata hai. Doosra hissa padhte waqt bhi tumhari limit chal rahi hai kya?",
+        "Billing ke jawab teen dher me baanto: saaf haan, saaf na, aur baaki sab. Sirf pehle do batate hain ki bill hai ya nahi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

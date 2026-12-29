@@ -1,0 +1,382 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-same-houseboat-asked-again",
+  "version": 1,
+  "title": "Detect Repeated Tool Calls in an Agent Loop",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "agents",
+      "llm"
+    ],
+    "patterns": [
+      "canonical-key",
+      "repeat-guard"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own houseboat story, calls and tests; the common practice of stopping an agent that repeats the same tool call.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "The loop and its state",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `calls`, `changing` and `limit`.",
+  "output_format": "For every case one line of JSON: your list of verdicts.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of calls ≤ 80`\n- `1 ≤ limit ≤ 5`\n- the args hold whole numbers only, no decimals",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "No calls give an empty list.",
+    "ties": "A call that got `warn` counts as asked too, so the same call after it gets `stop`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-call-before.py"
+      },
+      "expect": "WA",
+      "why": "Counts only calls that follow each other, so an agent that goes round between two questions is never caught."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-text-of-the-dict.py"
+      },
+      "expect": "WA",
+      "why": "Uses the dict's own text as the key, so the same args in another order look like a new call."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-count-goes-back.py"
+      },
+      "expect": "WA",
+      "why": "Empties all counts when something changed, so the same hold can be made again and again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-a-warned-hold-counts.py"
+      },
+      "expect": "WA",
+      "why": "Sets the counts back although the changing call was only warned and nothing changed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"calls\": [{\"tool\": \"search_boats\", \"args\": {\"place\": \"Alappuzha\", \"nights\": 1}}, {\"tool\": \"search_boats\", \"args\": {\"place\": \"Alappuzha\", \"nights\": 1}}, {\"tool\": \"search_boats\", \"args\": {\"place\": \"Alappuzha\", \"nights\": 1}}, {\"tool\": \"search_boats\", \"args\": {\"place\": \"Alappuzha\", \"nights\": 1}}, {\"tool\": \"weather\", \"args\": {}}], \"changing\": [\"hold_boat\"], \"limit\": 2}\n",
+          "expected": "[\"run\", \"run\", \"warn\", \"stop\"]\n",
+          "explanation": "With `limit` 2 the same search runs twice. The third gets a warning, the fourth ends the agent, and `weather` is not looked at any more."
+        },
+        {
+          "input": "2\n{\"calls\": [{\"tool\": \"search_boats\", \"args\": {\"place\": \"Kumarakom\", \"nights\": 2}}, {\"tool\": \"price\", \"args\": {\"boat\": \"B-7\"}}, {\"tool\": \"search_boats\", \"args\": {\"nights\": 2, \"place\": \"Kumarakom\"}}, {\"tool\": \"price\", \"args\": {\"boat\": \"B-7\"}}], \"changing\": [\"hold_boat\"], \"limit\": 1}\n{\"calls\": [{\"tool\": \"price\", \"args\": {\"boat\": \"B-7\"}}, {\"tool\": \"hold_boat\", \"args\": {\"boat\": \"B-7\"}}, {\"tool\": \"price\", \"args\": {\"boat\": \"B-7\"}}, {\"tool\": \"hold_boat\", \"args\": {\"boat\": \"B-7\"}}, {\"tool\": \"price\", \"args\": {\"boat\": \"B-7\"}}], \"changing\": [\"hold_boat\"], \"limit\": 1}\n",
+          "expected": "[\"run\", \"run\", \"warn\", \"warn\"]\n[\"run\", \"run\", \"run\", \"warn\", \"warn\"]\n",
+          "explanation": "Case 1: the agent goes round between two questions; the other order of fields changes nothing. Case 2: after the hold the price may be asked again. The second hold is only warned, so it sets nothing back and the last price is warned too."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"calls\": [], \"changing\": [], \"limit\": 1}\n",
+          "note": "no call at all"
+        },
+        {
+          "input": "1\n{\"calls\": [{\"tool\": \"weather\", \"args\": {}}], \"changing\": [], \"limit\": 1}\n",
+          "note": "one call"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"calls\": [{\"tool\": \"weather\", \"args\": {}}, {\"tool\": \"weather\", \"args\": {}}, {\"tool\": \"weather\", \"args\": {}}], \"changing\": [], \"limit\": 3}\n",
+          "note": "exactly as often as the limit"
+        },
+        {
+          "input": "1\n{\"calls\": [{\"tool\": \"weather\", \"args\": {}}, {\"tool\": \"weather\", \"args\": {}}, {\"tool\": \"weather\", \"args\": {}}, {\"tool\": \"price\", \"args\": {}}], \"changing\": [], \"limit\": 2}\n",
+          "note": "one more than the limit, then something new"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"calls\": [{\"tool\": \"search_boats\", \"args\": {\"n\": 1}}, {\"tool\": \"search_boats\", \"args\": {\"n\": \"1\"}}, {\"tool\": \"search_boats\", \"args\": {\"n\": true}}, {\"tool\": \"search_boats\", \"args\": {\"n\": 1}}], \"changing\": [], \"limit\": 1}\n",
+          "note": "1, \"1\" and true are three calls"
+        },
+        {
+          "input": "1\n{\"calls\": [{\"tool\": \"search_boats\", \"args\": {\"who\": {\"adults\": 2, \"children\": [4, 9]}}}, {\"tool\": \"search_boats\", \"args\": {\"who\": {\"children\": [4, 9], \"adults\": 2}}}], \"changing\": [], \"limit\": 1}\n",
+          "note": "fields in another order deep inside"
+        },
+        {
+          "input": "1\n{\"calls\": [{\"tool\": \"search_boats\", \"args\": {\"stops\": [\"Kochi\", \"Munnar\"]}}, {\"tool\": \"search_boats\", \"args\": {\"stops\": [\"Munnar\", \"Kochi\"]}}], \"changing\": [], \"limit\": 1}\n",
+          "note": "the order inside a list matters"
+        },
+        {
+          "input": "1\n{\"calls\": [{\"tool\": \"hold_boat\", \"args\": {\"boat\": \"B-7\"}}, {\"tool\": \"price\", \"args\": {}}, {\"tool\": \"hold_boat\", \"args\": {\"boat\": \"B-7\"}}, {\"tool\": \"hold_boat\", \"args\": {\"boat\": \"B-8\"}}, {\"tool\": \"price\", \"args\": {}}, {\"tool\": \"hold_boat\", \"args\": {\"boat\": \"B-7\"}}], \"changing\": [\"hold_boat\"], \"limit\": 1}\n",
+          "note": "the same hold with other calls between"
+        },
+        {
+          "input": "1\n{\"calls\": [{\"tool\": \"price\", \"args\": {\"boat\": \"B-7\"}}, {\"tool\": \"price\", \"args\": {\"boat\": \"B-7\", \"food\": null}}, {\"tool\": \"weather\", \"args\": {\"boat\": \"B-7\"}}], \"changing\": [], \"limit\": 1}\n",
+          "note": "a missing field and a null field are two calls"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          9,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          8,
+          "round"
+        ],
+        [
+          4,
+          40,
+          10,
+          "holds"
+        ],
+        [
+          5,
+          40,
+          12,
+          "holds"
+        ],
+        [
+          6,
+          60,
+          10,
+          "round"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          80,
+          "wide"
+        ],
+        [
+          12,
+          200,
+          60,
+          "holds"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "round"
+        ],
+        [
+          22,
+          200,
+          14,
+          "holds"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "You need one text or tuple for each call that is equal exactly when the calls are the same. What does `json.dumps` offer for the order of fields?",
+    "Keep a dict from this key to the number of times it was asked. Keep changing and other calls apart, so that one part can be emptied.",
+    "The counts go back only when the verdict of a changing call is `\"run\"`. A warned hold did not happen."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²) per case",
+      "space": "O(n)",
+      "summary": "For each call go back through the earlier ones and count the same ones; for a searching call stop at the last changing call that ran."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total size of the calls)",
+      "space": "O(number of different calls)",
+      "summary": "Give each call a key that does not depend on the order of fields, count the keys, and empty the counts of the other tools when a changing call runs."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you know that an agent asks the same thing again, and when is asking again right?",
+    "back": "Count calls by a key of tool and args that ignores the order of fields, over the whole chat. After a call that changed something, a repeated question is right again; a repeated change is not."
+  },
+  "related": [
+    "fde-trip-agent-up-all-night",
+    "fde-many-room-calls-one-turn",
+    "fde-room-booking-call-checks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Agent Loop mein Baar-baar wali Tool Call Pakadna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `calls`, `changing` aur `limit`.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhari verdicts ki list.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of calls ≤ 80`\n- `1 ≤ limit ≤ 5`\n- args mein sirf poore numbers hain, decimal nahi",
+      "statement_rules": {
+        "output_when_empty": "Koi call na ho to khaali list.",
+        "ties": "Jis call ko `warn` mila wo bhi maangi hui gini jaati hai, isliye uske baad wahi call `stop` paati hai."
+      },
+      "hints": [
+        "Har call ke liye ek text ya tuple chahiye jo theek tabhi barabar ho jab calls same hon. Fields ke kram ke liye `json.dumps` kya deta hai?",
+        "Is key se ginti tak ek dict rakho. Changing aur baaki calls alag rakho, taaki ek hissa khaali kiya ja sake.",
+        "Ginti tabhi wapas jaati hai jab changing call ka verdict `\"run\"` ho. Warn hua hold hua hi nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har call ke liye pichhli calls mein peeche jao aur same waali gino; search wali call ke liye us aakhri changing call par ruko jo chali thi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har call ko aisi key do jo fields ke kram par na tike, keys gino, aur changing call chalne par baaki tools ki ginti khaali karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`limit` 2 ke saath wahi search do baar chalti hai. Teesri ko warning, chauthi par agent khatam, aur `weather` ko ab dekha hi nahi jaata."
+            },
+            {
+              "explanation": "Case 1: agent do sawaalon ke beech ghoom raha hai; fields ka alag kram kuch nahi badalta. Case 2: hold ke baad price phir poochhi ja sakti hai. Doosre hold ko sirf warning mili, isliye ginti wapas nahi gayi aur aakhri price ko bhi warning mili."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kaise pata chale ki agent wahi baat phir poochh raha hai, aur dobara poochhna kab sahi hai?",
+        "back": "Poori chat mein calls ko tool aur args ki aisi key se gino jo fields ke kram ko na dekhe. Kisi badalne wali call ke baad sawaal dobara poochhna sahi hai; wahi badlaav dobara karna nahi."
+      }
+    }
+  }
+}

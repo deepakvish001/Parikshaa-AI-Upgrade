@@ -1,0 +1,386 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-which-sheets-may-load",
+  "version": 1,
+  "title": "Nightly Load Gate with Stops and Warnings",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "schemas",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "load-gate",
+      "severity-rules",
+      "shared-cause"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, limits and tests; the common practice of a gate before a load that stops for some changes and only warns about others.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Columns that move",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `contract` and `sheets`. Names of columns are tidy and stand once in a sheet; workshops are different; `odd` names only columns of its sheet, with numbers from 1 to `rows`.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of contract columns ≤ 10`\n- `0 ≤ number of sheets ≤ 40`\n- `0 ≤ percent ≤ 100, 2 ≤ together ≤ 40`\n- `0 ≤ rows, usual ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without sheets all five lists are empty.",
+    "ties": "ours and tell go by number of sheets, then kind, then column; reasons in call are sorted by kind, then column."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-our-mistake-may-load.py"
+      },
+      "expect": "WA",
+      "why": "Lets a sheet load when all its stops are ours, although its weights are still missing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-whole-is-not-decimal.py"
+      },
+      "expect": "WA",
+      "why": "Stops a sheet whose weights happen to be whole numbers today, although a decimal column holds them all."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exactly-the-limit-stops.py"
+      },
+      "expect": "WA",
+      "why": "Stops at exactly the agreed percent, where the owner said more than that."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-sheet-says-everything.py"
+      },
+      "expect": "WA",
+      "why": "Goes on checking a sheet without rows, and its lost columns are counted with the real ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-warnings-as-ours.py"
+      },
+      "expect": "WA",
+      "why": "Counts warnings and stops of one kind together, so two small slips and one real one look like our mistake."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"contract\": {\"columns\": [{\"name\": \"net wt\", \"type\": \"decimal\", \"must\": true}, {\"name\": \"size\", \"type\": \"whole\", \"must\": true}, {\"name\": \"finish\", \"type\": \"text\", \"must\": false}], \"percent\": 5, \"together\": 2}, \"sheets\": [{\"workshop\": \"Asha\", \"columns\": [{\"name\": \"net wt\", \"type\": \"decimal\"}, {\"name\": \"size\", \"type\": \"whole\"}, {\"name\": \"finish\", \"type\": \"text\"}, {\"name\": \"tray\", \"type\": \"text\"}], \"rows\": 100, \"usual\": 120, \"odd\": {\"size\": 4}}, {\"workshop\": \"Imran\", \"columns\": [{\"name\": \"net wt\", \"type\": \"decimal\"}, {\"name\": \"size\", \"type\": \"whole\"}], \"rows\": 100, \"usual\": 90, \"odd\": {\"net wt\": 6}}, {\"workshop\": \"Lobo\", \"columns\": [{\"name\": \"size\", \"type\": \"whole\"}, {\"name\": \"finish\", \"type\": \"text\"}], \"rows\": 40, \"usual\": 100, \"odd\": {}}, {\"workshop\": \"Meera\", \"columns\": [{\"name\": \"size\", \"type\": \"text\"}, {\"name\": \"finish\", \"type\": \"text\"}], \"rows\": 70, \"usual\": 70, \"odd\": {}}]}\n",
+          "expected": "{\"call\": [[\"Imran\", [[\"odd\", \"net wt\"]]], [\"Lobo\", [[\"short\", \"\"]]], [\"Meera\", [[\"type\", \"size\"]]]], \"held\": [\"Imran\", \"Lobo\", \"Meera\"], \"load\": [\"Asha\"], \"ours\": [[\"lost\", \"net wt\", 2]], \"tell\": [[\"lost\", \"finish\", 1], [\"new\", \"tray\", 1], [\"odd\", \"size\", 1]]}\n",
+          "explanation": "Asha has 4 odd sizes in 100 rows, under 5 percent, so she only gets warnings and loads. Imran has 6 odd weights. Lobo and Meera both lost `net wt`, which makes it ours. They are called only for the rest: a short sheet, and a size column of text."
+        },
+        {
+          "input": "2\n{\"contract\": {\"columns\": [{\"name\": \"net wt\", \"type\": \"decimal\", \"must\": true}, {\"name\": \"finish\", \"type\": \"text\", \"must\": false}], \"percent\": 5, \"together\": 2}, \"sheets\": [{\"workshop\": \"Asha\", \"columns\": [{\"name\": \"net wt\", \"type\": \"whole\"}, {\"name\": \"tray\", \"type\": \"text\"}], \"rows\": 100, \"usual\": 120, \"odd\": {\"net wt\": 5}}, {\"workshop\": \"Imran\", \"columns\": [{\"name\": \"net wt\", \"type\": \"decimal\"}, {\"name\": \"finish\", \"type\": \"text\"}], \"rows\": 100, \"usual\": 90, \"odd\": {\"net wt\": 6}}, {\"workshop\": \"Lobo\", \"columns\": [{\"name\": \"finish\", \"type\": \"text\"}], \"rows\": 40, \"usual\": 100, \"odd\": {}}, {\"workshop\": \"Meera\", \"columns\": [{\"name\": \"finish\", \"type\": \"text\"}], \"rows\": 70, \"usual\": 70, \"odd\": {}}]}\n{\"contract\": {\"columns\": [{\"name\": \"size\", \"type\": \"whole\", \"must\": true}, {\"name\": \"sold\", \"type\": \"yesno\", \"must\": true}], \"percent\": 10, \"together\": 2}, \"sheets\": [{\"workshop\": \"W1\", \"columns\": [], \"rows\": 0, \"usual\": 0, \"odd\": {}}, {\"workshop\": \"W2\", \"columns\": [{\"name\": \"size\", \"type\": \"text\"}], \"rows\": 5, \"usual\": 0, \"odd\": {\"size\": 4}}]}\n",
+          "expected": "{\"call\": [[\"Imran\", [[\"odd\", \"net wt\"]]], [\"Lobo\", [[\"short\", \"\"]]]], \"held\": [\"Imran\", \"Lobo\", \"Meera\"], \"load\": [\"Asha\"], \"ours\": [[\"lost\", \"net wt\", 2]], \"tell\": [[\"lost\", \"finish\", 1], [\"new\", \"tray\", 1], [\"odd\", \"net wt\", 1]]}\n{\"call\": [[\"W1\", [[\"empty\", \"\"]]], [\"W2\", [[\"lost\", \"sold\"], [\"type\", \"size\"]]]], \"held\": [\"W1\", \"W2\"], \"load\": [], \"ours\": [], \"tell\": []}\n",
+          "explanation": "Case 1: Asha's 5 odd weights are exactly 5 percent, and whole numbers fit a decimal column, so she loads. Meera has only a stop that is ours: held, but not called. Case 2: W1 has no rows, so its lost columns are not looked at. In W2 the type of `size` does not fit, so its odd cells are not a second reason."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"contract\": {\"columns\": [{\"name\": \"size\", \"type\": \"whole\", \"must\": true}], \"percent\": 5, \"together\": 2}, \"sheets\": []}\n",
+          "note": "no sheets"
+        },
+        {
+          "input": "1\n{\"contract\": {\"columns\": [{\"name\": \"size\", \"type\": \"whole\", \"must\": true}], \"percent\": 5, \"together\": 2}, \"sheets\": [{\"workshop\": \"W1\", \"columns\": [{\"name\": \"size\", \"type\": \"whole\"}], \"rows\": 10, \"usual\": 10, \"odd\": {}}]}\n",
+          "note": "one good sheet"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"contract\": {\"columns\": [{\"name\": \"size\", \"type\": \"whole\", \"must\": true}], \"percent\": 5, \"together\": 2}, \"sheets\": [{\"workshop\": \"W1\", \"columns\": [{\"name\": \"size\", \"type\": \"whole\"}], \"rows\": 50, \"usual\": 100, \"odd\": {}}, {\"workshop\": \"W2\", \"columns\": [{\"name\": \"size\", \"type\": \"whole\"}], \"rows\": 49, \"usual\": 99, \"odd\": {}}, {\"workshop\": \"W3\", \"columns\": [{\"name\": \"size\", \"type\": \"whole\"}], \"rows\": 49, \"usual\": 98, \"odd\": {}}]}\n",
+          "note": "exactly half of the usual rows, and one row less"
+        },
+        {
+          "input": "2\n{\"contract\": {\"columns\": [{\"name\": \"size\", \"type\": \"whole\", \"must\": true}], \"percent\": 5, \"together\": 3}, \"sheets\": [{\"workshop\": \"W1\", \"columns\": [], \"rows\": 5, \"usual\": 5, \"odd\": {}}, {\"workshop\": \"W2\", \"columns\": [], \"rows\": 5, \"usual\": 5, \"odd\": {}}]}\n{\"contract\": {\"columns\": [{\"name\": \"size\", \"type\": \"whole\", \"must\": true}], \"percent\": 5, \"together\": 2}, \"sheets\": [{\"workshop\": \"W1\", \"columns\": [], \"rows\": 5, \"usual\": 5, \"odd\": {}}, {\"workshop\": \"W2\", \"columns\": [], \"rows\": 5, \"usual\": 5, \"odd\": {}}]}\n",
+          "note": "one sheet less than together, and exactly together"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"contract\": {\"columns\": [{\"name\": \"size\", \"type\": \"whole\", \"must\": true}], \"percent\": 5, \"together\": 3}, \"sheets\": [{\"workshop\": \"W1\", \"columns\": [], \"rows\": 0, \"usual\": 10, \"odd\": {}}, {\"workshop\": \"W2\", \"columns\": [], \"rows\": 0, \"usual\": 10, \"odd\": {}}, {\"workshop\": \"W3\", \"columns\": [], \"rows\": 0, \"usual\": 0, \"odd\": {}}]}\n",
+          "note": "three empty sheets: our own mailbox may be the reason"
+        },
+        {
+          "input": "1\n{\"contract\": {\"columns\": [{\"name\": \"a\", \"type\": \"text\", \"must\": true}, {\"name\": \"b\", \"type\": \"decimal\", \"must\": true}, {\"name\": \"c\", \"type\": \"whole\", \"must\": true}, {\"name\": \"d\", \"type\": \"whole\", \"must\": false}], \"percent\": 5, \"together\": 2}, \"sheets\": [{\"workshop\": \"W1\", \"columns\": [{\"name\": \"a\", \"type\": \"date\"}, {\"name\": \"b\", \"type\": \"whole\"}, {\"name\": \"c\", \"type\": \"decimal\"}, {\"name\": \"d\", \"type\": \"decimal\"}], \"rows\": 10, \"usual\": 10, \"odd\": {}}]}\n",
+          "note": "which types fit"
+        },
+        {
+          "input": "1\n{\"contract\": {\"columns\": [{\"name\": \"net wt\", \"type\": \"decimal\", \"must\": true}], \"percent\": 10, \"together\": 2}, \"sheets\": [{\"workshop\": \"W1\", \"columns\": [{\"name\": \"net wt\", \"type\": \"decimal\"}], \"rows\": 100, \"usual\": 100, \"odd\": {\"net wt\": 11}}, {\"workshop\": \"W2\", \"columns\": [{\"name\": \"net wt\", \"type\": \"decimal\"}], \"rows\": 100, \"usual\": 100, \"odd\": {\"net wt\": 10}}, {\"workshop\": \"W3\", \"columns\": [{\"name\": \"net wt\", \"type\": \"decimal\"}], \"rows\": 100, \"usual\": 100, \"odd\": {\"net wt\": 1}}]}\n",
+          "note": "the same column is odd in three sheets, a stop in only one"
+        },
+        {
+          "input": "1\n{\"contract\": {\"columns\": [{\"name\": \"finish\", \"type\": \"yesno\", \"must\": false}], \"percent\": 5, \"together\": 2}, \"sheets\": [{\"workshop\": \"W1\", \"columns\": [{\"name\": \"finish\", \"type\": \"yesno\"}, {\"name\": \"tray\", \"type\": \"whole\"}], \"rows\": 10, \"usual\": 10, \"odd\": {\"finish\": 10, \"tray\": 9}}]}\n",
+          "note": "many odd cells in a column that no report needs, and in a new one"
+        },
+        {
+          "input": "1\n{\"contract\": {\"columns\": [{\"name\": \"size\", \"type\": \"whole\", \"must\": true}], \"percent\": 0, \"together\": 2}, \"sheets\": [{\"workshop\": \"W1\", \"columns\": [{\"name\": \"size\", \"type\": \"whole\"}], \"rows\": 100000, \"usual\": 0, \"odd\": {\"size\": 1}}]}\n",
+          "note": "no odd cell is allowed when percent is 0"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          5,
+          "together"
+        ],
+        [
+          4,
+          40,
+          5,
+          "limit"
+        ],
+        [
+          5,
+          40,
+          5,
+          "calm"
+        ],
+        [
+          6,
+          60,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          40,
+          "together"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          9,
+          "limit"
+        ],
+        [
+          22,
+          150,
+          9,
+          "together"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Can you decide whom to call while you look at the third sheet? What do you not know yet?",
+    "First give every sheet its two lists, stops and warnings. Then count the stops over all sheets, and only then fill `call`.",
+    "\"More than p percent\" needs no division: `100 * odd > percent * rows`. In the same way \"fewer than half\" is `2 * rows < usual`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(sheets² · columns) per case, each stop is counted by asking all sheets again",
+      "space": "O(sheets · columns)",
+      "summary": "Write one long list of lines \"workshop, how bad, kind, column\". Then answer each part of the report by going through that list from the top."
+    },
+    {
+      "name": "optimal",
+      "time": "O(sheets · columns) per case",
+      "space": "O(sheets · columns)",
+      "summary": "First pass: judge every sheet alone into stops and warnings. Then count both over the night, and use the counts to split the stops into ours and theirs."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What should stop a load, and what only be told?",
+    "back": "Stop when a report would be wrong: a needed column lost, unreadable or mostly odd, too few rows. Tell the rest. Judge each source alone, then ask whether many share one cause."
+  },
+  "related": [
+    "fde-workshop-changed-its-sheet",
+    "fde-odd-values-for-the-owner",
+    "fde-size-column-must-grow"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Stop aur Warning wala Raat ka Load Gate",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `contract` aur `sheets`. Columns ke naam saaf hain aur ek sheet mein ek hi baar aate hain; karkhane sab alag hain; `odd` mein sirf usi sheet ke columns hain, 1 se `rows` tak ke numbers ke saath.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhara return kiya hua dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of contract columns ≤ 10`\n- `0 ≤ number of sheets ≤ 40`\n- `0 ≤ percent ≤ 100, 2 ≤ together ≤ 40`\n- `0 ≤ rows, usual ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Sheets na hon to paanchon lists khaali hain.",
+        "ties": "ours aur tell sheets ki ginti se, phir kind, phir column se; call ke reasons kind se, phir column se sorted hain."
+      },
+      "hints": [
+        "Teesri sheet dekhte waqt kya tay kar sakte ho ki kise phone karna hai? Abhi kya nahi pata?",
+        "Pehle har sheet ko uski do lists do, stops aur warnings. Phir stops ko saari sheets par gino, aur uske baad hi `call` bharo.",
+        "\"p percent se zyada\" ke liye bhaag nahi chahiye: `100 * odd > percent * rows`. Waise hi \"aadhe se kam\" `2 * rows < usual` hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek lambi list banao: \"karkhana, kitna bura, kind, column\". Phir report ka har hissa us list ko upar se padh kar banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehla chakkar: har sheet ko akele jaancho, stops aur warnings. Phir dono ko poori raat par gino, aur ginti se stops ko hamare aur unke mein baanto."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Asha ke 100 rows mein 4 ajeeb sizes hain, 5 percent se kam, isliye sirf warnings hain aur sheet load hoti hai. Imran ke 6 ajeeb weights hain. Lobo aur Meera dono ka `net wt` gaya, isliye wo hamara hai. Unhe sirf baaki ke liye phone jaata hai: chhoti sheet, aur text wala size column."
+            },
+            {
+              "explanation": "Case 1: Asha ke 5 ajeeb weights theek 5 percent hain, aur whole numbers decimal column mein baithte hain, isliye sheet load hoti hai. Meera ka ek hi stop hai aur wo hamara hai: held, par phone nahi. Case 2: W1 mein ek bhi row nahi, isliye uske gaye hue columns nahi dekhe jaate. W2 mein `size` ka type nahi baithta, isliye uske ajeeb cells doosra reason nahi hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Load ko kya rokna chahiye, aur kya sirf batana chahiye?",
+        "back": "Roko jab report galat ho jaaye: zaroori column gaya, padha na jaaye ya zyada ajeeb ho, rows bahut kam. Baaki batao. Har source ko akele jaancho, phir poocho ki wajah kai jagah ek hi to nahi."
+      }
+    }
+  }
+}

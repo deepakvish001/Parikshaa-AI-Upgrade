@@ -1,0 +1,1037 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-lotus-park-in-one-call",
+  "version": 1,
+  "title": "Idempotent Set-Up Call That Resumes After Failure",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "apis",
+      "concurrency",
+      "express"
+    ],
+    "patterns": [
+      "idempotent-setup",
+      "resume-from-any-step"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own customer story, API, files, checks and editorial; the common practices of idempotent set-up and of asking before doing again are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f10",
+      "module": "Tenants and roles",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Imagine the call stops after any line of the starter. For each step: how can the next call find out whether it was done?",
+    "Rows can be looked up before they are written. The sender lives in another house, so ask there: `findSender`. The welcome has a `key`; a key made from the code is the same in every try. And what was asked for must be written down whole in the very first step.",
+    "Write one function that brings a society from any state to `ready`, each step first looking, then doing. Let calls for one code run one after another, by keeping the promise of the last. A failed call must not stop the next."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "zod"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "setup.js",
+        "content": {
+          "$file": "start/setup.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "register.js",
+        "content": {
+          "$file": "start/register.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "office.js",
+        "content": {
+          "$file": "start/office.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "trouble.js",
+        "content": {
+          "$file": "start/trouble.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "setup.js",
+      "content": {
+        "$file": "reference/setup.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "there-means-done",
+      "why": "Answers 200 as soon as the society's row is there, so a set-up that stopped half way is never finished.",
+      "files": [
+        {
+          "path": "setup.js",
+          "content": {
+            "$file": "wrong/there-means-done/setup.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "another-sender",
+      "why": "Makes a sender whenever none is written down, and never asks the message company whether it made one.",
+      "files": [
+        {
+          "path": "setup.js",
+          "content": {
+            "$file": "wrong/another-sender/setup.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "both-find-nothing",
+      "why": "Looks and then writes, with nothing to keep two calls apart: both find no society.",
+      "files": [
+        {
+          "path": "setup.js",
+          "content": {
+            "$file": "wrong/both-find-nothing/setup.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "compares-what-is-there",
+      "why": "Compares the new call with the gates written so far, so the second try after a failure is refused as another society.",
+      "files": [
+        {
+          "path": "setup.js",
+          "content": {
+            "$file": "wrong/compares-what-is-there/setup.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "once",
+      "hidden": false,
+      "title": {
+        "en": "One call sets everything up",
+        "hg": "Ek call sab kuch set up karti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/societies/lotus",
+          "json": {
+            "name": "Lotus Park",
+            "plan": "large",
+            "gates": [
+              "Main",
+              "Service"
+            ],
+            "admin": {
+              "name": "Farida Shaikh",
+              "phone": "9800000417"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "code": "lotus",
+            "name": "Lotus Park",
+            "plan": "large",
+            "state": "ready",
+            "sender": "S-1",
+            "gates": [
+              "Main",
+              "Service"
+            ],
+            "admins": [
+              "9800000417"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/societies/lotus"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "code": "lotus",
+            "name": "Lotus Park",
+            "plan": "large",
+            "state": "ready",
+            "sender": "S-1",
+            "gates": [
+              "Main",
+              "Service"
+            ],
+            "admins": [
+              "9800000417"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "senders": [
+              {
+                "society": "lotus",
+                "sender": "S-1"
+              }
+            ],
+            "sent": [
+              {
+                "sender": "S-1",
+                "phone": "9800000417",
+                "text": "Welcome, Farida Shaikh. Lotus Park is ready."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "twice",
+      "hidden": false,
+      "title": {
+        "en": "The same call again changes nothing",
+        "hg": "Wahi call phir se: kuch nahi badalta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/societies/lotus",
+          "json": {
+            "name": "Lotus Park",
+            "plan": "large",
+            "gates": [
+              "Main",
+              "Service"
+            ],
+            "admin": {
+              "name": "Farida Shaikh",
+              "phone": "9800000417"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/societies/lotus",
+          "json": {
+            "admin": {
+              "phone": "9800000417",
+              "name": "Farida Shaikh"
+            },
+            "gates": [
+              "Main",
+              "Service"
+            ],
+            "plan": "large",
+            "name": "Lotus Park"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "code": "lotus",
+            "name": "Lotus Park",
+            "plan": "large",
+            "state": "ready",
+            "sender": "S-1",
+            "gates": [
+              "Main",
+              "Service"
+            ],
+            "admins": [
+              "9800000417"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/societies/palm",
+          "json": {
+            "name": "Palm Court",
+            "plan": "small",
+            "gates": [
+              "East",
+              "West",
+              "Lift lobby"
+            ],
+            "admin": {
+              "name": "John Mathew",
+              "phone": "9800000733"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.sender",
+          "is": "S-2"
+        },
+        {
+          "do": "request",
+          "path": "/office"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "senders": [
+              {
+                "society": "lotus",
+                "sender": "S-1"
+              },
+              {
+                "society": "palm",
+                "sender": "S-2"
+              }
+            ],
+            "sent": [
+              {
+                "sender": "S-1",
+                "phone": "9800000417",
+                "text": "Welcome, Farida Shaikh. Lotus Park is ready."
+              },
+              {
+                "sender": "S-2",
+                "phone": "9800000733",
+                "text": "Welcome, John Mathew. Palm Court is ready."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "answer-lost",
+      "hidden": false,
+      "title": {
+        "en": "The sender was made, the answer was lost",
+        "hg": "Sender ban gaya, jawab kho gaya"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/trouble",
+          "json": {
+            "makeSender": "after"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/societies/lotus",
+          "json": {
+            "name": "Lotus Park",
+            "plan": "large",
+            "gates": [
+              "Main",
+              "Service"
+            ],
+            "admin": {
+              "name": "Farida Shaikh",
+              "phone": "9800000417"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/societies/lotus",
+          "json": {
+            "name": "Lotus Park",
+            "plan": "large",
+            "gates": [
+              "Main",
+              "Service"
+            ],
+            "admin": {
+              "name": "Farida Shaikh",
+              "phone": "9800000417"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "code": "lotus",
+            "name": "Lotus Park",
+            "plan": "large",
+            "state": "ready",
+            "sender": "S-1",
+            "gates": [
+              "Main",
+              "Service"
+            ],
+            "admins": [
+              "9800000417"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/office"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "senders": [
+              {
+                "society": "lotus",
+                "sender": "S-1"
+              }
+            ],
+            "sent": [
+              {
+                "sender": "S-1",
+                "phone": "9800000417",
+                "text": "Welcome, Farida Shaikh. Lotus Park is ready."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-details",
+      "hidden": false,
+      "title": {
+        "en": "The same code with other details",
+        "hg": "Wahi code, doosri details"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/societies/lotus",
+          "json": {
+            "name": "Lotus Park",
+            "plan": "large",
+            "gates": [
+              "Main",
+              "Service"
+            ],
+            "admin": {
+              "name": "Farida Shaikh",
+              "phone": "9800000417"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/societies/lotus",
+          "json": {
+            "name": "Lotus Park",
+            "plan": "large",
+            "gates": [
+              "Main"
+            ],
+            "admin": {
+              "name": "Farida Shaikh",
+              "phone": "9800000417"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/societies/lotus",
+          "json": {
+            "name": "Lotus Park",
+            "plan": "large",
+            "gates": [
+              "Main",
+              "Service"
+            ],
+            "admin": {
+              "name": "Farida Shaikh",
+              "phone": "9800000418"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/societies/lotus",
+          "json": {
+            "name": "Lotus Park",
+            "plan": "huge",
+            "gates": [
+              "Main",
+              "Service"
+            ],
+            "admin": {
+              "name": "Farida Shaikh",
+              "phone": "9800000417"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/societies/lotus"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "code": "lotus",
+            "name": "Lotus Park",
+            "plan": "large",
+            "state": "ready",
+            "sender": "S-1",
+            "gates": [
+              "Main",
+              "Service"
+            ],
+            "admins": [
+              "9800000417"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "stops-at-the-gates",
+      "hidden": true,
+      "title": {
+        "en": "It stops at the second gate, and the server restarts",
+        "hg": "Doosre gate par rukta hai, aur server restart hota hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/trouble",
+          "json": {
+            "insert": 3
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/societies/palm",
+          "json": {
+            "name": "Palm Court",
+            "plan": "small",
+            "gates": [
+              "East",
+              "West",
+              "Lift lobby"
+            ],
+            "admin": {
+              "name": "John Mathew",
+              "phone": "9800000733"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/societies/palm",
+          "json": {
+            "name": "Palm Garden",
+            "plan": "small",
+            "gates": [
+              "East",
+              "West",
+              "Lift lobby"
+            ],
+            "admin": {
+              "name": "John Mathew",
+              "phone": "9800000733"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/trouble",
+          "json": {
+            "insert": 2
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/societies/palm",
+          "json": {
+            "name": "Palm Court",
+            "plan": "small",
+            "gates": [
+              "East",
+              "West",
+              "Lift lobby"
+            ],
+            "admin": {
+              "name": "John Mathew",
+              "phone": "9800000733"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/societies/palm",
+          "json": {
+            "name": "Palm Court",
+            "plan": "small",
+            "gates": [
+              "East",
+              "West",
+              "Lift lobby"
+            ],
+            "admin": {
+              "name": "John Mathew",
+              "phone": "9800000733"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.gates",
+          "anyOrder": true,
+          "is": [
+            "East",
+            "West",
+            "Lift lobby"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.admins",
+          "is": [
+            "9800000733"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/office"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "senders": [
+              {
+                "society": "palm",
+                "sender": "S-1"
+              }
+            ],
+            "sent": [
+              {
+                "sender": "S-1",
+                "phone": "9800000733",
+                "text": "Welcome, John Mathew. Palm Court is ready."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "pressed-three-times",
+      "hidden": true,
+      "title": {
+        "en": "Pressed three times at the same moment",
+        "hg": "Ek hi pal me teen baar dabaya"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "PUT",
+              "path": "/societies/palm",
+              "json": {
+                "name": "Palm Court",
+                "plan": "small",
+                "gates": [
+                  "East",
+                  "West",
+                  "Lift lobby"
+                ],
+                "admin": {
+                  "name": "John Mathew",
+                  "phone": "9800000733"
+                }
+              }
+            },
+            {
+              "method": "PUT",
+              "path": "/societies/palm",
+              "json": {
+                "name": "Palm Court",
+                "plan": "small",
+                "gates": [
+                  "East",
+                  "West",
+                  "Lift lobby"
+                ],
+                "admin": {
+                  "name": "John Mathew",
+                  "phone": "9800000733"
+                }
+              }
+            },
+            {
+              "method": "PUT",
+              "path": "/societies/lotus",
+              "json": {
+                "name": "Lotus Park",
+                "plan": "large",
+                "gates": [
+                  "Main",
+                  "Service"
+                ],
+                "admin": {
+                  "name": "Farida Shaikh",
+                  "phone": "9800000417"
+                }
+              }
+            },
+            {
+              "method": "PUT",
+              "path": "/societies/palm",
+              "json": {
+                "name": "Palm Court",
+                "plan": "small",
+                "gates": [
+                  "East",
+                  "West",
+                  "Lift lobby"
+                ],
+                "admin": {
+                  "name": "John Mathew",
+                  "phone": "9800000733"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "times": 2
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "times": 2
+        },
+        {
+          "do": "request",
+          "path": "/societies/palm"
+        },
+        {
+          "expect": "json",
+          "at": "$.gates",
+          "anyOrder": true,
+          "is": [
+            "East",
+            "West",
+            "Lift lobby"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.admins",
+          "count": 1
+        },
+        {
+          "do": "request",
+          "path": "/office"
+        },
+        {
+          "expect": "json",
+          "at": "$.senders",
+          "count": 2
+        },
+        {
+          "expect": "json",
+          "at": "$.sent",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "welcome-lost",
+      "hidden": true,
+      "title": {
+        "en": "The message fails, before and after it went",
+        "hg": "Message fail: jaane se pehle, aur jaane ke baad"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/trouble",
+          "json": {
+            "sendWelcome": "before"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/societies/palm",
+          "json": {
+            "name": "Palm Court",
+            "plan": "small",
+            "gates": [
+              "East",
+              "West",
+              "Lift lobby"
+            ],
+            "admin": {
+              "name": "John Mathew",
+              "phone": "9800000733"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/trouble",
+          "json": {
+            "sendWelcome": "after"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/societies/palm",
+          "json": {
+            "name": "Palm Court",
+            "plan": "small",
+            "gates": [
+              "East",
+              "West",
+              "Lift lobby"
+            ],
+            "admin": {
+              "name": "John Mathew",
+              "phone": "9800000733"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "do": "request",
+          "path": "/societies/palm"
+        },
+        {
+          "expect": "json",
+          "at": "$.state",
+          "not": "ready"
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/societies/palm",
+          "json": {
+            "name": "Palm Court",
+            "plan": "small",
+            "gates": [
+              "East",
+              "West",
+              "Lift lobby"
+            ],
+            "admin": {
+              "name": "John Mathew",
+              "phone": "9800000733"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/societies/palm",
+          "json": {
+            "name": "Palm Court",
+            "plan": "small",
+            "gates": [
+              "East",
+              "West",
+              "Lift lobby"
+            ],
+            "admin": {
+              "name": "John Mathew",
+              "phone": "9800000733"
+            }
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/office"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "senders": [
+              {
+                "society": "palm",
+                "sender": "S-1"
+              }
+            ],
+            "sent": [
+              {
+                "sender": "S-1",
+                "phone": "9800000733",
+                "text": "Welcome, John Mathew. Palm Court is ready."
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-tulip-reads-lotus-visitors",
+    "fde-palm-court-moves-out",
+    "fde-wedding-at-lotus-park"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Idempotent Set-Up Call jo Fail ke Baad Aage Badhe",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Socho ki call starter ki kisi bhi line ke baad ruk jaaye. Har kadam ke liye: agli call kaise jaanegi ki wo ho chuka hai?",
+        "Rows likhne se pehle dhoondhi ja sakti hain. Sender doosre ghar me hai, isliye wahin poocho: `findSender`. Welcome ki ek `key` hoti hai; code se bani key har try me wahi rehti hai. Aur jo maanga gaya tha, wo bilkul pehle kadam me poora likha jaana chahiye.",
+        "Ek function likho jo society ko kisi bhi haal se `ready` tak laaye; har kadam pehle dekhe, phir kare. Ek code ki calls ek ke baad ek chalein, pichli ka promise rakhkar. Fail hui call agli ko na roke."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

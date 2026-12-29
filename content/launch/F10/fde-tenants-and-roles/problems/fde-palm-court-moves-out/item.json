@@ -1,0 +1,768 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-palm-court-moves-out",
+  "version": 1,
+  "title": "Delete All Data of a Customer with Proof",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "security",
+      "apis",
+      "express"
+    ],
+    "patterns": [
+      "delete-everywhere",
+      "look-again-as-proof"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own customer story, API, files, checks and editorial; the common practices of deleting in every store and of checking by a second look are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f10",
+      "module": "Tenants and roles",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "List every place where the word `palm` stands: a field, the beginning of a name, one entry in a list. Each needs its own way of deleting. Which names begin with `palm` and are not Palm Court's?",
+    "The call may stop anywhere and come again. What was counted at the beginning must therefore be written down with the society, before the first thing is deleted.",
+    "Write one function that counts what is there now. Use it twice: once after closing, for `found`, and once after deleting, for `left`. If anything is left or a store throws, answer 502. The finished proof is kept in the society's row, and every later call gives that back."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "leaving.js",
+        "content": {
+          "$file": "start/leaving.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "stores.js",
+        "content": {
+          "$file": "start/stores.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "clock.js",
+        "content": {
+          "$file": "start/clock.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data.json",
+        "content": {
+          "$file": "start/data.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "leaving.js",
+      "content": {
+        "$file": "reference/leaving.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "names-that-begin-so",
+      "why": "Lists the photos that begin with `palm`, and deletes those of Palm Grove as well.",
+      "files": [
+        {
+          "path": "leaving.js",
+          "content": {
+            "$file": "wrong/names-that-begin-so/leaving.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "guard-of-two-gates",
+      "why": "Deletes everybody who has this place, also the guards who work in another society.",
+      "files": [
+        {
+          "path": "leaving.js",
+          "content": {
+            "$file": "wrong/guard-of-two-gates/leaving.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "proof-without-looking",
+      "why": "Writes 0 into the proof because the deletes gave no error, though a photo on hold is still there.",
+      "files": [
+        {
+          "path": "leaving.js",
+          "content": {
+            "$file": "wrong/proof-without-looking/leaving.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "counts-at-each-call",
+      "why": "Counts anew at the second call: the proof says that hardly anything was ever there.",
+      "files": [
+        {
+          "path": "leaving.js",
+          "content": {
+            "$file": "wrong/counts-at-each-call/leaving.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "palm-leaves",
+      "hidden": false,
+      "title": {
+        "en": "Palm Court leaves, with a proof",
+        "hg": "Palm Court jaati hai, saboot ke saath"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/societies/palm",
+          "json": {
+            "confirm": "palm"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "society": "palm",
+            "found": {
+              "visits": 2,
+              "photos": 3,
+              "people": 2
+            },
+            "left": {
+              "visits": 0,
+              "photos": 0,
+              "people": 0
+            },
+            "kept": {
+              "invoices": 2
+            },
+            "doneOn": "2026-12-29",
+            "backupsGoneOn": "2027-01-28"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/s/palm/visits"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/societies/palm/proof"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "society": "palm",
+            "found": {
+              "visits": 2,
+              "photos": 3,
+              "people": 2
+            },
+            "left": {
+              "visits": 0,
+              "photos": 0,
+              "people": 0
+            },
+            "kept": {
+              "invoices": 2
+            },
+            "doneOn": "2026-12-29",
+            "backupsGoneOn": "2027-01-28"
+          }
+        }
+      ]
+    },
+    {
+      "id": "what-stays",
+      "hidden": false,
+      "title": {
+        "en": "What stays, and the neighbours",
+        "hg": "Kya rehta hai, aur padosi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/societies/palm",
+          "json": {
+            "confirm": "palm"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/stored"
+        },
+        {
+          "expect": "json",
+          "at": "$.visits",
+          "is": [
+            {
+              "id": 2,
+              "society": "tulip",
+              "visitor": "Ramesh Pawar",
+              "flat": "A-101"
+            },
+            {
+              "id": 4,
+              "society": "palm-grove",
+              "visitor": "Milk van",
+              "flat": "G-2"
+            }
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.people",
+          "anyOrder": true,
+          "is": [
+            {
+              "id": "farida",
+              "name": "Farida Shaikh",
+              "places": [
+                "tulip"
+              ]
+            },
+            {
+              "id": "meena",
+              "name": "Meena Sathe",
+              "places": [
+                "tulip"
+              ]
+            },
+            {
+              "id": "gopal",
+              "name": "Gopal Das",
+              "places": [
+                "palm-grove"
+              ]
+            }
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.invoices",
+          "is": [
+            {
+              "no": "F-11",
+              "society": "palm",
+              "rupees": 18000,
+              "contact": null
+            },
+            {
+              "no": "F-12",
+              "society": "tulip",
+              "rupees": 24000,
+              "contact": "Anita Deshmukh"
+            },
+            {
+              "no": "F-19",
+              "society": "palm",
+              "rupees": 18000,
+              "contact": null
+            }
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.photos",
+          "anyOrder": true,
+          "is": [
+            "palm-grove/gate-1.svg",
+            "tulip/gate-1.svg"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/s/palm-grove/visits"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "nothing-by-mistake",
+      "hidden": false,
+      "title": {
+        "en": "Nothing happens by mistake",
+        "hg": "Galti se kuch nahi hota"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/societies/palm",
+          "json": {
+            "confirm": "tulip"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/societies/palm"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/societies/orchid",
+          "json": {
+            "confirm": "orchid"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/societies/palm/proof"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/s/palm/visits"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "photo-store-fails",
+      "hidden": false,
+      "title": {
+        "en": "The photo store fails, and we go on later",
+        "hg": "Photo store fail, baad me aage"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/trouble",
+          "json": {
+            "photos": "fail"
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/societies/palm",
+          "json": {
+            "confirm": "palm"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/s/palm/visits"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/societies/palm/proof"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/societies/palm",
+          "json": {
+            "confirm": "palm"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "society": "palm",
+            "found": {
+              "visits": 2,
+              "photos": 3,
+              "people": 2
+            },
+            "left": {
+              "visits": 0,
+              "photos": 0,
+              "people": 0
+            },
+            "kept": {
+              "invoices": 2
+            },
+            "doneOn": "2026-12-29",
+            "backupsGoneOn": "2027-01-28"
+          }
+        }
+      ]
+    },
+    {
+      "id": "on-hold",
+      "hidden": true,
+      "title": {
+        "en": "One photo stays, so there is no proof",
+        "hg": "Ek photo rehti hai, isliye saboot nahi"
+      },
+      "files": {
+        "data.json": "{\n  \"societies\": [\n    {\"code\": \"rose\", \"name\": \"Rose Villa\", \"state\": \"open\"},\n    {\"code\": \"iris\", \"name\": \"Iris Lane\", \"state\": \"open\"},\n    {\"code\": \"rose-2\", \"name\": \"Rose Villa Phase 2\", \"state\": \"open\"}\n  ],\n  \"visits\": [\n    {\"id\": 1, \"society\": \"rose-2\", \"visitor\": \"Asha Rao\", \"flat\": \"R-1\"},\n    {\"id\": 2, \"society\": \"iris\", \"visitor\": \"Plumber\", \"flat\": \"I-3\"},\n    {\"id\": 3, \"society\": \"rose\", \"visitor\": \"Painter\", \"flat\": \"R-2\"},\n    {\"id\": 4, \"society\": \"rose\", \"visitor\": \"Asha Rao\", \"flat\": \"R-1\"},\n    {\"id\": 5, \"society\": \"rose\", \"visitor\": \"Courier\", \"flat\": \"R-7\"}\n  ],\n  \"people\": [\n    {\"id\": \"kiran\", \"name\": \"Kiran Bedekar\", \"places\": [\"rose\", \"rose-2\", \"iris\"]},\n    {\"id\": \"salim\", \"name\": \"Salim Khan\", \"places\": [\"rose\"]},\n    {\"id\": \"tara\", \"name\": \"Tara More\", \"places\": [\"rose\"]},\n    {\"id\": \"john\", \"name\": \"John Mathew\", \"places\": [\"iris\"]}\n  ],\n  \"invoices\": [\n    {\"no\": \"G-1\", \"society\": \"rose-2\", \"rupees\": 9000, \"contact\": \"Kiran Bedekar\"}\n  ],\n  \"photos\": [\n    \"rose-2/gate.svg\",\n    \"rose/gate.svg\",\n    \"iris/gate.svg\",\n    \"rose/roof.svg\"\n  ]\n}\n",
+        "clock.js": "// The day we have today. In this practice copy it stands still.\nexport const today = () => \"2028-02-10\";\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/trouble",
+          "json": {
+            "hold": "rose/roof.svg"
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/societies/rose",
+          "json": {
+            "confirm": "rose"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "do": "request",
+          "path": "/societies/rose/proof"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "path": "/stored"
+        },
+        {
+          "expect": "json",
+          "at": "$.photos",
+          "has": "rose/roof.svg"
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/societies/rose",
+          "json": {
+            "confirm": "rose"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "society": "rose",
+            "found": {
+              "visits": 3,
+              "photos": 2,
+              "people": 3
+            },
+            "left": {
+              "visits": 0,
+              "photos": 0,
+              "people": 0
+            },
+            "kept": {
+              "invoices": 0
+            },
+            "doneOn": "2028-02-10",
+            "backupsGoneOn": "2028-03-11"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/stored"
+        },
+        {
+          "expect": "json",
+          "at": "$.photos",
+          "anyOrder": true,
+          "is": [
+            "rose-2/gate.svg",
+            "iris/gate.svg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "same-proof-again",
+      "hidden": true,
+      "title": {
+        "en": "The same proof, however often one asks",
+        "hg": "Kitni bhi baar poocho, wahi saboot"
+      },
+      "files": {
+        "data.json": "{\n  \"societies\": [\n    {\"code\": \"rose\", \"name\": \"Rose Villa\", \"state\": \"open\"},\n    {\"code\": \"iris\", \"name\": \"Iris Lane\", \"state\": \"open\"},\n    {\"code\": \"rose-2\", \"name\": \"Rose Villa Phase 2\", \"state\": \"open\"}\n  ],\n  \"visits\": [\n    {\"id\": 1, \"society\": \"rose-2\", \"visitor\": \"Asha Rao\", \"flat\": \"R-1\"},\n    {\"id\": 2, \"society\": \"iris\", \"visitor\": \"Plumber\", \"flat\": \"I-3\"},\n    {\"id\": 3, \"society\": \"rose\", \"visitor\": \"Painter\", \"flat\": \"R-2\"},\n    {\"id\": 4, \"society\": \"rose\", \"visitor\": \"Asha Rao\", \"flat\": \"R-1\"},\n    {\"id\": 5, \"society\": \"rose\", \"visitor\": \"Courier\", \"flat\": \"R-7\"}\n  ],\n  \"people\": [\n    {\"id\": \"kiran\", \"name\": \"Kiran Bedekar\", \"places\": [\"rose\", \"rose-2\", \"iris\"]},\n    {\"id\": \"salim\", \"name\": \"Salim Khan\", \"places\": [\"rose\"]},\n    {\"id\": \"tara\", \"name\": \"Tara More\", \"places\": [\"rose\"]},\n    {\"id\": \"john\", \"name\": \"John Mathew\", \"places\": [\"iris\"]}\n  ],\n  \"invoices\": [\n    {\"no\": \"G-1\", \"society\": \"rose-2\", \"rupees\": 9000, \"contact\": \"Kiran Bedekar\"}\n  ],\n  \"photos\": [\n    \"rose-2/gate.svg\",\n    \"rose/gate.svg\",\n    \"iris/gate.svg\",\n    \"rose/roof.svg\"\n  ]\n}\n",
+        "clock.js": "// The day we have today. In this practice copy it stands still.\nexport const today = () => \"2028-02-10\";\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/societies/rose",
+          "json": {
+            "confirm": "rose"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "society": "rose",
+            "found": {
+              "visits": 3,
+              "photos": 2,
+              "people": 3
+            },
+            "left": {
+              "visits": 0,
+              "photos": 0,
+              "people": 0
+            },
+            "kept": {
+              "invoices": 0
+            },
+            "doneOn": "2028-02-10",
+            "backupsGoneOn": "2028-03-11"
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/societies/rose",
+          "json": {
+            "confirm": "rose"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "society": "rose",
+            "found": {
+              "visits": 3,
+              "photos": 2,
+              "people": 3
+            },
+            "left": {
+              "visits": 0,
+              "photos": 0,
+              "people": 0
+            },
+            "kept": {
+              "invoices": 0
+            },
+            "doneOn": "2028-02-10",
+            "backupsGoneOn": "2028-03-11"
+          }
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "path": "/societies/rose/proof"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "society": "rose",
+            "found": {
+              "visits": 3,
+              "photos": 2,
+              "people": 3
+            },
+            "left": {
+              "visits": 0,
+              "photos": 0,
+              "people": 0
+            },
+            "kept": {
+              "invoices": 0
+            },
+            "doneOn": "2028-02-10",
+            "backupsGoneOn": "2028-03-11"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/stored"
+        },
+        {
+          "expect": "json",
+          "at": "$.people",
+          "anyOrder": true,
+          "is": [
+            {
+              "id": "kiran",
+              "name": "Kiran Bedekar",
+              "places": [
+                "rose-2",
+                "iris"
+              ]
+            },
+            {
+              "id": "john",
+              "name": "John Mathew",
+              "places": [
+                "iris"
+              ]
+            }
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.invoices",
+          "is": [
+            {
+              "no": "G-1",
+              "society": "rose-2",
+              "rupees": 9000,
+              "contact": "Kiran Bedekar"
+            }
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.visits[*].id",
+          "is": [
+            1,
+            2
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/s/rose-2/visits"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-lotus-park-in-one-call",
+    "fde-farida-guards-two-gates",
+    "fde-november-register-for-the-police"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Customer ka Saara Data Delete Karo, Saboot ke Saath",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Har jagah likho jahan `palm` aata hai: ek field me, ek naam ki shuruaat me, ek list ki entry me. Har ek ko delete karne ka tareeka alag hai. Kaunse naam `palm` se shuru hote hain par Palm Court ke nahi?",
+        "Call kahin bhi ruk sakti hai aur phir aa sakti hai. Isliye shuru me jo gina, wo pehli cheez delete hone se pehle society ke saath likha jaana chahiye.",
+        "Ek function likho jo ginta hai ki abhi kya hai. Use do baar chalao: band karne ke baad `found` ke liye, aur delete karne ke baad `left` ke liye. Kuch bacha ho ya store throw kare to 502. Bana hua saboot society ki row me rakho, aur baad ki har call wahi lautaye."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

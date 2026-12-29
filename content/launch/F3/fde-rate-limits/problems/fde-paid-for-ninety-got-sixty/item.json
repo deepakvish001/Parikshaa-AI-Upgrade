@@ -1,0 +1,392 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-paid-for-ninety-got-sixty",
+  "version": 1,
+  "title": "Fix: Token Bucket Lets Out Too Few Texts",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "apis",
+      "debugging"
+    ],
+    "patterns": [
+      "token-bucket",
+      "lost-remainder",
+      "exact-arithmetic"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, program, numbers and tests; the common token bucket, with a rounding mistake that real limiters have had.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Living with rate limits",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `size`, `per_minute` and `asks`, a list of `[now, n]`.",
+  "output_format": "For every case one line of JSON: `answers`, what `take` returned each time, and `sent`, the number of texts that went out in all.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ size, per_minute ≤ 10000`\n- `1 ≤ len(asks) ≤ 2000`\n- `0 ≤ now ≤ 1000000`, whole numbers, never going down\n- `1 ≤ n ≤ 10000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "tokens the bucket holds"
+    },
+    {
+      "name": "per_minute",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "tokens in 60 seconds"
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000,
+      "note": "seconds"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one ask.",
+    "no_answer": "An ask for more than `size` texts is always answered with `False`.",
+    "ties": "Several asks in the same second are handled in their order; no token comes in between them."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-waits-for-a-whole-token.py"
+      },
+      "expect": "WA",
+      "why": "Moves the clock on only when at least one whole token came in, which helps slow customers, but at 90 a minute the half is still thrown away with each whole one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-saves-while-full.py"
+      },
+      "expect": "WA",
+      "why": "Carries the part of a token over even when the bucket is full, so a rested customer gets a token that the contract calls lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tokens-as-floats.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the tokens as a float: ten times a tenth is a little less than one, and a text that was paid for is refused."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"size\": 5, \"per_minute\": 60, \"asks\": [[0, 5], [0, 1], [1, 1], [3, 3], [4, 3]]}\n",
+          "expected": "{\"answers\": [true, false, true, false, true], \"sent\": 9}\n",
+          "explanation": "With 60 a minute one token comes each second. At 3 there are 2 tokens, too few for 3 texts, and nothing is taken; at 4 there are 3. The old program answers this case rightly too."
+        },
+        {
+          "input": "1\n{\"size\": 3, \"per_minute\": 90, \"asks\": [[0, 3], [1, 1], [2, 2], [3, 2], [4, 1]]}\n",
+          "expected": "{\"answers\": [true, true, true, false, true], \"sent\": 7}\n",
+          "explanation": "At 1 the bucket holds 1.5 tokens, and 0.5 stay after the text. At 2 it holds 2, enough for 2 texts. The old program holds only 1 there and refuses. At 3 there are 1.5, too few for 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"size\": 1, \"per_minute\": 1, \"asks\": [[0, 1]]}\n",
+          "note": "the full bucket is emptied at once"
+        },
+        {
+          "input": "1\n{\"size\": 2, \"per_minute\": 600, \"asks\": [[0, 3], [500, 3]]}\n",
+          "note": "more than the bucket can ever hold"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"size\": 1, \"per_minute\": 1, \"asks\": [[0, 1], [59, 1], [60, 1]]}\n",
+          "note": "one token a minute: second 59 and second 60"
+        },
+        {
+          "input": "1\n{\"size\": 1, \"per_minute\": 12, \"asks\": [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [9, 1], [10, 1]]}\n",
+          "note": "asked every second, one token in 5 seconds"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"size\": 1, \"per_minute\": 6, \"asks\": [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [7, 1], [8, 1], [9, 1], [10, 1]]}\n",
+          "note": "ten times a tenth of a token"
+        },
+        {
+          "input": "1\n{\"size\": 1, \"per_minute\": 40, \"asks\": [[2, 1], [3, 1], [4, 1], [5, 1]]}\n",
+          "note": "a part that comes while the bucket is full is lost"
+        },
+        {
+          "input": "1\n{\"size\": 2, \"per_minute\": 90, \"asks\": [[0, 2], [1, 1], [1, 1], [2, 1], [2, 1], [3, 1], [3, 1], [4, 1], [4, 1]]}\n",
+          "note": "90 a minute, asked every second"
+        },
+        {
+          "input": "1\n{\"size\": 4, \"per_minute\": 7, \"asks\": [[1000, 4], [1008, 1], [1009, 1], [1017, 1], [1018, 1]]}\n",
+          "note": "the first ask comes late"
+        },
+        {
+          "input": "1\n{\"size\": 3, \"per_minute\": 100, \"asks\": [[0, 1], [100000, 3], [100000, 1], [100001, 1]]}\n",
+          "note": "a long rest does not fill above the top"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          20,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          40,
+          60,
+          "steady"
+        ],
+        [
+          5,
+          40,
+          40,
+          "full"
+        ],
+        [
+          6,
+          40,
+          60,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          2000,
+          "wide"
+        ],
+        [
+          12,
+          40,
+          2000,
+          "steady"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          60,
+          "steady"
+        ],
+        [
+          22,
+          60,
+          60,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take 90 a minute and ask at the seconds 1, 2, 3 and 4. Write down what the bucket holds after each ask, by the contract and by the program.",
+    "Why does the program do better when it is asked seldom? Look at what happens to a part of a token.",
+    "Which unit makes both the tokens and what comes in each second a whole number? Think of a sixtieth."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(seconds + asks) per case",
+      "space": "O(1)",
+      "summary": "Let the seconds pass one by one and pour in the exact fraction of a token each time, never above the top."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per ask",
+      "space": "O(1)",
+      "summary": "Keep the level in sixtieths of a token, so that every second adds a whole number and nothing is rounded away."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A token bucket is right when asked once a minute and too strict when asked each second. What do you look for?",
+    "back": "Rounding at every ask. A part of a token is thrown away each time, and the clock is moved on as if it had been paid out. Keep the level in a unit in which each second adds a whole number."
+  },
+  "related": [
+    "fde-same-phone-rings-again",
+    "fde-minute-free-day-full",
+    "fde-ward-office-texts-refused"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Token Bucket Kam Texts Jaane Deta Hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `size`, `per_minute` aur `asks`, yaani `[now, n]` ki list.",
+      "output_format": "Har case ke liye JSON ki ek line: `answers`, har baar `take` ne kya return kiya, aur `sent`, kul kitne texts gaye.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ size, per_minute ≤ 10000`\n- `1 ≤ len(asks) ≤ 2000`\n- `0 ≤ now ≤ 1000000`, poore numbers, kabhi kam nahi hote\n- `1 ≤ n ≤ 10000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek ask hamesha hota hai.",
+        "no_answer": "`size` se zyada texts ka ask hamesha `False` paata hai.",
+        "ties": "Ek hi second ke kai asks apne kram se dekhe jaate hain; unke beech koi token nahi aata."
+      },
+      "hints": [
+        "90 per minute lo aur second 1, 2, 3 aur 4 par poocho. Har ask ke baad bucket mein kya hai, contract se aur program se, dono likho.",
+        "Kam poochne par program behtar kyun chalta hai? Dekho ki token ke ek hisse ka kya hota hai.",
+        "Kis unit mein tokens aur har second aane wala maal, dono poore number ban jaate hain? Saathve hisse ke baare mein socho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Second ek ek karke guzaaro aur har baar token ka exact fraction daalo, upar ki had se zyada kabhi nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Level ko token ke saathve hisson mein rakho, taaki har second poora number jude aur round mein kuch na jaaye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "60 per minute par har second ek token aata hai. 3 par 2 tokens hain, 3 texts ke liye kam, aur kuch nahi nikalta; 4 par 3 hain. Purana program bhi is case ka jawab sahi deta hai."
+            },
+            {
+              "explanation": "1 par bucket mein 1.5 tokens hain, aur text ke baad 0.5 bachta hai. 2 par 2 hain, 2 texts ke liye kaafi. Purane program mein wahan sirf 1 hai aur wo mana karta hai. 3 par 1.5 hain, 2 ke liye kam."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Token bucket minute mein ek baar poochne par sahi hai aur har second poochne par zyada sakht. Kya dhoondoge?",
+        "back": "Har ask par hone wala round. Har baar token ka ek hissa phenka jaata hai, aur ghadi aise aage badhti hai jaise wo de diya ho. Level us unit mein rakho jisme har second poora number judta hai."
+      }
+    }
+  }
+}

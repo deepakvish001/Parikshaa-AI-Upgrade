@@ -1,0 +1,866 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-wedding-at-lotus-park",
+  "version": 1,
+  "title": "Fix: One Society Uses Up Everyone's Message Limit",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "security",
+      "apis",
+      "concurrency"
+    ],
+    "patterns": [
+      "limit-for-each-tenant",
+      "reserve-before-the-wait"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own customer story, API, files, checks and editorial; the common practice of a limit for each tenant is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f10",
+      "module": "Tenants and roles",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "One number `used` cannot belong to three societies. What has to be known for each of them: only a number, or also the minute it belongs to?",
+    "The count must be right before anybody waits. Between looking and adding there may be no `await`, or two taps see the same free place.",
+    "Take the messages first, then send. If sending fails, give exactly these back to the same count object. A refused request has not touched the count at all."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "messages.js",
+        "content": {
+          "$file": "start/messages.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "line.js",
+        "content": {
+          "$file": "start/line.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "clock.js",
+        "content": {
+          "$file": "start/clock.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "sign-in.js",
+        "content": {
+          "$file": "start/sign-in.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "plans.json",
+        "content": {
+          "$file": "start/plans.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "messages.js",
+      "content": {
+        "$file": "reference/messages.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "counts-after-sending",
+      "why": "Looks at the count, sends, and only then adds: guards who tap together all find it free.",
+      "files": [
+        {
+          "path": "messages.js",
+          "content": {
+            "$file": "wrong/counts-after-sending/messages.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-limit-for-each-guard",
+      "why": "Counts for each person, so a society with ten guards has ten limits.",
+      "files": [
+        {
+          "path": "messages.js",
+          "content": {
+            "$file": "wrong/a-limit-for-each-guard/messages.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "refused-ones-count-too",
+      "why": "Adds first and then refuses, so a request that was too big eats up what was left.",
+      "files": [
+        {
+          "path": "messages.js",
+          "content": {
+            "$file": "wrong/refused-ones-count-too/messages.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lost-with-the-line",
+      "why": "Does not give the messages back when the line fails: nothing was sent, and the limit is used up.",
+      "files": [
+        {
+          "path": "messages.js",
+          "content": {
+            "$file": "wrong/lost-with-the-line/messages.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "own-limits",
+      "hidden": false,
+      "title": {
+        "en": "A wedding does not silence the neighbour",
+        "hg": "Shaadi se padosi chup nahi hota"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/messages",
+          "headers": {
+            "x-person": "farida"
+          },
+          "json": {
+            "flats": [
+              "A-101",
+              "A-102",
+              "A-103",
+              "A-104",
+              "A-105",
+              "A-106",
+              "A-107",
+              "A-108",
+              "A-109",
+              "A-110",
+              "A-111",
+              "A-112"
+            ],
+            "text": "A visitor is at the gate"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "sent": 12,
+            "left": 0
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/messages",
+          "headers": {
+            "x-person": "farida"
+          },
+          "json": {
+            "flats": [
+              "A-101"
+            ],
+            "text": "A visitor is at the gate"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/messages",
+          "headers": {
+            "x-person": "meena"
+          },
+          "json": {
+            "flats": [
+              "A-101",
+              "A-102"
+            ],
+            "text": "A visitor is at the gate"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "sent": 2,
+            "left": 3
+          }
+        },
+        {
+          "do": "request",
+          "path": "/line"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "lotus": 12,
+            "tulip": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "too-many",
+      "hidden": false,
+      "title": {
+        "en": "Over the limit: how long to wait",
+        "hg": "Limit se upar: kitna rukna hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/messages",
+          "headers": {
+            "x-person": "meena"
+          },
+          "json": {
+            "flats": [
+              "A-101",
+              "A-102",
+              "A-103"
+            ],
+            "text": "A visitor is at the gate"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/messages",
+          "headers": {
+            "x-person": "harish"
+          },
+          "json": {
+            "flats": [
+              "A-101"
+            ],
+            "text": "A visitor is at the gate"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/messages",
+          "headers": {
+            "x-person": "meena"
+          },
+          "json": {
+            "flats": [
+              "A-101",
+              "A-102"
+            ],
+            "text": "A visitor is at the gate"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Limit reached",
+            "left": 1
+          }
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "40"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/messages",
+          "headers": {
+            "x-person": "harish"
+          },
+          "json": {
+            "flats": [
+              "A-101"
+            ],
+            "text": "A visitor is at the gate"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "say": {
+            "en": "The refused request before this one must not use up anything.",
+            "hg": "Isse pehle mana ki gayi request se kuch kharch nahi hona chahiye."
+          },
+          "is": 0
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/messages",
+          "headers": {
+            "x-person": "harish"
+          },
+          "json": {
+            "flats": [
+              "A-101"
+            ],
+            "text": "A visitor is at the gate"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Limit reached",
+            "left": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "next-minute",
+      "hidden": false,
+      "title": {
+        "en": "The next minute begins at 0",
+        "hg": "Agla minute 0 se"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/messages",
+          "headers": {
+            "x-person": "meena"
+          },
+          "json": {
+            "flats": [
+              "A-101",
+              "A-102",
+              "A-103",
+              "A-104",
+              "A-105"
+            ],
+            "text": "A visitor is at the gate"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "now": "2026-12-29T09:14:59Z"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/messages",
+          "headers": {
+            "x-person": "meena"
+          },
+          "json": {
+            "flats": [
+              "A-101"
+            ],
+            "text": "A visitor is at the gate"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "1"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "now": "2026-12-29T09:15:00Z"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/messages",
+          "headers": {
+            "x-person": "meena"
+          },
+          "json": {
+            "flats": [
+              "A-101",
+              "A-102",
+              "A-103",
+              "A-104"
+            ],
+            "text": "A visitor is at the gate"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/messages",
+          "headers": {
+            "x-person": "meena"
+          },
+          "json": {
+            "flats": [
+              "A-101",
+              "A-102"
+            ],
+            "text": "A visitor is at the gate"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "60"
+        }
+      ]
+    },
+    {
+      "id": "never-fits",
+      "hidden": false,
+      "title": {
+        "en": "More flats than the whole limit",
+        "hg": "Poori limit se bhi zyada flats"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/messages",
+          "headers": {
+            "x-person": "meena"
+          },
+          "json": {
+            "flats": [
+              "A-101",
+              "A-102",
+              "A-103",
+              "A-104",
+              "A-105",
+              "A-106"
+            ],
+            "text": "A visitor is at the gate"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/messages",
+          "headers": {
+            "x-person": "meena"
+          },
+          "json": {
+            "flats": [
+              "A-101",
+              "A-102",
+              "A-103",
+              "A-104",
+              "A-105"
+            ],
+            "text": "A visitor is at the gate"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/messages",
+          "headers": {
+            "x-person": "farida"
+          },
+          "json": {
+            "flats": [],
+            "text": "x"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        }
+      ]
+    },
+    {
+      "id": "all-tap-at-once",
+      "hidden": true,
+      "title": {
+        "en": "Seven taps at the same moment",
+        "hg": "Ek hi pal me saat tap"
+      },
+      "files": {
+        "plans.json": "{\n  \"default\": 4,\n  \"jasmine\": 8\n}\n"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/messages",
+              "headers": {
+                "x-person": "joseph"
+              },
+              "json": {
+                "flats": [
+                  "A-101",
+                  "A-102"
+                ],
+                "text": "A visitor is at the gate"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/messages",
+              "headers": {
+                "x-person": "joseph"
+              },
+              "json": {
+                "flats": [
+                  "A-101",
+                  "A-102"
+                ],
+                "text": "A visitor is at the gate"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/messages",
+              "headers": {
+                "x-person": "joseph"
+              },
+              "json": {
+                "flats": [
+                  "A-101",
+                  "A-102"
+                ],
+                "text": "A visitor is at the gate"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/messages",
+              "headers": {
+                "x-person": "joseph"
+              },
+              "json": {
+                "flats": [
+                  "A-101",
+                  "A-102"
+                ],
+                "text": "A visitor is at the gate"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/messages",
+              "headers": {
+                "x-person": "joseph"
+              },
+              "json": {
+                "flats": [
+                  "A-101",
+                  "A-102"
+                ],
+                "text": "A visitor is at the gate"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/messages",
+              "headers": {
+                "x-person": "meena"
+              },
+              "json": {
+                "flats": [
+                  "A-101",
+                  "A-102",
+                  "A-103"
+                ],
+                "text": "A visitor is at the gate"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/messages",
+              "headers": {
+                "x-person": "harish"
+              },
+              "json": {
+                "flats": [
+                  "A-101",
+                  "A-102",
+                  "A-103"
+                ],
+                "text": "A visitor is at the gate"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "times": 5
+        },
+        {
+          "expect": "status",
+          "is": 429,
+          "times": 2
+        },
+        {
+          "do": "request",
+          "path": "/line"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "jasmine": 8,
+            "tulip": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "line-cut",
+      "hidden": true,
+      "title": {
+        "en": "The line fails, and comes back",
+        "hg": "Line fail hoti hai, phir lautti hai"
+      },
+      "files": {
+        "plans.json": "{\n  \"default\": 4,\n  \"jasmine\": 8\n}\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/messages",
+          "headers": {
+            "x-person": "meena"
+          },
+          "json": {
+            "flats": [
+              "A-101"
+            ],
+            "text": "A visitor is at the gate"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/line",
+          "json": {
+            "down": true
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/messages",
+          "headers": {
+            "x-person": "meena"
+          },
+          "json": {
+            "flats": [
+              "A-101",
+              "A-102",
+              "A-103"
+            ],
+            "text": "A visitor is at the gate"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/messages",
+          "headers": {
+            "x-person": "meena"
+          },
+          "json": {
+            "flats": [
+              "A-101",
+              "A-102"
+            ],
+            "text": "A visitor is at the gate"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/line",
+          "json": {
+            "down": false
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/messages",
+          "headers": {
+            "x-person": "harish"
+          },
+          "json": {
+            "flats": [
+              "A-101",
+              "A-102",
+              "A-103"
+            ],
+            "text": "A visitor is at the gate"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "sent": 3,
+            "left": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/line"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "tulip": 4
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-tulip-reads-lotus-visitors",
+    "fde-november-register-for-the-police",
+    "web-clinic-reminder-bucket"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Ek Society Sabki Message Limit Kha Jaati Hai",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Ek number `used` teen societies ka nahi ho sakta. Har society ke liye kya yaad rakhna hai: sirf number, ya wo minute bhi jiska wo hai?",
+        "Kisi ke intezaar se pehle ginti sahi ho jaani chahiye. Dekhne aur jodne ke beech koi `await` nahi, warna do tap ek hi khaali jagah dekhte hain.",
+        "Pehle messages limit me se le lo, phir bhejo. Bhejna fail ho to theek utne hi usi count object ko wapas do. Mana ki gayi request ginti ko chhooti hi nahi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

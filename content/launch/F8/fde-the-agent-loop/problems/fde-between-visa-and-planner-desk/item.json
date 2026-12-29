@@ -1,0 +1,384 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-between-visa-and-planner-desk",
+  "version": 1,
+  "title": "Agent Handoffs with Shared Facts and Loop Detection",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "agents",
+      "llm"
+    ],
+    "patterns": [
+      "handoff",
+      "progress-check"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own travel desk story, papers and tests; the common practice of handing a request between agents with its facts and a guard against going round.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "The loop and its state",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `start`, `request`, `most` and `desks`. For each desk there is the list of its replies in order; after the last one it repeats it.",
+  "output_format": "For every case one line of JSON: `asked`, one entry for each desk asked, with its `name` and the `facts` and the number of `notes` on the paper at that moment; `returned`, your dict.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of desks ≤ 6, 1 ≤ replies of a desk ≤ 8`\n- `0 ≤ most ≤ 20`\n- `values of facts: texts, whole numbers or null`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "most",
+      "type": "int",
+      "min": 0,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "`facts` of a reply may be empty; the note is added all the same.",
+    "ties": "When several reasons hold, the first in the list counts.",
+    "no_answer": "A desk that hands a request to itself is treated the same way: it handed the paper on a moment ago with exactly these facts, so this is always `\"going round\"`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-twice-to-one-desk.py"
+      },
+      "expect": "WA",
+      "why": "Refuses every second visit, although the planner may well finish once the visa desk has found out something new."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-its-own-facts-as-news.py"
+      },
+      "expect": "WA",
+      "why": "Remembers the facts from before the desk's own were put in, so its own words count as news and the request goes round once more."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-not-known-wipes-it.py"
+      },
+      "expect": "WA",
+      "why": "Writes a None over a known fact, and the next desk asks the family for the passport country again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-newest-facts.py"
+      },
+      "expect": "WA",
+      "why": "Hands on only what the last desk found out, so everything from the desks before it is lost."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"start\": \"visa\", \"request\": \"Oman in May\", \"most\": 10, \"desks\": {\"visa\": [{\"to\": \"planner\", \"facts\": {\"country\": \"India\"}, \"note\": \"Need the dates\"}], \"planner\": [{\"to\": \"visa\", \"facts\": {\"country\": null}, \"note\": \"Visa first\"}]}}\n",
+          "expected": "{\"asked\": [{\"facts\": {}, \"name\": \"visa\", \"notes\": 0}, {\"facts\": {\"country\": \"India\"}, \"name\": \"planner\", \"notes\": 1}], \"returned\": {\"paper\": {\"facts\": {\"country\": \"India\"}, \"notes\": [{\"by\": \"visa\", \"note\": \"Need the dates\"}, {\"by\": \"planner\", \"note\": \"Visa first\"}], \"request\": \"Oman in May\"}, \"person\": \"going round\"}}\n",
+          "explanation": "The visa desk let the paper go with `country` as `India`. The planner adds nothing, for its null touches nothing. So the visa desk would see the same facts again, and a person takes over."
+        },
+        {
+          "input": "2\n{\"start\": \"visa\", \"request\": \"Oman in May\", \"most\": 10, \"desks\": {\"visa\": [{\"to\": \"planner\", \"facts\": {\"country\": \"India\"}, \"note\": \"Need the dates\"}, {\"answer\": \"Visa asked for 10 May.\"}], \"planner\": [{\"to\": \"visa\", \"facts\": {\"from\": \"10 May\"}, \"note\": \"Dates are fixed\"}]}}\n{\"start\": \"planner\", \"request\": \"Bali\", \"most\": 1, \"desks\": {\"planner\": [{\"to\": \"money\", \"facts\": {\"people\": 4}, \"note\": \"Price?\"}], \"money\": [{\"to\": \"flights\", \"facts\": {\"limit\": 90000}, \"note\": \"Look for fares\"}], \"flights\": [{\"answer\": \"ok\"}]}}\n",
+          "expected": "{\"asked\": [{\"facts\": {}, \"name\": \"visa\", \"notes\": 0}, {\"facts\": {\"country\": \"India\"}, \"name\": \"planner\", \"notes\": 1}, {\"facts\": {\"country\": \"India\", \"from\": \"10 May\"}, \"name\": \"visa\", \"notes\": 2}], \"returned\": {\"answer\": \"Visa asked for 10 May.\", \"by\": \"visa\"}}\n{\"asked\": [{\"facts\": {}, \"name\": \"planner\", \"notes\": 0}, {\"facts\": {\"people\": 4}, \"name\": \"money\", \"notes\": 1}], \"returned\": {\"paper\": {\"facts\": {\"limit\": 90000, \"people\": 4}, \"notes\": [{\"by\": \"planner\", \"note\": \"Price?\"}, {\"by\": \"money\", \"note\": \"Look for fares\"}], \"request\": \"Bali\"}, \"person\": \"too many\"}}\n",
+          "explanation": "Case 1: the planner found the dates, which is news for the visa desk, so it may have the paper again. Case 2: one hand over is allowed and was made, so a second needs a person. He gets all facts and both notes."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"start\": \"planner\", \"request\": \"Goa\", \"most\": 0, \"desks\": {\"planner\": [{\"answer\": \"Two nights.\"}]}}\n",
+          "note": "the first desk answers"
+        },
+        {
+          "input": "1\n{\"start\": \"planner\", \"request\": \"Goa\", \"most\": 0, \"desks\": {\"planner\": [{\"to\": \"visa\", \"facts\": {}, \"note\": \"Please\"}], \"visa\": [{\"answer\": \"ok\"}]}}\n",
+          "note": "no hand over is allowed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"start\": \"planner\", \"request\": \"Bali\", \"most\": 2, \"desks\": {\"planner\": [{\"to\": \"visa\", \"facts\": {}, \"note\": \"a\"}], \"visa\": [{\"to\": \"flights\", \"facts\": {}, \"note\": \"b\"}], \"flights\": [{\"answer\": \"ok\"}]}}\n",
+          "note": "exactly as many hand overs as allowed"
+        },
+        {
+          "input": "1\n{\"start\": \"planner\", \"request\": \"Bali\", \"most\": 1, \"desks\": {\"planner\": [{\"to\": \"visa\", \"facts\": {}, \"note\": \"a\"}], \"visa\": [{\"to\": \"planner\", \"facts\": {}, \"note\": \"b\"}]}}\n",
+          "note": "going round comes before too many"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"start\": \"planner\", \"request\": \"Bali\", \"most\": 0, \"desks\": {\"planner\": [{\"to\": \"bank\", \"facts\": {\"people\": 2}, \"note\": \"Pay\"}]}}\n",
+          "note": "a desk that does not exist, and most is used up too"
+        },
+        {
+          "input": "1\n{\"start\": \"planner\", \"request\": \"Bali\", \"most\": 5, \"desks\": {\"planner\": [{\"to\": \"planner\", \"facts\": {\"people\": 2}, \"note\": \"Once more\"}, {\"answer\": \"ok\"}]}}\n",
+          "note": "a desk hands the request to itself with a new fact"
+        },
+        {
+          "input": "1\n{\"start\": \"planner\", \"request\": \"Bali\", \"most\": 20, \"desks\": {\"planner\": [{\"to\": \"visa\", \"facts\": {\"from\": \"10 May\"}, \"note\": \"a\"}, {\"to\": \"visa\", \"facts\": {\"from\": \"10 May\"}, \"note\": \"c\"}, {\"answer\": \"Settled.\"}], \"visa\": [{\"to\": \"planner\", \"facts\": {\"from\": \"12 May\"}, \"note\": \"b\"}]}}\n",
+          "note": "a changed value is news, and changed back it is news again for the other desk"
+        },
+        {
+          "input": "1\n{\"start\": \"planner\", \"request\": \"Bali\", \"most\": 20, \"desks\": {\"planner\": [{\"to\": \"visa\", \"facts\": {\"people\": 2}, \"note\": \"a\"}], \"visa\": [{\"to\": \"flights\", \"facts\": {\"people\": 2}, \"note\": \"b\"}], \"flights\": [{\"to\": \"planner\", \"facts\": {}, \"note\": \"c\"}]}}\n",
+          "note": "round over three desks without news"
+        },
+        {
+          "input": "1\n{\"start\": \"planner\", \"request\": \"ओमान\", \"most\": 3, \"desks\": {\"planner\": [{\"to\": \"visa\", \"facts\": {\"country\": null, \"people\": 0}, \"note\": \"\"}], \"visa\": [{\"to\": \"planner\", \"facts\": {\"country\": null}, \"note\": \"\"}]}}\n",
+          "note": "a null for a fact that nobody knows does not reach the paper"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          3,
+          "round"
+        ],
+        [
+          4,
+          40,
+          5,
+          "round"
+        ],
+        [
+          5,
+          40,
+          3,
+          "short"
+        ],
+        [
+          6,
+          60,
+          5,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          8,
+          "wide"
+        ],
+        [
+          12,
+          200,
+          8,
+          "round"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          4,
+          "round"
+        ],
+        [
+          22,
+          200,
+          5,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does a desk need to know, so that sending it the paper again makes sense? Something it did not know when it last had it.",
+    "Keep a dict from the desk's name to a copy of the facts at the moment it handed the paper on. A copy, for the facts on the paper go on changing.",
+    "Take the copy after the desk's own facts are in. Otherwise its own words look like news to it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(h² · f) per case, for h hand overs and f facts",
+      "space": "O(h · f)",
+      "summary": "Keep only the log of hand overs and work out the facts at any moment from its beginning whenever they are needed."
+    },
+    {
+      "name": "optimal",
+      "time": "O(h · f) per case, for h hand overs and f facts",
+      "space": "O(d · f) for d desks",
+      "summary": "Carry one paper, update it at each hand over, and keep for each desk a copy of the facts with which it let the paper go."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Agents hand a request to each other. How do you notice that it only goes round?",
+    "back": "Keep for each agent the facts with which it let the request go. It may have it again only when the facts have changed since; otherwise a person takes over, with all facts and notes."
+  },
+  "related": [
+    "fde-same-houseboat-asked-again",
+    "fde-permit-before-the-jeep",
+    "fde-each-hotel-own-tools"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shared Facts ke saath Agent Handoff aur Loop Pakadna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `start`, `request`, `most` aur `desks`. Har desk ke liye uske replies ki list kram se hai; aakhri ke baad wo usi ko dohraati hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `asked`, har poochhi gayi desk ki ek entry, uska `name`, aur us waqt paper par ke `facts` aur `notes` ki ginti; `returned`, tumhara dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of desks ≤ 6, 1 ≤ replies of a desk ≤ 8`\n- `0 ≤ most ≤ 20`\n- `values of facts: texts, whole numbers or null`",
+      "statement_rules": {
+        "output_when_empty": "Reply ke `facts` khaali ho sakte hain; note phir bhi joda jaata hai.",
+        "ties": "Kai reasons sahi hon to list mein pehla gina jaata hai.",
+        "no_answer": "Jo desk request khud ko hi de, use bhi waise hi dekho: usne paper abhi abhi inhi facts ke saath aage diya, isliye ye hamesha `\"going round\"` hai."
+      },
+      "hints": [
+        "Desk ko paper dobara bhejna kab samajh mein aata hai? Jab use kuch aisa pata chale jo pichhli baar nahi pata tha.",
+        "Desk ke naam se us waqt ke facts ki copy tak ek dict rakho jab usne paper aage diya. Copy, kyunki paper ke facts badalte rehte hain.",
+        "Copy tab lo jab desk ke apne facts daal diye hon. Warna uski apni baat hi use nayi lagegi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sirf hand overs ka log rakho, aur kisi bhi waqt ke facts jab bhi chahiye hon, unhe log ki shuruaat se phir se nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek hi paper saath rakho, har hand over par use taaza karo, aur har desk ke liye un facts ki copy rakho jinke saath usne paper chhoda."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Visa desk ne paper `country` `India` ke saath chhoda. Planner kuch nahi jodta, uska null kuch nahi chhoota. Isliye visa desk ko phir wahi facts dikhte, aur ab insaan leta hai."
+            },
+            {
+              "explanation": "Case 1: planner ko dates mil gayi, jo visa desk ke liye nayi baat hai, isliye paper use dobara mil sakta hai. Case 2: ek hand over allowed hai aur ho chuka, isliye doosre ke liye insaan chahiye. Use saare facts aur dono notes milte hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Agents ek doosre ko request dete hain. Kaise pata chale ki wo bas ghoom rahi hai?",
+        "back": "Har agent ke liye wo facts rakho jinke saath usne request chhodi. Use dobara tabhi mile jab facts tab se badle hon; warna insaan leta hai, saare facts aur notes ke saath."
+      }
+    }
+  }
+}

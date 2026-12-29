@@ -1,0 +1,220 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-diesel-issues-by-day",
+  "version": 1,
+  "title": "Diesel Issues per Depot Day with Empty Days",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "dates",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "calendar",
+      "recursive-cte"
+    ],
+    "extra": [
+      "missing-days",
+      "sentinel-date",
+      "business-day"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own bus depot story, tables, datasets, queries and editorial; the common practice of profiling an unknown table.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "An unknown schema",
+      "position": 7
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Count the diesel issues of every depot day, and show the days that have none.\n\nA bus depot's old computer was sometimes off for a day or two. With your list, the storekeeper can say which empty days were holidays and which are lost.\n\n**Table** `DSL_ISS` (one row each time a bus gets diesel)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `ISNO` | INTEGER, primary key | Row number |\n| `ISS_AT` | TEXT, not null | Day and time, `YYYY-MM-DD HH:MM` |\n| `BUSCD` | TEXT | Bus |\n| `LTR` | INTEGER | Litres |\n\n**Rules**\n\n1. **The day of the depot starts at 04:00.** So `2026-11-03 03:59` belongs to 2 November, and `2026-11-03 04:00` belongs to 3 November.\n2. **`1900-01-01 00:00` means that no time was typed.** Leave such rows out completely.\n\n**Return** `day` and `issues` for every depot day from the first that has a row to the last that has one. `day` is written `YYYY-MM-DD`; `issues` is the number of rows of that day, 0 if it has none.\n\nSort by `day`. If no row has a real time, the result has no rows.",
+  "schema_sql": "CREATE TABLE DSL_ISS (\n  ISNO INTEGER PRIMARY KEY,\n  ISS_AT TEXT NOT NULL,\n  BUSCD TEXT,\n  LTR INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO DSL_ISS VALUES (1, '2026-11-02 06:10', 'B-12', 80), (2, '2026-11-02 21:40', 'B-15', 95), (3, '2026-11-05 07:05', 'B-12', 70), (4, '2026-11-06 06:30', 'B-31', 110);",
+      "explanation": "The first day is 2 November, with 2 rows, and the last is 6 November. 3 and 4 November have no row at all, so they are listed with 0. These are the days to ask about.",
+      "expected": "2026-11-02\t2\n2026-11-03\t0\n2026-11-04\t0\n2026-11-05\t1\n2026-11-06\t1\n"
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO DSL_ISS VALUES (1, '2026-11-02 22:15', 'B-12', 80), (2, '2026-11-03 03:59', 'B-15', 95), (3, '1900-01-01 00:00', 'B-31', 60), (4, '2026-11-04 04:00', 'B-31', 110), (5, '2026-11-05 01:20', 'B-40', 75);",
+      "explanation": "Row 2, at 03:59, still belongs to 2 November, so that day has 2 rows and 3 November has none. Row 5, at 01:20 on 5 November, belongs to 4 November, together with row 4. So the list ends on 4 November. Row 3 has no real time and is left out.",
+      "expected": "2026-11-02\t2\n2026-11-03\t0\n2026-11-04\t2\n"
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "no-time-typed",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO DSL_ISS VALUES (1, '1900-01-01 00:00', 'B-12', 80), (2, '1900-01-01 00:00', NULL, NULL);"
+    },
+    {
+      "id": "one-night-row",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO DSL_ISS VALUES (1, '2026-11-08 02:00', 'B-12', 80);"
+    },
+    {
+      "id": "starts-at-night",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO DSL_ISS VALUES (1, '2026-10-01 00:05', 'B-12', 80), (2, '2026-10-01 04:00', 'B-13', 40), (3, '2026-10-02 23:59', 'B-14', 50), (4, '2026-10-04 03:30', 'B-14', 50);"
+    },
+    {
+      "id": "leap-day-lost",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO DSL_ISS VALUES (1, '2024-02-28 09:00', 'B-12', 80), (2, '2024-03-01 09:00', 'B-12', 80), (3, '2023-12-31 23:00', 'B-12', 80), (4, '2024-01-01 03:00', 'B-12', 80);"
+    },
+    {
+      "id": "long-shutdown",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO DSL_ISS VALUES (1, '2025-03-10 08:00', 'B-12', 80), (2, '2025-06-12 08:00', 'B-12', 80), (3, '1900-01-01 00:00', 'B-12', 80);"
+    },
+    {
+      "id": "same-minute",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO DSL_ISS VALUES (1, '2026-11-02 05:00', 'B-12', 80), (2, '2026-11-02 05:00', 'B-12', 80), (3, '2026-11-02 05:00', 'B-13', 80), (4, '2026-11-03 04:00', 'B-13', NULL);"
+    },
+    {
+      "id": "not-in-order",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO DSL_ISS VALUES (1, '2026-11-09 05:00', 'B-12', 80), (2, '2026-11-07 05:00', 'B-12', 80), (3, '2026-11-08 03:59', 'B-13', 80), (4, '2026-11-09 12:00', 'B-13', 20);"
+    },
+    {
+      "id": "one-winter",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "8 2025-11-01 150 6"
+      }
+    },
+    {
+      "id": "four-years",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "19 2022-06-15 1400 4"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-fill-each-gap.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-calendar-midnight.sql"
+      },
+      "why": "Changes the day at midnight, so diesel given at 02:00 is counted on the wrong day."
+    },
+    {
+      "src": {
+        "$file": "wrong-starts-in-1899.sql"
+      },
+      "why": "Keeps the rows of 1900-01-01, so the calendar begins more than 100 years too early."
+    },
+    {
+      "src": {
+        "$file": "wrong-ends-a-day-late.sql"
+      },
+      "why": "Moves the rows by 4 hours but not the ends of the calendar: a first row at 02:00 loses its day, and a last one adds an empty day."
+    }
+  ],
+  "starter": "-- day, issues: every depot day (04:00 to 03:59) from the first to the last, also the empty ones.\nSELECT DATE(iss_at) AS day, COUNT(*) AS issues\nFROM DSL_ISS\nGROUP BY DATE(iss_at)\nORDER BY day;",
+  "hints": [
+    "The table cannot show a day it does not have. You need a second list, with every day in it, to compare with.",
+    "First give each real row its depot day: `DATE(iss_at, '-4 hours')` moves the clock back, so 03:59 falls on the day before. Use this day for everything that follows.",
+    "Build the calendar with `WITH RECURSIVE`: start at the smallest depot day and add `+1 day` until the greatest. Then `LEFT JOIN` the counts to it, and turn a missing count into 0."
+  ],
+  "approaches": [
+    {
+      "name": "Calendar and LEFT JOIN",
+      "summary": "Count the rows of each depot day, build all days from the first to the last with recursion, and join the counts to them."
+    },
+    {
+      "name": "Fill each gap",
+      "summary": "Find the next day that has rows with `LEAD`, and add rows of 0 until that day is reached."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 280
+  },
+  "revision_card": {
+    "front": "How do you list the days on which a table has no rows?",
+    "back": "Build a calendar with WITH RECURSIVE from the first to the last day and LEFT JOIN the counts. First fix the day limit and drop default dates such as 1900-01-01."
+  },
+  "related": [
+    "fde-attendance-register-codes",
+    "sql-cloud-kitchen-report-every-date",
+    "sql-warehouse-stockout-spells"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har Depot Day ke Diesel Issues, Khaali Din Bhi",
+      "stem": "Depot ke har din ke diesel issues gino, aur woh din bhi dikhao jinme koi issue nahi.\n\nEk bus depot ka purana computer kabhi-kabhi ek do din band rehta tha. Tumhari list se storekeeper batayega ki kaun se khaali din chhutti the aur kaun se kho gaye.\n\n**Table** `DSL_ISS` (bus ko har baar diesel milne par ek row)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `ISNO` | INTEGER, primary key | Row number |\n| `ISS_AT` | TEXT, not null | Din aur time, `YYYY-MM-DD HH:MM` |\n| `BUSCD` | TEXT | Bus |\n| `LTR` | INTEGER | Litres |\n\n**Rules**\n\n1. **Depot ka din 04:00 baje shuru hota hai.** Isliye `2026-11-03 03:59` 2 November ka hai, aur `2026-11-03 04:00` 3 November ka.\n2. **`1900-01-01 00:00` matlab koi time type nahi hua.** Aisi rows ko poori tarah chhod do.\n\nDepot ke har din ke liye `day` aur `issues` **return karo**, us pehle din se jisme koi row hai, us aakhri din tak jisme koi row hai. `day` `YYYY-MM-DD` mein likho; `issues` us din ki rows ki ginti hai, koi row nahi to 0.\n\n`day` se sort karo. Kisi bhi row mein asli time na ho to result mein koi row nahi hogi.",
+      "hints": [
+        "Table woh din nahi dikha sakti jo usme hai hi nahi. Milaane ke liye tumhe doosri list chahiye jisme har din ho.",
+        "Pehle har asli row ko uska depot wala din do: `DATE(iss_at, '-4 hours')` ghadi peeche karta hai, isliye 03:59 pichhle din mein chala jaata hai. Aage sab kuch isi din se karo.",
+        "`WITH RECURSIVE` se calendar banao: sabse chhote depot din se shuru karo aur sabse bade tak `+1 day` jodte jao. Phir us par counts ka `LEFT JOIN` karo, aur missing count ko 0 bana do."
+      ],
+      "approaches": [
+        {
+          "name": "Calendar and LEFT JOIN",
+          "summary": "Har depot din ki rows gino, pehle se aakhri tak ke saare din recursion se banao, aur counts ko unse join karo."
+        },
+        {
+          "name": "Fill each gap",
+          "summary": "`LEAD` se rows wala agla din dhoondho, aur us din tak pahunchne tak 0 wali rows jodte jao."
+        }
+      ],
+      "revision_card": {
+        "front": "Un dinon ki list kaise banaoge jin par table mein koi row nahi?",
+        "back": "WITH RECURSIVE se pehle din se aakhri din tak calendar banao aur counts ka LEFT JOIN karo. Pehle din ki seema theek karo aur 1900-01-01 jaisi default dates hatao."
+      },
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

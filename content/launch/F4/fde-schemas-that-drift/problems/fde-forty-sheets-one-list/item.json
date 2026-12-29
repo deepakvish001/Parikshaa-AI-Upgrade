@@ -1,0 +1,376 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-forty-sheets-one-list",
+  "version": 1,
+  "title": "Apply a Column Mapping File to a Row",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "schemas",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "field-mapping",
+      "ordered-steps"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, mapping form and tests; the common practice of keeping each source's column names and small fixes in a mapping file instead of in code.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Columns that move",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `mapping` and `row`. No two rules of a mapping have the same `to`.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of rules ≤ 20`\n- `0 ≤ number of steps in a rule ≤ 6`\n- `0 ≤ number of columns in a row ≤ 25`\n- `0 ≤ grams, rupees < 10000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A mapping without rules gives an empty record, and every column of the row is unused.",
+    "no_answer": "A field without a value is null; it is never left out of the record."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-weights-through-float.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies a float and cuts it, so 4.35 rupees become 434 paise."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-tidies-first.py"
+      },
+      "expect": "WA",
+      "why": "Does trim and upper before everything else, although the file puts the swap table first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-cell-is-missing.py"
+      },
+      "expect": "WA",
+      "why": "Reports a column as missing when its cell is only blank, so the workshop is asked for a column that it sends."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-swap-forgets-the-rest.py"
+      },
+      "expect": "WA",
+      "why": "Turns every text that is not in the swap table into nothing, so a new kind of metal is lost."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"mapping\": [{\"to\": \"design_no\", \"from\": \"Item\", \"steps\": [\"trim\", \"upper\"]}, {\"to\": \"metal\", \"from\": \"Mtl.\", \"steps\": [\"trim\", {\"swap\": {\"YG\": \"yellow gold\"}}]}, {\"to\": \"net_mg\", \"from\": \"Gold wt\", \"steps\": [\"trim\", \"grams\"]}, {\"to\": \"making_paise\", \"from\": \"Making\", \"steps\": [\"trim\", \"rupees\"]}], \"row\": {\"Item\": \" rn-204 \", \"Mtl.\": \"YG \", \"Gold wt\": \"4.35\", \"Making\": \"1,250.5\", \"Tray\": \"7\"}}\n{\"mapping\": [{\"to\": \"size\", \"from\": \"Size\", \"steps\": [\"trim\"]}, {\"to\": \"stone\", \"from\": \"Stone\", \"steps\": [{\"swap\": {\"-\": \"\"}}, \"upper\"]}, {\"to\": \"colour\", \"from\": \"Stone Col\", \"steps\": [\"trim\"]}], \"row\": {\"Size\": \"  \", \"Stone\": \"-\"}}\n",
+          "expected": "{\"missing\": [], \"record\": {\"design_no\": \"RN-204\", \"making_paise\": 125050, \"metal\": \"yellow gold\", \"net_mg\": 4350}, \"unused\": [\"Tray\"]}\n{\"missing\": [\"Stone Col\"], \"record\": {\"colour\": null, \"size\": null, \"stone\": null}, \"unused\": []}\n",
+          "explanation": "Case 1: `4.35` grams are 4350 milligrams, and `1,250.5` rupees are 125050 paise. No rule names `Tray`. Case 2: all three fields are null, but only `Stone Col` is missing from the sheet."
+        },
+        {
+          "input": "1\n{\"mapping\": [{\"to\": \"metal\", \"from\": \"Metal\", \"steps\": [{\"swap\": {\"yg\": \"yellow gold\"}}, \"upper\"]}, {\"to\": \"metal_as_sent\", \"from\": \"Metal\", \"steps\": []}], \"row\": {\"Metal\": \"yg\"}}\n",
+          "expected": "{\"missing\": [], \"record\": {\"metal\": \"YELLOW GOLD\", \"metal_as_sent\": \"yg\"}, \"unused\": []}\n",
+          "explanation": "The swap is written first, so it sees `yg`, and only then the letters become big. Two rules may read one column."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"mapping\": [], \"row\": {\"Size\": \"12\", \"Item\": \"A\"}}\n",
+          "note": "no rules"
+        },
+        {
+          "input": "1\n{\"mapping\": [{\"to\": \"size\", \"from\": \"Size\", \"steps\": []}], \"row\": {\"Size\": \" 12\"}}\n",
+          "note": "one rule without steps"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"mapping\": [{\"to\": \"a\", \"from\": \"A\", \"steps\": [\"rupees\"]}, {\"to\": \"b\", \"from\": \"B\", \"steps\": [\"grams\"]}, {\"to\": \"c\", \"from\": \"C\", \"steps\": [\"rupees\"]}], \"row\": {\"A\": \"4.35\", \"B\": \"1.001\", \"C\": \"9,999,999.99\"}}\n",
+          "note": "amounts that a float cuts"
+        },
+        {
+          "input": "1\n{\"mapping\": [{\"to\": \"making_paise\", \"from\": \"Making\", \"steps\": [\"trim\", \"rupees\"]}, {\"to\": \"net_mg\", \"from\": \"Wt\", \"steps\": [\"trim\", \"grams\"]}], \"row\": {\"Making\": \"0\", \"Wt\": \"0.000\"}}\n",
+          "note": "zero is a value, not an empty cell"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"mapping\": [{\"to\": \"metal\", \"from\": \"Metal\", \"steps\": [{\"swap\": {\"YG\": \"yellow gold\"}}, \"trim\"]}], \"row\": {\"Metal\": \"YG \"}}\n",
+          "note": "trim after the swap, so the swap does not find the text"
+        },
+        {
+          "input": "1\n{\"mapping\": [{\"to\": \"metal\", \"from\": \"Metal\", \"steps\": [\"trim\", {\"swap\": {\"YG\": \"yellow gold\"}}]}], \"row\": {\"Metal\": \" Rose gold\"}}\n",
+          "note": "a text that the swap table does not know"
+        },
+        {
+          "input": "1\n{\"mapping\": [{\"to\": \"net_mg\", \"from\": \"Wt\", \"steps\": [\"trim\", {\"swap\": {\"-\": \"\"}}, \"grams\"]}], \"row\": {\"Wt\": \" - \"}}\n",
+          "note": "a swap makes the text empty before grams"
+        },
+        {
+          "input": "1\n{\"mapping\": [{\"to\": \"size\", \"from\": \"Size\", \"steps\": [\"trim\"]}, {\"to\": \"size_text\", \"from\": \"Size\", \"steps\": []}, {\"to\": \"tray\", \"from\": \"Tray\", \"steps\": [\"trim\"]}], \"row\": {\"Tray\": \"\"}}\n",
+          "note": "one missing column behind two rules, one blank column"
+        },
+        {
+          "input": "1\n{\"mapping\": [{\"to\": \"note\", \"from\": \"Remark\", \"steps\": [\"upper\"]}], \"row\": {\"Remark\": \"  \"}}\n",
+          "note": "spaces without a trim stay"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "money"
+        ],
+        [
+          4,
+          40,
+          6,
+          "order"
+        ],
+        [
+          5,
+          40,
+          6,
+          "holes"
+        ],
+        [
+          6,
+          60,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          20,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          20,
+          "order"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "money"
+        ],
+        [
+          22,
+          200,
+          12,
+          "holes"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What is the difference between a column that is not there and a cell that is empty? Which of the two is reported?",
+    "Keep one variable, the value, and let each step change it. Leave the loop as soon as it is an empty text.",
+    "For grams split the text at the point, fill the right part with zeros to three digits, and work with whole numbers only."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(rules · steps) per case, with lists searched again and again",
+      "space": "O(rules)",
+      "summary": "Do it in passes: first fetch all cells, then do step number one of all rules, then step number two, until no rule has a step left."
+    },
+    {
+      "name": "optimal",
+      "time": "O(rules · steps + columns) per case",
+      "space": "O(rules + columns)",
+      "summary": "One loop over the rules; for each, one value runs through its steps and stops when it becomes empty."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a mapping file give that forty ifs do not?",
+    "back": "The differences between sources become data: their column, our field, and the steps in order. One function follows any file, and it also reports columns that are missing or that nobody uses."
+  },
+  "related": [
+    "fde-making-charge-three-ways",
+    "fde-two-mappings-before-diwali",
+    "py-shop-receipt-exact-json"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mapping File se Row ke Columns Badlo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `mapping` aur `row`. Ek mapping ke do rules ka `to` kabhi ek jaisa nahi hota.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhara return kiya hua dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of rules ≤ 20`\n- `0 ≤ number of steps in a rule ≤ 6`\n- `0 ≤ number of columns in a row ≤ 25`\n- `0 ≤ grams, rupees < 10000000`",
+      "statement_rules": {
+        "output_when_empty": "Bina rules ki mapping khaali record deti hai, aur row ka har column unused hota hai.",
+        "no_answer": "Jis field ki value nahi, wo null hai; use record se kabhi hataya nahi jaata."
+      },
+      "hints": [
+        "Jo column hai hi nahi aur jo cell khaali hai, dono mein kya fark hai? Dono mein se kaunsa batana hai?",
+        "Ek variable rakho, value, aur har step use badle. Jaise hi wo khaali text ho, loop chhod do.",
+        "Grams ke liye text ko point par todo, daayein hisse ko zeros se teen digits tak bharo, aur sirf whole numbers mein kaam karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Chakkaron mein karo: pehle saare cells lao, phir sab rules ka pehla step, phir doosra, jab tak kisi rule ka step bacha ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Rules par ek loop; har rule mein ek value apne steps se guzarti hai aur khaali hote hi ruk jaati hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: `4.35` grams 4350 milligrams hain, aur `1,250.5` rupees 125050 paise. `Tray` ka naam kisi rule mein nahi. Case 2: teeno fields null hain, par sheet mein sirf `Stone Col` nahi hai."
+            },
+            {
+              "explanation": "Swap pehle likha hai, isliye use `yg` milta hai, aur uske baad letters bade hote hain. Do rules ek hi column padh sakte hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Mapping file mein aisa kya hai jo chaalees if mein nahi?",
+        "back": "Sources ke fark data ban jaate hain: unka column, hamara field, aur steps kram se. Ek hi function har file par chalta hai, aur ye bhi batata hai ki kaunsa column nahi hai ya kisi kaam nahi aaya."
+      }
+    }
+  }
+}

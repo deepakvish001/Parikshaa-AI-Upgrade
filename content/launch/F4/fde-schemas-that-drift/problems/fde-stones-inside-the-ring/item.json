@@ -1,0 +1,391 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-stones-inside-the-ring",
+  "version": 1,
+  "title": "Flatten Nested JSON into Parent and Child Tables",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "schemas",
+      "apis"
+    ],
+    "patterns": [
+      "flatten-nested-json",
+      "parent-child-tables"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, records and tests; the common practice of turning nested records into a parent table and child tables with keys.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Columns that move",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `name` and `records`. Field names have no point in them and are never `_id`, `_parent` or `value`. A list never stands directly in a list.",
+  "output_format": "For every case one line of JSON: the dict of tables.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of records ≤ 40`\n- `objects and lists stand at most 8 deep`\n- `0 ≤ number of items in a list ≤ 12`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without records there are no rows, so the answer is an empty dict.",
+    "no_answer": "An item that is an object without fields is still an item: it gets a row with its keys, and null in every other column."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-decides-as-it-goes.py"
+      },
+      "expect": "WA",
+      "why": "Calls a place a table only from its first list on, so an object that came earlier is spread into the main table."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rows-with-holes.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the columns that a row does not have, and the reports break on the first ring without a box."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-child-belongs-to-the-ring.py"
+      },
+      "expect": "WA",
+      "why": "Gives a paper of a stone the ring as its parent, so nobody can tell which stone the paper is for."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-real-lists.py"
+      },
+      "expect": "WA",
+      "why": "Makes child rows only from lists, so a single stone that came as an object is lost from the table of stones."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"name\": \"rings\", \"records\": [{\"id\": \"R-1\", \"box\": {\"length\": 5}, \"stones\": [{\"kind\": \"ruby\"}, {\"kind\": \"opal\"}]}, {\"id\": \"R-2\", \"stones\": [{\"kind\": \"pearl\"}]}]}\n",
+          "expected": "{\"rings\": [{\"_id\": \"R-1\", \"_parent\": null, \"box.length\": 5, \"id\": \"R-1\"}, {\"_id\": \"R-2\", \"_parent\": null, \"box.length\": null, \"id\": \"R-2\"}], \"rings.stones\": [{\"_id\": \"R-1/1\", \"_parent\": \"R-1\", \"kind\": \"ruby\"}, {\"_id\": \"R-1/2\", \"_parent\": \"R-1\", \"kind\": \"opal\"}, {\"_id\": \"R-2/1\", \"_parent\": \"R-2\", \"kind\": \"pearl\"}]}\n",
+          "explanation": "Two rings make two rows. Their three stones are rows of `rings.stones`, each with the key of its ring. The box stays in the ring's row, and `R-2` has none, so it gets `null`."
+        },
+        {
+          "input": "2\n{\"name\": \"rings\", \"records\": [{\"id\": \"R-1\", \"stones\": {\"kind\": \"ruby\"}, \"box\": {\"length\": 5}}, {\"id\": \"R-2\", \"stones\": [{\"kind\": \"pearl\", \"papers\": [\"C7\", \"C8\"]}, {\"kind\": \"opal\"}]}]}\n{\"name\": \"rings\", \"records\": [{\"id\": \"R-9\", \"metal\": null, \"stones\": [], \"maker\": {\"name\": \"Asha\", \"place\": {\"lane\": 4}}}, {\"id\": \"R-10\", \"stones\": null, \"maker\": {}}]}\n",
+          "expected": "{\"rings\": [{\"_id\": \"R-1\", \"_parent\": null, \"box.length\": 5, \"id\": \"R-1\"}, {\"_id\": \"R-2\", \"_parent\": null, \"box.length\": null, \"id\": \"R-2\"}], \"rings.stones\": [{\"_id\": \"R-1/1\", \"_parent\": \"R-1\", \"kind\": \"ruby\"}, {\"_id\": \"R-2/1\", \"_parent\": \"R-2\", \"kind\": \"pearl\"}, {\"_id\": \"R-2/2\", \"_parent\": \"R-2\", \"kind\": \"opal\"}], \"rings.stones.papers\": [{\"_id\": \"R-2/1/1\", \"_parent\": \"R-2/1\", \"value\": \"C7\"}, {\"_id\": \"R-2/1/2\", \"_parent\": \"R-2/1\", \"value\": \"C8\"}]}\n{\"rings\": [{\"_id\": \"R-9\", \"_parent\": null, \"id\": \"R-9\", \"maker.name\": \"Asha\", \"maker.place.lane\": 4}, {\"_id\": \"R-10\", \"_parent\": null, \"id\": \"R-10\", \"maker.name\": null, \"maker.place.lane\": null}]}\n",
+          "explanation": "Case 1: `stones` is a list in `R-2`, so the single stone of `R-1` is a row of `rings.stones` too. Two papers belong to the first stone of `R-2`. Case 2: no ring has a stone, so there is no table of stones. `metal` is only ever `null` and makes no column."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"name\": \"rings\", \"records\": []}\n",
+          "note": "no records"
+        },
+        {
+          "input": "1\n{\"name\": \"rings\", \"records\": [{\"id\": \"R-1\"}]}\n",
+          "note": "one record with only its id"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"name\": \"rings\", \"records\": [{\"id\": \"R-1\", \"stones\": {\"kind\": \"ruby\"}}, {\"id\": \"R-2\", \"stones\": {\"kind\": \"opal\"}}]}\n",
+          "note": "a single object everywhere is no table"
+        },
+        {
+          "input": "1\n{\"name\": \"rings\", \"records\": [{\"id\": \"R-1\", \"stones\": {\"kind\": \"ruby\"}}, {\"id\": \"R-2\", \"stones\": []}]}\n",
+          "note": "the only list is empty, and still it decides"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"name\": \"rings\", \"records\": [{\"id\": \"R-1\", \"box\": {\"length\": 5, \"tags\": [\"gift\", \"red\"]}}, {\"id\": \"R-2\", \"box\": {\"tags\": \"gift\"}}]}\n",
+          "note": "a list inside an object"
+        },
+        {
+          "input": "1\n{\"name\": \"rings\", \"records\": [{\"id\": \"R-1\", \"photos\": [\"a\", \"b\"]}, {\"id\": \"R-2\", \"photos\": [\"c\"]}]}\n",
+          "note": "numbering starts again for each ring"
+        },
+        {
+          "input": "1\n{\"name\": \"rings\", \"records\": [{\"id\": \"R-1\", \"stones\": [{\"papers\": {\"no\": \"C1\"}}, {\"papers\": [{\"no\": \"C2\"}, {\"no\": \"C3\", \"lab\": \"L1\"}]}]}]}\n",
+          "note": "a place inside a stone is a list for one stone only"
+        },
+        {
+          "input": "1\n{\"name\": \"rings\", \"records\": [{\"id\": \"R-1\", \"stones\": [\"ruby\", {\"kind\": \"opal\"}, {}]}]}\n",
+          "note": "plain items and objects in one list, and an object without fields"
+        },
+        {
+          "input": "1\n{\"name\": \"rings\", \"records\": [{\"id\": \"R-1\", \"sold\": false, \"discount\": 0, \"note\": \"\"}, {\"id\": \"R-2\"}]}\n",
+          "note": "false, zero and empty text are values"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          30,
+          4,
+          "single"
+        ],
+        [
+          4,
+          30,
+          4,
+          "deep"
+        ],
+        [
+          5,
+          30,
+          4,
+          "flat"
+        ],
+        [
+          6,
+          40,
+          2,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          25,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          25,
+          40,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          8,
+          "single"
+        ],
+        [
+          22,
+          80,
+          8,
+          "deep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The first ring has one stone as an object, the tenth has a list of three. What must you know before you write the first ring's row?",
+    "Go over everything twice: first collect the places that hold a list somewhere, then write the rows.",
+    "One function that fills a row from an object, with a prefix such as `box.`, and calls itself for inner objects, does both jobs of nesting. For a list place it opens a new row for each item."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(columns · values) per case, each table is looked at once for each of its columns",
+      "space": "O(values)",
+      "summary": "Work table by table: lay the records down as rows, look at one column at a time, and if some cell in it holds a list, cut the whole column out into a table of its own; if some cell holds an object, split the column."
+    },
+    {
+      "name": "optimal",
+      "time": "O(values + rows · columns) per case",
+      "space": "O(rows · columns)",
+      "summary": "A first walk finds the places that ever hold a list; a second walk writes the rows by those places; at the end every row gets the table's full set of columns."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Three nested bangles turn into two tables, one record at a time; every stone row carries the key of its bangle.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Three bangles, each with its stones inside. No row is written yet.","hi-Latn":"Teen chudiyan, har ek ke andar uske stones. Abhi koi row nahi likhi."},"panels":[{"type":"net","nodes":[{"id":"B-1","x":0.2,"y":0.17,"text":"B-1","tone":"mute"},{"id":"B-1/1","x":0.75,"y":0.12,"text":"ruby","tone":"mute"},{"id":"B-1/2","x":0.75,"y":0.22,"text":"pearl","tone":"mute"},{"id":"B-2","x":0.2,"y":0.5,"text":"B-2","tone":"mute"},{"id":"B-2/1","x":0.75,"y":0.5,"text":"pearl","tone":"mute"},{"id":"B-3","x":0.2,"y":0.83,"text":"B-3","tone":"mute"},{"id":"B-3/1","x":0.75,"y":0.73,"text":"ruby","tone":"mute"},{"id":"B-3/2","x":0.75,"y":0.83,"text":"ruby","tone":"mute"},{"id":"B-3/3","x":0.75,"y":0.93,"text":"opal","tone":"mute"}],"edges":[{"from":"B-1","to":"B-1/1"},{"from":"B-1","to":"B-1/2"},{"from":"B-2","to":"B-2/1"},{"from":"B-3","to":"B-3/1"},{"from":"B-3","to":"B-3/2"},{"from":"B-3","to":"B-3/3"}]},{"type":"cells","rows":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["_id","_parent","data"]}],"readouts":[{"label":{"en":"main rows","hi-Latn":"main rows"},"value":"0","tone":"main"},{"label":{"en":"child rows","hi-Latn":"child rows"},"value":"0","tone":"second"}]},{"caption":{"en":"B-1 becomes one row of the main table.","hi-Latn":"B-1 main table ki ek row banta hai."},"panels":[{"type":"net","nodes":[{"id":"B-1","x":0.2,"y":0.17,"text":"B-1","tone":"main"},{"id":"B-1/1","x":0.75,"y":0.12,"text":"ruby","tone":"mute"},{"id":"B-1/2","x":0.75,"y":0.22,"text":"pearl","tone":"mute"},{"id":"B-2","x":0.2,"y":0.5,"text":"B-2","tone":"mute"},{"id":"B-2/1","x":0.75,"y":0.5,"text":"pearl","tone":"mute"},{"id":"B-3","x":0.2,"y":0.83,"text":"B-3","tone":"mute"},{"id":"B-3/1","x":0.75,"y":0.73,"text":"ruby","tone":"mute"},{"id":"B-3/2","x":0.75,"y":0.83,"text":"ruby","tone":"mute"},{"id":"B-3/3","x":0.75,"y":0.93,"text":"opal","tone":"mute"}],"edges":[{"from":"B-1","to":"B-1/1"},{"from":"B-1","to":"B-1/2"},{"from":"B-2","to":"B-2/1"},{"from":"B-3","to":"B-3/1"},{"from":"B-3","to":"B-3/2"},{"from":"B-3","to":"B-3/3"}]},{"type":"cells","rows":[["B-1",null,"6.2 cm"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[["main",null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["_id","_parent","data"]}],"readouts":[{"label":{"en":"main rows","hi-Latn":"main rows"},"value":"1","tone":"main"},{"label":{"en":"child rows","hi-Latn":"child rows"},"value":"0","tone":"second"}]},{"caption":{"en":"ruby is place 1 in the list of B-1, so its key is B-1/1.","hi-Latn":"ruby B-1 ki list mein jagah 1 par hai, isliye key B-1/1 hai."},"panels":[{"type":"net","nodes":[{"id":"B-1","x":0.2,"y":0.17,"text":"B-1","tone":"main"},{"id":"B-1/1","x":0.75,"y":0.12,"text":"ruby","tone":"second"},{"id":"B-1/2","x":0.75,"y":0.22,"text":"pearl","tone":"mute"},{"id":"B-2","x":0.2,"y":0.5,"text":"B-2","tone":"mute"},{"id":"B-2/1","x":0.75,"y":0.5,"text":"pearl","tone":"mute"},{"id":"B-3","x":0.2,"y":0.83,"text":"B-3","tone":"mute"},{"id":"B-3/1","x":0.75,"y":0.73,"text":"ruby","tone":"mute"},{"id":"B-3/2","x":0.75,"y":0.83,"text":"ruby","tone":"mute"},{"id":"B-3/3","x":0.75,"y":0.93,"text":"opal","tone":"mute"}],"edges":[{"from":"B-1","to":"B-1/1"},{"from":"B-1","to":"B-1/2"},{"from":"B-2","to":"B-2/1"},{"from":"B-3","to":"B-3/1"},{"from":"B-3","to":"B-3/2"},{"from":"B-3","to":"B-3/3"}]},{"type":"cells","rows":[["B-1",null,"6.2 cm"],["B-1/1","B-1","ruby"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[["main",null,null],["second","main",null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["_id","_parent","data"]}],"readouts":[{"label":{"en":"main rows","hi-Latn":"main rows"},"value":"1","tone":"main"},{"label":{"en":"child rows","hi-Latn":"child rows"},"value":"1","tone":"second"}]},{"caption":{"en":"pearl is place 2 in the list of B-1, so its key is B-1/2.","hi-Latn":"pearl B-1 ki list mein jagah 2 par hai, isliye key B-1/2 hai."},"panels":[{"type":"net","nodes":[{"id":"B-1","x":0.2,"y":0.17,"text":"B-1","tone":"main"},{"id":"B-1/1","x":0.75,"y":0.12,"text":"ruby","tone":"second"},{"id":"B-1/2","x":0.75,"y":0.22,"text":"pearl","tone":"second"},{"id":"B-2","x":0.2,"y":0.5,"text":"B-2","tone":"mute"},{"id":"B-2/1","x":0.75,"y":0.5,"text":"pearl","tone":"mute"},{"id":"B-3","x":0.2,"y":0.83,"text":"B-3","tone":"mute"},{"id":"B-3/1","x":0.75,"y":0.73,"text":"ruby","tone":"mute"},{"id":"B-3/2","x":0.75,"y":0.83,"text":"ruby","tone":"mute"},{"id":"B-3/3","x":0.75,"y":0.93,"text":"opal","tone":"mute"}],"edges":[{"from":"B-1","to":"B-1/1"},{"from":"B-1","to":"B-1/2"},{"from":"B-2","to":"B-2/1"},{"from":"B-3","to":"B-3/1"},{"from":"B-3","to":"B-3/2"},{"from":"B-3","to":"B-3/3"}]},{"type":"cells","rows":[["B-1",null,"6.2 cm"],["B-1/1","B-1","ruby"],["B-1/2","B-1","pearl"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[["main",null,null],["second","main",null],["second","main",null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["_id","_parent","data"]}],"readouts":[{"label":{"en":"main rows","hi-Latn":"main rows"},"value":"1","tone":"main"},{"label":{"en":"child rows","hi-Latn":"child rows"},"value":"2","tone":"second"}]},{"caption":{"en":"B-2 becomes one row of the main table.","hi-Latn":"B-2 main table ki ek row banta hai."},"panels":[{"type":"net","nodes":[{"id":"B-1","x":0.2,"y":0.17,"text":"B-1","tone":"good"},{"id":"B-1/1","x":0.75,"y":0.12,"text":"ruby","tone":"good"},{"id":"B-1/2","x":0.75,"y":0.22,"text":"pearl","tone":"good"},{"id":"B-2","x":0.2,"y":0.5,"text":"B-2","tone":"main"},{"id":"B-2/1","x":0.75,"y":0.5,"text":"pearl","tone":"mute"},{"id":"B-3","x":0.2,"y":0.83,"text":"B-3","tone":"mute"},{"id":"B-3/1","x":0.75,"y":0.73,"text":"ruby","tone":"mute"},{"id":"B-3/2","x":0.75,"y":0.83,"text":"ruby","tone":"mute"},{"id":"B-3/3","x":0.75,"y":0.93,"text":"opal","tone":"mute"}],"edges":[{"from":"B-1","to":"B-1/1"},{"from":"B-1","to":"B-1/2"},{"from":"B-2","to":"B-2/1"},{"from":"B-3","to":"B-3/1"},{"from":"B-3","to":"B-3/2"},{"from":"B-3","to":"B-3/3"}]},{"type":"cells","rows":[["B-1",null,"6.2 cm"],["B-2",null,"5.8 cm"],["B-1/1","B-1","ruby"],["B-1/2","B-1","pearl"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[["good",null,null],["main",null,null],["good","good",null],["good","good",null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["_id","_parent","data"]}],"readouts":[{"label":{"en":"main rows","hi-Latn":"main rows"},"value":"2","tone":"main"},{"label":{"en":"child rows","hi-Latn":"child rows"},"value":"2","tone":"second"}]},{"caption":{"en":"pearl is place 1 in the list of B-2, so its key is B-2/1.","hi-Latn":"pearl B-2 ki list mein jagah 1 par hai, isliye key B-2/1 hai."},"panels":[{"type":"net","nodes":[{"id":"B-1","x":0.2,"y":0.17,"text":"B-1","tone":"good"},{"id":"B-1/1","x":0.75,"y":0.12,"text":"ruby","tone":"good"},{"id":"B-1/2","x":0.75,"y":0.22,"text":"pearl","tone":"good"},{"id":"B-2","x":0.2,"y":0.5,"text":"B-2","tone":"main"},{"id":"B-2/1","x":0.75,"y":0.5,"text":"pearl","tone":"second"},{"id":"B-3","x":0.2,"y":0.83,"text":"B-3","tone":"mute"},{"id":"B-3/1","x":0.75,"y":0.73,"text":"ruby","tone":"mute"},{"id":"B-3/2","x":0.75,"y":0.83,"text":"ruby","tone":"mute"},{"id":"B-3/3","x":0.75,"y":0.93,"text":"opal","tone":"mute"}],"edges":[{"from":"B-1","to":"B-1/1"},{"from":"B-1","to":"B-1/2"},{"from":"B-2","to":"B-2/1"},{"from":"B-3","to":"B-3/1"},{"from":"B-3","to":"B-3/2"},{"from":"B-3","to":"B-3/3"}]},{"type":"cells","rows":[["B-1",null,"6.2 cm"],["B-2",null,"5.8 cm"],["B-1/1","B-1","ruby"],["B-1/2","B-1","pearl"],["B-2/1","B-2","pearl"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[["good",null,null],["main",null,null],["good","good",null],["good","good",null],["second","main",null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["_id","_parent","data"]}],"readouts":[{"label":{"en":"main rows","hi-Latn":"main rows"},"value":"2","tone":"main"},{"label":{"en":"child rows","hi-Latn":"child rows"},"value":"3","tone":"second"}]},{"caption":{"en":"B-3 becomes one row of the main table.","hi-Latn":"B-3 main table ki ek row banta hai."},"panels":[{"type":"net","nodes":[{"id":"B-1","x":0.2,"y":0.17,"text":"B-1","tone":"good"},{"id":"B-1/1","x":0.75,"y":0.12,"text":"ruby","tone":"good"},{"id":"B-1/2","x":0.75,"y":0.22,"text":"pearl","tone":"good"},{"id":"B-2","x":0.2,"y":0.5,"text":"B-2","tone":"good"},{"id":"B-2/1","x":0.75,"y":0.5,"text":"pearl","tone":"good"},{"id":"B-3","x":0.2,"y":0.83,"text":"B-3","tone":"main"},{"id":"B-3/1","x":0.75,"y":0.73,"text":"ruby","tone":"mute"},{"id":"B-3/2","x":0.75,"y":0.83,"text":"ruby","tone":"mute"},{"id":"B-3/3","x":0.75,"y":0.93,"text":"opal","tone":"mute"}],"edges":[{"from":"B-1","to":"B-1/1"},{"from":"B-1","to":"B-1/2"},{"from":"B-2","to":"B-2/1"},{"from":"B-3","to":"B-3/1"},{"from":"B-3","to":"B-3/2"},{"from":"B-3","to":"B-3/3"}]},{"type":"cells","rows":[["B-1",null,"6.2 cm"],["B-2",null,"5.8 cm"],["B-3",null,"6.0 cm"],["B-1/1","B-1","ruby"],["B-1/2","B-1","pearl"],["B-2/1","B-2","pearl"],[null,null,null],[null,null,null],[null,null,null]],"tones":[["good",null,null],["good",null,null],["main",null,null],["good","good",null],["good","good",null],["good","good",null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["_id","_parent","data"]}],"readouts":[{"label":{"en":"main rows","hi-Latn":"main rows"},"value":"3","tone":"main"},{"label":{"en":"child rows","hi-Latn":"child rows"},"value":"3","tone":"second"}]},{"caption":{"en":"ruby is place 1 in the list of B-3, so its key is B-3/1.","hi-Latn":"ruby B-3 ki list mein jagah 1 par hai, isliye key B-3/1 hai."},"panels":[{"type":"net","nodes":[{"id":"B-1","x":0.2,"y":0.17,"text":"B-1","tone":"good"},{"id":"B-1/1","x":0.75,"y":0.12,"text":"ruby","tone":"good"},{"id":"B-1/2","x":0.75,"y":0.22,"text":"pearl","tone":"good"},{"id":"B-2","x":0.2,"y":0.5,"text":"B-2","tone":"good"},{"id":"B-2/1","x":0.75,"y":0.5,"text":"pearl","tone":"good"},{"id":"B-3","x":0.2,"y":0.83,"text":"B-3","tone":"main"},{"id":"B-3/1","x":0.75,"y":0.73,"text":"ruby","tone":"second"},{"id":"B-3/2","x":0.75,"y":0.83,"text":"ruby","tone":"mute"},{"id":"B-3/3","x":0.75,"y":0.93,"text":"opal","tone":"mute"}],"edges":[{"from":"B-1","to":"B-1/1"},{"from":"B-1","to":"B-1/2"},{"from":"B-2","to":"B-2/1"},{"from":"B-3","to":"B-3/1"},{"from":"B-3","to":"B-3/2"},{"from":"B-3","to":"B-3/3"}]},{"type":"cells","rows":[["B-1",null,"6.2 cm"],["B-2",null,"5.8 cm"],["B-3",null,"6.0 cm"],["B-1/1","B-1","ruby"],["B-1/2","B-1","pearl"],["B-2/1","B-2","pearl"],["B-3/1","B-3","ruby"],[null,null,null],[null,null,null]],"tones":[["good",null,null],["good",null,null],["main",null,null],["good","good",null],["good","good",null],["good","good",null],["second","main",null],[null,null,null],[null,null,null]],"colNames":["_id","_parent","data"]}],"readouts":[{"label":{"en":"main rows","hi-Latn":"main rows"},"value":"3","tone":"main"},{"label":{"en":"child rows","hi-Latn":"child rows"},"value":"4","tone":"second"}]},{"caption":{"en":"ruby is place 2 in the list of B-3, so its key is B-3/2.","hi-Latn":"ruby B-3 ki list mein jagah 2 par hai, isliye key B-3/2 hai."},"panels":[{"type":"net","nodes":[{"id":"B-1","x":0.2,"y":0.17,"text":"B-1","tone":"good"},{"id":"B-1/1","x":0.75,"y":0.12,"text":"ruby","tone":"good"},{"id":"B-1/2","x":0.75,"y":0.22,"text":"pearl","tone":"good"},{"id":"B-2","x":0.2,"y":0.5,"text":"B-2","tone":"good"},{"id":"B-2/1","x":0.75,"y":0.5,"text":"pearl","tone":"good"},{"id":"B-3","x":0.2,"y":0.83,"text":"B-3","tone":"main"},{"id":"B-3/1","x":0.75,"y":0.73,"text":"ruby","tone":"second"},{"id":"B-3/2","x":0.75,"y":0.83,"text":"ruby","tone":"second"},{"id":"B-3/3","x":0.75,"y":0.93,"text":"opal","tone":"mute"}],"edges":[{"from":"B-1","to":"B-1/1"},{"from":"B-1","to":"B-1/2"},{"from":"B-2","to":"B-2/1"},{"from":"B-3","to":"B-3/1"},{"from":"B-3","to":"B-3/2"},{"from":"B-3","to":"B-3/3"}]},{"type":"cells","rows":[["B-1",null,"6.2 cm"],["B-2",null,"5.8 cm"],["B-3",null,"6.0 cm"],["B-1/1","B-1","ruby"],["B-1/2","B-1","pearl"],["B-2/1","B-2","pearl"],["B-3/1","B-3","ruby"],["B-3/2","B-3","ruby"],[null,null,null]],"tones":[["good",null,null],["good",null,null],["main",null,null],["good","good",null],["good","good",null],["good","good",null],["second","main",null],["second","main",null],[null,null,null]],"colNames":["_id","_parent","data"]}],"readouts":[{"label":{"en":"main rows","hi-Latn":"main rows"},"value":"3","tone":"main"},{"label":{"en":"child rows","hi-Latn":"child rows"},"value":"5","tone":"second"}]},{"caption":{"en":"opal is place 3 in the list of B-3, so its key is B-3/3.","hi-Latn":"opal B-3 ki list mein jagah 3 par hai, isliye key B-3/3 hai."},"panels":[{"type":"net","nodes":[{"id":"B-1","x":0.2,"y":0.17,"text":"B-1","tone":"good"},{"id":"B-1/1","x":0.75,"y":0.12,"text":"ruby","tone":"good"},{"id":"B-1/2","x":0.75,"y":0.22,"text":"pearl","tone":"good"},{"id":"B-2","x":0.2,"y":0.5,"text":"B-2","tone":"good"},{"id":"B-2/1","x":0.75,"y":0.5,"text":"pearl","tone":"good"},{"id":"B-3","x":0.2,"y":0.83,"text":"B-3","tone":"main"},{"id":"B-3/1","x":0.75,"y":0.73,"text":"ruby","tone":"second"},{"id":"B-3/2","x":0.75,"y":0.83,"text":"ruby","tone":"second"},{"id":"B-3/3","x":0.75,"y":0.93,"text":"opal","tone":"second"}],"edges":[{"from":"B-1","to":"B-1/1"},{"from":"B-1","to":"B-1/2"},{"from":"B-2","to":"B-2/1"},{"from":"B-3","to":"B-3/1"},{"from":"B-3","to":"B-3/2"},{"from":"B-3","to":"B-3/3"}]},{"type":"cells","rows":[["B-1",null,"6.2 cm"],["B-2",null,"5.8 cm"],["B-3",null,"6.0 cm"],["B-1/1","B-1","ruby"],["B-1/2","B-1","pearl"],["B-2/1","B-2","pearl"],["B-3/1","B-3","ruby"],["B-3/2","B-3","ruby"],["B-3/3","B-3","opal"]],"tones":[["good",null,null],["good",null,null],["main",null,null],["good","good",null],["good","good",null],["good","good",null],["second","main",null],["second","main",null],["second","main",null]],"colNames":["_id","_parent","data"]}],"readouts":[{"label":{"en":"main rows","hi-Latn":"main rows"},"value":"3","tone":"main"},{"label":{"en":"child rows","hi-Latn":"child rows"},"value":"6","tone":"second"}]},{"caption":{"en":"All done: 3 main rows and 6 child rows. Each child names its parent.","hi-Latn":"Ho gaya: 3 main rows aur 6 child rows. Har child apne parent ka naam rakhta hai."},"panels":[{"type":"net","nodes":[{"id":"B-1","x":0.2,"y":0.17,"text":"B-1","tone":"good"},{"id":"B-1/1","x":0.75,"y":0.12,"text":"ruby","tone":"good"},{"id":"B-1/2","x":0.75,"y":0.22,"text":"pearl","tone":"good"},{"id":"B-2","x":0.2,"y":0.5,"text":"B-2","tone":"good"},{"id":"B-2/1","x":0.75,"y":0.5,"text":"pearl","tone":"good"},{"id":"B-3","x":0.2,"y":0.83,"text":"B-3","tone":"good"},{"id":"B-3/1","x":0.75,"y":0.73,"text":"ruby","tone":"good"},{"id":"B-3/2","x":0.75,"y":0.83,"text":"ruby","tone":"good"},{"id":"B-3/3","x":0.75,"y":0.93,"text":"opal","tone":"good"}],"edges":[{"from":"B-1","to":"B-1/1"},{"from":"B-1","to":"B-1/2"},{"from":"B-2","to":"B-2/1"},{"from":"B-3","to":"B-3/1"},{"from":"B-3","to":"B-3/2"},{"from":"B-3","to":"B-3/3"}]},{"type":"cells","rows":[["B-1",null,"6.2 cm"],["B-2",null,"5.8 cm"],["B-3",null,"6.0 cm"],["B-1/1","B-1","ruby"],["B-1/2","B-1","pearl"],["B-2/1","B-2","pearl"],["B-3/1","B-3","ruby"],["B-3/2","B-3","ruby"],["B-3/3","B-3","opal"]],"tones":[["good",null,null],["good",null,null],["good",null,null],["good","good",null],["good","good",null],["good","good",null],["good","good",null],["good","good",null],["good","good",null]],"colNames":["_id","_parent","data"]}],"readouts":[{"label":{"en":"main rows","hi-Latn":"main rows"},"value":"3","tone":"main"},{"label":{"en":"child rows","hi-Latn":"child rows"},"value":"6","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A nested list must become a table. Which three things keep the meaning?",
+    "back": "A key for each child row, its parent's key, and one treatment for the place in the whole batch: if it is a list anywhere, a single object there is a list of one."
+  },
+  "related": [
+    "fde-net-weight-three-names",
+    "fde-which-sheets-may-load",
+    "py-railway-yard-desk-json",
+    "py-trunk-inside-trunk-count"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Nested JSON ko Parent aur Child Tables mein Badlo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `name` aur `records`. Field ke naam mein point nahi hota, aur wo kabhi `_id`, `_parent` ya `value` nahi hota. List ke andar seedhe list kabhi nahi hoti.",
+      "output_format": "Har case ke liye JSON ki ek line: tables ka dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of records ≤ 40`\n- `objects and lists stand at most 8 deep`\n- `0 ≤ number of items in a list ≤ 12`",
+      "statement_rules": {
+        "output_when_empty": "Bina records ke koi row nahi, isliye jawab khaali dict hai.",
+        "no_answer": "Jo item bina fields ka object hai wo phir bhi item hai: use apni keys wali row milti hai, aur baaki har column mein null."
+      },
+      "hints": [
+        "Pehli ring mein ek stone object hai, dasvi mein teen ki list. Pehli ring ki row likhne se pehle kya pata hona chahiye?",
+        "Sab par do baar jao: pehle wo jagah jama karo jahan kahin bhi list hai, phir rows likho.",
+        "Ek function jo object se row bharta hai, `box.` jaise prefix ke saath, aur andar ke object ke liye khud ko bulata hai, nesting ke dono kaam karta hai. List wali jagah par wo har item ke liye nayi row kholta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Table dar table kaam karo: records ko rows ki tarah rakho, ek baar mein ek column dekho, aur uske kisi cell mein list ho to poora column kaat kar alag table bana do; kisi cell mein object ho to column ko tod do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehla chakkar wo jagah dhoondhta hai jahan kabhi bhi list hai; doosra unke hisaab se rows likhta hai; ant mein har row ko table ke saare columns milte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do rings ki do rows hain. Unke teen stones `rings.stones` ki rows hain, har ek apni ring ki key ke saath. Box ring ki row mein hi rehta hai, aur `R-2` mein box nahi, isliye wahan `null` hai."
+            },
+            {
+              "explanation": "Case 1: `R-2` mein `stones` list hai, isliye `R-1` ka akela stone bhi `rings.stones` ki row hai. Do papers `R-2` ke pehle stone ke hain. Case 2: kisi ring mein stone nahi, isliye stones ka table nahi hai. `metal` har jagah `null` hai, isliye column nahi banta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen nested chudiyan do tables ban jaati hain, ek baar mein ek record; har stone wali row apni chudi ki key saath rakhti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Andar ki list ko table banana hai. Kaunsi teen cheezein matlab bachati hain?",
+        "back": "Har child row ki key, uske parent ki key, aur poore batch mein us jagah ka ek hi tareeka: kahin bhi list ho to wahan ka akela object bhi ek item ki list hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,374 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-stock-print-without-dates",
+  "version": 1,
+  "title": "Detect Changed Rows Without an Updated Date",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "data-cleaning"
+    ],
+    "patterns": [
+      "content-hash",
+      "change-detection",
+      "canonical-form"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, records, numbers and tests; the common practice of comparing a hash of the fields that count.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Only what changed",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `fields`, and `nights`, a list of nights in order. A night is its list of rows.",
+  "output_format": "For every case one line of JSON: a list that holds, for each night, the lot numbers you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ nights ≤ 6`\n- `0 ≤ rows in a night ≤ 25`\n- `1 ≤ number of fields ≤ 6`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A night without rows gives an empty list, and the notebook does not change."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-values-run-together.py"
+      },
+      "expect": "WA",
+      "why": "Joins the values without a border, so 1 bag in chamber 23 and 12 bags in chamber 3 give the same text and the change is never sent."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hashes-the-row-as-it-comes.py"
+      },
+      "expect": "WA",
+      "why": "Takes the fields in the order in which the machine wrote them, so the same row in another order is sent and paid for again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-whole-row-counts.py"
+      },
+      "expect": "WA",
+      "why": "Hashes every field, and because the time of printing is new each night, the whole stock is sent each night."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-missing-is-not-null.py"
+      },
+      "expect": "WA",
+      "why": "Treats a field that is missing and one that is null as two different values, so nothing changed and the lot is sent."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"fields\": [\"owner\", \"crop\", \"bags\", \"chamber\"], \"nights\": [[{\"lot\": \"K1\", \"owner\": \"Harpal\", \"crop\": \"potato\", \"bags\": 80, \"chamber\": 2}, {\"lot\": \"K2\", \"owner\": \"Sunita Devi\", \"crop\": \"onion\", \"bags\": 35, \"chamber\": 5}], [{\"lot\": \"K1\", \"owner\": \"Harpal\", \"crop\": \"potato\", \"bags\": 60, \"chamber\": 2}, {\"lot\": \"K2\", \"owner\": \"Sunita Devi\", \"crop\": \"onion\", \"bags\": 35, \"chamber\": 5}, {\"lot\": \"K3\", \"owner\": \"Harpal\", \"crop\": \"apple\", \"bags\": 10, \"chamber\": 2}]]}\n",
+          "expected": "[[\"K1\", \"K2\"], [\"K1\", \"K3\"]]\n",
+          "explanation": "On the first night every lot is new. On the second night K1 has 60 bags in place of 80, K2 is the same, and K3 is new."
+        },
+        {
+          "input": "1\n{\"fields\": [\"bags\", \"chamber\", \"note\"], \"nights\": [[{\"lot\": \"K1\", \"bags\": 1, \"chamber\": 23, \"note\": null, \"printed_at\": \"01-12 23:10\"}, {\"lot\": \"K2\", \"bags\": 40, \"chamber\": 6}], [{\"chamber\": 6, \"lot\": \"K2\", \"note\": null, \"bags\": 40, \"printed_at\": \"02-12 23:12\"}, {\"lot\": \"K1\", \"bags\": 12, \"chamber\": 3}], []]}\n",
+          "expected": "[[\"K1\", \"K2\"], [\"K1\"], []]\n",
+          "explanation": "K2 only has its fields in another order, a new printing time and a note of null in place of a missing one, so it is the same. K1 went from 1 bag in chamber 23 to 12 bags in chamber 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"fields\": [\"bags\"], \"nights\": [[]]}\n",
+          "note": "one night without rows"
+        },
+        {
+          "input": "1\n{\"fields\": [\"bags\"], \"nights\": [[{\"lot\": \"K1\", \"bags\": 5}], [{\"lot\": \"K1\", \"bags\": 5}]]}\n",
+          "note": "one lot, two equal nights"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"fields\": [\"note\"], \"nights\": [[{\"lot\": \"K1\", \"note\": \"the owner comes on Friday with his own truck and takes the bags of chamber 2 and 3 A\"}], [{\"lot\": \"K1\", \"note\": \"the owner comes on Friday with his own truck and takes the bags of chamber 2 and 3 B\"}]]}\n",
+          "note": "a row far longer than 64 characters changes in its last letter"
+        },
+        {
+          "input": "1\n{\"fields\": [\"bags\", \"chamber\"], \"nights\": [[{\"lot\": \"K1\", \"bags\": 1, \"chamber\": 12}], [{\"lot\": \"K1\", \"bags\": 11, \"chamber\": 2}], [{\"lot\": \"K1\", \"bags\": 11, \"chamber\": 2}]]}\n",
+          "note": "values that look alike when they are joined"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"fields\": [\"bags\", \"note\"], \"nights\": [[{\"lot\": \"K1\", \"bags\": 12, \"note\": \"\"}], [{\"lot\": \"K1\", \"bags\": \"12\", \"note\": \"\"}], [{\"lot\": \"K1\", \"bags\": \"12\", \"note\": null}], [{\"lot\": \"K1\", \"bags\": \"12\"}]]}\n",
+          "note": "number and text, empty text and null"
+        },
+        {
+          "input": "1\n{\"fields\": [\"bags\"], \"nights\": [[{\"lot\": \"K1\", \"bags\": 5}, {\"lot\": \"K2\", \"bags\": 6}], [{\"lot\": \"K2\", \"bags\": 6}], [{\"lot\": \"K1\", \"bags\": 5}, {\"lot\": \"K2\", \"bags\": 7}]]}\n",
+          "note": "a lot stays away for a night and comes back the same"
+        },
+        {
+          "input": "1\n{\"fields\": [\"bags\"], \"nights\": [[{\"lot\": \"K1\", \"bags\": 5}], [{\"lot\": \"K1\", \"bags\": 4}], [{\"lot\": \"K1\", \"bags\": 5}]]}\n",
+          "note": "a value goes away and comes back"
+        },
+        {
+          "input": "1\n{\"fields\": [\"owner\", \"crop\"], \"nights\": [[{\"lot\": \"K1\", \"owner\": null, \"crop\": \"onion\"}], [{\"lot\": \"K1\", \"owner\": \"onion\", \"crop\": null}]]}\n",
+          "note": "two fields change places"
+        },
+        {
+          "input": "1\n{\"fields\": [\"owner\", \"crop\"], \"nights\": [[{\"lot\": \"K1\", \"owner\": \"Meena, 2\", \"crop\": \"onion\"}, {\"lot\": \"K2\", \"owner\": \"हरपाल\", \"crop\": \"a|b\"}], [{\"lot\": \"K1\", \"owner\": \"Meena\", \"crop\": \"2, onion\"}, {\"lot\": \"K2\", \"owner\": \"हरपाल|a\", \"crop\": \"b\"}]]}\n",
+          "note": "a comma or a line inside a value, and letters of another script"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          5,
+          "calm"
+        ],
+        [
+          4,
+          40,
+          5,
+          "join"
+        ],
+        [
+          5,
+          40,
+          5,
+          "null"
+        ],
+        [
+          6,
+          50,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          90,
+          25,
+          "mix"
+        ],
+        [
+          12,
+          90,
+          25,
+          "null"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          8,
+          "join"
+        ],
+        [
+          22,
+          150,
+          8,
+          "null"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What is the shortest thing you can keep about a row that still tells you tomorrow whether the row is the same?",
+    "`hashlib.sha256(...).hexdigest()` turns a text of any length into 64 characters. So you need one text for a row, and equal rows must always give the same text.",
+    "Go through `fields`, not through the row. Take care that two different rows cannot give one text: where does one value end and the next begin?"
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r * f) per night",
+      "space": "O(r * f)",
+      "summary": "Keep the whole last row of every lot in memory and compare it field by field. It gives the right lots, but it does not fit into the notebook."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r * f) per night",
+      "space": "O(r)",
+      "summary": "Write the counting fields of a row as one JSON list in a fixed order, hash it, and compare the 64 characters with the notebook."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "The source has no date of change. How do you find what changed?",
+    "back": "Keep a hash of each record's fields that count, written in one fixed form: fixed order, clear borders between values, and one way to say \"no value\". Send when the hash is new."
+  },
+  "related": [
+    "fde-lots-lost-after-portal-outage",
+    "py-shop-receipt-exact-json",
+    "web-has-the-timetable-changed"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bina Updated Date ke Badli Rows Dhoondho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `fields`, aur `nights`, raaton ki list kram se. Ek raat uski rows ki list hai.",
+      "output_format": "Har case ke liye JSON ki ek line: ek list jisme har raat ke liye tumhare return kiye hue lot numbers hain.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ nights ≤ 6`\n- `0 ≤ rows in a night ≤ 25`\n- `1 ≤ number of fields ≤ 6`",
+      "statement_rules": {
+        "output_when_empty": "Jis raat koi row nahi, uska jawab khaali list hai, aur notebook nahi badalti."
+      },
+      "hints": [
+        "Row ke baare mein sabse chhoti cheez kya rakh sakte ho jo kal bata de ki row same hai ya nahi?",
+        "`hashlib.sha256(...).hexdigest()` kisi bhi lambai ke text ko 64 characters mein badal deta hai. To row ka ek text chahiye, aur same rows ka text hamesha same hona chahiye.",
+        "`fields` par chalo, row par nahi. Dhyan rakho ki do alag rows ka ek hi text na bane: ek value kahan khatam hoti hai aur agli kahan shuru?"
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har lot ki poori pichhli row memory mein rakho aur ek ek field milao. Lots sahi milte hain, par ye notebook mein nahi samata."
+        },
+        {
+          "name": "optimal",
+          "summary": "Row ki ginne wali fields ko tay kram mein ek JSON list banao, uska hash nikalo, aur 64 characters ko notebook se milao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli raat har lot naya hai. Doosri raat K1 mein 80 ki jagah 60 bags hain, K2 same hai, aur K3 naya hai."
+            },
+            {
+              "explanation": "K2 mein bas fields ka kram alag hai, print ka time naya hai aur jo note tha hi nahi wo ab null hai, isliye wo same hai. K1 chamber 23 ke 1 bag se chamber 3 ke 12 bags ho gaya."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Source mein badalne ki tareekh nahi hai. Kya badla, kaise pata karoge?",
+        "back": "Har record ki ginne wali fields ka hash rakho, ek hi tay roop mein likhkar: tay kram, values ke beech saaf border, aur \"value nahi hai\" likhne ka ek hi tareeka. Hash naya ho to bhejo."
+      }
+    }
+  }
+}

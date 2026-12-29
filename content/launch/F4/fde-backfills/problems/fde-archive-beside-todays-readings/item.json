@@ -1,0 +1,381 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-archive-beside-todays-readings",
+  "version": 1,
+  "title": "Backfill an Archive Without Overwriting Live Rows",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "data-sync",
+      "concurrency"
+    ],
+    "patterns": [
+      "compare-and-set",
+      "optimistic-locking",
+      "source-priority"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, fake table, rules and tests; the common practice of writing only if the row is still the one that was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Running the past again",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `rows`, the table at the start; `archive`; and `beside`, what the other programs write: each entry has `meter`, `day`, `kwh`, `by`, and `look`, the number of your `get` of that row after which it is written.",
+  "output_format": "For every case one line of JSON: `left`, your list; `puts`, how often you called `put`; `table`, the rows at the end as `[meter, day, kwh, by]`, sorted.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ rows, archive ≤ 40`\n- `0 ≤ entries of beside for one row ≤ 4`\n- `0 ≤ kwh ≤ 999999`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "kwh",
+      "type": "int",
+      "min": 0,
+      "max": 999999
+    },
+    {
+      "name": "look",
+      "type": "int",
+      "min": 1,
+      "max": 4,
+      "note": "after which of your looks the other program writes"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With an empty archive nothing is written and the list is empty.",
+    "ties": "Only who wrote the row counts, not whether the two readings are equal."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pushes-it-through.py"
+      },
+      "expect": "WA",
+      "why": "After a refused put it only fetches the new rev and writes again, without asking who changed the row, so a live correction is overwritten."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-refused-means-live.py"
+      },
+      "expect": "WA",
+      "why": "Takes every refusal for a live write and gives up, but the guess of the estimate program refuses a put as well."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tries-only-twice.py"
+      },
+      "expect": "WA",
+      "why": "Gives a row one second try and then goes on, so a row that was changed twice in between is lost without a word."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"rows\": [{\"meter\": \"RJ-1\", \"day\": \"2025-05-15\", \"kwh\": 640, \"by\": \"live\"}, {\"meter\": \"RJ-2\", \"day\": \"2025-05-15\", \"kwh\": 300, \"by\": \"estimate\"}], \"archive\": [{\"meter\": \"RJ-1\", \"day\": \"2025-05-15\", \"kwh\": 604}, {\"meter\": \"RJ-2\", \"day\": \"2025-05-15\", \"kwh\": 287}, {\"meter\": \"RJ-3\", \"day\": \"2025-05-15\", \"kwh\": 91}], \"beside\": []}\n",
+          "expected": "{\"left\": [[\"RJ-1\", \"2025-05-15\"]], \"puts\": 2, \"table\": [[\"RJ-1\", \"2025-05-15\", 640, \"live\"], [\"RJ-2\", \"2025-05-15\", 287, \"archive\"], [\"RJ-3\", \"2025-05-15\", 91, \"archive\"]]}\n",
+          "explanation": "The row of RJ-1 is live and stays. The guess for RJ-2 gives way to the archive, and RJ-3 had no row."
+        },
+        {
+          "input": "1\n{\"rows\": [{\"meter\": \"RJ-4\", \"day\": \"2025-05-15\", \"kwh\": 10, \"by\": \"archive\"}], \"archive\": [{\"meter\": \"RJ-4\", \"day\": \"2025-05-15\", \"kwh\": 12}, {\"meter\": \"RJ-5\", \"day\": \"2025-05-15\", \"kwh\": 70}], \"beside\": [{\"meter\": \"RJ-4\", \"day\": \"2025-05-15\", \"look\": 1, \"kwh\": 15, \"by\": \"live\"}, {\"meter\": \"RJ-5\", \"day\": \"2025-05-15\", \"look\": 1, \"kwh\": 66, \"by\": \"estimate\"}]}\n",
+          "expected": "{\"left\": [[\"RJ-4\", \"2025-05-15\"]], \"puts\": 3, \"table\": [[\"RJ-4\", \"2025-05-15\", 15, \"live\"], [\"RJ-5\", \"2025-05-15\", 70, \"archive\"]]}\n",
+          "explanation": "Both first puts are refused. The second look at RJ-4 shows a live row, so it is left alone. The second look at RJ-5 shows a guess, so the third put replaces it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rows\": [{\"meter\": \"RJ-1\", \"day\": \"2025-05-15\", \"kwh\": 5, \"by\": \"estimate\"}], \"archive\": [], \"beside\": []}\n",
+          "note": "an empty archive"
+        },
+        {
+          "input": "1\n{\"rows\": [], \"archive\": [{\"meter\": \"RJ-1\", \"day\": \"2025-05-15\", \"kwh\": 0}], \"beside\": []}\n",
+          "note": "one missing row"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rows\": [], \"archive\": [{\"meter\": \"RJ-1\", \"day\": \"2025-05-15\", \"kwh\": 7}], \"beside\": [{\"meter\": \"RJ-1\", \"day\": \"2025-05-15\", \"look\": 1, \"kwh\": 1, \"by\": \"estimate\"}, {\"meter\": \"RJ-1\", \"day\": \"2025-05-15\", \"look\": 2, \"kwh\": 2, \"by\": \"estimate\"}, {\"meter\": \"RJ-1\", \"day\": \"2025-05-15\", \"look\": 3, \"kwh\": 3, \"by\": \"estimate\"}, {\"meter\": \"RJ-1\", \"day\": \"2025-05-15\", \"look\": 4, \"kwh\": 4, \"by\": \"estimate\"}]}\n",
+          "note": "four writes of others before the put is accepted"
+        },
+        {
+          "input": "1\n{\"rows\": [], \"archive\": [{\"meter\": \"RJ-1\", \"day\": \"2025-05-15\", \"kwh\": 7}], \"beside\": [{\"meter\": \"RJ-1\", \"day\": \"2025-05-15\", \"look\": 1, \"kwh\": 1, \"by\": \"estimate\"}, {\"meter\": \"RJ-1\", \"day\": \"2025-05-15\", \"look\": 2, \"kwh\": 2, \"by\": \"estimate\"}, {\"meter\": \"RJ-1\", \"day\": \"2025-05-15\", \"look\": 3, \"kwh\": 3, \"by\": \"estimate\"}, {\"meter\": \"RJ-1\", \"day\": \"2025-05-15\", \"look\": 4, \"kwh\": 4, \"by\": \"live\"}]}\n",
+          "note": "live at the very last look"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rows\": [{\"meter\": \"RJ-1\", \"day\": \"2025-05-15\", \"kwh\": 0, \"by\": \"live\"}], \"archive\": [{\"meter\": \"RJ-1\", \"day\": \"2025-05-15\", \"kwh\": 44}], \"beside\": []}\n",
+          "note": "a live row of 0 is a row"
+        },
+        {
+          "input": "1\n{\"rows\": [], \"archive\": [{\"meter\": \"RJ-1\", \"day\": \"2025-05-15\", \"kwh\": 44}], \"beside\": [{\"meter\": \"RJ-1\", \"day\": \"2025-05-15\", \"look\": 1, \"kwh\": 45, \"by\": \"live\"}]}\n",
+          "note": "the live reading comes while the row is still missing"
+        },
+        {
+          "input": "1\n{\"rows\": [{\"meter\": \"RJ-1\", \"day\": \"2025-05-15\", \"kwh\": 44, \"by\": \"estimate\"}], \"archive\": [{\"meter\": \"RJ-1\", \"day\": \"2025-05-15\", \"kwh\": 44}], \"beside\": [{\"meter\": \"RJ-1\", \"day\": \"2025-05-15\", \"look\": 1, \"kwh\": 44, \"by\": \"estimate\"}]}\n",
+          "note": "the guess says the same number: it is still replaced"
+        },
+        {
+          "input": "1\n{\"rows\": [{\"meter\": \"RJ-1\", \"day\": \"2025-05-15\", \"kwh\": 9, \"by\": \"live\"}], \"archive\": [{\"meter\": \"RJ-1\", \"day\": \"2025-05-15\", \"kwh\": 44}], \"beside\": [{\"meter\": \"RJ-1\", \"day\": \"2025-05-15\", \"look\": 1, \"kwh\": 10, \"by\": \"live\"}]}\n",
+          "note": "live is written again after a look at a live row"
+        },
+        {
+          "input": "1\n{\"rows\": [{\"meter\": \"RJ-1\", \"day\": \"2025-05-15\", \"kwh\": 9, \"by\": \"live\"}], \"archive\": [{\"meter\": \"RJ-1\", \"day\": \"2025-06-15\", \"kwh\": 44}, {\"meter\": \"RJ-1\", \"day\": \"2025-05-15\", \"kwh\": 12}], \"beside\": []}\n",
+          "note": "the same meter on two days"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "between"
+        ],
+        [
+          4,
+          40,
+          8,
+          "between"
+        ],
+        [
+          5,
+          60,
+          6,
+          "crowd"
+        ],
+        [
+          6,
+          60,
+          8,
+          "crowd"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          40,
+          "crowd"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          10,
+          "between"
+        ],
+        [
+          22,
+          150,
+          10,
+          "crowd"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What do you know about a row at the moment your `put` comes back with `False`? Only that it is no longer the one you looked at.",
+    "Put \"look, decide, put\" together into a loop for one row. It ends when the row is `live` or the `put` was accepted.",
+    "`rev` is `row[\"rev\"]` when there is a row and `0` when `get` gave `None`. Always use the one from the latest look."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(a·b) per case, a archive rows and b other writes",
+      "space": "O(a)",
+      "summary": "For each archive row, list the states that its looks will meet one after another, and stop at the first that is live or that no one changes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(a + b) per case",
+      "space": "O(1) besides the answer",
+      "summary": "For each row loop over look, decide and put, until the row is live or the put is accepted."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Two programs write to one table. How does the slower one avoid overwriting what came in after it looked?",
+    "back": "It writes only if the row still has the version it read. If the write is refused, it reads again and decides again."
+  },
+  "related": [
+    "fde-night-load-stopped",
+    "fde-wrong-division-sheet-loaded",
+    "py-same-berth-same-key"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Live Rows ko Badle Bina Archive ka Backfill",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `rows`, shuru ki table; `archive`; aur `beside`, yaani baaki programs kya likhte hain: har entry mein `meter`, `day`, `kwh`, `by` hai, aur `look`, us row ka tumhara kaun sa `get`, jiske baad ye likha jaata hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `left`, tumhari list; `puts`, tumne `put` kitni baar call kiya; `table`, ant ki rows `[meter, day, kwh, by]` ki tarah, sort ki hui.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ rows, archive ≤ 40`\n- `0 ≤ entries of beside for one row ≤ 4`\n- `0 ≤ kwh ≤ 999999`",
+      "statement_rules": {
+        "output_when_empty": "Archive khaali ho to kuch nahi likha jaata aur list khaali hai.",
+        "ties": "Sirf ye maayne rakhta hai ki row kisne likhi, ye nahi ki dono readings barabar hain ya nahi."
+      },
+      "hints": [
+        "Jab `put` `False` lautata hai us waqt row ke baare mein kya pata hai? Sirf itna ki wo ab wahi nahi hai jo tumne dekhi thi.",
+        "\"Dekho, faisla karo, put karo\" ko ek row ke liye ek loop mein rakho. Wo tab khatam hota hai jab row `live` ho ya `put` maan liya jaaye.",
+        "`rev` wo `row[\"rev\"]` hai jab row ho, aur `0` jab `get` ne `None` diya. Hamesha sabse naye look wala lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har archive row ke liye wo haalatein likho jo uske looks ko ek ke baad ek milengi, aur pehli us haalat par ruko jo live hai ya jise koi nahi badalta."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har row ke liye look, faisla aur put ka loop chalao, jab tak row live na ho ya put maan na liya jaaye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "RJ-1 ki row live hai aur rehti hai. RJ-2 ka andaaza archive ke liye hat jaata hai, aur RJ-3 ki row thi hi nahi."
+            },
+            {
+              "explanation": "Dono pehle puts mana hote hain. RJ-4 ka doosra look live row dikhata hai, isliye use chhod dete hain. RJ-5 ka doosra look andaaza dikhata hai, isliye teesra put use badal deta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Do programs ek table mein likhte hain. Dheema wala us cheez ko badalne se kaise bachega jo uske dekhne ke baad aayi?",
+        "back": "Wo sirf tab likhta hai jab row ka version wahi ho jo usne padha tha. Write mana ho to phir padhta hai aur phir faisla karta hai."
+      }
+    }
+  }
+}

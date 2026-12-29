@@ -1,0 +1,213 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-gas-upi-lists-of-one-day",
+  "version": 1,
+  "title": "Compare UPI Payments in Billing and Bank Lists",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "joins",
+      "set-operations",
+      "reconciliation"
+    ],
+    "patterns": [
+      "anti-join",
+      "null-safe-compare"
+    ],
+    "extra": [
+      "reconciliation",
+      "null",
+      "union-all"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code",
+    "originality": "Written for Parikshaa: our own gas agency story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "Two systems, one truth",
+      "position": 1
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Compare 2 lists of UPI payments, and return only the references that do not agree.\n\nA cooking gas agency's clerk compares 1 day of payments by eye, for 2 hours every evening. Both systems write the UPI reference in the same way.\n\n**Table** `upi_rcpt` (from the billing software)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `utr` | TEXT, primary key | the UPI reference |\n| `memo_no` | TEXT, not null | the cash memo it was entered for |\n| `amt_paise` | INTEGER | the amount the clerk typed, in paise; NULL if the clerk left the box empty |\n\n**Table** `bank_upi` (from the bank)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `txn_ref` | TEXT, primary key | the UPI reference |\n| `payer` | TEXT, not null | name of the payer's account |\n| `cr_paise` | INTEGER, not null | the amount that came in, in paise |\n\n**Return** `ref`, `problem`, `billing_paise`, `bank_paise`, where `problem` is\n\n- `'only in billing'`: the bank does not have this reference; `bank_paise` is NULL,\n- `'only in bank'`: the billing software does not have it; `billing_paise` is NULL,\n- `'amount differs'`: both have it, but the amounts are not the same. An empty amount in billing is **not** the same, so it belongs here, with `billing_paise` NULL.\n\nLeave out references that agree. Sort by `ref`.",
+  "schema_sql": "CREATE TABLE upi_rcpt (\n  utr TEXT PRIMARY KEY,\n  memo_no TEXT NOT NULL,\n  amt_paise INTEGER\n);\nCREATE TABLE bank_upi (\n  txn_ref TEXT PRIMARY KEY,\n  payer TEXT NOT NULL,\n  cr_paise INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO upi_rcpt VALUES ('633410220917', 'M-2201', 90300), ('633410225064', 'M-2202', 90300), ('633410231188', 'M-2203', 93000), ('633410239902', 'M-2205', 90300);\nINSERT INTO bank_upi VALUES ('633410220917', 'RAFIQ SHAIKH', 90300), ('633410231188', 'LATA DEVI', 90300), ('633410236650', 'S K TRADERS', 185000), ('633410239902', 'GEETA R', 90300);",
+      "explanation": "The first and the last reference agree, so they are left out. `633410225064` never reached the bank. For `633410231188` the clerk typed 93000 for 90300. `633410236650` came to the bank, but nobody entered it."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "empty-boxes",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO upi_rcpt VALUES ('700100000001', 'M-1', NULL), ('700100000002', 'M-2', NULL), ('700100000003', 'M-3', 90300);\nINSERT INTO bank_upi VALUES ('700100000001', 'ANITA', 90300), ('700100000003', 'BIJU', 90300), ('700100000004', 'CHANDU', 110000);"
+    },
+    {
+      "id": "bank-got-more",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO upi_rcpt VALUES ('700100000011', 'M-11', 90300), ('700100000012', 'M-12', 9030), ('700100000013', 'M-13', 185000);\nINSERT INTO bank_upi VALUES ('700100000011', 'DIVYA', 90301), ('700100000012', 'EKTA', 90300), ('700100000013', 'FAROOQ', 185000);"
+    },
+    {
+      "id": "bank-file-empty",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO upi_rcpt VALUES ('700100000022', 'M-22', 90300), ('700100000021', 'M-21', NULL);"
+    },
+    {
+      "id": "nothing-entered",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO bank_upi VALUES ('700100000032', 'GOPAL', 90300), ('700100000031', 'HEMA', 90300);"
+    },
+    {
+      "id": "same-amount-other-refs",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO upi_rcpt VALUES ('700100000041', 'M-41', 90300), ('700100000042', 'M-41', 90300), ('700100000043', 'M-43', 90300);\nINSERT INTO bank_upi VALUES ('700100000042', 'IRFAN', 90300), ('700100000044', 'IRFAN', 90300), ('700100000045', 'IRFAN', 90300);"
+    },
+    {
+      "id": "zeros-in-front",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO upi_rcpt VALUES ('000700100051', 'M-51', 90300), ('700100051', 'M-52', 90300), ('000700100053', 'M-53', 45000);\nINSERT INTO bank_upi VALUES ('000700100051', 'JAYA', 90300), ('000700100053', 'KIRAN', 90000), ('700100053', 'KIRAN', 45000);"
+    },
+    {
+      "id": "a-perfect-day",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO upi_rcpt VALUES ('700100000061', 'M-61', 90300), ('700100000062', 'M-62', 110000);\nINSERT INTO bank_upi VALUES ('700100000062', 'LEELA', 110000), ('700100000061', 'MOHAN', 90300);"
+    },
+    {
+      "id": "big-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "11 400"
+      }
+    },
+    {
+      "id": "big-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "29 2500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-stack-and-group.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-plain-not-equal.sql"
+      },
+      "why": "NULL <> 90300 is not true, so a payment whose amount box is empty silently drops off the list."
+    },
+    {
+      "src": {
+        "$file": "wrong-empty-amount-is-missing.sql"
+      },
+      "why": "Tests the amount, not the reference, to see whether billing has the row, so an entered payment with an empty amount is called 'only in bank'."
+    },
+    {
+      "src": {
+        "$file": "wrong-short-money-only.sql"
+      },
+      "why": "Looks only for money that is short, so a payment where the bank got more than was typed is not reported."
+    }
+  ],
+  "starter": "-- ref, problem, billing_paise, bank_paise; only the references that need a look, sorted by ref.\nSELECT r.utr AS ref, 'amount differs' AS problem, r.amt_paise AS billing_paise, b.cr_paise AS bank_paise\nFROM upi_rcpt AS r\nJOIN bank_upi AS b ON b.txn_ref = r.utr\nORDER BY ref;",
+  "hints": [
+    "There are 3 kinds of trouble. Which of them can an inner join never show, because one side has no row?",
+    "Start from `upi_rcpt` with a `LEFT JOIN` for the first and third kind. Get the bank's extra references with a second query and stack the 2 results with `UNION ALL`.",
+    "Ask `b.txn_ref IS NULL` to see if a row is missing, never the amount. For the amounts use `IS NOT` in place of `<>`: it treats NULL and 90300 as different."
+  ],
+  "approaches": [
+    {
+      "name": "LEFT JOIN + the other side",
+      "summary": "One left join finds what the bank lacks and what differs; a NOT EXISTS query adds what billing lacks."
+    },
+    {
+      "name": "Stack and group",
+      "summary": "Put both lists under each other with a flag for the side, group by reference and read the flags."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "How do you compare 2 lists that should be the same?",
+    "back": "3 questions by key: only in A, only in B, in both but different. Test the key for a missing row, and compare values NULL-safely (IS NOT in SQLite)."
+  },
+  "related": [
+    "fde-gas-machine-rounds-the-bill",
+    "fde-gas-days-that-tally",
+    "sql-courier-undelivered-parcels"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Billing aur Bank ki UPI Payments List Milao",
+      "stem": "UPI payments ki 2 lists ko milao, aur sirf woh references return karo jo match nahi karte.\n\nEk cooking gas agency ka clerk 1 din ke payments roz shaam 2 ghante aankh se milata hai. Dono systems UPI reference ek hi tarah se likhte hain.\n\n**Table** `upi_rcpt` (billing software se)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `utr` | TEXT, primary key | UPI reference |\n| `memo_no` | TEXT, not null | kis cash memo ke liye entry hui |\n| `amt_paise` | INTEGER | clerk ne jo amount type kiya, paise mein; box khaali chhoda to NULL |\n\n**Table** `bank_upi` (bank se)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `txn_ref` | TEXT, primary key | UPI reference |\n| `payer` | TEXT, not null | payer ke account ka naam |\n| `cr_paise` | INTEGER, not null | jo amount aaya, paise mein |\n\n`ref`, `problem`, `billing_paise`, `bank_paise` **return karo**, jahan `problem` yeh hai\n\n- `'only in billing'`: bank ke paas yeh reference nahi hai; `bank_paise` NULL hai,\n- `'only in bank'`: billing software ke paas yeh nahi hai; `billing_paise` NULL hai,\n- `'amount differs'`: dono ke paas hai, par amount same nahi hai. Billing ka khaali amount same **nahi** hai, isliye woh bhi yahin aayega, `billing_paise` NULL ke saath.\n\nJo references match karte hain unhe chhod do. Sort `ref` se karo.",
+      "hints": [
+        "Gadbad 3 tarah ki hai. Inme se kaun si inner join kabhi nahi dikha sakta, kyunki ek side par row hi nahi hai?",
+        "Pehli aur teesri tarah ke liye `upi_rcpt` se shuru karke `LEFT JOIN` lagao. Bank ke extra references doosri query se lao aur 2 results ko `UNION ALL` se jodo.",
+        "Row missing hai ya nahi, yeh `b.txn_ref IS NULL` se poocho, amount se kabhi nahi. Amounts ke liye `<>` ki jagah `IS NOT` lagao: woh NULL aur 90300 ko alag maanta hai."
+      ],
+      "approaches": [
+        {
+          "name": "LEFT JOIN + the other side",
+          "summary": "Ek left join bata deta hai ki bank ke paas kya nahi hai aur kya alag hai; NOT EXISTS wali query woh jodti hai jo billing mein nahi hai."
+        },
+        {
+          "name": "Stack and group",
+          "summary": "Dono lists ko side ke flag ke saath ek ke neeche ek rakho, reference par group karo aur flags padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "2 lists jo same honi chahiye, unhe kaise compare karte hain?",
+        "back": "Key par 3 sawaal: sirf A mein, sirf B mein, dono mein par alag. Row missing hai ya nahi yeh key se jaancho, aur values NULL-safe tareeke se compare karo (SQLite mein IS NOT)."
+      }
+    }
+  }
+}

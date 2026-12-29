@@ -1,0 +1,404 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-hire-slips-for-one-crane",
+  "version": 1,
+  "title": "Merge Overlapping Rental Slips and Settle the Bill",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "dates"
+    ],
+    "patterns": [
+      "interval-merge",
+      "inclusive-dates",
+      "overlap-length"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, slips, tariff, numbers and tests; the classic idea of joining periods, with inclusive days, breakdown days and a tariff that depends on the joined length.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Dates and time zones",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `slips`, `breakdowns`, `rates`, `long` and `as_of`. Dates are texts like `2026-06-03`. No period ends before it begins, and no slip has a day after `as_of`.",
+  "output_format": "For every case one line of JSON: the list you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(slips) ≤ 200`, `0 ≤ len(breakdowns) ≤ 100`\n- `1 ≤ long ≤ 365`\n- `1 ≤ long_day ≤ day ≤ 10^8`, `0 ≤ paid ≤ 10^10`\n- `2015-01-01 ≤ from ≤ to ≤ 2035-12-31`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "long",
+      "type": "int",
+      "min": 1,
+      "max": 365,
+      "note": "days"
+    },
+    {
+      "name": "paid",
+      "type": "int64",
+      "min": 0,
+      "max": 10000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "No slips give an empty list, even if there are breakdowns.",
+    "ties": "A hire of exactly long days gets the long rate."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-touching-slips-stay-apart.py"
+      },
+      "expect": "WA",
+      "why": "Joins only slips that share a day, so a hire carried on from one day to the next never reaches the long rate."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-slip-sets-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Takes the end of the newest slip, so a short slip inside a long one makes the hire shorter."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-a-broken-day-twice.py"
+      },
+      "expect": "WA",
+      "why": "Subtracts each breakdown note for itself, so a day that two notes name is taken away twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-broken-days-shorten-the-hire.py"
+      },
+      "expect": "WA",
+      "why": "Compares the paid days with the limit, so a hire loses its long rate because the crane broke down."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"slips\": [{\"crane\": \"TC-04\", \"from\": \"2026-06-01\", \"to\": \"2026-06-04\", \"paid\": 2000000}, {\"crane\": \"TC-04\", \"from\": \"2026-06-03\", \"to\": \"2026-06-06\", \"paid\": 2000000}], \"breakdowns\": [{\"crane\": \"TC-04\", \"from\": \"2026-06-05\", \"to\": \"2026-06-05\"}], \"rates\": {\"TC-04\": {\"day\": 500000, \"long_day\": 400000}}, \"long\": 7, \"as_of\": \"2026-06-30\"}\n",
+          "expected": "[{\"back\": 1500000, \"crane\": \"TC-04\", \"hires\": [{\"from\": \"2026-06-01\", \"paid_days\": 5, \"paise\": 2500000, \"to\": \"2026-06-06\"}]}]\n",
+          "explanation": "The slips share 3 and 4 June, so they are one hire of 6 days. One day the crane was broken, and 5 days at 500000 are 2500000. The builder paid 4000000."
+        },
+        {
+          "input": "1\n{\"slips\": [{\"crane\": \"TC-04\", \"from\": \"2026-06-05\", \"to\": null, \"paid\": 0}, {\"crane\": \"MC-2\", \"from\": \"2026-06-01\", \"to\": \"2026-06-10\", \"paid\": 800000}, {\"crane\": \"TC-04\", \"from\": \"2026-06-01\", \"to\": \"2026-06-04\", \"paid\": 1500000}, {\"crane\": \"MC-2\", \"from\": \"2026-06-03\", \"to\": \"2026-06-05\", \"paid\": 300000}], \"breakdowns\": [{\"crane\": \"TC-04\", \"from\": \"2026-06-04\", \"to\": \"2026-06-06\"}, {\"crane\": \"TC-04\", \"from\": \"2026-06-06\", \"to\": \"2026-06-08\"}], \"rates\": {\"TC-04\": {\"day\": 500000, \"long_day\": 400000}, \"MC-2\": {\"day\": 100000, \"long_day\": 80000}}, \"long\": 7, \"as_of\": \"2026-06-10\"}\n",
+          "expected": "[{\"back\": 300000, \"crane\": \"MC-2\", \"hires\": [{\"from\": \"2026-06-01\", \"paid_days\": 10, \"paise\": 800000, \"to\": \"2026-06-10\"}]}, {\"back\": -500000, \"crane\": \"TC-04\", \"hires\": [{\"from\": \"2026-06-01\", \"paid_days\": 5, \"paise\": 2000000, \"to\": \"2026-06-10\"}]}]\n",
+          "explanation": "The second slip of MC-2 lies inside the first. For TC-04 the open slip begins the day after the other ends: one hire of 10 days, and 5 broken days, because 6 June is named twice. The long rate holds for the 5 paid days, and 500000 is still owed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"slips\": [], \"breakdowns\": [{\"crane\": \"TC-04\", \"from\": \"2026-06-04\", \"to\": \"2026-06-06\"}], \"rates\": {\"TC-04\": {\"day\": 2, \"long_day\": 1}}, \"long\": 7, \"as_of\": \"2026-06-10\"}\n",
+          "note": "no slips, but a breakdown"
+        },
+        {
+          "input": "1\n{\"slips\": [{\"crane\": \"TC-04\", \"from\": \"2026-06-03\", \"to\": \"2026-06-03\", \"paid\": 5}], \"breakdowns\": [], \"rates\": {\"TC-04\": {\"day\": 5, \"long_day\": 1}}, \"long\": 7, \"as_of\": \"2026-06-03\"}\n",
+          "note": "one slip of one day"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"slips\": [{\"crane\": \"a\", \"from\": \"2026-02-26\", \"to\": \"2026-02-28\", \"paid\": 30}, {\"crane\": \"a\", \"from\": \"2026-03-01\", \"to\": \"2026-03-04\", \"paid\": 40}], \"breakdowns\": [], \"rates\": {\"a\": {\"day\": 10, \"long_day\": 7}}, \"long\": 7, \"as_of\": \"2026-03-31\"}\n{\"slips\": [{\"crane\": \"a\", \"from\": \"2026-02-26\", \"to\": \"2026-02-28\", \"paid\": 30}, {\"crane\": \"a\", \"from\": \"2026-03-02\", \"to\": \"2026-03-05\", \"paid\": 40}], \"breakdowns\": [], \"rates\": {\"a\": {\"day\": 10, \"long_day\": 7}}, \"long\": 7, \"as_of\": \"2026-03-31\"}\n",
+          "note": "no free day between the slips, and one free day"
+        },
+        {
+          "input": "2\n{\"slips\": [{\"crane\": \"a\", \"from\": \"2026-06-01\", \"to\": \"2026-06-28\", \"paid\": 0}], \"breakdowns\": [], \"rates\": {\"a\": {\"day\": 10, \"long_day\": 7}}, \"long\": 28, \"as_of\": \"2026-06-30\"}\n{\"slips\": [{\"crane\": \"a\", \"from\": \"2026-06-01\", \"to\": \"2026-06-27\", \"paid\": 0}], \"breakdowns\": [], \"rates\": {\"a\": {\"day\": 10, \"long_day\": 7}}, \"long\": 28, \"as_of\": \"2026-06-30\"}\n",
+          "note": "exactly the long length, and one day less"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"slips\": [{\"crane\": \"a\", \"from\": \"2026-06-03\", \"to\": \"2026-06-05\", \"paid\": 90}], \"breakdowns\": [{\"crane\": \"a\", \"from\": \"2026-06-01\", \"to\": \"2026-06-30\"}], \"rates\": {\"a\": {\"day\": 30, \"long_day\": 20}}, \"long\": 7, \"as_of\": \"2026-06-30\"}\n",
+          "note": "broken on every day of the hire"
+        },
+        {
+          "input": "1\n{\"slips\": [{\"crane\": \"a\", \"from\": \"2026-06-01\", \"to\": \"2026-06-05\", \"paid\": 50}, {\"crane\": \"a\", \"from\": \"2026-06-10\", \"to\": \"2026-06-12\", \"paid\": 30}], \"breakdowns\": [{\"crane\": \"a\", \"from\": \"2026-06-07\", \"to\": \"2026-06-08\"}, {\"crane\": \"a\", \"from\": \"2026-06-05\", \"to\": \"2026-06-06\"}], \"rates\": {\"a\": {\"day\": 10, \"long_day\": 5}}, \"long\": 7, \"as_of\": \"2026-06-30\"}\n",
+          "note": "a breakdown between two hires, and one that touches the last day of the first"
+        },
+        {
+          "input": "1\n{\"slips\": [{\"crane\": \"a\", \"from\": \"2026-06-01\", \"to\": \"2026-06-05\", \"paid\": 50}, {\"crane\": \"a\", \"from\": \"2026-06-01\", \"to\": \"2026-06-05\", \"paid\": 50}], \"breakdowns\": [], \"rates\": {\"a\": {\"day\": 10, \"long_day\": 5}}, \"long\": 7, \"as_of\": \"2026-06-30\"}\n",
+          "note": "the same slip was filed twice"
+        },
+        {
+          "input": "1\n{\"slips\": [{\"crane\": \"a\", \"from\": \"2026-06-01\", \"to\": \"2026-06-05\", \"paid\": 50}, {\"crane\": \"b\", \"from\": \"2026-06-04\", \"to\": \"2026-06-08\", \"paid\": 50}], \"breakdowns\": [{\"crane\": \"b\", \"from\": \"2026-06-04\", \"to\": \"2026-06-05\"}], \"rates\": {\"a\": {\"day\": 10, \"long_day\": 5}, \"b\": {\"day\": 10, \"long_day\": 5}, \"c\": {\"day\": 1, \"long_day\": 1}}, \"long\": 7, \"as_of\": \"2026-06-30\"}\n",
+          "note": "a breakdown of another crane takes nothing away"
+        },
+        {
+          "input": "1\n{\"slips\": [{\"crane\": \"a\", \"from\": \"2027-12-20\", \"to\": \"2028-01-10\", \"paid\": 100}, {\"crane\": \"a\", \"from\": \"2027-12-22\", \"to\": \"2027-12-23\", \"paid\": 10}, {\"crane\": \"a\", \"from\": \"2028-01-02\", \"to\": \"2028-01-04\", \"paid\": 10}, {\"crane\": \"a\", \"from\": \"2028-01-11\", \"to\": null, \"paid\": 0}], \"breakdowns\": [{\"crane\": \"a\", \"from\": \"2027-12-31\", \"to\": \"2028-01-01\"}], \"rates\": {\"a\": {\"day\": 10, \"long_day\": 5}}, \"long\": 28, \"as_of\": \"2028-01-16\"}\n",
+          "note": "a long slip, then short ones inside it, then one that touches its end"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "touch"
+        ],
+        [
+          3,
+          40,
+          6,
+          "nested"
+        ],
+        [
+          4,
+          40,
+          6,
+          "broken"
+        ],
+        [
+          5,
+          60,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          9,
+          "broken"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          200,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          200,
+          "broken"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          80,
+          40,
+          "nested"
+        ],
+        [
+          22,
+          80,
+          40,
+          "touch"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Draw the slips of one crane as bars over the days of a month. What must two bars have in common to be one hire?",
+    "Sort the slips of a crane by their first day and keep the last day reached so far. A new slip may end earlier than that day, so take the later of the two.",
+    "Join the breakdowns in the same way, so that no day is taken away twice. Then count the days that a hire and a joined breakdown share: from the later beginning to the earlier end, both included."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · d) per case, for periods of d days",
+      "space": "O(d)",
+      "summary": "Colour the days: put each rented and each broken day of a crane into a set, then walk along the days and close a hire at the first free one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n + h · b) per case, for h hires and b joined breakdowns",
+      "space": "O(n)",
+      "summary": "Join the slips and the breakdowns of a crane with one helper, then count shared days as the later beginning to the earlier end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Three hire slips on the days of June, laid down one after the other. Move the first day of the third slip and see when one hire becomes two.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"first","kind":"slider","label":{"en":"first day of slip 3","hi-Latn":"slip 3 ka pehla din"},"values":["8","9","10","11","12"],"start":0}],"marks":[{"type":"rects","boxes":[[1.5,3.6,7.5,4.2]],"tone":"second","labels":["slip 1"]},{"type":"rects","boxes":[[1.5,0.3,7.5,1]],"tone":"good","labels":["6 days"]},{"type":"rects","boxes":[[4.5,2.6,9.5,3.2]],"tone":"second","labels":["slip 2"]},{"type":"rects","boxes":[[1.5,0.3,9.5,1]],"tone":"good","labels":["8 days"]},{"type":"rects","boxes":[[7.5,1.6,15.5,2.2]],"tone":"second","labels":["slip 3"]},{"type":"rects","boxes":[[1.5,0.3,15.5,1]],"tone":"good","labels":["14 days"]},{"type":"rects","boxes":[[8.5,1.6,15.5,2.2]],"tone":"second","labels":["slip 3"]},{"type":"rects","boxes":[[9.5,1.6,15.5,2.2]],"tone":"second","labels":["slip 3"]},{"type":"rects","boxes":[[10.5,1.6,15.5,2.2]],"tone":"second","labels":["slip 3"]},{"type":"rects","boxes":[[1.5,0.3,9.5,1],[10.5,0.3,15.5,1]],"tone":"good","labels":["8 days","5 days"]},{"type":"rects","boxes":[[1.5,0.3,9.5,1],[10.5,0.3,15.5,1]],"tone":"bad","labels":["8 days","5 days"]},{"type":"rects","boxes":[[11.5,1.6,15.5,2.2]],"tone":"second","labels":["slip 3"]},{"type":"rects","boxes":[[1.5,0.3,9.5,1],[11.5,0.3,15.5,1]],"tone":"good","labels":["8 days","4 days"]},{"type":"rects","boxes":[[1.5,0.3,9.5,1],[11.5,0.3,15.5,1]],"tone":"bad","labels":["8 days","4 days"]}],"scenes":[{"frames":[{"caption":{"en":"Slip 1 is from 2 to 7 June. It opens the first hire.","hi-Latn":"Slip 1, 2 se 7 June. Isse pehli hire shuru hoti hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,4.6],"marks":[0,1],"xLabel":{"en":"day of June","hi-Latn":"June ka din"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"hires","hi-Latn":"hires"},"value":"1","tone":"good"}]},{"caption":{"en":"Slip 2 begins on 5 June, the hire reaches to 7 June. No free day: the hire now goes to 9 June.","hi-Latn":"Slip 2 5 June ko shuru hoti hai, hire 7 June tak hai. Koi khaali din nahi: ab hire 9 June tak jaati hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,4.6],"marks":[0,2,3],"xLabel":{"en":"day of June","hi-Latn":"June ka din"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"hires","hi-Latn":"hires"},"value":"1","tone":"good"}]},{"caption":{"en":"Slip 3 begins on 8 June, the hire reaches to 9 June. No free day: the hire now goes to 15 June.","hi-Latn":"Slip 3 8 June ko shuru hoti hai, hire 9 June tak hai. Koi khaali din nahi: ab hire 15 June tak jaati hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,4.6],"marks":[0,2,4,5],"xLabel":{"en":"day of June","hi-Latn":"June ka din"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"hires","hi-Latn":"hires"},"value":"1","tone":"good"}]},{"caption":{"en":"The long rate starts at 14 days. The longest hire here has 14, so it is reached.","hi-Latn":"Long rate 14 din se shuru hota hai. Yahan sabse lambi hire 14 din ki hai, isliye wo milta hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,4.6],"marks":[0,2,4,5],"xLabel":{"en":"day of June","hi-Latn":"June ka din"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"hires","hi-Latn":"hires"},"value":"1"},{"label":{"en":"longest hire","hi-Latn":"sabse lambi hire"},"value":"14","tone":"good"}]}]},{"frames":[{"caption":{"en":"Slip 1 is from 2 to 7 June. It opens the first hire.","hi-Latn":"Slip 1, 2 se 7 June. Isse pehli hire shuru hoti hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,4.6],"marks":[0,1],"xLabel":{"en":"day of June","hi-Latn":"June ka din"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"hires","hi-Latn":"hires"},"value":"1","tone":"good"}]},{"caption":{"en":"Slip 2 begins on 5 June, the hire reaches to 7 June. No free day: the hire now goes to 9 June.","hi-Latn":"Slip 2 5 June ko shuru hoti hai, hire 7 June tak hai. Koi khaali din nahi: ab hire 9 June tak jaati hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,4.6],"marks":[0,2,3],"xLabel":{"en":"day of June","hi-Latn":"June ka din"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"hires","hi-Latn":"hires"},"value":"1","tone":"good"}]},{"caption":{"en":"Slip 3 begins on 9 June, the hire reaches to 9 June. No free day: the hire now goes to 15 June.","hi-Latn":"Slip 3 9 June ko shuru hoti hai, hire 9 June tak hai. Koi khaali din nahi: ab hire 15 June tak jaati hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,4.6],"marks":[0,2,6,5],"xLabel":{"en":"day of June","hi-Latn":"June ka din"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"hires","hi-Latn":"hires"},"value":"1","tone":"good"}]},{"caption":{"en":"The long rate starts at 14 days. The longest hire here has 14, so it is reached.","hi-Latn":"Long rate 14 din se shuru hota hai. Yahan sabse lambi hire 14 din ki hai, isliye wo milta hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,4.6],"marks":[0,2,6,5],"xLabel":{"en":"day of June","hi-Latn":"June ka din"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"hires","hi-Latn":"hires"},"value":"1"},{"label":{"en":"longest hire","hi-Latn":"sabse lambi hire"},"value":"14","tone":"good"}]}]},{"frames":[{"caption":{"en":"Slip 1 is from 2 to 7 June. It opens the first hire.","hi-Latn":"Slip 1, 2 se 7 June. Isse pehli hire shuru hoti hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,4.6],"marks":[0,1],"xLabel":{"en":"day of June","hi-Latn":"June ka din"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"hires","hi-Latn":"hires"},"value":"1","tone":"good"}]},{"caption":{"en":"Slip 2 begins on 5 June, the hire reaches to 7 June. No free day: the hire now goes to 9 June.","hi-Latn":"Slip 2 5 June ko shuru hoti hai, hire 7 June tak hai. Koi khaali din nahi: ab hire 9 June tak jaati hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,4.6],"marks":[0,2,3],"xLabel":{"en":"day of June","hi-Latn":"June ka din"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"hires","hi-Latn":"hires"},"value":"1","tone":"good"}]},{"caption":{"en":"Slip 3 begins on 10 June, the hire reaches to 9 June. No free day: the hire now goes to 15 June.","hi-Latn":"Slip 3 10 June ko shuru hoti hai, hire 9 June tak hai. Koi khaali din nahi: ab hire 15 June tak jaati hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,4.6],"marks":[0,2,7,5],"xLabel":{"en":"day of June","hi-Latn":"June ka din"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"hires","hi-Latn":"hires"},"value":"1","tone":"good"}]},{"caption":{"en":"The long rate starts at 14 days. The longest hire here has 14, so it is reached.","hi-Latn":"Long rate 14 din se shuru hota hai. Yahan sabse lambi hire 14 din ki hai, isliye wo milta hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,4.6],"marks":[0,2,7,5],"xLabel":{"en":"day of June","hi-Latn":"June ka din"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"hires","hi-Latn":"hires"},"value":"1"},{"label":{"en":"longest hire","hi-Latn":"sabse lambi hire"},"value":"14","tone":"good"}]}]},{"frames":[{"caption":{"en":"Slip 1 is from 2 to 7 June. It opens the first hire.","hi-Latn":"Slip 1, 2 se 7 June. Isse pehli hire shuru hoti hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,4.6],"marks":[0,1],"xLabel":{"en":"day of June","hi-Latn":"June ka din"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"hires","hi-Latn":"hires"},"value":"1","tone":"good"}]},{"caption":{"en":"Slip 2 begins on 5 June, the hire reaches to 7 June. No free day: the hire now goes to 9 June.","hi-Latn":"Slip 2 5 June ko shuru hoti hai, hire 7 June tak hai. Koi khaali din nahi: ab hire 9 June tak jaati hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,4.6],"marks":[0,2,3],"xLabel":{"en":"day of June","hi-Latn":"June ka din"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"hires","hi-Latn":"hires"},"value":"1","tone":"good"}]},{"caption":{"en":"Slip 3 begins on 11 June, and 10 June is free. So a second hire begins.","hi-Latn":"Slip 3 11 June ko shuru hoti hai, aur 10 June khaali hai. Isliye doosri hire shuru hoti hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,4.6],"marks":[0,2,8,9],"xLabel":{"en":"day of June","hi-Latn":"June ka din"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"hires","hi-Latn":"hires"},"value":"2","tone":"good"}]},{"caption":{"en":"The long rate starts at 14 days. The longest hire here has 8, so it is not reached.","hi-Latn":"Long rate 14 din se shuru hota hai. Yahan sabse lambi hire 8 din ki hai, isliye wo nahi milta."},"panels":[{"type":"plot","x":[0,18],"y":[0,4.6],"marks":[0,2,8,10],"xLabel":{"en":"day of June","hi-Latn":"June ka din"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"hires","hi-Latn":"hires"},"value":"2"},{"label":{"en":"longest hire","hi-Latn":"sabse lambi hire"},"value":"8","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Slip 1 is from 2 to 7 June. It opens the first hire.","hi-Latn":"Slip 1, 2 se 7 June. Isse pehli hire shuru hoti hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,4.6],"marks":[0,1],"xLabel":{"en":"day of June","hi-Latn":"June ka din"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"hires","hi-Latn":"hires"},"value":"1","tone":"good"}]},{"caption":{"en":"Slip 2 begins on 5 June, the hire reaches to 7 June. No free day: the hire now goes to 9 June.","hi-Latn":"Slip 2 5 June ko shuru hoti hai, hire 7 June tak hai. Koi khaali din nahi: ab hire 9 June tak jaati hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,4.6],"marks":[0,2,3],"xLabel":{"en":"day of June","hi-Latn":"June ka din"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"hires","hi-Latn":"hires"},"value":"1","tone":"good"}]},{"caption":{"en":"Slip 3 begins on 12 June, and 10 June is free. So a second hire begins.","hi-Latn":"Slip 3 12 June ko shuru hoti hai, aur 10 June khaali hai. Isliye doosri hire shuru hoti hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,4.6],"marks":[0,2,11,12],"xLabel":{"en":"day of June","hi-Latn":"June ka din"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"hires","hi-Latn":"hires"},"value":"2","tone":"good"}]},{"caption":{"en":"The long rate starts at 14 days. The longest hire here has 8, so it is not reached.","hi-Latn":"Long rate 14 din se shuru hota hai. Yahan sabse lambi hire 8 din ki hai, isliye wo nahi milta."},"panels":[{"type":"plot","x":[0,18],"y":[0,4.6],"marks":[0,2,11,13],"xLabel":{"en":"day of June","hi-Latn":"June ka din"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"hires","hi-Latn":"hires"},"value":"2"},{"label":{"en":"longest hire","hi-Latn":"sabse lambi hire"},"value":"8","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Rented periods are given with both days included. When do two of them belong together?",
+    "back": "When the second begins at the latest one day after the first ends. Keep the latest end so far, because a period can lie wholly inside an earlier one."
+  },
+  "related": [
+    "fde-monthly-crane-rent",
+    "fde-engine-hours-after-midnight",
+    "sql-telecom-tower-downtime-spans"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Overlap Karti Rental Slips Jodo aur Hisaab Karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `slips`, `breakdowns`, `rates`, `long` aur `as_of`. Dates `2026-06-03` jaise text hain. Koi period shuru hone se pehle khatam nahi hota, aur kisi slip ka koi din `as_of` ke baad nahi hota.",
+      "output_format": "Har case ke liye JSON ki ek line: jo list tumne return ki.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(slips) ≤ 200`, `0 ≤ len(breakdowns) ≤ 100`\n- `1 ≤ long ≤ 365`\n- `1 ≤ long_day ≤ day ≤ 10^8`, `0 ≤ paid ≤ 10^10`\n- `2015-01-01 ≤ from ≤ to ≤ 2035-12-31`",
+      "statement_rules": {
+        "output_when_empty": "Koi slip na ho to khaali list, chahe breakdowns hon.",
+        "ties": "Theek long din ki hire ko long rate milta hai."
+      },
+      "hints": [
+        "Ek crane ki slips ko mahine ke dinon par bars ki tarah banao. Do bars ek hire hon, iske liye unme kya common hona chahiye?",
+        "Crane ki slips ko pehle din se sort karo aur ab tak pahuncha hua aakhri din rakho. Nayi slip us din se pehle bhi khatam ho sakti hai, isliye dono mein se baad wala lo.",
+        "Breakdowns ko bhi usi tarah jodo, taaki koi din do baar na ghate. Phir hire aur jude breakdown ke common din gino: baad wali shuruaat se pehle wale ant tak, dono samet."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dinon ko rang do: crane ka har kiraye ka aur har kharab din set mein daalo, phir dinon par chalo aur pehle khaali din par hire band karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek hi helper se crane ki slips aur breakdowns jodo, phir common din baad wali shuruaat se pehle wale ant tak gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Slips 3 aur 4 June share karti hain, isliye 6 din ki ek hire hai. Ek din crane kharab thi, aur 500000 ke 5 din 2500000 hote hain. Builder ne 4000000 bhare the."
+            },
+            {
+              "explanation": "MC-2 ki doosri slip pehli ke andar hai. TC-04 ki khuli slip doosri ke khatam hone ke agle din shuru hoti hai: 10 din ki ek hire, aur 5 kharab din, kyunki 6 June do baar likha hai. 5 paid dinon par long rate lagta hai, aur 500000 abhi dena baaki hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "June ke dinon par teen hire slips, ek ke baad ek rakhi hui. Teesri slip ka pehla din badlo aur dekho kab ek hire do ban jaati hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Kiraye ke period dono din samet diye hain. Do period kab ek saath gine jaate hain?",
+        "back": "Jab doosra pehle ke khatam hone ke zyada se zyada ek din baad shuru ho. Ab tak ka sabse baad wala ant rakho, kyunki ek period kisi purane ke andar bhi ho sakta hai."
+      }
+    }
+  }
+}

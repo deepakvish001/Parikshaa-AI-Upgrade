@@ -1,0 +1,395 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-two-records-short",
+  "version": 1,
+  "title": "Find Missing Records with Range Counts",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1620,
+  "tags": {
+    "topics": [
+      "apis",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "reconciliation",
+      "range-counts",
+      "bisection"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of comparing counts range by range to find missing rows.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Pages and cursors",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `top`; `museum`, the open numbers; `closed`, the closed numbers; `copy`, your rows.",
+  "output_format": "For every case one line of JSON: `closed` and `lost`, both sorted.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ top ≤ 10^6`\n- `0 ≤ records of the museum ≤ 400`\n- `0 ≤ rows of the copy ≤ 450`\n- `0 ≤ m ≤ 40`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "top",
+      "type": "int",
+      "min": 1,
+      "max": 1000000,
+      "note": "the largest number"
+    },
+    {
+      "name": "records",
+      "type": "int",
+      "min": 0,
+      "max": 400
+    },
+    {
+      "name": "rows",
+      "type": "int",
+      "min": 0,
+      "max": 450
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When nothing is missing, return two empty lists."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-rows-of-the-copy.py"
+      },
+      "expect": "WA",
+      "why": "Counts the copy's rows and not its different numbers, so a record that came twice hides one that never came."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-follows-one-half-only.py"
+      },
+      "expect": "WA",
+      "why": "Goes on in the first half that differs and forgets the other one, so it finds one missing record and stops."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-into-every-hole.py"
+      },
+      "expect": "RE",
+      "why": "Looks up every number that the copy does not have, and the server stops answering long before the end."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"top\": 20, \"museum\": [2, 3, 9, 14], \"closed\": [], \"copy\": [{\"no\": 2, \"title\": \"Bronze bell\"}, {\"no\": 3, \"title\": \"Oil lamp\"}, {\"no\": 14, \"title\": \"Small bull\"}]}\n{\"top\": 20, \"museum\": [5, 6], \"closed\": [], \"copy\": [{\"no\": 6, \"title\": \"Oil lamp\"}, {\"no\": 5, \"title\": \"Water pot\"}]}\n",
+          "expected": "{\"closed\": [], \"lost\": [9]}\n{\"closed\": [], \"lost\": []}\n",
+          "explanation": "Case 1: the museum counts 4 and the copy has 3. From 1 to 10 it is 3 against 2, from 11 to 20 it is 1 against 1, so the missing record is among 1 to 10. It is 9, and it is open. Case 2: 2 against 2, nothing is missing."
+        },
+        {
+          "input": "1\n{\"top\": 1000, \"museum\": [8, 120, 121, 640], \"closed\": [900], \"copy\": [{\"no\": 8, \"title\": \"Dancing figure\"}, {\"no\": 120, \"title\": \"Bronze bell\"}, {\"no\": 120, \"title\": \"Bronze bell\"}, {\"no\": 640, \"title\": \"Water pot\"}]}\n",
+          "expected": "{\"closed\": [900], \"lost\": [121]}\n",
+          "explanation": "The copy has 4 rows but only 3 different numbers, against 5 records. 121 was lost, and 120 stands twice in its place. 900 is closed, so the export could not have it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"top\": 1, \"museum\": [], \"closed\": [], \"copy\": []}\n",
+          "note": "an empty catalogue and an empty copy"
+        },
+        {
+          "input": "1\n{\"top\": 1, \"museum\": [1], \"closed\": [], \"copy\": []}\n",
+          "note": "one number, one record, an empty copy"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"top\": 1000000, \"museum\": [1, 500, 1000000], \"closed\": [], \"copy\": [{\"no\": 500, \"title\": \"a\"}]}\n",
+          "note": "the first and the last number are missing"
+        },
+        {
+          "input": "1\n{\"top\": 1000000, \"museum\": [7, 500000, 500001, 900000], \"closed\": [], \"copy\": [{\"no\": 7, \"title\": \"a\"}, {\"no\": 900000, \"title\": \"b\"}]}\n",
+          "note": "two neighbours in the middle are missing"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"top\": 100, \"museum\": [10, 11, 60], \"closed\": [], \"copy\": [{\"no\": 10, \"title\": \"a\"}, {\"no\": 10, \"title\": \"a\"}, {\"no\": 60, \"title\": \"b\"}]}\n",
+          "note": "as many rows as records: the total agrees and one is missing"
+        },
+        {
+          "input": "1\n{\"top\": 100, \"museum\": [10, 60], \"closed\": [], \"copy\": [{\"no\": 10, \"title\": \"a\"}, {\"no\": 10, \"title\": \"a\"}, {\"no\": 60, \"title\": \"b\"}]}\n",
+          "note": "more rows than records, and nothing is missing"
+        },
+        {
+          "input": "1\n{\"top\": 5000, \"museum\": [41, 77], \"closed\": [42, 4000], \"copy\": [{\"no\": 77, \"title\": \"a\"}, {\"no\": 41, \"title\": \"b\"}]}\n",
+          "note": "only closed records are missing"
+        },
+        {
+          "input": "1\n{\"top\": 1000000, \"museum\": [3, 700123], \"closed\": [], \"copy\": [{\"no\": 3, \"title\": \"a\"}]}\n",
+          "note": "many unused numbers around one lost record"
+        },
+        {
+          "input": "1\n{\"top\": 4000, \"museum\": [1000, 2000, 3000], \"closed\": [2001], \"copy\": []}\n",
+          "note": "the whole copy is empty"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          20,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          10,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          10,
+          60,
+          "twice"
+        ],
+        [
+          4,
+          40,
+          12,
+          1000,
+          "side"
+        ],
+        [
+          5,
+          60,
+          12,
+          1000,
+          "twice"
+        ],
+        [
+          6,
+          60,
+          8,
+          100000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          100,
+          1000000,
+          "mix"
+        ],
+        [
+          12,
+          10,
+          400,
+          1000000,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          40,
+          5000,
+          "twice"
+        ],
+        [
+          22,
+          100,
+          40,
+          1000000,
+          "side"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The museum has 60 records up to number 5000, and your copy has 60 different ones up to there. What do you know about that half?",
+    "Before you compare any two counts, make sure that both sides count records and not rows.",
+    "Compare a range. If the counts agree, forget it. If they differ and it is one number, you have found a record. Otherwise cut it in two and look at both halves."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r) per case, r records",
+      "space": "O(r)",
+      "summary": "Put the museum's own list next to the copy and tick off every number that both have; what is left is the answer."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m log top · log r) per case, m missing records",
+      "space": "O(r)",
+      "summary": "Compare counts of different numbers range by range, drop every range that agrees and halve the ones that do not."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Their total and yours differ by two. How do you find the two rows without reading everything again?",
+    "back": "Compare counts range by range: count different keys on your side, drop the ranges that agree, and halve the others until one key is left."
+  },
+  "related": [
+    "fde-catalogue-as-it-stood",
+    "fde-changes-since-last-night",
+    "web-old-catalogue-search"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Range Counts se Missing Records Dhoondo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `top`; `museum`, open numbers; `closed`, closed numbers; `copy`, tumhari rows.",
+      "output_format": "Har case ke liye JSON ki ek line: `closed` aur `lost`, dono sorted.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ top ≤ 10^6`\n- `0 ≤ records of the museum ≤ 400`\n- `0 ≤ rows of the copy ≤ 450`\n- `0 ≤ m ≤ 40`",
+      "statement_rules": {
+        "output_when_empty": "Kuch missing na ho to do khaali lists return karo."
+      },
+      "hints": [
+        "Museum ke paas number 5000 tak 60 records hain, aur tumhari copy mein wahan tak 60 alag records hain. Us aadhe hisse ke baare mein kya pata chala?",
+        "Do ginti milaane se pehle dekho ki dono taraf records gine ja rahe hain, rows nahi.",
+        "Ek range milao. Ginti barabar hai to use bhool jao. Alag hai aur range ek hi number ki hai to record mil gaya. Warna use do mein kaato aur dono hisse dekho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Museum ki apni list ko copy ke bagal mein rakho aur jo number dono mein hai use kaat do; jo bache wahi jawab hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Alag numbers ki ginti range dar range milao, jo range barabar hai use chhodo aur jo nahi hai use aadha karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: museum 4 ginta hai aur copy mein 3 hain. 1 se 10 tak 3 aur 2, 11 se 20 tak 1 aur 1, isliye missing record 1 se 10 mein hai. Wo 9 hai, aur open hai. Case 2: 2 aur 2, kuch missing nahi."
+            },
+            {
+              "explanation": "Copy mein 4 rows hain par alag numbers sirf 3, aur records 5 hain. 121 kho gaya, aur uski jagah 120 do baar hai. 900 closed hai, isliye export ko mil hi nahi sakta tha."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Unke total aur tumhare total mein do ka fark hai. Sab kuch dobara padhe bina wo do rows kaise dhoondhoge?",
+        "back": "Ginti range dar range milao: apni taraf alag keys gino, jo range barabar hai use chhodo, aur baaki ko aadha karte jao jab tak ek key na bache."
+      }
+    }
+  }
+}

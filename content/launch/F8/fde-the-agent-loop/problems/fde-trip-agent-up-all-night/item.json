@@ -1,0 +1,373 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-trip-agent-up-all-night",
+  "version": 1,
+  "title": "Agent Loop with a Step Limit",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "agents",
+      "llm"
+    ],
+    "patterns": [
+      "agent-loop",
+      "step-limit"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own tour operator story, chats and tests; the common practice of an agent loop with a limit of steps.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "The loop and its state",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `request`, `max_steps`, `replies` (the model's replies in order; after the last one the model repeats it) and `results` (what each tool returns).",
+  "output_format": "For every case one line of JSON: `returned`, your dict; `ran`, the tools that you ran, in order; `chat`, the chat as the model saw it in its last call.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ max_steps ≤ 30`\n- `1 ≤ number of replies ≤ 40`\n- `0 ≤ length of an answer ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "max_steps",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one reply. An empty answer is nothing, not the end.",
+    "no_answer": "After `max_steps` steps without an answer, return `None` as the answer with `why` as `limit`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-runs-the-last-tool.py"
+      },
+      "expect": "WA",
+      "why": "Runs the tool of the last step too, so a tent is held whose reference nobody ever reads."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-text-is-a-plan.py"
+      },
+      "expect": "WA",
+      "why": "Takes any reply with the field answer as the end, so the customer gets an empty message."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-tool-means-finished.py"
+      },
+      "expect": "WA",
+      "why": "Stops as soon as the model calls no tool, although it said nothing at all."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"request\": \"A weekend in Kasol\", \"max_steps\": 5, \"replies\": [{\"tool\": \"search_tents\", \"args\": {\"town\": \"Kasol\"}}, {\"answer\": \"Two nights by the river.\"}], \"results\": {\"search_tents\": {\"free\": 3}}}\n",
+          "expected": "{\"chat\": [{\"role\": \"customer\", \"text\": \"A weekend in Kasol\"}, {\"reply\": {\"args\": {\"town\": \"Kasol\"}, \"tool\": \"search_tents\"}, \"role\": \"model\"}, {\"result\": {\"free\": 3}, \"role\": \"tool\"}], \"ran\": [\"search_tents\"], \"returned\": {\"answer\": \"Two nights by the river.\", \"steps\": 2, \"why\": \"done\"}}\n",
+          "explanation": "In step 1 the model asks for a tool and the chat grows by two messages. In step 2 it answers, so the loop ends after 2 of 5 steps."
+        },
+        {
+          "input": "2\n{\"request\": \"Tents in Tosh\", \"max_steps\": 2, \"replies\": [{\"tool\": \"hold_tent\", \"args\": {\"town\": \"Tosh\"}}], \"results\": {\"hold_tent\": {\"ref\": \"T-41\"}}}\n{\"request\": \"Sissu in May\", \"max_steps\": 3, \"replies\": [{\"answer\": \" \"}, {\"answer\": \"One night, two people.\"}], \"results\": {}}\n",
+          "expected": "{\"chat\": [{\"role\": \"customer\", \"text\": \"Tents in Tosh\"}, {\"reply\": {\"args\": {\"town\": \"Tosh\"}, \"tool\": \"hold_tent\"}, \"role\": \"model\"}, {\"result\": {\"ref\": \"T-41\"}, \"role\": \"tool\"}], \"ran\": [\"hold_tent\"], \"returned\": {\"answer\": null, \"steps\": 2, \"why\": \"limit\"}}\n{\"chat\": [{\"role\": \"customer\", \"text\": \"Sissu in May\"}, {\"reply\": {\"answer\": \" \"}, \"role\": \"model\"}, {\"role\": \"system\", \"text\": \"Call a tool or give the answer.\"}], \"ran\": [], \"returned\": {\"answer\": \"One night, two people.\", \"steps\": 2, \"why\": \"done\"}}\n",
+          "explanation": "Case 1: the model wants to hold a tent again and again. Step 2 is the last one, so the second hold is not made. Case 2: a space is no plan, so the model is asked once more."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"request\": \"Kaza\", \"max_steps\": 1, \"replies\": [{\"answer\": \"Go in June.\"}], \"results\": {}}\n",
+          "note": "the first reply is the plan"
+        },
+        {
+          "input": "1\n{\"request\": \"Kaza\", \"max_steps\": 1, \"replies\": [{\"tool\": \"weather\", \"args\": {}}, {\"answer\": \"Go in June.\"}], \"results\": {\"weather\": \"snow\"}}\n",
+          "note": "one step, and it asks for a tool"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"request\": \"Jibhi\", \"max_steps\": 3, \"replies\": [{\"tool\": \"weather\", \"args\": {}}, {\"tool\": \"weather\", \"args\": {}}, {\"answer\": \"Pack a coat.\"}], \"results\": {\"weather\": \"rain\"}}\n",
+          "note": "the answer comes exactly in the last step"
+        },
+        {
+          "input": "1\n{\"request\": \"Jibhi\", \"max_steps\": 2, \"replies\": [{\"tool\": \"weather\", \"args\": {}}, {\"tool\": \"weather\", \"args\": {}}, {\"answer\": \"Pack a coat.\"}], \"results\": {\"weather\": \"rain\"}}\n",
+          "note": "the answer would come one step after the limit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"request\": \"Sissu\", \"max_steps\": 4, \"replies\": [{}], \"results\": {}}\n",
+          "note": "only empty replies until the limit"
+        },
+        {
+          "input": "1\n{\"request\": \"Sissu\", \"max_steps\": 4, \"replies\": [{\"answer\": \"\"}, {\"answer\": \"Leave at six.\"}], \"results\": {}}\n",
+          "note": "an empty text, then a plan"
+        },
+        {
+          "input": "1\n{\"request\": \"Tosh\", \"max_steps\": 4, \"replies\": [{\"tool\": \"weather\", \"args\": {\"town\": \"Tosh\"}}, {\"answer\": \"No forecast today.\"}], \"results\": {\"weather\": null}}\n",
+          "note": "a tool whose result is null"
+        },
+        {
+          "input": "1\n{\"request\": \"Tosh\", \"max_steps\": 4, \"replies\": [{\"thought\": \"I should look at buses\"}, {\"tool\": \"bus_times\", \"args\": {}}, {\"answer\": \"Bus at 06:30.\"}], \"results\": {\"bus_times\": [\"06:30\"]}}\n",
+          "note": "a reply with another field only"
+        },
+        {
+          "input": "1\n{\"request\": \"लाहौल\", \"max_steps\": 4, \"replies\": [{\"answer\": \" दो रातें \"}], \"results\": {}}\n",
+          "note": "an answer with spaces around it is returned as it is"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          5,
+          "blank"
+        ],
+        [
+          4,
+          40,
+          6,
+          "blank"
+        ],
+        [
+          5,
+          40,
+          4,
+          "endless"
+        ],
+        [
+          6,
+          60,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          28,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          30,
+          "endless"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          6,
+          "blank"
+        ],
+        [
+          22,
+          200,
+          12,
+          "endless"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A `for` over the step numbers 1 to `max_steps` can never run all night. What comes after the loop?",
+    "Inside the loop decide in this order: a real answer, a tool, nothing.",
+    "Before you run a tool, compare the step number with `max_steps`. In the last step leave the loop without running it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s · m) per case",
+      "space": "O(s)",
+      "summary": "First find the step at which the evening ends from the list of replies, then write down the chat and the tools for the steps before it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s · m) per case",
+      "space": "O(s)",
+      "summary": "One counted loop: ask the model, return on a real answer, run a tool only if a step is left to read its result."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What three things must the loop of an agent decide after each reply of the model?",
+    "back": "Is it a real answer (not only an empty text), is a step left to read a tool's result, and does the step count although nothing useful came?"
+  },
+  "related": [
+    "fde-same-houseboat-asked-again",
+    "fde-jeep-nobody-had-booked",
+    "fde-minibar-tool-nobody-built"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Step Limit wala Agent Loop",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `request`, `max_steps`, `replies` (model ke replies kram se; aakhri ke baad model usi ko dohraata hai) aur `results` (har tool kya lautata hai).",
+      "output_format": "Har case ke liye JSON ki ek line: `returned`, tumhara dict; `ran`, jo tools tumne chalaye, kram se; `chat`, wo chat jo model ne apni aakhri call mein dekhi.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ max_steps ≤ 30`\n- `1 ≤ number of replies ≤ 40`\n- `0 ≤ length of an answer ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek reply hamesha hoti hai. Khaali answer kuch nahi hai, ant nahi.",
+        "no_answer": "`max_steps` steps mein answer na aaye to answer `None` aur `why` `limit` return karo."
+      },
+      "hints": [
+        "Step numbers 1 se `max_steps` tak ka `for` raat bhar chal hi nahi sakta. Loop ke baad kya aayega?",
+        "Loop ke andar is kram mein faisla karo: asli answer, tool, kuch nahi.",
+        "Tool chalane se pehle step number ko `max_steps` se milao. Aakhri step mein use chalaye bina loop se bahar aao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle replies ki list se wo step dhoondho jahan kaam khatam hota hai, phir usse pehle ke steps ki chat aur tools likho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek gina hua loop: model se poocho, asli answer par return karo, tool tabhi chalao jab uska result padhne ko ek step bacha ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Step 1 mein model tool maangta hai aur chat mein do messages judte hain. Step 2 mein wo answer deta hai, isliye loop 5 mein se 2 steps ke baad khatam."
+            },
+            {
+              "explanation": "Case 1: model baar baar tent hold karna chahta hai. Step 2 aakhri hai, isliye doosra hold nahi hota. Case 2: ek space plan nahi hai, isliye model se ek baar aur poocha jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Agent ka loop model ki har reply ke baad kaunsi teen baatein tay karta hai?",
+        "back": "Kya ye asli answer hai (sirf khaali text nahi), kya tool ka result padhne ko ek step bacha hai, aur kya step gina jaayega chahe kuch kaam ka na aaya ho?"
+      }
+    }
+  }
+}

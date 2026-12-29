@@ -1,0 +1,396 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-answer-stops-half-way",
+  "version": 1,
+  "title": "Split a Manual into Chunks by Section and Size",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "retrieval",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "recursion",
+      "chunking"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, manual, numbers and tests; the common practice of cutting a document at its headings first and by size only where needed.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Preparing the documents",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `lines` and `size`. Words have one space between them.",
+  "output_format": "For every case one line of JSON: the list of parts that you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ lines ≤ 150`\n- `0 ≤ level ≤ 6`\n- `1 ≤ size ≤ 400`\n- `1 ≤ words ≤ 100` in a paragraph",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "lines",
+      "type": "int",
+      "min": 0,
+      "max": 150
+    },
+    {
+      "name": "level",
+      "type": "int",
+      "min": 0,
+      "max": 6,
+      "note": "0 is a paragraph"
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 400,
+      "note": "words"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A manual without lines, or with headings only, gives an empty list.",
+    "ties": "Exactly `size` words fit into one part."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-opens-every-section.py"
+      },
+      "expect": "WA",
+      "why": "Cuts at every heading even when the whole section is small, so a heading and its two short steps lie in three parts and none answers the question."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-intro-is-lost.py"
+      },
+      "expect": "WA",
+      "why": "Opens a big section and goes straight to the smaller headings, so the paragraphs before them, often the warnings, are in no part."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rest-of-a-long-one-is-filled.py"
+      },
+      "expect": "WA",
+      "why": "Puts the next paragraph behind the rest of a long one, although the statement gives a long paragraph parts of its own."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ends-at-any-heading-of-its-level.py"
+      },
+      "expect": "WA",
+      "why": "Ends a section only at a heading of exactly the same level, so it swallows the next chapter when that has a bigger heading."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"lines\": [[1, \"TR-20\"], [2, \"Seal\"], [0, \"Switch off and close both valves.\"], [0, \"Pull the ring out.\"], [2, \"Oil\"], [0, \"Fill to the red line.\"]], \"size\": 10}\n",
+          "expected": "[{\"head\": \"Seal\", \"lines\": [\"Switch off and close both valves.\", \"Pull the ring out.\"]}, {\"head\": \"Oil\", \"lines\": [\"Fill to the red line.\"]}]\n",
+          "explanation": "TR-20 has 6 + 4 + 5 = 15 words and is opened. \"Seal\" has 10 words, exactly the size, and \"Oil\" has 5. Each of them is one part."
+        },
+        {
+          "input": "1\n{\"lines\": [[2, \"Cover\"], [0, \"Two men lift it.\"], [0, \"Never stand under it.\"], [0, \"Use the hook.\"], [3, \"Screws\"], [0, \"Loosen.\"], [4, \"Order\"], [0, \"Crosswise.\"], [3, \"Paint\"], [1, \"Test run\"], [0, \"Open the valve then start it and listen for a minute.\"]], \"size\": 8}\n",
+          "expected": "[{\"head\": \"Cover\", \"lines\": [\"Two men lift it.\", \"Never stand under it.\"]}, {\"head\": \"Cover\", \"lines\": [\"Use the hook.\"]}, {\"head\": \"Screws\", \"lines\": [\"Loosen.\", \"Order\", \"Crosswise.\"]}, {\"head\": \"Test run\", \"lines\": [\"Open the valve then start it and listen\"]}, {\"head\": \"Test run\", \"lines\": [\"for a minute.\"]}]\n",
+          "explanation": "\"Cover\" has 13 words of its own paragraphs and those inside, so it is opened. Its first two paragraphs have 4 + 4 = 8 words, and the third begins a new part. \"Screws\" is small and keeps its heading \"Order\". \"Paint\" has no words. \"Test run\" is bigger than \"Cover\" and ends it; its paragraph has 11 words and is cut after 8."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"lines\": [], \"size\": 5}\n",
+          "note": "no lines at all"
+        },
+        {
+          "input": "1\n{\"lines\": [[1, \"TR-20\"], [2, \"Seal\"], [1, \"TR-40\"]], \"size\": 1}\n",
+          "note": "headings only"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"lines\": [[1, \"Seal\"], [0, \"one two three\"], [2, \"Kit\"], [0, \"four five\"]], \"size\": 5}\n{\"lines\": [[1, \"Seal\"], [0, \"one two three\"], [2, \"Kit\"], [0, \"four five six\"]], \"size\": 5}\n",
+          "note": "exactly the size, and one word more"
+        },
+        {
+          "input": "1\n{\"lines\": [[1, \"Seal\"], [0, \"one two\"], [0, \"three\"], [2, \"Kit\"], [0, \"four\"]], \"size\": 1}\n",
+          "note": "parts of one word"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"lines\": [[1, \"Oil\"], [0, \"a b\"], [0, \"c d e f g h i\"], [0, \"j\"], [0, \"k l\"]], \"size\": 4}\n",
+          "note": "a long paragraph between two short ones"
+        },
+        {
+          "input": "1\n{\"lines\": [[1, \"Oil\"], [0, \"a b c d e f g h\"], [0, \"i\"]], \"size\": 4}\n",
+          "note": "a long paragraph of exactly two parts"
+        },
+        {
+          "input": "1\n{\"lines\": [[1, \"A\"], [0, \"a a\"], [2, \"B\"], [0, \"b b\"], [3, \"C\"], [0, \"c c\"], [4, \"D\"], [0, \"d d\"], [4, \"E\"], [0, \"e\"], [2, \"F\"], [0, \"f\"]], \"size\": 3}\n",
+          "note": "a section inside a section inside a section, each too big"
+        },
+        {
+          "input": "1\n{\"lines\": [[3, \"Note\"], [0, \"a b c\"], [2, \"Seal\"], [0, \"d\"], [5, \"Kit\"], [0, \"e f g\"], [3, \"Ring\"], [0, \"h i\"], [1, \"TR-20\"], [0, \"j\"]], \"size\": 4}\n",
+          "note": "a smaller heading comes first, then a bigger one, then a jump"
+        },
+        {
+          "input": "1\n{\"lines\": [[1, \"A\"], [0, \"a\"], [2, \"Paint\"], [2, \"B\"], [0, \"b\"], [1, \"C\"], [0, \"c c c\"], [2, \"Paint\"], [3, \"Colour\"], [2, \"D\"], [0, \"d d\"]], \"size\": 4}\n",
+          "note": "an empty section inside a small one, and one inside a big one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          14,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          14,
+          "tight"
+        ],
+        [
+          4,
+          40,
+          14,
+          "long"
+        ],
+        [
+          5,
+          40,
+          14,
+          "jump"
+        ],
+        [
+          6,
+          60,
+          16,
+          "climb"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          10,
+          150,
+          "mix"
+        ],
+        [
+          12,
+          10,
+          150,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          18,
+          "tight"
+        ],
+        [
+          22,
+          100,
+          18,
+          "jump"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Draw sample 2 as a tree: each heading with the paragraphs and headings directly under it. Which boxes are small enough?",
+    "One function that cuts one section can call itself for the sections inside it. It needs the place where a section begins and where it ends.",
+    "To find the end of a section, go on from its heading until a level between 1 and its own comes. For the own paragraphs keep an open part and its number of words, and close it before a paragraph that does not fit."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(d * n) for n words and depth d",
+      "space": "O(n)",
+      "summary": "Build the manual as a tree of boxes first, count the words of each box, then walk the tree."
+    },
+    {
+      "name": "optimal",
+      "time": "O(d * n) for n words and depth d",
+      "space": "O(n)",
+      "summary": "A function that cuts one section: keep it whole if it is small, otherwise pack its own paragraphs and call itself for each section inside."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Cut a manual at its headings or by size?",
+    "back": "Both, in this order: a section that fits stays whole, a section that does not is opened at its own smaller headings, and size alone decides only among its own paragraphs."
+  },
+  "related": [
+    "fde-which-pump-is-it-about",
+    "fde-step-before-went-missing",
+    "fde-which-column-was-the-torque"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Manual ko Section aur Size se Chunks mein Baanto",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `lines` aur `size`. Words ke beech ek space hai.",
+      "output_format": "Har case ke liye JSON ki ek line: parts ki wo list jo tumne lautayi.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ lines ≤ 150`\n- `0 ≤ level ≤ 6`\n- `1 ≤ size ≤ 400`\n- `1 ≤ words ≤ 100`, ek paragraph mein",
+      "statement_rules": {
+        "output_when_empty": "Bina lines wale manual ka, ya sirf headings wale ka, jawab khaali list hai.",
+        "ties": "Theek `size` words ek part mein aa jaate hain."
+      },
+      "hints": [
+        "Sample 2 ko ped ki tarah banao: har heading, uske seedhe neeche ke paragraphs aur headings ke saath. Kaunse dabbe kaafi chhote hain?",
+        "Ek function jo ek section kaatta hai, andar ke sections ke liye khud ko bula sakta hai. Use chahiye ki section kahan shuru aur kahan khatam hota hai.",
+        "Section ka ant dhoondhne ke liye uski heading se aage badho jab tak 1 aur uske apne level ke beech ka level na aaye. Apne paragraphs ke liye ek khula part aur uske words ki ginti rakho, aur jo paragraph na aaye usse pehle use band karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle manual ko dabbon ke ped ki tarah banao, har dabbe ke words gino, phir ped par chalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek function jo ek section kaatta hai: chhota ho to poora rakho, warna uske apne paragraphs parts mein daalo aur andar ke har section ke liye khud ko bulao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "TR-20 mein 6 + 4 + 5 = 15 words hain, isliye khola jaata hai. \"Seal\" mein 10 words hain, theek size jitne, aur \"Oil\" mein 5. Dono ek ek part hain."
+            },
+            {
+              "explanation": "\"Cover\" ke apne aur andar ke paragraphs mein 13 words hain, isliye wo khulta hai. Uske pehle do paragraphs mein 4 + 4 = 8 words hain, aur teesra naya part shuru karta hai. \"Screws\" chhota hai aur apni heading \"Order\" ke saath rehta hai. \"Paint\" mein koi word nahi. \"Test run\" \"Cover\" se badi heading hai aur use khatam karti hai; uske paragraph mein 11 words hain aur wo 8 ke baad kat jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Manual ko headings par kaatein ya size se?",
+        "back": "Dono, is kram mein: jo section aa jaata hai wo poora rehta hai, jo nahi aata wo apni chhoti headings par khulta hai, aur size ka faisla sirf uske apne paragraphs ke beech hota hai."
+      }
+    }
+  }
+}

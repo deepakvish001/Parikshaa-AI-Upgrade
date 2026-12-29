@@ -1,0 +1,397 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-seal-on-every-voucher",
+  "version": 1,
+  "title": "Sign an API Request with HMAC-SHA256",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "apis",
+      "security"
+    ],
+    "patterns": [
+      "hmac-signature",
+      "sign-the-bytes-you-send"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of an HMAC over method, path, time and body.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Signing in to an API",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `time`, what the clock shows at its first call, `tick`, how many seconds it moves on after each call, `key_id`, `secret` and `request`.",
+  "output_format": "For every case one line of JSON: `method`, `path`, `headers` and `body` as they were sent, and `returned`, whether you returned what `wire.send` gave.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ time ≤ 2000000000, 0 ≤ tick ≤ 60`\n- `0 ≤ keys in a record ≤ 30`\n- `1 ≤ length of secret ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "time",
+      "type": "int",
+      "min": 1,
+      "max": 2000000000,
+      "note": "seconds"
+    },
+    {
+      "name": "tick",
+      "type": "int",
+      "min": 0,
+      "max": 60,
+      "note": "seconds"
+    },
+    {
+      "name": "record",
+      "type": "int",
+      "min": 0,
+      "max": 30,
+      "note": "number of keys"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without a record the body is empty, and the seal holds the SHA-256 of the empty body.",
+    "case": "The method comes in any letters and is sealed and sent in capitals; the path stays as it is."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-seals-another-writing.py"
+      },
+      "expect": "WA",
+      "why": "Seals the JSON as json.dumps writes it by itself, with spaces and \\u codes, but sends it written another way."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-the-clock-twice.py"
+      },
+      "expect": "WA",
+      "why": "Puts one time into the header and a later one into the seal, so the two can differ by a second."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-record-is-none.py"
+      },
+      "expect": "WA",
+      "why": "Tests whether the record is truthy, so an empty dict is sent as no body at all."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-path-without-query.py"
+      },
+      "expect": "WA",
+      "why": "Seals the path up to the question mark, so a changed query would not be noticed and the dairy refuses."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"time\": 1798515060, \"tick\": 0, \"key_id\": \"K7\", \"secret\": \"kept-in-the-drawer\", \"request\": {\"method\": \"get\", \"path\": \"/v1/vouchers\", \"record\": null}}\n",
+          "expected": "{\"body\": \"\", \"headers\": {\"X-Key\": \"K7\", \"X-Seal\": \"6ee440abaa6061f2c18cfe2d835a75e943872b4e9fe104d7e26937d37a4ac68a\", \"X-Time\": \"1798515060\"}, \"method\": \"GET\", \"path\": \"/v1/vouchers\", \"returned\": true}\n",
+          "explanation": "There is no body and no `Content-Type`, but line 4 is there all the same: the SHA-256 of nothing. The other lines are `GET`, `/v1/vouchers` and `1798515060`."
+        },
+        {
+          "input": "1\n{\"time\": 1798515000, \"tick\": 1, \"key_id\": \"K7\", \"secret\": \"kept-in-the-drawer\", \"request\": {\"method\": \"POST\", \"path\": \"/v1/vouchers?draft=1\", \"record\": {\"voucher\": \"26/118\", \"paise\": 45000}}}\n",
+          "expected": "{\"body\": \"{\\\"voucher\\\":\\\"26/118\\\",\\\"paise\\\":45000}\", \"headers\": {\"Content-Type\": \"application/json\", \"X-Key\": \"K7\", \"X-Seal\": \"2c3c07ad9bf1d346ea206a0e65a2e8bc2e27765cf2a5853c07011f428fed940e\", \"X-Time\": \"1798515000\"}, \"method\": \"POST\", \"path\": \"/v1/vouchers?draft=1\", \"returned\": true}\n",
+          "explanation": "The body has no spaces. The path is sealed with its `?draft=1`. The clock moves on after the first look, but `X-Time` and line 3 are both `1798515000`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"time\": 1, \"tick\": 1, \"key_id\": \"K\", \"secret\": \"x\", \"request\": {\"method\": \"GET\", \"path\": \"/\", \"record\": null}}\n",
+          "note": "the smallest request"
+        },
+        {
+          "input": "1\n{\"time\": 1, \"tick\": 1, \"key_id\": \"K\", \"secret\": \"x\", \"request\": {\"method\": \"POST\", \"path\": \"/\", \"record\": {\"a\": 1}}}\n",
+          "note": "one key"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"time\": 5, \"tick\": 1, \"key_id\": \"K7\", \"secret\": \"under the blue tin\", \"request\": {\"method\": \"POST\", \"path\": \"/v1/vouchers\", \"record\": {}}}\n{\"time\": 5, \"tick\": 1, \"key_id\": \"K7\", \"secret\": \"under the blue tin\", \"request\": {\"method\": \"POST\", \"path\": \"/v1/vouchers\", \"record\": null}}\n",
+          "note": "an empty record is still a record"
+        },
+        {
+          "input": "2\n{\"time\": 5, \"tick\": 1, \"key_id\": \"K7\", \"secret\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"request\": {\"method\": \"GET\", \"path\": \"/v1\", \"record\": null}}\n{\"time\": 5, \"tick\": 1, \"key_id\": \"K7\", \"secret\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"request\": {\"method\": \"GET\", \"path\": \"/v1\", \"record\": null}}\n",
+          "note": "secrets of 64 and 65 letters"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"time\": 1798515000, \"tick\": 1, \"key_id\": \"K7\", \"secret\": \"kept-in-the-drawer\", \"request\": {\"method\": \"POST\", \"path\": \"/v1/vouchers\", \"record\": {\"party\": \"N\\u0101gpur \\u0926\\u0942\\u0927\", \"paise\": 100}}}\n",
+          "note": "letters from another script in the body"
+        },
+        {
+          "input": "1\n{\"time\": 1798515000, \"tick\": 1, \"key_id\": \"K7\", \"secret\": \"kept-in-the-drawer\", \"request\": {\"method\": \"PUT\", \"path\": \"/v1/vouchers/88\", \"record\": {\"z\": 1, \"a\": 2, \"m\": null}}}\n",
+          "note": "keys stay in their order"
+        },
+        {
+          "input": "1\n{\"time\": 1798515000, \"tick\": 1, \"key_id\": \"K7\", \"secret\": \"kept-in-the-drawer\", \"request\": {\"method\": \"post\", \"path\": \"/v1/Vouchers\", \"record\": {\"paid\": true}}}\n",
+          "note": "a method in small letters with a body"
+        },
+        {
+          "input": "1\n{\"time\": 1798515000, \"tick\": 1, \"key_id\": \"K7\", \"secret\": \"kept-in-the-drawer\", \"request\": {\"method\": \"GET\", \"path\": \"/v1/vouchers?client=Jain%20%26%20Sons&page=1\", \"record\": null}}\n",
+          "note": "a query with codes is sealed as it stands"
+        },
+        {
+          "input": "1\n{\"time\": 1798515000, \"tick\": 1, \"key_id\": \"K7\", \"secret\": \"kept-in-the-drawer\", \"request\": {\"method\": \"POST\", \"path\": \"/v1/vouchers\", \"record\": {\"note\": \"a, b: \\\"c\\\"\\nd\", \"gst\": 0}}}\n",
+          "note": "spaces, quotes and new lines inside a value stay"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          3,
+          "empty"
+        ],
+        [
+          4,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          5,
+          40,
+          9,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          9,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          30,
+          "empty"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          6,
+          "empty"
+        ],
+        [
+          22,
+          200,
+          12,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Make the bytes of the body first, once. Which two places need exactly these bytes?",
+    "Ask the clock once and keep the answer: the same number goes into line 3 and into `X-Time`.",
+    "`json.dumps` with `separators=(\",\", \":\")` and `ensure_ascii=False`, then `hashlib.sha256(body).hexdigest()` and `hmac.new(key, text, hashlib.sha256).hexdigest()`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "Write the body field by field and work out the HMAC from its definition: two hashes with the padded key."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "Make the bytes once and ask the time once, seal exactly those, and send exactly those."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Which two things must be made once and then used in both places when you sign a request?",
+    "back": "The bytes of the body and the time. Sign and send the same bytes, and put the signed time into the header."
+  },
+  "related": [
+    "fde-link-for-jain-and-sons",
+    "fde-office-clock-runs-wrong",
+    "web-who-signed-this-shop"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "HMAC-SHA256 se API Request Sign Karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `time`, ghadi pehli call par kya dikhati hai, `tick`, har call ke baad wo kitne second aage badhti hai, `key_id`, `secret` aur `request`.",
+      "output_format": "Har case ke liye JSON ki ek line: `method`, `path`, `headers` aur `body` jaise bheje gaye, aur `returned`, yaani tumne wahi lautaya ya nahi jo `wire.send` ne diya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ time ≤ 2000000000, 0 ≤ tick ≤ 60`\n- `0 ≤ keys in a record ≤ 30`\n- `1 ≤ length of secret ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Record na ho to body khaali hai, aur mohar mein khaali body ka SHA-256 hota hai.",
+        "case": "Method kaise bhi letters mein aata hai, mohar mein aur bhejne mein capital hota hai; path waisa hi rehta hai."
+      },
+      "hints": [
+        "Pehle body ke bytes banao, ek hi baar. Theek yahi bytes kaunsi do jagah chahiye?",
+        "Ghadi se ek baar poocho aur jawab rakho: wahi number line 3 mein aur `X-Time` mein jaata hai.",
+        "`json.dumps` mein `separators=(\",\", \":\")` aur `ensure_ascii=False`, phir `hashlib.sha256(body).hexdigest()` aur `hmac.new(key, text, hashlib.sha256).hexdigest()`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Body ko field dar field likho aur HMAC uski definition se nikalo: padded key ke saath do hash."
+        },
+        {
+          "name": "optimal",
+          "summary": "Bytes ek baar banao aur time ek baar poocho, theek unhi par mohar lagao, aur theek wahi bhejo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Na body hai na `Content-Type`, par line 4 phir bhi hai: khaali body ka SHA-256. Baaki lines `GET`, `/v1/vouchers` aur `1798515060` hain."
+            },
+            {
+              "explanation": "Body mein koi space nahi hai. Mohar mein path apne `?draft=1` ke saath hai. Ghadi pehli baar dekhne ke baad aage badhti hai, par `X-Time` aur line 3 dono `1798515000` hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Request sign karte waqt kaunsi do cheezein ek baar bante hain aur dono jagah use hoti hain?",
+        "back": "Body ke bytes aur time. Jo bytes sign kiye wahi bhejo, aur jo time sign kiya wahi header mein daalo."
+      }
+    }
+  }
+}

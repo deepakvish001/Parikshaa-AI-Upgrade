@@ -1,0 +1,394 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-welders-and-their-skills",
+  "version": 1,
+  "title": "Precision and Recall of Extracted Skills",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1380,
+  "tags": {
+    "topics": [
+      "evals",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "precision-recall",
+      "micro-average",
+      "aliases"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of precision and recall over all extracted items together.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f9",
+      "module": "Scoring the answers",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `aliases`, a dict from a spelling to the desk's name for it, and `resumes`.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of aliases ≤ 20`, in small letters on both sides, without spaces at the ends\n- `0 ≤ number of resumes ≤ 60`\n- `0 ≤ skills in a list ≤ 20`, each with `1` to `30` characters",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "resumes",
+      "type": "int",
+      "min": 0,
+      "max": 60,
+      "note": "how many resumes in one case"
+    },
+    {
+      "name": "skills",
+      "type": "int",
+      "min": 0,
+      "max": 20,
+      "note": "in one list"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no resumes all counts are 0 and the four other values are None.",
+    "ties": "The name that comes first in Python's text comparison.",
+    "floating": "Whole percents, a half goes up."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-each-spelling.py"
+      },
+      "expect": "WA",
+      "why": "Keeps lists instead of sets, so a skill that the reader wrote twice is found twice and the score rises."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-average-of-the-resumes.py"
+      },
+      "expect": "WA",
+      "why": "Works out precision and recall for each resume and takes their average, so a resume with one skill weighs as much as one with ten."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-own-names-only-for-the-reader.py"
+      },
+      "expect": "WA",
+      "why": "Uses the aliases for what was read only, although Murugan too writes \"mig\" in his own list."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-nothing-read-is-zero.py"
+      },
+      "expect": "WA",
+      "why": "Gives 0 percent when nothing was read, which says \"all of it was wrong\" about a reader that said nothing."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"aliases\": {\"mig\": \"mig welding\"}, \"resumes\": [{\"key\": [\"MIG welding\", \"Grinding\"], \"read\": [\"mig\", \"Grinding\"]}, {\"key\": [\"Arc welding\", \"Grinding\"], \"read\": [\"arc welding\", \"Pipe fitting\"]}]}\n",
+          "expected": "{\"extra\": 1, \"found\": 3, \"missed\": 1, \"most_extra\": \"pipe fitting\", \"most_missed\": \"grinding\", \"precision\": 75, \"recall\": 75}\n",
+          "explanation": "Two skills are found in the first resume and one in the second. Pipe fitting is extra and grinding was missed there, so both percents are 3 of 4."
+        },
+        {
+          "input": "2\n{\"aliases\": {\"gmaw\": \"mig welding\", \"mig\": \"mig welding\"}, \"resumes\": [{\"key\": [\"mig\"], \"read\": [\"MIG\", \"GMAW \", \"mig welding\"]}, {\"key\": [\"TIG\", \"arc\", \"cnc\", \"gas\", \"grinding\"], \"read\": [\"tig\", \"arc\", \"cnc\"]}]}\n{\"aliases\": {}, \"resumes\": [{\"key\": [\"TIG\"], \"read\": []}]}\n",
+          "expected": "{\"extra\": 0, \"found\": 4, \"missed\": 2, \"most_extra\": null, \"most_missed\": \"gas\", \"precision\": 100, \"recall\": 67}\n{\"extra\": 0, \"found\": 0, \"missed\": 1, \"most_extra\": null, \"most_missed\": \"tig\", \"precision\": null, \"recall\": 0}\n",
+          "explanation": "Three spellings are one skill. Four of six skills were found, 66.7, so 67. Gas and grinding were missed once each and gas is first by its letters. In case 2 nothing was read, so nobody can say how good the read skills are."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"aliases\": {}, \"resumes\": []}\n",
+          "note": "no resumes"
+        },
+        {
+          "input": "1\n{\"aliases\": {}, \"resumes\": [{\"key\": [\"TIG\"], \"read\": [\"tig\"]}]}\n",
+          "note": "one skill, found"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"aliases\": {}, \"resumes\": [{\"key\": [\"a\", \"b\", \"c\", \"d\", \"e\", \"f\", \"g\", \"h\"], \"read\": [\"a\", \"b\", \"c\", \"d\", \"e\"]}]}\n",
+          "note": "a half goes up: 5 of 8 is 62.5"
+        },
+        {
+          "input": "1\n{\"aliases\": {}, \"resumes\": [{\"key\": [\"a\"], \"read\": [\"a\", \"b\", \"c\", \"d\", \"e\", \"f\", \"g\", \"h\"]}]}\n",
+          "note": "1 of 200 percent steps: 1 of 8 is 12.5 on the precision side"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"aliases\": {}, \"resumes\": [{\"key\": [], \"read\": []}, {\"key\": [\"arc\"], \"read\": [\"arc\"]}]}\n",
+          "note": "a resume with nothing on both sides changes nothing"
+        },
+        {
+          "input": "1\n{\"aliases\": {\"gas\": \"gas cutting\", \"gas cutting\": \"oxy cutting\"}, \"resumes\": [{\"key\": [\"gas\"], \"read\": [\"gas cutting\"]}]}\n",
+          "note": "the alias of an alias is not followed"
+        },
+        {
+          "input": "1\n{\"aliases\": {\"tig\": \"tig welding\"}, \"resumes\": [{\"key\": [\"TIG\", \"tig welding\"], \"read\": [\"Tig Welding\"]}]}\n",
+          "note": "the desk's own list has the short spelling"
+        },
+        {
+          "input": "1\n{\"aliases\": {}, \"resumes\": [{\"key\": [\"a\", \"b\", \"c\", \"d\", \"e\", \"f\", \"g\", \"h\", \"i\", \"j\"], \"read\": [\"z\"]}, {\"key\": [\"a\"], \"read\": [\"a\"]}, {\"key\": [\"b\"], \"read\": [\"b\"]}]}\n",
+          "note": "one big resume and many small ones"
+        },
+        {
+          "input": "1\n{\"aliases\": {}, \"resumes\": [{\"key\": [\"écran\", \"zinc work\", \"arc\"], \"read\": [\"tig\", \"cnc\"]}, {\"key\": [\"zinc work\", \"écran\"], \"read\": [\"cnc\", \"tig\"]}]}\n",
+          "note": "equal numbers of misses, the name decides, also outside a to z"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "spell"
+        ],
+        [
+          3,
+          40,
+          5,
+          "uneven"
+        ],
+        [
+          4,
+          40,
+          5,
+          "silent"
+        ],
+        [
+          5,
+          60,
+          4,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          6,
+          "spell"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          60,
+          "full"
+        ],
+        [
+          12,
+          30,
+          60,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          12,
+          "uneven"
+        ],
+        [
+          22,
+          200,
+          6,
+          "silent"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one resume, which kind of collection forgets repeats and can tell you what is in both, or only in one?",
+    "Clean the names first and build the sets afterwards. If you do it the other way round, `MIG` and `mig welding` stay two skills.",
+    "Add up the three counts over all resumes and divide only once at the end. For the half that goes up use `(200 * found + d) // (2 * d)`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r · s²)",
+      "space": "O(r · s)",
+      "summary": "List every pair of resume number and skill for both sides, then look for each pair in the other list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(all skills)",
+      "space": "O(different skills)",
+      "summary": "Two sets of cleaned names for each resume, three counts over all of them, and one division at the end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "The reader's lists have precision 95 and recall 60. What do you tell the customer?",
+    "back": "Nearly everything it writes is true, but it misses 4 of 10 skills. Both are counted over all resumes together, each skill once a resume, and divided once at the end."
+  },
+  "related": [
+    "fde-hotel-staff-lists-compared",
+    "fde-fine-on-the-average",
+    "ml-three-ways-to-average-f1",
+    "ml-precision-needed-for-goal"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Nikaale Gaye Skills ka Precision aur Recall",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `aliases`, yaani ek spelling se desk ke naam tak ka dict, aur `resumes`.",
+      "output_format": "Har case ke liye JSON ki ek line: wo dict jo tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of aliases ≤ 20`, dono taraf chhote letters mein, kinaaron par space ke bina\n- `0 ≤ number of resumes ≤ 60`\n- `0 ≤ skills in a list ≤ 20`, har ek mein `1` se `30` characters",
+      "statement_rules": {
+        "output_when_empty": "Koi resume na ho to saari ginti 0 hai aur baaki chaar values None hain.",
+        "ties": "Wo naam jo Python ke text comparison mein pehle aata hai.",
+        "floating": "Poore percent, aadha upar jaata hai."
+      },
+      "hints": [
+        "Ek resume ke liye kaunsa collection repeats bhool jaata hai aur bata sakta hai ki dono mein kya hai, ya sirf ek mein?",
+        "Pehle naam saaf karo, uske baad sets banao. Ulta karoge to `MIG` aur `mig welding` do skills reh jaate hain.",
+        "Teeno ginti saare resumes par jodo aur ant mein sirf ek baar divide karo. Aadha upar le jaane ke liye `(200 * found + d) // (2 * d)` lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dono taraf ke liye resume number aur skill ke saare jode likho, phir har jode ko doosri list mein dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har resume ke liye saaf naamon ke do sets, sab par teen ginti, aur ant mein ek hi baar divide."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle resume mein do skills mile aur doosre mein ek. Wahan pipe fitting extra hai aur grinding chhoot gaya, isliye dono percent 4 mein se 3 hain."
+            },
+            {
+              "explanation": "Teen spellings ek hi skill hain. Chhah mein se chaar skills mile, 66.7, yaani 67. Gas aur grinding ek ek baar chhoote, aur letters mein gas pehle hai. Case 2 mein kuch padha hi nahi gaya, isliye padhe hue skills kitne achhe hain, koi nahi keh sakta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Reader ki lists ka precision 95 aur recall 60 hai. Customer ko kya kahoge?",
+        "back": "Jo ye likhta hai wo lagbhag sab sach hai, par 10 mein se 4 skills chhod deta hai. Dono saare resumes ko milakar gine jaate hain, har skill ek resume mein ek baar, aur ant mein ek hi baar divide."
+      }
+    }
+  }
+}

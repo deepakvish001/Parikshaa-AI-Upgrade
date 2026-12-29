@@ -1,0 +1,236 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-owners-tile-against-bills",
+  "version": 1,
+  "title": "Reconcile a Dashboard Total with the Raw Bills",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "reports",
+      "sql",
+      "reconciliation"
+    ],
+    "patterns": [
+      "reconciliation",
+      "conditional-aggregation"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "An AI coding assistant",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any other site or book.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "The report they argue about",
+      "position": 8
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Rebuild each gym's income of May 2026 from the raw bills, and explain the difference from the dashboard tile.\n\nFor the Baner gym the tile shows ₹6,30,000. The accountant has another number. The vendor explains the tile: \"Every night at **02:00:00** a job adds up the bills of the day before, as they are in the table at that moment, and adds this to the month. It never looks back at an earlier day.\"\n\n**Table** `gyms`: `gym_code` (TEXT, primary key), `area` (TEXT)\n\n**Table** `tile`: `gym_code` (TEXT, primary key), `shown_paise` (INTEGER), what the dashboard shows for May 2026. A gym may have no tile.\n\n**Table** `bills`, copied on 15 June 2026\n\n| Column | Type | Meaning |\n|---|---|---|\n| `bill_no` | INTEGER, primary key | |\n| `gym_code` | TEXT, not null | Always one of `gyms` |\n| `bill_day` | TEXT, not null | The day the bill belongs to, `'YYYY-MM-DD'`. Other months are in the table too |\n| `paise` | INTEGER, not null | Amount in paise, above 0 |\n| `desk` | TEXT | Which desk made it. Exactly `'TEST'` is staff practice. NULL if nobody was logged in: still a real sale |\n| `entered_at` | TEXT, not null | When the row was typed, `'YYYY-MM-DD HH:MM:SS'`. Can be days later |\n| `voided_at` | TEXT | When the bill was cancelled. NULL if it was not |\n\nOnly bills with a `bill_day` in May 2026 count.\n\n- The job **saw** a bill if, at 02:00:00 on the day after `bill_day`, it was already entered and not yet voided. Entered or voided at exactly 02:00:00 is after the job.\n- A bill is **real** if its desk is not `'TEST'` and it was never voided.\n\n**Return** one row for **every** gym in `gyms`, amounts in paise, 0 where there are no bills:\n\n- `gym_code`\n- `shown`: the tile, NULL if there is none\n- `tests`: practice bills that the job saw, voided later or not\n- `voided`: bills that the job saw, not practice, voided later\n- `late`: real bills that the job did not see\n- `rebuilt`: all real bills, the right number for the tile\n- `unexplained`: `shown - tests - voided + late - rebuilt`, NULL if there is no tile. If it is 0, the 3 causes explain everything.\n\n**Sort by `gym_code`.**",
+  "schema_sql": "CREATE TABLE gyms (\n  gym_code TEXT PRIMARY KEY,\n  area TEXT NOT NULL\n);\nCREATE TABLE tile (\n  gym_code TEXT PRIMARY KEY,\n  shown_paise INTEGER NOT NULL\n);\nCREATE TABLE bills (\n  bill_no INTEGER PRIMARY KEY,\n  gym_code TEXT NOT NULL,\n  bill_day TEXT NOT NULL,\n  paise INTEGER NOT NULL,\n  desk TEXT,\n  entered_at TEXT NOT NULL,\n  voided_at TEXT\n);",
+  "datasets": [
+    {
+      "id": "the-june-meeting",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO gyms VALUES ('BNR', 'Baner'), ('KTD', 'Kothrud');\nINSERT INTO tile VALUES ('BNR', 63000000), ('KTD', 40000000);\nINSERT INTO bills VALUES\n(1, 'BNR', '2026-05-04', 20000000, 'front', '2026-05-04 10:15:00', NULL),\n(2, 'BNR', '2026-05-04', 500000, 'TEST', '2026-05-04 10:20:00', NULL),\n(3, 'BNR', '2026-05-11', 12500000, 'front', '2026-05-11 19:40:00', '2026-05-14 12:00:00'),\n(4, 'BNR', '2026-05-20', 30000000, 'cafe', '2026-05-20 18:00:00', NULL),\n(5, 'BNR', '2026-05-23', 18000000, 'front', '2026-05-26 09:30:00', NULL),\n(6, 'KTD', '2026-05-09', 25000000, 'front', '2026-05-09 11:00:00', NULL),\n(7, 'KTD', '2026-05-30', 15000000, 'front', '2026-05-30 12:00:00', NULL),\n(8, 'KTD', '2026-06-01', 9000000, 'front', '2026-06-01 12:00:00', NULL);",
+      "expected": "BNR\t63000000\t500000\t12500000\t18000000\t68000000\t0\nKTD\t40000000\t0\t0\t0\t40000000\t0\n",
+      "explanation": "In rupees, Baner: the job saw bills 1 to 4, together 630000. Of these, 5000 is practice and 125000 was voided 3 days later. Bill 5 was typed 3 days late, so the job missed 180000. Real income: 200000 + 300000 + 180000 = 680000, and 630000 - 5000 - 125000 + 180000 is the same, so nothing is unexplained. Kothrud agrees; its June bill is not in the report."
+    },
+    {
+      "id": "around-two-at-night",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO gyms VALUES ('BNR', 'Baner'), ('KTD', 'Kothrud');\nINSERT INTO tile VALUES ('BNR', 377000);\nINSERT INTO bills VALUES\n(1, 'BNR', '2026-05-31', 100000, 'front', '2026-06-01 01:30:00', NULL),\n(2, 'BNR', '2026-05-31', 40000, NULL, '2026-06-01 02:00:00', NULL),\n(3, 'BNR', '2026-05-12', 70000, NULL, '2026-05-12 20:00:00', NULL),\n(4, 'BNR', '2026-05-12', 60000, 'front', '2026-05-12 20:05:00', '2026-05-12 20:06:00'),\n(5, 'BNR', '2026-05-12', 8000, 'TEST', '2026-05-14 09:00:00', NULL),\n(6, 'BNR', '2026-05-15', 7000, 'TEST', '2026-05-15 09:00:00', '2026-05-16 09:00:00'),\n(7, 'BNR', '2026-05-18', 200000, 'cafe', '2026-05-18 14:00:00', NULL),\n(8, 'KTD', '2026-05-18', 80000, 'front', '2026-05-18 14:00:00', NULL);",
+      "expected": "BNR\t377000\t7000\t0\t40000\t410000\t0\nKTD\tNULL\t0\t0\t0\t80000\tNULL\n",
+      "explanation": "Bill 1 was typed at 01:30, before the job: seen. Bill 2 came at exactly 02:00:00: late. Bill 4 was voided within a minute and bill 5 is practice typed 2 days later: the job saw neither. The job saw 100000 + 70000 + 7000 + 200000 = 377000. Kothrud has bills but no tile."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "nobody-logged-in",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO gyms VALUES ('BNR', 'Baner'), ('KTD', 'Kothrud');\nINSERT INTO tile VALUES ('BNR', 90000), ('KTD', 0);\nINSERT INTO bills VALUES (1, 'BNR', '2026-05-02', 50000, NULL, '2026-05-02 10:00:00', NULL), (2, 'BNR', '2026-05-03', 40000, NULL, '2026-05-03 10:00:00', '2026-05-05 10:00:00'), (3, 'KTD', '2026-05-03', 30000, NULL, '2026-05-05 10:00:00', NULL);"
+    },
+    {
+      "id": "tiles-without-bills",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO gyms VALUES ('BNR', 'Baner'), ('KTD', 'Kothrud');\nINSERT INTO tile VALUES ('BNR', 25000);\nINSERT INTO bills VALUES (1, 'KTD', '2026-04-30', 50000, 'front', '2026-05-01 10:00:00', NULL);"
+    },
+    {
+      "id": "voided-at-once",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO gyms VALUES ('BNR', 'Baner'), ('KTD', 'Kothrud');\nINSERT INTO tile VALUES ('BNR', 20000), ('KTD', 45000);\nINSERT INTO bills VALUES (1, 'BNR', '2026-05-06', 20000, 'front', '2026-05-06 10:00:00', NULL), (2, 'BNR', '2026-05-06', 20000, 'front', '2026-05-06 10:01:00', '2026-05-06 10:02:00'), (3, 'KTD', '2026-05-06', 45000, 'front', '2026-05-06 10:00:00', '2026-05-07 02:00:00'), (4, 'KTD', '2026-05-06', 45000, 'front', '2026-05-06 10:00:00', '2026-05-07 01:59:59');"
+    },
+    {
+      "id": "month-ends",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO gyms VALUES ('BNR', 'Baner'), ('KTD', 'Kothrud');\nINSERT INTO tile VALUES ('BNR', 30000), ('KTD', 10000);\nINSERT INTO bills VALUES (1, 'BNR', '2026-04-30', 5000, 'front', '2026-05-01 00:30:00', NULL), (2, 'BNR', '2026-05-01', 10000, 'front', '2026-05-01 06:00:00', NULL), (3, 'BNR', '2026-05-31', 20000, 'front', '2026-06-01 01:59:59', NULL), (4, 'BNR', '2026-05-31', 40000, 'front', '2026-06-02 09:00:00', NULL), (5, 'BNR', '2026-06-01', 80000, 'front', '2026-06-01 09:00:00', NULL), (6, 'KTD', '2026-05-01', 10000, 'front', '2026-04-28 18:00:00', NULL);"
+    },
+    {
+      "id": "practice-week",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO gyms VALUES ('BNR', 'Baner'), ('KTD', 'Kothrud');\nINSERT INTO tile VALUES ('BNR', 9000), ('KTD', 1000);\nINSERT INTO bills VALUES (1, 'BNR', '2026-05-10', 9000, 'TEST', '2026-05-10 09:00:00', '2026-05-12 09:00:00'), (2, 'BNR', '2026-05-10', 4000, 'TEST', '2026-05-12 09:00:00', NULL), (3, 'BNR', '2026-05-10', 3000, 'TEST', '2026-05-10 09:00:00', '2026-05-10 09:05:00'), (4, 'KTD', '2026-05-10', 1000, 'test', '2026-05-10 09:00:00', NULL);"
+    },
+    {
+      "id": "late-and-voided",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO gyms VALUES ('BNR', 'Baner'), ('KTD', 'Kothrud');\nINSERT INTO tile VALUES ('BNR', 0), ('KTD', 70000);\nINSERT INTO bills VALUES (1, 'BNR', '2026-05-10', 60000, 'front', '2026-05-12 09:00:00', '2026-05-13 09:00:00'), (2, 'BNR', '2026-05-10', 60000, 'front', '2026-05-12 09:00:00', NULL), (3, 'KTD', '2026-05-10', 70000, 'front', '2026-05-10 09:00:00', '2026-06-02 09:00:00');"
+    },
+    {
+      "id": "the-job-ran-twice",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO gyms VALUES ('BNR', 'Baner'), ('KTD', 'Kothrud');\nINSERT INTO tile VALUES ('BNR', 100000), ('KTD', 40000);\nINSERT INTO bills VALUES (1, 'BNR', '2026-05-10', 50000, 'front', '2026-05-10 09:00:00', NULL), (2, 'KTD', '2026-05-10', 50000, 'front', '2026-05-10 09:00:00', NULL), (3, 'KTD', '2026-05-10', 10000, 'front', '2026-05-11 09:00:00', NULL), (4, 'KTD', '2026-05-10', 10000, 'front', '2026-05-11 09:00:00', NULL);"
+    },
+    {
+      "id": "two-gyms-alike",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO gyms VALUES ('BNR', 'Baner'), ('KTD', 'Kothrud');\nINSERT INTO tile VALUES ('BNR', 30000), ('KTD', 30000);\nINSERT INTO bills VALUES (1, 'BNR', '2026-05-10', 30000, 'cafe', '2026-05-10 09:00:00', NULL), (2, 'KTD', '2026-05-10', 30000, 'cafe', '2026-05-10 09:00:00', NULL);"
+    },
+    {
+      "id": "five-gyms",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "51 5 120"
+      }
+    },
+    {
+      "id": "whole-chain",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "52 25 4500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-union-of-causes.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-late-from-midnight.sql"
+      },
+      "why": "Calls every bill late that was entered after midnight, although the job runs only at 02:00:00."
+    },
+    {
+      "src": {
+        "$file": "wrong-null-desk-lost.sql"
+      },
+      "why": "Tests desk with <> and =, so bills with a NULL desk are neither practice nor real and vanish."
+    },
+    {
+      "src": {
+        "$file": "wrong-voided-at-the-desk.sql"
+      },
+      "why": "Counts as a cause also the bills that were voided before the job ran, which the tile never had."
+    },
+    {
+      "src": {
+        "$file": "wrong-all-practice-bills.sql"
+      },
+      "why": "Takes off all practice bills, also those that the job never saw."
+    },
+    {
+      "src": {
+        "$file": "wrong-month-of-typing.sql"
+      },
+      "why": "Takes the month from the time of typing, so bills of 31 May that were typed on 1 June are lost."
+    }
+  ],
+  "starter": "-- gym_code, shown, tests, voided, late, rebuilt, unexplained: one row for every gym.\nSELECT g.gym_code, t.shown_paise AS shown, 0 AS tests, 0 AS voided, 0 AS late,\n       SUM(b.paise) AS rebuilt, 0 AS unexplained\nFROM gyms g\nLEFT JOIN tile t ON t.gym_code = g.gym_code\nLEFT JOIN bills b ON b.gym_code = g.gym_code\nGROUP BY g.gym_code\nORDER BY g.gym_code;",
+  "hints": [
+    "Take one bill and stand next to the job at 2 in the night. What do you need to know to say whether the job added this bill?",
+    "Give each bill of May 3 facts first: was it seen by the job, is it practice, was it ever voided. A NULL desk needs `IS`, because `=` and `<>` give neither yes nor no.",
+    "Each amount is then a sum over a mix of the 3 facts: tests = seen and practice, voided = seen, not practice and voided, late = real and not seen. Sum by gym in a CTE and LEFT JOIN it, like the tile, to `gyms`."
+  ],
+  "approaches": [
+    {
+      "name": "Flags on each bill",
+      "summary": "Work out the moment of the job for each bill, mark seen, practice and real, and sum 4 mixes of these flags by gym."
+    },
+    {
+      "name": "One list per cause",
+      "summary": "Write each cause as its own SELECT, stack them with UNION ALL and turn the causes into columns."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "revision_card": {
+    "front": "A dashboard number and the raw rows disagree: how do you explain it?",
+    "back": "Learn exactly when and how the number was made. Mark each raw row: did that job see it, should it count? Then difference = seen but should not (tests, voided) minus should but not seen (late). Whatever is left is unexplained."
+  },
+  "related": [
+    "fde-training-income-after-the-flood",
+    "fde-income-shares-for-owners",
+    "sql-factory-challan-mismatch"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dashboard ke Total ko Raw Bills se Milao",
+      "stem": "Har gym ki May 2026 ki income raw bills se dobara banao, aur dashboard ke tile se farak samjhao.\n\nBaner gym ka tile ₹6,30,000 dikhata hai, par accountant ka number alag hai. Vendor batata hai: \"Har raat **02:00:00** par ek job pichhle din ke bills jodti hai, jaise woh us pal table me hain, aur unhe month me jod deti hai. Woh kisi purane din ko dobara kabhi nahi dekhti.\"\n\n**Table** `gyms`: `gym_code` (TEXT, primary key), `area` (TEXT)\n\n**Table** `tile`: `gym_code` (TEXT, primary key), `shown_paise` (INTEGER), dashboard May 2026 ke liye jo dikhata hai. Kisi gym ka tile na bhi ho.\n\n**Table** `bills`, 15 June 2026 ko copy hui\n\n| Column | Type | Matlab |\n|---|---|---|\n| `bill_no` | INTEGER, primary key | |\n| `gym_code` | TEXT, not null | Hamesha `gyms` me se ek |\n| `bill_day` | TEXT, not null | Bill kis din ka hai, `'YYYY-MM-DD'`. Table me doosre months bhi hain |\n| `paise` | INTEGER, not null | Amount paise me, 0 se upar |\n| `desk` | TEXT | Kis desk ne banaya. Theek `'TEST'` likha ho to staff ki practice hai. NULL matlab koi login nahi tha: phir bhi asli sale |\n| `entered_at` | TEXT, not null | Row kab type hui, `'YYYY-MM-DD HH:MM:SS'`. Kai din baad bhi ho sakti hai |\n| `voided_at` | TEXT | Bill kab cancel hua. Nahi hua to NULL |\n\nSirf woh bills ginte hain jinka `bill_day` May 2026 me hai.\n\n- Job ne bill **dekha** agar `bill_day` ke agle din 02:00:00 par woh type ho chuka tha aur void nahi hua tha. Theek 02:00:00 par type ya void hona job ke baad ka hai.\n- Bill **asli** hai agar uski desk `'TEST'` nahi hai aur woh kabhi void nahi hua.\n\n`gyms` ke **har** gym ki ek row **return karo**, amounts paise me, bills na hon to 0:\n\n- `gym_code`\n- `shown`: tile, na ho to NULL\n- `tests`: practice bills jo job ne dekhe, baad me void hue hon ya nahi\n- `voided`: bills jo job ne dekhe, practice nahi, baad me void hue\n- `late`: asli bills jo job ne nahi dekhe\n- `rebuilt`: saare asli bills, tile ka sahi number\n- `unexplained`: `shown - tests - voided + late - rebuilt`, tile na ho to NULL. 0 hai to 3 wajahein sab samjha deti hain.\n\n**`gym_code` se sort karo.**",
+      "hints": [
+        "Ek bill lo aur raat 2 baje job ke paas khade ho jao. Yeh batane ke liye ki job ne is bill ko joda ya nahi, tumhe kya pata hona chahiye?",
+        "Pehle May ke har bill ko 3 baatein do: job ne dekha ya nahi, practice hai ya nahi, kabhi void hua ya nahi. NULL desk ke liye `IS` chahiye, kyunki `=` aur `<>` na haan bolte hain na na.",
+        "Ab har amount in 3 baaton ke mel ka jod hai: tests = dekha aur practice, voided = dekha, practice nahi aur void hua, late = asli aur nahi dekha. CTE me gym ke hisaab se jodo aur use, tile ki tarah, `gyms` se LEFT JOIN karo."
+      ],
+      "approaches": [
+        {
+          "name": "Flags on each bill",
+          "summary": "Har bill ke liye job ka waqt nikaalo, dekha gaya, practice aur asli ke flags lagao, aur in flags ke 4 mel gym ke hisaab se jodo."
+        },
+        {
+          "name": "One list per cause",
+          "summary": "Har wajah ko apna SELECT do, unhe UNION ALL se jodo aur wajahon ko columns bana do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Dashboard ka number aur raw rows nahi milte: kaise samjhaoge?",
+        "back": "Pata karo ki number theek kab aur kaise bana. Har raw row par nishaan lagao: us job ne dekha ya nahi, ginna chahiye ya nahi? Farak = dekha par nahi ginna tha (tests, voided) minus ginna tha par nahi dekha (late). Jo bache woh unexplained hai."
+      }
+    }
+  }
+}

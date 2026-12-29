@@ -1,0 +1,405 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-children-of-no-section",
+  "version": 1,
+  "title": "Group Refused Rows by Missing Parent Record",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "references"
+    ],
+    "patterns": [
+      "composite-key",
+      "root-cause",
+      "two-pass"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, sheets, numbers and tests; the common practice of checking references and naming what is missing once.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Telling them what is wrong",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of uploads. Each of the next `t` lines is one upload as JSON with `schools`, `sections`, `children` and `known`. The IDs of the children in a sheet are all different, and nobody is their own sibling.",
+  "output_format": "For every upload one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ schools ≤ 50, 0 ≤ known ≤ 300`\n- `0 ≤ section rows ≤ 200`\n- `0 ≤ children ≤ 400`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "schools",
+      "type": "int",
+      "min": 0,
+      "max": 50
+    },
+    {
+      "name": "sections",
+      "type": "int",
+      "min": 0,
+      "max": 200,
+      "note": "section rows of one upload"
+    },
+    {
+      "name": "children",
+      "type": "int",
+      "min": 0,
+      "max": 400,
+      "note": "children of one upload"
+    },
+    {
+      "name": "known",
+      "type": "int",
+      "min": 0,
+      "max": 300
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no children and no section rows both lists are empty.",
+    "ties": "The same missing thing is there once, with all the rows that ask for it.",
+    "case": "Codes, sections and IDs are compared exactly as they are written."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-b-will-do.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the section's name alone, so section B of another school lets the child in."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-those-above.py"
+      },
+      "expect": "WA",
+      "why": "Judges the sibling at once, with only the rows above it, so of two sisters the first one is told that the second is missing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-in-the-sheet-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Accepts a sibling who is in the sheet but was left out, so the loaded row points to nobody."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-level-complains.py"
+      },
+      "expect": "WA",
+      "why": "Names the section of a school that is not there as missing too, so one missing school becomes many messages."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"schools\": [\"GPS-04\", \"KV-2\"], \"sections\": [{\"row\": 2, \"school\": \"GPS-04\", \"section\": \"A\"}, {\"row\": 3, \"school\": \"KV-2\", \"section\": \"A\"}, {\"row\": 4, \"school\": \"GPS-09\", \"section\": \"A\"}], \"children\": [{\"row\": 2, \"id\": \"S1\", \"school\": \"GPS-04\", \"section\": \"A\", \"sibling\": null}, {\"row\": 3, \"id\": \"S2\", \"school\": \"GPS-04\", \"section\": \"B\", \"sibling\": null}, {\"row\": 4, \"id\": \"S3\", \"school\": \"GPS-09\", \"section\": \"A\", \"sibling\": null}, {\"row\": 5, \"id\": \"S4\", \"school\": \"GPS-04\", \"section\": \"B\", \"sibling\": \"S1\"}, {\"row\": 6, \"id\": \"S5\", \"school\": \"KV-2\", \"section\": \"A\", \"sibling\": \"S77\"}], \"known\": [\"S50\"]}\n",
+          "expected": "{\"load\": [2, 6], \"missing\": [{\"children\": [4], \"sections\": [4], \"value\": \"GPS-09\", \"what\": \"school\"}, {\"children\": [3, 5], \"sections\": [], \"value\": \"GPS-04/B\", \"what\": \"section\"}, {\"children\": [6], \"sections\": [], \"value\": \"S77\", \"what\": \"child\"}]}\n",
+          "explanation": "The district has no school `GPS-09`, and one section row and one child ask for it. Two children wait for one section, `GPS-04/B`. The child in row 6 goes in, but nobody knows its sibling `S77`."
+        },
+        {
+          "input": "1\n{\"schools\": [\"GPS-04\", \"KV-2\"], \"sections\": [{\"row\": 2, \"school\": \"KV-2\", \"section\": \"B\"}, {\"row\": 3, \"school\": \"GPS-04\", \"section\": \"A\"}], \"children\": [{\"row\": 2, \"id\": \"S1\", \"school\": \"GPS-04\", \"section\": \"A\", \"sibling\": \"S2\"}, {\"row\": 3, \"id\": \"S2\", \"school\": \"KV-2\", \"section\": \"B\", \"sibling\": \"S1\"}, {\"row\": 4, \"id\": \"S3\", \"school\": \"GPS-04\", \"section\": \"B\", \"sibling\": null}, {\"row\": 5, \"id\": \"S4\", \"school\": \"KV-2\", \"section\": \"B\", \"sibling\": \"S3\"}], \"known\": []}\n",
+          "expected": "{\"load\": [2, 3, 5], \"missing\": [{\"children\": [4], \"sections\": [], \"value\": \"GPS-04/B\", \"what\": \"section\"}, {\"children\": [5], \"sections\": [], \"value\": \"S3\", \"what\": \"child\"}]}\n",
+          "explanation": "`S1` and `S2` name each other, and both go in, so both are found. `KV-2` has a section `B`, but `GPS-04` has none, so `S3` is left out. Then `S4` names a sibling who does not go in."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"schools\": [], \"sections\": [], \"children\": [], \"known\": []}\n",
+          "note": "nothing was uploaded"
+        },
+        {
+          "input": "1\n{\"schools\": [\"K\"], \"sections\": [{\"row\": 2, \"school\": \"K\", \"section\": \"A\"}], \"children\": [{\"row\": 2, \"id\": \"S1\", \"school\": \"K\", \"section\": \"A\", \"sibling\": null}], \"known\": []}\n",
+          "note": "one child, everything there"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"schools\": [], \"sections\": [{\"row\": 2, \"school\": \"K\", \"section\": \"A\"}], \"children\": [{\"row\": 2, \"id\": \"S1\", \"school\": \"K\", \"section\": \"B\", \"sibling\": \"S9\"}], \"known\": []}\n",
+          "note": "no school is known to the district"
+        },
+        {
+          "input": "1\n{\"schools\": [\"K\"], \"sections\": [], \"children\": [{\"row\": 2, \"id\": \"S1\", \"school\": \"K\", \"section\": \"A\", \"sibling\": \"S2\"}, {\"row\": 3, \"id\": \"S2\", \"school\": \"K\", \"section\": \"A\", \"sibling\": \"S1\"}], \"known\": []}\n",
+          "note": "the sections sheet is empty"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"schools\": [\"K\"], \"sections\": [{\"row\": 2, \"school\": \"K\", \"section\": \"A\"}], \"children\": [{\"row\": 2, \"id\": \"S1\", \"school\": \"K\", \"section\": \"A\", \"sibling\": \"S2\"}, {\"row\": 3, \"id\": \"S2\", \"school\": \"K\", \"section\": \"B\", \"sibling\": null}], \"known\": [\"S2\"]}\n",
+          "note": "the sibling was left out, but is in the system from last year"
+        },
+        {
+          "input": "1\n{\"schools\": [\"K\"], \"sections\": [{\"row\": 2, \"school\": \"K\", \"section\": \"A\"}], \"children\": [{\"row\": 2, \"id\": \"S1\", \"school\": \"K\", \"section\": \"A\", \"sibling\": \"S2\"}, {\"row\": 3, \"id\": \"S2\", \"school\": \"K\", \"section\": \"A\", \"sibling\": null}], \"known\": []}\n",
+          "note": "the sibling stands below"
+        },
+        {
+          "input": "1\n{\"schools\": [\"K\"], \"sections\": [{\"row\": 2, \"school\": \"M\", \"section\": \"A\"}, {\"row\": 3, \"school\": \"M\", \"section\": \"B\"}], \"children\": [{\"row\": 2, \"id\": \"S1\", \"school\": \"M\", \"section\": \"A\", \"sibling\": null}, {\"row\": 3, \"id\": \"S2\", \"school\": \"M\", \"section\": \"C\", \"sibling\": null}], \"known\": []}\n",
+          "note": "the section row is there, but its school is not"
+        },
+        {
+          "input": "1\n{\"schools\": [\"K\"], \"sections\": [{\"row\": 2, \"school\": \"K\", \"section\": \"A\"}, {\"row\": 3, \"school\": \"K\", \"section\": \"A\"}], \"children\": [{\"row\": 2, \"id\": \"S1\", \"school\": \"K\", \"section\": \"A\", \"sibling\": \"S10\"}, {\"row\": 4, \"id\": \"S2\", \"school\": \"K\", \"section\": \"A\", \"sibling\": \"S9\"}, {\"row\": 7, \"id\": \"S3\", \"school\": \"K\", \"section\": \"A\", \"sibling\": \"S10\"}], \"known\": []}\n",
+          "note": "three children look for one sibling"
+        },
+        {
+          "input": "1\n{\"schools\": [\"K\"], \"sections\": [{\"row\": 2, \"school\": \"K\", \"section\": \"a\"}], \"children\": [{\"row\": 2, \"id\": \"S1\", \"school\": \"k\", \"section\": \"a\", \"sibling\": null}, {\"row\": 3, \"id\": \"S2\", \"school\": \"K\", \"section\": \"A\", \"sibling\": null}], \"known\": []}\n",
+          "note": "small and capital letters are two codes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "holes"
+        ],
+        [
+          3,
+          40,
+          8,
+          "kin"
+        ],
+        [
+          4,
+          40,
+          14,
+          "mix"
+        ],
+        [
+          5,
+          40,
+          14,
+          "holes"
+        ],
+        [
+          6,
+          60,
+          14,
+          "kin"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          400,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          400,
+          "kin"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          40,
+          "kin"
+        ],
+        [
+          22,
+          100,
+          40,
+          "holes"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What makes a section one section? `B` alone is there in every school.",
+    "Can you judge a sibling while you still walk through the children for the first time?",
+    "Decide in a first pass who goes in. In a second pass look at the siblings, and collect rows in a dict whose key is the missing thing."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c · (s + c)) for c children and s section rows",
+      "space": "O(c)",
+      "summary": "For each child search the lists themselves: the schools, all the section rows, and for the sibling the whole sheet again; then gather equal missing things by searching the list of those found so far."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s + c) for s section rows and c children, and sorting what is missing",
+      "space": "O(s + c)",
+      "summary": "Sets hold the schools, the loaded sections by school and name, and the children who go in; the siblings are judged in a second pass, and a dict gathers the rows of each missing thing."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Sixty rows point to a parent that is not there. What does a good report say?",
+    "back": "One line: what is missing, with the rows that wait for it. It names the highest thing that is missing and not all that follows from it."
+  },
+  "related": [
+    "fde-half-a-file-went-in",
+    "fde-rows-kept-aside-come-back",
+    "sql-school-blank-or-missing-phone"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Missing Parent Record se Refused Rows ka Group",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, uploads ki ginti. Agli `t` lines mein har ek upload JSON mein hai: `schools`, `sections`, `children` aur `known`. Ek sheet mein bachchon ki IDs sab alag hain, aur koi apna hi sibling nahi hai.",
+      "output_format": "Har upload ke liye JSON ki ek line: tumhara return kiya hua dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ schools ≤ 50, 0 ≤ known ≤ 300`\n- `0 ≤ section rows ≤ 200`\n- `0 ≤ children ≤ 400`",
+      "statement_rules": {
+        "output_when_empty": "Bachche aur section rows na hon to dono lists khaali hain.",
+        "ties": "Ek hi na hone wali cheez ek hi baar aati hai, use maangne wali saari rows ke saath.",
+        "case": "Codes, sections aur IDs theek waise hi milaye jaate hain jaise likhe hain."
+      },
+      "hints": [
+        "Ek section ki pehchaan kisse hoti hai? Akela `B` to har school mein hota hai.",
+        "Kya bachchon par pehli baar chalte hue hi sibling ka faisla kar sakte ho?",
+        "Pehle chakkar mein tay karo kaun andar jaata hai. Doosre mein siblings dekho, aur rows ek aise dict mein jama karo jiski key na hone wali cheez ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har bachche ke liye lists mein hi dhoondo: schools, saari section rows, aur sibling ke liye poori sheet dobara; phir ek jaisi cheezein ab tak ki list mein dhoondkar jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sets mein schools, school aur naam ke saath load hue sections, aur andar jaane wale bachche hain; siblings doosre chakkar mein dekhe jaate hain, aur ek dict har na hone wali cheez ki rows jama karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Zile ke paas `GPS-09` school nahi hai, aur ek section row aur ek bachcha use maangte hain. Do bachche ek hi section `GPS-04/B` ka intezaar karte hain. Row 6 ka bachcha andar jaata hai, par uske sibling `S77` ko koi nahi jaanta."
+            },
+            {
+              "explanation": "`S1` aur `S2` ek doosre ka naam lete hain aur dono andar jaate hain, isliye dono mil jaate hain. `KV-2` mein section `B` hai, par `GPS-04` mein nahi, isliye `S3` chhoda jaata hai. Ab `S4` ka sibling andar nahi jaata."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Saath rows aise parent ko dikhati hain jo hai nahi. Achhi report kya kehti hai?",
+        "back": "Ek line: kya nahi hai, aur kaunsi rows uska intezaar karti hain. Wo sabse upar ki na hone wali cheez batati hai, uske saare nateeje nahi."
+      }
+    }
+  }
+}

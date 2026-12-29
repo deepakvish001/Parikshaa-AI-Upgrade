@@ -1,0 +1,390 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-nut-allergy-marked-late",
+  "version": 1,
+  "title": "Roll Back a Bad Version and Reassign Complaints",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "evals",
+      "debugging"
+    ],
+    "patterns": [
+      "rollback",
+      "state-machine",
+      "late-answers"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of rolling back a version and handling the work that is under way.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f9",
+      "module": "May it go out",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `events` and `limit`. Every ID comes exactly once, before all other events with it.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of events ≤ 2000`\n- `1 ≤ limit ≤ 10`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "events",
+      "type": "int",
+      "min": 0,
+      "max": 2000,
+      "note": "number of events"
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without events stopped_at is null, both lists and open are empty.",
+    "no_answer": "When version 2 is never stopped, stopped_at is null and both lists are empty."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-any-answer.py"
+      },
+      "expect": "WA",
+      "why": "Takes every answer for a waiting complaint, so version 2 still answers after it was stopped, a minute late."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-those-still-waiting.py"
+      },
+      "expect": "WA",
+      "why": "Gives again only the complaints that version 2 had answered; those still waiting for it wait for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-opens-closed-ones-again.py"
+      },
+      "expect": "WA",
+      "why": "Gives closed complaints to the old version too, so customers who were already answered are written to a second time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-report-counts-twice.py"
+      },
+      "expect": "WA",
+      "why": "Counts reports instead of complaints, so two people who report the same one stop the version."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"events\": [{\"do\": \"came\", \"id\": \"M-1\", \"to\": \"new\"}, {\"do\": \"came\", \"id\": \"M-2\", \"to\": \"old\"}, {\"do\": \"sorted\", \"id\": \"M-1\", \"by\": \"new\", \"kind\": \"late\"}, {\"do\": \"danger\", \"id\": \"M-1\"}, {\"do\": \"came\", \"id\": \"M-3\", \"to\": \"new\"}, {\"do\": \"sorted\", \"id\": \"M-1\", \"by\": \"old\", \"kind\": \"unsafe_food\"}], \"limit\": 1}\n",
+          "expected": "{\"given_again\": [\"M-1\"], \"open\": {\"M-1\": [\"old\", \"unsafe_food\"], \"M-2\": [\"old\", null], \"M-3\": [\"old\", null]}, \"stopped_at\": 4, \"to_check\": []}\n",
+          "explanation": "The report at event 4 stops version 2. M-1 is given to the old version, which sorts it as unsafe food. M-3 was meant for the new version and goes to the old one."
+        },
+        {
+          "input": "2\n{\"events\": [{\"do\": \"came\", \"id\": \"M-1\", \"to\": \"new\"}, {\"do\": \"came\", \"id\": \"M-2\", \"to\": \"new\"}, {\"do\": \"came\", \"id\": \"M-3\", \"to\": \"new\"}, {\"do\": \"sorted\", \"id\": \"M-1\", \"by\": \"new\", \"kind\": \"late\"}, {\"do\": \"closed\", \"id\": \"M-1\"}, {\"do\": \"danger\", \"id\": \"M-1\"}, {\"do\": \"danger\", \"id\": \"M-1\"}, {\"do\": \"danger\", \"id\": \"M-3\"}, {\"do\": \"sorted\", \"id\": \"M-2\", \"by\": \"new\", \"kind\": \"cold\"}, {\"do\": \"danger\", \"id\": \"M-2\"}, {\"do\": \"sorted\", \"id\": \"M-3\", \"by\": \"new\", \"kind\": \"late\"}], \"limit\": 2}\n{\"events\": [{\"do\": \"came\", \"id\": \"M-1\", \"to\": \"new\"}, {\"do\": \"sorted\", \"id\": \"M-1\", \"by\": \"new\", \"kind\": \"late\"}], \"limit\": 1}\n",
+          "expected": "{\"given_again\": [\"M-2\", \"M-3\"], \"open\": {\"M-2\": [\"old\", null], \"M-3\": [\"old\", null]}, \"stopped_at\": 10, \"to_check\": [\"M-1\"]}\n{\"given_again\": [], \"open\": {\"M-1\": [\"new\", \"late\"]}, \"stopped_at\": null, \"to_check\": []}\n",
+          "explanation": "Case 1: M-1 counts once although it is reported twice, and M-3 has no answer yet. M-2 is the second one, at event 10. M-1 is closed, so a person looks at it. The answer for M-3 comes from version 2 and too late. Case 2: nobody reports anything."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"events\": [], \"limit\": 1}\n",
+          "note": "a quiet evening"
+        },
+        {
+          "input": "1\n{\"events\": [{\"do\": \"came\", \"id\": \"M-1\", \"to\": \"new\"}], \"limit\": 1}\n",
+          "note": "one complaint, still waiting"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"events\": [{\"do\": \"came\", \"id\": \"M-1\", \"to\": \"new\"}, {\"do\": \"sorted\", \"id\": \"M-1\", \"by\": \"new\", \"kind\": \"late\"}, {\"do\": \"danger\", \"id\": \"M-1\"}], \"limit\": 1}\n",
+          "note": "the last event stops it"
+        },
+        {
+          "input": "1\n{\"events\": [{\"do\": \"came\", \"id\": \"M-1\", \"to\": \"new\"}, {\"do\": \"came\", \"id\": \"M-2\", \"to\": \"new\"}, {\"do\": \"sorted\", \"id\": \"M-1\", \"by\": \"new\", \"kind\": \"late\"}, {\"do\": \"sorted\", \"id\": \"M-2\", \"by\": \"new\", \"kind\": \"late\"}, {\"do\": \"danger\", \"id\": \"M-1\"}, {\"do\": \"danger\", \"id\": \"M-2\"}], \"limit\": 3}\n",
+          "note": "one report short of the limit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"events\": [{\"do\": \"came\", \"id\": \"M-1\", \"to\": \"old\"}, {\"do\": \"sorted\", \"id\": \"M-1\", \"by\": \"old\", \"kind\": \"late\"}, {\"do\": \"danger\", \"id\": \"M-1\"}, {\"do\": \"came\", \"id\": \"M-2\", \"to\": \"new\"}], \"limit\": 1}\n",
+          "note": "mistakes of the old version do not count"
+        },
+        {
+          "input": "1\n{\"events\": [{\"do\": \"came\", \"id\": \"M-1\", \"to\": \"new\"}, {\"do\": \"closed\", \"id\": \"M-1\"}, {\"do\": \"sorted\", \"id\": \"M-1\", \"by\": \"new\", \"kind\": \"late\"}, {\"do\": \"came\", \"id\": \"M-2\", \"to\": \"new\"}, {\"do\": \"sorted\", \"id\": \"M-2\", \"by\": \"new\", \"kind\": \"late\"}, {\"do\": \"danger\", \"id\": \"M-1\"}, {\"do\": \"danger\", \"id\": \"M-2\"}], \"limit\": 1}\n",
+          "note": "closed before any answer: nobody has to check it"
+        },
+        {
+          "input": "1\n{\"events\": [{\"do\": \"came\", \"id\": \"M-1\", \"to\": \"new\"}, {\"do\": \"came\", \"id\": \"M-2\", \"to\": \"new\"}, {\"do\": \"sorted\", \"id\": \"M-1\", \"by\": \"new\", \"kind\": \"late\"}, {\"do\": \"danger\", \"id\": \"M-1\"}, {\"do\": \"sorted\", \"id\": \"M-2\", \"by\": \"new\", \"kind\": \"late\"}, {\"do\": \"sorted\", \"id\": \"M-2\", \"by\": \"old\", \"kind\": \"unsafe_food\"}, {\"do\": \"sorted\", \"id\": \"M-2\", \"by\": \"old\", \"kind\": \"cold\"}], \"limit\": 1}\n",
+          "note": "the late answer of version 2 comes before the one of the old version"
+        },
+        {
+          "input": "1\n{\"events\": [{\"do\": \"came\", \"id\": \"M-1\", \"to\": \"new\"}, {\"do\": \"sorted\", \"id\": \"M-1\", \"by\": \"new\", \"kind\": \"late\"}, {\"do\": \"closed\", \"id\": \"M-1\"}, {\"do\": \"danger\", \"id\": \"M-1\"}, {\"do\": \"danger\", \"id\": \"M-1\"}, {\"do\": \"came\", \"id\": \"M-2\", \"to\": \"new\"}, {\"do\": \"sorted\", \"id\": \"M-2\", \"by\": \"old\", \"kind\": \"cold\"}, {\"do\": \"danger\", \"id\": \"M-2\"}], \"limit\": 1}\n",
+          "note": "reports after the stop change nothing"
+        },
+        {
+          "input": "1\n{\"events\": [{\"do\": \"came\", \"id\": \"M-10\", \"to\": \"new\"}, {\"do\": \"came\", \"id\": \"M-9\", \"to\": \"old\"}, {\"do\": \"came\", \"id\": \"M-8\", \"to\": \"new\"}, {\"do\": \"sorted\", \"id\": \"M-9\", \"by\": \"old\", \"kind\": \"cold\"}, {\"do\": \"sorted\", \"id\": \"M-8\", \"by\": \"new\", \"kind\": \"rider\"}, {\"do\": \"danger\", \"id\": \"M-8\"}, {\"do\": \"closed\", \"id\": \"M-9\"}], \"limit\": 1}\n",
+          "note": "complaints of the old version are left alone"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          12,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          20,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          20,
+          "late"
+        ],
+        [
+          4,
+          60,
+          20,
+          "twice"
+        ],
+        [
+          5,
+          60,
+          30,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          12,
+          "late"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          5,
+          2000,
+          "big"
+        ],
+        [
+          12,
+          60,
+          100,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          40,
+          "late"
+        ],
+        [
+          22,
+          100,
+          40,
+          "twice"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write down for one complaint everything that can be true of it. With whom is it, has it an answer, is it closed?",
+    "Keep a dict from ID to a small record. It also remembers the order in which the complaints came. For the reports a set of IDs is enough.",
+    "After the stop a complaint waits for the old version. The answer that version 2 sends a minute later still says `\"by\": \"new\"`, so compare `by` with the version that has the complaint now."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(e · e) per case",
+      "space": "O(e)",
+      "summary": "First find the event of the stop, then tell the story of each complaint on its own by reading all events again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(e) per case",
+      "space": "O(e)",
+      "summary": "One record for each complaint, one set of reported IDs, and one walk over all complaints at the moment of the stop."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "You stop a new version in the middle of the evening. Which work must you not forget?",
+    "back": "What it has under way goes to the old version, answered or waiting. What it already finished is looked at by a person. Its late answers are ignored, and nothing new is given to it."
+  },
+  "related": [
+    "fde-moved-by-hand-at-dinner",
+    "fde-first-five-in-a-hundred",
+    "fde-result-before-the-bag"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kharab Version ko Roll Back Karo, Complaints Wapas Do",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `events` aur `limit`. Har ID theek ek baar aati hai, apne baaki saare events se pehle.",
+      "output_format": "Har case ke liye JSON ki ek line: jo dict tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of events ≤ 2000`\n- `1 ≤ limit ≤ 10`",
+      "statement_rules": {
+        "output_when_empty": "Events na hon to stopped_at null hai, dono lists aur open khaali.",
+        "no_answer": "Version 2 kabhi na ruke to stopped_at null hai aur dono lists khaali."
+      },
+      "hints": [
+        "Ek complaint ke baare mein likho ki kya kya sach ho sakta hai. Kiske paas hai, jawab aaya hai, band hai?",
+        "ID se ek chhote record wali dict rakho. Wo complaints ke aane ka order bhi yaad rakhti hai. Reports ke liye IDs ka set kaafi hai.",
+        "Rokne ke baad complaint purane version ka intezaar karti hai. Version 2 ek minute baad jo jawab bhejta hai usme ab bhi `\"by\": \"new\"` hai, isliye `by` ko us version se compare karo jiske paas complaint abhi hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle rokne wala event dhoondo, phir har complaint ki kahani alag se batao, saare events dobara padhkar."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har complaint ka ek record, reported IDs ka ek set, aur rokne ke waqt saari complaints par ek chakkar."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Event 4 ki report version 2 ko rok deti hai. M-1 purane version ko di jaati hai, jo use unsafe food mein sort karta hai. M-3 naye version ke liye thi aur purane ko jaati hai."
+            },
+            {
+              "explanation": "Case 1: M-1 do baar report hui par ek baar gini jaati hai, aur M-3 ka abhi jawab nahi hai. Doosri M-2 hai, event 10 par. M-1 band hai, isliye use koi insaan dekhega. M-3 ka jawab version 2 se aata hai, aur der se. Case 2: koi kuch report nahi karta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Tum shaam ke beech mein naya version rokte ho. Kaunsa kaam bhoolna nahi hai?",
+        "back": "Jo uske paas chal raha hai wo purane version ko jaata hai, jawab aaya ho ya nahi. Jo wo khatam kar chuka hai use koi insaan dekhta hai. Uske der se aaye jawab chhod diye jaate hain, aur use kuch naya nahi diya jaata."
+      }
+    }
+  }
+}
