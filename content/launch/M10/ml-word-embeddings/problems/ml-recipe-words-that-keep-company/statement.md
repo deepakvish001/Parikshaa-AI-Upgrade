@@ -1,4 +1,4 @@
-From many recipe books we know how often each word was seen near each **context word**. The raw counts mislead: "salt" is near everything. We want to know which two words meet **more often than luck alone** would make them meet.
+Turn a table of word-context counts into PPMI values, which show which pairs meet **more often than luck alone** would make them meet.
 
 `C` is a table of counts with shape `(W, K)`. $C_{ij}$ says how often word $i$ was seen near context $j$. Let $N$ be the sum of all cells, $R_i$ the sum of row $i$ and $S_j$ the sum of column $j$. Then
 

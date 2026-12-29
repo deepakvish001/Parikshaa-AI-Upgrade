@@ -1,4 +1,4 @@
-A tool translates film subtitles. For each line we have the tool's **candidate** and one or more **references** written by people. We want one score from 0 to 1 for the whole film.
+Compute one BLEU score from 0 to 1 for a whole film of translated subtitle lines. For each line there is the tool's **candidate** and one or more **references** written by people.
 
 An **n-gram** is a run of $n$ words that stand next to each other. For each $n$ from 1 to `top`, over **all** lines of the film:
 

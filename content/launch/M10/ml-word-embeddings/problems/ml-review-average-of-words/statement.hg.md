@@ -1,23 +1,23 @@
-Ek online dukaan ke paas har jaane hue shabd ka ek vector hai. Use har review ka ek vector chahiye, taaki search apne paas ke reviews dhoondh sake. Aam shabd kam ginne chahiye aur kam aane wale zyada.
+Har review ka ek vector uske word vectors ke weighted average se banao (aam shabd kam gine jaate hain), aur batao ki wo search vector ke kitna paas hai.
 
-Id $j$ wale shabd ka vector $e_j$ hai, yaani `E` ki row $j$, aur share $f_j$ hai, yaani wo saare text ka kitna hissa hai. Uska weight hai
+Id $j$ wale shabd ka vector $e_j$, `E` ki row $j$, hai aur share $f_j$, yaani poore text ka kitna hissa wo hai. Uska weight hai
 
 $$g_j = \frac{a}{a + f_j}$$
 
-jahan $a > 0$ diya hua hai. Review ka vector uske shabdon ka weighted average hai. Sums review ki asli, jaani hui jagahon par chalte hain, aur do baar aane wala shabd do baar gina jaata hai:
+jahan $a > 0$ diya hai. Sums review ki asli, jaani jagahon par chalte hain, aur do baar aaya shabd do baar gina jaata hai:
 
 $$v = \frac{\sum_j g_j e_j}{\sum_j g_j}$$
 
-Reviews shape `(n, L)` ki table `ids` mein aate hain, aur usi shape ki table `mask` ke saath:
+Reviews `(n, L)` shape ki table `ids` me aate hain, saath me usi shape ki table `mask`:
 
-- Jahan `mask` 0 hai wahan koi shabd nahi hai. Wahan id `0` hai aur uska koi matlab nahi.
-- Jahan `mask` 1 hai aur id `-1` hai, wahan shabd anjaan hai. Wo dono sums se bahar rehta hai.
-- Jis review mein koi jaana hua shabd nahi, use zero vector milta hai.
+- Jahan `mask` 0 hai wahan shabd nahi. Wahan id `0` hai aur uska koi matlab nahi.
+- Jahan `mask` 1 aur id `-1` hai, shabd anjaan hai. Use dono sums se bahar rakho.
+- Jis review me koi jaana shabd nahi, use zero vector milta hai.
 
 Review ki search vector $q$ se nazdeeki cosine hai
 
 $$c = \frac{v \cdot q}{\|v\| \, \|q\|}$$
 
-jahan $\|v\|$ yaani $v$ ki lambai. Agar dono mein se koi lambai `0.000000001` se kam ho, to nazdeeki 0 hai.
+jahan $\|v\|$, $v$ ki length hai. Dono me se ek length `0.000000001` se neeche ho to nazdeeki 0 hai.
 
 **`review_vectors(E, share, ids, mask, q, a)` likho.** `E` ki shape `(V, d)` hai, `share` ki `(V,)` aur `q` ki `(d,)`. Do arrays return karo: har review ki nazdeeki, shape `(n,)`, aur vectors, shape `(n, d)`. Inputs ko mat badalna.
