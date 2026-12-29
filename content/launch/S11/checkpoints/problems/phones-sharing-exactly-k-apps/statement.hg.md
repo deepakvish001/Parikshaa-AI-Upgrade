@@ -1,7 +1,8 @@
-Police lab me `n` zabt kiye gaye phones hain. `m` apps hain jinme lab ko dilchaspi hai, number `0` se `m - 1`. Phone ki app list ek number `x` me likhi hai: `x` ka bit `j` theek tab `1` hai jab us phone me app `j` install hai.
+Har phone ke liye wo baaki phones gino jinke saath uske **theek `k`** apps common hain.
 
-Officer do phones ko **matching** maanta hai jab unme in apps me se **theek `k`** common hon. Na kam, na zyada.
+- `n` phones aur `m` apps hain, apps `0` se `m - 1`.
+- Phone ki app list ek number `x` hai: `x` ka bit `j` theek tab `1` hai jab app `j` install hai.
+- Do phones **matching** hain jab unme theek `k` apps common hon, na kam na zyada.
+- Do alag phones ki list same ho sakti hai; wo alag-alag gine jaate hain. Phone khud ko nahi ginta.
 
-**Har phone ke liye baaki matching phones gino.** Do alag phones ki app list ek jaisi ho sakti hai; wo phir bhi do phones hain aur alag-alag gine jaate hain. Phone khud ko kabhi nahi ginta.
-
-Function `sharedExactly(n, m, k, phones)` likho (Python aur C me: `shared_exactly`) jo phones ke order me `n` counts lautaye.
+Function `sharedExactly(n, m, k, phones)` likho (Python aur C me: `shared_exactly`). **Phones ke order me `n` counts return karo.**

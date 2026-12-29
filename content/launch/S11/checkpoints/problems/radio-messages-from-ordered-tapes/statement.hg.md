@@ -1,7 +1,8 @@
-Ek police control room me `k` radio tapes hain, number `1` se `k`. Tape `i` ka text small letters ki ek string hai.
+Ek forger `k` tapes se kitne alag messages bana sakta hai, modulo `1000000007`, gino.
 
-Ek forger nakli message aise banata hai. Tape `1` se wo ek **clip** kaatta hai: text ka ek lagataar tukda, jo khaali bhi ho sakta hai. Phir yahi tape `2` ke saath, phir tape `3`, aur aise hi tape `k` tak. Wo `k` clips ko isi order me jod deta hai.
+- Tape `i` (`1` se `k`) me small letters ki string hai.
+- Wo tape `1` se ek **clip** kaatta hai (lagataar tukda, khaali bhi ho sakta hai), phir tape `2` se, phir tape `3`, aise hi tape `k` tak, aur `k` clips ko isi order me jodta hai.
+- Do messages same hain agar unki string same hai, chahe kaise bhi kate hon.
+- Khaali message bhi gina jaata hai.
 
-**Gino ki wo kitne alag messages bana sakta hai.** Do messages same hain agar unki string same hai, chahe wo kaise bhi kate gaye hon. Khaali message bhi gina jaata hai. Jawab bahut bada ho sakta hai, isliye use modulo `1000000007` do.
-
-Function `countMessages(tapes)` likho (Python aur C me: `count_messages`) jo ye number lautaye.
+Function `countMessages(tapes)` likho (Python aur C me: `count_messages`). **Alag messages ki ginti modulo `1000000007` return karo.**
