@@ -1,20 +1,18 @@
-Photo chhote rangeen dots ki table hai. In dots ko **pixels** kehte hain. Isme `H` rows (height) aur `W` columns (width) hote hain. Har pixel mein 0 se 255 tak ke `C` whole numbers hote hain, jinhe **channels** kehte hain:
+Pixel numbers ki flat strip ko wapas image banao aur har channel ka mean nikaalo.
 
-- `C = 1`: grey photo. 0 kaala hai aur 255 safed.
-- `C = 3`: colour photo. Numbers batate hain ki pixel mein kitni red, green aur blue roshni hai.
-- `C = 4`: colour aur ek number aur, jo batata hai ki pixel kitna thos hai.
+Photo array `(H, W, C)` hai: row, column, channel. Pixel ke `C` numbers 0 se 255 tak whole numbers hain, inhe channels kehte hain:
 
-NumPy mein aisi photo `(H, W, C)` shape ka array hai: pehle row, phir column, phir channel. Yaani `grid[2, 5]` row 2, column 5 ka pixel hai, aur `grid[2, 5, 0]` uska red. Saari ginti 0 se shuru hoti hai.
+- `C = 1`: grey (0 kaala, 255 safed);
+- `C = 3`: colour (red, green, blue);
+- `C = 4`: colour aur ek aur number, pixel kitna thos hai.
 
-Gaon ke ek photo studio ka purana camera photo ko numbers ki ek lambi patti (strip) bana kar bhejta hai. Pehle row 0 baayein se daayein, phir row 1, aur aise hi aage. Har pixel ke saare channels ek saath aate hain, phir agla pixel. Isliye colour strip R, G, B, R, G, B, ... chalti hai.
+ `grid[2, 5]` row 2, column 5 ka pixel hai, aur `grid[2, 5, 0]` uska red. Ginti 0 se.
 
-**`strip_to_grid(strip, H, W)` likho.** `strip` 1-D `uint8` array hai (0 se 255 tak ke whole numbers). Uski length $H \cdot W \cdot C$ hai, par `C` koi nahi batata: use khud nikalo. Do cheezein return karo:
+Strip pehle row 0 left se right bhejti hai, phir row 1, aur aage. Pixel ke saare channels saath aate hain, to colour strip R, G, B, R, G, B, ... chalti hai.
 
-1. `grid`, yaani photo `(H, W, C)` shape ke array mein;
-2. `means`, length `C` ka 1-D float array: har channel ka saare pixels par mean.
+**`strip_to_grid(strip, H, W)` likho.** `strip` length $H \cdot W \cdot C$ ka 1-D `uint8` array hai; `C` tumhe khud nikaalna hai. Return karo:
+
+1. `grid`, photo, `(H, W, C)`;
+2. `means`, length `C` ka 1-D float array: saare pixels par har channel ka mean,
 
 $$\text{means}_k = \frac{1}{H \cdot W} \sum_{r} \sum_{c} \text{grid}_{r,c,k}$$
-
-Yahan $r$ row hai, $c$ column aur $k$ channel.
-
-Function ke aas paas ka program cases padhta hai. Wo tumhare `grid` ki shape, tumhare `means` aur tumhare `grid` ka ek pixel print karta hai.
