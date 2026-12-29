@@ -1,4 +1,4 @@
-Har naye term se pehle school buses ke stops badalte hain: nayi colony ko stop chahiye, koi pul band hai. Office ke page ke buttons abhi kuch nahi karte.
+**`routes.js` ke teen functions poore karo** jo school bus route ki stops list badalte hain. `routes` collection hai.
 
 Har route ek document hai, aur uske stops **naamon ki list** hain, usi kram me jisme bus wahan pahunchti hai:
 
@@ -6,7 +6,7 @@ Har route ek document hai, aur uske stops **naamon ki list** hain, usi kram me j
 {"_id": "Route 2", "stops": ["School", "Rice Mill", "Old Bridge", "Hanuman Mandir"]}
 ```
 
-**`routes.js` me teen functions poore karo.** `routes` collection hai. Har function `true` ka promise return karta hai, ya `false` ka jab aisa koi route na ho.
+Har function `true` ka promise return karta hai, ya `false` ka jab aisa koi route na ho.
 
 - `addStops(routes, id, stops)`: ye stops aakhir me jodta hai; kai naye hon to wahan unka kram kuch bhi ho sakta hai. Jo stop pehle se hai wo apni jagah par rehta hai aur dobara nahi judta.
 - `removeStop(routes, id, stop)`: is naam ka stop nikaalta hai.

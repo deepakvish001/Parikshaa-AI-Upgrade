@@ -1,4 +1,4 @@
-Unit tests ke baad teacher **ek** subject ka page kholte hain: kisne achha kiya, aur kise madad chahiye? Iske peeche wali search subjects ko aapas me mila deti hai, aur har student ke saare subjects ke marks bhej deti hai.
+**`tests.js` ke do functions poore karo** jo **ek** subject ke marks se students dhoondhte hain. Abhi search subjects mila deta hai aur sab bhej deta hai. `students` collection hai.
 
 Har student ek document hai jisme tests ki list hai, har subject zyada se zyada ek baar. List khaali ho sakti hai. Jo student absent tha, uske test me `came: false` aur 0 marks hain:
 
@@ -7,8 +7,6 @@ Har student ek document hai jisme tests ki list hai, har subject zyada se zyada 
   {"subject": "Maths", "marks": 0, "came": false},
   {"subject": "Science", "marks": 33, "came": true}]}
 ```
-
-**`tests.js` me do functions poore karo.** `students` collection hai.
 
 - `atLeast(students, subject, n)`: jinke is subject me `n` ya zyada marks hain. `n` 1 ya zyada hota hai.
 - `needHelp(students, subject, n)`: jo is subject ke test me **aaye** aur jinke usme `n` se kam marks hain.

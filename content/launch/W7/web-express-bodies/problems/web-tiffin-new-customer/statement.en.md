@@ -1,7 +1,5 @@
 **In `server.js`, write `POST /customers` properly.** It adds a tiffin customer from `name`, `area` and `rotis`. Today it answers only `{"ok": true}`, and it keeps whatever is sent, even `"balance": 5000`. The two `GET` routes work. `customers.js` holds the list, `nextId()` and `today()`; you cannot change it.
 
-**In `server.js`, write `POST /customers` properly.** The two `GET` routes work. `customers.js` holds the list, `nextId()` and `today()`; you cannot change it.
-
 | Request | Status | Answer |
 |---|---|---|
 | `POST /customers` | `201`, with the header `Location: /customers/42` | the whole new customer |

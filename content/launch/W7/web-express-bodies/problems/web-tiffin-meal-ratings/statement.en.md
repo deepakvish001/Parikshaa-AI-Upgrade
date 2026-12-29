@@ -1,7 +1,5 @@
 **In `server.js`, make `POST /ratings` work** (a meal rating: stars and a note), also when no JSON comes. Today every rating gets `500`, and the log says that `stars` cannot be read from `undefined`. `GET /ratings` works.
 
-**In `server.js`, make `POST /ratings` work**, also when no JSON comes.
-
 | Request | Status | Answer |
 |---|---|---|
 | `POST /ratings` with a JSON body | `201` | the rating: its `stars` and its `note` |

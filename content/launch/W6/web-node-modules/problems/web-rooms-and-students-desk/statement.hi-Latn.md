@@ -4,7 +4,7 @@
 ReferenceError: Cannot access 'beds' before initialization
 ```
 
-**`rooms.js` aur `students.js` theek karo.** Lagbhag khaali `register.js` us cheez ke liye hai jo dono ko chahiye. Tab `node desk.js` apne orders ek ke baad ek leta hai:
+Lagbhag khaali `register.js` us cheez ke liye hai jo dono ko chahiye. Tab `node desk.js` apne orders ek ke baad ek leta hai:
 
 ```
 node desk.js "free A-2" "in Farida A-2" "cot A-2" "in Farida A-2" "out Kabir" "free A-2"

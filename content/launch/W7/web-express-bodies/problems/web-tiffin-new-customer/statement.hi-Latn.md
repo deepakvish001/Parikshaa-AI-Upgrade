@@ -1,7 +1,5 @@
 **`server.js` me `POST /customers` theek se likho.** Ye `name`, `area` aur `rotis` se ek tiffin customer jodta hai. Abhi ye sirf `{"ok": true}` bhejta hai, aur jo bheja jaaye sab rakh leta hai, `"balance": 5000` bhi. Do `GET` routes chalte hain. List, `nextId()` aur `today()` `customers.js` me hain; use badal nahi sakte.
 
-**`server.js` me `POST /customers` theek se likho.** Dono `GET` routes chal rahe hain. `customers.js` me list, `nextId()` aur `today()` hain; use aap badal nahi sakte.
-
 | Request | Status | Jawab |
 |---|---|---|
 | `POST /customers` | `201`, header `Location: /customers/42` ke saath | poora naya customer |

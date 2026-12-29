@@ -1,7 +1,5 @@
 Rohan put a function at the top of `server.js` that writes changing requests to the log. Since then the lists still open, but whoever presses "Printed" waits and waits: the request **never gets an answer**.
 
-**In `server.js`, repair and finish Rohan's function**, so that every request gets its answer again, and every answer carries the kitchen's stamp: the header `X-Kitchen` with the value `Annapurna`.
-
 | Request | Status | Answer |
 |---|---|---|
 | `GET /lids` | `200` | the list of lids |

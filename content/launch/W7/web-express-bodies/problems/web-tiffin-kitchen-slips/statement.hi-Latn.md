@@ -1,7 +1,5 @@
 **`server.js` me order slips aur board ki photos ko chalu karo.** Slip me area ke hisaab se tiffins hote hain aur wo `text/plain` aati hai; photo `image/png` aati hai; type check karne ki zarurat nahi. Server sirf JSON padhta hai, isliye abhi dono ko `500` milta hai.
 
-**`server.js` me slips aur photos ko chalu karo.** Slips `text/plain` ban kar aati hain, photos `image/png` ban kar; type check karne ki zaroorat nahi.
-
 | Request | Status | Jawab |
 |---|---|---|
 | `POST /slips`, slip ke text ke saath | `200` | har area ke tiffin, jode hue |

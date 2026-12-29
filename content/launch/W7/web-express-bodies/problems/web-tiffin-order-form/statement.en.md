@@ -1,7 +1,5 @@
 **In `server.js`, write `POST /orders`** for a plain HTML form (no JavaScript) on the page `order.html`, which `GET /` sends. The browser sends the fields as `application/x-www-form-urlencoded`. Today every order arrives empty. The two `GET` routes work, and `order.html` cannot be changed.
 
-**In `server.js`, write `POST /orders`.** The two `GET` routes work, and `order.html` cannot be changed.
-
 What the browser sends, and what the order holds:
 
 | Field | Sent as | Kept as |

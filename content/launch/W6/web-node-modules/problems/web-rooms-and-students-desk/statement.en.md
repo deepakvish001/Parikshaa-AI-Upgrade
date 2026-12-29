@@ -4,7 +4,7 @@
 ReferenceError: Cannot access 'beds' before initialization
 ```
 
-**Mend `rooms.js` and `students.js`.** The nearly empty `register.js` is there for what both of them need. `node desk.js` then takes its orders one after the other:
+The nearly empty `register.js` is there for what both of them need. `node desk.js` then takes its orders one after the other:
 
 ```
 node desk.js "free A-2" "in Farida A-2" "cot A-2" "in Farida A-2" "out Kabir" "free A-2"

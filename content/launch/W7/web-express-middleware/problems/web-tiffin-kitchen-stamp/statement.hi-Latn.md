@@ -1,7 +1,5 @@
 Rohan ne `server.js` ke upar ek function lagaya jo badlaav wali requests log me likhta hai. Tab se lists to khulti hain, par "Printed" dabane wala intezaar hi karta rehta hai: request ko **kabhi jawab nahi milta**.
 
-**`server.js` me Rohan ka function theek aur poora karo**, taaki har request ko phir jawab mile, aur har jawab par kitchen ki mohar ho: header `X-Kitchen`, value `Annapurna`.
-
 | Request | Status | Jawab |
 |---|---|---|
 | `GET /lids` | `200` | lids ki list |

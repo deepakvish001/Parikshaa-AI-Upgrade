@@ -1,7 +1,5 @@
 **`server.js` me `POST /ratings` ko chalu karo** (tiffin ki rating: stars aur ek note), tab bhi jab JSON na aaye. Abhi har rating ko `500` milta hai, aur log kehta hai ki `stars` `undefined` se padha nahi ja sakta. `GET /ratings` chalta hai.
 
-**`server.js` me `POST /ratings` ko chalu karo**, tab ke liye bhi jab JSON na aaye.
-
 | Request | Status | Jawab |
 |---|---|---|
 | `POST /ratings`, JSON body ke saath | `201` | wo rating: uske `stars` aur uska `note` |

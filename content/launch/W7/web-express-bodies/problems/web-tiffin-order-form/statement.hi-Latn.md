@@ -1,7 +1,5 @@
 **`server.js` me `POST /orders` likho**, `order.html` page ke seedhe HTML form (bina JavaScript) ke liye, jo `GET /` bhejta hai. Browser fields `application/x-www-form-urlencoded` ki tarah bhejta hai. Abhi har order khaali pahunchta hai. Do `GET` routes chalte hain, aur `order.html` badal nahi sakte.
 
-**`server.js` me `POST /orders` likho.** Dono `GET` routes chal rahe hain, aur `order.html` badla nahi ja sakta.
-
 Browser kya bhejta hai, aur order me kya rakha jaata hai:
 
 | Field | Kaise aati hai | Kaise rakhi jaati hai |

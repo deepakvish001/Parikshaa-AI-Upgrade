@@ -1,4 +1,4 @@
-Kolkata's bus app may stay on a phone for two years. Will the next change of our API break it? **Write `faults` and `breaks` in `contract.js`. Then mend `answers.js`.**
+**Write `faults` and `breaks` in `contract.js`. Then mend `answers.js`.** They find where an API answer does not fit its shape, and where a change of the API would break an old app.
 
 A **shape** says what JSON may look like:
 
