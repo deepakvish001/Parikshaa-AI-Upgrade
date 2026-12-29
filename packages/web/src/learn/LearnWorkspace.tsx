@@ -86,8 +86,11 @@ export const LW = {
   back: ["Back"],
   backToList: ["Back to list"],
   backToTest: ["Back to the {it}"],
+  backToBattles: ["Back to Battles"],
   testOver: ["The {it} is over. Your code stays here to read; Run and Submit are closed."],
   testLate: ["The {it} has already ended, so this answer was not taken. What you submitted before counts."],
+  submitWait: ["Submit in {time}"],
+  submitShut: ["Submit opens again soon after a try that did not pass. Run is open."],
   testKept: ["The judge could not check this just now. Your answer came in in time and is kept: it is checked again on its own, and it counts."],
   problem: ["Problem"],
   code: ["Code"],
@@ -407,7 +410,7 @@ export function Workspace({ slug, more, back, ai, setAi }: WorkspaceProps) {
   const to = seq === null || inTest ? back : `sheet/${seq}`;
   const backLink: KitLink = {
     href: href(to),
-    label: inTest !== null ? fill(t(LW.backToTest), { it: inTest.kind }) : t(seq === null ? LW.back : LW.backToList),
+    label: inTest?.kind === "battle" ? t(LW.backToBattles) : inTest !== null ? fill(t(LW.backToTest), { it: inTest.kind }) : t(seq === null ? LW.back : LW.backToList),
     onNavigate: (event) => {
       event.preventDefault();
       go(to);
@@ -1249,6 +1252,7 @@ const JUDGE_AWAY = ["judge_busy", "runner_unavailable", "tests_unavailable"];
 
 /** What a failed run or submit says: kept for later offline, the test over, the judge busy, or the shared error. `kept`: a stage test's answer, which the server keeps until it is judged. */
 function trouble(error: unknown, kept = false): Tri | null {
+  if (error instanceof ApiError && error.code === "submit_closed") return LW.submitShut;
   if (kept && error instanceof ApiError && JUDGE_AWAY.includes(error.code)) return LW.testKept;
   if (error instanceof ApiError && error.code === "test_over") return LW.testLate;
   if (error instanceof ApiError && error.code === "queued_offline") return LW.queued;
@@ -1265,9 +1269,22 @@ function useInTest(test: TestWork | null, slug: string) {
   const queryClient = useQueryClient();
   if (test === null) return { submit: {}, run: {} };
   const onError = (error: unknown) => {
-    if (error instanceof ApiError && (error.code === "test_over" || error.status === 401 || JUDGE_AWAY.includes(error.code))) void queryClient.invalidateQueries({ queryKey: learnKey(site, "stage-tests") });
+    if (error instanceof ApiError && (error.code === "test_over" || error.status === 401 || JUDGE_AWAY.includes(error.code))) void queryClient.invalidateQueries({ queryKey: learnKey(site, test.kind === "battle" ? "battles" : "stage-tests") });
   };
   return { submit: { mutationKey: submitKey(test.id, slug), onError }, run: { onError } };
+}
+
+/** The whole seconds until a battle's Submit opens again, or null while it is open. */
+function useSubmitWait(at: number | null): number | null {
+  const [, tick] = useState(0);
+  const left = at === null ? 0 : Math.min(59, Math.ceil((at - Date.now()) / 1000));
+  const shut = left > 0;
+  useEffect(() => {
+    if (!shut) return;
+    const timer = window.setInterval(() => tick((n) => n + 1), 500);
+    return () => window.clearInterval(timer);
+  }, [shut]);
+  return shut ? left : null;
 }
 
 function CodePane({
@@ -1343,8 +1360,9 @@ function CodePane({
     submit.reset();
     run.mutate();
   };
+  const waits = useSubmitWait(test?.submitOpensAt ?? null);
   const doSubmit = () => {
-    if (!canAct) return;
+    if (!canAct || waits !== null) return;
     run.reset();
     submit.mutate();
   };
@@ -1367,7 +1385,7 @@ function CodePane({
     ["result", t(LW.result)],
     ["tests", ED.tests],
   ] as const;
-  const trouble_ = failed === null ? null : trouble(failed, test !== null && submit.isError);
+  const trouble_ = failed === null ? null : trouble(failed, test !== null && test.kind !== "battle" && submit.isError);
   return (
     <div className="lw-codepane">
       <div className="lw-box lw-box-code">
@@ -1506,9 +1524,9 @@ function CodePane({
                 <Play aria-hidden="true" />
                 {run.isPending ? t(LW.running) : t(LW.run)}
               </button>
-              <button type="button" className="ln-btn ln-btn-sm ln-btn-go" disabled={!canAct} onClick={doSubmit} aria-keyshortcuts="Control+'">
+              <button type="button" className="ln-btn ln-btn-sm ln-btn-go" disabled={!canAct || waits !== null} onClick={doSubmit} aria-keyshortcuts="Control+'">
                 <Send aria-hidden="true" />
-                {submit.isPending ? t(LW.judging) : t(LW.submit)}
+                {submit.isPending ? t(LW.judging) : waits === null ? t(LW.submit) : fill(t(LW.submitWait), { time: `0:${String(waits).padStart(2, "0")}` })}
               </button>
             </>
           ) : (
@@ -1743,7 +1761,7 @@ function AnswerPane({
       await queryClient.invalidateQueries({ queryKey: ["practice", site] });
     },
   });
-  const why = submit.isError ? trouble(submit.error, test !== null) : null;
+  const why = submit.isError ? trouble(submit.error, test !== null && test.kind !== "battle") : null;
   return (
     <>
       <PaneHead>
