@@ -162,7 +162,7 @@ describe("the short careers address", () => {
     // As the operator's own page reads it.
     await asOwner(`UPDATE organisations SET kind = 'company' WHERE id = 'acme'`);
     const listed = (await call(staff["ops"]!, "GET", "/operator/hire/companies")).json().companies.find((c: { publicId: string }) => c.publicId === company["acme"]);
-    expect(listed.place).toEqual({ city: "", people: null, address: "acme-pay" });
+    expect(listed.place).toEqual({ city: "", people: null, address: "acme-pay", older: ["acme"] });
     for (const at of ["acme", "acme-pay"]) expect((await careers(at)).json().company.publicId, at).toBe(company["acme"]);
     // Back to the first, which was always theirs.
     expect((await change(staff["ops"]!, "acme")).json()).toEqual({ address: "acme" });
@@ -172,5 +172,47 @@ describe("the short careers address", () => {
     await expect(sql.transaction((tx) => tx.query(`UPDATE hire_addresses SET org_id = 'beta' WHERE address = 'acme'`), { "parikshaa.org_id": "acme", "parikshaa.actor": "staff" })).rejects.toThrow(/permission denied/);
     const beta = await call(staff["ops"]!, "POST", `/operator/hire/companies/${company["beta"]}/address`, { address: "acme-pay", reason: "They asked for this one" });
     expect(beta.statusCode).toBe(422);
+  });
+
+  it("is freed by Parikshaa alone, for a reason, never from under a company in good standing; then it opens nothing and is the right company's to pick", async () => {
+    await verify("acme");
+    await verify("beta");
+    await choose("beta", "tarang");
+    const free = (token: string, address: string, reason = "It is another company's name", of = "beta") => call(token, "POST", `/operator/hire/companies/${company[of]}/address/free`, { address, reason });
+    expect((await free(staff["beta"]!, "tarang")).statusCode).toBe(404);
+    expect((await free(staff["ops"]!, "tarang", "no")).statusCode).toBe(422);
+    expect((await free(staff["ops"]!, "tarang", undefined, "acme")).statusCode).toBe(404);
+    expect((await free(staff["ops"]!, "tarang")).json().message).toMatch(/^This is where their careers page is now/);
+    expect((await careers("tarang")).statusCode).toBe(200);
+
+    await call(staff["ops"]!, "POST", `/operator/hire/companies/${company["beta"]}/address`, { address: "beta-health", reason: "It is another company's name" });
+    const seen = async () => ((await call(staff["ops"]!, "GET", "/operator/hire/companies")).json().companies as { publicId: string; place: object }[]).find((c) => c.publicId === company["beta"])!.place;
+    expect(await seen()).toMatchObject({ address: "beta-health", older: ["tarang"] });
+    expect((await choose("acme", "tarang")).json().problems).toEqual(["taken"]);
+    expect((await free(staff["ops"]!, " Tarang ")).json()).toEqual({ address: "tarang" });
+    expect((await careers("tarang")).statusCode).toBe(404);
+    expect((await careers("beta-health")).statusCode).toBe(200);
+    expect(await seen()).toMatchObject({ older: [] });
+    expect((await free(staff["ops"]!, "tarang")).statusCode).toBe(404);
+    expect((await choose("acme", "tarang")).json().address).toBe("tarang");
+    expect((await careers("tarang")).json().company.name).toBe("Acme Fintech");
+    const said = await asOwner(`SELECT org_id, action, detail ->> 'address' AS address, detail ->> 'reason' AS reason FROM audit_log WHERE action LIKE '%address_freed' ORDER BY action`);
+    expect(said).toEqual([
+      { org_id: "beta", action: "hire.address_freed", address: "tarang", reason: "It is another company's name" },
+      { org_id: "parikshaa", action: "operator.address_freed", address: "tarang", reason: "It is another company's name" },
+    ]);
+  });
+
+  it("is freed at once from a company that is suspended or not verified, which cannot take it back", async () => {
+    for (const [name, wrong] of [["suspended", "suspended_at = now(), suspended_reason = 'x'"], ["unverified", "verified_at = NULL, verified_by = NULL"]] as const) {
+      await verify("beta");
+      expect((await choose("beta", `tarang-${name}`)).statusCode, name).toBe(200);
+      await asOwner(`UPDATE organisations SET ${wrong} WHERE id = 'beta'`);
+      const freed = await call(staff["ops"]!, "POST", `/operator/hire/companies/${company["beta"]}/address/free`, { address: `tarang-${name}`, reason: "It is another company's name" });
+      expect(freed.statusCode, name).toBe(200);
+      expect((await choose("beta", `tarang-${name}`)).statusCode, name).toBeGreaterThanOrEqual(400);
+      await asOwner(`UPDATE organisations SET suspended_at = NULL, suspended_reason = NULL WHERE id = 'beta'`);
+    }
+    await expect(sql.transaction((tx) => tx.query(`SELECT hire_free_address('tarang', 'beta')`), { "parikshaa.org_id": "beta", "parikshaa.actor": "staff" })).rejects.toThrow(/only Parikshaa/);
   });
 });

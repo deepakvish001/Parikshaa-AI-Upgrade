@@ -206,6 +206,35 @@ describe("hiring companies", () => {
     expect(within(screen.getByRole("region", { name: "Careers page" })).getByRole("link")).toHaveAttribute("href", expect.stringMatching(/\/careers\/PKC-SAARAS$/));
   });
 
+  it("frees an address only after saying what stops working, and never offers it for the one in use", async () => {
+    let now: typeof tarang = { ...tarang, place: { ...tarang.place, older: ["tcs"] } };
+    const { user, posts } = await open("Hiring companies", {
+      "GET /operator/hire/companies": () => ({ companies: [now, kohra] }),
+      "POST /operator/hire/companies/PKC-TARANG/address/free": () => {
+        now = tarang;
+        return { address: "tcs" };
+      },
+    });
+    await user.click(await screen.findByRole("button", { name: "Tarang Systems" }));
+    const box = () => within(screen.getByRole("region", { name: "Careers page" }));
+    expect(box().queryByRole("button", { name: "Free tarang" })).toBeNull();
+    await user.click(box().getByRole("button", { name: "Free tcs" }));
+    const dialog = screen.getByRole("dialog", { name: "Free the address tcs?" });
+    expect(dialog).toHaveTextContent(/\/careers\/tcs stops working at once, wherever Tarang Systems has written it\. Their page stays at tarang\. Any company we have checked can pick it then/);
+    expect(within(dialog).getByRole("button", { name: "Free it" })).toBeDisabled();
+    await axeClean(dialog);
+    await user.type(within(dialog).getByLabelText("Why, for the audit log"), "It is another company's name");
+    await user.click(within(dialog).getByRole("button", { name: "Free it" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(posts().at(-1)).toEqual({ call: "POST /operator/hire/companies/PKC-TARANG/address/free", body: { address: "tcs", reason: "It is another company's name" } });
+    expect(box().queryByRole("button", { name: /^Free/ })).toBeNull();
+    // One that is paused opens nothing by its address, and may lose it.
+    await user.click(screen.getByRole("button", { name: "Hiring companies" }));
+    await user.click(screen.getByRole("button", { name: "Kohra Cloud" }));
+    expect(screen.getByRole("region", { name: "Careers page" })).toHaveTextContent("Their address is tarang. It opens nothing while they are paused.");
+    expect(box().getByRole("button", { name: "Free tarang" })).toBeInTheDocument();
+  });
+
   it("pauses one, and opens a paused one again", async () => {
     const { user, posts } = await open("Hiring companies", { "suspend PKC-TARANG": {}, "resume PKC-KOHRA2": {} });
     await user.click(await screen.findByRole("button", { name: "Tarang Systems" }));

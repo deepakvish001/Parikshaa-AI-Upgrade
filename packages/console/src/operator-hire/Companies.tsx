@@ -128,6 +128,15 @@ function Company({ client, company: c, onBack }: { client: ConsoleClient; compan
   const field = useRef<HTMLInputElement>(null);
   const [address, setAddress] = useState("");
   const move = useMutation({ mutationFn: (reason: string) => api.readdress(c.publicId, address.trim(), reason), onSuccess: (now) => done(`The careers page is at ${now.address} now`) });
+  /** The address being freed, once the operator has been asked. */
+  const [leaving, setLeaving] = useState<string | null>(null);
+  const free = useMutation({ mutationFn: ({ from, reason }: { from: string; reason: string }) => api.freeAddress(c.publicId, from, reason), onSuccess: async (now) => {
+      await done(`${now.address} is free`);
+      setLeaving(null);
+    } });
+  const sound = c.verified !== null && c.suspended === null;
+  // An address opens while its company is checked (migration 0162); else the Company ID does.
+  const at = c.verified === null ? c.publicId : (c.place.address ?? c.publicId);
   const [tests, setTests] = useState("100");
   const wanted = Number(tests);
   const add = useMutation({ mutationFn: (note: string) => client.grantOrgCredits(c.publicId, wanted, note), onSuccess: () => done(`${c.name} has ${wanted.toLocaleString("en-IN")} more tests`) });
@@ -139,6 +148,8 @@ function Company({ client, company: c, onBack }: { client: ConsoleClient; compan
     unverify.reset();
     add.reset();
     move.reset();
+    free.reset();
+    setLeaving(null);
     setAddress("");
   };
   return (
@@ -218,12 +229,33 @@ function Company({ client, company: c, onBack }: { client: ConsoleClient; compan
             })}
       >
         <p className="oh-line">
-          <a href={careersUrl(c.place.address ?? c.publicId)} target="_blank" rel="noreferrer">
-            {careersUrl(c.place.address ?? c.publicId).replace(/^https?:\/\//, "")}
+          <a href={careersUrl(at)} target="_blank" rel="noreferrer">
+            {careersUrl(at).replace(/^https?:\/\//, "")}
             <span className="visually-hidden"> (opens in a new tab)</span>
           </a>
         </p>
         {c.place.address === null ? <p className="oh-line oh-mut">{c.verified === null ? "It opens by their Company ID. They can have an address of their own once they are checked: a name nobody has checked could be someone else's." : "They have not picked an address of their own, so it opens by their Company ID."}</p> : null}
+        {c.place.address !== null && !sound ? (
+          <p className="oh-line">
+            <span>
+              Their address is <b>{c.place.address}</b>. It opens nothing while they are {c.verified === null ? "not checked" : "paused"}.
+            </span>{" "}
+            <button type="button" className="quiet" onClick={() => setLeaving(c.place.address)}>
+              Free {c.place.address}
+            </button>
+          </p>
+        ) : null}
+        {c.place.older.map((old) => (
+          <p key={old} className="oh-line">
+            <span>
+              {sound ? "This opens the same page: " : "Also theirs: "}
+              <b>{old}</b>
+            </span>{" "}
+            <button type="button" className="quiet" onClick={() => setLeaving(old)}>
+              Free {old}
+            </button>
+          </p>
+        ))}
       </Box>
       {c.verified === null ? <IsItReal client={client} company={c} onDone={() => done(`${c.name} is checked. They can hire without the limits now.`)} /> : <Checked company={c} at={c.verified.at} onTakeBack={() => setAsking("unverify")} />}
       {asking === "pause" ? (
@@ -247,6 +279,13 @@ function Company({ client, company: c, onBack }: { client: ConsoleClient; compan
             <input ref={field} value={address} onChange={(e) => setAddress(e.target.value)} maxLength={100} autoComplete="off" autoCapitalize="none" spellCheck={false} />
           </label>
           <p>{c.place.address === null ? "Their Company ID keeps opening the same page." : `"${c.place.address}" keeps opening the same company, and nobody else can have it.`}</p>
+        </Ask>
+      ) : null}
+      {leaving !== null ? (
+        <Ask title={`Free the address ${leaving}?`} why="Why, for the audit log" go="Free it" pending={free.isPending} error={free.error} onGo={(reason) => free.mutate({ from: leaving, reason })} onClose={close}>
+          <p>
+            {careersUrl(leaving).replace(/^https?:\/\//, "")} stops working at once, wherever {c.name} has written it. {at === leaving || !sound ? "" : `Their page stays at ${at}. `}Any company we have checked can pick it then, and it does not come back by itself.
+          </p>
         </Ask>
       ) : null}
       {asking === "unverify" ? (
