@@ -1,11 +1,13 @@
-Ek studio model se purani photos theek karta hai. Model ko parakhne ke liye har photo ko $d$ numbers mein badla jaata hai. Ek dher mein asli photos hain, doosre mein model ki photos, aur dono dheron ka size alag ho sakta hai.
+Asli photos aur model ki photos ke beech Frechet distance (FID wala) nikaalo; har photo $d$ numbers mein di gayi hai.
 
-Har dher ko uske mean $\mu$ se, jo $d$ numbers ka vector hai, aur covariance $C$ se bataya jaata hai, jo **`ddof = 1`** wali $d \times d$ matrix hai (photos ki ginti minus 1 se divide). Dher 1 aur 2 ke liye distance ke do hisse hain:
+**`pile_distance(A, B)` likho.** `A` `(n, d)` aur `B` `(m, d)`, har row ek photo; dono size alag ho sakte hain.
+
+Har dher ka mean $\mu$ aur $d \times d$ covariance $C$ hai, **`ddof = 1`** ke saath (photos ki ginti minus 1 se divide). Phir
 
 $$\text{centre} = \|\mu_1 - \mu_2\|^2, \qquad \text{spread} = \text{tr}(C_1) + \text{tr}(C_2) - 2 \, \text{tr}\left((C_1 C_2)^{1/2}\right)$$
 
-Yahan $\text{tr}$ diagonal ka sum hai, aur $(C_1 C_2)^{1/2}$ wo matrix $R$ hai jisme $R R = C_1 C_2$ ho aur jiske sabhi eigenvalues real aur kam se kam 0 hon. Ye sach mein matrix ka root hai, har entry ka alag root nahi.
+$\text{tr}$ diagonal ka jod hai. $(C_1 C_2)^{1/2}$ asli matrix root $R$ hai jiske liye $R R = C_1 C_2$ ho aur saare eigenvalues real aur kam se kam 0 hon; har entry ka root nahi.
 
-**`pile_distance(A, B)` likho.** `A` ki shape `(n, d)` hai aur `B` ki `(m, d)`, har row mein ek photo. Teen floats return karo: centre wala hissa, spread wala hissa, aur dono ka sum. Inputs ko mat badalna.
+**Teen floats return karo: centre part, spread part, aur dono ka jod.** Inputs ko mat badalna.
 
-Ek dher mein photos ki ginti row ke numbers se kam ho sakti hai, aur koi column constant ho sakta hai, isliye covariance ka invertible hona zaroori nahi.
+Kisi dher mein photos row ke numbers se kam ho sakti hain, aur koi column constant ho sakta hai, isliye covariance ka invertible hona zaroori nahi.

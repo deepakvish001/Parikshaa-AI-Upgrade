@@ -8,7 +8,7 @@ $$x = a \cdot c + b \cdot e$$
 
 $$v = a \cdot e - b \cdot c$$
 
-Dono siron par kuch jaankari kho jaati hai, isliye ye rules maano:
+Share 0, par `x` sirf noise hai; share 1, par `x` saaf photo hi hai. Wahan kuch jaankari kho jaati hai, isliye ye rules maano:
 
 - noise diya ho aur `share < 0.000001`: saaf photo ko sab `0` lo;
 - saaf photo di ho aur `1 - share < 0.000001`: noise ko sab `0` lo;
