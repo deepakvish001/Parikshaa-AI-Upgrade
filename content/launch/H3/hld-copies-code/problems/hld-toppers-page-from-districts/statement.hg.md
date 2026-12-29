@@ -12,4 +12,4 @@ State list ka kram:
 - Barabar marks par us shard ki row pehle aati hai jo `shards` me pehle hai.
 - Ek hi shard me barabar marks wali rows shard ke kram me rehti hain.
 
-**Rows moved.** Har page ke baad program print karta hai ki ab tak kitni rows move hui. Ye wo sabse chhoti ginti honi chahiye jisse ab tak ke saare pages pakke hon, chahe jo rows tumne nahi dekhi unke marks kuch bhi hon. Isliye kisi row ke liye `next()` zaroorat se pehle kabhi call mat karo, page ke ant me bhi nahi.
+**Rows moved.** Har page ke baad program print karta hai ki ab tak kitni rows move hui. Ye wo sabse chhoti ginti honi chahiye jisse ab tak ke saare pages pakke hon. Jo row tumne nahi dekhi, uske marks shard ke kram ke andar kuch bhi ho sakte hain; ye mat maano ki marks ki koi upri limit hai. Isliye kisi row ke liye `next()` zaroorat se pehle kabhi call mat karo, page ke ant me bhi nahi.

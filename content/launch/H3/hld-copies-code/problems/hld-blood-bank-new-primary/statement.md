@@ -14,4 +14,4 @@ The program makes one `Group(names)`. All servers are up with empty logs, and `n
 2. If equal, the longer log.
 3. If still equal, the server earlier in `names`.
 
-Return `(winner, lost)`. `lost` is the list of items, in log order, that the last primary's log has after the beginning it shares with the winner's log. If no server is up, there is no primary: return `(None, [])`. No log changes in a promotion.
+Return `(winner, lost)`. `lost` is the list of items, in log order, that the log of the last primary, up or down, has after the beginning it shares with the winner's log. If no server is up, there is no primary: return `(None, [])`. No log changes in a promotion.

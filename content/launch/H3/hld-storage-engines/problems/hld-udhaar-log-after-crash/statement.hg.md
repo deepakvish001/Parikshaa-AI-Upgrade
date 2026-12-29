@@ -10,6 +10,6 @@ Program shuru me khaali disk ke saath `UdhaarBook(disk)` banata hai, aur har baa
 
 Disk ke paas `disk.append(record)`, `disk.read()` (saare records ki list, sabse purana pehle) aur `disk.cut(count)` (sirf pehle `count` records rakho) hain.
 
-**Bijli jaane ke baad.** Sirf aakhri record phata ho sakta hai: uska ant gayab hota hai. Record poora hai agar usme `:` ho aur uske baad theek `length` characters hon. Shuru hote samay phata record disk se kaat do aur baaki saare records wahin rehne do.
+**Bijli jaane ke baad.** Sirf aakhri record phata ho sakta hai: uska ant gayab hota hai. Record poora hai agar usme `:` ho aur uske baad ginke utne hi characters hon jitna `length` hai. Shuru hote samay phata record disk se kaat do aur baaki saare records wahin rehne do.
 
 Jis bill ka poora `done` record nahi, wo kabhi ginti me nahi aata. Uske records disk par rehte hain, aur uska number phir istemaal nahi hota.

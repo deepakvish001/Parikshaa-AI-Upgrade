@@ -7,11 +7,11 @@ Program `RoomLevels(base, grow)` banata hai. Tumhare object me ek list `levels` 
 `flush(run)` ek run leta hai, jo rakhi hui har cheez se naya hai:
 
 1. Run ko level 1 me merge karo.
-2. Level 1 me ab zyada entries hain, to use **poora** level 2 me merge karo aur level 1 khaali chhodo. Phir level 2 ko waise hi check karo, aur aise hi neeche, jab tak aisa level na mile jo zyada bada nahi.
+2. Agar level 1 me ab uski limit se zyada entries hain, to use **poora** level 2 me merge karo aur level 1 khaali chhodo. Phir level 2 ko waise hi check karo, aur aise hi neeche, jab tak aisa level na mile jo apni limit ke andar ho.
 
 **Level `T` me merge:** jo room dono taraf hai uski nayi entry rehti hai aur purani jaati hai. Phir result ka har delete mark dekho:
 
 - `T` se **neeche** ke levels (bade number wale) me room ka purana naam ab bhi ho sakta hai. Level me room ho sakta hai agar wo uske run ke pehle aur aakhri room ke beech ho, dono shaamil. Sirf ye do ends dekho, chahe room khud run me na ho.
 - Mark rakho agar `T` se neeche kam se kam ek level me room ho sakta hai, nahi to hata do.
 
-Ye tab bhi lagta hai jab `T` pehle khaali tha.
+Ye niyam tab bhi lagu hota hai jab `T` pehle khaali tha.

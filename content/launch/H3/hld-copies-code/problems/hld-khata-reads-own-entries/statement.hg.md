@@ -1,6 +1,6 @@
 **Ek class `Router` likho jo khata app ke har read ke liye server chune, taaki dukaan ko apni likhi hui udhaar entries hamesha dikhein.**
 
-Har entry primary par jaati hai, jo unhe 1, 2, 3 aur aage number deta hai, saari dukaanon ko mila kar. Replicas ke number 1 se `n` tak hain; wo entries usi kram me copy karte hain, har ek apne lag ke saath.
+Saari entries primary par jaati hain, jo unhe 1, 2, 3 aur aage number deta hai. Ginti saari dukaanon ki ek hi hai. Replicas ke number 1 se `n` tak hain; wo entries usi kram me copy karte hain, har ek apne lag ke saath.
 
 Program ek `Router(n, quiet)` banata hai aur teen methods call karta hai. `now` seconds me samay hai; wo kabhi peeche nahi jaata.
 

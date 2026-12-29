@@ -6,7 +6,7 @@ Program ek `Retrier(first, cap, tries)` banata hai aur neeche ke methods call ka
 - `take(now)`: abhi try karne wale card ka naam lautao, ya koi ready na ho to `None`. Card ready hai jab uska ready time `now` ya usse pehle ka ho. **Sabse pehle ready time** wala chuno; barabari par wo jise apna ready time pehle mila. Phir card waiting cards se nikal jaata hai jab tak uska result na aaye.
 - `result(now, name, what)`: is card ka try kaise khatam hua.
   - `"ok"`: chala gaya. Card ko bhool jaao.
-  - `"busy"`: mail server busy tha; ye try fail hua. Agar card ab tak `tries` baar fail ho chuka hai, use park karo. Nahi to wo intezaar karta hai.
+  - `"busy"`: mail server busy tha; ye try fail hua. Agar is failure ko milakar card `tries` baar fail ho chuka hai, use park karo. Nahi to wo intezaar karta hai.
   - `"wrong"`: aisa koi address nahi hai. Card ko turant park karo, chahe kitne bhi tries bache hon.
 - `parked()`: parked cards ki list lautao, jis kram me wo park hue.
 - `again(now)`: office ne addresses theek kar diye. Har parked card `now` par ready ho jaata hai, parked list ke kram me, 0 failures ke saath. Parked list khaali ho jaati hai.

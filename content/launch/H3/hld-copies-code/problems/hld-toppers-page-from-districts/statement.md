@@ -12,4 +12,4 @@ The order of the state list:
 - With equal marks, the row of the shard that is earlier in `shards` comes first.
 - Rows with equal marks in the same shard keep the shard's order.
 
-**Rows moved.** After each page the program prints how many rows have moved so far. This must be the smallest number that makes all pages so far certain, whatever marks the rows you have not seen may have. So never call `next()` for a row before you need it, not even at the end of a page.
+**Rows moved.** After each page the program prints how many rows have moved so far. This must be the smallest number that makes all pages so far certain. A row you have not seen may have any marks its shard's order allows; do not count on a highest possible mark. So never call `next()` for a row before you need it, not even at the end of a page.

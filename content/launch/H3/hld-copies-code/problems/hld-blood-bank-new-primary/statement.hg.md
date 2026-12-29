@@ -1,6 +1,6 @@
 **Ek class `Group` likho jo blood bank ke servers ke logs rakhe, crash ke baad naya primary promote kare, aur khoye hue writes ki list de.**
 
-Program ek `Group(names)` banata hai. Saare servers khaali logs ke saath up hain, aur `names[0]` primary hai. Pehle primary ka **term** 1 hai; har promotion agla term deta hai, purane primary ko bhi. Har write us primary ka term rakhta hai jisne use liya tha.
+Program ek `Group(names)` banata hai. Saare servers khaali logs ke saath up hain, aur `names[0]` primary hai. Pehle primary ka **term** 1 hai; har promotion par naye primary ko agla term milta hai, chahe wo pehle bhi primary raha ho. Har write us primary ka term rakhta hai jisne use liya tha.
 
 - `write(item)`: primary apne log ke ant me `item` jodta hai. `True` lautao, ya `False` jab koi primary na ho.
 - `copy(name, n)`: server apna log primary ke log se milata hai. Wo shuru ka common hissa rakhta hai, uske baad ka sab drop karta hai, phir primary ke agle `n` writes leta hai (kam hon to saare). Drop kiye items log ke kram me lautao.
@@ -14,4 +14,4 @@ Program ek `Group(names)` banata hai. Saare servers khaali logs ke saath up hain
 2. Barabar ho to lamba log.
 3. Phir bhi barabar ho to `names` me pehle wala server.
 
-`(winner, lost)` lautao. `lost` un items ki list hai, log ke kram me, jo pichhle primary ke log me us shuruaati hisse ke baad hain jo winner ke log se common hai. Koi server up na ho to koi primary nahi hai: `(None, [])` lautao. Promotion me koi log nahi badalta.
+`(winner, lost)` lautao. `lost` un items ki list hai, log ke kram me, jo pichhle primary (chahe wo ab band ho) ke log me us shuruaati hisse ke baad hain jo winner ke log se common hai. Koi server up na ho to koi primary nahi hai: `(None, [])` lautao. Promotion me koi log nahi badalta.

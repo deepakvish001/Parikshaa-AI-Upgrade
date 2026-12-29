@@ -1,10 +1,10 @@
-**Ek class `LeafDesk` likho jo kisanon ki bimaar patton ki photos ko urgency aur umar ke hisaab se de, aur backlog ke saath workers ki ginti badle.**
+**Ek class `LeafDesk` likho jo kisanon ki bimaar patton ki photos ko urgency aur intezaar ke hisaab se de, aur backlog ke saath workers ki ginti badle.**
 
-Program ek `LeafDesk(step, per, low, high, rest)` banata hai. Pool `low` workers se shuru hota hai, sab idle. Worker ek samay par ek photo rakhta hai aur tab busy hai. `now` seconds me hai aur kabhi peeche nahi jaata.
+Program ek `LeafDesk(step, per, low, high, rest)` banata hai. Pool `low` workers se shuru hota hai, sab idle. Ek worker ke paas ek baar me ek hi photo hoti hai, aur jab tak photo uske paas hai wo busy hai. `now` seconds me hai aur kabhi peeche nahi jaata.
 
 - `add(now, name, urgency)`: photo `now` par aati hai aur wait karti hai. Naam kabhi dobara nahi aata.
 - `done(now, name)`: jis worker ke paas ye photo thi uska kaam poora hua. Photo gayi; worker idle hai.
-- `crash(now, name)`: jis worker ke paas ye photo thi wo mar gaya. Pool me turant ek worker kam ho jaata hai. Photo phir wait karti hai, apne **pehle** arrival time ke saath aur barabari me apni purani jagah par.
+- `crash(now, name)`: jis worker ke paas ye photo thi wo mar gaya. Pool me turant ek worker kam ho jaata hai, `low` se neeche bhi. Photo phir wait karti hai, apne **pehle** arrival time ke saath aur barabari me apni purani jagah par.
 - `tick(now)`: neeche ke 3 steps karo aur pair `(size, names)` lautao: step 3 ke baad pool ka size, aur step 2 me di gayi photos ki list, usi kram me.
 
 Baaki methods kuch nahi lautate aur koi photo nahi dete.

@@ -10,7 +10,7 @@ Program har office ke liye ek `Copy(size)` banata hai aur ye call karta hai:
 - `hash(part)`: is part ka apna hash lautao.
 - `differing(ask)`: un cards ki sorted list lautao jinke kilos doosre office me alag hain. `ask(part)` doosre office ka us part ka hash lautata hai. Program in calls ko ginta hai.
 
-**Theek in niyamon se poocho:**
+**Hash maangte samay bilkul ye niyam follow karo:**
 
 1. Sabse pehle root maango. Koi part do baar mat maango.
 2. Kisi part ka hash tumhare jaisa ho to uske saare cards same hain. Uske neeche kuch mat maango.

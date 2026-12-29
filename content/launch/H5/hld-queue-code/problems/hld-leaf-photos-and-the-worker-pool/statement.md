@@ -4,7 +4,7 @@ The program makes one `LeafDesk(step, per, low, high, rest)`. The pool starts wi
 
 - `add(now, name, urgency)`: a photo arrives at `now` and waits. Names are never repeated.
 - `done(now, name)`: the worker holding this photo has finished. The photo is gone; the worker is idle.
-- `crash(now, name)`: the worker holding this photo died. The pool has one worker less at once. The photo waits again, with its **first** arrival time and its old place among ties.
+- `crash(now, name)`: the worker holding this photo died. The pool has one worker less at once, even below `low`. The photo waits again, with its **first** arrival time and its old place among ties.
 - `tick(now)`: do the 3 steps below and return the pair `(size, names)`: the pool's size after step 3, and the list of names handed out in step 2, in order.
 
 The other methods return nothing and hand out nothing.

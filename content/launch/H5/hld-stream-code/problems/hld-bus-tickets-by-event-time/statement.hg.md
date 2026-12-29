@@ -11,7 +11,7 @@ Program ek `Tickets(feeds, size, late)` banata hai. Feeds ke number 0 se shuru h
 Teen methods likho:
 
 - `add(feed, route, time)` ek bikri leta hai. Agar uski window pehle se final hai, to kuch mat badlo aur `False` lautao. Warna use gino aur `True` lautao. Faisla sirf window karti hai: mark se purani bikri bhi ginti me aati hai agar uski window final nahi hai.
-- `close(feed)` batata hai ki ye feed ab kuch nahi bhejegi. Wo mark se hat jaati hai.
-- `final()` wo ginti lautata hai jo final ho chuki hai aur pehle nahi lautayi gayi: `(start, route, count)` ki list, `start` se sorted, phir `route` se, number ki tarah. Jis route ki window me koi bikri nahi, wo nahi aata. Kuch naya na ho: `[]`.
+- `close(feed)` batata hai ki ye feed ab kuch nahi bhejegi. Uske baad mark nikalte waqt use nahi gina jaata.
+- `final()` wo ginti lautata hai jo final ho chuki hai aur pehle nahi lautayi gayi: `(start, route, count)` ki list, `start` se sorted, phir `route` se, number ki tarah. Kisi window me jis route ki koi bikri nahi hui, wo us window ki list me nahi aata. Kuch naya na ho: `[]`.
 
 Program har `add` aur har `close` ke baad `final()` call karta hai.

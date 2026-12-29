@@ -2,7 +2,7 @@
 
 Program ek `RateStore(limit, disk)` banata hai. Disk ki ek file ko run kehte hain. Wo ek baar likhi jaati hai aur kabhi badalti nahi.
 
-- `put(crop, rate)`: memory table me crop ka rate set karo. Jo crop table me pehle se hai use naya rate milta hai aur wo aur jagah nahi leta. Iske baad table me `limit` alag crops ho jaayein, to use turant disk par naye run ki tarah likho, aur table khaali karo.
+- `put(crop, rate)`: memory table me crop ka rate set karo. Jo crop table me pehle se hai use naya rate milta hai aur wo aur jagah nahi leta. Iske baad agar table me `limit` alag crops ho jaayein, to table ko turant disk par naye run ki tarah likho, aur table khaali karo.
 - `get(crop)`: sabse naya rate lautao, ya `None` agar crop kabhi put nahi hua.
 
 **Disk.** `disk.write(pairs)` `(crop, rate)` ki list rakhta hai, crop ke hisaab se a se z tak sorted. Pehle run ka number `0` hai, agle ka `1`, aur aise hi aage. `disk.look(run, crop)` us run me crop ka rate lautata hai, ya `None`.

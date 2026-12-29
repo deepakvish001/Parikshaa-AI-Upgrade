@@ -10,6 +10,6 @@ The rules for a message:
 
 - **Repeat:** each desk numbers its messages 1, 2, 3 and so on, but may write one into the log again. A message whose number is not larger than one you have already handled from the same desk changes nothing.
 - **`add`** raises the student's balance by `n`.
-- **`give`** moves `n` coupons from giver to taker. If the giver has fewer than `n`, no balance changes and the message counts as refused.
+- **`give`** moves `n` coupons from giver to taker. If the giver has fewer than `n`, no balance changes and the message counts as refused; it is handled all the same.
 
 Save each balance under the student's name and the number of refused messages under `#refused`. All other names you use must start with `#`.

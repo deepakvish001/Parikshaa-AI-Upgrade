@@ -10,5 +10,5 @@ Program `Balancer(size, points, extra)` banata hai, jisme koi server nahi hota, 
 
 - `up(name)`: server khaali chalu hota hai. Koi bus nahi hilti.
 - `connect(bus)`: bus ko jagah do aur uska server lautao. Wo pehle se connected ho to sirf uska server lautao.
-- `close(bus)`: bus chali gayi aur uski jagah khaali hai. Jo bus connected nahi hai use chhod do.
+- `close(bus)`: bus chali jaati hai aur uski jagah khaali ho jaati hai. Bus connected na ho to kuch mat karo.
 - `down(name)`: server jaata hai, aur uski saari buses ek saath disconnect hoti hain. Phir unhe ek ek karke usi niyam se dobara jagah do, isliye `K` har baar 1 badhta hai. Jise sabse pehle jagah mili thi wo bus pehle jaati hai; dobara rakhi gayi bus abhi rakhi hui maani jaati hai. Tuples `(bus, new server)` ki list isi kram me lautao.

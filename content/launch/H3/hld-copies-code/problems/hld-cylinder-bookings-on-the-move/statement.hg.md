@@ -1,4 +1,4 @@
-**Ek class `NewServer` likho, yaani gas agency ke us shard ka naya ghar jo tab move hota hai jab log cylinder book karte rehte hain.**
+**Ek class `NewServer` likho, yaani wo naya server jis par gas agency ka ek shard move hota hai, jabki log cylinder book karte rehte hain.**
 
 Row ek booking hai: `key` (poora number) aur `value` (cylinders). Purana server har change ko, put ho ya delete, number deta hai: 1, 2, 3 aur aage. Delete aisi key ka bhi ho sakta hai jiski koi row nahi.
 
