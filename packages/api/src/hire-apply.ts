@@ -44,9 +44,9 @@ import { hireKeepDays, SHORT_KEEP_DAYS } from "./hire-privacy.js";
 /** Applications one candidate may make in a day, everywhere (S17). */
 export const DAILY_APPLICATIONS = 20;
 /** The notice's version: moves on whenever its wording does, so a consent says which it was. */
-export const NOTICE_VERSION = "hire-2";
+export const NOTICE_VERSION = "hire-3";
 /** Notices that say an AI may compare a test's photos: under an older one it never does by itself. */
-export const NOTICES_WITH_PHOTOS: ReadonlySet<string> = new Set(["hire-2"]);
+export const NOTICES_WITH_PHOTOS: ReadonlySet<string> = new Set(["hire-2", "hire-3"]);
 const DAY = 86_400_000;
 /** The applicant's mail is held this long at a time while their company is suspended (F2). */
 export const HELD_FOR_MS = 3_600_000;
@@ -291,7 +291,7 @@ export class HireApplications {
     const kaun = company === null ? `Parikshaa ke grievance officer, ${parikshaa.name} (${parikshaa.email}), jo ise aage bhejenge` : `${name} ke liye ${company.name} (${company.email})`;
     const en = [
       `${name} is hiring for this job and decides who moves forward. Parikshaa runs these pages, and the tests and interviews, for ${name}.`,
-      "What is collected: your name, email address and phone, the profile and resume you add, your answers to the questions here, and later how you do in each step.",
+      "What is collected: your name, email address and phone, the profile and resume you add, your answers to the questions here, and later how you do in each step: your answers, your code and what it printed when it was run, and the messages you write in an interview.",
       "An AI model (Claude, made by Anthropic in the United States) may read your resume and answers to help the team sort applications and, if a test takes photos of you, compare them with each other and with your photo ID, so your data leaves India for this. It is not used to train the model. A person makes every decision. Tick the box to have a person do all of this without AI.",
       `${name} keeps your application for ${keepDays} days after a decision on it; then it is erased. If you withdraw, it is erased within ${SHORT_KEEP_DAYS} days.`,
       `Questions or complaints: ${who}; for Parikshaa, ${parikshaa.name} (${parikshaa.email}). After that, the Data Protection Board of India.`,
@@ -299,7 +299,7 @@ export class HireApplications {
     ];
     const hi = [
       `${name} is naukri ke liye bharti kar raha hai aur wahi tay karta hai ki kaun aage badhega. Parikshaa ${name} ke liye ye pages, test aur interview chalata hai.`,
-      "Kya liya jaata hai: aapka naam, email aur phone, aapki profile aur resume, yahan ke sawaalon ke jawab, aur baad me har kadam me aapka pradarshan.",
+      "Kya liya jaata hai: aapka naam, email aur phone, aapki profile aur resume, yahan ke sawaalon ke jawab, aur baad me har kadam me aapka pradarshan: aapke jawab, aapka code aur chalane par usne jo dikhaya, aur interview me likhe aapke messages.",
       "Ek AI model (Claude, America ki Anthropic ka) team ki madad ke liye aapka resume aur jawab padh sakta hai, aur kisi test me aapki photo li jaaye to unhe aapas me aur aapki photo ID se mila sakta hai, isliye aapka data iske liye Bharat se bahar jaata hai. Isse model ko train nahi kiya jaata. Har faisla ek insaan karta hai. Agar aap chahte hain ki ye sab bina AI ke ek insaan kare, to box par tick karein.",
       `${name} faisle ke baad aapki application ${keepDays} din rakhta hai, phir use mita diya jaata hai. Aap application wapas lete hain to ${SHORT_KEEP_DAYS} din ke andar mita di jaati hai.`,
       `Sawaal ya shikayat: ${kaun}; Parikshaa ke liye ${parikshaa.name} (${parikshaa.email}). Uske baad Data Protection Board of India.`,

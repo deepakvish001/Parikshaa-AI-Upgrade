@@ -1,4 +1,5 @@
 import type { RoomApi } from "@parikshaa/brand/live-room";
+import type { RoomEntry, RoomLog } from "@parikshaa/brand/room-log";
 import type { Announcement as LearnAnnouncement, AnnouncementDraft, Exam, ExamProblem, LearnConfig, Question, TimelineOp } from "@parikshaa/core/browser";
 
 export interface ExamSummary {
@@ -2129,6 +2130,20 @@ export class ConsoleClient {
       outside: (outside) => this.#request(`${at}/video/outside`, post({ outside })),
       record: (on) => this.#request(`${at}/recording`, { method: on ? "POST" : "DELETE" }),
     };
+  }
+
+  /** What was run and said in an applicant's interview, for its panel: after the last entry one has. */
+  interviewLog(id: string, after: number): Promise<RoomLog> {
+    return this.#request(`/hire/interviews/${encodeURIComponent(id)}/log?after=${after}`);
+  }
+
+  /** Run the candidate's code as it stands; they see what it printed too. */
+  runInterviewCode(id: string, input: string): Promise<RoomEntry> {
+    return this.#request(`/hire/interviews/${encodeURIComponent(id)}/run`, { method: "POST", body: JSON.stringify({ input }) });
+  }
+
+  writeInInterview(id: string, text: string): Promise<RoomEntry> {
+    return this.#request(`/hire/interviews/${encodeURIComponent(id)}/messages`, { method: "POST", body: JSON.stringify({ text }) });
   }
 
   // --- AI interviews ------------------------------------------------------------

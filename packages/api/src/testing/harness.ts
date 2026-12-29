@@ -14,6 +14,7 @@ import { testPrivacy } from "../hire-proctoring.js";
 import { HireTests } from "../hire-tests.js";
 import { HireInterviews } from "../hire-interviews.js";
 import { LiveVideoService } from "../live-video.js";
+import { HireRooms } from "../hire-rooms.js";
 import type { LiveVideo } from "../live-video-provider.js";
 import { HireOffers } from "../hire-offers.js";
 import { HireIntegrity } from "../hire-integrity.js";
@@ -37,7 +38,7 @@ import {
   HirePrivacyStore,
   HireScreeningStore,
   HireTestStore,
-  HireInterviewStore, LiveVideoStore, SafeBrowserStore, HireOfferStore, HireIntegrityStore, HireReportStore, HireOperatorStore,
+  HireInterviewStore, LiveVideoStore, HireRoomStore, SafeBrowserStore, HireOfferStore, HireIntegrityStore, HireReportStore, HireOperatorStore,
   OutboxStore,
   HireStore,
   InvigilationStore,
@@ -223,6 +224,7 @@ export interface Wiring {
   readonly questionDrafts: QuestionDrafts;
   readonly hireInterviews: HireInterviews;
   readonly liveVideo: LiveVideoService;
+  readonly hireRooms: HireRooms;
   readonly hireOffers: HireOffers;
   readonly hireChecks: HireChecks;
   readonly hireOperator: HireOperator;
@@ -595,6 +597,7 @@ export async function wire(
       await hireTests.eraseLeft(orgId);
       await hireInterviews.eraseLeft(orgId);
       await liveVideo.eraseLeft(orgId);
+      await hireRooms.eraseLeft(orgId);
       await safeBrowser.sweep(orgId);
     },
     ...(options.now === undefined ? {} : { now: options.now }),
@@ -654,6 +657,15 @@ export async function wire(
     secret: TOKEN_SECRET,
     publicUrl: PUBLIC_URL,
     recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
+    ...(options.now === undefined ? {} : { now: options.now }),
+  });
+  const hireRooms = new HireRooms({
+    store: new HireRoomStore(sql, new DataKeys(DATA_KEY).records("hire")),
+    runner: options.runner ?? null,
+    interviews: interviewStore,
+    booked: (account, orgId, applicationId) => hireInterviews.booked(account, orgId, applicationId),
+    writeCode: (account, orgId, applicationId, code, language) => hireInterviews.writeCode(account, orgId, applicationId, code, language),
+    identity,
     ...(options.now === undefined ? {} : { now: options.now }),
   });
   interviewListeners.push(hireInterviews.onLive, liveVideo.onInterview);
@@ -820,6 +832,7 @@ export async function wire(
     hireTests,
     hireInterviews,
     liveVideo,
+    hireRooms,
     hireOffers: { offers: hireOffers, mornings: hireStaffMail },
     hireIntegrity,
     hireInsight,
@@ -910,6 +923,7 @@ export async function wire(
     hireTests,
     hireInterviews,
     liveVideo,
+    hireRooms,
     hireOperator,
     hireChecks,
     hireOffers,
