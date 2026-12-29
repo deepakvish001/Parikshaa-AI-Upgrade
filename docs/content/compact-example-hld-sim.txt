@@ -3,8 +3,8 @@ n: 3
 slug: hld-cache-or-replicas
 title: Cache or Replicas for a Timetable Site
 title_hg: Timetable site ke liye cache ya replicas
-level: L2
-rating: 1500
+level: L1
+rating: 1300
 topics: system-design, caching, capacity
 patterns: capacity-planning, cost-search
 fn: plan
@@ -16,8 +16,8 @@ origin: Our own story, simulator, numbers and tests; the common choice between a
 
 `need` is a dict: at the peak there are `reads` and `writes` a second. The simulator works like this:
 
-- **App servers.** All requests are shared equally by `servers`. One server can take `server_rps` requests a second.
-- **Cache.** `hits` is a list of `[gb, percent]`, sizes rising. A cache of `g` GB answers the percent of the last row whose `gb` is not above `g`. The first row is `[0, 0]`.
+- **App servers.** All requests, `reads + writes`, are shared equally by `servers`. One server can take `server_rps` requests a second.
+- **Cache.** `hits` is a list of `[gb, percent]`, sizes rising. Take the last row whose `gb` is not above `g`: a cache of `g` GB answers that percent of the reads. The first row is `[0, 0]`.
 - **Database.** The other reads go to the replicas, shared equally. **Every replica also takes all writes.** With `0` replicas the one primary takes the writes and these reads. One database machine can take `db_rps` a second. It is `busy = load / db_rps`.
 - **Read time.** A read from the cache takes `2` ms. A read from the database takes `2 + db_ms / (1 - busy)` ms.
 
@@ -25,29 +25,29 @@ A design holds when all four are true:
 
 - `servers`: no app server is loaded above 70% of `server_rps`;
 - `database`: `busy` is at most 80%;
-- `read_time`: the mean over all reads is at most `limit_ms`;
+- `read_time`: the mean time over all reads, from cache and database, is at most `limit_ms`; it fails when `busy` is 1 or more;
 - `cost`: `servers * server_price + g * gb_price + replicas * replica_price` is at most `budget`.
 
-Ranges: `servers` 1 to 500, `cache_gb` 0 to 512, `replicas` 0 to 50, whole numbers. **Any design that holds is right.** The program below your function has the simulator; you may call `simulate(need, design)` and `report(need, design)`.
+Ranges: `servers` 1 to 500, `cache_gb` 0 to 512, `replicas` 0 to 50, whole numbers. Nothing is rounded. **Any design that holds is right.** The program below your function has the simulator; you may call `simulate(need, design)` and `report(need, design)`.
 
 === statement.hg
-**College ki timetable site ka read path design karo: batao kitne app servers, kitna cache aur kitni database replicas kiraye par leni hain.** `plan(need)` likho. Wo `{"servers": s, "cache_gb": g, "replicas": r}` lautata hai, ya `None` jab koi design saari zarooratein poori na kare.
+**College ki timetable site ka read path design karo: batao kitne app servers, kitna cache aur kitni database replicas kiraye par leni hain.** `plan(need)` likho. Wo `{"servers": s, "cache_gb": g, "replicas": r}` lautata hai. Agar ek bhi design aisa na ho jo chaaron zarooratein poori kare, to `None` lautao.
 
 `need` ek dict hai: peak par har second `reads` aur `writes` aate hain. Simulator aise chalta hai:
 
-- **App servers.** Saari requests `servers` me barabar bantti hain. Ek server har second `server_rps` requests le sakta hai.
-- **Cache.** `hits` ek list hai, `[gb, percent]`, sizes badhte kram me. `g` GB ka cache us aakhri row ka percent jawab deta hai jiska `gb` `g` se zyada nahi hai. Pehli row `[0, 0]` hai.
-- **Database.** Baaki reads replicas ke paas jaate hain, barabar bant kar. **Har replica saare writes bhi leti hai.** `0` replicas ho to akela primary writes aur ye reads dono leta hai. Ek database machine har second `db_rps` le sakti hai. Uska `busy = load / db_rps` hai.
+- **App servers.** Saari requests, `reads + writes`, sabhi `servers` me barabar bantti hain. Ek server har second `server_rps` requests le sakta hai.
+- **Cache.** `hits` ek list hai, `[gb, percent]`, sizes badhte kram me. Wo aakhri row dekho jiska `gb`, `g` se zyada nahi hai: `g` GB ka cache utne percent reads ka jawab deta hai. Pehli row `[0, 0]` hai.
+- **Database.** Baaki reads replicas ke paas jaate hain, barabar bant kar. **Har replica saare writes bhi leti hai.** `0` replicas hon to akela primary hi writes aur ye reads, dono leta hai. Ek database machine har second `db_rps` le sakti hai. Uska `busy = load / db_rps` hai.
 - **Read time.** Cache se read `2` ms leta hai. Database se read `2 + db_ms / (1 - busy)` ms leta hai.
 
 Design tab tikta hai jab ye chaaron sach hon:
 
 - `servers`: kisi app server par `server_rps` ke 70% se zyada load na ho;
 - `database`: `busy` zyada se zyada 80% ho;
-- `read_time`: saare reads ka ausat zyada se zyada `limit_ms` ho;
+- `read_time`: saare reads (cache aur database dono wale) ka ausat samay zyada se zyada `limit_ms` ho; `busy` 1 ya zyada ho to ye fail hai;
 - `cost`: `servers * server_price + g * gb_price + replicas * replica_price` zyada se zyada `budget` ho.
 
-Ranges: `servers` 1 se 500, `cache_gb` 0 se 512, `replicas` 0 se 50, poore number. **Jo bhi design tikta hai wo sahi hai.** Tumhare function ke neeche wale program me simulator hai; tum `simulate(need, design)` aur `report(need, design)` call kar sakte ho.
+Ranges: `servers` 1 se 500, `cache_gb` 0 se 512, `replicas` 0 se 50, poore number. Kuch bhi round nahi hota. **Jo bhi design tikta hai wo sahi hai.** Tumhare function ke neeche wale program me simulator hai; tum `simulate(need, design)` aur `report(need, design)` call kar sakte ho.
 
 === input.en
 The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.
@@ -91,7 +91,7 @@ multiple_answers: Any design that holds all four needs is accepted.
 
 === rules.hg
 output_when_empty: Kam se kam ek case hamesha hota hai.
-no_answer: Jab koi design chaaron zarooratein poori na kare to None lautao.
+no_answer: Agar ek bhi design aisa na ho jo chaaron zarooratein poori kare, to None lautao.
 multiple_answers: Jo bhi design chaaron zarooratein poori kare wo maana jaata hai.
 
 === hints.en
@@ -323,7 +323,7 @@ hg: 6100 requests ko 9 servers chahiye. 16 GB ke saath har second 600 reads aur 
 {"servers": 9, "cache_gb": 4, "replicas": 5}
 servers:ok database:ok read_time:ok cost:ok
 en: Now a GB costs 50. 4 GB leave 2400 reads for the replicas. With 4 replicas the database holds at 70% busy, but the mean read time is 15.3 ms. With 5 it is 11.5 ms, and the price is 590.
-hg: Ab ek GB 50 ka hai. 4 GB replicas ke liye 2400 reads chhodta hai. 4 replicas par database 70% busy par tikta hai, par ausat read time 15.3 ms hai. 5 par wo 11.5 ms hai, aur daam 590.
+hg: Ab ek GB 50 ka hai. 4 GB ke cache ke baad 2400 reads replicas ke paas bachte hain. 4 replicas ho to har ek 70% busy hai, jo theek hai, par ausat read time 15.3 ms hai. 5 replicas par wo 11.5 ms hai, aur daam 590.
 
 === tests minimal
 # one read a second, no writes
@@ -397,7 +397,7 @@ last: A cache removes reads, a replica only shares them, and writes are paid on 
 
 === editorial.hg
 task: Aise servers, cache aur replicas dhoondo jo peak utha lein, jaldi jawab dein aur budget me rahein.
-sample: 16 GB ka cache primary ke liye sirf 600 reads chhodta hai, jo yahan kisi bhi replica se sasta hai.
+sample: 16 GB ke cache ke baad primary ke paas sirf 600 reads bachte hain, aur ye cache yahan kisi bhi replica se sasta hai.
 points: - App servers har request dekhte hain, peeche cache kuch bhi kare.
 - Cache database se reads hata deta hai. Replicas bache hue ko baant leti hain.
 - 80% par chalti replica chalegi, par uske jawab khaali machine se paanch guna dheeme hote hain.
