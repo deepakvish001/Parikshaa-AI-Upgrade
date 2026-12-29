@@ -1,9 +1,9 @@
-The board has `n` transformers. Each transformer `i` has exactly one outgoing signal line, to transformer `to[i]`.
+Rewire at most `k` lines so that as many transformers as possible lie on loops.
 
-A transformer is **safe** if a signal that leaves it comes back to it after one or more lines, that is, if it lies on a loop. A line from a transformer to itself is a loop of one.
+- `n` transformers. Transformer `i` has exactly one outgoing line, to `to[i]`.
+- A transformer is **safe** if a signal leaving it comes back to it, that is, it lies on a loop. A line to itself is a loop of one.
+- Rewiring the line of `i` means changing `to[i]` to any transformer, including `i`.
 
-Before the inspection you may **rewire at most `k` lines**. Rewiring the line of transformer `i` means changing `to[i]` to any transformer you like, including `i`.
-
-**What is the largest possible number of safe transformers after the rewiring?**
+**Find the largest possible number of safe transformers after the rewiring.**
 
 Write the function `mostOnLoops(n, k, to)` (in Python and C: `most_on_loops`) that returns this number.

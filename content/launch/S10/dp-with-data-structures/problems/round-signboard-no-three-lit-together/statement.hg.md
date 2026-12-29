@@ -1,9 +1,10 @@
-Ek printing press ke bahar gol signboard hai jisme `n` ad panels hain. Panels `1, 2, ..., n` circle me lage hain, to panel `n`, panel `1` ke bagal me hai.
+Gol signboard par panels jala kar sabse bada total banao, jabki rates badalte hain.
 
-Jalta hua panel `i`, `a[i]` rupaye kamata hai. Wiring kisi bhi set ko jalane deti hai, par **teen padosi panels ek saath kabhi nahi jal sakte**. Circle ke paar bhi ginte hain: jaise panels `n`, `1` aur `2` teen padosi hain.
+- `n` panels `1, 2, ..., n` ghere me hain, to panel `n` panel `1` ke bagal me hai.
+- Jala hua panel `i` `a[i]` rupaye kamata hai.
+- **Kabhi teen padosi panels saath nahi jal sakte**, ghoom kar bhi: `n`, `1` aur `2` teen padosi hain.
+- `q` changes hain. Change `j` panel `p[j]` ka rate `w[j]` kar deta hai, aur wo aage bhi rehta hai.
 
-Advertisers apne rates `q` baar badalte hain. Change `j` panel `p[j]` ka rate `w[j]` kar deta hai. Ye badlaav aage bhi rehta hai.
+**Har change ke baad sabse bada mumkin total batao.**
 
-**Har change ke baad batao ki signboard zyada se zyada kitna kama sakta hai.**
-
-Function `bestEarnings(n, a, p, w)` likho (Python aur C me: `best_earnings`) jo `q` jawab order me lautaye.
+Function `bestEarnings(n, a, p, w)` likho (Python aur C me: `best_earnings`) jo `q` jawab kram me lautaye.

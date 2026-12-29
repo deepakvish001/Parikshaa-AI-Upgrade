@@ -1,7 +1,10 @@
-Do cousins `n` rectangular zameen ke plots baant rahe hain. Plot `i` `a[i]` guna `b[i]` metre ka hai.
+`n` rectangles wale square kaatne ke game me jeetne wali pehli moves gino.
 
-Wo baari baari chalte hain. Apni baari par cousin aisa plot chunta hai jiski dono sides 0 se badi hon. Maano `s` uski chhoti side hai. Cousin lambi side ke saath `s` side wale `c` chauras tukde ek qatar me kaatta hai, `1 ≤ c ≤ k`, jab tak wo fit hon. Lambi side `c·s` se chhoti ho jaati hai. (Chauras plot me `c = 1` hota hai aur kuch nahi bachta.) Jo kaat nahi sakta wo haar jaata hai. Dono sabse achha khelte hain.
+- Plot `i` `a[i]` × `b[i]` metre hai. Do players baari baari chalte hain.
+- Ek turn me aisa plot chuno jiske dono sides 0 se bade hon. `s` uski chhoti side hai. Player lambi side ke saath `s` side wale `c` squares ek line me kaatta hai, `1 ≤ c ≤ k`, jab tak fit hon. Lambi side `c·s` ghat jaati hai.
+- Square plot me `c = 1` aur kuch nahi bachta.
+- Jo kaat na sake wo haarta hai. Dono sabse achha khelte hain.
 
-**Pehli move ek jodi (plot, `c`) hai. Jeetne wali pehli moves gino, aur sabse chhote plot number wali jeetne wali move batao.** Har plot me jeetne wala `c` zyada se zyada ek hota hai.
+**Pehli move pair (plot, `c`) hai. Winning pehli moves gino, aur sabse chhote plot number wali batao.** Har plot me zyada se zyada ek winning `c` hota hai.
 
 Function `winningCuts(n, k, a, b)` likho (Python aur C me: `winning_cuts`).

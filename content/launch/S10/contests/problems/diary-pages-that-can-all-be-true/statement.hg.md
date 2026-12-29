@@ -1,6 +1,9 @@
-Haathiyon ka jhund kisi anjaan din `D` par jheel par wapas aaya, jo reserve khulne ke din se gina jaata hai (`D` 0 se upar koi bhi integer ho sakta hai, jitna bada chaho). Ek ranger ki diary me `n` panne hain. Panna `i` kehta hai: "`D` ko `m_i` se divide karne par remainder `r_i` bachta hai".
+Padosi diary pannon ke wo runs gino jo ek saath sach ho sakte hain.
 
-Kuch panne galat ho sakte hain. **Run** matlab padosi pannon `l, l + 1, ..., r` ka group. Run **believable** hai agar kam se kam ek din `D` uske har panne ko sach kare.
+- Diary me `n` panne hain. Panna `i` kehta hai: "`D` ko `m_i` se divide karne par remainder `r_i` bachta hai".
+- `D` ek anjaan din number hai: 0 se upar koi bhi integer, jitna bada chaho.
+- **Run** matlab padosi pannon `l, l + 1, ..., r` ka group.
+- Run **believable** hai agar kam se kam ek `D` uske har panne ko sach kare.
 
 **Believable runs gino.**
 

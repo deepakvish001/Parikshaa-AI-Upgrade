@@ -1,7 +1,8 @@
-Ek mandir me ek badi ghanti aur ek chhoti ghanti hai. Badi ghanti har minute `a + i·p` par bajti hai, aur chhoti ghanti har minute `b + j·q` par, jahan `i` aur `j` koi bhi integers hain (dono ghantiyan bahut pehle se baj rahi hain).
+Badi ghanti ke wo strikes gino jinke paas chhoti ghanti bhi bajti hai.
 
-Sunne wale ko badi ghanti ki ek chot **judi hui** lagti hai agar chhoti ghanti usse zyada se zyada `w` minute pehle ya baad me baje (usi minute me bajna bhi gina jaata hai).
+- Badi ghanti har minute `a + i·p` par bajti hai, chhoti har minute `b + j·q` par, jahan `i` aur `j` koi bhi integers hain.
+- Badi strike **saath** sunai deti hai agar chhoti ghanti usse zyada se zyada `w` minute pehle ya baad baje (same minute bhi).
 
-**Minute `L` se `R` (dono shamil) ke beech badi ghanti ki kitni chotein judi hui lagti hain, ginti batao.** Ek badi chot ek hi baar ginni hai, chahe uske paas kitni bhi chhoti chotein hon.
+**Minutes `L` se `R` (dono shaamil) ki wo badi strikes gino jo saath sunai deti hain.** Har badi strike ek baar gini jaati hai.
 
-Function `heardTogether(p, a, q, b, w, L, R)` likho (Python aur C me: `heard_together`). Kai alag-alag cases hain.
+Function `heardTogether(p, a, q, b, w, L, R)` likho (Python aur C me: `heard_together`). Kai independent cases hain.

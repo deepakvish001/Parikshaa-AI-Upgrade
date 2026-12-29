@@ -1,5 +1,8 @@
-Ek pahadi ilake me `n` gaon `n - 1` sadkon se jude hain, aur kisi bhi do gaon ke beech theek ek raasta hai. Sadkein gaon `1` se bataayi gayi hain: har doosre gaon `v` se ek sadak uske **upar wale gaon** `parent[v]` tak jaati hai, jo gaon `1` ke ek kadam paas hai.
+Har query ke liye `u` se `t` ke raaste ka agla village batao.
 
-Zila signpost lagwa raha hai. Ek query ek pair `(u, t)` hai: ek musafir gaon `u` me khada hai aur gaon `t` jaana chahta hai. **Har query ke liye batao ki `u` se `t` ki taraf nikalne par musafir sabse pehle kis gaon me pahunchta hai.** Agar `u` aur `t` ek hi gaon hain to jawab `u` hai.
+- `n` villages `n - 1` roads se jude hain, kisi bhi do ke beech ek hi raasta.
+- `1` ke alawa har village `v` se road upper village `parent[v]` tak hai, jo village `1` ke ek step paas hai.
 
-Function `nextVillages(n, parent, queries)` likho (Python aur C me: `next_villages`) jo har query ke liye ek gaon lautaye.
+**Har query `(u, t)` ke liye batao ki `t` ki taraf `u` se nikalne par pehla village kaunsa aata hai.** `u` aur `t` same hon to jawab `u` hai.
+
+Function `nextVillages(n, parent, queries)` likho (Python aur C me: `next_villages`) jo har query ka ek village lautaye.

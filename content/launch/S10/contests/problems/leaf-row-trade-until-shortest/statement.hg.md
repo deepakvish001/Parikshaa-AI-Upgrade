@@ -1,7 +1,11 @@
-Scout camp ke gate par ek dhaage me pattiyan ek line me latki hain. Har patti ya to aam ki `M` hai ya neem ki `N`.
+`M` aur `N` letters ki row ko kam se kam kitna chhota kiya ja sakta hai, ye nikaalo.
 
-Scout **ek hi tarah ki do padosi pattiyan** dekar unki jagah **doosri tarah ki ek patti** le sakta hai: `MM` ban jaata hai `N`, aur `NN` ban jaata hai `M`. Nayi patti usi jagah latakti hai, aur line ek patti chhoti ho jaati hai. Scout jitni baar chahe, jis kram me chahe, adla-badli kar sakta hai.
+- Do **padosi same letters** ki jagah **doosre type ka ek letter** aa sakta hai: `MM` ban jaata hai `N`, aur `NN` ban jaata hai `M`.
+- Naya letter usi jagah rehta hai, to row ek chhoti ho jaati hai.
+- Ye kitni bhi baar, kisi bhi kram me kar sakte ho.
 
-**Batao kam se kam kitni pattiyan bach sakti hain.** Kai lines di gayi hain, aur har line alag se solve hoti hai.
+Row patton ki hai: `M` aam ka patta, `N` neem ka patta.
 
-Function `shortestRow(s)` likho (Python aur C me: `shortest_row`) jo ek line ke liye ye number lautaye.
+**Kam se kam kitne patte bach sakte hain, wo batao.** Kai rows hain, aur har ek alag solve hoti hai.
+
+Function `shortestRow(s)` likho (Python aur C me: `shortest_row`) jo ek row ke liye ye number lautaye.

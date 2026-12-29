@@ -1,9 +1,9 @@
-Ek maali theek `c` cm lambi seedhi border do tarah ke pattharon se banati hai: ek `a` cm wale aur doosre `b` cm wale. Patthar kaate nahi jaate, aur dono ki supply unlimited hai.
+Do lambai wale stones se theek `c` cm ka border banane ke tareeke gino, stones ki ginti par ek niyam ke saath.
 
-Wo har `m` pattharon ke group ke baad ek lamp lagati hai aur chahti hai ki aakhri lamp ke baad `r` patthar bachein. Yaani **pattharon ki total ginti** ko `m` se divide karne par remainder `r` aana chahiye.
+- Stones ki lambai `a` cm ya `b` cm hai. Wo kaate nahi jaate, aur dono unlimited hain.
+- Har `m` stones ke group ke baad ek lamp, aur aakhir me `r` stones bachne chahiye. Yaani **stones ki total ginti** ko `m` se divide karne par remainder `r` bache.
+- Borders alag hain agar `a` ya `b` stones ki ginti alag ho; order se farak nahi.
 
-Do borders alag hain agar unme `a` wale ya `b` wale pattharon ki ginti alag ho (order se fark nahi padta).
+**`x ≥ 0`, `y ≥ 0`, `a·x + b·y = c` aur `(x + y) mod m = r` wale pairs `(x, y)` gino.**
 
-**Aisi jodiyan `(x, y)` gino jinme `x ≥ 0`, `y ≥ 0`, `a·x + b·y = c` aur `(x + y) mod m = r` ho.**
-
-Function `borderWays(a, b, c, m, r)` likho (Python aur C me: `border_ways`). Kai alag-alag cases hain.
+Function `borderWays(a, b, c, m, r)` likho (Python aur C me: `border_ways`). Kai independent cases hain.

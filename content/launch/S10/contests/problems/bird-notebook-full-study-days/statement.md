@@ -1,9 +1,10 @@
-On a long safari the scouts wrote down `n` bird sightings, one after another. Sighting `i` is a bird of kind `c_i`. There are `m` kinds of birds.
+Cut a list of `n` bird sightings into days so that the total score is as large as possible.
 
-Now they cut the notebook into **days**. Every day is a block of neighbouring sightings, every sighting belongs to exactly one day, and one day holds **at most `L`** sightings.
+- Sighting `i` is a bird of kind `c_i`. There are `m` kinds.
+- Every day is a block of neighbouring sightings. Every sighting is in exactly one day, and a day holds **at most `L`** sightings.
+- A day earns `worth_s` points for kind `s` if the day has that kind **exactly** `need_s` times: not fewer, not more. The same kind can earn points on many days.
+- Every day costs `C` points.
 
-A kind `s` is **fully studied** on a day when that day has it **exactly** `need_s` times: not fewer and not more. Each time this happens, the camp gets `worth_s` points. The same kind can give points on many days. But every day costs `C` points for tents and food.
-
-**Find the largest total score (points minus the cost of all days). Among all cuts with that score, find the smallest number of days.** The score may be negative, and the notebook must still be cut completely.
+**Find the largest total score (points minus the cost of all days). Among all cuts with that score, find the smallest number of days.** The score may be negative, and the list must still be cut completely.
 
 Write the function `bestDays(n, L, C, need, worth, seen)` (in Python and C: `best_days`) that returns the score and the number of days.

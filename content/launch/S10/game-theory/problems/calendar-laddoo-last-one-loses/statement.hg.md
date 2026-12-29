@@ -1,7 +1,10 @@
-Ek mandir me calendar wali deewar hai. Din `i` ke neeche ek thali hai jisme `a[i]` laddoo hain. Gauri **lagataar dino ka ek hissa** `l` se `r` chunti hai, aur khel sirf unhi thaliyon par hota hai.
+Trays ke wo stretches gino jin par pehla player jeetta hai.
 
-Gauri aur Farhan baari baari khelte hain, pehle Gauri. Apni baari par khiladi us hisse ki ek thali chunta hai aur usme se **ek ya zyada** laddoo khaata hai. Jo **us hisse ka bilkul aakhri laddoo khaata hai wo haar jaata hai**. Dono sabse achha khelte hain.
+- Din `i` ki tray me `a[i]` laddoo hain.
+- Game **lagataar dino** `l` se `r` par, sirf un trays se hota hai.
+- Gauri aur Farhan baari baari chalte hain, Gauri pehle. Ek turn me stretch ki ek tray se **ek ya zyada** laddoo khaate hain.
+- Jo stretch ka **bilkul aakhri laddoo** khaata hai wo **haarta** hai. Dono sabse achha khelte hain.
 
-**Wo hisse `l ≤ r` gino jinme Gauri jeetti hai.** Har naye hisse ke liye thaliyan phir se bhari hoti hain.
+**Wo stretches `l ≤ r` gino jinme Gauri jeetti hai.** Har naye stretch ke liye trays phir se bhari hain.
 
 Function `goodStretches(n, a)` likho (Python aur C me: `good_stretches`).

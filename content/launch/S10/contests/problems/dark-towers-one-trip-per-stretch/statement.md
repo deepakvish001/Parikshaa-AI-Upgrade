@@ -1,10 +1,10 @@
-There are `n` towers along a highway, numbered `1` to `n`. The warning lamp of each tower is either working (`0`) or dark (`1`).
+Count the unbroken stretches of dark lamps in a given part of a highway, while lamps keep changing.
 
-A repair crew fixes one **unbroken stretch** of dark towers in one trip: dark towers that stand next to each other need only one trip.
+`n` towers are numbered `1` to `n`. Each lamp is working (`0`) or dark (`1`). Dark towers next to each other form one stretch and need one repair trip.
 
 You get `q` requests, in order:
 
 - `1 i`: the lamp of tower `i` changes: working becomes dark, dark becomes working.
-- `2 l r`: a crew is responsible only for towers `l` to `r`. **How many trips does it need to fix all dark lamps in this part?** A stretch that goes beyond the part counts once, and only its towers inside the part matter. The lamps are not repaired by this request.
+- `2 l r`: look only at towers `l` to `r`. **How many trips are needed to fix all dark lamps there?** A stretch that goes beyond this part counts once, and only its towers inside the part matter. This request repairs nothing.
 
 Write the function `countTrips(lamps, queries)` (in Python and C: `count_trips`) that returns the answers of all requests of type `2`.

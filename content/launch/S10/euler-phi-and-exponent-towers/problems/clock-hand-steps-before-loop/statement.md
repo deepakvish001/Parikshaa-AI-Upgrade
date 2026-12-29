@@ -1,6 +1,8 @@
-A clockmaker builds `m` clocks, numbered `a = 0, 1, ..., m - 1`. Each clock has `m` marks, `0` to `m - 1`. Its hand starts at mark `1 mod m`. At every tick a hand at mark `x` of clock `a` jumps to mark `(x · a) mod m`.
+Add up, over all `m` clocks, the marks visited once before the hand enters its loop.
 
-A hand moves for ever, so it must start going round a loop. Its **once-only marks** are the marks it stands on before it enters the loop and never sees again.
+- Clocks are numbered `a = 0, 1, ..., m - 1`. Each has marks `0` to `m - 1`.
+- The hand starts at mark `1 mod m`. At every tick a hand at mark `x` of clock `a` jumps to `(x · a) mod m`.
+- It moves for ever, so it must start going round a loop. Its **once-only marks** are those it stands on before entering the loop and never sees again.
 
 **Find the total number of once-only marks over all `m` clocks.**
 

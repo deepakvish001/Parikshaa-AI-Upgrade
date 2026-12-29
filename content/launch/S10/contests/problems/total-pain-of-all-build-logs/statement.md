@@ -1,6 +1,8 @@
-A build server writes one letter a day: `P` (the build passed) or `F` (it failed). A log for `n` days is a string of `n` such letters. The team never lets more than `k` failed days come in a row, so only logs that obey this rule are **possible**.
+Add up `f * f` over all allowed pass/fail strings of length `n`.
 
-The **pain** of a log is `f * f`, where `f` is the total number of `F` days in it.
+- A log is a string of `n` letters: `P` (passed) or `F` (failed).
+- A log is **possible** only if it never has more than `k` `F` days in a row.
+- The **pain** of a log is `f * f`, where `f` is the total number of `F` in it.
 
 **Find the sum of the pain of all possible logs of length `n`, modulo `1000000007`.**
 

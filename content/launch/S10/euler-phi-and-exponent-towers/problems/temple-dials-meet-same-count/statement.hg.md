@@ -1,9 +1,11 @@
-`m` marks wale dial me ek sui hoti hai. `1` se `m` tak ka jump `k` **full** kehlata hai agar ek baar me `k` marks chalne wali sui dial ke har mark par pahunch jaye.
+Har group ke saare dials ke marks sabse kam replacements me barabar karo.
 
-Ghadisaaz `m` marks wale dial ko **badal** sakta hai: naye dial me utne marks honge jitne purane dial me full jumps the. `1` mark wala dial `1` mark ka hi rehta hai, isliye use badalne ka koi fayda nahi.
+- Dial me `m` marks hain. `1` se `m` tak ka jump `k` **full** hai agar `k` marks ek baar me chalne wali sui har mark tak pahunche.
+- `m` marks wale dial ki jagah utne marks wala dial aa sakta hai jitne purane dial ke full jumps the.
+- `1` mark wala dial `1` par hi rehta hai, to use badalne ka koi fayda nahi.
 
-Ek mandir uske paas dials ki ek line laata hai. Use sab dials me marks ki ginti ek jaisi karni hai, aur kul **kam se kam replacements** lagane hain.
+Ek group (temple) ke saare dials ke marks aakhir me same hon, total me **kam se kam replacements** se.
 
-**Har mandir ke liye wo marks ki ginti aur kul replacements batao.**
+**Har group ke liye wo marks aur replacements ki total ginti batao.**
 
-Function `meetDials(groups)` likho (Python aur C me: `meet_dials`) jo har group ke liye jodi `(marks, total)` lautaye.
+Function `meetDials(groups)` likho (Python aur C me: `meet_dials`) jo har group ke liye pair `(marks, total)` lautaye.

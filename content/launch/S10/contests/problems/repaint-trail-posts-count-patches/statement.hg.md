@@ -1,12 +1,12 @@
-Safari trail par ek line me `n` posts hain. Har post `R`, `G` ya `B` se ranga hai. **Patch** ek hi rang ke padosi posts ki sabse lambi lagataar line hai.
+Posts ki ranges dobara rango aur colour patches gino.
 
-Tumhe `q` orders milte hain, ek ke baad ek. Do tarah ke.
+`n` posts line me hain, har ek `R`, `G` ya `B` rang ka. **Patch** same rang ke padosi posts ka sabse lamba run hai.
 
-- `1 l r abc`: painter posts `l..r` par chalta hai. Wahan har red post ka rang `a`, har green post ka `b`, aur har blue post ka `c` ho jaata hai. Saare posts ek saath badalte hain, apne purane rang ke hisaab se.
-- `2 l r`: guide poochta hai ki agar **sirf** posts `l..r` dekho to kitne patches hain.
+`q` orders kram me hain:
 
-Teen letters `abc` repeat ho sakte hain. Jaise `RRB` green posts ko red karta hai aur red aur blue posts ko waisa hi rakhta hai.
+- `1 l r abc`: posts `l..r` me har red post rang `a`, har green post rang `b`, aur har blue post rang `c` ban jaata hai, sab ek saath, purane rang dekh kar. Teeno letters repeat ho sakte hain: `RRB` green ko red karta hai aur red, blue ko waisa rakhta hai.
+- `2 l r`: **sirf** posts `l..r` dekho to kitne patches hain?
 
 **Doosre type ke har order ka jawab do.**
 
-Function `paintPatches(n, posts, orders)` likho (Python aur C me: `paint_patches`) jo jawab usi order me lautaye.
+Function `paintPatches(n, posts, orders)` likho (Python aur C me: `paint_patches`) jo jawab kram me lautaye.

@@ -1,7 +1,9 @@
-Ek IT helpdesk me `n` agents hain. Agent `1` head hai, aur baaki har agent `i` ek boss `p[i]` ko report karta hai, jahan `p[i] < i`.
+`n` agents ki line ke wo orders gino jinme theek `m` close pairs hain.
 
-Saare `n` agents photo ke liye ek line me khade hote hain. **Close pair** wo do agents hain jo bilkul saath khade hon aur unme se ek doosre ka direct boss ho. Kaun left me hai, isse farak nahi padta.
+- Agent `1` head hai. Har doosra agent `i` ek boss `p[i]` ko report karta hai, `p[i] < i`.
+- Saare `n` agents ek line me khade hain.
+- **Close pair** do padosi hain jinme ek doosre ka direct boss hai, kisi bhi side par.
 
-**Line ke wo orders gino jinme theek `m` close pairs hon.** Do orders alag hain agar kisi jagah par alag agent ho. Ginti modulo `998244353` print karo.
+**Theek `m` close pairs wale orders gino**, modulo `998244353`. Do orders alag hain agar kisi jagah alag agent ho.
 
 Function `countLines(n, boss, m)` likho (Python aur C me: `count_lines`) jo ye number lautaye.

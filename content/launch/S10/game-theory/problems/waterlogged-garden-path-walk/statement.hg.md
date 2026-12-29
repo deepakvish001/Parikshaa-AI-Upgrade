@@ -1,7 +1,11 @@
-Bagiche ke raaste par tiles `0, 1, ..., n` hain. Gate tile `0` par hai. Kuch tiles paani me doobi hain. Meera aur Kabir ka ek chhaata-marker tile `n` se shuru hota hai, aur dono use baari baari se chalte hain. Pehli baari Meera ki hai.
+Path par marker wale game ki sabse chhoti winning pehli move nikaalo.
 
-Ek baari me player marker ko tile `x` se tile `x - d` par le jaata hai, jahan `1 ≤ d ≤ k` aur `x - d ≥ 0`. Marker geeli tiles ke **upar se kood sakta hai**, lekin kisi geeli tile par **ruk nahi sakta**. Jiske paas koi allowed move nahi hota wo haar jaata hai. Dono sabse achha khelte hain.
+- Path me tiles `0, 1, ..., n` hain, gate tile `0` par. Kuch tiles paani me hain.
+- Ek shared marker tile `n` se shuru hota hai. Meera aur Kabir baari baari chalte hain, Meera pehle.
+- Ek turn use tile `x` se `x - d` par le jaata hai, `1 ≤ d ≤ k` aur `x - d ≥ 0`.
+- Wo geeli tiles ke **upar se jump** kar sakta hai, par kisi par **ruk nahi** sakta.
+- Jiske paas allowed move nahi wo haarta hai. Dono sabse achha khelte hain.
 
-**Batao ki Meera pehli baari me kitni tiles `d` chale taaki uski jeet pakki ho.** Agar aise kai `d` hon to sabse chhota do. Agar Meera ki jeet pakki nahi ho sakti to `0` do.
+**Meera pehli turn me kitni tiles `d` chale ki uski jeet pakki ho, ye batao.** Kai hon to sabse chhota do. Koi na ho to `0` do.
 
-Function `shortestWin(n, k, path)` likho (Python aur C me: `shortest_win`). `path[i]` sookhi tile ke liye `.` hai aur geeli tile ke liye `#`.
+Function `shortestWin(n, k, path)` likho (Python aur C me: `shortest_win`). `path[i]` sookhi tile ke liye `.` aur geeli ke liye `#` hai.

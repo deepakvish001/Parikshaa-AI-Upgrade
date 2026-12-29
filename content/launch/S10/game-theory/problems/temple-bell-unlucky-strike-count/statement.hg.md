@@ -1,7 +1,12 @@
-Mandir ki ghanti ko abhi theek `n` baar aur bajana hai. Do pujari baari baari bajaate hain. Ek baari me pujari ghanti ko `1` se `k` baar tak bajata hai (baaki se zyada nahi). Number `m` ashubh hai: **koi bhi ek baari me theek `m` baar nahi baja sakta**. Jo baja nahi sakta wo haar jaata hai. Dono sabse achha khelte hain.
+Ghanti bajane wale game me har din ki sabse chhoti winning pehli move nikaalo.
 
-`q` alag dinon par wahi `k` aur `m` chalte hain, aur har din `n` alag hota hai.
+- Ghanti theek `n` baar aur bajni hai. Do players baari baari chalte hain.
+- Ek turn me `1` se `k` baar, bache hue se zyada nahi.
+- **Ek turn me koi theek `m` baar nahi baja sakta.**
+- Jo baja na sake wo haarta hai. Dono sabse achha khelte hain.
 
-**Har din ke liye batao ki pehla pujari sabse kam kitne strikes se shuru karke jeet pakki kar sakta hai, ya `0` agar aisa koi nahi.**
+`q` dino me `k` aur `m` same hain, har din `n` alag.
 
-Ek din ke liye function `smallestStrike(k, m, n)` likho (Python aur C me: `smallest_strike`).
+**Har din ke liye wo sabse chhoti ginti batao jisse shuru karke pehla player pakka jeet sake, ya `0` agar koi nahi.**
+
+Function `smallestStrike(k, m, n)` likho (Python aur C me: `smallest_strike`) jo ek din ka jawab de.

@@ -1,12 +1,13 @@
-Ek pahadi ilake me `n` gaon hain. Gaon `1` sabse upar hai, aur baaki har gaon `v` se ek raasta `parent[v]` tak upar jaata hai, to gaon ek tree banate hain. Gaon `u`, `v` ke **neeche** hai agar `u` se upar jaate hue `v` aata hai; `v` khud bhi gina jaata hai.
+Wo herb kinds gino jo sirf diye village ke neeche ugti hain.
 
-Har gaon ek kism ki jadi-booti ugaata hai. Shuru me gaon `v` kism `herb[v]` ugaata hai.
+- `n` villages ka tree hai, village `1` upar; har doosre village `v` se ek raasta `parent[v]` tak.
+- `u` `v` ke **neeche** hai agar `u` se upar jaate hue `v` aata ho; `v` khud bhi.
+- Shuru me village `v` me kind `herb[v]` ugti hai.
+- Kind **`v` ki local** hai agar kam se kam ek village use ugata ho aur **use ugane wala har village `v` ke neeche ho**.
 
-Koi kism **`v` ki local** hai agar kam se kam ek gaon use ugaata hai aur **use ugaane wala har gaon `v` ke neeche hai**.
+`q` events hain:
 
-`q` events hote hain:
+- `1 v c`: village `v` ab se kind `c` ugata hai (wahi kind bhi ho sakti hai).
+- `2 v`: **`v` ki kitni local kinds hain?**
 
-- `1 v c`: gaon `v` apni jadi-booti band karke ab se kism `c` ugaata hai (`c` wahi kism bhi ho sakti hai).
-- `2 v`: **`v` ki local kismein kitni hain?**
-
-Function `localHerbs(n, parent, herb, events)` likho (Python aur C me: `local_herbs`) jo type 2 ke har event ke liye ek count lautaye.
+Function `localHerbs(n, parent, herb, events)` likho (Python aur C me: `local_herbs`) jo har type 2 event ki ek ginti lautaye.

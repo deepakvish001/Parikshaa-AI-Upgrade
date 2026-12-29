@@ -1,8 +1,9 @@
-A printing press has a round signboard with `n` ad panels. Panels `1, 2, ..., n` stand in a circle, so panel `n` is next to panel `1`.
+Light panels on a round signboard for the largest total, while rates change.
 
-A lit panel `i` earns `a[i]` rupees. The wiring allows any set of lit panels, but **never three neighbouring panels lit at once**. Going around the circle counts too: for example, panels `n`, `1` and `2` are three neighbours.
-
-The advertisers change their rates `q` times. Change `j` sets the rate of panel `p[j]` to `w[j]`. The change stays for later.
+- `n` panels `1, 2, ..., n` stand in a circle, so panel `n` is next to panel `1`.
+- A lit panel `i` earns `a[i]` rupees.
+- **Never three neighbouring panels may be lit**, also going around the circle: `n`, `1` and `2` are three neighbours.
+- There are `q` changes. Change `j` sets the rate of panel `p[j]` to `w[j]`, and it stays.
 
 **After every change, find the largest total the signboard can earn.**
 

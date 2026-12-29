@@ -1,9 +1,9 @@
-A newspaper press plans the next `n` days. On day `i`, the readers want exactly `a[i]` copies. The press chooses how many copies `h[i]` to print, a whole number that is 0 or more.
+Choose how many copies to print on each of `n` days so that the total loss is as small as possible.
 
-- Each copy that is **short** on day `i` loses `s[i]` rupees.
-- Each copy that is **extra** on day `i` wastes `e[i]` rupees.
-
-The machines cannot change speed quickly. From one day to the next, the print run can **rise by at most `up`** copies and **fall by at most `down`** copies. The first day can be any number. Copies are not carried to another day.
+- On day `i` readers want exactly `a[i]` copies. You print `h[i]` copies, a whole number 0 or more.
+- Each copy **short** on day `i` loses `s[i]` rupees. Each **extra** copy wastes `e[i]` rupees.
+- From one day to the next the print run can **rise by at most `up`** and **fall by at most `down`**. The first day can be any number.
+- Copies are not carried to another day.
 
 **Find the smallest total loss over all `n` days.**
 

@@ -1,10 +1,12 @@
-Ek pahadi ilake me `n` gaon hain. Gaon `1` me aspatal hai, aur baaki har gaon `v` se ek sadak `parent[v]` tak upar jaati hai, to sadkein ek tree banati hain. Shuru me saari sadkein khuli hain.
+Khuli roads wale walk me `k`-va village dhundo.
 
-Har din ek health team gaon `1` se chalti hai. Gaon me wo pehle wahan camp lagati hai, phir uski khuli sadkon se ek-ek karke neeche jaati hai, **chhota gaon number pehle**, aur ek sadak ke peechhe ka sab kuch khatam karke hi agli leti hai. Camps ke kram me gaon **aaj ka chakkar** banate hain. Band sadak ke peechhe wala gaon chakkar me nahi hota.
+`n` villages ka tree hai, village `1` upar; har doosre village `v` se ek road `parent[v]` tak. Shuru me saari roads khuli.
 
-`q` events hote hain:
+Walk village `1` se shuru hota hai. Village par team camp lagati hai, phir uski khuli roads se ek-ek karke neeche, **chhota village number pehle**, ek road ke peeche sab khatam karke agli. Camp ke kram me villages **aaj ka walk** hain. Band road ke peeche wala village usme nahi.
 
-- `1 v`: `v` se `parent[v]` wali sadak badalti hai: khuli sadak band ho jaati hai, band sadak khul jaati hai.
-- `2 k`: **aaj ke chakkar me `k`-va gaon kaun sa hai?** Agar chakkar me `k` se kam gaon hain to `-1` do.
+`q` events hain:
 
-Function `campStops(n, parent, events)` likho (Python aur C me: `camp_stops`) jo type 2 ke har event ke liye ek jawab lautaye.
+- `1 v`: `v` se `parent[v]` wali road badalti hai: khuli band, band khuli.
+- `2 k`: **aaj ke walk me `k`-va village kaunsa hai?** `k` se kam villages hon to `-1`.
+
+Function `campStops(n, parent, events)` likho (Python aur C me: `camp_stops`) jo har type 2 event ka ek jawab lautaye.

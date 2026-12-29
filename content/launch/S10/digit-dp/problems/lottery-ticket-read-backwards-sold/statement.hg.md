@@ -1,6 +1,9 @@
-Ek lottery har ticket theek `w` digits me chhapti hai, isliye leading zeros bhi number ka hissa hain. Stall ne `lo` se `hi` tak ke saare tickets bech diye hain.
+`lo` se `hi` tak ke wo numbers gino jinka ulta bhi `lo` aur `hi` ke beech hai.
 
-Kabhi kabhi clerk ticket ko **ulte sire se** padh leta hai: `0473` ko `3740` padhta hai. Ticket **safe** hai agar wo bika ho aur ulta padha gaya number bhi bika hua ticket ho. Dono numbers barabar bhi ho sakte hain.
+- Har number me theek `w` digits hain, to leading zeros number ka hissa hain.
+- `lo` se `hi` tak ke saare tickets bik chuke hain.
+- Ulta padhne par `0473` `3740` hai.
+- Ticket **safe** hai agar wo bika ho aur ulta padha number bhi bika ho. Dono barabar ho sakte hain.
 
 **Safe tickets gino**, modulo `1000000007`.
 
