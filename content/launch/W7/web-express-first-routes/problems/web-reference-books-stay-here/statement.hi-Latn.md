@@ -14,6 +14,6 @@
 
 **Mana kiya, matlab kuch nahi hota.** `403` ya `409` ke baad `GET /desk` wahi jawab deta hai jo usse pehle deta tha.
 
-**Har request ko ek hi jawab.** Program doosra jawab bhejne ki koshish kare to Node error throw karta hai, aur log me `ERR_HTTP_HEADERS_SENT` aata hai. Aapke kaam ke baad ye wahan kabhi nahi aana chahiye.
+**Har request ko ek hi jawab.** Program doosra jawab bhejne ki koshish kare to Node error throw karta hai, aur log me `ERR_HTTP_HEADERS_SENT` aata hai. Tumhare kaam ke baad ye wahan kabhi nahi aana chahiye.
 
 `books.js` me dono books hain. Ye read only hai; library ke paas kabhi zyada copies ho sakti hain. Server `express` use karta hai aur `process.env.PORT` par sunta hai.

@@ -18,6 +18,6 @@ Jawab `200` hai, sabse nayi entry pehle, yaani sabse bada `_id` pehle:
 - Parent padh rahe hote hain, tab bhi teachers nayi entries likhte hain. Agle page par koi entry na do baar aaye, na chhoote.
 - Kuch bhi fit nahi hota: `items` `[]` hai aur `next` `null`.
 - Koi aur hissa, jaise `from=sms`, kuch nahi badalta.
-- `400` aur `{"error": "…"}`, shabd aapke apne: koi aur `limit`, aisa `after` jo id ho hi nahi sakta, ya in chaar me se koi hissa do baar (`?cls=7B&cls=8A`).
+- `400` aur `{"error": "…"}`, shabd tumhare apne: koi aur `limit`, aisa `after` jo id ho hi nahi sakta, ya in chaar me se koi hissa do baar (`?cls=7B&cls=8A`).
 
 `POST /diary` `server.js` me taiyaar hai.

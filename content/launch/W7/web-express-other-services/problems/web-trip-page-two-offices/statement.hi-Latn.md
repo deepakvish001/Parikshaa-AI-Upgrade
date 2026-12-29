@@ -1,6 +1,6 @@
 **`server.js` me `GET /trips/:id` likho**, jo do services se bus trip ka page banata hai: **seats office** ko pata hai kitni seat khaali hain, **news office** ko raaste ki gadbad. `process.env.PORT` par sunta hai; `express` use kar sakte ho.
 
-`offices.js`, jise aap badal nahi sakte, `SEATS_URL` aur `NEWS_URL` export karta hai:
+`offices.js`, jise tum badal nahi sakte, `SEATS_URL` aur `NEWS_URL` export karta hai:
 
 - `GET {SEATS_URL}/trips/A1-0630` ka jawab `{"total": 40, "free": 7}` hai, ya `404` jab aisi trip hai hi nahi.
 - `GET {NEWS_URL}/trips/A1-0630` ka jawab texts ki ek list hai, sab theek ho to `[]`.

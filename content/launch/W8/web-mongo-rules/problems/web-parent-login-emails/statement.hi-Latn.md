@@ -12,7 +12,7 @@
 - `makeRules(logins)` har start par, pehli request se pehle. Sabse pehle start par kisi login me email nahi hai.
 - `add`, `close` aur `open`, jo kaam ho jaane par `true` par resolve hote hain. Email kisi aur ke paas hai to `add` aur `open` `false` par resolve hote hain; tab kuch nahi badalta.
 
-Aap documents me apne aur fields daal sakte ho; page unhe nahi dikhata.
+Tum documents me apne aur fields daal sakte ho; page unhe nahi dikhata.
 
 | Request | Ho gaya | Email kisi aur ke paas hai |
 |---|---|---|

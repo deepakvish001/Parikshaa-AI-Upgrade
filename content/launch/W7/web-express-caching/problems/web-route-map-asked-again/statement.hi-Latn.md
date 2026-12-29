@@ -15,4 +15,4 @@
 
 Example: `GET /maps/47` se `200` aur ek tag milta hai. Wahi request us tag ke saath `If-None-Match` me bhejo to `304` milta hai, aur `GET /draws` ab bhi `{"draws": 1}` kehta hai.
 
-Server `process.env.PORT` par sunta hai; `server.js` taiyaar hai. Aap `express` aur Node ke apne modules use kar sakte hain.
+Server `process.env.PORT` par sunta hai; `server.js` taiyaar hai. Tum `express` aur Node ke apne modules use kar sakte ho.

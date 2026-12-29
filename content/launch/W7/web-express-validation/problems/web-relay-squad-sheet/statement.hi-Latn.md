@@ -10,7 +10,7 @@
 
 **Sab sahi:** `201` aur `{"id": 1, "school": …, "runners": […]}`. Id 1, 2, 3… chalte hain.
 
-**Kuch bhi galat:** `400`, kuch save nahi hota, aur **har** galat jagah ek baar batai jaati hai, kisi bhi kram me, words aapke apne:
+**Kuch bhi galat:** `400`, kuch save nahi hota, aur **har** galat jagah ek baar batai jaati hai, kisi bhi kram me, words tumhare apne:
 
 ```json
 {"errors": [{"at": "runners[2].bib", "message": "A bib is a whole number"}]}
@@ -25,4 +25,4 @@
 | field jo sheet me hoti hi nahi | uska naam: `coachName` |
 | body nahi hai, ya body ek list hai | `body` |
 
-Agar sheet me aur bhi galtiyan hain, to do baar aaya bib agli koshish me bataya ja sakta hai. Aap `zod` use kar sakte hain.
+Agar sheet me aur bhi galtiyan hain, to do baar aaya bib agli koshish me bataya ja sakta hai. Tum `zod` use kar sakte ho.

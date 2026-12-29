@@ -16,4 +16,4 @@ Routes pehle bhi sahi the, aur ab bhi sahi hain. Paanchon jawab par mohar hoti h
 {"number": 9, "name": "Anil Kulkarni", "building": "Sai Krupa", "printed": false}
 ```
 
-Lids `lids.js` me hain, use aap badal nahi sakte. Server `process.env.PORT` par sunta hai.
+Lids `lids.js` me hain, use tum badal nahi sakte. Server `process.env.PORT` par sunta hai.

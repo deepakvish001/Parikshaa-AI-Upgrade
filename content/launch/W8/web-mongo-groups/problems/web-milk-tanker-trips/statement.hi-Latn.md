@@ -6,7 +6,7 @@
 
 Kuch tankers khaali laute: raasta band tha, ya doodh nahi tha. Tab list `[]` hai, aur kuch purane documents me `cans` field hai hi nahi.
 
-Dono ek-ek pipeline dete hain. `server.js` use `trips` par chalata hai aur jo nikle wahi bhej deta hai; us file ko aap badal nahi sakte.
+Dono ek-ek pipeline dete hain. `server.js` use `trips` par chalata hai aur jo nikle wahi bhej deta hai; us file ko tum badal nahi sakte.
 
 **`GET /reports/trips`** ka jawab `200` aur **har** trip ka ek object hai, khaali trips ka bhi, trip number ke order me (`_id`, text ki tarah). `cans` matlab usme kitne cans the, `litres` unka jod. Khaali trip me `0` aur `0`.
 

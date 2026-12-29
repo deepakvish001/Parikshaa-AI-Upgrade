@@ -8,7 +8,7 @@
 
 - Bade aur chhote letters ek jaise hain: `PHYSICS` se `Physics in the Kitchen` milti hai.
 - Likhe hue text ke aage aur peeche ke space nahi ginte. Beech ke space ginte hain.
-- Har sign saada text hai: `C++`, `(`, `.` ya `?` se wahi kitabein milti hain jinme wahi sign likha ho. (Address me `C++` ko `C%2B%2B` bheja jaata hai; Express aapko `C++` deta hai.)
+- Har sign saada text hai: `C++`, `(`, `.` ya `?` se wahi kitabein milti hain jinme wahi sign likha ho. (Address me `C++` ko `C%2B%2B` bheja jaata hai; Express tumhe `C++` deta hai.)
 - Poora text dono me se kisi ek me ho. Aadha title me aur aadha author me ho to wo milna nahi hai.
 - `q` nahi, khaali, ya sirf space: saari kitabein.
 - Kuch na mile: tab bhi `200`, `{"found": 0, "items": []}` ke saath.

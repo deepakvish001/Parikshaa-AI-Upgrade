@@ -14,7 +14,7 @@
 - `400`: `PATCH` me status nahi hai, ya wo `planned`, `running`, `finished` me se nahi hai (yaani `cancelled` bhi nahi); cancellation me wajah nahi hai, ya sirf space hain.
 - `404`: aisi heat nahi, ya dikhane ko cancellation nahi.
 - Kai baatein ek saath hon to: `404` pehle, phir `400`, phir `409`.
-- Errors `{"error": "..."}` hain, words aapke apne.
+- Errors `{"error": "..."}` hain, words tumhare apne.
 - `POST /cancelHeat` band: `404`.
 
 **Example.** `POST /heats/h3/cancellation`, upar wali wajah ke saath: jawab `201`, `Location: /heats/h3/cancellation` aur

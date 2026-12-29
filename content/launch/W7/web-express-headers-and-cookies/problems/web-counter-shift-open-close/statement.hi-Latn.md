@@ -19,4 +19,4 @@
 
 Dono 8 ghante chalti hain, sirf `/counter` aur uske neeche jaati hain, aur kisi doosri site se aayi request ke saath kabhi nahi aati (`strict`). `NODE_ENV` agar `production` hai to dono sirf https par jaati hain; warna saada http bhi chalna chahiye.
 
-`GET /last-cookies` dikhata hai ki aapke pichle jawab ne cookies kaise set ki. Error ki body `{"error": "..."}` hai. `server.js` `process.env.PORT` par sunta hai. Aap `express` aur `cookie-parser` use kar sakte hain.
+`GET /last-cookies` dikhata hai ki tumhare pichle jawab ne cookies kaise set ki. Error ki body `{"error": "..."}` hai. `server.js` `process.env.PORT` par sunta hai. Tum `express` aur `cookie-parser` use kar sakte ho.

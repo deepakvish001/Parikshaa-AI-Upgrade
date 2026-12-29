@@ -20,7 +20,7 @@ Board aisa hota hai
 
 **Stop kya hai?** Sirf wo code jo `stops.js` me hai.
 
-- `PUT` me kuch aur aaye, ya `stop` ho hi nahi: `400` aur `{"error": "..."}`, words aapke apne. Cookie set nahi hoti, aur pehle ki pasand bani rehti hai.
+- `PUT` me kuch aur aaye, ya `stop` ho hi nahi: `400` aur `{"error": "..."}`, words tumhare apne. Cookie set nahi hoti, aur pehle ki pasand bani rehti hai.
 - Cookie purani ho sakti hai, ya haath se likhi hui. Usme koi stop na ho to `GET /board` waisa hi jawab deta hai jaise cookie ho hi nahi.
 
-Server `process.env.PORT` par sunta hai. Aap `express` aur `cookie-parser` use kar sakte hain.
+Server `process.env.PORT` par sunta hai. Tum `express` aur `cookie-parser` use kar sakte ho.

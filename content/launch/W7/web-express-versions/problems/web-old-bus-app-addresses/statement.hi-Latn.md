@@ -14,4 +14,4 @@
 
 **Example.** Ek purana phone `POST /bus/12A/complaints?lang=mr` se shikayat bhejta hai. Use `308` aur `Location: /routes/12A/complaints?lang=mr` milta hai, aur wo wahi shikayat wahan bhej deta hai.
 
-Naye address waise hi jawab dete rahein jaise aaj dete hain. Routes `routes.js` me hain, use aap badal nahi sakte. Server `process.env.PORT` par sunta hai. Aap `express` use kar sakte hain.
+Naye address waise hi jawab dete rahein jaise aaj dete hain. Routes `routes.js` me hain, use tum badal nahi sakte. Server `process.env.PORT` par sunta hai. Tum `express` use kar sakte ho.

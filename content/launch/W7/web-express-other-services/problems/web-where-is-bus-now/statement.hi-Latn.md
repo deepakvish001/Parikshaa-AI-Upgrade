@@ -1,6 +1,6 @@
 **`server.js` me `GET /buses/:no/place` likho**, jo GPS company se poochta hai ki bus abhi kahan hai. `process.env.PORT` par sunta hai; `express` use kar sakte ho.
 
-Company yahan `gps-company.js` hai, jise aap badal nahi sakte. Wo `GPS_URL` export karta hai. Wahan `GET /vehicles/1807` poocho, aur `process.env.GPS_KEY` wali hamari key header `X-Api-Key` me bhejo:
+Company yahan `gps-company.js` hai, jise tum badal nahi sakte. Wo `GPS_URL` export karta hai. Wahan `GET /vehicles/1807` poocho, aur `process.env.GPS_KEY` wali hamari key header `X-Api-Key` me bhejo:
 
 ```json
 {"vehicle": "1807", "lat": 18.5308, "lng": 73.8475, "at": "2026-12-28T08:41:00+05:30"}

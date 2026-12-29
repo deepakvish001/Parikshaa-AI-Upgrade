@@ -11,7 +11,7 @@
 - Bheja par khaali (`page=`) bhi galat hai: ye na bhejne jaisa nahi hai.
 - Ek hi naam do baar (`page=2&page=3`) galat hai, chahe value barabar ho.
 
-`errors` me **har** galat naam ke liye ek field hai, aur sahi naam ke liye koi nahi. Uski value aapke apne words ka text hai.
+`errors` me **har** galat naam ke liye ek field hai, aur sahi naam ke liye koi nahi. Uski value tumhare apne words ka text hai.
 
 `GET /books?page=abc&limit=0` par `400` aata hai, aur misaal ke liye:
 

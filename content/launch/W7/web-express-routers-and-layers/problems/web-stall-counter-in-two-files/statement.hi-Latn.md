@@ -17,4 +17,4 @@
 - Apne `express.json()` wala koi server sirf router ko `/sunday` par lagaye to ye `/sunday/4` hai.
 - `?` aur uske baad ka hissa isme nahi aata: `POST /books?from=phone` se bhi `/books/4` milta hai.
 
-Yahan bheji gayi har body sahi hai, aur address ka har id ek poora number hai. `GET /` jaisa hai waisa hi rahega. Aap `express` import kar sakte hain.
+Yahan bheji gayi har body sahi hai, aur address ka har id ek poora number hai. `GET /` jaisa hai waisa hi rahega. Tum `express` import kar sakte ho.

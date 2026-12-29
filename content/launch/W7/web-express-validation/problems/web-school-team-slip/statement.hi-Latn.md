@@ -25,4 +25,4 @@ Example: `school` me `"GH"` hai, `players` me `3`, baaki sab sahi:
 }
 ```
 
-Saare texts aapke apne honge. Starter ke niyam sahi hain, aur `GET /teams` ready hai. Server `process.env.PORT` par sunta hai. Aap `zod` use kar sakte hain.
+Saare texts tumhare apne honge. Starter ke niyam sahi hain, aur `GET /teams` ready hai. Server `process.env.PORT` par sunta hai. Tum `zod` use kar sakte ho.

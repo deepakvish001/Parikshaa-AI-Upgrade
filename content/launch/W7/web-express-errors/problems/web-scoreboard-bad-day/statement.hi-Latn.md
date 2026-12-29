@@ -15,7 +15,7 @@
 - Ek gadbad ke baad bhi baaki address chalte rehte hain.
 - Jo address API me hai hi nahi, jaise `/weather`, uska jawab `404` hi rehta hai.
 
-`sheets.js` ka `readSheet(name, done)` sheet padhta hai. Na padh paaye to `done(error)` call karta hai, warna `done(null, sheet)`. Ise aur sheets ko aap badal nahi sakte.
+`sheets.js` ka `readSheet(name, done)` sheet padhta hai. Na padh paaye to `done(error)` call karta hai, warna `done(null, sheet)`. Ise aur sheets ko tum badal nahi sakte.
 
 **Example.** `sheets/next.json` save hote-hote beech me kat gayi thi. Isliye `GET /next` ko `500` aur upar wala JSON dena hai, aur `GET /match` ab bhi `200` aur match deta hai.
 

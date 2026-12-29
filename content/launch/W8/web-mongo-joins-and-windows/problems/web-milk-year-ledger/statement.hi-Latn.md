@@ -14,7 +14,7 @@ Ye collection `ledger` me likhta hai. `year` ek number hai: `2026` matlab April 
 
 Pour us mahine ka hai jo India ki ghadi dikhati hai (UTC se 5 ghante 30 minute aage).
 
-Routes `server.js` me hain aur wo tay hai. **`POST /ledger/2026`** aapka function chalata hai, phir `200` ke saath us saal ke pages bhejta hai, jaise wo ab `ledger` me hain, April pehle. List aise shuru hoti hai:
+Routes `server.js` me hain aur wo tay hai. **`POST /ledger/2026`** tumhara function chalata hai, phir `200` ke saath us saal ke pages bhejta hai, jaise wo ab `ledger` me hain, April pehle. List aise shuru hoti hai:
 
 ```json
 [

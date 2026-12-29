@@ -17,6 +17,6 @@
 - Document collection me hi rehta hai, bas ek naya field `leftOn` judta hai: ek `Date`, abhi ka samay.
 - Jis student me `leftOn` hai, wo chaaron routes ke liye ab hai hi nahi.
 
-Aisa koi student nahi: `404`. `400` aur `404` ki body `{"error": "…"}` hai, shabd aapke apne.
+Aisa koi student nahi: `404`. `400` aur `404` ki body `{"error": "…"}` hai, shabd tumhare apne.
 
 **Example.** `{"stop": "Lake Road", "feesPaid": true}` par `200`. Stop naya hai, `feesPaid` pehle jaisa.

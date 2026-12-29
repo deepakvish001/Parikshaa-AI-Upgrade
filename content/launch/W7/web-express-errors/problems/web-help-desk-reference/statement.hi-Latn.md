@@ -8,7 +8,7 @@
 {"error": "Something went wrong", "ref": "…"}
 ```
 
-`ref` aapka banaya hua text hai. Maa-baap ise padhkar sunate hain, aur hum log me wahi fault dhoondh lete hain. Isliye do faults ka `ref` kabhi ek jaisa nahi hota, restart ke baad bhi nahi.
+`ref` tumhara banaya hua text hai. Maa-baap ise padhkar sunate hain, aur hum log me wahi fault dhoondh lete hain. Isliye do faults ka `ref` kabhi ek jaisa nahi hota, restart ke baad bhi nahi.
 
 Har fault ke liye log me, kisi bhi form me, ye hona chahiye:
 

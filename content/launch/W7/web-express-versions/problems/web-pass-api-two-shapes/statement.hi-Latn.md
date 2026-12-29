@@ -27,4 +27,4 @@ Ek hi pass, `/v1` me aur `/v2` me:
 
 `passes.js` `not_found` (`404`) aur `bad_pass` (`400`) throw karta hai, aur bhejne wala message bhi deta hai. Jo body JSON nahi hai use `400`, code `bad_json`, message `The body is not JSON`.
 
-Server `process.env.PORT` par sunta hai. Aap `express` use kar sakte hain.
+Server `process.env.PORT` par sunta hai. Tum `express` use kar sakte ho.

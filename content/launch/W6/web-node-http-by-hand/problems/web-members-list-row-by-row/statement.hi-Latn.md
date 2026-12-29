@@ -1,6 +1,6 @@
 **`members.js` me `sendMembers(res)` dobara likho** taaki members register ki rows padhte-padhte hi bahar jaati rahein. Aaj wo pehle saari rows jama karta hai, tab jawab deta hai, aur register har saal badhta hai.
 
-Read-only `server.js` `process.env.PORT` par sunta hai aur `GET /members` ke liye aapka function bulata hai.
+Read-only `server.js` `process.env.PORT` par sunta hai aur `GET /members` ke liye tumhara function bulata hai.
 
 **`GET /members` ka jawab**
 
@@ -14,10 +14,10 @@ Read-only `server.js` `process.env.PORT` par sunta hai aur `GET /members` ke liy
 ]
 ```
 
-- Rows ke beech ke space aur line break aapki marzi. Jis register me koi row nahi, uska jawab `[]` hai.
+- Rows ke beech ke space aur line break tumhari marzi. Jis register me koi row nahi, uska jawab `[]` hai.
 - Har poochne wale ko poori list milti hai, doosre ko bhi, aur ek saath aaye do logon ko bhi.
 
-**Aap kya use karoge**
+**Tum kya use karoge**
 
 - `register.js` (read-only) ka `readRows()` rows ek-ek karke deta hai: `for await (const row of readRows())`.
 - Register jitni tezi se rows deta hai, poochne wale tak ki line unhe usse dheere leti hai.

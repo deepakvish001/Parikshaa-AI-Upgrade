@@ -13,6 +13,6 @@
 | lane jo `lanes` me nahi hai, jaise `/lanes/9` ya `/lanes/abc` | `404` |
 | `GET /lanes` | `200` aur saari lanes ki list, `lanes` ke kram me |
 
-- `502` aur `404` ke saath `{"error": "..."}` jaata hai, words aapke apne.
+- `502` aur `404` ke saath `{"error": "..."}` jaata hai, words tumhare apne.
 - List me jis lane ka time nahi hai uska `null` hota hai, aur baaki lanes ka time bana rehta hai: `{"lane": 4, "timeMs": null}`.
 - Box kuch bhi kare, server chalta rehta hai.

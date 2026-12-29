@@ -17,4 +17,4 @@
 
 Har report sab kuch naye sire se padhti hai: abhi hui sale ya abhi theek kiya gaya naam usme hai.
 
-`store.js` me aise functions hain jo kai ids ek saath lete hain; dekho wo kya lautate hain. Sirf isi file ke functions se padho, `data.json` se kabhi nahi. `GET /calls` batata hai ki pichli report ne kitne call kiye. `server.js` `process.env.PORT` par sunta hai. Aap `express` use kar sakte hain.
+`store.js` me aise functions hain jo kai ids ek saath lete hain; dekho wo kya lautate hain. Sirf isi file ke functions se padho, `data.json` se kabhi nahi. `GET /calls` batata hai ki pichli report ne kitne call kiye. `server.js` `process.env.PORT` par sunta hai. Tum `express` use kar sakte ho.

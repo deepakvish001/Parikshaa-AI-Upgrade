@@ -6,7 +6,7 @@ Shuru me database me ek hi collection hai, `drives`, jisme har drive ka ek docum
 { "_id": "diwali", "tins": 10 }
 ```
 
-`tins` total hai. Claims kaise rakhne hain ye aap tay karo: nayi fields, nayi collections. Sirf jawab dekhe jaate hain. `server.js` (jo galat input par `400` bhi deta hai) aur `db.js` read-only hain.
+`tins` total hai. Claims kaise rakhne hain ye tum tay karo: nayi fields, nayi collections. Sirf jawab dekhe jaate hain. `server.js` (jo galat input par `400` bhi deta hai) aur `db.js` read-only hain.
 
 **`POST /drives/diwali/claims`**, body `{ "member": 14, "tins": 3 }`. Jo row pehle baithe wahi chalti hai:
 

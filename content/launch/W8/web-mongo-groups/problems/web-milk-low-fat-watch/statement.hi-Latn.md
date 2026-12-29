@@ -4,7 +4,7 @@
 { "member": 14, "centre": "Kagal", "animal": "cow", "litres": 6.5, "fat": 4 }
 ```
 
-Ye ek pipeline deta hai. `server.js` use `pours` par chalata hai aur jo nikle wahi bhej deta hai; us file ko aap badal nahi sakte.
+Ye ek pipeline deta hai. `server.js` use `pours` par chalata hai aur jo nikle wahi bhej deta hai; us file ko tum badal nahi sakte.
 
 **`GET /reports/animals`** ka jawab `200` aur har us centre **aur** animal ka ek object hai jiska kam se kam ek pour ho:
 

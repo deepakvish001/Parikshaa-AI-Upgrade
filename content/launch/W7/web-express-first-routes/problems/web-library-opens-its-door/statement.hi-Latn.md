@@ -8,9 +8,9 @@
 
 Har jawab ka status `200`, content type `text/html`, aur text bilkul yahi hota hai.
 
-Ye server **Express** use karta hai, jo Node ke apne `http` ke upar bana ek package hai. Aapko do call chahiye:
+Ye server **Express** use karta hai, jo Node ke apne `http` ke upar bana ek package hai. Tumhe do call chahiye:
 
-- `app.get("/hours", (req, res) => { ... })` ek **route** hai: jab `/hours` ke liye `GET` aata hai, Express aapka function chalata hai. `req.url` aapko khud compare nahi karna.
+- `app.get("/hours", (req, res) => { ... })` ek **route** hai: jab `/hours` ke liye `GET` aata hai, Express tumhara function chalata hai. `req.url` tumhe khud compare nahi karna.
 - `res.send("...")` text bhejta hai aur jawab khatam karta hai. Status `200` aur content type bhi wahi likhta hai.
 
 `/` ka route pehle se hai, par uska text galat hai. `app.listen` bhi likha hai: server `process.env.PORT` par sunta hai.

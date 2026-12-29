@@ -11,7 +11,7 @@
 - **Jawab:** `200` aur un results ki list jo fit hote hain, `results.js` wale kram me. Kuch fit na ho to `[]`.
 - `0` bhi baaki values jaisi ek value hai: `?maxPoints=0` unhe deta hai jinke 0 points hain.
 
-**`400` aur `{"error": "..."}`**, words aapke apne, jab koi parameter
+**`400` aur `{"error": "..."}`**, words tumhare apne, jab koi parameter
 
 - hai par khaali hai, jaise `?minAge=` ya `?from=`;
 - aisa number nahi hai: `12abc`, `1e1`, `-3`, `4.5`;
@@ -24,4 +24,4 @@ Example: `GET /results?minAge=15&to=2026-11-13` par `200` aur ye milta hai
 [{"athlete": "Arjun Rawat", "event": "800 m", "age": 16, "points": 0, "date": "2026-11-13"}]
 ```
 
-Server `process.env.PORT` par sunta hai. Aap `zod` use kar sakte hain.
+Server `process.env.PORT` par sunta hai. Tum `zod` use kar sakte ho.

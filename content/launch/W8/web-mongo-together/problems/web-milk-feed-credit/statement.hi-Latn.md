@@ -6,7 +6,7 @@
 
 Har transfer ki ek line `entries` me bhi: `{ "from": 14, "to": 21, "paise": 15000 }`.
 
-Abhi credit ek account se nikalta hai, doosre tak pahunchta nahi. Baaki files read-only hain. `db.js` aapko `client` aur `db` deta hai; har call 20 ms leti hai. Aap `throw new Refused(status, message)` karte ho to `server.js` wahi jawab bhejta hai.
+Abhi credit ek account se nikalta hai, doosre tak pahunchta nahi. Baaki files read-only hain. `db.js` tumhe `client` aur `db` deta hai; har call 20 ms leti hai. Tum `throw new Refused(status, message)` karte ho to `server.js` wahi jawab bhejta hai.
 
 **`POST /transfers`**, body `{ "from": 14, "to": 21, "paise": 15000 }`:
 

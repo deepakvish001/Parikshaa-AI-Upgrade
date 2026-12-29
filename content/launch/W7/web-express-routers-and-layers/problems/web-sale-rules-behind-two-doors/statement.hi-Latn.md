@@ -25,4 +25,4 @@ deta hai `201` aur `{"id": 1, "lines": [...], "total": 330}`, lines waisi hi jai
 - `store.js` bhi fail ho sakta hai. Tab counter `500` aur `{"error": "trouble"}` deta hai, store ke error ka kuch nahi.
 - Jo sale nahi hui, uske baad har copy shelf par wapas hai.
 
-Baaki saari files read-only hain; `server.js` `process.env.PORT` par sunta hai. Har line ek object hai. Aap `express` import kar sakte hain.
+Baaki saari files read-only hain; `server.js` `process.env.PORT` par sunta hai. Har line ek object hai. Tum `express` import kar sakte ho.

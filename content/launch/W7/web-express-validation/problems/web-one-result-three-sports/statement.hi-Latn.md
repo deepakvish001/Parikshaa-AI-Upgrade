@@ -17,7 +17,7 @@ Field `kind` batati hai ki body me aur kya hoga, aur jawab ka `summary` kya hoga
 {"id": 1, "kind": "race", "athlete": "Lalthanpuii", "timeMs": 12480, "summary": {"seconds": 12.48}}
 ```
 
-**Warna:** `400`, kuch save nahi hota, aur har galat field ek baar, kisi bhi kram me, words aapke apne:
+**Warna:** `400`, kuch save nahi hota, aur har galat field ek baar, kisi bhi kram me, words tumhare apne:
 
 ```json
 {"errors": [{"field": "timeMs", "message": "Whole milliseconds"}]}
@@ -27,4 +27,4 @@ Field `kind` batati hai ki body me aur kya hoga, aur jawab ka `summary` kya hoga
 - Galat attempts, ek ho ya zyada, ek hi baar `attempts` ke naam se batao.
 - `kind` nahi hai ya anjaana hai, ya body hi nahi hai: sirf `kind` batao.
 
-Aap `zod` use kar sakte hain.
+Tum `zod` use kar sakte ho.

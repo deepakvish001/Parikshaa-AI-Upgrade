@@ -16,7 +16,7 @@
 **`GET /links/:code`**: wo link, ab tak ke `visits` ke saath.
 
 - Anjaan code: dono me `404`.
-- Har error `{"error": "..."}` hai, words aapke apne.
+- Har error `{"error": "..."}` hai, words tumhare apne.
 - Ek hi pal me kai log link par ja sakte hain. Har ek ginti me aata hai.
 - Jis link ya visit ka jawab ja chuka hai, wo restart ke baad bhi hai.
 

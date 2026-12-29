@@ -18,4 +18,4 @@ Anjaan id: `404`. Error ki body `{"error": "..."}` hai. Ek print:
 - `"done": true` wale event ke baad server jawab khatam karta hai. Wo pehla event bhi ho sakta hai.
 - Page chala jaaye to printer par uska listener bhi hat jaata hai. Printing aur baaki pages chalte rehte hain.
 
-`printer.js` aapko progress batata hai; sab try karne ke routes `server.js` me hain. Aap `express` aur Node ke apne modules use kar sakte hain.
+`printer.js` tumhe progress batata hai; sab try karne ke routes `server.js` me hain. Tum `express` aur Node ke apne modules use kar sakte ho.

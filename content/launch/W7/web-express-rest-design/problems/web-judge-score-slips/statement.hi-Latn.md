@@ -12,7 +12,7 @@ Judge `Authorization: Bearer <token>` aur body `{"score": 8.5}` bhejta hai. Sahi
 | 6 | `409` | is judge ki slip is round ke liye pehle se hai |
 
 - Yaani token nahi to `401`, chahe body bhi tooti ho.
-- Har error `{"error": "..."}` hai, words aapke apne.
+- Har error `{"error": "..."}` hai, words tumhare apne.
 - Mana ki gayi slip save nahi hoti.
 - Event ka har judge ek round ke liye ek slip bhej sakta hai.
 

@@ -15,7 +15,7 @@ Pehle saaf karo: `name`, `email`, `sport` aur `assistant` ke dono siron ke space
 - **Galat card, ya body hi nahi:** `400` aur `{"error": "..."}`.
 - **Saaf kiye hue email ka card pehle se hai:** `409` aur `{"error": "..."}`.
 
-Mana kiya hua card save nahi hota. Error ke words aapke apne hain.
+Mana kiya hua card save nahi hota. Error ke words tumhare apne hain.
 
 Example:
 
@@ -29,4 +29,4 @@ aise save hota hai:
 {"name": "Savita More", "email": "savita.more@satara.example.in", "sport": "kho-kho", "assistant": null, "language": "hi"}
 ```
 
-`GET /coaches` ready hai. Server `process.env.PORT` par sunta hai. Aap `zod` use kar sakte hain.
+`GET /coaches` ready hai. Server `process.env.PORT` par sunta hai. Tum `zod` use kar sakte ho.

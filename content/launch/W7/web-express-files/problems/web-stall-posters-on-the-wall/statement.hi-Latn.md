@@ -17,6 +17,6 @@ Jaise, `GET /wall/exam-guides.svg` poster deta hai. `GET /sellers.json`, `GET /s
 
 "Baaki sab" me `GET /`, poster ke address par `POST`, aur `..` se folder ke bahar nikalne wala address bhi aata hai.
 
-Jo poster kal `public/` me rakha jaaye, wo aapke code me badlaav ke bina milna chahiye.
+Jo poster kal `public/` me rakha jaaye, wo tumhare code me badlaav ke bina milna chahiye.
 
-Server `process.env.PORT` par sunta hai. Aap `express` aur Node ki apni cheezein import kar sakte hain.
+Server `process.env.PORT` par sunta hai. Tum `express` aur Node ki apni cheezein import kar sakte ho.

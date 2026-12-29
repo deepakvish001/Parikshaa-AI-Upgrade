@@ -18,8 +18,8 @@ Print in teen me se ek roop me hota hai, aur koi field nahi:
 - Fail hue print se certificate nahi banta, isliye dono number alag ho sakte hain. `reason` printer ka `problem` hai.
 - In chaaron me se kisi address par **koi aur method**: `405`, aur `Allow` me wo saare methods jo wahan chalte hain, aur koi nahi, kisi bhi kram me. Jahan `GET` chalta hai wahan `HEAD` bhi chalta hai: dono likho.
 - Aisa print ya certificate nahi, ya koi bhi doosra address: `404`.
-- Har `404` aur `405` ki body `{"error": "..."}` hai, words aapke apne.
+- Har `404` aur `405` ki body `{"error": "..."}` hai, words tumhare apne.
 
-Aapko bheji gayi body hamesha sahi hoti hai.
+Tumhe bheji gayi body hamesha sahi hoti hai.
 
 **Example.** `POST /prints`, body `{"name": "Shaik Rehana", "event": "Kho-kho, girls"}`: jawab `202` aur pehla roop. Printer ki ek baari ke baad `GET /prints/1` doosra roop deta hai.

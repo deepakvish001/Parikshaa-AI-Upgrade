@@ -25,4 +25,4 @@ Dono ke baad server chalta rehta hai. `GET /try` dikhata hai ki caller ne kya de
 
 **Dheeme callers.** Catalogue memory se bhi lambi ho sakti hai. Jab caller lena band kare, to padhna bhi rok do, jab tak wo phir se na le. `GET /slow` aisa hi caller hai: lambi catalogue ke liye `allTaken` `false` hona chahiye.
 
-Server `process.env.PORT` par sunta hai. Aap `express` aur jo Node me pehle se hai, wo import kar sakte ho.
+Server `process.env.PORT` par sunta hai. Tum `express` aur jo Node me pehle se hai, wo import kar sakte ho.

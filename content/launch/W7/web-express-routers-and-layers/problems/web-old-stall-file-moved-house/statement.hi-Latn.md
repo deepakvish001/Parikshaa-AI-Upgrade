@@ -12,6 +12,6 @@
 - Jaise `POST /books`, body `{"title": "Atlas", "price": 150}`, ka jawab `200` aur `{"added": 4}` hai, `X-Shelf: 4` ke saath, `201` nahi.
 - `old-stall.js` padhne ke liye hai. Use phenk diya jaayega: har check uske bina chalta hai, isliye usse kuch import mat karo.
 - Koi doosra program akela `books.js`, ya akela `holds.js`, ya dono import kar sakta hai, kisi bhi kram me aur `app.js` se pehle. JSON body wo khud parse karta hai, aur dono routers ko doosre addresses par laga sakta hai. Tab bhi dono unhi kitabon aur holds ki baat karte hain.
-- Aap apni files jod sakte hain.
+- Tum apni files jod sakte ho.
 
-`server.js` `process.env.PORT` par sunta hai aur `app` ko serve karta hai. Wo, `old-stall.js` aur `stall.json` (shuru ki kitabein aur holds) diye hue hain aur read-only hain. Aap `express` import kar sakte hain.
+`server.js` `process.env.PORT` par sunta hai aur `app` ko serve karta hai. Wo, `old-stall.js` aur `stall.json` (shuru ki kitabein aur holds) diye hue hain aur read-only hain. Tum `express` import kar sakte ho.

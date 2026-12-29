@@ -20,4 +20,4 @@ Jaise, `GET /price-lists/medical/download` me `Content-Disposition: attachment; 
 
 `404` me `Content-Disposition` nahi hota, aur wo server ke folders ya code ke baare me kuch nahi batata.
 
-Server `process.env.PORT` par sunta hai. Aap `express` aur Node ki apni cheezein import kar sakte hain.
+Server `process.env.PORT` par sunta hai. Tum `express` aur Node ki apni cheezein import kar sakte ho.

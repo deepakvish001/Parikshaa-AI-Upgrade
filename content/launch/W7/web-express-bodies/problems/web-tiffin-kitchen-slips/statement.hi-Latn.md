@@ -9,7 +9,7 @@
 
 - Ek line me area, colon aur ek poora number hota hai. Dono ke aas-paas ke space nahi gine jaate, aur khaali lines chhod di jaati hain.
 - Kuch phone line ko `\n` se khatam karte hain, kuch `\r\n` se. Dono ka jawab ek hi hai.
-- Photo 2 MB tak ki ho sakti hai. Checks picture ki jagah thoda text bhejte hain: aapke server ke liye sab kuch bytes hai, aur har ek byte waapas aana chahiye.
+- Photo 2 MB tak ki ho sakti hai. Checks picture ki jagah thoda text bhejte hain: tumhare server ke liye sab kuch bytes hai, aur har ek byte waapas aana chahiye.
 
 **Example.** Ye slip
 

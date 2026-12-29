@@ -17,4 +17,4 @@ Environment ka `BOOK_FILE` tay karta hai: usme path ho, jaise `notebook.json`, t
 - Kai requests ek hi pal me aa sakti hain. Koi kitab khoti nahi, aur do ko ek hi id nahi milti.
 - Method ne jo diya, use caller badle to store nahi badalta.
 
-`disk.js` files padhta aur likhta hai, dheere; use hi use karo. File andar se kaisi dikhe, ye aap par hai. `books.js` (routes), `memory-store.js` aur `disk.js` read-only hain. Server `process.env.PORT` par sunta hai. Aap `express` import kar sakte hain. Har body sahi hai, har id poora number hai.
+`disk.js` files padhta aur likhta hai, dheere; use hi use karo. File andar se kaisi dikhe, ye tum par hai. `books.js` (routes), `memory-store.js` aur `disk.js` read-only hain. Server `process.env.PORT` par sunta hai. Tum `express` import kar sakte ho. Har body sahi hai, har id poora number hai.

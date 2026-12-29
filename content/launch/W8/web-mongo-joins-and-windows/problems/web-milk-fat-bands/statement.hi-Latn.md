@@ -4,7 +4,7 @@
 { "member": 14, "day": "2026-12-01", "litres": 6.5, "fat": 4 }
 ```
 
-Use collection aur ek din milta hai aur wo ek list lautata hai; database ko jitni baar chaaho call karo. `server.js` wahi list bhejta hai; us file ko aap badal nahi sakte.
+Use collection aur ek din milta hai aur wo ek list lautata hai; database ko jitni baar chaaho call karo. `server.js` wahi list bhejta hai; us file ko tum badal nahi sakte.
 
 **`GET /reports/fat?day=2026-12-01`** ka jawab `200` hai aur **hamesha yahi paanch lines, isi order me**:
 

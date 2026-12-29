@@ -14,7 +14,7 @@
 }
 ```
 
-`rate` paise per litre me hai; `cans` `[]` bhi ho sakta hai; ek slip number ek hi baar hota hai. Use collection milta hai aur wo ek object lautata hai; database ko jitni baar chaho bulao. `server.js` tay hai: wo `page` (1 se) aur `size` jaanchta hai, unhe numbers banakar deta hai aur aapka object bhej deta hai.
+`rate` paise per litre me hai; `cans` `[]` bhi ho sakta hai; ek slip number ek hi baar hota hai. Use collection milta hai aur wo ek object lautata hai; database ko jitni baar chaho bulao. `server.js` tay hai: wo `page` (1 se) aur `size` jaanchta hai, unhe numbers banakar deta hai aur tumhara object bhej deta hai.
 
 **`GET /tankers/MH09-21/slips?page=1&size=1`** ka jawab `200` hai:
 

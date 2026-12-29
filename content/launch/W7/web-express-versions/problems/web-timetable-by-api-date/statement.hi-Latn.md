@@ -29,4 +29,4 @@ To sabse purana jawab ye hai:
 - Header `Api-Version` batata hai ki kaun sa version use hua, `404` ke saath bhi. `400` me ye nahi hota.
 - `Vary` me `Api-Version` **har** jawab me hota hai, errors me bhi.
 
-Jo route hamare paas nahi hai use ab bhi `404` aur `{"error": "No such route"}` milta hai, har version me. Server `process.env.PORT` par sunta hai. Aap `express` use kar sakte hain.
+Jo route hamare paas nahi hai use ab bhi `404` aur `{"error": "No such route"}` milta hai, har version me. Server `process.env.PORT` par sunta hai. Tum `express` use kar sakte ho.

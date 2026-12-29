@@ -6,7 +6,7 @@
 | `GET /tokens` | `200` | book ki saari lines: `[{"token": 1, ...}, ...]` |
 | `POST /fall` | `202` | aazmane ke liye: is counter ka process khatam ho jaata hai |
 
-`server.js` pehle process me `openOffice()` chalata hai, aur `cluster.fork()` se start hue har process me `counter.js`. Jawab ke liye `counter.js` aapka function call karta hai:
+`server.js` pehle process me `openOffice()` chalata hai, aur `cluster.fork()` se start hue har process me `counter.js`. Jawab ke liye `counter.js` tumhara function call karta hai:
 
 - `askOffice({ want: "token", name })` nayi line `{ token, name, counter }` ka promise lautata hai. `counter` us counter ka `worker.id` hai jisne poocha.
 - `askOffice({ want: "list" })` us cheez ka promise lautata hai jo `readBook()` deta hai.

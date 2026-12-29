@@ -12,7 +12,7 @@ Body `{"entries": [...]}` hai, 1 se 50 entries ke saath. Kuch aur aaye to: `400`
 - Bundle me pehle aayi sahi entries bhi save ki hui jaisi gini jaati hain: aakhri seats pehle walon ko milti hain.
 - **Sab ya kuch nahi**, `?all=true` ke saath: ek bhi entry me galti ho to kuch save mat karo, aur `422` do, `{"error": "...", "faults": [...]}` ke saath, jisme sirf galti wale results hon. Warna `201` aur `results`.
 - Do bundle **ek hi pal me** aa sakte hain. Niyam tab bhi wahi hain.
-- Errors ke words aapke apne.
+- Errors ke words tumhare apne.
 
 **Example.** `{"entries": [{"athlete": "Mina Hansda", "event": "javelin"}, {"athlete": "Rohit Besra", "event": "chess"}]}`: jawab `207` aur
 
