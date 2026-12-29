@@ -1,6 +1,6 @@
-A long road runs beside the village canal. `n` tractors are parked on it. Tractor `i` stands at kilometre `x[i]`, takes a booking fee `fee[i]`, and then `rate[i]` rupees for **every hour it is out**.
+`n` tractors are on a road. Tractor `i` stands at kilometre `x[i]`, takes a booking fee `fee[i]`, and then `rate[i]` rupees for **every hour it is out**.
 
-`q` farmers want work done. Farmer `j` has a field at kilometre `p[j]` that needs `h[j]` hours of ploughing. A tractor drives one kilometre in one hour, and it bills the drive **to the field** at its own hourly rate, just like ploughing. The way back is free. So tractor `i` costs farmer `j`:
+`q` farmers want work done. Farmer `j` has a field at kilometre `p[j]` that needs `h[j]` hours. A tractor drives one kilometre in one hour and bills the drive **to the field** at its hourly rate. The way back is free. So tractor `i` costs farmer `j`:
 
 `fee[i] + rate[i] * (h[j] + |x[i] - p[j]|)`
 

@@ -1,10 +1,10 @@
-Gaon me harvesting contracts ka ek board hai. Har contract ka ek fixed charge `f` aur hourly rate `r` hai, to us par `h` ghante ke kaam ki keemat `f + r * h` hai. Shuru me board khaali hai. Phir ek ke baad ek `q` events hote hain:
+Ek board par harvesting contracts hain. Har contract ka fixed charge `f` aur hourly rate `r` hai, to `h` ghante ki keemat `f + r * h` hai. Shuru me board khaali hai. `q` events aate hain:
 
-- `1 f r`: board par ek naya contract lagta hai.
-- `2 d e`: diesel mehenga hota hai. **Is waqt board par jitne contracts hain**, un sab ka hourly rate `d` aur fixed charge `e` badh jaata hai. Baad me lagne wale contracts par asar nahi hota.
-- `3 h`: ek kisan board ke saare contracts me se `h` ghanton ki sabse kam keemat poochta hai. Board khaali ho to jawab `-1` hai.
+- `1 f r`: ek naya contract judta hai.
+- `2 d e`: **is waqt board par jitne contracts hain**, un sab ka hourly rate `d` aur fixed charge `e` badh jaata hai. Baad wale contracts par asar nahi.
+- `3 h`: board ke saare contracts me `h` ghanton ki sabse kam keemat kya hai? Board khaali ho to jawab `-1`.
 
-Contract kabhi hatta nahi, aur poochne se khatam nahi hota. Daam ki badhotri judti jaati hai: purana contract kai baar mehenga ho sakta hai.
+Contract kabhi hatta nahi, aur poochne se khatam nahi hota. Daam ki badhotri judti jaati hai.
 
 **Type 3 ke har event ka jawab do.**
 
