@@ -50,10 +50,13 @@ async function candidate(email: string, phone = "9876543210", words = "Go and SQ
   const code = /^(\d{6}) is/.exec(sent.filter((m) => m.to === email && /^\d{6} is/.test(m.subject)).at(-1)!.subject)![1]!;
   const token = (await call(null, "POST", "/candidate/verify", { email, code, keep: true })).json().token as string;
   await call(token, "PUT", "/candidate/profile", { name: "Asha Rao", phone, details: {} });
-  const docx = zipSync({
-    "[Content_Types].xml": strToU8('<Types><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'),
-    "word/document.xml": strToU8(`<w:document><w:body><w:p><w:r><w:t>${words}</w:t></w:r></w:p></w:body></w:document>`),
-  });
+  const docx = zipSync(
+    {
+      "[Content_Types].xml": strToU8('<Types><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'),
+      "word/document.xml": strToU8(`<w:document><w:body><w:p><w:r><w:t>${words}</w:t></w:r></w:p></w:body></w:document>`),
+    },
+    { mtime: new Date(2026, 0, 1) }, // The same words are the same file, whenever they are packed.
+  );
   await call(token, "PUT", "/candidate/resume", { name: "cv.docx", file: Buffer.from(docx).toString("base64") });
   return token;
 }
@@ -163,6 +166,7 @@ describe("reporting a job", () => {
     const body = { reason: "asks_for_money", note: "They called and asked Asha for Rs 1,500" };
     expect((await report(j.publicCode, body, asha)).statusCode).toBe(202);
     expect((await report(j.publicCode, { reason: "other" }, asha)).statusCode).toBe(202);
+    clock += 1000;
     expect((await report(j.publicCode, { reason: "not_real" })).statusCode).toBe(202);
     // The same answer for a job that is not there.
     expect((await report("ZZZZZZ", body)).json()).toEqual({ ok: true });
@@ -217,7 +221,8 @@ describe("one candidate who asks for help", () => {
     const found = await ask("look-up", "Asha@Example.com");
     expect(found.json()).toMatchObject({ sessions: 1, applications: 1, companies: 1 });
     expect(found.payload).not.toMatch(/Acme|Asha|98765/);
-    expect((await ask("look-up", "nobody@example.com")).statusCode).toBe(404);
+    const nobody = await ask("look-up", "nobody@example.com");
+    expect([nobody.statusCode, nobody.json()]).toEqual([404, { error: "nobody", message: "Nobody has an account with that address" }]);
     const log = await asOwner(`SELECT action, target, detail::text AS detail FROM audit_log WHERE action = 'operator.candidate_viewed' ORDER BY at`);
     expect(log).toHaveLength(2);
     expect(JSON.stringify(log)).not.toContain("example.com");
