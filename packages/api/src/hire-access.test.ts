@@ -153,7 +153,7 @@ function body(schema: Schema | undefined, name = "", application = ids["applicat
 }
 const fill = (url: string, over: Record<string, string> = {}) =>
   url.replace(/\{(\w+)\}/g, (_, key: string) => {
-    const id = over[key] ?? { jobId: ids["job"], applicationId: ids["application"], interviewId: ids["interview"], recordingId: ids["recording"], publicId: company, draftId: ids["job"], questionId: "built", n: "1", attemptId: ids["attempt"], photoId: ids["photo"] }[key];
+    const id = over[key] ?? { jobId: ids["job"], applicationId: ids["application"], interviewId: ids["interview"], recordingId: ids["recording"], publicId: company, draftId: ids["job"], questionId: "built", n: "1", userId: ids["reviewer"], attemptId: ids["attempt"], photoId: ids["photo"] }[key];
     if (id === undefined) throw new Error(`No id for {${key}} in ${url}: give this test one`);
     return id;
   });
