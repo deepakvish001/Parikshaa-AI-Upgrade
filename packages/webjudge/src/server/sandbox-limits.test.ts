@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import type { ServerStep } from "@parikshaa/core";
 import { describe, expect, it } from "vitest";
-import { gvisor, run, server, OK, lines, stillWell } from "./hostile.js";
+import { gvisor, run, said, server, OK, lines, stillWell } from "./hostile.js";
 
 /** What a hostile program may try to use up: processes, memory, disk, time and the log. */
 describe.runIf(gvisor)("a server's limits under gVisor", { timeout: 60_000 }, () => {
@@ -16,16 +16,16 @@ describe.runIf(gvisor)("a server's limits under gVisor", { timeout: 60_000 }, ()
 
   it("is ended when it fills the memory, alone or with children", async () => {
     const [one] = await run(server("", "const a = []; for (;;) { a.push(Buffer.alloc(8e6, 1)); await new Promise((r) => setTimeout(r, 5)); }"), [OK]);
+    expect(said(one)).toContain("over 192 MB of memory");
     expect(one!.status).toBe("wrong_answer");
-    expect(one!.log).toContain("over 192 MB of memory");
     const kin = `for (let i = 0; i < 6; i++) spawn(process.execPath, ["-e", "const a = Buffer.alloc(6e7, 1); setInterval(() => a[0]++, 1000)"], { stdio: "ignore" });`;
     const [many] = await run(server(kin, "await new Promise((r) => setTimeout(r, 4000)); res.end('ok')"), [OK]);
+    expect(said(many)).toContain("over 192 MB of memory");
     expect(many!.status).toBe("wrong_answer");
-    expect(many!.log).toContain("over 192 MB of memory");
     // Memory shared without a file is its own too, and hides from a count of private pages.
     const shared = `spawn("python3", ["-c", "import mmap,time\\nm=mmap.mmap(-1,400<<20)\\nfor i in range(0,400<<20,4096): m[i]=1\\ntime.sleep(9)"], { stdio: "ignore" });`;
     const [hid] = await run(server(shared, "await new Promise((r) => setTimeout(r, 4000)); res.end('ok')"), [OK]);
-    expect(hid!.log).toContain("over 192 MB of memory");
+    expect(said(hid)).toContain("over 192 MB of memory");
     expect(await stillWell()).toBe(true);
   });
 

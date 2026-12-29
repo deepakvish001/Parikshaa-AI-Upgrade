@@ -48,6 +48,8 @@ const PAGES: Readonly<Record<LaneTab, ComponentType<LaneTabProps>>> = {
   "hall-of-fame": lazy(() => import("./HallOfFameAdmin.tsx").then((m) => ({ default: m.HallOfFameAdmin }))),
   // ---- Verified solves and the Pramaan Score ----
   "score-appeals": lazy(() => import("./ScoreAppeals.tsx").then((m) => ({ default: m.ScoreAppeals }))),
+  // ---- Projects ----
+  projects: lazy(() => import("./ProjectsAdmin.tsx").then((m) => ({ default: m.ProjectsAdmin }))),
   // ---- end lanes ----
 };
 

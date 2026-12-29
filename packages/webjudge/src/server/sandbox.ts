@@ -134,7 +134,7 @@ const FIRST = [
   "pid = os.fork()",
   "if pid == 0:",
   "    try:",
-  "        os.execv(sys.argv[1], sys.argv[1:])",
+  "        os.execvp(sys.argv[1], sys.argv[1:])",
   "    except OSError as e:",
   "        os.write(2, ('%s: %s\\n' % (sys.argv[1], e.strerror)).encode())",
   "        os._exit(127)",
@@ -434,8 +434,9 @@ export async function sandboxStage({ slot }: SandboxOptions, room?: Room): Promi
       return code === 0 ? out.toString("utf8") : null;
     },
     spawn(argv, env) {
-      const [node, ...rest] = argv;
-      const command = as(slot, [node!, `--max-old-space-size=${room?.heapMb ?? HEAP_MB}`, ...rest], own, FIRST);
+      const [program, ...rest] = argv;
+      // Python has no heap of its own to bound: what it takes is watched as every program's is (`overMemory`).
+      const command = as(slot, program === process.execPath ? [program, `--max-old-space-size=${room?.heapMb ?? HEAP_MB}`, ...rest] : argv, own, FIRST);
       const child = spawn(command[0]!, command.slice(1), { cwd: "/", env: { ...env }, ...APART });
       programs.add(child);
       child.once("close", () => programs.delete(child));

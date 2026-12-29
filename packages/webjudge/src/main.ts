@@ -80,7 +80,14 @@ async function serversWork(): Promise<boolean> {
       { workRoot, slot: slots[0]! },
     );
     if (!withDb.compiled || withDb.tests[0]?.status !== "passed") throw new Error(`with a database: ${JSON.stringify(withDb).slice(0, 2000)}`);
-    process.stdout.write(`server self-test passed: a server was started, asked and restarted, and one kept a note in a database of its own, in ${Date.now() - began} ms\n`);
+    // Projects may be in Python (docs/content/PROJECT.md): the standard library's server, with a row kept in SQLite.
+    const python = {
+      "server.py": 'import os, sqlite3\nfrom http.server import BaseHTTPRequestHandler, HTTPServer\ndb = sqlite3.connect("n.db")\ndb.execute("CREATE TABLE IF NOT EXISTS n (n)")\nclass H(BaseHTTPRequestHandler):\n    def do_GET(self):\n        db.execute("INSERT INTO n VALUES (1)"); db.commit()\n        self.send_response(200); self.end_headers(); self.wfile.write(str(db.execute("SELECT count(*) FROM n").fetchone()[0]).encode())\nHTTPServer(("", int(os.environ["PORT"])), H).serve_forever()\n',
+    };
+    const twice: ServerCheck = { title: check.title, steps: [{ do: "request", path: "/" }, { do: "restart" }, { do: "request", path: "/" }, { expect: "body", is: "2" }] };
+    const inPython = await webJudge(() => chromium, sandboxStage)({ language: "web", source: encodeProject(python, { runs: "server", start: "python3 server.py", packages: [] }), tests: [{ id: "self", input: JSON.stringify(twice), expected: "" }] }, { workRoot, slot: slots[0]! });
+    if (!inPython.compiled || inPython.tests[0]?.status !== "passed") throw new Error(`in Python: ${JSON.stringify(inPython).slice(0, 2000)}`);
+    process.stdout.write(`server self-test passed: a server was started, asked and restarted, one kept a note in a database of its own, and one in Python a row, in ${Date.now() - began} ms\n`);
     return true;
   } catch (error) {
     process.stderr.write(`WARNING: the server self-test failed, so this judge runs no servers (pages are judged as before): ${error instanceof Error ? error.message : String(error)}\n`);

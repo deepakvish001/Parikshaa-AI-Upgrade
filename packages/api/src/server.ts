@@ -780,6 +780,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
         in_live_contest: 403,
         reserved: 409,
         test_over: 409,
+        changed_elsewhere: 409,
         test_running: 409,
         questions_open: 409,
         email_not_verified: 403,

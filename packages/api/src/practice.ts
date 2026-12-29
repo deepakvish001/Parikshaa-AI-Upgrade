@@ -155,6 +155,8 @@ export class PracticeError extends Error {
       | "reserved"
       /** A stage test's attempt that is over takes no more runs or submissions: 409. */
       | "test_over"
+      /** Another page saved it since this one read it: read it again. */
+      | "changed_elsewhere"
       /** The learner's questions on their own code are open: Run waits for them. 409. */
       | "questions_open"
       /** Something the learner's stage test keeps shut while it runs: 409 until it ends. */
@@ -626,7 +628,7 @@ export interface Talk {
 }
 
 /** A learner's own requests to their server, as the check that does them. */
-function ownAsk(input: string, runs: ServerRuns): string {
+export function ownAsk(input: string, runs: ServerRuns): string {
   let ask: unknown;
   try {
     ask = JSON.parse(input);
@@ -1424,7 +1426,7 @@ export class PracticeService {
    */
   questionsOpen: ((orgId: OrgId, learnerId: string) => Promise<boolean>) | null = null;
 
-  async #refuseWhileAsked(learner: Learner): Promise<void> {
+  async #refuseWhileAsked(learner: Pick<Learner, "orgId" | "id">): Promise<void> {
     if (this.questionsOpen !== null && (await this.questionsOpen(learner.orgId, learner.id))) {
       throw new PracticeError("questions_open", "Answer the questions on your code first: Run opens again right after");
     }
@@ -1455,10 +1457,40 @@ export class PracticeService {
    */
   async queueAhead(site: PracticeSite, slug: string): Promise<number> {
     const { problem } = await this.#find(site, slug, undefined);
-    const stats = (isWebQuestion(problem.question) ? this.#webQueue : this.#judge)?.stats();
+    return this.#ahead(isWebQuestion(problem.question) ? this.#webQueue : this.#judge);
+  }
+
+  /** The same for a project, which the web judge does. */
+  projectsAhead(): number {
+    return this.#ahead(this.#webQueue);
+  }
+
+  #ahead(queue: JudgeQueue | null): number {
+    const stats = queue?.stats();
     if (stats === undefined || !this.#judging) throw new RunnerUnavailable("No code runner is configured");
     const waiting = stats.waiting.contest + stats.waiting.practice;
     return stats.running < stats.concurrency ? 0 : waiting + stats.running - stats.concurrency + 1;
+  }
+
+  /** Holds a submission that is kept before it is judged to Submit's rate (429). */
+  countSubmit(learner: Pick<Learner, "id">): void {
+    this.#limit(this.#submits, learner.id);
+  }
+
+  /**
+   * A project's files held to its checks (learn-projects.ts), on the web judge, in the lane of what has a clock: `run`, a
+   * learner's own Run, at Run's rate; `submit`, one that is kept, whose rate was held as it came (`countSubmit`). Nothing is recorded.
+   */
+  async judgeProject(learner: Pick<Learner, "orgId" | "id">, source: string, tests: readonly { readonly id: string; readonly input: string }[], what: "run" | "submit"): Promise<RunResult> {
+    if (this.#webQueue === null || !this.#judging) throw new RunnerUnavailable("No code runner is configured");
+    if (what === "run") {
+      await this.#refuseWhileAsked(learner);
+      this.#limit(this.#runs, learner.id);
+    }
+    return this.#webQueue.run(
+      { language: WEB_LANGUAGE, source, tests: tests.map((t) => ({ ...t, expected: "" })), checker: { kind: "exact" }, limits: { timeMs: WEB_CHECK_LIMITS_MS }, stop: what === "run" ? SERVER_RUN_STOP : WEB_SUBMIT_STOP },
+      "contest",
+    );
   }
 
   /** Run on the examples, or on the learner's own input. Records nothing. */
