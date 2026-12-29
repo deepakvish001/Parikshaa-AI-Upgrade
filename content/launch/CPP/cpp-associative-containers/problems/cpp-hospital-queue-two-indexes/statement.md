@@ -1,4 +1,4 @@
-A hospital's casualty ward calls waiting patients by need, not by who came first. A patient with a **higher severity** is called first. Among equal severity, the one who **arrived earlier** is called first.
+Build a queue of waiting patients: a **higher severity** is called first, and among equal severity the one who **arrived earlier**.
 
 **Write the class `Ward`** with these functions:
 

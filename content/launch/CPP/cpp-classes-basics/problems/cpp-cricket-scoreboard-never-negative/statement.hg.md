@@ -1,4 +1,4 @@
-Gali cricket match mein umpire kabhi runs jodta hai aur kabhi correction mein runs wapas leta hai. Team ka total **kabhi zero se neeche nahi jaana chahiye**.
+Aisa scoreboard banao jiska total additions aur corrections leta hai par **kabhi zero se neeche nahi jaata**.
 
 **Class `Scoreboard` likho.** Naya scoreboard `0` runs dikhata hai. Usme hai:
 

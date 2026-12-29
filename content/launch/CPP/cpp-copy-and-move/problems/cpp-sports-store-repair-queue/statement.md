@@ -1,6 +1,4 @@
-A sports store repairs bats and nets, first come, first served. The program keeps one queue for bats and one for nets and counts every copy and move of a kit item.
-
-The types `Bat` and `Net` are written for you. Both can be default-made, copied and moved, and both keep an `id`. A copy may **throw**. Moving a `Bat` cannot throw (it is `noexcept`); the moves of `Net` are not marked so.
+**Write the class template `LoanQueue<T>`**, a first come, first served queue with its own growth rules. The types `Bat` and `Net` are written for you. Both can be default-made, copied and moved, and both keep an `id`. A copy may **throw**. Moving a `Bat` cannot throw (it is `noexcept`); the moves of `Net` are not marked so. The program counts every copy and move of an item.
 
 **Write the class template `LoanQueue<T>`:**
 - `LoanQueue()` is empty, with capacity `0`. The destructor frees everything.

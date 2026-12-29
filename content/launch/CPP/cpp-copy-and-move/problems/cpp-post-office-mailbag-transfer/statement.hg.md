@@ -1,4 +1,4 @@
-Ek post office mein mailbags ke liye `k` jagah hain. Bhare bag mein `new int[len]` se bane array mein `len` letter codes hote hain. **Khali bag** ke paas koi array nahi hota.
+Sahi copy, move aur clean-up wali mailbag class banao. Bhare bag mein `new int[len]` wale array mein `len` letter codes hain; **khali bag** ke paas koi array nahi. Post office mein bags ke liye `k` jagah hain.
 
 **Class `Mailbag` likho:**
 - `Mailbag()` khali bag, aur `Mailbag(int len, int start)` codes `start`, `start+1`, ..., `start+len-1` ke saath.

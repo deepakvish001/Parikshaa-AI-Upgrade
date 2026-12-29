@@ -1,4 +1,4 @@
-Library ke reading room mein 24 ghante wali ghadi hai. Staff time laaparwahi se type karte hain: `25` ghante, `-10` minute, `600` minute. `Clock` object hamesha asli time dikhaye, `00:00` se `23:59` tak.
+24 ghante wali ghadi banao jo koi bhi values le, jaise `25` ghante, `-10` minute ya `600` minute, aur hamesha `00:00` se `23:59` tak ka asli time dikhaye.
 
 **Class `Clock` likho**, jisme:
 

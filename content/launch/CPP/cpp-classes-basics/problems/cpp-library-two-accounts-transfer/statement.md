@@ -1,4 +1,4 @@
-A library gives every member a print card that holds page credits. One card can pass credits to another, but a card never holds more than `500`.
+Build a print card that holds page credits and can pass them to another card, where a card never holds more than `500`.
 
 **Write the class `Card`** with:
 

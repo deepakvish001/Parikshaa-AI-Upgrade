@@ -1,6 +1,4 @@
-Ek sports store bats aur nets repair karta hai, pehle aao pehle pao. Program bats ki ek queue aur nets ki ek queue rakhta hai aur har kit item ki copy aur move ginta hai.
-
-Types `Bat` aur `Net` likhe hue hain. Dono default se ban sakte hain, copy aur move ho sakte hain, aur ek `id` rakhte hain. Copy **throw** kar sakti hai. `Bat` ka move throw nahi kar sakta (wo `noexcept` hai); `Net` ke moves aise mark nahi hain.
+**Class template `LoanQueue<T>` likho**, pehle aao pehle pao wali queue jiske growth rules apne hain. Types `Bat` aur `Net` likhe hue hain. Dono default se ban sakte, copy aur move ho sakte hain, aur `id` rakhte hain. Copy **throw** kar sakti hai. `Bat` ka move throw nahi karta (`noexcept`); `Net` ke moves aise mark nahi hain. Program har item ki copy aur move ginta hai.
 
 **Class template `LoanQueue<T>` likho:**
 - `LoanQueue()` khali hai, capacity `0`. Destructor sab free karta hai.
