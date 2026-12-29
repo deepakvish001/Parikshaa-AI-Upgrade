@@ -1,8 +1,6 @@
-Green Valley School me cricket nets Coach Dhillon chalaate hain. Aaj `n` players aaye hain, aur har ek ne `1` se `n` tak ke number wala bib pehna hai. Practice match ke liye unhe theek `k` players ki team chahiye. Chunne se pehle wo **har** mumkin team dekhna chahte hain.
+**`1` se `n` numbered players me se theek `k` players ki har team print karo, phir teams ki ginti.** Team ke andar order se fark nahi: `3` aur `1` ek hi baar `1 3` likha jaata hai.
 
-Team ek group hai: uske andar ka kram maayne nahi rakhta. To players `3` aur `1` ki team wahi hai jo players `1` aur `3` ki team, aur wo ek hi baar likhi jaati hai, `1 3` ki tarah.
-
-**Kram.** Har team ko uske numbers badhte kram me likho. Phir teams ko dictionary order me list karo: chhote pehle number wali team pehle aati hai; agar pehle numbers barabar hain, to chhota doosra number faisla karta hai; aur aise hi aage. `n = 4` aur `k = 2` ke liye teams ye hain:
+Har team badhte order me likho, aur teams dictionary order me. `n = 4`, `k = 2` ke liye:
 
 1. 1 2
 2. 1 3
@@ -11,6 +9,6 @@ Team ek group hai: uske andar ka kram maayne nahi rakhta. To players `3` aur `1`
 5. 2 4
 6. 3 4
 
-**`k` players ki har team isi kram me print karo, har line par ek, numbers ek-ek space se alag. Phir teams ki ginti print karo.**
+Ek line me ek team, numbers ek space se alag.
 
-Ise ek recursive function `pickTeams(n, k, start, cur, lines)` se likho (Python aur C me: `pick_teams`; starter tumhari language ke exact parameters dikhata hai). `cur` me ab tak chune gaye players badhte kram me hain, aur agla pick `start` ya usse bada hona chahiye. Function `start` se upar har mumkin agle player `p` ko try karta hai: `p` ko `cur` me jodta hai, `start = p + 1` ke saath khud ko call karta hai, aur `p` ko phir hata deta hai. Ye kabhi aisa `p` try nahi karta jiske baad team bharne ke liye bahut kam players bachen. Jab `cur` me `k` players ho jaate hain, wo `cur` ko `lines` me ek line ke roop me jodta hai. Ye lautata hai ki usne kitni teams list ki.
+Recursive function `pickTeams(n, k, start, cur, lines)` likho (Python aur C me: `pick_teams`; exact parameters starter me hain). `cur` me ab tak chune players hain, aur agla `start` ya usse bada hona chahiye. `start` se upar har agla player `p` try karo: `p` jodo, `start = p + 1` ke saath call karo, `p` hatao. Aisa `p` kabhi try mat karo jiske baad team bharne layak players na bachein. `cur` me `k` players hote hi use `lines` me ek line banao. Kitni teams likhi, wo return karo.
