@@ -1,6 +1,4 @@
-Post office ke bahar ek board aaj ka mausam dikhata hai. Tumhe city ka naam `city`, temperature `temp` aur humidity `hum` milte hain.
-
-**Board teen lines me print karo:**
+City ke naam `city`, temperature `temp` aur humidity `hum` se **weather board teen lines me print karo**:
 
 ```text
 == <city> ==
