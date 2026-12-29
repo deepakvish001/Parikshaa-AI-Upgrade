@@ -239,20 +239,32 @@ export class HirePipelineStore {
 
   // --- reading ------------------------------------------------------------------
 
-  /** Where every active application stands, counted, over all the company's jobs: what the hiring home adds up. */
-  async standings(orgId: OrgId): Promise<readonly RoundStanding[]> {
+  /** Where every active application stands, counted, over all the company's jobs or only these: what the hiring home adds up. */
+  async standings(orgId: OrgId, jobIds: readonly string[] | null = null): Promise<readonly RoundStanding[]> {
     return hireScoped(this.#sql, hireStaff(orgId), async (tx) => {
       const rows = await tx.query<{ job_id: string; round_id: string; kind: RoundKind; status: RoundResultStatus | null; n: number; signs: number }>(
-        `SELECT a.job_id, a.round_id, r.kind, x.status, count(*)::int AS n,
-                count(*) FILTER (WHERE i.level IN ('review', 'high') AND i.verdict IS NULL)::int AS signs
-           FROM hire_applications a
-           JOIN hire_rounds r ON r.org_id = a.org_id AND r.id = a.round_id
-           LEFT JOIN hire_round_results x ON x.org_id = a.org_id AND x.application_id = a.id AND x.round_id = a.round_id
-           LEFT JOIN hire_integrity i ON i.org_id = a.org_id AND i.application_id = a.id
-          WHERE a.org_id = $1 AND a.status = 'active' AND ${SEEN}
-          GROUP BY a.job_id, a.round_id, r.kind, r.position, x.status
-          ORDER BY a.job_id, r.position, x.status`,
-        [orgId],
+        `WITH counted AS MATERIALIZED (
+           -- Counted before the rounds are joined: a few hundred rows to match, not every applicant.
+           SELECT a.job_id, a.round_id, x.status, count(*)::int AS n, 0 AS signs
+             FROM hire_applications a
+             LEFT JOIN hire_round_results x ON x.org_id = a.org_id AND x.application_id = a.id AND x.round_id = a.round_id
+            WHERE a.org_id = $1 AND a.status = 'active' AND ($2::text[] IS NULL OR a.job_id = ANY ($2)) AND ${SEEN}
+            GROUP BY a.job_id, a.round_id, x.status
+           UNION ALL
+           -- Open signs are few, so they are found from their own side, not looked up for everyone.
+           SELECT a.job_id, a.round_id, x.status, 0, count(*)::int
+             FROM hire_integrity i
+             JOIN hire_applications a ON a.org_id = i.org_id AND a.id = i.application_id
+             LEFT JOIN hire_round_results x ON x.org_id = a.org_id AND x.application_id = a.id AND x.round_id = a.round_id
+            WHERE i.org_id = $1 AND i.level IN ('review', 'high') AND i.verdict IS NULL
+              AND a.status = 'active' AND ($2::text[] IS NULL OR a.job_id = ANY ($2)) AND ${SEEN}
+            GROUP BY a.job_id, a.round_id, x.status
+         )
+         SELECT c.job_id, c.round_id, r.kind, c.status, sum(c.n)::int AS n, sum(c.signs)::int AS signs
+           FROM counted c JOIN hire_rounds r ON r.org_id = $1 AND r.id = c.round_id
+          GROUP BY c.job_id, c.round_id, r.kind, r.position, c.status
+          ORDER BY c.job_id, r.position, c.status`,
+        [orgId, jobIds === null ? null : [...jobIds]],
       );
       return rows.map((r) => ({ jobId: r.job_id, roundId: r.round_id, kind: r.kind, status: r.status, n: r.n, signs: r.signs }));
     });

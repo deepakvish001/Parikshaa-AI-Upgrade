@@ -23,7 +23,7 @@ import {
   type ScreeningQuestion,
 } from "@parikshaa/store";
 import { aiRuleOf, HireRefused, levelOf, UNVERIFIED_LIMITS } from "./hire.js";
-import { hireKeepDays, SHORT_KEEP_DAYS } from "./hire-privacy.js";
+import { keepDaysOf, SHORT_KEEP_DAYS } from "./hire-privacy.js";
 
 /**
  * Applying to a company's job, and the candidate's own view of where their
@@ -288,8 +288,8 @@ export class HireApplications {
   async notice(org: Organisation): Promise<ApplyNotice> {
     const parikshaa = this.#o.grievance;
     if (parikshaa === null) throw new HireRefused("unavailable", "This server is not set up to take applications yet");
-    const privacy = await this.#o.privacy.get(staffScope(org.id));
-    const keepDays = await hireKeepDays(org.id, this.#o.retention, this.#o.privacy);
+    const [privacy, own] = await Promise.all([this.#o.privacy.get(staffScope(org.id)), this.#o.retention.keepDays(org.id)]);
+    const keepDays = keepDaysOf(own, privacy);
     const company: HireContact | null = privacy === null ? null : { name: privacy.grievanceName, email: privacy.grievanceEmail };
     const name = org.name;
     const who = company === null ? `Parikshaa's grievance officer, ${parikshaa.name} (${parikshaa.email}), who will pass it on` : `${company.name} (${company.email}) for ${name}`;
@@ -318,7 +318,7 @@ export class HireApplications {
 
   async publicJob(publicId: string, code: string): Promise<PublicJob> {
     const { org, job } = await this.#publishedJob(publicId, code);
-    const notAccepting = await this.#notAccepting(org, job);
+    const [notAccepting, notice] = await Promise.all([this.#notAccepting(org, job), this.notice(org)]);
     return {
       company: { name: org.name, publicId: org.publicId, verified: org.verified !== null },
       code: job.publicCode!,
@@ -341,7 +341,7 @@ export class HireApplications {
       accepting: notAccepting === null,
       notAccepting,
       noindex: org.verified === null,
-      notice: await this.notice(org),
+      notice,
     };
   }
 

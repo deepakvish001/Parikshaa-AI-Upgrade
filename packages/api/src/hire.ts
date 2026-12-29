@@ -95,8 +95,14 @@ export class HireService {
   }
 
   /** Whether this actor sees this job: a hiring manager only the jobs they manage. */
+  /** Whose jobs alone this actor sees: their own, for a hiring manager; null for everyone else (F6). */
+  #manager(actor: Actor): string | null {
+    return actor.kind === "user" && actor.role === "hiring_manager" ? actor.id : null;
+  }
+
   #sees(actor: Actor, job: Pick<Job, "managers">): boolean {
-    return !(actor.kind === "user" && actor.role === "hiring_manager") || job.managers.includes(actor.id);
+    const manager = this.#manager(actor);
+    return manager === null || job.managers.includes(manager);
   }
 
   async #verified(orgId: OrgId): Promise<boolean> {
@@ -113,14 +119,14 @@ export class HireService {
 
   async jobs(actor: Actor): Promise<readonly JobSummary[]> {
     this.#require(actor, "hire:review");
-    const all = await this.#store.jobs(actor.orgId, new Date(this.#now()));
-    if (!(actor.kind === "user" && actor.role === "hiring_manager")) return all;
-    const mine = new Set<string>();
-    for (const row of all) {
-      const job = await this.#store.job(actor.orgId, row.id);
-      if (job !== null && this.#sees(actor, job)) mine.add(row.id);
-    }
-    return all.filter((row) => mine.has(row.id));
+    const manager = this.#manager(actor);
+    return this.#store.jobs(actor.orgId, new Date(this.#now()), manager === null ? {} : { manager });
+  }
+
+  /** The same jobs by id and title alone, for pages that count for themselves. */
+  async titles(actor: Actor): Promise<readonly { readonly id: string; readonly title: string }[]> {
+    this.#require(actor, "hire:review");
+    return this.#store.titles(actor.orgId, this.#manager(actor));
   }
 
   async job(actor: Actor, id: string): Promise<Job> {
