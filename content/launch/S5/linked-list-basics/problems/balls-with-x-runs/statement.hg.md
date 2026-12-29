@@ -1,7 +1,5 @@
-Inter-hostel cricket match me Ishaan score loose cards par rakhta hai: har ball ke liye ek card. Card par us ball ke runs hote hain aur **agli** ball ke card ka number. Match ke baad cards box me mil-jul gaye, par links abhi bhi kram dete hain: card `h` ball 1 hai, wo jis card ko point karta hai wo ball 2 hai, aur aise hi aage.
+Cricket innings ki balls ek linked list hain. **Har innings ke liye print karo ki kitni balls par theek `x` runs bane, phir un balls ke number.** Ball 1 pehli ball hai. Kisi ball par `x` runs na hon to sirf `0` print karo.
 
-Coach Rathore ek number `x` ke baare me poochte hain. **Har innings ke liye print karo ki kitni balls par theek `x` runs bane, aur phir unke ball numbers** (ball 1 innings ki pehli ball hai). Agar kisi ball par `x` runs nahi bane, to sirf `0` print karo.
+List arrays me di hai: card `i` ek node hai jiski value `run[i]` aur agla node `next[i]` hai, aur `0`, `nullptr` / `null` ka kaam karta hai. Card `h` ball 1 hai, aur jis card ko wo point karta hai wo ball 2 hai, aage isi tarah. `findAll(run, next, h, x)` function likho (Python aur C me: `find_all`) jo `h` se list chale aur saare matching nodes ki positions lautaaye. Chaho to pehle asli nodes bana lo.
 
-Cards arrays ke roop me di gayi ek singly linked list hain: card `i` ek node hai jiski value `run[i]` hai aur agla node `next[i]`, aur `0` `nullptr` / `null` ka kaam karta hai. Ek function `findAll(run, next, h, x)` likho (Python aur C me: `find_all`) jo list par `h` se chale aur saare milte nodes ki positions lautaye. Tum pehle arrays se asli nodes bhi bana sakte ho.
-
-> **Note:** Card number sirf ek label hai. Card `1` ball `4` ho sakta hai. Coach ko **ball numbers** chahiye: list me positions, head par `1` se gini hui.
+> **Note:** Card number sirf label hai: card `1`, ball `4` ho sakta hai. **Ball numbers** print karo, yaani list me positions, head se `1` se gin kar.
