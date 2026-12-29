@@ -1,7 +1,9 @@
-Ek anaaj tulaiya ke paas `1, 2, ..., n` kilo ke baat hain, har ek ka ek. Wo saare baat ek hi palde par ek-ek karke rakhta hai. Har baat ke baad uska ladka palde ka total tally book me likhta hai.
+Baaton ka lexicographically sabse chhota order batao jisme theek `q` running totals even hon.
 
-Tulaiya chahta hai ki likhe gaye `n` totals me se **theek `q`** even hon.
+- `1, 2, ..., n` kilo ke baat, har ek ek, palde par ek-ek karke.
+- Har baat ke baad palde ka total likha jaata hai.
+- `n` totals me **theek `q`** even hon.
 
-**Baaton ka wo kram batao jo ye kare aur lexicographically sabse chhota ho** (pehla baat compare karo, phir doosra, aur aage; pehle farq par halka wazan jeetta hai). Agar koi kram nahi chalta to sirf `-1` lautao.
+**Aisa sabse chhota order lautao** (pehla baat compare karo, phir doosra, aage; halka jeetta hai). Koi na chale to sirf `-1`.
 
 Function `stoneOrder(n, q)` likho (Python aur C me: `stone_order`).

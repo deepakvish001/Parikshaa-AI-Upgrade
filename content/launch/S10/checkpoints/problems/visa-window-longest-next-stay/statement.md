@@ -1,9 +1,9 @@
-An officer at the passport counter checks a visa rule. Days are numbered `1, 2, 3, ...`. The rule is: **take any day, look at the last `w` days (that day included), and the visitor may have been in the country on at most `l` of them.**
+For each question, find the longest stay starting on day `s` that keeps the visa rule.
 
-A visitor has `n` past visits. Visit `i` covered every day from `a_i` to `b_i`, both included. The visits are listed in order and never overlap.
+- Days are `1, 2, 3, ...`. **In any window of the last `w` days (that day included), the visitor may be in the country on at most `l`.**
+- There are `n` past visits. Visit `i` covers every day from `a_i` to `b_i`, both included. They are in order and never overlap.
+- There are `q` separate questions: "If I come back on day `s`, how many days in a row may I stay?" Day `s` is after the last visit. Every day of the stay must obey the rule.
 
-The visitor asks `q` separate questions: "If I come back on day `s`, how many days in a row may I stay?" Every day of that stay, from day `s` onwards, must obey the rule. The day `s` is after the last past visit. The questions do not affect each other.
-
-**For each question, print the longest allowed stay. Print 0 if the visitor may not even spend day `s` in the country.**
+**Print the longest allowed stay, or 0 if even day `s` is not allowed.**
 
 Write the function `longestStays(first, last, w, l, starts)` (in Python and C: `longest_stays`).

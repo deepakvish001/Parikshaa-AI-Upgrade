@@ -1,9 +1,9 @@
-Passport counter par ek officer visa ka rule check karta hai. Din `1, 2, 3, ...` number se chalte hain. Rule hai: **koi bhi din lo, pichhle `w` din dekho (wo din shaamil), aur un me se zyada se zyada `l` din visitor desh me raha ho.**
+Har sawaal ke liye din `s` se sabse lambi stay batao jo visa rule maane.
 
-Ek visitor ki `n` purani visits hain. Visit `i` me `a_i` se `b_i` tak har din shaamil tha, dono shaamil. Visits kram me di hain aur kabhi overlap nahi karti.
+- Din `1, 2, 3, ...`. **Kisi bhi din ko milakar pichhle `w` din me visitor zyada se zyada `l` din desh me.**
+- `n` purani visits. Visit `i` `a_i` se `b_i` tak har din, dono shamil. Kram me, kabhi overlap nahi.
+- `q` alag sawaal: "Din `s` par wapas aaun to lagataar kitne din ruk sakta hoon?" Din `s` aakhri visit ke baad hai. Stay ka har din rule maane.
 
-Visitor `q` alag-alag sawaal poochhta hai: "Agar main din `s` par wapas aaun, to lagataar kitne din ruk sakta hoon?" Us stay ka har din, din `s` se aage, rule maanna chahiye. Din `s` aakhri purani visit ke baad hai. Sawaal ek doosre par asar nahi daalte.
-
-**Har sawaal ke liye sabse lambi allowed stay print karo. Agar visitor din `s` bhi desh me nahi bita sakta, to 0 print karo.**
+**Sabse lambi allowed stay print karo, din `s` bhi allowed na ho to 0.**
 
 Function `longestStays(first, last, w, l, starts)` likho (Python aur C me: `longest_stays`).

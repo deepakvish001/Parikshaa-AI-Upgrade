@@ -1,7 +1,8 @@
-A tomato seller has `k` bins. Bin `i` holds `a[i]` kilos, and by evening he wants it to hold `b[i]` kilos.
+Find a shortest list of moves that changes `a` into `b`.
 
-He allows himself one kind of move: pick one bin, take **1 kilo from each of the other `k - 1` bins**, and put all of it into the picked bin. A move is possible only if every other bin still has at least 1 kilo.
+- There are `k` bins. Bin `i` holds `a[i]` kilos and must end at `b[i]`.
+- One move: pick a bin, take **1 kilo from each of the other `k - 1` bins**, and put it all into the picked bin. Every other bin must still have at least 1 kilo.
 
-**Find a shortest list of moves that changes `a` into `b`.** If it cannot be done, return only `-1`. If several shortest lists work, any one is accepted.
+**Return the picked bins of a shortest list.** If impossible, return only `-1`. Any shortest list is accepted.
 
 Write the function `refillMoves(k, a, b)` (in Python and C: `refill_moves`) that returns the picked bins in order.

@@ -1,10 +1,11 @@
-Ek screening line par ek suspicion meter hai. Uske dial par sirf `0` se `H` tak ki values hain. `n` bags ek tay kram me hain, aur bag `i` ka score `d[i]` hai. Bag `i` screen hone par meter `v` se `v + d[i]` par jaata hai, lekin **dial ke siron par ruk jaata hai**: `0` se chhota result `0` ban jaata hai, aur `H` se bada result `H`.
+Wo sabse chhoti start value batao jisse bags ki range screen karne ke baad meter `g` ya zyada dikhaye.
 
-`q` operations kram se chalao:
+- Meter sirf `0` se `H` tak dikhata hai. `n` bags; bag `i` ka score `d[i]`.
+- Bag `i` screen karne par meter `v` se `v + d[i]`, par **siron par ruk jaata hai**: `0` se kam `0`, `H` se zyada `H`.
 
-- `1 i v`: bag `i` ka score sudhaar kar `v` kiya jaata hai.
-- `2 l r g`: ek supervisor bags `l, l+1, ..., r` ko isi kram me screen karega aur chahta hai ki ant me meter **kam se kam `g`** dikhaye. **Meter `0` se `H` tak ki kis sabse chhoti value se shuru ho sakta hai?** Koi bhi start kaam na kare to jawab `-1` hai.
+`q` operations kram se:
 
-Sawal se koi score nahi badalta.
+- `1 i v`: bag `i` ka score `v` ho jaata hai.
+- `2 l r g`: bags `l, l+1, ..., r` kram me screen hote hain aur ant me value **kam se kam `g`** chahiye. **`0` se `H` tak sabse chhota start kya hai?** Na ho to `-1`. Scores nahi badalte.
 
-Function `smallestStarts(n, H, d, ops)` likho (Python aur C me: `smallest_starts`) jo type 2 operations ke jawab lautaye.
+Function `smallestStarts(n, H, d, ops)` likho (Python aur C me: `smallest_starts`) jo type 2 ke jawab lautaye.
