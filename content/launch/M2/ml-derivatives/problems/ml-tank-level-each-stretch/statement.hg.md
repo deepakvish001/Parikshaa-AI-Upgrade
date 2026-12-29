@@ -8,4 +8,4 @@ $$\text{slope} = \frac{\text{change in level}}{\text{change in time}}$$
 
 **`stretch_slopes(times, levels)` likho.** Dono lambai `n` ke 1-D float arrays hain, `times` hamesha badhta hai.
 
-**`n - 1` slopes order me return karo:** reading 1 se 2, phir 2 se 3, aur aage (reading 3 tak ke jode waghera), list ya array me. Inputs ko mat badalna. Aas paas ka program cases padhta hai aur results print karta hai.
+**`n - 1` slopes order me return karo:** reading 1 se 2, phir 2 se 3, aur aage, list ya array me. Inputs ko mat badalna. Aas paas ka program cases padhta hai aur results print karta hai.

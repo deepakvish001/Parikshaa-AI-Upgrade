@@ -1,4 +1,4 @@
-Class 2 arrays me hai. Bachchon ko random order me rakho aise ki har bachche ke marks uske saath rahein.
+Class 2 arrays me di hai. Bachchon ko random order me rakho aise ki har bachche ke marks uske saath rahein.
 
 - `names` ki shape `(n,)` hai: har bachche ka ek naam.
 - `marks` ki shape `(n, d)` hai: har bachche ki row, `d` subjects ke column.

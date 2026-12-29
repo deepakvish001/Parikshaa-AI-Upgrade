@@ -4,9 +4,9 @@ $A x = b$ ki worst error growth nikaalo, aur check karo ki log ke kaunse error p
 
 $$e_{in} = \frac{\|\Delta b\|}{\|b\|}, \qquad e_{out} = \frac{\|\Delta x\|}{\|x\|}$$
 
-**Growth** $e_{out} / e_{in}$ hai. `A` ki **worst growth** saare non-zero $b$, $\Delta b$ par sabse badi growth hai.
+**Growth** $e_{out} / e_{in}$ hai. `A` ki **worst growth** saare $b$, $\Delta b$ par, jo 0 nahi hain, sabse badi growth hai.
 
-Log ki ek line me ek solve ka $e_{in}$ aur $e_{out}$ hai; $b$ aur $\Delta b$ nahi rakhe gaye. Line **possible** hai jab koi non-zero $b$ aur koi $\Delta b$ theek yahi do numbers dein. Growth bahut badi ho sakti hai, aur bahut chhoti bhi.
+Log ki ek line me ek solve ka $e_{in}$ aur $e_{out}$ hai; $b$ aur $\Delta b$ nahi rakhe gaye. Line **possible** hai jab koi $b$, jo 0 nahi hai, aur koi $\Delta b$ theek yahi do numbers dein. Growth bahut badi ho sakti hai, aur bahut chhoti bhi.
 
 **`check_log(A, e_in, e_out)` likho.** `A` `(n, n)` float array hai, baaki do `q` numbers ke 1-D float arrays.
 

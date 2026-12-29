@@ -14,4 +14,4 @@ $b$ aisa chuno ki $\sum_i (z_i - \bar z)^2$ sabse chhota ho. Kai same minimum de
 2. bacha spread, $\sum_i (z_i - \bar z)^2 \,/\, \sum_i (y_i - \bar y)^2$, ya saare scores barabar hon to `1.0`;
 3. `k` weights ka array.
 
-Columns ya to exactly jude hain ya saaf nahi. Sabse bade spread ke $10^{-10}$ se chhote spread ko 0 maano.
+Columns ya to exactly jude hain ya saaf nahi. Sabse bade spread ke $10^{-10}$ se chhote spread ko zero maano.

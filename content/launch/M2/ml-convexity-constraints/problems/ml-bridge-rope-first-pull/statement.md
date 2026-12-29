@@ -4,7 +4,7 @@ A hanging rope is measured at `n` places: place $i$ is at distance $x_i$ and hei
 
 $$s_i = \frac{y_{i+1} - y_i}{x_{i+1} - x_i}$$
 
-If something pulls the rope up, the slope falls there. Place $i$ is **pulled** when $s_i < s_{i-1} - 10^{-9}$. The tiny number is only for rounding: equal slopes are a straight piece, which is allowed. The first and last places have a slope on one side only, so they are never pulled; their count of pulls is 0, always.
+If something pulls the rope up, the slope falls there. Place $i$ is **pulled** when $s_i < s_{i-1} - 10^{-9}$. The tiny number is only for rounding: equal slopes are a straight piece, which is allowed. The first and last places have a slope on one side only, so they are never pulled.
 
 **Write `first_pull(x, y)`.** `x` and `y` are 1-D float arrays of length `n`; `x` is strictly rising.
 

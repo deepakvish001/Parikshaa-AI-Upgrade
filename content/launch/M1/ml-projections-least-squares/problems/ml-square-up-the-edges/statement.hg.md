@@ -1,6 +1,6 @@
 Table ke columns ko right angle par lambai 1, yaani unit, wale columns me badlo, aur jo nayi disha na de unhe drop karo.
 
-Columns ko left se right lo, order kabhi mat badlo. Har naye column ki lambai 1 hai aur wo pehle walon se right angle par. Column $a$ ke liye:
+Columns ko left se right lo, order kabhi mat badlo. Column $a$ ke liye:
 
 - ab tak rakhe har clean column par uski shadow hatao. Bacha hua $r$ hai.
 - $\|r\| \le 10^{-9} \cdot \|a\|$ ho to column **drop** hota hai. Zeros wala column bhi.

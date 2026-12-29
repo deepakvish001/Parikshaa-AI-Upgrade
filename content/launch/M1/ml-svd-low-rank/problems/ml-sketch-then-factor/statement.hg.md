@@ -1,6 +1,6 @@
 Random sketch ke column space ke andar `A` ka best rank-`k` approximation dhundo, aur uski singular values aur kho gaya share do.
 
-`A` badi table hai. `G` me `A` ke har column ki ek row aur `l` columns random numbers hain. `p` extra passes ke saath sketch in columns ka hai:
+`A` badi table hai. `G` me `A` ke har column ki ek row aur `l` columns random numbers hain. `p` extra passes ke saath sketch in `l` columns ka hai:
 
 $$Y = (A A^\top)^p A \, G$$
 

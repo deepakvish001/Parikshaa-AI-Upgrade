@@ -13,7 +13,7 @@ With $q(x, y)$ the proposal density, the move chance must satisfy
 
 $$p(x) \cdot q(x, y) \cdot A(x, y) = p(y) \cdot q(y, x) \cdot A(y, x)$$
 
-and $A$ is the **largest** such chance in 0 to 1, 1 included.
+and $A$ is the **largest** such chance in 0 to 1.
 
 The starter runs but is wrong: with $a = 2$, $b = 1$, $s = 1$ the mean wait should be 3 minutes, but after 200,000 steps it reports about 1.93, and its list has only about 125,000 entries.
 

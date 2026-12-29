@@ -15,6 +15,6 @@ jahan $L$ symmetric positive definite `d × d` matrix hai, yaani inverse covaria
 - `z` `(T, c, d)`: `z[i, r, j]` round `i`, chain `r`, coordinate `j` ka;
 - pehle `skip` rounds chalte hain par gine nahi jaate.
 
-Gine hue har round (0 se `skip` - 1 wale chhod kar) ke baad har chain ko record karo: $N = c \cdot (T - \text{skip})$ points.
+Har gine hue round ke baad har chain ko record karo: $N = c \cdot (T - \text{skip})$ points.
 
 **Unka mean `(d,)` aur covariance `(d, d)`, $N$ se divide, return karo.** Inputs ko mat badalna.

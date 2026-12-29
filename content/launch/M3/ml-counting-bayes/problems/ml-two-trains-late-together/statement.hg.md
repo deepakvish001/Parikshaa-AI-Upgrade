@@ -6,7 +6,7 @@ Independent events me $P(A \text{ and } B) = P(A) \cdot P(B)$. Gap:
 
 $$\text{gap} = P(A \text{ and } B) - P(A) \cdot P(B)$$
 
-0 se upar ho to dono saath late hone ka rujhaan; neeche ho to ek late ho to doosri on time hone ka rujhaan.
+0 se upar ho to dono saath late hone ka rujhaan; 0 se neeche ho to ek late ho to doosri on time hone ka rujhaan.
 
 **`late_together(first, second, limit)` likho.** `first`, `second` minutes ke same lambai ke 1-D integer arrays; jagah `i` wahi din.
 

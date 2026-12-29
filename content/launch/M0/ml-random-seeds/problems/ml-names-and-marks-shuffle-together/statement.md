@@ -1,4 +1,4 @@
-Put the children in a random order so that every child keeps their own marks.
+Given a class in 2 arrays, put the children in a random order so that every child keeps their own marks.
 
 - `names` has shape `(n,)`: one name per child.
 - `marks` has shape `(n, d)`: a row per child, a column for each of `d` subjects.

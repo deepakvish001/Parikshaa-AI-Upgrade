@@ -1,6 +1,6 @@
 Compare the AUCs of two models scored on the same transfers, with a standard error and z-score.
 
-There are $m$ frauds and $n$ honest transfers. For one model, each gets a **place** from 0 to 1, where 1, the highest, is best:
+There are $m$ frauds and $n$ honest transfers. For one model, each gets a **place** from 0 to 1:
 
 - fraud: the share of honest with a **lower** score;
 - honest: the share of frauds with a **higher** score;

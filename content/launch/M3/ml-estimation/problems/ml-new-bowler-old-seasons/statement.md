@@ -11,7 +11,7 @@ $$\text{height}(\theta) \propto \theta^{a - 1} (1 - \theta)^{b - 1}$$
 **Return four numbers from the updated belief:**
 
 1. the mean of $\theta$;
-2. the $\theta$ where the curve is highest (if it only falls from 0 to 1 it is 0, if it only rises it is 1, also if unbounded there). If **both** powers are 0 or less, there is no single highest place: return the mean again;
+2. the $\theta$ where the curve is highest (0 if it only falls, 1 if it only rises, also if unbounded there). If **both** powers are 0 or less, there is no single highest place: return the mean again;
 3. the chance of **exactly** `k` wickets in the next `m` balls;
 4. the chance of **at least** `k` wickets in them.
 

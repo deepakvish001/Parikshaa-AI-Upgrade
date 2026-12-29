@@ -4,7 +4,7 @@ Town $i$ of `d` has mean $\mu_i$ and the towns have covariance $\Sigma$. For one
 
 $$x_i = \mu_i + w_{i1} z_1 + w_{i2} z_2 + \dots + w_{ii} z_i$$
 
-In order 1, 2, and so on, town 1 uses only $z_1$, town 2 only $z_1$ and $z_2$. The weights are the same all days, give exactly the covariance $\Sigma$, and $w_{ii} \ge 0$.
+So town 1 uses only $z_1$, town 2 only $z_1$ and $z_2$. The weights are the same all days, give exactly the covariance $\Sigma$, and $w_{ii} \ge 0$.
 
 **A copied gauge:** if the variance left over for a town, after the earlier ones, is below `0.000001`, then $w_{ii} = 0$ and no later town uses $z_i$. A town with variance 0 is such a town.
 

@@ -1,6 +1,6 @@
 Repair `rain_errors(u, v, mean, sd, n)`, which makes normal errors from uniform draws.
 
-For one pair, pair 1, pair 2, and so on, of draws $(u, v)$, with steps 1, 2 and 3:
+For one pair of draws $(u, v)$:
 
 1. A point's distance $R$ from $(0, 0)$ is the $r \ge 0$ with $1 - e^{-r^2/2} = u$ (so $u = 0$ is the centre).
 2. Its direction is the part $v$ of a full turn, from the positive x-axis towards the positive y-axis ($v = 0.25$ is straight up).

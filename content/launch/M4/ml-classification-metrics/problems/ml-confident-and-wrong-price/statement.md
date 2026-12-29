@@ -1,6 +1,6 @@
 Return log loss, Brier score and the row that contributes the most log loss.
 
-`p` is the predicted chance; `y` is 1 if it happened and 0 if not. Count rows from 0, so the first is row 0, then 1, and so on. Smaller is better for both:
+`p` is the predicted chance; `y` is 1 if it happened and 0 if not. Smaller is better for both:
 
 $$\text{Brier} = \frac{1}{n} \sum_{i} (p_i - y_i)^2$$
 
