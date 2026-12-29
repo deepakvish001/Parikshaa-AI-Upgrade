@@ -1,3 +1,4 @@
+import { BOARD_NOTICE_VERSION } from "@parikshaa/core";
 import { expect, test, type Page } from "@playwright/test";
 import { as, bearer, ok, seed, type Seeded } from "../tests/community-seed.js";
 import { consoleSignIn } from "../tests/support.js";
@@ -21,7 +22,7 @@ test.beforeAll(async ({ request }, info) => {
       const token = who in s.learners ? s.learners[who as "asha"] : await s.another(who);
       // One with a problem solved, for a step above the rest.
       if (who === "Zoya") await ok(request.post(`/api/practice/${s.site}/problems/${s.problem}/submit`, { headers: bearer(token), data: { answer: "print(input())\n", language: "python" } }));
-      await ok(request.put(board, { headers: bearer(token), data: { name, adult: true, noticeVersion: 2 } }));
+      await ok(request.put(board, { headers: bearer(token), data: { name, adult: true, noticeVersion: BOARD_NOTICE_VERSION } }));
     }
     const talk = `/api/practice/${s.site}/discussion/problem/${s.problem}`;
     const say = (who: keyof Seeded["learners"], body: string, more: object = {}) =>
