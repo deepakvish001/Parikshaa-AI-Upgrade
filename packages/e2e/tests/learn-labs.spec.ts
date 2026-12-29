@@ -5,6 +5,7 @@ import type { AddressInfo } from "node:net";
 import { hashPassword } from "@parikshaa/api/passwords";
 import { seedOrganisation } from "../src/database.js";
 import { ownAddress, turnOnTwoStep } from "./support.js";
+import { pasteOver } from "./web-studio-seed.js";
 
 /**
  * A notebook in Labs (docs/learn/DATA-LABS.md DL1; row 198) in a real browser: Python comes from this site, reads our table,
@@ -52,18 +53,7 @@ const begin = async (page: Page, request: APIRequestContext, theme: "dark" | "li
   return { site, main: page.getByRole("main"), open: (path: string) => page.goto(`/practice/${site}/${path}?learn_v2=1`) };
 };
 const cell = (page: Page, n: number) => page.getByRole("region", { name: `Cell ${n}`, exact: true });
-async function write(page: Page, n: number, code: string) {
-  const box = cell(page, n).getByRole("textbox");
-  await box.click();
-  await page.keyboard.press("ControlOrMeta+A");
-  await page.keyboard.press("Delete");
-  // Typed whole, so the editor's own brackets and indents add nothing.
-  await box.evaluate((el, text) => {
-    const data = new DataTransfer();
-    data.setData("text/plain", text);
-    el.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
-  }, code);
-}
+const write = (page: Page, n: number, code: string) => pasteOver(page, cell(page, n).getByRole("textbox"), code);
 const run = (page: Page, n: number) => cell(page, n).getByRole("button", { name: `Run cell ${n}` }).click();
 /** The first start of Python: seconds, and more on a busy machine in three browsers at once. */
 const UP = { timeout: 90_000 };

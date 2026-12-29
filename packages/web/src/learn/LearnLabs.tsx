@@ -57,8 +57,8 @@ function Home() {
             <h2>{n.title}</h2>
             <p>{n.line}</p>
             <ScreenLink to={`labs/${n.id}`} className="ln-btn ln-btn-pri">
-              Open
-              <span className="ln-sr"> {n.title}</span>
+              Open{" "}
+              <span className="ln-sr">{n.title}</span>
               <ArrowRight aria-hidden="true" />
             </ScreenLink>
           </li>
