@@ -398,6 +398,15 @@ export interface HireSettings {
   readonly keepDays: number;
   /** The company's own choice; null while it follows its privacy setting, else 180 days. */
   readonly ownKeepDays: number | null;
+  /** What it says once for all its jobs; a job's own words, address and days come first. */
+  readonly company: CompanySaid & { readonly logoAt: string | null };
+}
+export interface CompanySaid {
+  readonly line: string;
+  readonly replyTo: string | null;
+  readonly rejectionLine: string;
+  /** Null: thirty days. */
+  readonly videoDays: number | null;
 }
 
 export type WaitingFor = "read" | "send_test" | "test" | "send_interview" | "interview" | "review" | "offer";
@@ -613,6 +622,13 @@ export class HireApi {
   }
   saveSettings(keepDays: number | null): Promise<HireSettings> {
     return this.#send("PUT", "/settings", { keepDays });
+  }
+  saveCompany(said: CompanySaid): Promise<HireSettings> {
+    return this.#send("PUT", "/settings/company", { line: said.line, replyTo: said.replyTo, rejectionLine: said.rejectionLine, videoDays: said.videoDays });
+  }
+  /** A picture in base64, or null to take it away. */
+  setLogo(logo: string | null): Promise<HireSettings> {
+    return this.#send("PUT", "/settings/logo", { logo });
   }
   async morningMail(): Promise<boolean> {
     return (await this.#get<{ on: boolean }>("/morning-mail")).on;

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import type { PanelProps } from "./applicant-tabs.ts";
 import { Area, Box, Btn, dayTime, None, Note, useAct, useHire, wordsOf } from "./hire-kit.tsx";
 
@@ -7,6 +8,8 @@ const TALK = ["message", "interview_asked", "joining_question"];
 export default function ApplicantMessages({ a, job }: PanelProps) {
   const { api, can } = useHire();
   const [text, setText] = useState("");
+  const settings = useQuery({ queryKey: ["hire", "settings"], queryFn: () => api.settings(), enabled: job.contactEmail === null });
+  const replies = job.contactEmail ?? settings.data?.company.replyTo;
   const send = useAct(() => api.message(a.id, text.trim()), { quiet: true, said: "Sent. It is on their page, and a mail tells them.", then: () => setText("") });
   const first = a.name.split(" ")[0]!;
   const said = a.timeline.filter((e) => TALK.includes(e.kind));
@@ -17,7 +20,7 @@ export default function ApplicantMessages({ a, job }: PanelProps) {
       </Box>
     );
   return (
-    <Box title="Messages" sub={job.contactEmail === null ? "This job has no address for replies. Add one in the job." : `Replies to the mail go to ${job.contactEmail}`}>
+    <Box title="Messages" sub={replies === null ? "There is no address for replies. Add one in the job, or in Settings." : replies === undefined ? undefined : `Replies to the mail go to ${replies}`}>
       {said.length === 0 ? (
         <None>Nothing written yet. What you write here is on {first}'s page, and a mail tells them.</None>
       ) : (

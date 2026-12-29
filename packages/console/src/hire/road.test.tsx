@@ -338,7 +338,7 @@ describe("the company, on the real API", () => {
       await user.type(days, "90{Enter}");
       await user.click(dialog().getByRole("button", { name: "Shorten it" }));
       await closed();
-      expect(await ask(staff["owner"]!, "GET", "/hire/settings")).toEqual({ keepDays: 90, ownKeepDays: 90 });
+      expect(await ask(staff["owner"]!, "GET", "/hire/settings")).toMatchObject({ keepDays: 90, ownKeepDays: 90 });
     },
     120_000,
   );

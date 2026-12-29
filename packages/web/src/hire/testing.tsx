@@ -109,7 +109,7 @@ export const notice = (over: Partial<PublicJob["notice"]> = {}): PublicJob["noti
   ...over,
 });
 export const job = (over: Partial<PublicJob> = {}): PublicJob => ({
-  company: { name: "Tarang Systems", publicId: COMPANY, verified: true },
+  company: { name: "Tarang Systems", publicId: COMPANY, verified: true, line: "", logo: null },
   code: CODE,
   title: "Backend engineer",
   department: "Payments",
@@ -146,7 +146,7 @@ export const job = (over: Partial<PublicJob> = {}): PublicJob => ({
   ...over,
 });
 export const careers = (over: Partial<Careers> = {}): Careers => ({
-  company: { name: "Tarang Systems", publicId: COMPANY, verified: true },
+  company: { name: "Tarang Systems", publicId: COMPANY, verified: true, line: "", logo: null },
   noindex: false,
   jobs: [
     { code: CODE, title: "Backend engineer", location: "Bengaluru", workMode: "hybrid", employment: "full_time", expMin: 1, expMax: 3, publishedAt: "2026-12-17T06:00:00.000Z" },

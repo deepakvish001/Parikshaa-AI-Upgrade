@@ -453,11 +453,13 @@ export class HireApplicationStore {
         rejection_line: string;
       }>(
         `SELECT a.id, a.name, a.email, a.status, a.status_reason, a.decided_at, r.id AS round_id, r.kind AS round_kind, r.title AS round_title, x.status AS round_status, x.detail AS round_detail,
-                j.title, j.public_code, j.contact_email, j.note_to_candidates, j.rejection_line
+                j.title, j.public_code, coalesce(j.contact_email, c.reply_to) AS contact_email, j.note_to_candidates,
+                CASE WHEN j.rejection_line = '' THEN coalesce(c.rejection_line, '') ELSE j.rejection_line END AS rejection_line
            FROM hire_applications a
            JOIN hire_jobs j ON j.org_id = a.org_id AND j.id = a.job_id
            LEFT JOIN hire_rounds r ON r.org_id = a.org_id AND r.id = a.round_id
            LEFT JOIN hire_round_results x ON x.org_id = a.org_id AND x.application_id = a.id AND x.round_id = a.round_id
+           LEFT JOIN hire_company c ON c.org_id = a.org_id
           WHERE a.org_id = $1 AND a.id = $2 AND a.erased_at IS NULL`,
         [orgId, applicationId],
       );

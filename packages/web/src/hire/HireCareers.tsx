@@ -30,9 +30,10 @@ export default function HireCareers({ company: id }: { readonly company: string 
     <div className="hj-pg">
       <div className={`hj-tint hj-hero hj-t${toneOf(company.publicId)}`}>
         <div className="hj-row hj-wrap hj-top1">
-          <Mono name={company.name} id={company.publicId} large />
+          <Mono name={company.name} id={company.publicId} logo={company.logo} large />
           <div className="hj-grow">
             <h1>{company.name}</h1>
+            {company.line === undefined || company.line === "" ? null : <p>{company.line}</p>}
             <p className="hj-sub">{jobs.length === 0 ? "No open job right now" : plural(jobs.length, "open job")}</p>
           </div>
           <Verified company={company} />

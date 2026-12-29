@@ -151,6 +151,8 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   "hire.retake": "had an applicant sit a test again, giving a reason",
   "hire.screened": "had the AI read applications",
   "hire.invited": "invited people to apply for a job",
+  "hire.company_saved": "changed what the company says to candidates",
+  "hire.logo_saved": "changed the company's logo",
   "hire.settings_saved": "changed how long applications are kept",
   "library.refreshed": "brought a bank question up to the library's newer version",
   "operator.library_seeded": "filed Parikshaa's built-in questions in the library",

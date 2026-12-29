@@ -215,7 +215,7 @@ describe("integrity", () => {
 });
 
 describe("settings", () => {
-  const routes = { "GET /hire/settings": { keepDays: 180, ownKeepDays: 180 }, "GET /hire/morning-mail": { on: true }, "PUT /hire/settings": { keepDays: 365, ownKeepDays: 365 } };
+  const routes = { "GET /hire/settings": { keepDays: 180, ownKeepDays: 180, company: { line: "", replyTo: null, rejectionLine: "", videoDays: null, logoAt: null } }, "GET /hire/morning-mail": { on: true }, "PUT /hire/settings": { keepDays: 365, ownKeepDays: 365, company: { line: "", replyTo: null, rejectionLine: "", videoDays: null, logoAt: null } } };
 
   it("asks before a time that erases; a longer one is just saved", async () => {
     const { calls } = openHiring("?hire=settings", routes);

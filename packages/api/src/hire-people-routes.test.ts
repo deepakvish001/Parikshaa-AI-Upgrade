@@ -1,3 +1,4 @@
+import { crc32, deflateSync } from "node:zlib";
 import type Anthropic from "@anthropic-ai/sdk";
 import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
@@ -180,14 +181,64 @@ describe("keeping and erasing", () => {
   it("lets the company choose how long, says it in the notice, and holds to what each candidate was told", async () => {
     await verify(ACME);
     const { publicCode } = await job();
-    expect((await as(staff.author, "GET", "/hire/settings")).json()).toEqual({ keepDays: 180, ownKeepDays: null });
+    expect((await as(staff.author, "GET", "/hire/settings")).json()).toMatchObject({ keepDays: 180, ownKeepDays: null });
     expect((await as(staff.author, "PUT", "/hire/settings", { keepDays: 7 })).statusCode).toBe(400);
     expect((await as(staff.viewer, "PUT", "/hire/settings", { keepDays: 90 })).statusCode).toBe(403);
-    expect((await as(staff.author, "PUT", "/hire/settings", { keepDays: 60 })).json()).toEqual({ keepDays: 60, ownKeepDays: 60 });
+    expect((await as(staff.author, "PUT", "/hire/settings", { keepDays: 60 })).json()).toMatchObject({ keepDays: 60, ownKeepDays: 60 });
     const asha = await candidate("asha@example.com");
     const { id } = (await apply(asha, publicCode)).json();
     expect(await asOwner(`SELECT keep_days FROM hire_applications WHERE id = $1`, [id])).toEqual([{ keep_days: 60 }]);
     expect((await as(staff.beta, "GET", "/hire/settings")).json()).toMatchObject({ ownKeepDays: null });
+  });
+
+  it("says the company's own words where a job has none, and shows its line and logo once it is verified", async () => {
+    const png = (width: number, height: number) => {
+      const chunk = (type: string, data: Buffer) => {
+        const body = Buffer.concat([Buffer.from(type), data]);
+        const out = Buffer.alloc(body.length + 8);
+        out.writeUInt32BE(data.length, 0);
+        body.copy(out, 4);
+        out.writeUInt32BE(crc32(body), body.length + 4);
+        return out;
+      };
+      const head = Buffer.alloc(13);
+      head.writeUInt32BE(width, 0);
+      head.writeUInt32BE(height, 4);
+      head.set([8, 0, 0, 0, 0], 8);
+      return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk("IHDR", head), chunk("IDAT", deflateSync(Buffer.alloc((width + 1) * height))), chunk("IEND", Buffer.alloc(0))]).toString("base64");
+    };
+    const said = { line: " We pay  shops before breakfast. ", replyTo: "hire@acme.test", rejectionLine: "Thank you for your time.", videoDays: 7 };
+    const save = (token: string, body: object = said) => as(token, "PUT", "/hire/settings/company", body);
+    const logo = (token: string, picture: string | null) => as(token, "PUT", "/hire/settings/logo", { logo: picture });
+    expect((await save(staff.viewer)).statusCode).toBe(403);
+    expect((await logo(staff.viewer, null)).statusCode).toBe(403);
+    expect((await save(staff.author, { ...said, videoDays: 400 })).statusCode).toBe(422);
+    expect((await save(staff.author)).json().company).toEqual({ ...said, line: "We pay shops before breakfast.", logoAt: null });
+    expect((await logo(staff.author, png(300, 200))).json().message).toMatch(/^Choose a square logo.*300 × 200/);
+    expect((await logo(staff.author, Buffer.from("<svg onload=alert(1)>").toString("base64"))).statusCode).toBe(422);
+    expect((await logo(staff.author, png(256, 256))).statusCode).toBe(200);
+    expect((await as(staff.beta, "GET", "/hire/settings")).json().company).toMatchObject({ line: "", logoAt: null });
+
+    const { id, publicCode } = await job({ contactEmail: null });
+    const [{ public_id: company }] = (await asOwner(`SELECT public_id FROM organisations WHERE id = $1`, [ACME])) as [{ public_id: string }];
+    const page = async () => (await app.inject({ method: "GET", url: `/hire/public/careers/${company}` })).json().company;
+    expect(await page()).toMatchObject({ verified: false, line: "", logo: null });
+    expect((await app.inject({ method: "GET", url: `/hire/public/careers/${company}/logo` })).statusCode).toBe(404);
+    await verify(ACME);
+    const shown = await page();
+    expect(shown).toMatchObject({ line: "We pay shops before breakfast.", logo: expect.stringContaining(`/hire/public/careers/${company}/logo?v=`) });
+    expect((await app.inject({ method: "GET", url: `/hire/public/jobs/${company}/${publicCode}` })).json().company).toEqual(shown);
+    const picture = await app.inject({ method: "GET", url: shown.logo });
+    expect([picture.headers["content-type"], picture.headers["x-content-type-options"], picture.rawPayload.toString("base64")]).toEqual(["image/png", "nosniff", png(256, 256)]);
+    expect((await as(staff.author, "GET", `/hire/jobs/${id}/interview-recording`)).json()).toMatchObject({ record: false, keepDays: 7 });
+    expect((await logo(staff.author, null)).json().company.logoAt).toBeNull();
+    expect((await page()).logo).toBeNull();
+
+    // The mail of a job with no words of its own.
+    const asha = await candidate("asha@example.com");
+    const application = (await apply(asha, publicCode)).json().id as string;
+    const facts = await new HireApplicationStore(sql, sealing().records("hire")).mailFacts(orgId(ACME), application, {});
+    expect(facts!.job).toMatchObject({ contactEmail: "hire@acme.test", rejectionLine: "Thank you for your time." });
   });
 
   it("deletes a candidate's applications at every company with their account", async () => {

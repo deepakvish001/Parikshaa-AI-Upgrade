@@ -8,7 +8,7 @@ import { Num, Words } from "./editor-parts.tsx";
 import { People, RoundsEditor } from "./editor-rounds.tsx";
 import { opened } from "./job-actions.tsx";
 import { asKind, draftOf, emptyDraft, inputOf, missing, newQuestion, ruleLine, watchingOf, withReading, type Draft } from "./job-draft.ts";
-import { Area, Btn, Check, day, Field, Foot, Head, IconBtn, Note, Pick, plural, Read, Switch, useAct, useHire, wordsOf } from "./hire-kit.tsx";
+import { Area, Btn, Check, day, Field, Foot, Head, IconBtn, Loading, Note, Pick, plural, Read, Switch, useAct, useHire, wordsOf } from "./hire-kit.tsx";
 import type { HireRoute } from "./hire-nav.ts";
 import { EMPLOYMENT, WORK_MODE } from "./hire-words.ts";
 import "./jobs.css";
@@ -21,10 +21,13 @@ const STEPS = ["The job", "Rounds", "Questions for candidates", "Check and publi
 let goOn: { readonly id: string; readonly step: number } | null = null;
 
 export default function HireEditor({ at }: { at: Extract<HireRoute, { page: "new" | "edit" }> | { readonly page: HireRoute["page"] } }) {
-  const { api, me } = useHire();
+  const { api, can, me } = useHire();
   const jobId = "jobId" in at ? at.jobId : null;
   const job = useQuery({ queryKey: ["hire", "job", jobId], queryFn: () => api.job(jobId!), enabled: jobId !== null });
-  if (jobId === null) return <Editor key="new" from={emptyDraft(me.email)} job={null} />;
+  // Replies to a new job go to the company's address, where it has one; else to whoever writes the job.
+  const settings = useQuery({ queryKey: ["hire", "settings"], queryFn: () => api.settings(), enabled: jobId === null && can("hire:manage"), retry: false });
+  if (jobId === null && settings.isLoading) return <Loading what="Loading" />;
+  if (jobId === null) return <Editor key="new" from={emptyDraft(settings.data?.company.replyTo ?? me.email)} job={null} />;
   return (
     <Read query={job} what="Loading the job">
       {(j) => <Editor key={j.id} from={draftOf(j)} job={j} />}
@@ -403,11 +406,11 @@ function LastLook({ draft: d, change, gaps }: Part & { gaps: readonly string[] }
         <Num label="Days to answer a candidate" value={d.reviewSlaDays} empty={2} hint="Past this, they are marked as waiting too long" onNum={(n) => change({ reviewSlaDays: n ?? 2 })} />
         <Num label="Applicants at most" value={d.maxApplicants} placeholder="No limit" onNum={(maxApplicants) => change({ maxApplicants })} />
         <Num label="Days before someone can apply again" value={d.reapplyAfterDays} empty={90} onNum={(n) => change({ reapplyAfterDays: n ?? 90 })} />
-        <Field label="Replies go to" type="email" value={d.contactEmail ?? ""} hint="Candidates reply to your mails here" onText={(v) => change({ contactEmail: v.trim() === "" ? null : v.trim() })} />
+        <Field label="Replies go to" type="email" value={d.contactEmail ?? ""} hint="Candidates reply to your mails here. Left empty: the address in Settings" onText={(v) => change({ contactEmail: v.trim() === "" ? null : v.trim() })} />
         <Field label="Department" value={d.department} maxLength={120} onText={(department) => change({ department })} />
       </div>
       <Area label="A note to candidates" rows={3} maxLength={2000} value={d.noteToCandidates} hint="On their page while they wait, and in the mails about a new round" onText={(noteToCandidates) => change({ noteToCandidates })} />
-      <Area label="A line for those not moving on" rows={2} maxLength={500} value={d.rejectionLine} hint="Added to that mail. Never a reason." onText={(rejectionLine) => change({ rejectionLine })} />
+      <Area label="A line for those not moving on" rows={2} maxLength={500} value={d.rejectionLine} hint="Added to that mail, never a reason. Left empty: the line in Settings" onText={(rejectionLine) => change({ rejectionLine })} />
       <People label="Hiring managers" hint="A hiring manager sees only the jobs they are on." chosen={d.managers} most={20} onChosen={(managers) => change({ managers })} />
     </div>
   );

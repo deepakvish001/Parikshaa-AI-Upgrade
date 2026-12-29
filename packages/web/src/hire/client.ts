@@ -17,6 +17,9 @@ export interface Company {
   readonly name: string;
   readonly publicId: string;
   readonly verified: boolean;
+  /** Its own line for candidates, and its logo's address under the API; only where the page shows them. */
+  readonly line?: string;
+  readonly logo?: string | null;
 }
 export interface Contact {
   readonly name: string;

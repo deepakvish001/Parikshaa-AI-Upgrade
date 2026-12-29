@@ -34,7 +34,7 @@ const STATUS = { not_found: 404, invalid: 422, limit: 429, conflict: 409, unavai
 
 const workMode = z.enum(["onsite", "hybrid", "remote"]);
 const employment = z.enum(["full_time", "internship", "contract"]);
-const companyView = z.object({ name: z.string(), publicId: z.string(), verified: z.boolean().describe("Parikshaa has checked this employer.") });
+const companyView = z.object({ name: z.string(), publicId: z.string(), verified: z.boolean().describe("Parikshaa has checked this employer."), line: z.string().describe("The company's own line for candidates; empty without one, or until it is verified."), logo: z.string().nullable().describe("The logo's address under the API; null without one, or until the company is verified.") });
 const contact = z.object({ name: z.string(), email: z.string() });
 
 const notice = z.object({
@@ -203,6 +203,22 @@ export function registerHireApplyRoutes(
     async (request, reply) => {
       const page = await answer(reply, () => applications.careers(request.params.company));
       if (page !== REFUSED) return reply.send(page);
+    },
+  );
+
+  routes.get(
+    "/hire/public/careers/:company/logo",
+    { schema: { tags: JOBS, summary: "A company's logo, as an image", security: OPEN, params: z.object({ company }), querystring: z.object({ v: z.string().max(20).optional() }) } },
+    async (request, reply) => {
+      const found = await answer(reply, () => applications.logo(request.params.company));
+      if (found === REFUSED) return;
+      return reply
+        .type(found.mime)
+        .header("content-security-policy", "default-src 'none'")
+        .header("x-content-type-options", "nosniff")
+        // The address carries the version: a new logo has a new address.
+        .header("cache-control", request.query.v === undefined ? "public, max-age=300" : "public, max-age=31536000, immutable")
+        .send(Buffer.from(found.bytes));
     },
   );
 
