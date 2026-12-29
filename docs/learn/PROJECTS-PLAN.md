@@ -1,7 +1,7 @@
 # Projects: asli chhota system banao, browser me (plan, 29 Dec 2026)
 
 **Owner ne kya maanga (29 Dec 2026):** LeetCode ke "Project" page ke 8 screenshot dekar: "kuch aisa projects build kar sakte kya? pura
-detailed plan do, complete end to end, hamare existing ke hisab se". Tracker row 197. **P0 mock ban gaya** ([mock-v7](mock-v7/README.md) "Aathvaan daur", 29 Dec); **P1 (judge aur content ka roop)** aur **P2 (database, API, pages)** bhi bane; switch `projects` band hai, isliye learner ko abhi kuch nahi dikhta.
+detailed plan do, complete end to end, hamare existing ke hisab se". Tracker row 197. **P0 mock ban gaya** ([mock-v7](mock-v7/README.md) "Aathvaan daur", 29 Dec); **P1 (judge aur content ka roop)** aur **P2 (database, API, pages)** bhi bane; **P3** ke 6 project staging par live hain (29 Dec). Switch `projects` staging ke `demo` par on, baaki site par band.
 
 **Seedha jawab: haan.** Iska sabse mushkil hissa (learner ka server band sandbox me chalana aur chhupe checks se jaanchna) hamare paas
 pehle se chal raha hai. Naya kaam: project ka roop, timer wala run, score, Python, content, aur aakhir me AI agent.
@@ -255,7 +255,7 @@ Owner ka purana faisla (24 Oct) yahan bhi: lab me **sasta model**, mehnga sirf a
 
 Bhasha: pehle Node aur Python dono me. L = level (E/M/H), min = samay.
 
-**P3 pilot: pehle 6** (har kism ka ek, taaki dhaancha pakka ho). **✅ Chhe ke chhe likhe gaye (29 Dec): [content/projects](../../content/projects).** Staging par import aur switch owner ki alag haan par.
+**P3 pilot: pehle 6** (har kism ka ek, taaki dhaancha pakka ho). **✅ Chhe ke chhe likhe gaye (29 Dec): [content/projects](../../content/projects).** Staging par live, switch on (29 Dec).
 
 | # | Project | Kism | L, min | Kya bante/theek karte ho | Checks kya pakadte hain |
 |---|---|---|---|---|---|
@@ -286,7 +286,7 @@ Kism aur level: Build 12, Fix 9, Design 4, AI 5 (pilot samet). Easy 7, Medium 17
 | **P0 Mock** (bana, owner ki haan baaki) | mock-v7 me 7 screen: list, page, start dialog, tour, workspace, result, Sahayak panel; ek project (Seat Hold) sach me click hota hua | Light, dark, phone; **owner ki haan** | Owner dekhe |
 | **P1 Neev** ✅ 29 Dec | `project@2` schema, rules, gates; score; Python; SQLite; hostile tests Python ke liye bhi; Seat Hold dono bhasha me | gVisor me reference 3/3, galat hal pakde, naya Submit ka naap likha | P0 |
 | **P2 Product** ✅ 29 Dec (switch band) | Migration, API, web ke 5 page, switch `projects`, console ka page | e2e: start → run → submit → extend → samay khatam → result; `npm run check`, budget, axe, tasveerein hari | P1 |
-| **P3 Pilot** 🟡 content bana 29 Dec, staging baaki | 6 project × 2 bhasha, English + Hinglish; staging par | Owner aur 5 students khud karein; atakne ki jagah theek | P2, deploy |
+| **P3 Pilot** 🟡 staging par live 29 Dec; aazmana baaki | 6 project × 2 bhasha, English + Hinglish; staging par | Owner aur 5 students khud karein; atakne ki jagah theek | P2, deploy |
 | **P4 Content** | Baaki 24 (parallel lanes, writers ka brief), leaderboard, profile, coins, votes | 30 staging par, 0 fail | Owner ko pilot pasand aaye |
 | **P5 Sahayak agent** | §7; "AI ke saath timed round" (AE5 ka baaki) isi se poora | Eval paas, kharcha naapa, had chalti hui | AI key, budget, paid plan ka faisla |
 | **P6 Bhashaein aur jod** | Java, Go, C++; study plan me project; Classes me assign; Hire me take-home | Har bhasha ka gate hara | P4 |
