@@ -6,6 +6,17 @@ import { HireService } from "../hire.js";
 import { HireApplications, type HireContact } from "../hire-apply.js";
 import { HireMessages } from "../hire-messages.js";
 import { HirePipeline } from "../hire-pipeline.js";
+import { HireInvitations } from "../hire-invites.js";
+import { HirePrivacy } from "../hire-privacy.js";
+import { HireScreening } from "../hire-screen.js";
+import { HireTests } from "../hire-tests.js";
+import { HireInterviews } from "../hire-interviews.js";
+import { HireOffers } from "../hire-offers.js";
+import { HireIntegrity } from "../hire-integrity.js";
+import { HireStaffMail, STAFF_PURPOSE } from "../hire-staff-mail.js";
+import type { InterviewListener } from "../interviews.js";
+import type { AiInterviewListener } from "../ai-interview.js";
+import type { EventListener } from "../webhooks.js";
 import { Onboarding, type SignupPolicy } from "../onboarding.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { PGlite } from "@electric-sql/pglite";
@@ -16,6 +27,11 @@ import {
   CandidateStore,
   HireApplicationStore,
   HirePipelineStore,
+  HirePrivacyStore,
+  HireScreeningStore,
+  HireTestStore,
+  HireInterviewStore, HireOfferStore, HireIntegrityStore,
+  OutboxStore,
   HireStore,
   InvigilationStore,
   InvitationStore,
@@ -192,6 +208,13 @@ export interface Wiring {
   readonly prepEngage: PrepEngage;
   /** The bulk content upload: a test waits on its worker with `idle`. */
   readonly contentUploads: ContentUploads;
+  /** Hire's readings and its sweep: a test runs their loops itself. */
+  readonly hireScreening: HireScreening;
+  readonly hireTests: HireTests;
+  readonly hireInterviews: HireInterviews;
+  readonly hireOffers: HireOffers;
+  readonly hireStaffMail: HireStaffMail;
+  readonly hirePrivacy: HirePrivacy;
   /** A proctored contest's services as the server has them (contest-wiring.ts): a test can tick their sweep. */
   readonly contests: ContestServices;
   /** TP2 to TP8's services, as assemble.ts builds them. */
@@ -247,6 +270,8 @@ export async function wire(
     readonly operators?: readonly string[];
     /** Hire's grievance officer (S8); null: Hire takes no applications. A test officer when absent. */
     readonly hireGrievance?: HireContact | null;
+    /** Jobs may have applications read as they arrive (P16). */
+    readonly hireAutoScreen?: boolean;
     /**
      * Sahayak's AI coming soon, as every server has it (sahayak.ts TUTOR_COMING_SOON), and with it no credits pack
      * sold. Off unless asked, so the tutor's own tests reach the model; a test of the "coming soon" refusals asks for it.
@@ -293,7 +318,10 @@ export async function wire(
   const interviewStore = new InterviewStore(sql, records.records("interviews"));
   const placementStore = new PlacementStore(sql, records.records("students"));
   const accommodations = new AccommodationService({ store: new AccommodationStore(sql, records.records("accommodations")), exams: service, ...(options.now === undefined ? {} : { now: options.now }) });
+  const interviewListeners: InterviewListener[] = [];
+  const aiInterviewListeners: AiInterviewListener[] = [];
   const interviews = new InterviewService({
+    listeners: interviewListeners,
     store: interviewStore,
     exams: service,
     secret: TOKEN_SECRET,
@@ -304,6 +332,7 @@ export async function wire(
   });
   const aiInterviewStore = new AiInterviewStore(sql, records.records("ai-interviews"));
   const aiInterviews = new AiInterviewService({
+    listeners: aiInterviewListeners,
     store: aiInterviewStore,
     exams: service,
     secret: TOKEN_SECRET,
@@ -355,7 +384,9 @@ export async function wire(
     ...(options.now === undefined ? {} : { now: options.now }),
   });
   invitations.arrangements = accommodations;
+  const attemptListeners: EventListener[] = [];
   const integrations = buildIntegrations({
+    listeners: attemptListeners,
     sql,
     store,
     invitationStore,
@@ -515,11 +546,96 @@ export async function wire(
   const hireStore = new HireStore(sql);
   const candidateStore = new CandidateStore(sql, new DataKeys(DATA_KEY).records("candidates"), { blobs: options.blobs ?? null });
   const hireApplicationStore = new HireApplicationStore(sql, new DataKeys(DATA_KEY).records("hire"), { blobs: options.blobs ?? null });
+  const hirePrivacyStore = new HirePrivacyStore(sql, new DataKeys(DATA_KEY).records("hire"), { blobs: options.blobs ?? null });
+  const hirePrivacy = new HirePrivacy({
+    store: hirePrivacyStore,
+    accounts: candidateStore,
+    identity,
+    privacy: new PrivacyStore(sql),
+    recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
+    eraseHeld: async (orgId) => {
+      await hireTests.eraseLeft(orgId);
+      await hireInterviews.eraseLeft(orgId);
+    },
+    ...(options.now === undefined ? {} : { now: options.now }),
+  });
+  const hireScreeningStore = new HireScreeningStore(sql, new DataKeys(DATA_KEY).records("hire"));
+  const hireScreening = new HireScreening({ settled: (orgId, id) => hireIntegrity.heard(orgId, id), 
+    store: hireScreeningStore,
+    applications: hireApplicationStore,
+    jobs: hireStore,
+    identity,
+    exams: service,
+    outbox: new OutboxStore(sql),
+    ...(options.now === undefined ? {} : { now: options.now }),
+  });
+  const hireTests: HireTests = new HireTests({ settled: (orgId, id) => hireIntegrity.heard(orgId, id), 
+    store: new HireTestStore(sql, new DataKeys(DATA_KEY).records("hire")),
+    jobs: hireStore,
+    invitations,
+    invitationStore,
+    results,
+    billing: new BillingStore(sql),
+    identity,
+    recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
+    eraseAttempt: (orgId, attemptId) => privacy.eraseForHire(orgId, attemptId),
+    ...(options.now === undefined ? {} : { now: options.now }),
+  });
+  attemptListeners.push(hireTests.listener);
+  const hireInterviews: HireInterviews = new HireInterviews({ settled: (orgId, id) => hireIntegrity.heard(orgId, id), 
+    store: new HireInterviewStore(sql, new DataKeys(DATA_KEY).records("hire")),
+    jobs: hireStore,
+    ai: aiInterviews,
+    live: interviews,
+    calendar: interviewStore,
+    identity,
+    recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
+    ...(options.now === undefined ? {} : { now: options.now }),
+  });
+  interviewListeners.push(hireInterviews.onLive);
+  aiInterviewListeners.push(hireInterviews.onAi);
+  const hire = new HireService({
+    store: hireStore,
+    identity,
+    recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
+    ...(options.now === undefined ? {} : { now: options.now }),
+  });
+  const candidates = new Candidates({
+    store: candidateStore,
+    keys: new DataKeys(DATA_KEY),
+    mailer: options.mailer ?? null,
+    eraseApplications: (account) => hirePrivacy.eraseCandidate(account),
+    ...(options.now === undefined ? {} : { now: () => new Date(options.now!()) }),
+  });
+  const hirePipelineStore = new HirePipelineStore(sql, new DataKeys(DATA_KEY).records("hire"), { blobs: options.blobs ?? null });
+  const hireIntegrity: HireIntegrity = new HireIntegrity({
+    store: new HireIntegrityStore(sql, new DataKeys(DATA_KEY).records("hire")),
+    jobs: hireStore,
+    pipeline: hirePipelineStore,
+    results,
+    proctor: new ProctorStore(sql, new DataKeys(DATA_KEY), { blobs: options.blobs ?? null }),
+    identity,
+    recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
+    ...(options.now === undefined ? {} : { now: options.now }),
+  });
+  const hireOfferStore = new HireOfferStore(sql, new DataKeys(DATA_KEY).records("hire"));
+  const hireOffers = new HireOffers({
+    store: hireOfferStore,
+    jobs: hireStore,
+    hire,
+    pipeline: hirePipelineStore,
+    candidates,
+    identity,
+    recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
+    ...(options.now === undefined ? {} : { now: options.now }),
+  });
+  const hireStaffMail = new HireStaffMail({ store: hireOfferStore, identity, mailer: options.mailer ?? null, consoleUrl: `${PUBLIC_URL}/console/`, ...(options.now === undefined ? {} : { now: options.now }) });
   const hireMessages = new HireMessages({
     applications: hireApplicationStore,
     identity,
     mailer: options.mailer ?? null,
     publicUrl: PUBLIC_URL,
+    interviews,
     ...(options.now === undefined ? {} : { now: options.now }),
   });
   const contentUploads = new ContentUploads({
@@ -616,32 +732,39 @@ export async function wire(
     onboarding,
     operator,
     library: new LibraryService({ library: new LibraryStore(sql), operator, exams: service }),
-    hire: new HireService({
-      store: hireStore,
+    hire,
+    candidates,
+    hirePrivacy,
+    hireScreening,
+    hireTests,
+    hireInterviews,
+    hireOffers: { offers: hireOffers, mornings: hireStaffMail },
+    hireIntegrity,
+    hireInvitations: new HireInvitations({
+      jobs: hireStore,
+      store: hirePrivacyStore,
       identity,
+      keys: new DataKeys(DATA_KEY),
       recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
       ...(options.now === undefined ? {} : { now: options.now }),
-    }),
-    candidates: new Candidates({
-      store: candidateStore,
-      keys: new DataKeys(DATA_KEY),
-      mailer: options.mailer ?? null,
-      ...(options.now === undefined ? {} : { now: () => new Date(options.now!()) }),
     }),
     hirePipeline: new HirePipeline({
       jobs: hireStore,
-      pipeline: new HirePipelineStore(sql, new DataKeys(DATA_KEY).records("hire"), { blobs: options.blobs ?? null }),
+      pipeline: hirePipelineStore,
+      screenings: hireScreeningStore,
       identity,
       recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
       ...(options.now === undefined ? {} : { now: options.now }),
     }),
-    hireApplications: new HireApplications({
+    hireApplications: new HireApplications({ settled: (orgId, id) => hireIntegrity.heard(orgId, id), 
       jobs: hireStore,
       applications: hireApplicationStore,
       accounts: candidateStore,
       identity,
       privacy: new PrivacyStore(sql),
+      retention: hirePrivacyStore,
       keys: new DataKeys(DATA_KEY),
+      autoScreen: options.hireAutoScreen === true,
       grievance: options.hireGrievance === undefined ? TEST_GRIEVANCE : options.hireGrievance,
       ...(options.now === undefined ? {} : { now: options.now }),
     }),
@@ -697,9 +820,15 @@ export async function wire(
     contests,
     results,
     rechecks,
+    hireScreening,
+    hireTests,
+    hireInterviews,
+    hireOffers,
+    hireStaffMail,
+    hirePrivacy,
     handlers: { ...integrations.handlers, staff_email: (item) =>
       item.purpose === "password_reset" || item.purpose === "staff_invite" ? security.resetMail(item) : item.purpose === "results_file" ? results.mail(item) : onboarding.mail(item), learner_email: (item) => (LearnerReset.owns(item) ? learnerReset.mail(item) : item.purpose === "reminder" ? prepEngage.reminderMail(item) : item.purpose === "plan_late" ? prepEngage.lateMail(item) : item.purpose === "learn_notice" ? learnLanes.notices.deliver(item) : practiceIdentity.verificationMail(item)), student: (item) => studentMessages.deliver(item), interview: (item) => (item.purpose.startsWith("ai_") ? aiInterviews.deliver(item) : interviews.deliver(item)),
-      hire: (item) => hireMessages.deliver(item) },
+      hire: (item) => (STAFF_PURPOSE.test(item.purpose) ? hireStaffMail.deliver(item) : hireMessages.deliver(item)) },
   };
 }
 

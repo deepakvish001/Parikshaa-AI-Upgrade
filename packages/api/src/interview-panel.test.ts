@@ -104,6 +104,25 @@ describe("an interview panel", () => {
     expect(done.panel.every((p: { scored: boolean }) => p.scored)).toBe(true);
   });
 
+  it("is moved under the same calendar entry, and is over once the candidate did not come", async () => {
+    const id = (await schedule([secondId])).json().id;
+    const moved = await call(lead, "POST", `/interviews/${id}/reschedule`, { scheduledAt: "2026-10-05T10:00:00+05:30" });
+    expect(moved.json()).toMatchObject({ id, scheduledAt: "2026-10-05T04:30:00.000Z", sequence: 1 });
+    const again = (await call(lead, "POST", `/interviews/${id}/reschedule`, { scheduledAt: "2026-10-07T10:00:00+05:30", minutes: 30 })).json();
+    expect(again).toMatchObject({ minutes: 30, sequence: 2 });
+    await drain();
+    // Only the time that stands is told, once to each.
+    expect(emails().map((m) => m.subject.split(":")[0])).toEqual(["New time", "New time", "New time"]);
+    const ics = new TextDecoder().decode(emails()[0]!.attachments![0]!.content);
+    expect(ics).toContain(`UID:interview-${id}@parikshaa`);
+    expect(ics).toContain("SEQUENCE:2");
+    expect((await call(lead, "POST", `/interviews/${id}/no-show`)).json().message).toContain("has not come yet");
+    await call(lead, "POST", `/interviews/${id}/reschedule`, { scheduledAt: new Date(clock).toISOString() });
+    expect((await call(lead, "POST", `/interviews/${id}/no-show`)).json().status).toBe("no_show");
+    expect((await call(lead, "POST", `/interviews/${id}/reschedule`, { scheduledAt: "2026-10-08T10:00:00+05:30" })).statusCode).toBe(409);
+    expect((await call(lead, "POST", `/interviews/${id}/scorecard`, { criteria: [{ name: "Code", score: 3 }], recommendation: "no" })).statusCode).toBe(409);
+  });
+
   it("refuses someone not on the staff as a panel member", async () => {
     expect((await schedule(["no-such-user"])).statusCode).toBe(409);
   });
@@ -121,7 +140,7 @@ describe("an interview panel", () => {
 describe("the calendar file and the average", () => {
   it("escapes text and folds long lines", () => {
     const ics = calendar(
-      { id: "i1", title: "Round 1; Data, SQL", candidateRef: "", candidateName: "A", candidateEmail: null, interviewer: "B", scheduledAt: "2026-10-06T04:30:00.000Z", minutes: 30, meetingUrl: "https://meet.example/" + "x".repeat(120), problem: "", language: "python", code: "", codeUpdatedAt: null, notes: "", scorecard: null, status: "scheduled", driveId: null, createdAt: "", panel: [] },
+      { id: "i1", title: "Round 1; Data, SQL", candidateRef: "", candidateName: "A", candidateEmail: null, interviewer: "B", scheduledAt: "2026-10-06T04:30:00.000Z", minutes: 30, meetingUrl: "https://meet.example/" + "x".repeat(120), problem: "", language: "python", code: "", codeUpdatedAt: null, notes: "", scorecard: null, status: "scheduled", driveId: null, createdAt: "", panel: [], sequence: 0, criteria: [], checkPerson: false, hireApplication: null },
       { now: clock, join: "https://p.test/?interview=x", forCandidate: true },
     );
     expect(ics).toContain("SUMMARY:Round 1\\; Data\\, SQL");

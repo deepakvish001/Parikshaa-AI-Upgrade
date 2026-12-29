@@ -27,7 +27,7 @@ const mailer: Mailer = {
 };
 
 const make = (over: Partial<ConstructorParameters<typeof Candidates>[0]> = {}) =>
-  new Candidates({ store, keys: new DataKeys(Buffer.alloc(32, 9)), mailer, now: () => new Date(clock), newCode: () => nextCode, ...over });
+  new Candidates({ store, keys: new DataKeys(Buffer.alloc(32, 9)), mailer, eraseApplications: async () => undefined, now: () => new Date(clock), newCode: () => nextCode, ...over });
 
 const signIn = async (email = "asha@example.com", keep = false) => {
   await candidates.requestCode(email, "10.0.0.1");

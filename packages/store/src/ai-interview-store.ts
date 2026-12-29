@@ -51,6 +51,8 @@ export interface AiInterview {
   readonly decidedAt: string | null;
   readonly createdBy: string;
   readonly createdAt: string;
+  /** The Hire application it is for, whose applicant alone opens it; null for any other interview. */
+  readonly hireApplication: string | null;
 }
 
 export type TurnSpeaker = "interviewer" | "candidate";
@@ -99,7 +101,7 @@ export class TurnTaken extends Error {
 }
 
 const COLUMNS = `id, title, role_id, job, seniority, questions, minutes, candidate_ref, candidate_name, candidate_email, resume, status,
-  started_at, ended_at, assessment, scorecard, decided_by, decided_at, created_by, created_at`;
+  started_at, ended_at, assessment, scorecard, decided_by, decided_at, created_by, created_at, hire_application`;
 
 interface Row {
   id: string;
@@ -122,6 +124,7 @@ interface Row {
   decided_at: string | Date | null;
   created_by: string;
   created_at: string | Date;
+  hire_application: string | null;
 }
 
 const iso = (v: string | Date | null) => (v === null ? null : new Date(v).toISOString());
@@ -158,18 +161,19 @@ export class AiInterviewStore {
       decidedAt: iso(r.decided_at),
       createdBy: r.created_by,
       createdAt: new Date(r.created_at).toISOString(),
+      hireApplication: r.hire_application,
     };
   }
 
   async create(
     orgId: OrgId,
-    i: Pick<AiInterview, "id" | "title" | "roleId" | "job" | "seniority" | "questions" | "minutes" | "candidateRef" | "candidateName" | "candidateEmail" | "createdBy" | "createdAt"> & { readonly resume?: string | null },
+    i: Pick<AiInterview, "id" | "title" | "roleId" | "job" | "seniority" | "questions" | "minutes" | "candidateRef" | "candidateName" | "candidateEmail" | "createdBy" | "createdAt"> & { readonly resume?: string | null; readonly hireApplication?: string | null | undefined },
   ): Promise<AiInterview> {
     return withScope(this.#sql, staffScope(orgId), async (tx) => {
       const rows = await tx.query<Row>(
-        `INSERT INTO ai_interviews (org_id, id, title, role_id, job, seniority, questions, minutes, candidate_ref, candidate_name, candidate_email, resume, created_by, created_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14) RETURNING ${COLUMNS}`,
-        [orgId, i.id, i.title, i.roleId, i.job, i.seniority, i.questions, i.minutes, i.candidateRef, i.candidateName, this.#seal.text(i.candidateEmail, aad(orgId, i.id, "email")), this.#seal.text(i.resume ?? null, aad(orgId, i.id, "resume")), i.createdBy, i.createdAt],
+        `INSERT INTO ai_interviews (org_id, id, title, role_id, job, seniority, questions, minutes, candidate_ref, candidate_name, candidate_email, resume, created_by, created_at, hire_application)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15) RETURNING ${COLUMNS}`,
+        [orgId, i.id, i.title, i.roleId, i.job, i.seniority, i.questions, i.minutes, i.candidateRef, i.candidateName, this.#seal.text(i.candidateEmail, aad(orgId, i.id, "email")), this.#seal.text(i.resume ?? null, aad(orgId, i.id, "resume")), i.createdBy, i.createdAt, i.hireApplication ?? null],
       );
       return this.#toInterview(orgId, rows[0]!);
     });
@@ -276,6 +280,30 @@ export class AiInterviewStore {
       }
       return [...after, ...written];
     });
+  }
+
+  /** Hire's interviews under way whose time is over: nobody has come back to them. */
+  async late(orgId: OrgId, now: Date): Promise<readonly string[]> {
+    return withScope(this.#sql, staffScope(orgId), async (tx) =>
+      (
+        await tx.query<{ id: string }>(
+          `SELECT id FROM ai_interviews WHERE org_id = $1 AND hire_application IS NOT NULL AND status = 'in_progress' AND started_at + make_interval(mins => minutes) <= $2 ORDER BY started_at LIMIT 50`,
+          [orgId, now],
+        )
+      ).map((r) => r.id),
+    );
+  }
+
+  /** The interviews of applications erased since, transcripts and all (S3). */
+  async eraseHire(orgId: OrgId): Promise<number> {
+    return withScope(this.#sql, staffScope(orgId), async (tx) =>
+      (
+        await tx.query(
+          `DELETE FROM ai_interviews i USING hire_applications a WHERE i.org_id = $1 AND a.org_id = i.org_id AND a.id = i.hire_application AND a.erased_at IS NOT NULL RETURNING i.id`,
+          [orgId],
+        )
+      ).length,
+    );
   }
 
   /**

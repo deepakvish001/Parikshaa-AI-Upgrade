@@ -8,7 +8,7 @@ import { IntegrationSecrets } from "./integration-secrets.js";
 import type { InvitationService } from "./invitation-service.js";
 import type { SafeHttpOptions } from "./safe-http.js";
 import type { ExamService } from "./service.js";
-import { WebhookService } from "./webhooks.js";
+import { WebhookService, type EventListener } from "./webhooks.js";
 
 /** Webhooks, Greenhouse and the other ATS connectors, wired together, with the outbox handlers the delivery worker needs. */
 export function buildIntegrations(o: {
@@ -24,6 +24,8 @@ export function buildIntegrations(o: {
   readonly greenhouseHosts?: readonly string[];
   /** Lever's and Zoho's API roots: their sandboxes for a pilot, or a stand-in in a test. */
   readonly atsBases?: AtsBaseUrls;
+  /** Others to tell of an attempt's events, with the webhooks: read when an event is told, so one may be added after this. */
+  readonly listeners?: readonly EventListener[];
   readonly now?: () => number;
 }): {
   webhooks: WebhookService;
@@ -71,7 +73,14 @@ export function buildIntegrations(o: {
     ...common,
     invitations: o.invitationStore,
     outbox: new OutboxStore(o.sql),
-    listeners: [greenhouse.listener, ats.listener, lti.listener],
+    listeners: [
+      greenhouse.listener,
+      ats.listener,
+      lti.listener,
+      async (...told) => {
+        for (const listen of o.listeners ?? []) await listen(...told);
+      },
+    ],
     ...(o.now === undefined ? {} : { now: o.now }),
   });
   return { webhooks, greenhouse, ats, lti, handlers: { webhook: webhooks.handle, greenhouse: greenhouse.handle, ats: ats.handle, lti: lti.handle } };

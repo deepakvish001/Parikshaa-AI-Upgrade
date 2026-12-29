@@ -75,6 +75,8 @@ export interface ProfileDetails {
 export interface CandidatesOptions {
   readonly store: CandidateStore;
   readonly keys: DataKeys;
+  /** Erase what companies hold of a candidate, before the account goes (H2d). */
+  readonly eraseApplications: (account: CandidateAccount) => Promise<unknown>;
   /** Null: no mail is configured, and no one can sign in (F22). */
   readonly mailer: Mailer | null;
   readonly now?: () => Date;
@@ -105,6 +107,7 @@ export function fileName(given: string, type: "pdf" | "docx"): string {
 export class Candidates {
   readonly #store: CandidateStore;
   readonly #mailer: Mailer | null;
+  readonly #eraseApplications: CandidatesOptions["eraseApplications"];
   readonly #now: () => Date;
   readonly #limits: CodeLimits;
   readonly #mailTimeoutMs: number;
@@ -116,6 +119,7 @@ export class Candidates {
   constructor(o: CandidatesOptions) {
     this.#store = o.store;
     this.#mailer = o.mailer;
+    this.#eraseApplications = o.eraseApplications;
     this.#now = o.now ?? (() => new Date());
     this.#limits = o.limits ?? CODE_LIMITS;
     this.#mailTimeoutMs = o.mailTimeoutMs ?? 10_000;
@@ -296,21 +300,28 @@ export class Candidates {
     };
   }
 
+  /** Whether this is the code just mailed to them to confirm a step (S19). A right one is used up. */
+  async confirm(account: CandidateAccount, code: string): Promise<boolean> {
+    return /^\s*\d{6}\s*$/.test(code) && (await this.#check(account.email, "step_up", code));
+  }
+
   /**
-   * Delete the account, once a fresh code mailed to it is entered (S19). The
-   * account goes now; applications to companies go with H2's erasure.
+   * Delete the account, once a fresh code mailed to it is entered (S19). Their
+   * applications at every company go first, then the account: a company keeps
+   * only the name and offer of someone it hired.
    */
   async deleteAccount(account: CandidateAccount, code: string): Promise<void> {
-    if (!/^\s*\d{6}\s*$/.test(code) || !(await this.#check(account.email, "step_up", code))) {
+    if (!(await this.confirm(account, code))) {
       throw new CandidateRefused("sign_in_failed", "That code is not right, or has expired. Ask for a new one");
     }
     await this.#erase(account, "Your Parikshaa account is deleted", "You asked to delete your Parikshaa account, and it is deleted.");
   }
 
   async #erase(account: CandidateAccount, subject: string, why: string): Promise<void> {
+    await this.#eraseApplications(account);
     const erased = await this.#store.erase(account.id, this.#emailHash(account.email), this.#now());
     if (!erased || this.#mailer === null) return;
-    const text = [why, "", "Your profile, your resume and your sessions are gone. If you sign in again with this address, it starts a new, empty account."].join("\n");
+    const text = [why, "", "Your profile, your resume, your applications and your sessions are gone. A company that hired you keeps your name and the offer. If you sign in again with this address, it starts a new, empty account."].join("\n");
     // Told after the fact, and best effort: the account is gone either way.
     await this.#mail(this.#mailer, { to: account.email, subject, text, html: text.split("\n\n").map((p) => `<p>${p}</p>`).join("\n") }).catch(() => undefined);
   }

@@ -63,7 +63,7 @@ const interview = z.object({
   candidateRef: z.string(),
   candidateName: z.string(),
   candidateEmail: z.string().nullable(),
-  resume: z.string().nullable().describe("The resume the recruiter pasted. The model reads it with the name, email, phone and links taken out."),
+  resume: z.string().nullable().describe("The resume the recruiter pasted; null without exam:write. The model reads it with the name, email, phone and links taken out."),
   status,
   startedAt: z.string().nullable(),
   endedAt: z.string().nullable(),
@@ -73,13 +73,15 @@ const interview = z.object({
   decidedAt: z.string().nullable(),
   createdBy: z.string(),
   createdAt: z.string(),
+  hireApplication: z.string().nullable().describe("The application it is for, when it is a job's round."),
   link: z.string().describe("The candidate's link to the interview."),
 });
 const full = interview.extend({
   turns: z.array(turn).readonly(),
   transcriptIntact: z.boolean().describe("Whether every turn's hash holds: false means the transcript was changed after it was written."),
 });
-const room = z.object({
+/** Also what an applicant's portal answers (hire-interview-routes.ts). */
+export const aiRoomSchema = z.object({
   title: z.string(),
   candidateName: z.string(),
   minutes: z.number(),
@@ -90,6 +92,7 @@ const room = z.object({
   endsAt: z.string().nullable(),
   turns: z.array(z.object({ speaker: z.enum(["interviewer", "candidate"]), kind: z.enum(["question", "follow_up", "answer", "closing"]), body: z.string(), code: z.string().nullable(), language: z.string().nullable(), at: z.string() })).readonly(),
 });
+export const aiAnswerSchema = z.object({ text: z.string().max(8_000), code: z.string().max(40_000).nullable().default(null), language: z.string().max(20).nullable().default(null) });
 const idParams = z.object({ id: z.string() });
 const codeParams = z.object({ code: z.string().min(5).max(300) });
 
@@ -194,13 +197,13 @@ export function registerAiInterviewRoutes(routes: Routes, deps: AiInterviewRoute
 
   routes.get(
     "/ai-interviews/room/:code",
-    { schema: { tags: ROOM_TAGS, summary: "The interview, as the candidate's link shows it", description: "No account: the code in the link is the proof. The conversation so far; never the reading or the scorecard.", params: codeParams, response: { 200: room, ...refusals } } },
+    { schema: { tags: ROOM_TAGS, summary: "The interview, as the candidate's link shows it", description: "No account: the code in the link is the proof. The conversation so far; never the reading or the scorecard.", params: codeParams, response: { 200: aiRoomSchema, ...refusals } } },
     async (request, reply) => guard(request, reply, async () => reply.send(await aiInterviews.room(request.params.code))),
   );
 
   routes.post(
     "/ai-interviews/room/:code/start",
-    { schema: { tags: ROOM_TAGS, summary: "Start the interview", description: "The clock starts and the first question is asked. Called again, it asks again only when the interviewer has not replied (the model was busy); otherwise it changes nothing.", params: codeParams, response: { 200: room, ...refusals } } },
+    { schema: { tags: ROOM_TAGS, summary: "Start the interview", description: "The clock starts and the first question is asked. Called again, it asks again only when the interviewer has not replied (the model was busy); otherwise it changes nothing.", params: codeParams, response: { 200: aiRoomSchema, ...refusals } } },
     async (request, reply) => guard(request, reply, async () => reply.send(await aiInterviews.start(request.params.code))),
   );
 
@@ -212,8 +215,8 @@ export function registerAiInterviewRoutes(routes: Routes, deps: AiInterviewRoute
         summary: "Answer the question on screen",
         description: "Text, with code when it helps. Returns the conversation with the interviewer's next words; after the last question's follow-up, the interview ends.",
         params: codeParams,
-        body: z.object({ text: z.string().max(8_000), code: z.string().max(40_000).nullable().default(null), language: z.string().max(20).nullable().default(null) }),
-        response: { 200: room, ...refusals },
+        body: aiAnswerSchema,
+        response: { 200: aiRoomSchema, ...refusals },
       },
     },
     async (request, reply) => guard(request, reply, async () => reply.send(await aiInterviews.answer(request.params.code, request.body))),

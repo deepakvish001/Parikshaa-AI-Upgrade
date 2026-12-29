@@ -209,6 +209,8 @@ export class InvitationStore {
     examId: string,
     drafts: readonly InvitationDraft[],
     messages: (invitationId: string, draft: InvitationDraft) => readonly OutboxDraft[],
+    /** Leave out, rather than fail on, someone invited to the exam at the same moment. */
+    options: { readonly skipTaken?: boolean } = {},
   ): Promise<readonly Invitation[]> {
     return withScope(this.#sql, scope, async (tx) => {
       const created: Invitation[] = [];
@@ -216,6 +218,7 @@ export class InvitationStore {
         const rows = await tx.query<Row>(
           `INSERT INTO invitations (org_id, id, exam_id, candidate_ref, name, email, phone, opens_at, closes_at, hard_close, source)
            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+           ${options.skipTaken === true ? "ON CONFLICT (org_id, exam_id, candidate_ref) DO NOTHING" : ""}
            RETURNING ${COLUMNS}`,
           [
             scope.orgId,
@@ -231,7 +234,8 @@ export class InvitationStore {
             d.source === undefined ? null : JSON.stringify(d.source),
           ],
         );
-        const invitation = toInvitation(rows[0]!);
+        if (rows[0] === undefined) continue;
+        const invitation = toInvitation(rows[0]);
         created.push(invitation);
         await enqueue(tx, scope.orgId, messages(invitation.id, d), this.#newId);
       }
@@ -248,6 +252,13 @@ export class InvitationStore {
       );
       return new Set(rows.map((r) => r.candidate_ref));
     });
+  }
+
+  /** The invitations of these candidates to one exam, revoked ones included. */
+  async byRefs(scope: Scope, examId: string, refs: readonly string[]): Promise<readonly Invitation[]> {
+    return withScope(this.#sql, scope, async (tx) =>
+      (await tx.query<Row>(`SELECT ${COLUMNS} FROM invitations WHERE org_id = $1 AND exam_id = $2 AND candidate_ref = ANY($3)`, [scope.orgId, examId, [...refs]])).map(toInvitation),
+    );
   }
 
   async get(scope: Scope, id: string): Promise<Invitation | null> {

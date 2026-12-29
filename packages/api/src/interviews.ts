@@ -1,6 +1,6 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { orgId as toOrgId, type OrgId } from "@parikshaa/core";
-import type { Interview, InterviewStore, OutboxDraft, OutboxItem, PanelScore, Recommendation, Scorecard } from "@parikshaa/store";
+import { PanelBusy, type Interview, type InterviewStore, type OutboxDraft, type OutboxItem, type PanelScore, type Recommendation, type SamePerson, type Scorecard } from "@parikshaa/store";
 import type { Mailer } from "./delivery.js";
 import { AttemptError, Forbidden, type ExamService } from "./service.js";
 import { can, type Actor } from "./staff-auth.js";
@@ -17,7 +17,11 @@ import { can, type Actor } from "./staff-auth.js";
  * A panel (CO41): up to eight staff, each with a scorecard of their own; the
  * interview's scorecard is the panel's average, and it closes once every
  * member has scored. A calendar invite (CO27) goes by email to the panel and
- * the candidate, and a second one if the interview is cancelled.
+ * the candidate, and a second one if the interview is moved or cancelled.
+ *
+ * An interview of a Hire round (docs/HIRE-V2.md §10 P10, F12, B25; H4b) is
+ * tied to its application: its room opens only for that applicant, signed in,
+ * never by the link, and Hire writes the candidate's mails.
  */
 
 export interface PanelMember {
@@ -42,9 +46,13 @@ export function combine(scores: readonly PanelScore[]): Scorecard | null {
     }
   const lean = scores.reduce((sum, s) => sum + LEANING[s.scorecard.recommendation], 0) / scores.length;
   const recommendation: Recommendation = lean >= 1.5 ? "strong_yes" : lean > 0 ? "yes" : lean <= -1.5 ? "strong_no" : "no";
+  // One "no" is enough for a person to look, and one doubt.
+  const said = scores.map((s) => s.scorecard.samePerson).filter((p): p is SamePerson => p !== undefined);
+  const samePerson = said.length === 0 ? undefined : (["no", "unsure", "yes"] as const).find((p) => said.includes(p));
   return {
     criteria: names.map((name) => ({ name, score: Math.round((totals.get(name)!.sum / totals.get(name)!.n) * 10) / 10 })),
     recommendation,
+    ...(samePerson === undefined ? {} : { samePerson }),
     summary: scores
       .filter((s) => s.scorecard.summary.trim() !== "")
       .map((s) => `${s.name}: ${s.scorecard.summary.trim()}`)
@@ -58,15 +66,15 @@ const icsTime = (iso: string) => iso.replace(/[-:]/g, "").replace(/\.\d{3}/, "")
 /** Lines longer than 75 characters are folded, as RFC 5545 asks. */
 const fold = (line: string) => line.match(/.{1,73}/gu)?.join("\r\n ") ?? "";
 
-/** The interview as a calendar file (RFC 5545): the same UID each time, so a cancellation replaces the invite. */
-export function calendar(interview: Interview, options: { readonly now: number; readonly join: string; readonly forCandidate: boolean }): string {
+/** The interview as a calendar file (RFC 5545): the same UID each time, so a new time or a cancellation replaces the invite. */
+export function calendar(interview: Interview, options: { readonly now: number; readonly join: string; readonly forCandidate: boolean; readonly portal?: boolean }): string {
   const end = new Date(Date.parse(interview.scheduledAt) + interview.minutes * 60_000).toISOString();
   const cancelled = interview.status === "cancelled";
-  const description = [
+  const description = (options.portal === true ? [`Your interview with ${interview.interviewer}. Sign in at ${options.join} to open the video call and the interview room.`] : [
     options.forCandidate ? `Your interview with ${interview.interviewer}.` : `Interview with ${interview.candidateName}.`,
     `Video call: ${interview.meetingUrl}`,
     options.forCandidate ? `Interview room (code editor): ${options.join}` : `Candidate's room: ${options.join}`,
-  ].join("\n");
+  ]).join("\n");
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
@@ -75,13 +83,13 @@ export function calendar(interview: Interview, options: { readonly now: number; 
     `METHOD:${cancelled ? "CANCEL" : "PUBLISH"}`,
     "BEGIN:VEVENT",
     `UID:interview-${interview.id}@parikshaa`,
-    `SEQUENCE:${cancelled ? 1 : 0}`,
+    `SEQUENCE:${interview.sequence + (cancelled ? 1 : 0)}`,
     `DTSTAMP:${icsTime(new Date(options.now).toISOString())}`,
     `DTSTART:${icsTime(interview.scheduledAt)}`,
     `DTEND:${icsTime(end)}`,
     `SUMMARY:${icsText(cancelled ? `Cancelled: ${interview.title}` : interview.title)}`,
     `DESCRIPTION:${icsText(description)}`,
-    `LOCATION:${icsText(interview.meetingUrl)}`,
+    `LOCATION:${icsText(options.portal === true ? options.join : interview.meetingUrl)}`,
     `URL:${options.forCandidate ? options.join : interview.meetingUrl}`,
     `STATUS:${cancelled ? "CANCELLED" : "CONFIRMED"}`,
     "BEGIN:VALARM",
@@ -109,6 +117,34 @@ export class InterviewGone extends Error {
   }
 }
 
+/** Told when an interview has been scored, moved, cancelled, or not come to. */
+export type InterviewListener = (orgId: OrgId, interviewId: string, by: string) => Promise<void>;
+
+export interface ScheduleRequest {
+  readonly title: string;
+  readonly candidateName: string;
+  readonly candidateRef: string;
+  readonly candidateEmail: string | null;
+  readonly scheduledAt: string;
+  readonly minutes: number;
+  readonly meetingUrl: string | null;
+  readonly problem: string;
+  readonly language: string;
+  readonly driveId: string | null;
+  /** Other staff on the panel, by id. */
+  readonly panel?: readonly string[] | undefined;
+  /** Whether the one who books it is on the panel too (default), or books it for others (F12). */
+  readonly includeScheduler?: boolean | undefined;
+  readonly criteria?: readonly string[] | undefined;
+  readonly checkPerson?: boolean | undefined;
+  /** The Hire application it is for (B25). */
+  readonly hireApplication?: string | undefined;
+  /** Refuse a time at which someone on the panel has another interview. */
+  readonly unlessBusy?: boolean | undefined;
+}
+
+const HTTPS = /^https:\/\/[^\s]+$/;
+
 export interface RoomView {
   readonly title: string;
   readonly candidateName: string;
@@ -132,6 +168,7 @@ export class InterviewService {
   readonly #staff: (orgId: OrgId) => Promise<readonly PanelMember[]>;
   readonly #mailer: Mailer | null;
   readonly #enqueue: ((orgId: OrgId, drafts: readonly OutboxDraft[]) => Promise<readonly string[]>) | null;
+  readonly #listeners: readonly InterviewListener[];
 
   constructor(options: {
     readonly store: InterviewStore;
@@ -144,7 +181,10 @@ export class InterviewService {
     readonly staff?: (orgId: OrgId) => Promise<readonly PanelMember[]>;
     readonly mailer?: Mailer | null;
     readonly enqueue?: (orgId: OrgId, drafts: readonly OutboxDraft[]) => Promise<readonly string[]>;
+    /** Read when an interview changes, so one may be added after this is made. A failure is theirs to repair: the change stands. */
+    readonly listeners?: readonly InterviewListener[];
   }) {
+    this.#listeners = options.listeners ?? [];
     this.#staff = options.staff ?? (async () => []);
     this.#mailer = options.mailer ?? null;
     this.#enqueue = options.enqueue ?? null;
@@ -160,63 +200,140 @@ export class InterviewService {
     return createHmac("sha256", this.#key).update(`${orgId}.${id}`).digest("base64url").slice(0, 22);
   }
 
-  link(orgId: string, id: string): string {
-    return `${this.#publicUrl}/?interview=${encodeURIComponent(`${orgId}.${id}.${this.#mac(orgId, id)}`)}`;
+  /** The candidate's way in: their link, or for a Hire interview the portal, where they sign in (B25). */
+  link(orgId: string, id: string, hire = false): string {
+    return hire ? `${this.#publicUrl}/my` : `${this.#publicUrl}/?interview=${encodeURIComponent(this.hireCode(orgId, id))}`;
+  }
+
+  /** The room's code: for Hire to open it for the signed-in applicant; never given out. */
+  hireCode(orgId: string, id: string): string {
+    return `${orgId}.${id}.${this.#mac(orgId, id)}`;
   }
 
   #require(actor: Actor) {
     if (!can(actor, "attempt:review")) throw new Forbidden("attempt:review");
   }
 
-  async schedule(
-    actor: Actor,
-    request: {
-      readonly title: string;
-      readonly candidateName: string;
-      readonly candidateRef: string;
-      readonly candidateEmail: string | null;
-      readonly scheduledAt: string;
-      readonly minutes: number;
-      readonly meetingUrl: string | null;
-      readonly problem: string;
-      readonly language: string;
-      readonly driveId: string | null;
-      /** Other staff on the panel, by id. */
-      readonly panel?: readonly string[] | undefined;
-    },
-  ) {
+  /** `by`: a staff member's id, or "candidate" or "system". */
+  async #changed(orgId: OrgId, id: string, by: string): Promise<void> {
+    for (const listener of this.#listeners) await listener(orgId, id, by).catch(() => undefined);
+  }
+
+  async schedule(actor: Actor, request: ScheduleRequest) {
     this.#require(actor);
+    const interview = await this.arrange(actor.orgId, { id: actor.kind === "user" ? actor.id : null, name: actor.name }, request);
+    await this.#exams.recordAudit(actor, "interview.scheduled", interview.id, { candidate: interview.candidateRef || interview.candidateName, at: interview.scheduledAt, panel: interview.panel.length });
+    return (await this.#view(actor.orgId, [interview]))[0]!;
+  }
+
+  /** Book it for `by`, whose right to has been checked: at once, or when the candidate chose one of the times they offered (P10). */
+  async arrange(orgId: OrgId, by: { readonly id: string | null; readonly name: string }, request: ScheduleRequest): Promise<Interview> {
     const at = Date.parse(request.scheduledAt);
     if (Number.isNaN(at)) throw new AttemptError("invalid_state", "Not a date and time");
     const meeting = request.meetingUrl?.trim() ?? "";
-    if (meeting !== "" && !/^https:\/\/[^\s]+$/.test(meeting)) throw new AttemptError("invalid_state", "The video call link must start with https://");
-    const others = [...new Set(request.panel ?? [])].filter((p) => p !== actor.id);
-    if (others.length > 7) throw new AttemptError("invalid_state", "A panel has at most eight people");
+    if (meeting !== "" && !HTTPS.test(meeting)) throw new AttemptError("invalid_state", "The video call link must start with https://");
+    const others = [...new Set(request.panel ?? [])].filter((p) => p !== by.id);
+    const self = by.id !== null && (request.includeScheduler !== false || (request.panel ?? []).includes(by.id));
+    if (others.length + (self ? 1 : 0) > 8) throw new AttemptError("invalid_state", "A panel has at most eight people");
+    // The candidate is told who they will meet: whoever books it, unless they book it for others.
+    let interviewer = by.name;
     if (others.length > 0) {
-      const active = new Set((await this.#staff(actor.orgId)).filter((u) => !u.disabled).map((u) => u.id));
+      const active = new Map((await this.#staff(orgId)).filter((u) => !u.disabled).map((u) => [u.id, u.name]));
       if (others.some((p) => !active.has(p))) throw new AttemptError("invalid_state", "Someone on the panel is not on your staff");
+      if (!self) interviewer = active.get(others[0]!)!;
     }
     const id = this.#newId();
-    const interview = await this.#store.create(actor.orgId, {
-      panel: [...(actor.kind === "user" ? [actor.id] : []), ...others],
-      id,
-      title: request.title.trim(),
-      candidateRef: request.candidateRef.trim(),
-      candidateName: request.candidateName.trim(),
-      candidateEmail: request.candidateEmail?.trim().toLowerCase() || null,
-      interviewer: actor.name,
-      scheduledAt: new Date(at).toISOString(),
-      minutes: request.minutes,
-      // Without a link of their own, a Jitsi room no one can guess.
-      meetingUrl: meeting === "" ? `https://meet.jit.si/parikshaa-${randomBytes(9).toString("base64url")}` : meeting,
-      problem: request.problem,
-      language: request.language,
-      driveId: request.driveId,
-      createdAt: new Date(this.#now()).toISOString(),
-    });
-    await this.#exams.recordAudit(actor, "interview.scheduled", id, { candidate: interview.candidateRef || interview.candidateName, at: interview.scheduledAt, panel: interview.panel.length });
-    await this.#queueInvites(actor.orgId, interview, "invite");
+    let interview: Interview;
+    try {
+      interview = await this.#store.create(
+        orgId,
+        {
+          panel: [...(self ? [by.id!] : []), ...others],
+          id,
+          title: request.title.trim(),
+          candidateRef: request.candidateRef.trim(),
+          candidateName: request.candidateName.trim(),
+          candidateEmail: request.candidateEmail?.trim().toLowerCase() || null,
+          interviewer,
+          scheduledAt: new Date(at).toISOString(),
+          minutes: request.minutes,
+          // Without a link of their own, a Jitsi room no one can guess.
+          meetingUrl: meeting === "" ? `https://meet.jit.si/parikshaa-${randomBytes(9).toString("base64url")}` : meeting,
+          problem: request.problem,
+          language: request.language,
+          driveId: request.driveId,
+          createdAt: new Date(this.#now()).toISOString(),
+          criteria: request.criteria,
+          checkPerson: request.checkPerson,
+          hireApplication: request.hireApplication,
+        },
+        { unlessBusy: request.unlessBusy },
+      );
+    } catch (error) {
+      if (error instanceof PanelBusy) throw new AttemptError("invalid_state", error.message);
+      throw error;
+    }
+    await this.#queueInvites(orgId, interview, "invite");
+    return interview;
+  }
+
+  /** Hold it at another time (P10): the invite is replaced in every calendar it is in. */
+  async reschedule(actor: Actor, id: string, to: { readonly scheduledAt: string; readonly minutes?: number | undefined; readonly unlessBusy?: boolean | undefined }) {
+    this.#require(actor);
+    const interview = await this.move(actor.orgId, id, to, actor.id);
+    await this.#exams.recordAudit(actor, "interview.rescheduled", id, { at: interview.scheduledAt });
     return (await this.#view(actor.orgId, [interview]))[0]!;
+  }
+
+  async move(orgId: OrgId, id: string, to: { readonly scheduledAt: string; readonly minutes?: number | undefined; readonly unlessBusy?: boolean | undefined }, by: string): Promise<Interview> {
+    const at = Date.parse(to.scheduledAt);
+    if (Number.isNaN(at)) throw new AttemptError("invalid_state", "Not a date and time");
+    const now = await this.#store.get(orgId, id);
+    if (now === null) throw new AttemptError("not_found", "No such interview");
+    let moved: Interview | null;
+    try {
+      moved = await this.#store.reschedule(orgId, id, { scheduledAt: new Date(at).toISOString(), minutes: to.minutes ?? now.minutes }, { unlessBusy: to.unlessBusy });
+    } catch (error) {
+      if (error instanceof PanelBusy) throw new AttemptError("invalid_state", error.message);
+      throw error;
+    }
+    if (moved === null) throw new AttemptError("invalid_state", "Only an interview still to be held can be moved");
+    await this.#queueInvites(orgId, moved, "invite");
+    await this.#changed(orgId, id, by);
+    return moved;
+  }
+
+  /** The candidate did not come (P10). Said once its time has begun. */
+  async noShow(actor: Actor, id: string) {
+    this.#require(actor);
+    const interview = await this.#store.get(actor.orgId, id);
+    if (interview === null) throw new AttemptError("not_found", "No such interview");
+    if (Date.parse(interview.scheduledAt) > this.#now()) throw new AttemptError("invalid_state", "The interview's time has not come yet");
+    const ended = await this.#store.end(actor.orgId, id, "no_show");
+    if (ended === null) throw new AttemptError("invalid_state", "This interview is over already");
+    await this.#exams.recordAudit(actor, "interview.no_show", id);
+    await this.#changed(actor.orgId, id, actor.id);
+    return (await this.#view(actor.orgId, [ended]))[0]!;
+  }
+
+  /** Call one off with no staff member behind it: the application it was for has ended. */
+  async callOff(orgId: OrgId, id: string): Promise<boolean> {
+    const ended = await this.#store.end(orgId, id, "cancelled");
+    if (ended === null) return false;
+    await this.#queueInvites(orgId, ended, "cancel");
+    await this.#changed(orgId, id, "system");
+    return true;
+  }
+
+  /** The interviews of applications erased since: gone, and the panels told of those still ahead (S3). */
+  async eraseHire(orgId: OrgId): Promise<void> {
+    for (const interview of await this.#store.eraseHire(orgId, new Date(this.#now()))) await this.#queueInvites(orgId, interview, "cancel");
+  }
+
+  /** An interview as Hire's mail to the candidate tells it, with its calendar file: the way in is the portal, never the call's link. Null once it is gone. */
+  async forCandidate(orgId: OrgId, id: string, title: string): Promise<{ readonly interview: Interview; readonly calendar: string } | null> {
+    const interview = await this.#store.get(orgId, id);
+    return interview === null ? null : { interview, calendar: calendar({ ...interview, title }, { now: this.#now(), join: this.link(orgId, id, true), forCandidate: true, portal: true }) };
   }
 
   /** A calendar invite to each person on the panel and the candidate, if this server sends email. */
@@ -226,7 +343,7 @@ export class InterviewService {
     if (to.length === 0) return;
     await this.#enqueue(
       orgId,
-      to.map((who) => ({ kind: "interview" as const, purpose, id: `interview:${interview.id}:${who}:${purpose}`, subject: { interviewId: interview.id, to: who }, sendAfter: new Date(this.#now()) })),
+      to.map((who) => ({ kind: "interview" as const, purpose, id: `interview:${interview.id}:${who}:${purpose}${interview.sequence === 0 ? "" : `:${interview.sequence}`}`, subject: { interviewId: interview.id, to: who, ...(interview.sequence === 0 ? {} : { sequence: interview.sequence }) }, sendAfter: new Date(this.#now()) })),
     );
   }
 
@@ -238,7 +355,7 @@ export class InterviewService {
       const cards = [...(scores.get(i.id) ?? [])].sort((a, b) => i.panel.indexOf(a.userId) - i.panel.indexOf(b.userId));
       return {
         ...i,
-        link: this.link(orgId, i.id),
+        link: this.link(orgId, i.id, i.hireApplication !== null),
         panel: i.panel.map((userId) => ({ userId, name: names.get(userId) ?? cards.find((c) => c.userId === userId)?.name ?? "Former staff", scored: cards.some((c) => c.userId === userId) })),
         scores: cards,
       };
@@ -262,7 +379,7 @@ export class InterviewService {
     this.#require(actor);
     const i = await this.#store.get(actor.orgId, id);
     if (i === null) throw new AttemptError("not_found", "No such interview");
-    return calendar(i, { now: this.#now(), join: this.link(actor.orgId, id), forCandidate: false });
+    return calendar(i, { now: this.#now(), join: this.link(actor.orgId, id, i.hireApplication !== null), forCandidate: false });
   }
 
   /** The outbox handler for `interview` items: the invite or its cancellation, written when it is sent. */
@@ -271,6 +388,7 @@ export class InterviewService {
     const interview = await this.#store.get(orgId, String(item.subject["interviewId"] ?? ""));
     if (interview === null) return { skip: "The interview was removed" };
     if (item.purpose === "invite" && interview.status === "cancelled") return { skip: "The interview was cancelled" };
+    if (item.purpose === "invite" && Number(item.subject["sequence"] ?? 0) !== interview.sequence) return { skip: "The interview was moved since" };
     if (item.purpose === "invite" && Date.parse(interview.scheduledAt) < this.#now()) return { skip: "The interview has passed" };
     if (this.#mailer === null) return { skip: "This server does not send email" };
     const who = String(item.subject["to"] ?? "");
@@ -278,7 +396,8 @@ export class InterviewService {
     const member = forCandidate ? null : ((await this.#staff(orgId)).find((u) => u.id === who) ?? null);
     const email = forCandidate ? interview.candidateEmail : member !== null && !member.disabled ? member.email : null;
     if (email === null) return { skip: "No email for this person" };
-    const join = this.link(orgId, interview.id);
+    const join = this.link(orgId, interview.id, interview.hireApplication !== null);
+    const moved = item.purpose === "invite" && interview.sequence > 0;
     const cancelled = item.purpose === "cancel";
     const name = forCandidate ? interview.candidateName : (member?.name ?? "");
     const lines = cancelled
@@ -286,6 +405,7 @@ export class InterviewService {
       : [
           `Hello ${name},`,
           "",
+          ...(moved ? ["This interview has a new time.", ""] : []),
           forCandidate ? `Your interview, ${interview.title}, is on ${when(interview.scheduledAt)} (${interview.minutes} minutes).` : `You are on the panel for ${interview.title} with ${interview.candidateName}, on ${when(interview.scheduledAt)} (${interview.minutes} minutes).`,
           "",
           `Video call: ${interview.meetingUrl}`,
@@ -295,7 +415,7 @@ export class InterviewService {
         ];
     await this.#mailer.send({
       to: email,
-      subject: cancelled ? `Cancelled: ${interview.title}` : `Interview: ${interview.title} — ${when(interview.scheduledAt)}`,
+      subject: cancelled ? `Cancelled: ${interview.title}` : `${moved ? "New time" : "Interview"}: ${interview.title} — ${when(interview.scheduledAt)}`,
       text: lines.join("\n"),
       html: lines.map((l) => (l === "" ? "" : `<p>${escape(l)}</p>`)).join(""),
       attachments: [{ filename: "interview.ics", content: new TextEncoder().encode(calendar({ ...interview, status: cancelled ? "cancelled" : interview.status }, { now: this.#now(), join, forCandidate })), contentType: `text/calendar; charset=utf-8; method=${cancelled ? "CANCEL" : "PUBLISH"}` }],
@@ -315,6 +435,7 @@ export class InterviewService {
     if (patch.cancel === true) {
       await this.#exams.recordAudit(actor, "interview.cancelled", id);
       await this.#queueInvites(actor.orgId, updated, "cancel");
+      await this.#changed(actor.orgId, id, actor.id);
     }
     return (await this.#view(actor.orgId, [updated]))[0]!;
   }
@@ -331,6 +452,11 @@ export class InterviewService {
     const interview = await this.#store.get(actor.orgId, id);
     if (interview === null) throw new AttemptError("not_found", "No such interview");
     if (interview.status === "cancelled") throw new AttemptError("invalid_state", "This interview was cancelled");
+    if (interview.status === "no_show") throw new AttemptError("invalid_state", "The candidate did not come to this interview");
+    if (interview.criteria.length > 0 && (card.criteria.length !== interview.criteria.length || interview.criteria.some((name) => !card.criteria.some((c) => c.name === name)))) {
+      throw new AttemptError("invalid_state", `Score each of: ${interview.criteria.join(", ")}`);
+    }
+    if (interview.checkPerson && card.samePerson === undefined) throw new AttemptError("invalid_state", "Say whether this is the person in the test's photos");
     if (interview.panel.length > 0 && !interview.panel.includes(actor.id)) throw new AttemptError("invalid_state", "Only the interview's panel scores it");
     const mine = { ...card, summary: card.summary.trim().slice(0, 5000) };
     await this.#store.putScore(actor.orgId, id, { userId: actor.id, name: actor.name, scorecard: mine, scoredAt: new Date(this.#now()).toISOString() });
@@ -340,10 +466,11 @@ export class InterviewService {
     const combined = interview.panel.length === 0 ? mine : combine(cards)!;
     const updated = await this.#store.update(actor.orgId, id, { scorecard: combined, ...(everyone ? { status: "done" as const } : {}) });
     await this.#exams.recordAudit(actor, "interview.scored", id, { recommendation: card.recommendation, ...(interview.panel.length > 1 ? { panel: `${cards.length} of ${interview.panel.length}` } : {}) });
+    if (everyone) await this.#changed(actor.orgId, id, actor.id);
     return (await this.#view(actor.orgId, [updated!]))[0]!;
   }
 
-  async #open(code: string): Promise<{ orgId: ReturnType<typeof toOrgId>; interview: Interview }> {
+  async #open(code: string, viaHire = false): Promise<{ orgId: ReturnType<typeof toOrgId>; interview: Interview }> {
     const [org, id, mac, ...rest] = code.trim().split(".");
     if (org === undefined || id === undefined || mac === undefined || rest.length > 0) throw new InterviewGone();
     const expected = Buffer.from(this.#mac(org, id));
@@ -352,18 +479,19 @@ export class InterviewService {
     const orgId = toOrgId(org);
     const interview = await this.#store.get(orgId, id);
     if (interview === null || interview.status === "cancelled") throw new InterviewGone();
+    if (interview.hireApplication !== null && !viaHire) throw new AttemptError("use_hire_portal", "This interview opens from your applications: sign in with the address you applied with");
     return { orgId, interview };
   }
 
   /** The room, as the candidate's link shows it: never the notes or the scorecard. */
-  async room(code: string): Promise<RoomView> {
-    const { interview: i } = await this.#open(code);
+  async room(code: string, options: { readonly viaHire?: boolean } = {}): Promise<RoomView> {
+    const { interview: i } = await this.#open(code, options.viaHire);
     return { title: i.title, candidateName: i.candidateName, interviewer: i.interviewer, scheduledAt: i.scheduledAt, minutes: i.minutes, meetingUrl: i.meetingUrl, problem: i.problem, language: i.language, code: i.code, status: i.status };
   }
 
   /** The candidate's code, saved as they type; closed once the interview is scored. */
-  async writeCode(code: string, source: string, language: string): Promise<{ readonly savedAt: string }> {
-    const { orgId, interview } = await this.#open(code);
+  async writeCode(code: string, source: string, language: string, options: { readonly viaHire?: boolean } = {}): Promise<{ readonly savedAt: string }> {
+    const { orgId, interview } = await this.#open(code, options.viaHire);
     if (interview.status !== "scheduled") throw new AttemptError("invalid_state", "This interview has finished");
     const at = new Date(this.#now());
     await this.#store.update(orgId, interview.id, { code: source, language, codeAt: at });

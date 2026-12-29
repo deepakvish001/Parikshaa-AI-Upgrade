@@ -139,7 +139,7 @@ async function main(): Promise<void> {
   const learnMediaPurge = mediaPurgeFromEnv(process.env);
   if (learnMediaPurge === null) process.stderr.write("No CDN purge (VERCEL_PURGE_TOKEN, VERCEL_PROJECT_ID): Learn's pictures are not kept by the CDN\n");
 
-  const { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, candidates, contentUploads, contests, learnLanes } = assemble({
+  const { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, candidates, hirePrivacy, hireScreening, hireTests, hireInterviews, hireOffers, hireStaffMail, contentUploads, contests, learnLanes } = assemble({
     blobs,
     testBlobs,
     requireTestStorage,
@@ -150,6 +150,8 @@ async function main(): Promise<void> {
     operators: (process.env["PARIKSHAA_OPERATORS"] ?? "").split(","),
     // Parikshaa's grievance officer for Hire, named in every apply notice (S8).
     // Without both, job pages and applying answer 503: no notice, no applications.
+    // Reading applications as they arrive waits for the readings to be measured (docs/HIRE-V2.md §10 P16).
+    hireAutoScreen: process.env["HIRE_AUTO_SCREEN"] === "on",
     hireGrievance:
       (process.env["HIRE_GRIEVANCE_NAME"] ?? "") !== "" && (process.env["HIRE_GRIEVANCE_EMAIL"] ?? "") !== ""
         ? { name: process.env["HIRE_GRIEVANCE_NAME"]!, email: process.env["HIRE_GRIEVANCE_EMAIL"]! }
@@ -224,6 +226,7 @@ async function main(): Promise<void> {
   // Every instance runs a worker; the outbox's SKIP LOCKED claims keep them
   // from sending anything twice. Set DELIVERY_WORKER=off to run API-only nodes.
   let delivering: ReturnType<typeof setInterval> | undefined;
+  let screening: ReturnType<typeof setInterval> | undefined;
   if (process.env["DELIVERY_WORKER"] !== "off") {
     let busy = false;
     delivering = setInterval(() => {
@@ -234,6 +237,16 @@ async function main(): Promise<void> {
         // By type only: a failed claim's message can quote a row.
         .catch((error: unknown) => app.log.error({ err: { type: error instanceof Error ? error.name : typeof error } }, "delivery tick failed"))
         .finally(() => (busy = false));
+    }, 5_000);
+    // Hire's AI readings take tens of seconds each: a loop of their own, so no mail waits for one (F8).
+    let reading = false;
+    screening = setInterval(() => {
+      if (reading) return;
+      reading = true;
+      hireScreening
+        .tick()
+        .catch((error: unknown) => app.log.error({ err: { type: error instanceof Error ? error.name : typeof error } }, "screening tick failed"))
+        .finally(() => (reading = false));
     }, 5_000);
   }
 
@@ -251,6 +264,18 @@ async function main(): Promise<void> {
         }, CONTEST_SWEEP_MS);
   sweepingContests?.unref();
 
+  // A job's tests and interviews nobody opened before they closed (docs/HIRE-V2.md §10 P6, P10): said so within five minutes.
+  const expiring = setInterval(
+    () => {
+      void hireTests.tick().catch((error: unknown) => app.log.error({ err: { type: error instanceof Error ? error.name : typeof error } }, "hire tests tick failed"));
+      void hireInterviews.tick().catch((error: unknown) => app.log.error({ err: { type: error instanceof Error ? error.name : typeof error } }, "hire interviews tick failed"));
+      void hireOffers.tick().catch((error: unknown) => app.log.error({ err: { type: error instanceof Error ? error.name : typeof error } }, "hire offers tick failed"));
+      void hireStaffMail.tick().catch((error: unknown) => app.log.error({ err: { type: error instanceof Error ? error.name : typeof error } }, "hire morning mail failed"));
+    },
+    5 * 60 * 1000,
+  );
+  expiring.unref();
+
   let retaining: ReturnType<typeof setInterval> | undefined;
   if (process.env["RETENTION_WORKER"] !== "off") {
     const sweep = () =>
@@ -263,6 +288,8 @@ async function main(): Promise<void> {
         .then((deleted) => (deleted > 0 ? app.log.info({ deleted }, "erased attempts' photos deleted from storage") : undefined))
         .then(() => candidates.sweep())
         .then((swept) => (swept.warned + swept.erased > 0 ? app.log.info({ warned: swept.warned, erased: swept.erased }, "unused candidate accounts") : undefined))
+        .then(() => hirePrivacy.sweep())
+        .then((swept) => (swept.erased + swept.lapsed + swept.closed > 0 ? app.log.info(swept, "hire retention sweep") : undefined))
         .catch((error: unknown) => app.log.error({ err: { type: error instanceof Error ? error.name : typeof error } }, "retention sweep failed"))
         // Learn's lanes keep themselves tidy (learn-lanes.ts), whatever happened above; each logs its own failure.
         .then(() => learnLanes.sweep());
@@ -333,6 +360,8 @@ async function main(): Promise<void> {
   for (const signal of ["SIGINT", "SIGTERM"] as const) {
     process.once(signal, () => {
       clearInterval(delivering);
+      clearInterval(screening);
+      clearInterval(expiring);
       clearInterval(retaining);
       clearInterval(invoicing);
       clearInterval(reporting);

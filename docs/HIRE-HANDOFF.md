@@ -98,7 +98,7 @@ saare factor lagao ki final bachcha achha hi ho." Learn (user platform), college
 4. ✅ **(session 2)** H2a (Jobs), neeche ki checklist.
 5. ✅ **(session 2)** H2b (Apply + portal), neeche ki checklist. HIRE-V2 §10 me B6–B11.
 6. ✅ **(session 3 + 4)** H2c (Pipeline), neeche ki checklist. HIRE-V2 §10 me B12–B17.
-7. **AB AGLA: H2d kadam 2** (Privacy + import): checklist neeche (session 5, 18 Oct; kadam 1 ✅). Detail: H2d me:
+7. ✅ **(session 6, 29 Dec)** H2d, H3, H4a, H4b, H4c, H5a. **AB AGLA: H5b** (P7 `checkAsSystem` apne aap face check aur identity queue; P8 AI interview room ke signals; code similarity job ke hisaab se; overall score; compare; job report; final check me teeno chehre saath-saath aur apne code ke sawaal). Purana text: H2d kadam 2 (Privacy + import): checklist neeche (session 5, 18 Oct; kadam 1 ✅). Detail: H2d me:
    `HireErasure.eraseApplication(orgId, appId, reason)` (S3: PII columns NULL, files delete, screening `result` NULL,
    integrity reasons → codes, `hire_events.detail` blank (column grant ya SECURITY DEFINER), offer note NULL, links
    delete; har org ka apna transaction; full-DB text search me kuch na mile), candidate account delete ka hook (H1a
@@ -299,27 +299,41 @@ har kadam: code + tests → `WIP(H2d)` commit → push → `[x]`; aadha ho to `[
   → ✅ `b52ea00` session 5 (18 Oct): `migrate.test.ts` 9/9 (naya test: dono functions ke actor/org niyam, `claim_hash` aur
   `erased_reason` ke CHECK). **Agla session pehle** packages/store me `npx vitest run src/hire-*.test.ts` chalaye: naya CHECK
   `(erased_at IS NULL) = (erased_reason IS NULL)` kisi purane code ko tode to wahin theek karo. Poora `npm run check` abhi nahi chala
-- [ ] 2. Store `hire-privacy-store.ts`: `erase(org, app, {reason, keepRecord, now})` ek staff transaction me (S3): PII
+- [x] 2. Store `hire-privacy-store.ts`: `erase(org, app, {reason, keepRecord, now})` ek staff transaction me (S3): PII
   columns NULL/placeholder, hashes + ref → `erased:<id>` (duplicate/reapply se bahar), resume file (row ya bucket),
   screening `result`/`reason` NULL, integrity reasons → sirf codes, note NULL, offer note NULL, `hire_erase_events`,
   `candidate_unlink`; `keepRecord` (hired/joined, accepted offer): naam + offer rahe, contact/resume/answers jaayein.
   Retention ke liye `due(org, cutoffs)`. Test: erase ke baad poore DB ki text search me naam/email/phone/resume ka
   koi shabd nahi; do org alag; bucket ki file bhi gayi
-- [ ] 3. Service `hire-privacy.ts`: `HireErasure` (`eraseApplication`, `eraseCandidate`: account delete par har link,
+- [x] 3. Service `hire-privacy.ts`: `HireErasure` (`eraseApplication`, `eraseCandidate`: account delete par har link,
   chalti application pehle withdrawn, hired/joined `keepRecord`), H1a ka `deleteAccount` iska hook chalaye (account
   mitne se pehle); `HireRetention.sweep()` (F4: `hire_keep_days ?? privacy retentionDays ?? 180`, privacy settings na
   ho tab bhi; withdrawn 30 din (S8); `not_claimed` bhi; jobs `apply_by + 90` din par auto-close); notice ka "kitne din"
   bhi isi niyam se (B8 ka 180 ab `hire_keep_days` padhe); `main.ts` hourly loop + harness. Audit me sirf ginti (S3).
   Tests
-- [ ] 4. P11 import + "Add one": `POST /hire/jobs/{jobId}/applications/import` (CSV name,email,phone; dry run; ginti
+- [x] 4. P11 import + "Add one": `POST /hire/jobs/{jobId}/applications/import` (CSV name,email,phone; dry run; ginti
   aur galat rows) aur `POST /hire/jobs/{jobId}/applications` (ek): `invited`, `candidate_id NULL`, source
   `import|manual`, hashes + ref + `claim_hash`, duplicate (S17) aur unverified 100 (S18) ki jaanch; outbox
   `mail_invited` ("Complete your application", S18 wording). Routes + openapi + tests
-- [ ] 5. Claim: signed-in candidate ko `hire_claimable` se uske naam ki invitations (portal list me "Complete your
+- [x] 5. Claim: signed-in candidate ko `hire_claimable` se uske naam ki invitations (portal list me "Complete your
   application"); `POST /candidate/invitations/{applicationId}/claim` (notice hash, 18+, answers, resume: apply jaisi
   jaanch) → `candidate_id`, `active`, snapshot, link, `claimed` event, pehla round; 14 din baad sweep `not_claimed`.
   Tests: claim flow, doosre email se claim mana, `not_claimed`
-- [ ] 6. `npm run check` EXIT 0; `npm run openapi`; tracker row 112 (H2 ✅ jab sab ho), §6, §10, §5 "AB AGLA: H3"; push
+- [x] 6. `npm run check` EXIT 0; `npm run openapi`; tracker row 112 (H2 ✅ jab sab ho), §6, §10, §5 "AB AGLA: H3"; push
+
+  → ✅ 29 Dec (session 6): 2–6 ho gaye. Badla: claim ka alag route nahi (B18), `keep_days` har application par (B19), settings
+  route, migration 0128 (`hire_erase_events` ab `candidate_id` bhi hataata hai).
+
+**H3 ✅ (session 6, 29 Dec):** `hire-screening-store.ts`, `hire-screen.ts`, `hire-screen-routes.ts`; B21, B22. Baaki sirf P16 ka naap (owner).
+
+**H5a ✅ (session 6, 29 Dec):** `hire-integrity-store.ts`, `hire-integrity.ts` (`signsOf`, `levelOf` pure; `EVENT_REASONS` ek hi table), `hire-integrity-routes.ts` (+test); B34–B36. `HireIntegrity.heard` ko test, interview, AI reading aur apply batate hain (`settled` option); identity review aur viva ke baad "Refresh". Migration nahi lagi. Baaki: lab wale exam me ek hi network normal hai, ye H5b me dekhna.
+
+**H4c ✅ (session 6, 29 Dec):** migration `0130`, `hire-offer-store.ts`, `hire-offers.ts`, `hire-letter.ts`, `hire-staff-mail.ts` (subah ka mail + team ko khabar), `hire-offer-routes.ts` (+test); B30–B33. `HireOffers.tick` aur `HireStaffMail.tick` 5 min wale loop me. Letter ka font sirf English aur Latin akshar likhta hai (`pdf.ts`): Hindi me likha naam "?" banega, ye baaki hai.
+
+**H4b ✅ (session 6, 29 Dec):** migration `0129`, `hire-interview-store.ts`, `hire-interviews.ts`, `hire-interview-routes.ts` (+test); B25–B29. `InterviewService` aur `AiInterviewService` ke `listeners` se round ko khabar, `HireInterviews.tick` (5 min) chhooti hui khabar theek karta hai, `eraseLeft` mitaata hai. Console ke interview room me tay criteria, "test wala hi insaan hai?" aur "candidate nahi aaya". Baaki: screens H8/H9, final check me photo saath-saath aur apne code par sawaal (H5), apna video (row 106).
+
+**H4a ✅ (session 6, 29 Dec):** `hire-test-store.ts`, `hire-tests.ts`, `hire-test-routes.ts`; B23, B24. `HireTests.listener` webhooks ke saath attempt ke events sunta hai.
+Portal ka `test` khaana (kab tak, kitne minute) web (H9b) ke "Take the test" ke liye taiyaar hai; web ko `InviteGate` ka wahi flow candidate token se chalana hoga.
 
 Agle slice (H2…) ki checklist usi slice ko shuru karte waqt yahan likho, isi shakal me:
 migration → store + tests → service + tests → routes + wiring + openapi → UI + budget (agar ho) → check → tracker + handoff → push.
@@ -417,6 +431,9 @@ for r in $(snaps); do echo "== $r"; git show "$r":.claude/live/state.md; done   
 | 5 | 18 Oct 2026 | account 2 (wahi `session_018vRviyFgDfdAVh2GzLcBn3`, naya container) | Owner ke kehne par Learn vs takeUforward ka plan (`docs/LEARN-TUF-GAP.md`, tracker row 121; build baad me). REA setup auto mode ne roka (self-modification); TUF par REA nahi chalega (copyright). Phir H2d shuru | Khatam (owner ne doosre account par jaane ko kaha): H2d checklist likhi, kadam 1 (0074) ✅. Baad me sirf docs: Learn ke aur plan (`LEARN-TUF-GAP.md` §3–§6, `LEARN-BUILD-LABS.md`, rows 121–122) aur poore platform ka roadmap + kharch (`ROADMAP-END-TO-END.md`, row 123). Hire code nahi badla. Agla: H2d kadam 2 (§5), pehle store ke hire tests |
 
 ## 10. Log (naya upar)
+
+- 29 Dec 2026 (session 6, `session_01MiRzQ99yWQ479zZLV4F8bQ`): owner ne mock final kiya, backend shuru. Branch `deepakvish001/dreamy-hawking-mp87m2`, PR [#222](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/222). H2d kadam 2–6, H3, H4a–H4c aur H5a bane. Agla: H5b.
+- 29 Dec 2026: owner ne Hire dobara shuru kiya, pehle design. Mock v1 bana ([hire/mock-v1](hire/mock-v1/README.md), tracker 191), v7 roop me. Mock HIRE-V2 se yahan alag hai, owner ki haan par HIRE-V2 me jodna: rounds me **AI interview** aur **final check** alag, ek login Learn aur Jobs ka (aaj `candidate_accounts` alag hai), har round aur sawaal par AI ka niyam, live interview ka video apne andar (LiveKit) third eye ke saath, desktop secure app (pehle Safe Exam Browser). Code nahi badla; agla code H2d kadam 2.
 
 - 18 Oct 2026 (session 5): Owner ke kehne par Learn vs takeUforward ka plan (`docs/LEARN-TUF-GAP.md`, tracker row 121 +
   Faisle: features TUF jaise, code/content apna, TUF ka kuch copy ya reverse engineer nahi). H2d checklist likhi; kadam 1

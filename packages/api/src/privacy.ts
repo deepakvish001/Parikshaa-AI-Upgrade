@@ -616,6 +616,27 @@ export class PrivacyService {
   // --- erasure ------------------------------------------------------------------
 
   /**
+   * Erase an attempt as part of erasing its applicant's application
+   * (docs/HIRE-V2.md §10 S3), with no staff member behind it. One still open
+   * whose time has not run out is left: "open", to be tried again.
+   */
+  async eraseForHire(orgId: OrgId, attemptId: AttemptId): Promise<"erased" | "open"> {
+    const scope = staffScope(orgId);
+    try {
+      if (!(await this.#o.exams.closeIfExpired(orgId, attemptId))) return "open";
+      if (await this.#o.store.erase(scope, attemptId, "request", { guard: closedOnly })) {
+        await this.#o.store.appendAudit(scope, { actorKind: "system", actorId: null, action: "attempt.erased", target: attemptId, detail: { reason: "request" } });
+      }
+      return "erased";
+    } catch (error) {
+      if (error instanceof AppendRefused) return "open";
+      // Its id was claimed and it never started, or it was erased before: there is nothing of it to read.
+      if ((error instanceof AttemptError && error.code === "not_found") || (error instanceof Error && error.message.startsWith("No such attempt"))) return "erased";
+      throw error;
+    }
+  }
+
+  /**
    * Erase an attempt's personal data at the candidate's request. A person's
    * decision, like voiding: irreversible, so never an API key's.
    */
