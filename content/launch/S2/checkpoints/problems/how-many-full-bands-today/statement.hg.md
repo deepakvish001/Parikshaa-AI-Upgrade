@@ -1,7 +1,5 @@
-School function ke liye `n` students music room me aate hain. Har student ek instrument bajata hai, jiska number `1` se `m` tak hai. Student `i` instrument `p[i]` bajata hai.
+**Ek saath zyada se zyada kitne poore band baj sakte hain, nikalo.**
 
-Ek **poore band** me `1` se `m` tak har instrument ka theek ek player chahiye. Ek student sirf ek band me reh sakta hai.
+`n` students me har ek `1` se `m` tak ka ek instrument bajata hai; student `i` `p[i]`. **Poore band** me har instrument `1` se `m` tak ka theek ek player chahiye, aur student sirf ek band me.
 
-**Ek saath bajne wale poore band zyada se zyada kitne ban sakte hain, wo nikaalo.**
-
-Function `fullBands(m, p)` likho (Python aur C me: `full_bands`) jo ye number lautaye.
+`fullBands(m, p)` likho (Python aur C me: `full_bands`) jo ye number return kare.

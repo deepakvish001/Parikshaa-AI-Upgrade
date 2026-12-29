@@ -1,5 +1,5 @@
-Stationery shop me `n` notebooks ek line me rakhi hain, number `1` se `n` tak. Shopkeeper har us notebook par star sticker lagata hai jiska number `a` ka multiple hai. Phir har us notebook par moon sticker lagata hai jiska number `b` ka multiple hai.
+**`1` se `n` tak ki notebooks me se kitni par dono stickers hain, batao.**
 
-**Batao ki kitni notebooks par dono stickers hain.**
+Har us notebook par star sticker hai jiska number `a` ka multiple hai, aur har `b` ke multiple par moon sticker.
 
-Function `bothStickers(n, a, b)` likho (Python aur C me: `both_stickers`) jo ye ginti lautaye.
+`bothStickers(n, a, b)` likho (Python aur C me: `both_stickers`) jo ye ginti return kare.
