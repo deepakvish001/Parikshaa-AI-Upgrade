@@ -1,4 +1,4 @@
-Ek goldsmith school me `n` lockers ek line me hain, number `1` se `n`. Shuru me sab feeke hain. Raat `i` par, `i = 1` se `m` tak, ek apprentice `l_i` se `r_i` tak har locker polish karta hai. Polish hua locker **chamakta** hai aur chamakta hi rehta hai, chahe dobara polish ho.
+`n` lockers, number `1` se `n`, shuru me sab feeke hain. Raat `i` par, `i = 1` se `m` tak, `l_i` se `r_i` tak har locker polish hota hai. Polish hua locker **chamakta** hai aur chamakta hi rehta hai, chahe dobara polish ho.
 
 `q` inspectors hain. Inspector `j` lockers `a_j` se `b_j` dekhta hai aur jaise hi **unme se kam se kam `k_j` lockers chamakne lagein**, sign kar deta hai. Inspectors ka ek doosre par koi asar nahi.
 

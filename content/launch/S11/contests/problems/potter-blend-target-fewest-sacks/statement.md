@@ -1,8 +1,8 @@
-Kavita's pottery has `n` sacks of ready clay. Sack `i` holds clay with `x_i` units of sand and `y_i` units of ash in every kilogram.
+There are `n` sacks of clay. Every kilogram of sack `i` holds `x_i` units of sand and `y_i` units of ash.
 
-She can take any positive amounts from any sacks and mix them. The blend then has the **weighted average** of the chosen sacks, for sand and for ash, with the amounts as weights. Every sack has as much clay as she needs, and amounts may be fractions.
+You may mix any positive amounts from any sacks; amounts may be fractions and every sack has enough clay. The blend has the **weighted average** of the chosen sacks, for sand and for ash, with the amounts as weights.
 
-A customer wants clay with exactly `X` units of sand and `Y` units of ash per kilogram.
+The wanted clay has exactly `X` units of sand and `Y` units of ash per kilogram.
 
 **Find the smallest number of sacks that can make this exact blend, or `-1` if no choice of sacks can.**
 
