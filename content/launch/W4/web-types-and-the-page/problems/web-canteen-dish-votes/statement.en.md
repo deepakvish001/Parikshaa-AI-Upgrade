@@ -1,4 +1,4 @@
-The canteen lets everyone vote for Friday's dish. Every dish is one button with a picture, a name and a count in it. A click on the picture fails today. **Finish the function `listen` in `votes.ts`**; the other files are fixed.
+**Finish the function `listen` in `votes.ts`**, so that voting for a dish works. Every dish is one button with a picture, a name and a count in it, and a click on the picture fails today. The other files are fixed.
 
 A button has the class `dish`, and its `value` is the dish's name. `press` in `poll.ts` takes that name, counts the vote and gives back the new `Poll`: `mine`, the dish chosen now or `null`, and `counts` for every dish.
 

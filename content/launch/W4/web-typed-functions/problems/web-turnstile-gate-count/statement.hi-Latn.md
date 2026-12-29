@@ -1,8 +1,8 @@
-District kabaddi final me har stand par ek turnstile hai jisme do buttons hain, andar aur bahar. Abhi koi button dabao: ginti nahi hoti, aur console me error aata hai.
+**`gate.ts` ko aise likho ki teeno methods callback ki tarah aage diye jaane par bhi chalein.** Ye stadium ke turnstile par log ginte hain. Abhi button dabao: ginti nahi hoti, aur console me error aata hai. Baaki files fixed hain.
 
-`main.ts` gate se methods nikaal kar aage de deta hai: `onPress(button, north.enter)`. Baad me `onPress` us function ko akela bulata hai, dot se pehle koi gate nahi hota. Uska type yahi kehta hai: `(this: void) => void`.
+`main.ts` gate se methods nikaal leta hai: `onPress(button, north.enter)`. Baad me `onPress` us function ko akela bulata hai, dot se pehle koi gate nahi hota. Uska type yahi kehta hai: `(this: void) => void`.
 
-**`gate.ts` ko aise likho ki teeno methods aage diye jaane par bhi chalein.** Baaki files fixed hain. `makeGate(places)` ek stand ka gate deta hai:
+`makeGate(places)` ek stand ka gate deta hai:
 
 - `enter()`: ek aadmi andar jaata hai. Stand bhara ho to koi andar nahi jaata aur lautaye gaye logon me ek badh jaata hai.
 - `leave()`: ek aadmi bahar aata hai. Andar koi na ho to kuch nahi badalta.

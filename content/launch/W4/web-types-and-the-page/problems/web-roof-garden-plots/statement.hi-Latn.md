@@ -1,4 +1,4 @@
-Parivaar chhat ke map par garden ke plots chunte hain. **`map.ts` me `listen` likho.** Baaki files fixed hain, aur `#said` ka har text `texts.ts` banata hai.
+**`map.ts` me `listen` likho**: chhat ke map par mouse aur keyboard se garden ke plots chunna. Baaki files fixed hain, aur `#said` ka har text `texts.ts` banata hai.
 
 `#map` ke har button me `data-plot` (uska naam), `data-row`, `data-col` aur `data-area` hai. Wo map ke order me hain, row ke baad row. Tank jaise blocks plots nahi hain.
 

@@ -1,4 +1,4 @@
-Rehana Cloth House cuts the kurta and the salwar of a set from one roll. The page opens with 2 and 3 metres and says `23 m, ₹4,140`. **Put `counter.ts` right**, so that `#result` shows the true bill. The other files are fixed.
+**Put `counter.ts` right**, so that `#result` shows the true bill for two lengths of cloth, kurta and salwar. The page opens with 2 and 3 metres and says `23 m, ₹4,140`. The other files are fixed.
 
 - The bill is for both lengths together. `billText` in `bill.ts` writes it: metres as a plain number, money in whole rupees with commas, as in `7 m, ₹1,260`.
 - The bill is there when the page opens, and it changes at every key typed in **Kurta (metres)** or **Salwar (metres)**.

@@ -1,4 +1,4 @@
-Families choose garden plots on a map of the roof. **Write `listen` in `map.ts`.** The other files are fixed, and `texts.ts` makes every text for `#said`.
+**Write `listen` in `map.ts`**: choosing garden plots on a map of a roof, by mouse and keyboard. The other files are fixed, and `texts.ts` makes every text for `#said`.
 
 Each button in `#map` has `data-plot` (its name), `data-row`, `data-col` and `data-area`. They stand in map order, row by row. Blocks such as the tank are no plots.
 
