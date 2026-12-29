@@ -1,0 +1,417 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-moved-by-hand-at-dinner",
+  "version": 1,
+  "title": "Moved by hand at dinner time",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "evals",
+      "logs"
+    ],
+    "patterns": [
+      "sliding-window",
+      "compare-with-control"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of watching a new version beside the old one in a moving window.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f9",
+      "module": "May it go out",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `events`, `minutes`, `need` and `gap`.",
+  "output_format": "For every case one line of JSON: the list you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of events ≤ 5000`\n- `0 ≤ at < 1440, never smaller than the one before`\n- `1 ≤ minutes ≤ 1440`\n- `1 ≤ need ≤ 1000`\n- `0 ≤ gap ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "events",
+      "type": "int",
+      "min": 0,
+      "max": 5000,
+      "note": "number of events"
+    },
+    {
+      "name": "minutes",
+      "type": "int",
+      "min": 1,
+      "max": 1440
+    },
+    {
+      "name": "need",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "gap",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without events the list is empty.",
+    "ties": "Exactly gap points above is not more than gap, so the alarm is off.",
+    "floating": "Compare exactly; multiply instead of dividing."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-only-at-the-new-one.py"
+      },
+      "expect": "WA",
+      "why": "Compares the new version with a fixed line and not with the old one, so it rings on every rainy Friday."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-too-few-turns-it-off.py"
+      },
+      "expect": "WA",
+      "why": "Switches the alarm off when there are too few events, as if silence were good news."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-judges-in-the-middle-of-a-minute.py"
+      },
+      "expect": "WA",
+      "why": "Judges after every single event, so the order inside one minute makes the alarm ring and stop."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-minute-too-long.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the events that are exactly `minutes` old, so the window is one minute too long."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"events\": [{\"at\": 1, \"by\": \"old\", \"moved\": false}, {\"at\": 2, \"by\": \"new\", \"moved\": false}, {\"at\": 3, \"by\": \"old\", \"moved\": false}, {\"at\": 4, \"by\": \"new\", \"moved\": true}, {\"at\": 8, \"by\": \"new\", \"moved\": false}, {\"at\": 9, \"by\": \"old\", \"moved\": false}, {\"at\": 11, \"by\": \"new\", \"moved\": false}, {\"at\": 15, \"by\": \"old\", \"moved\": false}], \"minutes\": 10, \"need\": 2, \"gap\": 20}\n",
+          "expected": "[[4, \"on\"], [15, \"off\"]]\n",
+          "explanation": "At minute 4 one of two new ones was moved and none of the old ones: 50 points apart. At 11 it is one of four, 25 points, still more than 20. At 15 the window holds minutes 6 to 15, and the moved one is gone."
+        },
+        {
+          "input": "2\n{\"events\": [{\"at\": 1, \"by\": \"old\", \"moved\": true}, {\"at\": 2, \"by\": \"new\", \"moved\": true}, {\"at\": 3, \"by\": \"old\", \"moved\": false}, {\"at\": 4, \"by\": \"new\", \"moved\": false}, {\"at\": 6, \"by\": \"old\", \"moved\": true}, {\"at\": 6, \"by\": \"new\", \"moved\": true}], \"minutes\": 30, \"need\": 2, \"gap\": 20}\n{\"events\": [{\"at\": 5, \"by\": \"new\", \"moved\": true}, {\"at\": 5, \"by\": \"old\", \"moved\": false}, {\"at\": 16, \"by\": \"new\", \"moved\": false}, {\"at\": 20, \"by\": \"old\", \"moved\": false}], \"minutes\": 10, \"need\": 1, \"gap\": 50}\n",
+          "expected": "[]\n[[5, \"on\"], [20, \"off\"]]\n",
+          "explanation": "Case 1: it rains, and two of three are moved in both versions, so the alarm stays off. Case 2: at 16 the window holds no old one. That says nothing, so the alarm stays on until 20."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"events\": [], \"minutes\": 10, \"need\": 1, \"gap\": 0}\n",
+          "note": "no events"
+        },
+        {
+          "input": "1\n{\"events\": [{\"at\": 5, \"by\": \"new\", \"moved\": true}], \"minutes\": 10, \"need\": 1, \"gap\": 0}\n",
+          "note": "only the new version answers"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"events\": [{\"at\": 5, \"by\": \"new\", \"moved\": true}, {\"at\": 5, \"by\": \"new\", \"moved\": false}, {\"at\": 5, \"by\": \"old\", \"moved\": false}], \"minutes\": 10, \"need\": 1, \"gap\": 50}\n{\"events\": [{\"at\": 5, \"by\": \"new\", \"moved\": true}, {\"at\": 5, \"by\": \"new\", \"moved\": false}, {\"at\": 5, \"by\": \"old\", \"moved\": false}], \"minutes\": 10, \"need\": 1, \"gap\": 49}\n",
+          "note": "exactly the gap, and one point less of it"
+        },
+        {
+          "input": "2\n{\"events\": [{\"at\": 5, \"by\": \"new\", \"moved\": true}, {\"at\": 6, \"by\": \"old\", \"moved\": false}, {\"at\": 6, \"by\": \"new\", \"moved\": false}, {\"at\": 15, \"by\": \"old\", \"moved\": false}], \"minutes\": 10, \"need\": 1, \"gap\": 10}\n{\"events\": [{\"at\": 5, \"by\": \"new\", \"moved\": true}, {\"at\": 6, \"by\": \"old\", \"moved\": false}, {\"at\": 6, \"by\": \"new\", \"moved\": false}, {\"at\": 14, \"by\": \"old\", \"moved\": false}], \"minutes\": 10, \"need\": 1, \"gap\": 10}\n",
+          "note": "exactly as old as the window is long"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"events\": [{\"at\": 1, \"by\": \"old\", \"moved\": false}, {\"at\": 5, \"by\": \"new\", \"moved\": true}, {\"at\": 5, \"by\": \"new\", \"moved\": false}, {\"at\": 5, \"by\": \"new\", \"moved\": false}, {\"at\": 5, \"by\": \"new\", \"moved\": false}], \"minutes\": 10, \"need\": 1, \"gap\": 30}\n",
+          "note": "the order inside one minute does not matter"
+        },
+        {
+          "input": "1\n{\"events\": [{\"at\": 1, \"by\": \"old\", \"moved\": true}, {\"at\": 2, \"by\": \"new\", \"moved\": false}, {\"at\": 3, \"by\": \"old\", \"moved\": true}], \"minutes\": 10, \"need\": 1, \"gap\": 0}\n",
+          "note": "the old version is much worse"
+        },
+        {
+          "input": "1\n{\"events\": [{\"at\": 1, \"by\": \"old\", \"moved\": true}, {\"at\": 1, \"by\": \"new\", \"moved\": true}, {\"at\": 2, \"by\": \"old\", \"moved\": false}, {\"at\": 2, \"by\": \"new\", \"moved\": false}], \"minutes\": 5, \"need\": 1, \"gap\": 0}\n",
+          "note": "a gap of 0 with equal shares stays off"
+        },
+        {
+          "input": "1\n{\"events\": [{\"at\": 1, \"by\": \"old\", \"moved\": false}, {\"at\": 1, \"by\": \"new\", \"moved\": true}, {\"at\": 9, \"by\": \"old\", \"moved\": false}, {\"at\": 9, \"by\": \"new\", \"moved\": false}, {\"at\": 20, \"by\": \"new\", \"moved\": true}, {\"at\": 20, \"by\": \"old\", \"moved\": false}], \"minutes\": 5, \"need\": 1, \"gap\": 40}\n",
+          "note": "on, off and on again"
+        },
+        {
+          "input": "1\n{\"events\": [{\"at\": 1, \"by\": \"old\", \"moved\": false}, {\"at\": 1, \"by\": \"new\", \"moved\": true}, {\"at\": 2, \"by\": \"new\", \"moved\": false}, {\"at\": 3, \"by\": \"old\", \"moved\": false}, {\"at\": 3, \"by\": \"new\", \"moved\": false}], \"minutes\": 1, \"need\": 1, \"gap\": 10}\n",
+          "note": "one window of a single minute"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          12,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          25,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          20,
+          "crowd"
+        ],
+        [
+          4,
+          40,
+          20,
+          "quiet"
+        ],
+        [
+          5,
+          40,
+          25,
+          "rain"
+        ],
+        [
+          6,
+          60,
+          10,
+          "crowd"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          3,
+          5000,
+          "big"
+        ],
+        [
+          12,
+          60,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          150,
+          "crowd"
+        ],
+        [
+          22,
+          100,
+          100,
+          "rain"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Four numbers say everything about the last minutes: seen and moved, for each version. What changes in them when one more minute passes?",
+    "Let one index run ahead and take events in, and a second one follow and take out those that have become too old.",
+    "Judge only after the last event of a minute. The gap test without a division: `(moved_new * seen_old - moved_old * seen_new) * 100 > gap * seen_new * seen_old`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(e · e) per case",
+      "space": "O(e)",
+      "summary": "For every minute with events collect the window anew from the whole list and compare exact fractions."
+    },
+    {
+      "name": "optimal",
+      "time": "O(e) per case",
+      "space": "O(1)",
+      "summary": "Keep the four counts of the window while two indexes walk through the events once, and judge at the end of each minute."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Complaints of one dinner time in two rows, old and new version. A window slides over them; choose its length and see both shares and the alarm.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"minutes","kind":"slider","label":{"en":"Window, in minutes","hi-Latn":"Window, minute mein"},"values":["12","20","30"],"start":1}],"marks":[{"type":"dots","points":[[2,1],[7,1],[15,1],[33,1],[38,1],[43,1],[49,1],[55,1]],"tone":"second"},{"type":"dots","points":[[11,1],[20,1],[24,1],[29,1]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[4,2],[13,2],[26,2],[51,2],[57,2]],"tone":"main"},{"type":"dots","points":[[8,2],[17,2],[22,2],[31,2],[35,2],[40,2],[45,2]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[0.5,0.6,12.5,2.5]],"tone":"good"},{"type":"words","at":[6,0.7],"text":{"en":"row 1: old, row 2: new","hi-Latn":"row 1: purana, row 2: naya"},"tone":"mute"},{"type":"rects","boxes":[[6.5,0.6,18.5,2.5]],"tone":"bad"},{"type":"rects","boxes":[[12.5,0.6,24.5,2.5]],"tone":"good"},{"type":"rects","boxes":[[18.5,0.6,30.5,2.5]],"tone":"good"},{"type":"rects","boxes":[[24.5,0.6,36.5,2.5]],"tone":"good"},{"type":"rects","boxes":[[30.5,0.6,42.5,2.5]],"tone":"bad"},{"type":"rects","boxes":[[36.5,0.6,48.5,2.5]],"tone":"bad"},{"type":"rects","boxes":[[42.5,0.6,54.5,2.5]],"tone":"bad"},{"type":"rects","boxes":[[48.5,0.6,60.5,2.5]],"tone":"good"},{"type":"rects","boxes":[[0,0.6,12.5,2.5]],"tone":"good"},{"type":"rects","boxes":[[0,0.6,18.5,2.5]],"tone":"good"},{"type":"rects","boxes":[[4.5,0.6,24.5,2.5]],"tone":"good"},{"type":"rects","boxes":[[10.5,0.6,30.5,2.5]],"tone":"good"},{"type":"rects","boxes":[[16.5,0.6,36.5,2.5]],"tone":"good"},{"type":"rects","boxes":[[22.5,0.6,42.5,2.5]],"tone":"good"},{"type":"rects","boxes":[[28.5,0.6,48.5,2.5]],"tone":"bad"},{"type":"rects","boxes":[[34.5,0.6,54.5,2.5]],"tone":"bad"},{"type":"rects","boxes":[[40.5,0.6,60.5,2.5]],"tone":"bad"},{"type":"rects","boxes":[[0,0.6,24.5,2.5]],"tone":"good"},{"type":"rects","boxes":[[0.5,0.6,30.5,2.5]],"tone":"good"},{"type":"rects","boxes":[[6.5,0.6,36.5,2.5]],"tone":"good"},{"type":"rects","boxes":[[12.5,0.6,42.5,2.5]],"tone":"good"},{"type":"rects","boxes":[[18.5,0.6,48.5,2.5]],"tone":"bad"},{"type":"rects","boxes":[[24.5,0.6,54.5,2.5]],"tone":"bad"},{"type":"rects","boxes":[[30.5,0.6,60.5,2.5]],"tone":"bad"}],"scenes":[{"frames":[{"caption":{"en":"Minutes 1 to 12: 1 of 3 moved for old, 1 of 2 for new. Not more than 30 points above: the alarm is off.","hi-Latn":"Minute 1 se 12: purane ke 3 mein se 1 hataaye, naye ke 2 mein se 1. 30 point se zyada upar nahi: alarm off hai."},"panels":[{"type":"plot","x":[0,62],"y":[0.4,2.8],"marks":[4,0,1,2,3,5],"xLabel":{"en":"minutes since 20:00","hi-Latn":"20:00 ke baad ke minute"},"hideNumbers":"y"},{"type":"bars","names":["old","new"],"values":[33.33,50],"range":[0,100],"shown":["33%","50%"],"tones":["second","main"]}],"readouts":[{"label":{"en":"alarm","hi-Latn":"alarm"},"value":"off","tone":"good"}]},{"caption":{"en":"Minutes 7 to 18: 1 of 3 moved for old, 2 of 3 for new. More than 30 points apart: the alarm is on.","hi-Latn":"Minute 7 se 18: purane ke 3 mein se 1 hataaye, naye ke 3 mein se 2. 30 point se zyada ka farq: alarm on hai."},"panels":[{"type":"plot","x":[0,62],"y":[0.4,2.8],"marks":[6,0,1,2,3,5],"xLabel":{"en":"minutes since 20:00","hi-Latn":"20:00 ke baad ke minute"},"hideNumbers":"y"},{"type":"bars","names":["old","new"],"values":[33.33,66.67],"range":[0,100],"shown":["33%","67%"],"tones":["second","bad"]}],"readouts":[{"label":{"en":"alarm","hi-Latn":"alarm"},"value":"on","tone":"bad"}]},{"caption":{"en":"Minutes 13 to 24: 2 of 3 moved for old, 2 of 3 for new. Not more than 30 points above: the alarm is off.","hi-Latn":"Minute 13 se 24: purane ke 3 mein se 2 hataaye, naye ke 3 mein se 2. 30 point se zyada upar nahi: alarm off hai."},"panels":[{"type":"plot","x":[0,62],"y":[0.4,2.8],"marks":[7,0,1,2,3,5],"xLabel":{"en":"minutes since 20:00","hi-Latn":"20:00 ke baad ke minute"},"hideNumbers":"y"},{"type":"bars","names":["old","new"],"values":[66.67,66.67],"range":[0,100],"shown":["67%","67%"],"tones":["second","main"]}],"readouts":[{"label":{"en":"alarm","hi-Latn":"alarm"},"value":"off","tone":"good"}]},{"caption":{"en":"Minutes 19 to 30: 3 of 3 moved for old, 1 of 2 for new. Not more than 30 points above: the alarm is off.","hi-Latn":"Minute 19 se 30: purane ke 3 mein se 3 hataaye, naye ke 2 mein se 1. 30 point se zyada upar nahi: alarm off hai."},"panels":[{"type":"plot","x":[0,62],"y":[0.4,2.8],"marks":[8,0,1,2,3,5],"xLabel":{"en":"minutes since 20:00","hi-Latn":"20:00 ke baad ke minute"},"hideNumbers":"y"},{"type":"bars","names":["old","new"],"values":[100,50],"range":[0,100],"shown":["100%","50%"],"tones":["second","main"]}],"readouts":[{"label":{"en":"alarm","hi-Latn":"alarm"},"value":"off","tone":"good"}]},{"caption":{"en":"Minutes 25 to 36: 1 of 2 moved for old, 2 of 3 for new. Not more than 30 points above: the alarm is off.","hi-Latn":"Minute 25 se 36: purane ke 2 mein se 1 hataaye, naye ke 3 mein se 2. 30 point se zyada upar nahi: alarm off hai."},"panels":[{"type":"plot","x":[0,62],"y":[0.4,2.8],"marks":[9,0,1,2,3,5],"xLabel":{"en":"minutes since 20:00","hi-Latn":"20:00 ke baad ke minute"},"hideNumbers":"y"},{"type":"bars","names":["old","new"],"values":[50,66.67],"range":[0,100],"shown":["50%","67%"],"tones":["second","main"]}],"readouts":[{"label":{"en":"alarm","hi-Latn":"alarm"},"value":"off","tone":"good"}]},{"caption":{"en":"Minutes 31 to 42: 0 of 2 moved for old, 3 of 3 for new. More than 30 points apart: the alarm is on.","hi-Latn":"Minute 31 se 42: purane ke 2 mein se 0 hataaye, naye ke 3 mein se 3. 30 point se zyada ka farq: alarm on hai."},"panels":[{"type":"plot","x":[0,62],"y":[0.4,2.8],"marks":[10,0,1,2,3,5],"xLabel":{"en":"minutes since 20:00","hi-Latn":"20:00 ke baad ke minute"},"hideNumbers":"y"},{"type":"bars","names":["old","new"],"values":[0,100],"range":[0,100],"shown":["0%","100%"],"tones":["second","bad"]}],"readouts":[{"label":{"en":"alarm","hi-Latn":"alarm"},"value":"on","tone":"bad"}]},{"caption":{"en":"Minutes 37 to 48: 0 of 2 moved for old, 2 of 2 for new. More than 30 points apart: the alarm is on.","hi-Latn":"Minute 37 se 48: purane ke 2 mein se 0 hataaye, naye ke 2 mein se 2. 30 point se zyada ka farq: alarm on hai."},"panels":[{"type":"plot","x":[0,62],"y":[0.4,2.8],"marks":[11,0,1,2,3,5],"xLabel":{"en":"minutes since 20:00","hi-Latn":"20:00 ke baad ke minute"},"hideNumbers":"y"},{"type":"bars","names":["old","new"],"values":[0,100],"range":[0,100],"shown":["0%","100%"],"tones":["second","bad"]}],"readouts":[{"label":{"en":"alarm","hi-Latn":"alarm"},"value":"on","tone":"bad"}]},{"caption":{"en":"Minutes 43 to 54: 0 of 2 moved for old, 1 of 2 for new. More than 30 points apart: the alarm is on.","hi-Latn":"Minute 43 se 54: purane ke 2 mein se 0 hataaye, naye ke 2 mein se 1. 30 point se zyada ka farq: alarm on hai."},"panels":[{"type":"plot","x":[0,62],"y":[0.4,2.8],"marks":[12,0,1,2,3,5],"xLabel":{"en":"minutes since 20:00","hi-Latn":"20:00 ke baad ke minute"},"hideNumbers":"y"},{"type":"bars","names":["old","new"],"values":[0,50],"range":[0,100],"shown":["0%","50%"],"tones":["second","bad"]}],"readouts":[{"label":{"en":"alarm","hi-Latn":"alarm"},"value":"on","tone":"bad"}]},{"caption":{"en":"Minutes 49 to 60: 0 of 2 moved for old, 0 of 2 for new. Not more than 30 points above: the alarm is off.","hi-Latn":"Minute 49 se 60: purane ke 2 mein se 0 hataaye, naye ke 2 mein se 0. 30 point se zyada upar nahi: alarm off hai."},"panels":[{"type":"plot","x":[0,62],"y":[0.4,2.8],"marks":[13,0,1,2,3,5],"xLabel":{"en":"minutes since 20:00","hi-Latn":"20:00 ke baad ke minute"},"hideNumbers":"y"},{"type":"bars","names":["old","new"],"values":[0,0],"range":[0,100],"shown":["0%","0%"],"tones":["second","main"]}],"readouts":[{"label":{"en":"alarm","hi-Latn":"alarm"},"value":"off","tone":"good"}]}]},{"frames":[{"caption":{"en":"Minutes 0 to 12: 1 of 3 moved for old, 1 of 2 for new. Not more than 30 points above: the alarm is off.","hi-Latn":"Minute 0 se 12: purane ke 3 mein se 1 hataaye, naye ke 2 mein se 1. 30 point se zyada upar nahi: alarm off hai."},"panels":[{"type":"plot","x":[0,62],"y":[0.4,2.8],"marks":[14,0,1,2,3,5],"xLabel":{"en":"minutes since 20:00","hi-Latn":"20:00 ke baad ke minute"},"hideNumbers":"y"},{"type":"bars","names":["old","new"],"values":[33.33,50],"range":[0,100],"shown":["33%","50%"],"tones":["second","main"]}],"readouts":[{"label":{"en":"alarm","hi-Latn":"alarm"},"value":"off","tone":"good"}]},{"caption":{"en":"Minutes 0 to 18: 1 of 4 moved for old, 2 of 4 for new. Not more than 30 points above: the alarm is off.","hi-Latn":"Minute 0 se 18: purane ke 4 mein se 1 hataaye, naye ke 4 mein se 2. 30 point se zyada upar nahi: alarm off hai."},"panels":[{"type":"plot","x":[0,62],"y":[0.4,2.8],"marks":[15,0,1,2,3,5],"xLabel":{"en":"minutes since 20:00","hi-Latn":"20:00 ke baad ke minute"},"hideNumbers":"y"},{"type":"bars","names":["old","new"],"values":[25,50],"range":[0,100],"shown":["25%","50%"],"tones":["second","main"]}],"readouts":[{"label":{"en":"alarm","hi-Latn":"alarm"},"value":"off","tone":"good"}]},{"caption":{"en":"Minutes 5 to 24: 3 of 5 moved for old, 3 of 4 for new. Not more than 30 points above: the alarm is off.","hi-Latn":"Minute 5 se 24: purane ke 5 mein se 3 hataaye, naye ke 4 mein se 3. 30 point se zyada upar nahi: alarm off hai."},"panels":[{"type":"plot","x":[0,62],"y":[0.4,2.8],"marks":[16,0,1,2,3,5],"xLabel":{"en":"minutes since 20:00","hi-Latn":"20:00 ke baad ke minute"},"hideNumbers":"y"},{"type":"bars","names":["old","new"],"values":[60,75],"range":[0,100],"shown":["60%","75%"],"tones":["second","main"]}],"readouts":[{"label":{"en":"alarm","hi-Latn":"alarm"},"value":"off","tone":"good"}]},{"caption":{"en":"Minutes 11 to 30: 4 of 5 moved for old, 2 of 4 for new. Not more than 30 points above: the alarm is off.","hi-Latn":"Minute 11 se 30: purane ke 5 mein se 4 hataaye, naye ke 4 mein se 2. 30 point se zyada upar nahi: alarm off hai."},"panels":[{"type":"plot","x":[0,62],"y":[0.4,2.8],"marks":[17,0,1,2,3,5],"xLabel":{"en":"minutes since 20:00","hi-Latn":"20:00 ke baad ke minute"},"hideNumbers":"y"},{"type":"bars","names":["old","new"],"values":[80,50],"range":[0,100],"shown":["80%","50%"],"tones":["second","main"]}],"readouts":[{"label":{"en":"alarm","hi-Latn":"alarm"},"value":"off","tone":"good"}]},{"caption":{"en":"Minutes 17 to 36: 3 of 4 moved for old, 4 of 5 for new. Not more than 30 points above: the alarm is off.","hi-Latn":"Minute 17 se 36: purane ke 4 mein se 3 hataaye, naye ke 5 mein se 4. 30 point se zyada upar nahi: alarm off hai."},"panels":[{"type":"plot","x":[0,62],"y":[0.4,2.8],"marks":[18,0,1,2,3,5],"xLabel":{"en":"minutes since 20:00","hi-Latn":"20:00 ke baad ke minute"},"hideNumbers":"y"},{"type":"bars","names":["old","new"],"values":[75,80],"range":[0,100],"shown":["75%","80%"],"tones":["second","main"]}],"readouts":[{"label":{"en":"alarm","hi-Latn":"alarm"},"value":"off","tone":"good"}]},{"caption":{"en":"Minutes 23 to 42: 2 of 4 moved for old, 3 of 4 for new. Not more than 30 points above: the alarm is off.","hi-Latn":"Minute 23 se 42: purane ke 4 mein se 2 hataaye, naye ke 4 mein se 3. 30 point se zyada upar nahi: alarm off hai."},"panels":[{"type":"plot","x":[0,62],"y":[0.4,2.8],"marks":[19,0,1,2,3,5],"xLabel":{"en":"minutes since 20:00","hi-Latn":"20:00 ke baad ke minute"},"hideNumbers":"y"},{"type":"bars","names":["old","new"],"values":[50,75],"range":[0,100],"shown":["50%","75%"],"tones":["second","main"]}],"readouts":[{"label":{"en":"alarm","hi-Latn":"alarm"},"value":"off","tone":"good"}]},{"caption":{"en":"Minutes 29 to 48: 1 of 4 moved for old, 4 of 4 for new. More than 30 points apart: the alarm is on.","hi-Latn":"Minute 29 se 48: purane ke 4 mein se 1 hataaye, naye ke 4 mein se 4. 30 point se zyada ka farq: alarm on hai."},"panels":[{"type":"plot","x":[0,62],"y":[0.4,2.8],"marks":[20,0,1,2,3,5],"xLabel":{"en":"minutes since 20:00","hi-Latn":"20:00 ke baad ke minute"},"hideNumbers":"y"},{"type":"bars","names":["old","new"],"values":[25,100],"range":[0,100],"shown":["25%","100%"],"tones":["second","bad"]}],"readouts":[{"label":{"en":"alarm","hi-Latn":"alarm"},"value":"on","tone":"bad"}]},{"caption":{"en":"Minutes 35 to 54: 0 of 3 moved for old, 3 of 4 for new. More than 30 points apart: the alarm is on.","hi-Latn":"Minute 35 se 54: purane ke 3 mein se 0 hataaye, naye ke 4 mein se 3. 30 point se zyada ka farq: alarm on hai."},"panels":[{"type":"plot","x":[0,62],"y":[0.4,2.8],"marks":[21,0,1,2,3,5],"xLabel":{"en":"minutes since 20:00","hi-Latn":"20:00 ke baad ke minute"},"hideNumbers":"y"},{"type":"bars","names":["old","new"],"values":[0,75],"range":[0,100],"shown":["0%","75%"],"tones":["second","bad"]}],"readouts":[{"label":{"en":"alarm","hi-Latn":"alarm"},"value":"on","tone":"bad"}]},{"caption":{"en":"Minutes 41 to 60: 0 of 3 moved for old, 1 of 3 for new. More than 30 points apart: the alarm is on.","hi-Latn":"Minute 41 se 60: purane ke 3 mein se 0 hataaye, naye ke 3 mein se 1. 30 point se zyada ka farq: alarm on hai."},"panels":[{"type":"plot","x":[0,62],"y":[0.4,2.8],"marks":[22,0,1,2,3,5],"xLabel":{"en":"minutes since 20:00","hi-Latn":"20:00 ke baad ke minute"},"hideNumbers":"y"},{"type":"bars","names":["old","new"],"values":[0,33.33],"range":[0,100],"shown":["0%","33%"],"tones":["second","bad"]}],"readouts":[{"label":{"en":"alarm","hi-Latn":"alarm"},"value":"on","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Minutes 0 to 12: 1 of 3 moved for old, 1 of 2 for new. Not more than 30 points above: the alarm is off.","hi-Latn":"Minute 0 se 12: purane ke 3 mein se 1 hataaye, naye ke 2 mein se 1. 30 point se zyada upar nahi: alarm off hai."},"panels":[{"type":"plot","x":[0,62],"y":[0.4,2.8],"marks":[14,0,1,2,3,5],"xLabel":{"en":"minutes since 20:00","hi-Latn":"20:00 ke baad ke minute"},"hideNumbers":"y"},{"type":"bars","names":["old","new"],"values":[33.33,50],"range":[0,100],"shown":["33%","50%"],"tones":["second","main"]}],"readouts":[{"label":{"en":"alarm","hi-Latn":"alarm"},"value":"off","tone":"good"}]},{"caption":{"en":"Minutes 0 to 18: 1 of 4 moved for old, 2 of 4 for new. Not more than 30 points above: the alarm is off.","hi-Latn":"Minute 0 se 18: purane ke 4 mein se 1 hataaye, naye ke 4 mein se 2. 30 point se zyada upar nahi: alarm off hai."},"panels":[{"type":"plot","x":[0,62],"y":[0.4,2.8],"marks":[15,0,1,2,3,5],"xLabel":{"en":"minutes since 20:00","hi-Latn":"20:00 ke baad ke minute"},"hideNumbers":"y"},{"type":"bars","names":["old","new"],"values":[25,50],"range":[0,100],"shown":["25%","50%"],"tones":["second","main"]}],"readouts":[{"label":{"en":"alarm","hi-Latn":"alarm"},"value":"off","tone":"good"}]},{"caption":{"en":"Minutes 0 to 24: 3 of 6 moved for old, 3 of 5 for new. Not more than 30 points above: the alarm is off.","hi-Latn":"Minute 0 se 24: purane ke 6 mein se 3 hataaye, naye ke 5 mein se 3. 30 point se zyada upar nahi: alarm off hai."},"panels":[{"type":"plot","x":[0,62],"y":[0.4,2.8],"marks":[23,0,1,2,3,5],"xLabel":{"en":"minutes since 20:00","hi-Latn":"20:00 ke baad ke minute"},"hideNumbers":"y"},{"type":"bars","names":["old","new"],"values":[50,60],"range":[0,100],"shown":["50%","60%"],"tones":["second","main"]}],"readouts":[{"label":{"en":"alarm","hi-Latn":"alarm"},"value":"off","tone":"good"}]},{"caption":{"en":"Minutes 1 to 30: 4 of 7 moved for old, 3 of 6 for new. Not more than 30 points above: the alarm is off.","hi-Latn":"Minute 1 se 30: purane ke 7 mein se 4 hataaye, naye ke 6 mein se 3. 30 point se zyada upar nahi: alarm off hai."},"panels":[{"type":"plot","x":[0,62],"y":[0.4,2.8],"marks":[24,0,1,2,3,5],"xLabel":{"en":"minutes since 20:00","hi-Latn":"20:00 ke baad ke minute"},"hideNumbers":"y"},{"type":"bars","names":["old","new"],"values":[57.14,50],"range":[0,100],"shown":["57%","50%"],"tones":["second","main"]}],"readouts":[{"label":{"en":"alarm","hi-Latn":"alarm"},"value":"off","tone":"good"}]},{"caption":{"en":"Minutes 7 to 36: 4 of 7 moved for old, 5 of 7 for new. Not more than 30 points above: the alarm is off.","hi-Latn":"Minute 7 se 36: purane ke 7 mein se 4 hataaye, naye ke 7 mein se 5. 30 point se zyada upar nahi: alarm off hai."},"panels":[{"type":"plot","x":[0,62],"y":[0.4,2.8],"marks":[25,0,1,2,3,5],"xLabel":{"en":"minutes since 20:00","hi-Latn":"20:00 ke baad ke minute"},"hideNumbers":"y"},{"type":"bars","names":["old","new"],"values":[57.14,71.43],"range":[0,100],"shown":["57%","71%"],"tones":["second","main"]}],"readouts":[{"label":{"en":"alarm","hi-Latn":"alarm"},"value":"off","tone":"good"}]},{"caption":{"en":"Minutes 13 to 42: 3 of 6 moved for old, 5 of 7 for new. Not more than 30 points above: the alarm is off.","hi-Latn":"Minute 13 se 42: purane ke 6 mein se 3 hataaye, naye ke 7 mein se 5. 30 point se zyada upar nahi: alarm off hai."},"panels":[{"type":"plot","x":[0,62],"y":[0.4,2.8],"marks":[26,0,1,2,3,5],"xLabel":{"en":"minutes since 20:00","hi-Latn":"20:00 ke baad ke minute"},"hideNumbers":"y"},{"type":"bars","names":["old","new"],"values":[50,71.43],"range":[0,100],"shown":["50%","71%"],"tones":["second","main"]}],"readouts":[{"label":{"en":"alarm","hi-Latn":"alarm"},"value":"off","tone":"good"}]},{"caption":{"en":"Minutes 19 to 48: 3 of 6 moved for old, 5 of 6 for new. More than 30 points apart: the alarm is on.","hi-Latn":"Minute 19 se 48: purane ke 6 mein se 3 hataaye, naye ke 6 mein se 5. 30 point se zyada ka farq: alarm on hai."},"panels":[{"type":"plot","x":[0,62],"y":[0.4,2.8],"marks":[27,0,1,2,3,5],"xLabel":{"en":"minutes since 20:00","hi-Latn":"20:00 ke baad ke minute"},"hideNumbers":"y"},{"type":"bars","names":["old","new"],"values":[50,83.33],"range":[0,100],"shown":["50%","83%"],"tones":["second","bad"]}],"readouts":[{"label":{"en":"alarm","hi-Latn":"alarm"},"value":"on","tone":"bad"}]},{"caption":{"en":"Minutes 25 to 54: 1 of 5 moved for old, 4 of 6 for new. More than 30 points apart: the alarm is on.","hi-Latn":"Minute 25 se 54: purane ke 5 mein se 1 hataaye, naye ke 6 mein se 4. 30 point se zyada ka farq: alarm on hai."},"panels":[{"type":"plot","x":[0,62],"y":[0.4,2.8],"marks":[28,0,1,2,3,5],"xLabel":{"en":"minutes since 20:00","hi-Latn":"20:00 ke baad ke minute"},"hideNumbers":"y"},{"type":"bars","names":["old","new"],"values":[20,66.67],"range":[0,100],"shown":["20%","67%"],"tones":["second","bad"]}],"readouts":[{"label":{"en":"alarm","hi-Latn":"alarm"},"value":"on","tone":"bad"}]},{"caption":{"en":"Minutes 31 to 60: 0 of 5 moved for old, 4 of 6 for new. More than 30 points apart: the alarm is on.","hi-Latn":"Minute 31 se 60: purane ke 5 mein se 0 hataaye, naye ke 6 mein se 4. 30 point se zyada ka farq: alarm on hai."},"panels":[{"type":"plot","x":[0,62],"y":[0.4,2.8],"marks":[29,0,1,2,3,5],"xLabel":{"en":"minutes since 20:00","hi-Latn":"20:00 ke baad ke minute"},"hideNumbers":"y"},{"type":"bars","names":["old","new"],"values":[0,66.67],"range":[0,100],"shown":["0%","67%"],"tones":["second","bad"]}],"readouts":[{"label":{"en":"alarm","hi-Latn":"alarm"},"value":"on","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Many answers of the new version are being corrected tonight. How do you know whether the version is to blame?",
+    "back": "Compare it with the old version in the same minutes. What hits both is the evening, what hits only the new one is the version. With too few examples on either side, say nothing new."
+  },
+  "related": [
+    "fde-first-five-in-a-hundred",
+    "fde-nut-allergy-marked-late",
+    "ml-manager-peeks-every-evening"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dinner ke waqt haath se hataayi gayi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `events`, `minutes`, `need` aur `gap`.",
+      "output_format": "Har case ke liye JSON ki ek line: jo list tumne return ki.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of events ≤ 5000`\n- `0 ≤ at < 1440, never smaller than the one before`\n- `1 ≤ minutes ≤ 1440`\n- `1 ≤ need ≤ 1000`\n- `0 ≤ gap ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Events na hon to list khaali hai.",
+        "ties": "Theek gap point upar gap se zyada nahi hai, isliye alarm off.",
+        "floating": "Exact compare karo; divide ki jagah multiply karo."
+      },
+      "hints": [
+        "Pichhle minuton ke baare mein chaar numbers sab bata dete hain: har version ke liye seen aur moved. Ek minute aur beetne par unme kya badalta hai?",
+        "Ek index aage chalkar events ko andar le, aur doosra peeche chalkar unhe nikaale jo purane ho gaye.",
+        "Minute ke aakhri event ke baad hi faisla karo. Bina divide ke gap ka test: `(moved_new * seen_old - moved_old * seen_new) * 100 > gap * seen_new * seen_old`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har events wale minute ke liye poori list se window phir se ikattha karo aur exact fractions compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Window ki chaar ginti rakho jab do index events par ek baar chalte hain, aur har minute ke ant mein faisla karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Minute 4 par do naye mein se ek hataaya gaya aur purane mein se koi nahi: 50 point ka farq. 11 par chaar mein se ek hai, 25 point, ab bhi 20 se zyada. 15 par window mein minute 6 se 15 hain, aur hataaya gaya wala nikal chuka hai."
+            },
+            {
+              "explanation": "Case 1: baarish hai, aur dono versions mein teen mein se do hataaye gaye, isliye alarm off rehta hai. Case 2: 16 par window mein koi purana nahi. Isse kuch pata nahi chalta, isliye alarm 20 tak on rehta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek dinner ke waqt ki complaints do rows mein, purana aur naya version. Ek window unke upar khisakti hai; uski lambai chuno aur dono hisse aur alarm dekho."
+        }
+      ],
+      "revision_card": {
+        "front": "Aaj raat naye version ke bahut jawab sudhaare ja rahe hain. Kaise pata chale ki galti version ki hai?",
+        "back": "Unhi minuton mein use purane version se compare karo. Jo dono par asar kare wo shaam hai, jo sirf naye par kare wo version hai. Kisi bhi taraf examples kam hon to kuch naya mat kaho."
+      }
+    }
+  }
+}

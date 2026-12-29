@@ -1,0 +1,390 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-three-out-of-three-unsafe",
+  "version": 1,
+  "title": "Three out of three",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "evals"
+    ],
+    "patterns": [
+      "small-samples",
+      "worst-and-best-case"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the plain idea of asking what the examples not yet seen could still change.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f9",
+      "module": "May it go out",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `kinds`, `need` and `floor`.",
+  "output_format": "For every case one line of JSON: a dict from kind to `[verdict, more]`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of kinds ≤ 30`\n- `0 ≤ right ≤ of ≤ 2000`\n- `1 ≤ need ≤ 2000`\n- `0 ≤ floor ≤ 100, a whole number of percent`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "right",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    },
+    {
+      "name": "of",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    },
+    {
+      "name": "need",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "floor",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without kinds the answer is an empty dict.",
+    "floating": "Exactly floor percent is a pass; nothing is rounded."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-waits-only-for-wrong-ones.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the wrong answers that would sink a kind, and misses that one or two right ones may settle it sooner."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-judged-on-need.py"
+      },
+      "expect": "WA",
+      "why": "Takes need as the end for every kind, so a kind with 40 labels passes with the right answers that 20 would have needed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-the-percent-down.py"
+      },
+      "expect": "WA",
+      "why": "Rounds the needed number of right answers down, so 17 of 19 are taken for 90 percent."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"kinds\": {\"unsafe_food\": [3, 3], \"late\": [19, 20], \"rider\": [10, 14]}, \"need\": 20, \"floor\": 90}\n",
+          "expected": "{\"late\": [\"passes\", 0], \"rider\": [\"fails\", 0], \"unsafe_food\": [\"cannot say\", 3]}\n",
+          "explanation": "A pass needs 18 right of 20, so 3 wrong ones are too many. Late has 19 right. Rider has 4 wrong already, and the 6 still to come cannot save it. Unsafe food has no wrong one yet: three wrong ones in a row would settle it, while a pass needs 15 more right ones."
+        },
+        {
+          "input": "2\n{\"kinds\": {\"late\": [27, 30], \"cold\": [17, 19]}, \"need\": 10, \"floor\": 90}\n{\"kinds\": {\"spilt\": [0, 0], \"cold\": [16, 18]}, \"need\": 20, \"floor\": 90}\n",
+          "expected": "{\"cold\": [\"fails\", 0], \"late\": [\"passes\", 0]}\n{\"cold\": [\"cannot say\", 1], \"spilt\": [\"cannot say\", 3]}\n",
+          "explanation": "Case 1: both have more than 10 complaints. 27 of 30 is exactly 90 percent; 17 of 19 is a little less. Case 2: cold may have 2 wrong at the end and has 2 now, so one more wrong one settles it. Nothing is known about spilt food."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"kinds\": {\"late\": [0, 0]}, \"need\": 1, \"floor\": 100}\n",
+          "note": "nothing labelled, one complaint decides"
+        },
+        {
+          "input": "1\n{\"kinds\": {}, \"need\": 20, \"floor\": 90}\n",
+          "note": "no kinds"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"kinds\": {\"late\": [0, 0], \"cold\": [0, 20]}, \"need\": 20, \"floor\": 0}\n",
+          "note": "a floor of 0 passes before the first label"
+        },
+        {
+          "input": "1\n{\"kinds\": {\"late\": [5, 5], \"cold\": [4, 5], \"rider\": [20, 20]}, \"need\": 20, \"floor\": 100}\n",
+          "note": "a floor of 100: one wrong one ends it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"kinds\": {\"a\": [17, 19], \"b\": [18, 19], \"c\": [16, 19]}, \"need\": 20, \"floor\": 90}\n",
+          "note": "all but one labelled"
+        },
+        {
+          "input": "1\n{\"kinds\": {\"late\": [18, 18]}, \"need\": 20, \"floor\": 90}\n",
+          "note": "passes early although complaints are missing"
+        },
+        {
+          "input": "1\n{\"kinds\": {\"late\": [14, 14], \"cold\": [14, 15], \"rider\": [13, 15]}, \"need\": 15, \"floor\": 93}\n",
+          "note": "need times floor is not a whole number of complaints"
+        },
+        {
+          "input": "1\n{\"kinds\": {\"late\": [20, 40]}, \"need\": 20, \"floor\": 90}\n",
+          "note": "more labelled than needed, judged on all of them"
+        },
+        {
+          "input": "1\n{\"kinds\": {\"late\": [17, 17], \"cold\": [10, 10]}, \"need\": 20, \"floor\": 90}\n",
+          "note": "a right one settles it sooner than wrong ones"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "line"
+        ],
+        [
+          3,
+          60,
+          4,
+          "mix"
+        ],
+        [
+          4,
+          60,
+          4,
+          "line"
+        ],
+        [
+          5,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          100,
+          2,
+          "line"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          30,
+          "big"
+        ],
+        [
+          12,
+          200,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          20,
+          "line"
+        ],
+        [
+          22,
+          200,
+          10,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take need 20 and floor 90. How many right answers must there be at the end? How many wrong ones may there be?",
+    "Two numbers describe everything: the right answers still missing for a pass, and the wrong answers still missing for a fail.",
+    "With `total = max(need, of)` a pass needs `(floor * total + 99) // 100` right answers. A fail is sure as soon as more than `total` minus that number are wrong."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k · m) per case",
+      "space": "O(k)",
+      "summary": "Add complaints one by one, once all right and once all wrong, and after each look whether the best and the worst end now agree."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k) per case",
+      "space": "O(k)",
+      "summary": "Work out the right answers a pass needs; what is missing to it and what is missing to a sure fail give verdict and count at once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "\"3 of 3 right, so 100 percent.\" What do you answer?",
+    "back": "Ask what the examples not yet seen could change. If the worst end still passes, it passes; if the best end still fails, it fails; else you cannot say yet, and you can say how many more labels could settle it."
+  },
+  "related": [
+    "fde-promises-before-friday",
+    "fde-better-but-spilt-food-worse",
+    "ml-days-to-run-trial"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Teen mein se teen",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `kinds`, `need` aur `floor`.",
+      "output_format": "Har case ke liye JSON ki ek line: kind se `[verdict, more]` tak ek dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of kinds ≤ 30`\n- `0 ≤ right ≤ of ≤ 2000`\n- `1 ≤ need ≤ 2000`\n- `0 ≤ floor ≤ 100, a whole number of percent`",
+      "statement_rules": {
+        "output_when_empty": "Kinds na hon to jawab khaali dict hai.",
+        "floating": "Theek floor percent paas hai; kuch round nahi hota."
+      },
+      "hints": [
+        "need 20 aur floor 90 lo. Ant mein kitne sahi jawab chahiye? Kitne galat chal sakte hain?",
+        "Do numbers sab kuch bata dete hain: paas ke liye ab bhi kitne sahi kam hain, aur fail ke liye ab bhi kitne galat kam hain.",
+        "`total = max(need, of)` ke saath paas ke liye `(floor * total + 99) // 100` sahi jawab chahiye. Fail tab pakka hai jab `total` minus us number se zyada galat ho jaayein."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Complaints ek ek karke jodo, ek baar saari sahi aur ek baar saari galat, aur har baar dekho ki sabse achha aur sabse bura ant ek hi baat kehte hain ya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Paas ke liye chahiye sahi jawab nikalo; usme kitne kam hain aur pakke fail mein kitne kam hain, isse verdict aur ginti turant milti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Paas ke liye 20 mein se 18 sahi chahiye, yaani 3 galat bahut zyada hain. Late ke 19 sahi hain. Rider ke 4 pehle se galat hain, aur baaki 6 use bacha nahi sakti. Unsafe food mein abhi koi galat nahi: lagataar teen galat se baat pakki ho jaayegi, jabki paas ke liye 15 aur sahi chahiye."
+            },
+            {
+              "explanation": "Case 1: dono ke paas 10 se zyada complaints hain. 30 mein se 27 theek 90 percent hai; 19 mein se 17 thoda kam hai. Case 2: cold ant mein 2 galat rakh sakti hai aur abhi 2 hi hain, isliye ek aur galat se baat pakki. Spilt ke baare mein kuch pata nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "\"3 mein se 3 sahi, yaani 100 percent.\" Kya jawab doge?",
+        "back": "Poocho ki jo examples abhi nahi dekhe, wo kya badal sakte hain. Sabse bura ant bhi paas ho to paas; sabse achha ant bhi fail ho to fail; warna abhi nahi keh sakte, aur bata sakte ho ki kitne aur labels se baat pakki ho sakti hai."
+      }
+    }
+  }
+}

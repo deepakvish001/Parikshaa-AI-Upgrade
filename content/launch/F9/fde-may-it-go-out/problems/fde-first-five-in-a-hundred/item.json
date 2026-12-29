@@ -1,0 +1,406 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-first-five-in-a-hundred",
+  "version": 1,
+  "title": "The first five in a hundred",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "evals",
+      "apis"
+    ],
+    "patterns": [
+      "staged-rollout",
+      "simulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of opening a new version in steps.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f9",
+      "module": "May it go out",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `steps`, `need`, `limit`, `first_day` (the weekday of the first day), and `days`. A day has `came`, all complaints of that day, and `bad`, how many in a thousand version 2 gets wrong on it. With a share `s` the desk sees `came * s // 100` complaints and moves `seen * bad // 1000` of them.",
+  "output_format": "For every case one line of JSON: `shares`, the share of each day you ran, and `next`, the value you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of days ≤ 120`\n- `1 ≤ number of steps ≤ 8, growing, each from 1 to 100`\n- `1 ≤ need ≤ 100000`\n- `0 ≤ limit ≤ 100`\n- `0 ≤ came ≤ 20000, 0 ≤ bad ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "days",
+      "type": "int",
+      "min": 1,
+      "max": 120
+    },
+    {
+      "name": "need",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "came",
+      "type": "int",
+      "min": 0,
+      "max": 20000
+    },
+    {
+      "name": "bad",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one day and one step.",
+    "ties": "Exactly limit percent moved is still good enough to go on."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-from-the-first-day.py"
+      },
+      "expect": "WA",
+      "why": "Never begins the counting anew, so the good days at 5 percent hide what goes wrong at 50."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-day-must-be-enough.py"
+      },
+      "expect": "WA",
+      "why": "Judges each day alone, so on quiet days there are never enough complaints and the share stays small for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-weekend-forgets-the-stop.py"
+      },
+      "expect": "WA",
+      "why": "Does nothing at all on Friday and Saturday evenings, so a bad version stays at work over the busiest days."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-today-instead-of-tomorrow.py"
+      },
+      "expect": "WA",
+      "why": "Looks at the day that has just run, so it goes up on Friday evening for Saturday morning."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"steps\": [5, 20, 100], \"need\": 60, \"limit\": 10, \"first_day\": 0, \"days\": [{\"came\": 400, \"bad\": 50}, {\"came\": 1200, \"bad\": 50}, {\"came\": 400, \"bad\": 100}, {\"came\": 300, \"bad\": 50}, {\"came\": 500, \"bad\": 50}]}\n",
+          "expected": "{\"next\": 100, \"shares\": [5, 5, 20, 100, 100]}\n",
+          "explanation": "Monday shows 20 complaints, too few. With Tuesday they are 80, of which 4 were moved, so Wednesday runs with 20 percent. There 8 of 80 are moved, exactly 10 percent, and that is still good enough. 100 is the last step."
+        },
+        {
+          "input": "2\n{\"steps\": [10, 50], \"need\": 50, \"limit\": 10, \"first_day\": 3, \"days\": [{\"came\": 300, \"bad\": 0}, {\"came\": 300, \"bad\": 100}, {\"came\": 300, \"bad\": 100}, {\"came\": 300, \"bad\": 200}, {\"came\": 300, \"bad\": 200}]}\n{\"steps\": [10, 50], \"need\": 50, \"limit\": 10, \"first_day\": 0, \"days\": [{\"came\": 900, \"bad\": 0}, {\"came\": 200, \"bad\": 110}, {\"came\": 300, \"bad\": 0}]}\n",
+          "expected": "{\"next\": 0, \"shares\": [10, 10, 10, 10, 50]}\n{\"next\": 0, \"shares\": [10, 50, 0]}\n",
+          "explanation": "Case 1 begins on a Thursday. On Friday 60 were seen and all is well, but Saturday and Sunday may not go up. By Sunday evening 12 of 120 were moved, exactly 10 percent, so Monday gets 50. There 30 of 150 are moved, and the next day would be 0. Case 2: on Tuesday 11 of 100 were moved, and Wednesday runs with 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"steps\": [100], \"need\": 1, \"limit\": 0, \"first_day\": 0, \"days\": [{\"came\": 10, \"bad\": 0}]}\n",
+          "note": "one day, one step"
+        },
+        {
+          "input": "1\n{\"steps\": [5, 50], \"need\": 1, \"limit\": 0, \"first_day\": 0, \"days\": [{\"came\": 0, \"bad\": 0}]}\n",
+          "note": "one day, nobody wrote"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"steps\": [10, 50], \"need\": 100, \"limit\": 10, \"first_day\": 0, \"days\": [{\"came\": 1000, \"bad\": 100}, {\"came\": 10, \"bad\": 0}]}\n",
+          "note": "exactly need seen and exactly limit moved, so it goes up"
+        },
+        {
+          "input": "2\n{\"steps\": [10, 50], \"need\": 101, \"limit\": 10, \"first_day\": 0, \"days\": [{\"came\": 1000, \"bad\": 100}, {\"came\": 10, \"bad\": 0}]}\n{\"steps\": [10, 50], \"need\": 100, \"limit\": 10, \"first_day\": 0, \"days\": [{\"came\": 1000, \"bad\": 110}, {\"came\": 10, \"bad\": 0}]}\n",
+          "note": "one complaint short of need, and one moved too many"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"steps\": [10, 50], \"need\": 20, \"limit\": 5, \"first_day\": 4, \"days\": [{\"came\": 1000, \"bad\": 200}, {\"came\": 1000, \"bad\": 0}, {\"came\": 1000, \"bad\": 0}]}\n",
+          "note": "bad news on a Friday evening stops it for Saturday"
+        },
+        {
+          "input": "1\n{\"steps\": [10, 50, 100], \"need\": 20, \"limit\": 5, \"first_day\": 4, \"days\": [{\"came\": 1000, \"bad\": 0}, {\"came\": 1000, \"bad\": 0}, {\"came\": 1000, \"bad\": 0}, {\"came\": 1000, \"bad\": 0}, {\"came\": 1000, \"bad\": 0}]}\n",
+          "note": "ready on Friday, goes up only for Monday"
+        },
+        {
+          "input": "1\n{\"steps\": [10, 50], \"need\": 100, \"limit\": 5, \"first_day\": 4, \"days\": [{\"came\": 1000, \"bad\": 0}, {\"came\": 3000, \"bad\": 200}, {\"came\": 100, \"bad\": 0}]}\n",
+          "note": "the waiting days are counted too, and spoil it"
+        },
+        {
+          "input": "1\n{\"steps\": [5, 100], \"need\": 30, \"limit\": 10, \"first_day\": 0, \"days\": [{\"came\": 200, \"bad\": 0}, {\"came\": 200, \"bad\": 0}, {\"came\": 200, \"bad\": 0}, {\"came\": 200, \"bad\": 0}]}\n",
+          "note": "quiet days add up"
+        },
+        {
+          "input": "1\n{\"steps\": [5, 100], \"need\": 30, \"limit\": 10, \"first_day\": 0, \"days\": [{\"came\": 1000, \"bad\": 0}, {\"came\": 1000, \"bad\": 0}, {\"came\": 1000, \"bad\": 500}, {\"came\": 1000, \"bad\": 0}, {\"came\": 1000, \"bad\": 0}]}\n",
+          "note": "it goes wrong at the last step"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          20,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          12,
+          "late"
+        ],
+        [
+          4,
+          60,
+          15,
+          "late"
+        ],
+        [
+          5,
+          60,
+          10,
+          "line"
+        ],
+        [
+          6,
+          40,
+          25,
+          "line"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          120,
+          "big"
+        ],
+        [
+          12,
+          150,
+          60,
+          "late"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          40,
+          "late"
+        ],
+        [
+          22,
+          200,
+          30,
+          "line"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What do you have to remember from one day to the next? Three things are enough.",
+    "After a day ask in this order: enough seen? too many moved? may it go up tomorrow?",
+    "After `run_day` the desk already stands at the next day, so `desk.weekday()` tells you about tomorrow. Reset the counts only when the step really changes."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(d · d) per case",
+      "space": "O(d)",
+      "summary": "Keep a diary of all days, and each evening add up again the days that belong to the present step."
+    },
+    {
+      "name": "optimal",
+      "time": "O(d) per case",
+      "space": "O(1)",
+      "summary": "Remember the step and its two sums; each evening ask for enough, then for too many, then for the weekday."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Which three questions decide, each evening, about the share of tomorrow?",
+    "back": "Have enough complaints been seen since this step began? Were too many of them wrong? Is tomorrow a day on which the desk can bear something new? Going down needs only the first two."
+  },
+  "related": [
+    "fde-one-customer-two-voices",
+    "fde-moved-by-hand-at-dinner",
+    "ml-ten-percent-then-stop"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sau mein se pehle paanch",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `steps`, `need`, `limit`, `first_day` (pehle din ka weekday), aur `days`. Ek din mein `came` hai, us din ki saari complaints, aur `bad`, yaani version 2 us din hazaar mein se kitni galat karta hai. Share `s` par desk `came * s // 100` complaints dekhta hai aur unme se `seen * bad // 1000` hataata hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `shares`, har chalaaye gaye din ka share, aur `next`, jo value tumne return ki.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of days ≤ 120`\n- `1 ≤ number of steps ≤ 8, growing, each from 1 to 100`\n- `1 ≤ need ≤ 100000`\n- `0 ≤ limit ≤ 100`\n- `0 ≤ came ≤ 20000, 0 ≤ bad ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek din aur ek step hamesha hota hai.",
+        "ties": "Theek limit percent hataayi gayi ho to bhi aage badh sakte hain."
+      },
+      "hints": [
+        "Ek din se agle din tak kya yaad rakhna hai? Teen cheezein kaafi hain.",
+        "Din ke baad is order mein poocho: kaafi seen? zyada hataayi gayi? kal upar ja sakte hain?",
+        "`run_day` ke baad desk agle din par khada hai, isliye `desk.weekday()` kal ke baare mein batata hai. Ginti tabhi zero karo jab step sach mein badle."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare dinon ki diary rakho, aur har shaam maujooda step ke dinon ko phir se jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Step aur uske do jod yaad rakho; har shaam pehle kaafi, phir zyada, phir weekday poocho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Monday ko 20 complaints dikhti hain, kam. Tuesday milakar 80, jinme se 4 hataayi gayi, isliye Wednesday 20 percent par chalta hai. Wahan 80 mein se 8 hataayi gayi, theek 10 percent, aur itna chalega. 100 aakhri step hai."
+            },
+            {
+              "explanation": "Case 1 Thursday se shuru hota hai. Friday tak 60 dekhi gayi aur sab theek hai, par Saturday aur Sunday ko upar nahi ja sakte. Sunday shaam tak 120 mein se 12 hataayi gayi, theek 10 percent, isliye Monday ko 50 milta hai. Wahan 150 mein se 30 hataayi gayi, aur agla din 0 hota. Case 2: Tuesday ko 100 mein se 11 hataayi gayi, aur Wednesday 0 par chalta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Har shaam kal ke share ka faisla kaunse teen sawaal karte hain?",
+        "back": "Is step ke shuru hone se ab tak kaafi complaints dekhi? Unme zyada galat thi? Kal aisa din hai jab desk kuch naya jhel sake? Neeche jaane ke liye sirf pehle do chahiye."
+      }
+    }
+  }
+}

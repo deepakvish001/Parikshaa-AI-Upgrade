@@ -1,0 +1,381 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-two-sheets-same-complaints",
+  "version": 1,
+  "title": "Two sheets, the same complaints",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "evals",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "paired-comparison",
+      "join-by-id"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of comparing two versions on the same examples.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f9",
+      "module": "May it go out",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `truth`, `old` and `new`.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ complaints in truth ≤ 300`\n- `0 ≤ lines in a sheet ≤ 400`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "truth",
+      "type": "int",
+      "min": 0,
+      "max": 300,
+      "note": "complaints in truth"
+    },
+    {
+      "name": "old",
+      "type": "int",
+      "min": 0,
+      "max": 400,
+      "note": "lines in a sheet"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With an empty truth both lists are empty and every number is 0.",
+    "multiple_answers": "The later line of a complaint in one sheet replaces the earlier one."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-line-counts.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the first line of a complaint that was written twice, so the answer of the broken-off run is judged."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-line-is-a-wrong-answer.py"
+      },
+      "expect": "WA",
+      "why": "Treats a complaint that one sheet does not hold as answered wrongly, so an unfinished run looks like many broken complaints."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-queue-is-left-out.py"
+      },
+      "expect": "WA",
+      "why": "Uses get() and leaves out every None, so a sorter that gave no queue is not blamed for it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"truth\": {\"C-7\": \"late\", \"C-12\": \"cold\", \"C-31\": \"missing\", \"C-40\": \"spilt\", \"C-55\": \"late\"}, \"old\": [{\"id\": \"C-7\", \"kind\": \"late\"}, {\"id\": \"C-12\", \"kind\": \"late\"}, {\"id\": \"C-31\", \"kind\": \"missing\"}, {\"id\": \"C-40\", \"kind\": \"cold\"}, {\"id\": \"C-55\", \"kind\": \"late\"}], \"new\": [{\"id\": \"C-40\", \"kind\": \"late\"}, {\"id\": \"C-31\", \"kind\": \"late\"}, {\"id\": \"C-12\", \"kind\": \"cold\"}, {\"id\": \"C-7\", \"kind\": \"late\"}, {\"id\": \"C-55\", \"kind\": \"late\"}]}\n",
+          "expected": "{\"both_right\": 2, \"both_wrong\": 1, \"broken\": [\"C-31\"], \"left_out\": 0, \"mended\": [\"C-12\"]}\n",
+          "explanation": "Both versions have 3 of 5 right, and still two answers changed: C-12 was mended and C-31 was broken. C-40 is wrong in both sheets."
+        },
+        {
+          "input": "2\n{\"truth\": {\"C-1\": \"cold\", \"C-2\": \"rider\"}, \"old\": [{\"id\": \"C-1\", \"kind\": \"late\"}, {\"id\": \"C-2\", \"kind\": \"rider\"}, {\"id\": \"C-1\", \"kind\": \"cold\"}], \"new\": [{\"id\": \"C-1\", \"kind\": null}, {\"id\": \"TEST-1\", \"kind\": \"late\"}]}\n{\"truth\": {}, \"old\": [{\"id\": \"TEST-1\", \"kind\": \"late\"}], \"new\": []}\n",
+          "expected": "{\"both_right\": 0, \"both_wrong\": 0, \"broken\": [\"C-1\"], \"left_out\": 1, \"mended\": []}\n{\"both_right\": 0, \"both_wrong\": 0, \"broken\": [], \"left_out\": 0, \"mended\": []}\n",
+          "explanation": "Case 1: the later old line of C-1 is right, and the new sorter gave no queue, so C-1 is broken. The new sheet has no line for C-2. Case 2: there is nothing to compare."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"truth\": {\"C-1\": \"late\"}, \"old\": [{\"id\": \"C-1\", \"kind\": \"cold\"}], \"new\": [{\"id\": \"C-1\", \"kind\": \"late\"}]}\n",
+          "note": "one complaint, mended"
+        },
+        {
+          "input": "1\n{\"truth\": {}, \"old\": [], \"new\": []}\n",
+          "note": "nothing at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"truth\": {\"C-1\": \"late\", \"C-2\": \"cold\"}, \"old\": [{\"id\": \"C-1\", \"kind\": \"late\"}, {\"id\": \"C-2\", \"kind\": \"late\"}], \"new\": []}\n",
+          "note": "the new sheet is empty"
+        },
+        {
+          "input": "1\n{\"truth\": {\"C-9\": \"late\", \"C-10\": \"late\", \"C-100\": \"late\"}, \"old\": [{\"id\": \"C-9\", \"kind\": \"late\"}, {\"id\": \"C-10\", \"kind\": \"late\"}, {\"id\": \"C-100\", \"kind\": \"late\"}], \"new\": [{\"id\": \"C-9\", \"kind\": \"cold\"}, {\"id\": \"C-10\", \"kind\": \"cold\"}, {\"id\": \"C-100\", \"kind\": null}]}\n",
+          "note": "IDs are sorted as text, so C-10 stands before C-9"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"truth\": {\"C-4\": \"spilt\"}, \"old\": [{\"id\": \"C-4\", \"kind\": \"spilt\"}, {\"id\": \"C-4\", \"kind\": \"late\"}], \"new\": [{\"id\": \"C-4\", \"kind\": \"late\"}, {\"id\": \"C-4\", \"kind\": \"spilt\"}]}\n",
+          "note": "written twice: right first, wrong later"
+        },
+        {
+          "input": "1\n{\"truth\": {\"C-4\": \"spilt\"}, \"old\": [{\"id\": \"C-4\", \"kind\": null}], \"new\": [{\"id\": \"C-4\", \"kind\": null}]}\n",
+          "note": "no queue in either sheet is wrong in both"
+        },
+        {
+          "input": "1\n{\"truth\": {\"C-4\": \"spilt\"}, \"old\": [{\"id\": \"C-4\", \"kind\": \"spilt\"}], \"new\": [{\"id\": \"C-4\", \"kind\": \"spilt\"}, {\"id\": \"C-4\", \"kind\": null}]}\n",
+          "note": "an answer, and later none"
+        },
+        {
+          "input": "1\n{\"truth\": {\"C-4\": \"spilt\"}, \"old\": [{\"id\": \"TEST-1\", \"kind\": \"spilt\"}], \"new\": [{\"id\": \"TEST-1\", \"kind\": \"spilt\"}]}\n",
+          "note": "only test IDs in the sheets"
+        },
+        {
+          "input": "1\n{\"truth\": {\"C-1\": \"cold\", \"C-2\": \"cold\", \"C-3\": \"cold\"}, \"old\": [{\"id\": \"C-1\", \"kind\": \"cold\"}, {\"id\": \"C-3\", \"kind\": \"late\"}], \"new\": [{\"id\": \"C-3\", \"kind\": \"missing\"}, {\"id\": \"C-2\", \"kind\": \"cold\"}]}\n",
+          "note": "in one sheet only, on both sides"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          8,
+          "twice"
+        ],
+        [
+          4,
+          40,
+          8,
+          "gaps"
+        ],
+        [
+          5,
+          60,
+          12,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          5,
+          "twice"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          8,
+          300,
+          "big"
+        ],
+        [
+          12,
+          60,
+          60,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          20,
+          "twice"
+        ],
+        [
+          22,
+          100,
+          20,
+          "gaps"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do the two sheets list the complaints in the same order? What joins a line of one to a line of the other?",
+    "Turn each sheet into a dict from ID to queue. What happens there to a complaint written twice?",
+    "Walk over `truth`. Ask first whether the ID is a key of both dicts, and only then look at the answers. A key whose value is `None` is still there."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c · s) per case",
+      "space": "O(c)",
+      "summary": "For every complaint of truth read each sheet from its last line upwards until the ID is found."
+    },
+    {
+      "name": "optimal",
+      "time": "O(c log c + s) per case",
+      "space": "O(c + s)",
+      "summary": "Two dicts from ID to queue, where a later line replaces an earlier one, then one walk over truth that puts each complaint into its group."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Two versions have almost the same score. Why look at the pairs?",
+    "back": "The same total can hide mended and broken examples that cancel out. Join by ID, compare only what both answered, and read the broken ones first."
+  },
+  "related": [
+    "fde-better-but-spilt-food-worse",
+    "fde-forty-messages-one-customer",
+    "ml-shuffle-the-riders-test"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do sheet, wahi complaints",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `truth`, `old` aur `new`.",
+      "output_format": "Har case ke liye JSON ki ek line: jo dict tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ complaints in truth ≤ 300`\n- `0 ≤ lines in a sheet ≤ 400`",
+      "statement_rules": {
+        "output_when_empty": "Truth khaali ho to dono lists khaali aur har number 0.",
+        "multiple_answers": "Ek sheet mein kisi complaint ki baad wali line pehli wali ki jagah leti hai."
+      },
+      "hints": [
+        "Kya dono sheets mein complaints ka order ek jaisa hai? Ek ki line doosri ki line se kis cheez se judti hai?",
+        "Har sheet ko ID se queue wali dict banao. Do baar likhi complaint ka wahan kya hota hai?",
+        "`truth` par chalo. Pehle poocho ki ID dono dicts ki key hai ya nahi, tabhi jawab dekho. Jis key ki value `None` hai, wo key phir bhi maujood hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Truth ki har complaint ke liye har sheet ko aakhri line se upar ki taraf padho, jab tak ID na mile."
+        },
+        {
+          "name": "optimal",
+          "summary": "ID se queue wali do dicts, jahan baad wali line pehli ko badal deti hai, phir truth par ek chakkar jo har complaint ko uske group mein daalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono versions ke 5 mein se 3 sahi hain, phir bhi do jawab badle: C-12 sudhri aur C-31 bigdi. C-40 dono sheets mein galat hai."
+            },
+            {
+              "explanation": "Case 1: C-1 ki baad wali old line sahi hai, aur naye sorter ne koi queue nahi di, isliye C-1 bigdi. Nayi sheet mein C-2 ki line hi nahi hai. Case 2: compare karne ko kuch nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Do versions ka score lagbhag same hai. Phir pairs kyun dekhein?",
+        "back": "Same total mein sudhre aur bigde examples ek doosre ko chhupa sakte hain. ID se jodo, sirf wahi compare karo jiska jawab dono ne diya, aur pehle bigde hue padho."
+      }
+    }
+  }
+}

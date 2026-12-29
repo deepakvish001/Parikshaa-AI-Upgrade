@@ -1,0 +1,373 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-better-but-spilt-food-worse",
+  "version": 1,
+  "title": "Better, says the head office. Worse, says the spilt-food desk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "evals"
+    ],
+    "patterns": [
+      "slices",
+      "group-by"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of reading a score by kind and not only the total.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f9",
+      "module": "May it go out",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case: a JSON list of rows.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of rows ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "rows",
+      "type": "int",
+      "min": 0,
+      "max": 1000,
+      "note": "number of rows"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without rows all numbers are 0, overall is \"same\" and worse_kinds is empty.",
+    "ties": "Kinds that lost an equal share stand in alphabetical order."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-most-complaints-first.py"
+      },
+      "expect": "WA",
+      "why": "Sorts by the number of complaints lost, so a big queue with a small loss hides a small queue that fell apart."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-what-was-mended.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the complaints that broke in a kind and not the ones that were mended there, so kinds that gained are called worse."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-change-called-worse.py"
+      },
+      "expect": "WA",
+      "why": "Also lists the kinds with just as many right answers as before, so Biju looks for a loss that is not there."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n[{\"kind\": \"late\", \"old_ok\": false, \"new_ok\": true}, {\"kind\": \"late\", \"old_ok\": false, \"new_ok\": true}, {\"kind\": \"late\", \"old_ok\": true, \"new_ok\": true}, {\"kind\": \"spilt\", \"old_ok\": true, \"new_ok\": false}, {\"kind\": \"spilt\", \"old_ok\": true, \"new_ok\": true}]\n",
+          "expected": "{\"new\": 4, \"of\": 5, \"old\": 3, \"overall\": \"better\", \"worse_kinds\": [[\"spilt\", 1, 2]]}\n",
+          "explanation": "Over all, 4 of 5 is better than 3 of 5. Late complaints gained two, but spilt food went from 2 right to 1 right."
+        },
+        {
+          "input": "2\n[{\"kind\": \"rider\", \"old_ok\": true, \"new_ok\": false}, {\"kind\": \"cold\", \"old_ok\": true, \"new_ok\": false}, {\"kind\": \"cold\", \"old_ok\": false, \"new_ok\": true}, {\"kind\": \"payment\", \"old_ok\": true, \"new_ok\": false}]\n[]\n",
+          "expected": "{\"new\": 1, \"of\": 4, \"old\": 3, \"overall\": \"worse\", \"worse_kinds\": [[\"payment\", 1, 1], [\"rider\", 1, 1]]}\n{\"new\": 0, \"of\": 0, \"old\": 0, \"overall\": \"same\", \"worse_kinds\": []}\n",
+          "explanation": "Case 1: one cold complaint broke and one was mended, so cold did not lose. Payment and rider lost the same share, so the alphabet decides. Case 2: there are no rows."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[{\"kind\": \"late\", \"old_ok\": true, \"new_ok\": true}]\n",
+          "note": "one complaint, right in both"
+        },
+        {
+          "input": "1\n[{\"kind\": \"late\", \"old_ok\": true, \"new_ok\": false}]\n",
+          "note": "one complaint, lost"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[{\"kind\": \"late\", \"old_ok\": false, \"new_ok\": true}, {\"kind\": \"spilt\", \"old_ok\": true, \"new_ok\": false}]\n",
+          "note": "the totals are the same, one kind paid for the other"
+        },
+        {
+          "input": "1\n[{\"kind\": \"b\", \"old_ok\": true, \"new_ok\": false}, {\"kind\": \"a\", \"old_ok\": true, \"new_ok\": false}, {\"kind\": \"a\", \"old_ok\": false, \"new_ok\": false}]\n",
+          "note": "every kind lost"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[{\"kind\": \"late\", \"old_ok\": true, \"new_ok\": false}, {\"kind\": \"late\", \"old_ok\": true, \"new_ok\": false}, {\"kind\": \"late\", \"old_ok\": true, \"new_ok\": true}, {\"kind\": \"late\", \"old_ok\": true, \"new_ok\": true}, {\"kind\": \"late\", \"old_ok\": true, \"new_ok\": true}, {\"kind\": \"late\", \"old_ok\": true, \"new_ok\": true}, {\"kind\": \"late\", \"old_ok\": true, \"new_ok\": true}, {\"kind\": \"late\", \"old_ok\": true, \"new_ok\": true}, {\"kind\": \"spilt\", \"old_ok\": true, \"new_ok\": false}, {\"kind\": \"spilt\", \"old_ok\": true, \"new_ok\": true}]\n",
+          "note": "two of eight stands behind one of two"
+        },
+        {
+          "input": "1\n[{\"kind\": \"z\", \"old_ok\": true, \"new_ok\": false}, {\"kind\": \"z\", \"old_ok\": true, \"new_ok\": true}, {\"kind\": \"a\", \"old_ok\": true, \"new_ok\": false}, {\"kind\": \"a\", \"old_ok\": true, \"new_ok\": false}, {\"kind\": \"a\", \"old_ok\": true, \"new_ok\": true}, {\"kind\": \"a\", \"old_ok\": false, \"new_ok\": false}]\n",
+          "note": "1 of 2 and 2 of 4 are the same share"
+        },
+        {
+          "input": "1\n[{\"kind\": \"cold\", \"old_ok\": true, \"new_ok\": false}, {\"kind\": \"cold\", \"old_ok\": false, \"new_ok\": true}, {\"kind\": \"cold\", \"old_ok\": false, \"new_ok\": true}]\n",
+          "note": "broken and mended in one kind cancel out"
+        },
+        {
+          "input": "1\n[{\"kind\": \"cold\", \"old_ok\": false, \"new_ok\": true}, {\"kind\": \"late\", \"old_ok\": false, \"new_ok\": true}, {\"kind\": \"rider\", \"old_ok\": false, \"new_ok\": true}, {\"kind\": \"unsafe_food\", \"old_ok\": true, \"new_ok\": false}]\n",
+          "note": "better in total, four kinds, one of them lost"
+        },
+        {
+          "input": "1\n[{\"kind\": \"cold\", \"old_ok\": false, \"new_ok\": false}, {\"kind\": \"late\", \"old_ok\": false, \"new_ok\": false}]\n",
+          "note": "nobody gets anything right"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          15,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          30,
+          "hidden"
+        ],
+        [
+          4,
+          60,
+          10,
+          "ties"
+        ],
+        [
+          5,
+          60,
+          6,
+          "mix"
+        ],
+        [
+          6,
+          40,
+          40,
+          "hidden"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          9,
+          1000,
+          "big"
+        ],
+        [
+          12,
+          100,
+          90,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          60,
+          "hidden"
+        ],
+        [
+          22,
+          150,
+          10,
+          "ties"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one kind, which three numbers do you need?",
+    "Keep a dict from kind to `[of, old, new]` and fill it in one walk over the rows. The totals can be added up from it.",
+    "Keep only kinds with `old > new`. Sort with a key of two parts: the share lost, largest first, and then the name."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · k) per case",
+      "space": "O(n)",
+      "summary": "List the different kinds, and for each of them walk over all rows again and count."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + k log k) per case",
+      "space": "O(k)",
+      "summary": "One walk fills three counters for each kind; then keep the kinds that lost and sort them by the share lost and the name."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "The new version is better on average. What do you check before you say so to the customer?",
+    "back": "The score of each kind on its own. A big kind that gained hides a small kind that fell. Compare shares, not counts, and name the kinds that lost."
+  },
+  "related": [
+    "fde-two-sheets-same-complaints",
+    "fde-promises-before-friday",
+    "ml-may-this-version-go-out"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Head office kehta hai behtar, spilt-food desk kehta hai kharab",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case hai: rows ki JSON list.",
+      "output_format": "Har case ke liye JSON ki ek line: jo dict tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of rows ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Rows na hon to saare numbers 0, overall \"same\" aur worse_kinds khaali.",
+        "ties": "Barabar hissa khone wale kinds alphabetical order mein."
+      },
+      "hints": [
+        "Ek kind ke liye kaunse teen numbers chahiye?",
+        "Kind se `[of, old, new]` wali dict rakho aur rows par ek chakkar mein use bharo. Total usi se jod sakte ho.",
+        "Sirf `old > new` wale kinds rakho. Do hisson wali key se sort karo: khoya hua hissa, sabse bada pehle, aur phir naam."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Alag alag kinds ki list banao, aur har ek ke liye saari rows par dobara chalkar gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek chakkar har kind ke teen counters bhar deta hai; phir jo kinds haare unhe rakho aur khoye hisse aur naam se sort karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Kul milakar 5 mein se 4, 5 mein se 3 se behtar hai. Late complaints mein do ka fayda hua, par spilt 2 sahi se 1 sahi par aa gaya."
+            },
+            {
+              "explanation": "Case 1: ek cold complaint bigdi aur ek sudhri, isliye cold ne kuch nahi khoya. Payment aur rider ne barabar hissa khoya, isliye alphabet se tay hota hai. Case 2: koi row nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Naya version average par behtar hai. Customer ko ye kehne se pehle kya dekhoge?",
+        "back": "Har kind ka apna score. Jis badi kind ko fayda hua wo girti hui chhoti kind ko chhupa deti hai. Ginti nahi, hissa compare karo, aur haarne wali kinds ka naam lo."
+      }
+    }
+  }
+}
