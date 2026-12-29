@@ -169,7 +169,7 @@ describe("the Bank, with the AI's drafts", () => {
 
 describe("a job's test the bank is short for", () => {
   const section = { id: "cs", title: "CS fundamentals", keywords: ["os", "networks"], kinds: ["mcq"] as const, wanted: 10, pick: 1, pool: [{ id: "q1", stem: "What is a process?", kind: "mcq", topic: "OS", difficulty: "easy", maxScore: 2 }] };
-  const short: JobDraft = { title: "Java test", roleId: "java", seniority: "junior", source: "model", skills: ["Kafka"], sections: [{ ...section, short: { missing: 9, library: ["cs-1", "cs-2"], marks: 2 } }, { ...section, id: "job", title: "Skills from the job", keywords: ["kafka"], short: null }], durationMinutes: 30, cutoffPercent: 50, notes: ["CS fundamentals: 1 of the 10"] };
+  const short: JobDraft = { title: "Java test", roleId: "java", seniority: "junior", source: "model", skills: ["Kafka"], sections: [{ ...section, short: { missing: 9, library: ["cs-1", "cs-2"], marks: 2 } }, { ...section, id: "job", title: "Skills from the job", keywords: ["kafka"], short: null }], durationMinutes: 30, cutoffPercent: 50, restAfter: null, notes: ["CS fundamentals: 1 of the 10"] };
   const roles: readonly JobRole[] = [{ id: "java", family: "Backend", title: "Java developer", summary: "", minutes: 60, cutoffPercent: 50, sections: [] }];
   const reach = async (c: ConsoleClient) => {
     show(<JobTestDrawer client={c} onClose={() => undefined} onCreated={() => undefined} />);

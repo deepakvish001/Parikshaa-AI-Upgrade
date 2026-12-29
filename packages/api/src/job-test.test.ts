@@ -222,4 +222,31 @@ describe("what the bank has used, and what it lacks (H6)", () => {
     // Taken once: not offered again.
     for (const id of filled.short?.library ?? []) expect(cs.short.library).not.toContain(id);
   });
+
+  it("rests a question once enough people have seen it: in the next draft, and in the test being sat", async () => {
+    const draftWith = async (restAfter: number | null) => (await call("POST", "/job-tests/draft", owner, { roleId: "fresher-aptitude", restAfter })).json();
+    const reasoning = (d: { sections: { id: string; pool: { id: string }[]; pick: number; short: unknown }[] }) => d.sections[1]!;
+    const first = await draftWith(2);
+    expect(first).toMatchObject({ restAfter: 2 });
+    const ids = reasoning(first).pool.map((q) => q.id);
+    expect(ids).toHaveLength(5);
+    const made = await call("POST", "/job-tests", owner, { title: "Resting", durationMinutes: 30, restAfter: 2, sections: [{ title: "Reasoning", questionIds: ids, pick: 2 }] });
+    const examId = made.json().examId as string;
+    expect((await call("GET", `/exams/${examId}`, owner)).json().policy.restAfter).toBe(2);
+    const seen = async () => new Map<string, number>((await call("GET", "/bank", owner)).json().questions.map((q: { id: string; seen: number }) => [q.id, q.seen]));
+    // Five questions, two a person. A last one awake is always drawn, with one at rest beside it: after six people all rest.
+    for (let i = 0; i < 6; i++) expect((await call("POST", `/exams/${examId}/attempts`, owner, { candidateId: `c-${i}` })).statusCode).toBe(201);
+    const counts = await seen();
+    expect(ids.every((id) => counts.get(id)! >= 2)).toBe(true);
+    expect(ids.reduce((n, id) => n + counts.get(id)!, 0)).toBe(12);
+    expect((await call("GET", `/exams/${examId}/resting`, owner)).json()).toEqual({ after: 2, sections: [{ id: "s1", pick: 2, pool: 5, resting: 5 }] });
+    expect((await call("POST", `/exams/${examId}/attempts`, owner, { candidateId: "c-7" })).statusCode).toBe(201);
+    const after = await seen();
+    expect(ids.reduce((n, id) => n + after.get(id)!, 0)).toBe(14);
+
+    const next = await draftWith(2);
+    expect(reasoning(next)).toMatchObject({ pool: [], pick: 0, short: { missing: 15 } });
+    expect(next.notes.join(" ")).toContain("5 questions are left out to rest: 2 people or more have seen them.");
+    expect(reasoning(await draftWith(null)).pool).toHaveLength(5);
+  });
 });

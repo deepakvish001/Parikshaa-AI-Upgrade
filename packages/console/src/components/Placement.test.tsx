@@ -155,7 +155,7 @@ describe("a test from a job", () => {
       { id: "sql", title: "SQL and databases", keywords: ["sql"], kinds: ["mcq"], short: null, wanted: 6, pick: 0, pool: [] },
     ],
     durationMinutes: 25,
-    cutoffPercent: 60,
+    cutoffPercent: 60, restAfter: null,
     notes: ["SQL and databases: the bank has no objective questions filed under sql. Add some, or remove the section."],
   };
 

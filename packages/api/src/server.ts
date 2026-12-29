@@ -1087,6 +1087,28 @@ export function buildServer(options: ServerOptions): FastifyInstance {
     );
 
     routes.get(
+      "/exams/:examId/resting",
+      {
+        schema: {
+          tags: INSTITUTION,
+          summary: "Which of an exam's sections have questions resting",
+          description: "For an exam with `restAfter`: how many of each section's questions enough people have seen. A section with fewer than `pick` left makes up its number with the resting ones fewest have seen, so no paper is short.",
+          security: [{ staffAuth: [] }],
+          params: S.examParams,
+          response: {
+            200: z.object({ after: z.number().int().nullable(), sections: z.array(z.object({ id: z.string(), pick: z.number().int(), pool: z.number().int(), resting: z.number().int() })).readonly() }),
+            ...errors,
+          },
+        },
+      },
+      async (request, reply) => {
+        const actor = await staff(request, reply, "exam:read");
+        if (actor === null) return;
+        return reply.send(await service.resting(actor, examId(request.params.examId)));
+      },
+    );
+
+    routes.get(
       "/exams/:examId/attempts",
       {
         schema: {

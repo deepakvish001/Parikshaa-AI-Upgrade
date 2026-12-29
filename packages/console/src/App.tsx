@@ -945,6 +945,7 @@ function Console({
                 <QuestionsTab
                   exam={examDefinition.data}
                   frozen={frozen(view.examId)}
+                  loadResting={() => client.restingIn(view.examId)}
                   {...(can("exam:write")
                     ? { onEdit: () => (frozen(view.examId) ? cloneExam.mutate(view.examId) : setView({ name: "editor", examId: view.examId })) }
                     : {})}

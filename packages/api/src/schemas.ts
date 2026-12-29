@@ -246,6 +246,7 @@ export const examSchema = z.object({
       })
       .optional()
       .describe("The mark to qualify. Absent: results carry marks only."),
+    restAfter: z.number().int().optional().describe("Rest a bank question once this many people have been given it, in any exam: sections pass over it while they have enough others. Absent: never."),
   }),
   questions: z.array(questionSchema).readonly().describe("Given to every candidate."),
   sections: z
