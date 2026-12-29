@@ -138,7 +138,6 @@ export const TYPE_WORDS: Record<string, string> = {
 
 /** Kinds Learn has no page for yet: they pass and stay drafts (handoff §5, Kadam 3/4). */
 export const NOT_ON_LEARN: Record<string, string> = {
-  project: "Stays a draft: Learn has no page for projects yet.",
   "system-design": "Stays a draft: Learn has no page for system design cases yet.",
 };
 

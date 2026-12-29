@@ -5,6 +5,7 @@ import { Unzip, UnzipInflate } from "fflate";
 import { CONTENT_TYPES, type ContentType, type GateProblem } from "@parikshaa/store";
 import { CURRICULA } from "./content/curricula.js";
 import { CONTENT_SCHEMAS } from "./content/schemas.js";
+import { isProject2, schemaFileOf } from "./content/schema-file.js";
 import { linkProblems } from "./content-text.js";
 import type { ManifestTrack } from "./content/types.js";
 
@@ -103,6 +104,7 @@ const ITEM_SCHEMA = /^parikshaa\.content\/([a-z-]+)@1$/;
 
 /** The content type an item's `schema` names, or null. */
 export function contentTypeOf(item: unknown): ContentType | null {
+  if (isProject2(item)) return "project";
   const schema = isObject(item) ? item.schema : undefined;
   const type = typeof schema === "string" ? (ITEM_SCHEMA.exec(schema)?.[1] ?? null) : null;
   return type !== null && (CONTENT_TYPES as readonly string[]).includes(type) ? (type as ContentType) : null;
@@ -351,7 +353,7 @@ export const contentHash = (item: unknown, pictures?: { readonly assets: Readonl
 
 // --- gate 1: the schemas ---------------------------------------------------------------------
 
-let compiled: { readonly bundle: ValidateFunction; readonly types: ReadonlyMap<ContentType, ValidateFunction> } | null = null;
+let compiled: { readonly bundle: ValidateFunction; readonly of: (file: string) => ValidateFunction } | null = null;
 
 function validators() {
   if (compiled !== null) return compiled;
@@ -363,7 +365,7 @@ function validators() {
     if (fn === undefined) throw new Error(`The content schema ${name} is missing`);
     return fn;
   };
-  compiled = { bundle: get("bundle.schema.json"), types: new Map(CONTENT_TYPES.map((t) => [t, get(`${t}.schema.json`)])) };
+  compiled = { bundle: get("bundle.schema.json"), of: get };
   return compiled;
 }
 
@@ -394,7 +396,7 @@ function messages(errors: readonly ErrorObject[] | null | undefined): string[] {
 
 /** What the item's schema finds wrong with it; empty when it passes. */
 export function schemaProblems(type: ContentType, item: unknown): string[] {
-  const validate = validators().types.get(type)!;
+  const validate = validators().of(schemaFileOf(type, item));
   return validate(item) ? [] : messages(validate.errors);
 }
 

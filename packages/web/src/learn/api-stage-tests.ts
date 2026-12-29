@@ -143,7 +143,7 @@ const BACK = ["focus", "online", "pageshow"] as const;
  * Whether `end` (by this device's clock) has passed, told once as it does: the page under a clock is not drawn again
  * each second. Looked at each second and not left to one long timer, which stands still while the device sleeps.
  */
-function useUp(end: number | null): boolean {
+export function useUp(end: number | null): boolean {
   const [passed, setPassed] = useState<number | null>(null);
   useEffect(() => {
     if (end === null) return;

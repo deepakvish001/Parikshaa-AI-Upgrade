@@ -9,7 +9,7 @@
 #
 # A stage is a folder of content/launch: S0, S1, … of DSA and CP, M0 to M14 of
 # Machine Learning and AI, SQL, or a track or bundle by its name (the list is
-# at `folders=()` below).
+# at `folders=()` below). PROJECTS is content/projects, Learn's projects.
 #
 # --reproject dry-run runs only packages/api/dist/content-reproject-cli.js, a
 # dry run: it counts the live rows whose text or Hinglish this commit would
@@ -83,9 +83,16 @@ case "$reproject" in import | dry-run | only | extras-dry-run | extras-only) ;; 
 [[ -z "$visuals" || "$reproject" == import ]] || die "--visuals and --reproject dry-run|only|extras-* are separate runs"
 [[ -z "$visuals_limit" || -n "$visuals" ]] || die "--visuals-limit goes with --visuals"
 [[ "$reproject" != import || -n "$visuals" ]] || ((${#stages[@]} > 0)) || die "name at least one stage, e.g. S0 S1 S2"
-folders=()
+folders=() mounts=(-v "$REPO/content/launch:/content:ro") projects=no
 for s in "${stages[@]}"; do
-  [[ "$s" =~ ^(S[0-9]{1,2}|W[0-9]{1,2}|SQL|C|CPP|JAVA|PYTHON|JAVASCRIPT|MATHS|NUMPY|PANDAS|CONCURRENCY|SHELL|CLASSICS|M[0-9]|M1[0-4]|F[0-9]|F1[0-3]|APTITUDE|CORECS|CODEQUIZ|PLANS|COMPANIES)$ ]] || die "a stage is S0, S1, …, W0, W1, …, SQL, a track (C, CPP, JAVA, PYTHON, JAVASCRIPT, MATHS, NUMPY, PANDAS, CONCURRENCY, SHELL, CLASSICS, M0 to M14 of Machine Learning, or F0 to F13 of FDE Problems), APTITUDE, CORECS, CODEQUIZ, PLANS or COMPANIES, not $s"
+  # Projects belong to no stage of the course: their bundle is content/projects.
+  if [[ "$s" == PROJECTS ]]; then
+    [[ -f "$REPO/content/projects/manifest.json" ]] || die "content/projects has no manifest.json at this commit"
+    folders+=("/projects") projects=yes
+    mounts+=(-v "$REPO/content/projects:/projects:ro")
+    continue
+  fi
+  [[ "$s" =~ ^(S[0-9]{1,2}|W[0-9]{1,2}|SQL|C|CPP|JAVA|PYTHON|JAVASCRIPT|MATHS|NUMPY|PANDAS|CONCURRENCY|SHELL|CLASSICS|M[0-9]|M1[0-4]|F[0-9]|F1[0-3]|APTITUDE|CORECS|CODEQUIZ|PLANS|COMPANIES)$ ]] || die "a stage is S0, S1, …, W0, W1, …, SQL, a track (C, CPP, JAVA, PYTHON, JAVASCRIPT, MATHS, NUMPY, PANDAS, CONCURRENCY, SHELL, CLASSICS, M0 to M14 of Machine Learning, or F0 to F13 of FDE Problems), APTITUDE, CORECS, CODEQUIZ, PLANS, COMPANIES or PROJECTS, not $s"
   [[ -f "$REPO/content/launch/$s/manifest.json" ]] || die "content/launch/$s has no manifest.json at this commit"
   folders+=("/content/$s")
 done
@@ -118,15 +125,18 @@ fi
 #   languages, overlaysOf, is in content-publish.js from then on.
 # - for --reproject extras-only, a problem's level and extras (TP1 lane L4a, migration 0100): an API from before
 #   publishes a DSA or SQL problem with none. The function that works them out, extrasOf, is in content-publish.js.
+# - for the stage PROJECTS, a project's own rows (migration 0155): an API from before has no page to show them. It has
+#   learn-projects.js from then on.
 # A dry run of the re-projection (--reproject dry-run, extras-dry-run) changes nothing, so it does not ask; nor do the
 # traced dry runs (--visuals), which write only the items' built, read by publishing alone.
 if [[ "$reproject" != dry-run && "$reproject" != extras-dry-run && -z "$visuals" ]]; then
   reads='const fs = require("node:fs"); fs.accessSync("packages/api/dist/test-sets.js"); const publish = fs.readFileSync("packages/api/dist/content-publish.js", "utf8"); if (!publish.includes("storeHandsOn") || !publish.includes("stripVizMarkers") || !publish.includes("overlaysOf")) process.exit(1);'
+  [[ "$projects" == no ]] || reads+=' fs.accessSync("packages/api/dist/learn-projects.js");'
   [[ "$reproject" != extras-only ]] || reads+=' if (!publish.includes("extrasOf")) process.exit(1);'
   api="$("${compose[@]}" ps -q --status running api)"
   [[ -n "$api" ]] || die "Not imported: the API is not running on this machine. Deploy it (Actions → Deploy API (VM)), then import."
   "${compose[@]}" exec -T api node -e "$reads" >/dev/null 2>&1 ||
-    die "Not imported: the running API is older than this import and cannot read what it writes: tests kept in storage (packages/api/dist/test-sets.js), or a lesson whose hands-on tests are kept there (plan 142o, storeHandsOn in packages/api/dist/content-publish.js), or it publishes text other than the import's (plan 142p, stripVizMarkers; plan H3, overlaysOf in packages/api/dist/content-publish.js; for extras-only, TP1 L4a, extrasOf there). Deploy this commit first (Actions → Deploy API (VM)), then import: nothing was changed."
+    die "Not imported: the running API is older than this import and cannot read what it writes: tests kept in storage (packages/api/dist/test-sets.js), or a lesson whose hands-on tests are kept there (plan 142o, storeHandsOn in packages/api/dist/content-publish.js), or it publishes text other than the import's (plan 142p, stripVizMarkers; plan H3, overlaysOf in packages/api/dist/content-publish.js; for extras-only, TP1 L4a, extrasOf there; for PROJECTS, packages/api/dist/learn-projects.js). Deploy this commit first (Actions → Deploy API (VM)), then import: nothing was changed."
 fi
 
 echo "Building the API's image at ${sha:0:12}"
@@ -177,7 +187,7 @@ fi
 echo "Importing ${stages[*]} into $org/$site (gates $gates${concurrency:+, $concurrency at once}${publish[*]:+, publish})"
 set +e
 "${compose[@]}" run --rm --no-deps -T \
-  -v "$REPO/content/launch:/content:ro" \
+  "${mounts[@]}" \
   -e IMPORT_COMMIT="$sha" "${chosen[@]}" \
   api node packages/api/dist/content-import-cli.js \
   --org "$org" --site "$site" --gates "$gates" "${publish[@]}" "${folders[@]}"

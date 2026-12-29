@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { EMPTY_PROBLEM_EXTRAS, isPlanTrack, isTextLanguage, type OrgId, type TextLanguage } from "@parikshaa/core";
+import { EMPTY_PROBLEM_EXTRAS, isPlanTrack, isTextLanguage, projectLanguagesOf, TEXT_LANGUAGES, type OrgId, type TextLanguage } from "@parikshaa/core";
 import { RunnerTimedOut, RunnerUnavailable, type RunRequest } from "@parikshaa/runner";
 import {
   ContentChanged,
@@ -82,8 +82,9 @@ import { publishRefusal, type PublishRefusalCode } from "./content-publish-rules
 import { saveStageTests, type StageTestsWritten } from "./content-stage-tests.js";
 import { buildItemVisuals, currentVisuals, isTraced, withVisuals, type VisualBuild } from "./content-visuals.js";
 import { CURRICULA } from "./content/curricula.js";
+import { isProject2 } from "./content/schema-file.js";
 import { ruleGates, shingles, TextIndex, webCheck } from "./content-rules.js";
-import { duplicateProblems, inLanguage, languageDocs, LEARN_TYPES, textKept, type LanguageDoc } from "./content-text.js";
+import { duplicateProblems, inLanguage, languageDocs, LEARN_TYPES, localizeItem, textKept, type LanguageDoc } from "./content-text.js";
 import type { DsaItem, HandsOn, ManifestTrack, Placement, SqlItem, WebItem } from "./content/types.js";
 import { PracticeError } from "./practice.js";
 import { canonicalTests, TestSets, TestsUnavailable } from "./test-sets.js";
@@ -459,6 +460,9 @@ const WORDS: readonly string[] = [
  */
 const STANDING: readonly string[] = ["tags", "authoring", "origin", "placement", "related", "difficulty", "level", "rating", "tier", "reserved", "media", "visuals"];
 
+/** A project's own words, beside `WORDS` and `STANDING`. */
+const PROJECT_WORDS: readonly string[] = ["summary", "brief", "readme", "explain", "kind", "minutes", "ai"];
+
 const PROBLEM_TYPES: readonly ContentType[] = ["dsa-problem", "sql-problem", "web-problem"];
 
 /**
@@ -491,6 +495,8 @@ export function gateInputs(type: ContentType, item: unknown): unknown {
   const it = isObject(item) ? item : {};
   const pick = (keys: readonly string[]) => Object.fromEntries(keys.map((k) => [k, it[k] ?? null]));
   if (PROBLEM_TYPES.includes(type)) return withoutWords(it);
+  // All of a project but its words: the files, the checks and what its wrong answers lose.
+  if (isProject2(it)) return Object.fromEntries(Object.entries(withoutWords(it)).filter(([k]) => !PROJECT_WORDS.includes(k)));
   if (type === "mcq") return pick(["kind", "solver", "variants", "stem", "explanation", "options", "correct", "answer", "tolerance"]);
   if (type === "system-design") return pick(["mode", "estimates"]);
   if (type === "lesson") {
@@ -2022,6 +2028,30 @@ class SiteWriter {
     const seo = pageSeo(kept.type, kept.item);
     // What the row gets first: with dry runs to draw, the text without their markers (`plain`), else the text itself.
     const first = plain === null ? { projection, texts } : plain;
+    if (projection.kind === "project") {
+      const { project } = projection;
+      const texts = Object.fromEntries(
+        TEXT_LANGUAGES.flatMap((lang) => {
+          const own = lang === textLanguage ? null : localizeItem("project", project, lang);
+          return own === null ? [] : [[lang, { title: own.title, summary: own.summary }]];
+        }),
+      );
+      await this.#content.projects.save(this.#orgId, {
+        id: project.slug,
+        version: kept.version,
+        title: project.title,
+        summary: project.summary,
+        textLanguage,
+        texts,
+        kind: project.kind,
+        difficulty: project.difficulty,
+        minutes: project.minutes,
+        topics: project.tags.topics,
+        languages: projectLanguagesOf(project),
+        item: project,
+      });
+      return {};
+    }
     if (projection.kind === "problem") {
       const shown = first.projection.kind === "problem" ? first.projection.problem : projection.problem;
       const problemId = await this.#problem({ ...projection.problem, editorial: shown.editorial }, kept.problemId, textLanguage, (first.texts?.main ?? {}) as Translations<ProblemTextOverlay>, (kept.item as { reserved?: unknown }).reserved === true);

@@ -204,7 +204,7 @@ for (const scheme of ["light", "dark"] as const) {
 /** The site's pages sit in the sidebar's Learn groups (console learn-nav.ts); a group with one page has no tab strip. */
 const ADMIN_PAGES = [
   ["Site settings", []],
-  ["Content", ["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Plan templates", "Aptitude and quizzes", "Landing and blog"]],
+  ["Content", ["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Projects", "Plan templates", "Aptitude and quizzes", "Landing and blog"]],
   ["Commerce", ["Plus", "Coin store", "Rewards", "Referral"]],
   ["Community", ["Companies", "Experiences", "Badges and streaks", "Leaderboard", "Moderation", "Lists and profiles", "Hall of fame"]],
   ["Practice contests", ["Contests", "Rating and practice"]],

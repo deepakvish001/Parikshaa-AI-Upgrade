@@ -1,9 +1,10 @@
 import { mkdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
-import { encodeProject, nextCheckProblems, nextSettingsOf, readNextCheck, readServerCheck, readWebCheck, serverCheckProblems, serverRunOf, webCheckProblems, webSetupProblems, type ServerPackage, type ServerSeed, type ServerSeen, type WebFiles, type WebRuns, type WebSetup } from "@parikshaa/core";
+import { encodeProject, nextCheckProblems, nextSettingsOf, readNextCheck, readServerCheck, readWebCheck, projectLanguagesOf, serverCheckProblems, serverRunOf, webCheckProblems, webSetupProblems, type ServerPackage, type ServerSeed, type ServerSeen, type WebFiles, type WebRuns, type WebSetup } from "@parikshaa/core";
 import { chromiumPath } from "./browser.js";
 import { checkNext, doneNext, installNext } from "./check-next.js";
 import { webJudge } from "./judge.js";
+import { readProject, saidOf, tryProject } from "./project.js";
 import { sandboxStage } from "./server/sandbox.js";
 import { localStage } from "./server/stage.js";
 
@@ -14,6 +15,8 @@ import { localStage } from "./server/stage.js";
  *
  * A Next.js problem (docs/content/NEXT-PROBLEM.md) is built and served instead (check-next.ts); it needs `--unsafe-local` too.
  * A problem with a server side needs `--unsafe-local`: its programs run on this machine as you, with no sandbox at all.
+ * A project (docs/content/PROJECT.md) is run in each of its languages and held to its points (project.ts); `--only` takes
+ * `reference`, `starter` and wrong answers' ids there, and `--language node` one language.
  * `--verbose` shows every request with its answer, and each program's log. `--only id,id`: these checks alone.
  */
 interface FileEntry {
@@ -29,9 +32,10 @@ const local = process.argv.includes("--unsafe-local");
 const sandbox = process.argv.includes("--sandbox");
 const onlyAt = process.argv.indexOf("--only");
 const only = onlyAt < 0 ? null : (process.argv[onlyAt + 1] ?? "").split(",");
-const folders = process.argv.slice(2).filter((a, i) => !a.startsWith("--") && (onlyAt < 0 || i + 2 !== onlyAt + 1));
+const languageAt = process.argv.indexOf("--language");
+const folders = process.argv.slice(2).filter((a, i) => !a.startsWith("--") && ![onlyAt, languageAt].some((at) => at >= 0 && i + 2 === at + 1));
 if (folders.length === 0) {
-  process.stderr.write("usage: check-cli.js [--unsafe-local] [--verbose] [--only check,check] <item folder or item.json>…\n");
+  process.stderr.write("usage: check-cli.js [--unsafe-local] [--verbose] [--only check,check] [--language node|python] <item folder or item.json>…\n");
   process.exit(2);
 }
 const workRoot = "/tmp/parikshaa-web-cli";
@@ -62,6 +66,22 @@ const bad = (text: string) => {
 for (const folder of folders) {
   const path = resolve(folder.endsWith(".json") ? folder : join(folder, "item.json"));
   const dir = dirname(path);
+  if ((JSON.parse(await readFile(path, "utf8")) as { schema?: string }).schema === "parikshaa.content/project@2") {
+    const kit = await readProject(path);
+    process.stdout.write(`${kit.slug}\n`);
+    if (!local && !sandbox) {
+      bad("it runs a server or a program: give --unsafe-local, and only for code of our own");
+      continue;
+    }
+    for (const language of projectLanguagesOf(kit).filter((l) => languageAt < 0 || l === process.argv[languageAt + 1])) {
+      for await (const t of tryProject(kit, language, (r) => judge(r, { workRoot, slot }), only === null ? {} : { only })) {
+        if (t.problems.length > 0) bad(`${language}, ${t.name}: ${t.points} points\n    ${t.problems.join("\n    ")}`);
+        else process.stdout.write(`  ok   ${language}, ${t.name}: ${t.points} points, ${t.ms} ms\n`);
+        if (verbose) for (const r of t.tests) process.stdout.write(`  --   ${r.id}: ${r.status} in ${r.timeMs} ms ${saidOf(r)}\n${spoken(r.stdout)}`);
+      }
+    }
+    continue;
+  }
   const item = JSON.parse(await readFile(path, "utf8")) as {
     slug: string;
     setup: { entry: string; allow_new: boolean; files: (FileEntry & { read_only?: boolean })[]; runs?: WebRuns; cache_components?: boolean; start?: string; packages?: ServerPackage[]; env?: Record<string, string>; seed?: ServerSeed };

@@ -359,4 +359,7 @@ pages as before. `webStudio` in Learn settings opens both kinds to learners: do 
 **Hostile tests:** `scripts/webjudge-gvisor.sh` (needs `runsc`), 26 of them, for each row of the table above; a step of CI. What they found and what was done: a fork bomb took 54 s to kill one process at a time (now one kill of a
 namespace); a child left stopped brought the kernel's SIGHUP on the judge itself (now no process shares its session); shared memory outlived a check (now its own IPC each time); U+2028 in an answer broke a line-by-line pipe.
 
+**Python (29 Dec 2026, for projects: [../content/PROJECT.md](../content/PROJECT.md)):** `start` may be `python3 server.py`. The same sandbox, uids and limits; the standard library alone; its own hostile tests (`sandbox-python.test.ts`). A web
+problem stays in Node. The judge tries one Python server with SQLite at its start, too.
+
 **Not done:** TypeScript in a server problem; the image under Docker with `runsc` (no Docker where this was written); a true load of many learners.
