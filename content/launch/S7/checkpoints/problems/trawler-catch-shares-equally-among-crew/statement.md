@@ -1,7 +1,10 @@
-A trawler crosses a sea chart of `r` rows and `c` columns. It starts in the top-left square and must reach the bottom-right square, moving only one square **right** or **down** at a time. In every square it enters, including the first and last, it catches the number of fish written there.
+Count the routes from the top-left to the bottom-right square whose fish total divides by `k`, modulo `1000000007`.
 
-The `k` sailors share the catch at the end. A route is **fair** if the total number of fish on it divides by `k` with no fish left over.
+- The chart has `r` rows and `c` columns.
+- The trawler moves only one square **right** or **down** at a time.
+- In every square it enters, including the first and last, it catches the number of fish written there.
+- A route is **fair** if its total divides by `k` with nothing left over.
 
-**Count the fair routes, modulo `1000000007`.**
+**Return the number of fair routes modulo `1000000007`.**
 
 Write the function `fairRoutes(r, c, k, fish)` (in Python and C: `fair_routes`) that returns the count.

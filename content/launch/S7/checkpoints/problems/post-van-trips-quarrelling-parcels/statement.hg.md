@@ -1,7 +1,9 @@
-Ek post office me `n` parcels hain, aur parcel `i` ka wazan `weight[i]` kilogram hai. Ek van unhe shehar le jaati hai. Ek trip me van aisa koi bhi group le jaati hai jiska total wazan zyada se zyada `cap` ho.
+Saare `n` parcels pahunchane ke liye van ke kam se kam trips batao.
 
-Kuch parcels saath nahi ja sakte, jaise magnets aur compass. Aise `m` pairs diye gaye hain: ek pair ke dono parcels kabhi **ek hi trip** me nahi ho sakte.
+- Parcel `i` ka wazan `weight[i]` kilogram hai. Har parcel ka wazan zyada se zyada `cap` hai.
+- Ek trip me van aisa koi bhi group le jaati hai jiska total wazan zyada se zyada `cap` ho.
+- `m` pairs diye gaye hain jo saath nahi ja sakte: pair ke dono parcels **ek hi trip** me nahi.
 
-**Sab parcels pahunchane ke liye kam se kam trips batao.** Har parcel ka wazan zyada se zyada `cap` hai, to ye hamesha mumkin hai.
+**Sabse kam trips ki ginti lautao.**
 
 Function `fewestTrips(cap, weight, pairs)` likho (Python aur C me: `fewest_trips`) jo ye ginti lautaye.

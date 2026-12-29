@@ -1,7 +1,11 @@
-Ek zoo me `n` enclosures paths se jude hain, aur kisi bhi do ke beech theek ek raasta hai. Gate enclosure `1` par hai. Enclosure `i` dekhne par `joy[i]` points milte hain. Har enclosure `i > 1` se ek path enclosure `parent[i]` tak jaata hai, jo gate ki taraf agla hai, aur wo path `len[i]` metre lamba hai.
+Gate se shuru hokar wapas aane wala theek `k` enclosures ka tour chuno jiska score sabse bada ho.
 
-Tour gate se shuru hota hai, **theek `k` alag enclosures** dekhta hai (gate bhi ek gina jaata hai) aur gate par wapas aata hai. Kisi enclosure tak jaane ke liye raaste ke har enclosure se guzarna, yaani use dekhna, padta hai. Har use hua path **do baar** chala jaata hai, jaana aur aana, aur har metre `1` point ka kharcha hai.
+- `n` enclosures ek tree banate hain, gate enclosure `1` par hai.
+- Enclosure `i` `joy[i]` points deta hai. Har `i > 1` se `len[i]` metre ka path `parent[i]` tak hai, gate ki taraf.
+- Tour gate se shuru hokar **theek `k` alag enclosures** dekhta hai (gate bhi gina jaata hai) aur gate par lautta hai.
+- Raaste ke saare enclosures bhi dekhe jaate hain.
+- Har use hua path **do baar** chala jaata hai, aur har metre `1` point ka kharcha hai.
 
-**Sabse bada score batao: dekhe gaye enclosures ka total joy minus chale gaye metre.** Ye negative bhi ho sakta hai.
+**Sabse bada score (total joy minus chale metre) lautao.** Negative bhi ho sakta hai.
 
 Function `bestTour(k, parent, length, joy)` likho (Python aur C me: `best_tour`) jo ye score lautaye.
