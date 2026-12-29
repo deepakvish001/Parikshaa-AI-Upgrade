@@ -117,7 +117,7 @@ export default function TestDoor({ application, client: portal, refresh }: RoomP
   const [phone] = useState(isPhone);
   const [onPhone, setOnPhone] = useState(false);
 
-  if (token !== null) return <Exam key={token} token={token} back={hrefs.application(id)} onExpired={() => void open()} onLeft={refresh} />;
+  if (token !== null) return <Exam key={token} token={token} company={application.company.name} back={hrefs.application(id)} onExpired={() => void open()} onLeft={refresh} />;
 
   const back = hrefs.application(id);
   const sub = about(application);
@@ -474,7 +474,7 @@ function Early({ opensAt, client, onOpen }: { readonly opensAt: string; readonly
  * The exam page as it stands, with this attempt's token, and the way back to the application once it is over. It has a
  * place of its own on the page, with Hire's put away: it brings its own landmarks, and Hire's styles are not for it.
  */
-function Exam({ token, back, onExpired, onLeft }: { readonly token: string; readonly back: string; readonly onExpired: () => void; readonly onLeft: () => Promise<void> }) {
+function Exam({ token, company, back, onExpired, onLeft }: { readonly token: string; readonly company: string; readonly back: string; readonly onExpired: () => void; readonly onLeft: () => Promise<void> }) {
   // Handed in or not, the application is no longer as it was read before.
   useEffect(() => () => void onLeft(), [onLeft]);
   const App = use(ExamPage);
@@ -493,6 +493,11 @@ function Exam({ token, back, onExpired, onLeft }: { readonly token: string; read
     <App
       opened={token}
       onExpired={onExpired}
+      next={[
+        `Your answers are with the team at ${company}. A person there decides what comes next.`,
+        "They write to you by email. Your application page shows where you are.",
+        "Keep your receipt: it shows what you handed in.",
+      ]}
       onward={
         <div className="hire">
           <ButtonLink to={back} look="primary">

@@ -154,13 +154,15 @@ const isInviteCode = (value: string) => !value.startsWith("eyJ") && value.split(
 
 /**
  * `opened`, `onExpired`, `onward`: for a page that opened the test itself (an applicant's, hire-rooms/TestDoor.tsx): the
- * attempt's token, held in memory alone; what to do when it runs out; where to go once the test is over.
+ * attempt's token, held in memory alone; what to do when it runs out; where to go once the test is over. `next`: what
+ * happens once it is handed in, in that page's words.
  */
 export interface AppProps {
   readonly client?: ParikshaaClient;
   readonly opened?: string;
   readonly onExpired?: () => void;
   readonly onward?: ReactNode;
+  readonly next?: readonly string[];
 }
 
 export function App(props: AppProps = {}) {
@@ -221,7 +223,7 @@ export function App(props: AppProps = {}) {
   );
 }
 
-function Screens({ client: injected, opened: given, onExpired: reopen, onward }: AppProps) {
+function Screens({ client: injected, opened: given, onExpired: reopen, onward, next }: AppProps) {
   const [invite, setInvite] = useState<string | null>(() =>
     injected === undefined && given === undefined ? takeFromUrl("invite", INVITE_KEY) : null,
   );
@@ -276,7 +278,7 @@ function Screens({ client: injected, opened: given, onExpired: reopen, onward }:
   // A token that ran out, with the invitation still in hand: open it again.
   // Without one, the candidate is asked for a code once more.
   const onExpired = reopen ?? (invite !== null ? expired : injected === undefined ? refuse : undefined);
-  const rest = { onward, ...(onExpired === undefined ? {} : { onExpired }) };
+  const rest = { onward, next, ...(onExpired === undefined ? {} : { onExpired }) };
   if (injected === undefined && token !== null && isStrict(token)) {
     return (
       <Suspense fallback={null}>
@@ -306,7 +308,7 @@ function useOnline(): boolean {
 }
 
 /** `watch`: a job's stricter test, watched by what is around this page (strict/StrictTest.tsx) rather than by the page. */
-function Attempt({ client, onExpired, onward, watch }: { client: ParikshaaClient; onExpired?: () => void; onward?: ReactNode; watch?: TestWatch }) {
+function Attempt({ client, onExpired, onward, next: after, watch }: { client: ParikshaaClient; onExpired?: () => void; onward?: ReactNode; next?: readonly string[] | undefined; watch?: TestWatch }) {
   const queryClient = useQueryClient();
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<Record<string, DraftStatus>>({});
@@ -978,6 +980,8 @@ function Attempt({ client, onExpired, onward, watch }: { client: ParikshaaClient
                 marked={exam.questions.filter((q) => review.has(q.id)).length}
                 feedback={client}
                 result={client}
+                next={after}
+                onward={onward}
               />
             </>
           ) : (
@@ -1000,7 +1004,7 @@ function Attempt({ client, onExpired, onward, watch }: { client: ParikshaaClient
               </p>
             </section>
           ) : null}
-          {onward}
+          {attemptState === "submitted" || attemptState === "graded" ? null : onward}
           {ledger.data !== undefined ? (
             <Receipt
               ledger={ledger.data}
