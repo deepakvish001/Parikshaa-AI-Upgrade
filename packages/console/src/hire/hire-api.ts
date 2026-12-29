@@ -323,6 +323,27 @@ export interface FinalCheck {
     readonly followUps: readonly { readonly question: string; readonly reply: string | null }[];
   } | null;
 }
+export type SeenBy = "camera" | "screen" | "phone" | "page";
+/** The latest test handed in, on one line of time. */
+export interface TestTimeline {
+  readonly attemptId: string;
+  readonly startedAt: string;
+  readonly endedAt: string;
+  readonly photos: Readonly<Record<Exclude<SeenBy, "page">, readonly { readonly id: string; readonly at: string }[]>>;
+  readonly moments: readonly { readonly at: string; readonly code: string; readonly seenBy: SeenBy; readonly seconds: number | null }[];
+  readonly more: number;
+}
+export type Questions = readonly {
+  readonly id: string;
+  readonly code: string | null;
+  readonly question: string;
+  readonly askedBy: string;
+  readonly askedAt: string;
+  readonly answerBy: string;
+  readonly answer: string | null;
+  readonly answeredAt: string | null;
+  readonly state: "waiting" | "answered" | "not_answered";
+}[];
 export interface IntegrityReason {
   readonly code: string;
   readonly severity: "info" | "warn" | "high";
@@ -542,6 +563,15 @@ export class HireApi {
   // --- integrity --------------------------------------------------------------
   integrity(id: string): Promise<Integrity> {
     return this.#get(`/applications/${at(id)}/integrity`);
+  }
+  async testTimeline(id: string): Promise<TestTimeline | null> {
+    return (await this.#get<{ timeline: TestTimeline | null }>(`/applications/${at(id)}/integrity/timeline`)).timeline;
+  }
+  async questions(id: string): Promise<Questions> {
+    return (await this.#get<{ questions: Questions }>(`/applications/${at(id)}/questions`)).questions;
+  }
+  async ask(id: string, input: { readonly question: string; readonly code: string | null }): Promise<Questions> {
+    return (await this.#send<{ questions: Questions }>("POST", `/applications/${at(id)}/questions`, input)).questions;
   }
   refreshIntegrity(id: string): Promise<Integrity> {
     return this.#send("POST", `/applications/${at(id)}/integrity/refresh`);

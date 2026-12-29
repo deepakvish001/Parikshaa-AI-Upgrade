@@ -182,6 +182,8 @@ export interface MyApplication {
   readonly timeline: readonly { readonly at: string; readonly kind: string }[];
   readonly noteToCandidates: string;
   readonly messages: readonly { readonly at: string; readonly text: string }[];
+  /** What the company asked them. `open`: it can be answered still. */
+  readonly questions: readonly { readonly id: string; readonly question: string; readonly askedAt: string; readonly answerBy: string; readonly answer: string | null; readonly answeredAt: string | null; readonly open: boolean }[];
   readonly canWithdraw: boolean;
 }
 export interface Invitation {
@@ -304,6 +306,7 @@ export class HireClient {
   applications = async () => (await this.call<{ applications: readonly MyApplication[] }>("GET", "/candidate/applications")).applications;
   application = (id: string) => this.call<MyApplication>("GET", `/candidate/applications/${encodeURIComponent(id)}`);
   apply = (body: ApplyBody) => this.call<{ id: string; status: "active" | "rejected" }>("POST", "/candidate/applications", body);
+  answer = (id: string, question: string, answer: string) => this.call<MyApplication>("POST", `/candidate/applications/${encodeURIComponent(id)}/questions/${encodeURIComponent(question)}/answer`, { answer });
   withdraw = (id: string) => this.call<MyApplication>("POST", `/candidate/applications/${encodeURIComponent(id)}/withdraw`);
   // --- Learn (M1) ------------------------------------------------------------------------------
   joinedLearn = async () => (await this.call<{ site: LearnSite | null }>("GET", "/hire/public/learn")).site;

@@ -45,6 +45,56 @@ describe("my applications", () => {
 });
 
 describe("one application", () => {
+  const asked = { id: "q1", question: "How did you write your second answer?", askedAt: "2026-12-29T05:00:00.000Z", answerBy: "2026-12-30T05:00:00.000Z", answer: null, answeredAt: null, open: true };
+  const resting = { test: null, steps: stepsAt(1, "waiting") };
+
+  it("puts the company's question first, says by when, and takes one answer", async () => {
+    let now = application({ ...resting, questions: [asked] });
+    const answers: unknown[] = [];
+    fakeApi({
+      [ONE]: () => ({ body: now }),
+      "GET /candidate/applications": () => ({ body: { applications: [now] } }),
+      [`POST /candidate/applications/${APP_ID}/questions/q1/answer`]: (body: unknown) => {
+        answers.push(body);
+        if (answers.length === 1) return refused(409, "conflict", "The time to answer this is over. It is not held against you", ["over"]);
+        now = application({ ...resting, questions: [{ ...asked, answer: "On paper first.", answeredAt: "2026-12-29T06:00:00.000Z", open: false }] });
+        return { body: now };
+      },
+    });
+    const { container } = renderHire(`/my/${APP_ID}`);
+    expect(await screen.findByRole("heading", { level: 1, name: "A question for you" })).toBeInTheDocument();
+    const box = await screen.findByRole("region", { name: "Tarang Systems asks you" });
+    expect(box).toHaveTextContent("How did you write your second answer?");
+    expect(box).toHaveTextContent(/Answer by .*30 Dec.*10:30 am India time/);
+    expect(document.body).not.toHaveTextContent(/score|integrity|sign you|camera|flag/i);
+    expect(await violations(container)).toEqual([]);
+    expect(screen.getByRole("region", { name: "Your steps" })).not.toHaveTextContent("asked you something");
+    const u = user();
+    await u.click(within(box).getByRole("button", { name: "Send my answer" }));
+    expect(within(box).getByLabelText("Your answer")).toHaveAccessibleDescription(expect.stringContaining("Write your answer first."));
+    expect(answers).toEqual([]);
+    await u.type(within(box).getByLabelText("Your answer"), " On paper first. ");
+    await u.click(within(box).getByRole("button", { name: "Send my answer" }));
+    expect(await within(box).findByRole("alert")).toHaveTextContent("It is not held against you");
+    await u.click(within(box).getByRole("button", { name: "Send my answer" }));
+    const past = await screen.findByRole("region", { name: "What you were asked" });
+    expect(past).toHaveTextContent("On paper first.");
+    expect(screen.queryByRole("button", { name: "Send my answer" })).toBeNull();
+    expect(answers.at(-1)).toEqual({ answer: "On paper first." });
+  });
+
+  it("lists it as waiting, and a test that waits still comes first", async () => {
+    fakeApi({ "GET /candidate/applications": () => ({ body: { applications: [application({ ...resting, questions: [asked] })] } }) });
+    const first = renderHire("/my");
+    expect(await screen.findByText("1 so far. 1 waiting for you.")).toBeInTheDocument();
+    expect(screen.getByText("A question for you")).toBeInTheDocument();
+    first.unmount();
+    fakeApi({ [ONE]: () => ({ body: application({ questions: [asked] }) }) });
+    renderHire(`/my/${APP_ID}`);
+    expect(await screen.findByRole("heading", { level: 1, name: "Your turn: online test" })).toBeInTheDocument();
+    expect(await screen.findByRole("region", { name: "Tarang Systems asks you" })).toBeInTheDocument();
+  });
+
   it("shows what is theirs to do, every step, the company's words, and nothing the server keeps to itself", async () => {
     fakeApi({ [ONE]: () => ({ body: application({ noteToCandidates: "We read **every** application.", messages: [{ at: "2026-12-26T06:00:00.000Z", text: "Hello Dev,\ngood luck!" }] }) }) });
     const { container } = renderHire(`/my/${APP_ID}`);

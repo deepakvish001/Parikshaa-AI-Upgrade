@@ -18,6 +18,7 @@ import { LiveVideoService } from "../live-video.js";
 import { HireRooms } from "../hire-rooms.js";
 import type { LiveVideo } from "../live-video-provider.js";
 import { HireOffers } from "../hire-offers.js";
+import { HireQuestions } from "../hire-questions.js";
 import { HireIntegrity } from "../hire-integrity.js";
 import { HireChecks } from "../hire-checks.js";
 import { HireInsight } from "../hire-insight.js";
@@ -39,7 +40,7 @@ import {
   HirePrivacyStore,
   HireScreeningStore,
   HireTestStore,
-  HireInterviewStore, LiveVideoStore, HireRoomStore, SafeBrowserStore, HireOfferStore, HireIntegrityStore, HireLearnStore, HireReportStore, HireOperatorStore,
+  HireInterviewStore, LiveVideoStore, HireRoomStore, SafeBrowserStore, HireOfferStore, HireIntegrityStore, HireLearnStore, HireQuestionStore, HireReportStore, HireOperatorStore,
   OutboxStore,
   HireStore,
   InvigilationStore,
@@ -810,6 +811,15 @@ export async function wire(
     grievance: options.hireGrievance === undefined ? TEST_GRIEVANCE : options.hireGrievance,
     ...(options.now === undefined ? {} : { now: options.now }),
   });
+  const hireQuestions = new HireQuestions({
+    store: new HireQuestionStore(sql, new DataKeys(DATA_KEY).records("hire")),
+    integrity: hireIntegrity,
+    signs: hireIntegrityStore,
+    applications: hireApplications,
+    identity,
+    recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
+    ...(options.now === undefined ? {} : { now: options.now }),
+  });
   const hireLearn = new HireLearn({
     store: new HireLearnStore(sql),
     site: options.learnSite ?? null,
@@ -870,6 +880,7 @@ export async function wire(
     hireRooms,
     hireOffers: { offers: hireOffers, mornings: hireStaffMail },
     hireIntegrity,
+    hireQuestions,
     hireInsight,
     hireOperator,
     hireInvitations: new HireInvitations({

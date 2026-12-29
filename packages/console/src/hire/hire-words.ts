@@ -146,6 +146,8 @@ const EVENTS: Readonly<Record<string, readonly [string, LucideIcon]>> = {
   interview_done: ["Interview held", Video],
   interview_no_show: ["Did not come to the interview", CircleX],
   integrity_reviewed: ["Signs looked at by a person", ShieldCheck],
+  question_asked: ["Asked them a question", MessageSquare],
+  question_answered: ["Answered the question", MessageSquare],
   override: ["Moved on before the signs were looked at", Eye],
   note: ["Note for the team", NotebookPen],
   message: ["Message to the candidate", MessageSquare],

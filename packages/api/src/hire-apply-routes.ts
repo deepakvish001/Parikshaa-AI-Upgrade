@@ -120,7 +120,7 @@ const applyBody = z
   .strict();
 
 const stepState = z.enum(["waiting", "your_turn", "done", "not_moving_forward"]);
-const myApplication = z.object({
+export const myApplication = z.object({
   id: z.string(),
   company: z.object({ name: z.string(), publicId: z.string(), paused: z.boolean().describe("Parikshaa has paused this company's account: nothing moves until it is resumed.") }),
   job: z.object({ title: z.string(), code: z.string().nullable(), location: z.string(), closed: z.boolean() }),
@@ -147,6 +147,10 @@ const myApplication = z.object({
   timeline: z.array(z.object({ at: z.string(), kind: z.string() })).readonly(),
   noteToCandidates: z.string().describe("What the company wrote to every applicant of the job."),
   messages: z.array(z.object({ at: z.string(), text: z.string() })).readonly().describe("The company's messages about this application, oldest first. Reply to the mail they came with."),
+  questions: z
+    .array(z.object({ id: z.string(), question: z.string(), askedAt: z.string(), answerBy: z.string(), answer: z.string().nullable(), answeredAt: z.string().nullable(), open: z.boolean() }))
+    .readonly()
+    .describe("What the company asked me, oldest first. Answer an open one with POST /candidate/applications/{id}/questions/{questionId}/answer."),
   canWithdraw: z.boolean(),
 });
 const applicationParams = z.object({ applicationId: z.string().min(1).max(80) });

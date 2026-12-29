@@ -10,7 +10,7 @@ import type {
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { HireRefused } from "./hire.js";
-import type { HireIntegrity, IntegrityView } from "./hire-integrity.js";
+import type { HireIntegrity } from "./hire-integrity.js";
 import { MAX_TEXT } from "./hire-pipeline.js";
 import { hireRefusals, hireStatus } from "./hire-routes.js";
 import type { Actor, Permission } from "./staff-auth.js";
@@ -47,11 +47,21 @@ const integrity = z.object({
   note: z.string().nullable(),
 });
 
+const photos = z.array(z.object({ id: z.string(), at: z.string() })).readonly();
+const timeline = z.object({
+  attemptId: z.string(),
+  startedAt: z.string(),
+  endedAt: z.string(),
+  photos: z.object({ camera: photos, screen: photos, phone: photos }),
+  moments: z.array(z.object({ at: z.string(), code: z.string(), seenBy: z.enum(["camera", "screen", "phone", "page"]), seconds: z.number().int().nullable() })).readonly().describe("What lies behind the signs, by the sign's code."),
+  more: z.number().int().describe("Moments left out."),
+});
+
 export function registerHireIntegrityRoutes(
   routes: Routes,
   deps: { readonly integrity: HireIntegrity; readonly staff: (request: FastifyRequest, reply: FastifyReply, permission: Permission | null) => Promise<Actor | null> },
 ): void {
-  const answer = async (request: FastifyRequest, reply: FastifyReply, fn: (actor: Actor) => Promise<IntegrityView>) => {
+  const answer = async <T extends object>(request: FastifyRequest, reply: FastifyReply, fn: (actor: Actor) => Promise<T>) => {
     const actor = await deps.staff(request, reply, "hire:decide");
     if (actor === null) return;
     try {
@@ -67,6 +77,20 @@ export function registerHireIntegrityRoutes(
     "/hire/applications/:applicationId/integrity",
     { schema: { tags: TAGS, summary: "Whether an applicant is who they say: the signs and the checks", description: "Signs for a person to look at, never a finding. The candidate is not shown them.", security: SECURED, params, response } },
     (request, reply) => answer(request, reply, (actor) => deps.integrity.read(actor, request.params.applicationId, false)),
+  );
+  routes.get(
+    "/hire/applications/:applicationId/integrity/timeline",
+    {
+      schema: {
+        tags: TAGS,
+        summary: "The test on one line of time: camera, screen and phone, and when each sign was seen",
+        description: "Of the latest test they handed in; `timeline` is null if there is none. Read each photo at /attempts/{attemptId}/proctoring/photos/{id}. A moment is a reason to look, never a finding. Needs hire:decide and attempt:review.",
+        security: SECURED,
+        params,
+        response: { 200: z.object({ timeline: timeline.nullable() }), ...hireRefusals },
+      },
+    },
+    (request, reply) => answer(request, reply, async (actor) => ({ timeline: await deps.integrity.timeline(actor, request.params.applicationId) })),
   );
   routes.post(
     "/hire/applications/:applicationId/integrity/refresh",

@@ -5,7 +5,7 @@ import type { CodeRunner } from "@parikshaa/runner";
 import type { JudgeOptions } from "./judge-queue.js";
 import { attemptId, examId, orgId, type OrgId } from "@parikshaa/core";
 import { BillingStore, DataKeys, IdentityStore, ProctorStore, InvigilationStore, InvitationStore, LedgerStore, OutboxStore, PracticeStore, PrepCampusStore, ClassStore, PrepCommunityStore, PrepEngageStore, PrepPlusStore, PrepStore, LearnSettingsStore, LearnAnnouncementStore, LearnCatalogStore, LearnSearchStore, LearnCountsStore, PrivacyStore, QuestionBank, QuestionMedia, ReportStore, FeedbackStore, LabStore, RecheckStore, MarkingStore, PlacementStore, SeatStore, ShortlistStore, InterviewStore, AiInterviewStore,
-  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, staffScope, LibraryStore, QuestionDraftStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, HireScreeningStore, HireTestStore, HireInterviewStore, LiveVideoStore, HireRoomStore, SafeBrowserStore, HireOfferStore, HireIntegrityStore, HireLearnStore, HireReportStore, HireOperatorStore, ContentStore, ContentMediaStore, type BlobStore, type SqlExecutor } from "@parikshaa/store";
+  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, staffScope, LibraryStore, QuestionDraftStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, HireScreeningStore, HireTestStore, HireInterviewStore, LiveVideoStore, HireRoomStore, SafeBrowserStore, HireOfferStore, HireIntegrityStore, HireLearnStore, HireQuestionStore, HireReportStore, HireOperatorStore, ContentStore, ContentMediaStore, type BlobStore, type SqlExecutor } from "@parikshaa/store";
 import { MediaEncoder } from "./content-media-encode.js";
 import { ContentUploads } from "./content-uploads.js";
 import { TestSets } from "./test-sets.js";
@@ -94,6 +94,7 @@ import { LiveVideoService } from "./live-video.js";
 import { HireRooms } from "./hire-rooms.js";
 import type { LiveVideo } from "./live-video-provider.js";
 import { HireOffers } from "./hire-offers.js";
+import { HireQuestions } from "./hire-questions.js";
 import { HireIntegrity } from "./hire-integrity.js";
 import { HireChecks } from "./hire-checks.js";
 import { HireInsight } from "./hire-insight.js";
@@ -566,6 +567,14 @@ export function assemble(o: AssembleOptions): {
     reporters: keys.blind("hire-report"),
   });
   const hireInsight = new HireInsight({ jobs: hireStore, pipeline: hirePipelineStore, screenings: hireScreeningStore, integrity: hireIntegrityStore, reports: new HireReportStore(o.sql), results, proctor: proctorStore });
+  const hireQuestions = new HireQuestions({
+    store: new HireQuestionStore(o.sql, keys.records("hire")),
+    integrity: hireIntegrity,
+    signs: hireIntegrityStore,
+    applications: hireApplications,
+    identity,
+    recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
+  });
   const hireOfferStore = new HireOfferStore(o.sql, keys.records("hire"));
   const hireOffers = new HireOffers({
     store: hireOfferStore,
@@ -714,6 +723,7 @@ export function assemble(o: AssembleOptions): {
     hireRooms,
     hireOffers: { offers: hireOffers, mornings: hireStaffMail },
     hireIntegrity,
+    hireQuestions,
     hireInsight,
     hireOperator,
     hsts: o.publicUrl.startsWith("https://"),
