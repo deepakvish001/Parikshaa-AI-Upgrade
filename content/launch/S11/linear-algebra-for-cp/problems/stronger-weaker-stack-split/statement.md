@@ -1,7 +1,6 @@
-Two joiners share `n` offcuts of wood. Offcut `i` has a grain code `codes[i]`. **Every** offcut goes to exactly one of the two joiners, and a joiner may get none. Each glues his offcuts into one bundle, and the code of a bundle is the XOR of the codes in it (`0` for an empty bundle).
+There are `n` offcuts, and offcut `i` has a grain code `codes[i]`. **Split them between two joiners so that the smaller of the two bundle codes is as large as possible, and print that value.**
 
-A table needs both bundles, so it is only as good as the smaller of the two bundle codes.
-
-**Find the largest possible value of the smaller bundle code.**
+- **Every** offcut goes to exactly one of the two joiners, and a joiner may get none.
+- The code of a bundle is the XOR of the codes in it (`0` for an empty bundle).
 
 Write the function `bestWeakerBundle(codes)` (in Python and C: `best_weaker_bundle`).
