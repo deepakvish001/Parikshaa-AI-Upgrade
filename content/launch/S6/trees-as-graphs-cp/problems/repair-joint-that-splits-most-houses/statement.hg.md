@@ -1,7 +1,9 @@
-Ek underground intercom network me `n` joints aur `n - 1` cables hain. Kuch joints **ghar** hain (`home[i] = 1`), baaki sirf junctions (`home[i] = 0`). Koi bhi do ghar cables se baat kar sakte hain.
+Tree ka wo joint batao jise hatane se sabse zyada ghar-pairs alag ho jaate hain.
 
-Kisi joint ki repair ke liye use aur usse judi saari cables band kar dete hain. Do gharon ka pair **alag** hua maana jaata hai agar dono me se koi band joint nahi hai, par ab wo baat nahi kar sakte.
+- `n` joints aur `n - 1` cables hain. Kuch joints **ghar** hain (`home[i] = 1`), baaki junctions (`home[i] = 0`).
+- Joint apni saari cables ke saath band hota hai.
+- Do ghar ka pair **alag** hai agar dono me se koi wo joint nahi, par ab baat nahi kar sakte.
 
-**Wo joint batao jiski repair se sabse zyada ghar-pairs alag hote hain, aur pairs ki ginti.** Agar kai joints same sabse badi ginti den, to sabse chhota joint number lo.
+**Joint aur alag hue pairs ki ginti lautao.** Kai joints same sabse badi ginti den to sabse chhota number lo.
 
 Function `worstJoint(n, home, u, v)` likho (Python aur C me: `worst_joint`) jo joint aur pairs ki ginti lautaye.

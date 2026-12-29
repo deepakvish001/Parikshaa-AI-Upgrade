@@ -1,5 +1,9 @@
-Ek forest nursery me `n` paudhe hain, sabke naam alag hain. Ranger har paudhe ka ek chhota tag likhta hai: uske naam ke shuru ke kuch letters.
+Har paudhe ke naam ka wo sabse chhota prefix length batao jisse koi doosra naam shuru na ho.
 
-Tag **saaf** hai jab kisi doosre paudhe ka naam us se shuru na ho. **Har paudhe ke liye uske sabse chhote saaf tag ke letters ki ginti batao.** Agar poora naam bhi kisi doosre naam ki shuruaat hai, to ranger poora naam likhta hai, yaani ginti naam ki length hai.
+- `n` paudhe hain, sabke naam alag.
+- Tag naam ke shuru ke kuch letters hain. Tag **saaf** hai jab kisi doosre ka naam us se shuru na ho.
+- Poora naam bhi kisi doosre naam ki shuruaat ho, to poora naam likhte hain, yaani jawab naam ki length hai.
+
+**Har paudhe ke sabse chhote saaf tag ke letters ki ginti lautao.**
 
 Function `tagLengths(names)` likho (Python aur C me: `tag_lengths`) jo har paudhe ke liye ek number lautaye.

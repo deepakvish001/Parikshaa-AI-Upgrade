@@ -1,7 +1,10 @@
-An underground network has `n` joints and `n - 1` cables. Each cable has a length `w` in metres and is either new (`old = 0`) or old (`old = 1`).
+Find the longest route in a tree that uses at most one old cable.
 
-A high voltage test is run along the route between any two joints. The route must use **at most one old cable**, because two old cables in one test could burn out.
+- There are `n` joints and `n - 1` cables.
+- Each cable has a length `w` in metres and is new (`old = 0`) or old (`old = 1`).
+- A route between any two joints may use **at most one old cable**.
+- A route from a joint to itself has length `0`.
 
-**Find the length of the longest route that may be tested.** A route from a joint to itself has length `0`.
+**Return the length of the longest allowed route in metres.**
 
-Write the function `longestTest(n, u, v, w, old)` (in Python and C: `longest_test`) that returns this length in metres.
+Write the function `longestTest(n, u, v, w, old)` (in Python and C: `longest_test`) that returns this length.

@@ -1,7 +1,9 @@
-Post office ke paas `n` gaon ke naamon ki list hai. Postcard geele aate hain, aur clerk gaon ke naam ke sirf pehle kuch letters padh paata hai, jo text `t` hai. **`t` ka ek letter galat padha ho sakta hai**, ya ek bhi nahi.
+Har text `t` ke liye gino ki kitne gaon ke naam usse zyada se zyada ek galat letter ke saath fit hote hain.
 
-Gaon `t` par **fit** hota hai agar uske naam me `t` jitne ya zyada letters hon, aur uske pehle letters `t` se **zyada se zyada ek jagah** alag hon.
+- `n` gaon ke naamon ki list hai. Do gaon ka naam same ho sakta hai, dono gine jaate hain.
+- Gaon `t` par **fit** hai agar uske naam me `t` jitne ya zyada letters hon, aur pehle letters `t` se **zyada se zyada ek jagah** alag hon.
+- `q` texts hain.
 
-**`q` texts me se har ek ke liye batao ki list ke kitne gaon fit hote hain.** Do gaon ka naam same ho sakta hai, aur dono gine jaate hain.
+**Har text ke liye fit gaon ki ginti lautao.**
 
 Function `countSmudged(names, texts)` likho (Python aur C me: `count_smudged`).
