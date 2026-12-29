@@ -12,6 +12,8 @@ import type { SqlExecutor } from "./sql.js";
  */
 
 export type AiInterviewStatus = "invited" | "in_progress" | "done" | "cancelled";
+/** Its questions were done, its time ran out, or the candidate finished it. */
+export type AiInterviewEnd = "questions" | "time" | "candidate";
 export type Seniority = "fresher" | "junior" | "mid" | "senior";
 export type AiRecommendation = "strong_yes" | "yes" | "no" | "strong_no";
 
@@ -45,6 +47,8 @@ export interface AiInterview {
   readonly status: AiInterviewStatus;
   readonly startedAt: string | null;
   readonly endedAt: string | null;
+  /** How it ended; null while it has not, when it was called off, and for those before this was kept. */
+  readonly endedBy: AiInterviewEnd | null;
   readonly assessment: AiAssessment | null;
   readonly scorecard: AiScorecard | null;
   readonly decidedBy: string | null;
@@ -68,6 +72,15 @@ export interface AiTurn {
   readonly at: string;
   readonly prevHash: string;
   readonly hash: string;
+}
+
+/** What a room saw as an answer was written: the browser's counts, and the server's of what was typed and how long it took. */
+export interface AnswerSignals {
+  readonly pastes: number;
+  readonly pastedChars: number;
+  readonly awayMs: number;
+  readonly typedChars: number;
+  readonly tookMs: number;
 }
 
 export type NewTurn = Pick<AiTurn, "speaker" | "kind" | "body" | "code" | "language" | "at">;
@@ -101,7 +114,7 @@ export class TurnTaken extends Error {
 }
 
 const COLUMNS = `id, title, role_id, job, seniority, questions, minutes, candidate_ref, candidate_name, candidate_email, resume, status,
-  started_at, ended_at, assessment, scorecard, decided_by, decided_at, created_by, created_at, hire_application`;
+  started_at, ended_at, assessment, scorecard, decided_by, decided_at, created_by, created_at, hire_application, ended_by`;
 
 interface Row {
   id: string;
@@ -125,6 +138,7 @@ interface Row {
   created_by: string;
   created_at: string | Date;
   hire_application: string | null;
+  ended_by: AiInterviewEnd | null;
 }
 
 const iso = (v: string | Date | null) => (v === null ? null : new Date(v).toISOString());
@@ -155,6 +169,7 @@ export class AiInterviewStore {
       status: r.status,
       startedAt: iso(r.started_at),
       endedAt: iso(r.ended_at),
+      endedBy: r.ended_by,
       assessment: r.assessment,
       scorecard: r.scorecard,
       decidedBy: r.decided_by,
@@ -201,6 +216,7 @@ export class AiInterviewStore {
       readonly status?: AiInterviewStatus;
       readonly startedAt?: string;
       readonly endedAt?: string;
+      readonly endedBy?: AiInterviewEnd;
       readonly assessment?: AiAssessment;
       readonly scorecard?: AiScorecard;
       readonly decidedBy?: string;
@@ -216,7 +232,8 @@ export class AiInterviewStore {
            assessment = COALESCE($6::jsonb, assessment),
            scorecard = COALESCE($7::jsonb, scorecard),
            decided_by = COALESCE($8, decided_by),
-           decided_at = COALESCE($9, decided_at)
+           decided_at = COALESCE($9, decided_at),
+           ended_by = COALESCE($11, ended_by)
          WHERE org_id = $1 AND id = $2 AND ($10::text IS NULL OR status = $10)
          RETURNING ${COLUMNS}`,
         [
@@ -230,6 +247,7 @@ export class AiInterviewStore {
           patch.decidedBy ?? null,
           patch.decidedAt ?? null,
           patch.from ?? null,
+          patch.endedBy ?? null,
         ],
       );
       return rows[0] === undefined ? null : this.#toInterview(orgId, rows[0]);
@@ -280,6 +298,16 @@ export class AiInterviewStore {
       }
       return [...after, ...written];
     });
+  }
+
+  /** What the room saw as the answer at `seq` was written (P8). Written once. */
+  async addSignals(orgId: OrgId, id: string, seq: number, s: AnswerSignals): Promise<void> {
+    await withScope(this.#sql, staffScope(orgId), (tx) =>
+      tx.query(
+        `INSERT INTO ai_interview_signals (org_id, interview_id, seq, pastes, pasted_chars, away_ms, typed_chars, took_ms) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT DO NOTHING`,
+        [orgId, id, seq, s.pastes, s.pastedChars, s.awayMs, s.typedChars, s.tookMs],
+      ),
+    );
   }
 
   /** Hire's interviews under way whose time is over: nobody has come back to them. */

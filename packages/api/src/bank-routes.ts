@@ -60,6 +60,7 @@ export function registerBankRoutes(routes: Routes, deps: BankRouteDeps): void {
       schema: {
         tags: BANK,
         summary: "Browse the question bank",
+        description: "At most a thousand at a time; `offset` for more, up to `total`.",
         security: SECURED,
         querystring: S.bankQuery,
         response: { 200: S.bankListResponse, ...refusals },
@@ -69,17 +70,23 @@ export function registerBankRoutes(routes: Routes, deps: BankRouteDeps): void {
       const actor = await staff(request, reply, "exam:read_key");
       if (actor === null) return;
       const scope = staffScope(actor.orgId);
-      const { topic, difficulty, tag, q } = request.query;
-      const [questions, topics] = await Promise.all([
-        bank.list(scope, {
+      const { topic, difficulty, tag, q, kind, whose, limit, offset } = request.query;
+      const [found, topics] = await Promise.all([
+        bank.page(
+          scope,
+          {
           ...(topic === undefined ? {} : { topic }),
           ...(difficulty === undefined ? {} : { difficulty }),
           ...(tag === undefined ? {} : { tag }),
           ...(q === undefined ? {} : { search: q }),
-        }),
+          ...(kind === undefined ? {} : { kind }),
+          ...(whose === undefined ? {} : { fromLibrary: whose === "library" }),
+          },
+          { limit, offset },
+        ),
         bank.topics(scope),
       ]);
-      return reply.send({ questions, topics });
+      return reply.send({ questions: found.items, total: found.total, topics });
     },
   );
 
@@ -101,7 +108,7 @@ export function registerBankRoutes(routes: Routes, deps: BankRouteDeps): void {
       const problems = problemsWith(draft);
       if (problems.length > 0) return reply.code(422).send({ error: "invalid_exam", problems });
 
-      const [entry] = await bank.add(staffScope(actor.orgId), [draft]);
+      const [entry] = await bank.add(staffScope(actor.orgId), [draft], { by: actor.id });
       if (entry === undefined) throw new Error("The bank filed nothing");
       await service.recordAudit(actor, "bank.added", entry.id);
       return reply.code(201).send(entry);
@@ -177,7 +184,7 @@ export function registerBankRoutes(routes: Routes, deps: BankRouteDeps): void {
       const result = importQuestions(request.body.csv);
       if (!result.ok) return reply.code(422).send({ error: "invalid_import", problems: result.problems });
 
-      const added = await bank.add(staffScope(actor.orgId), result.drafts);
+      const added = await bank.add(staffScope(actor.orgId), result.drafts, { source: "import", by: actor.id });
       await service.recordAudit(actor, "bank.imported", actor.orgId, { questions: added.length });
       return reply.code(201).send({ imported: added.length });
     },
@@ -206,7 +213,7 @@ export function registerBankRoutes(routes: Routes, deps: BankRouteDeps): void {
 
       // The pictures first, so no question ever names one that is not there.
       for (const bytes of result.pictures.values()) await media.add(staffScope(actor.orgId), bytes);
-      const added = await bank.add(staffScope(actor.orgId), result.drafts);
+      const added = await bank.add(staffScope(actor.orgId), result.drafts, { source: "import", by: actor.id });
       await service.recordAudit(actor, "bank.imported", actor.orgId, { questions: added.length, pictures: result.pictures.size, from: "docx" });
       return reply.code(201).send({ imported: added.length, preview: result.preview });
     },

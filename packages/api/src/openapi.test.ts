@@ -234,8 +234,17 @@ describe("the OpenAPI document", () => {
       "post /candidate/verify",
       "get /hire/public/jobs/{company}/{code}",
       "get /hire/public/careers/{company}",
+      "get /hire/public/jobs",
+      "get /hire/public/learn",
       "post /eye/{code}/claim",
       "get /exports/{token}",
+      "get /hire/recordings/play",
+      "post /interview-phone/claim",
+      "post /interview-phone/pass",
+      "post /invitations/safe-browser",
+      "get /safe-browser/config",
+      "post /safe-browser/briefing",
+      "post /safe-browser/open",
       "get /practice/{site}/guardian-consent/{token}",
       "post /practice/{site}/guardian-consent/{token}/agree",
       "post /practice/{site}/guardian-consent/{token}/refuse",
@@ -275,8 +284,8 @@ describe("the OpenAPI document", () => {
     // A company's jobs for its staff, never under a page's path (F7).
     expect(tagged("Hiring").length).toBeGreaterThan(5);
     expect(tagged("Hiring").every((p) => p.startsWith("/hire/") && !p.startsWith("/hire/public/"))).toBe(true);
-    // The public pages' data, under its own root (F7, F25).
-    expect(tagged("Jobs").length).toBe(2);
+    // The public pages' data, the Learn site joined to them, and "Report this job", under their own root (F7, F25, H7).
+    expect(tagged("Jobs").length).toBe(5);
     expect(tagged("Jobs").every((p) => p.startsWith("/hire/public/"))).toBe(true);
     // Proctored contests for staff, under their own roots; an export's link is opened by its token (CONTEST.md §5.2).
     expect(tagged("Contests").length).toBeGreaterThan(60);

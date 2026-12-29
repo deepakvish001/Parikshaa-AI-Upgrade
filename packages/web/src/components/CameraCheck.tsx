@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Camera as CameraIcon, CircleAlert, CircleCheck, Eye, ImageUp, Mic, Monitor, MousePointerClick, ShieldCheck } from "lucide-react";
 import type { ProctoringPolicy } from "@parikshaa/core/browser";
 import { CameraUnavailable, openCamera, type Camera } from "../camera.ts";
@@ -21,7 +21,18 @@ function blockedHelp(): MessageKey {
  * microphone allowed. Nothing starts here; the instructions come next, and
  * the clock after them. The screen share stays open into the test.
  */
-export function CameraCheck({ policy, onReady, open = openCamera }: { policy: ProctoringPolicy; onReady: () => void; open?: () => Promise<Camera> }) {
+export function CameraCheck({
+  policy,
+  onReady,
+  open = openCamera,
+  told,
+}: {
+  policy: ProctoringPolicy;
+  onReady: () => void;
+  open?: () => Promise<Camera>;
+  /** Said in place of the list of what is taken, where the notice before this has said all of it (strict/LevelCheck.tsx). */
+  told?: ReactNode;
+}) {
   const { t } = usePreferences();
   const [camera, setCamera] = useState<Camera | null>(null);
   const [failure, setFailure] = useState<"denied" | "missing" | "unsupported" | null>(null);
@@ -104,19 +115,23 @@ export function CameraCheck({ policy, onReady, open = openCamera }: { policy: Pr
       </ol>
       <div className="camera-body">
         <div className="camera-what">
-          <p>{t("camera.intro")}</p>
-          <ul className="taken">
-            {taken.map(({ icon: Icon, text }) => (
-              <li key={text}>
-                <Icon aria-hidden="true" />
-                <span>{text}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="promise">
-            <ShieldCheck aria-hidden="true" />
-            <span>{t("camera.promise")}</span>
-          </p>
+          {told ?? (
+            <>
+              <p>{t("camera.intro")}</p>
+              <ul className="taken">
+                {taken.map(({ icon: Icon, text }) => (
+                  <li key={text}>
+                    <Icon aria-hidden="true" />
+                    <span>{text}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="promise">
+                <ShieldCheck aria-hidden="true" />
+                <span>{t("camera.promise")}</span>
+              </p>
+            </>
+          )}
         </div>
         {needsCamera ? (
         <div className="camera-view">

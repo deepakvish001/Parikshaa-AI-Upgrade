@@ -199,7 +199,8 @@ test.describe("a lesson whose code comes late", () => {
         if (!free) await new Promise<void>((resolve) => held.push(resolve));
         await route.continue();
       });
-      await page.goto(`/practice/${SITE}/lessons/hello-world-in-studio?track=dsa-cp&course=java&learn_v2=1`);
+      // Not until "load": WebKit counts the held files to it when it asks for them before then (CI, 29 Dec 2026), and they come only below.
+      await page.goto(`/practice/${SITE}/lessons/hello-world-in-studio?track=dsa-cp&course=java&learn_v2=1`, { waitUntil: "commit" });
       const article = page.getByRole("article", { name: "Hello world in the Studio" });
       const run = article.getByRole("button", { name: "Run this Java code" });
       const next = article.getByRole("button", { name: "Next part" });

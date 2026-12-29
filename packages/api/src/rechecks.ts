@@ -1,3 +1,4 @@
+import { MARKS } from "./job-record.js";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import qrcode from "qrcode-generator";
 import {
@@ -180,8 +181,14 @@ export class RecheckService {
 
   // --- the candidate's side ---------------------------------------------------
 
+  /** An exam's release does not reach the candidates of a job's test: their marks are the company's. */
+  async #releasedTo(orgId: OrgId, examId: string, attemptId: AttemptId): ReturnType<RecheckStore["released"]> {
+    return (await this.#invitations.ofJob(staffScope(orgId), attemptId)) ? null : this.#rechecks.released(orgId, examId, attemptId);
+  }
+
   /** A candidate's own result, once released; `{ released: false }` until then. */
-  async mine(orgId: OrgId, attemptId: AttemptId, examId: string): Promise<CandidateResultView | { readonly released: false }> {
+  async mine(orgId: OrgId, attemptId: AttemptId, examId: string): Promise<CandidateResultView | { readonly released: false; readonly note?: string }> {
+    if (await this.#invitations.ofJob(staffScope(orgId), attemptId)) return { released: false, note: MARKS };
     const release = await this.#rechecks.released(orgId, examId, attemptId);
     if (release === null) return { released: false };
     const graded = await this.#graded(orgId, attemptId, examId);
@@ -215,7 +222,7 @@ export class RecheckService {
 
   /** Ask for one question to be looked at again, saying why. */
   async ask(orgId: OrgId, attemptId: AttemptId, examId: string, questionId: string, reason: string): Promise<Recheck> {
-    const release = await this.#rechecks.released(orgId, examId, attemptId);
+    const release = await this.#releasedTo(orgId, examId, attemptId);
     if (release === null) throw new RecheckError("not_released", "Results for this test are not released yet");
     const graded = await this.#graded(orgId, attemptId, examId);
     if (graded === null) throw new RecheckError("not_graded", "This attempt has no result to recheck");
@@ -322,7 +329,7 @@ export class RecheckService {
 
   /** The scorecard PDF of a graded, released attempt, for the candidate. */
   async scorecard(orgId: OrgId, attemptId: AttemptId, examId: string): Promise<Uint8Array | null> {
-    const release = await this.#rechecks.released(orgId, examId, attemptId);
+    const release = await this.#releasedTo(orgId, examId, attemptId);
     if (release === null) return null;
     return this.#scorecard(orgId, attemptId, examId, release.outcome);
   }

@@ -2,6 +2,7 @@ import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto
 import type { BlindIndex, CandidateAccount, CandidateProfile, CandidateStore, CodePurpose, DataKeys } from "@parikshaa/store";
 import type { Mailer } from "./delivery.js";
 import { readResume } from "./resume.js";
+import { isEmailAddress } from "./linear-text.js";
 
 /**
  * Candidate accounts for Hire (docs/HIRE-V2.md §1, §10 S5, S19, F4, F22; H1a).
@@ -87,13 +88,16 @@ export interface CandidatesOptions {
   readonly newCode?: () => string;
 }
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** "Email me the link" (P12). */
+export const LINK_MAILS_A_DAY = 3;
+
+const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
 
 /** An address as it is kept: trimmed and in lower case. Null if it is not one. */
 export function normaliseEmail(value: string): string | null {
   const email = value.trim().toLowerCase();
-  return email.length <= 200 && EMAIL.test(email) ? email : null;
+  return email.length <= 200 && isEmailAddress(email) ? email : null;
 }
 
 /** A file's name as kept and sent back: no folders, no control characters, ending as its type does. */
@@ -196,6 +200,22 @@ export class Candidates {
     await this.#mail(mailer, { to: email, subject: `${code} is your Parikshaa code`, text, html });
   }
 
+  /**
+   * Mail a link to the candidate's own address, at most {@link LINK_MAILS_A_DAY} in a day (P12). One that failed counts
+   * too: a mail server that answers late may have sent it.
+   */
+  async mailLink(account: CandidateAccount, message: { readonly subject: string; readonly lines: readonly string[]; readonly url: string }): Promise<void> {
+    if (this.#mailer === null) throw new CandidateRefused("email_not_configured", "Email is not set up here: copy the address instead");
+    if (!(await this.#store.takeLinkMail(account.id, LINK_MAILS_A_DAY, this.#now()))) throw new CandidateRefused("too_many", "You have had this mailed a few times today: look in your inbox, or copy the address");
+    const { lines, url } = message;
+    await this.#mail(this.#mailer, {
+      to: account.email,
+      subject: message.subject.replace(/\s+/g, " "),
+      text: [lines[0]!, "", url, "", ...lines.slice(1)].join("\n"),
+      html: [`<p>${escape(lines[0]!)}</p>`, `<p><a href="${escape(url)}">${escape(url)}</a></p>`, ...lines.slice(1).map((l) => `<p>${escape(l)}</p>`)].join("\n"),
+    });
+  }
+
   /** Send within the time allowed (F22): a mail server that hangs must not hold the request. */
   async #mail(mailer: Mailer, message: Parameters<Mailer["send"]>[0]): Promise<void> {
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -235,13 +255,38 @@ export class Candidates {
     if (email === null || !/^\s*\d{6}\s*$/.test(code) || !(await this.#check(email, "sign_in", code))) {
       throw new CandidateRefused("sign_in_failed", "That code is not right, or has expired. Ask for a new one");
     }
+    return this.#session(email, keep);
+  }
+
+  /** A session for an address whose owner is known, and its account, made now if there is none. */
+  async #session(email: string, keep: boolean, root: string | null = null): Promise<CandidateSessionView> {
     const now = this.#now();
     const account = await this.#store.signIn(email, now);
     const token = `${SESSION_PREFIX}${randomBytes(32).toString("base64url")}`;
     const expiresAt = new Date(now.getTime() + (keep ? KEPT_TTL_MS : SESSION_TTL_MS));
-    await this.#store.createSession({ tokenHash: sha256(token), candidateId: account.id, kept: keep, now, expiresAt });
+    await this.#store.createSession({ tokenHash: sha256(token), candidateId: account.id, kept: keep, now, expiresAt, root });
     return { token, expiresAt: expiresAt.toISOString(), kept: keep, account };
   }
+
+  /**
+   * Sign in someone Learn has shown an address to be of (hire-learn.ts, which asks how it was shown). The session is good
+   * only while `root`, the one it was opened from, is.
+   */
+  async openProven(rawEmail: string, keep: boolean, root: string): Promise<CandidateSessionView> {
+    const email = normaliseEmail(rawEmail);
+    if (email === null) throw new CandidateRefused("invalid", "That is not an email address");
+    return this.#session(email, keep, root);
+  }
+
+  /** How the session behind a bearer token came to be, for opening Learn from it; null when there is none. */
+  async origin(bearer: string | null | undefined): Promise<{ readonly account: CandidateAccount; readonly tokenHash: string; readonly root: string | null; readonly kept: boolean; readonly expiresAt: string } | null> {
+    const account = await this.account(bearer);
+    const session = account === null ? null : await this.#store.session(sha256(bearer!), this.#now());
+    return account === null || session === null ? null : { account, tokenHash: sha256(bearer!), root: session.root, kept: session.kept, expiresAt: session.expiresAt };
+  }
+
+  /** What a deleted account's mail says of Learn, set once Learn is there (hire-learn.ts); null: nothing to say. */
+  learnStays: ((account: CandidateAccount) => Promise<string | null>) | null = null;
 
   /** The account a bearer token signs in, or null. A kept session runs on from each use. */
   async account(bearer: string | null | undefined): Promise<CandidateAccount | null> {
@@ -317,11 +362,18 @@ export class Candidates {
     await this.#erase(account, "Your Parikshaa account is deleted", "You asked to delete your Parikshaa account, and it is deleted.");
   }
 
+  /** Delete an account for someone who asked Parikshaa to (H7). They are told, as when they do it themselves. */
+  eraseFor(account: CandidateAccount): Promise<void> {
+    return this.#erase(account, "Your Parikshaa account is deleted", "You asked us to delete your Parikshaa account, and it is deleted.");
+  }
+
   async #erase(account: CandidateAccount, subject: string, why: string): Promise<void> {
+    // Asked first: afterwards there is no address left to ask by.
+    const learn = (await this.learnStays?.(account).catch(() => null)) ?? null;
     await this.#eraseApplications(account);
     const erased = await this.#store.erase(account.id, this.#emailHash(account.email), this.#now());
     if (!erased || this.#mailer === null) return;
-    const text = [why, "", "Your profile, your resume, your applications and your sessions are gone. A company that hired you keeps your name and the offer. If you sign in again with this address, it starts a new, empty account."].join("\n");
+    const text = [why, "", "Your profile, your resume, your applications and your sessions are gone. A company that hired you keeps your name and the offer. If you sign in again with this address, it starts a new, empty account.", ...(learn === null ? [] : ["", learn])].join("\n");
     // Told after the fact, and best effort: the account is gone either way.
     await this.#mail(this.#mailer, { to: account.email, subject, text, html: text.split("\n\n").map((p) => `<p>${p}</p>`).join("\n") }).catch(() => undefined);
   }

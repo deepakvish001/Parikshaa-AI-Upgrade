@@ -1,9 +1,13 @@
 import {
   GENESIS_HASH,
+  allQuestions,
   canonicalize,
   entryHash,
   entryPreimage,
   hashPreimage,
+  TEST_LEVEL_POLICIES,
+  underRound,
+  type AiRule,
   type AttemptId,
   type CandidateId,
   type Exam,
@@ -11,7 +15,10 @@ import {
   type ExamId,
   type LedgerEntry,
   type OrgId,
+  type ProctoringPolicy,
   type QuestionId,
+  type RoundRules,
+  type TestLevel,
   type Timestamp,
 } from "@parikshaa/core";
 import { erasedNameSql } from "./integrity-store.js";
@@ -192,7 +199,45 @@ export class LedgerStore {
          ON CONFLICT (org_id, id) DO UPDATE SET title = EXCLUDED.title, definition = EXCLUDED.definition`,
         [scope.orgId, exam.id, exam.title, JSON.stringify(exam)],
       );
+      await this.#bankUses(tx, scope, exam);
     });
+  }
+
+  /** Which bank questions the exam holds a copy of, as it now stands: how often each is used (H6). */
+  async #bankUses(tx: SqlExecutor, scope: Scope, exam: Exam): Promise<void> {
+    const ids = allQuestions(exam).map((q) => q.id as string);
+    await tx.query(`DELETE FROM bank_question_uses WHERE org_id = $1 AND exam_id = $2 AND NOT (question_id = ANY ($3::text[]))`, [scope.orgId, exam.id, ids]);
+    await tx.query(
+      `INSERT INTO bank_question_uses (org_id, question_id, exam_id)
+       SELECT org_id, id, $2 FROM bank_questions WHERE org_id = $1 AND id = ANY ($3::text[])
+       ON CONFLICT DO NOTHING`,
+      [scope.orgId, exam.id, ids],
+    );
+  }
+
+  /** Of these questions, those of the bank that at least `after` people have been given in all, and how many. */
+  async seenBy(scope: Scope, questionIds: readonly QuestionId[], after: number): Promise<ReadonlyMap<string, number>> {
+    return this.#scoped(scope, async (tx) => {
+      const rows = await tx.query<{ question_id: string; n: number | string }>(
+        `SELECT question_id, sum(seen) AS n FROM bank_question_uses WHERE org_id = $1 AND question_id = ANY ($2::text[]) GROUP BY question_id HAVING sum(seen) >= $3`,
+        [scope.orgId, [...questionIds], after],
+      );
+      return new Map(rows.map((r) => [r.question_id, Number(r.n)]));
+    });
+  }
+
+  /** One more person was given these questions. Rows are locked in one order, so a hall that starts together cannot deadlock. */
+  async countSeen(scope: Scope, examId: ExamId, questionIds: readonly QuestionId[]): Promise<void> {
+    await this.#scoped(scope, (tx) =>
+      tx.query(
+        `WITH held AS (
+           SELECT org_id, question_id, exam_id FROM bank_question_uses
+            WHERE org_id = $1 AND exam_id = $2 AND question_id = ANY ($3::text[]) ORDER BY question_id FOR UPDATE)
+         UPDATE bank_question_uses u SET seen = u.seen + 1, last_seen_at = now()
+           FROM held WHERE u.org_id = held.org_id AND u.question_id = held.question_id AND u.exam_id = held.exam_id`,
+        [scope.orgId, examId, [...questionIds]],
+      ),
+    );
   }
 
   async loadExam(scope: Scope, id: ExamId): Promise<Exam | null> {
@@ -202,6 +247,73 @@ export class LedgerStore {
         [scope.orgId, id],
       );
       return rows[0]?.definition ?? null;
+    });
+  }
+
+  /**
+   * The exam as one attempt sits it: with what its job's round asked of it laid over (docs/HIRE-V2.md §10 M3, M4), if
+   * it is a job's test. For whatever reads one attempt; {@link loadExam} is the exam itself.
+   */
+  async loadExamFor(scope: Scope, id: ExamId, attemptId: AttemptId): Promise<Exam | null> {
+    return this.#scoped(scope, async (tx) => {
+      // One statement, as loadExam: the exam, and beside it what the round asked, for the few attempts that have any.
+      const rows = await tx.query<{ definition: Exam | { readonly round: RoundRules & { readonly policy: ProctoringPolicy | null } } }>(
+        `SELECT definition FROM exams WHERE org_id = $1 AND id = $2
+         UNION ALL
+         SELECT jsonb_build_object('round', jsonb_build_object('level', level, 'policy', policy, 'aiRule', ai_rule, 'aiPhotos', ai_photos))
+           FROM hire_attempt_rules WHERE org_id = $1 AND attempt_id = $3`,
+        [scope.orgId, id, attemptId],
+      );
+      let exam: Exam | null = null;
+      let round: RoundRules | null = null;
+      for (const { definition } of rows) {
+        if ("round" in definition) {
+          const { policy, ...rules } = definition.round;
+          round = { ...rules, ...(policy === null ? {} : { policy }) };
+        } else exam = definition;
+      }
+      return exam === null || round === null ? exam : underRound(exam, round);
+    });
+  }
+
+  /** Keep what a job's round asks of an attempt, before it starts. One that has started keeps what it started with. */
+  async setRoundRules(scope: Scope, attemptId: AttemptId, rules: RoundRules): Promise<void> {
+    await this.#scoped(scope, (tx) =>
+      tx.query(
+        `INSERT INTO hire_attempt_rules (org_id, attempt_id, level, policy, ai_rule, ai_photos, created_at)
+         SELECT $1, $2, $3, $4::jsonb, $5, $6::boolean, $7::timestamptz WHERE NOT EXISTS (SELECT 1 FROM exam_ledger WHERE org_id = $1 AND attempt_id = $2)
+         ON CONFLICT (org_id, attempt_id) DO UPDATE SET level = EXCLUDED.level, policy = EXCLUDED.policy, ai_rule = EXCLUDED.ai_rule, ai_photos = EXCLUDED.ai_photos`,
+        [scope.orgId, attemptId, rules.level, rules.level === null ? null : JSON.stringify(rules.policy ?? TEST_LEVEL_POLICIES[rules.level]), rules.aiRule, rules.aiPhotos, new Date(this.#clock()).toISOString()],
+      ),
+    );
+  }
+
+  /** What a job's round asked of an attempt; null for one that is not a job's. */
+  async roundRules(scope: Scope, attemptId: AttemptId): Promise<RoundRules | null> {
+    return this.#scoped(scope, async (tx) => {
+      const [r] = await tx.query<{ level: TestLevel | null; policy: ProctoringPolicy | null; ai_rule: AiRule | null; ai_photos: boolean }>(
+        `SELECT level, policy, ai_rule, ai_photos FROM hire_attempt_rules WHERE org_id = $1 AND attempt_id = $2`,
+        [scope.orgId, attemptId],
+      );
+      return r === undefined ? null : { level: r.level, ...(r.policy === null ? {} : { policy: r.policy }), aiRule: r.ai_rule, aiPhotos: r.ai_photos };
+    });
+  }
+
+  /**
+   * A job's tests begun since `since` and still open by their record, that are watched as a contest is (test-levels.ts
+   * watchedAsContest), for the server's own observations.
+   */
+  async watchedAttempts(scope: Scope, since: Date): Promise<readonly { readonly attemptId: AttemptId; readonly policy: ProctoringPolicy }[]> {
+    return this.#scoped(scope, async (tx) => {
+      const rows = await tx.query<{ attempt_id: string; policy: ProctoringPolicy }>(
+        `SELECT r.attempt_id, r.policy FROM hire_attempt_rules r
+          WHERE r.org_id = $1 AND r.created_at >= $2 AND r.level IN ('strict', 'maximum')
+            AND EXISTS (SELECT 1 FROM exam_ledger l WHERE l.org_id = r.org_id AND l.attempt_id = r.attempt_id)
+            AND coalesce(${lifecycleSql("r.org_id", "r.attempt_id")}, 'attempt_reopened') = 'attempt_reopened'
+          ORDER BY r.created_at, r.attempt_id`,
+        [scope.orgId, since.toISOString()],
+      );
+      return rows.map((r) => ({ attemptId: r.attempt_id as AttemptId, policy: r.policy }));
     });
   }
 
@@ -1247,7 +1359,7 @@ export interface AuditRecord {
 
 export interface UsageRecord {
   readonly attemptId: AttemptId | null;
-  readonly route: "probe" | "assess" | "grade" | "tutor" | "author" | "interview" | "assist" | "screen";
+  readonly route: "probe" | "assess" | "grade" | "tutor" | "author" | "interview" | "assist" | "screen" | "drafts";
   readonly model: string;
   readonly speed: "standard" | "fast";
   readonly inputTokens: number;

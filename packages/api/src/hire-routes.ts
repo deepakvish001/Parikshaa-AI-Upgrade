@@ -95,15 +95,18 @@ const jobInput = z
     reapplyAfterDays: z.number().int().min(0).max(3650).default(90),
     reviewSlaDays: z.number().int().min(1).max(60).default(2),
     managers: z.array(z.string().min(1).max(80)).max(20).default([]),
+    listed: z.boolean().optional().describe("Whether Parikshaa's public list of open jobs has it. Left out: yes for a new job, and as it was for one being changed. The job's link works either way."),
     rounds: z.array(round).min(1).max(10).optional().describe("In order. Left out: the usual six (screen, test, AI interview, interview, review, offer)."),
   })
   .strict();
 
 const roundView = z.object({ id: z.string(), position: z.number().int(), kind: roundKind, title: z.string(), config: z.record(z.string(), z.unknown()) });
 const jobView = jobInput.omit({ rounds: true }).strip().extend({
+  listed: z.boolean(),
   id: z.string(),
   status: z.enum(["draft", "held", "open", "paused", "closed"]),
-  heldReason: z.string().nullable(),
+  heldReason: z.string().nullable().describe("Why Parikshaa holds the job, or sent it back as a draft."),
+  takenDown: z.object({ at: z.string(), reason: z.string() }).nullable().describe("Parikshaa took the job down, and why: it cannot open again."),
   publicCode: z.string().nullable().describe("The job page's address within the company's; given when first published."),
   createdBy: z.string().nullable(),
   createdAt: z.string(),

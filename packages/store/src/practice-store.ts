@@ -1,3 +1,4 @@
+import { rootAliveSql } from "./session-root.js";
 import { readCourseOrder, readProblemListStamp, readTrackPlaces, type CourseChapter, type CourseModule, type CourseOrder, type TrackPlace } from "./course-order.js";
 import { normalizeProblemExtras, PROBLEM_EXTRAS_LIMITS, PROBLEM_LEVELS, TEXT_LANGUAGES, type OrgId, type ProblemExtras, type ProblemExtrasText, type ProblemLevel, type Question, type TextLanguage } from "@parikshaa/core";
 import { z } from "zod";
@@ -574,6 +575,12 @@ const toLearner = (r: LearnerRow): LearnerWithSecret => ({
 });
 const withoutSecret = ({ passwordHash: _, ...learner }: LearnerWithSecret): Learner => learner;
 
+/** How a session came to be (0134): with the address shown to be theirs, and from which session of Jobs, if it was. */
+export interface SessionOrigin {
+  readonly proved?: boolean | undefined;
+  readonly root?: string | null | undefined;
+}
+
 export class PracticeStore {
   readonly #sql: SqlExecutor;
   readonly #newId: () => string;
@@ -664,9 +671,15 @@ export class PracticeStore {
    * a password changed or reset while the sign-in was checked ends every session, so it must not leave this one behind
    * (the share lock waits for that change, then reads what it left).
    */
-  async createSession(learnerId: string, tokenHash: string, expiresAt: Date, passwordHash?: string): Promise<boolean> {
+  async createSession(learnerId: string, tokenHash: string, expiresAt: Date, passwordHash?: string, how: SessionOrigin = {}): Promise<boolean> {
     if (passwordHash === undefined) {
-      await this.#sql.query(`INSERT INTO learner_sessions (token_hash, learner_id, expires_at) VALUES ($1, $2, $3)`, [tokenHash, learnerId, expiresAt]);
+      await this.#sql.query(`INSERT INTO learner_sessions (token_hash, learner_id, expires_at, address_proved, root_session) VALUES ($1, $2, $3, $4, $5)`, [
+        tokenHash,
+        learnerId,
+        expiresAt,
+        how.proved === true,
+        how.root ?? null,
+      ]);
       return true;
     }
     const rows = await this.#sql.query<{ token_hash: string }>(
@@ -681,10 +694,19 @@ export class PracticeStore {
     const rows = await this.#sql.query<LearnerRow>(
       `SELECT l.id, l.org_id, l.email, l.name, l.password_hash, l.created_at, l.erased_at, l.email_verified_at
          FROM learner_sessions s JOIN learners l ON l.id = s.learner_id
-        WHERE s.token_hash = $1 AND s.revoked_at IS NULL AND s.expires_at > $2 AND l.erased_at IS NULL`,
+        WHERE s.token_hash = $1 AND s.revoked_at IS NULL AND s.expires_at > $2 AND l.erased_at IS NULL AND ${rootAliveSql("s", "$2")}`,
       [tokenHash, now],
     );
     return rows[0] === undefined ? null : withoutSecret(toLearner(rows[0]));
+  }
+
+  /** How a session in use came to be, for opening the other side from it (hire-learn.ts). */
+  async sessionOrigin(tokenHash: string): Promise<{ readonly proved: boolean; readonly root: string | null; readonly expiresAt: string } | null> {
+    const [r] = await this.#sql.query<{ address_proved: boolean; root_session: string | null; expires_at: string | Date }>(
+      `SELECT address_proved, root_session, expires_at FROM learner_sessions WHERE token_hash = $1 AND revoked_at IS NULL`,
+      [tokenHash],
+    );
+    return r === undefined ? null : { proved: r.address_proved, root: r.root_session, expiresAt: new Date(r.expires_at).toISOString() };
   }
 
   async learnerById(orgId: OrgId, id: string): Promise<Learner | null> {

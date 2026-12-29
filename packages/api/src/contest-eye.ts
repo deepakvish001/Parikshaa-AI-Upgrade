@@ -274,6 +274,8 @@ export interface EyeClaimView {
   readonly everySeconds: number;
   readonly endsAt: string;
   readonly title: string;
+  /** For a job's test rather than a contest: the phone's page says so. */
+  readonly test?: true;
 }
 
 /** What the phone's routes need of an attempt: its exam's title and proctoring, how long it lasts, where it stands. */
@@ -283,6 +285,7 @@ interface AttemptContext {
   readonly title: string;
   readonly durationMs: number;
   readonly policy: ProctoringPolicy | null;
+  readonly test: boolean;
 }
 
 export interface EyeServiceOptions {
@@ -334,6 +337,7 @@ export class EyeService {
       title: state.exam.title,
       durationMs: state.exam.durationMs,
       policy: state.exam.proctoring,
+      test: state.exam.level !== undefined,
     };
     if (this.#contexts.size > 20_000) this.#contexts.clear();
     this.#contexts.set(key, { at: now, context });
@@ -465,7 +469,7 @@ export class EyeService {
       }
       if (link === null) throw invalid();
       const eyeToken = await this.#tokens.issue({ ...access, linkId: link.id }, open.context.expiresAt + EYE_TOKEN_GRACE_MS);
-      return { eyeToken, everySeconds: open.everySeconds, endsAt: new Date(open.context.expiresAt).toISOString(), title: open.context.title };
+      return { eyeToken, everySeconds: open.everySeconds, endsAt: new Date(open.context.expiresAt).toISOString(), title: open.context.title, ...(open.context.test ? { test: true as const } : {}) };
     }
     throw invalid();
   }
@@ -567,6 +571,23 @@ export class EyeService {
       if (await this.#store.markUnpaired(scope, attempt, new Date(now))) unpaired += 1;
     }
     return { lost, unpaired };
+  }
+
+  /**
+   * {@link sweep}'s pass over a job's tests watched at Maximum (hire-proctoring.ts), which are no contest's: the same
+   * silence and the same grace. `still`: asked before one is written of, so a test whose time is up is left alone.
+   */
+  async sweepAttempts(orgId: OrgId, attemptIds: readonly string[], everySeconds: number, now: Timestamp, still: (attemptId: string) => Promise<boolean>): Promise<number> {
+    const scope = staffScope(orgId);
+    const before = new Date(now - Math.max(EYE_LOST_AFTER_MS, 2 * everySeconds * 1000));
+    let marked = 0;
+    for (const link of await this.#store.silentOf(scope, attemptIds, before)) {
+      if ((await still(link.attemptId)) && (await this.#store.markLost(scope, link.id, before, new Date(now)))) marked += 1;
+    }
+    for (const attempt of await this.#store.unpairedOf(scope, attemptIds, new Date(now - EYE_PAIR_GRACE_MS))) {
+      if ((await still(attempt)) && (await this.#store.markUnpaired(scope, attempt, new Date(now)))) marked += 1;
+    }
+    return marked;
   }
 
   /**

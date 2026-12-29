@@ -1,10 +1,12 @@
 import { createHash } from "node:crypto";
 import {
+  type OrgId,
   LARGE_PASTE,
   PROCTOR_EVENT_KINDS,
   SERVER_ONLY_EVENTS,
   examId as toExamId,
   foldAttempt,
+  watchedAsContest,
   orgId as toOrgId,
   type AttemptId,
   type Exam,
@@ -277,7 +279,8 @@ interface OpenAttempt {
   readonly startedAt: number;
   readonly expiresAt: number;
   readonly examId: string;
-  readonly contest: boolean;
+  /** Watched as a contest is: a proctored contest's attempt, or a job's test at one of the stricter levels. */
+  readonly strict: boolean;
   readonly at: number;
 }
 
@@ -312,10 +315,10 @@ export class ProctorService {
    * its ledger: a write within those seconds of the attempt closing elsewhere is still taken (an observation, under the
    * same caps); {@link forget} drops it when the attempt closes here. Every other exam's is read each time, as before.
    */
-  async #openFor(access: CandidateAccess & { readonly examId?: string }): Promise<OpenAttempt> {
+  async #openFor(access: CandidateAccess & { readonly examId?: string; readonly strict?: boolean }): Promise<OpenAttempt> {
     const now = this.#o.now();
     const kept = this.#open.get(access.attemptId);
-    const keeps = access.examId !== undefined && (await this.#exam(access.orgId, access.examId))?.policy.mode === "contest";
+    const keeps = access.strict === true || (access.examId !== undefined && (await this.#exam(access.orgId, access.examId))?.policy.mode === "contest");
     if (keeps && kept !== undefined && now - kept.at < OPEN_KEEP_MS) {
       if (now > kept.expiresAt) throw new AttemptError("expired", "The attempt is past its window");
       return kept;
@@ -326,7 +329,7 @@ export class ProctorService {
     const policy = state.exam.proctoring;
     if (policy === null) throw new AttemptError("invalid_state", "This exam is not proctored");
     const exam = await this.#exam(access.orgId, state.exam.id);
-    const open: OpenAttempt = { policy, startedAt: state.startedAt, expiresAt: state.expiresAt, examId: state.exam.id, contest: exam?.policy.mode === "contest", at: now };
+    const open: OpenAttempt = { policy, startedAt: state.startedAt, expiresAt: state.expiresAt, examId: state.exam.id, strict: exam?.policy.mode === "contest" || watchedAsContest(state.exam.level), at: now };
     if (keeps) {
       if (this.#open.size > 50_000) this.#open.clear();
       this.#open.set(access.attemptId, open);
@@ -345,9 +348,9 @@ export class ProctorService {
    * back, 0011); the attempt is the one its token names.
    */
   async #underCap(access: CandidateAccess, open: OpenAttempt, kind: "snapshot" | "screen", everySeconds: number, trigger: string | undefined, refusal: string): Promise<void> {
-    const byEvent = open.contest && trigger?.startsWith("event:") === true;
+    const byEvent = open.strict && trigger?.startsWith("event:") === true;
     const allowed = byEvent ? EVENT_PHOTOS : Math.ceil((open.expiresAt - open.startedAt) / (everySeconds * 1000)) * 2 + 10;
-    const taken = await this.#o.proctor.countMedia(staffScope(access.orgId), access.attemptId, kind, open.contest ? (byEvent ? "event" : "interval") : undefined);
+    const taken = await this.#o.proctor.countMedia(staffScope(access.orgId), access.attemptId, kind, open.strict ? (byEvent ? "event" : "interval") : undefined);
     if (taken >= allowed) throw new AttemptError("too_many_runs", refusal);
   }
 
@@ -408,7 +411,7 @@ export class ProctorService {
       if (error instanceof NoDataKey) throw new AttemptError("invalid_state", error.message);
       throw error;
     }
-    if (!open.contest) return;
+    if (!open.strict) return;
     await this.serverEvent(access.orgId, access.attemptId, "camera_on", null, { when: { key: "camera_off.server", open: true } });
     const recent = await this.#o.proctor.media(staffScope(access.orgId), access.attemptId, "snapshot", 4);
     const [a, b, c, d] = recent;
@@ -573,7 +576,7 @@ export class ProctorService {
       if (error instanceof NoDataKey) throw new AttemptError("invalid_state", error.message);
       throw error;
     }
-    if (!contest) return;
+    if (!contest && !watchedAsContest(state.exam.level)) return;
     const burst = typingBurst(ops);
     if (burst !== null) await this.serverEvent(access.orgId, access.attemptId, "typing_burst", { chars: burst.chars, ms: burst.ms, questionId: questionId.slice(0, 80) });
   }
@@ -618,7 +621,7 @@ export class ProctorService {
     const { opened } = await this.#o.store.loadBoth(scope, attemptId);
     const first = opened[0]?.event;
     if (first === undefined || first.type !== "attempt_started") throw new AttemptError("not_found", "No such attempt");
-    const exam = await this.#o.store.loadExam(scope, first.examId);
+    const exam = await this.#o.store.loadExamFor(scope, first.examId, attemptId);
     const folded = foldAttempt(opened);
     const identity = folded.ok ? folded.projection.identity : null;
     const [selfies, ids, snapshots, events] = await Promise.all([
@@ -674,9 +677,14 @@ export class ProctorService {
   async photo(actor: Actor, attemptId: AttemptId, mediaId: string): Promise<{ image: Buffer; type: string }> {
     if (!can(actor, "attempt:read")) throw new Forbidden("attempt:read");
     await this.#contestRule(actor, attemptId);
+    return this.photoFor(actor.orgId, attemptId, mediaId);
+  }
+
+  /** The same, for a page that has settled who may see this photo itself: a job's final check. */
+  async photoFor(orgId: OrgId, attemptId: AttemptId, mediaId: string): Promise<{ image: Buffer; type: string }> {
     let opened;
     try {
-      opened = await this.#o.proctor.open(staffScope(actor.orgId), attemptId, mediaId);
+      opened = await this.#o.proctor.open(staffScope(orgId), attemptId, mediaId);
     } catch (error) {
       if (error instanceof NoDataKey) throw new AttemptError("not_found", "This attempt's photos have been erased");
       throw error;

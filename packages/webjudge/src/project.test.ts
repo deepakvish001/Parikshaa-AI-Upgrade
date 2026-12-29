@@ -25,7 +25,7 @@ const judge = webJudge(() => "/none", () => localStage(workRoot));
 // A project's two languages side by side: they share nothing, and most of a check is waiting for the program to start.
 describe.each(kits.map((kit) => ({ kit, slug: kit.slug })))("$slug", ({ kit }) => {
   for (const language of projectLanguagesOf(kit)) {
-    it.concurrent.skipIf(language === "python" && spawnSync("python3", ["--version"]).status !== 0)(`gives the points it says in ${language}`, async ({ expect }) => {
+    it.skipIf(language === "python" && spawnSync("python3", ["--version"]).status !== 0)(`gives the points it says in ${language}`, { concurrent: true, timeout: 120_000 }, async ({ expect }) => {
       const got: string[] = [];
       let runs = 0;
       for await (const t of tryProject(kit, language, (request) => judge(request, { workRoot, slot: null }))) {
@@ -34,6 +34,6 @@ describe.each(kits.map((kit) => ({ kit, slug: kit.slug })))("$slug", ({ kit }) =
       }
       expect(got).toEqual([]);
       expect(runs).toBe(4 + kit.wrong.length);
-    }, 120_000);
+    });
   }
 });

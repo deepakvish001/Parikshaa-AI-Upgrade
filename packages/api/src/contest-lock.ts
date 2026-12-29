@@ -174,20 +174,21 @@ export class SessionLock implements AttemptSessionLock {
    * is not where the database has the device (step 4), as read a few seconds ago or written since.
    */
   async check(claims: AttemptClaims, device: string | undefined, ip: string, userAgent: string | undefined): Promise<Refusal | null> {
-    const contest = await this.contestOf(claims.orgId, claims.examId);
-    if (contest === null) return null;
+    // A job's test at a stricter level says so in its token: it is held to one device as a contest is (docs/HIRE-V2.md §10 M4).
+    if (claims.strict !== true && (await this.contestOf(claims.orgId, claims.examId)) === null) return null;
+    const what = claims.strict === true ? "test" : "contest";
     const facts = await this.#factsOf(claims.orgId, claims.attemptId);
     if (facts.registration === "disqualified") return { status: 403, error: "disqualified", message: "This registration was disqualified: the contest is closed to it" };
-    if (device === undefined || !DEVICE_ID.test(device)) return { status: 409, error: "session_superseded", message: "This contest runs on one device at a time: this tab has no device id" };
+    if (device === undefined || !DEVICE_ID.test(device)) return { status: 409, error: "session_superseded", message: `This ${what} runs on one device at a time: this tab has no device id` };
     const hash = deviceHash(device);
     if (facts.activeHash === null && facts.devices === 0) {
       const claim = await this.#claim(claims.orgId, claims.attemptId, hash, ip, userAgent, false);
-      if (claim.outcome === "in_use") return { status: 409, error: "session_superseded", message: "This contest is open on another device" };
+      if (claim.outcome === "in_use") return { status: 409, error: "session_superseded", message: `This ${what} is open on another device` };
       return null;
     }
     // The attempt closed for good (a void): its own device may read where it stands, which the exam's routes tell.
     if (facts.activeHash === null && facts.released.includes(hash)) return null;
-    if (facts.activeHash !== hash) return { status: 409, error: "session_superseded", message: "This contest is open on another device" };
+    if (facts.activeHash !== hash) return { status: 409, error: "session_superseded", message: `This ${what} is open on another device` };
     await this.#note(claims.orgId, claims.attemptId, hash, ip, userAgent);
     return null;
   }

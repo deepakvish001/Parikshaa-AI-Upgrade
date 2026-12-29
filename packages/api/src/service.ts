@@ -40,6 +40,7 @@ import {
   type LedgerEntry,
   type OrgId,
   type ProbeTarget,
+  type RoundRules,
   type QuestionId,
   type QuestionScore,
   type Timestamp,
@@ -165,7 +166,7 @@ export interface ServiceOptions {
   /** Which exams this member of staff sees, and each exam's department (CL6). */
   readonly departments?: (actor: Actor) => Promise<{ readonly visible: (examId: string) => boolean; readonly of: (examId: string) => string | null }>;
   /** Whether a paper is with its reviewer or approved, and so locked against change (CL60). */
-  readonly locked?: (orgId: OrgId, examId: string) => Promise<string | null>;
+  readonly locked?: (orgId: OrgId, examId: string, next?: Exam) => Promise<string | null>;
   /**
    * A proctored contest's (docs/learn/CONTEST.md §5.4, §5.5; contest-wiring.ts examContestOptions). The judge's queue,
    * whose contest lane takes a contest's programs in turns by attempt. Absent with a runner: a queue of its own on it,
@@ -296,7 +297,7 @@ export class ExamService {
   readonly #submits = new Map<string, number>();
 
   readonly #meter: Meter | null;
-  readonly #locked: ((orgId: OrgId, examId: string) => Promise<string | null>) | null;
+  readonly #locked: ((orgId: OrgId, examId: string, next?: Exam) => Promise<string | null>) | null;
   readonly #departments: ServiceOptions["departments"] | null;
   readonly #judge: JudgeQueue | null;
   #tests: TestSets | null;
@@ -411,6 +412,16 @@ export class ExamService {
     return (await this.#store.spendSince(scope, monthStart(this.#now()))) < cap;
   }
 
+  /** Whether the organisation may spend on the model this month: for saying no before queuing work that would be refused. */
+  withinSpend(orgId: OrgId): Promise<boolean> {
+    return this.#withinBudget(staffScope(orgId));
+  }
+
+  /** Whether there is a runner to run code on. */
+  get runsCode(): boolean {
+    return this.#runner !== null;
+  }
+
   /**
    * A model call staff asked for outside any attempt — drafting a test from a
    * job description. Refused once the month's
@@ -420,7 +431,7 @@ export class ExamService {
   async authoring<T>(
     actor: Actor,
     run: (client: Anthropic, model: string) => Promise<{ readonly result: T; readonly usage: ReportedUsage }>,
-    options: { readonly permission?: Permission; readonly route?: "author" | "grade" | "assess" } = {},
+    options: { readonly permission?: Permission; readonly route?: "author" | "grade" | "assess" | "drafts" } = {},
   ): Promise<T> {
     const scope = this.#require(actor, options.permission ?? "exam:write");
     if (!(await this.#withinBudget(scope))) throw new SpendCapReached();
@@ -437,7 +448,7 @@ export class ExamService {
    */
   async modelCall<T>(
     orgId: OrgId,
-    route: "interview" | "screen",
+    route: "interview" | "screen" | "assess",
     run: (client: Anthropic, model: string) => Promise<{ readonly result: T; readonly usage: ReportedUsage }>,
   ): Promise<T> {
     const scope = staffScope(orgId);
@@ -508,6 +519,16 @@ export class ExamService {
    * reveal scores mid-exam and turn the assessment into a feedback loop for
    * defeating it.
    */
+  /** Whether an attempt is still being sat. */
+  async isOpen(orgId: OrgId, attemptId: AttemptId): Promise<boolean> {
+    return (await this.#context(candidateOf({ orgId, attemptId }), attemptId)).projection.attempt.state === "in_progress";
+  }
+
+  /** Whose attempt it is, as its first entry says: to issue its token again (safe-browser.ts). */
+  async candidateOf(orgId: OrgId, attemptId: AttemptId): Promise<CandidateId> {
+    return (await this.#context(candidateOf({ orgId, attemptId }), attemptId)).projection.attempt.candidateId;
+  }
+
   async candidateLedger(access: CandidateAccess): Promise<CandidateLedger> {
     const { record, projection } = await this.#context(candidateOf(access), access.attemptId);
     const sealed = projection.attempt.state !== "in_progress";
@@ -535,7 +556,7 @@ export class ExamService {
     if (!validation.ok) {
       throw new ExamInvalidError(validation.problems);
     }
-    const locked = this.#locked === null ? null : await this.#locked(actor.orgId, exam.id);
+    const locked = this.#locked === null ? null : await this.#locked(actor.orgId, exam.id, exam);
     if (locked !== null) throw new AttemptError("invalid_state", locked);
     await this.#store.createExam(scope, exam);
     await this.#audit(actor, "exam.saved", exam.id, { title: exam.title, questions: exam.questions.length });
@@ -641,7 +662,7 @@ export class ExamService {
     if (first === undefined || first.event.type !== "attempt_started") {
       throw new AttemptError("invalid_state", "Ledger does not open with attempt_started");
     }
-    const definition = await this.#store.loadExam(scope, first.event.examId);
+    const definition = await this.#store.loadExamFor(scope, first.event.examId, id);
     if (definition === null) {
       throw new AttemptError("not_found", `No such exam: ${first.event.examId}`);
     }
@@ -905,6 +926,7 @@ export class ExamService {
     this.#refuseIfContest(exam);
 
     const id = this.#newId() as AttemptId;
+    const questionIds = resolvePaper(exam, id, await this.#rested(scope, exam));
     await this.#meter?.consume(actor.orgId, id);
     try {
       await this.#store.createAttempt(scope, id, examId, candidateId);
@@ -913,14 +935,40 @@ export class ExamService {
         attemptId: id,
         examId,
         candidateId,
-        questionIds: resolvePaper(exam, id),
+        questionIds,
       });
     } catch (error) {
       await this.#meter?.refund(actor.orgId, id);
       throw error;
     }
+    await this.#countSeen(scope, examId, questionIds);
     await this.#audit(actor, "attempt.started", id, { examId });
     return id;
+  }
+
+  /** The questions of its sections that enough people have seen, where the exam rests them. */
+  async #rested(scope: Scope, exam: Exam): Promise<ReadonlyMap<string, number>> {
+    const after = exam.policy.restAfter;
+    const pools = (exam.sections ?? []).flatMap((s) => s.pool.map((q) => q.id));
+    return after === undefined || pools.length === 0 ? new Map() : this.#store.seenBy(scope, pools, after);
+  }
+
+  /** How an exam that rests its questions stands: for each section, how many rest now, and so how many are left to draw from. */
+  async resting(actor: Actor, examId: ExamId): Promise<{ readonly after: number | null; readonly sections: readonly { readonly id: string; readonly pick: number; readonly pool: number; readonly resting: number }[] }> {
+    const scope = this.#require(actor, "exam:read");
+    const exam = await this.#store.loadExam(scope, examId);
+    if (exam === null) throw new AttemptError("not_found", `No such exam: ${examId}`);
+    contestReadRule(actor, exam);
+    const rested = await this.#rested(scope, exam);
+    return {
+      after: exam.policy.restAfter ?? null,
+      sections: (exam.sections ?? []).map((s) => ({ id: s.id, pick: s.pick, pool: s.pool.length, resting: s.pool.filter((q) => rested.has(q.id)).length })),
+    };
+  }
+
+  /** One more person was given these bank questions (H6). A count for authors: a start never fails for it. */
+  async #countSeen(scope: Scope, examId: ExamId, questionIds: readonly QuestionId[]): Promise<void> {
+    await this.#store.countSeen(scope, examId, questionIds).catch(() => undefined);
   }
 
   /**
@@ -943,7 +991,9 @@ export class ExamService {
     /** The privacy notice the candidate agreed to before starting, if they were asked. */
     consent?: { readonly noticeVersion: number; readonly noticeHash: string },
     /** Compensatory time set for this candidate beforehand (CL62): in the ledger from the start, with who set it. */
-    extra?: { readonly extraMs: number; readonly reason: string; readonly decidedBy: { readonly userId: string; readonly name: string } } | null,
+    extra?: ExtraAtStart | readonly ExtraAtStart[] | null,
+    /** What a job's round asks of this attempt (docs/HIRE-V2.md §10 M3, M4): kept with it before it starts. */
+    rules?: RoundRules | null,
   ): Promise<void> {
     const scope = staffScope(orgId);
     const exam = loaded ?? (await this.#store.loadExam(scope, examId));
@@ -952,9 +1002,11 @@ export class ExamService {
     // Metered first, and idempotently: a start that is finished by a later
     // redemption spends the credit the first one spent, and no more.
     await this.#meter?.consume(orgId, attemptId);
+    const questionIds = resolvePaper(exam, attemptId, await this.#rested(scope, exam));
     // Idempotent, so that a redemption can finish a start an earlier one began
     // and did not complete: the invitation already names this attempt.
     await this.#store.ensureAttempt(scope, attemptId, examId, candidateId);
+    if (rules != null) await this.#store.setRoundRules(scope, attemptId, rules);
     let started = true;
     try {
       await this.#store.append(
@@ -965,7 +1017,7 @@ export class ExamService {
           attemptId,
           examId,
           candidateId,
-          questionIds: resolvePaper(exam, attemptId),
+          questionIds,
           ...(closesAt === null ? {} : { closesAt }),
         },
         { guard: (events) => (events.length === 0 ? null : "already started") },
@@ -986,7 +1038,10 @@ export class ExamService {
         });
     }
     if (!started) return;
-    if (extra != null) await this.#store.append(scope, attemptId, { type: "time_extended", attemptId, extraMs: extra.extraMs, reason: extra.reason, decidedBy: extra.decidedBy });
+    await this.#countSeen(scope, examId, questionIds);
+    for (const e of extra == null ? [] : Array.isArray(extra) ? (extra as readonly ExtraAtStart[]) : [extra as ExtraAtStart]) {
+      await this.#store.append(scope, attemptId, { type: "time_extended", attemptId, extraMs: e.extraMs, reason: e.reason, decidedBy: e.decidedBy });
+    }
     // The audit log is append-only and outlives an erasure, so it names the
     // invitation and the attempt, never the candidate.
     await this.#store.appendAudit(scope, {
@@ -2031,6 +2086,25 @@ export class ExamService {
    */
   async grade(actor: Actor, id: AttemptId): Promise<number> {
     const scope = this.#require(actor, "attempt:grade");
+    const total = (await this.#gradeNow(scope, id, actor.orgId, true))!;
+    await this.#audit(actor, "attempt.graded", id, { total });
+    return total;
+  }
+
+  /**
+   * Graded with nobody asking, when every answer is marked by the question's own key or by running its tests: no model
+   * reads anything, and nothing is spent. `needs_person`: some answer needs a reader, so grading waits to be asked for.
+   */
+  async gradeByKey(orgId: OrgId, id: AttemptId): Promise<"graded" | "needs_person"> {
+    const scope = staffScope(orgId);
+    const total = await this.#gradeNow(scope, id, orgId, false);
+    if (total === null) return "needs_person";
+    await this.#store.appendAudit(scope, { actorKind: "system", actorId: null, action: "attempt.graded", target: id, detail: { total } });
+    return "graded";
+  }
+
+  /** The grading itself. Null, and nothing written, when an answer needs a model and `model` does not allow one. */
+  async #gradeNow(scope: Scope, id: AttemptId, orgId: OrgId, model: boolean): Promise<number | null> {
     const { projection, exam, definition } = await this.#context(scope, id);
     // A contest's result is its board (ContestService.publishResults): never graded, never its tests sent to a model.
     this.#refuseIfContest(definition);
@@ -2053,6 +2127,7 @@ export class ExamService {
     const needsModel = answered.some(
       ({ question, response }) => !byTests(question) && scoreDeterministic(question, response.answer) === null,
     );
+    if (needsModel && !model) return null;
     if (needsModel && !(await this.#withinBudget(scope))) throw new SpendCapReached();
 
     const scores: QuestionScore[] = [];
@@ -2063,7 +2138,7 @@ export class ExamService {
         // the answer was committed at the close of the window).
         let result = projection.codeScores.get(question.id);
         if (result === undefined) {
-          result = await this.#runAllTests(question, response.answer, actor.orgId);
+          result = await this.#runAllTests(question, response.answer, orgId);
           tested.push({ type: "code_tested", attemptId: id, questionId: question.id, ...result });
         }
         scores.push({ questionId: question.id, score: result.score, maxScore: question.maxScore, method: "tests", reasoning: null });
@@ -2087,7 +2162,6 @@ export class ExamService {
 
     const total = totalScore(scores);
     await this.#store.append(scope, id, { type: "attempt_graded", attemptId: id, total });
-    await this.#audit(actor, "attempt.graded", id, { total });
     return total;
   }
 
@@ -2322,6 +2396,13 @@ export interface UsageSummary extends UsageReport {
   readonly monthStartedAt: string;
   readonly spentThisMonthMicroUsd: number;
   readonly monthlyCapMicroUsd: number | null;
+}
+
+/** Time an attempt starts with, beyond its exam's: how much, why, and who set it. */
+export interface ExtraAtStart {
+  readonly extraMs: number;
+  readonly reason: string;
+  readonly decidedBy: { readonly userId: string; readonly name: string };
 }
 
 export interface CandidateState {

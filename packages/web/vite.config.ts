@@ -27,6 +27,8 @@ export default defineConfig(({ command }) => ({
   },
   resolve: {
     alias: {
+      // The page beside the real API, for src/hire/road.test.tsx alone (`@vitest-environment hire-road`).
+      "vitest-environment-hire-road": fileURLToPath(new URL("./src/hire/road-environment.ts", import.meta.url)),
       "@parikshaa/core/browser": fileURLToPath(new URL("../core/src/browser.ts", import.meta.url)),
       // The words of a problem's topics: the page of problems' alone, so not in the barrel nor in core's chunk (below).
       "@parikshaa/core/topics": fileURLToPath(new URL("../core/src/topics.ts", import.meta.url)),
@@ -69,6 +71,13 @@ export default defineConfig(({ command }) => ({
               test: (id: string) =>
                 /packages[\\/]web[\\/]src[\\/]learn[\\/](data\.tsx|context\.tsx|text\.ts|screens\.ts|launch\.ts|icons\.tsx|screen-on\.ts|ide-desk\.ts|sign-out\.tsx)$/.test(id) ||
                 /lucide-react[\\/].*[\\/]icons[\\/](brain|bug|calendar-check|calendar-range|cpu|database|folder-code|gift|graduation-cap|hammer|house|library|life-buoy|newspaper|route|square-terminal|user-cog|zap)\.m?js$/.test(id),
+              includeDependenciesRecursively: false,
+            },
+            // What Hire's pages and rooms share (src/hire/: the kit, client, words and forms), in one chunk of its own
+            // (`hire-*.js`) for the same reason: a new page or room then moves none of it. Nothing here imports a page, and ReportJob is the job page's alone.
+            {
+              name: "hire",
+              test: (id: string) => /packages[\\/]web[\\/]src[\\/]hire[\\/](?!Hire|Shell|SignIn|ReportJob)[\w-]+\.tsx?$/.test(id),
               includeDependenciesRecursively: false,
             },
           ],

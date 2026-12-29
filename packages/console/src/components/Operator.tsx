@@ -1,23 +1,66 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Building, Coins, Mail, Pause, Play, Plus, ShieldCheck } from "lucide-react";
-import { useToast } from "@parikshaa/brand/ui";
+import { TabPanel, Tabs, useToast } from "@parikshaa/brand/ui";
 import { ConsoleError, type ConsoleClient, type NewOrg, type OperatorOrg } from "../api.ts";
-import { EmptyState } from "./kit.tsx";
+import type { HirePage } from "../operator-hire/HireOperator.tsx";
+import { EmptyState, SkeletonRows } from "./kit.tsx";
 import "./Operator.css";
 
 /**
  * Parikshaa's operator panel (docs/F1-GO-LIVE-PLAN.md §3, G1): every company
  * and college by its Company ID, opening one with its owner, pausing and
  * resuming it, giving credits, and sending the owner's invitation again.
- * Shown only to an operator; the server answers 404 to anyone else.
+ * Shown only to an operator; the server answers 404 to anyone else. Beside
+ * them, what operators do for Hire (operator-hire/), loaded when opened.
  */
+
+const HireOperator = lazy(() => import("../operator-hire/HireOperator.tsx").then((m) => ({ default: m.HireOperator })));
+const PAGES: readonly { readonly id: "orgs" | HirePage; readonly label: string }[] = [
+  { id: "orgs", label: "Organisations" },
+  { id: "overview", label: "Hiring" },
+  { id: "hiring", label: "Hiring companies" },
+  { id: "held", label: "Held jobs" },
+  { id: "complaints", label: "Complaints" },
+  { id: "candidate", label: "Find a candidate" },
+  { id: "weeks", label: "Week by week" },
+];
 
 const failure = (error: unknown) => (error instanceof ConsoleError && error.detail !== undefined ? error.detail : "That did not go through. Try again.");
 const when = (iso: string | null) =>
   iso === null ? "—" : new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric" }).format(new Date(iso));
 
 export function OperatorPanel({ client }: { client: ConsoleClient }) {
+  const [page, setPage] = useState<"orgs" | HirePage>("orgs");
+  // The hiring company open on its own page: a complaint about its job opens it too.
+  const [company, setCompany] = useState<string | null>(null);
+  const go = (to: "orgs" | HirePage) => {
+    setCompany(null);
+    setPage(to);
+  };
+  const openCompany = (publicId: string | null) => {
+    setCompany(publicId);
+    setPage("hiring");
+  };
+  return (
+    <>
+      <Tabs label="Parikshaa" idBase="operator" items={PAGES} value={page} onChange={go} />
+      {PAGES.map(({ id }) => (
+        <TabPanel key={id} idBase="operator" id={id} value={page}>
+          {id !== page ? null : id === "orgs" ? (
+            <Organisations client={client} />
+          ) : (
+            <Suspense fallback={<SkeletonRows rows={5} columns={4} label="Loading hiring…" />}>
+              <HireOperator client={client} page={id} onPage={go} company={company} onCompany={openCompany} />
+            </Suspense>
+          )}
+        </TabPanel>
+      ))}
+    </>
+  );
+}
+
+function Organisations({ client }: { client: ConsoleClient }) {
   const list = useQuery({ queryKey: ["operator-companies"], queryFn: () => client.operatorOrgs(), retry: false });
   const [creating, setCreating] = useState(false);
   const [filter, setFilter] = useState("");

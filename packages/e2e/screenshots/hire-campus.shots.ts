@@ -37,7 +37,7 @@ async function sitAndGrade(request: APIRequestContext, sitting: Sitting, ref: st
   expect((await request.post(`/api/attempts/${attemptId}/grade`, { headers: { authorization: `Bearer ${sitting.token}` } })).status()).toBe(200);
 }
 
-test("a company hires on its own: sign-up, four steps, a test from a role", async ({ page }) => {
+test("a company hires on its own: sign-up, four steps, a job and its test from a role", async ({ page }) => {
   test.setTimeout(300_000);
   const email = `hr-${Date.now().toString(36)}@kiranshala.e2e.test`;
   await page.goto("/console/");
@@ -56,7 +56,12 @@ test("a company hires on its own: sign-up, four steps, a test from a role", asyn
   await expect(path).toBeVisible();
   await shoot(page, "hire-02-four-steps", { fullPage: false });
   await path.getByRole("button", { name: "Add starter questions" }).click();
-  await path.getByRole("button", { name: "Choose a role" }).click();
+  await path.getByRole("button", { name: "Post a job" }).click();
+  await page.getByLabel("Paste the job description").fill("You will own the service that settles payments to shops every night.");
+  await page.getByLabel("Job title").fill("Backend engineer");
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Settings of Online test" }).click();
+  await page.getByRole("button", { name: "Make a test for this job" }).click();
   const drawer = page.getByRole("dialog", { name: "New test from a job" });
   await drawer.getByRole("searchbox", { name: "Find a role" }).fill("intern");
   await drawer.getByRole("radio", { name: /Software engineering intern/ }).check();
@@ -66,9 +71,9 @@ test("a company hires on its own: sign-up, four steps, a test from a role", asyn
   await shoot(page, "hire-04-test-from-a-role", { fullPage: false });
   await drawer.getByRole("button", { name: /Make the test · 10 questions/ }).click();
   await expect(drawer).toHaveCount(0);
-  await nav(page, "Home");
-  await expect(path.getByText("1 of 4 done.", { exact: false })).toBeVisible();
-  await shoot(page, "hire-05-first-step-done", { fullPage: false });
+  await page.getByRole("button", { name: "Save the draft" }).click();
+  await expect(page.getByText("Saved.")).toBeVisible();
+  await shoot(page, "hire-05-job-with-its-test", { fullPage: false });
 });
 
 test("the candidate report: its PDF, AI use and a link for a hiring manager", async ({ page, request }) => {

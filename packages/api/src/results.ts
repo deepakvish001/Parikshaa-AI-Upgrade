@@ -7,6 +7,9 @@ import {
   percentileOf,
   foldAttempt,
   paperOf,
+  type ProctoringPolicy,
+  type Question,
+  type RoundRules,
   resultOf,
   similarPairs,
   type AttemptId,
@@ -219,7 +222,7 @@ export class ResultsService {
     }
     const scope = staffScope(actor.orgId);
     const { rows } = await this.results(actor, examId);
-    const invited = new Map((await this.#invitations.list(scope, examId)).filter((i) => i.attemptId !== null && !i.revoked).map((i) => [i.attemptId!, i]));
+    const invited = new Map((await this.#invitations.list(scope, examId)).filter((i) => i.attemptId !== null && !i.revoked && i.source?.["hire"] === undefined).map((i) => [i.attemptId!, i]));
     const graded = rows.filter((r) => r.state === "graded");
     const messages = graded.map((r) => {
       const invitation = invited.get(r.attemptId);
@@ -381,6 +384,21 @@ export class ResultsService {
     const definition = await this.#store.loadExam(scope, examId);
     if (definition === null) throw new AttemptError("not_found", `No such exam: ${examId}`);
     contestReadRule(actor, definition);
+    return this.#similar(scope, definition, () => true);
+  }
+
+  /**
+   * The same over some of an exam's attempts, with no member of staff behind it: a job's applicants among themselves
+   * (docs/HIRE-V2.md §10 P15; H5b). Null if the exam is gone.
+   */
+  async similarAttempts(orgId: OrgId, examId: ExamId, attemptIds: ReadonlySet<string>): Promise<SimilarityReport | null> {
+    const scope = staffScope(orgId);
+    const definition = await this.#store.loadExam(scope, examId);
+    return definition === null ? null : this.#similar(scope, definition, (attemptId) => attemptIds.has(attemptId));
+  }
+
+  async #similar(scope: Scope, definition: Exam, among: (attemptId: string) => boolean): Promise<SimilarityReport> {
+    const examId = definition.id;
     const [chains, invited] = await Promise.all([this.#store.loadExamLedgers(scope, examId), this.#invitations.list(scope, examId)]);
     const byAttempt = new Map<string, Invitation>(invited.filter((i) => i.attemptId !== null).map((i) => [i.attemptId!, i]));
 
@@ -389,7 +407,7 @@ export class ResultsService {
     const answers = new Map<string, Map<string, { language: string; source: string; ref: string; name: string }>>();
     for (const [attemptId, entries] of chains) {
       const first = entries[0];
-      if (first === undefined || first.event.type !== "attempt_started") continue;
+      if (!among(attemptId) || first === undefined || first.event.type !== "attempt_started") continue;
       const folded = foldAttempt(entries, { exam: paperOf(definition, first.event.questionIds) });
       if (!folded.ok) continue;
       const invitation = byAttempt.get(attemptId);
@@ -448,7 +466,7 @@ export class ResultsService {
     const entries = await this.#store.load(scope, attemptId);
     const first = entries[0];
     if (first === undefined || first.event.type !== "attempt_started") return null;
-    const definition = await this.#store.loadExam(scope, first.event.examId);
+    const definition = await this.#store.loadExamFor(scope, first.event.examId, attemptId);
     return definition === null ? null : resultOf(entries, definition);
   }
 
@@ -456,12 +474,12 @@ export class ResultsService {
    * What an attempt's own record says for Hire's integrity checks (docs/HIRE-V2.md §10 F15): its result, the state of
    * its identity photos, and what the exam watches. Read for the one attempt, never the exam's report. Null as above.
    */
-  async attemptFacts(orgId: OrgId, attemptId: AttemptId): Promise<{ readonly result: AttemptResult; readonly identity: ReturnType<typeof identityState>; readonly watches: { readonly identity: boolean; readonly snapshots: boolean; readonly browser: boolean } } | null> {
+  async attemptFacts(orgId: OrgId, attemptId: AttemptId): Promise<{ readonly result: AttemptResult; readonly identity: ReturnType<typeof identityState>; readonly watches: { readonly identity: boolean; readonly snapshots: boolean; readonly browser: boolean }; readonly examId: ExamId; readonly policy: ProctoringPolicy | null; readonly questions: readonly Question[]; readonly round: RoundRules | null } | null> {
     const scope = staffScope(orgId);
     const entries = await this.#store.load(scope, attemptId);
     const first = entries[0];
     if (first === undefined || first.event.type !== "attempt_started") return null;
-    const definition = await this.#store.loadExam(scope, first.event.examId);
+    const definition = await this.#store.loadExamFor(scope, first.event.examId, attemptId);
     const result = definition === null ? null : resultOf(entries, definition);
     const folded = definition === null ? null : foldAttempt(entries, { exam: paperOf(definition, first.event.questionIds) });
     if (definition === null || result === null || folded === null || !folded.ok) return null;
@@ -470,6 +488,10 @@ export class ResultsService {
       result,
       identity: identityState(folded.projection.identity),
       watches: { identity: watched?.identity === true, snapshots: (watched?.snapshotEverySeconds ?? 0) > 0, browser: watched?.browserEvents === true },
+      examId: definition.id,
+      policy: watched ?? null,
+      questions: paperOf(definition, first.event.questionIds).questions,
+      round: definition.policy.round ?? null,
     };
   }
 
@@ -478,7 +500,7 @@ export class ResultsService {
     const entries = await this.#store.load(scope, attemptId);
     const first = entries[0];
     if (first === undefined || first.event.type !== "attempt_started") throw new AttemptError("not_found", `No attempt ${attemptId}`);
-    const definition = await this.#store.loadExam(scope, first.event.examId);
+    const definition = await this.#store.loadExamFor(scope, first.event.examId, attemptId);
     if (definition === null) throw new AttemptError("not_found", "The attempt's exam is missing");
     rule(definition);
 

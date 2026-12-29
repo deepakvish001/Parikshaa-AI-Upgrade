@@ -1,4 +1,4 @@
-import { LARGE_PASTE, type AttemptId, type OrgId, type TimelineOp } from "@parikshaa/core";
+import { LARGE_PASTE, questionAiRule, type AttemptId, type OrgId, type TimelineOp } from "@parikshaa/core";
 import {
   NoDataKey,
   staffScope,
@@ -43,9 +43,16 @@ const FAST_MARKS = 80;
 /** With fewer who finished the same test, there is no usual time to compare with. */
 const FAST_OTHERS = 5;
 const WEAK_SECTION = 30;
+/** In an AI interview: out of view this long in all, and written this fast, are worth a look (P8). */
+const AWAY_MS = 30_000;
+const FASTEST_TYPING = 15;
 const COST = { info: 0, warn: 10, high: 30 } as const;
 
-/** What a browser or camera event says once there are more of it than `over` (F20). A kind not here is not a sign. */
+/**
+ * What a browser or camera event says once there are more of it than `over` (F20). A kind not here is not a sign. All of
+ * them are patterns: at most `warn`, until a person says one is so (S14). Named as the store counts them: the phone's own
+ * events end in `.phone`, and what the server saw for itself of a kind the page sends too ends in `.server`.
+ */
 export const EVENT_REASONS: Readonly<Partial<Record<string, { readonly code: string; readonly over: number; readonly says: (n: number) => string }>>> = {
   tab_hidden: { code: "left_tab", over: 5, says: (n) => `Left the test's tab ${n} times` },
   fullscreen_exit: { code: "left_full_screen", over: 3, says: (n) => `Left full screen ${n} times` },
@@ -61,17 +68,37 @@ export const EVENT_REASONS: Readonly<Partial<Record<string, { readonly code: str
   device_changed: { code: "device_changed", over: 0, says: () => "Went on with the test on another device" },
   third_eye_lost: { code: "phone_lost", over: 1, says: (n) => `The phone camera dropped ${n} times` },
   typing_burst: { code: "typing_burst", over: 0, says: () => "Code appeared faster than anyone types" },
+  // The stricter levels' (M4; docs/learn/CONTEST.md §6.2).
+  auto_submit: { code: "handed_in_by_rule", over: 0, says: () => "The test was handed in by itself, at the limit of leaving full screen" },
+  paste_blocked: { code: "paste_refused", over: 2, says: (n) => `Tried ${n} times to paste something copied outside the test` },
+  drop_blocked: { code: "drop_refused", over: 2, says: (n) => `Tried ${n} times to drag something into the test` },
+  devtools_key: { code: "devtools_keys", over: 2, says: (n) => `Pressed the developer tools' keys ${n} times` },
+  print_screen: { code: "print_screen", over: 1, says: (n) => `Pressed the screenshot key ${n} times` },
+  face_turned: { code: "face_turned", over: 5, says: (n) => `Looked away from the screen for a while, ${n} times` },
+  camera_blocked: { code: "camera_covered", over: 0, says: (n) => `The camera's picture went dark${n > 1 ? ` ${n} times` : ""}` },
+  frozen_camera: { code: "frozen_camera", over: 0, says: () => "A camera sent the very same picture again and again" },
+  "camera_off.server": { code: "photos_stopped", over: 0, says: (n) => `Photos from the camera stopped coming${n > 1 ? `, ${n} times` : ""}` },
+  screen_missing: { code: "screen_missing", over: 0, says: (n) => `Pictures of the screen stopped coming${n > 1 ? `, ${n} times` : ""}` },
+  "face_check_unavailable.server": { code: "face_check_silent", over: 1, says: (n) => `The page said nothing of the face check for minutes, ${n} times` },
+  "offline.server": { code: "went_offline", over: 2, says: (n) => `Lost contact with the test ${n} times` },
+  session_takeover: { code: "two_devices", over: 0, says: (n) => `Moved the test to another device or tab while it was open${n > 1 ? `, ${n} times` : ""}` },
+  device_cloned: { code: "device_cloned", over: 0, says: () => "The test was used from two places by turns" },
+  "camera_off.phone": { code: "phone_covered", over: 1, says: (n) => `The phone's camera stopped ${n} times` },
+  "tab_hidden.phone": { code: "phone_used", over: 1, says: (n) => `The phone showed something else ${n} times` },
 };
-const BROWSER = new Set(["left_tab", "left_full_screen", "pasted", "stopped_sharing", "second_screen", "devtools", "device_changed"]);
+const BROWSER = new Set(["left_tab", "left_full_screen", "pasted", "stopped_sharing", "second_screen", "devtools", "device_changed", "handed_in_by_rule", "paste_refused", "drop_refused", "devtools_keys", "print_screen", "two_devices", "device_cloned"]);
+/** What the phone camera says, where there is one. */
+const PHONE = ["phone_lost", "phone_covered", "phone_used"];
+const CAMERA = ["camera_off", "no_face", "many_faces", "virtual_camera", "face_turned", "camera_covered", "frozen_camera", "photos_stopped", "face_check_silent"];
 
 /** What the test's own ledger and typing add to the store's facts. */
 export interface TestRecord {
   readonly identity: "not_taken" | "pending" | "verified" | "rejected";
-  readonly watches: { readonly identity: boolean; readonly snapshots: boolean; readonly browser: boolean };
+  readonly watches: { readonly identity: boolean; readonly snapshots: boolean; readonly browser: boolean; /** Absent: no. */ readonly faces?: boolean; readonly phone?: boolean };
   readonly percent: number | null;
   readonly sections: readonly { readonly title: string; readonly percent: number | null }[];
   readonly viva: { readonly asked: number; readonly replied: number; readonly verdicts: Readonly<Record<string, number>> };
-  /** Characters of each paste into the code editor as long as LARGE_PASTE or longer. */
+  /** Characters of each paste into the code editor as long as LARGE_PASTE or longer, but for questions that allow AI (M3). */
   readonly largePastes: readonly number[];
 }
 
@@ -114,11 +141,13 @@ export function signsOf(facts: IntegrityFacts, record: TestRecord | null): Asses
       const rule = EVENT_REASONS[kind];
       if (rule !== undefined && n > rule.over) add(rule.code, "warn", "pattern", rule.says(n));
     }
+    if (t.similar != null) add("similar_code", "warn", "pattern", `Code ${Math.round(t.similar.percent)}% alike with ${people(t.similar.people)}'s of this job`);
     if (t.faceCheck?.flagged === true) add("face_check", "warn", "ai", `The AI compared the photos: ${t.faceCheck.flags.slice(0, 3).join("; ")}`);
   }
   if (t !== null && record !== null) {
     if (record.identity === "rejected") add("identity_rejected", "high", "person", "A person looked at the identity photos and rejected them");
     if (record.watches.identity && record.identity === "not_taken") add("no_identity_photo", "warn", "record", "No identity photo was taken");
+    if (record.watches.phone === true && t.events["third_eye_paired"] === undefined) add("no_phone_camera", "warn", "record", "The phone camera this test asks for was never linked");
     if (record.largePastes.length > 0) add("code_large_paste", "warn", "pattern", `Pasted ${Math.max(...record.largePastes).toLocaleString("en-IN")} characters into the code at once${record.largePastes.length > 1 ? `, and ${record.largePastes.length - 1} more long pastes` : ""}`);
     if (t.durationMs !== null && t.others.length >= FAST_OTHERS && record.percent !== null && record.percent >= FAST_MARKS && t.durationMs < FAST_SHARE * median(t.others)) {
       add("very_fast", "warn", "pattern", `Finished in ${Math.max(1, Math.round(t.durationMs / 60_000))} minutes with ${Math.round(record.percent)}%, where others took ${Math.round(median(t.others) / 60_000)}`);
@@ -139,12 +168,23 @@ export function signsOf(facts: IntegrityFacts, record: TestRecord | null): Asses
   check("same_photo", sat && record.identity !== "not_taken", "same_photo");
   check("face", t?.faceCheck != null, "face_check");
   check("browser", sat && record.watches.browser, ...BROWSER);
+  // Only for a test that asks for them: another test's list of checks is as it was.
+  if (sat && record.watches.faces === true) check("camera", true, ...CAMERA);
+  if (sat && record.watches.phone === true) check("phone", t.events["third_eye_paired"] !== undefined, ...PHONE);
   check("network", sat, "same_device");
   check("typing", sat, "code_large_paste", "typing_burst", "very_fast");
+  check("similar_code", t?.similar !== undefined, "similar_code");
   check("viva", sat && record.viva.asked > 0, "viva_inconsistent", "viva_shallow", "viva_unanswered");
 
   // The interviews.
   for (const concern of facts.aiConcerns.slice(0, 3)) add("ai_interview_concern", "warn", "ai", concern);
+  const room = facts.room;
+  if (room !== null) {
+    if (room.pastedChars >= LARGE_PASTE) add("ai_paste", "warn", "pattern", `Pasted ${room.pastedChars.toLocaleString("en-IN")} characters into answers of the AI interview`);
+    if (room.awayMs >= AWAY_MS) add("ai_away", "warn", "pattern", `Away from the AI interview's page for ${Math.round(room.awayMs / 1000)} seconds in all`);
+    if (room.fastest > FASTEST_TYPING) add("ai_fast", "warn", "pattern", `An answer in the AI interview was written at ${Math.round(room.fastest)} characters a second, faster than people type`);
+  }
+  check("ai_room", room !== null, "ai_paste", "ai_away", "ai_fast");
   check("ai_interview", facts.results.some((r) => r.kind === "ai_interview" && r.status === "done"), "ai_interview_concern");
   const seen = facts.results.map((r) => r.detail["samePerson"]).filter((v) => typeof v === "string");
   if (seen.includes("no")) add("not_same_person", "high", "person", "An interviewer said this is not the person who sat the test");
@@ -205,10 +245,12 @@ export class HireIntegrity {
   async #record(orgId: OrgId, attemptId: AttemptId): Promise<TestRecord | null> {
     const facts = await this.#o.results.attemptFacts(orgId, attemptId);
     if (facts === null) return null;
+    // Where AI is allowed, an answer pasted in is what the question said they may do.
+    const allowed = new Set(facts.questions.filter((q) => questionAiRule(q, facts.round?.aiRule) === "allowed").map((q) => q.id as string));
     let largePastes: number[] = [];
     try {
       const batches = await this.#o.proctor.timeline(staffScope(orgId), attemptId);
-      largePastes = batches.flatMap(({ batch }) => (JSON.parse(batch) as TimelineOp[]).filter((o) => o.paste === true && o.ins.length >= LARGE_PASTE).map((o) => o.ins.length));
+      largePastes = batches.filter((b) => !allowed.has(b.questionId)).flatMap(({ batch }) => (JSON.parse(batch) as TimelineOp[]).filter((o) => o.paste === true && o.ins.length >= LARGE_PASTE).map((o) => o.ins.length));
     } catch (error) {
       // Erased since: there is no typing left to read.
       if (!(error instanceof NoDataKey)) throw error;
@@ -216,7 +258,7 @@ export class HireIntegrity {
     const { result } = facts;
     return {
       identity: facts.identity,
-      watches: facts.watches,
+      watches: { ...facts.watches, faces: facts.policy?.faceCheck === true, phone: (facts.policy?.thirdEye ?? null) !== null },
       percent: result.percent,
       sections: result.sections.map((s) => ({ title: s.title, percent: s.percent })),
       viva: { asked: result.probes.asked, replied: result.probes.replied, verdicts: { ...result.probes.verdicts } },

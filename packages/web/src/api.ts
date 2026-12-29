@@ -1,5 +1,6 @@
+import type { WayIn } from "./safe-browser/seb.ts";
 import type { CandidateLedger, CandidateState } from "@parikshaa/api";
-import type { ProctoringPolicy } from "@parikshaa/core/browser";
+import type { AiRule, ProctoringPolicy, TestLevel } from "@parikshaa/core/browser";
 import type { TimelineOp } from "./code-timeline.ts";
 
 /** Something an invigilator told everyone in the sitting. */
@@ -113,6 +114,8 @@ export interface Notice {
   readonly rights: readonly string[];
   /** The standing parts of the notice in other languages, hashed with the rest. */
   readonly translations?: { readonly hi?: { readonly collected: readonly string[]; readonly rights: readonly string[] } };
+  /** How a job's test is watched, line by line (strict/LevelNotice.tsx): agreeing sends {@link hash}. Absent: no level. */
+  readonly test?: { readonly lines: readonly string[]; readonly automatic: readonly string[]; readonly hi: { readonly lines: readonly string[]; readonly automatic: readonly string[] } };
 }
 
 /** Everything held about the candidate for this attempt, as they may download it. */
@@ -174,6 +177,12 @@ export interface Briefing {
   readonly seat?: { readonly centre: string; readonly room: string; readonly seat: string } | null;
   /** Arrangements for a disability (extra minutes, a scribe, larger text); absent from an older server. */
   readonly arrangements?: { readonly extraMinutes: number; readonly scribe: boolean; readonly largeText: boolean } | null;
+  /** A job's test: how strictly its round watches it, what the round says of AI, and minutes added for the phone camera. */
+  readonly level?: TestLevel;
+  readonly aiRule?: AiRule;
+  readonly setupMinutes?: number;
+  /** It opens only in Safe Exam Browser; absent from an older server. */
+  readonly safeBrowser?: boolean;
 }
 
 /** The paper itself, as the instructions describe it: a briefing without who, when, or what opening asks. */
@@ -282,6 +291,11 @@ export class ParikshaaClient {
 
   state(): Promise<CandidateState> {
     return this.#request<CandidateState>("/attempts/me");
+  }
+
+  /** The way into this attempt in Safe Exam Browser, where its test asks for that. */
+  safeBrowser(): Promise<WayIn> {
+    return this.#request("/attempts/me/safe-browser", { method: "POST" });
   }
 
   ledger(): Promise<CandidateLedger> {

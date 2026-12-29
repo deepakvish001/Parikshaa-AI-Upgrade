@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CONTENT_LOCALES, VALUE_TYPES } from "@parikshaa/core";
+import { AI_RULES, CONTENT_LOCALES, TEST_LEVELS, VALUE_TYPES } from "@parikshaa/core";
 
 /**
  * The HTTP contract, as schemas.
@@ -50,6 +50,39 @@ export const proctoringPolicy = z.object({
     .describe("Secure mode: the whole screen shared for the whole sitting, and a second screen recorded. Nothing of the screen is captured; only when sharing stopped or started."),
   audio: z.boolean().optional().describe("Listen for sustained speech or noise. Loudness is measured in the browser; no sound is recorded or sent."),
 });
+
+/**
+ * {@link proctoringPolicy} with what a proctored contest and a job's stricter test add (docs/learn/CONTEST.md §4.2,
+ * §6.1; docs/HIRE-V2.md §10 M4): for what is read, never for writing an exam, which has none of these.
+ */
+export const watchedPolicy = proctoringPolicy.extend({
+  screenShare: z
+    .boolean()
+    .optional()
+    .describe("The whole screen shared for the whole contest, and a second screen recorded. With screenSnapshotEverySeconds a picture of it is taken too (Strict, Maximum), as the notice says."),
+  fullscreen: z
+    .object({
+      enforce: z.boolean(),
+      autoSubmitAfter: z.number().int().min(2).max(20).nullable().describe("Submitted at this many counted exits from full screen (an exit the page expected is not counted); null for never."),
+    })
+    .optional()
+    .describe("Ask for full screen and record leaving it."),
+  clipboard: z.enum(["record", "block_outside"]).optional().describe("record: copies and pastes recorded; block_outside: a paste of anything not copied in the page is refused."),
+  blockKeys: z.boolean().optional().describe("Refuse right-click, drag and drop, print and the developer-tools keys, and record each try."),
+  devtools: z.boolean().optional().describe("Record developer tools opened, as the window's size gives it away in full screen."),
+  faceCheck: z.boolean().optional().describe("The webcam's picture is checked on the device for no face, more than one, or one turned away; a photo is taken when it finds one."),
+  screenSnapshotEverySeconds: z.number().int().min(30).max(900).nullable().optional().describe("A picture of the shared screen this often and on leaving the page; needs screenShare. Null: none."),
+  singleScreen: z.enum(["flag", "require"]).optional().describe("A second screen: flag records it; require also keeps the contest from starting while one is connected."),
+  singleDevice: z.boolean().optional().describe("One device at a time (the session lock)."),
+  thirdEye: z.object({ everySeconds: z.number().int().min(15).max(300) }).nullable().optional().describe("A phone on the desk as a second camera, a photo this often. Null: none."),
+  tabSwitchAutoSubmitAfter: z.number().int().min(2).max(20).nullable().optional().describe("Submitted at this many tab or window switches, counted by the server; null: never."),
+  startPin: z.boolean().optional().describe("A first entry needs the start PIN the invigilator's screen shows (GET /contests/{id}/start-pin)."),
+  shuffle: z.boolean().optional().describe("Each candidate gets the multiple-choice questions in an order of their own."),
+});
+
+/** How strictly a job's round watches its test (core test-levels.ts). */
+export const testLevel = z.enum(TEST_LEVELS);
+export const aiRule = z.enum(AI_RULES).describe("Whether the candidate may use AI: not at all, within limits, or as at work.");
 
 /** A question in other languages, by locale (ROADMAP §9): what a candidate reads, and nothing else. */
 const translations = z
@@ -112,6 +145,7 @@ const questionBase = {
   stem: z.string(),
   maxScore: z.number(),
   rubric: z.array(rubricCriterion).readonly(),
+  aiRule: z.enum(AI_RULES).optional().describe("Whether a candidate may use AI on this question, shown to them at it. Absent: as a job's round says, if one does."),
   translations: translations.optional(),
   images: z.array(questionImage).readonly().optional().describe("Pictures shown with the stem."),
   passage: passage.optional(),
@@ -212,6 +246,7 @@ export const examSchema = z.object({
       })
       .optional()
       .describe("The mark to qualify. Absent: results carry marks only."),
+    restAfter: z.number().int().optional().describe("Rest a bank question once this many people have been given it, in any exam: sections pass over it while they have enough others. Absent: never."),
   }),
   questions: z.array(questionSchema).readonly().describe("Given to every candidate."),
   sections: z
@@ -255,6 +290,10 @@ export const bankEntry = z.object({
   tags: z.array(z.string()).readonly(),
   updatedAt: z.string(),
   archived: z.boolean(),
+  source: z.enum(["manual", "import", "starter", "library", "ai"]).describe("Where it came from. ai: drafted by the model, and approved by a person."),
+  uses: z.number().int().describe("How many exams hold a copy of it."),
+  seen: z.number().int().describe("How many people were given it."),
+  lastUsedAt: z.string().nullable(),
 });
 
 export const bankQuery = z.object({
@@ -262,10 +301,15 @@ export const bankQuery = z.object({
   difficulty: difficulty.optional(),
   tag: z.string().optional(),
   q: z.string().optional().describe("Matched against the question's text."),
+  kind: z.enum(["mcq", "short", "numeric", "code"]).optional(),
+  whose: z.enum(["yours", "library"]).optional().describe("Those taken from the Parikshaa Library, or the others."),
+  limit: z.coerce.number().int().min(1).max(1000).default(1000),
+  offset: z.coerce.number().int().min(0).default(0),
 });
 
 export const bankListResponse = z.object({
   questions: z.array(bankEntry).readonly(),
+  total: z.number().int().describe("How many match, on every page."),
   topics: z.array(z.string()).readonly(),
 });
 
@@ -432,6 +476,7 @@ export const reviewResponse = z
  * second lock on the same door `candidateView` closes.
  */
 const shown = {
+  aiRule: aiRule.optional().describe("Whether they may use AI on this question. Absent where nobody has said."),
   images: z.array(questionImage).readonly(),
   passage: passage.nullable(),
 };
@@ -500,7 +545,8 @@ export const candidateStateResponse = z.object({
     durationMs: z.number(),
     allowRevision: z.boolean(),
     questions: z.array(candidateQuestion).readonly(),
-    proctoring: proctoringPolicy.nullable().describe("What the camera and browser are asked for. Null: nothing."),
+    proctoring: watchedPolicy.nullable().describe("What the camera and browser are asked for. Null: nothing."),
+    level: testLevel.optional().describe("How strictly a job's round watches this test. Absent: as the exam itself says."),
     testFeedback: z.enum(["all", "visible"]).describe("What Submit reports about hidden tests."),
     codeCompletion: z.boolean().describe("Whether the code editor offers completion."),
     calculator: z.boolean().describe("Whether the exam bar offers a calculator."),
@@ -687,9 +733,11 @@ export const ledgerResponse = z
           event: z.unknown(),
           prevHash: z.string(),
           hash,
+          withheld: z.literal(true).optional().describe("In a job's test: some or all of this entry is the company's to read, so its hash cannot be checked from here."),
         }),
       )
       .nullable(),
+    note: z.string().optional().describe("In a job's test: what is not here, and whose it is."),
   })
   .describe(
     "The candidate's own record. While the attempt is open this is the head hash alone — pin it now, verify the chain once the attempt closes.",
@@ -803,7 +851,7 @@ export const createApiKeyResponse = z.object({
 export const apiKeyParams = z.object({ keyId: z.string().min(1) });
 
 const routeUsage = z.object({
-  route: z.enum(["probe", "assess", "grade", "tutor", "author", "interview", "assist", "screen"]),
+  route: z.enum(["probe", "assess", "grade", "tutor", "author", "interview", "assist", "screen", "drafts"]),
   calls: z.number(),
   inputTokens: z.number(),
   outputTokens: z.number(),

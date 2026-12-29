@@ -125,9 +125,15 @@ fi
 existing() {
   if [[ -r "$ENV_FILE" ]]; then sed -n "s/^$1=//p" "$ENV_FILE" | tail -n 1 | sed "s/^'\(.*\)'\$/\1/"; fi
 }
+# SETTINGS_FILE: more settings, a NAME=value on each line, that a deploy hands over without putting them on a command
+# line, where any process here could read them (.github/workflows/deploy-api.yml). They win over the settings file.
+given() {
+  if [[ -n "${SETTINGS_FILE:-}" && -r "$SETTINGS_FILE" ]]; then sed -n "s/^$1=//p" "$SETTINGS_FILE" | tail -n 1; fi
+}
 value() {
   local name="$1" current
   current="${!name:-}"
+  [[ -n "$current" ]] || current="$(given "$name")"
   [[ -n "$current" ]] || current="$(existing "$name")"
   printf '%s' "$current"
 }
@@ -182,7 +188,10 @@ OPTIONAL=(MSG91_AUTH_KEY MSG91_TEMPLATE_ID WHATSAPP_TOKEN WHATSAPP_PHONE_NUMBER_
   RAZORPAY_KEY_ID RAZORPAY_KEY_SECRET RAZORPAY_WEBHOOK_SECRET
   PARIKSHAA_SUPPLIER_NAME PARIKSHAA_SUPPLIER_GSTIN PARIKSHAA_SUPPLIER_ADDRESS PARIKSHAA_SUPPLIER_SAC PARIKSHAA_BANK_ACCOUNT_NAME PARIKSHAA_BANK_ACCOUNT PARIKSHAA_BANK_IFSC PARIKSHAA_BANK_NAME LEVER_API_URL
   SUPABASE_URL SUPABASE_SECRET_KEY MEDIA_BUCKET LEARN_TESTS_BUCKET TESTS_CACHE_MB PARIKSHAA_OPERATORS RUNNER_BACKEND JUDGE0_URL JUDGE0_TOKEN
-  EXPORT_PART_MB EXPORT_TMP_DIR ROOT_SITE ROBOTS WEB_JUDGE WEB_JUDGE_SERVERS STUDIO_PREVIEW_ORIGIN)
+  EXPORT_PART_MB EXPORT_TMP_DIR ROOT_SITE ROBOTS WEB_JUDGE WEB_JUDGE_SERVERS STUDIO_PREVIEW_ORIGIN
+  HIRE_GRIEVANCE_NAME HIRE_GRIEVANCE_EMAIL HIRE_LEARN_SITE HIRE_AUTO_SCREEN OPERATOR_ALLOW_CIDRS
+  LIVEKIT_URL LIVEKIT_API_KEY LIVEKIT_API_SECRET
+  LIVE_RECORDING_S3_ENDPOINT LIVE_RECORDING_S3_REGION LIVE_RECORDING_S3_BUCKET LIVE_RECORDING_S3_ACCESS_KEY LIVE_RECORDING_S3_SECRET)
 for name in "${OPTIONAL[@]}"; do
   printf -v "$name" '%s' "$(value "$name")"
   [[ "${!name}" != *"'"* && "${!name}" != *$'\n'* ]] || die "$name cannot contain a single quote or a line break."
@@ -201,6 +210,23 @@ WEB_JUDGE_MEMORY=1g
 [[ "$STUDIO_PREVIEW_ORIGIN" =~ ^(https://[a-z0-9.-]+)?$ ]] || die "STUDIO_PREVIEW_ORIGIN should be https:// and a domain, with nothing after it, not $STUDIO_PREVIEW_ORIGIN."
 WEB_RUNNER_URL=""
 [[ "$WEB_JUDGE" != on ]] || WEB_RUNNER_URL="http://webjudge:4000"
+
+# Hiring (docs/STAGING.md, 2d). Some settings go together: the API does not start with half of them, so half is refused
+# here, before anything on this machine changes.
+together() {
+  local what="$1" name set=0
+  shift
+  for name in "$@"; do [[ -z "${!name}" ]] || set=$((set + 1)); done
+  [[ $set -eq 0 || $set -eq $# ]] || die "$what needs all of these, or none: $*."
+}
+together "Parikshaa's grievance officer" HIRE_GRIEVANCE_NAME HIRE_GRIEVANCE_EMAIL
+together "Live video" LIVEKIT_URL LIVEKIT_API_KEY LIVEKIT_API_SECRET
+together "Recording interviews" LIVE_RECORDING_S3_ENDPOINT LIVE_RECORDING_S3_REGION LIVE_RECORDING_S3_BUCKET LIVE_RECORDING_S3_ACCESS_KEY LIVE_RECORDING_S3_SECRET
+[[ -z "$HIRE_GRIEVANCE_EMAIL" || "$HIRE_GRIEVANCE_EMAIL" =~ ^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$ ]] || die "HIRE_GRIEVANCE_EMAIL should be an email address."
+[[ "$HIRE_LEARN_SITE" =~ ^([a-z0-9][a-z0-9-]*)?$ ]] || die "HIRE_LEARN_SITE should be a practice site's name, such as demo."
+[[ "$HIRE_AUTO_SCREEN" == "" || "$HIRE_AUTO_SCREEN" == on || "$HIRE_AUTO_SCREEN" == off ]] || die "HIRE_AUTO_SCREEN is on or off."
+[[ -z "$LIVEKIT_URL" || "$LIVEKIT_URL" =~ ^wss://[A-Za-z0-9.-]+$ ]] || die "LIVEKIT_URL should be an address such as wss://name.livekit.cloud, with nothing after it."
+[[ -z "$LIVE_RECORDING_S3_BUCKET" || -n "$LIVEKIT_URL" ]] || die "Recording interviews needs LIVEKIT_URL, LIVEKIT_API_KEY and LIVEKIT_API_SECRET too."
 
 secret POSTGRES_PASSWORD 24
 secret PARIKSHAA_APP_PASSWORD 24

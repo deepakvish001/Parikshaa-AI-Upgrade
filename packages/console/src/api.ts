@@ -1,3 +1,5 @@
+import type { RoomApi } from "@parikshaa/brand/live-room";
+import type { RoomEntry, RoomLog } from "@parikshaa/brand/room-log";
 import type { Announcement as LearnAnnouncement, AnnouncementDraft, Exam, ExamProblem, LearnConfig, Question, TimelineOp } from "@parikshaa/core/browser";
 
 export interface ExamSummary {
@@ -91,7 +93,7 @@ export interface WhoAmI {
   readonly name: string;
   readonly email: string | null;
   readonly role: StaffRole;
-  readonly organisation: { readonly id: string; readonly name: string; readonly publicId?: string };
+  readonly organisation: { readonly id: string; readonly name: string; readonly publicId?: string; readonly kind?: "institution" | "company" };
   /** Parikshaa's own operator: may see and open every organisation. Absent from an older server. */
   readonly operator?: boolean;
   readonly permissions: readonly string[];
@@ -167,7 +169,7 @@ export interface ApiKey {
 }
 
 export interface RouteUsage {
-  readonly route: "probe" | "assess" | "grade" | "tutor" | "author";
+  readonly route: "probe" | "assess" | "grade" | "tutor" | "author" | "interview" | "assist" | "screen" | "drafts";
   readonly calls: number;
   readonly inputTokens: number;
   readonly outputTokens: number;
@@ -212,6 +214,50 @@ export interface BankEntry {
   readonly tags: readonly string[];
   readonly updatedAt: string;
   readonly archived: boolean;
+  readonly source: "manual" | "import" | "starter" | "library" | "ai";
+  /** How many exams hold a copy of it, how many people were given it, and when last. */
+  readonly uses: number;
+  readonly seen: number;
+  readonly lastUsedAt: string | null;
+}
+
+/** Questions the AI drafts for the bank (H6): what may be asked for, one request, and one draft. */
+export type DraftKind = "mcq" | "numeric" | "code";
+
+export interface DraftsRequest {
+  readonly topic: string;
+  readonly skills: readonly string[];
+  readonly about: string;
+  readonly kind: DraftKind;
+  readonly difficulty: Difficulty;
+  readonly count: number;
+  readonly marks?: number;
+}
+
+export interface DraftAsk {
+  readonly id: string;
+  readonly asked: DraftsRequest & { readonly marks: number };
+  readonly askedBy: string;
+  readonly at: string;
+  readonly status: "waiting" | "writing" | "done" | "failed";
+  readonly reason: string | null;
+  readonly written: number;
+  readonly dropped: { readonly invalid: number; readonly alike: number; readonly reference: number };
+}
+
+export interface QuestionDraft {
+  readonly id: string;
+  readonly askId: string;
+  readonly question: Question;
+  readonly topic: string;
+  readonly difficulty: Difficulty;
+  readonly tags: readonly string[];
+  readonly explanation: string;
+  readonly reference: { readonly language: string; readonly source: string } | null;
+  readonly status: "waiting" | "approved" | "discarded";
+  readonly revision: number;
+  readonly at: string;
+  readonly editedAt: string | null;
 }
 
 /** The Parikshaa Library (G2). */
@@ -268,6 +314,8 @@ export interface BankFilter {
   readonly topic?: string;
   readonly difficulty?: Difficulty;
   readonly q?: string;
+  readonly kind?: Question["kind"];
+  readonly whose?: "yours" | "library";
 }
 
 export type Channel = "email" | "sms" | "whatsapp";
@@ -536,6 +584,8 @@ export interface AiInterview {
   readonly status: "invited" | "in_progress" | "done" | "cancelled";
   readonly startedAt: string | null;
   readonly endedAt: string | null;
+  /** How it ended, once it has; not kept for older ones. */
+  readonly endedBy?: "questions" | "time" | "candidate" | null;
   /** The model's reading: each criterion 1–5 with the candidate's words as evidence (0 when it gave none). */
   readonly assessment: { readonly criteria: readonly { readonly name: string; readonly score: number; readonly evidence: readonly string[] }[]; readonly summary: string; readonly concerns: readonly string[] } | null;
   readonly scorecard: InterviewScorecard | null;
@@ -548,7 +598,19 @@ export interface AiInterview {
   readonly link: string;
 }
 
+/** One problem of an applicant's interview, as its panel has it. */
+export interface InterviewProblem {
+  readonly n: number;
+  readonly problem: string;
+  readonly language: string;
+  readonly code: string;
+  readonly codeUpdatedAt: string | null;
+  readonly tests: readonly { readonly input: string; readonly expected: string }[];
+}
+
 export interface AiInterviewDetail extends AiInterview {
+  /** Of its questions, how many the candidate answered. */
+  readonly answered?: number;
   readonly turns: readonly AiTurn[];
   readonly transcriptIntact: boolean;
 }
@@ -622,9 +684,12 @@ export interface JobDraft {
     readonly wanted: number;
     readonly pick: number;
     readonly pool: readonly { readonly id: string; readonly stem: string; readonly kind: string; readonly topic: string; readonly difficulty: string; readonly maxScore: number }[];
+    /** What would fill it, when the bank has too few: Library questions to take, then new ones to draft. */
+    readonly short: { readonly missing: number; readonly library: readonly string[]; readonly marks: number | null } | null;
   }[];
   readonly durationMinutes: number;
   readonly cutoffPercent: number;
+  readonly restAfter: number | null;
   readonly notes: readonly string[];
 }
 
@@ -1069,6 +1134,12 @@ export function base64Of(file: Blob): Promise<string> {
   });
 }
 
+/** Whether an exam opens only in Safe Exam Browser, and why it cannot be turned on as the exam is. */
+export interface SafeBrowserSetting {
+  readonly required: boolean;
+  readonly problem: string | null;
+}
+
 export class ConsoleError extends Error {
   constructor(
     readonly status: number,
@@ -1195,15 +1266,17 @@ export class ConsoleClient {
       const body = (await response.json().catch(() => ({}))) as {
         error?: string;
         message?: string;
-        problems?: (ExamProblem | { row: number; message: string } | { question: number; written: number | null; message: string })[];
+        problems?: (string | ExamProblem | { row: number; message: string } | { question: number; written: number | null; message: string })[];
         /** A contest not ready to schedule: what is missing, item by item (CONTEST.md §5.2 #10). */
         missing?: { item: string; ok: boolean; message: string }[];
       };
-      const problems = body.problems ?? [];
+      const problems = (body.problems ?? []).filter((p) => typeof p !== "string");
       throw new ConsoleError(
         response.status,
         body.error ?? "request_failed",
         [
+          // Hire says each problem as a line of its own.
+          ...(body.problems ?? []).filter((p) => typeof p === "string").map((message) => ({ path: "", message })),
           ...problems.filter((p): p is ExamProblem => "path" in p),
           // A Word import's problems, by which question from the top and the number written on it.
           ...problems
@@ -1335,11 +1408,33 @@ export class ConsoleClient {
 
   // --- the question bank -------------------------------------------------------
 
-  listBank(filter: BankFilter = {}): Promise<{ questions: readonly BankEntry[]; topics: readonly string[] }> {
+  listBank(filter: BankFilter = {}, page?: { readonly limit: number; readonly offset: number }): Promise<{ questions: readonly BankEntry[]; total: number; topics: readonly string[] }> {
     const query = new URLSearchParams(
-      Object.entries(filter).filter((entry): entry is [string, string] => entry[1] !== undefined && entry[1] !== ""),
+      Object.entries({ ...filter, ...(page === undefined ? {} : { limit: String(page.limit), offset: String(page.offset) }) }).filter((entry): entry is [string, string] => entry[1] !== undefined && entry[1] !== ""),
     ).toString();
     return this.#request(`/bank${query === "" ? "" : `?${query}`}`);
+  }
+
+  // --- questions the AI drafts (H6) --------------------------------------------------------
+
+  questionDrafts(): Promise<{ readonly drafts: readonly QuestionDraft[]; readonly asks: readonly DraftAsk[] }> {
+    return this.#request("/bank/drafts");
+  }
+
+  askForDrafts(request: DraftsRequest): Promise<DraftAsk> {
+    return this.#request("/bank/drafts", { method: "POST", body: JSON.stringify(request) });
+  }
+
+  editDraft(id: string, change: BankDraft & { readonly revision: number; readonly explanation: string; readonly reference: QuestionDraft["reference"] }): Promise<QuestionDraft> {
+    return this.#request(`/bank/drafts/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify(change) });
+  }
+
+  approveDraft(id: string, revision: number): Promise<BankEntry> {
+    return this.#request(`/bank/drafts/${encodeURIComponent(id)}/approve`, { method: "POST", body: JSON.stringify({ revision }) });
+  }
+
+  async discardDraft(id: string): Promise<void> {
+    await this.#request(`/bank/drafts/${encodeURIComponent(id)}/discard`, { method: "POST" });
   }
 
   // --- the Parikshaa Library (G2) ---------------------------------------------------------
@@ -2042,6 +2137,44 @@ export class ConsoleClient {
     return this.#request(`/interviews/${encodeURIComponent(id)}/no-show`, { method: "POST" });
   }
 
+  /** The call of an applicant's interview, for its panel (row 106): what the room's component speaks to. */
+  interviewCall(id: string): RoomApi {
+    const at = `/hire/interviews/${encodeURIComponent(id)}`;
+    const post = (body: object) => ({ method: "POST", body: JSON.stringify(body) });
+    return {
+      view: () => this.#request(`${at}/video`),
+      pass: () => this.#request(`${at}/video/pass`, { method: "POST" }),
+      outside: (outside) => this.#request(`${at}/video/outside`, post({ outside })),
+      record: (on) => this.#request(`${at}/recording`, { method: on ? "POST" : "DELETE" }),
+    };
+  }
+
+  /** What was run and said in an applicant's interview, for its panel: after the last entry one has. */
+  interviewLog(id: string, after: number): Promise<RoomLog> {
+    return this.#request(`/hire/interviews/${encodeURIComponent(id)}/log?after=${after}`);
+  }
+
+  /** Run the candidate's code as it stands; they see what it printed too. */
+  runInterviewCode(id: string, input: string, problem = 1): Promise<RoomEntry> {
+    return this.#request(`/hire/interviews/${encodeURIComponent(id)}/run`, { method: "POST", body: JSON.stringify({ input, problem }) });
+  }
+
+  async interviewProblems(id: string): Promise<readonly InterviewProblem[]> {
+    return (await this.#request<{ problems: readonly InterviewProblem[] }>(`/hire/interviews/${encodeURIComponent(id)}/problems`)).problems;
+  }
+
+  async putInterviewProblem(id: string, n: number, what: Pick<InterviewProblem, "problem" | "tests">): Promise<readonly InterviewProblem[]> {
+    return (await this.#request<{ problems: readonly InterviewProblem[] }>(`/hire/interviews/${encodeURIComponent(id)}/problems/${n}`, { method: "PUT", body: JSON.stringify(what) })).problems;
+  }
+
+  async dropInterviewProblem(id: string, n: number): Promise<readonly InterviewProblem[]> {
+    return (await this.#request<{ problems: readonly InterviewProblem[] }>(`/hire/interviews/${encodeURIComponent(id)}/problems/${n}`, { method: "DELETE" })).problems;
+  }
+
+  writeInInterview(id: string, text: string): Promise<RoomEntry> {
+    return this.#request(`/hire/interviews/${encodeURIComponent(id)}/messages`, { method: "POST", body: JSON.stringify({ text }) });
+  }
+
   // --- AI interviews ------------------------------------------------------------
 
   aiInterviews(): Promise<readonly AiInterview[]> {
@@ -2213,7 +2346,7 @@ export class ConsoleClient {
   }
 
   /** A draft from a role, or from a job description read by the model. Nothing is saved. */
-  jobDraft(request: { readonly roleId?: string; readonly description?: string; readonly seniority?: Seniority }): Promise<JobDraft> {
+  jobDraft(request: { readonly roleId?: string; readonly description?: string; readonly seniority?: Seniority; readonly read?: { readonly title: string; readonly skills: readonly string[]; readonly keywords: readonly string[] }; readonly restAfter?: number | null }): Promise<JobDraft> {
     return this.#request("/job-tests/draft", { method: "POST", body: JSON.stringify(request) });
   }
 
@@ -2221,6 +2354,7 @@ export class ConsoleClient {
     readonly title: string;
     readonly durationMinutes: number;
     readonly cutoffPercent: number | null;
+    readonly restAfter?: number | null;
     readonly sections: readonly { readonly title: string; readonly questionIds: readonly string[]; readonly pick: number }[];
   }): Promise<{ readonly examId: string; readonly questions: number }> {
     return this.#request("/job-tests", { method: "POST", body: JSON.stringify(request) });
@@ -2347,6 +2481,11 @@ export class ConsoleClient {
     return (await this.#request<{ exams: ExamSummary[] }>("/exams")).exams;
   }
 
+  /** For an exam that rests its questions: how many of each section's enough people have seen. */
+  restingIn(id: string): Promise<{ readonly after: number | null; readonly sections: readonly { readonly id: string; readonly pick: number; readonly pool: number; readonly resting: number }[] }> {
+    return this.#request(`/exams/${encodeURIComponent(id)}/resting`);
+  }
+
   loadExam(id: string): Promise<Exam> {
     return this.#request<Exam>(`/exams/${encodeURIComponent(id)}`);
   }
@@ -2420,6 +2559,15 @@ export class ConsoleClient {
   /** An exam's lab mode, and the address this request came from. */
   lab(examId: string): Promise<LabSettings> {
     return this.#request(`/exams/${encodeURIComponent(examId)}/lab`);
+  }
+
+  /** Whether an exam opens only in Safe Exam Browser (row 108). */
+  safeBrowser(examId: string): Promise<SafeBrowserSetting> {
+    return this.#request(`/exams/${encodeURIComponent(examId)}/safe-browser`);
+  }
+
+  setSafeBrowser(examId: string, required: boolean): Promise<SafeBrowserSetting> {
+    return this.#request(`/exams/${encodeURIComponent(examId)}/safe-browser`, { method: "PUT", body: JSON.stringify({ required }) });
   }
 
   setLab(examId: string, settings: { readonly networks: readonly string[]; readonly startTogether: boolean }): Promise<LabSettings> {

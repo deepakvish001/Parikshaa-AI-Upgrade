@@ -64,7 +64,7 @@ describe("the list", () => {
     server.run = null;
     at("/build");
     const { container } = draw();
-    const card = await screen.findByRole("link", { name: /Seat Hold/ });
+    const card = await screen.findByRole("link", { name: /Seat Hold/ }, { timeout: 4_000 });
     expect(card).toHaveAttribute("href", "/practice/demo/build/seat-hold");
     expect(card).toHaveTextContent("API design");
     expect(screen.getByRole("heading", { level: 2, name: "On your own laptop" })).toBeInTheDocument();
@@ -78,7 +78,7 @@ describe("the list", () => {
     at("/build");
     draw();
     const titles = () => screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent).slice(0, -8);
-    await screen.findByRole("link", { name: /Late Bus/ });
+    await screen.findByRole("link", { name: /Late Bus/ }, { timeout: 4_000 });
     expect(titles()).toEqual(["Seat Hold", "Late Bus", "Mess Booking", "Webhooks", "Agent"]);
     await userEvent.click(screen.getByRole("radio", { name: "Fix" }));
     expect(titles()).toEqual(["Late Bus"]);

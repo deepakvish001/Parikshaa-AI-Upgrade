@@ -64,6 +64,39 @@ export interface JobFields {
   readonly reviewSlaDays: number;
   /** Staff user ids: the hiring managers, who review and decide on this job alone. */
   readonly managers: readonly string[];
+  /** Whether the public list of every company's jobs has it (B48), while it is open. Its link works either way. */
+  readonly listed: boolean;
+}
+
+/** What someone looks for among every company's jobs. */
+export interface FindJobs {
+  /** Each is somewhere in the title, the company, the place or the skills. */
+  readonly words: readonly string[];
+  readonly place: string | null;
+  readonly workMode: WorkMode | null;
+  /** The years of experience they have. */
+  readonly years: number | null;
+  /** Each is one of the job's skills. */
+  readonly skills: readonly string[];
+  /** Today in India, YYYY-MM-DD. */
+  readonly today: string;
+  readonly limit: number;
+  readonly offset: number;
+}
+export interface FoundJob {
+  readonly company: { readonly name: string; readonly publicId: string };
+  readonly code: string;
+  readonly title: string;
+  readonly location: string;
+  readonly workMode: WorkMode;
+  readonly employment: Employment;
+  readonly expMin: number;
+  readonly expMax: number | null;
+  readonly ctc: { readonly minLpa: number | null; readonly maxLpa: number | null } | null;
+  readonly openings: number;
+  readonly skills: readonly string[];
+  readonly applyBy: string | null;
+  readonly publishedAt: string;
 }
 
 export interface RoundFields {
@@ -81,6 +114,8 @@ export interface Job extends JobFields {
   readonly id: string;
   readonly status: JobStatus;
   readonly heldReason: string | null;
+  /** Parikshaa took the job down, and why: it is closed for good (H7). */
+  readonly takenDown: { readonly at: string; readonly reason: string } | null;
   readonly publicCode: string | null;
   readonly createdBy: string | null;
   readonly createdAt: string;
@@ -139,6 +174,8 @@ interface JobRow {
   apply_by: string | null;
   status: JobStatus;
   held_reason: string | null;
+  taken_down_at: string | Date | null;
+  taken_down_reason: string | null;
   public_code: string | null;
   auto_screen: boolean;
   screen_threshold: number;
@@ -146,6 +183,7 @@ interface JobRow {
   max_applicants: number | null;
   reapply_after_days: number;
   review_sla_days: number;
+  listed: boolean;
   managers: string[];
   created_by: string | null;
   created_at: string | Date;
@@ -157,8 +195,8 @@ interface JobRow {
 const JOB_COLUMNS = `id, title, role_id, department, location, work_mode, employment, exp_min, exp_max,
   ctc_min_lpa::float8 AS ctc_min_lpa, ctc_max_lpa::float8 AS ctc_max_lpa, show_ctc, openings, skills_must, skills_nice,
   description, questions, note_to_candidates, rejection_line, contact_email, to_char(apply_by, 'YYYY-MM-DD') AS apply_by, status,
-  held_reason, public_code, auto_screen, screen_threshold, screen_daily_max, max_applicants, reapply_after_days,
-  review_sla_days, managers, created_by, created_at, updated_at, published_at, closed_at`;
+  held_reason, taken_down_at, taken_down_reason, public_code, auto_screen, screen_threshold, screen_daily_max, max_applicants, reapply_after_days,
+  review_sla_days, managers, listed, created_by, created_at, updated_at, published_at, closed_at`;
 
 const iso = (d: string | Date) => new Date(d).toISOString();
 const isoOrNull = (d: string | Date | null) => (d === null ? null : iso(d));
@@ -190,6 +228,7 @@ function toJob(r: JobRow, rounds: readonly Round[]): Job {
     applyBy: r.apply_by,
     status: r.status,
     heldReason: r.held_reason,
+    takenDown: r.taken_down_at === null ? null : { at: iso(r.taken_down_at), reason: r.taken_down_reason ?? "" },
     publicCode: r.public_code,
     autoScreen: r.auto_screen,
     screenThreshold: r.screen_threshold,
@@ -198,6 +237,7 @@ function toJob(r: JobRow, rounds: readonly Round[]): Job {
     reapplyAfterDays: r.reapply_after_days,
     reviewSlaDays: r.review_sla_days,
     managers: r.managers,
+    listed: r.listed,
     createdBy: r.created_by,
     createdAt: iso(r.created_at),
     updatedAt: iso(r.updated_at),
@@ -236,6 +276,7 @@ const FIELD_COLUMNS = [
   "reapply_after_days",
   "review_sla_days",
   "managers",
+  "listed",
 ] as const;
 
 const fieldValues = (f: JobFields): unknown[] => [
@@ -266,6 +307,7 @@ const fieldValues = (f: JobFields): unknown[] => [
   f.reapplyAfterDays,
   f.reviewSlaDays,
   [...f.managers],
+  f.listed,
 ];
 
 export class HireStore {
@@ -388,7 +430,7 @@ export class HireStore {
   }
 
   /** The Jobs list, newest first, with where each job's applicants stand. */
-  async jobs(orgId: OrgId, now: Date, options: { readonly status?: JobStatus } = {}): Promise<readonly JobSummary[]> {
+  async jobs(orgId: OrgId, now: Date, options: { readonly status?: JobStatus; readonly manager?: string } = {}): Promise<readonly JobSummary[]> {
     return hireScoped(this.#sql, hireStaff(orgId), async (tx) => {
       const rows = await tx.query<{
         id: string;
@@ -410,11 +452,11 @@ export class HireStore {
                 count(a.id) FILTER (WHERE a.status IN ('hired', 'joined'))::int AS hired,
                 count(a.id) FILTER (WHERE a.created_at > $2 AND a.status NOT IN ('invited', 'not_claimed'))::int AS new_today
            FROM hire_jobs j LEFT JOIN hire_applications a ON a.org_id = j.org_id AND a.job_id = j.id
-          WHERE j.org_id = $1 AND ($3::text IS NULL OR j.status = $3)
+          WHERE j.org_id = $1 AND ($3::text IS NULL OR j.status = $3) AND ($4::text IS NULL OR $4 = ANY (j.managers))
           GROUP BY j.org_id, j.id
           ORDER BY j.created_at DESC
           LIMIT 500`,
-        [orgId, new Date(now.getTime() - 24 * 3_600_000), options.status ?? null],
+        [orgId, new Date(now.getTime() - 24 * 3_600_000), options.status ?? null, options.manager ?? null],
       );
       const counts = await tx.query<{ job_id: string; round_id: string; n: number }>(
         `SELECT job_id, round_id, count(*)::int AS n FROM hire_applications
@@ -442,6 +484,23 @@ export class HireStore {
     });
   }
 
+  /** Every job's id and title, newest first, without its counts; or only those this person manages. */
+  async titles(orgId: OrgId, manager: string | null): Promise<readonly { readonly id: string; readonly title: string }[]> {
+    return hireScoped(this.#sql, hireStaff(orgId), (tx) =>
+      tx.query(`SELECT id, title FROM hire_jobs WHERE org_id = $1 AND ($2::text IS NULL OR $2 = ANY (managers)) ORDER BY created_at DESC LIMIT 500`, [orgId, manager]),
+    );
+  }
+
+  /** These jobs, with their rounds, read together. */
+  async jobsNamed(orgId: OrgId, ids: readonly string[]): Promise<readonly Job[]> {
+    if (ids.length === 0) return [];
+    return hireScoped(this.#sql, hireStaff(orgId), async (tx) => {
+      const rows = await tx.query<JobRow>(`SELECT ${JOB_COLUMNS} FROM hire_jobs WHERE org_id = $1 AND id = ANY ($2) ORDER BY created_at DESC, id`, [orgId, [...ids]]);
+      const rounds = await this.#rounds(tx, orgId, ids);
+      return rows.map((r) => toJob(r, rounds.get(r.id) ?? []));
+    });
+  }
+
   /**
    * A job as its public page shows it, by the address it was given: one that
    * was published (open, paused or closed). A draft or a held job has no page.
@@ -449,7 +508,7 @@ export class HireStore {
   async publishedJob(orgId: OrgId, publicCode: string): Promise<Job | null> {
     return hireScoped(this.#sql, hireStaff(orgId), async (tx) => {
       const rows = await tx.query<{ id: string }>(
-        `SELECT id FROM hire_jobs WHERE org_id = $1 AND public_code = $2 AND status IN ('open', 'paused', 'closed')`,
+        `SELECT id FROM hire_jobs WHERE org_id = $1 AND public_code = $2 AND status IN ('open', 'paused', 'closed') AND taken_down_at IS NULL`,
         [orgId, publicCode],
       );
       return rows[0] === undefined ? null : this.#job(tx, orgId, rows[0].id);
@@ -462,6 +521,32 @@ export class HireStore {
       const rows = await tx.query<JobRow>(`SELECT ${JOB_COLUMNS} FROM hire_jobs WHERE org_id = $1 AND status = 'open' ORDER BY published_at DESC, id LIMIT 200`, [orgId]);
       return rows.map((r) => toJob(r, []));
     });
+  }
+
+  /**
+   * Every company's jobs that anyone may apply to now, newest first (B48): what each job's own page says, and nothing of
+   * whose list it is asked from. One more than `limit` may come back: then there is another page.
+   */
+  async findJobs(find: FindJobs): Promise<readonly FoundJob[]> {
+    const rows = await this.#sql.query<{
+      company: string; company_id: string; code: string; title: string; location: string; work_mode: WorkMode; employment: Employment; exp_min: number; exp_max: number | null;
+      ctc_min_lpa: number | null; ctc_max_lpa: number | null; show_ctc: boolean; openings: number; skills: string[]; apply_by: string | null; published_at: string | Date;
+    }>(`SELECT * FROM hire_find_jobs($1::text[], $2, $3, $4::integer, $5::text[], $6::date, $7::integer, $8::integer)`, [[...find.words], find.place, find.workMode, find.years, [...find.skills], find.today, find.limit + 1, find.offset]);
+    return rows.map((r) => ({
+      company: { name: r.company, publicId: r.company_id },
+      code: r.code,
+      title: r.title,
+      location: r.location,
+      workMode: r.work_mode,
+      employment: r.employment,
+      expMin: r.exp_min,
+      expMax: r.exp_max,
+      ctc: r.show_ctc ? { minLpa: r.ctc_min_lpa, maxLpa: r.ctc_max_lpa } : null,
+      openings: r.openings,
+      skills: r.skills,
+      applyBy: r.apply_by,
+      publishedAt: iso(r.published_at),
+    }));
   }
 
   /** Remove a draft that never took an application. False if it is not a draft or has applications. */

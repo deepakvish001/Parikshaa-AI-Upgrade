@@ -1,11 +1,13 @@
 import { createHash } from "node:crypto";
-import { orgId as toOrgId, type OrgId } from "@parikshaa/core";
+import { orgId as toOrgId, testLevelOf, type AiRule, type OrgId, type TestLevel } from "@parikshaa/core";
 import {
   type ApplicationSource,
   type BlindIndex,
   type CandidateAccount,
   type CandidateStore,
   type DataKeys,
+  type FindJobs,
+  type FoundJob,
   type HireApplicationStore,
   type HirePrivacyStore,
   type HireStore,
@@ -22,8 +24,8 @@ import {
   type RoundKind,
   type ScreeningQuestion,
 } from "@parikshaa/store";
-import { aiRuleOf, HireRefused, UNVERIFIED_LIMITS, type AiRule } from "./hire.js";
-import { hireKeepDays, SHORT_KEEP_DAYS } from "./hire-privacy.js";
+import { aiRuleOf, HireRefused, levelOf, UNVERIFIED_LIMITS } from "./hire.js";
+import { keepDaysOf, SHORT_KEEP_DAYS } from "./hire-privacy.js";
 
 /**
  * Applying to a company's job, and the candidate's own view of where their
@@ -41,10 +43,14 @@ import { hireKeepDays, SHORT_KEEP_DAYS } from "./hire-privacy.js";
  * another applicant.
  */
 
+/** Jobs on one page of the list of every company's (B48). */
+export const FOUND_PER_PAGE = 20;
 /** Applications one candidate may make in a day, everywhere (S17). */
 export const DAILY_APPLICATIONS = 20;
 /** The notice's version: moves on whenever its wording does, so a consent says which it was. */
-export const NOTICE_VERSION = "hire-1";
+export const NOTICE_VERSION = "hire-3";
+/** Notices that say an AI may compare a test's photos: under an older one it never does by itself. */
+export const NOTICES_WITH_PHOTOS: ReadonlySet<string> = new Set(["hire-2", "hire-3"]);
 const DAY = 86_400_000;
 /** The applicant's mail is held this long at a time while their company is suspended (F2). */
 export const HELD_FOR_MS = 3_600_000;
@@ -84,8 +90,8 @@ export interface PublicJob {
   readonly noteToCandidates: string;
   /** The questions asked on applying, knockouts shown as such (S23: the candidate knows before applying). */
   readonly questions: readonly ScreeningQuestion[];
-  /** `aiRule`: whether the candidate may use AI in the round, as the company set it (M3); null where it has not said. */
-  readonly steps: readonly { readonly kind: RoundKind; readonly title: string; readonly aiRule: AiRule | null }[];
+  /** `aiRule`: whether the candidate may use AI in the round, as the company set it (M3); null where it has not said. `level`: how strictly a test is watched (M4), so they know before they apply what they will need. */
+  readonly steps: readonly { readonly kind: RoundKind; readonly title: string; readonly aiRule: AiRule | null; readonly level: TestLevel | null }[];
   /** Whether it takes applications now, and if not why. */
   readonly accepting: boolean;
   readonly notAccepting: "paused" | "closed" | "past_apply_by" | "full" | null;
@@ -116,6 +122,8 @@ export interface ApplyInput {
   readonly noticeHash: string;
   /** "I am 18 or older" (S8). */
   readonly adult: boolean;
+  /** Show the company their Learn record with this application, until they stop (M1). */
+  readonly shareLearn?: boolean | undefined;
   /** "Have a person read my application without AI" (S8). */
   readonly aiOptOut: boolean;
   /** "A laptop with a webcam is available for the test" (P12; never a knockout). */
@@ -135,9 +143,9 @@ export interface MyApplication {
   readonly appliedAt: string;
   readonly status: "in_progress" | "not_moving_forward" | "withdrawn" | "hired" | "joined" | "did_not_join";
   readonly decidedAt: string | null;
-  readonly steps: readonly { readonly kind: RoundKind; readonly title: string; readonly state: StepState; readonly current: boolean; readonly aiRule: AiRule | null }[];
+  readonly steps: readonly { readonly kind: RoundKind; readonly title: string; readonly state: StepState; readonly current: boolean; readonly aiRule: AiRule | null; readonly level: TestLevel | null }[];
   /** The test waiting for them now, if there is one (B23): opened from here, signed in. */
-  readonly test: { readonly opensAt: string; readonly closesAt: string; readonly minutes: number; readonly started: boolean } | null;
+  readonly test: { readonly opensAt: string; readonly closesAt: string; readonly minutes: number; readonly started: boolean; /** How strictly it is watched (M4), where the round says. */ readonly level?: TestLevel } | null;
   /** The AI interview waiting for them now, if there is one (B25). */
   readonly aiInterview: { readonly closesAt: string; readonly minutes: number; readonly questions: number; readonly started: boolean } | null;
   /** The interview with people they are to choose a time for, or come to. The times are asked for on their own. */
@@ -247,6 +255,9 @@ export class HireApplications {
     this.#refs = o.keys.blind("hire-ref");
   }
 
+  /** Shows the candidate's Learn record with an application, set once Learn is there (hire-learn.ts). */
+  shareLearn: ((account: CandidateAccount, applicationId: string) => Promise<void>) | null = null;
+
   /** A company that may be shown: it exists and is not suspended (F2: a suspended one has no pages). */
   async #company(publicId: string): Promise<Organisation> {
     const org = /^[A-Za-z0-9-]{3,40}$/.test(publicId) ? await this.#o.identity.organisationByPublicId(publicId) : null;
@@ -281,24 +292,24 @@ export class HireApplications {
   async notice(org: Organisation): Promise<ApplyNotice> {
     const parikshaa = this.#o.grievance;
     if (parikshaa === null) throw new HireRefused("unavailable", "This server is not set up to take applications yet");
-    const privacy = await this.#o.privacy.get(staffScope(org.id));
-    const keepDays = await hireKeepDays(org.id, this.#o.retention, this.#o.privacy);
+    const [privacy, own] = await Promise.all([this.#o.privacy.get(staffScope(org.id)), this.#o.retention.keepDays(org.id)]);
+    const keepDays = keepDaysOf(own, privacy);
     const company: HireContact | null = privacy === null ? null : { name: privacy.grievanceName, email: privacy.grievanceEmail };
     const name = org.name;
     const who = company === null ? `Parikshaa's grievance officer, ${parikshaa.name} (${parikshaa.email}), who will pass it on` : `${company.name} (${company.email}) for ${name}`;
     const kaun = company === null ? `Parikshaa ke grievance officer, ${parikshaa.name} (${parikshaa.email}), jo ise aage bhejenge` : `${name} ke liye ${company.name} (${company.email})`;
     const en = [
       `${name} is hiring for this job and decides who moves forward. Parikshaa runs these pages, and the tests and interviews, for ${name}.`,
-      "What is collected: your name, email address and phone, the profile and resume you add, your answers to the questions here, and later how you do in each step.",
-      "An AI model (Claude, made by Anthropic in the United States) may read your resume and answers to help the team sort applications, so your data leaves India for this. It is not used to train the model. A person makes every decision. Tick the box to have a person read your application without AI.",
+      "What is collected: your name, email address and phone, the profile and resume you add, your answers to the questions here, and later how you do in each step: your answers, your code and what it printed when it was run, and the messages you write in an interview.",
+      "An AI model (Claude, made by Anthropic in the United States) may read your resume and answers to help the team sort applications and, if a test takes photos of you, compare them with each other and with your photo ID, so your data leaves India for this. It is not used to train the model. A person makes every decision. Tick the box to have a person do all of this without AI.",
       `${name} keeps your application for ${keepDays} days after a decision on it; then it is erased. If you withdraw, it is erased within ${SHORT_KEEP_DAYS} days.`,
       `Questions or complaints: ${who}; for Parikshaa, ${parikshaa.name} (${parikshaa.email}). After that, the Data Protection Board of India.`,
       "Parikshaa and real employers never ask you to pay to apply or to be hired. If anyone does, report this job.",
     ];
     const hi = [
       `${name} is naukri ke liye bharti kar raha hai aur wahi tay karta hai ki kaun aage badhega. Parikshaa ${name} ke liye ye pages, test aur interview chalata hai.`,
-      "Kya liya jaata hai: aapka naam, email aur phone, aapki profile aur resume, yahan ke sawaalon ke jawab, aur baad me har kadam me aapka pradarshan.",
-      "Ek AI model (Claude, America ki Anthropic ka) team ki madad ke liye aapka resume aur jawab padh sakta hai, isliye aapka data iske liye Bharat se bahar jaata hai. Isse model ko train nahi kiya jaata. Har faisla ek insaan karta hai. Agar aap chahte hain ki bina AI ke ek insaan aapki application padhe, to box par tick karein.",
+      "Kya liya jaata hai: aapka naam, email aur phone, aapki profile aur resume, yahan ke sawaalon ke jawab, aur baad me har kadam me aapka pradarshan: aapke jawab, aapka code aur chalane par usne jo dikhaya, aur interview me likhe aapke messages.",
+      "Ek AI model (Claude, America ki Anthropic ka) team ki madad ke liye aapka resume aur jawab padh sakta hai, aur kisi test me aapki photo li jaaye to unhe aapas me aur aapki photo ID se mila sakta hai, isliye aapka data iske liye Bharat se bahar jaata hai. Isse model ko train nahi kiya jaata. Har faisla ek insaan karta hai. Agar aap chahte hain ki ye sab bina AI ke ek insaan kare, to box par tick karein.",
       `${name} faisle ke baad aapki application ${keepDays} din rakhta hai, phir use mita diya jaata hai. Aap application wapas lete hain to ${SHORT_KEEP_DAYS} din ke andar mita di jaati hai.`,
       `Sawaal ya shikayat: ${kaun}; Parikshaa ke liye ${parikshaa.name} (${parikshaa.email}). Uske baad Data Protection Board of India.`,
       "Parikshaa aur asli employers kabhi apply karne ya naukri ke liye paise nahi maangte. Koi maange to is job ko report karein.",
@@ -311,7 +322,7 @@ export class HireApplications {
 
   async publicJob(publicId: string, code: string): Promise<PublicJob> {
     const { org, job } = await this.#publishedJob(publicId, code);
-    const notAccepting = await this.#notAccepting(org, job);
+    const [notAccepting, notice] = await Promise.all([this.#notAccepting(org, job), this.notice(org)]);
     return {
       company: { name: org.name, publicId: org.publicId, verified: org.verified !== null },
       code: job.publicCode!,
@@ -330,12 +341,32 @@ export class HireApplications {
       description: job.description,
       noteToCandidates: job.noteToCandidates,
       questions: job.questions,
-      steps: job.rounds.map((r) => ({ kind: r.kind, title: r.title, aiRule: aiRuleOf(r.config) })),
+      steps: job.rounds.map((r) => ({ kind: r.kind, title: r.title, aiRule: aiRuleOf(r.config), level: levelOf(r) })),
       accepting: notAccepting === null,
       notAccepting,
       noindex: org.verified === null,
-      notice: await this.notice(org),
+      notice,
     };
+  }
+
+  /**
+   * Every company's open jobs (B48): only those anyone could open and apply to now, of companies Parikshaa has checked,
+   * saying nothing their own pages do not. Twenty a page, newest first.
+   */
+  async find(find: Pick<FindJobs, "place" | "workMode" | "years" | "skills"> & { readonly words: string; readonly page: number }): Promise<{ readonly jobs: readonly FoundJob[]; readonly more: boolean }> {
+    // A server that takes no applications shows no jobs either, as the job's own page does not.
+    if (this.#o.grievance === null) throw new HireRefused("unavailable", "This server is not set up to take applications yet");
+    const found = await this.#o.jobs.findJobs({
+      words: find.words.split(/\s+/).filter((w) => w !== "").slice(0, 8),
+      place: find.place,
+      workMode: find.workMode,
+      years: find.years,
+      skills: find.skills,
+      today: new Date(this.#now() + 5.5 * 3_600_000).toISOString().slice(0, 10),
+      limit: FOUND_PER_PAGE,
+      offset: (find.page - 1) * FOUND_PER_PAGE,
+    });
+    return { jobs: found.slice(0, FOUND_PER_PAGE), more: found.length > FOUND_PER_PAGE };
   }
 
   async careers(publicId: string): Promise<CareersPage> {
@@ -436,6 +467,8 @@ export class HireApplications {
     switch (made.outcome) {
       case "created":
         await this.#o.accounts.link(account.id, org.id, made.id, now);
+        // Asked for as they applied (M1). Without a Learn record of theirs there is nothing to share, and the application stands.
+        if (input.shareLearn === true) await this.shareLearn?.(account, made.id).catch(() => undefined);
         await this.#o.settled?.(org.id, made.id);
         return { id: made.id, status: made.status };
       case "duplicate":
@@ -503,10 +536,11 @@ export class HireApplications {
   #test(org: Organisation, a: PortalApplication, over: boolean): MyApplication["test"] {
     const round = a.rounds.find((r) => r.id === a.roundId);
     if (over || org.suspended !== null || round?.kind !== "assessment" || (round.status !== "invited" && round.status !== "in_progress")) return null;
-    const { opensAt, closesAt, minutes } = round.detail as { readonly opensAt?: string; readonly closesAt?: string; readonly minutes?: number };
+    const { opensAt, closesAt, minutes, level } = round.detail as { readonly opensAt?: string; readonly closesAt?: string; readonly minutes?: number; readonly level?: string };
     if (opensAt === undefined || closesAt === undefined || minutes === undefined) return null;
     const started = round.status === "in_progress";
-    return !started && Date.parse(closesAt) <= this.#now() ? null : { opensAt, closesAt, minutes, started };
+    const watched = testLevelOf(level);
+    return !started && Date.parse(closesAt) <= this.#now() ? null : { opensAt, closesAt, minutes, started, ...(watched === null ? {} : { level: watched }) };
   }
 
   #aiInterview(org: Organisation, a: PortalApplication, over: boolean): MyApplication["aiInterview"] {
@@ -565,7 +599,7 @@ export class HireApplications {
       else if (current && (r.status === "invited" || r.status === "in_progress")) state = "your_turn";
       else if (ended && a.status === "rejected" && r.id === a.roundId) state = "not_moving_forward";
       else state = "waiting";
-      return { kind: r.kind, title: r.title, state, current, aiRule: aiRuleOf(r.config) };
+      return { kind: r.kind, title: r.title, state, current, aiRule: aiRuleOf(r.config), level: levelOf(r) };
     });
     const status: MyApplication["status"] =
       held || a.status === "active" || a.status === "invited" || a.status === "not_claimed" ? "in_progress" : a.status === "rejected" ? "not_moving_forward" : a.status;
