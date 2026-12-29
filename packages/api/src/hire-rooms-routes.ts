@@ -224,7 +224,7 @@ export function registerHireRoomRoutes(
       },
     },
     async (request, reply) => {
-      const actor = await staff(request, reply, "attempt:review");
+      const actor = await staff(request, reply, interviewRight);
       if (actor === null) return;
       const out = await answer(reply, () => rooms.putProblem(actor, request.params.interviewId, request.params.n, request.body));
       if (out !== REFUSED) return reply.send({ problems: out });
@@ -235,7 +235,7 @@ export function registerHireRoomRoutes(
     "/hire/interviews/:interviewId/problems/:n",
     { schema: { tags: HIRING, summary: "Take back the last problem", description: "Only while the candidate has written nothing to it.", security: SECURED, params: interviewParams.extend({ n }), response: { 200: allProblems, ...staffRefusals } } },
     async (request, reply) => {
-      const actor = await staff(request, reply, "attempt:review");
+      const actor = await staff(request, reply, interviewRight);
       if (actor === null) return;
       const out = await answer(reply, () => rooms.dropProblem(actor, request.params.interviewId, request.params.n));
       if (out !== REFUSED) return reply.send({ problems: out });
@@ -246,7 +246,7 @@ export function registerHireRoomRoutes(
     "/hire/interviews/:interviewId/run",
     { schema: { tags: HIRING, summary: "Run the candidate's code as it stands", description: "For the interview's panel, while its room is open; the candidate sees what it printed. The same limits as theirs.", security: SECURED, params: interviewParams, body: z.object({ input, problem: which }).strict(), response: { 200: entry, ...staffRefusals } } },
     async (request, reply) => {
-      const actor = await staff(request, reply, "attempt:review");
+      const actor = await staff(request, reply, interviewRight);
       if (actor === null) return;
       const out = await answer(reply, () => rooms.panelRun(actor, request.params.interviewId, request.body.input, request.body.problem));
       if (out !== REFUSED) return reply.send(out);
