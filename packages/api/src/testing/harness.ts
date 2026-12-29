@@ -732,7 +732,8 @@ export async function wire(
     recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
     ...(options.now === undefined ? {} : { now: options.now }),
   });
-  const hireStaffMail = new HireStaffMail({ store: hireOfferStore, identity, applications: hireApplicationStore, mailer: options.mailer ?? null, consoleUrl: `${PUBLIC_URL}/console/`, ...(options.now === undefined ? {} : { now: options.now }) });
+  const hireQuestionStore = new HireQuestionStore(sql, new DataKeys(DATA_KEY).records("hire"));
+  const hireStaffMail = new HireStaffMail({ store: hireOfferStore, questions: hireQuestionStore, identity, applications: hireApplicationStore, mailer: options.mailer ?? null, consoleUrl: `${PUBLIC_URL}/console/`, ...(options.now === undefined ? {} : { now: options.now }) });
   const hireMessages = new HireMessages({
     applications: hireApplicationStore,
     identity,
@@ -815,7 +816,7 @@ export async function wire(
     ...(options.now === undefined ? {} : { now: options.now }),
   });
   const hireQuestions = new HireQuestions({
-    store: new HireQuestionStore(sql, new DataKeys(DATA_KEY).records("hire")),
+    store: hireQuestionStore,
     integrity: hireIntegrity,
     signs: hireIntegrityStore,
     applications: hireApplications,

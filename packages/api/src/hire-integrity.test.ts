@@ -376,6 +376,43 @@ describe("a question to the applicant", () => {
     expect((await ask(a, { question: HOW })).json().problems).toEqual(["not_active"]);
   });
 
+  it("tells whoever asked once, of an answer or that the day is over, and only that there is something to read", async () => {
+    const { j, asha, a } = await handedIn();
+    const told = () => sent.filter((m) => m.to === "owner@acme.test" && m.subject.startsWith("Something to read"));
+    await ask(a, { question: HOW, code: "pasted" });
+    await mail();
+    expect(told()).toEqual([]);
+    clock += HOUR;
+    await answer(asha, a, (await mine(asha, a)).questions[0].id, "On paper first.");
+    await mail();
+    expect(told()).toHaveLength(1);
+    expect(told()[0]!.subject).toBe("Something to read: Backend engineer");
+    expect(told()[0]!.text).toContain(`/console/?hire=${j.id}&application=${a}&page=case`);
+    // Neither who, nor what was asked or said, nor of which sign.
+    expect(told()[0]!.text).not.toMatch(/Asha|paper|second question|past|answer/i);
+    clock += 24 * HOUR;
+    await mail();
+    expect(told()).toHaveLength(1);
+
+    // Nobody answers: one mail once the day is over, in the same words.
+    await ask(a, { question: HOW });
+    clock += 23 * HOUR;
+    await mail();
+    expect(told()).toHaveLength(1);
+    clock += HOUR;
+    await mail();
+    await mail();
+    expect(told()).toHaveLength(2);
+    expect(told()[1]).toEqual(told()[0]);
+
+    // Nothing to read once the application has ended without an answer.
+    await ask(a, { question: HOW });
+    await call(asha, "POST", `/candidate/applications/${a}/withdraw`);
+    clock += 24 * HOUR;
+    await mail();
+    expect(told()).toHaveLength(2);
+  });
+
   it("goes when the application is erased", async () => {
     const { asha, a } = await handedIn();
     await ask(a, { question: HOW });

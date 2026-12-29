@@ -289,7 +289,7 @@ describe("the company, on the real API", () => {
       await user.click(await button("Go: 4 of 5"));
       await user.click(await button("Design: 5 of 5"));
       await user.click(await button("Strong yes"));
-      await user.click(await button("Save"));
+      await user.click(within(screen.getByRole("region", { name: "Your scorecard" })).getByRole("button", { name: "Save" }));
       await text("Held. Move them on, or stop here.");
       expect(within(await screen.findByRole("row", { name: /^Go/ })).getAllByRole("cell").map((c) => c.textContent)).toEqual(["Go", "4 of 5"]);
       await next();
@@ -303,7 +303,7 @@ describe("the company, on the real API", () => {
       await user.click(await button("Same person"));
       await user.click(await button("Own code: 5 of 5"));
       await user.click(await button("Yes"));
-      await user.click(await button("Save"));
+      await user.click(within(screen.getByRole("region", { name: "Your scorecard" })).getByRole("button", { name: "Save" }));
       await text("Held. Move them on, or stop here.");
       await next();
 

@@ -75,6 +75,8 @@ export class HireQuestions {
     const answerBy = new Date(now.getTime() + ANSWER_HOURS * 3_600_000);
     const outcome = await this.#o.store.ask(actor.orgId, applicationId, { code: input.code, question, by: actor.id, answerBy, most: MAX_QUESTIONS }, now, (questionId) => [
       { kind: "hire", subject: { applicationId, answerBy: answerBy.toISOString() }, purpose: "mail_question", id: `hire:${applicationId}:question:${questionId}`, sendAfter: now },
+      // Whoever asked hears once: now of an answer, or when the day is over without one.
+      { kind: "hire", subject: { applicationId, questionId, to: actor.id, over: true }, purpose: "staff_question", id: `hire:${applicationId}:question:${questionId}:over`, sendAfter: answerBy },
     ]);
     switch (outcome) {
       case "asked":
@@ -102,7 +104,9 @@ export class HireQuestions {
     if (question.answer !== null) throw new HireRefused("conflict", "You have answered this already", ["answered"]);
     const answer = words.trim();
     if (answer === "" || answer.length > MAX_ANSWER) throw new HireRefused("invalid", `Write your answer, in ${MAX_ANSWER} characters or fewer`, ["answer"]);
-    const kept = question.open && (await this.#o.store.answer(await this.#o.applications.orgOf(account, applicationId), account.id, applicationId, questionId, answer, new Date(this.#now())));
+    const kept = question.open && (await this.#o.store.answer(await this.#o.applications.orgOf(account, applicationId), account.id, applicationId, questionId, answer, new Date(this.#now()), (to) => [
+        { kind: "hire", subject: { applicationId, questionId, to }, purpose: "staff_question", id: `hire:${applicationId}:question:${questionId}:answered`, sendAfter: new Date(this.#now()) },
+      ]));
     if (!kept) throw new HireRefused("conflict", "The time to answer this is over. It is not held against you", ["over"]);
     return this.#o.applications.one(account, applicationId);
   }
