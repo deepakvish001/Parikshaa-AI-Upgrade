@@ -1,0 +1,441 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-results-all-at-once",
+  "version": 1,
+  "title": "Every site shows the result together",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "system-design",
+      "caching",
+      "consistency"
+    ],
+    "patterns": [
+      "timed-release",
+      "message-gaps",
+      "lease"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the known ideas of numbered messages, a start time in the data and a promise that ends.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "Exam results day",
+      "position": 101
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `sites opening`; sites are numbered from 1. Then come lines of four kinds:\n\n- `write <roll> <text> <start>`: the office writes its next message. No site has it yet.\n- `bring <site> <no>`: message `no` arrives at a site.\n- `promise <site> <last> <until>`: a promise arrives at a site.\n- `ask <now> <site> <roll>`: a student asks at a site.",
+  "output_format": "For each `ask`, a line with what the site returned.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ sites ≤ 20`, `1 ≤ opening ≤ 10^6`\n- `opening ≤ start ≤ 10^6`, `1 ≤ until ≤ 10^6`, `0 ≤ now ≤ 10^6`\n- `1 ≤ last ≤ 2000`\n- `1 ≤ roll ≤ 10^6`, `1 ≤ len(text) ≤ 12`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "sites",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "opening",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "start",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "until",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "last",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "roll",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "min": 1,
+      "max": 12
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one `ask`.",
+    "ties": "The times of the `ask` lines never go back. A message is brought only after it was written, and `last` is never above the number of messages written so far.",
+    "case": "A text holds only small letters and digits, and is never `wait`, `origin` or `unknown`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tells-who-is-missing.py"
+      },
+      "expect": "WA",
+      "why": "Says before the opening that a roll number is not in the results, so students learn before the hour who has a result and who has none."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shows-a-correction-on-arrival.py"
+      },
+      "expect": "WA",
+      "why": "Shows the newest message as soon as it is there and never looks at its start, so one site changes the result before the others."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-arrival-wins.py"
+      },
+      "expect": "WA",
+      "why": "Lets each arriving message replace the one before, so an old result that comes late covers the corrected one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-at-the-highest-number.py"
+      },
+      "expect": "WA",
+      "why": "Takes the highest number it has seen for all messages up to it, so a lost correction is never noticed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-only-the-newest-promise.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the older promises when a new one comes, so a site that could still answer sends its students to the office."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "11\n1 10\nwrite 101 pass 10\nwrite 102 fail 10\nbring 1 1\nask 9 1 103\npromise 1 2 15\nask 10 1 101\nbring 1 2\nask 10 1 101\nask 14 1 103\nask 15 1 101\n",
+          "expected": "wait\norigin\npass\nunknown\norigin\n",
+          "explanation": "At 9 every question gets `wait`, also one for a number that is not there. At the first question at 10 message 2 is missing, so the site is not sure. After it comes, the promise holds up to 14. At 15 it has ended."
+        },
+        {
+          "input": "22\n2 10\nwrite 101 fail 10\nwrite 102 pass 10\nbring 1 1\nbring 1 2\nbring 2 2\nbring 2 1\npromise 1 2 20\npromise 2 2 20\nwrite 101 pass 20\nwrite 102 first 25\nbring 1 3\nbring 1 4\nbring 2 4\npromise 1 4 30\npromise 2 4 30\nask 19 1 101\nask 19 2 101\nask 20 1 101\nask 20 2 101\nbring 2 3\nask 20 2 101\n",
+          "expected": "fail\nfail\npass\norigin\npass\n",
+          "explanation": "Message 3 corrects roll 101 from 20 on. At 19 both sites show `fail`: site 1 holds the correction but its start has not come, and site 2 is sure through its older promise. At 20 site 2 still lacks message 3, so it sends the student to the office and does not show the old result."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 5\nask 4 1 7\n",
+          "note": "a question before anything else"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\n1 100\nwrite 7 pass 100\nbring 1 1\npromise 1 1 101\nask 99 1 7\nask 100 1 7\nask 101 1 7\npromise 1 1 102\nask 101 1 7\n",
+          "note": "the second before the opening, the opening, the last second of a promise and its end"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\n1 5\nwrite 7 fail 5\nwrite 7 pass 8\npromise 1 2 50\nbring 1 2\nask 8 1 7\nbring 1 1\nask 8 1 7\nask 9 1 7\n",
+          "note": "an old message that comes after its correction"
+        },
+        {
+          "input": "13\n1 5\nwrite 7 fail 5\nwrite 8 pass 12\nbring 1 1\nbring 1 1\npromise 1 2 40\npromise 1 1 12\nask 11 1 7\nask 12 1 7\nask 12 1 8\nbring 1 2\nask 12 1 8\nask 39 1 7\n",
+          "note": "an older promise comes after a newer one, and a message comes twice"
+        },
+        {
+          "input": "13\n1 5\nwrite 7 a 5\nwrite 7 b 20\nwrite 7 c 10\nwrite 7 d 10\nbring 1 4\nbring 1 3\nbring 1 2\nbring 1 1\npromise 1 4 60\nask 9 1 7\nask 10 1 7\nask 20 1 7\n",
+          "note": "two corrections with the same start, and one with a lower number but a later start"
+        },
+        {
+          "input": "11\n1 5\nwrite 7 fail 5\nwrite 7 pass 9\nwrite 8 pass 9\nbring 1 1\nbring 1 2\nbring 1 3\npromise 1 3 30\nask 8 1 7\nask 8 1 8\nask 9 1 8\n",
+          "note": "a correction is there early and must not show; a roll whose first result starts later is unknown"
+        },
+        {
+          "input": "14\n3 5\nwrite 7 pass 5\nwrite 7 first 15\nbring 1 1\nbring 2 1\nbring 3 2\npromise 1 1 15\npromise 3 1 15\npromise 3 2 30\nask 6 1 7\nask 6 2 7\nask 6 3 7\nbring 3 1\nask 15 3 7\n",
+          "note": "each site knows only what came to it"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          1,
+          "calm"
+        ],
+        [
+          2,
+          60,
+          2,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          2,
+          "late"
+        ],
+        [
+          4,
+          80,
+          3,
+          "mix"
+        ],
+        [
+          5,
+          80,
+          2,
+          "calm"
+        ],
+        [
+          6,
+          100,
+          3,
+          "late"
+        ],
+        [
+          7,
+          100,
+          2,
+          "lossy"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          8,
+          1900,
+          3,
+          "mix"
+        ],
+        [
+          9,
+          1900,
+          2,
+          "late"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          10,
+          1500,
+          2,
+          "calm"
+        ],
+        [
+          11,
+          1500,
+          3,
+          "late"
+        ],
+        [
+          12,
+          800,
+          1,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In sample 2, site 2 gets message 4 but not message 3. What could message 3 say, and may the site answer at 20?",
+    "Three questions are separate: may anyone see results yet, does this site know enough for this second, and which message counts at this second.",
+    "Keep the number up to which no message is missing. A promise helps from the moment that number reaches its `last`; of all promises that help, only the furthest `until` matters."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(messages × promises) per question",
+      "space": "O(messages + promises)",
+      "summary": "Keep everything that arrived. For each question, try every promise, look for each of its messages, then search all messages for the one that counts."
+    },
+    {
+      "name": "optimal",
+      "time": "O(messages of the roll) per question",
+      "space": "O(messages + promises)",
+      "summary": "Keep the number up to which nothing is missing, the furthest second the promises cover, and the messages of each roll number."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do many copies change a value at the same second, when messages can be lost?",
+    "back": "The message carries the second from which it counts and a number. A copy answers only while a promise covers this second and no message up to the promise's number is missing."
+  },
+  "related": [
+    "hld-player-picks-the-quality",
+    "hld-flash-stock-in-buckets"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har site result ek saath dikhaye",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `sites opening` hai; sites ke number 1 se shuru hote hain. Phir chaar tarah ki lines aati hain:\n\n- `write <roll> <text> <start>`: office apna agla message likhta hai. Abhi wo kisi site ke paas nahi hai.\n- `bring <site> <no>`: message `no` ek site par pahunchta hai.\n- `promise <site> <last> <until>`: ek promise ek site par pahunchta hai.\n- `ask <now> <site> <roll>`: ek student ek site se result maangta hai.",
+      "output_format": "Har `ask` ke liye ek line: site ne jo lautaya.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ sites ≤ 20`, `1 ≤ opening ≤ 10^6`\n- `opening ≤ start ≤ 10^6`, `1 ≤ until ≤ 10^6`, `0 ≤ now ≤ 10^6`\n- `1 ≤ last ≤ 2000`\n- `1 ≤ roll ≤ 10^6`, `1 ≤ len(text) ≤ 12`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek `ask` hamesha hota hai.",
+        "ties": "`ask` lines ke samay kabhi peeche nahi jaate. Message likhe jaane ke baad hi kisi site par pahunchta hai, aur `last` ab tak likhe gaye messages ki ginti se bada kabhi nahi hota.",
+        "case": "Text me sirf chhote letters aur digits hote hain, aur wo `wait`, `origin` ya `unknown` kabhi nahi hota."
+      },
+      "hints": [
+        "Sample 2 me site 2 ko message 4 milta hai par message 3 nahi. Message 3 me kya ho sakta hai, aur kya site 20 par jawab de sakti hai?",
+        "Teen sawaal alag hain: kya abhi koi bhi result dekh sakta hai, kya ye site is second ke liye kaafi jaanti hai, aur is second kaun sa message ginti me hai.",
+        "Wo number rakho jahan tak koi message gayab nahi. Promise tab se kaam aata hai jab wo number uske `last` tak pahunch jaaye; kaam aane wale promises me sirf sabse door ka `until` maayne rakhta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Jo bhi aaya sab rakho. Har sawaal par har promise ko aazmao, uska har message dhoondho, phir saare messages me se ginti wala dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Wo number rakho jahan tak kuch gayab nahi, wo sabse door ka second jahan tak promises pahunchte hain, aur har roll number ke messages."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "9 par har sawaal ka jawab `wait` hai, us number ka bhi jo hai hi nahi. 10 ke pehle sawaal par message 2 gayab hai, isliye site pakki nahi. Uske aane ke baad promise 14 tak chalta hai. 15 par wo khatam ho chuka hai."
+            },
+            {
+              "explanation": "Message 3 roll 101 ko 20 se theek karta hai. 19 par dono sites `fail` dikhati hain: site 1 ke paas correction hai par uska start nahi aaya, aur site 2 apne purane promise se pakki hai. 20 par site 2 ke paas message 3 abhi bhi nahi hai, isliye wo student ko office bhejti hai aur purana result nahi dikhati."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Messages kho sakte hon, to bahut si copies ek hi second par value kaise badlein?",
+        "back": "Message me wo second hota hai jahan se wo ginti me aata hai, aur ek number. Copy tabhi jawab deti hai jab koi promise is second ko cover karta ho aur us promise ke number tak koi message gayab na ho."
+      }
+    }
+  }
+}
