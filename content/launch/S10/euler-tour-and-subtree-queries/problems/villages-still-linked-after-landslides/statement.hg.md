@@ -1,7 +1,9 @@
-Ek pahadi zile me `n` gaon aur `n - 1` sadkein hain. Gaon `1` zile ka town hai. Baaki har gaon `v` se ek sadak uske **upar wale gaon** `parent[v]` tak jaati hai, aur in sadkon par upar chalte jao to hamesha town aata hai.
+Har din ke liye gino ki kitne villages abhi bhi town tak pahunch sakte hain.
 
-Barsaat ke din landslide kuch sadkein tod deti hai. Us din ki report me `k` gaon likhe hain: har likhe gaon `v` ke liye `v` se `parent[v]` wali sadak tooti hai. Aisi `q` reports hain, `q` alag dino ke liye. Har din se pehle saari sadkein theek ho chuki hoti hain.
+- `n` villages `n - 1` roads se jude hain. Village `1` town hai. Har doosre village `v` se ek road upper village `parent[v]` tak.
+- Report me `k` villages hain: har listed `v` se `parent[v]` wali road tooti hai.
+- `q` alag dino ki `q` reports hain. Har din se pehle saari roads theek ho jaati hain.
 
-**Har din ke liye batao ki kitne gaon abhi bhi town tak pahunch sakte hain** (town khud bhi gina jaata hai).
+**Har din ke liye batao ki kitne villages town tak pahunch sakte hain** (town bhi gina jaata hai).
 
-Function `linkedCounts(n, parent, queries)` likho (Python aur C me: `linked_counts`) jo har din ke liye ek number lautaye.
+Function `linkedCounts(n, parent, queries)` likho (Python aur C me: `linked_counts`) jo har din ka ek number lautaye.
