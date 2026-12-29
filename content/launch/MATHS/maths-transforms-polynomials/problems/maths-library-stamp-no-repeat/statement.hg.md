@@ -1,9 +1,5 @@
-Library me `n` books hain. Har book par ek shelf code hai, `0` se `2^m - 1` tak ka integer. Alag books ka code same ho sakta hai.
+`n` books hain, har ek par `0` se `2^m - 1` tak ka code; codes same ho sakte hain. `k` dino tak roz theek ek book li jaati hai, aur **lagataar do din same book kabhi nahi**. Same code wali do books phir bhi alag hain. **Stamp** saari `k` li gayi books ke codes ka XOR hai, book jitni baar li utni baar gino. (XOR bits milaata hai: result bit `1` jab dono bits alag hon, to `5 XOR 3 = 6`.)
 
-Meera `k` din ka challenge leti hai. Har din wo theek ek book leti hai aur agli subah lauta deti hai. **Wo lagataar do din same book kabhi nahi leti.** Same code wali do alag books phir bhi alag books hain.
-
-Aakhir me use ek **stamp** milta hai: saari `k` li gayi books ke codes ka XOR, book jitni baar li gayi utni baar gino. XOR do numbers ko binary me bit dar bit milaata hai: result ka bit tabhi `1` hota hai jab dono bits alag hon. Jaise `5 XOR 3 = 6`.
-
-**Har stamp `x` ke liye, `0` se `2^m - 1` tak, batao kitni borrowing lists wo stamp deti hain, modulo 998244353.** Borrowing list matlab din `1` se din `k` tak ki books ka sequence.
+**`0` se `2^m - 1` tak har stamp `x` ke liye batao kitni borrowing lists wo stamp deti hain, modulo 998244353.** Borrowing list din `1` se din `k` tak ki books ka sequence hai.
 
 Function `stampCounts(m, k, code)` likho (Python aur C me: `stamp_counts`) jo ye `2^m` counts lautaye.
