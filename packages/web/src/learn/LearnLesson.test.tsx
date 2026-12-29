@@ -291,14 +291,15 @@ describe("the lesson reader", () => {
 
   // Lane 3D's "Run" (CodeRun.tsx) beside the lesson's code, wired here: for a whole program, as publishing writes a
   // lesson's (its caption, the input it reads, its output), not for a fragment in the text.
-  it("puts a Run beside the lesson's whole programs (lane 3D), not its fragments, the text drawn plain till it comes", async () => {
+  it("puts a Run beside the lesson's whole programs (lane 3D), not its fragments, in its place from the first paint", async () => {
     const program = '#include <iostream>\nint main() { int n; std::cin >> n; std::cout << n * 2 << "\\n"; }';
     const body = `${LESSON.body}\n\n\`\`\`cpp\n${program}\n\`\`\`\n\n*Doubles a number.*\n\nInput:\n\n\`\`\`text\n21\n\`\`\`\n\nOutput:\n\n\`\`\`text\n42\n\`\`\``;
     api.routes["GET /practice/demo/lessons/binary-search"] = () => ({ body: { ...LESSON, body } });
     at("/lessons/binary-search");
     renderLearn();
     const article = await screen.findByRole("article", { name: LESSON.title });
-    expect(await within(article).findAllByRole("button", { name: /Run this C\+\+ code/ })).toHaveLength(1);
+    expect(within(article).getAllByRole("button", { name: /Run this C\+\+ code/ })).toHaveLength(1);
+    await waitFor(() => expect(within(article).getByRole("button", { name: /Run this C\+\+ code/ })).toBeEnabled());
     expect(article.querySelector("pre")).toHaveTextContent("int mid");
     expect(article).toHaveTextContent("int main()");
   });
