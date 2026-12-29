@@ -1,4 +1,4 @@
-import type { ProjectCard, ProjectPage, ProjectRunView, ProjectSubmissionView } from "@parikshaa/core/browser";
+import type { ProjectBoard, ProjectCard, ProjectPage, ProjectRunView, ProjectSubmissionView, ProjectVotes } from "@parikshaa/core/browser";
 import type { FakeApi } from "./fake-api.tsx";
 
 /** Projects' answers in the tests' fake API: one project, and its run as the server keeps it. A site has none unless a test asks: `projects(api)`. */
@@ -16,6 +16,9 @@ const HIDDEN = [{ id: "after-restart", group: "sold", shown: false, title: w("So
 export const START_FILE = "export const hold = () => null;\n";
 
 export interface ProjectServer {
+  votes: ProjectVotes;
+  /** Null: the site has no such board. */
+  board: ProjectBoard | null;
   run: ProjectRunView | null;
   /** Answers a submission: how many of the two groups hold, once it is read again. */
   points: 0 | 60 | 100;
@@ -46,7 +49,7 @@ export const submission = (points: number, late = false): ProjectSubmissionView 
 });
 
 export function projects(api: FakeApi, { others = [] }: { readonly others?: readonly ProjectCard[] } = {}): ProjectServer {
-  const server: ProjectServer = { run: null, points: 60, refuse: null, startsLeft: 3, passes: true };
+  const server: ProjectServer = { run: null, points: 60, refuse: null, startsLeft: 3, passes: true, votes: { helpful: null, interview: null, mine: { helpful: null, interview: null } }, board: null };
   const base = "/practice/demo";
   const best = () => server.run?.best ?? server.run?.lateBest ?? null;
   const running = () => (server.run === null || server.run.state === "over" ? null : { runId: RUN, slug: "seat-hold", title: "Seat Hold", state: server.run.state, endsAt: server.run.endsAt, now: iso(Date.now()), best: best() });
@@ -65,10 +68,15 @@ export function projects(api: FakeApi, { others = [] }: { readonly others?: read
   api.routes[`GET ${base}/projects`] = () => ({ body: { projects: [{ ...CARD, best: best() }, ...others], running: running() } });
   api.routes[`GET ${base}/projects/seat-hold`] = () => {
     const page: ProjectPage = {
-      ...CARD, best: best(), ai: "allowed", brief: "## Background\n\nA cinema sells its seats.\n\n## Your task\n\nWrite who gets a seat.", groups: GROUPS, shownChecks: 2, hiddenChecks: 1, running: running(), startsLeft: server.startsLeft,
+      ...CARD, best: best(), ai: "allowed", brief: "## Background\n\nA cinema sells its seats.\n\n## Your task\n\nWrite who gets a seat.", groups: GROUPS, shownChecks: 2, hiddenChecks: 1, running: running(), startsLeft: server.startsLeft, votes: server.votes, board: server.board !== null,
       runs: server.run === null ? [] : [{ id: RUN, language: "node", state: server.run.state, startedAt: server.run.startedAt, best: server.run.best, lateBest: server.run.lateBest, submissions: server.run.submissions.length }],
     };
     return { body: page };
+  };
+  api.routes[`GET ${base}/projects/seat-hold/board`] = () => ({ body: server.board });
+  api.routes[`PUT ${base}/projects/seat-hold/votes`] = () => {
+    server.votes = { ...server.votes, mine: api.calls.at(-1)!.body as ProjectVotes["mine"] };
+    return { body: server.votes };
   };
   api.routes[`POST ${base}/projects/seat-hold/runs`] = () => {
     const no = refused();

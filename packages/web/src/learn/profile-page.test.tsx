@@ -93,7 +93,7 @@ describe("one's own", () => {
     mine({ on: true, username: "aarav-2", page: "/u/aarav-2", was: "aarav", changesFrom: "2027-01-20T06:00:00Z", noticeOld: true });
     await show();
     expect(screen.getByText(/Your username is now aarav-2\. aarav was in use on another site too/)).toBeVisible();
-    expect(screen.getByText(/Others see neither until you open Sharing and save/)).toBeVisible();
+    expect(screen.getByText(/Others see the new parts only once you open Sharing and save/)).toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: "Sharing" }));
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByRole("textbox")).toHaveAttribute("readonly");

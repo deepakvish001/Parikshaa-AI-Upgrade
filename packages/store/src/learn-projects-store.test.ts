@@ -204,3 +204,62 @@ it("a learner's rows go with the account and are in the download, theirs alone",
     expect(await LEARN_PROJECTS_DATA.read(tx, A, "l-2")).not.toBeNull();
   });
 });
+
+describe("what others did and say", () => {
+  /** A run of `who` begun at `minute`, with these points after so many minutes. */
+  const did = async (who: string, minute: number, after: number, points: number, projectId = "prj-seat-hold") => {
+    const { run } = done(await store.start(A, who, { ...START, projectId }, at(minute), DAY));
+    const sent = done(await store.submit(A, who, run.id, { files: { "seats.js": `${who} ${minute}` }, saves: 0 }, at(minute + after)));
+    await store.judged(A, sent.id, { points, checks: [] });
+    done(await store.end(A, who, run.id, at(minute + after, 30)));
+    return run;
+  };
+  const join = (who: string, name: string, notice = 3) =>
+    learnScoped(sql, practiceStaff(A), (tx) => tx.query(`INSERT INTO learn_board_members (org_id, learner_id, name, name_key, name_changed_at, adult_at, notice_version, joined_at) VALUES ($1, $2, $3, lower($3), now(), now(), $4, now()) ON CONFLICT (org_id, learner_id) DO UPDATE SET notice_version = $4, hidden_at = NULL`, [A, who, name, notice]));
+  const board = () => store.board(A, "prj-seat-hold", 3, 50);
+
+  it("puts more points first, then less time, of each learner's best run, and nobody who has not agreed", async () => {
+    await did("l-1", 0, 20, 85);
+    await did("l-1", 60, 30, 100);
+    await did("l-2", 0, 12, 100);
+    expect(await board()).toEqual({ people: 0, places: [] });
+    await join("l-1", "Owl");
+    await join("l-2", "Kite", 2);
+    expect(await board()).toEqual({ people: 1, places: [{ learnerId: "l-1", rank: 1, name: "Owl", points: 100, seconds: 30 * 60, language: "node" }] });
+    await join("l-2", "Kite");
+    expect((await board()).places.map((p) => [p.rank, p.name, p.points, p.seconds])).toEqual([[1, "Kite", 100, 720], [2, "Owl", 100, 1800]]);
+    await learnScoped(sql, practiceStaff(A), (tx) => tx.query(`UPDATE learn_board_members SET hidden_at = now(), hidden_reason = 'x', hidden_by = 'mod' WHERE org_id = $1 AND learner_id = 'l-2'`, [A]));
+    expect((await board()).places.map((p) => p.name)).toEqual(["Owl"]);
+    expect(await store.ownBest(A, "l-2", "prj-seat-hold")).toEqual({ points: 100, seconds: 720 });
+  });
+
+  it("leaves out what came late or after our answer: on the board, on a profile, and for coins", async () => {
+    const run = await did("l-1", 0, 10, 60);
+    await store.reference(A, "l-1", run.id, at(20));
+    await did("l-1", 60, 5, 100);
+    expect(await store.ownBest(A, "l-1", "prj-seat-hold")).toEqual({ points: 60, seconds: 600 });
+    expect((await store.done(A, "l-1", 60)).map((d) => [d.title, d.points])).toEqual([["Seat Hold", 60]]);
+    expect(await store.done(A, "l-1", 61)).toEqual([]);
+    expect(await store.unpaid(A, at(0))).toEqual([]);
+    await did("l-2", 0, 10, 100);
+    expect(await store.unpaid(A, at(0))).toEqual([{ learnerId: "l-2", projectId: "prj-seat-hold" }]);
+    expect(await store.unpaid(A, at(30))).toEqual([]);
+    await learnScoped(sql, practiceStaff(A), (tx) => tx.query(`INSERT INTO prep_coins (org_id, id, learner_id, rule, amount, key, created_at) VALUES ($1, 'c-1', 'l-2', 'project', 20, 'project:prj-seat-hold', now())`, [A]));
+    expect(await store.unpaid(A, at(0))).toEqual([]);
+  });
+
+  it("counts a learner's word once, takes it back, and hears nobody who has submitted nothing", async () => {
+    expect(await store.vote(A, "l-1", "prj-seat-hold", { helpful: true, interview: null }, at(0))).toBe(false);
+    await did("l-1", 0, 5, 30);
+    await did("l-2", 0, 5, 0);
+    expect(await store.vote(A, "l-1", "prj-seat-hold", { helpful: true, interview: true }, at(9))).toBe(true);
+    await store.vote(A, "l-2", "prj-seat-hold", { helpful: false, interview: null }, at(9));
+    expect(await store.votes(A, "prj-seat-hold", "l-2")).toEqual({ helpful: { yes: 1, of: 2 }, interview: { yes: 1, of: 1 }, mine: { helpful: false, interview: null } });
+    expect(await learnScoped(sql, practiceLearner(A, "l-2"), (tx) => tx.query(`SELECT learner_id FROM learn_project_votes`))).toEqual([{ learner_id: "l-2" }]);
+    await store.vote(A, "l-2", "prj-seat-hold", { helpful: null, interview: null }, at(10));
+    expect(await store.votes(A, "prj-seat-hold", null)).toEqual({ helpful: { yes: 1, of: 1 }, interview: { yes: 1, of: 1 }, mine: { helpful: null, interview: null } });
+    expect(await learnScoped(sql, practiceStaff(A), (tx) => LEARN_PROJECTS_DATA.read(tx, A, "l-1"))).toMatchObject([{ said: { helpful: true, interview: true } }]);
+    await learnScoped(sql, practiceStaff(A), (tx) => LEARN_PROJECTS_DATA.erase(tx, A, "l-1"));
+    expect((await store.votes(A, "prj-seat-hold", null)).helpful.of).toBe(0);
+  });
+});

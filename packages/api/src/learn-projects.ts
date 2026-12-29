@@ -1,15 +1,21 @@
 import {
+  BOARD_PROJECT_NOTICE,
   encodeProject,
+  leaderboardShows,
   projectLanguagesOf,
   projectScore,
   projectSetup,
   projectTests,
   projectText,
   projectVersions,
+  PROJECT_BOARD_PLACES,
   PROJECT_CLOCK,
+  PROJECT_VOTES_SHOWN,
   serverRunOf,
   startFiles,
   submittedFiles,
+  type OrgId,
+  type ProjectBoard,
   type ProjectCard,
   type ProjectCheckResult,
   type ProjectLanguage,
@@ -21,14 +27,16 @@ import {
   type ProjectRunState,
   type ProjectRunView,
   type ProjectSubmissionView,
+  type ProjectVotes,
   type TextLanguage,
   type WebFiles,
 } from "@parikshaa/core";
 import type { RunResult } from "@parikshaa/runner";
-import { LearnProjectsStore, PracticeStore, type Learner, type PracticeSite, type ProjectRow, type ProjectRun, type ProjectRunRefusal, type ProjectSubmission } from "@parikshaa/store";
+import { LearnProjectsStore, LearnSocialStore, PracticeStore, type Learner, type PracticeSite, type ProjectPlace, type ProjectRow, type ProjectRun, type ProjectRunRefusal, type ProjectSubmission } from "@parikshaa/store";
 import { localizeItem } from "./content-text.js";
 import type { Project2Item } from "./content/types.js";
 import type { LaneBase, LaneService } from "./learn-lane-base.js";
+import type { StreakEngine } from "./learn-streak.js";
 import { istDay, ownAsk, PracticeError } from "./practice.js";
 
 /**
@@ -43,14 +51,23 @@ import { istDay, ownAsk, PracticeError } from "./practice.js";
  * - **What a learner is told of a hidden check** is whether it passed, and its title once they have submitted. Never its
  *   steps, nor what the judge saw. Our answer, and the questions that give it away, open once the run's clock has stopped
  *   with something submitted, or at 100 points.
+ * - **All 100 points, the first time,** within the clock and before our answer, pay what a hard problem does and keep the
+ *   day's streak. The same submissions make a project's board, of those who joined the site's leaderboard and agreed that
+ *   it names projects.
  */
 const ID = "prj-";
+/** A profile names a project from these points on: "Partly" on the project's own page. */
+const PROFILE_POINTS = 60;
 const slugOf = (id: string): string => id.slice(ID.length);
 
 /** How long after a server took a submission to the judge it may still be at it: the judge's longest wait (60 s) and the run. */
 const JUDGE_AGAIN_MS = 90_000;
 /** One the judge had no room for may be tried again after this. */
 const TURNED_AWAY_MS = 5_000;
+/** A project's board is worked out again after this long. */
+const BOARD_KEEP_MS = 60_000;
+/** Full points nobody was paid for are looked for this far back, once an hour. */
+const UNPAID_MS = 3 * 86_400_000;
 /** Of what the judge says of one check, what is kept with a submission. */
 const SAID_BYTES = 40_000;
 
@@ -83,13 +100,22 @@ export class LearnProjects implements LaneService {
   readonly base: LaneBase;
   readonly store: LearnProjectsStore;
   readonly #practice: PracticeStore;
+  readonly #social: LearnSocialStore;
   /** Versions read, which never change: the newest asked for are kept. */
   readonly #items = new Map<string, Promise<Project2Item | null>>();
 
-  constructor(base: LaneBase) {
+  readonly #streak: Pick<StreakEngine, "keep" | "checkBadges">;
+  /** How many the site wants on a board before it names anyone. */
+  readonly #minMembers: (orgId: OrgId) => Promise<number>;
+  readonly #boards = new Map<string, { readonly at: number; readonly board: Promise<{ readonly people: number; readonly places: readonly ProjectPlace[] }> }>();
+
+  constructor(base: LaneBase, streak: Pick<StreakEngine, "keep" | "checkBadges">, minMembers: (orgId: OrgId) => Promise<number>) {
     this.base = base;
+    this.#streak = streak;
+    this.#minMembers = minMembers;
     this.store = new LearnProjectsStore(base.sql);
     this.#practice = new PracticeStore(base.sql);
+    this.#social = new LearnSocialStore(base.sql);
   }
 
   #at = (): Date => new Date(this.base.now());
@@ -172,6 +198,8 @@ export class LearnProjects implements LaneService {
         return { id: run.id, language: run.language as ProjectLanguage, state: stateOf(run), startedAt: run.startedAt, best: best(mine), lateBest: lateBest(mine), submissions: mine.length };
       }),
       running: await this.#running(site, all, sent, want),
+      votes: await this.#votes(site.orgId, row.id, learner?.id ?? null),
+      board: await this.#boardOn(site.orgId),
       startsLeft: learner === null ? null : Math.max(0, PROJECT_CLOCK.startsADay - (await this.store.started(site.orgId, learner.id, this.#today()))),
     };
   }
@@ -288,6 +316,19 @@ export class LearnProjects implements LaneService {
     const checks = checksOf(tests, result);
     const { points } = projectScore(item.groups, new Set(checks.filter((c) => c.status === "passed").map((c) => c.id)));
     await this.store.judged(site.orgId, row.id, { points, checks });
+    if (row.late || row.afterReference) return;
+    this.#boards.delete(`${site.orgId}/${row.run.projectId}`);
+    if (points === 100) await this.#paid(site.orgId, row.learnerId, row.run.projectId, istDay(Date.parse(row.createdAt)));
+  }
+
+  /** What full points give: coins under the project's own key, and the day. Their own failure leaves the submission as it stands: the hourly sweep finds what was missed. */
+  async #paid(orgId: OrgId, learnerId: string, projectId: string, day: string): Promise<void> {
+    try {
+      await this.base.prep.projectDone({ orgId }, { id: learnerId }, projectId);
+      if (await this.#streak.keep(orgId, learnerId, day)) await this.#streak.checkBadges(orgId, learnerId, ["streak"]);
+    } catch (error) {
+      this.base.warn(`Learn projects: full points were not paid (${error instanceof Error ? error.name : typeof error})`);
+    }
   }
 
   /** Stops the clocks that ran out while nobody looked, and judges what still waits. */
@@ -295,6 +336,10 @@ export class LearnProjects implements LaneService {
     for (const orgId of await this.store.siteOrgs()) {
       await this.store.stopClocks(orgId, this.#at());
       for (const work of await this.#judgeWaiting({ orgId }, null)) await work;
+      // The day itself is the streak's own sweep's to find (learn-streak.ts).
+      for (const owed of await this.store.unpaid(orgId, new Date(this.base.now() - UNPAID_MS))) {
+        await this.base.prep.projectDone({ orgId }, { id: owed.learnerId }, owed.projectId).catch((error: unknown) => this.base.warn(`Learn projects: full points were not paid (${error instanceof Error ? error.name : typeof error})`));
+      }
     }
   }
 
@@ -385,6 +430,61 @@ export class LearnProjects implements LaneService {
     if (!(await this.store.say(site.orgId, learner.id, id, question, given, this.#at()))) throw new PracticeError("not_yet", "Write your own answer first");
     return this.#view(site, learner, run, want);
   }
+
+  // --- what others did and say ---------------------------------------------------------------------------------------------------------
+
+  async #boardOn(orgId: OrgId): Promise<boolean> {
+    const config = await this.base.settings(orgId);
+    return config.features.projectBoard && leaderboardShows(config);
+  }
+
+  #places(orgId: OrgId, projectId: string) {
+    const key = `${orgId}/${projectId}`;
+    const now = this.base.now();
+    const kept = this.#boards.get(key);
+    if (kept !== undefined && now >= kept.at && now - kept.at < BOARD_KEEP_MS) return kept.board;
+    const board = this.store.board(orgId, projectId, BOARD_PROJECT_NOTICE, PROJECT_BOARD_PLACES);
+    if (this.#boards.size > 300) this.#boards.clear();
+    this.#boards.set(key, { at: now, board });
+    board.catch(() => this.#boards.delete(key));
+    return board;
+  }
+
+  /** Who did a project best, by their leaderboard names, and where the learner stands. */
+  async board(site: PracticeSite, learner: Learner, slug: string): Promise<ProjectBoard> {
+    const { orgId } = site;
+    const row = (await this.store.projects(orgId)).find((p) => p.id === ID + slug);
+    if (row === undefined) throw noProject();
+    if (!(await this.#boardOn(orgId))) throw new PracticeError("not_found", "Projects have no board on this site");
+    const [{ people, places }, least, member, best] = await Promise.all([this.#places(orgId, row.id), this.#minMembers(orgId), this.#social.member(orgId, learner.id), this.store.ownBest(orgId, learner.id, row.id)]);
+    const open = people >= least;
+    const joined = member !== null && !member.left;
+    // The places may be a minute old: one who has left or is hidden is never told a rank.
+    const shown = joined && member.hiddenReason === null && member.noticeVersion >= BOARD_PROJECT_NOTICE;
+    return {
+      open,
+      people: open ? people : 0,
+      rows: open ? places.map(({ learnerId, language, ...p }) => ({ ...p, language: language as ProjectLanguage, you: learnerId === learner.id })) : [],
+      me: { joined, shown, rank: open && shown ? (places.find((p) => p.learnerId === learner.id)?.rank ?? null) : null, best },
+    };
+  }
+
+  async #votes(orgId: OrgId, projectId: string, learnerId: string | null): Promise<ProjectVotes> {
+    const { helpful, interview, mine } = await this.store.votes(orgId, projectId, learnerId);
+    const enough = (v: { readonly yes: number; readonly of: number }) => (v.of >= PROJECT_VOTES_SHOWN ? v : null);
+    return { helpful: enough(helpful), interview: enough(interview), mine };
+  }
+
+  /** The learner says whether a project helped them, and whether they met one like it in an interview; null takes a word back. */
+  async vote(site: PracticeSite, learner: Learner, slug: string, said: { readonly helpful: boolean | null; readonly interview: boolean | null }): Promise<ProjectVotes> {
+    const id = ID + slug;
+    if (!(await this.store.projects(site.orgId, { all: true })).some((p) => p.id === id)) throw noProject();
+    if (!(await this.store.vote(site.orgId, learner.id, id, said, this.#at()))) throw new PracticeError("not_yet", "Submit something for this project first");
+    return this.#votes(site.orgId, id, learner.id);
+  }
+
+  /** The projects a learner did well in, for their profile. */
+  done = (orgId: OrgId, learnerId: string) => this.store.done(orgId, learnerId, PROFILE_POINTS);
 
   // --- staff -------------------------------------------------------------------------------------------------------------------------
 

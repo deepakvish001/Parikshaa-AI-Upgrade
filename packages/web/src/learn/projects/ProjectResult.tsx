@@ -10,6 +10,7 @@ import { learnKey, useLearnData, useOnline } from "../data.tsx";
 import { PageHead } from "../page-head.tsx";
 import { clockOf } from "../run-clock.tsx";
 import { langOf, useTextLang } from "../text-lang.ts";
+import { Vote } from "./project-others.tsx";
 import { Groups, LANGUAGES, plural, sayer, useWait } from "./project-parts.tsx";
 
 /**
@@ -72,6 +73,7 @@ function Whole({ run }: { readonly run: Run }) {
               </div>
             ))}
           </Box>
+          {newest === undefined ? null : <Vote slug={run.slug} />}
         </aside>
       </div>
     </>

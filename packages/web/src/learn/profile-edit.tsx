@@ -224,7 +224,8 @@ const SHOWN: Readonly<Record<ProfileSectionId, string>> = {
   consistency: "Consistency",
   contests: "Contests and rating",
   badges: "Badges",
-  projects: "Projects",
+  built: "Projects done here",
+  projects: "Projects you listed",
   progress: "Problems solved",
   topics: "By topic",
   skills: "Skills",
@@ -244,8 +245,8 @@ function Open({ p, onClose }: { readonly p: MyProfile; readonly onClose: () => v
   const [adult, setAdult] = useState(p.open.on);
   const [hidden, setHidden] = useState<readonly ProfileSectionId[]>(p.body.keptBack);
   const [listed, setListed] = useState(p.body.listed ?? false);
-  // The site gives each open profile a page of its own: the words below name what only it shows, so agreeing to them is the second notice.
-  const own = p.sections.includes("contests") || p.sections.includes("proof");
+  // The site gives each open profile a page of its own: the words below name what only it shows, so agreeing to them is the second notice, or the third where projects are among them.
+  const own = (["contests", "proof", "built"] as const).some((s) => p.sections.includes(s));
   const waits = p.open.changesFrom ?? null;
   const api = new SpaceApi(client);
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["practice", site, "space"] });
@@ -253,7 +254,7 @@ function Open({ p, onClose }: { readonly p: MyProfile; readonly onClose: () => v
     mutationFn: async () => {
       // What is kept back is saved first, so nothing shows that was not meant to.
       await api.saveProfile({ ...p.body, keptBack: hidden, ...(own ? { listed } : {}) });
-      return api.setOpen({ on: true, username, adult: true, ...(own ? { notice: 2 } : {}) });
+      return api.setOpen({ on: true, username, adult: true, ...(own ? { notice: p.sections.includes("built") ? 3 : 2 } : {}) });
     },
     onSuccess: (state) => {
       void refresh();
@@ -281,7 +282,7 @@ function Open({ p, onClose }: { readonly p: MyProfile; readonly onClose: () => v
         }}
       >
         <h2 className="ln-h3">Share your profile</h2>
-        <p>Anyone with the address will see your name, the line and words about you, and the parts ticked here. Never your email{own ? ", phone or college ID. Your contests, rating and Pramaan Score are among them, and each has a card anyone can save" : ""}. You can close it whenever you like.</p>
+        <p>Anyone with the address will see your name, the line and words about you, and the parts ticked here. Never your email{own ? `, phone or college ID. Your contests, rating${p.sections.includes("built") ? ", projects done here" : ""} and Pramaan Score are among them, and each has a card anyone can save` : ""}. You can close it whenever you like.</p>
         {p.open.allowed ? null : <p className="lds-note">This site is not opening profiles now. You can still close yours.</p>}
         <label className="ln-field">
           <span>Username, for the address</span>

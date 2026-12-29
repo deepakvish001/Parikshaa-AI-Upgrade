@@ -1,12 +1,12 @@
 import { useEffect } from "react";
 import { useQueryClient, type UseQueryResult } from "@tanstack/react-query";
-import type { ProjectLanguage, ProjectList, ProjectPage, ProjectReference, ProjectRunning, ProjectRunView } from "@parikshaa/core/browser";
+import type { ProjectBoard, ProjectLanguage, ProjectList, ProjectPage, ProjectReference, ProjectRunning, ProjectRunView, ProjectVotes } from "@parikshaa/core/browser";
 import type { WebFiles } from "@parikshaa/core/web";
 import type { RunOutcome } from "../api.ts";
 import type { PracticeClient, ReadingOptions } from "../practice/client.ts";
 import { useUp, type Ahead } from "./api-stage-tests.ts";
 import { useLearn } from "./context.tsx";
-import { learnKey, useReading } from "./data.tsx";
+import { learnKey, useLearnQuery, useReading } from "./data.tsx";
 
 /**
  * Projects (docs/learn/PROJECTS-PLAN.md): their calls, and the hooks that read them. The shapes are the API's
@@ -55,11 +55,15 @@ export class ProjectsApi {
   end = (id: string) => this.#run(at(id, "/end"));
   answer = (id: string, question: number, answer: string) => this.#run(at(id, "/words"), { question, answer });
   mark = (id: string, question: number, mark: number) => this.#run(at(id, "/words"), { question, mark });
+  vote = (slug: string, said: ProjectVotes["mine"]) => this.#send<ProjectVotes>("PUT", `/projects/${encodeURIComponent(slug)}/votes`, said);
   reference = (id: string) => this.client.request<ProjectReference>(`${at(id, "/reference")}${read(this.reading)}`);
 }
 
 export const useProjects = (): UseQueryResult<List> => useReading(["projects"], (client, reading) => new ProjectsApi(client, reading).list(), { session: false });
 export const useProject = (slug: string): UseQueryResult<Page> => useReading(["projects", "page", slug], (client, reading) => new ProjectsApi(client, reading).page(slug), { session: false });
+
+/** Who did it best, and where I stand: for one who is signed in, where the site has such boards. */
+export const useProjectBoard = (slug: string): UseQueryResult<ProjectBoard> => useLearnQuery(["projects", "board", slug], (client) => client.request<ProjectBoard>(`/projects/${encodeURIComponent(slug)}/board`));
 
 /** While the judge has something of mine, and while the server has yet to say that my time is over. */
 const POLL_MS = 2_500;

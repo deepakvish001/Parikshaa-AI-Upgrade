@@ -81,10 +81,11 @@ export function createLearnLanes(base: LaneBase): LearnLanes {
   const stageTests = new LearnStageTests(base, badges.streak);
   const potd = new LearnPotd(base);
   const aiWork = new LearnAiWork(base);
-  const projects = new LearnProjects(base);
+  const projects = new LearnProjects(base, badges.streak, async (orgId) => (await social.settings(orgId)).minMembers);
   const proof = new LearnProof(base);
   // The profile's page shows it to whoever may open the page.
   space.useProof((orgId, id) => proof.proofOf({ orgId, id }));
+  space.useBuilt(projects.done);
   // A contest asks about code through the same engine (contest-code-round.ts), and holds practice's Runs as these do.
   const rounds = base.contests?.codeRounds;
   if (rounds !== undefined) {

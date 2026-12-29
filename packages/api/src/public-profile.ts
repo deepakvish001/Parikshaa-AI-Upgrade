@@ -1,4 +1,5 @@
-import type { ActivityDay, ProfileBody, ProfileLink, ProfileSectionId, ProfileTotals } from "@parikshaa/core";
+import { PROJECT_LANGUAGE_NAMES, type ActivityDay, type ProfileBody, type ProfileLink, type ProfileSectionId, type ProfileTotals } from "@parikshaa/core";
+import type { ProjectDone } from "@parikshaa/store";
 import type { ShownProof, SolvedKind } from "./learn-space.js";
 import { shell, wrap, type PublicFrame } from "./public-html.js";
 import { icon } from "./public-icons.js";
@@ -26,6 +27,8 @@ export interface ProfilePageData {
   readonly badges: readonly { readonly id: string; readonly title: string; readonly line: string }[];
   readonly contests: { readonly rating: number | null; readonly title: string; readonly history: readonly { readonly contest: string; readonly rank: number; readonly field: number; readonly after: number; readonly at: string }[] } | null;
   readonly proof: ShownProof | null;
+  /** The projects they did here, within the time and before our answer, best first. */
+  readonly built: readonly ProjectDone[];
   /** What this site calls the three levels. */
   readonly levels: { readonly easy: string; readonly medium: string; readonly hard: string };
   /** The two pictures' addresses. */
@@ -128,6 +131,15 @@ function solvedBox(kinds: NonNullable<ProfilePageData["kinds"]>, names: ProfileP
   );
 }
 
+const LANGUAGE: Readonly<Record<string, string>> = PROJECT_LANGUAGE_NAMES;
+const builtBox = (built: ProfilePageData["built"]) =>
+  box(
+    "built",
+    "Projects built here",
+    `<ul class="en">${built.slice(0, 12).map((p) => `<li><b>${e(p.title)}</b><span class="meta">${p.points} of 100 points in ${e(LANGUAGE[p.language] ?? p.language)}, ${when(p.at)}</span></li>`).join("")}</ul>${built.length > 12 ? `<p class="in1 meta">And ${built.length - 12} more.</p>` : ""}`,
+    `<span class="meta">Against the clock, with hidden checks</span>`,
+  );
+
 const topicsBox = (topics: ProfilePageData["topics"]) =>
   box(
     "topics",
@@ -205,6 +217,7 @@ export function profileHtml(f: PublicFrame, d: ProfilePageData): string {
     d.proof === null ? "" : proofBox(d.proof, solved),
     d.totals === null ? "" : yearBox(d),
     d.contests === null || d.contests.history.length === 0 ? "" : contestsBox(d.contests),
+    d.built.length === 0 ? "" : builtBox(d.built),
     topics.length === 0 ? "" : topicsBox(topics),
     wrote.main,
   ].join("");

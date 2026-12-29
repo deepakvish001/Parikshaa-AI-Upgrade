@@ -96,7 +96,7 @@ describe("the leaderboard, by points", () => {
     await userEvent.type(name, "Day Owl");
     await userEvent.click(screen.getByRole("button", { name: "Join" }));
     expect(await screen.findByRole("region", { name: "Your board name" })).toHaveTextContent("You appear as Day Owl");
-    expect(api.calls.filter((c) => c.method === "PUT").at(-1)!.body).toEqual({ name: "Day Owl", adult: true, noticeVersion: 2 });
+    expect(api.calls.filter((c) => c.method === "PUT").at(-1)!.body).toEqual({ name: "Day Owl", adult: true, noticeVersion: 3 });
   });
 
   it("says when a place is past the last one, and holds one who left to their name for its days", async () => {
@@ -216,10 +216,10 @@ describe("the leaderboard, by contest rating", () => {
     const mine = await screen.findByRole("region", { name: "Your rating" });
     expect(mine).toHaveTextContent("Others do not see your rating.");
     expect(screen.queryByRole("button", { name: "Go to me" })).toBeNull();
-    await userEvent.click(await screen.findByRole("button", { name: "Show my contest rating" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Yes, show it" }));
     expect(await screen.findByRole("region", { name: "Your rank" })).toBeInTheDocument();
-    expect(api.calls.filter((c) => c.method === "PUT").map((c) => c.body)).toEqual([{ name: "Night Owl", adult: true, noticeVersion: 2 }]);
-    expect(screen.queryByRole("button", { name: "Show my contest rating" })).toBeNull();
+    expect(api.calls.filter((c) => c.method === "PUT").map((c) => c.body)).toEqual([{ name: "Night Owl", adult: true, noticeVersion: 3 }]);
+    expect(screen.queryByRole("button", { name: "Yes, show it" })).toBeNull();
     expect(asked()).toBeGreaterThan(1);
   });
 

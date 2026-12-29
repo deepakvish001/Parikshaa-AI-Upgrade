@@ -71,9 +71,10 @@ export class ProfilePages {
   async #shown({ site, username, profile }: Found) {
     const numbers = await this.#numbersOf(site.orgId, profile.learnerId);
     const view = await this.space.view(site.orgId, profile, numbers);
-    const shows = (id: "proof" | "contests") => view.sections.includes(id);
+    const shows = (id: "proof" | "contests" | "built") => view.sections.includes(id);
     const proof = shows("proof") ? numbers.proof : null;
     const contests = shows("contests") ? numbers.contests : null;
+    const built = shows("built") ? numbers.built : [];
     const solved = view.kinds === null ? 0 : solvedIn(view.kinds.dsa) + solvedIn(view.kinds.sql) + solvedIn(view.kinds.web) + solvedIn(view.kinds.ml);
     const card: ProfileCardData = {
       name: view.name,
@@ -86,11 +87,12 @@ export class ProfilePages {
         ...(proof === null ? [] : [[proof.score, "Pramaan Score"] as const]),
         ...(proof === null || proof.verified.total === 0 ? [] : [[proof.verified.total, "Verified solves"] as const]),
         ...(solved === 0 ? [] : [[solved, "Problems solved"] as const]),
+        ...(built.length === 0 ? [] : [[built.length, built.length === 1 ? "Project built" : "Projects built"] as const]),
         ...(contests === null || contests.rating === null ? [] : [[String(contests.rating), "Contest rating"] as const]),
         ...(view.totals === null || view.totals.activeDays === 0 ? [] : [[view.totals.activeDays, "Active days, one year"] as const]),
       ].map(([value, what]) => ({ value: typeof value === "string" ? value : value.toLocaleString("en-IN"), what })),
     };
-    return { view, proof, contests, card };
+    return { view, proof, contests, built, card };
   }
 
   async html(typed: string, reader: string): Promise<PageAnswer<{ readonly html: string; readonly listed: boolean }>> {
@@ -98,11 +100,11 @@ export class ProfilePages {
     if (found === null) return NONE;
     if (typed !== found.username) return { kind: "moved", to: `/u/${found.username}` };
     const { site, username, profile } = found;
-    const [{ view, proof, contests, card }, frame, config] = await Promise.all([this.#shown(found), this.pages.frameOf(site, `/u/${username}`), this.base.settings(site.orgId)]);
+    const [{ view, proof, contests, built, card }, frame, config] = await Promise.all([this.#shown(found), this.pages.frameOf(site, `/u/${username}`), this.base.settings(site.orgId)]);
     await this.space.countView(site.orgId, profile.learnerId, reader);
     // The picture's own mark is in its address, so a chat that kept an older one asks again once the card says something else.
     const at = (shape: ProfileCardShape, file: string) => `/u/${username}/${file}?v=${cardMark(profileCardSvg(shape, card))}`;
-    const html = profileHtml(frame, { ...view, username, contests, proof, levels: config.levelNames, cards: { wide: at("wide", "card.png"), story: at("story", "story.png") } });
+    const html = profileHtml(frame, { ...view, username, contests, proof, built, levels: config.levelNames, cards: { wide: at("wide", "card.png"), story: at("story", "story.png") } });
     return { kind: "page", page: { html, listed: view.body.listed } };
   }
 

@@ -10,6 +10,7 @@ import { useLearnData } from "../data.tsx";
 import { PageHead } from "../page-head.tsx";
 import { Finder } from "../page-kit.tsx";
 import { langOf } from "../text-lang.ts";
+import { Board, Said } from "./project-others.tsx";
 import { Clock, KINDS, LANGUAGES, LevelOf, plural, pointsTone, sayer, topicName, useWait } from "./project-parts.tsx";
 import { StartDialog, useStart } from "./project-start.tsx";
 
@@ -209,8 +210,9 @@ function Whole({ page }: { readonly page: Page }) {
                 </li>
               ))}
             </ul>
-            <p>A part counts when all its checks pass. Submit as often as you like while the clock runs. Your best one stays.</p>
+            <p>A part counts when all its checks pass. Submit as often as you like while the clock runs. Your best one stays.{signedIn ? " The first time you get all 100 in time, and before our answer, you earn coins and keep your streak." : ""}</p>
           </Box>
+          {page.board && signedIn ? <Board slug={page.slug} /> : null}
         </div>
         <aside className="vk-stack">
           <Box>
@@ -223,6 +225,7 @@ function Whole({ page }: { readonly page: Page }) {
               ))}
             </dl>
           </Box>
+          <Said votes={page.votes} />
           <Box title="Your runs" id="pr-runs" flush={page.runs.length > 0}>
             {page.runs.length === 0 ? (
               <p>None yet. Even a half answer gets points.</p>

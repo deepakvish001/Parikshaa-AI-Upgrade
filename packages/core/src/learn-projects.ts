@@ -73,6 +73,10 @@ export interface ProjectPage extends ProjectCard {
   /** Newest first. */
   readonly runs: readonly ProjectRunBrief[];
   readonly running: ProjectRunning | null;
+  /** What learners say of it. */
+  readonly votes: ProjectVotes;
+  /** Whether it has a board here. */
+  readonly board: boolean;
   /** Runs I may still start today (Indian time); null when signed out. */
   readonly startsLeft: number | null;
 }
@@ -178,4 +182,45 @@ export interface ProjectReference {
   readonly files: Readonly<Record<string, string>>;
   readonly editorial: string;
   readonly textLanguage: TextLanguage;
+}
+
+// --- what others did and say (P4) ---------------------------------------------------------------------------------------
+
+/** Counts of what learners say of a project stay unsaid until this many have. */
+export const PROJECT_VOTES_SHOWN = 20;
+/** Places a project's board names. */
+export const PROJECT_BOARD_PLACES = 50;
+
+export interface ProjectVotes {
+  /** Of those who said: how many it helped. Null until enough have. */
+  readonly helpful: { readonly yes: number; readonly of: number } | null;
+  /** How many say they met one like it in an interview. Null until enough have said whether they did. */
+  readonly interview: { readonly yes: number; readonly of: number } | null;
+  /** What I said; null when I have not, or am signed out. */
+  readonly mine: { readonly helpful: boolean | null; readonly interview: boolean | null };
+}
+
+export interface ProjectBoardRow {
+  readonly rank: number;
+  readonly name: string;
+  readonly points: number;
+  /** From the run's start to the submission that got them. */
+  readonly seconds: number;
+  readonly language: ProjectLanguage;
+  readonly you: boolean;
+}
+/** A project's board: each learner's best submission within the time and before our answer, more points first, then less time. */
+export interface ProjectBoard {
+  /** False while fewer learners are on it than the site asks for: nobody is named. */
+  readonly open: boolean;
+  readonly people: number;
+  readonly rows: readonly ProjectBoardRow[];
+  readonly me: {
+    /** On the site's leaderboard at all. */
+    readonly joined: boolean;
+    /** And agreed to words that name projects. */
+    readonly shown: boolean;
+    readonly rank: number | null;
+    readonly best: { readonly points: number; readonly seconds: number } | null;
+  };
 }

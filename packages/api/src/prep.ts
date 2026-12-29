@@ -288,7 +288,7 @@ export class PrepService {
   }
 
   /** The site's streak and coin rules (Learn's settings, 0097). */
-  #rules(site: PracticeSite): Promise<LearnConfig> {
+  #rules(site: Pick<PracticeSite, "orgId">): Promise<LearnConfig> {
     return this.#learnConfig(site.orgId);
   }
 
@@ -700,7 +700,7 @@ export class PrepService {
 
   // --- rewards ------------------------------------------------------------------------------------
 
-  async #pay(site: PracticeSite, learner: Learner, rule: string, amount: number, key: string): Promise<Reward> {
+  async #pay(site: Pick<PracticeSite, "orgId">, learner: Pick<Learner, "id">, rule: string, amount: number, key: string): Promise<Reward> {
     // A step staff set to pay nothing: the ledger takes no row of 0.
     if (amount <= 0) return NONE;
     const at = new Date(this.#now());
@@ -708,6 +708,11 @@ export class PrepService {
     const cap = { since: new Date(Date.parse(`${this.#today()}T00:00:00+05:30`)), max: (await this.#rules(site)).coins.dailyCap, except: MILESTONES };
     const paid = await this.#store.awardCapped(site.orgId, learner.id, { rule, amount, key }, at, cap);
     return paid > 0 ? { coins: paid, reasons: [rule] } : NONE;
+  }
+
+  /** All of a project's points for the first time (learn-projects.ts): what a hard problem pays, once, inside the day's cap. */
+  async projectDone(site: Pick<PracticeSite, "orgId">, learner: Pick<Learner, "id">, projectId: string): Promise<Reward> {
+    return this.#pay(site, learner, "project", (await this.#rules(site)).coins.solveHard, `project:${projectId}`);
   }
 
   /** Modules and tracks finished, each paid once, when its wait is over (MODULE_WAIT_MS, TRACK_DAYS). */

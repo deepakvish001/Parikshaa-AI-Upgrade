@@ -19,12 +19,20 @@ const PAGE: ProfilePageData = {
   topics: [{ tag: "Graphs", solved: 2, of: 40 }, { tag: "Greedy", solved: 0, of: 9 }],
   badges: [],
   contests: null,
+  built: [],
   proof: { verified: { total: 148 }, score: 612, graph: [{ day: "2026-11-01", score: 300 }, { day: "2026-12-01", score: 540 }, { day: "2026-12-20", score: 612 }] },
   levels: { easy: "Easy", medium: "Medium", hard: "Hard" },
   cards: { wide: "/u/asha/card.png?v=1", story: "/u/asha/story.png?v=1" },
 };
 
 describe("a learner's page", () => {
+  it("names the projects done here with their points and language, and has no such part without any", () => {
+    expect(profileHtml(FRAME, PAGE)).not.toContain('id="built"');
+    const html = profileHtml(FRAME, { ...PAGE, built: [{ title: "Seat <Hold>", kind: "build", difficulty: "medium", language: "python", points: 85, at: "2026-12-20T06:00:00Z" }] });
+    expect(html).toContain("Seat &lt;Hold&gt;");
+    expect(html).toContain("85 of 100 points in Python");
+  });
+
   it("has the proof first, with its score's way there, and claims no more than was checked", () => {
     const html = profileHtml(FRAME, PAGE);
     expect(html).toContain("612<small> of 900</small>");
