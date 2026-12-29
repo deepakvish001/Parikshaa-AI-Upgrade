@@ -6,7 +6,7 @@ Secret jaanne wala clerk chala gaya. Treasurer hamare yahan naya Saturday ko daa
 
 **`POST /office/secret`** `{"secret": "in-the-blue-almirah"}`:
 
-- Naya secret turant current hota hai. Usse pehle wala 24 ghante ke liye old banta hai. Usse bhi purana turant khatam.
+- Naya secret turant current hota hai. Usse pehle wala 24 ghante ke liye old banta hai; badlaav ke theek 24 ghante baad wo nahi chalta. Usse bhi purana turant khatam.
 - Jawab `200` aur `{"oldWorksUntil": "2026-12-27T15:00:00.000Z"}`.
 - Text nahi, ya 16 akshar se kam: `400` aur `{"error": "Too short"}`.
 - Wahi jo abhi current hai: `409` aur `{"error": "Already in use"}`. Kuch nahi badalta.

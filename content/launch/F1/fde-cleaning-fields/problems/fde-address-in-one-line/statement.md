@@ -5,7 +5,7 @@ Medicine shops send addresses like `Plot 110045, M.G. Road, Jaipur - 302 001, Ra
 **Write `split_address(line, book)`.** `book` maps the first three digits of a PIN to its city and state: `"302": {"city": "Jaipur", "state": "Rajasthan"}`. Capital letters never matter in the comparisons.
 
 1. A PIN is six digits, the first not `0`, perhaps with one space after the third, and never part of a longer row of digits. If there are several, take the **last**.
-2. Put a comma in its place. If `PIN`, `PINCODE` or `PIN code` stands right before it, with only spaces, `:`, `-` or `.` between, that word goes too.
+2. Put a comma in its place. If the word `PIN`, `PINCODE` or `PIN code` (one or more spaces inside) stands right before it, with only spaces, `:`, `-` or `.` between, that word goes too.
 3. Cut the line at the commas. In every part make several spaces one, and cut spaces, `-`, `:` and `.` at both ends. Drop empty parts.
 4. `city` and `state` come from the book. Without a PIN, or if the book does not have it, both are `None`.
 5. Take away the last part equal to the city, then the last part equal to the state.

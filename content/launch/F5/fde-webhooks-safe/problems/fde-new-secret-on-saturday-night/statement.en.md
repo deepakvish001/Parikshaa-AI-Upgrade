@@ -6,7 +6,7 @@ A clerk who knew the secret has left. The treasurer enters a new one with us on 
 
 **`POST /office/secret`** `{"secret": "in-the-blue-almirah"}`:
 
-- The new secret is current at once. The one before it becomes the old one for 24 hours. An even older one ends at once.
+- The new secret is current at once. The one before it becomes the old one for 24 hours; exactly 24 hours after the change it no longer works. An even older one ends at once.
 - Answer `200` and `{"oldWorksUntil": "2026-12-27T15:00:00.000Z"}`.
 - Not a text, or under 16 letters: `400` and `{"error": "Too short"}`.
 - The same as the current one: `409` and `{"error": "Already in use"}`. Nothing changes.

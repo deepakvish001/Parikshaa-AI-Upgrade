@@ -44,4 +44,9 @@ app.delete("/office/secret/old", (req, res) => {
   res.status(204).end();
 });
 
+// Express answers a body it cannot read with a page that quotes it, and so with a piece of the secret.
+app.use((err, req, res, next) => {
+  res.status(400).json({ error: "Not readable" });
+});
+
 app.listen(process.env.PORT, () => console.log("Orchid Towers is open"));
