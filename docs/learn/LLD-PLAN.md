@@ -1,6 +1,6 @@
 # LLD Problems: low-level design ka poora course (plan, 29 Dec 2026)
 
-Owner (29 Dec 2026), ek doosri site ke "Low-Level Design Practice" page ke screenshot ke saath: "complete end to end ye problems FDE ke niche tab me add karo, plan me batao ki basic se advance level me kitne questions banenge". Tracker row 199. **Status: plan. Code aur content owner ki haan ke baad.**
+Owner (29 Dec 2026), ek doosri site ke "Low-Level Design Practice" page ke screenshot ke saath: "complete end to end ye problems FDE ke niche tab me add karo, plan me batao ki basic se advance level me kitne questions banenge". Tracker row 199. **Status: owner ki haan 29 Dec 2026 ("complete bana parallel banao"); page, tool aur 320 sawaal [#231](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/231) me. Staging par import owner ki alag haan ke baad.**
 
 **11 stage, 60 chapter, 320 sawaal, sab apne: Basic 93, Medium 146, Advanced 81.** Learn me paanchva page **LLD Problems** (`/lld`), sidebar me **FDE Problems ke theek neeche**, design DSA, ML, Web aur FDE wala hi.
 
@@ -57,7 +57,7 @@ Learner ko class ka contract (constructor, methods) milta hai, wo classes likhta
 | Refactor | Ganda code chalta hua milta hai; nayi zaroorat jodo, aur purana vyavhaar wahi rahe |
 | Kai threads | `CONCURRENCY` wala hi tareeka |
 
-**Jo tests nahi dekh sakte** (naam achhe hain ya nahi, class zyada badi to nahi): editorial me ek checklist aur reference ka class diagram; isse pass ya fail nahi hota. AI design review pehle version me nahi hai: har submit par kharcha hai, aur alag faisla chahiye.
+**Jo tests nahi dekh sakte** (naam achhe hain ya nahi, class zyada badi to nahi): editorial me aam design galti aur reference ka class diagram; isse pass ya fail nahi hota. AI design review pehle version me nahi hai: har submit par kharcha hai, aur alag faisla chahiye.
 
 **Bhasha:** 295 sawaal **Java, Python, C++ aur JavaScript** charon me (C me class nahi). Threads wale 15 ek-ek bhasha me (Java, C++, Python, 5-5). Class diagram wale 10 choice sawaal. Screen, statement, hint aur editorial English aur Hinglish me.
 
@@ -66,17 +66,25 @@ Learner ko class ka contract (constructor, methods) milta hai, wo classes likhta
 - Naya family `lld`, slug `lld-`: `core/src/problem-families.ts`, `learn-config.ts`, `web/src/learn/screens.ts` (FDE ke turant baad), `LearnProblems.tsx`, `problems-rail.tsx`, `early.ts`, `course-order.ts`, API ke `practice.ts`, `published-content.ts`, `learn-public.ts`, `learn-space.ts`, `public-profile.ts`. Page staff ke on karne tak band.
 - Content ka niyam: abhi sawaal ya to paanchon bhasha me hota hai ya ek me (`content-rules.ts`); LLD ke liye "chaar, C ke bina" jodna hai, `content-compact.mjs` me bhi.
 - `language-tracks.json` me 11 track (`"family": "lld"`), import ke stage `D0` se `D10`, *Staging admin* me `lld-page-on` / `lld-page-off`.
-- Workspace me "Contract" hissa: class, constructor, methods aur kya jaancha jaayega, code likhne se pehle dikhe.
+- Class ka contract (constructor, methods, kya return, kya mana) statement me hi likha hai; workspace me alag "Contract" hissa nahi bana. Class diagram editorial me, sade text me (`=== classes`).
 - `system-design@1` ke namoone bhi `lld-` se shuru hote hain; naye slug unse alag rahenge.
 - Projects ([#226](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/226)) aur Data Labs ([#228](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/228)) bhi `screens.ts` chhoote hain; jo baad me aaye wo merge kare.
 
 ## 5. Kram
 
 1. **P0 Page:** family, tab, content ka niyam, tracks ki file, tests.
-2. **P1 Namoona:** 7 sawaal, har tarah ka ek (class, refactor, pattern, threads, machine coding, requirement badli, choice). Yahan judge ka tareeka charon bhasha me pakka hota hai. Isse pehle bulk nahi.
+2. **P1 Namoona:** ek poora sawaal charon bhasha me ([compact-example-lld.txt](../content/compact-example-lld.txt)), phir brief [SESSION-BRIEF-LLD.md](../content/SESSION-BRIEF-LLD.md). Owner ne sab ek saath maanga, isliye 7 ki jagah ek.
 3. **P2 Screenshot wala hissa:** D0 se D6, 227 sawaal, chapter parallel.
 4. **P3 Aage ka hissa:** D7 se D10, 93 sawaal.
 5. **P4 Jaanch:** har sawaal ek naya checker sirf statement padh kar hal kare (FDE jaisa); light, dark, phone; `npm run check`, `build:clients`, `budget`.
 6. **P5 Staging:** owner ki haan ke baad `D0`–`D10` import, phir `lld-page-on`.
 
 **Poora kab:** 320 sawaal charon bhasha me asli judge par paas (threads aur choice wale apni tarah), galat hal pakde jaayein, `if / else` wala hal wahan gire jahan design jaancha ja raha hai, page light / dark / phone par, aur doosre pages par koi `lld-` sawaal na dikhe.
+
+## 6. Staging par live karna (sirf owner ki haan ke baad)
+
+1. PR ka CI hara, `main` me merge, *Deploy API (VM)* aur *Deploy pages (Vercel)* dono hare.
+2. *Content import (VM)*, `main` se: `stages` `D0`, `publish` off, `gates` `produce`, `concurrency` `settings`, `reproject` `import`, `visuals` `none`, `staging / parikshaa / demo`. Sab PASS ho to wahi `publish` on.
+3. Phir `D1 D2 D3 D4 D5 D6`, phir `D7 D8 D9 D10`, ek khatam hone par hi agla. Web judge ki zaroorat nahi.
+4. *Staging admin* → `lld-page-on` (dry run, phir asli). Band: `lld-page-off`.
+5. Dekhna: light, dark, phone; har stage ki ginti; ek-ek submit charon bhasha me, ek threads wala, ek choice; doosre pages par koi `lld-` sawaal na ho.
