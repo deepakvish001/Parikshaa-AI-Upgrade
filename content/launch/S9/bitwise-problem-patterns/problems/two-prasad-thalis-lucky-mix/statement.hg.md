@@ -1,7 +1,5 @@
-Ganesh utsav me laddoo ki do thali hain. Pehli me `a` laddoo hain aur doosri me `b`.
+**`q` queries `a, b, k` me se har ek ke liye batao ki kul kam se kam kitne laddoo jodne padenge taaki dono ginti ka bitwise XOR theek `k` ho.**
 
-Pujari kehte hain ki chadhawa tabhi poora hai jab dono ginti ka **bitwise XOR** theek lucky number `k` ho. Tum laddoo **sirf jod sakte ho**, kisi ek thali me ya dono me, jitne chaaho.
+Pehli thali me `a` laddoo hain aur doosri me `b`. Tum laddoo **sirf jod sakte ho**, kisi ek thali me ya dono me, jitne chaaho.
 
-**Sabse kam kitne laddoo kul jodne padenge, ye batao.** Aise `q` chadhawon ka jawab do.
-
-Function `fewestLadoos(queries)` likho (Python aur C me: `fewest_ladoos`). Har query `a, b, k` hai; jawab usi kram me lautao.
+Function `fewestLadoos(queries)` likho (Python aur C me: `fewest_ladoos`). Jawab usi kram me lautao.
