@@ -88,21 +88,22 @@ export function contestPrints(source: string, language: string): readonly number
   const tokens = tokensOf(source, language);
   const runs = tokens.length - K + 1;
   if (runs <= 0) return [];
+  // The tokens' characters in one row, a space after each: every run is a piece of it, without the last space.
+  let length = 0;
+  for (const token of tokens) length += token.length + 1;
+  const row = new Uint16Array(length);
+  const starts = new Int32Array(tokens.length + 1);
+  let to = 0;
+  tokens.forEach((token, i) => {
+    for (let c = 0; c < token.length; c++) row[to++] = token.charCodeAt(c);
+    row[to++] = 32;
+    starts[i + 1] = to;
+  });
   const hashes = new Uint32Array(runs);
   for (let i = 0; i < runs; i++) {
     let h = 0x811c9dc5;
-    for (let k = 0; k < K; k++) {
-      if (k > 0) {
-        h ^= 32;
-        h = Math.imul(h, 0x01000193);
-      }
-      const token = tokens[i + k]!;
-      for (let c = 0; c < token.length; c++) {
-        h ^= token.charCodeAt(c);
-        h = Math.imul(h, 0x01000193);
-      }
-    }
-    hashes[i] = h >>> 0;
+    for (let c = starts[i]!, end = starts[i + K]! - 1; c < end; c++) h = Math.imul(h ^ row[c]!, 0x01000193);
+    hashes[i] = h;
   }
   const windows = Math.max(1, runs - W + 1);
   const least = new Uint32Array(windows);
@@ -118,9 +119,77 @@ export function contestPrints(source: string, language: string): readonly number
   return kept;
 }
 
+/**
+ * A number for each fingerprint, from 0 up as they come: an open table of 32-bit hashes. They are spread well already,
+ * so each is looked for at its own low bits and, when another stands there, in the places after.
+ */
+class Numbers {
+  size = 0;
+  #prints = new Uint32Array(1 << 12);
+  /** Each place's number and one; 0 where the place is free. */
+  #given = new Uint32Array(1 << 12);
+
+  #place(print: number): number {
+    const last = this.#prints.length - 1;
+    let at = print & last;
+    while (this.#given[at] !== 0 && this.#prints[at] !== print) at = (at + 1) & last;
+    return at;
+  }
+  get(print: number): number | undefined {
+    const given = this.#given[this.#place(print)]!;
+    return given === 0 ? undefined : given - 1;
+  }
+  add(print: number): number {
+    let at = this.#place(print);
+    if (this.#given[at] !== 0) return this.#given[at]! - 1;
+    // At most half full, so a search stays short.
+    if (this.size * 2 >= this.#prints.length) {
+      const [prints, given] = [this.#prints, this.#given];
+      this.#prints = new Uint32Array(prints.length * 2);
+      this.#given = new Uint32Array(prints.length * 2);
+      for (let i = 0; i < prints.length; i++) {
+        if (given[i] === 0) continue;
+        const to = this.#place(prints[i]!);
+        this.#prints[to] = prints[i]!;
+        this.#given[to] = given[i]!;
+      }
+      at = this.#place(print);
+    }
+    this.#prints[at] = print;
+    this.#given[at] = ++this.size;
+    return this.size - 1;
+  }
+}
+
+/**
+ * Which answers hold each fingerprint, as one list cut in pieces: those of `p` stand from `from[p]` to `from[p + 1]`, in
+ * the answers' own order. Here a fingerprint is its number in the contest's list ({@link pairSteps}), from 0 up without a
+ * gap, so arrays do what maps of 32-bit hashes did, at a fraction of their time.
+ */
+interface Index {
+  readonly from: Int32Array;
+  readonly holders: Int32Array;
+}
+
+function indexOf(answers: readonly Int32Array[], known: number): Index {
+  const from = new Int32Array(known + 1);
+  for (const prints of answers) for (const p of prints) from[p + 1] = from[p + 1]! + 1;
+  for (let p = 0; p < known; p++) from[p + 1] = from[p + 1]! + from[p]!;
+  const next = from.slice(0, known);
+  const holders = new Int32Array(from[known]!);
+  answers.forEach((prints, j) => {
+    for (const p of prints) {
+      const at = next[p]!;
+      holders[at] = j;
+      next[p] = at + 1;
+    }
+  });
+  return { from, holders };
+}
+
 interface Prints {
   readonly code: ContestCode;
-  readonly prints: readonly number[];
+  readonly prints: Int32Array;
 }
 
 /** Work that stops (yields) every so often: run straight through, or with the server's other work between. */
@@ -156,26 +225,33 @@ export async function contestPairsAsync(
 }
 
 function* pairSteps(codes: readonly ContestCode[], starterOf: (letter: string, language: string) => string | null): Steps<readonly ContestPair[]> {
-  // Every answer's fingerprints, once; and, in each language, those found in the answers to more than one problem:
-  // what entrants write whatever the problem (their templates), never what one problem's solution is.
-  const prints = new Map<string, readonly number[]>();
-  const letterOf = new Map<string, Map<number, string | null>>();
+  // Every fingerprint's number here, as they come.
+  const numbers = new Numbers();
+  // Every answer's fingerprints, once, by those numbers, ascending.
+  const prints = new Map<string, Int32Array>();
   let done = 0;
   for (const c of codes) {
     const family = familyOf(c.language);
     let mine = prints.get(c.id);
     if (mine === undefined) {
-      mine = contestPrints(c.source, family);
+      mine = Int32Array.from(contestPrints(c.source, family), (p) => numbers.add(p)).sort();
       prints.set(c.id, mine);
       if (++done % YIELD_EVERY === 0) yield;
     }
+  }
+  // In each language, the one problem whose answers have a fingerprint, by its place among the letters; SEVERAL when more
+  // than one do: what entrants write whatever the problem (their templates), never what one problem's solution is.
+  const SEVERAL = -1;
+  const places = new Map<string, number>();
+  const letterOf = new Map<string, Int32Array>();
+  for (const c of codes) {
+    const family = familyOf(c.language);
+    let place = places.get(c.letter);
+    if (place === undefined) places.set(c.letter, (place = places.size + 1));
     let letters = letterOf.get(family);
-    if (letters === undefined) letterOf.set(family, (letters = new Map()));
-    for (const p of mine) {
-      const before = letters.get(p);
-      if (before === undefined) letters.set(p, c.letter);
-      else if (before !== null && before !== c.letter) letters.set(p, null);
-    }
+    if (letters === undefined) letterOf.set(family, (letters = new Int32Array(numbers.size)));
+    for (const p of prints.get(c.id)!) letters[p] = letters[p] === 0 || letters[p] === place ? place : SEVERAL;
+    if (++done % YIELD_EVERY === 0) yield;
   }
   const groups = new Map<string, ContestCode[]>();
   for (const c of codes) {
@@ -193,8 +269,10 @@ function* pairSteps(codes: readonly ContestCode[], starterOf: (letter: string, l
       return starter === null ? [] : [starter];
     });
     const letters = letterOf.get(family)!;
-    const everywhere = (p: number) => letters.get(p) === null;
-    for (const pair of yield* pairsOf(list, family, starters, (c) => prints.get(c.id)!, everywhere)) {
+    const everywhere = (p: number) => letters[p] === SEVERAL;
+    // A starter's fingerprint that no answer has is no matter.
+    const given = new Set(starters.flatMap((s) => contestPrints(s, family).flatMap((p) => numbers.get(p) ?? [])));
+    for (const pair of yield* pairsOf(list, given, (c) => prints.get(c.id)!, everywhere, numbers.size)) {
       const key = `${pair.a}\u0000${pair.b}`;
       const before = found.get(key);
       if (before === undefined || (before.kind === "copy" && pair.kind === "probe")) found.set(key, pair);
@@ -209,10 +287,10 @@ function* pairSteps(codes: readonly ContestCode[], starterOf: (letter: string, l
 /** One problem in one language (C and C++ as one). */
 function* pairsOf(
   list: readonly ContestCode[],
-  language: string,
-  starters: readonly string[],
-  rawPrints: (c: ContestCode) => readonly number[],
+  given: ReadonlySet<number>,
+  rawPrints: (c: ContestCode) => Int32Array,
   everywhere: (print: number) => boolean,
+  known: number,
 ): Steps<readonly ContestPair[]> {
   const byAttempt = new Map<string, ContestCode[]>();
   for (const c of [...list].sort((x, y) => x.seq - y.seq)) {
@@ -236,9 +314,8 @@ function* pairsOf(
   }
   if (compared.length + tries.length < 2) return [];
 
-  const given = new Set(starters.flatMap((s) => contestPrints(s, language)));
-  const prints = new Map<string, readonly number[]>();
-  const printsOf = (c: ContestCode): readonly number[] => {
+  const prints = new Map<string, Int32Array>();
+  const printsOf = (c: ContestCode): Int32Array => {
     let mine = prints.get(c.id);
     if (mine === undefined) {
       mine = given.size === 0 ? rawPrints(c) : rawPrints(c).filter((p) => !given.has(p));
@@ -247,32 +324,32 @@ function* pairsOf(
     return mine;
   };
   // What is this problem's own in an answer: not the starter, nor what its entrants write in other problems' answers too.
-  const ownOf = (c: ContestCode): readonly number[] => printsOf(c).filter((p) => !everywhere(p));
+  const ownOf = (c: ContestCode): Int32Array => printsOf(c).filter((p) => !everywhere(p));
 
   // Entrants whose whole answers are near the same: one holder of what they share, and one group to report.
-  const group = yield* nearGroups(compared, (c) => who.get(c.attemptId)!, ownOf, attempts.length);
+  const group = yield* nearGroups(compared, (c) => who.get(c.attemptId)!, ownOf, attempts.length, known);
 
   // Templates: fingerprints that many entrants have, counted once an entrant (a group once) however often they submitted.
-  const holders = new Map<number, number>();
-  const lastHolder = new Map<number, number>();
+  const holders = new Int32Array(known);
+  const lastHolder = new Int32Array(known).fill(-1);
   const order = attempts.map((_, i) => i).sort((x, y) => group.root[x]! - group.root[y]! || x - y);
   for (const i of order) {
     const root = group.root[i]!;
     for (const c of picked[i]!) {
       for (const p of printsOf(c)) {
-        if (lastHolder.get(p) === root) continue;
-        lastHolder.set(p, root);
-        holders.set(p, (holders.get(p) ?? 0) + 1);
+        if (lastHolder[p] === root) continue;
+        lastHolder[p] = root;
+        holders[p] = holders[p]! + 1;
       }
     }
   }
   const common = Math.max(COMMON_FLOOR, Math.ceil(COMMON_SHARE * attempts.length));
-  const own = (c: ContestCode): Prints => ({ code: c, prints: printsOf(c).filter((p) => (holders.get(p) ?? 0) < common) });
+  const own = (c: ContestCode): Prints => ({ code: c, prints: printsOf(c).filter((p) => holders[p]! < common) });
 
   const left = compared.map(own);
-  const out: Found[] = [...(yield* matches(left, left, "copy"))];
+  const out: Found[] = [...(yield* matches(left, left, "copy", known))];
   const accepted = left.filter((x) => x.code.verdict === "accepted");
-  if (accepted.length > 0 && tries.length > 0) out.push(...(yield* matches(tries.map(own), accepted, "probe")));
+  if (accepted.length > 0 && tries.length > 0) out.push(...(yield* matches(tries.map(own), accepted, "probe", known)));
   const best = bestPerAttempts(out);
   return starred(best, (attemptId) => {
     const i = who.get(attemptId)!;
@@ -299,7 +376,7 @@ interface Groups {
  * many share a whole answer, which is what is being looked for. A group that is a problem's usual answer
  * ({@link USUAL_SHARE}) is no group.
  */
-function* nearGroups(compared: readonly ContestCode[], attemptOf: (c: ContestCode) => number, ownOf: (c: ContestCode) => readonly number[], attempts: number): Steps<Groups> {
+function* nearGroups(compared: readonly ContestCode[], attemptOf: (c: ContestCode) => number, ownOf: (c: ContestCode) => Int32Array, attempts: number, known: number): Steps<Groups> {
   const parent = Int32Array.from({ length: attempts }, (_, i) => i);
   const find = (x: number): number => {
     let at = x;
@@ -310,19 +387,10 @@ function* nearGroups(compared: readonly ContestCode[], attemptOf: (c: ContestCod
     return at;
   };
   const owned = new Map(compared.map((c) => [c.id, ownOf(c)]));
-  const printsOf = (c: ContestCode): readonly number[] => owned.get(c.id)!;
+  const printsOf = (c: ContestCode): Int32Array => owned.get(c.id)!;
   const long = compared.filter((c) => printsOf(c).length >= GROUP_MIN_PRINTS);
   if (long.length >= 2) {
-    const freq = new Map<number, number>();
-    const index = new Map<number, number[]>();
-    long.forEach((c, j) => {
-      for (const p of printsOf(c)) {
-        freq.set(p, (freq.get(p) ?? 0) + 1);
-        const posting = index.get(p);
-        if (posting === undefined) index.set(p, [j]);
-        else posting.push(j);
-      }
-    });
+    const { from, holders } = indexOf(long.map(printsOf), known);
     const hits = new Int32Array(long.length);
     const touched: number[] = [];
     for (let i = 0; i < long.length; i++) {
@@ -332,12 +400,14 @@ function* nearGroups(compared: readonly ContestCode[], attemptOf: (c: ContestCod
       // x's rarest prints, `|x| - need + 1 + LOOK_MORE` of them: an answer that near x holds at least LOOK_MORE + 1.
       const look = Math.min(xs.length, xs.length - need + 1 + LOOK_MORE);
       const keyed = new Float64Array(xs.length);
-      for (let k = 0; k < xs.length; k++) keyed[k] = freq.get(xs[k]!)! * 4_294_967_296 + xs[k]!;
+      for (let k = 0; k < xs.length; k++) keyed[k] = (from[xs[k]! + 1]! - from[xs[k]!]!) * 4_294_967_296 + xs[k]!;
       keyed.sort();
       const atLeast = look - (xs.length - need);
       touched.length = 0;
       for (let k = 0; k < look; k++) {
-        for (const j of index.get(keyed[k]! % 4_294_967_296)!) {
+        const p = keyed[k]! % 4_294_967_296;
+        for (let at = from[p]!, end = from[p + 1]!; at < end; at++) {
+          const j = holders[at]!;
           if (j === i) continue;
           if (hits[j] === 0) touched.push(j);
           hits[j] = hits[j]! + 1;
@@ -385,7 +455,7 @@ function* nearGroups(compared: readonly ContestCode[], attemptOf: (c: ContestCod
 }
 
 /** Whether `ys` holds at least `need` of `xs`'s fingerprints (both ascending): stops once too many are missing. */
-function holds(xs: readonly number[], ys: readonly number[], need: number): boolean {
+function holds(xs: Int32Array, ys: Int32Array, need: number): boolean {
   const spare = xs.length - need;
   let missing = 0;
   let i = 0;
@@ -413,15 +483,10 @@ interface Found extends ContestPair {
  * Pairs of `from` and `to` that share enough, found through an index of `to`'s fingerprints. Never two submissions of
  * one attempt. A probe: `from` is an answer not accepted, made before the accepted one in `to`.
  */
-function* matches(from: readonly Prints[], to: readonly Prints[], kind: "copy" | "probe"): Steps<readonly Found[]> {
-  const index = new Map<number, number[]>();
-  to.forEach((t, j) => {
-    for (const p of t.prints) {
-      const posting = index.get(p);
-      if (posting === undefined) index.set(p, [j]);
-      else posting.push(j);
-    }
-  });
+function* matches(from: readonly Prints[], to: readonly Prints[], kind: "copy" | "probe", known: number): Steps<readonly Found[]> {
+  const index = indexOf(to.map((t) => t.prints), known);
+  // Where each fingerprint's list goes on: a copy pair is met once, from its first side, so what lies behind is passed for good.
+  const start = index.from.slice();
   const out: Found[] = [];
   // How many prints each of `to` shares with the one being looked at, and which were touched (to reset them after).
   const shared = new Int32Array(to.length);
@@ -432,11 +497,15 @@ function* matches(from: readonly Prints[], to: readonly Prints[], kind: "copy" |
     if (f.prints.length < MIN_FINGERPRINTS) continue;
     touched.length = 0;
     for (const p of f.prints) {
-      const posting = index.get(p);
-      if (posting === undefined) continue;
-      for (const j of posting) {
-        // A copy pair once, from its first side; a probe's answer against every accepted one.
-        if (kind === "copy" && j <= i) continue;
+      const end = index.from[p + 1]!;
+      let at = start[p]!;
+      // A probe's answer is looked at against every accepted one.
+      if (kind === "copy") {
+        while (at < end && index.holders[at]! <= i) at++;
+        start[p] = at;
+      }
+      for (; at < end; at++) {
+        const j = index.holders[at]!;
         if (shared[j] === 0) touched.push(j);
         shared[j] = shared[j]! + 1;
       }

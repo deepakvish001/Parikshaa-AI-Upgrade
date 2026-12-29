@@ -54,6 +54,8 @@ describe("code similarity", () => {
   it("reads code the way a copier cannot disguise: names, strings, numbers and comments all even out", () => {
     expect(tokensOf('total = count + 42  # "sum"\nprint("hi")', "python")).toEqual(["v", "=", "v", "+", "n", "print", "(", "s", ")"]);
     expect(tokensOf("int s = 0; // s is the sum\n/* block */ s += 1;", "c")).toEqual(["int", "v", "=", "n", ";", "v", "+=", "n", ";"]);
+    // Told apart by the first character: a letter or `_`, a digit of ours, and anything else as it stands.
+    expect(tokensOf("_a Zb 3.5 é ९ @", "go")).toEqual(["v", "v", "n", "é", "९", "@"]);
   });
 
   it("finds a copy under new names, new comments and new layout", () => {

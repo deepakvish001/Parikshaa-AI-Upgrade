@@ -634,10 +634,22 @@ function PlainCode({ text, language }: CodeText) {
   );
 }
 
-/** Numbered and toned code (the code view's), plain until the code view is here. */
+/** Numbered and toned code (the code view's); until the code view is here, the same numbered lines without their tones, so nothing moves when it comes. */
 function NumberedCode({ code }: { readonly code: KnownCode }) {
   const view = useCodeView();
-  return view === undefined ? <PlainCode text={code.text} language={code.language} /> : <view.NumberedCode code={code} />;
+  if (view !== undefined) return <view.NumberedCode code={code} />;
+  return (
+    <pre className="md-code md-lines" data-language={code.language} tabIndex={0}>
+      <code>
+        {code.text.split("\n").map((line, i) => (
+          <Fragment key={i}>
+            {i > 0 ? "\n" : null}
+            <span className="md-ln">{line}</span>
+          </Fragment>
+        ))}
+      </code>
+    </pre>
+  );
 }
 
 /** Code; with `lines`, in a language the highlighter knows, numbered and toned. */

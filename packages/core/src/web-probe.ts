@@ -457,7 +457,7 @@ export function webProbe(input: WebProbeOp): WebProbeAnswer {
           const go = at.dispatchEvent(new KeyboardEvent("keydown", { key: code, bubbles: true, cancelable: true, composed: true, shiftKey: mod }));
           if (["Tab", "Enter", "Space"].includes(plain) || (plain !== "Escape" && isField(at))) hand.free = true;
           if (go && plain === "Tab") {
-            nextStop(mod)?.focus();
+            nextStop(mod)?.focus({ focusVisible: true } as FocusOptions);
           } else if (go && plain === "Escape") {
             // What a browser does for a real key: the top modal dialog is asked, then closed.
             const modal = [...document.querySelectorAll("dialog")].filter((d) => d.matches(":modal")).at(-1);

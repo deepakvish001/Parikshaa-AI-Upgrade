@@ -35,6 +35,7 @@ import { VideoEmbed } from "./video-embed.tsx";
 import { OptionText, QuestionFigures, questionSources, RichSourcesProvider, RichText, sourcesOf, useRichSources, type CodeAction } from "./visuals.tsx";
 // A type only: the component stays in CodeRun's own chunk (lazy, LessonText).
 import type { CodeRunProps } from "./CodeRun.tsx";
+import { runToCome } from "./code-run-button.tsx";
 import "./learn-lesson.css";
 
 /**
@@ -161,7 +162,8 @@ export function partsOf(body: string): readonly LessonPart[] {
 
 /**
  * Lane 3D's "Run" beside the lesson's code (CodeRun.tsx: a side tab with the editor, an input box and what the program
- * printed), in a chunk of its own, fetched with the lesson; till it comes, the same text drawn plain. Where the chunk
+ * printed), in a chunk of its own, fetched with the lesson; till it comes, the same text with each Run in its place, not
+ * to be pressed yet, so the page does not move under a hand when it comes. Where the chunk
  * does not come (offline, a deploy since the page loaded), plain for good: the lesson is whole without it.
  */
 const CodeRun = lazy<ComponentType<CodeRunProps>>(() =>
@@ -176,7 +178,7 @@ function LessonText({ slug, body, next }: { readonly slug: string; readonly body
   const { t } = useLearn();
   const text = (codeAction?: CodeAction) => <RichText source={body} headingBase={1} codeLines copy={{ label: t(LL.copy), done: t(LL.copied) }} codeAction={codeAction} />;
   return (
-    <Suspense fallback={text()}>
+    <Suspense fallback={text(runToCome)}>
       <CodeRun lesson={slug} next={next}>
         {text}
       </CodeRun>

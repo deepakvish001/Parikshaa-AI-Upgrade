@@ -616,7 +616,7 @@ describe("code tabs", () => {
     expect(screen.getByRole("tabpanel")).toHaveTextContent(JAVA);
   });
 
-  it("draws every block plain until the code view's chunk is here, then the tabs", async () => {
+  it("draws every block without colours or tabs until the code view's chunk is here", async () => {
     // A fresh copy of the module, whose code view is not loaded yet: what a page shows for the moment the chunk takes.
     vi.resetModules();
     const fresh = await import("@parikshaa/brand/markdown");
@@ -627,7 +627,8 @@ describe("code tabs", () => {
       ["md-code", CPP],
       ["md-code", JAVA],
       ["md-code", PY],
-      ["md-code", "int lone;"],
+      // A block alone has its numbers and their room from the first, so nothing moves when its colours come.
+      ["md-code md-lines", "int lone;"],
     ]);
     // Each still has its copy button, as a solution to read had before tabs.
     expect(screen.getAllByRole("button", { name: "Copy" })).toHaveLength(4);

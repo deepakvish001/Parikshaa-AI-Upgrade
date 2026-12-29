@@ -13,6 +13,7 @@ import { Failed, hereAsNext, useLearnData, useOnline } from "./data.tsx";
 import { icon } from "./icons.tsx";
 import type { Tri } from "./screens.ts";
 import { D, fill } from "./text.ts";
+import { NAMES, Play, RUN, RunButton, runs } from "./code-run-button.tsx";
 import "./code-run.css";
 
 /**
@@ -30,8 +31,8 @@ import "./code-run.css";
  * input and the box is empty.
  *
  * The lesson's page draws its Markdown through this, which gives it the brand renderer's `codeAction`. Best as a
- * chunk of its own (about 5.3 KB gzipped, and its CSS), fetched as the lesson's chunk is, with the same text drawn
- * plain (no Run) until it is here, as Markdown draws code until the code view's chunk is; and where the chunk does not
+ * chunk of its own (about 5.3 KB gzipped, and its CSS), fetched as the lesson's chunk is, with the same text and its
+ * Runs, not to be pressed yet (`runToCome`), until it is here, so nothing on the page moves when it comes; and where the chunk does not
  * come (offline, a deploy since the page loaded), plain for good, rather than a page that breaks (Learn has no error
  * boundary: a lazy import that fails takes the whole page down):
  *
@@ -42,7 +43,7 @@ import "./code-run.css";
  *       ),
  *     );
  *     const text = (codeAction?: CodeAction) => <Markdown source={body} headingBase={1} codeLines copy={copy} codeAction={codeAction} />;
- *     <Suspense fallback={text()}>
+ *     <Suspense fallback={text(runToCome)}>
  *       <CodeRun lesson={lesson.slug} next={next}>{text}</CodeRun>
  *     </Suspense>
  *
@@ -62,8 +63,7 @@ import "./code-run.css";
 const LIMITS = { seconds: 2, mb: 256 } as const;
 
 export const CR = {
-  run: ["Run"],
-  runThis: ["Run this {language} code"],
+  ...RUN,
   title: ["Run the code"],
   about: ["Change it and run it on input of your own: up to {seconds} s and {mb} MB, on our server. Nothing is saved or judged."],
   close: ["Close"],
@@ -100,32 +100,6 @@ export const CR = {
   busy: ["The code runner could not take this just now. Your code is safe here; try again in a minute."],
 } as const satisfies Record<string, Tri>;
 
-/** A fence's language as the API reads it (api/src/editorial-code.ts's aliases; prep.ts LESSON_RUN_LANGUAGES): null for one it does not run (`text`, `sql`, `bash`, none). */
-const RUNS: Readonly<Record<string, string>> = { c: "c", cpp: "cpp", "c++": "cpp", cc: "cpp", java: "java", python: "python", py: "python", python3: "python", javascript: "javascript", js: "javascript", node: "javascript" };
-export const runLanguage = (fence: string): string | null => {
-  const key = fence.toLowerCase();
-  // Own keys only: a fence written `constructor` names no language.
-  return Object.hasOwn(RUNS, key) ? RUNS[key]! : null;
-};
-
-/**
- * Whether a block runs as it stands, in the API's name for its language: C and C++ with a `main`, Java with a
- * `class Main` and a `static void main` (the runner compiles Main.java as it is, wrapping nothing), Python and
- * JavaScript as they are. A fragment of code in a lesson's text (a loop, a line, a mistake to spot: launch content
- * has about 50) would only fail to compile, and spend one of the learner's runs saying so.
- */
-export const runnable = (language: string, text: string): boolean => {
-  switch (language) {
-    case "c":
-    case "cpp":
-      return /\bmain\s*\(/.test(text);
-    case "java":
-      return /\bclass\s+Main\b/.test(text) && /\bstatic\s+void\s+main\s*\(/.test(text);
-    default:
-      return true;
-  }
-};
-
 /** Code that reads what it is given: so an empty input box can say the code wants input. A guess, for a hint only. */
 const READS: Readonly<Record<string, RegExp>> = {
   c: /\b(scanf|getchar|fgets|getline|fread)\s*\(|\bstdin\b/,
@@ -135,9 +109,6 @@ const READS: Readonly<Record<string, RegExp>> = {
   javascript: /\bprocess\.stdin\b|readFileSync\s*\(\s*(0|["']\/dev\/stdin["'])/,
 };
 export const readsInput = (language: string, text: string): boolean => Object.hasOwn(READS, language) && READS[language]!.test(text);
-
-/** Each language's short name, on its "Run" and in the side tab's title. */
-const NAMES: Readonly<Record<string, string>> = { c: "C", cpp: "C++", java: "Java", python: "Python", javascript: "JavaScript" };
 
 type EditorProps = ComponentProps<typeof TheEditor>;
 type Editor = ComponentType<EditorProps>;
@@ -170,7 +141,6 @@ const escapeStaysInEditor = (event: KeyboardEvent<HTMLDivElement>) => {
   if (event.key === "Escape" && event.target instanceof Element && event.target.closest(".cm-editor") !== null) event.stopPropagation();
 };
 
-const Play = icon("play", <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />);
 const X = icon(
   "x",
   <>
@@ -213,17 +183,10 @@ export function CodeRun({ lesson, next, children }: CodeRunProps) {
   const drafts = useRef(new Map<string, Draft>());
   const codeAction = useCallback<CodeAction>(
     (code: CodeText) => {
-      const language = runLanguage(code.language);
-      if (language === null || !runnable(language, code.text)) return null;
-      const name = NAMES[language] ?? language;
-      return (
-        <button type="button" className="ln-btn ln-btn-sm cr-run" aria-label={fill(t(CR.runThis), { language: name })} onClick={() => setOpened({ lesson, language, original: code.text, input: asInput(code.input) })}>
-          <Play aria-hidden="true" />
-          {t(CR.run)}
-        </button>
-      );
+      const language = runs(code);
+      return language === null ? null : <RunButton language={language} onRun={() => setOpened({ lesson, language, original: code.text, input: asInput(code.input) })} />;
     },
-    [lesson, t],
+    [lesson],
   );
   const open = opened !== null && opened.lesson === lesson ? opened : null;
   return (

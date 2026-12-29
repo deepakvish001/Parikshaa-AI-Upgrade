@@ -129,10 +129,10 @@ describe("ci.yml: e2e in two halves", () => {
     }
   });
 
-  it("gives each of the three browsers a machine of its own, with that browser alone, and only Chromium to the rest", () => {
+  it("gives each of the three browsers a machine of its own, with that browser and the web judge's Chromium, and only Chromium to the rest", () => {
     // One browser's failure says nothing of the others: each runs to its end.
     expect(browsers.strategy).toEqual({ "fail-fast": false, matrix: { browser: ["chromium", "firefox", "webkit"] } });
-    expect(setupStep(browsers)?.with?.["browsers"]).toBe("${{ matrix.browser }}");
+    expect(setupStep(browsers)?.with?.["browsers"]).toBe("${{ matrix.browser }} chromium-headless-shell");
     expect(browsersOf(ops)).toEqual(["chromium"]);
   });
 
@@ -142,7 +142,7 @@ describe("ci.yml: e2e in two halves", () => {
     expect(playwright).toMatchObject({ run: 'npx playwright test --project="$BROWSER"', env: { BROWSER: "${{ matrix.browser }}" } });
     expect(playwright?.if).toBeUndefined();
     // The web judge takes the program production has, and the run stops if it is not there.
-    expect(judge?.if).toBe("matrix.browser == 'chromium'");
+    expect(judge?.if).toBeUndefined();
     expect(judge?.run).toContain('test -x "$shell"');
     expect(judge?.run).toContain('echo "CHROMIUM_PATH=$shell" >>"$GITHUB_ENV"');
     const opsRuns = commands(ops);

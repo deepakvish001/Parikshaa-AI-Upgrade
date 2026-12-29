@@ -5,15 +5,17 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { encodeWebFiles } from "@parikshaa/core";
 import { chromiumPath, webJudge } from "@parikshaa/webjudge";
-import { itemsOf, seedWebSite, type WebSite } from "./web-studio-seed.js";
+import { itemsOf, pasteOver, seedWebSite, type WebSite } from "./web-studio-seed.js";
 
 /**
  * Code Studio, end to end on the real API: a web problem uploaded and published as staff do it, opened in Learn, edited,
  * seen in the preview, run in the browser, submitted wrong and submitted right to the web judge (a Chromium of its own in
  * the e2e server), and the draft found again on another device. While the switch is off there is no such problem.
  */
-test.skip(({ browserName }) => browserName !== "chromium", "The judge is the server's, alike for every browser; once is enough.");
-test.describe.configure({ mode: "serial" });
+// In order, on one site; not serial: each stands alone, so one that fails hides no other.
+test.describe.configure({ mode: "default" });
+// The practice site's worker asks for the draft itself once it has the page, past `page.route`.
+test.use({ serviceWorkers: "block" });
 
 /** TypeScript and React: built on the page's own worker for the preview and Run, and in the judge's sandbox for Submit. */
 const REACT = itemsOf("W5").find((i) => (i["setup"].files as { path: string }[]).some((f) => f.path.endsWith(".tsx")))!;
@@ -28,6 +30,7 @@ let web: WebSite;
 test.beforeAll(async ({ request }) => {
   test.setTimeout(180_000);
   web = await seedWebSite(request, ["W0", "W2", "W5"], [FORM, SLUG, REACT["slug"] as string]);
+  await web.turn(request, true);
 });
 
 const open = async (page: Page) => {
@@ -35,15 +38,11 @@ const open = async (page: Page) => {
   await page.goto(`/practice/${web.site}/problems/${SLUG}?learn_v2=1&learn_full=1`);
 };
 const editor = (page: Page) => page.getByRole("textbox", { name: /your code/ }).filter({ visible: true });
-async function write(page: Page, text: string) {
-  await editor(page).click();
-  await page.keyboard.press("ControlOrMeta+a");
-  await page.evaluate((t) => navigator.clipboard.writeText(t), text);
-  await page.keyboard.press("ControlOrMeta+v");
-}
+const write = (page: Page, text: string) => pasteOver(page, editor(page), text);
 
 test("while the switch is off there is no web problem, and no way to submit one", async ({ request }) => {
   const at = (path = "") => `/api/practice/${web.site}/problems${path}`;
+  await web.turn(request, false);
   expect((await request.get(at(`/${SLUG}`), { headers: web.learner })).status()).toBe(404);
   expect((await request.post(at(`/${SLUG}/submit`), { headers: web.learner, data: { answer: "{}", language: "web" } })).status()).toBe(404);
   expect((await request.get(at(`/${SLUG}/draft`), { headers: web.learner })).status()).toBe(404);
@@ -57,9 +56,8 @@ test("while the switch is off there is no web problem, and no way to submit one"
   expect(text).not.toContain(JSON.stringify(SCRIPT.content).slice(1, 80));
 });
 
-test("open, edit, preview, run, submit wrong, submit right", async ({ page, context, request }) => {
+test("open, edit, preview, run, submit wrong, submit right", async ({ page, request }) => {
   test.setTimeout(150_000);
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await open(page);
   const frame = page.locator("iframe[sandbox]").first();
   await expect(frame).toBeVisible();
@@ -100,12 +98,18 @@ test("Web Problems lists it, DSA Problems does not, and it opens in Studio", asy
   await expect(page.locator("iframe[sandbox]").first()).toBeVisible();
 });
 
-test("the files are with the account: another device opens them", async ({ browser }) => {
+test("the files are with the account: another device opens them", async ({ page: here, browser, request }) => {
+  const line = "// Kept with the account, not with this browser.";
+  await open(here);
+  await here.getByRole("tab", { name: SCRIPT.path, exact: false }).first().click();
+  await write(here, `${line}\n${SCRIPT.content}`);
+  await expect.poll(async () => (await request.get(`/api/practice/${web.site}/problems/${SLUG}/draft`, { headers: web.learner })).text(), { timeout: 20_000 }).toContain(line);
+
   const context = await browser.newContext();
   const page = await context.newPage();
   await open(page);
   await page.getByRole("tab", { name: SCRIPT.path, exact: false }).first().click();
-  await expect(editor(page)).toContainText(SCRIPT.content.split("\n").find((l) => l.trim().length > 12)!.trim());
+  await expect(editor(page)).toContainText(line);
   await context.close();
 });
 
@@ -125,8 +129,7 @@ test("no name turns the pen's blue under the pointer: a file's, or a tab's of th
   }
 });
 
-test("a loop that never ends does not take Studio with it, and the page cannot reach ours", async ({ page, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+test("a loop that never ends does not take Studio with it, and the page cannot reach ours", async ({ page }) => {
   await open(page);
   await page.getByRole("tab", { name: SCRIPT.path, exact: false }).first().click();
   await write(
@@ -143,8 +146,7 @@ while (true) {}`,
   await expect(editor(page)).not.toContainText("while (true)");
 });
 
-test("the preview marks a used field for :user-invalid as the judge does, and hears a form once", async ({ page, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+test("the preview marks a used field for :user-invalid as the judge does, and hears a form once", async ({ page }) => {
   await page.addInitScript(([key, value]) => localStorage.setItem(key!, value!), [`parikshaa.practice.${web.site}.session`, web.token]);
   await page.goto(`/practice/${web.site}/problems/${FORM}?learn_v2=1&learn_full=1`);
   await page.getByRole("tab", { name: "index.html", exact: false }).first().click();
@@ -170,8 +172,7 @@ test("the preview marks a used field for :user-invalid as the judge does, and he
 });
 
 for (const [name, width, height] of [["a laptop", 1440, 900], ["a phone", 360, 740]] as const) {
-  test(`Run's own frame is painted, on ${name}: animation frames, and a media query that changes`, async ({ page, context }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  test(`Run's own frame is painted, on ${name}: animation frames, and a media query that changes`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     // The problem as it is, with one shown check of this test's own.
     const check = {
@@ -205,7 +206,14 @@ let n = 0; const tick = () => { n++; f.textContent = n + " frames"; if (n < 8) r
   });
 }
 
-test("Run does as the judge where a script's hand is not a real one: double click, Tab, links, the focus ring", async ({ page }) => {
+// Safari gives a script no focus in a check's frame, whatever the frame allows; Chromium does as much when it is told so.
+const REFUSE = () => {
+  const own = Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, "allow")!;
+  Object.defineProperty(HTMLIFrameElement.prototype, "allow", { ...own, set(this: HTMLIFrameElement, value: string) { own.set!.call(this, value.replace("activation *", "activation 'none'")); } });
+};
+for (const [focus, refuse] of [["the browser's own focus", async () => undefined], ["no focus given to a script", (page: Page) => page.addInitScript(REFUSE)]] as const) {
+test(`Run does as the judge where a script's hand is not a real one: double click, Tab, links, the focus ring; ${focus}`, async ({ page }) => {
+  await refuse(page);
   const step = (title: string, ...steps: unknown[]) => ({ title: { en: title, hg: title }, steps });
   const text = (css: string, is: string) => ({ expect: "text", on: { css }, is });
   const checks = [
@@ -266,7 +274,8 @@ document.querySelector("form").addEventListener("submit", (e) => { e.preventDefa
   expect(judged.compiled && judged.tests.map((t) => t.stdout)).toEqual(checks.map(() => ""));
 });
 
-test("a key reaches React's onChange in Run", async ({ page }) => {
+test(`a key reaches React's onChange in Run; ${focus}`, async ({ page }) => {
+  await refuse(page);
   const steps = [{ do: "type", on: { css: "input" }, text: "12" }, { expect: "text", on: { css: "p" }, is: "12" }, { do: "press", key: "Backspace" }, { expect: "text", on: { css: "p" }, is: "1" }, { do: "press", key: "7" }, { expect: "text", on: { css: "p" }, is: "17" }, { expect: "value", on: { css: "input" }, is: "17" }];
   const files = [
     { path: "index.html", content: `<!doctype html><html lang="en"><head><title>x</title></head><body><div id="root"></div><script type="module" src="main.jsx"></script></body></html>` },
@@ -287,10 +296,10 @@ test("a key reaches React's onChange in Run", async ({ page }) => {
   await expect(page.locator(".sto-sum")).toContainText(/checks pass|Every check/, { timeout: 60_000 });
   expect(await page.locator(".sto-checks .sto-failed").allInnerTexts()).toEqual([]);
 });
+}
 
-test("a React problem in TypeScript: the starter runs, a type error is named, the reference is accepted", async ({ page, context }) => {
+test("a React problem in TypeScript: the starter runs, a type error is named, the reference is accepted", async ({ page }) => {
   test.setTimeout(120_000);
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.addInitScript(([key, value]) => localStorage.setItem(key!, value!), [`parikshaa.practice.${web.site}.session`, web.token]);
   await page.goto(`/practice/${web.site}/problems/${REACT["slug"]}?learn_v2=1&learn_full=1`);
   await expect(page.frameLocator("iframe[sandbox]").first().locator("body")).toContainText(/\w/, { timeout: 30_000 });
@@ -318,7 +327,7 @@ for (const [name, width, height, dark] of [["laptop, light", 1440, 900, false], 
     await page.setViewportSize({ width, height });
     await page.addInitScript((d) => localStorage.setItem("parikshaa.learn.theme", d ? "dark" : "light"), dark);
     await open(page);
-    await expect(page.getByText(ITEM["title"] as string).last()).toBeVisible();
+    await expect(page.getByRole("heading", { name: ITEM["title"] as string }).last()).toBeVisible();
     await expect(page.locator(width < 700 ? ".kit-pane-tabs" : ".cm-editor:visible").first()).toBeVisible();
     // On a phone the panes are tabs: each is looked at.
     const panes = page.getByRole("tablist", { name: /panes/i }).getByRole("tab");

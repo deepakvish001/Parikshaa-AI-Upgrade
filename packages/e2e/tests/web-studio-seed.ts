@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { expect, type APIRequestContext } from "@playwright/test";
+import { expect, type APIRequestContext, type Locator, type Page } from "@playwright/test";
 import { hashPassword } from "@parikshaa/api/passwords";
 import { seedPrepOrganisation } from "../src/database.js";
 import { turnOnTwoStep } from "./support.js";
@@ -75,4 +75,24 @@ export async function seedWebSite(request: APIRequestContext, stages: readonly s
   };
   const signup = await ok(await request.post(`/api/practice/${site}/signup`, { data: { name: "Asha Verma", email: `asha.${site}@learners.e2e.test`, password: "a long enough password" } }));
   return { site, token: signup.token as string, learner: { authorization: `Bearer ${signup.token as string}` }, turn };
+}
+
+/**
+ * Puts `text` in a code editor in place of what it holds, by a paste. The clipboard itself is Chromium's alone to a test
+ * ("Unknown permission" elsewhere), so the event is made here. Its data is set on the event besides: a browser may leave
+ * `clipboardData` out of what the constructor takes, and the editor would then be emptied without a word.
+ */
+export async function pasteOver(page: Page, editor: Locator, text: string): Promise<void> {
+  // Not the plain field that stands there until the editor itself has come.
+  await expect(editor).toHaveClass(/cm-content/);
+  await editor.click();
+  await page.keyboard.press("ControlOrMeta+a");
+  const taken = await editor.evaluate((el, t) => {
+    const data = new DataTransfer();
+    data.setData("text/plain", t);
+    const event = new ClipboardEvent("paste", { bubbles: true, cancelable: true });
+    Object.defineProperty(event, "clipboardData", { value: data });
+    return !el.dispatchEvent(event) && data.getData("text/plain") === t;
+  }, text);
+  expect(taken, "the editor took the paste").toBe(true);
 }

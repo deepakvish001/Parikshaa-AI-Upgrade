@@ -185,6 +185,44 @@ for (const [name, viewport] of [
   });
 }
 
+test.describe("a lesson whose code comes late", () => {
+  // The site's worker would ask for the held files itself, past `page.route`.
+  test.use({ serviceWorkers: "block" });
+  for (const [name, width, height, theme] of [["a laptop, light", 1440, 900, "light"], ["a laptop, dark", 1440, 900, "dark"], ["a phone", 360, 740, "light"]] as const) {
+    test(`does not move when its Run and its colours come, and one press is enough: ${name}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await signIn(page);
+      await page.addInitScript((t) => localStorage.setItem("parikshaa.learn.theme", t), theme);
+      const held: (() => void)[] = [];
+      let free = false;
+      await page.route(/\/assets\/(CodeRun|code-view)-[^/]*\.js/, async (route) => {
+        if (!free) await new Promise<void>((resolve) => held.push(resolve));
+        await route.continue();
+      });
+      await page.goto(`/practice/${SITE}/lessons/hello-world-in-studio?track=dsa-cp&course=java&learn_v2=1`);
+      const article = page.getByRole("article", { name: "Hello world in the Studio" });
+      const run = article.getByRole("button", { name: "Run this Java code" });
+      const next = article.getByRole("button", { name: "Next part" });
+      await expect(run).toBeDisabled();
+      // The rest of the page is there: what the lesson is read in, too.
+      await expect(width < 700 ? page.locator(".sf-open") : page.getByRole("navigation", { name: "You are here" })).toBeVisible();
+      await expect.poll(() => held.length).toBeGreaterThan(0);
+      await page.evaluate(() => document.fonts.ready);
+      const places = () => article.evaluate((el) => [...el.querySelectorAll(".md-code-box, .md-code-box pre, .cr-run, .fo-foot")].map((x) => { const { top, height } = x.getBoundingClientRect(); return [x.className.split(" ")[0], Math.round(top + scrollY), Math.round(height)]; }));
+      const before = await places();
+      expect(before.length).toBeGreaterThanOrEqual(4);
+      free = true;
+      for (const go of held) go();
+      await expect(run).toBeEnabled();
+      await expect(article.locator(".md-code-box .md-kw").first()).toBeVisible();
+      expect(await places()).toEqual(before);
+      const shown = page.url();
+      await next.click();
+      await expect(page).not.toHaveURL(shown);
+    });
+  }
+});
+
 test("Java from zero is the mirror, with what was done in the other courses done here too", async ({ page }) => {
   await signIn(page);
   await page.goto(`/practice/${SITE}/course/java?learn_v2=1`);

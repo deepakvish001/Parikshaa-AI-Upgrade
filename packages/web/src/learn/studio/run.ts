@@ -1,5 +1,6 @@
 import { onlyOnJudge, runWebCheck, webProbeSource, WEB_SCREEN, type WebCheck, type WebFiles, type WebHost, type WebLeaving, type WebWords } from "@parikshaa/core/web";
 import type { Page } from "./builder.ts";
+import { takesFocusMarks, withFocus } from "./focus.ts";
 import { frameHost, openFrame, type PreviewFrame } from "./frame.ts";
 import type { Arrival } from "./shim.ts";
 
@@ -19,7 +20,8 @@ const STUCK: WebWords = {
  */
 export async function runChecks(checks: readonly WebCheck[], files: WebFiles, page: Page, entry: string, told: (index: number, result: CheckResult) => void, stopped: () => boolean = () => false): Promise<void> {
   const before = document.activeElement;
-  const probe = webProbeSource();
+  const probe = withFocus(webProbeSource());
+  const own = takesFocusMarks(page.files);
   const box = document.createElement("div");
   box.className = "sto-offstage";
   box.setAttribute("aria-hidden", "true");
@@ -36,7 +38,7 @@ export async function runChecks(checks: readonly WebCheck[], files: WebFiles, pa
       const errors: string[] = [];
       const first: { left: WebLeaving | null } = { left: null };
       const openAt = (path: string, arrive?: Arrival): PreviewFrame => {
-        const made = openFrame({ into: box, ...page, entry: path, arrive, title: "Check", focus: true, probe, width, height: check.height ?? WEB_SCREEN.height, hear: (message) => message.kind === "open" && go(message.path, message.arrive) });
+        const made = openFrame({ into: box, ...page, files: own, entry: path, arrive, title: "Check", focus: true, probe, width, height: check.height ?? WEB_SCREEN.height, hear: (message) => message.kind === "open" && go(message.path, message.arrive) });
         el = box.lastElementChild as HTMLIFrameElement;
         el.tabIndex = -1;
         return made;

@@ -7,7 +7,8 @@ import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadCodeView, Markdown, type CodeAction } from "@parikshaa/brand/markdown";
-import { CodeRun, CR, lazyEditor, readsInput, runLanguage, runnable, type CodeRunProps } from "./CodeRun.tsx";
+import { CodeRun, CR, lazyEditor, readsInput, type CodeRunProps } from "./CodeRun.tsx";
+import { runLanguage, runnable, runToCome } from "./code-run-button.tsx";
 import { LearnProvider, type LearnState } from "./context.tsx";
 import { LearnDataProvider } from "./data.tsx";
 import { fakeApi, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
@@ -513,7 +514,7 @@ describe("a lesson's code run", () => {
           <LearnDataProvider site={SITE}>
             <main>
               <h1>Squares</h1>
-              <Suspense fallback={text()}>
+              <Suspense fallback={text(runToCome)}>
                 <Lazy lesson="loops">{text}</Lazy>
               </Suspense>
             </main>
@@ -523,12 +524,15 @@ describe("a lesson's code run", () => {
     );
   }
 
-  it("works as a chunk of its own: the lesson's text plain until it is here, then with its Runs", async () => {
+  it("works as a chunk of its own: the lesson's Runs in their place from the first, to be pressed once it is here", async () => {
     const { container } = renderWired(wired(() => import("./CodeRun.tsx")));
-    // Plain first (the same code, no bar), then each runnable block in its box with its Run.
-    expect(container.querySelectorAll(".md-code-box")).toHaveLength(0);
-    expect(container.querySelectorAll("pre")).toHaveLength(6);
-    expect(await screen.findAllByRole("button", { name: /^Run this/ })).toHaveLength(3);
+    // Each runnable block in its box with its Run at once, so nothing moves when the chunk comes.
+    const boxes = () => [...container.querySelectorAll(".md-code-box")].map((box) => box.querySelector(".md-tabs-bar")!.textContent);
+    const first = boxes();
+    expect(first).toHaveLength(3);
+    for (const run of screen.getAllByRole("button", { name: /^Run this/ })) expect(run).toBeDisabled();
+    await waitFor(() => screen.getAllByRole("button", { name: /^Run this/ }).forEach((run) => expect(run).toBeEnabled()));
+    expect(boxes()).toEqual(first);
     expect(container.querySelectorAll("pre")).toHaveLength(6);
   });
 
@@ -546,14 +550,14 @@ describe("a lesson's code run", () => {
     });
     // The page is still there: its heading, and every block of its code, plain.
     expect(screen.getByRole("heading", { level: 1, name: "Squares" })).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("button", { name: /^Run this/ })).toBeNull());
     expect(container.querySelectorAll("pre")).toHaveLength(6);
-    expect(screen.queryByRole("button", { name: /^Run this/ })).toBeNull();
   });
 
   it("puts a set of tabs' Run and Copy under its tabs where a narrow page has no room for all three on a line", () => {
     // jsdom has no layout: the rules are checked here (in Chromium at 320 px, two tabs: the tab list keeps its line
     // whole, Run and Copy go under it together; at 340 px and up, one line as before).
-    const css = readFileSync(join(__dirname, "code-run.css"), "utf8").replace(/\s+/g, " ");
+    const css = readFileSync(join(__dirname, "code-run-bar.css"), "utf8").replace(/\s+/g, " ");
     const rule = (selector: string) => new RegExp(`(?:^|[}/]) ?${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{[^}]*\\}`).exec(css)?.[0] ?? "";
     expect(rule(".markdown .md-tabs-bar:has(> .md-tabs-acts > .cr-run)")).toMatch(/flex-wrap: wrap;/);
     expect(rule(".markdown .md-tabs-bar:has(> .md-tabs-acts > .cr-run) > .md-tablist")).toMatch(/flex: 1 1 auto;/);
