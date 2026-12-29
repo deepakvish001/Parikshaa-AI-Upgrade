@@ -111,9 +111,10 @@ describe("study plans", () => {
     expect(hundred).toHaveTextContent(/100 problems$/);
     expect(within(screen.getByRole("region", { name: "To begin" })).getByRole("link")).toHaveTextContent(/1 problem$/);
     expect(within(screen.getByRole("region", { name: "One topic at a time" })).getByRole("link")).toHaveTextContent(/Done: 2 lessons · 10 problems$/);
-    // In the side bar, after the three pages of problems and Courses.
+    // In the side bar, after the pages of problems, Courses and Labs.
     const side = [...document.querySelectorAll(".ln-side a")].map((a) => a.getAttribute("href"));
-    expect(side[side.indexOf(`${S}/courses`) + 1]).toBe(`${S}/study-plans`);
+    const at = side.indexOf(`${S}/courses`);
+    expect(side.slice(at, at + 3)).toEqual([`${S}/courses`, `${S}/labs`, `${S}/study-plans`]);
     expect(await violations(main)).toEqual([]);
   });
 

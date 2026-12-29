@@ -21,6 +21,8 @@ COPY packages/brand/package.json    packages/brand/
 RUN npm ci
 
 COPY . .
+# A build without the browser's Python stops here (scripts/fetch-python-kit.mjs), rather than ship a notebook that cannot start.
+ENV PYTHON_KIT=required
 RUN npm run build \
  && npm run build -w @parikshaa/web \
  && npm run build -w @parikshaa/console \

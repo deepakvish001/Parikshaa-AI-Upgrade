@@ -1,6 +1,6 @@
 import { cp, mkdir, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { baseHeaders, pagePolicy, PREVIEW_PATH, previewHeaders } from "./page-headers.js";
+import { baseHeaders, FOR_GOOD, NOTEBOOK_PATH, notebookHeaders, pagePolicy, PREVIEW_PATH, previewHeaders, PYTHON_KIT_PATH } from "./page-headers.js";
 
 /**
  * The two clients as a Vercel deployment (docs/F1-GO-LIVE-PLAN.md §8, G0), in
@@ -130,6 +130,9 @@ export function vercelConfig(apiOrigin: string, options: VercelConfigOptions = {
       { src: "^/(?:my|interview-phone)(?:/.*)?$", headers: { "content-security-policy": pagePolicy("/my") }, continue: true },
       // Code Studio's preview, framed by a practice page: its own policy, in place of the two above.
       { src: `^${PREVIEW_PATH.replace(".", "\\.")}$`, headers: previewHeaders(), continue: true },
+      // Where a Labs notebook's Python runs: a policy of its own in the same way, and the files it is sent.
+      { src: `^${NOTEBOOK_PATH.replace(".", "\\.")}$`, headers: notebookHeaders(), continue: true },
+      { src: `^${PYTHON_KIT_PATH}.*$`, headers: { "cache-control": FOR_GOOD }, continue: true },
       // Built files carry a hash in their name: they never change.
       { src: "^/(?:console/)?assets/.*$", headers: { "cache-control": "public, max-age=31536000, immutable" }, continue: true },
       // The face check's model (docs/learn/CONTEST.md §6.4): copied from the exact pinned @vladmandic/face-api at each build.
@@ -157,6 +160,8 @@ export function vercelConfig(apiOrigin: string, options: VercelConfigOptions = {
       { handle: "filesystem" },
       // A missing weights file is a 404, never the page's shell read as a model.
       { src: "^/proctor-model/.*$", status: 404 },
+      // Nor a missing file of Python's, or of a lab's table.
+      { src: `^(?:${PYTHON_KIT_PATH}|/labs/).*$`, status: 404 },
       // A deep link or a reload gets its client's shell, as from the API.
       { src: "^/console(?:/.*)?$", dest: "/console/index.html" },
       { src: "^/.*$", dest: "/index.html" },

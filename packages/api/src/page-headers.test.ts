@@ -1,5 +1,6 @@
+import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
-import { baseHeaders, isCallPage, isPreviewPage, pagePolicy, previewHeaders, PERMISSIONS_POLICY, VIDEO_FRAME_ORIGINS } from "./page-headers.js";
+import { baseHeaders, isCallPage, isNotebookPage, isPreviewPage, notebookHeaders, pagePolicy, previewHeaders, PERMISSIONS_POLICY, VIDEO_FRAME_ORIGINS } from "./page-headers.js";
 
 /** Every page's headers (ROADMAP §11), with what a proctored contest asks of the browser (docs/learn/CONTEST.md §6.8). */
 
@@ -60,6 +61,27 @@ describe("Code Studio's preview page", () => {
     expect(frames).not.toContain("'self'");
     expect(pagePolicy("/", env)).toContain("frame-src 'none'");
     for (const bad of ["preview.example.in", "https://a.in/x", "javascript:1", "https://a.in; script-src *"]) expect(() => pagePolicy("/practice/demo", { STUDIO_PREVIEW_ORIGIN: bad }), bad).toThrow(/is an origin/);
+  });
+});
+
+describe("the frame a Labs notebook's Python runs in", () => {
+  const csp = (env = {}) => notebookHeaders(env)["content-security-policy"]!;
+  it("alone may run WebAssembly and a worker of its own; it reaches no network and is an origin of nobody's", () => {
+    expect(csp()).toMatch(/^sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src blob:; connect-src 'none'; /);
+    expect(csp()).toMatch(/; frame-ancestors 'self'$/);
+    expect(csp()).not.toMatch(/allow-same-origin|'unsafe-eval'|https?:|\*/);
+    expect(notebookHeaders({})["permissions-policy"]).not.toContain("self");
+    expect(csp({ STUDIO_SITE_ORIGIN: "https://learn.example.in" })).toMatch(/frame-ancestors 'self' https:\/\/learn\.example\.in$/);
+    expect([isNotebookPage("/notebook-frame.html?x=1"), isNotebookPage("/practice/notebook-frame.html"), isPreviewPage("/notebook-frame.html")]).toEqual([true, false, false]);
+    for (const path of ["/", "/practice/demo/labs/mandi", "/practice/demo/contest/weekly-1", "/console/"]) expect(pagePolicy(path), path).not.toContain("unsafe-eval");
+    expect(previewHeaders({})["content-security-policy"]).not.toContain("wasm");
+  });
+
+  it("has the same policy in the file itself, for wherever it is hosted", async () => {
+    const page = await readFile(new URL("../../web/public/notebook-frame.html", import.meta.url), "utf8");
+    const inFile = /http-equiv="content-security-policy" content="([^"]+)"/.exec(page)![1]!;
+    // A page cannot say `sandbox` or `frame-ancestors` of itself.
+    expect(inFile.split("; ").sort()).toEqual(csp().split("; ").filter((part) => !/^(sandbox|frame-ancestors)/.test(part)).sort());
   });
 });
 

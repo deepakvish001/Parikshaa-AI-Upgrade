@@ -87,6 +87,40 @@ export function previewHeaders(env: StudioOrigins = process.env): Record<string,
 }
 
 /**
+ * Where a Labs notebook's Python runs (docs/learn/DATA-LABS.md §2), on the preview's origin and framed as it is. Python is
+ * WebAssembly in a worker made from a blob, so this page alone may have those two; like the preview, it reaches no
+ * network and is an origin of nobody's.
+ */
+export const NOTEBOOK_PATH = "/notebook-frame.html";
+export const isNotebookPage = (path: string): boolean => path.split(/[?#]/, 1)[0] === NOTEBOOK_PATH;
+export function notebookHeaders(env: StudioOrigins = process.env): Record<string, string> {
+  const headers = previewHeaders(env);
+  const ancestors = headers["content-security-policy"]!.split("; ").at(-1)!;
+  return {
+    ...headers,
+    "content-security-policy": [
+      "sandbox allow-scripts",
+      "default-src 'none'",
+      "script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:",
+      "worker-src blob:",
+      "connect-src 'none'",
+      "style-src 'none'",
+      "img-src 'none'",
+      "form-action 'none'",
+      "frame-src 'none'",
+      "base-uri 'none'",
+      ancestors,
+    ].join("; "),
+  };
+}
+
+/**
+ * The browser's Python and its packages (scripts/fetch-python-kit.mjs), under their version: never changed, so kept for good.
+ */
+export const PYTHON_KIT_PATH = "/python/";
+export const FOR_GOOD = "public, max-age=31536000, immutable";
+
+/**
  * The pages a live interview's call is on (row 106): a candidate's own, their phone's, and the console. They alone may
  * reach the video provider, by `LIVEKIT_URL`, read here on the API's machine and at the Vercel build. LiveKit Cloud
  * sends a browser on to a server near it, at another name under its own.
