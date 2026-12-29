@@ -2,7 +2,19 @@
 
 Status: **saatvaan daur taiyaar; look Dots chuna gaya, owner ki haan ka intezaar.** Product (`packages/`) ka roop abhi nahi badla (tracker 167).
 
-Chalana: `cd docs/learn && python3 -m http.server 8127`, phir `http://localhost:8127/mock-v7/index.html`. Jaanch: `node docs/learn/mock-v7/tools/test.mjs` (port 8127; 848 jaanch, kareeb 45 second). Data dobara: `python3 docs/learn/mock-v7/tools/build-data.py`. Naya icon likha ho to: `node docs/learn/mock-v7/tools/build-icons.mjs`.
+Chalana: `cd docs/learn && python3 -m http.server 8127`, phir `http://localhost:8127/mock-v7/index.html`. Jaanch: `node docs/learn/mock-v7/tools/test.mjs` (port 8127; 974 jaanch, kareeb 30 second). Data dobara: `python3 docs/learn/mock-v7/tools/build-data.py`. Naya icon likha ho to: `node docs/learn/mock-v7/tools/build-icons.mjs`.
+
+## Aathvaan daur: Battles (owner, 29 Dec; tracker 199)
+Owner: "ye game add karna hai hamare platform per hamare hisab se", phir "Mock shuru karo". Niyam aur aage ke kadam [BATTLES.md](../BATTLES.md) me. Preview (sirf owner): <https://claude.ai/artifact/QawGEab9VXkxLDRjfSusyn>. Apni files: `battles.js`, `battles.css`.
+| Page | Kya |
+|---|---|
+| `#battles` | Topic aur level, Find an opponent, Challenge a friend; nyota; purani battles; battle ki apni rating; niyam. Pehli baar aur "contest chal raha hai" bhi |
+| `#battle-find` | Rating ka daayra dheere badhta; koi na mile to recording se race ya dost |
+| `#battle-friend`, `#battle-invite` | Link bhejna; link kholne wale ka page (sign in, bina sign in, purana link) |
+| `#battle-live` | 5 se ginti, phir sawaal dono ko ek saath. Upar dono ki patti: har khaana ek test, tumhari baayein se, unki daayein se. Galat submit par 30 second band. Net jaana, haar maanna, 6 tayyar vaakya. Reload par wahin se |
+| `#battle-end-…` | Jeet ka waqt, minute ke hisaab se dono ki koshishein, rating, coins, code ki adla-badli (dono ki haan se), rematch, editorial, report |
+
+Dashed patti "Only in this preview" product ka hissa nahi: usse har haalat turant dikhti hai. Saamne wala likha hua hai, verdict namoona hai (har naye code par 6, 13, phir 18 test).
 
 ## Saatvaan daur: Work with AI (owner, 28 Dec; tracker 174)
 Owner: "'AI ke saath kaam' wala hissa ... start with new mock design". Side bar me **Work with AI**; mock-v3 ka purana hissa ab sirf itihaas.
