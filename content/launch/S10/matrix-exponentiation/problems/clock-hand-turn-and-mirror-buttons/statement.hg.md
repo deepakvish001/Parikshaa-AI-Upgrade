@@ -1,10 +1,12 @@
-Ek khilaune wali ghadi me `0` se `m-1` tak `m` nishaan hain, aur ek sui jo nishaan `s` se shuru hoti hai. Usme `b` button hain. Har button do me se ek kism ka hai, ek number `d` ke saath:
+Har mark ke liye `n` button press ke wo sequences gino jo sui ko wahan chhodte hain.
 
-- kism `0`, **ghumao**: nishaan `x` wali sui `(x + d) mod m` par jaati hai.
-- kism `1`, **palto**: nishaan `x` wali sui koodkar `(d - x) mod m` par jaati hai.
+Ghadi me `m` marks hain, `0` se `m-1`, aur ek sui jo mark `s` se shuru hoti hai. `b` buttons hain, har ek do me se ek kism ka, number `d` ke saath:
 
-Ek bachcha theek `n` baar button dabata hai. Har baar `b` me se koi bhi button chun sakta hai. Do sequence alag hain agar kisi press par fark ho (list ke do button alag maane jaate hain, chahe kaam ek hi karein).
+- kind `0`, **turn**: mark `x` wali sui `(x + d) mod m` par jaati hai.
+- kind `1`, **mirror**: mark `x` wali sui `(d - x) mod m` par kood jaati hai.
 
-**Har nishaan `t` (`0` se `m-1`) ke liye wo sequences gino jinke baad sui `t` par ho, modulo `1000000007`.**
+Buttons theek `n` baar dabte hain, har baar `b` me se koi bhi. Do sequences alag hain agar kisi press par alag hon (list ke do buttons alag maane jaate hain chahe kaam same ho).
 
-Function `handCounts(m, s, n, buttons)` likho (Python aur C me: `hand_counts`) jo `m` ginti lautaye.
+**`0` se `m-1` tak har mark `t` ke liye `t` par khatam hone wale sequences ki ginti modulo `1000000007` lautao.**
+
+Function `handCounts(m, s, n, buttons)` likho (Python aur C me: `hand_counts`) jo `m` gintiyan lautaye.
