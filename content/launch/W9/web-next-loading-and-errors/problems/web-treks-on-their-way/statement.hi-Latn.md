@@ -1,15 +1,13 @@
-`/treks` page office se aane wali list ka wait karta hai. Jo **See the treks** par click karta hai wo kuch der purane page par hi rehta hai aur phir se click karta hai, kyunki lagta hai kuch ho hi nahi raha.
-
-**`app/treks/loading.tsx` likho**, wo tasveer jo visitor tab dekhta hai jab treks raaste me hote hain. Page khud, `app/treks/page.tsx`, taiyaar hai. Use dekho: tumhari tasveer ka aakaar wahi hona chahiye.
+**`app/treks/loading.tsx` likho, yaani trek list load hote waqt visitor ko kya dikhe.** Page `app/treks/page.tsx` taiyaar hai; tumhare loading view ka aakaar wahi hona chahiye. Abhi **See the treks** par click karne wale ko lagta hai ki wo purane page par hi hai, aur wo phir click karta hai.
 
 Jab page wait karta hai, wo ye dikhata hai:
 
-- Heading `Treks`, jaise poore page par hoti hai.
+- Heading `Treks`, jaise poore page par.
 - Uske neeche text `Loading treks…`.
-- Ek grey list: `board` class wala ek element, aur usme `trek` class wale **chaar** elements. Har ek me `bar` class wala ek element hai. Styles taiyaar hain. Club ke har season me chaar treks hote hain.
+- Ek grey list: `board` class wala ek element, jisme `trek` class wale **chaar** elements hain. Har ek me `bar` class wala ek element hai. Styles taiyaar hain. Club ke har season me chaar treks hote hain.
 
-Treks aane par page par kuch bhi uchhalna nahi chahiye. Grey list theek utni oonchi ho jitni asli, 318 px, laptop par bhi aur phone par bhi. Rows asli jaisi hon to classes ye khud sambhal leti hain.
+Treks aane par kuch bhi uchhalna nahi chahiye: grey list theek asli jitni oonchi ho, 318 px, laptop aur phone par. Rows asli jaisi hon to classes ye khud karti hain.
 
 Treks aa jaayein to grey rows aur `Loading treks…` chale jaate hain.
 
-Dheere aazmaane ke liye: `POST /gate` `{"shut": true}` ke saath list ko rok leta hai, `{"shut": false}` use jaane deta hai.
+Dheere try karne ke liye: `POST /gate` `{"shut": true}` ke saath list ko rok leta hai, `{"shut": false}` jaane deta hai.

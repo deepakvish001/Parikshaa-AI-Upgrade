@@ -1,6 +1,4 @@
-Last year's diary still links to `/treks/neel-valley`, a trek that the club no longer has. The page answers `Sorry!`, and with the status 200, as if all were well. So search engines keep the dead page in their lists.
-
-**Finish three files:** `app/treks/[slug]/page.tsx`, `app/treks/[slug]/not-found.tsx` and `app/not-found.tsx`. The treks come from `lib/treks.ts`, which is ready.
+**Make unknown addresses answer with status 404 and a helpful page.** Finish three files: `app/treks/[slug]/page.tsx`, `app/treks/[slug]/not-found.tsx` and `app/not-found.tsx`. The treks come from `lib/treks.ts`, which is ready. Today `/treks/neel-valley`, a trek the club no longer has, answers `Sorry!` with status 200, as if all were well.
 
 | Address | Status | What the page shows |
 |---|---|---|
