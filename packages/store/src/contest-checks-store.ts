@@ -251,8 +251,14 @@ export class ContestChecksStore {
   /** Give a problem back to be taken up again (the judge was away). */
   async releaseOwnTests(at: Pick<OwnTestsContest, "orgId" | "contestId" | "questionId">, claim: string, now: Date): Promise<void> {
     await this.#run(at.orgId, (tx) =>
-      tx.query(`UPDATE contest_own_tests SET state = 'waiting', claim = NULL, updated_at = $5 WHERE org_id = $1 AND contest_id = $2 AND question_id = $3 AND claim = $4`, [at.orgId, at.contestId, at.questionId, claim, now]),
+      tx.query(`UPDATE contest_own_tests SET state = 'waiting', claim = NULL, tries = greatest(tries - 1, 0), updated_at = $5 WHERE org_id = $1 AND contest_id = $2 AND question_id = $3 AND claim = $4`, [at.orgId, at.contestId, at.questionId, claim, now]),
     );
+  }
+
+  /** The uploaded item a practice problem was published from, when it is one answered in code (content_items, 0075). */
+  async itemOfProblem(orgId: string, problemId: string): Promise<unknown> {
+    const [row] = await this.#run(orgId, (tx) => tx.query(`SELECT item FROM content_items WHERE org_id = $1 AND problem_id = $2 AND type = 'dsa-problem' LIMIT 1`, [orgId, problemId]));
+    return row === undefined ? null : json<unknown>(row["item"]);
   }
 
   /** A set's tests, or their reference in storage; null when there is none. */

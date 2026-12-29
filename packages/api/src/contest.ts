@@ -732,6 +732,13 @@ export class ContestService {
     add("reviewers", !contest.rated || reviewers.ready >= reviewers.min, `${reviewers.ready} of ${reviewers.min} reviewer(s) with two-step sign-in`);
     add("judge", this.#o.exams.judgeStats() !== null, this.#o.exams.judgeStats() !== null ? "The judge is set up" : "No code runner is set up on this server");
     add("feedback", !(contest.rated && contest.feedback === "all_verdicts"), contest.rated && contest.feedback === "all_verdicts" ? "A rated contest does not tell every test's letter" : "What a Submit tells is safe");
+    // How far the other sets of hidden tests have come: told, never a gate (a problem without them has one set for everyone).
+    if (contest.checks?.hiddenNumbers === true) {
+      const made = await this.#o.stores.checks.ownTests(staffScope(orgId), contest.id);
+      const states = problems.map((p) => made.get(p.questionId)?.state ?? "waiting");
+      const count = (...of: string[]) => states.filter((s) => of.includes(s)).length;
+      add("own_tests", true, `Different hidden tests: ready for ${count("ready")} problem(s), being made for ${count("waiting", "making")}, one set for everyone in ${count("none")}. They are made until the lobby opens`);
+    }
     // A start PIN is one code for the whole contest: without the room's network it can be texted out of the room.
     if (exam.policy.proctoring?.startPin === true) {
       const lab = await this.#o.lab.settingsOf(orgId, contest.examId);

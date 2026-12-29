@@ -1,4 +1,4 @@
-import { featureOn, type LearnConfig, type OrgId, type Timestamp } from "@parikshaa/core";
+import { examId as toExamId, featureOn, type LearnConfig, type OrgId, type Timestamp } from "@parikshaa/core";
 import {
   staffScope,
   CodeCounterStore,
@@ -38,6 +38,7 @@ import type { ExamService, ServiceOptions } from "./service.js";
 import type { TestSets } from "./test-sets.js";
 import { ContestClocks, ContestService } from "./contest.js";
 import { ContestChecksReview } from "./contest-checks.js";
+import { OwnTests } from "./contest-own-tests.js";
 import { ContestMcqService } from "./contest-mcq.js";
 import { ContestExports, EXPORT_SWEEP_MS, exportJobSource, exportPartBytesFromEnv } from "./contest-export.js";
 
@@ -176,6 +177,8 @@ export interface ContestServices {
   readonly eye?: EyeService;
   /** The contest's own checks as staff read them: page codes, what each candidate was given, their answers (contest-checks.ts). */
   readonly checks?: ContestChecksReview;
+  /** Hidden tests that differ between candidates, made before the lobby opens: the sweep starts it (contest-own-tests.ts). */
+  readonly ownTests?: OwnTests;
   // ---- contest CB (MCQs) ----
   /** MCQs in a contest: the wizard's list, the practice MCQs to copy, marks, and the candidate's sheet (contest-mcq.ts). */
   readonly mcq?: ContestMcqService;
@@ -345,6 +348,17 @@ export function contestServices(base: ContestBase): ContestServices {
     audit: (actor, action, target, detail) => base.exams.recordAudit(actor, action, target, detail),
     questions: async () => null,
   });
+  services.ownTests = new OwnTests({
+    store: base.stores.checks,
+    contests: base.stores.contests,
+    exam: (orgId, examId) => base.exams.contestExam(orgId, toExamId(examId)),
+    tests: base.tests,
+    organisations: () => base.identity.organisationIds(),
+    run: base.practice.contentJudging ? (request) => base.practice.judgeRun(request, "content") : null,
+    ...(base.now === undefined ? {} : { now: base.now }),
+    warn: base.warn,
+  });
+  services.sweep.use(services.ownTests.sweepHook());
   // ---- contest CB (MCQs) ----
   services.mcq = new ContestMcqService({ contests: base.stores.contests, exams: base.exams, practiceStore: base.practiceStore, ...(base.now === undefined ? {} : { now: base.now }) });
   // ---- end contest CB ----

@@ -143,7 +143,7 @@ export function defaultSet<T>(item: T): T {
  * The runner, for the gates: tests split into requests the runner takes (100
  * tests, 40 MiB, about 90 seconds of running each), the results joined.
  */
-class Runner {
+export class Runner {
   constructor(
     readonly run: Run | null,
     readonly heartbeat: () => Promise<void> = async () => undefined,
