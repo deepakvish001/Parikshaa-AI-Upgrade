@@ -1,5 +1,6 @@
 import type { OrgId } from "@parikshaa/core";
 import type { BlobStore } from "./blobs.js";
+import { rootAliveSql } from "./session-root.js";
 import { NO_SEAL, type RecordSeal } from "./sealing.js";
 import type { SqlExecutor } from "./sql.js";
 
@@ -76,6 +77,8 @@ export interface CandidateSession {
   readonly kept: boolean;
   readonly createdAt: string;
   readonly expiresAt: string;
+  /** The session of Learn it was opened from, by its hash; null: signed in to with a code. */
+  readonly root: string | null;
 }
 
 /** How many codes were asked for, to hold the limits (S5). */
@@ -363,22 +366,22 @@ export class CandidateStore {
 
   // --- sessions -----------------------------------------------------------------
 
-  async createSession(s: { readonly tokenHash: string; readonly candidateId: string; readonly kept: boolean; readonly now: Date; readonly expiresAt: Date }): Promise<void> {
+  async createSession(s: { readonly tokenHash: string; readonly candidateId: string; readonly kept: boolean; readonly now: Date; readonly expiresAt: Date; /** The session of Learn it was opened from (0134). */ readonly root?: string | null }): Promise<void> {
     await this.#sql.query(
-      `INSERT INTO candidate_sessions (token_hash, candidate_id, kept, created_at, expires_at) VALUES ($1, $2, $3, $4, $5)`,
-      [s.tokenHash, s.candidateId, s.kept, s.now, s.expiresAt],
+      `INSERT INTO candidate_sessions (token_hash, candidate_id, kept, created_at, expires_at, root_session) VALUES ($1, $2, $3, $4, $5, $6)`,
+      [s.tokenHash, s.candidateId, s.kept, s.now, s.expiresAt, s.root ?? null],
     );
   }
 
   async session(tokenHash: string, now: Date): Promise<CandidateSession | null> {
-    const rows = await this.#sql.query<AccountRow & { kept: boolean; session_created_at: string | Date; expires_at: string | Date }>(
-      `SELECT a.id, a.email, a.name, a.created_at, a.last_seen_at, s.kept, s.created_at AS session_created_at, s.expires_at
+    const rows = await this.#sql.query<AccountRow & { kept: boolean; session_created_at: string | Date; expires_at: string | Date; root_session: string | null }>(
+      `SELECT a.id, a.email, a.name, a.created_at, a.last_seen_at, s.kept, s.created_at AS session_created_at, s.expires_at, s.root_session
          FROM candidate_sessions s JOIN candidate_accounts a ON a.id = s.candidate_id
-        WHERE s.token_hash = $1 AND s.revoked_at IS NULL AND s.expires_at > $2 AND a.erased_at IS NULL`,
+        WHERE s.token_hash = $1 AND s.revoked_at IS NULL AND s.expires_at > $2 AND a.erased_at IS NULL AND ${rootAliveSql("s", "$2")}`,
       [tokenHash, now],
     );
     const r = rows[0];
-    return r === undefined ? null : { account: toAccount(r), kept: r.kept, createdAt: iso(r.session_created_at), expiresAt: iso(r.expires_at) };
+    return r === undefined ? null : { account: toAccount(r), kept: r.kept, createdAt: iso(r.session_created_at), expiresAt: iso(r.expires_at), root: r.root_session };
   }
 
   /** A session in use: a kept one runs on to `expiresAt`, and the account was seen (a warning about disuse lapses). */

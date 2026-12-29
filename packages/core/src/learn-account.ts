@@ -64,7 +64,7 @@ export function normalizePreferences(raw: unknown): LearnerPreferences {
 
 /* ---------------- sign-ins ---------------- */
 
-export const SIGN_IN_METHODS = ["password", "google", "signup"] as const;
+export const SIGN_IN_METHODS = ["password", "google", "signup", "jobs"] as const;
 export type SignInMethod = (typeof SIGN_IN_METHODS)[number];
 
 /** Days a sign-in's device is kept. */

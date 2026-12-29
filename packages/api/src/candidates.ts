@@ -235,13 +235,38 @@ export class Candidates {
     if (email === null || !/^\s*\d{6}\s*$/.test(code) || !(await this.#check(email, "sign_in", code))) {
       throw new CandidateRefused("sign_in_failed", "That code is not right, or has expired. Ask for a new one");
     }
+    return this.#session(email, keep);
+  }
+
+  /** A session for an address whose owner is known, and its account, made now if there is none. */
+  async #session(email: string, keep: boolean, root: string | null = null): Promise<CandidateSessionView> {
     const now = this.#now();
     const account = await this.#store.signIn(email, now);
     const token = `${SESSION_PREFIX}${randomBytes(32).toString("base64url")}`;
     const expiresAt = new Date(now.getTime() + (keep ? KEPT_TTL_MS : SESSION_TTL_MS));
-    await this.#store.createSession({ tokenHash: sha256(token), candidateId: account.id, kept: keep, now, expiresAt });
+    await this.#store.createSession({ tokenHash: sha256(token), candidateId: account.id, kept: keep, now, expiresAt, root });
     return { token, expiresAt: expiresAt.toISOString(), kept: keep, account };
   }
+
+  /**
+   * Sign in someone Learn has shown an address to be of (hire-learn.ts, which asks how it was shown). The session is good
+   * only while `root`, the one it was opened from, is.
+   */
+  async openProven(rawEmail: string, keep: boolean, root: string): Promise<CandidateSessionView> {
+    const email = normaliseEmail(rawEmail);
+    if (email === null) throw new CandidateRefused("invalid", "That is not an email address");
+    return this.#session(email, keep, root);
+  }
+
+  /** How the session behind a bearer token came to be, for opening Learn from it; null when there is none. */
+  async origin(bearer: string | null | undefined): Promise<{ readonly account: CandidateAccount; readonly tokenHash: string; readonly root: string | null; readonly kept: boolean; readonly expiresAt: string } | null> {
+    const account = await this.account(bearer);
+    const session = account === null ? null : await this.#store.session(sha256(bearer!), this.#now());
+    return account === null || session === null ? null : { account, tokenHash: sha256(bearer!), root: session.root, kept: session.kept, expiresAt: session.expiresAt };
+  }
+
+  /** What a deleted account's mail says of Learn, set once Learn is there (hire-learn.ts); null: nothing to say. */
+  learnStays: ((account: CandidateAccount) => Promise<string | null>) | null = null;
 
   /** The account a bearer token signs in, or null. A kept session runs on from each use. */
   async account(bearer: string | null | undefined): Promise<CandidateAccount | null> {
@@ -323,10 +348,12 @@ export class Candidates {
   }
 
   async #erase(account: CandidateAccount, subject: string, why: string): Promise<void> {
+    // Asked first: afterwards there is no address left to ask by.
+    const learn = (await this.learnStays?.(account).catch(() => null)) ?? null;
     await this.#eraseApplications(account);
     const erased = await this.#store.erase(account.id, this.#emailHash(account.email), this.#now());
     if (!erased || this.#mailer === null) return;
-    const text = [why, "", "Your profile, your resume, your applications and your sessions are gone. A company that hired you keeps your name and the offer. If you sign in again with this address, it starts a new, empty account."].join("\n");
+    const text = [why, "", "Your profile, your resume, your applications and your sessions are gone. A company that hired you keeps your name and the offer. If you sign in again with this address, it starts a new, empty account.", ...(learn === null ? [] : ["", learn])].join("\n");
     // Told after the fact, and best effort: the account is gone either way.
     await this.#mail(this.#mailer, { to: account.email, subject, text, html: text.split("\n\n").map((p) => `<p>${p}</p>`).join("\n") }).catch(() => undefined);
   }

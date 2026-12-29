@@ -118,6 +118,8 @@ export interface ApplyInput {
   readonly noticeHash: string;
   /** "I am 18 or older" (S8). */
   readonly adult: boolean;
+  /** Show the company their Learn record with this application, until they stop (M1). */
+  readonly shareLearn?: boolean | undefined;
   /** "Have a person read my application without AI" (S8). */
   readonly aiOptOut: boolean;
   /** "A laptop with a webcam is available for the test" (P12; never a knockout). */
@@ -248,6 +250,9 @@ export class HireApplications {
     this.#hashes = o.keys.blind("hire");
     this.#refs = o.keys.blind("hire-ref");
   }
+
+  /** Shows the candidate's Learn record with an application, set once Learn is there (hire-learn.ts). */
+  shareLearn: ((account: CandidateAccount, applicationId: string) => Promise<void>) | null = null;
 
   /** A company that may be shown: it exists and is not suspended (F2: a suspended one has no pages). */
   async #company(publicId: string): Promise<Organisation> {
@@ -438,6 +443,8 @@ export class HireApplications {
     switch (made.outcome) {
       case "created":
         await this.#o.accounts.link(account.id, org.id, made.id, now);
+        // Asked for as they applied (M1). Without a Learn record of theirs there is nothing to share, and the application stands.
+        if (input.shareLearn === true) await this.shareLearn?.(account, made.id).catch(() => undefined);
         await this.#o.settled?.(org.id, made.id);
         return { id: made.id, status: made.status };
       case "duplicate":

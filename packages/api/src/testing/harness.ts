@@ -11,6 +11,7 @@ import { HirePrivacy } from "../hire-privacy.js";
 import { HireScreening } from "../hire-screen.js";
 import { testPrivacy } from "../hire-proctoring.js";
 import { HireTests } from "../hire-tests.js";
+import { HireLearn } from "../hire-learn.js";
 import { HireInterviews } from "../hire-interviews.js";
 import { HireOffers } from "../hire-offers.js";
 import { HireIntegrity } from "../hire-integrity.js";
@@ -34,7 +35,7 @@ import {
   HirePrivacyStore,
   HireScreeningStore,
   HireTestStore,
-  HireInterviewStore, HireOfferStore, HireIntegrityStore, HireReportStore, HireOperatorStore,
+  HireInterviewStore, HireOfferStore, HireIntegrityStore, HireLearnStore, HireReportStore, HireOperatorStore,
   OutboxStore,
   HireStore,
   InvigilationStore,
@@ -215,6 +216,8 @@ export interface Wiring {
   /** Hire's readings and its sweep: a test runs their loops itself. */
   readonly hireScreening: HireScreening;
   readonly hireTests: HireTests;
+  readonly practiceIdentity: PracticeIdentity;
+  readonly candidates: Candidates;
   readonly hireInterviews: HireInterviews;
   readonly hireOffers: HireOffers;
   readonly hireChecks: HireChecks;
@@ -280,6 +283,8 @@ export async function wire(
     readonly hireGrievance?: HireContact | null;
     /** Jobs may have applications read as they arrive (P16). */
     readonly hireAutoScreen?: boolean;
+    /** The Learn site whose learners are one with the candidates of Jobs. */
+    readonly learnSite?: string | null;
     /**
      * Sahayak's AI coming soon, as every server has it (sahayak.ts TUTOR_COMING_SOON), and with it no credits pack
      * sold. Off unless asked, so the tutor's own tests reach the model; a test of the "coming soon" refusals asks for it.
@@ -737,6 +742,32 @@ export async function wire(
   });
   learnLanes.notices.useSenders({ mailer: options.mailer ?? null, push: options.push === undefined ? null : (learner, message) => prepEngage.notify(learner, message) });
   prepEngage.useNotices(learnLanes.notices);
+  const hireApplications = new HireApplications({ settled: (orgId, id) => hireIntegrity.heard(orgId, id), 
+    jobs: hireStore,
+    applications: hireApplicationStore,
+    accounts: candidateStore,
+    identity,
+    privacy: new PrivacyStore(sql),
+    retention: hirePrivacyStore,
+    keys: new DataKeys(DATA_KEY),
+    autoScreen: options.hireAutoScreen === true,
+    grievance: options.hireGrievance === undefined ? TEST_GRIEVANCE : options.hireGrievance,
+    ...(options.now === undefined ? {} : { now: options.now }),
+  });
+  const hireLearn = new HireLearn({
+    store: new HireLearnStore(sql),
+    site: options.learnSite ?? null,
+    practice,
+    learners: new PracticeStore(sql),
+    identity: practiceIdentity,
+    lanes: learnLanes,
+    candidates,
+    accounts: candidateStore,
+    applications: hireApplications,
+    pipeline: hirePipelineStore,
+    jobs: hireStore,
+    ...(options.now === undefined ? {} : { now: options.now }),
+  });
   const app = buildServer({
     service,
     invitations,
@@ -796,18 +827,8 @@ export async function wire(
       recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
       ...(options.now === undefined ? {} : { now: options.now }),
     }),
-    hireApplications: new HireApplications({ settled: (orgId, id) => hireIntegrity.heard(orgId, id), 
-      jobs: hireStore,
-      applications: hireApplicationStore,
-      accounts: candidateStore,
-      identity,
-      privacy: new PrivacyStore(sql),
-      retention: hirePrivacyStore,
-      keys: new DataKeys(DATA_KEY),
-      autoScreen: options.hireAutoScreen === true,
-      grievance: options.hireGrievance === undefined ? TEST_GRIEVANCE : options.hireGrievance,
-      ...(options.now === undefined ? {} : { now: options.now }),
-    }),
+    hireApplications,
+    hireLearn,
     identity,
     bank: new QuestionBank(sql),
     media: new QuestionMedia(sql),
@@ -862,6 +883,8 @@ export async function wire(
     rechecks,
     hireScreening,
     hireTests,
+    practiceIdentity,
+    candidates,
     hireInterviews,
     hireOperator,
     hireChecks,

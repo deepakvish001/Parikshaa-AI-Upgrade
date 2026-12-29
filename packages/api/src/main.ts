@@ -153,6 +153,8 @@ async function main(): Promise<void> {
     // Without both, job pages and applying answer 503: no notice, no applications.
     // Reading applications as they arrive waits for the readings to be measured (docs/HIRE-V2.md §10 P16).
     hireAutoScreen: process.env["HIRE_AUTO_SCREEN"] === "on",
+    // The address (slug) of Parikshaa's own Learn site, whose learners sign in to Jobs too; absent: the two are not joined.
+    ...((process.env["HIRE_LEARN_SITE"] ?? "") === "" ? {} : { hireLearnSite: process.env["HIRE_LEARN_SITE"]! }),
     hireGrievance:
       (process.env["HIRE_GRIEVANCE_NAME"] ?? "") !== "" && (process.env["HIRE_GRIEVANCE_EMAIL"] ?? "") !== ""
         ? { name: process.env["HIRE_GRIEVANCE_NAME"]!, email: process.env["HIRE_GRIEVANCE_EMAIL"]! }

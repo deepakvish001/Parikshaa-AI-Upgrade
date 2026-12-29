@@ -8,6 +8,7 @@ import { HireInvitations } from "./hire-invites.js";
 import { HirePrivacy } from "./hire-privacy.js";
 import { HireScreening } from "./hire-screen.js";
 import { HireTests } from "./hire-tests.js";
+import { HireLearn } from "./hire-learn.js";
 import { HireInterviews } from "./hire-interviews.js";
 import { HireOffers } from "./hire-offers.js";
 import { HireIntegrity } from "./hire-integrity.js";
@@ -17,7 +18,7 @@ import { HireStaffMail } from "./hire-staff-mail.js";
 import { HireApplications } from "./hire-apply.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { BillingStore, FeedbackStore, IdentityStore, LabStore, RecheckStore, MarkingStore, PlacementStore, SeatStore, ShortlistStore, InterviewStore, AiInterviewStore,
-  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, ProctorStore, InvigilationStore, InvitationStore, LedgerStore, PracticeStore, PrepCampusStore, LearnSettingsStore, LearnAnnouncementStore, LearnCatalogStore, LearnSearchStore, LearnCountsStore, ClassStore, PrepCommunityStore, PrepEngageStore, PrepPlusStore, PrepStore, PrivacyStore, QuestionBank, QuestionMedia, ReportStore, LibraryStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, HireScreeningStore, HireTestStore, HireInterviewStore, HireOfferStore, HireIntegrityStore, HireReportStore, HireOperatorStore, OutboxStore, ContentStore, DataKeys, type SqlExecutor } from "@parikshaa/store";
+  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, ProctorStore, InvigilationStore, InvitationStore, LedgerStore, PracticeStore, PrepCampusStore, LearnSettingsStore, LearnAnnouncementStore, LearnCatalogStore, LearnSearchStore, LearnCountsStore, ClassStore, PrepCommunityStore, PrepEngageStore, PrepPlusStore, PrepStore, PrivacyStore, QuestionBank, QuestionMedia, ReportStore, LibraryStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, HireScreeningStore, HireTestStore, HireInterviewStore, HireOfferStore, HireIntegrityStore, HireLearnStore, HireReportStore, HireOperatorStore, OutboxStore, ContentStore, DataKeys, type SqlExecutor } from "@parikshaa/store";
 import { DEFAULT_LEARN_CONFIG } from "@parikshaa/core";
 import { LabService } from "./lab.js";
 import { RecheckService } from "./rechecks.js";
@@ -160,6 +161,12 @@ export async function specDocument(): Promise<Record<string, unknown>> {
     }),
     candidates: new Candidates({ store: new CandidateStore(unusable), keys: new DataKeys(Buffer.alloc(32)), mailer: null, eraseApplications: async () => undefined }),
     hireInvitations: new HireInvitations({ jobs: new HireStore(unusable), store: new HirePrivacyStore(unusable), identity, keys: new DataKeys(Buffer.alloc(32)), recordAudit: async () => undefined }),
+    hireLearn: new HireLearn({
+      store: new HireLearnStore(unusable), site: null, practice, learners: new PracticeStore(unusable), jobs: new HireStore(unusable), pipeline: new HirePipelineStore(unusable),
+      identity: { signInProven: () => Promise.reject(new Error("not here")) }, lanes: { space: null as never, proof: null as never },
+      candidates: new Candidates({ store: new CandidateStore(unusable), keys: new DataKeys(Buffer.alloc(32)), mailer: null, eraseApplications: async () => undefined }), accounts: new CandidateStore(unusable),
+      applications: { orgOf: () => Promise.reject(new Error("not here")), one: () => Promise.reject(new Error("not here")), shareLearn: null },
+    }),
     hireTests: new HireTests({ store: new HireTestStore(unusable), jobs: new HireStore(unusable), invitations, invitationStore, results, billing: new BillingStore(unusable), identity, recordAudit: async () => undefined, eraseAttempt: async () => "erased", noticeFrom: async () => null, lock: () => null }),
     hireOperator: new HireOperator({
       store: new HireOperatorStore(unusable), identity, jobs: new HireStore(unusable), accounts: new CandidateStore(unusable), exams: service, reporters: new DataKeys(Buffer.alloc(32)).blind("hire-report"),
