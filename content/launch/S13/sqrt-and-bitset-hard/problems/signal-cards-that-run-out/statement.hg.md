@@ -1,10 +1,10 @@
-Ek traffic control room `n` signals sambhalta hai. Har signal red ya green hai. Officer unhe **cards** se badalta hai. Ek card par teen alag signals likhe hain. Use har baar chalane par theek yehi teen signals badalte hain: red green ho jaata hai aur green red. Desk ka koi bhi card, jitni baar chaho, kisi bhi kram me chala sakte ho.
+**Har wish ke liye wo aakhri minute batao jab tak use ab tak ke cards se kiya ja sakta hai, ya `0`.** `n` signals hain, red ya green. Card par teen alag signals; har use theek wahi teen badalta hai. Cards kitni bhi baar, kisi bhi kram me.
 
-Room ke log me `q` lines hain. Line `i` minute `i` par likhi jaati hai.
+`q` me se line `i` minute `i` par likhi jaati hai:
 
-- `1 e a b c`: signals `a, b, c` wala card desk par aata hai. Wo abhi se minute `e` tak kaam karta hai, minute `e` bhi shaamil. Uske baad wo bekaar hai.
-- `2 k s_1 ... s_k`: officer ki ek wish hai: ant me **theek** yehi `k` signals badle hon, aur baaki sab pehle jaise hon.
+- `1 e a b c`: signals `a, b, c` wala card aata hai aur minute `e` tak (shaamil) chalta hai.
+- `2 k s_1 ... s_k`: wish: ant me **theek** ye `k` signals badle hon, baaki pehle jaise.
 
-**Har wish ke liye wo aakhri minute batao jab use ab tak aaye cards se poora kiya ja sakta hai.** Ek wish ka saara card ka kaam ek hi minute me hota hai, un cards se jo us minute par chalte hain. Agar wo abhi bhi nahi ho sakti, to jawab `0` hai. Wish sirf ek sawaal hai: kuch badla nahi jaata.
+Wish ka saara kaam ek hi minute me, us waqt chalne wale cards se. Abhi bhi na ho sake to `0`. Wish kuch nahi badalti.
 
-Function `lastMinutes(n, events)` likho (Python aur C me: `last_minutes`) jo jawab kram se lautaye.
+`lastMinutes(n, events)` likho (Python aur C me: `last_minutes`) jo kram se jawab lautaye.
