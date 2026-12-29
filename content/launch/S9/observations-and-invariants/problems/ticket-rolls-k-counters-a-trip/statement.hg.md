@@ -1,6 +1,6 @@
-Ek station par `n` ticket counters hain. Counter `i` par `a[i]` paper rolls hain. Storekeeper chahta hai ki **saare counters par rolls barabar ho jayein**.
+`n` counters hain, aur counter `i` par `a[i]` rolls hain. **Aakhir me saare counters par rolls barabar hone chahiye.**
 
-Uski cart sirf ek tarah se kaam karti hai. Ek **trip** me wo theek `k` **alag** counters ko ek-ek roll deti hai. Har trip me wo `k` counters naye sire se chunta hai. Rolls kabhi wapas nahi liye jaate, aur store me rolls kabhi khatam nahi hote.
+Ek **trip** me theek `k` **alag** counters ko ek-ek roll milta hai. Har trip me `k` counters naye sire se chune jaate hain. Rolls kabhi wapas nahi liye jaate, aur supply kabhi khatam nahi hoti.
 
 **Kam se kam kitni trips ke baad saare counters barabar ho sakte hain?** Agar ye kabhi ho hi nahi sakta, to jawab `-1` hai. Aisi `t` stations ka jawab dena hai.
 
