@@ -1,4 +1,4 @@
-Ek housing society ke log apni Town ID se sign in karte hain, isliye society koi password nahi rakhti. Pichhle hafte Meenal ne padosi ka bheja link khola aur bina pata chale us padosi ke naam se sign in ho gaye. Phir jo car number unhone likha, wo galat account me gaya. **`signin.js` ke dono routes theek karo.**
+**`signin.js` ke dono routes theek karo, jo logon ko unki Town ID se sign in karte hain.** Abhi kisi aur ka banaya link kholne se tum bina pata chale us insaan ke naam se sign in ho sakte ho.
 
 1. `GET /signin` ka jawab `302` hai, `town.page` par, is query ke saath: `response_type=code`, `client_id`, `redirect_uri` aur `state`, jo 22 ya zyada characters ka random text hai, har baar naya.
 2. Town ID person se poochta hai, phir browser ko `code` aur usi `state` ke saath `GET /signin/back` par bhejta hai.

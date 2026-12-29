@@ -1,4 +1,4 @@
-Farida ka phone auto me chhoot gaya, clinic ka page khula aur login tha. Wo desk ke computer par password reset karti hai. Naya chalta hai, par phone ab bhi appointments dikhata hai. **`reset.js` theek karo**; baaki har file di hui hai. `store.js` busy database jaisa dheema hai.
+**`reset.js` theek karo taaki password reset us insaan ko har jagah se logout kare aur link ek hi baar chale.** Abhi desk se reset ke baad bhi khoya phone saare appointments dikhata hai. Baaki har file di hui hai. `store.js` busy database jaisa dheema hai.
 
 | Request | Body | Jawab |
 |---|---|---|

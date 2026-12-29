@@ -1,4 +1,4 @@
-The clinic's staff get an account page. Both forms must ask for the password again. **Finish `account.js`**; every other file is given. At `/account/…` the logged-in person is in `req.person`.
+**Finish `account.js`: let a logged-in person change the password or email, asking for the password again.** Every other file is given. At `/account/…` the logged-in person is in `req.person`.
 
 | Request | Body | Answer |
 |---|---|---|

@@ -1,4 +1,4 @@
-Ek ajnabi society ke login page par ek ke baad ek email try karta hai. Jawabon se use pata chal jaata hai ki yahan kaun rehta hai, aur kaun ghar khaali karke ja chuka hai. **`login.js` me `login` aise likho ki har failed login ek jaisa dikhe aur server se barabar kaam karwaye.**
+**`login.js` me `login` aise likho ki har failed login ek jaisa dikhe aur server se barabar kaam karwaye.** Warna ajnabi jawabon se jaan leta hai ki society me kaun rehta hai.
 
 `POST /login` ko milta hai `{"email": "nafisa@example.com", "password": "three kites over the lake"}`.
 

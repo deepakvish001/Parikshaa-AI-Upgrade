@@ -1,4 +1,4 @@
-The clinic's site now has **two servers** behind our proxy, and one database. **Write `gate(rule)` in `gate.js`**, the middleware before each route. The rules stand in `rules.js`:
+**Write `gate(rule)` in `gate.js`, a rate limit middleware that works across **two servers** sharing one database.** Both stand behind our proxy. The rules are in `rules.js`:
 
 | Route | In a clock minute | One caller is |
 |---|---|---|

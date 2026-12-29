@@ -1,4 +1,4 @@
-Society ke gate ka tablet dikhata hai ki andar kaun hai. Uska pass das minute me khatam hota hai, isliye ek long token agla pass laata hai. Repair ke dauraan kisi ne token copy kar liya aur hafton tak list padhta raha. **`families.js` ko phir se likho, taaki copy kiya hua token khud pakda jaaye.**
+**`families.js` phir se likho taaki copy kiya hua token khud pakda jaaye.** Gate tablet ka pass das minute me khatam hota hai; ek long token agla pass laata hai. Kisi ne wo token copy karke hafton list padhi.
 
 Ek login ke saare tokens, jo ek ke badle ek milte gaye, ek **family** hain.
 

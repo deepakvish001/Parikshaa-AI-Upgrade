@@ -1,6 +1,6 @@
-Ek clinic ke khaali appointment uski apni site par dikhte hain. Bagal ka chemist aur lab inhe **apne** page par bhi dikhana chahte hain. Unka script hamare server se poochta hai, hamara server jawab deta hai, phir bhi unka page khaali rehta hai: browser jawab page ko deta hi nahi, kyunki humne kabhi kaha nahi ki ye page use padh sakte hain.
+**`cors.js` me `allowPages` poora karo taaki kuch doosri sites ke pages hamare khaali appointment slots padh sakein.** Abhi unka browser hamara jawab unhe deta hi nahi.
 
-**`cors.js` me `allowPages` poora karo.** Ye har route se pehle chalta hai. `ALLOWED` me wo origin hain jo hamare jawab padh sakte hain. Origin yaani scheme, host aur port, teeno saath, aur browser ise header `Origin` me bhejta hai.
+Ye har route se pehle chalta hai. `ALLOWED` me wo origins hain jo hamare jawab padh sakte hain. Origin yaani scheme, host aur port teeno saath, aur browser ise header `Origin` me bhejta hai.
 
 | Request ka `Origin` | Jawab |
 |---|---|

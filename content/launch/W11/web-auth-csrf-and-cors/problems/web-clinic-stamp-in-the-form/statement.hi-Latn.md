@@ -1,6 +1,4 @@
-Patient login karke doctor ko visit se pehle note bhejte hain. Doosri site ka page patient ke browser se hamare form ki nakal bhijwa sakta hai. Par wo hamare page **padh nahi sakta**. Isliye har form me ek gupt **stamp** hota hai, aur wahi request chalti hai jo use wapas laaye.
-
-**`stamp.js` aur `routes.js` poore karo.**
+**`stamp.js` aur `routes.js` poore karo taaki form tabhi chale jab usme hamara daala secret **stamp** ho.** Doosri site patient ke browser se hamare form ki copy bhijwa sakti hai, par hamare pages **padh nahi sakti**.
 
 **Stamp**
 

@@ -1,6 +1,4 @@
-Patients log in and send the doctor a note before the visit. A page on another site can make the patient's browser send a copy of our form. But it **cannot read** our pages. So we put a secret **stamp** into every form, and accept only a request that brings it back.
-
-**Finish `stamp.js` and `routes.js`.**
+**Finish `stamp.js` and `routes.js` so that a form is accepted only with the secret **stamp** we put into it.** Another site can make a patient's browser send a copy of our form, but it **cannot read** our pages.
 
 **The stamp**
 

@@ -1,4 +1,4 @@
-The club house of a housing society has its own small server. It does not want to keep a list of who is logged in: the member carries a pass, and the pass proves itself. Until now anybody could write one at home. **In `pass.js`, make the pass at login and check it before every page of the club.**
+**In `pass.js`, make a signed pass (a JWT) at login and check it before every page of the club.** The server keeps no list of who is logged in: the member carries the pass. Until now anybody could write one at home.
 
 The package `jsonwebtoken` does the hard part. `jwt.sign(data, secret)` gives a signed pass; `jwt.verify(pass, secret)` gives the data back, and throws if the pass is not right. The secret is in `process.env.PASS_SECRET`.
 

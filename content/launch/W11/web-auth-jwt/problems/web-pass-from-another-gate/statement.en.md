@@ -1,4 +1,4 @@
-The office of a housing society signs passes for the gate, the pool and the parking. On Sunday the gate opened for a pool pass, and for a pass that somebody had written at home. **Repair `checkPass(pass)` in `check.js`.** It returns the payload of a good pass as an object, else `null`.
+**Repair `checkPass(pass)` in `check.js`. It returns the payload of a good pass as an object, else `null`.** Today the gate opens for a pool pass, and for a pass somebody wrote at home.
 
 The office signs with its private key, which nobody else sees. The public key only checks such a signature, so everybody may have it. `publicKey` from `office.js` is its text.
 
