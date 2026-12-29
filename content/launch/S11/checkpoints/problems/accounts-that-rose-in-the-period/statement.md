@@ -1,7 +1,10 @@
-A bank auditor has a ledger with `n` entries, written in order of time. Entry `i` says that account `a` showed the balance `x`.
+For each of `q` periods of a ledger, count the accounts that rose.
 
-The auditor studies `q` periods. A period is the block of entries `l, l+1, ..., r`. Inside a period, the **opening balance** of an account is the balance in its first entry of that block. The account has **risen** if some later entry of the same block shows a balance strictly larger than the opening balance.
+- The ledger has `n` entries in order of time. Entry `i` says that account `a` showed the balance `x`.
+- A period is the block of entries `l, l+1, ..., r`. Entries outside it do not count.
+- The **opening balance** of an account is the balance in its first entry of the block.
+- An account has **risen** if a later entry of the same block shows a balance strictly larger than its opening balance.
 
-**For every period, find how many accounts have risen.** Entries outside the block do not count. An account with no entry, or only one entry, in the block has not risen. An account is counted once, even if it goes above its opening balance many times or falls again afterwards.
+An account with no entry, or only one entry, in the block has not risen. An account is counted once, even if it goes above its opening balance many times or falls again afterwards.
 
-Write the function `risenAccounts(n, account, balance, queries)` (in Python and C: `risen_accounts`) that returns one answer for each period, in the given order.
+Write the function `risenAccounts(n, account, balance, queries)` (in Python and C: `risen_accounts`). **Return the number of risen accounts for each period, in the given order.**
