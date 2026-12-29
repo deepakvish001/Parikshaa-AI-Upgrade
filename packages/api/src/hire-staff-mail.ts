@@ -116,13 +116,7 @@ export class HireStaffMail {
     if (to === undefined) return { skip: "They are not on the staff any more" };
     if (this.#o.mailer === null) return { skip: "This server does not send email" };
     const written: Written =
-      item.purpose === "staff_morning"
-        ? await this.#morning(org, to.id, String(item.subject["day"]))
-        : item.purpose === "staff_question"
-          ? await this.#question(org, item)
-          : item.purpose === "staff_candidate_wrote"
-            ? await this.#wrote(org, item)
-            : await this.#offer(org, item);
+      item.purpose === "staff_morning" ? await this.#morning(org, to.id, String(item.subject["day"])) : item.purpose === "staff_question" ? await this.#question(org, item) : item.purpose === "staff_candidate_wrote" ? await this.#wrote(org, item) : await this.#offer(org, item);
     if ("skip" in written) return written;
     const lines = [`Hello ${to.name},`, "", ...written.lines, "", `Open it in the console: ${this.#o.consoleUrl}${written.page ?? ""}`];
     await this.#o.mailer.send({ to: to.email, subject: written.subject, text: lines.join("\n"), html: lines.map((l) => (l === "" ? "" : `<p>${escape(l)}</p>`)).join("") });
