@@ -1,4 +1,4 @@
-Seed loan ke form ka har input ek `Field` hai. Abhi wo sirf apna label jaanta hai, isliye likha hua kuch bhi page tak nahi pahunchta. **`field.tsx` me `Field` aur uske props ka type likho.** Baaki files fixed hain. Classes waise hi rakho.
+**`field.tsx` me `Field` aur uske props ka type likho.** Seed loan form ka har input ek `Field` hai; abhi wo sirf label jaanta hai, isliye likha kuch page tak nahi pahunchta. Baaki files fixed hain. Classes waise hi rakho.
 
 **Uske apne props**
 

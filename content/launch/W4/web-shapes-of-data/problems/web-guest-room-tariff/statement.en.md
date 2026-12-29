@@ -1,4 +1,4 @@
-Deodar Guest House shows its rooms on one page. The list of rooms in `rooms.ts` is ready, but the type `Room` knows only the name. **Finish `room.ts`: the type `Room` and the functions `details` and `total`.** The other files are fixed.
+**Finish `room.ts`: the type `Room` and the functions `details` and `total`.** A guest house page shows its rooms with them. The list in `rooms.ts` is ready, but the type `Room` knows only the name. The other files are fixed.
 
 A type can describe an object: each field, a colon, and what it holds.
 

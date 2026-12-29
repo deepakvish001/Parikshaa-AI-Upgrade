@@ -1,4 +1,4 @@
-A teacher writes remarks for the reports. The draft should save itself, but it never does. **Write the hook `useDraft` in `use-draft.ts`.** The other files are fixed. Two hooks there already work:
+**Write the hook `useDraft` in `use-draft.ts`**: it saves a teacher's report remark by itself, which now never happens. The other files are fixed. Two hooks there already work:
 
 - `useSettled(value, ms)` gives back `value`, but a new one only when it has stood still for `ms` milliseconds.
 - `useLeaving(job)` calls the newest `job` when the component goes away.

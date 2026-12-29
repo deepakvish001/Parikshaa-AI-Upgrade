@@ -1,4 +1,4 @@
-Students choose where they will sit an exam. The three lists hang together, but the page does not know that yet. **Make the component `CentreForm` in `centre-form.jsx` work.** The centres are in `centres.js`. The other files are fixed. Keep the labels, the ids and the first option of each list.
+**Make the component `CentreForm` in `centre-form.jsx` work**: three lists that hang together, to choose where to sit an exam. The centres are in `centres.js`. The other files are fixed. Keep the labels, the ids and the first option of each list.
 
 - **City** offers the three cities. **Centre** offers the centres of that city, **Shift** the shifts of that centre, all in the order of `centres.js`.
 - Centre is disabled until a city is chosen. Shift is disabled until a centre is chosen.

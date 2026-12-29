@@ -1,4 +1,4 @@
-On the front page of the Nadipur Gazette a reader can choose a reading size, but no text follows. Between the picker and the texts stand components that are fixed: they pass nothing on. **Change `reading.tsx`, `size-picker.tsx` and `print-text.tsx`** so that the choice reaches every text. `Reading` already stands around the whole page, see `main.tsx`.
+**Change `reading.tsx`, `size-picker.tsx` and `print-text.tsx`** so that the reading size chosen on a newspaper page reaches every text. Between the picker and the texts stand fixed components that pass nothing on. `Reading` already stands around the whole page, see `main.tsx`.
 
 - **Every text** that `PrintText` shows, be it an article, a caption or the quote, keeps the classes `print` and its kind. It also has the class of the chosen size: `size-small`, `size-normal` or `size-large`. At the start it is `size-normal`.
 - With **Open lines** on, every text also has the class `open-lines`. At the start it is off.

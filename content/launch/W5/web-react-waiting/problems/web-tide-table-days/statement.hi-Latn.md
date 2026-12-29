@@ -1,4 +1,4 @@
-Ek harbour office din ke hisaab se tides dikhata hai, Monday se Friday. Abhi har kadam par table gayab ho jaati hai, aur der se aaya answer jeet sakta hai. **`tide-page.tsx` badlo.** Id `tides` aur buttons ke texts waise hi rakho.
+**`tide-page.tsx` badlo**, harbour ki Monday se Friday tak ki tide table. Abhi har kadam par table gayab ho jaati hai, aur der se aaya answer jeet sakta hai. Id `tides` aur buttons ke texts waise hi rakho.
 
 - **Pehli baar kholna.** Jab tak Monday nahi aata, `#tides` me `Opening the tide book…` likha rehta hai.
 - **Doosre din par jaana.** Naya din aane tak purana page par rehta hai. Phir heading aur table ek saath badalte hain. Is beech `#tides` par `aria-busy="true"` hota hai aur page kehta hai, jaise, `Fetching Tuesday…`. Uske baad dono hat jaate hain.

@@ -1,4 +1,4 @@
-Ganga Laundry ab sweater bhi leti hai, aur naye rates `rates.ts` me hain. `slip.ts` me ab bhi pichhli sardi me haath se likhe naam aur rates hain, isliye slip par `₹NaN` aata hai. **`slip.ts` theek karo.** Baaki files fixed hain.
+**`slip.ts` theek karo, taaki uski types aur rates `rates.ts` se aayein.** Ye laundry ki slip banata hai, isme ab bhi haath se likhe naam aur rates hain, aur slip par `₹NaN` aata hai. Baaki files fixed hain.
 
 - `services` list hai: `wash`, `iron`, `wash and iron`, isi order me.
 - `Service` us list ke naamon me se ek hai.

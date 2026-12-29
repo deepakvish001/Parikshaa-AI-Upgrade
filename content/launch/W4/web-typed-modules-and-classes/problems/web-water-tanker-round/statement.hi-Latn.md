@@ -1,8 +1,8 @@
-Shanti Nagar ka office likhta hai ki paani ka tanker kahan tak pahuncha. Board har stop par `undefined` bolta hai. **`types.ts`, `status.ts` aur `desk.ts` theek karo.** Baaki files fixed hain.
+**`types.ts`, `status.ts` aur `desk.ts` theek karo.** Paani ke tanker ka board har stop par `undefined` bolta hai. Baaki files fixed hain.
 
 1. **`types.ts`.** Office `waiting`, `coming` ya `filled` likhta hai. Par `enum` apni hi values banata hai, yahan `0`, `1` aur `2`. `Status` ko teeno shabdon ka union banao.
 2. **`status.ts`.** Ek hi `StatusText` object sab stops ke liye hai, aur pichhle stop ka time yaad rakhta hai. `statusLine` ko seedha-saada function banao, bina class ke.
-3. **`desk.ts`.** Page sab kuch yahin se leta hai. Types `Status` aur `Stop` bhi aage do. Page chalte waqt type hota nahi, isliye aage dene me `type` shabd lagta hai:
+3. **`desk.ts`.** Page sab kuch yahin se leta hai. Types `Status` aur `Stop` bhi aage do. Aage dene me `type` shabd lagta hai:
 
 ```ts
 import type { Bus } from "./bus"; // use a type here

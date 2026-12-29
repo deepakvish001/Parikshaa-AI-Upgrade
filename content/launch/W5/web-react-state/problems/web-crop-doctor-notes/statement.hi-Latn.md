@@ -1,4 +1,4 @@
-Kisan bimaar fasal ke liye Dr Kulkarni ko phone karte hain, aur wo har call me ek note likhti hain. Kal unhone ek kisan ke liye "Yellow leaves" likha, aage badhi, aur wahi shabd agle kisan ke note me khade the. **`crop-desk.jsx` me component `CropDesk` ko theek karo.** Baaki files fixed hain. `visit-note.jsx` ka note form apna likha hua khud rakhta hai, aur waisa hi rahega. Kisanon ke buttons ka text waisa hi rakho.
+**`crop-desk.jsx` me component `CropDesk` ko theek karo.** Fasal doctor har kisan ki call me note likhti hain, aur ek kisan ke liye likhe shabd agle kisan ke note me khade rehte hain. Baaki files fixed hain. `visit-note.jsx` ka note form apna likha hua khud rakhta hai, aur waisa hi rahega. Kisanon ke buttons ka text waisa hi rakho.
 
 - Shuru me pehla kisan khula hai.
 - **Doosra kisan, naya note.** Jab wo doosre kisan par jaati hain, text khaali hai aur box **Ask for a leaf sample** par tick nahi hai. Pehle wale kisan par lautne par bhi yahi hota hai.

@@ -1,4 +1,4 @@
-On this board you try out a rangoli before the festival. The board and the name each have Back and Forward, but the class behind them, `Steps`, knows only texts and cannot go forward. **Rewrite `Steps` in `steps.ts` so that it works for any type.** The other files are fixed.
+**Rewrite `Steps` in `steps.ts` so that it works for any type**: a generic back and forward history class. A rangoli board and its name field use it for **Back** and **Forward**, but now it knows only texts and cannot go forward. The other files are fixed.
 
 A class can take a type, and `implements` lets the compiler check that nothing of the interface is missing:
 
@@ -11,7 +11,7 @@ const box = new Box<number>(5); // here T is number
 
 Write `class Steps<T> implements Trail<T>`; `Trail` is in `types.ts`. It is made with `new Steps<T>(first, keep, same)`.
 
-- `now` is the value of this moment, at the start `first`.
+- `now` is the current value, at the start `first`.
 - `put(value)` makes `value` the new `now`. Everything that lay ahead is dropped.
 - `back()` and `forward()` go one value back or ahead. With none there, nothing happens.
 - `canBack` and `canForward` say whether there is one.

@@ -1,4 +1,4 @@
-Pahaad ke ek homestay ke calendar me abhi koi din chuna nahi jaata. **`stay-picker.tsx` likho.** `homestay.ts` me booked raatein hain, `dates.ts` me helpers. Roles, naam aur ids wahi rakho.
+**`stay-picker.tsx` likho**: homestay me aane aur jaane ka din chunne wala calendar. `homestay.ts` me booked raatein hain, `dates.ts` me helpers. Roles, naam aur ids wahi rakho.
 
 **Stay raaton se banta hai**, departure wale din ki raat ke bina: guest us din jaa sakta hai jiski raat booked hai.
 

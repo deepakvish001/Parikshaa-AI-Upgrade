@@ -1,4 +1,4 @@
-Log is form se kite workshop me naam likhate hain. Form madad kare, daante nahi. **`workshop-form.jsx` me component `WorkshopForm` ko chalao.** Baaki files fixed hain. Labels, ids aur `noValidate` waise hi rakho.
+**`workshop-form.jsx` me component `WorkshopForm` ko chalao**: madadgaar validation wala sign-up form. Baaki files fixed hain. Labels, ids aur `noValidate` waise hi rakho.
 
 | Field | Kab sahi | Error text | Error ki id |
 |---|---|---|---|

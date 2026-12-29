@@ -1,4 +1,4 @@
-Meera and Kabir send one card for two evenings. The paper is ready, but nothing is printed on it. **Build the card in `card.jsx` from four parts, and write one of them, `Blessing`, in `blessing.jsx`.** The other files are fixed.
+**Build the card in `card.jsx` from four parts, and write one of them, `Blessing`, in `blessing.jsx`.** It is a wedding card with nothing printed on it yet. The other files are fixed.
 
 A file hands its components out in one of two ways, and the import must match:
 

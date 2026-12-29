@@ -1,4 +1,4 @@
-On annual day three singers share one mic. The helpers behind the curtain work from a log, and a helper who acts too early spoils the show. The page itself is right, but the log is not. **Repair `stage.tsx` and `singer-spot.tsx` so that the backstage log gets exactly these lines, in this order.** The other files are fixed; `say(line)` writes one line. The texts, ids and classes on the page stay.
+**Repair `stage.tsx` and `singer-spot.tsx` so that the backstage log gets exactly the lines below, in this order.** Three singers share one mic; the page is right, but the log is not. The other files are fixed; `say(line)` writes one line. The texts, ids and classes on the page stay.
 
 | What happens | New lines in the log |
 |---|---|

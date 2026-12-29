@@ -1,4 +1,4 @@
-In the dam's control room, screens on one endless river feed are switched on and off all day. **Write the two functions in `screens.js`.**
+**Write the two functions in `screens.js`**, which open and close screens on one endless river feed.
 
 `feed` is an `EventEmitter`. It sends `"level"` with the metres, `"gate"` with the gate's state, and `"error"` with an `Error`.
 

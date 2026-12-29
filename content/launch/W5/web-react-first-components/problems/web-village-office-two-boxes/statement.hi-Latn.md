@@ -1,4 +1,4 @@
-Sonpur ke gaon ke office ka ek saadharan HTML page hai jisme do khaali boxes hain. React ko bas yahi do bharne hain. **`start.js` likho, yaani wo file jo React ko shuru karti hai.** Baaki files fixed hain.
+**`start.js` likho, yaani wo file jo React ko shuru karti hai**: ye saadharan HTML page ke do khaali boxes bharti hai. Baaki files fixed hain.
 
 - `createRoot` ko `"react-dom/client"` se aur `createElement` ko `"react"` se import karo.
 - `createRoot(element)` page ka ek element leta hai aur ek root deta hai. `root.render(...)` us element me draw karta hai aur **uske andar ka sab kuch badal deta hai**. Har root ek hi cheez dikhata hai.

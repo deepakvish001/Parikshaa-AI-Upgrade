@@ -1,4 +1,4 @@
-Raju's juice stall has a slate of offers. Each has a name and a function, `bill`, that works out what to pay. The page shows the cheapest. **In `bill.ts`, write the type `BillRule` and the function `bestOffer`.** Other files are fixed.
+**In `bill.ts`, write the type `BillRule` and the function `bestOffer`.** A juice stall has offers, each with a name and a function `bill` that works out what to pay; the page shows the cheapest. Other files are fixed.
 
 A type for a function looks like this: `(name: string) => boolean`. In brackets is what the function gets, after the arrow what it gives back.
 

@@ -1,4 +1,4 @@
-The hill posts write their rain in inches. The head office wants millimetres, in a small packed file. The book is long, so it flows through, never whole in memory. **Finish `InMillimetres` and `pack` in `book.js`.**
+**Finish `InMillimetres` and `pack` in `book.js`.** They turn a long book of rain readings in inches into a small packed file in millimetres. The book flows through, never whole in memory.
 
 **`InMillimetres`** is a Transform stream. Bytes of the book go in, the new lines come out.
 

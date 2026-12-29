@@ -1,4 +1,4 @@
-At the river ghat, one person gives tokens. The boatman stands far away on the jetty, and a runner tells him each token. A wrong number means a quarrel. **Make the component `TokenCounter` in `token-counter.jsx` work.** The other files are fixed. Keep the label, the options, the button and the id `slip`.
+**Make the component `TokenCounter` in `token-counter.jsx` work**: it gives numbered boat tokens and sends a runner who tells each one later. The other files are fixed. Keep the label, the options, the button and the id `slip`.
 
 The component gets `lastToken`, the last token given so far, and a function `onCall`. `sendRunner(arrived)` from `runner.js` sends a runner and calls `arrived` when he is at the boat.
 

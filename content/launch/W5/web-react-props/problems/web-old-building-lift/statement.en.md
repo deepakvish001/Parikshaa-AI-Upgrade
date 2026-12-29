@@ -1,4 +1,4 @@
-Rose Mansion has an old cage lift and one call button on each floor. But all of them say `Floor ?`, and a press does nothing. **Finish the component `CallButton` in `call-button.jsx`.** The house, `old-building.jsx`, is given. It gives every button three props:
+**Finish the component `CallButton` in `call-button.jsx`.** It is the call button of an old lift; all of them say `Floor ?`, and a press does nothing. The house, `old-building.jsx`, is given. It gives every button three props:
 
 ```jsx
 <CallButton floor={3} isHere={at === 3} onCall={sendLift} />

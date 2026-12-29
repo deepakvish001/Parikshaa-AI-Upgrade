@@ -1,4 +1,4 @@
-Gaon ki ek milk cooperative mahine me ek baar apne members ko paise deti hai. Page bana hua hai, par kuch chalta nahi. **`payments.tsx` me ise chalao.** Baaki files fixed hain. Table, uski classes aur texts waise hi rakho; `members` jaisa hai waisa hi rahe.
+**`payments.tsx` ka page chalao**: milk cooperative ke members ki sort aur filter hone wali table, jahan checkbox se chunkar paise diye jaate hain. Baaki files fixed hain. Table, uski classes aur texts waise hi rakho; `members` jaisa hai waisa hi rahe.
 
 **Sorting.** Buttons `Name`, `Litres` aur `Amount` rows ko sort karte hain, pehle ascending; usi button ko agli baar dabane par direction ulat jaati hai. Sort hue `th` par `aria-sort` hai (`ascending` ya `descending`), baaki par nahi. Names me capital letters se fark nahi padta. Barabar rows dono directions me `members` jaise order me rehti hain.
 

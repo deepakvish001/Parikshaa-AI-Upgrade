@@ -1,6 +1,6 @@
-Semalkhet Halt par naya board laga hai. Uske peeche ki list jaldi me type hui thi, aur board abhi se logon ko galat baatein bata raha hai. **`trains.ts` ki list theek karo aur jo train chhoot gayi hai use jodo.** Baaki files fixed hain.
+**`trains.ts` ki list theek karo aur jo train chhoot gayi hai use jodo.** Is list se station ka board banta hai, jo abhi galat baatein dikha raha hai. Baaki files fixed hain.
 
-Station master ka kaagaz ye hai:
+Sahi data ye hai:
 
 | Train | Chhootne ka samay | Platform | Deri |
 |---|---|---|---|
@@ -18,8 +18,8 @@ type Book = { title: string; shelf?: number };
 
 - Jo train samay par hai, usme deri wala field hota hi nahi, `0` bhi nahi.
 - `Train` me uske type ke fields ke alawa koi field nahi hota.
-- Kaagaz ka kram waisa hi rakho.
+- Table ka kram waisa hi rakho.
 
-`promise.ts` sirf ye jaanchta hai ki `trains` abhi bhi `Train[]` hai. `any`, `as` ya `@ts-` comment `trains.ts` me mat lagao.
+`promise.ts` sirf ye jaanchta hai ki `trains` abhi bhi `Train[]` hai. `trains.ts` me `any`, `as` ya `@ts-` comment mat lagao.
 
 **Example.** Rewal Shuttle par `25 min late` dikhta hai. Saare platforms ke liye aakhri line kehti hai `Trains: 5. Late: 3. Minutes lost: 45.`

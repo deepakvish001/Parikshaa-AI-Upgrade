@@ -1,4 +1,4 @@
-Station Road stand par line ka pehla auto agli sawari leta hai. Buttons abhi kuch nahi karte. **`stand.jsx` me component `Stand` ko chalao.** Baaki files fixed hain. Texts, classes aur ids `count` aur `panel` waise hi rakho.
+**`stand.jsx` me component `Stand` ko chalao**: auto drivers ki line aur ek driver ka panel. Buttons abhi kuch nahi karte. Baaki files fixed hain. Texts, classes aur ids `count` aur `panel` waise hi rakho.
 
 - **Driver ka naam** us driver ko `#panel` me kholta hai. Uske button par `aria-pressed="true"` hota hai, baaki sab par `"false"`. Koi khula na ho to panel kehta hai `Choose a driver`.
 - **Trip done** ek trip jodta hai aur driver ko line ke aakhir me bhejta hai. Jo khula tha wahi khula rehta hai; koi nahi tha to koi nahi khulta.

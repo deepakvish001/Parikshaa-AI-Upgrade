@@ -1,4 +1,4 @@
-Students stand in a line at Gupta print shop and ask what their notes will cost. The form is there, but it does not answer. **Make the component `PrintBill` in `print-bill.jsx` work.** The other files are fixed. Keep the labels, the classes and the id `total`.
+**Make the component `PrintBill` in `print-bill.jsx` work**: it shows what printing some pages will cost. The form is there, but it does not answer. The other files are fixed. Keep the labels, the classes and the id `total`.
 
 The line `#total` always fits what is in the form:
 

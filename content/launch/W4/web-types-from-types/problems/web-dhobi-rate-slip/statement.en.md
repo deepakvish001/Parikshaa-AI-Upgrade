@@ -1,4 +1,4 @@
-Ganga Laundry now takes sweaters too, and `rates.ts` has the new rates. `slip.ts` still has names and rates typed by hand last winter, so the slip says `₹NaN`. **Mend `slip.ts`.** The other files are fixed.
+**Mend `slip.ts`, so that its types and rates come from `rates.ts`.** It makes a laundry slip, still has names and rates typed by hand, and now says `₹NaN`. The other files are fixed.
 
 - `services` is the list `wash`, `iron`, `wash and iron`, in this order.
 - `Service` is one of the names in that list.

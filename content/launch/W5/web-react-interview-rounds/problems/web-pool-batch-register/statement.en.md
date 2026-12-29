@@ -1,4 +1,4 @@
-The register of Nehru Park pool was written by hand for two batches. Now `batches.ts` has four, with other limits and ages. **Rebuild `register.tsx` and `batch-card.tsx` so that every batch in `batches` gets its own card, in that order.** The other files are fixed. The two cards of today show the markup: keep its labels, classes and button names, and its ids with the batch's `id` in front, such as `little-in`.
+**Rebuild `register.tsx` and `batch-card.tsx` so that every batch in `batches` gets its own card, in that order.** The pool register was written by hand for two batches; `batches.ts` now has four, with other limits and ages. The other files are fixed. The two cards of today show the markup: keep its labels, classes and button names, and its ids with the batch's `id` in front, such as `little-in`.
 
 **In a card**
 

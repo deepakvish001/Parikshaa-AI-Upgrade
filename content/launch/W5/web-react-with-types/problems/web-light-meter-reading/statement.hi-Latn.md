@@ -1,4 +1,4 @@
-Ek parivaar apne bijli ke bill nikaalta hai. Abhi har reading par bill ban jaata hai, aur file type errors se bhari hai. **`meter-form.tsx` poora karo.** Baaki files fixed hain. Labels, classes aur exports waise hi rakho.
+**`meter-form.tsx` poora karo**, meter reading se bijli bill wala form. Abhi har reading par bill banta hai, type errors bahut hain. Baaki files fixed. Labels, classes, exports rakho.
 
 **Button `Work out the bill`** (ya Enter) do me se ek result deta hai. `BillLine` use dikhata hai, box `answer` ke andar ek `p` me:
 

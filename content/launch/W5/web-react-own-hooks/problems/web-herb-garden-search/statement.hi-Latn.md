@@ -1,4 +1,4 @@
-Herb garden ka register ek slow line par hai. Par page har letter par usse poochhta hai, aur gardener har us bed par bheja jaata hai jis se tum guzarte ho. Page pehle se ek hook bulata hai, `useSettled`, text ke liye aur number ke liye.
+**`use-settled.ts` me hook likho**: ek debounce hook. Herb garden page ise text aur number ke liye bulata hai, kyunki abhi wo har letter par slow register se poochhta hai. Baaki files fixed hain.
 
 **Ye hook `use-settled.ts` me likho.** Baaki files fixed hain.
 

@@ -1,4 +1,4 @@
-Annual day par teen singers ek hi mic baantte hain. Parde ke peeche helpers ek log dekhkar kaam karte hain, aur jo helper jaldi kar de wo show bigaad deta hai. Page khud sahi hai, par log nahi. **`stage.tsx` aur `singer-spot.tsx` theek karo taaki backstage log me bilkul yahi lines, isi order me aayen.** Baaki files fixed hain; `say(line)` ek line likhta hai. Page ke texts, ids aur classes waise hi rahenge.
+**`stage.tsx` aur `singer-spot.tsx` theek karo taaki backstage log me bilkul neeche wali lines, isi order me aayen.** Teen singers ek mic baantte hain; page sahi hai, par log nahi. Baaki files fixed hain; `say(line)` ek line likhta hai. Page ke texts, ids aur classes waise hi rahenge.
 
 | Kya hota hai | Log me nayi lines |
 |---|---|

@@ -1,4 +1,4 @@
-The school telescope on Kausani hill turns with a motor. The dial is drawn, but the keys do not move it. **Make the arrow keys work in the component `AimPanel`, in `aim-panel.jsx`.** The other files are fixed.
+**In `aim-panel.jsx`, make the arrow keys work in the component `AimPanel`.** They turn a telescope; the dial is drawn, but the keys do not move it. The other files are fixed.
 
 `AimPanel` gets `aim`, the place it points at, and `onMove`. Call `onMove(across, up)` with how far to move: `onMove(1, 0)` is one to the right, `onMove(0, -1)` one down. The page keeps the aim within 20 on every side.
 

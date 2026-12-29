@@ -1,4 +1,4 @@
-A meter reader walks from house to house and works out each slip on a phone. A unit costs ₹8, and every slip has ₹50 fixed. The page is drawn, but it does not calculate yet. **Make the component `MeterSlip` work in `meter-slip.jsx`.** The other files are fixed. Keep the labels and the ids `units`, `amount` and `note`.
+**Make the component `MeterSlip` work in `meter-slip.jsx`**: it works out an electricity slip from two meter readings. A unit costs ₹8, and every slip has ₹50 fixed. Now it does not calculate. The other files are fixed. Keep the labels and the ids `units`, `amount` and `note`.
 
 Both fields are empty at the start. The slip changes with every key. Units are the present reading minus the last one.
 

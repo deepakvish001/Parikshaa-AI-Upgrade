@@ -1,4 +1,4 @@
-Madhur Sweets ke kaanch ke counter me har tray par ek label hai. Aaj har label `Sugar-free` aur `Contains nuts` kehta hai, jalebi wala bhi, aur ab koi labels par bharosa nahi karta. **`tray-label.jsx` me component `TrayLabel` ko aise badlo ki label par koi nishaan tabhi ho jab wo sach ho.** Counter, `sweet-counter.jsx`, apne do buttons ke saath diya hua hai.
+**`tray-label.jsx` me component `TrayLabel` ko aise badlo ki mithai ke label par koi nishaan tabhi ho jab wo sach ho.** Aaj har label `Sugar-free` aur `Contains nuts` kehta hai. Counter, `sweet-counter.jsx`, apne do buttons ke saath diya hua hai.
 
 Label ko chaar props milte hain: `name`, `price`, aur `sugarFree` aur `nuts`, jo `true` ya `false` hote hain. Naam aur daam taiyaar hain. Nishaan ye hain:
 

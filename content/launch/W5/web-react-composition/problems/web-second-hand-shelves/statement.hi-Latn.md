@@ -1,4 +1,4 @@
-Second-hand bazaar me ek hi part, `Shelf`, har shelf ka kaam karta hai. Cheez kaisi dikhegi ye page, `market.jsx`, batata hai: kitaabein cards hain, cycles rows. Abhi sab kuch pack pada hai. **`shelf.jsx` me `Shelf` likho.** Baaki files fixed hain.
+**`shelf.jsx` me `Shelf` likho**: har tarah ki cheez ke liye ek search aur select hone wali list. Cheez kaisi dikhegi ye page, `market.jsx`, batata hai: books cards hain, cycles rows. Baaki files fixed hain.
 
 - **Page deta hai** search field ke liye `label`, `items` (har ek ki apni `id` hai), `textOf(item)`, yaani wo text jisme dhoondhna hai, aur children me ek function.
 - **Jo bhi cheez dikhti hai, uske liye** `Shelf` `children(item, { chosen, choose })` call karta hai aur jawab ko class `shelf-list` wale `ul` ke ek `li` me rakhta hai.

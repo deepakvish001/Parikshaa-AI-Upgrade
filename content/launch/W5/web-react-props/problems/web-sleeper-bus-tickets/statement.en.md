@@ -1,4 +1,4 @@
-Four friends are taking the night bus to Indore. The desk has written two tickets, and Meena's is wrong: she has to pay ₹45025 and gets a blanket she did not ask for. **Put her ticket right in `tickets.jsx`, add the two that are missing, and put the total right.** The components `Ticket` and `Total` are given; you only give them their props.
+**Put Meena's ticket right in `tickets.jsx`, add the two that are missing, and put the total right.** It lists night bus tickets; Meena now has to pay ₹45025 and gets a blanket she did not ask for. The components `Ticket` and `Total` are given; you only give them their props.
 
 How a prop is written decides what arrives:
 

@@ -1,4 +1,4 @@
-Kisi ne ek yoga camp ka form purane HTML page se uthakar React component me paste kar diya. Ab page khaali hai: file build hi nahi hoti. **`camp-form.jsx` me component `CampForm` ko theek karo.** Baaki files fixed hain. Studio errors ko unki lines ke saath dikhata hai; ek khula tag kai errors de sakta hai. Jab koi error na bache, page dikhta hai.
+**`camp-form.jsx` me component `CampForm` ko theek karo.** Isme purana HTML form paste kar diya gaya hai, ab file build nahi hoti aur page khaali hai. Baaki files fixed hain. Studio errors ko unki lines ke saath dikhata hai; ek khula tag kai errors de sakta hai. Jab koi error na bache, page dikhta hai.
 
 Component ke andar wale HTML ko **JSX** kehte hain, aur usme teen cheezein alag hain:
 

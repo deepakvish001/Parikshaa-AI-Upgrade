@@ -1,4 +1,4 @@
-Two boards hang at the gate on sports day: who scored the most kabaddi points, and which stall sold for the most rupees. One function serves both. **Write `leaders` in `leaders.ts`.** The other files are fixed; read `main.ts` to see how it is called.
+**Write `leaders` in `leaders.ts`**: one generic function for two leaderboards, kabaddi points of raiders and rupees sold by stalls. The other files are fixed; read `main.ts` to see how it is called.
 
 `leaders(items, score, places)` gives the items that lead, the highest score first:
 

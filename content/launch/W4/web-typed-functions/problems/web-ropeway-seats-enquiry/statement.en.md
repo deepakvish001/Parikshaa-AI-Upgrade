@@ -1,8 +1,6 @@
-At the foot of Chandni Hill, a page asks the upper station how many ropeway seats are left. The code does not wait for the answer, so the board says `[object Promise] seats left`.
+**Mend both functions in `enquiry.ts`, their types too.** They ask a server how many ropeway seats are left, but the code does not wait for the answer, so the board says `[object Promise] seats left`. The other files are fixed.
 
 `seatsLeft(tripId)` in `server.ts` gives a `Promise<number | null>`: not the number, but a promise that a number or `null` will come. An `async` function can `await` it, and gives a promise itself.
-
-**Mend both functions in `enquiry.ts`, their types too.** The other files are fixed.
 
 `seatLine(tripId)` promises the text for one trip:
 

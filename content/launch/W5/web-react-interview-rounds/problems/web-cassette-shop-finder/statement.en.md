@@ -1,4 +1,4 @@
-In this cassette shop you write a word and the store room says which songs it has. Today every letter is asked, and late answers mix up the list. **Finish `finder.tsx`.** The other files are fixed. Keep its markup, ids and classes.
+**Finish `finder.tsx`**: you write a word, and the store room says which songs it has. Today every letter is asked, and late answers mix up the list. The other files are fixed. Keep its markup, ids and classes.
 
 **When to ask**
 

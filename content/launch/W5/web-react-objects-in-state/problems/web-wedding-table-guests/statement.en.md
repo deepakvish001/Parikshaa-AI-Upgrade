@@ -1,4 +1,4 @@
-Two days before the wedding the family still moves guests around. On the page nobody can be moved yet. **Make the component `Seating` in `seating.jsx` work.** The other files are fixed. Keep the texts and the ids: `line`, and `guests-lotus`, `seats-lotus` and so on.
+**Make the component `Seating` in `seating.jsx` work**: a seating plan where guests are moved between wedding tables. Nobody can be moved yet. The other files are fixed. Keep the texts and the ids: `line`, and `guests-lotus`, `seats-lotus` and so on.
 
 - **A guest's name** chooses that guest: `aria-pressed="true"`, for one guest at most. A second click lets the guest go.
 - **Move here** brings the chosen guest to this table, behind those who sit there. It is disabled when nobody is chosen, when the guest sits here already, and when all seats are taken. **No table yet** has no limit.

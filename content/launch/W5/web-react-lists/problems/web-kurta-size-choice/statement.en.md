@@ -1,4 +1,4 @@
-A family orders kurtas for a wedding. Every person has the same part, `SizeChoice`, but the page uses it in two ways. Now it always goes its own way: press `42` for Elder brother and it is marked, though the shop has none. **Change `size-choice.jsx`** so that both ways work. The other files are fixed.
+**Change `size-choice.jsx`** so that the part `SizeChoice` works both controlled and uncontrolled. Now it always goes its own way: press `42` for Elder brother and it is marked, though the shop has none. The other files are fixed.
 
 The part gets `label`, `sizes`, `onChange` and one of these two:
 

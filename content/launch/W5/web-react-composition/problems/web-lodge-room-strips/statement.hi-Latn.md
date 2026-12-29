@@ -1,4 +1,4 @@
-Pine Lodge apne rooms, halls aur notes strips me dikhata hai, aur sab ek hi part banata hai, `Strip`. Strip me teen jagah hain: `start`, uske andar ka text, aur `end`. Page, yaani `lodge.jsx`, unhe picture, number, price ya button se bharta hai. Abhi sirf text draw hota hai. **`strip.jsx` me `Strip` likho.** Baaki files fixed hain.
+**`strip.jsx` me `Strip` likho**: teen jagah wali ek row, `start`, andar ka text, aur `end`. Page, `lodge.jsx`, isse rooms, halls aur notes dikhata hai aur jagahon me picture, number, price ya button bharta hai. Abhi sirf text draw hota hai. Baaki files fixed hain.
 
 - **Strip** class `strip` wala `li` hi rehti hai. Left se right usme `strip-start`, `strip-text` aur `strip-end` hain: har bhari jagah ke liye us class ka ek element.
 - **Khaali jagah kuch nahi chhodti:** na element, na khaali box, na gap. Jagah tab khaali hai jab page use kuch na de, ya `null` ya `false` de.

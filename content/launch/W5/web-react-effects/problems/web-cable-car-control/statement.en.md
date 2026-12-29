@@ -1,4 +1,4 @@
-A cable car crosses a valley on three towers. The operator in the control room listens to one tower at a time and writes down each call. The form is there, but the radio is silent. **Finish the component `ControlRoom` in `control-room.tsx`.** The other files are fixed. Keep the labels, the buttons and the id `log`.
+**Finish the component `ControlRoom` in `control-room.tsx`**: it listens to one cable car tower's radio at a time and logs each call. The form is there, but the radio is silent. The other files are fixed. Keep the labels, the buttons and the id `log`.
 
 `radio.ts` gives you `connect(tower, onCall)`, which joins a channel and returns a function that hangs up, and `beep()`.
 

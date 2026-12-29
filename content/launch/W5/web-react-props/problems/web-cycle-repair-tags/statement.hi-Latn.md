@@ -1,4 +1,4 @@
-Bittu cycle repair par har taiyaar cycle par ek tag latakta hai. Bittu jaldi me rehta hai, isliye kaam ya charge hamesha nahi likhta, aur wo tags aadhe khaali reh jaate hain. **`repair-tag.jsx` me component `RepairTag` ko aise badlo ki kisi tag me khaali jagah na rahe.** Jo file ise use karti hai, `cycle-shop.jsx`, wo di hui hai.
+**`repair-tag.jsx` me component `RepairTag` ko aise badlo ki kisi tag me khaali jagah na rahe.** Repair shop ke tags me kaam ya charge na diya ho to wo aadhe khaali rehte hain. Jo file ise use karti hai, `cycle-shop.jsx`, wo di hui hai.
 
 Har tag ko prop `owner` milta hai, aur `work` aur `charge` mil bhi sakte hain, nahi bhi. Tags unki classes ke saath waise hi rakho, aur unme ye dikhao:
 

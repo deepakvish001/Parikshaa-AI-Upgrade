@@ -1,4 +1,4 @@
-Hamari chhat ke panels roz ek number bhejte hain: poori dhoop wale din ka kitna hissa mila. Number page par hai, rangeen patti nahi hai. **`solar-meter.jsx` me track aur bar ko unka roop do.** Baaki files fixed hain, isliye dono elements par `style` se likho.
+**`solar-meter.jsx` me track aur bar ko unka roop do.** Solar meter par din ka number hai, par rangeen patti nahi. Baaki files fixed hain, isliye dono elements par `style` se likho.
 
 Yahan `style` ek object leta hai, isliye braces ke do jode hote hain: `style={{ width: 44, backgroundColor: "#ffc52e" }}`. Isi file ke peele suraj par ek hai.
 

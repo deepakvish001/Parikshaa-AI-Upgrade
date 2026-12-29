@@ -1,6 +1,4 @@
-Class 10 ke result me 10,000 roll numbers hain. Page me har row ek saath hoti hai, isliye saste phone par khulne me kai second lagte hain.
-
-**`roll-list.tsx` ko aise badlo ki page me sirf box ke aas paas ki rows hon, par list utni hi lambi lage jitni pehle thi.** Baaki sab files fixed hain. `GoTo`, `ResultRow`, texts, ids aur labels wahi rakho.
+**`roll-list.tsx` ko aise badlo ki page me sirf box ke aas paas ki rows hon, par 10,000 roll numbers ki list utni hi lambi lage jitni pehle thi.** Abhi har row ek saath page me hoti hai, aur saste phone par khulne me kai second lagte hain. Baaki sab files fixed hain. `GoTo`, `ResultRow`, texts, ids aur labels wahi rakho.
 
 - **Box.** `#list` 400 px ooncha hai, aur 600 px se patli screen par 320 px. Har `.row` 40 px oonchi hai.
 - **Kam rows.** Page me kabhi 40 se zyada nahi hoti, box kahin bhi scroll ho.

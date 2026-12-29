@@ -1,4 +1,4 @@
-College quiz me do teams ek hi keyboard par hain, aur host tay karta hai ki key kab ginti hai. **`buzzer.ts` me `listen` ko sahi karo.** Baaki files fixed hain; `board.ts` me wo teen functions hain jo tumhe chahiye.
+**`buzzer.ts` me `listen` ko sahi karo**: quiz ka buzzer jisme do teams ek hi keyboard par hain. Baaki files fixed hain; `board.ts` me wo teen functions hain jo tumhe chahiye.
 
 - **Start** buzzers kholta hai: `say("Buzzers open")`.
 - Jab wo khule hain, kisi team ki pehli key jeetti hai. Kaveri ke paas `a` aur `s` hain, Narmada ke paas `k` aur `l`. Us team ko **ek** point milta hai, line kehti hai `Kaveri was first`, aur agle Start tak buzzers band hain.

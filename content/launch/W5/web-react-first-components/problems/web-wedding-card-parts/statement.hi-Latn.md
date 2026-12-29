@@ -1,4 +1,4 @@
-Meera aur Kabir do shaamon ke liye ek hi card bhejte hain. Kaagaz taiyaar hai, par us par kuch chhapa nahi hai. **`card.jsx` me card ko chaar hisson se banao, aur unme se ek, `Blessing`, `blessing.jsx` me khud likho.** Baaki files fixed hain.
+**`card.jsx` me card ko chaar hisson se banao, aur unme se ek, `Blessing`, `blessing.jsx` me khud likho.** Ye shaadi ka card hai jis par abhi kuch chhapa nahi. Baaki files fixed hain.
 
 File apne components do me se ek tarike se deti hai, aur import usi se milna chahiye:
 

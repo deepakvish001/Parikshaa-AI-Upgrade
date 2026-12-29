@@ -1,6 +1,4 @@
-At Kavya and Rohan's wedding, a cousin writes every gift in a register. The newest gift stands on top. Beside each gift there is a tick for "thanked" and a field for a few words. Only the first gift shows so far.
-
-**Write the component `GiftRegister` in `gift-register.jsx`.** The other files are fixed. It gets the prop `gifts`, an array that already has the right order. A gift looks like `{ id: 101, guest: "Sharma family", what: "Silver coin" }`.
+**Write the component `GiftRegister` in `gift-register.jsx`**: a wedding gift register with the newest gift on top, and a "thanked" tick and a few words beside each. Only the first gift shows so far. The other files are fixed. It gets the prop `gifts`, an array that already has the right order. A gift looks like `{ id: 101, guest: "Sharma family", what: "Silver coin" }`.
 
 - Show one `GiftRow` for each gift, in the order of the array, inside the `ol`. A `GiftRow` is an `li` already.
 - The line with the id `count` tells how many there are: `Gifts written: 3`.

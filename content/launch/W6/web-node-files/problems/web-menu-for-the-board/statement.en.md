@@ -1,4 +1,4 @@
-Every evening Raju writes the mess menu of Sarayu hostel into a text file, one dish a line: the name, a comma, a space, the price. The board at the door wants it in another form. **Finish `board.js`**, so that
+**Finish `board.js`**, which turns a mess menu file, one dish a line as the name, a comma, a space and the price, into the form the board wants, so that
 
 ```
 node board.js menu.txt board.txt

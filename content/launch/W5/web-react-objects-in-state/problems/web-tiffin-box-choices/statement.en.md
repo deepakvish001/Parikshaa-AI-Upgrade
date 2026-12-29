@@ -1,4 +1,4 @@
-Lata Tai sends the same tiffin every day, unless you tell her something else by 9. The page shows your usual box, but its buttons do nothing yet. **Make the component `TiffinBox` in `tiffin-box.jsx` work.** The other files are fixed. Keep the ids `slip` and `usual` and the names of the buttons.
+**Make the component `TiffinBox` in `tiffin-box.jsx` work**: the buttons change today's tiffin, while the usual box stays. They do nothing yet. The other files are fixed. Keep the ids `slip` and `usual` and the names of the buttons.
 
 Today's box starts as the usual box. Each button changes one thing and leaves the rest as it is:
 

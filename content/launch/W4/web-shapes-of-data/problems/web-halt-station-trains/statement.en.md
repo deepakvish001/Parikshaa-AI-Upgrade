@@ -1,6 +1,6 @@
-Semalkhet Halt has a new board. The list behind it was typed in a hurry, and the board already tells people wrong things. **Repair the list in `trains.ts` and add the train that is missing.** The other files are fixed.
+**Repair the list in `trains.ts` and add the train that is missing.** The list feeds a station board that already shows wrong things. The other files are fixed.
 
-This is the station master's paper:
+The correct data:
 
 | Train | Leaves | Platform | Late |
 |---|---|---|---|
@@ -18,7 +18,7 @@ type Book = { title: string; shelf?: number };
 
 - A train that is on time has no field for being late, not even a `0`.
 - A `Train` has no other fields than those of its type.
-- Keep the order of the paper.
+- Keep the order of the table.
 
 `promise.ts` only checks that `trains` stays a `Train[]`. Do not use `any`, `as` or a `@ts-` comment in `trains.ts`.
 

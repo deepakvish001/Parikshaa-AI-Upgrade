@@ -1,4 +1,4 @@
-In a hill homestay's calendar no day can be chosen yet. **Write `stay-picker.tsx`.** `homestay.ts` has the booked nights, `dates.ts` helpers. Keep the roles, names and ids.
+**Write `stay-picker.tsx`**, a homestay date range calendar. `homestay.ts` has booked nights, `dates.ts` helpers. Keep the roles, names and ids.
 
 **A stay is made of nights**, without the night of the departure day: guests may leave on a day whose night is booked.
 
@@ -10,7 +10,7 @@ In a hill homestay's calendar no day can be chosen yet. **Write `stay-picker.tsx
 
 Any day that cannot be chosen now has `aria-disabled="true"`, and choosing it does nothing.
 
-**The current day**, at first `today`, has `tabindex="0"`, others `-1`. The grid shows its month. A click makes any day current, with the focus.
+**Current day** (first `today`) has `tabindex="0"`, others `-1`. The grid shows its month. A click makes any day current, with the focus.
 
 | Key on a day | moves current day and focus |
 |---|---|
@@ -23,6 +23,6 @@ Any day that cannot be chosen now has `aria-disabled="true"`, and choosing it do
 
 **Marks.** `data-stay` is `arrival`, `departure`, or `between` on the days between. Before the departure is chosen, the current day is marked as `departure` if it can be one; else only the arrival is marked. `aria-selected` is `"true"` only on chosen days, else `"false"`.
 
-Submit does not pass with a type error.
+No type errors.
 
 **Example.** `#stay` says `Choose the day you arrive`, after 12 April `From 12 April: choose the day you leave`, after 15 April `12 to 15 April: 3 nights, ₹4,500`. One is `1 night`.

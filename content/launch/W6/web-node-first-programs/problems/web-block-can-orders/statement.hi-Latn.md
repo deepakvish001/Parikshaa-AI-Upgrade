@@ -1,4 +1,4 @@
-Bhola Sarayu hostel ke chaaron blocks me paani ke cans pahunchate hain. Subah orders words ki tarah aate hain: block, colon aur cans ka number:
+**`cans.js` poora karo.** Wo paani ke cans ke orders padhta hai jo words ki tarah aate hain: block, colon aur cans ka number:
 
 ```
 node cans.js A:12 B:0 D:x

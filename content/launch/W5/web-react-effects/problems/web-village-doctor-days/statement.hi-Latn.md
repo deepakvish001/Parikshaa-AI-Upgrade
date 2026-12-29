@@ -1,4 +1,4 @@
-Tum gaon chunte ho, aur page wahan phone karke poochhta hai ki doctor kab baithte hain. Kuch gaon der se jawab dete hain, isliye page aksar galat gaon dikhata hai. **Component `DoctorDays` theek karo, file `doctor-days.tsx` me.** Baaki files fixed hain. Labels, id `status` aur class `day` waise hi rakho.
+**`doctor-days.tsx` me component `DoctorDays` theek karo.** Tum gaon chunte ho, aur page wahan call karke poochhta hai ki doctor kab baithte hain. Kuch gaon der se jawab dete hain, isliye page aksar galat gaon dikhata hai. Baaki files fixed hain. Labels, id `status` aur class `day` waise hi rakho.
 
 Sirf **sabse naya call** ginta hai. `#status` hamesha us gaon ki baat karta hai jo abhi chuna hai:
 

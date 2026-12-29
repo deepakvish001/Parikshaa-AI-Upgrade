@@ -1,4 +1,4 @@
-A village library reads out its overdue books every Monday. `overdue.js` prints them all; the librarian wants to choose. **Finish `overdue.js`** so that it understands these options. The register is `books.js`, read only.
+**Finish `overdue.js`** so that it understands these options. It lists a village library's overdue books, all of them today; the librarian wants to choose. The register is `books.js`, read only.
 
 | Option | Short | What it does |
 |---|---|---|

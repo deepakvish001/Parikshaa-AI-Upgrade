@@ -1,4 +1,4 @@
-Lata Tai roz wahi tiffin bhejti hain, jab tak tum 9 baje tak kuch aur na bolo. Page tumhara usual box dikhata hai, par uske buttons abhi kuch nahi karte. **`tiffin-box.jsx` me component `TiffinBox` ko chalao.** Baaki files fixed hain. Ids `slip` aur `usual` aur buttons ke naam waise hi rakho.
+**`tiffin-box.jsx` me component `TiffinBox` ko chalao**: buttons aaj ka tiffin badalte hain, usual box waisa hi rehta hai. Abhi wo kuch nahi karte. Baaki files fixed hain. Ids `slip` aur `usual` aur buttons ke naam waise hi rakho.
 
 Aaj ka box usual box se shuru hota hai. Har button ek cheez badalta hai aur baaki ko waisa hi chhodta hai:
 

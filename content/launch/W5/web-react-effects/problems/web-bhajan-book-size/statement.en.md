@@ -1,4 +1,4 @@
-Each time Asha aaji opens the bhajan book on her phone, the letters are too small again and the page is bright. **In `song-book.jsx`, make a new book open the way the last one was left.** The other files are fixed. Keep the labels, the classes and the id `song`.
+**In `song-book.jsx`, make a new book open the way the last one was left**: same letter size and same night page. Now both are forgotten. The other files are fixed. Keep the labels, the classes and the id `song`.
 
 The buttons and the tick work: `#song` has the class `small`, `normal` or `large`, and `night` too when **Night page** is ticked.
 

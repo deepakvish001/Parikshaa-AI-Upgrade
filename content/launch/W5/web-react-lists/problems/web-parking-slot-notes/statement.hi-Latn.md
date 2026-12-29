@@ -1,4 +1,4 @@
-Society ka guard parking slots ke baare me notes likhta hai. Abhi saare slots ka ek hi form hai: ek kholo to sab khulte hain, ek me likho to sab me likha jaata hai. **`parking.jsx` aur `slot-row.jsx` badlo** taaki har slot ka apna ho. Baaki files fixed hain. Labels, classes aur id `count` waise hi rakho.
+**`parking.jsx` aur `slot-row.jsx` badlo** taaki har parking slot ka apna note form ho. Abhi saare slots ka ek hi hai: ek kholo to sab khulte hain, ek me likho to sab me likha jaata hai. Baaki files fixed hain. Labels, classes aur id `count` waise hi rakho.
 
 - **Note** apne slot ka form kholta aur band karta hai. Kai saath khul sakte hain, apne-apne shabdon ke saath.
 - Form **band** karne par shabd rehte hain: dobara kholo to milte hain.

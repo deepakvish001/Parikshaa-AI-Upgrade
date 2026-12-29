@@ -1,4 +1,4 @@
-Canteen ke page par button pehle kuch poochhta hai, page ke andar hi, `window.confirm` se nahi. **`ask.ts` me `ask` likho**, naam ek aur bulane ke do tareeke:
+**`ask.ts` me `ask` likho**: page ke andar wala dialog (`window.confirm` nahi), naam ek aur bulane ke do tareeke (function overloads):
 
 - `ask(question)` deta hai `Promise<boolean>`. Buttons hain `Yes` aur `No`.
 - `ask(question, choices)` deta hai `Promise<string | null>`. Har choice ka ek button, phir `Close`, jo `null` deta hai.

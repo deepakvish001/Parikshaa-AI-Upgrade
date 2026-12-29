@@ -1,4 +1,4 @@
-Ek teacher reports ke remarks likhte hain. Draft ko khud save hona chahiye, par hota nahi. **Hook `useDraft` ko `use-draft.ts` me likho.** Baaki files fixed hain. Wahan do hooks pehle se chalte hain:
+**Hook `useDraft` ko `use-draft.ts` me likho**: ye teacher ka report remark khud save karta hai, jo abhi kabhi nahi hota. Baaki files fixed hain. Wahan do hooks pehle se chalte hain:
 
 - `useSettled(value, ms)` `value` lautata hai, par nayi tabhi jab wo `ms` milliseconds tak na badli ho.
 - `useLeaving(job)` component ke jaane par sabse naya `job` bulata hai.

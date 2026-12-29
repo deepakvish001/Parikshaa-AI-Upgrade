@@ -1,4 +1,4 @@
-In the rains many umbrellas stay behind at Nashik bus depot. They hang in a cupboard until their owners come, and what nobody asks for goes to charity. **Finish the component `UmbrellaShelf` in `umbrella-shelf.jsx` so that the shelf is right on each of the five days.** The page, `lost-property.jsx`, is given: its buttons choose a day.
+**Finish the component `UmbrellaShelf` in `umbrella-shelf.jsx` so that a lost property shelf is right on each of the five days.** The page, `lost-property.jsx`, is given: its buttons choose a day.
 
 The shelf gets two props: `umbrellas`, a list, and `toCharity`, a number, 0 or more. In the box with the class `shelf` stand, from top to bottom:
 

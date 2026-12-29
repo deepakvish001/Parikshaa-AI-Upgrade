@@ -1,4 +1,4 @@
-Ek tempo driver dukaanon par boxes utaarta hai, paisa leta hai aur apni sheet par remarks likhta hai. **`delivery-sheet.jsx` me component `DeliverySheet` poora karo.** Baaki files fixed hain. Tumhe list `stops` milti hai. Har stop ki ek `shop` aur uske `parcels` hain, aur `price` ek box ka hai.
+**`delivery-sheet.jsx` me component `DeliverySheet` poora karo**: tempo driver ki sheet, jisme dukaan, boxes, paisa aur likhe hue remarks hain. Baaki files fixed hain. Tumhe list `stops` milti hai. Har stop ki ek `shop` aur uske `parcels` hain, aur `price` ek box ka hai.
 
 Body (`tbody`) me **har stop ki do rows hain**, ek ke neeche ek:
 

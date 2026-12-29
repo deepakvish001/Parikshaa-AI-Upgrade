@@ -1,4 +1,4 @@
-Ek parivaar ne ghar badla hai aur ration card ka form bhar raha hai. Paanch inputs khade hain, aur kisi ko nahi pata ki wo kis kaam ka hai. **`field.jsx` me component `Field` ko poora karo.** Form, `ration-form.jsx`, diya hua hai. Wo `Field` ko paanch baar use karta hai, har baar alag props ke saath:
+**`field.jsx` me component `Field` ko poora karo.** Ye ration card form ka ek field hai; abhi paancho inputs bina label ke khade hain. Form, `ration-form.jsx`, diya hua hai. Wo `Field` ko paanch baar use karta hai, har baar alag props ke saath:
 
 ```jsx
 <Field label="Mobile number" hint="10 digits, without +91."

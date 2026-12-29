@@ -1,4 +1,4 @@
-Anand Juice Corner ka naya lakdi ka board aaya hai. Neeche ki chhoti patti par dukaan khulne ka samay likha ja chuka hai, par upar ka bada board abhi khaali hai. **`board.jsx` me component `ShopSign` bade board par jo dikhata hai, wo likho.** Baaki files fixed hain.
+**`board.jsx` me component `ShopSign` juice shop ke bade board par jo dikhata hai, wo likho.** Board abhi khaali hai. Baaki files fixed hain.
 
 React ke baare me yahan bas itna jaanna hai:
 

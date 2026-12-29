@@ -1,4 +1,4 @@
-Baarish me Nashik bus depot par bahut saare chhaate chhoot jaate hain. Wo ek almaari me tab tak latakte hain jab tak unke maalik na aayein, aur jinhe koi nahi maangta wo charity me jaate hain. **`umbrella-shelf.jsx` me component `UmbrellaShelf` ko poora karo, taaki shelf paanchon din sahi ho.** Page, `lost-property.jsx`, diya hua hai: uske buttons din chunte hain.
+**`umbrella-shelf.jsx` me component `UmbrellaShelf` ko poora karo, taaki lost property shelf paanchon din sahi ho.** Page, `lost-property.jsx`, diya hua hai: uske buttons din chunte hain.
 
 Shelf ko do props milte hain: `umbrellas`, ek list, aur `toCharity`, ek number, 0 ya zyada. Class `shelf` wale box me upar se neeche ye hota hai:
 

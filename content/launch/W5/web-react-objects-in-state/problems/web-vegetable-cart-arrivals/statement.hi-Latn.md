@@ -1,4 +1,4 @@
-Mandi ke gate se chhah thele andar aaye hain. Ek khareedar unhe doosre order me dekhna chahta hai, par chaar buttons theek se kaam nahi karte. **`cart-list.jsx` me component `CartList` ko theek karo.** Baaki files fixed hain. Id `first`, class `who` aur buttons ke naam waise hi rakho.
+**`cart-list.jsx` me component `CartList` ko theek karo.** Ye mandi ke chhah thele alag-alag order me dikhata hai, par chaar buttons theek se kaam nahi karte. Baaki files fixed hain. Id `first`, class `who` aur buttons ke naam waise hi rakho.
 
 Har button saare chhah thele apne order me dikhata hai:
 
