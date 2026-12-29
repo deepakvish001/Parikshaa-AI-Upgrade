@@ -1,6 +1,4 @@
-Ek nayi customer apni pasand chunti hai: Jain khana, mahine ka zyada se zyada 3000 rupaye, Hadapsar tak delivery. Page uski pasand ko address me daal deta hai. Server sirf `veg` ko dekhta hai, aur wo bhi galat: `veg=false` par vegetarian plans dikhte hain.
-
-**`server.js` me `GET /plans` badlo**, taaki wo chaar filter samjhe. Plans `plans.js` me hain, use aap badal nahi sakte.
+**`server.js` me `GET /plans` badlo** taaki wo tiffin plans ke chaar filters samjhe. Abhi wo sirf `veg` dekhta hai, aur wo bhi galat: `veg=false` par vegetarian plans dikhte hain. Plans `plans.js` me hain, use badal nahi sakte.
 
 | Filter | Sahi value | Kaun se plans rehte hain |
 |---|---|---|

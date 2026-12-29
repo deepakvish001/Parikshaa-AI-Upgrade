@@ -1,4 +1,4 @@
-Ek district sports meet ke office ki API har din ek naye address se badhti gayi. Har address ek hukm hai ("ye lao", "wo jodo"), isliye agla address koi andaaza nahi laga sakta, aur galti par bhi jawab `200` aata hai. **`server.js` ke routes dobara likho**, neeche diye addresses par. Register `register.js` hai, use aap badal nahi sakte. Server `process.env.PORT` par sunta hai.
+**Sports meet API ke `server.js` routes ko neeche wale resource addresses me dobara likho.** Abhi har address ek hukum hai ("get this", "add that"), aur galti par bhi `200` aata hai. Register `register.js` hai, use badal nahi sakte. Server `process.env.PORT` par sunta hai.
 
 | Aaj | Chahiye | Jawab |
 |---|---|---|
