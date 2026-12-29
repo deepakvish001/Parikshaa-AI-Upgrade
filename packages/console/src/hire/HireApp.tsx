@@ -82,7 +82,7 @@ export function HireApp({ client, me, onDirty }: { client: ConsoleClient; me: Wh
 
   // The address says Hiring while Hiring is open, and nothing of it after.
   useEffect(() => {
-    if (readRoute(window.location.search) === null) open(HOME, true);
+    if (readRoute(window.location.search) === null) open(shown.current, true); // Its own place: React's development mode closes and opens it once.
     const back = () => {
       const to = here();
       if (question.current === null || samePage(shown.current, to)) return setRoute(to);
@@ -130,6 +130,7 @@ export function HireApp({ client, me, onDirty }: { client: ConsoleClient; me: Wh
       client,
       me,
       can: (permission) => me.permissions.includes(permission),
+      waits: (permission) => (me.waitingOnEmail ?? []).includes(permission),
       route,
       go,
       has,

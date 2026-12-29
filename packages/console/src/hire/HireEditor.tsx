@@ -33,7 +33,7 @@ export default function HireEditor({ at }: { at: Extract<HireRoute, { page: "new
 }
 
 function Editor({ from, job }: { from: Draft; job: Job | null }) {
-  const { api, go, guard, can } = useHire();
+  const { api, go, guard, can, waits } = useHire();
   const toast = useToast();
   const cache = useQueryClient();
   const [draft, setDraft] = useState(from);
@@ -97,7 +97,7 @@ function Editor({ from, job }: { from: Draft; job: Job | null }) {
     return (
       <div className="hr-page hr-narrow">
         <Head title={job?.title ?? "Post a job"} />
-        <Note tone="warn">Your role can read jobs, not change them. Ask an owner or a recruiter.</Note>
+        <Note tone="warn">{waits("hire:manage") ? "Confirm your email address first: open the link we sent you. Then you can write and post jobs." : "Your role can read jobs, not change them. Ask an owner or a recruiter."}</Note>
       </div>
     );
   return (

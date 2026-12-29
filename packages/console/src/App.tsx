@@ -52,7 +52,7 @@ import { ExamHeader, ExamOverview, ExamSide, ExamTabs, NextStep, QuestionsTab, t
 import { Banner, PageFrame, SkeletonRows } from "./components/kit.tsx";
 import { CommandPalette, useCommandKey, type PageLink } from "./components/CommandPalette.tsx";
 import { TryTest } from "./components/Preview.tsx";
-import { Home } from "./components/Home.tsx";
+import { Home, type HomeTarget } from "./components/Home.tsx";
 import { Dialog, ToastProvider, useToast } from "@parikshaa/brand/ui";
 import { ThemeSwitch, useTheme, type Theme } from "./components/ThemeSwitch.tsx";
 import { OrgSignInPanel, TwoFactorPanel } from "./components/Security.tsx";
@@ -75,6 +75,7 @@ const AiInterviewsPanel = lazy(() => import("./components/AiInterviews.tsx").the
 const InterviewsPanel = lazy(() => import("./components/Interviews.tsx").then((m) => ({ default: m.InterviewsPanel })));
 /** Hiring (docs/HIRE-V2.md §3): its own pages, address and look, in src/hire. */
 const HireApp = lazy(() => import("./hire/HireApp.tsx").then((m) => ({ default: m.HireApp })));
+const HireStart = lazy(() => import("./hire/HireStart.tsx"));
 const PlacementPanel = lazy(() => import("./components/Placement.tsx").then((m) => ({ default: m.PlacementPanel })));
 const JobTestDrawer = lazy(() => import("./components/JobTest.tsx").then((m) => ({ default: m.JobTestDrawer })));
 const ReportsWaiting = lazy(() => import("./components/ReportsWaiting.tsx").then((m) => ({ default: m.ReportsWaiting })));
@@ -560,6 +561,15 @@ function Console({
     side.closeDrawer();
     window.scrollTo?.({ top: 0 });
   };
+  const goFromHome = (target: HomeTarget) => {
+    if (target === "search") return setSearching(true);
+    if (target === "job-test") return setFromJob(true);
+    if (target === "new-exam") {
+      setProblems([]);
+      return go({ name: "editor", examId: null });
+    }
+    go({ name: target });
+  };
   const navItem = (target: View, label: string, Icon: LucideIcon) => (
     <button
       key={label}
@@ -819,15 +829,26 @@ function Console({
                       starter: { onLoad: () => loadStarter.mutate(), busy: loadStarter.isPending },
                     }
                   : {})}
-                onGo={(target) => {
-                  if (target === "search") return setSearching(true);
-                  if (target === "job-test") return setFromJob(true);
-                  if (target === "new-exam") {
-                    setProblems([]);
-                    return go({ name: "editor", examId: null });
-                  }
-                  go({ name: target });
-                }}
+                onGo={goFromHome}
+                {...(can("hire:review") && me.data !== undefined && dashboard.data !== undefined
+                  ? {
+                      hiring: (
+                        <Suspense fallback={null}>
+                          <HireStart
+                            client={client}
+                            me={me.data}
+                            setup={dashboard.data.setup}
+                            {...(can("exam:write") ? { starter: { onLoad: () => loadStarter.mutate(), busy: loadStarter.isPending } } : {})}
+                            onGo={goFromHome}
+                            onHire={(address) => {
+                              window.history.pushState(null, "", `${window.location.pathname}${address}`);
+                              go({ name: "hiring" });
+                            }}
+                          />
+                        </Suspense>
+                      ),
+                    }
+                  : {})}
               />
             ) : null}
             {view.name === "gallery" ? (
@@ -1385,7 +1406,7 @@ function ConfirmEmail({ client, email }: { client: ConsoleClient; email: string 
           )
         }
       >
-        We sent a link to {email}. Until you open it you can write and try exams, but not invite candidates, add colleagues or issue API keys.
+        We sent a link to {email}. Until you open it you can write and try exams, but not post jobs, invite candidates, add colleagues or issue API keys.
         {resend.error === null ? null : (
           <span className="error">
             {" "}

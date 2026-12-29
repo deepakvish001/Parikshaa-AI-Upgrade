@@ -22,7 +22,7 @@ type Shown = "going" | "drafts" | "closed";
 const SHOWN: Readonly<Record<Shown, readonly JobSummary["status"][]>> = { going: ["open", "paused", "held"], drafts: ["draft"], closed: ["closed"] };
 
 export default function HireJobs() {
-  const { api, can } = useHire();
+  const { api, can, waits } = useHire();
   const jobs = useQuery({ queryKey: ["hire", "jobs"], queryFn: () => api.jobs() });
   const home = useQuery({ queryKey: ["hire", "home"], queryFn: () => api.home() });
   const [picked, setPicked] = useState<Shown | null>(null);
@@ -42,7 +42,7 @@ export default function HireJobs() {
           if (all.length === 0)
             return (
               <Box>
-                <None action={post}>No jobs yet. Paste a description, choose the rounds, and share one link.</None>
+                <None action={post}>{waits("hire:manage") ? "No jobs yet. Confirm your email address, then post the first one here." : "No jobs yet. Paste a description, choose the rounds, and share one link."}</None>
               </Box>
             );
           return (
