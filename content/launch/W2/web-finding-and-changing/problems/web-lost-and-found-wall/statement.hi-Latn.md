@@ -1,18 +1,18 @@
-Rajnagar bus stand par log kuch khone ya milne par notice type karte hain. Har din ke notices `data.js` me hain, par deewar khaali hai. **`script.js` me function `showNotices(list)` likho**.
+**`script.js` me function `showNotices(list)` likho**, lost and found wall ke liye.
 
-`list` objects ka array hai, har ek me chaar text hain: `kind` (`"lost"` ya `"found"`), `item`, `words` aur `from`.
+`list` objects ka array, chaar texts: `kind` (`"lost"` ya `"found"`), `item`, `words`, `from`. Har din ki list `data.js` me.
 
-`index.html` me ek `<template>` hai, HTML ka aisa tukda jo browser dikhata nahi. Usme class `notice` wala ek khaali `li` hai. `list` ke har object ke liye `#wall` ko aisa ek `li` mile, usi kram me:
+`index.html` ke `<template>` me class `notice` wala khaali `li` hai. Har object ke liye `#wall` me aisa ek `li`, usi order me:
 
-- us par `kind` se class `lost` ya `found` bhi ho,
-- uske elements `.item`, `.words` aur `.from` unhi naamon wale text dikhayein.
+- `kind` se class `lost` ya `found` bhi,
+- `.item`, `.words`, `.from` me unhi naamon ke text.
 
-**Har text theek waisa dikhe jaisa type hua tha.** Koi `<b>`, `<3` ya `&` type kar sakta hai. Yahi characters dikhein, na kuch bold ho na gayab.
+**Har text waisa hi dikhe jaisa type hua.** `<b>`, `<3` ya `&` bhi dikhen; kuch bold ya gayab na ho.
 
-**Har call pichhle call ke notices ki jagah naye lagata hai, `#wall` ke ek hi badlaav me.** `page.js` ginta hai, aur deewar ke neeche `Changes to the wall: 1` likha hona chahiye.
+**Har call pichhle notices ki jagah naye lagaye, `#wall` ke ek hi change me.** `page.js` ginta hai; neeche `Changes to the wall: 1` ho.
 
-Khaali list par `#wall` khaali rahe. Tab deewar apni ek line khud likhti hai.
+Khaali list par `#wall` khaali.
 
-`page.js` page khulne par Monday ki list ke saath tumhara function bulata hai, aur jab koi din dabata hai.
+`page.js` page khulne par Monday ki list se, aur din dabane par function bulata hai.
 
-**Example.** Monday ke 4 notices hain. Pehla kehta hai `Left on the <b>last</b> seat of the 7:40 bus.`
+**Example.** Monday ke 4 notices. Pehla: `Left on the <b>last</b> seat of the 7:40 bus.`

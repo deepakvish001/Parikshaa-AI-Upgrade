@@ -1,18 +1,18 @@
-Ek parivaar ek train ticket book kar raha hai. **`script.js` likho** taaki page 1 se 6 passengers le sake.
+**`script.js` likho** taaki ticket page 1 se 6 passengers le.
 
-`#rows` me pehli row hai, ek `<fieldset>`. `<template id="empty-row">` browser nahi dikhata: uska `content` copy karne ko ek khaali row hai.
+`#rows` me pehli row `<fieldset>`. `<template id="empty-row">` ka `content` copy karne wali khaali row.
 
-**`Add passenger`** aakhir me ek khaali row jodta hai, aur focus uske `Name` field me jaata hai. Template me labels apne fields ko `id` se pehchaante hain. Page me **koi `id` do baar na aaye**, rows hatane ke baad bhi, aur har label apni row ke field ka ho.
+**`Add passenger`** ant me khaali row jodta hai aur uske `Name` par focus. Template me labels `id` se fields pakadte hain. Page me **koi `id` do baar nahi**, rows hatane ke baad bhi, aur har label apni row ke field ka.
 
-**`Remove`** apni row hata deta hai, aur focus `Add passenger` par jaata hai.
+**`Remove`** apni row hatata hai aur `Add passenger` par focus.
 
-**Har baar iske baad:**
+**Har baar baad me:**
 
-- `<legend>` kehte hain `Passenger 1`, `Passenger 2`, … bina number chhoote.
-- Baaki rows me jo type hua wo rehta hai.
-- 6 rows hon to `Add passenger` disabled hai aur `#limit` kehta hai `One ticket holds 6 passengers at most`. 6 se kam par wo chalta hai aur `#limit` khaali hai.
-- Akeli row ka `Remove` disabled hai; zyada hon to sab chalte hain.
+- `<legend>` `Passenger 1`, `Passenger 2`, … bina gap.
+- Baaki rows ka text rahe.
+- 6 rows par `Add passenger` disabled aur `#limit` `One ticket holds 6 passengers at most`. 6 se kam par chalu, `#limit` khaali.
+- Akeli row ka `Remove` disabled; zyada hon to sab chalein.
 
-**`Make the list`** form bhejta hai: jaanch browser karta hai, page wahin rehta hai, aur `#ticket` me order se har row ka ek `<li>` hai, purana kuch nahi: `1. Asha, 34, Lower`. Naam saada text rehte hain, `<b>Ravi</b>` bhi.
+**`Make the list`** form bhejta hai: browser check, page wahin, `#ticket` me har row ka `<li>`, order me, purana kuch nahi: `1. Asha, 34, Lower`. Naam saada text, `<b>Ravi</b>` bhi.
 
-**Example.** Asha, Ravi aur Meena me se Ravi ki row hati. Ab Meena `Passenger 2` hai, apne naam aur age ke saath.
+**Example.** Asha, Ravi, Meena me Ravi ki row hati. Meena ab `Passenger 2`, naam aur age ke saath.

@@ -1,18 +1,18 @@
-College ke lost and found desk par bottles aur chargers ka dher lag jaata hai. **`script.js` likho** taaki bheja hua har form board par slip ban jaaye, page dobara load hue bina.
+**`script.js` likho** taaki har bheja form board par slip bane, page reload bina.
 
-`#slip-form` ke fields ke names hain `thing`, `kind`, `finder`, `place` (chaar boxes) aur `kept`.
+`#slip-form` ke fields ke names: `thing`, `kind`, `finder`, `place` (chaar boxes), `kept`.
 
-**Bhejna** `Add slip` button se bhi hota hai aur text field me Enter dabane se bhi. `required` fields ki jaanch browser karta hai: ek bhi khaali ho to slip nahi judti aur form waisa hi rehta hai.
+**Send** `Add slip` button aur text field me Enter dono se. `required` fields browser check karta hai: koi khaali ho to slip nahi, form wahi.
 
-**Slip** `#slips` me ek naya `<li>` hai, jisme isi order me chaar `<p>` hain:
+**Slip** `#slips` me naya `<li>`, is order me chaar `<p>`:
 
 1. Cheez: `Blue steel bottle`
-2. Tick ki hui jagahein, page ke order me, comma aur space ke saath: `Seen at Canteen, Library`. Ek bhi tick na ho to: `Place not known`
+2. Ticked jagahein page order me, comma aur space se: `Seen at Canteen, Library`. Koi nahi to: `Place not known`
 3. Kind aur naam: `Bag or bottle, found by Kabir`
 4. `Kept with the desk` ya `Kept with the finder`
 
-Nayi slip sabse **upar** aati hai. Type kiya text saada text hi rehta hai, `<b>Red</b>` bhi.
+Nayi slip sabse **upar**. Typed text saada hi, `<b>Red</b>` bhi.
 
-**Uske baad** form waisa hi hai jaisa page khulte waqt tha (text khaali, boxes bina tick, `The desk` chuna hua), aur focus pehle field `What did you find?` me hai.
+**Phir** form page khulne jaisa (text khaali, boxes unticked, `The desk` chuna), aur focus pehle field `What did you find?` me.
 
-**Example.** Board par do slips hain aur Zoya teesri bhejti hai. Uski slip sabse upar aati hai, aur form agle student ke liye taiyaar hai.
+**Example.** Board par do slips, teesri bheji. Wo upar, aur form agle student ke liye tayyar.
