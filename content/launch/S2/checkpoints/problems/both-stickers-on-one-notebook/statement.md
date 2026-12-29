@@ -1,5 +1,5 @@
-A stationery shop has `n` notebooks in a row, numbered `1` to `n`. The shopkeeper puts a star sticker on every notebook whose number is a multiple of `a`. Then he puts a moon sticker on every notebook whose number is a multiple of `b`.
+**Find how many of the notebooks `1` to `n` have both stickers.**
 
-**Find how many notebooks have both stickers.**
+A star sticker goes on every notebook whose number is a multiple of `a`, and a moon sticker on every multiple of `b`.
 
-Write the function `bothStickers(n, a, b)` (in Python and C: `both_stickers`) that returns this count.
+Write `bothStickers(n, a, b)` (in Python and C: `both_stickers`), which returns this count.

@@ -1,11 +1,7 @@
-A school in Jaipur held its sports day in two sessions. Two teachers took attendance, one in the **morning** session and one in the **afternoon** session. Each wrote the **roll numbers** of the students who came, in **increasing order**, and no roll number is written twice on the same sheet.
+**Print every roll number that is in at least one of two lists, in increasing order, each once.**
 
-Many students came to both sessions, so their roll number is on both sheets. Some came to only one.
+The lists are the morning and afternoon attendance of a school sports day. Each is in **increasing order** with no number written twice on it; a student can be on both.
 
-The principal wants one list for the certificates: **every student who came at least once, in increasing order of roll number, each roll number once.**
+Since both are sorted, the answer can be built in one walk over the two lists, without any sorting.
 
-**Print that list.**
-
-Both sheets are already in increasing order, so the list can be built in one walk over the two sheets, without any sorting.
-
-The starter code gives only the skeleton. You write the reading, the solving and the printing.
+The starter gives only the skeleton: you write the reading, solving and printing.

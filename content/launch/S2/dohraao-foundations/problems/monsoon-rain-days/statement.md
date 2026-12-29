@@ -1,11 +1,7 @@
-Every monsoon, the weather office in Cherrapunji writes down the **rainfall of each day** in millimetres. A day with `0` mm is a **dry day**. A day with more than `0` mm is a **rainy day**.
+**For each of `t` seasons, print the length of the longest rainy streak and the day it starts.**
 
-The office wants to know the **longest rainy streak**: the most rainy days in a row, with no dry day in between.
+Daily rainfall is given in millimetres. `0` mm is a **dry day**, more than `0` a **rainy day**. A streak is rainy days in a row with no dry day between.
 
-**For each season, print the length of the longest rainy streak and the day on which it starts.**
+Days are numbered from 1. On a tie in length print the one that starts **first**. With no rainy day, print `0 0`.
 
-Days are numbered from 1. If two streaks have the same longest length, print the one that starts **first**. If there is no rainy day at all, print `0 0`.
-
-You get `t` seasons. Each season is separate.
-
-The starter code gives only the skeleton. You write the reading, the solving and the printing.
+The starter gives only the skeleton: you write the reading, solving and printing.

@@ -1,9 +1,7 @@
-Farhan Indore me ek medical shop chalata hai. Uska payment app har kuch minute me shop ka **balance** paise me likhta hai. Jab wo din ki bikri aane se pehle supplier ko paise de deta hai, to balance **zero se neeche** bhi ja sakta hai.
+**Lagatar readings ke sabse lambe block ki length print karo jisme har reading pichhli se zyada se zyada `d` alag ho.**
 
-Farhan kisi badlav ko **shaant** kehta hai jab balance **zyada se zyada `d` paise** hilta hai, upar ya neeche. **Shaant hissa** readings ka aisa block hai jo **lagaataar** ho aur jisme har reading apne theek pehle wali se zyada se zyada `d` alag ho. Doosre shabdon me, block ke andar har padosi jode ke liye `|a_i − a_(i−1)| ≤ d`. Akeli ek reading lambai 1 ka shaant hissa hai.
+Readings dukaan ka balance paise me hain, aur **zero se neeche** bhi ja sakti hain. Block ke har padosi pair par `|a_i − a_(i−1)| ≤ d` chahiye. Girna bhi badhne jaisa ginta hai: 500 se 480 matlab 20. Akeli reading length 1 ka block hai.
 
-**Sabse lambe shaant hisse ki lambai print karo.**
+Readings `10^9` tak badi ya `−10^9` tak chhoti ho sakti hain, to ek badlaav `2·10^9` ho sakta hai.
 
-Girna bhi badhne jitna hi gina jaata hai: 500 se 480 jaana 20 ka badlav hai. Readings `10^9` jitni badi ya `−10^9` jitni chhoti ho sakti hain, isliye ek badlav `2·10^9` jitna bada ho sakta hai.
-
-Starter code sirf dhaancha deta hai. Padhna, hal karna aur print karna tum likhte ho.
+Starter sirf dhaancha deta hai: padhna, solve aur print tum likho.

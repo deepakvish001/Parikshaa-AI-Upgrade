@@ -1,9 +1,7 @@
-At a Kendriya Vidyalaya in Bhopal, the half-yearly results are out. Mrs. Kulkarni has the marks of her `n` students, each from 0 to 100, in the order of the attendance register. Before she writes the report cards, she must write a **rank** on each one.
+**Print the rank of every student, in the order the marks are given.**
 
-The school's rule for the rank is: **rank = 1 + the number of students who got strictly more marks.** So the topper has rank 1. Students with **equal** marks share the same rank, and the next rank after a tie is skipped. For example, if the marks are `100 78 78 65`, the ranks are `1 2 2 4`: three students are above 65 (100, 78 and 78), so 65 gets rank 1 + 3 = 4.
+`n` students have marks from 0 to 100, and marks can be 100. **rank = 1 + the number of students who got strictly more marks.** So **equal** marks share a rank and the next rank after a tie is skipped: `100 78 78 65` gives ranks `1 2 2 4` (65 has three students above, so 1 + 3 = 4).
 
-**Print the rank of every student, in the same order as the marks are given.**
+Print the ranks on one line with single spaces.
 
-The ranks go on one line, separated by single spaces.
-
-The starter code gives only the skeleton. You write the reading, the solving and the printing.
+The starter gives only the skeleton: you write the reading, solving and printing.
