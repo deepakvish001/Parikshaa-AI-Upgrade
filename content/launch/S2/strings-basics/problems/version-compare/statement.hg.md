@@ -1,4 +1,4 @@
-Kendriya Vidyalaya ke computer lab me Fernandes sir 40 purane tablets par **Padhai** learning app ko update rakhte hain. Har app version `1.10.3` jaisa likha hota hai: poore numbers jinhe **parts** kehte hain, dots se jude hue. Koi file install karne se pehle unhe jaanna hota hai ki do versions me kaunsa **naya** hai.
+Tumhe app versions ke pairs milte hain aur batana hai kaunsa **naya** hai. Version `1.10.3` jaisa likha jaata hai: whole numbers, jinhe **parts** kehte hain, dots se jude hue.
 
 Do versions ko **part-dar-part, baayen se**, milaya jaata hai, aur har part ko **number** ki tarah padha jaata hai:
 

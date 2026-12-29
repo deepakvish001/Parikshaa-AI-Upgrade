@@ -1,4 +1,4 @@
-In the computer lab of Kendriya Vidyalaya, Fernandes sir keeps the **Padhai** learning app up to date on 40 old tablets. Every app version is written like `1.10.3`: whole numbers called **parts**, joined by dots. Before he installs a file, he must know which of two versions is **newer**.
+You get pairs of app versions and must find which one is **newer**. A version is written like `1.10.3`: whole numbers called **parts**, joined by dots.
 
 Two versions are compared **part by part, from the left**, and each part is read as a **number**:
 

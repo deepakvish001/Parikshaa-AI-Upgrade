@@ -1,6 +1,4 @@
-The boys of Kaveri Hostel run a mobile game league through the semester. Not everyone plays the same number of matches: some play every night, some only on Sundays. Hostel warden Mr. Rao keeps a record for each player: the player's **name** and the list of **scores** of all the matches that player played.
-
-You get `n` players. Each player is one record: a name and `k` scores, where `k` can be different for each player.
+You get `n` players. Each player is one record: a **name** and `k` **scores**, where `k` can be different for each player.
 
 **Print the name of the player with the best average score, and that average with exactly 2 digits after the decimal point.**
 

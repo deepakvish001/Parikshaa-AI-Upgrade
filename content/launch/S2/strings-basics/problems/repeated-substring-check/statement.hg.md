@@ -1,4 +1,4 @@
-Surat ki ek saree mill me har border design small letters ke ek word ki tarah rakha jaata hai, har thread colour ke liye ek letter, jaise `abab`. Agar design bas colours ka ek chhota **block** ho jo baar-baar buna jaaye, to loom memory bacha sakta hai. `abab` block `ab` hai jo 2 baar buna gaya; `abcabcabc` block `abc` hai jo 3 baar buna gaya.
+Tumhe small letters ke `t` words milte hain, jaise `abab`. Word ek chhote **block** ko baar-baar likhne se bana ho sakta hai: `abab` block `ab` 2 baar hai, aur `abcabcabc` block `abc` 3 baar. Har word ke liye aise sabse chhote block ki length nikaalo.
 
 Length `n` ke word `s` ke liye ek block length `p` **chalti hai** jab:
 
