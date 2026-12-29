@@ -1,6 +1,6 @@
-Harpreet's orchard has `n` drip junctions joined by `n - 1` pipes, so there is exactly one route between any two junctions. Every pipe has a length in metres and is either new or old.
+`n` junctions are joined by `n - 1` pipes, so there is exactly one route between any two junctions. Every pipe has a length in metres and is either new or old.
 
-To wash out the mud, he pushes water at high pressure along one route, from one junction to another. A route never uses a pipe twice. Old pipes crack easily, so **the route may contain at most `k` old pipes**.
+A route goes from one junction to another and never uses a pipe twice. It **may contain at most `k` old pipes**.
 
 **Find the largest total length of such a route.** A route of zero pipes (one junction) has length 0.
 
