@@ -1,4 +1,4 @@
-A library lends books, films and magazines. **Design the classes** that the program below uses.
+**Design the classes** of a library that lends books, films and magazines.
 
 | Kind | May be kept | Late fee |
 |---|---|---|

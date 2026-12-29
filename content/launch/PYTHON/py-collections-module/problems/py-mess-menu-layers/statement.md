@@ -1,4 +1,4 @@
-A mess has a **base** price list. On special days a new, empty layer of prices is put on top; more layers can be put on top of that. The price of an item is taken from the **highest** layer that has it.
+Write a menu class where temporary price layers sit on top of a **base** price list. The price of an item is taken from the **highest** layer that has it.
 
 **Write the class `Menu`.** `Menu(base)` gets a dictionary of base prices and must keep using that same dictionary.
 - `new_day()`: put a new empty layer on top.
