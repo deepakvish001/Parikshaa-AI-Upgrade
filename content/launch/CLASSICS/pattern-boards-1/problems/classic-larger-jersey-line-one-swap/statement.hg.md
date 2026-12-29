@@ -1,7 +1,5 @@
-School team ke players ek line me khade hain, aur `a[i]` jagah `i` wale player ki jersey ka number hai. Numbers repeat ho sakte hain.
+**Do numbers ko zyada se zyada ek baar swap karke ban sakne wali, abhi wali line se strictly chhoti, sabse badi line lautao.** Agar koi swap chhoti line nahi deta, to line bina badle lautao.
 
-Lines ko dictionary ke words ki tarah milaya jaata hai: pehli jagah dekho jahan wo alag hain; wahan jiska number chhota hai wo line chhoti hai.
-
-Coach **do players ko zyada se zyada ek baar swap** kar sakti hai. **Sabse badi wo line lautao jo abhi wali line se strictly chhoti ho.** Agar koi swap chhoti line nahi deta, to line bina badle lautao.
+`a[i]` jagah `i` wala jersey number hai; numbers repeat ho sakte hain. Lines dictionary ke words ki tarah milayi jaati hain: pehli alag jagah par jiska number chhota hai wo line chhoti hai.
 
 Function `oneSwapDown(a)` likho (Python aur C me: `one_swap_down`).
