@@ -125,7 +125,7 @@ const TRACK: TrackView = {
 
 let api: FakeApi;
 let scrolled: string[];
-// The code view (tabs, numbered lines) is a chunk of its own: here before the pages draw.
+// The code view (the code's colours) is a chunk of its own: here before the pages draw.
 beforeAll(() => loadCodeView());
 beforeEach(() => {
   localStorage.clear();
@@ -363,7 +363,7 @@ describe("the editorial's page", () => {
 
   it("'On this page' lists the steps and the parts of the one being read, and follows the reading", async () => {
     const article = await page();
-    // The final code in tabs, one per language (the brand's code view).
+    // The final code in tabs, one per language (the brand's Markdown).
     expect((await within(article).findAllByRole("tab")).map((t) => t.textContent)).toEqual(["C++", "Java", "Python"]);
     const toc = screen.getAllByRole("navigation", { name: en(LE.toc) });
     // The rail's list and the narrow page's bar (CSS shows one): the same links.

@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useId, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import { family, languageName } from "./code-languages.ts";
 import type { KnownCode } from "./code-view.tsx";
 
@@ -14,7 +14,7 @@ import type { KnownCode } from "./code-view.tsx";
  * (`> [!NOTE]`, `[!TIP]`, `[!INTERVIEW]`, `[!WARNING]`, `[!SUMMARY]`, and an
  * old `> **Note:**`), `> [!STEPS]` cards, adjacent fenced blocks in different
  * languages as code tabs (numbered and toned; a lone block too where the page
- * asks, `codeLines`; drawn by the code view, a chunk of its own: `loadCodeView`),
+ * asks, `codeLines`; toned by the code view, a chunk of its own: `loadCodeView`),
  * and the `[[visual:id]]` and `[[img:key]]` markers, which the page draws
  * through `embeds` (without them, they stay text). Beside each fenced block a
  * page may put something of its own for that code (`codeAction`: a lesson's
@@ -533,13 +533,13 @@ let codeView: CodeView | undefined;
 let codeLoading: Promise<CodeView> | undefined;
 
 /**
- * Loads the code view: code tabs and numbered, toned code, with the
- * highlighter, in a chunk of their own, so a page whose texts have no such code
- * (a statement, an exam, the console's lists) does not carry it in its entry
- * (PLAN D10, D13). Markdown loads it where it first draws such code, and draws
- * that code plain until it is here; a page that will draw it (a lesson, an
+ * Loads the code view: numbered, toned code, with the highlighter, in a chunk
+ * of their own, so a page whose texts have no such code (a statement, an exam,
+ * the console's lists) does not carry it in its entry (PLAN D10, D13). Markdown
+ * loads it where it first draws such code, and until it is here draws the same
+ * lines and tabs without their colours; a page that will draw it (a lesson, an
  * editorial) can call this early. A load that fails is tried again on the next
- * call; meanwhile the code stays plain, every language of it readable.
+ * call; meanwhile the code has no colours, every language of it readable.
  */
 export function loadCodeView(): Promise<void> {
   codeLoading ??= import("./code-view.tsx").then(
@@ -588,7 +588,7 @@ export interface CodeText {
  * What a page puts beside a fenced block for its code, next to the copy button
  * (STAGING-FINISH 3D: a lesson's Run); null (or nothing) where it puts nothing,
  * and the block is drawn as it is without one. In a set of code tabs it is
- * asked for the chosen tab's code; until the code view is here, for each block.
+ * asked for the chosen tab's code.
  */
 export type CodeAction = (code: CodeText) => ReactNode;
 
@@ -692,17 +692,73 @@ function LoneCode({ code, lines, copy, codeAction }: { readonly code: CodeText; 
   return copy === undefined && action === null ? <CodeBlock text={code.text} language={code.language} lines={lines} /> : <CopyableCode text={code.text} language={code.language} lines={lines} copy={copy} action={action} />;
 }
 
-/** The same code in several languages as tabs (the code view's); until the code view is here, each block as a block. */
+/**
+ * The same code in several languages, one tab each: the arrow keys move
+ * between the tabs (Home and End to the ends) and only the chosen one is in
+ * the Tab order, as in the WAI-ARIA tabs pattern. The copy button, for the
+ * chosen language's code, and what the page puts just before it for that code
+ * (`codeAction`, a lesson's Run) sit in the bar beside the tab list, never in
+ * it: a tab list holds tabs only. With an action, the two are a group
+ * (`md-tabs-acts`), so that where the bar is too narrow for the tabs and both,
+ * the page can put the two under the tabs together.
+ *
+ * What is kept is the chosen language, not its place: drawn again with other
+ * code (another approach's), the tabs keep it where that code has it, and
+ * start at the first tab where it does not.
+ *
+ * Here and not in the code view's chunk: tabs that came with it folded a stack
+ * of blocks into one, and all that stands below jumped up the page.
+ */
 function CodeTabs({ code, copy, label, codeAction }: { readonly code: readonly KnownCode[]; readonly copy?: Copy | undefined; readonly label: string; readonly codeAction?: CodeAction | undefined }) {
-  const view = useCodeView();
-  if (view === undefined) return code.map((c, i) => <LoneCode key={i} code={c} lines={false} copy={copy} codeAction={codeAction} />);
+  const id = useId();
+  const [chosen, choose] = useState("");
+  const on = Math.max(0, code.findIndex((c) => c.language.toLowerCase() === chosen));
+  const shown = code[on]!;
+  const action = acted(codeAction, shown);
+  const copier = copy === undefined ? null : <CopyButton text={shown.text} copy={copy} />;
+  const move = (event: KeyboardEvent<HTMLButtonElement>, i: number) => {
+    const to = { ArrowRight: (i + 1) % code.length, ArrowLeft: (i - 1 + code.length) % code.length, Home: 0, End: code.length - 1 }[event.key];
+    if (to === undefined) return;
+    event.preventDefault();
+    choose(code[to]!.language.toLowerCase());
+    (event.currentTarget.parentElement?.children[to] as HTMLElement | undefined)?.focus();
+  };
   return (
-    <view.CodeTabs
-      code={code}
-      label={label}
-      copyButton={copy === undefined ? undefined : (text) => <CopyButton text={text} copy={copy} />}
-      action={codeAction === undefined ? undefined : (c) => acted(codeAction, c)}
-    />
+    <div className="md-tabs">
+      <div className="md-tabs-bar">
+        <div className="md-tablist" role="tablist" aria-label={label}>
+          {code.map((c, i) => (
+            <button
+              key={i}
+              type="button"
+              role="tab"
+              id={`${id}t${i}`}
+              aria-selected={i === on}
+              aria-controls={`${id}p${i}`}
+              tabIndex={i === on ? 0 : -1}
+              className="md-tab quiet"
+              onClick={() => choose(c.language.toLowerCase())}
+              onKeyDown={(event) => move(event, i)}
+            >
+              {c.name}
+            </button>
+          ))}
+        </div>
+        {action === null ? (
+          copier
+        ) : (
+          <span className="md-tabs-acts">
+            {action}
+            {copier}
+          </span>
+        )}
+      </div>
+      {code.map((c, i) => (
+        <div key={i} role="tabpanel" id={`${id}p${i}`} aria-labelledby={`${id}t${i}`} hidden={i !== on}>
+          <NumberedCode code={c} />
+        </div>
+      ))}
+    </div>
   );
 }
 

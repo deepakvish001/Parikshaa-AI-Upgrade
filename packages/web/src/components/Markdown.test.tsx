@@ -9,7 +9,7 @@ import { Markdown, linkHref, loadCodeView, type CodeAction, type CodeText, type 
 import { family } from "../../../brand/src/code-languages.ts";
 import { highlight } from "../../../brand/src/highlight.ts";
 
-// The code view (tabs, numbered code) is a chunk of its own; here it is loaded before any test draws, as a lesson page
+// The code view (the code's colours) is a chunk of its own; here it is loaded before any test draws, as a lesson page
 // does. One test below draws without it.
 beforeAll(() => loadCodeView());
 
@@ -616,26 +616,38 @@ describe("code tabs", () => {
     expect(screen.getByRole("tabpanel")).toHaveTextContent(JAVA);
   });
 
-  it("draws every block without colours or tabs until the code view's chunk is here", async () => {
+  it("has its tabs and its numbered lines from the first, their colours alone to come with the code view's chunk", async () => {
     // A fresh copy of the module, whose code view is not loaded yet: what a page shows for the moment the chunk takes.
     vi.resetModules();
+    const user = userEvent.setup();
     const fresh = await import("@parikshaa/brand/markdown");
     const source = `${three}\n\n\`\`\`cpp\nint lone;\n\`\`\``;
     const out = render(<fresh.Markdown source={source} codeLines copy={{ label: "Copy", done: "Copied" }} />).container;
-    expect(out.querySelector("[role=tablist]")).toBeNull();
-    expect([...out.querySelectorAll("pre")].map((p) => [p.className, p.textContent])).toEqual([
-      ["md-code", CPP],
-      ["md-code", JAVA],
-      ["md-code", PY],
-      // A block alone has its numbers and their room from the first, so nothing moves when its colours come.
+    const pres = () => [...out.querySelectorAll("pre")].map((p) => [p.className, p.textContent]);
+    /** All of the page but the colours, which are the spans inside a line. */
+    const shape = () => {
+      const page = out.cloneNode(true) as HTMLElement;
+      for (const line of page.querySelectorAll(".md-ln")) line.textContent = String(line.textContent);
+      return page.innerHTML;
+    };
+    expect(out.querySelector(".md-kw")).toBeNull();
+    expect(within(out).getAllByRole("tab").map((t) => t.textContent)).toEqual(["C++", "Java", "Python"]);
+    expect(pres()).toEqual([
+      ["md-code md-lines", CPP],
+      ["md-code md-lines", JAVA],
+      ["md-code md-lines", PY],
       ["md-code md-lines", "int lone;"],
     ]);
-    // Each still has its copy button, as a solution to read had before tabs.
-    expect(screen.getAllByRole("button", { name: "Copy" })).toHaveLength(4);
-    await act(() => fresh.loadCodeView());
-    expect(within(out).getAllByRole("tab").map((t) => t.textContent)).toEqual(["C++", "Java", "Python"]);
-    expect([...out.querySelectorAll("pre")].map((p) => p.className)).toEqual(["md-code md-lines", "md-code md-lines", "md-code md-lines", "md-code md-lines"]);
+    // The set's one copy button and the lone block's.
     expect(screen.getAllByRole("button", { name: "Copy" })).toHaveLength(2);
+    // A tab can be chosen before the chunk is here (or where it never comes), and stays chosen when it does.
+    await user.click(within(out).getByRole("tab", { name: "Java" }));
+    expect(within(out).getByRole("tabpanel")).toHaveTextContent(JAVA);
+    const before = shape();
+    await act(() => fresh.loadCodeView());
+    expect(out.querySelector(".md-kw")).not.toBeNull();
+    expect(shape()).toBe(before);
+    expect(within(out).getByRole("tab", { name: "Java" })).toHaveAttribute("aria-selected", "true");
   });
 
   it("numbers and tones a lone block too, where the page asks (a lesson, an editorial), in a box a keyboard can reach", () => {
@@ -775,14 +787,17 @@ describe("a page's own button beside code (codeAction)", () => {
     expect(bar(sql.querySelector(".md-tabs")!)).toEqual(["[tabs]", "Copy"]);
   });
 
-  it("gives each block its own button until the code view's chunk is here, then the set one", async () => {
+  it("gives a set one button and a lone block its own, before the code view's chunk is here as after", async () => {
     vi.resetModules();
     const fresh = await import("@parikshaa/brand/markdown");
     const out = render(<fresh.Markdown source={`${tabs}\n\n\`\`\`cpp\nint lone;\n\`\`\``} codeLines copy={copy} codeAction={run} />).container;
-    expect(within(out).getAllByRole("button", { name: "Run" }).map((b) => b.getAttribute("data-code"))).toEqual([CPP, JAVA, PY, "int lone;"]);
-    expect([...out.querySelectorAll(".md-code-box")].map((box) => box.querySelector(".md-code-name")!.textContent)).toEqual(["C++", "Java", "Python", "C++"]);
+    const drawn = () => [within(out).getAllByRole("button", { name: "Run" }).map((b) => b.getAttribute("data-code")), [...out.querySelectorAll(".md-code-box")].map((box) => box.querySelector(".md-code-name")!.textContent), [...out.querySelectorAll(".md-tabs")].map(bar)];
+    const before = drawn();
+    expect(before.slice(0, 2)).toEqual([[CPP, "int lone;"], ["C++"]]);
+    expect(out.querySelector(".md-kw")).toBeNull();
     await act(() => fresh.loadCodeView());
-    expect(within(out).getAllByRole("button", { name: "Run" }).map((b) => b.getAttribute("data-code"))).toEqual([CPP, "int lone;"]);
+    expect(out.querySelector(".md-kw")).not.toBeNull();
+    expect(drawn()).toEqual(before);
   });
 
   it("tells the page the input the text gives just after a block (as a lesson does: past its caption, before its output)", () => {
