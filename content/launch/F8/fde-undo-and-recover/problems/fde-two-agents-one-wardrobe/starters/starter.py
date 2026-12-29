@@ -4,14 +4,17 @@ import json
 class Claims:
     def __init__(self, lasts):
         self.lasts = lasts
-        def take(self, order, agent, now):
-            # TODO: a number, or None if another agent has the order
-            return 1
-        def save(self, order, number, now):
-            # TODO: may this number still write?
-            return True
-        def leave(self, order, number):
-            pass
+
+    def take(self, order, agent, now):
+        # TODO: a number, or None if another agent has the order
+        return 1
+
+    def save(self, order, number, now):
+        # TODO: may this number still write?
+        return True
+
+    def leave(self, order, number):
+        pass
 
 
 def main():

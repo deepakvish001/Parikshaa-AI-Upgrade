@@ -16,4 +16,4 @@ Jo rule pehle fit ho, usse **return karo**:
 
 **Pehla sentence** us pehle character se shuru hota hai jo white space nahi hai. Wo pehle `.`, `!`, `?` ya line break se theek pehle khatam hota hai, ya text ke ant par. Baad ke sentence mein phrase ho to fark nahi padta.
 
-Phrase dhoondhte waqt capital letters se fark nahi padta, aur mudaa hua `’` `'` ke barabar hai. Jo text return karo, usme capitals aur nishaan jaise hain waise rahenge.
+Phrase kisi lambe word ke andar bhi ho sakta hai. Capital letters se fark nahi padta, aur mudaa hua `’` `'` ke barabar hai. Jo text return karo, usme capitals aur nishaan jaise hain waise rahenge.

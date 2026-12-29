@@ -11,10 +11,10 @@ Kis `act` mein kya dikhta hai:
 
 - `open`, `print`: `report` wali ek ID.
 - `search`: `shown` ki har ID, kyunki **screen ki list mein results bhi dikhte hain**.
-- `export`: `centre` ki har wo report jo `first` din se `last` din tak bani, dono milakar, aur export ke time tak **ban chuki thi**.
+- `export`: `centre` ki har wo report jo `first` din se `last` din tak bani, dono milakar, aur export ke time tak **ban chuki thi**; usi minute mein bani report bhi ginti hai.
 - Koi aur `act`: koi report nahi.
 
-`by` ho aur `None` na ho, to dekhne wala `staff` nahi, `by` wala hai: support us naam se kaam kar raha tha. `refused` `true` ho to event roki gayi aur kuch nahi dikha.
+`by` ho aur `None` na ho, to dekhne wala `staff` nahi, `by` wala hai: support us naam se kaam kar raha tha. `refused` `true` ho to event roki gayi aur kuch nahi dikha; roka gaya insaan bhi aise hi milta hai, pehle `by`, phir `staff`.
 
 **Ek dict return karo:**
 

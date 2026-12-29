@@ -16,4 +16,4 @@ An airline's chat helps passengers whose bags are lost. Every model call "worked
 
 **The first sentence** begins at the first character that is not white space. It ends before the first `.`, `!`, `?` or line break, or at the end of the text. A phrase in a later sentence does not matter.
 
-When you look for a phrase, capitals do not matter, and the curly `’` is the same as `'`. The text you return keeps its own capitals and marks.
+A phrase may also stand inside a longer word. Capitals do not matter, and the curly `’` is the same as `'`. The text you return keeps its own capitals and marks.

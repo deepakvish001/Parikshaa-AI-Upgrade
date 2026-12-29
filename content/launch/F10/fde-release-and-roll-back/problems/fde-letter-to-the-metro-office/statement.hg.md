@@ -15,6 +15,6 @@ Niyam:
 
 1. Wo changes lo jo `runs` ke **baad** aaye, `goes_to` tak, **use mila kar**, jinka part metro use karti hai (ya `"all"`), aur jo `inside` nahi hain.
 2. Version number dar number milao: `5.10.0`, `5.9.2` se naya hai.
-3. Agar ek change aur use wapas lene wala **dono** isi range mein hon, to dono chhod do, part chahe jo ho. Wapas liya gaya change range ke bahar ho, to doosre ko kisi bhi change ki tarah maano.
+3. Agar ek change aur use wapas lene wala **dono** isi range mein hon, to dono chhod do, part chahe jo ho, aur chahe unmein se ek `inside` ho. Wapas liya gaya change range ke bahar ho, to doosre ko kisi bhi change ki tarah maano.
 
 **`act`, `new` aur `fixed` keys wala dict return karo**, har ek mein texts ki list, purana version pehle, phir chhoti `id` pehle.

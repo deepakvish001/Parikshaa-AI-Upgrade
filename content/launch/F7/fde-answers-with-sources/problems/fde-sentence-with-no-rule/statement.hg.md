@@ -13,7 +13,7 @@ Helper ne likha "Guests may stay overnight [2]." Source 2 kehta hai ki wo **nahi
 
 Niyam:
 
-1. **Marks.** Khaali `marks` wala sentence us **agle** sentence ke marks leta hai jiske paas kuch hain. Jis number ka source nahi, use chhod do.
+1. **Marks.** Khaali `marks` wala sentence us **agle** sentence ke marks leta hai jiske paas kuch hain. Uske baad hi, jis number ka source nahi, use chhod do.
 2. **Sahara.** Ek source sahara deta hai agar usme sentence ka **har** number hai, uske kam se kam `need` percent words hain, aur wahi `no` hai. Do sources jinme aadha aadha ho, mil kar sahara nahi dete.
 3. **Hat jaata hai** wo sentence jise uska koi source sahara nahi deta. Wo bhi jo `points` kare, agar theek uske pehle wala sentence hat gaya ho.
 

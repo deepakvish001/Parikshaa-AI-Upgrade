@@ -20,7 +20,7 @@ A date that does not exist, such as 31 June, gives `None`.
 **Money.** These parts in this order, with or without spaces between them:
 
 1. perhaps `₹`, `Rs`, `Rs.` or `INR`;
-2. a number: digits, perhaps with commas between them, which mean nothing (`1,20,000` is `120,000`), and perhaps a point with one or two digits;
+2. a number: digits, perhaps with single commas between them, which mean nothing (`1,20,000` is `120,000`), and perhaps a point with one or two digits;
 3. perhaps `k`, `thousand` (both 1,000), `lakh`, `lac` (both 100,000) or `crore` (10,000,000);
 4. perhaps `/-`.
 

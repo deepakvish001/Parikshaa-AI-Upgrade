@@ -12,7 +12,7 @@ A value is **unknown** when one of these is true:
 
 - the field is not in `answer`, or its `value` is `None`;
 - its `value` is one of the texts `""`, `"unknown"`, `"n/a"`, `"not given"`;
-- its `quote` is `None` or empty;
+- its `quote` is `None`, empty or only white space;
 - its `quote` does not stand in `message`.
 
 Before you compare texts, make them alike: small and capital letters are the same, spaces and new lines at the ends do not count, and any run of them inside counts as one space.

@@ -12,7 +12,7 @@ Value **unknown** hai jab inme se koi ek baat sach ho:
 
 - field `answer` mein nahi hai, ya uski `value` `None` hai;
 - uski `value` in texts mein se ek hai: `""`, `"unknown"`, `"n/a"`, `"not given"`;
-- uska `quote` `None` ya khaali hai;
+- uska `quote` `None` ya khaali hai, ya usme sirf white space hai;
 - uska `quote` `message` mein nahi hai.
 
 Texts milaane se pehle unhe ek jaisa banao: chhote aur bade akshar ek jaise hain, dono siron ke spaces aur nayi lines nahi gine jaate, aur beech mein kitne bhi saath hon, ek space maane jaate hain.

@@ -16,5 +16,5 @@ No letter or digit may stand directly before the short name or directly after th
 
 - `asked`: the numbers in the question, clean, each once, in order of first appearance;
 - `own`: the asked numbers that are the `number` of a circular, in the order of `asked`;
-- `mentions`: the numbers of the **other** circulars whose `text` holds at least one asked number, in the order of `circulars`;
+- `mentions`: the numbers of the **other** circulars (not in `own`) whose `text` holds at least one asked number, in the order of `circulars`;
 - `unknown`: the asked numbers that are not in `own`, in the order of `asked`.

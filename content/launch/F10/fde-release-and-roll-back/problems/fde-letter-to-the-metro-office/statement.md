@@ -15,6 +15,6 @@ Rules:
 
 1. Take the changes **after** `runs`, up to **and with** `goes_to`, whose part the metro uses (or `"all"`), and that are not `inside`.
 2. Compare versions number by number: `5.10.0` is newer than `5.9.2`.
-3. If a change and the one that undoes it are **both** in that range, leave out both, whatever their part. If the change taken back is outside the range, treat the other like any change.
+3. If a change and the one that undoes it are **both** in that range, leave out both, whatever their part, and even if one of them is `inside`. If the change taken back is outside the range, treat the other like any change.
 
 **Return a dict with the keys `act`, `new` and `fixed`**, each a list of texts, oldest version first, then smaller `id` first.

@@ -13,7 +13,7 @@ A helper wrote "Guests may stay overnight [2]." Source 2 says that they may **no
 
 Rules:
 
-1. **Marks.** A sentence with empty `marks` uses those of the **next** sentence that has any. A number without a source is ignored.
+1. **Marks.** A sentence with empty `marks` uses those of the **next** sentence that has any. Only after that, a number without a source is ignored.
 2. **Support.** One source supports a sentence if it has **every** number of the sentence, at least `need` percent of its words, and the same `no`. Two sources with half each do not support it together.
 3. **Dropped** is a sentence that none of its sources supports. So is one that `points`, if the sentence directly before it was dropped.
 

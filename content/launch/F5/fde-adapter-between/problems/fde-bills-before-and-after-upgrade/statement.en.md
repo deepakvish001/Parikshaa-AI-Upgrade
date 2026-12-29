@@ -23,6 +23,6 @@ Our shape, for both:
 
 - **`GET /cinemas/:code/bills`**: `200` and the list, newest first. A code that is not in `cinemas.json`: `404` and `{"error": "No such cinema"}`.
 - **`GET /bills`**: `200` and `{"bills": [...], "notRead": []}`, the bills of all cinemas in one list, newest first.
-- **An answer of any other kind**, such as a later version 3: do not guess. The first route says `502` and `{"error": "The billing of RTM-1 has a version we cannot read"}`; the second leaves that cinema's bills out and puts its code into `notRead`.
+- **An answer of any other kind**, such as a later version 3: do not guess. The first route says `502` and `{"error": "The billing of RTM-1 has a version we cannot read"}`; the second leaves that cinema's bills out and puts its code into `notRead`, in the order of `cinemas.json`.
 
 Nobody is down today. The server listens on `process.env.PORT`; you may use `express`.

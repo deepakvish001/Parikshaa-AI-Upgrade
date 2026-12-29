@@ -12,5 +12,5 @@ Network unhe **kahin bhi** kaat deta hai: line ke beech, word ke beech, ya ek ak
 
 **Class `LiveAnswer` likho.**
 
-- `feed(piece)` ko agla tukda `bytes` mein milta hai. Line tab poori hai jab uska newline aa gaya ho. **Dict return karo**: jin parts ki text lines is tukde se **poori** hui, unke liye wo text jo ye lines jodti hain, saath jod kar. Dikhane ko kuch na ho to `{}` return karo.
+- `feed(piece)` ko agla tukda `bytes` mein milta hai. Line tab poori hai jab uska newline aa gaya ho. **Dict return karo**: jin parts ki text lines is tukde se **poori** hui, unke liye wo text jo ye lines jodti hain, saath jod kar, chahe wo khaali (`""`) ho. Koi text line poori na hui ho to `{}` return karo.
 - `close()` ek baar bulaya jaata hai, jab connection khatam hota hai. Bina newline ke jo bacha wo aadhi line hai: use chhod do. **`{"parts": ..., "unfinished": ...}` return karo**: har us part ka poora text jiska naam kisi poori line mein aaya, aur un parts ki sorted list jinki `end` line nahi aayi.

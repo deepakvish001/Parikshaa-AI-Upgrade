@@ -14,3 +14,4 @@ A run must keep these promises:
 1. Read the clock first; this is `start`. Send the rows whose `changed_at` is **less than** `start`, and no other. A row with `start` or later belongs to the next run. So a run ends, however fast the lots change.
 2. No change of a second before `start` is lost: it is sent now, or its lot has changed again and the next run will find it.
 3. No row is sent twice with the same `changed_at`, in this run or a later one.
+4. Every page takes time. A page with fewer than `limit` rows to send is the last one of the run: ask for no page after it.

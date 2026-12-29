@@ -11,10 +11,10 @@ What an `act` shows:
 
 - `open`, `print`: the one ID in `report`.
 - `search`: every ID in `shown`, because **the list on the screen shows the results too**.
-- `export`: each report of `centre` made from the day `first` to the day `last`, both included, that **was already made** at the time of the export.
+- `export`: each report of `centre` made from the day `first` to the day `last`, both included, that **was already made** at the time of the export; a report made in that same minute counts.
 - Any other `act`: no report.
 
-If `by` is there and not `None`, the person who saw it is the one in `by`, not `staff`: support was working under that name. If `refused` is `true`, the event was stopped and nothing was seen.
+If `by` is there and not `None`, the person who saw it is the one in `by`, not `staff`: support was working under that name. If `refused` is `true`, the event was stopped and nothing was seen; the person stopped is found in the same way, `by` before `staff`.
 
 **Return a dict:**
 

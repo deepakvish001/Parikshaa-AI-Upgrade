@@ -2,7 +2,7 @@
 
 Kiran Colour Lab scans old negatives, and families fetch the pictures from our server. Somebody deleted old files by hand. Families who came late read "No such scan" and thought that their pictures were lost.
 
-A scan is kept for `process.env.KEEP_DAYS` days of 24 hours, counted from the moment it was **finished**, not ordered. Then it is over, to the second.
+A scan is kept for `process.env.KEEP_DAYS` days of 24 hours, counted from the moment it was **finished**, not ordered. Then it is over: at the moment `keepUntil` itself, it already is.
 
 **`GET /scans/:id`**
 

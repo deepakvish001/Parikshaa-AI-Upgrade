@@ -6,7 +6,7 @@ At a travel desk a model fills in the booking form. The airline's system refused
 
 For each field report only **the first** problem that fits:
 
-1. `missing`: the field is not in `request`, or is `None`, or is a text with nothing but spaces or tabs. If the field is not `required`, this is fine and nothing is reported.
+1. `missing`: the field is not in `request`, or is `None`, or is an empty text or one with nothing but spaces or tabs. If the field is not `required`, this is fine and nothing is reported.
 2. `wrong type`: `text` must be a string, `whole` a whole number (`2`, but not `2.0` or `"2"`), `yesno` must be `True` or `False`. `True` is not a whole number.
 3. `out of range`: smaller than `min` or larger than `max`. Both limits themselves are allowed.
 4. `not allowed`: the text is not in `allowed`, letter for letter.

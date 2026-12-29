@@ -20,7 +20,7 @@ Jo date hoti hi nahi, jaise 31 June, uska jawab `None` hai.
 **Paisa.** Ye hisse isi kram mein, beech mein spaces hon ya na hon:
 
 1. shayad `₹`, `Rs`, `Rs.` ya `INR`;
-2. ek number: digits, shayad unke beech commas, jinka koi matlab nahi (`1,20,000` yaani `120,000`), aur shayad point ke saath ek ya do digits;
+2. ek number: digits, shayad unke beech ek-ek comma, jiska koi matlab nahi (`1,20,000` yaani `120,000`), aur shayad point ke saath ek ya do digits;
 3. shayad `k`, `thousand` (dono 1,000), `lakh`, `lac` (dono 100,000) ya `crore` (10,000,000);
 4. shayad `/-`.
 

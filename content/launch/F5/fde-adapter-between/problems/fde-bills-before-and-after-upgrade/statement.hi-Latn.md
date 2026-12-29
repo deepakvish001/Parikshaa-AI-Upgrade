@@ -23,6 +23,6 @@ Hamara shape, dono ke liye:
 
 - **`GET /cinemas/:code/bills`**: `200` aur list, sabse naya pehle. Jo code `cinemas.json` me nahi: `404` aur `{"error": "No such cinema"}`.
 - **`GET /bills`**: `200` aur `{"bills": [...], "notRead": []}`, saare cinemas ke bills ek list me, sabse naya pehle.
-- **Kisi aur tarah ka jawab**, jaise aage kabhi version 3: andaaza mat lagao. Pehla route `502` aur `{"error": "The billing of RTM-1 has a version we cannot read"}` deta hai; doosra us cinema ke bills chhod deta hai aur uska code `notRead` me daalta hai.
+- **Kisi aur tarah ka jawab**, jaise aage kabhi version 3: andaaza mat lagao. Pehla route `502` aur `{"error": "The billing of RTM-1 has a version we cannot read"}` deta hai; doosra us cinema ke bills chhod deta hai aur uska code `notRead` me daalta hai, `cinemas.json` ke kram se.
 
 Aaj koi down nahi hai. Server `process.env.PORT` par sunta hai; tum `express` use kar sakte ho.

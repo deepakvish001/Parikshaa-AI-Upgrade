@@ -14,7 +14,7 @@ Lambe weekend se pehle ki raat airline ka main provider band ho gaya, aur bag ch
 
 1. Passenger ka role `"user"` hai, helper ka `"model"`. Ek hi taraf ke lagataar turns ek message bante hain, unke texts ek line break se jude hue.
 2. Saare contents aur `system` milakar zyada se zyada `room` words ho sakte hain (`len(text.split())`). Jab tak zyada hain, sabse purana message hatao. Jo `"model"` message sabse aage ho use bhi hatao.
-3. Jo pehla message bacha, uske aage `system` aur ek khaali line (`"\n\n"`) lagao.
+3. Jo pehla message bacha, uske aage `system` aur ek khaali line (`"\n\n"`) lagao, tab bhi jab `system` khaali ho.
 
 Akele `system` aur aakhri message mein hi `room` se zyada words hon to doosre ko call mat karo: wajah `"too_long"` hai.
 

@@ -14,6 +14,6 @@ Field ke label cells upar se neeche dekho, aur ek line mein left se right. Value
 2. warna, cell mein `:` ho to usi line ka **agla cell**;
 3. warna, `:` na ho to **theek neeche wali line** ka wo cell jiska kam se kam ek column label cell ke saath common ho; kai hon to sabse left wala.
 
-2 aur 3 mein **kisi bhi** field ka label cell value nahi hota. Kisi jagah value na mile to field ke agle label cell par jao.
+2 ya 3 mein mila cell **kisi bhi** field ka label cell ho to wo value nahi hai, aur uski jagah koi aur cell nahi leta. Kisi jagah value na mile to field ke agle label cell par jao.
 
 Ek dict **return karo** jisme har field ke liye `{"value", "line", "start", "end"}` ho, taaki `lines[line][start:end]` hi `value` ho, ya `None` agar value nahi mili.

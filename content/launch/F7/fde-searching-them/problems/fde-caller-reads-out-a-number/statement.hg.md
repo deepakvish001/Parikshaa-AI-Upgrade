@@ -16,5 +16,5 @@ Short name se theek pehle ya saal ke theek baad koi letter ya digit nahi hona ch
 
 - `asked`: question ke numbers, saaf roop mein, pehli baar aane ke kram mein, har ek ek baar;
 - `own`: wo asked numbers jo kisi circular ka `number` hain, `asked` ke kram mein;
-- `mentions`: un **doosre** circulars ke numbers jinke `text` mein kam se kam ek asked number hai, `circulars` ke kram mein;
+- `mentions`: un **doosre** circulars (jo `own` mein nahi) ke numbers jinke `text` mein kam se kam ek asked number hai, `circulars` ke kram mein;
 - `unknown`: wo asked numbers jo `own` mein nahi, `asked` ke kram mein.

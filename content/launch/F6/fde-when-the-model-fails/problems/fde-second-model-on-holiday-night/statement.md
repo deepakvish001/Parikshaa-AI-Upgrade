@@ -14,7 +14,7 @@ An airline's main provider broke down the night before a long weekend, and its b
 
 1. The passenger's role is `"user"`, the helper's is `"model"`. Turns in a row of the same side become one message, their texts joined by one line break.
 2. All contents and `system` together may have at most `room` words (`len(text.split())`). While they have more, drop the oldest message. Also drop a `"model"` message that stands first.
-3. Put `system` and one empty line (`"\n\n"`) in front of the first message that is left.
+3. Put `system` and one empty line (`"\n\n"`) in front of the first message that is left, also when `system` is empty.
 
 If `system` and the last message alone have more than `room` words, do not call the second one: the reason is `"too_long"`.
 

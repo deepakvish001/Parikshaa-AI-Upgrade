@@ -12,5 +12,5 @@ The network cuts them **anywhere**: in the middle of a line, a word, or a letter
 
 **Write the class `LiveAnswer`.**
 
-- `feed(piece)` gets the next piece as `bytes`. A line is complete when its newline is there. **Return a dict**: for each part whose text lines were **completed** by this piece, the text that these lines add, joined. If there is nothing to show, return `{}`.
+- `feed(piece)` gets the next piece as `bytes`. A line is complete when its newline is there. **Return a dict**: for each part whose text lines were **completed** by this piece, the text that these lines add, joined, even if it is empty (`""`). If no text line was completed, return `{}`.
 - `close()` is called once, when the connection ends. What is left without a newline is half a line: ignore it. **Return `{"parts": ..., "unfinished": ...}`**: the whole text of every part that a complete line has named, and the sorted list of the parts whose `end` line did not come.

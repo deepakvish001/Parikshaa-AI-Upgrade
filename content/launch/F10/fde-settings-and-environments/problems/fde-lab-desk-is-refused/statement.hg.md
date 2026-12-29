@@ -10,7 +10,7 @@ Client dhoondho:
 2. Warna header ko commas par kaato aur hisson par **daayen** se chalo, aas paas ke spaces ke bina. Jo hissa `proxies` mein se hai use chhod do. Pehla doosra hissa client hai, agar wo address hai.
 3. Wo hissa address nahi hai, ya koi hissa nahi bacha, ya header hai hi nahi, to client `null` hai.
 
-**Address** 0 se 255 tak ke chaar poore numbers hain, digits `0` se `9` mein, aage faaltu zero ke bina, `.` se jude hue. Header mein aur `peer` mein uske aage `::ffff:` ho sakta hai; `::ffff:10.4.2.7` wahi address hai jo `10.4.2.7`.
+**Address** 0 se 255 tak ke chaar poore numbers hain, digits `0` se `9` mein, aage faaltu zero ke bina, `.` se jude hue. Header mein aur `peer` mein uske aage `::ffff:` ho sakta hai, sirf small letters mein; `::ffff:10.4.2.7` wahi address hai jo `10.4.2.7`.
 
 `allow` ki entry ek address hai, ya `/n` ke saath address. Address 32 bits ka hai, har number ke 8. `/n` ka matlab hai ki sirf **pehle `n` bits** same hone chahiye: `10.4.2.7/24` har `10.4.2.x` ke liye chalta hai.
 

@@ -2,7 +2,7 @@
 
 Kiran Colour Lab purane negatives scan karti hai, aur parivaar tasveerein hamare server se lete hain. Kisi ne purani files haath se mita di. Der se aaye parivaaron ko "No such scan" dikha, aur unhe laga ki unki tasveerein kho gayi.
 
-Scan `process.env.KEEP_DAYS` din rakha jaata hai, ek din 24 ghante ka, us pal se ginkar jab wo **poora hua**, order hone se nahi. Phir uska samay khatam, second tak.
+Scan `process.env.KEEP_DAYS` din rakha jaata hai, ek din 24 ghante ka, us pal se ginkar jab wo **poora hua**, order hone se nahi. Phir uska samay khatam: theek `keepUntil` ke pal par bhi khatam maana jaata hai.
 
 **`GET /scans/:id`**
 

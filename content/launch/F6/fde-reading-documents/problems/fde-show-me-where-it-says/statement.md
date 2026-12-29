@@ -14,6 +14,6 @@ Look at the label cells of a field from the top down, and in a line from left to
 2. else, if the cell has a `:`, the **next cell** of the same line;
 3. else, without a `:`, the cell in the line **directly below** that shares at least one column with the label cell; the leftmost if there are several.
 
-In 2 and 3 a label cell of **any** field is no value. If a place gives no value, go on to the field's next label cell.
+If the cell found in 2 or 3 is a label cell of **any** field, it is no value, and no other cell takes its place. If a place gives no value, go on to the field's next label cell.
 
 **Return** a dict with, for each field, `{"value", "line", "start", "end"}`, so that `lines[line][start:end]` is `value`, or `None` if no value was found.

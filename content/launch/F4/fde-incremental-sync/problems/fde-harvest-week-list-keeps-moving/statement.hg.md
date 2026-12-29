@@ -14,3 +14,4 @@ Run ko ye vaade nibhane hain:
 1. Pehle ghadi padho; yahi `start` hai. Wo rows bhejo jinka `changed_at` `start` se **kam** hai, aur koi nahi. `start` ya uske baad ki row agli run ki hai. Isliye run khatam hoti hai, lots kitni bhi tezi se badlein.
 2. `start` se pehle ke kisi second ka koi change nahi khota: wo abhi bheja gaya, ya uska lot phir badla hai aur agli run use paayegi.
 3. Koi row ek hi `changed_at` ke saath do baar nahi jaati, na is run mein, na baad ki kisi run mein.
+4. Har page mein time lagta hai. Jis page mein bhejne wali rows `limit` se kam hon, wahi run ka aakhri page hai: uske baad koi page mat maango.
