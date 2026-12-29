@@ -1,6 +1,6 @@
-A festival committee promises each stall a share of the collection, written as `a/b`, such as `3/8`. The shares need not be in lowest terms, and together they may be more than the whole.
+Work with stall shares of a collection, each written as `a/b`, such as `3/8`. The shares need not be in lowest terms, and together they may be more than the whole.
 
-**Write the function `settle(shares)`** that returns four values separated by single spaces:
+**Write the function `settle(shares)`** that **returns** four values separated by single spaces:
 
 1. the sum of the shares, as `p/q` in lowest terms;
 2. what is left of the whole, `1` minus that sum, as `p/q` in lowest terms (the minus sign goes before `p`);
