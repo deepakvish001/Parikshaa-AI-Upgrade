@@ -13,7 +13,7 @@ The interface `Plan` is given: `cost(price)` tells what a student pays for a dis
 - `applyLeave(student, from, to)`: returns the first that fits: `unknown` student, `days` unless today ≤ `from` ≤ `to` ≤ `days`, `short` if under `least` days, `clash` if it shares a day with another leave of theirs, else `ok`. Leave days are free.
 - `comeBack(student)`: the leave that holds today ends yesterday. **If fewer than `least` days of it are left, it is cancelled and its past days are billed.** False if the student is unknown or not on leave today.
 - `endDay()`: returns how many students ate today, then the next day begins. A day without a menu serves `0` and costs nothing. After day `days` has ended it returns `-1`.
-- `sheet(student)`: a new list of `day:dish:rupees` for each ended day they pay for, by day; empty if unknown. The program empties the list after printing it.
+- `sheet(student)`: a new list of `day:dish:rupees` for each ended day they pay for, even `0` rupees, by day; empty if unknown. The program empties the list after printing it.
 - `bill(student)`: the sum of that sheet, `-1` if unknown.
 
 An ended day keeps its dish and price. Python names: `add_dish`, `set_price`, `set_menu`, `close_vote`, `apply_leave`, `come_back`, `end_day`.

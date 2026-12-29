@@ -19,4 +19,4 @@ The two inks start with ink for `amount` letters, and use it up:
 
 Two pens may hold the same ink object: both then use up the same ink. An ink that comes back later has what it had left.
 
-The program has an ink of its own, `MagicInk`, whose colour changes each time it flows.
+The program has an ink of its own, `MagicInk`, whose colour changes at every `flow`.

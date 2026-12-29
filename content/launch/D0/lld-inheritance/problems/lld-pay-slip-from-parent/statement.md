@@ -4,7 +4,7 @@
 
 - `takeLeave(days)` adds unpaid leave days. All the days of an employee add up; more than 30 count as 30.
 - `parts()` returns a list of the parts of the pay, in this order:
-  - the basic part: `basic`, less one thirtieth of it for each leave day,
+  - the basic part: `basic`, less a thirtieth (1/30) of it for each leave day,
   - the house part: 20 % of the basic part, rounded down.
 - `pay()` returns the sum of all the parts.
 - `slip()` returns a text: the parts joined by ` + `, then ` = ` and the pay, such as `3000 + 600 = 3600`.

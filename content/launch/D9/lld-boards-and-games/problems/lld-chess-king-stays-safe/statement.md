@@ -9,7 +9,7 @@
 `Board(size)` is empty, with rows and columns from `0` to `size - 1`:
 
 - `isEmpty(row, col)`: true when no piece stands there.
-- `place(piece, row, col)`: true when placed; false, with no change, when the square is outside or taken, or that side already has a king.
+- `place(piece, row, col)`: true when placed; false, with no change, when the square is outside or taken, or when it is a second king for that side.
 - `move(side, row, col, toRow, toCol)` returns the first word that fits:
   - `empty`: no piece on the first square, or it is outside
   - `not-yours`: the piece is the other side's

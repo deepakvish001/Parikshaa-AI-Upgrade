@@ -68,7 +68,7 @@ class DarkTheme implements Theme {
 
 class Screen {
     private final Theme theme;
-    private final List<Supplier<String>> drawings = new ArrayList<>();
+    private final List<java.util.function.Supplier<String>> drawings = new ArrayList<>();
     private final Map<String, Button> first = new HashMap<>();
     private Menu menu = null;
 
@@ -100,7 +100,7 @@ class Screen {
 
     List<String> show() {
         List<String> texts = new ArrayList<>();
-        for (Supplier<String> drawing : drawings) texts.add(drawing.get());
+        for (var drawing : drawings) texts.add(drawing.get());
         return texts;
     }
 }

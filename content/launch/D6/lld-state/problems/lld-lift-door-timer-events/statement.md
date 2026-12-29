@@ -14,6 +14,6 @@ The events are `call()` (open button), `close()` (close button), `block()` and `
 - `closing`: on entering, `motor.close()` and a timer of `travel`. When it ends, `motor.stop()`, and the state is `closed`. `call` or `block` starts opening again.
 - `alarm`: when `block` has interrupted closing for the third time since the door was last `closed` or reset, the opening that follows ends in `alarm`, after `motor.stop()`, and not in `open` or `held`. There only `reset` works: the count is 0 again, and the state is `held` if the beam is blocked, otherwise `open`.
 
-An event that a state does not name changes no state and calls neither motor nor timer. But the door always knows whether the beam is blocked, whatever its state. Many doors work at once.
+An event that a state does not name changes neither the state nor the count, and calls neither motor nor timer. But the door always knows whether the beam is blocked, whatever its state. Many doors work at once.
 
 In Python the method is `time_up`.

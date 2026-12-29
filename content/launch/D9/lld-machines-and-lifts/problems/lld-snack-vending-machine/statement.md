@@ -9,7 +9,7 @@ The interface `ChangeMaker` is given. `pick(amount, coins)` gets an amount above
 - `openService()`: `false` when already in service or when `credit()` is above `0`. `closeService()`: `false` when not in service.
 - `load(slot, price, count)`: `false` outside service. A known slot gets the new price, and `count` is added to its snacks.
 - `addCoins(value, count)`: coins for change. `false` outside service or for a value that is no coin.
-- `insert(value)`: a buyer's coin. `false` in service or for no coin.
+- `insert(value)`: a buyer's coin. `false` in service or for a value that is no coin.
 - `credit()`: the sum of the inserted coins not yet spent or given back.
 - `buy(slot)` returns the first word that is true: `service` (in service), `unknown` (no such slot), `sold_out`, `short` (credit below the price), `no_change`, `ok`.
 - `cancel()`: puts the inserted coins into the tray in the order they came and returns their sum, maybe `0`.

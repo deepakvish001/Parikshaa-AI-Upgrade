@@ -1,6 +1,3 @@
-from collections import deque
-
-
 class DeliveryFee:
     def fee(self, food, km):
         raise NotImplementedError
@@ -97,7 +94,7 @@ class FoodApp:
         self._carts = {}
         self._orders = []
         self._riders = set()
-        self._free = deque()
+        self._free = []
 
     def add_restaurant(self, restaurant):
         return self._restaurants.setdefault(restaurant.name, restaurant) is restaurant
@@ -148,7 +145,7 @@ class FoodApp:
         order = self._order(order_id)
         if order is None or not self._free or not order.move("cooking", "onway"):
             return "-"
-        order.rider = self._free.popleft()
+        order.rider = self._free.pop(0)
         return order.rider
 
     def deliver(self, order_id):

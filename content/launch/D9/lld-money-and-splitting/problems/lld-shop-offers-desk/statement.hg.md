@@ -14,7 +14,7 @@ Do interface diye hue hain. `BasketView` wo hai jo offer ko basket ka dikhta hai
   - `endOffer(name)` us naam ka chalta offer band karta hai aur true return karta hai; koi na ho to false.
   - `bill(basket)` words ki list return karta hai, jaisa neeche hai.
 
-**Har group mein se sirf sabse badi saving wala offer ginta hai**; barabar hon to jo pehle joda gaya. Groups alphabetical order mein liye jaate hain, aur unki savings judti hain. Har saving poore basket par nikalti hai, par ek group utne se zyada kam nahi kar sakta jitna dena abhi baaki hai: tab uski saving utni hi kar di jaati hai.
+**Har group mein se sirf sabse badi saving wala offer ginta hai**; barabar hon to jo pehle joda gaya. Groups alphabetical order (`-`, phir digits, `_`, letters) mein liye jaate hain, aur unki savings judti hain. Har saving poore basket par nikalti hai, par ek group utne se zyada kam nahi kar sakta jitna dena abhi baaki hai: tab uski saving utni hi kar di jaati hai.
 
 Bill hai `total:T`, phir har us group ka `name:saving` jiski saving katne ke baad `0` se upar ho, phir `pay:P`. Wo kisi basket ko nahi badalta, aur ek desk kai baskets ke kaam aata hai.
 

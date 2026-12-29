@@ -8,7 +8,7 @@ Do interfaces diye hue hain:
 `LazyPicture(name, loader)` ek `Picture` hai:
 
 - `name()` naam deta hai. Wo file kabhi load nahi karta.
-- `show()` text `name size` deta hai, beech mein ek space, jaise `goa 40`. Pehla `show()` file load karta hai. Baad ka har `show()` usi pehle load ka size deta hai, chahe disk par file badal gayi ho.
+- `show()` text `name size` deta hai, beech mein ek space, jaise `goa 40`. Pehla `show()` file load karta hai. Baad ki har call usi pehle load ka size deti hai, chahe disk par file badal gayi ho.
 - `isReady()` true deta hai jab ye picture apni file load kar chuki ho, warna false. Wo file kabhi load nahi karta.
 
 Har picture apne liye load karti hai: ek hi naam ki do pictures file ko ek ek baar load karti hain. Size `0` wali file bhi sirf ek baar load hoti hai.

@@ -16,6 +16,6 @@ The interface `Step` is given:
 - `retry()`: in the state `stuck` it tries the undo of each stuck step once more, in the order of `stuck()`. If none is left, the state is `undone`. It returns how many are still stuck, `0` in any other state.
 - `state()` returns the state.
 - `failedAt()` returns the name of the step whose `act()` failed in `run()`, or `""`.
-- `stuck()` returns a new list with the names of the steps whose undo has failed so far, in the order in which they were tried. The program empties the list it gets.
+- `stuck()` returns a new list with the names of the steps that are still stuck: their undo was tried and has not worked yet. They stand in the order in which they were tried. The program empties the list it gets.
 
 In Python the method is `failed_at`.

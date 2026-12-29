@@ -23,7 +23,7 @@ card s1
 - The top class answers `false` for a key it does not know: that is the end of the chain.
 - Seats against berths is a rule of the first level that knows both.
 
-> **Note:** A list goes up and grows on the way down; a key goes up until a level knows it.
+> **Note:** The list starts at the top and grows on the way down; a key goes up until a level knows it.
 
 ## Coming Up With The Solution
 

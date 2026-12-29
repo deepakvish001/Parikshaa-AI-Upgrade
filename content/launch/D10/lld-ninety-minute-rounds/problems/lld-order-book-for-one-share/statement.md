@@ -4,7 +4,7 @@ Two interfaces are given. `Terms` says how an order wants to be treated: `maySta
 
 - `Stay()`: always starts, the rest waits. `NowOnly()`: always starts, the rest is dropped. `AllNow()`: starts only when `available` is at least `wanted`.
 - `OrderBook(tape)` starts empty. Prices are whole rupees.
-  - `buy(id, price, quantity, terms)` and `sell(id, price, quantity, terms)`: a new order. Returns how many shares it traded at once, or `-1` when the id was used before in this book, for any order.
+  - `buy(id, price, quantity, terms)` and `sell(id, price, quantity, terms)`: a new order. Returns how many shares it traded at once, or `-1` when the id was used before in this book, even by an order that was dropped.
   - `left(id)`: how many shares of the order still wait, otherwise `0`.
   - `cancel(id)`: takes a waiting order out and returns how many shares were left. `0` when it does not wait.
   - `change(id, quantity)`: a waiting order now has `quantity` shares left. False when it does not wait. Never causes a trade.

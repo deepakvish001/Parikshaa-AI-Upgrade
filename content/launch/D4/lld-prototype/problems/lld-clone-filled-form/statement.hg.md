@@ -1,6 +1,6 @@
 **`Form` class likho**, taaki school ka form ek baar bhara jaaye aur phir har agle bachche ke liye clone ho.
 
-Naya form bharna dheema hai, kyunki office ko school ka address dhoondhna padta hai. Clone ke paas address pehle se hai, isliye wo office se nahi poochh sakta.
+Naya form bharna dheema hai, kyunki office ko school ka address dhoondhna padta hai. Clone ke paas address pehle se hai, isliye use office se poochhna nahi hai.
 
 `Office` interface diya hua hai. Uska method `addressOf(school)` school ka address return karta hai. Program ginta hai ki use kitni baar call kiya gaya.
 

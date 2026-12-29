@@ -14,6 +14,6 @@ Events hain `call()` (open button), `close()` (close button), `block()` aur `cle
 - `closing`: aate hi `motor.close()` aur `travel` ka timer. Uske khatam hone par `motor.stop()`, aur state `closed`. `call` ya `block` phir se opening shuru karta hai.
 - `alarm`: jab `block` ne closing ko teesri baar roka ho, pichhli baar `closed` ya reset hone ke baad se, to uske baad ki opening `motor.stop()` ke baad `alarm` mein khatam hoti hai, `open` ya `held` mein nahi. Wahan sirf `reset` chalta hai: ginti phir 0 hoti hai, aur beam blocked ho to state `held`, warna `open`.
 
-Jis event ka naam state mein nahi hai, wo state nahi badalta aur na motor ko call karta hai na timer ko. Par darwaza hamesha jaanta hai ki beam blocked hai ya nahi, state koi bhi ho. Kai darwaze ek saath chalte hain.
+Jis event ka naam state mein nahi hai, wo na state badalta hai na ginti, aur na motor ko call karta hai na timer ko. Par darwaza hamesha jaanta hai ki beam blocked hai ya nahi, state koi bhi ho. Kai darwaze ek saath chalte hain.
 
 Python mein method ka naam `time_up` hai.

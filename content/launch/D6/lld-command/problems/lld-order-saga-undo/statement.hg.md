@@ -6,7 +6,7 @@
 - `act()`: step karne ki koshish. `true` matlab ho gaya, `false` matlab kuch nahi hua.
 - `undo()`: ho chuke step ko wapas lene ki koshish. `true` matlab wapas ho gaya, `false` matlab fail hua aur phir koshish ho sakti hai.
 
-`Patient(step, tries)` bhi ek step hai, doosre step ke bahar lipta hua, usi naam ke saath. Uska `act()` andar wale `act()` ko tab tak call karta hai jab tak koi `true` na de, zyada se zyada `tries` baar, aur batata hai ki koi `true` aaya ya nahi. Uska `undo()` andar wale `undo()` ke saath yahi karta hai.
+`Patient(step, tries)` bhi ek step hai, doosre step ke bahar lipta hua, usi naam ke saath. Uska `act()` andar wale `act()` ko tab tak call karta hai jab tak koi `true` na de, zyada se zyada `tries` baar, aur batata hai ki koshish safal hui ya nahi. Uska `undo()` andar wale `undo()` ke saath yahi karta hai.
 
 `Saga()` state `new` se shuru hota hai:
 
@@ -16,6 +16,6 @@
 - `retry()`: state `stuck` mein har atke hue step ka undo ek baar aur karta hai, `stuck()` ke kram mein. Koi na bache to state `undone` hoti hai. Kitne ab bhi atke hain wo return karta hai, kisi aur state mein `0`.
 - `state()` state return karta hai.
 - `failedAt()` us step ka naam return karta hai jiska `act()` `run()` mein fail hua, ya `""`.
-- `stuck()` ek nayi list return karta hai, un steps ke naam jinka undo ab tak fail hai, jis kram mein unki koshish hui. Program mili hui list ko khaali kar deta hai.
+- `stuck()` ek nayi list return karta hai, un steps ke naam jo ab bhi atke hain: unke undo ki koshish hui par ab tak safal nahi. Naam us kram mein hain jisme koshish hui. Program mili hui list ko khaali kar deta hai.
 
 Python mein method ka naam `failed_at` hai.

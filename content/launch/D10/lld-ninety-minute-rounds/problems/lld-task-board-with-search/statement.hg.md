@@ -2,7 +2,7 @@
 
 `Filter` interface diya hua hai. Uska ek method `matches(task)` batata hai ki task search mein aata hai ya nahi. Program ke paas apna ek filter hai, `Longer`, aur wo apne filters ko kai searches ke liye rakhta hai.
 
-- `Task` tumhara board banata hai. Uske paas `id()`, `title()` aur `column()` hain; `column()` us column ka naam hai jisme wo abhi hai.
+- `Task` tumhara board banata hai. Uske paas `id()`, `title()` aur `column()` hain, yaani us column ka naam jisme wo abhi hai.
 - `HasWord(word)`: `word` title ke words mein se ek hai, poora word.
 - `InColumn(column)`: task abhi us column mein hai.
 - `Both(first, second)`: dono filters match karte hain. Wo koi bhi filter ho sakte hain.

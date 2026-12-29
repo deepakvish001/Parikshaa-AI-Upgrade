@@ -1,6 +1,6 @@
 **`Timetable` class likho**, din ka plan jo bante waqt ek baar jaancha jaata hai aur uske baad kabhi nahi badalta, jabki jis list se wo bana wo badalti rehti hai.
 
-`Period` class di hui hai: khule fields `subject`, `start` aur `end`, samay minutes mein. Period `start` se `end` tak ke minutes gherta hai, par `end` shaamil nahi. Is class ko badalna nahi hai.
+`Period` class di hui hai: khule fields `subject`, `start` aur `end`, samay minutes mein. Period `start` se lekar `end` se theek pehle tak ke minutes gherta hai. Is class ko badalna nahi hai.
 
 `Timetable(periods)` kisi bhi kram mein `Period` objects ki list leta hai. Wo error throw karta hai jab
 

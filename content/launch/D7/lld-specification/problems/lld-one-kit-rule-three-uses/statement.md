@@ -15,7 +15,7 @@ Your rules:
 `KitDesk(rule)` has three methods. The desk and all its answers use this one rule:
 
 - `check(kit)` returns true or false. The kit stays as it is.
-- `filter(kits)` returns a new list of the kits that are accepted, in the same order. The kits and the given list stay as they are.
+- `filter(kits)` returns a new list of the kits that are accepted, in the same order. It holds the same kit objects, not copies. The kits and the given list stay as they are.
 - `build()` returns the **smallest kit that is accepted**, or nothing (`None`, `null`, `nullptr`) when there is no such kit. Smallest means that no accepted kit has a smaller count in any field. With these rules there is always such a kit if any kit is accepted. Each call returns a new `Kit`, because the program changes the kits it gets.
 
 One `lift` may not be enough: a count that is raised late can wake up a rule that was asked before it.

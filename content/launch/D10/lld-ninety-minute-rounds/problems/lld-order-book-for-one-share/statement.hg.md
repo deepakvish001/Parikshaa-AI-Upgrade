@@ -4,7 +4,7 @@ Do interfaces diye hue hain. `Terms` batata hai ki order ke saath kya hona chahi
 
 - `Stay()`: hamesha shuru, bacha hua wait karta hai. `NowOnly()`: hamesha shuru, bacha hua hata diya jaata hai. `AllNow()`: tabhi shuru jab `available` kam se kam `wanted` ho.
 - `OrderBook(tape)` khaali shuru hoti hai. Price poore rupaye mein hain.
-  - `buy(id, price, quantity, terms)` aur `sell(id, price, quantity, terms)`: naya order. Return karta hai ki turant kitne shares trade hue, ya `-1` jab id is book mein kisi bhi order ke liye pehle istemal ho chuki ho.
+  - `buy(id, price, quantity, terms)` aur `sell(id, price, quantity, terms)`: naya order. Return karta hai ki turant kitne shares trade hue, ya `-1` jab id is book mein pehle istemal ho chuki ho, chahe wo order hata diya gaya ho.
   - `left(id)`: order ke kitne shares abhi wait kar rahe hain, warna `0`.
   - `cancel(id)`: waiting order ko nikaalta hai aur return karta hai ki kitne shares bache the. `0` jab wo wait nahi kar raha.
   - `change(id, quantity)`: waiting order ke ab `quantity` shares bache hain. False jab wo wait nahi kar raha. Isse kabhi trade nahi hota.

@@ -1,6 +1,6 @@
 **`Menu`, `Kitchen` aur `Cashier` se shared global state nikaalo**, taaki ek program mein kai restaurants chal sakein.
 
-Starter mein teeno classes `Shared` ke static fields padhti aur likhti hain. Ek restaurant ke liye ye chalta hai. Doosre ke aate hi daam, waiting dishes aur paisa mil jaate hain. Ab constructors ko wo milta hai jo har object ko chahiye.
+Starter mein teeno classes `Shared` ke static fields padhti aur likhti hain. Ek restaurant ke liye ye chalta hai. Doosre ke aate hi daam, waiting dishes aur paisa aapas mein gadbad ho jaate hain. Ab constructors ko wo milta hai jo har object ko chahiye.
 
 `Till` interface diya hua hai. Usme ek method hai, `charge(table, rupees)`.
 

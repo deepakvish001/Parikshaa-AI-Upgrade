@@ -10,7 +10,7 @@ Teen types diye hue hain:
 
 **Language.** Sab words ke beech ek space hai. Rule numbers, variables, `helper ( rule , rule )` aur `( rule )` se banta hai, jo sabse mazboot se sabse dheele tak inse judte hain: `+ -`, phir `< > =`, phir `and`, phir `or`. Ek level wale left se right liye jaate hain. Jis naam ke baad `(` ho wo helper hai, baaki har naam variable. Helper bina value ke bhi ho sakta hai: `tick ( )`.
 
-**Values.** Sab values poore numbers hain. `< > =`, `and` aur `or` `1` ya `0` dete hain; `and` aur `or` ke liye `0` nahi hai aur baaki har number haan. Left side pehle nikalti hai, aur helper ki values left se right. **`and` apni right side nahi nikalta jab left nahi ho, `or` jab left haan ho.**
+**Values.** Sab values poore numbers hain. `< > =`, `and` aur `or` `1` ya `0` dete hain; `and` aur `or` ke liye `0` ka matlab "no" hai aur baaki har number ka "yes". Left side pehle nikalti hai, aur helper ki values left se right. **`and` apni right side nahi nikalta jab left "no" ho, `or` jab left "yes" ho.**
 
 **Errors.** `read` left se right jaata hai aur pehli galat cheez par ruk jaata hai:
 

@@ -12,6 +12,6 @@ A rule is one line: `name priority person`, and then none or more conditions of 
   - `added` otherwise.
 - `decide(ticket)` returns the person of the rule with the **highest priority** among the rules that fit, or `nobody` when none fits. With equal priority the rule that was loaded earlier wins.
 
-A rule fits when all its conditions hold. A condition holds when the ticket has the field and `holds(value of the field, number)` is true. A field that the ticket does not have makes the condition fail, whatever the operator. A rule with no conditions always fits.
+A rule fits when all its conditions hold. A condition holds when the ticket has the field and `holds`, called with the ticket's value and the number of the condition, returns true. A field that the ticket does not have makes the condition fail, whatever the operator. A rule with no conditions always fits.
 
 The program has two tables, `a` and `b`, and all the operators are its own. In Python the method is `add_operator`.

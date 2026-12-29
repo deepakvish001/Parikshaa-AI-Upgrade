@@ -60,6 +60,6 @@ Ek `Rangoli` banao, input ke operations kram se us par chalao, aur har jawab pri
 
 Time complexity O(n) for a question hai aur extra space O(n) hai.
 
-Aam galti: `Cut` ke andar `Circle` aur `Rect` ko jaanchna. Tab pata kismon ki list do jagah hai, aur diamond kabhi kat ta nahi.
+Aam galti: `Cut` ke andar `Circle` aur `Rect` ko jaanchna. Tab pata kismon ki list do jagah hai, aur diamond kabhi katta nahi.
 
 **Poore ko wahi interface do jo hisson ka hai, phir unhe jitna chaho jod lo.**

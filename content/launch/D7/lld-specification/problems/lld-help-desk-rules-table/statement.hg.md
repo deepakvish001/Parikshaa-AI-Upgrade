@@ -12,6 +12,6 @@ Rule ek line hai: `name priority person`, aur phir ek bhi nahi ya zyada shartein
   - `added` baaki har baar.
 - `decide(ticket)` fit hone wale rules mein **sabse oonchi priority** wale rule ka person deta hai, ya `nobody` jab koi fit na ho. Priority barabar ho to jo rule pehle load hua tha wo jeetta hai.
 
-Rule tab fit hota hai jab uski saari shartein sahi hon. Shart tab sahi hai jab ticket mein field ho aur `holds(field ki value, number)` true ho. Jo field ticket mein nahi hai, uski shart fail hoti hai, operator koi bhi ho. Bina shart wala rule hamesha fit hota hai.
+Rule tab fit hota hai jab uski saari shartein sahi hon. Shart tab sahi hai jab ticket mein field ho aur `holds`, ticket ki value aur shart ke number ke saath call hone par, true de. Jo field ticket mein nahi hai, uski shart fail hoti hai, operator koi bhi ho. Bina shart wala rule hamesha fit hota hai.
 
 Program ke paas do tables hain, `a` aur `b`, aur saare operators uske apne hain. Python mein method ka naam `add_operator` hai.

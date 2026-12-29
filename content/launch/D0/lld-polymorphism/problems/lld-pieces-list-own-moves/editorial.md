@@ -28,7 +28,7 @@ The cart finds four cells and the frog two. The board accepts the cart's move be
 
 ### Example 1: a frog and a cart in one row
 
-In a row of 5 cells a red cart with reach 4 stands on 1 and a red frog on 2. The cart can go nowhere in this row. The frog jumps from 2 to 4. Now the cart is asked again and has one move, to 2, or to 3, but not to 4.
+In a row of 5 cells a red cart with reach 4 stands on 1 and a red frog on 2. The cart can go nowhere in this row. The frog jumps from 2 to 4. Now the cart is asked again: it can go to 2 or to 3, but not to 4.
 
 **Why this example?** The same piece gives another answer after the board has changed, so moves may not be stored.
 

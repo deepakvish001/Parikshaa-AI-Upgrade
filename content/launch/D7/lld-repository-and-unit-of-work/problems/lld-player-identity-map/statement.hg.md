@@ -19,4 +19,4 @@ Tumhari class:
 
 Ek table par do repositories ho sakti hain. Har ek ke apne objects hain.
 
-"Kuch nahi" Python mein `None`, Java aur JavaScript mein `null` hai; C++ mein khaali `optional<Row>` aur `nullptr`, kyunki players `shared_ptr<Player>` hain. Python mein methods `row_by_id`, `rows_of_team`, `by_id`, `of_team` aur `forget` hain.
+"Kuch nahi" Python mein `None`, Java aur JavaScript mein `null` hai; C++ mein row ke liye khaali `optional<Row>` aur player ke liye `nullptr`, kyunki players `shared_ptr<Player>` hain. Python mein methods `row_by_id`, `rows_of_team`, `by_id`, `of_team` aur `forget` hain.

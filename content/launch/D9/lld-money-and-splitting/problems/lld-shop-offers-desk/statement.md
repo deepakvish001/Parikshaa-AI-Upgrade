@@ -14,7 +14,7 @@ Two interfaces are given. `BasketView` is what an offer may see of a basket: `co
   - `endOffer(name)` ends the running offer with that name and returns true; false when there is none.
   - `bill(basket)` returns a list of words, as below.
 
-**Of each group only the offer with the largest saving counts**; of equal ones, the one added first. The groups are gone through in alphabetical order, and their savings add up. Every saving is worked out on the whole basket, but a group cannot take off more than is still left to pay: then its saving is cut to what is left.
+**Of each group only the offer with the largest saving counts**; of equal ones, the one added first. The groups are gone through in alphabetical order (`-`, then digits, `_`, letters), and their savings add up. Every saving is worked out on the whole basket, but a group cannot take off more than is still left to pay: then its saving is cut to what is left.
 
 The bill is `total:T`, then `name:saving` for each group whose saving is above `0` after the cut, then `pay:P`. It changes no basket, and one desk serves many baskets.
 

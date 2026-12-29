@@ -4,7 +4,7 @@ Starter ka `Pipeline` ek hostel ke notice saaf karta hai: `secret` word ko chhup
 
 `Step` interface diya hua hai: `order()` step ka number hai, jo kabhi nahi badalta, aur `apply(text)` badla hua text deta hai. Text matlab words, jinke beech ek ek space hai.
 
-- `HideWord(order, word)`: jo bhi word `word` ke barabar hai wo utne `*` ban jaata hai jitne usme letters hain. `pin` se `pin` chhupta hai, `pins` nahi.
+- `HideWord(order, word)`: jo bhi word `word` ke barabar hai wo utne `*` ban jaata hai jitne usme characters hain. `pin` se `pin` chhupta hai, `pins` nahi.
 - `KeepFirst(order, limit)`: pehle `limit` words rakhta hai. Chhota text waisa hi rehta hai.
 - `Pipeline()` **bina steps ke** shuru hota hai aur uske chaar methods hain:
   - `addStep(step)` ek step jodta hai.

@@ -4,7 +4,7 @@ The starter's `Pipeline` cleans the notices of a hostel: it hides the word `secr
 
 The interface `Step` is given: `order()` is the number of the step, which never changes, and `apply(text)` returns the changed text. A text is words with single spaces between them.
 
-- `HideWord(order, word)`: every word that is equal to `word` becomes as many `*` as it has letters. `pin` hides `pin`, not `pins`.
+- `HideWord(order, word)`: every word that is equal to `word` becomes as many `*` as it has characters. `pin` hides `pin`, not `pins`.
 - `KeepFirst(order, limit)`: keeps the first `limit` words. A shorter text stays as it is.
 - `Pipeline()` starts **without steps** and has four methods:
   - `addStep(step)` adds a step.

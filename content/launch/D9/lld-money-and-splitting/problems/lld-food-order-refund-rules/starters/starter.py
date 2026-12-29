@@ -1,6 +1,3 @@
-from collections import deque
-
-
 class DeliveryFee:
     def fee(self, food, km):
         raise NotImplementedError

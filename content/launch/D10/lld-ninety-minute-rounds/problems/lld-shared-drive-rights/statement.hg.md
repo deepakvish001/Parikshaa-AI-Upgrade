@@ -12,7 +12,7 @@ Ye methods true dete hain, ya mana hone par false (aur tab kuch nahi badalta):
 - `move(user, item, folder)` ko dono par `write` chahiye. Top folder ke liye mana, aur tab bhi jab `folder` khud `item` ho ya uske andar ho. Item par jo share hua tha wo uske saath rehta hai.
 - `remove(user, item)` ko `write` chahiye. Andar ka sab kuch bhi jaata hai, uske har link ke saath. Naam phir khaali ho jaate hain.
 - `can(user, item, right)`: kya user ke paas wahan `read` ya `write` hai?
-- `cutLink(user, link)` link khatam karta hai. Sirf link banane wala ya item ka abhi ka owner kar sakta hai.
+- `cutLink(user, link)` link khatam karta hai, wo bhi jiske minute poore ho chuke hon. Sirf link banane wala ya item ka abhi ka owner kar sakta hai.
 
 Anjaan item ya link, ya `folder` ki jagah file, ye bhi mana hai.
 

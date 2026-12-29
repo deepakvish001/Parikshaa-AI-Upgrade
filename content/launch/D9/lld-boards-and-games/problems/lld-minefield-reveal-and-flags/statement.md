@@ -9,7 +9,7 @@ Two interfaces are given. `Neighbours`: `near(row, col)` returns the cells near 
 - `reveal(row, col)` returns the first word that fits:
   - `over`: the game has ended; `outside`: no such cell; `open`: already open; `flagged`: it has a flag
   - `boom`: it is a mine. It opens and the game is lost.
-  - `safe`: it opens. **When a cell with number 0 opens, every closed cell near it without a flag opens too**, and so on.
+  - `safe`: it opens. **When a cell with number 0 and no mine opens, every closed cell near it without a flag opens too**, and so on.
 - `flag(row, col)`: `over`, `outside` or `open` as above. Otherwise it puts a flag there (`set`) or takes it off (`removed`).
 - `revealAround(row, col)`: `over` or `outside` as above. `wait` when the cell is closed, or the flags near it are not exactly as many as its number, or no closed cell without a flag is near it. Otherwise it opens all those cells by the rule above and returns `boom` if a mine was among them, else `safe`.
 - `state()`: `lost` when a mine is open, `won` when every cell without a mine is open, else `playing`. Flags do not matter.

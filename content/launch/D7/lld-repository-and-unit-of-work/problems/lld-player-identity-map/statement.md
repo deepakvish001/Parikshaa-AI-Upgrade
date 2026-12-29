@@ -19,4 +19,4 @@ Your class:
 
 There may be two repositories on one table. Each has its own objects.
 
-"Nothing" is `None` in Python, `null` in Java and JavaScript; in C++ an empty `optional<Row>` and a `nullptr`, for players are `shared_ptr<Player>`. In Python the methods are `row_by_id`, `rows_of_team`, `by_id`, `of_team` and `forget`.
+"Nothing" is `None` in Python, `null` in Java and JavaScript; in C++ an empty `optional<Row>` for a row and `nullptr` for a player, because players are `shared_ptr<Player>`. In Python the methods are `row_by_id`, `rows_of_team`, `by_id`, `of_team` and `forget`.

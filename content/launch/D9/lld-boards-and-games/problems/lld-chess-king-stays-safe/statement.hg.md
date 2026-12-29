@@ -9,7 +9,7 @@
 `Board(size)` khaali hota hai, rows aur columns `0` se `size - 1` tak:
 
 - `isEmpty(row, col)`: true jab wahan koi piece nahi.
-- `place(piece, row, col)`: rakha gaya to true; false, bina badlav ke, jab square bahar ya bhara ho, ya us side ka king pehle se ho.
+- `place(piece, row, col)`: rakha gaya to true; false, bina badlav ke, jab square bahar ya bhara ho, ya jab wo us side ka doosra king ho.
 - `move(side, row, col, toRow, toCol)` pehla sahi baithne wala word deta hai:
   - `empty`: pehle square par piece nahi, ya wo bahar hai
   - `not-yours`: piece doosri side ka hai

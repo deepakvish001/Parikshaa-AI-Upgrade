@@ -1,0 +1,407 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-stock-version-checks",
+  "version": 1,
+  "title": "Stock Edits with Version Checks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "concurrency"
+    ],
+    "patterns": [
+      "optimistic-locking",
+      "retry"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own medical shop story, steps, busy store and tests; the common idea of optimistic locking with versions and a bounded retry.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d7",
+      "module": "Repository and unit of work",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. At the beginning the editor has 3 tries.\n\n- `add name amount`, `show name`: ask your store\n- `open user name`: the user reads the item from your store and keeps the snapshot (an unknown name leaves the user with nothing)\n- `save user amount`: the user writes to your store with the snapshot kept, and keeps it afterwards\n- `busy n left`: from now on, just before each of the next `n` writes of the editor, another person sets the item to `left`; it replaces an earlier `busy`\n- `tries n`: a new editor with `n` tries\n- `take name n`, `double name`: the editor changes the item with a step of the program. `take` is not possible when there are fewer than `n`, `double` when the result would be over 1000000\n- `calls`: how many reads and writes the editor has made so far",
+  "output_format": "- `add`: `added` or `exists`.\n- `show`, `open`: amount and version, or `none`.\n- `save`: `saved` or `conflict`; `nothing` when the user keeps no snapshot.\n- `take`, `double`: the word returned by `change`.\n- `calls`: reads and writes.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ amount, left ≤ 1000000`\n- `1 ≤ n ≤ 1000000` for `take`, `1 ≤ n ≤ 20` for `busy` and `tries`\n- `name`, `user`: 1 to 12 of `a-z`, `0-9`, `_` and `-`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "left",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "tries",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Questions about an unknown item print `none` or `missing`. At least one line is printed."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compares-the-amounts.py"
+      },
+      "expect": "WA",
+      "why": "Looks at the amount and not at the version, so a change that ends at the same number is not noticed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-writes-the-old-answer-again.py"
+      },
+      "expect": "WA",
+      "why": "Asks the step only once and writes that old result over the other person's change on the next try."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-try-too-many.py"
+      },
+      "expect": "WA",
+      "why": "Counts the tries only after the first conflict, so it makes one more than allowed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-amount-is-no-write.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the version alone when the amount stays the same, so an old snapshot is still accepted."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nadd soap 10\nopen ravi soap\nopen asha soap\nsave ravi 8\nsave asha 7\nshow soap\ntake soap 3\nshow soap\n",
+          "expected": "added\n10 1\n10 1\nsaved\nconflict\n8 2\ndone\n5 3\n",
+          "explanation": "Ravi and Asha both read version 1. Ravi writes first and makes version 2, so Asha's snapshot is old and her write is turned away. The editor reads afresh and takes 3 from 8."
+        },
+        {
+          "input": "10\nadd milk 6\nbusy 1 4\ntake milk 2\nshow milk\ncalls\ntries 1\nbusy 1 2\ndouble milk\nshow milk\ntake milk 5\n",
+          "expected": "added\ndone\n2 3\n2 2\nconflict\n2 4\nrefused\n",
+          "explanation": "Just before the first write somebody sets the milk to 4. The second try reads 4 and writes 2. With only 1 try the next conflict is told; the other person wrote 2 again, and that also made a new version. Five cannot be taken from 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nshow soap\ntake soap 1\nopen ravi soap\nsave ravi 5\ncalls\n",
+          "note": "nothing is there"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nadd a 5\ntries 2\nbusy 2 9\ntake a 1\nbusy 1 9\ntake a 1\nshow a\ncalls\n",
+          "note": "as many conflicts as tries, and one fewer"
+        },
+        {
+          "input": "6\nadd a 500000\ndouble a\ndouble a\ntake a 1000000\ntake a 1\nshow a\n",
+          "note": "double exactly to the limit, take exactly all"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nadd a 5\nopen ravi a\nopen asha a\nsave asha 6\nopen asha a\nsave asha 5\nsave ravi 1\n",
+          "note": "the amount comes back to the same number"
+        },
+        {
+          "input": "6\nadd a 5\nopen ravi a\nopen asha a\nsave asha 5\nsave ravi 9\nshow a\n",
+          "note": "a write of the same amount makes old snapshots old"
+        },
+        {
+          "input": "6\nadd a 5\nbusy 1 1\ntake a 3\nshow a\ncalls\ntake a 1\n",
+          "note": "after a conflict the step is no longer possible"
+        },
+        {
+          "input": "6\nadd a 5\nopen ravi a\nsave ravi 6\nsave ravi 7\nshow a\nadd a 9\n",
+          "note": "a saved snapshot cannot be used twice"
+        },
+        {
+          "input": "5\nadd a 5\nbusy 2 100\ndouble a\nshow a\ncalls\n",
+          "note": "after a conflict the step works with the fresh amount"
+        },
+        {
+          "input": "8\nadd a 5\nbusy 1 3\ntake a 9\ntake b 1\ncalls\ntake a 1\nshow a\ncalls\n",
+          "note": "a refused or missing change does not use up the busy person"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "small"
+        ],
+        [
+          2,
+          60,
+          "small"
+        ],
+        [
+          3,
+          80,
+          "small"
+        ],
+        [
+          4,
+          120,
+          "small"
+        ],
+        [
+          5,
+          200,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "small"
+        ],
+        [
+          22,
+          800,
+          "small"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The amount can go away and come back to the same number. What can only grow?",
+    "`write` is the only place that compares versions. The editor does not compare anything, it only looks at true or false.",
+    "Put read, step and write inside the loop, all three. What was worked out from an old snapshot is worth nothing after a conflict."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a change",
+      "space": "O(1)",
+      "summary": "Lock the item while somebody looks at it. Nobody loses work, but everybody waits for the slowest person, also when no one else is there."
+    },
+    {
+      "name": "optimal",
+      "time": "O(t) for a change with t tries",
+      "space": "O(n) for n items",
+      "summary": "Read with a version, write only if the version is still the same, and after a conflict do the whole try again, a limited number of times."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Two people edit the same record without locks. How is a lost update noticed, and what then?",
+    "back": "Each write names the version that was read; if the version has moved on, the write is refused. Then read again, work it out again and write again, a limited number of times."
+  },
+  "related": [
+    "lld-linked-pages-unit-of-work",
+    "lld-player-identity-map",
+    "lld-one-contract-two-stores"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Version check ke saath stock ke badlaav",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Shuru mein editor ke paas 3 tries hain.\n\n- `add name amount`, `show name`: tumhare store se poocho\n- `open user name`: user tumhare store se item padhta hai aur snapshot rakhta hai (anjaan naam par user ke paas kuch nahi rehta)\n- `save user amount`: user apne rakhe snapshot se tumhare store mein likhta hai, aur use baad mein bhi rakhta hai\n- `busy n left`: ab se, editor ke agle `n` writes mein har ek se theek pehle, koi aur item ko `left` kar deta hai; ye pehle wale `busy` ki jagah le leta hai\n- `tries n`: `n` tries wala naya editor\n- `take name n`, `double name`: editor program ke step se item badalta hai. `take` mumkin nahi jab `n` se kam ho, `double` jab jawab 1000000 se upar jaaye\n- `calls`: editor ne ab tak kitne reads aur writes kiye",
+      "output_format": "- `add`: `added` ya `exists`.\n- `show`, `open`: amount aur version, ya `none`.\n- `save`: `saved` ya `conflict`; `nothing` jab user ke paas snapshot na ho.\n- `take`, `double`: `change` ka diya hua shabd.\n- `calls`: reads aur writes.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ amount, left ≤ 1000000`\n- `1 ≤ n ≤ 1000000` `take` ke liye, `1 ≤ n ≤ 20` `busy` aur `tries` ke liye\n- `name`, `user`: 1 se 12 akshar, `a-z`, `0-9`, `_` aur `-` mein se",
+      "statement_rules": {
+        "output_when_empty": "Anjaan item ke sawaal `none` ya `missing` chhapte hain. Kam se kam ek line chhapti hai."
+      },
+      "hints": [
+        "Amount badal kar wapas usi number par aa sakta hai. Kaunsi cheez sirf badh sakti hai?",
+        "Versions sirf `write` milata hai. Editor kuch nahi milata, wo sirf true ya false dekhta hai.",
+        "Read, step aur write teeno ko loop ke andar rakho. Purane snapshot se nikala hua jawab conflict ke baad bekaar hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Jab tak koi item dekh raha hai, use lock kar do. Kisi ka kaam nahi khota, par sab sabse dheere insaan ka intezaar karte hain, tab bhi jab koi aur ho hi nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Version ke saath padho, tabhi likho jab version wahi ho, aur conflict ke baad poori try phir se karo, seemit baar."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ravi aur Asha dono version 1 padhte hain. Ravi pehle likhta hai aur version 2 banta hai, isliye Asha ka snapshot purana hai aur uska write lauta diya jaata hai. Editor naye sire se padhta hai aur 8 mein se 3 leta hai."
+            },
+            {
+              "explanation": "Pehle write se theek pehle koi milk ko 4 kar deta hai. Doosri try 4 padhti hai aur 2 likhti hai. Sirf 1 try ho to agla conflict bata diya jaata hai; doosre insaan ne 2 hi phir likha, aur usse bhi naya version bana. 2 mein se 5 nahi liye ja sakte."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Do log bina lock ke ek hi record badalte hain. Khoya hua badlaav kaise pakda jaaye, aur phir kya?",
+        "back": "Har write batata hai ki kaunsa version padha tha; version aage badh gaya ho to write mana hai. Phir naye sire se padho, naya jawab nikalo aur likho, seemit baar."
+      }
+    }
+  }
+}
