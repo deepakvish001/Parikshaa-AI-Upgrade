@@ -1,13 +1,13 @@
-Ek badminton hall me `k` courts hain, number `1` se `k`. Minute `0` par saare courts saaf aur khaali hain. `n` groups aate hain, usi order me diye gaye hain jis order me wo desk par pahunchte hain. Group `i` minute `a` par aata hai, `d` minute khelna chahta hai, aur zyada se zyada `p` minute intezaar kar sakta hai.
+Desk par aane ke kram me groups ko courts do, aur batao har ek ko kaunsa court mila. `k` courts hain, number `1` se `k`, minute `0` par sab khaali. `n` me se group `i` minute `a` par aata hai, `d` minute khelna chahta hai, aur zyada se zyada `p` minute rukta hai.
 
-Jab group court chhodta hai, to court par `c` minute pochha lagta hai. Court minute `0` par **ready** hota hai, aur jo game minute `e` par khatam ho, uske baad court minute `e + c` par phir ready hota hai.
+Group ke jaane ke baad court par `c` minute pochha lagta hai. Court minute `0` par **ready** hai, aur minute `e` par khatam hue game ke baad minute `e + c` par phir ready.
 
-Desk groups ko ek-ek karke, diye gaye order me dekhta hai:
+Desk groups ko ek-ek karke, diye order me dekhta hai:
 
-- Agar minute `a` par kuch courts ready hain (theek `a` par ready bhi chalega), to group **sabse chhote number** wala court leta hai aur turant shuru karta hai.
-- Warna desk wo court chunta hai jo sabse pehle ready hoga (tie me sabse chhota number). Agar group ko uske liye zyada se zyada `p` minute rukna pade, to court unke naam book ho jata hai aur court ready hote hi game shuru hota hai.
-- Warna group ghar chala jata hai. Koi court nahi badalta.
+- Minute `a` par kuch courts ready hain (theek `a` par bhi chalega) to group **sabse chhote number** wala court leta hai aur turant shuru karta hai.
+- Warna wo court chuno jo sabse pehle ready hoga (tie me chhota number). Group ko uske liye zyada se zyada `p` minute rukna pade to court book ho jaata hai aur ready hote hi game shuru.
+- Warna group ghar chala jaata hai. Koi court nahi badalta.
 
-**Har group ke liye batao ki wo kis number ke court par khelta hai, ya `0` agar wo ghar chala jata hai.**
+**Har group ke liye court ka number batao, ya `0` agar wo ghar jaata hai.**
 
 Function `assignCourts(n, k, c, a, d, p)` likho (Python aur C me: `assign_courts`) jo `n` numbers lautaye.

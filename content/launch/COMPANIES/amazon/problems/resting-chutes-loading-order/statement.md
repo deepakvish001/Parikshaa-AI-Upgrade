@@ -1,8 +1,8 @@
-A truck is loaded from `q` chutes, numbered `1` to `q`. Each chute holds a line of parcels, and only its **front** parcel can be taken. Every parcel has a priority.
+Simulate loading a truck from `q` chutes, numbered `1` to `q`, taking the highest priority parcel that is ready. Each chute holds a line of parcels with priorities, and only its **front** parcel can be taken.
 
-Time goes in minutes `1, 2, 3, ...`. In one minute the loader takes at most one parcel. After he takes from a chute, that chute must rest for `c` full minutes: a parcel taken at minute `t` means the next one from the same chute can be taken at minute `t + c + 1` or later.
+Time goes in minutes `1, 2, 3, ...`. In one minute the loader takes at most one parcel. After a take, that chute must rest for `c` full minutes: a parcel taken at minute `t` means the next one from the same chute can be taken at minute `t + c + 1` or later.
 
-Each minute, among the chutes that are not resting and not empty, he takes the front parcel with the **highest priority**. If two fronts are equal, he takes from the chute with the smaller number. If no chute is ready, he waits.
+Each minute, among the chutes that are not resting and not empty, take the front parcel with the **highest priority**. If two fronts are equal, take from the chute with the smaller number. If no chute is ready, wait.
 
 **Find the minute at which the last parcel is taken, and the chute number of every take, in order.**
 

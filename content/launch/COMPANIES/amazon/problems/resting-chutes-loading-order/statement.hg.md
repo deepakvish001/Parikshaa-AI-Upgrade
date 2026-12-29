@@ -1,8 +1,8 @@
-Ek truck `q` chutes se load hota hai, number `1` se `q` tak. Har chute me parcels ki ek line hai, aur sirf **aage wala** parcel liya ja sakta hai. Har parcel ki ek priority hai.
+`q` chutes (number `1` se `q`) se truck load karna simulate karo: har baar taiyaar parcels me sabse zyada priority wala lo. Har chute me priority wale parcels ki line hai, aur sirf **aage wala** liya ja sakta hai.
 
-Time minutes `1, 2, 3, ...` me chalta hai. Ek minute me loader zyada se zyada ek parcel leta hai. Jis chute se liya, wo `c` poore minute aaram karti hai: minute `t` par parcel liya to usi chute ka agla parcel minute `t + c + 1` ya baad me hi le sakte ho.
+Time minutes `1, 2, 3, ...` me chalta hai. Ek minute me zyada se zyada ek parcel. Jis chute se liya, wo `c` poore minute aaram karti hai: minute `t` par liya to usi chute ka agla parcel minute `t + c + 1` ya baad me hi.
 
-Har minute, jo chutes aaram nahi kar rahi aur khaali nahi hain, unme se wo **sabse zyada priority** wala aage ka parcel leta hai. Do aage wale barabar hon to chhote number wali chute. Koi chute taiyaar na ho to wo rukta hai.
+Har minute, jo chutes aaram nahi kar rahi aur khaali nahi, unme se **sabse zyada priority** wala aage ka parcel lo. Do barabar hon to chhote number wali chute. Koi taiyaar na ho to ruko.
 
 **Wo minute batao jab aakhri parcel liya jaata hai, aur har baar li gayi chute ka number, kram se.**
 
