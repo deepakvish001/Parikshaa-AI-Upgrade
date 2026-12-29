@@ -157,6 +157,8 @@ export interface MyApplication {
   readonly noteToCandidates: string;
   /** The company's messages to the candidate about this application (P14), oldest first. Never a note (S4). */
   readonly messages: readonly { readonly at: string; readonly text: string }[];
+  /** What the company asked me, the oldest first. `open`: it can be answered still. */
+  readonly questions: readonly { readonly id: string; readonly question: string; readonly askedAt: string; readonly answerBy: string; readonly answer: string | null; readonly answeredAt: string | null; readonly open: boolean }[];
   readonly canWithdraw: boolean;
 }
 
@@ -618,6 +620,7 @@ export class HireApplications {
       timeline: a.events.filter((_, i) => !unseen.has(i)).map((e) => ({ at: e.at, kind: e.kind })),
       noteToCandidates: a.job.noteToCandidates,
       messages: a.events.filter((e) => e.kind === "message").map((e) => ({ at: e.at, text: e.text ?? "" })),
+      questions: a.questions.map((q) => ({ ...q, open: status === "in_progress" && q.answer === null && Date.parse(q.answerBy) > now })),
       canWithdraw: a.status === "active",
     };
   }

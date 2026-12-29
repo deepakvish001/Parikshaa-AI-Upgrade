@@ -123,6 +123,7 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   "hire.interview_scheduled": "booked an applicant's interview",
   "hire.interview_offered": "offered an applicant times for an interview",
   "hire.interview_offer_withdrawn": "took back the times offered for an interview",
+  "hire.question_asked": "asked an applicant",
   "hire.integrity_reviewed": "said whether an applicant is genuine",
   "hire.reason_confirmed": "confirmed a sign about an applicant",
   "org.verified": "said that the company is real",

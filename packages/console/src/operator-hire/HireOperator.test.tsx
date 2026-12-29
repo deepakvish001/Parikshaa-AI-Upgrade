@@ -39,7 +39,10 @@ describe("the operator panel's hiring pages", () => {
     expect(await within(needs).findByRole("button", { name: "1 job with a complaint" })).toBeInTheDocument();
     expect(within(needs).getByRole("button", { name: "1 job held for its wording" })).toBeInTheDocument();
     // Totals over the three companies.
-    expect(screen.getByText("applications in 30 days").parentElement).toHaveTextContent("198");
+    expect(screen.getByText("tests in 30 days").parentElement).toHaveTextContent("64");
+    expect(screen.getByRole("region", { name: "Running now" })).toHaveTextContent("7 people in a test, 2 people in an AI interview, all at Tarang Systems.");
+    // Hiring, prepaid, and nothing left. One that is paused, or invoiced, is not said to be.
+    expect(within(needs).getByRole("button", { name: "1 company out of tests" })).toBeInTheDocument();
     expect(screen.getByText("AI this month").parentElement).toHaveTextContent("$24.68");
     await user.click(within(needs).getByRole("button", { name: "1 company to check" }));
     expect(await screen.findByRole("heading", { name: "Hiring companies" })).toBeInTheDocument();
@@ -135,6 +138,29 @@ describe("hiring companies", () => {
     await user.click(go);
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(posts()[0]).toEqual({ call: "POST /operator/hire/companies/PKC-TARANG/unverify", body: { reason: "short no more: the number belongs to another firm" } });
+  });
+
+  it("shows the plan and the limits as they are, and adds tests with a note", async () => {
+    const { user, posts } = await open("Hiring companies", { "credits PKC-TARANG": tarang });
+    expect((await screen.findByRole("button", { name: "Saaras Logistics" })).closest("tr")).toHaveTextContent("Prepaid1");
+    await user.click(screen.getByRole("button", { name: "Tarang Systems" }));
+    const plan = screen.getByRole("region", { name: "Plan and limits" });
+    expect(within(plan).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Pays for testsPrepaid, ₹40 each before GST", "Tests left412", "Most the AI may cost in a month, set by their owner$50.00", "In a test or an AI interview now9"]);
+    await user.click(within(plan).getByRole("button", { name: "Add tests" }));
+    const dialog = screen.getByRole("dialog", { name: "Add tests for Tarang Systems" });
+    const go = within(dialog).getByRole("button", { name: "Add them" });
+    await user.type(within(dialog).getByLabelText("What they are for (it is on their account)"), "Paid by bank transfer");
+    await user.clear(within(dialog).getByLabelText("How many tests"));
+    expect(go).toBeDisabled();
+    await user.type(within(dialog).getByLabelText("How many tests"), "250");
+    await axeClean(dialog);
+    await user.click(go);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(posts()).toEqual([{ call: "credits PKC-TARANG", body: { credits: 250, note: "Paid by bank transfer" } }]);
+    await user.click(screen.getByRole("button", { name: "Hiring companies" }));
+    await user.click(screen.getByRole("button", { name: "Kohra Cloud" }));
+    // Nothing is added to a plan that is invoiced.
+    expect(screen.queryByRole("button", { name: "Add tests" })).toBeNull();
   });
 
   it("pauses one, and opens a paused one again", async () => {

@@ -206,6 +206,9 @@ export function openHiring(address: string, routes: Routes, me: Partial<WhoAmI> 
     const key = `${init.method ?? "GET"} ${path.split("?")[0]}`;
     const body = typeof init.body === "string" ? (JSON.parse(init.body) as unknown) : undefined;
     calls.push({ key, path, body });
+    // Most applicants have been asked nothing, and most tests here have nothing to look at.
+    if (!(key in routes) && key.endsWith("/questions") && key.startsWith("GET")) return { questions: [] };
+    if (!(key in routes) && key.endsWith("/integrity/timeline")) return { timeline: null };
     if (!(key in routes)) throw new Error(`no stub for ${key}`);
     const given = routes[key];
     const out: unknown = typeof given === "function" ? (given as (call: { path: string; body: unknown }) => unknown)({ path, body }) : given;

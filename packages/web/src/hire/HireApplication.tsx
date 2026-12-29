@@ -8,11 +8,12 @@ import { Icon } from "./icons.tsx";
 import { JobText } from "./JobText.tsx";
 import { Ask, Box, Button, ButtonLink, Lines, Link, Loading, Mono, Nothing, NotLoaded, Note, Refused } from "./kit.tsx";
 import { HireError } from "./client.ts";
+import { Questions } from "./HireQuestions.tsx";
 import { ShareWith } from "./Learn.tsx";
 import { learnKey, mineKey, useApplication, useMe } from "./queries.ts";
 import { hrefs } from "./routes.ts";
 import { useTitle } from "./title.ts";
-import { aiTag, ago, day, plural, standingOf, STEP, type Standing } from "./words.ts";
+import { aiTag, ago, day, plural, standingOf, stepStanding, STEP, type Standing } from "./words.ts";
 
 /**
  * One application: what is theirs to do now, every step, the company's messages, what it can see, and withdrawing
@@ -64,12 +65,13 @@ function Application({ a }: { readonly a: MyApplication }) {
             </ButtonLink>
           )}
         </div>
-        {s.waiting ? <Facts a={a} s={s} /> : null}
+        {s.waiting && s.next !== null ? <Facts a={a} s={s} /> : null}
       </div>
+      {a.questions.length === 0 ? null : <Questions a={a} />}
       <div className="hj-two">
         <div className="hj-stack">
           <Box title="Your steps" bare>
-            <Steps a={a} s={s} />
+            <Steps a={a} s={stepStanding(a)} />
           </Box>
         </div>
         <div className="hj-stack">

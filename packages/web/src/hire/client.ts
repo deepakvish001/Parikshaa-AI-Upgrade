@@ -196,6 +196,8 @@ export interface MyApplication {
   readonly timeline: readonly { readonly at: string; readonly kind: string }[];
   readonly noteToCandidates: string;
   readonly messages: readonly { readonly at: string; readonly text: string }[];
+  /** What the company asked them. `open`: it can be answered still. */
+  readonly questions: readonly { readonly id: string; readonly question: string; readonly askedAt: string; readonly answerBy: string; readonly answer: string | null; readonly answeredAt: string | null; readonly open: boolean }[];
   readonly canWithdraw: boolean;
 }
 export interface Invitation {
