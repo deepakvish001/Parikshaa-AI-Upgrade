@@ -1,0 +1,815 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-support-looks-into-tulip",
+  "version": 1,
+  "title": "Our support staff look into a society's register",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "security",
+      "apis",
+      "express"
+    ],
+    "patterns": [
+      "access-with-reason-and-end",
+      "record-every-look"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own customer story, API, files, checks and editorial; the common practice of time-boxed support access with an audit record is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f10",
+      "module": "Tenants and roles",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Today one line decides whose register is open: for support staff it believes the address. What else could tell it, something that was made with a reason and has an end?",
+    "Decide once, before all three routes of `/visits`: a guard or an admin gets their own society; a support person needs a look-in with this id, opened by the same person, with `now()` before its `until`.",
+    "If the look-in is good and the request is a `GET`, take the society from it, write the address into `seen` and go on. Ending is only setting `until` to now, if it is not earlier already."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "desk.js",
+        "content": {
+          "$file": "start/desk.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "register.js",
+        "content": {
+          "$file": "start/register.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "clock.js",
+        "content": {
+          "$file": "start/clock.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "sign-in.js",
+        "content": {
+          "$file": "start/sign-in.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "people.json",
+        "content": {
+          "$file": "start/people.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "visits.json",
+        "content": {
+          "$file": "start/visits.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "desk.js",
+      "content": {
+        "$file": "reference/desk.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "one-tick-too-long",
+      "why": "Is still open at the very moment of `until`, so an ended look-in works on until the clock moves.",
+      "files": [
+        {
+          "path": "desk.js",
+          "content": {
+            "$file": "wrong/one-tick-too-long/desk.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "anybodys-look-in",
+      "why": "Never asks who opened it, so one look-in is passed round the whole support room.",
+      "files": [
+        {
+          "path": "desk.js",
+          "content": {
+            "$file": "wrong/anybodys-look-in/desk.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "reads-and-writes",
+      "why": "Lets support staff write with a look-in, and the society's register changes by our hand.",
+      "files": [
+        {
+          "path": "desk.js",
+          "content": {
+            "$file": "wrong/reads-and-writes/desk.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-look-ins-to-each-admin",
+      "why": "Shows every admin all look-ins, and with them the tickets of the other societies.",
+      "files": [
+        {
+          "path": "desk.js",
+          "content": {
+            "$file": "wrong/all-look-ins-to-each-admin/desk.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "no-look-in",
+      "hidden": false,
+      "title": {
+        "en": "Without a look-in support sees nothing",
+        "hg": "Look-in ke bina support ko kuch nahi dikhta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/visits?society=tulip",
+          "headers": {
+            "x-person": "dev"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/visits",
+          "headers": {
+            "x-person": "meena"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            1,
+            3
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/visits",
+          "headers": {
+            "x-person": "meena"
+          },
+          "json": {
+            "visitor": "Asif",
+            "flat": "A-1"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.society",
+          "is": "tulip"
+        }
+      ]
+    },
+    {
+      "id": "a-look-in",
+      "hidden": false,
+      "title": {
+        "en": "A look with a reason, and its record",
+        "hg": "Reason ke saath dekhna, aur uska record"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/look-ins",
+          "headers": {
+            "x-person": "dev"
+          },
+          "json": {
+            "society": "tulip",
+            "reason": "Ticket 218: slips jump from 40 to 42",
+            "minutes": 30
+          },
+          "save": {
+            "id": "$.id"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "society": "tulip",
+            "by": "dev",
+            "reason": "Ticket 218: slips jump from 40 to 42",
+            "from": "2026-12-29T10:00:00.000Z",
+            "until": "2026-12-29T10:30:00.000Z",
+            "seen": []
+          }
+        },
+        {
+          "do": "request",
+          "path": "/visits",
+          "headers": {
+            "x-person": "dev",
+            "x-look-in": "{{id}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            1,
+            3
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/visits/3",
+          "headers": {
+            "x-person": "dev",
+            "x-look-in": "{{id}}"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.visitor",
+          "is": "Kavita Joshi"
+        },
+        {
+          "do": "request",
+          "path": "/look-ins",
+          "headers": {
+            "x-person": "anita"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "society": "tulip",
+              "by": "dev",
+              "reason": "Ticket 218: slips jump from 40 to 42",
+              "from": "2026-12-29T10:00:00.000Z",
+              "until": "2026-12-29T10:30:00.000Z",
+              "seen": [
+                "GET /visits",
+                "GET /visits/3"
+              ]
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/look-ins",
+          "headers": {
+            "x-person": "farida"
+          }
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "the-end",
+      "hidden": false,
+      "title": {
+        "en": "It ends on the minute",
+        "hg": "Theek minute par khatam"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/look-ins",
+          "headers": {
+            "x-person": "dev"
+          },
+          "json": {
+            "society": "tulip",
+            "reason": "Ticket 218: slips jump from 40 to 42",
+            "minutes": 30
+          },
+          "save": {
+            "id": "$.id"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "now": "2026-12-29T10:29:59Z"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/visits",
+          "headers": {
+            "x-person": "dev",
+            "x-look-in": "{{id}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "now": "2026-12-29T10:30:00Z"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/visits",
+          "headers": {
+            "x-person": "dev",
+            "x-look-in": "{{id}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "do": "request",
+          "path": "/look-ins",
+          "headers": {
+            "x-person": "anita"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[0].seen",
+          "is": [
+            "GET /visits"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "not-a-reason",
+      "hidden": false,
+      "title": {
+        "en": "No reason, no end: no look-in",
+        "hg": "Reason ya ant nahi: look-in nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/look-ins",
+          "headers": {
+            "x-person": "dev"
+          },
+          "json": {
+            "society": "tulip",
+            "reason": "  help      ",
+            "minutes": 30
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/look-ins",
+          "headers": {
+            "x-person": "dev"
+          },
+          "json": {
+            "society": "tulip",
+            "reason": "Ticket 218: slips jump",
+            "minutes": 61
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/look-ins",
+          "headers": {
+            "x-person": "dev"
+          },
+          "json": {
+            "society": "tulip",
+            "reason": "Ticket 218: slips jump"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/look-ins",
+          "headers": {
+            "x-person": "dev"
+          },
+          "json": {
+            "society": "orchid",
+            "reason": "Ticket 218: slips jump",
+            "minutes": 5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/look-ins",
+          "headers": {
+            "x-person": "anita"
+          },
+          "json": {
+            "society": "tulip",
+            "reason": "Ticket 218: slips jump",
+            "minutes": 5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        }
+      ]
+    },
+    {
+      "id": "ended-early",
+      "hidden": true,
+      "title": {
+        "en": "The society ends it early",
+        "hg": "Society pehle hi khatam karti hai"
+      },
+      "files": {
+        "visits.json": "[\n  {\"id\": 1, \"society\": \"rose\", \"visitor\": \"Asha Rao\", \"flat\": \"R-1\"},\n  {\"id\": 2, \"society\": \"palm\", \"visitor\": \"Imran Ali\", \"flat\": \"P-4\"},\n  {\"id\": 3, \"society\": \"palm\", \"visitor\": \"Carpenter\", \"flat\": \"P-9\"}\n]",
+        "people.json": "{\n  \"kiran\": {\n    \"kind\": \"admin\",\n    \"society\": \"rose\"\n  },\n  \"john\": {\n    \"kind\": \"admin\",\n    \"society\": \"palm\"\n  },\n  \"salim\": {\n    \"kind\": \"guard\",\n    \"society\": \"palm\"\n  },\n  \"dev\": {\n    \"kind\": \"support\"\n  },\n  \"ruth\": {\n    \"kind\": \"support\"\n  }\n}\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/look-ins",
+          "headers": {
+            "x-person": "ruth"
+          },
+          "json": {
+            "society": "palm",
+            "reason": "Ticket 301: export is empty",
+            "minutes": 60
+          },
+          "save": {
+            "id": "$.id"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/look-ins/{{id}}/end",
+          "headers": {
+            "x-person": "kiran"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/look-ins/{{id}}/end",
+          "headers": {
+            "x-person": "salim"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/look-ins/{{id}}/end",
+          "headers": {
+            "x-person": "dev"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "now": "2026-12-29T10:12:00Z"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/look-ins/{{id}}/end",
+          "headers": {
+            "x-person": "john"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.until",
+          "is": "2026-12-29T10:12:00.000Z"
+        },
+        {
+          "do": "request",
+          "path": "/visits",
+          "headers": {
+            "x-person": "ruth",
+            "x-look-in": "{{id}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "now": "2026-12-29T10:20:00Z"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/look-ins/{{id}}/end",
+          "headers": {
+            "x-person": "ruth"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.until",
+          "is": "2026-12-29T10:12:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "whose-look-in",
+      "hidden": true,
+      "title": {
+        "en": "Another's look-in, another society, and writing",
+        "hg": "Doosre ka look-in, doosri society, aur likhna"
+      },
+      "files": {
+        "visits.json": "[\n  {\"id\": 1, \"society\": \"rose\", \"visitor\": \"Asha Rao\", \"flat\": \"R-1\"},\n  {\"id\": 2, \"society\": \"palm\", \"visitor\": \"Imran Ali\", \"flat\": \"P-4\"},\n  {\"id\": 3, \"society\": \"palm\", \"visitor\": \"Carpenter\", \"flat\": \"P-9\"}\n]",
+        "people.json": "{\n  \"kiran\": {\n    \"kind\": \"admin\",\n    \"society\": \"rose\"\n  },\n  \"john\": {\n    \"kind\": \"admin\",\n    \"society\": \"palm\"\n  },\n  \"salim\": {\n    \"kind\": \"guard\",\n    \"society\": \"palm\"\n  },\n  \"dev\": {\n    \"kind\": \"support\"\n  },\n  \"ruth\": {\n    \"kind\": \"support\"\n  }\n}\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/look-ins",
+          "headers": {
+            "x-person": "dev"
+          },
+          "json": {
+            "society": "rose",
+            "reason": "Ticket 7: a slip is missing",
+            "minutes": 10
+          },
+          "save": {
+            "a": "$.id"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/look-ins",
+          "headers": {
+            "x-person": "ruth"
+          },
+          "json": {
+            "society": "palm",
+            "reason": "Ticket 8: two slips with one number",
+            "minutes": 10
+          },
+          "save": {
+            "b": "$.id"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/visits",
+          "headers": {
+            "x-person": "ruth",
+            "x-look-in": "{{a}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "do": "request",
+          "path": "/visits/1",
+          "headers": {
+            "x-person": "ruth",
+            "x-look-in": "{{b}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/visits",
+          "headers": {
+            "x-person": "ruth",
+            "x-look-in": "{{b}}"
+          },
+          "json": {
+            "visitor": "Test",
+            "flat": "P-1"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "do": "request",
+          "path": "/visits?society=rose",
+          "headers": {
+            "x-person": "ruth",
+            "x-look-in": "{{b}}"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            2,
+            3
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/look-ins",
+          "headers": {
+            "x-person": "john"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[*].seen",
+          "is": [
+            [
+              "GET /visits/1",
+              "GET /visits?society=rose"
+            ]
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/look-ins",
+          "headers": {
+            "x-person": "kiran"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[*].by",
+          "is": [
+            "dev"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/look-ins",
+          "headers": {
+            "x-person": "salim"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-incident-from-next-door",
+    "fde-guard-sent-home-at-nine",
+    "fde-tulip-reads-lotus-visitors"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Hamara support staff society ka register dekhta hai",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Aaj ek line tay karti hai ki kiska register khula hai: support staff ke liye wo address par bharosa karti hai. Aur kya use bata sakta hai, jo ek reason ke saath bana ho aur jiska ek ant ho?",
+        "`/visits` ke teeno routes se pehle ek hi baar tay karo: guard ya admin ko apni society milti hai; support wale ko is id ka look-in chahiye, jo usi ne khola ho aur jiska `until` abhi `now()` ke baad ho.",
+        "Look-in sahi hai aur request `GET` hai to society usi se lo, address `seen` me likho aur aage badho. Khatam karna bas `until` ko abhi ka time karna hai, agar wo pehle se kam na ho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

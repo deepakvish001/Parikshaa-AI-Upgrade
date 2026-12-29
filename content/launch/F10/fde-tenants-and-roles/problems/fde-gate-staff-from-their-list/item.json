@@ -1,0 +1,611 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-gate-staff-from-their-list",
+  "version": 1,
+  "title": "The societies' own groups decide who may do what",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "security",
+      "login",
+      "express"
+    ],
+    "patterns": [
+      "groups-to-roles",
+      "deny-by-default"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own customer story, API, files, checks and editorial; the common practice of mapping directory groups to roles is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f10",
+      "module": "Tenants and roles",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Three shapes can arrive in `groups`: a list, one text, nothing. Bring them into one shape first, and only then look into the sheet.",
+    "Look up each group's cleaned name as a whole. The question \"does the text contain the name?\" is a different one, and lets `Security Office` count as `Security`.",
+    "Collect the role of every known group, throw double ones away and sort. No role left: 403 at once. Otherwise join the permissions of all roles in the same way."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "access.js",
+        "content": {
+          "$file": "start/access.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "sign-in.js",
+        "content": {
+          "$file": "start/sign-in.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "groups.json",
+        "content": {
+          "$file": "start/groups.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "may.json",
+        "content": {
+          "$file": "start/may.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "access.js",
+      "content": {
+        "$file": "reference/access.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "text-is-not-a-list",
+      "why": "Uses `includes` on what may be plain text, so the group `Security Office` also counts as `Security`.",
+      "files": [
+        {
+          "path": "access.js",
+          "content": {
+            "$file": "wrong/text-is-not-a-list/access.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "first-group-wins",
+      "why": "Takes the role of the first known group only.",
+      "files": [
+        {
+          "path": "access.js",
+          "content": {
+            "$file": "wrong/first-group-wins/access.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "everybody-a-guard",
+      "why": "Gives the role of a guard to whoever has no known group.",
+      "files": [
+        {
+          "path": "access.js",
+          "content": {
+            "$file": "wrong/everybody-a-guard/access.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-sheet-for-all",
+      "why": "Puts the sheets of all societies together, so a group of one society opens the other.",
+      "files": [
+        {
+          "path": "access.js",
+          "content": {
+            "$file": "wrong/one-sheet-for-all/access.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "meena",
+      "hidden": false,
+      "title": {
+        "en": "A guard of Tulip Heights",
+        "hg": "Tulip Heights ki ek guard"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "x-identity": "{\"person\": \"meena\", \"society\": \"tulip\", \"groups\": [\"TH Gate Staff\", \"Yoga Club\"]}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "person": "meena",
+            "society": "tulip",
+            "roles": [
+              "guard"
+            ],
+            "may": [
+              "visits:read",
+              "visits:write"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/visits",
+          "headers": {
+            "x-identity": "{\"person\": \"meena\", \"society\": \"tulip\", \"groups\": [\"TH Gate Staff\", \"Yoga Club\"]}"
+          },
+          "json": {
+            "visitor": "Asif"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/visits/export",
+          "headers": {
+            "x-identity": "{\"person\": \"meena\", \"society\": \"tulip\", \"groups\": [\"TH Gate Staff\", \"Yoga Club\"]}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Your role may not do this"
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-groups",
+      "hidden": false,
+      "title": {
+        "en": "Two groups: the roles of both",
+        "hg": "Do groups: dono ke roles"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "x-identity": "{\"person\": \"sudha\", \"society\": \"tulip\", \"groups\": [\"TH Managing Committee\", \"Garden\", \" th gate staff \"]}"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.roles",
+          "is": [
+            "committee",
+            "guard"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.may",
+          "is": [
+            "notices:write",
+            "visits:export",
+            "visits:read",
+            "visits:write"
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/notices",
+          "headers": {
+            "x-identity": "{\"person\": \"sudha\", \"society\": \"tulip\", \"groups\": [\"TH Managing Committee\"]}"
+          },
+          "json": {
+            "text": "Water off at 11"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/visits",
+          "headers": {
+            "x-identity": "{\"person\": \"sudha\", \"society\": \"tulip\", \"groups\": [\"TH Managing Committee\"]}"
+          },
+          "json": {
+            "visitor": "Asif"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Your role may not do this"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-group",
+      "hidden": false,
+      "title": {
+        "en": "No group that we know",
+        "hg": "Koi group jise hum jaante hon, nahi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "x-identity": "{\"person\": \"ravi\", \"society\": \"tulip\", \"groups\": [\"Yoga Club\"]}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Ask your society's office for a group"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/visits",
+          "headers": {
+            "x-identity": "{\"person\": \"ravi\", \"society\": \"tulip\", \"groups\": []}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Ask your society's office for a group"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/visits",
+          "headers": {
+            "x-identity": "{\"person\": \"ravi\", \"society\": \"tulip\"}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Ask your society's office for a group"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-group-as-text",
+      "hidden": false,
+      "title": {
+        "en": "One group, sent as plain text",
+        "hg": "Ek hi group, seedhe text me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "x-identity": "{\"person\": \"farida\", \"society\": \"lotus\", \"groups\": \"Security\"}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.roles",
+          "is": [
+            "guard"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/visits/export",
+          "headers": {
+            "x-identity": "{\"person\": \"farida\", \"society\": \"lotus\", \"groups\": \"Security\"}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        }
+      ]
+    },
+    {
+      "id": "longer-name",
+      "hidden": true,
+      "title": {
+        "en": "A longer name is another group",
+        "hg": "Lamba naam doosra group hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "x-identity": "{\"person\": \"john\", \"society\": \"lotus\", \"groups\": \"Security Office\"}"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.roles",
+          "is": [
+            "supervisor"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.may",
+          "is": [
+            "visits:export",
+            "visits:read",
+            "visits:write"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "x-identity": "{\"person\": \"john\", \"society\": \"lotus\", \"groups\": [\"Security Guards Union\"]}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Ask your society's office for a group"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/visits",
+          "headers": {
+            "x-identity": "{\"person\": \"john\", \"society\": \"lotus\", \"groups\": \"Post Office\"}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Ask your society's office for a group"
+          }
+        }
+      ]
+    },
+    {
+      "id": "group-of-the-other-society",
+      "hidden": true,
+      "title": {
+        "en": "The same words in another society",
+        "hg": "Wahi words doosri society me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/visits",
+          "headers": {
+            "x-identity": "{\"person\": \"ravi\", \"society\": \"tulip\", \"groups\": [\"Security\", \"Office\"]}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Ask your society's office for a group"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/visits",
+          "headers": {
+            "x-identity": "{\"person\": \"ravi\", \"society\": \"orchid\", \"groups\": [\"Security\"]}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Ask your society's office for a group"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/visits",
+          "headers": {
+            "x-identity": "{\"person\": \"farida\", \"society\": \"lotus\", \"groups\": [\"Security\"]}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "another-sheet",
+      "hidden": true,
+      "title": {
+        "en": "Other sheets, other names",
+        "hg": "Doosri sheets, doosre naam"
+      },
+      "files": {
+        "groups.json": "{\n  \"tulip\": {\n    \"team a\": \"committee\"\n  },\n  \"jasmine\": {\n    \"gate\": \"guard\",\n    \"gate and lift\": \"supervisor\",\n    \"elders\": \"committee\"\n  }\n}\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "x-identity": "{\"person\": \"tara\", \"society\": \"jasmine\", \"groups\": [\"GATE AND LIFT\", \"gate\", \"Gate\"]}"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.roles",
+          "is": [
+            "guard",
+            "supervisor"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.may",
+          "is": [
+            "visits:export",
+            "visits:read",
+            "visits:write"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "x-identity": "{\"person\": \"om\", \"society\": \"tulip\", \"groups\": \"Team A \"}"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.roles",
+          "is": [
+            "committee"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.may",
+          "is": [
+            "notices:write",
+            "visits:export",
+            "visits:read"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "x-identity": "{\"person\": \"om\", \"society\": \"tulip\", \"groups\": [\"TH Gate Staff\"]}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Ask your society's office for a group"
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-guard-sent-home-at-nine",
+    "fde-farida-guards-two-gates",
+    "web-notice-board-keys"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaun kya kar sakta hai, society ke apne groups se",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "`groups` me teen shapes aa sakti hain: list, ek text, ya kuch nahi. Pehle unhe ek shape me lao, phir sheet me dekho.",
+        "Har group ka saaf kiya hua naam poora ka poora dhoondho. \"Kya text me ye naam hai?\" alag sawaal hai, aur usse `Security Office` bhi `Security` gina jaata hai.",
+        "Har jaane hue group ka role jama karo, dohre hatao aur sort karo. Ek bhi role na bache to turant 403. Warna saare roles ki permissions isi tarah jodo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
