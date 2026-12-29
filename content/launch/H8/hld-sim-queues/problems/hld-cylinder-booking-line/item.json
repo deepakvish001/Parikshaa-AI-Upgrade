@@ -1,0 +1,391 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-cylinder-booking-line",
+  "version": 1,
+  "title": "Lines and Agents for Gas Bookings",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "system-design",
+      "queues",
+      "load-shedding"
+    ],
+    "patterns": [
+      "bounded-queue",
+      "cost-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common choice of a queue's length limit together with its workers.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h8",
+      "module": "Queues and workers",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each of the three needs with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 20`\n- `1 ≤` minutes in `calls` `≤ 60`, `0 ≤ calls[t] ≤ 1000`, at least one caller in all\n- `1 ≤ per_worker ≤ 10`, `0 ≤ limit ≤ 30`, `0 ≤ max_refused ≤ 50`\n- prices from 1 to 1000, `1 ≤ budget ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 20,
+      "note": "cases"
+    },
+    {
+      "name": "per_worker",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 0,
+      "max": 30
+    },
+    {
+      "name": "max_refused",
+      "type": "int",
+      "min": 0,
+      "max": 50
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case.",
+    "no_answer": "Return None when no design holds all three needs.",
+    "multiple_answers": "Any design that holds all three needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-longest-queue-the-wait-allows.py"
+      },
+      "expect": "WA",
+      "why": "Makes the queue as long as the promised wait allows, and so pays for lines that hardly ever ring."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fewest-agents-long-queue.py"
+      },
+      "expect": "WA",
+      "why": "Stops at the fewest agents that hold and lets the queue do the rest; one more agent can save many lines."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-agents-for-the-worst-minute.py"
+      },
+      "expect": "WA",
+      "why": "Hires agents until the busiest minute is served at once, though the promises allow a wait and a few refusals."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"calls\": [4, 20, 10, 2, 4], \"per_worker\": 2, \"limit\": 2, \"max_refused\": 10, \"worker_price\": 50, \"line_price\": 10, \"budget\": 380}\n{\"calls\": [4, 20, 10, 2, 4], \"per_worker\": 2, \"limit\": 2, \"max_refused\": 10, \"worker_price\": 50, \"line_price\": 10, \"budget\": 370}\n",
+          "expected": "{\"workers\": 4, \"queue_limit\": 18}\nrefused:ok wait:ok cost:ok\nnull\nno design\n",
+          "explanation": "40 callers, so 4 may be refused. 4 agents serve 8 a minute. With 18 lines 2 are refused in minute 1 and 2 in minute 2, and the last of 18 callers waits 2 minutes. The price is 380. 3 agents serve 6 a minute, so a caller behind place 18 would wait more than 2 minutes. With 18 lines they refuse 6. For 370 nothing holds."
+        },
+        {
+          "input": "1\n{\"calls\": [4, 20, 10, 2, 4], \"per_worker\": 2, \"limit\": 2, \"max_refused\": 10, \"worker_price\": 20, \"line_price\": 40, \"budget\": 750}\n",
+          "expected": "{\"workers\": 5, \"queue_limit\": 16}\nrefused:ok wait:ok cost:ok\n",
+          "explanation": "The same day, but now a line is dearer than an agent. 5 agents leave only 6 callers after minute 1, so 16 lines are enough and only 4 are refused. The price is 740. 4 agents with 18 lines would cost 800."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"calls\": [1], \"per_worker\": 1, \"limit\": 0, \"max_refused\": 0, \"worker_price\": 1, \"line_price\": 1, \"budget\": 2}\n",
+          "note": "one caller"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"calls\": [20], \"per_worker\": 2, \"limit\": 2, \"max_refused\": 10, \"worker_price\": 30, \"line_price\": 5, \"budget\": 180}\n",
+          "note": "exactly 10 percent refused, the last caller waits exactly the limit, the budget is met to the last rupee"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"calls\": [3, 0, 9, 0, 6], \"per_worker\": 2, \"limit\": 0, \"max_refused\": 0, \"worker_price\": 20, \"line_price\": 5, \"budget\": 145}\n",
+          "note": "nobody may be refused, and nobody may wait"
+        },
+        {
+          "input": "1\n{\"calls\": [30, 0, 0, 0, 0, 0], \"per_worker\": 1, \"limit\": 1, \"max_refused\": 0, \"worker_price\": 40, \"line_price\": 1, \"budget\": 200}\n",
+          "note": "the promise about waiting stops the long queue that the budget would like"
+        },
+        {
+          "input": "1\n{\"calls\": [900, 10, 10], \"per_worker\": 10, \"limit\": 5, \"max_refused\": 40, \"worker_price\": 1, \"line_price\": 1, \"budget\": 1000000}\n",
+          "note": "more callers in one minute than there can be lines"
+        },
+        {
+          "input": "1\n{\"calls\": [10, 10, 10, 10, 10, 10], \"per_worker\": 2, \"limit\": 5, \"max_refused\": 0, \"worker_price\": 10, \"line_price\": 50, \"budget\": 550}\n",
+          "note": "lines are dear: more agents clear the queue sooner, so it can be shorter"
+        },
+        {
+          "input": "1\n{\"calls\": [0, 12, 12, 0, 12], \"per_worker\": 3, \"limit\": 3, \"max_refused\": 50, \"worker_price\": 35, \"line_price\": 10, \"budget\": 130}\n",
+          "note": "half of the callers may be refused"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          12,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          12,
+          "small",
+          "mix"
+        ],
+        [
+          3,
+          12,
+          "small",
+          "dear"
+        ],
+        [
+          4,
+          12,
+          "small",
+          "mix"
+        ],
+        [
+          5,
+          12,
+          "small",
+          "dear"
+        ],
+        [
+          6,
+          12,
+          "small",
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          20,
+          "large",
+          "mix"
+        ],
+        [
+          8,
+          20,
+          "large",
+          "dear"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          20,
+          "large",
+          "mix"
+        ],
+        [
+          10,
+          20,
+          "large",
+          "dear"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix the number of agents. What gets better when the queue may be longer, and what gets worse?",
+    "Only `refused` gains from a longer queue. So for a fixed number of agents, take the shortest queue that refuses few enough.",
+    "Do this for every number of agents. The cheapest pair may have many agents and few lines, or the other way round."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(workers · queue_limit · minutes)",
+      "space": "O(1)",
+      "summary": "Run every pair of agents and lines that the budget can pay. At the real limits that is up to 50,000 days for a case."
+    },
+    {
+      "name": "optimal",
+      "time": "O(workers · minutes · log(queue_limit))",
+      "space": "O(1)",
+      "summary": "For every number of agents, find by halving the shortest queue that refuses few enough callers. Drop it if its last caller waits too long, and keep the cheapest of the others."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a longer queue limit buy, and what does it cost?",
+    "back": "Fewer refusals in a burst, but longer waits for those who join. It never makes the work itself faster."
+  },
+  "related": [
+    "hld-passport-photo-queue",
+    "hld-urgent-and-bulk-reports"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gas booking ke liye lines aur agents",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir teeno zarooratein `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Expected output kai sahi design me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 20`\n- `1 ≤` `calls` ke minutes `≤ 60`, `0 ≤ calls[t] ≤ 1000`, kul kam se kam ek caller\n- `1 ≤ per_worker ≤ 10`, `0 ≤ limit ≤ 30`, `0 ≤ max_refused ≤ 50`\n- prices 1 se 1000, `1 ≤ budget ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai.",
+        "no_answer": "Agar ek bhi design aisa na ho jo teeno zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design teeno zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "Agents ki ginti tay kar do. Queue lambi hone dene se kya sudharta hai aur kya bigadta hai?",
+        "Lambi queue se fayda sirf `refused` ko hai. Isliye tay agents ke liye wo sabse chhoti queue lo jo kaafi kam callers ko mana kare.",
+        "Agents ki har ginti ke liye yahi karo. Sabse saste jode me zyada agents aur kam lines ho sakti hain, ya iska ulta."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Agents aur lines ka har joda chalao jise budget utha sake. Asli limits par ek case me 50,000 din tak chalane pad sakte hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Agents ki har ginti ke liye aadha-aadha karke wo sabse chhoti queue dhoondo jo kaafi kam callers ko mana kare. Uska aakhri caller zyada ruke to use chhodo, aur baaki me sabse sasta rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "40 callers hain, yaani 4 mana ho sakte hain. 4 agents ek minute me 8 ko nipatate hain. 18 lines ke saath minute 1 me 2 aur minute 2 me 2 mana hote hain, aur 18 callers me aakhri 2 minute rukta hai. Daam 380 hai. 3 agents ek minute me 6 ko nipatate hain, isliye jagah 18 ke peeche wala caller 2 minute se zyada rukega. 18 lines ke saath wo 6 ko mana karte hain. 370 me koi design nahi tikta."
+            },
+            {
+              "explanation": "Wahi din, par ab line agent se mehengi hai. 5 agents minute 1 ke baad sirf 6 callers chhodte hain, isliye 16 lines kaafi hain aur sirf 4 mana hote hain. Daam 740 hai. 4 agents aur 18 lines ka daam 800 hota."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Queue ki limit badhane se kya milta hai aur uski keemat kya hai?",
+        "back": "Burst me kam log mana hote hain, par jo lagte hain wo zyada rukte hain. Kaam khud kabhi tez nahi hota."
+      }
+    }
+  }
+}
