@@ -1,11 +1,9 @@
-Itarsi shunting yard me `n` coaches ka ek rake ek line par khada hai. Coaches `1` se `n` tak numbered hain. Coach `h` engine ke paas juda hai, aur har coach `i` ke liye, `next[i]` wo coach hai jo coach `i` ke theek peeche juda hai, ya `0` agar coach `i` door wale sire par hai.
+`n` coaches ki rake engine ke paas se shuru hone wali linked list hai. `q` orders hain, har ek me engine wale sire se `1` se gine do positions `l` aur `r`. Order positions `l` se `r` ke coaches ko **ulta** karta hai. Har order rake par waisi hi lagta hai jaisi pichhle orders ne chhodi. **Saare orders ke baad engine wale sire se coach numbers print karo.**
 
-Yard master, Pandey ji, radio par ek ke baad ek `q` orders bhejte hain. Har order me do **positions** `l` aur `r` hain, engine wale sire se `1` se gini hui. Order ka matlab: positions `l` se `r` tak ke coaches ko turning triangle se ghuma kar lao, taaki wo **ulte kram** me wapas aayein. Position `l` se pehle aur position `r` ke baad wale coaches nahi hilte.
+Jaise `3 1 6 2 5 4` par orders `2 4` phir `1 3` se `3 2 6 1 5 4`, phir `6 2 3 1 5 4` banta hai.
 
-Har order rake par **waise hi** chalta hai jaisa pehle ke orders ne use chhoda. Jaise, rake `3 1 6 2 5 4` orders `2 4` aur phir `1 3` ke saath pehle `3 2 6 1 5 4` aur phir `6 2 3 1 5 4` banta hai.
+Coaches `1` se `n` numbered hain. `h` engine ke paas hai, aur `next[i]` coach `i` ke peechhe wala, ya `0` agar `i` doosre sire par hai.
 
-**Saare orders ke baad engine wale sire se coach numbers print karo.**
+`flipStretch(nxt, n, head, l, r)` function likho (Python aur C me: `flip_stretch`) jo ek order **links badal kar** kare aur ab engine ke paas wala coach lautaaye. Har order par ek baar call karo. `nxt` me ek spare slot `nxt[n + 1]` hai, jise head ke aage **dummy** node bana sakte ho. Chaho to asli nodes bana lo, ya `nxt` hi use karo, jahan `0`, `nullptr` / `null` ka kaam karta hai.
 
-Ek function `flipStretch(nxt, n, head, l, r)` likho (Python aur C me: `flip_stretch`) jo ek order ko **links badal kar** poora kare aur wo coach lautaye jo ab engine ke paas hai. Har order ke liye ise ek baar bulao. Array `nxt` me ek khaali slot hai, `nxt[n + 1]`, jise tum head ke aage ek **dummy** node ki tarah use kar sakte ho. Tum chaho to pointers ya references ke saath asli nodes bana sakte ho, ya array `nxt` use kar sakte ho jaise input use deta hai, jahan `0` `nullptr` / `null` ka kaam karta hai.
-
-> **Note:** Rake me `5 · 10^4` coaches ho sakte hain aur `3 · 10^4` orders ho sakte hain. Har order ke liye poora rake dobara banana bahut dheema hai. Saare orders ke `r` ka jod zyada se zyada `2 · 10^6` hai, to ek order ka kaam `r` par nirbhar hona chahiye, `n` par nahi.
+> **Note:** `5 · 10^4` coaches aur `3 · 10^4` orders ho sakte hain, isliye har order par poori rake dobara banana bahut slow hai. Saare orders ke `r` ka jod zyada se zyada `2 · 10^6` hai: ek order ka kaam `r` par depend kare, `n` par nahi.
