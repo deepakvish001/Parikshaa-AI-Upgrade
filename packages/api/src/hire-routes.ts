@@ -103,7 +103,8 @@ const roundView = z.object({ id: z.string(), position: z.number().int(), kind: r
 const jobView = jobInput.omit({ rounds: true }).strip().extend({
   id: z.string(),
   status: z.enum(["draft", "held", "open", "paused", "closed"]),
-  heldReason: z.string().nullable(),
+  heldReason: z.string().nullable().describe("Why Parikshaa holds the job, or sent it back as a draft."),
+  takenDown: z.object({ at: z.string(), reason: z.string() }).nullable().describe("Parikshaa took the job down, and why: it cannot open again."),
   publicCode: z.string().nullable().describe("The job page's address within the company's; given when first published."),
   createdBy: z.string().nullable(),
   createdAt: z.string(),

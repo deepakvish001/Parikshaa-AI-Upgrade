@@ -15,6 +15,7 @@ import { HireOffers } from "../hire-offers.js";
 import { HireIntegrity } from "../hire-integrity.js";
 import { HireChecks } from "../hire-checks.js";
 import { HireInsight } from "../hire-insight.js";
+import { HireOperator } from "../hire-operator.js";
 import { HireStaffMail, STAFF_PURPOSE } from "../hire-staff-mail.js";
 import type { InterviewListener } from "../interviews.js";
 import type { AiInterviewListener } from "../ai-interview.js";
@@ -32,7 +33,7 @@ import {
   HirePrivacyStore,
   HireScreeningStore,
   HireTestStore,
-  HireInterviewStore, HireOfferStore, HireIntegrityStore, HireReportStore,
+  HireInterviewStore, HireOfferStore, HireIntegrityStore, HireReportStore, HireOperatorStore,
   OutboxStore,
   HireStore,
   InvigilationStore,
@@ -216,6 +217,7 @@ export interface Wiring {
   readonly hireInterviews: HireInterviews;
   readonly hireOffers: HireOffers;
   readonly hireChecks: HireChecks;
+  readonly hireOperator: HireOperator;
   readonly hireStaffMail: HireStaffMail;
   readonly hirePrivacy: HirePrivacy;
   /** A proctored contest's services as the server has them (contest-wiring.ts): a test can tick their sweep. */
@@ -271,6 +273,8 @@ export async function wire(
     readonly testCacheBytes?: number;
     /** Parikshaa's operators, by address (PARIKSHAA_OPERATORS). */
     readonly operators?: readonly string[];
+  /** Networks the operator's pages open from (OPERATOR_ALLOW_CIDRS). Empty or absent: any. */
+  readonly operatorNetworks?: readonly string[];
     /** Hire's grievance officer (S8); null: Hire takes no applications. A test officer when absent. */
     readonly hireGrievance?: HireContact | null;
     /** Jobs may have applications read as they arrive (P16). */
@@ -533,6 +537,7 @@ export async function wire(
     reports: new ReportStore(sql),
     exams: service,
     operators: new Operators(options.operators ?? []),
+    networks: options.operatorNetworks,
     now: options.now ?? (() => Date.now()),
   });
   const onboarding = new Onboarding({
@@ -628,6 +633,17 @@ export async function wire(
     ...(options.now === undefined ? {} : { now: options.now }),
   });
   const hireChecks: HireChecks = new HireChecks({ store: hireIntegrityStore, outbox: new OutboxStore(sql), identity, proxy: () => proxy, results, heard: hireIntegrity.heard, ...(options.now === undefined ? {} : { now: options.now }) });
+  const hireOperator = new HireOperator({
+    store: new HireOperatorStore(sql, new DataKeys(DATA_KEY).records("hire")),
+    operator,
+    identity,
+    jobs: hireStore,
+    accounts: candidateStore,
+    candidates,
+    exams: service,
+    reporters: new DataKeys(DATA_KEY).blind("hire-report"),
+    ...(options.now === undefined ? {} : { now: options.now }),
+  });
   const hireInsight = new HireInsight({ jobs: hireStore, pipeline: hirePipelineStore, screenings: hireScreeningStore, integrity: hireIntegrityStore, reports: new HireReportStore(sql), results, proctor: new ProctorStore(sql, new DataKeys(DATA_KEY), { blobs: options.blobs ?? null }) });
   const hireOfferStore = new HireOfferStore(sql, new DataKeys(DATA_KEY).records("hire"));
   const hireOffers = new HireOffers({
@@ -752,6 +768,7 @@ export async function wire(
     hireOffers: { offers: hireOffers, mornings: hireStaffMail },
     hireIntegrity,
     hireInsight,
+    hireOperator,
     hireInvitations: new HireInvitations({
       jobs: hireStore,
       store: hirePrivacyStore,
@@ -835,6 +852,7 @@ export async function wire(
     hireScreening,
     hireTests,
     hireInterviews,
+    hireOperator,
     hireChecks,
     hireOffers,
     hireStaffMail,

@@ -139,7 +139,7 @@ async function main(): Promise<void> {
   const learnMediaPurge = mediaPurgeFromEnv(process.env);
   if (learnMediaPurge === null) process.stderr.write("No CDN purge (VERCEL_PURGE_TOKEN, VERCEL_PROJECT_ID): Learn's pictures are not kept by the CDN\n");
 
-  const { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, candidates, hirePrivacy, hireScreening, hireTests, hireInterviews, hireChecks, hireOffers, hireStaffMail, contentUploads, contests, learnLanes } = assemble({
+  const { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, candidates, hirePrivacy, hireScreening, hireTests, hireInterviews, hireChecks, hireOffers, hireStaffMail, hireOperator, contentUploads, contests, learnLanes } = assemble({
     blobs,
     testBlobs,
     requireTestStorage,
@@ -148,6 +148,7 @@ async function main(): Promise<void> {
     learnMediaPurge,
     // Parikshaa's own operators, by address: they see and open every organisation (docs/STAGING.md).
     operators: (process.env["PARIKSHAA_OPERATORS"] ?? "").split(","),
+    operatorNetworks: (process.env["OPERATOR_ALLOW_CIDRS"] ?? "").split(",").map((n) => n.trim()).filter((n) => n !== ""),
     // Parikshaa's grievance officer for Hire, named in every apply notice (S8).
     // Without both, job pages and applying answer 503: no notice, no applications.
     // Reading applications as they arrive waits for the readings to be measured (docs/HIRE-V2.md §10 P16).
@@ -301,6 +302,7 @@ async function main(): Promise<void> {
         .then((swept) => (swept.warned + swept.erased > 0 ? app.log.info({ warned: swept.warned, erased: swept.erased }, "unused candidate accounts") : undefined))
         .then(() => hirePrivacy.sweep())
         .then((swept) => (swept.erased + swept.lapsed + swept.closed > 0 ? app.log.info(swept, "hire retention sweep") : undefined))
+        .then(() => hireOperator.sweep())
         .catch((error: unknown) => app.log.error({ err: { type: error instanceof Error ? error.name : typeof error } }, "retention sweep failed"))
         // Learn's lanes keep themselves tidy (learn-lanes.ts), whatever happened above; each logs its own failure.
         .then(() => learnLanes.sweep());

@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import type { OrgId } from "@parikshaa/core";
 import { staffScope, type BillingStore, type IdentityStore, type Organisation, type OrganisationFacts, type OrganisationKind, type ReportStore } from "@parikshaa/store";
+import { admitted, networkProblem } from "./lab.js";
 import { organisationId } from "./onboarding.js";
 import type { ExamService } from "./service.js";
 import { hashPassword, type Actor } from "./staff-auth.js";
@@ -82,6 +83,8 @@ export interface OperatorDeps {
   readonly reports: ReportStore;
   readonly exams: ExamService;
   readonly operators: Operators;
+  /** Networks the operator's pages open from (OPERATOR_ALLOW_CIDRS). Empty: any. */
+  readonly networks?: readonly string[] | undefined;
   readonly now: () => number;
 }
 
@@ -89,11 +92,18 @@ export class OperatorService {
   readonly #o: OperatorDeps;
 
   constructor(o: OperatorDeps) {
+    const wrong = (o.networks ?? []).map(networkProblem).find((p) => p !== null);
+    if (wrong !== undefined) throw new Error(`OPERATOR_ALLOW_CIDRS: ${wrong}`);
     this.#o = o;
   }
 
   get operators(): Operators {
     return this.#o.operators;
+  }
+
+  /** From another network than the operators' own, there are no such pages (S11). */
+  admit(ip: string): void {
+    if (!admitted(this.#o.networks ?? [], ip)) throw new OperatorRefused("not_found", "Not found");
   }
 
   /**

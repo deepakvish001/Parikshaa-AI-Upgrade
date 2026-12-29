@@ -25,6 +25,8 @@ import { registerHireIntegrityRoutes } from "./hire-integrity-routes.js";
 import type { HireIntegrity } from "./hire-integrity.js";
 import { registerHireInsightRoutes } from "./hire-insight-routes.js";
 import type { HireInsight } from "./hire-insight.js";
+import { registerHireOperatorRoutes } from "./hire-operator-routes.js";
+import type { HireOperator } from "./hire-operator.js";
 import type { HireStaffMail } from "./hire-staff-mail.js";
 import { registerHireScreenRoutes } from "./hire-screen-routes.js";
 import { registerHirePipelineRoutes } from "./hire-pipeline-routes.js";
@@ -349,6 +351,8 @@ export interface ServerOptions {
   readonly hireIntegrity?: HireIntegrity;
   /** Applicants compared, job reports and the final check's papers (H5b). */
   readonly hireInsight?: HireInsight;
+  /** Hire for Parikshaa's operators, and "Report this job" (H7). Needs `operator` and `candidates`. */
+  readonly hireOperator?: HireOperator;
   /** Offers and joining, and the hiring team's mails (H4c). Need `hireApplications` and `candidates`. */
   readonly hireOffers?: { readonly offers: HireOffers; readonly mornings: HireStaffMail };
   /**
@@ -1729,6 +1733,9 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       ...(options.operator === undefined ? {} : { operators: options.operator.operators }),
     });
     if (options.operator !== undefined) registerOperatorRoutes(routes, { operator: options.operator, staff });
+    if (options.operator !== undefined && options.hireOperator !== undefined && options.candidates !== undefined) {
+      registerHireOperatorRoutes(routes, { hire: options.hireOperator, operator: options.operator, candidates: options.candidates, bearer, staff });
+    }
     if (options.library !== undefined) registerLibraryRoutes(routes, { library: options.library, staff });
     if (options.security !== undefined) registerSecurityRoutes(routes, { service, security: options.security, throttle, staff });
     if (options.onboarding !== undefined) registerOnboardingRoutes(routes, { onboarding: options.onboarding, staff, ...(options.signupLimit === undefined ? {} : { limit: options.signupLimit }) });

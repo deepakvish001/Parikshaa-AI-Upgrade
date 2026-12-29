@@ -317,6 +317,11 @@ export class Candidates {
     await this.#erase(account, "Your Parikshaa account is deleted", "You asked to delete your Parikshaa account, and it is deleted.");
   }
 
+  /** Delete an account for someone who asked Parikshaa to (H7). They are told, as when they do it themselves. */
+  eraseFor(account: CandidateAccount): Promise<void> {
+    return this.#erase(account, "Your Parikshaa account is deleted", "You asked us to delete your Parikshaa account, and it is deleted.");
+  }
+
   async #erase(account: CandidateAccount, subject: string, why: string): Promise<void> {
     await this.#eraseApplications(account);
     const erased = await this.#store.erase(account.id, this.#emailHash(account.email), this.#now());

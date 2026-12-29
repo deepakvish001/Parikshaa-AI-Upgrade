@@ -98,7 +98,7 @@ saare factor lagao ki final bachcha achha hi ho." Learn (user platform), college
 4. ✅ **(session 2)** H2a (Jobs), neeche ki checklist.
 5. ✅ **(session 2)** H2b (Apply + portal), neeche ki checklist. HIRE-V2 §10 me B6–B11.
 6. ✅ **(session 3 + 4)** H2c (Pipeline), neeche ki checklist. HIRE-V2 §10 me B12–B17.
-7. ✅ **(session 6, 29 Dec)** H2d, H3, H4a, H4b, H4c, H5a, H5b. **AB AGLA: H7** (operator: company verify karna, suspend, job reports ki queue, platform ke numbers; G1 ka operator panel dobara use karo, F1). Purana text: H2d kadam 2 (Privacy + import): checklist neeche (session 5, 18 Oct; kadam 1 ✅). Detail: H2d me:
+7. ✅ **(session 6, 29 Dec)** H2d, H3, H4, H5, H7 (backend). **AB AGLA: H8a** (company ke screens, mock-v1 ke hisaab se: `docs/hire/mock-v1`; operator ke screens bhi), phir H9 (candidate). Pehle rows 192 (ek login), 194 (strict proctoring company test me) ka backend dekh lo: screens unhi par tikte hain. Purana text: H2d kadam 2 (Privacy + import): checklist neeche (session 5, 18 Oct; kadam 1 ✅). Detail: H2d me:
    `HireErasure.eraseApplication(orgId, appId, reason)` (S3: PII columns NULL, files delete, screening `result` NULL,
    integrity reasons → codes, `hire_events.detail` blank (column grant ya SECURITY DEFINER), offer note NULL, links
    delete; har org ka apna transaction; full-DB text search me kuch na mile), candidate account delete ka hook (H1a
@@ -326,6 +326,8 @@ har kadam: code + tests → `WIP(H2d)` commit → push → `[x]`; aadha ho to `[
 
 **H3 ✅ (session 6, 29 Dec):** `hire-screening-store.ts`, `hire-screen.ts`, `hire-screen-routes.ts`; B21, B22. Baaki sirf P16 ka naap (owner).
 
+**H7 backend ✅ (session 6, 29 Dec):** migration `0132`, `hire-operator-store.ts`, `hire-operator.ts`, `hire-operator-routes.ts` (+test); B40–B42. Env: `OPERATOR_ALLOW_CIDRS` (khaali = kahin se bhi). Console ke operator page H8 me.
+
 **H5b ✅ (session 6, 29 Dec):** migration `0131`, `hire-checks.ts` (apna 5 s loop, purposes `CHECK_PURPOSES`), `ProxyService.checkAsSystem`, `ResultsService.similarAttempts`, `hire-overall.ts`, `hire-insight.ts` + routes (compare, report, final-check), `hire-report-store.ts`; B37–B39. Notice ab `hire-2`. Baaki: H9 ka AI interview page `signals` bheje; identity queue ka page H8.
 
 **H5a ✅ (session 6, 29 Dec):** `hire-integrity-store.ts`, `hire-integrity.ts` (`signsOf`, `levelOf` pure; `EVENT_REASONS` ek hi table), `hire-integrity-routes.ts` (+test); B34–B36. `HireIntegrity.heard` ko test, interview, AI reading aur apply batate hain (`settled` option); identity review aur viva ke baad "Refresh". Migration nahi lagi. Baaki: lab wale exam me ek hi network normal hai, ye H5b me dekhna.
@@ -434,7 +436,7 @@ for r in $(snaps); do echo "== $r"; git show "$r":.claude/live/state.md; done   
 
 ## 10. Log (naya upar)
 
-- 29 Dec 2026 (session 6, `session_01MiRzQ99yWQ479zZLV4F8bQ`): owner ne mock final kiya, backend shuru. Branch `deepakvish001/dreamy-hawking-mp87m2`, PR [#222](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/222). H2d kadam 2–6, H3, H4a–H4c, H5a aur H5b bane. Agla: H7.
+- 29 Dec 2026 (session 6, `session_01MiRzQ99yWQ479zZLV4F8bQ`): owner ne mock final kiya, backend shuru. Branch `deepakvish001/dreamy-hawking-mp87m2`, PR [#222](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/222). H2d kadam 2–6, H3, H4, H5 aur H7 (backend) bane. Agla: H8a.
 - 29 Dec 2026: owner ne Hire dobara shuru kiya, pehle design. Mock v1 bana ([hire/mock-v1](hire/mock-v1/README.md), tracker 191), v7 roop me. Mock HIRE-V2 se yahan alag hai, owner ki haan par HIRE-V2 me jodna: rounds me **AI interview** aur **final check** alag, ek login Learn aur Jobs ka (aaj `candidate_accounts` alag hai), har round aur sawaal par AI ka niyam, live interview ka video apne andar (LiveKit) third eye ke saath, desktop secure app (pehle Safe Exam Browser). Code nahi badla; agla code H2d kadam 2.
 
 - 18 Oct 2026 (session 5): Owner ke kehne par Learn vs takeUforward ka plan (`docs/LEARN-TUF-GAP.md`, tracker row 121 +

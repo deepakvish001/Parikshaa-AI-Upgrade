@@ -644,6 +644,16 @@ item there is ADOPTED unless listed under "Not adopted / changed" below. Builder
 - B39 (H5b) The overall marks are the mean of the rounds that have a score, by weight: `weight` in a round's settings, else 20 for screening,
   40 for the test, 20 for each interview, none for the final check. Integrity is shown beside them, never in them. The comparison is of two to
   four applicants; the job report has counts and medians and nobody's name.
+- B40 (H7, S18) An operator says a company is real only with a GSTIN or CIN, and either the owner's address on the company's own domain or a
+  talk with them; what was looked at is kept (`organisations.verification`). A job held for its wording is opened, or sent back as a draft with
+  a reason its company reads.
+- B41 (H7) "Report this job" is anyone's, from the job's page; one person counts once a job (a blind index of the account or the network). Only
+  Parikshaa reads it. The company never learns that someone wrote: a job kept is said in the operators' own log alone. A job taken down
+  closes for good, its page is gone, its company reads the reason, and those still in it get a mail that says what to do if they paid.
+  Decided reports go after a year.
+- B42 (H7, F1, S11) Operators find a candidate only by the whole address and for a reason, written down without the address, and see counts:
+  not names, nor where they applied. They can sign them out and erase them as their own button does. `OPERATOR_ALLOW_CIDRS` limits the
+  operators' pages to networks; elsewhere they are 404.
 - Migration numbers moved on: H2b took 0072, so H4b's `no_show` and H5b's room signals take the next free numbers.
 
 ### After the owner's mock (29 Dec 2026, binding for the slices below)

@@ -81,6 +81,8 @@ export interface Job extends JobFields {
   readonly id: string;
   readonly status: JobStatus;
   readonly heldReason: string | null;
+  /** Parikshaa took the job down, and why: it is closed for good (H7). */
+  readonly takenDown: { readonly at: string; readonly reason: string } | null;
   readonly publicCode: string | null;
   readonly createdBy: string | null;
   readonly createdAt: string;
@@ -139,6 +141,8 @@ interface JobRow {
   apply_by: string | null;
   status: JobStatus;
   held_reason: string | null;
+  taken_down_at: string | Date | null;
+  taken_down_reason: string | null;
   public_code: string | null;
   auto_screen: boolean;
   screen_threshold: number;
@@ -157,7 +161,7 @@ interface JobRow {
 const JOB_COLUMNS = `id, title, role_id, department, location, work_mode, employment, exp_min, exp_max,
   ctc_min_lpa::float8 AS ctc_min_lpa, ctc_max_lpa::float8 AS ctc_max_lpa, show_ctc, openings, skills_must, skills_nice,
   description, questions, note_to_candidates, rejection_line, contact_email, to_char(apply_by, 'YYYY-MM-DD') AS apply_by, status,
-  held_reason, public_code, auto_screen, screen_threshold, screen_daily_max, max_applicants, reapply_after_days,
+  held_reason, taken_down_at, taken_down_reason, public_code, auto_screen, screen_threshold, screen_daily_max, max_applicants, reapply_after_days,
   review_sla_days, managers, created_by, created_at, updated_at, published_at, closed_at`;
 
 const iso = (d: string | Date) => new Date(d).toISOString();
@@ -190,6 +194,7 @@ function toJob(r: JobRow, rounds: readonly Round[]): Job {
     applyBy: r.apply_by,
     status: r.status,
     heldReason: r.held_reason,
+    takenDown: r.taken_down_at === null ? null : { at: iso(r.taken_down_at), reason: r.taken_down_reason ?? "" },
     publicCode: r.public_code,
     autoScreen: r.auto_screen,
     screenThreshold: r.screen_threshold,
@@ -449,7 +454,7 @@ export class HireStore {
   async publishedJob(orgId: OrgId, publicCode: string): Promise<Job | null> {
     return hireScoped(this.#sql, hireStaff(orgId), async (tx) => {
       const rows = await tx.query<{ id: string }>(
-        `SELECT id FROM hire_jobs WHERE org_id = $1 AND public_code = $2 AND status IN ('open', 'paused', 'closed')`,
+        `SELECT id FROM hire_jobs WHERE org_id = $1 AND public_code = $2 AND status IN ('open', 'paused', 'closed') AND taken_down_at IS NULL`,
         [orgId, publicCode],
       );
       return rows[0] === undefined ? null : this.#job(tx, orgId, rows[0].id);

@@ -65,7 +65,7 @@ const ASKS_FOR_MONEY =
 
 /** A job's address within the company's: six characters that read aloud without confusion. */
 const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-const newPublicCode = () => Array.from({ length: 6 }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join("");
+export const newPublicCode = () => Array.from({ length: 6 }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join("");
 
 export interface HireOptions {
   readonly store: HireStore;
@@ -210,6 +210,7 @@ export class HireService {
     this.#require(actor, "hire:manage");
     const job = await this.#find(actor, id);
     if (job.status === "open") return job;
+    if (job.takenDown !== null) throw new HireRefused("conflict", "Parikshaa took this job down: it cannot open again", ["taken_down"]);
     if (job.status === "held") throw new HireRefused("conflict", "This job is waiting for Parikshaa to read it");
     const today = new Date(this.#now() + 5.5 * 3_600_000).toISOString().slice(0, 10);
     if (job.applyBy !== null && job.applyBy < today) throw new HireRefused("invalid", "The last day to apply has passed. Change it first");

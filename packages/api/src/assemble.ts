@@ -5,7 +5,7 @@ import type { CodeRunner } from "@parikshaa/runner";
 import type { JudgeOptions } from "./judge-queue.js";
 import { attemptId, examId, orgId, type OrgId } from "@parikshaa/core";
 import { BillingStore, DataKeys, IdentityStore, ProctorStore, InvigilationStore, InvitationStore, LedgerStore, OutboxStore, PracticeStore, PrepCampusStore, ClassStore, PrepCommunityStore, PrepEngageStore, PrepPlusStore, PrepStore, LearnSettingsStore, LearnAnnouncementStore, LearnCatalogStore, LearnSearchStore, LearnCountsStore, PrivacyStore, QuestionBank, QuestionMedia, ReportStore, FeedbackStore, LabStore, RecheckStore, MarkingStore, PlacementStore, SeatStore, ShortlistStore, InterviewStore, AiInterviewStore,
-  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, staffScope, LibraryStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, HireScreeningStore, HireTestStore, HireInterviewStore, HireOfferStore, HireIntegrityStore, HireReportStore, ContentStore, ContentMediaStore, type BlobStore, type SqlExecutor } from "@parikshaa/store";
+  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, staffScope, LibraryStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, HireScreeningStore, HireTestStore, HireInterviewStore, HireOfferStore, HireIntegrityStore, HireReportStore, HireOperatorStore, ContentStore, ContentMediaStore, type BlobStore, type SqlExecutor } from "@parikshaa/store";
 import { MediaEncoder } from "./content-media-encode.js";
 import { ContentUploads } from "./content-uploads.js";
 import { TestSets } from "./test-sets.js";
@@ -90,6 +90,7 @@ import { HireOffers } from "./hire-offers.js";
 import { HireIntegrity } from "./hire-integrity.js";
 import { HireChecks } from "./hire-checks.js";
 import { HireInsight } from "./hire-insight.js";
+import { HireOperator } from "./hire-operator.js";
 import { HireStaffMail, STAFF_PURPOSE } from "./hire-staff-mail.js";
 import type { InterviewListener } from "./interviews.js";
 import type { AiInterviewListener } from "./ai-interview.js";
@@ -172,6 +173,8 @@ export interface AssembleOptions {
   readonly learnMediaPurge?: MediaPurge | null;
   /** Parikshaa's operators by address (PARIKSHAA_OPERATORS): the operator panel is theirs alone. */
   readonly operators?: readonly string[];
+  /** Networks the operator's pages open from (OPERATOR_ALLOW_CIDRS). Empty or absent: any. */
+  readonly operatorNetworks?: readonly string[];
   /** Parikshaa's grievance officer, named in Hire's notice (S8). Absent or null: Hire takes no applications. */
   readonly hireGrievance?: HireContact | null;
   /** Jobs may have applications read by the AI as they arrive (P16). Off until its readings have been measured; staff can always ask. */
@@ -209,6 +212,8 @@ export function assemble(o: AssembleOptions): {
   hireOffers: HireOffers;
   /** `tick()` queues the hiring team's morning mail (P13). */
   hireStaffMail: HireStaffMail;
+  /** `sweep()` drops reports about jobs decided long ago (H7). */
+  hireOperator: HireOperator;
   /** The content upload's worker, for the sweep that takes up items left waiting (P16). */
   contentUploads: ContentUploads;
   /** A proctored contest's services: main.ts runs `contests.sweep` every 15 s (contest-wiring.ts). */
@@ -345,6 +350,7 @@ export function assemble(o: AssembleOptions): {
     reports: new ReportStore(o.sql),
     exams: service,
     operators: new Operators(o.operators ?? []),
+    networks: o.operatorNetworks,
     now: () => Date.now(),
   });
   const library = new LibraryService({ library: new LibraryStore(o.sql), operator, exams: service });
@@ -485,6 +491,16 @@ export function assemble(o: AssembleOptions): {
     warn: (line) => app.log.warn(line),
   });
   const hireChecks: HireChecks = new HireChecks({ store: hireIntegrityStore, outbox: new OutboxStore(o.sql), identity, proxy: () => proxy, results, heard: hireIntegrity.heard });
+  const hireOperator = new HireOperator({
+    store: new HireOperatorStore(o.sql, keys.records("hire")),
+    operator,
+    identity,
+    jobs: hireStore,
+    accounts: candidateStore,
+    candidates,
+    exams: service,
+    reporters: keys.blind("hire-report"),
+  });
   const hireInsight = new HireInsight({ jobs: hireStore, pipeline: hirePipelineStore, screenings: hireScreeningStore, integrity: hireIntegrityStore, reports: new HireReportStore(o.sql), results, proctor: proctorStore });
   const hireOfferStore = new HireOfferStore(o.sql, keys.records("hire"));
   const hireOffers = new HireOffers({
@@ -611,6 +627,7 @@ export function assemble(o: AssembleOptions): {
     hireOffers: { offers: hireOffers, mornings: hireStaffMail },
     hireIntegrity,
     hireInsight,
+    hireOperator,
     hsts: o.publicUrl.startsWith("https://"),
     identity,
     bank,
@@ -685,5 +702,5 @@ export function assemble(o: AssembleOptions): {
     return deleted;
   };
 
-  return { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, candidates, hirePrivacy, hireScreening, hireTests, hireInterviews, hireChecks, hireOffers, hireStaffMail, contentUploads, contests, learnLanes };
+  return { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, candidates, hirePrivacy, hireScreening, hireTests, hireInterviews, hireChecks, hireOffers, hireStaffMail, hireOperator, contentUploads, contests, learnLanes };
 }

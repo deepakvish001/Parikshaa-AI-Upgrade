@@ -275,8 +275,8 @@ describe("the OpenAPI document", () => {
     // A company's jobs for its staff, never under a page's path (F7).
     expect(tagged("Hiring").length).toBeGreaterThan(5);
     expect(tagged("Hiring").every((p) => p.startsWith("/hire/") && !p.startsWith("/hire/public/"))).toBe(true);
-    // The public pages' data, under its own root (F7, F25).
-    expect(tagged("Jobs").length).toBe(2);
+    // The public pages' data, and "Report this job", under their own root (F7, F25, H7).
+    expect(tagged("Jobs").length).toBe(3);
     expect(tagged("Jobs").every((p) => p.startsWith("/hire/public/"))).toBe(true);
     // Proctored contests for staff, under their own roots; an export's link is opened by its token (CONTEST.md §5.2).
     expect(tagged("Contests").length).toBeGreaterThan(60);

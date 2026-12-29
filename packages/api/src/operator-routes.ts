@@ -57,6 +57,7 @@ export function registerOperatorRoutes(
     const actor = await staff(request, reply, null);
     if (actor === null) return undefined;
     try {
+      operator.admit(request.ip);
       return await fn(actor);
     } catch (error) {
       if (!(error instanceof OperatorRefused)) throw error;

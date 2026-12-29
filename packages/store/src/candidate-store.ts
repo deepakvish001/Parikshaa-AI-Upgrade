@@ -24,15 +24,18 @@ import type { SqlExecutor } from "./sql.js";
 export type HireScope =
   | { readonly actor: "staff"; readonly orgId: OrgId }
   /** `orgId` absent: reading across organisations (the candidate's links). */
-  | { readonly actor: "applicant"; readonly candidateId: string; readonly orgId?: OrgId };
+  | { readonly actor: "applicant"; readonly candidateId: string; readonly orgId?: OrgId }
+  /** Parikshaa's operators, for the reports only they read (F1). No organisation: none of its rows are theirs. */
+  | { readonly actor: "operator" };
 
+export const hireOperator: HireScope = { actor: "operator" };
 export const hireStaff = (orgId: OrgId): HireScope => ({ actor: "staff", orgId });
 export const hireApplicant = (candidateId: string, orgId?: OrgId): HireScope =>
   orgId === undefined ? { actor: "applicant", candidateId } : { actor: "applicant", candidateId, orgId };
 
 export function hireScoped<T>(sql: SqlExecutor, scope: HireScope, fn: (tx: SqlExecutor) => Promise<T>): Promise<T> {
   return sql.transaction(fn, {
-    "parikshaa.org_id": scope.orgId ?? "",
+    "parikshaa.org_id": scope.actor === "operator" ? "" : (scope.orgId ?? ""),
     "parikshaa.actor": scope.actor,
     "parikshaa.attempt_id": "",
     "parikshaa.learner_id": "",
