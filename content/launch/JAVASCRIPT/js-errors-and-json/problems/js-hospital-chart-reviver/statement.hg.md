@@ -1,6 +1,4 @@
-Hospital ka ward har patient ka chart JSON ki ek line mein bhejta hai. Program use kare usse pehle kuch values padhte waqt badalni hain.
-
-**Function `readChart(text)` likho** jo `text` parse kare aur ye rules har depth par lagaye:
+**Function `readChart(text)` likho** jo JSON `text` mein aaya patient chart parse kare aur ye rules har depth par lagaye:
 
 - string `"NA"` matlab missing: property apne object se hata di jaati hai, aur array ka item hata diya jaata hai taaki array **chhota** ho jaaye;
 - agar koi key **`At` par khatam** hoti hai aur uski value `HH:MM` form ki string hai, to value midnight ke baad ke minutes ka number ban jaati hai;

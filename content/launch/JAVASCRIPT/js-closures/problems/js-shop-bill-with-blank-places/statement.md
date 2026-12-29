@@ -1,6 +1,4 @@
-A shop prepares bill templates. Some entries of a template are filled in advance, some are **blank** and are filled when the bill is made. A blank is the special value `HOLE`, which the program already defines.
-
-**Write the function `partial(fn, ...preset)`.** It returns a new function. When that function is called with the arguments `later`:
+**Write the function `partial(fn, ...preset)`.** It returns a new function. Some entries of `preset` are blank: the special value `HOLE`, which the program already defines. When the new function is called with the arguments `later`:
 
 - Every `HOLE` in `preset` is replaced by the next unused value of `later`, from left to right.
 - A `HOLE` for which no value is left becomes `undefined`.

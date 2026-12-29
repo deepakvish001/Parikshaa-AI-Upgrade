@@ -1,6 +1,4 @@
-A railway counter books seats coach by coach. When a coach has too few seats, the clerk needs to know **how many** seats are missing, so a plain `Error` is not enough.
-
-**Write the class `SeatError` and two functions.**
+**Write the class `SeatError` and two functions** for booking seats coach by coach.
 
 - `class SeatError extends Error`. `new SeatError(coach, short)` has `name` equal to `"SeatError"`, `message` equal to `"coach C is short by S"`, and the fields `coach` and `short`.
 - `reserve(chart, coach, n)`: ask `chart.free(coach)` for the free seats. If `n` is more than that, throw a `SeatError` with the number of missing seats. Otherwise call `chart.take(coach, n)` and return `"booked N"`.
