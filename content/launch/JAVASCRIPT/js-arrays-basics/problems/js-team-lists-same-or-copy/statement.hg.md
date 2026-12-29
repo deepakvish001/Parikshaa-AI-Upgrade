@@ -1,6 +1,6 @@
-Ek coach paanch player lists `a`, `b`, `c`, `d`, `e` naam se ek `Map` `shelf` mein rakhta hai (naam se strings ka array). Do naam **bilkul usi ek array** ko point kar sakte hain, aur tab ek naam se hua change doosre se bhi dikhta hai.
+**`runCommand(shelf, parts)` likho.** `shelf` ek `Map` hai: naam `a`, `b`, `c`, `d`, `e` se strings ke arrays. Do naam **bilkul usi ek array** ko point kar sakte hain; tab ek naam se hua change doosre se bhi dikhta hai.
 
-**`runCommand(shelf, parts)` likho.** `parts` ek command hai jo words mein tooti hui hai:
+`parts` ek command hai jo words mein tooti hui hai:
 - `same x y`: naam `x` ab usi array ko point karta hai jise `y` karta hai.
 - `copy x y`: `x` ko `y` ke items wala naya array milta hai.
 - `add x w`: `x` wale array ke ant mein `w` daalo.

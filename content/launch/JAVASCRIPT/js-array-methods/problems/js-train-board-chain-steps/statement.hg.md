@@ -1,6 +1,6 @@
-Railway control room trains ki ek list ke kai views banata hai. Train ek object `{ name, platform, delay }` hai. Har view ek pehle wale view se ek aur step lagakar banta hai, aur **pehla view waisa hi rehna chahiye**, kyunki usse aur views bhi bante hain.
+**Function `chain(items)` likho**, jo trains ki list ke views step by step banata hai. Train ek object `{ name, platform, delay }` hai. Har step naya view banata hai, aur **pehla view waisa hi rehna chahiye**, kyunki usse aur views bhi bante hain.
 
-**Function `chain(items)` likho.** Ye ek object return karta hai jisme ye methods hain:
+`chain(items)` ek object return karta hai jisme ye methods hain:
 - `where(test)`: naya view jisme wo items hain jinke liye `test(item, index)` true hai.
 - `change(fn)`: naya view jisme har item ki jagah `fn(item, index)` hai.
 - `sortedBy(key)`: number `key(item)` se ordered naya view, chhota pehle; barabar numbers apna order rakhte hain.

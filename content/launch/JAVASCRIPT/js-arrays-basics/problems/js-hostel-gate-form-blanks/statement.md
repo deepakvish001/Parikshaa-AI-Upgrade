@@ -1,6 +1,4 @@
-The hostel gate register has one row for each return. A row is an array: `[name, room, hour, bag1, bag2, ...]`. Students leave some places blank, and many rows stop early.
-
-**Write `readEntry(row)`.** It returns an array of four things: `[name, room, hour, bags]`.
+**Write `readEntry(row)`.** It turns one gate register row, an array `[name, room, hour, bag1, bag2, ...]`, into an array of four things: `[name, room, hour, bags]`. Rows may stop early or have blanks.
 
 - A missing or blank `name` becomes `"guest"`, `room` becomes `100`, and `hour` becomes `21`.
 - Blank means the value is `undefined`. The hour `0` is midnight: it is a real value and stays `0`.
