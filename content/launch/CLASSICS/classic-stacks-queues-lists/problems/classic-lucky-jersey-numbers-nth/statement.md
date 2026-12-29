@@ -1,7 +1,3 @@
-A cricket club has `k` lucky primes (a prime has exactly two divisors, `1` and itself). A jersey number is **lucky** if it has no prime factor outside this list. So `1` is lucky, and so is any product of lucky primes, where a prime may be used many times.
-
-The club prints the lucky numbers from small to large, each only once.
-
-**Return the `n`-th lucky number.**
+**Return the `n`-th lucky number.** A number is **lucky** if it has no prime factor outside a given list of `k` primes. So `1` is lucky, and so is any product of those primes, where a prime may be used many times. The lucky numbers are ordered from small to large, each only once.
 
 Write the function `nthJersey(n, k, primes)` (in Python and C: `nth_jersey`).
