@@ -1,14 +1,16 @@
-Ek lab aise models train karti hai jo photo dekh kar batate hain ki aam kitna paka hai. Har raat kai runs saath chalte hain, aur subah ek board har run ko ek naam deta hai. Board ek junior engineer ne likha hai, aur tum uska review kar rahe ho.
+Us code mein **bug dhoondho** jo har training run ko uske loss curve se health ka naam deta hai.
 
-`L` 2-D array hai: har run ki ek row, har step ka ek column, aur $L_{i,j}$ run $i$ ka step $j$ par loss hai. Steps 1 se gine jaate hain. Log mein `inf` ho sakta hai, ya `nan` jahan loss nikal hi nahi paaya; aisi value ke baad phir se aam numbers aa sakte hain. `read_board(L, limit, jump, share)` ko ye **karna chahiye**. Har run ko is list ka **pehla** naam milta hai jo us par baithe:
+`L` 2-D array hai: har run ki ek row, har step ka ek column; $L_{i,j}$ run $i$ ka step $j$ par loss hai, 1 se gina hua. Log mein `inf` ho sakta hai, ya `nan` jahan loss nikal hi nahi saka; uske baad aam numbers dobara aa sakte hain.
 
-1. `blown`: koi loss `limit` se upar hai (`inf` upar hai), ya `nan` hai. Iska step aisa pehla step hai.
-2. `spiky`: koi loss ek step pehle ke loss ke `jump` guna se zyada hai, $L_{i,j} > \text{jump} \cdot L_{i,j-1}$. Iska step aisa pehla $j$ hai.
-3. `flat`: run ka sabse kam loss ab bhi $(1 - \text{share}) \cdot L_{i,1}$ se upar hai. Iska step 0 hai.
-4. `ok`: baaki sab. Iska step 0 hai.
+**`read_board(L, limit, jump, share)` ko aise kaam karna chahiye.** Har run ko **pehla** fit hone wala naam milta hai:
 
-Names ki list aur steps ki list return karo, har run ke liye ek entry. `L` ko mat badalna.
+1. `blown`: koi loss `limit` se upar (`inf` hai), ya `nan` hai. Step pehla aisa step hai.
+2. `spiky`: koi loss ek step pehle wale se `jump` guna se zyada hai, $L_{i,j} > \text{jump} \cdot L_{i,j-1}$. Step pehla aisa $j$ hai.
+3. `flat`: run ka sabse kam loss bhi $(1 - \text{share}) \cdot L_{i,1}$ se upar hai. Step 0.
+4. `ok`: baaki sab. Step 0.
 
-**Logon ko kya dikhta hai.** Jo runs limit ke upar chadhte hain wo pakde jaate hain, aur spiky aur flat runs ko bhi sahi naam milte hain. Par aaj subah board ne ek aise mango model ko `ok` kaha jiske weights bekaar the, aur team ne use phone app par daal diya.
+Names ki list aur steps ki list return karo, har run ki ek entry. `L` ko mat badalna.
 
-Program chalta hai. **Galti dhoondo aur `read_board` ko theek karo.**
+**Log kya dekhte hain.** Limit ke upar jaane wale runs pakde jaate hain, spiky aur flat runs ko sahi naam milte hain. Lekin board ne ek aise model ko `ok` bola jiske weights bekaar the, aur wo ship ho gaya.
+
+**Dhoondho kya galat hai aur `read_board` theek karo.**
