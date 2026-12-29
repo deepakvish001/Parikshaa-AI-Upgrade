@@ -55,20 +55,25 @@ export const databaseOf = (slot: Slot): Slot => ({ uid: slot.uid + 2000, gid: sl
  * waits for the judge to close its input and reaps what others leave. With its end the kernel ends every process in there.
  */
 const holderOf = (diskMb: number): string => [
-  "import ctypes, fcntl, os, signal, socket, struct, sys",
+  "import ctypes, errno, fcntl, os, signal, socket, struct, sys",
   "libc = ctypes.CDLL(None, use_errno=True)",
   "def mount(kind, at, options, flags=2 | 4):",
   "    if libc.mount(kind, at, kind, ctypes.c_ulong(flags), options) != 0:",
   "        sys.exit('mount %s: %s' % (at.decode(), os.strerror(ctypes.get_errno())))",
   "if os.getpid() != 1:",
   "    sys.exit('not the first process of a namespace')",
-  "with open('/proc/self/mounts') as f:",
-  "    stood = [(l.split(' ')[1].encode().decode('unicode_escape').encode('latin1'), l.split(' ')[3].split(',')) for l in f]",
+  "def listed():",
+  "    with open('/proc/self/mounts') as f:",
+  "        return [(l.split(' ')[1].encode().decode('unicode_escape').encode('latin1'), l.split(' ')[3].split(',')) for l in f]",
+  "stood = listed()",
   "places = [b'/tmp', b'/dev/shm', b'/var/tmp', b'/run/lock', b'/run/shm']",
   // The runs' own directories (`runDirectory`): covered, they would still be named in this list.
   "for at, _ in reversed(stood):",
   "    if any(at.startswith(p + b'/') for p in places) and libc.umount2(at, 2) != 0:",
-  "        sys.exit('umount %s: %s' % (at.decode(), os.strerror(ctypes.get_errno())))",
+  "        no = ctypes.get_errno()",
+  // A submission beside this one ended meanwhile: its directory went, and with it the mount.
+  "        if no not in (errno.ENOENT, errno.EINVAL) or any(at == still for still, _ in listed()):",
+  "            sys.exit('umount %s: %s' % (at.decode(), os.strerror(no)))",
   `mount(b'tmpfs', b'/tmp', b'size=${diskMb}m,nr_inodes=${diskMb * 256},mode=0755')`,
   "for at in places[1:]:",
   "    if os.path.isdir(at) and os.path.realpath(at) == at:",
