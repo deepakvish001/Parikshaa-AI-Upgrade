@@ -1,7 +1,9 @@
-Ek ghaati ke gaon sadkon se binary tree ke shape me jude hain. Mukhya gaon sabse upar hai. Har gaon ka apna number hai.
+Wo gaon batao jahan `k` kisan milte hain, aur wo kul kitni sadkein chalte hain.
 
-`k` gaon ke kisan milna chahte hain. Riwaaj ke hisaab se meeting wala gaon **har** kisan ke mukhya gaon tak upar jaane wale raaste par hona chahiye (kisan ka apna gaon bhi gina jaata hai). Aise gaon me se wo **mukhya gaon se sabse door** wala chunte hain.
+- Gaon binary tree banate hain, mukhya gaon sabse upar. Har gaon ka apna number hai.
+- Meeting wala gaon **har** kisan ke mukhya gaon tak upar wale raaste par hona chahiye. Kisan ka apna gaon bhi gina jaata hai.
+- Aise gaon me se wo **mukhya gaon se sabse door** wala chunte hain.
 
-**Meeting wala gaon batao, aur saare `k` kisan milkar wahan tak kitni sadkein chalte hain, wo bhi.**
+**Meeting wala gaon aur saare `k` kisanon ki total sadkein lautao.**
 
 Function `meetingPlace(root, homes)` likho (Python aur C me: `meeting_place`) jo dono numbers lautaye.
