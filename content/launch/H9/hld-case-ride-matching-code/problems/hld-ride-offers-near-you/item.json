@@ -1,0 +1,497 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-ride-offers-near-you",
+  "version": 1,
+  "title": "Offer the Ride to the Nearest Auto",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "system-design",
+      "location",
+      "matching"
+    ],
+    "patterns": [
+      "grid-cells",
+      "lease",
+      "state-machine"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known ideas of a grid of cells for moving points and an offer that ends by itself.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "Ride matching",
+      "position": 101
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `reach wait fresh`. Every other line is one call: `at <now> <driver> <x> <y>`, `ask <now> <ride> <x> <y>`, `yes <now> <driver> <ride>`, `no <now> <driver> <ride>` or `done <now> <driver>`. The program calls `tick` by itself for every second from 0 to the time of the last line.\n\nEach ride is asked only once, and `yes` and `no` name only rides that were asked before. The driver in a `yes`, `no` or `done` may be one who never sent a place: then `yes` returns `False`, and `no` and `done` change nothing.",
+  "output_format": "For each pair in a returned list, one line: `<now> <ride> offered <driver>`, or `<now> <ride> nobody` when the driver is `None`. For each `yes`, `<now> <ride> taken <driver>` or `<now> <ride> late <driver>`.",
+  "constraints": "- `2 ≤ q ≤ 20001`\n- `1 ≤ reach ≤ 5000`, `1 ≤ wait ≤ 100`, `1 ≤ fresh ≤ 10000`\n- `0 ≤ now ≤ 10000`, `0 ≤ x, y ≤ 10^6`\n- `1 ≤ driver ≤ 5000`, `1 ≤ ride ≤ 5000`\n- Count, for each ride, the `at` lines of the whole input whose place is at most `reach` metres from its pickup. Over all rides together that is at most `100000`, so there are never more offers than that.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 20001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "reach",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "wait",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "fresh",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "driver",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "ride",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the input has no `ask` line at all, nothing is printed.",
+    "ties": "Several lines may have the same time; they happen in the order given. Of two equally near drivers the smaller number is taken."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-own-cell-only.py"
+      },
+      "expect": "WA",
+      "why": "Looks only in the pickup's own cell, so an auto a few steps away across the cell's border is never found."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-the-same-again.py"
+      },
+      "expect": "WA",
+      "why": "Does not remember whom a ride was offered to, so the nearest driver who does not answer is asked again and again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-engaged-only-after-yes.py"
+      },
+      "expect": "WA",
+      "why": "Marks a driver as engaged only after a yes, so two rides are offered to one driver at the same time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-late-yes-wins.py"
+      },
+      "expect": "WA",
+      "why": "Takes a yes from any driver who was ever offered the ride, so a ride already offered to somebody else is given away late."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ends-one-by-one.py"
+      },
+      "expect": "WA",
+      "why": "Ends one offer and searches again before it ends the next one, so a driver whose offer is over in this same second still looks engaged."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-old-places.py"
+      },
+      "expect": "WA",
+      "why": "Never looks at the age of a place, so rides go to phones that were switched off long ago."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\n100 10 60\nat 0 1 40 0\nat 0 2 110 10\nat 0 3 0 90\nask 5 1 100 0\nask 6 2 100 0\nno 8 1 2\nyes 16 2 1\nyes 17 1 1\n",
+          "expected": "5 1 offered 2\n6 2 offered 1\n8 2 nobody\n15 1 offered 1\n16 1 late 2\n17 1 taken 1\n",
+          "explanation": "Driver 2 is the nearest to ride 1. Ride 2 cannot have driver 2, who has an open offer, so driver 1 is asked and says no; driver 3 is out of reach. At 15 the offer of ride 1 ends after 10 seconds, and driver 1 is asked. The yes of driver 2 at 16 is late."
+        },
+        {
+          "input": "10\n50 5 20\nat 0 4 10 0\nat 0 7 0 10\nask 1 1 0 0\nask 1 2 0 0\nyes 7 7 1\nno 8 4 2\ndone 12 7\nask 20 3 0 0\nask 21 4 0 0\n",
+          "expected": "1 1 offered 4\n1 2 offered 7\n6 1 offered 7\n6 2 offered 4\n7 1 taken 7\n8 2 nobody\n20 3 offered 4\n21 4 nobody\n",
+          "explanation": "Both drivers are 10 metres away, so ride 1 goes to 4 and ride 2 to 7. At 6 both offers end first, then the rides change drivers. At 20 the places are exactly 20 seconds old and still count; at 21 driver 7's place is too old and driver 4 has an offer."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n10 5 5\nask 0 1 3 3\n",
+          "note": "a ride and no driver at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "12\n5 4 100\nat 0 1 13 14\nat 0 2 16 10\nask 1 1 10 10\nyes 4 1 1\nask 5 2 10 10\nat 5 3 15 10\nask 6 3 10 10\nyes 10 3 3\nyes 10 3 3\nat 11 2 10 15\nask 11 4 10 10\n",
+          "note": "exactly at reach and one metre more, a yes one second before the end and one at the end"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "11\n10 5 50\nat 0 1 19 11\nat 0 2 9 11\nat 0 3 11 9\nat 0 4 20 19\nask 0 1 10 11\nask 0 2 11 10\nask 0 3 19 19\nno 1 2 1\nno 1 3 2\nno 1 4 3\n",
+          "note": "the nearest driver stands across the border of a cell, in each direction"
+        },
+        {
+          "input": "10\n100 5 30\nat 0 1 0 0\nask 1 1 0 0\nyes 2 1 1\nat 9 1 500 500\nask 10 2 500 500\ndone 11 1\nask 12 3 0 0\nask 13 4 500 510\nyes 14 1 4\n",
+          "note": "a driver with a rider sends a new place, and it counts when the ride is over"
+        },
+        {
+          "input": "8\n100 6 30\nat 0 1 0 0\nask 1 1 0 0\ndone 2 1\nask 3 2 0 0\nyes 4 1 1\ndone 5 1\nask 5 3 0 0\n",
+          "note": "done from a driver who only has an offer changes nothing"
+        },
+        {
+          "input": "14\n100 5 90\nat 0 1 10 0\nat 0 2 20 0\nat 0 3 30 0\nask 2 1 0 0\nask 2 2 0 0\nask 2 3 0 0\nyes 8 1 1\nyes 8 2 1\nyes 8 1 2\nno 13 3 3\nno 13 2 3\nat 13 4 0 1\nask 14 4 0 0\n",
+          "note": "three offers end in the same second and the rides change drivers in order"
+        },
+        {
+          "input": "9\n100 5 90\nat 0 1 10 0\nat 0 2 20 0\nat 0 3 30 0\nask 3 1 0 0\nno 3 1 1\nno 6 2 1\nno 7 2 1\nyes 11 3 1\n",
+          "note": "a refused ride is offered again in the same second, and its new offer has its own end"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          1,
+          4,
+          9,
+          3,
+          20,
+          "close"
+        ],
+        [
+          2,
+          60,
+          1,
+          5,
+          12,
+          4,
+          15,
+          "close"
+        ],
+        [
+          3,
+          60,
+          2,
+          3,
+          30,
+          5,
+          30,
+          "mix"
+        ],
+        [
+          4,
+          80,
+          2,
+          4,
+          20,
+          3,
+          25,
+          "silent"
+        ],
+        [
+          5,
+          80,
+          1,
+          6,
+          6,
+          2,
+          40,
+          "close"
+        ],
+        [
+          6,
+          90,
+          3,
+          3,
+          15,
+          6,
+          12,
+          "mix"
+        ],
+        [
+          7,
+          90,
+          1,
+          7,
+          50,
+          5,
+          60,
+          "silent"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          8,
+          19000,
+          100,
+          50,
+          900,
+          20,
+          4000,
+          "big"
+        ],
+        [
+          9,
+          20000,
+          125,
+          40,
+          300,
+          8,
+          1500,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          10,
+          1500,
+          4,
+          8,
+          40,
+          4,
+          60,
+          "silent"
+        ],
+        [
+          11,
+          1500,
+          2,
+          9,
+          12,
+          5,
+          30,
+          "close"
+        ],
+        [
+          12,
+          1500,
+          5,
+          8,
+          700,
+          6,
+          8,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one ride, which three things must you remember until it is closed? For one driver, which two?",
+    "Cut the map into squares with side `reach`. A driver within reach of the pickup can then be only in the pickup's square or in one that touches it.",
+    "Put the search in one method used by `ask`, `no` and `tick`. In `tick`, go through the ended offers twice: once to end them, once to make new ones."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(D) per search",
+      "space": "O(D + R)",
+      "summary": "Keep plain lists of places and offers, and look at every driver and every old offer for each search. Right, but with 5,000 drivers most of the work is spent on autos in other towns."
+    },
+    {
+      "name": "optimal",
+      "time": "O(drivers in nine cells) per search",
+      "space": "O(D + R)",
+      "summary": "Drivers stand in squares of side `reach`, so nine squares hold everybody a ride can use. A driver is marked as engaged from the offer on, and each ride remembers whom it has asked."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you find the nearest of thousands of moving drivers without looking at all of them?",
+    "back": "Keep them in squares with side equal to the reach. Then everybody within reach is in the pickup's square or one of the eight around it."
+  },
+  "related": [
+    "hld-train-seats-by-segment",
+    "hld-late-order-events"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse paas ke auto ko ride do",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `reach wait fresh` hai. Baaki har line ek call hai: `at <now> <driver> <x> <y>`, `ask <now> <ride> <x> <y>`, `yes <now> <driver> <ride>`, `no <now> <driver> <ride>` ya `done <now> <driver>`. Program 0 se aakhri line ke samay tak har second ke liye `tick` khud call karta hai.\n\nHar ride sirf ek baar maangi jaati hai, aur `yes` aur `no` me wahi ride aati hai jo pehle maangi ja chuki hai. `yes`, `no` ya `done` ka driver aisa bhi ho sakta hai jisne kabhi jagah nahi bheji: tab `yes` `False` lautata hai, aur `no` aur `done` kuch nahi badalte.",
+      "output_format": "Lautayi gayi list ke har pair ke liye ek line: `<now> <ride> offered <driver>`, ya driver `None` ho to `<now> <ride> nobody`. Har `yes` ke liye `<now> <ride> taken <driver>` ya `<now> <ride> late <driver>`.",
+      "constraints": "- `2 ≤ q ≤ 20001`\n- `1 ≤ reach ≤ 5000`, `1 ≤ wait ≤ 100`, `1 ≤ fresh ≤ 10000`\n- `0 ≤ now ≤ 10000`, `0 ≤ x, y ≤ 10^6`\n- `1 ≤ driver ≤ 5000`, `1 ≤ ride ≤ 5000`\n- Har ride ke liye poore input ki wo `at` lines gino jinki jagah uske pickup se zyada se zyada `reach` metre door hai. Saari rides ko milakar ye ginti zyada se zyada `100000` hai, isliye offers bhi kabhi isse zyada nahi hote.",
+      "statement_rules": {
+        "output_when_empty": "Agar input me ek bhi `ask` line nahi hai, to kuch print nahi hota.",
+        "ties": "Kai lines ka samay ek ho sakta hai; wo diye hue kram me hi chalti hain. Barabar doori wale do drivers me se chhote number wala liya jaata hai."
+      },
+      "hints": [
+        "Ek ride ke band hone tak uski kaunsi teen cheezein yaad rakhni hain? Ek driver ki kaunsi do?",
+        "Map ko `reach` side wale squares me kaato. Tab pickup ki pahunch wala driver sirf pickup ke square me ya usse lage hue square me ho sakta hai.",
+        "Search ek method me rakho jise `ask`, `no` aur `tick` teeno use karein. `tick` me khatam hue offers par do baar chalo: ek baar unhe khatam karne, ek baar naye banane."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Jagahon aur offers ki seedhi lists rakho, aur har search me har driver aur har purana offer dekho. Sahi hai, par 5,000 drivers me zyadatar mehnat doosre shehron ke autos par jaati hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Drivers `reach` side ke squares me khade hain, isliye nau squares me har wo driver hai jo ride ke kaam aa sakta hai. Driver offer milte hi engaged mark hota hai, aur har ride yaad rakhti hai ki kisse pooch chuki hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ride 1 ke sabse paas driver 2 hai. Ride 2 ko driver 2 nahi mil sakta, uske paas khula offer hai, isliye driver 1 se poocha jaata hai aur wo mana karta hai; driver 3 pahunch se bahar hai. 15 par ride 1 ka offer 10 second baad khatam hota hai, aur driver 1 se poocha jaata hai. 16 par driver 2 ka yes late hai."
+            },
+            {
+              "explanation": "Dono drivers 10 metre door hain, isliye ride 1 driver 4 ko aur ride 2 driver 7 ko jaati hai. 6 par pehle dono offers khatam hote hain, phir rides driver badalti hain. 20 par jagah theek 20 second purani hai aur chalti hai; 21 par driver 7 ki jagah bahut purani hai aur driver 4 ke paas offer hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Hazaaron chalte drivers me sabse paas wala kaise milega, sabko dekhe bina?",
+        "back": "Unhe aise squares me rakho jinki side reach ke barabar ho. Tab pahunch wala har driver pickup ke square me ya uske aas-paas ke aath me hoga."
+      }
+    }
+  }
+}

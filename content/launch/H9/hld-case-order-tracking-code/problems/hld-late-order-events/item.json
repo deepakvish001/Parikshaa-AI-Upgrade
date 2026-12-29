@@ -1,0 +1,482 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-late-order-events",
+  "version": 1,
+  "title": "Order Events That Arrive Late",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "system-design",
+      "events",
+      "state"
+    ],
+    "patterns": [
+      "event-ordering",
+      "state-machine",
+      "idempotency"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of building a state again from its events in the order they happened.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "Live order tracking",
+      "position": 101
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `wait limit`. Every other line is `event <now> <id> <order> <kind> <at>` or `status <order>`, in the order they happen.",
+  "output_format": "For each `event`, a line with the id and what you returned. For each `status`, a line `order <order>`, the status, the refund, and the refused ids, or `-` if there are none.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ wait ≤ 10^5`, `1 ≤ limit ≤ 10^4`\n- `0 ≤ at ≤ now ≤ 10^6`\n- `1 ≤ id, order ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "wait",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "at",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "order",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line after the settings, so there is always output.",
+    "ties": "Lines with the same time happen in the order given. Events with the same at are sorted by the place of their kind in the list of kinds, then by smaller id.",
+    "no_answer": "The status of an order without taken events is `none`, the refund is `no` and the refused list is empty."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-judged-when-it-arrives.py"
+      },
+      "expect": "WA",
+      "why": "Goes through the events in the order they arrive, so a step that comes before its missing neighbour is refused for good."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-newest-time-wins.py"
+      },
+      "expect": "WA",
+      "why": "Shows the kind with the newest time and asks nobody whether that step was possible, so a rider can deliver a cancelled order."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-closed.py"
+      },
+      "expect": "WA",
+      "why": "Lets an event change the story at any time, so a refund that was paid long ago is turned round."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-refused-are-thrown-away.py"
+      },
+      "expect": "WA",
+      "why": "Keeps only the events that count at the moment of arrival, so a step that came too early is missing when its neighbour arrives."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cancel-after-pickup.py"
+      },
+      "expect": "WA",
+      "why": "Lets a cancel count at any step before the delivery, so food that is already on the road gets a full refund."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-closed-from-arrival.py"
+      },
+      "expect": "WA",
+      "why": "Counts the wait from the arrival of the last taken event, so a phone that sends late keeps a settled order open."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "13\n100 30\nevent 5 1 7 placed 5\nevent 9 2 7 accepted 8\nevent 50 4 7 picked 48\nstatus 7\nevent 60 3 7 cooked 20\nevent 61 4 7 picked 48\nstatus 7\nevent 70 5 7 delivered 66\nstatus 7\nevent 165 6 7 cancelled 30\nevent 166 8 7 cancelled 15\nstatus 7\n",
+          "expected": "1 taken\n2 taken\n4 taken\norder 7 accepted no 4\n3 taken\n4 repeat\norder 7 picked no -\n5 taken\norder 7 delivered cold -\n6 taken\n8 closed\norder 7 cancelled full 4 5\n",
+          "explanation": "`picked` comes before `cooked`, so event 4 is refused until 3 arrives. From `cooked` at 20 to `delivered` at 66 are 46 seconds: cold. At 165 only 99 seconds have passed since 66, so event 6 is taken. It was pressed at 30, so it counts, and 4 and 5 are refused. At 166 the order is closed."
+        },
+        {
+          "input": "8\n50 30\nevent 10 21 3 placed 10\nevent 12 22 3 accepted 12\nevent 40 23 3 cooked 25\nevent 41 24 3 picked 30\nevent 42 25 3 cancelled 28\nstatus 3\nstatus 9\n",
+          "expected": "21 taken\n22 taken\n23 taken\n24 taken\n25 taken\norder 3 cancelled full 24\norder 9 none no -\n",
+          "explanation": "The cancel was pressed at 28, before `picked` at 30, but it came last. In the story it counts, and event 24 is refused, although it had counted a moment before. Order 9 has no events."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1\nstatus 1\n",
+          "note": "a status of an order nobody has heard of"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "19\n10 20\nevent 0 1 1 placed 0\nevent 0 2 1 accepted 0\nevent 5 3 1 cooked 5\nevent 6 4 1 picked 6\nevent 25 5 1 delivered 25\nstatus 1\nevent 34 6 1 placed 34\nevent 35 7 1 placed 34\nstatus 1\nevent 40 11 2 placed 40\nevent 40 12 2 accepted 40\nevent 40 13 2 cooked 40\nevent 40 14 2 picked 40\nevent 61 15 2 delivered 61\nstatus 2\nevent 70 16 2 cancelled 40\nevent 71 17 2 cancelled 39\nstatus 2\n",
+          "note": "exactly limit seconds are not cold, one more is; closed at exactly wait seconds, not one before"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "11\n1000 5\nevent 90 5 1 delivered 80\nstatus 1\nevent 91 4 1 picked 70\nevent 92 3 1 cooked 60\nstatus 1\nevent 93 2 1 accepted 50\nevent 94 1 1 placed 40\nstatus 1\nevent 95 6 1 cancelled 65\nstatus 1\n",
+          "note": "everything arrives backwards"
+        },
+        {
+          "input": "12\n100 5\nevent 9 60 1 cancelled 9\nevent 9 50 1 delivered 9\nevent 9 40 1 picked 9\nevent 9 30 1 cooked 9\nevent 9 21 1 accepted 9\nevent 9 7 1 accepted 9\nevent 9 100 1 placed 9\nstatus 1\nevent 9 20 1 accepted 9\nevent 10 6 1 accepted 8\nstatus 1\n",
+          "note": "all buttons at the same second: the list of kinds decides, then the smaller id"
+        },
+        {
+          "input": "12\n100 5\nevent 1 1 1 placed 1\nevent 2 2 1 accepted 2\nevent 3 3 1 cooked 3\nevent 4 4 1 picked 4\nevent 5 5 1 cancelled 5\nstatus 1\nevent 6 6 1 delivered 6\nevent 7 7 1 delivered 7\nevent 8 8 1 cancelled 8\nstatus 1\nevent 9 9 1 placed 9\n",
+          "note": "a cancel after the pickup is refused; a second end is refused"
+        },
+        {
+          "input": "13\n20 5\nevent 1 1 1 placed 1\nevent 2 2 1 accepted 2\nevent 3 3 1 cooked 3\nevent 4 4 1 picked 4\nevent 50 5 1 delivered 7\nstatus 1\nevent 50 6 1 cancelled 3\nevent 51 6 1 cancelled 3\nevent 51 5 1 delivered 7\nstatus 1\nevent 51 7 2 placed 51\nstatus 2\n",
+          "note": "the end arrives long after it happened: it is taken, and the order is closed at once"
+        },
+        {
+          "input": "15\n10 5\nevent 1 1 1 accepted 1\nevent 2 2 1 placed 2\nevent 3 3 1 accepted 3\nevent 4 4 1 cooked 4\nevent 5 5 1 picked 5\nevent 14 6 1 delivered 14\nstatus 1\nevent 15 7 1 cancelled 4\nstatus 1\nevent 15 8 1 cancelled 3\nstatus 1\nevent 16 9 1 placed 0\nevent 16 9 1 placed 0\nstatus 1\n",
+          "note": "a late cancel moves the end back and closes the order; an earlier step than placed is refused"
+        },
+        {
+          "input": "9\n5 5\nevent 1 1 1 placed 1\nevent 2 2 1 delivered 2\nevent 900 3 1 accepted 3\nstatus 1\nevent 901 4 1 cancelled 4\nevent 902 5 1 cooked 3\nstatus 1\nstatus 2\n",
+          "note": "an event refused in the story does not end it, and an open order never closes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          2,
+          10,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          3,
+          20,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          2,
+          5,
+          1,
+          "ties"
+        ],
+        [
+          4,
+          50,
+          4,
+          30,
+          10,
+          "slow"
+        ],
+        [
+          5,
+          60,
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          5,
+          8,
+          2,
+          "ties"
+        ],
+        [
+          7,
+          70,
+          6,
+          50,
+          20,
+          "slow"
+        ],
+        [
+          8,
+          70,
+          4,
+          15,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          200,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          12,
+          2000,
+          3,
+          400,
+          25,
+          "slow"
+        ],
+        [
+          13,
+          2000,
+          250,
+          12,
+          2,
+          "ties"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1500,
+          100,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          22,
+          1500,
+          120,
+          200,
+          40,
+          "slow"
+        ],
+        [
+          23,
+          800,
+          1,
+          90,
+          5,
+          "ties"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In sample 1 `picked` is refused at first and counts later. What must you have kept so that this can happen?",
+    "Keep every taken event of an order, also the refused ones, and never store the status as the truth. It is only the result of going through the sorted events.",
+    "Write one helper that goes through an order's events and returns the last kind, the time of each step that counts, and the refused ids. Both methods need nothing else."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q²)",
+      "space": "O(q)",
+      "summary": "Keep one flat list of all taken events. For each question search it again and again for the earliest event that may come next."
+    },
+    {
+      "name": "optimal",
+      "time": "O(events of the order) per call",
+      "space": "O(q)",
+      "summary": "Keep each order's taken events in a sorted list and go through it once for each question. The status is never stored, only worked out."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Events of one order arrive late, twice and out of order. How do you get a status you can trust?",
+    "back": "Drop repeated ids, keep every event, also the refused ones, and go through them sorted by the time they happened. The status is a result, not a stored truth."
+  },
+  "related": [
+    "hld-notices-in-quiet-hours",
+    "hld-ride-offers-near-you"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Der se pahunchne wale order events",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `wait limit` hai. Baaki har line `event <now> <id> <order> <kind> <at>` ya `status <order>` hai, usi kram me jisme wo ghatnayein hui.",
+      "output_format": "Har `event` ke liye ek line: id aur jo tumne lautaya. Har `status` ke liye ek line: `order <order>`, status, refund aur refuse hue ids, ya `-` agar koi nahi hai.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ wait ≤ 10^5`, `1 ≤ limit ≤ 10^4`\n- `0 ≤ at ≤ now ≤ 10^6`\n- `1 ≤ id, order ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Settings ke baad kam se kam ek line hamesha hoti hai, isliye output hamesha hota hai.",
+        "ties": "Ek hi samay wali lines diye hue kram me hoti hain. Barabar at wale events kinds ki list me apne kind ki jagah se sort hote hain, phir chhote id se.",
+        "no_answer": "Jis order ka koi event nahi liya gaya, uska status `none`, refund `no` aur refused list khaali hoti hai."
+      },
+      "hints": [
+        "Sample 1 me `picked` pehle refuse hota hai aur baad me gina jaata hai. Iske liye tumhare paas kya rakha hona chahiye?",
+        "Order ka har liya gaya event rakho, refuse hue bhi, aur status ko kabhi sach maan kar mat rakho. Wo bas sorted events par chalne ka nateeja hai.",
+        "Ek helper likho jo order ke events par chale aur aakhri kind, har gine gaye step ka samay aur refuse hue ids lautaye. Dono methods ko isse zyada kuch nahi chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare liye gaye events ki ek seedhi list rakho. Har sawaal par usme baar baar wo sabse pehla event dhoondho jo ab aa sakta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har order ke liye gaye events ek sorted list me rakho aur har sawaal par us par ek baar chalo. Status kabhi rakha nahi jaata, sirf nikaala jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`picked` `cooked` se pehle aata hai, isliye event 4 tab tak refuse hai jab tak 3 na aaye. `cooked` 20 par se `delivered` 66 par tak 46 seconds hain: cold. 165 par 66 ke baad sirf 99 seconds hue hain, isliye event 6 liya jaata hai. Wo 30 par dabaya gaya tha, isliye gina jaata hai, aur 4 aur 5 refuse hote hain. 166 par order closed hai."
+            },
+            {
+              "explanation": "Cancel 28 par dabaya gaya, `picked` ke 30 se pehle, par wo aakhir me aaya. Kahani me wo gina jaata hai, aur event 24 refuse hota hai, jabki ek pal pehle wo gina gaya tha. Order 9 ka koi event nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek order ke events der se, dobara aur ulte kram me aate hain. Bharose layak status kaise mile?",
+        "back": "Dohraye ids chhodo, har event rakho, refuse hue bhi, aur unpar hone ke samay ke kram me chalo. Status ek nateeja hai, rakha hua sach nahi."
+      }
+    }
+  }
+}

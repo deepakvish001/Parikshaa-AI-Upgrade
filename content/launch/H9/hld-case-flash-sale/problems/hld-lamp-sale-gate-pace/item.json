@@ -1,0 +1,71 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-lamp-sale-gate-pace",
+  "version": 1,
+  "title": "How fast the sale's gate may open",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "sd-hld",
+  "topic": "hld-case-flash-sale",
+  "tags": {
+    "topics": [
+      "system-design",
+      "estimation",
+      "scaling"
+    ],
+    "patterns": [
+      "waiting-room",
+      "bottleneck"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "A flash sale",
+      "position": 2
+    }
+  ],
+  "kind": "numeric",
+  "passage": {
+    "id": "hld-flash-sale-brief",
+    "title": "60,000 solar lamps at 12:00",
+    "text": "A cooperative sells 60,000 solar lamps at half price on its own site. The sale opens at 12:00.\n\n- **Crowd:** in the first minute 50,000 people press Buy each second. One lamp a person.\n- **Hold:** a lamp is held for a buyer before they pay. Not paid within 3 minutes, or given up earlier, it goes back on sale.\n- **Page servers:** they answer 80,000 requests a second in all, as long as a request does not touch the database.\n- **Database:** 6,000 changes a second in all. Changes to the same row wait for each other, so one row takes 400 a second. What it has confirmed is never lost.\n- **Memory store:** 100,000 changes a second to one counter. Its standby is up to 1 second behind and takes over when the main one dies. That happened in two of the last five sales.\n- **Payment partner:** 210 payment tries a second.\n- **Promises:** lamp number 60,001 is never sold. Everyone who presses Buy gets an answer within 2 seconds, even if it is \"you are in the line\"."
+  },
+  "stem": "A gate now lets people in to checkout, and one row counts the free lamps. A hold changes this row once, and a held lamp that goes back changes it once more. A payment does not change it.\n\nOf every 100 people let in, all get a hold:\n\n- 50 leave without trying to pay.\n- 50 try to pay; 20 of them fail and try once more; 10 fail again and give up.\n\nThis goes on at an even pace. How many people per second may the gate let in, at most, so that neither the row nor the payment partner gets more than it can take?",
+  "answer": 250,
+  "tolerance": 0,
+  "unit": "people per second",
+  "explanation": "Work out what 100 people cost each part.\n\n**The row.** 100 holds make 100 changes. Lamps that go back: 50 from those who leave and 10 from those who fail twice, so 60 more. Together 160 changes for 100 people, or 1.6 each. The row takes 400 a second: 400 ÷ 1.6 = 250 people.\n\n**The payment partner.** 50 first tries and 20 second tries are 70 for 100 people, or 0.7 each. The partner takes 210 a second: 210 ÷ 0.7 = 300 people.\n\nBoth limits must hold, so the smaller one decides: **250** people per second. The partner then gets 175 tries a second and has room to spare.\n\nAt this pace 40 of every 100 buy, so 100 lamps are sold each second. To go faster, the team must first relieve the row, for example by splitting the count over two rows. After that the payment partner is the limit.\n\n**If you got another number**\n\n- 400: counted only the holds; the lamps that go back change the same row\n- 300: looked only at the payment partner; at 300 the row would get 480 changes a second\n- 266: counted the 50 who leave, but not the 10 whose payment fails twice",
+  "time_target_sec": 240,
+  "solver": "import json\nfrom fractions import Fraction\npeople = [(\"leave\", 50), (\"pays first\", 30), (\"pays second\", 10), (\"fails twice\", 10)]\nrow = {\"leave\": 2, \"pays first\": 1, \"pays second\": 1, \"fails twice\": 2}\ntries = {\"leave\": 0, \"pays first\": 1, \"pays second\": 2, \"fails twice\": 2}\nrate = 0\nwhile True:\n    x = Fraction(rate + 1, 100)\n    if x * sum(n * row[k] for k, n in people) > 400 or x * sum(n * tries[k] for k, n in people) > 210:\n        break\n    rate += 1\nprint(json.dumps({\"answer\": rate}))\n",
+  "revision_card": {
+    "front": "How fast may the gate of a sale let people in?",
+    "back": "Work out the load of one person on each part, returns and second tries too; the smallest limit decides."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Sale ka gate kitni raftaar se khule",
+      "stem": "Ab ek gate logon ko checkout me bhejta hai, aur ek row free lamps ginti hai. Hold is row ko ek baar badalta hai, aur hold wala lamp wapas jaaye to row ek baar aur badalti hai. Payment se row nahi badalti.\n\nAndar aaye har 100 logon me sabko hold milta hai:\n\n- 50 log payment try kiye bina chale jaate hain.\n- 50 log payment try karte hain; inme se 20 fail hote hain aur ek baar aur try karte hain; 10 phir fail hote hain aur chhod dete hain.\n\nMaan lo ye sab lagataar isi raftaar se chalta rehta hai. Gate zyada se zyada kitne log per second andar bhej sakta hai, taaki na row ko aur na payment partner ko apni seema se zyada mile?",
+      "passage": {
+        "id": "hld-flash-sale-brief",
+        "title": "Dopahar 12:00 baje 60,000 solar lamp",
+        "text": "Ek cooperative apni site par 60,000 solar lamp aadhe daam par bechti hai. Sale 12:00 par khulti hai.\n\n- **Bheed:** pehle minute me har second 50,000 log Buy dabaate hain. Ek aadmi ko ek lamp.\n- **Hold:** paise dene se pehle lamp buyer ke liye hold hota hai. 3 minute me paise na aaye, ya buyer pehle hi chhod de, to wo phir bikne lagta hai.\n- **Page servers:** kul milakar ek second me 80,000 requests ka jawab de sakte hain, agar unhe database tak na jaana pade.\n- **Database:** kul 6,000 badlaav ek second me. Ek hi row ke badlaav ek doosre ka intezaar karte hain, isliye ek row ek second me zyada se zyada 400 badlaav leti hai. Jo badlaav database ne confirm kar diya, wo kabhi nahi khota.\n- **Memory store:** ek counter par 100,000 badlaav ek second me. Iska standby 1 second tak peeche hota hai aur main ke marne par kaam sambhaalta hai. Pichhli paanch me se do sales me aisa hua.\n- **Payment partner:** ek second me 210 payment tries.\n- **Vaade:** lamp number 60,001 kabhi nahi bikta. Buy dabane wale har aadmi ko 2 seconds me jawab milta hai, chahe wo \"tum line me ho\" hi ho."
+      },
+      "unit": "log per second",
+      "explanation": "Nikaalo ki 100 log har hisse se kitna kaam lete hain.\n\n**Row.** 100 holds se 100 badlaav. Wapas jaane wale lamp: 50 un logon ke jo chale jaate hain aur 10 unke jo do baar fail hote hain, yaani 60 aur. Kul 160 badlaav 100 logon par, ya 1.6 har ek par. Row ek second me 400 leti hai: 400 ÷ 1.6 = 250 log.\n\n**Payment partner.** 50 pehli tries aur 20 doosri tries, yaani 70 tries 100 logon par, ya 0.7 har ek par. Partner ek second me 210 leta hai: 210 ÷ 0.7 = 300 log.\n\nDono seemayein maanni hain, isliye chhoti wali tay karti hai: **250** log per second. Tab partner ko ek second me 175 tries milti hain aur uske paas jagah bachti hai.\n\nIs raftaar par har 100 me se 40 khareedte hain, isliye har second 100 lamp bikte hain. Aur tez jaane ke liye team ko pehle row ka bojh kam karna hoga, jaise ginti ko do rows me baant kar. Uske baad payment partner seema hai.\n\n**Agar tumhara number alag aaya**\n\n- 400: sirf holds gine; wapas jaane wale lamp bhi usi row ko badalte hain\n- 300: sirf payment partner dekha; 300 par row ko ek second me 480 badlaav milte\n- 266: jaane wale 50 gine, par wo 10 nahi jinki payment do baar fail hoti hai",
+      "revision_card": {
+        "front": "Sale ka gate kitni raftaar se log andar bheje?",
+        "back": "Ek aadmi har hisse par kitna bojh daalta hai nikaalo, wapsi aur doosri try bhi; sabse chhoti seema tay karti hai."
+      }
+    }
+  }
+}

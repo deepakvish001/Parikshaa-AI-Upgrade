@@ -1,0 +1,71 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-courier-metrics-kept-a-year",
+  "version": 1,
+  "title": "Disk for a year of courier metrics",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "sd-hld",
+  "topic": "hld-case-metrics-store",
+  "tags": {
+    "topics": [
+      "system-design",
+      "estimation",
+      "monitoring"
+    ],
+    "patterns": [
+      "downsampling",
+      "capacity-estimate"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "Metrics and alerts",
+      "position": 2
+    }
+  ],
+  "kind": "numeric",
+  "passage": {
+    "id": "hld-metrics-store-brief",
+    "title": "Metrics of a courier company",
+    "text": "A courier company watches its servers with one metrics store.\n\n- **Series.** A metric's name together with its label values is one series. The store keeps an entry of 4,000 bytes in memory for each different series seen since Monday 00:00, and clears them all on the next Monday. The machine has 16 GB of memory.\n- **Servers.** Last week there were 250. Each server sends 120 series, one point for each every 10 seconds. One of the 120 is `scan_ms`, the time taken by a scan.\n- **Parcels.** 600,000 new parcels are booked each day. A parcel is scanned at 4 hubs, by a different server at each.\n- **Alarm.** It rings when scans on a server are slow.\n- **Logs.** The servers also write log lines. These are kept on disk for 30 days and can be searched.\n\nThree things changed on Monday:\n\n- 50 more servers of the same kind came.\n- `scan_ms`, which had only the label `server`, also got the label `parcel` with the parcel's number.\n- The help desk began to look up all 4 scan times of a parcel that a customer asks about, a few times a day.\n\nOn Tuesday evening the store ran out of memory."
+  },
+  "stem": "The label `parcel` is gone, and all servers of the brief are running. On disk, each point takes 2 bytes and is kept for 7 days. After that, the points of each series are replaced by 1 row for every 5 minutes. A row holds 4 numbers of 2 bytes each (smallest, largest, sum, count) and is kept for 400 more days. How many GB of disk are needed, points and rows together, once all these days are stored? 1 GB = 1,000,000,000 bytes, 1 day = 86,400 s. Round to 1 decimal.",
+  "answer": 37.5,
+  "tolerance": 0.75,
+  "unit": "GB",
+  "explanation": "**Points a second.** 300 servers × 120 series = 36,000 series. One point in 10 seconds each: 3,600 points a second.\n\n**The 7 days.** 3,600 × 86,400 × 7 ≈ 2.18 billion points. At 2 bytes: about 4.35 GB.\n\n**The 400 days.** A day has 288 pieces of 5 minutes. 36,000 × 288 × 400 ≈ 4.15 billion rows. At 8 bytes: about 33.18 GB.\n\nTogether about **37.5 GB**.\n\nA row takes the place of 30 points, 60 bytes, and needs 8, so it saves 7.5 times and not 30. Keeping every point for 407 days would take about 253 GB. Leave out any part and the disk is planned too small: the old rows are most of the store here, not the fresh points.\n\n**If you got another number**\n\n- 12.6: counted 2 bytes for a row, but a row holds 4 numbers\n- 33.2: counted the rows and left out the 7 days of points\n- 31.3: used the 250 servers of last week, not all 300\n- 253.2: kept every point for all 407 days, as if nothing were replaced",
+  "time_target_sec": 300,
+  "solver": "import json\nseries = 300 * 120\none_day_points = sum(1 for t in range(0, 86400, 10))\none_day_rows = sum(1 for t in range(0, 86400, 300))\nper_series = 7 * one_day_points * 2 + 400 * one_day_rows * 4 * 2\nprint(json.dumps({\"answer\": round(series * per_series / 1e9, 1)}))\n",
+  "revision_card": {
+    "front": "How much does downsampling save?",
+    "back": "Points replaced by a row, divided by the numbers a row holds: 30 points to 4 numbers save 7.5 times."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Courier metrics ek saal rakhne ki disk",
+      "stem": "`parcel` label hat chuka hai, aur brief ke saare servers chal rahe hain. Disk par har point 2 bytes leta hai aur 7 din rakha jaata hai. Uske baad har series ke points ki jagah har 5 minutes ki 1 row aa jaati hai. Row me 2 bytes ke 4 numbers hote hain (sabse chhota, sabse bada, sum, ginti) aur wo 400 din aur rakhi jaati hai. Jab ye saare din store ho chuke hon, tab points aur rows milakar kitne GB disk chahiye? 1 GB = 1,000,000,000 bytes, 1 din = 86,400 s. 1 decimal tak round karo.",
+      "passage": {
+        "id": "hld-metrics-store-brief",
+        "title": "Ek courier company ke metrics",
+        "text": "Ek courier company apne servers par ek metrics store se nazar rakhti hai.\n\n- **Series.** Metric ka naam aur uske label values milakar ek series hoti hai. Monday 00:00 ke baad dikhi har alag series ke liye store memory me 4,000 bytes ki entry rakhta hai, aur agle Monday ko sab saaf karta hai. Machine me 16 GB memory hai.\n- **Servers.** Pichhle hafte 250 the. Har server 120 series bhejta hai, har ek ka ek point har 10 seconds me. In 120 me se ek `scan_ms` hai, yaani ek scan me laga samay.\n- **Parcels.** Har din 600,000 naye parcels book hote hain. Ek parcel 4 hubs par scan hota hai, har hub par alag server se.\n- **Alarm.** Kisi server par scans dheeme hon to ye bajta hai.\n- **Logs.** Servers log lines bhi likhte hain. Ye disk par 30 din rehti hain aur inme search ho sakta hai.\n\nMonday ko teen cheezein badli:\n\n- Usi tarah ke 50 aur servers aaye.\n- `scan_ms` par pehle sirf `server` label tha, ab `parcel` label bhi laga, jisme parcel ka number hai.\n- Customer jis parcel ke baare me pooche, help desk uske saare 4 scans ka samay dekhne laga, din me kuch baar.\n\nTuesday shaam ko store ki memory khatam ho gayi."
+      },
+      "unit": "GB",
+      "explanation": "**Ek second ke points.** 300 servers × 120 series = 36,000 series. Har ek ka 10 seconds me ek point: ek second me 3,600 points.\n\n**7 din.** 3,600 × 86,400 × 7 ≈ 2.18 billion points. 2 bytes ke hisaab se: lagbhag 4.35 GB.\n\n**400 din.** Ek din me 5 minutes ke 288 tukde hote hain. 36,000 × 288 × 400 ≈ 4.15 billion rows. 8 bytes ke hisaab se: lagbhag 33.18 GB.\n\nMilakar lagbhag **37.5 GB**.\n\nEk row 30 points, yaani 60 bytes, ki jagah leti hai aur use 8 chahiye, isliye bachat 7.5 guna hai, 30 guna nahi. Har point 407 din rakhte to lagbhag 253 GB lagte. Koi bhi hissa chhodo to disk chhoti padegi: yahan store ka zyada hissa purani rows hain, taaze points nahi.\n\n**Agar tumhara number alag aaya**\n\n- 12.6: row ke 2 bytes gine, par ek row me 4 numbers hain\n- 33.2: rows gin li aur 7 din ke points chhod diye\n- 31.3: pichhle hafte ke 250 servers liye, saare 300 nahi\n- 253.2: har point poore 407 din rakha, jaise kuch badla hi na ho",
+      "revision_card": {
+        "front": "Downsampling se kitni bachat hoti hai?",
+        "back": "Ek row jitne points ki jagah leti hai, bhaag row ke numbers: 30 points ki jagah 4 numbers, 7.5 guna bachat."
+      }
+    }
+  }
+}

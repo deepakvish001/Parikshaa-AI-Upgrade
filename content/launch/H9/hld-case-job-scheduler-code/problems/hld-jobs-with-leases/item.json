@@ -1,0 +1,450 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-jobs-with-leases",
+  "version": 1,
+  "title": "Morning Jobs of a Milk Union",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "system-design",
+      "scheduling",
+      "failure"
+    ],
+    "patterns": [
+      "lease",
+      "fencing",
+      "retry"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of a job table with leases and claim numbers.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "A job scheduler",
+      "position": 101
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `lease pause tries`. Then come the lines `job <name> <at> <every> <after>`, where `<after>` is `-` or names joined by commas. Every other line is `claim <now> <worker>`, `ok <now> <worker>` or `bad <now> <worker>`. The program remembers the last claim of each worker and passes its number to `finish`. A worker that claims again has forgotten its old claim.",
+  "output_format": "One line for each line that is not a `job`, beginning with the worker's name. For `claim`: the job and the number, or `none`. For `ok` and `bad`: the word from `finish`, or `nothing` if the worker holds no claim (then `finish` is not called).",
+  "constraints": "- `3 ≤ q ≤ 2001`, 1 to 60 jobs\n- `1 ≤ lease ≤ 1000`, `0 ≤ pause ≤ 1000`, `1 ≤ tries ≤ 5`\n- `0 ≤ at, every, now ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 3,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "lease",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "pause",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "tries",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "at",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "every",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one claim.",
+    "ties": "Of jobs with the same due time the first in the list is taken. Lines with the same time happen in the order given."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-believes-a-late-answer.py"
+      },
+      "expect": "WA",
+      "why": "Takes any answer as news of the present claim, so a worker that froze and woke up closes a run that somebody else is doing now."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-next-run-from-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Counts the next run from the moment the last one ended, so the schedule drifts a little later every time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-silent-tries-are-free.py"
+      },
+      "expect": "WA",
+      "why": "Counts only reported failures, so a job that kills its worker each time is started again for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-old-run-will-do.py"
+      },
+      "expect": "WA",
+      "why": "Lets a job start when the jobs before it were done once at any time, so today's bills are made from yesterday's rates."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "14\n10 5 2\njob rates 0 60 -\njob bills 0 60 rates\nclaim 0 w1\nclaim 1 w2\nok 4 w1\nclaim 5 w2\nbad 6 w2\nclaim 10 w1\nclaim 11 w1\nok 12 w1\nclaim 59 w2\nclaim 60 w2\nclaim 60 w1\n",
+          "expected": "w1 rates 1\nw2 none\nw1 done\nw2 bills 2\nw2 retry\nw1 none\nw1 bills 3\nw1 done\nw2 none\nw2 rates 4\nw1 none\n",
+          "explanation": "`bills` waits for `rates` in every run. It fails at 6, so with a pause of 5 it can be claimed again from 11 on. Run 2 of both is due at 60, but `bills` must wait until `rates` has done run 2 as well."
+        },
+        {
+          "input": "13\n10 5 2\njob stock 3 20 -\nclaim 2 w1\nclaim 3 w1\nclaim 12 w2\nclaim 13 w2\nok 14 w1\nok 15 w2\nok 16 w2\nclaim 23 w1\nclaim 33 w2\nok 43 w2\nclaim 50 w1\n",
+          "expected": "w1 none\nw1 stock 1\nw2 none\nw2 stock 2\nw1 late\nw2 done\nw2 nothing\nw1 stock 3\nw2 stock 4\nw2 late\nw1 none\n",
+          "explanation": "Claim 1 ends at 13, and claim 2 takes over, so the answer of `w1` at 14 is late. Run 2 is due at 23, not 20 seconds after 15. Its claims 3 and 4 both run out. That used up its 2 tries, so `stock` never starts again."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 0 1\njob rates 0 0 -\nclaim 0 w1\n",
+          "note": "one job that is due at once"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n7 0 3\njob a 0 10 -\nclaim 0 w1\nok 6 w1\nclaim 9 w1\nclaim 10 w1\nok 17 w1\nclaim 17 w2\n",
+          "note": "an answer one second before the end of the lease, and one exactly at it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "11\n5 1 2\njob a 0 10 -\nclaim 34 w1\nok 35 w1\nclaim 35 w1\nok 36 w1\nclaim 36 w1\nok 37 w1\nclaim 37 w1\nok 38 w1\nclaim 38 w1\n",
+          "note": "a schedule that is behind makes up for each missed run, one after the other"
+        },
+        {
+          "input": "12\n10 2 1\njob a 0 0 -\njob b 0 0 a\njob c 5 0 -\nclaim 0 w1\nbad 1 w1\nclaim 3 w1\nclaim 5 w1\nok 6 w1\nclaim 100 w1\nclaim 100 w2\nok 100 w2\n",
+          "note": "a stopped job holds back those that wait for it, and nobody else"
+        },
+        {
+          "input": "12\n20 3 3\njob a 0 0 -\njob b 1 0 -\njob c 1 0 -\nclaim 1 w1\nbad 1 w1\nclaim 1 w2\nclaim 4 w3\nclaim 4 w1\nok 5 w1\nok 6 w2\nok 7 w3\n",
+          "note": "the due time decides, also for a run that has failed before"
+        },
+        {
+          "input": "15\n4 0 2\njob a 0 10 -\nclaim 0 w1\nclaim 4 w2\nok 5 w2\nclaim 10 w1\nbad 11 w1\nclaim 11 w1\nok 12 w1\nclaim 20 w1\nbad 21 w1\nclaim 21 w1\nbad 22 w1\nclaim 22 w1\nok 23 w1\n",
+          "note": "the tries of an old run do not count for the next one"
+        },
+        {
+          "input": "10\n5 50 4\njob a 0 0 -\nclaim 0 w1\nbad 5 w1\nclaim 5 w1\nbad 6 w1\nclaim 55 w1\nclaim 56 w1\nok 57 w1\nclaim 99 w1\n",
+          "note": "a lease that ran out is late even if nobody else came, and needs no pause"
+        },
+        {
+          "input": "15\n10 1 3\njob rates 0 20 -\njob tank 0 20 -\njob bills 0 20 rates,tank\nclaim 0 w1\nclaim 0 w2\nok 1 w1\nclaim 1 w3\nok 2 w2\nclaim 2 w3\nok 3 w3\nclaim 20 w1\nok 21 w1\nclaim 21 w1\nclaim 21 w2\n",
+          "note": "run 2 waits for run 2 of the job before it"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          6,
+          2,
+          2,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          4,
+          5,
+          3,
+          3,
+          3,
+          "sick"
+        ],
+        [
+          3,
+          60,
+          4,
+          4,
+          2,
+          3,
+          3,
+          "frozen"
+        ],
+        [
+          4,
+          60,
+          5,
+          8,
+          1,
+          2,
+          4,
+          "mix"
+        ],
+        [
+          5,
+          70,
+          6,
+          3,
+          0,
+          4,
+          3,
+          "sick"
+        ],
+        [
+          6,
+          80,
+          5,
+          6,
+          4,
+          5,
+          4,
+          "frozen"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2000,
+          40,
+          60,
+          5,
+          5,
+          6,
+          "mix"
+        ],
+        [
+          8,
+          2000,
+          60,
+          400,
+          20,
+          5,
+          25,
+          "sick"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          60,
+          30,
+          3,
+          5,
+          5,
+          "frozen"
+        ],
+        [
+          10,
+          1500,
+          30,
+          40,
+          4,
+          5,
+          4,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For each job write down its present run, that run's due time, the tries used and the newest claim. What does each event change?",
+    "Nothing happens by itself when a lease runs out. It shows only when somebody claims or answers later.",
+    "Let one field say from when the job may be claimed again: `now + lease` at a claim, `now + pause` at a failure. In `finish`, first find the job by the number, then check that this number is still its live claim."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per call",
+      "space": "O(q)",
+      "summary": "Keep only the list of claims with their answers. For every question work out each job's run, tries and live claim again from that list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(J) per claim, O(1) per answer, for J jobs",
+      "space": "O(J + q)",
+      "summary": "One small record for each job: runs done, due time, tries used, the live claim and the time from which it may be claimed again. A claim number leads back to its job."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a job table keep for each job so that several schedulers can share it?",
+    "back": "The present run and its due time, the tries used, the newest claim number and when its lease ends. An answer counts only with that number and before that end."
+  },
+  "related": [
+    "hld-crawler-polite-frontier",
+    "hld-series-in-blocks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Milk union ke subah ke jobs",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `lease pause tries` hai. Phir `job <name> <at> <every> <after>` lines aati hain, jahan `<after>` `-` hai ya naam, beech me commas. Baaki har line `claim <now> <worker>`, `ok <now> <worker>` ya `bad <now> <worker>` hai. Program har worker ka aakhri claim yaad rakhta hai aur uska number `finish` ko deta hai. Jo worker phir claim kare wo apna purana claim bhool chuka hai.",
+      "output_format": "Jo line `job` nahi hai uske liye ek line, worker ke naam se shuru. `claim` ke liye: job aur number, ya `none`. `ok` aur `bad` ke liye: `finish` ka shabd, ya `nothing` agar worker ke paas koi claim nahi (tab `finish` call nahi hota).",
+      "constraints": "- `3 ≤ q ≤ 2001`, 1 se 60 jobs\n- `1 ≤ lease ≤ 1000`, `0 ≤ pause ≤ 1000`, `1 ≤ tries ≤ 5`\n- `0 ≤ at, every, now ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek claim hamesha hota hai.",
+        "ties": "Same due time wale jobs me list ka pehla liya jaata hai. Same samay wali lines diye hue kram me hoti hain."
+      },
+      "hints": [
+        "Har job ke liye uska abhi ka run, us run ka due time, kharch hue tries aur sabse naya claim likho. Har event kya badalta hai?",
+        "Lease khatam hone par apne aap kuch nahi hota. Wo tabhi dikhta hai jab baad me koi claim kare ya jawab de.",
+        "Ek field batae ki job kab se phir claim ho sakta hai: claim par `now + lease`, failure par `now + pause`. `finish` me pehle number se job dhoondho, phir dekho ki yahi number ab bhi uska zinda claim hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sirf claims aur unke jawabon ki list rakho. Har sawaal par us list se har job ka run, tries aur zinda claim phir se nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har job ka ek chhota record: kitne runs done, due time, kharch hue tries, zinda claim, aur kab se phir claim ho sakta hai. Claim number wapas apne job tak le jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`bills` har run me `rates` ka intezaar karta hai. 6 par wo fail hota hai, isliye 5 ke pause ke saath 11 se phir claim ho sakta hai. Dono ka run 2 60 par due hai, par `bills` ko rukna hai jab tak `rates` run 2 bhi done na kar le."
+            },
+            {
+              "explanation": "Claim 1 13 par khatam hota hai aur claim 2 uski jagah leta hai, isliye 14 par `w1` ka jawab late hai. Run 2 23 par due hai, 15 ke 20 seconds baad nahi. Uske claims 3 aur 4 dono samay se khatam hote hain. Isme uske 2 tries kharch hue, isliye `stock` phir kabhi shuru nahi hota."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Job table har job ke liye kya rakhti hai taaki kai schedulers use baant sakein?",
+        "back": "Abhi ka run aur uska due time, kharch hue tries, sabse naya claim number aur uski lease ka ant. Jawab tabhi gina jaata hai jab wahi number ho aur wo us ant se pehle aaye."
+      }
+    }
+  }
+}

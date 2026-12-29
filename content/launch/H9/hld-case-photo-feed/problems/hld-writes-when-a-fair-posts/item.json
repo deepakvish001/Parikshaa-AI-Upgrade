@@ -1,0 +1,70 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-writes-when-a-fair-posts",
+  "version": 1,
+  "title": "Feed writes when a fair board posts",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-case-photo-feed",
+  "tags": {
+    "topics": [
+      "system-design",
+      "estimation"
+    ],
+    "patterns": [
+      "fan-out",
+      "estimation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "A photo feed",
+      "position": 2
+    }
+  ],
+  "kind": "numeric",
+  "passage": {
+    "id": "hld-photo-feed-brief",
+    "title": "Photos from the looms",
+    "text": "A photo app for handloom sarees. Two kinds of accounts post in it: weavers, and fair boards, the pages of big fairs (melas).\n\n```text\n                  weavers        fair boards\naccounts          400,000        30\nfollowers each    250 (average)  3,000,000\nposts a day       2,880,000      150\n                  (all together) (all together)\n```\n\n- The busy hour, 7 to 8 pm, gets 10% of the weavers' posts of the day, evenly spread.\n- Of every 100 followers of a fair board, 97 have not opened the app this month.\n- A person follows up to 400 weavers and at most 4 fair boards.\n- Opening the feed may cost at most 10 lookups. Reading the person's own feed list is 1 lookup, the latest posts or ids of one account is 1, and fetching up to 50 posts by their ids is 1.\n- The feed lists take at most 40,000 writes a second. One entry in one list is one write. An entry cannot be found and removed quickly.\n- A new post must be there for all followers within 60 seconds.\n- When a saree is sold, its post is deleted. It must be gone from every feed within 5 seconds."
+  },
+  "stem": "Suppose the team pushes the posts of both kinds to **every** follower, whether they open the app or not. In the busy hour one fair board puts up one photo, and its pushes are spread evenly over the 60 seconds allowed. How many writes a second do the feed lists get in that minute, from all weavers and this board together? Answer in thousands.",
+  "answer": 70,
+  "tolerance": 1.4,
+  "unit": "thousand writes a second",
+  "explanation": "**Weavers.** The busy hour gets 10% of 2,880,000, that is 288,000 posts. In a second: 288,000 ÷ 3,600 = 80 posts. Each goes to 250 lists: 80 × 250 = 20,000 writes a second.\n\n**The fair board.** 3,000,000 followers in 60 seconds: 3,000,000 ÷ 60 = 50,000 writes a second.\n\nTogether 20,000 + 50,000 = 70,000, so **70** thousand.\n\nThe lists take 40,000 a second. The weavers alone fit twice; one photo of one board breaks the limit. It is not the average that hurts but one account's burst, and 97 of 100 of those writes are for people who will not come.\n\n**If you got another number**\n\n- 50: counted only the fair board and forgot that the weavers go on posting\n- 58.3: spread the weavers' posts over the whole day instead of using the busy hour\n- 21.5: pushed the fair post only to the 3 of 100 followers who open the app, but here all get it\n- 20.8: spread the 3,000,000 writes over an hour instead of 60 seconds",
+  "time_target_sec": 180,
+  "solver": "import json\nfrom fractions import Fraction as F\nweaver_writes_in_hour = 2880000 * F(10, 100) * 250\nin_the_minute = weaver_writes_in_hour / 60 + 3000000\nprint(json.dumps({\"answer\": float(in_the_minute / 60 / 1000)}))\n",
+  "revision_card": {
+    "front": "What does pushing cost in writes a second?",
+    "back": "Posts a second × followers, plus followers ÷ allowed seconds for one post of a very big account."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Fair board ke post par feed writes",
+      "stem": "Maan lo team dono tarah ke posts **har** follower ko push karti hai, chahe wo app khole ya nahi. Busy ghante me ek fair board ek photo daalta hai, aur uske pushes poore 60 seconds me barabar bante hue hain. Us minute me saare weavers aur is board ko milakar feed lists ko har second kitne writes milte hain? Jawab hazaar me do.",
+      "passage": {
+        "id": "hld-photo-feed-brief",
+        "title": "Karghe se aayi photos",
+        "text": "Handloom sarees ka ek photo app. Isme do tarah ke accounts post karte hain: weavers, aur fair boards, yaani bade melon ke pages.\n\n```text\n                  weavers        fair boards\naccounts          400,000        30\nfollowers each    250 (average)  3,000,000\nposts a day       2,880,000      150\n                  (all together) (all together)\n```\n\n- Sabse busy ghanta shaam 7 se 8 ka hai. Weavers ke din bhar ke posts ka 10% isi ghante me aata hai, poore ghante ek jaisi raftaar se.\n- Fair board ke har 100 followers me se 97 ne is mahine app khola hi nahi.\n- Ek vyakti zyada se zyada 400 weavers aur 4 fair boards ko follow karta hai.\n- Feed kholne me zyada se zyada 10 lookups lag sakte hain. Vyakti ki apni feed list padhna 1 lookup hai, kisi ek account ke taaza posts ya ids 1, aur 50 tak posts unki ids se laana 1.\n- Feed lists ek second me zyada se zyada 40,000 writes leti hain. Ek list me ek entry matlab ek write. Kisi entry ko jaldi dhoondh kar hataya nahi ja sakta.\n- Naya post 60 seconds ke andar saare followers ke liye maujood hona chahiye.\n- Saree bik jaaye to uska post delete hota hai. Wo 5 seconds ke andar har feed se gayab hona chahiye."
+      },
+      "unit": "hazaar writes har second",
+      "explanation": "**Weavers.** Busy ghante me 2,880,000 ka 10% aata hai, yaani 288,000 posts. Ek second me: 288,000 ÷ 3,600 = 80 posts. Har post 250 lists me jaata hai: 80 × 250 = 20,000 writes har second.\n\n**Fair board.** 60 seconds me 3,000,000 followers: 3,000,000 ÷ 60 = 50,000 writes har second.\n\nMilakar 20,000 + 50,000 = 70,000, yaani **70** hazaar.\n\nLists ek second me 40,000 leti hain. Akele weavers dugne bhi aa jaate; ek board ki ek photo seema tod deti hai. Dikkat average se nahi, ek account ke achanak bojh se hai, aur un writes me se 100 me 97 unke liye hain jo aayenge hi nahi.\n\n**Agar tumhara number alag aaya**\n\n- 50: sirf fair board gina, ye bhool gaye ki weavers bhi post karte rehte hain\n- 58.3: weavers ke posts poore din par faila diye, busy ghanta nahi liya\n- 21.5: fair board ka post sirf un 3 followers (100 me se) ko diya jo app kholte hain, par yahan sabko jaata hai\n- 20.8: 3,000,000 writes ko 60 seconds ki jagah ek ghante par faila diya",
+      "revision_card": {
+        "front": "Push me har second kitne writes lagte hain?",
+        "back": "Har second ke posts × followers, aur bahut bade account ke ek post ke liye followers ÷ diye gaye seconds."
+      }
+    }
+  }
+}

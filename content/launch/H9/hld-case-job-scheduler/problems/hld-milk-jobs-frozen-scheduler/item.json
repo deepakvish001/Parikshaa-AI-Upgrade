@@ -1,0 +1,107 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-milk-jobs-frozen-scheduler",
+  "version": 1,
+  "title": "Five schedulers and one that froze",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-case-job-scheduler",
+  "tags": {
+    "topics": [
+      "system-design",
+      "scheduling"
+    ],
+    "patterns": [
+      "lease",
+      "fencing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "A job scheduler",
+      "position": 1
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-job-scheduler-brief",
+    "title": "Timed jobs of a milk union",
+    "text": "A milk union runs timed jobs for its village collection centres. All jobs are rows of one `jobs` table.\n\n```text\nkind of job       jobs     runs at\nfarmer payments   30,000   06:00 every day\nstock counts       4,800   every hour, at :00\ncooler checks      1,200   every 10 minutes, from :00\n```\n\n- **5 scheduler machines** read the table and hand due jobs to workers. One machine can hand out at most **300 jobs a second**. The database can take 5,000 single-row updates a second.\n- A job takes 20 seconds. A claim or lock on its row covers the whole job, from the hand-out to the result.\n- **Promise 1:** every due job starts within **60 seconds**, even when one scheduler machine is lost.\n- **Promise 2:** a job may be started twice, but an old start that comes back late must not spoil the result of the newer one.\n- Any machine can freeze for up to 3 minutes. It then goes on from the very next line of its code, as if no time had passed. Machines are also switched off without warning."
+  },
+  "stem": "Who should pick the next due job, so that both promises hold?",
+  "options": [
+    "Any scheduler: it claims the row for 30 s, and the result that is written last is the one that stays",
+    "Any scheduler: it claims the row for 30 s under a new claim number, and older numbers may not write",
+    "Any scheduler: it locks the row for itself, and the lock goes away only when the job has ended",
+    "One elected leader: it hands out all jobs, and the others choose a new one when it goes silent"
+  ],
+  "correct": 1,
+  "explanation": "**Speed.** At 06:00 all three kinds are due: 30,000 + 4,800 + 1,200 = 36,000 jobs, or 600 a second for a minute. One leader hands out 300, so several schedulers must pick at once. Claims are single-row updates, and the database takes 5,000 a second.\n\n**A lost machine.** Its claim must end by itself. Together the 5 machines hand out 1,500 a second, so all 36,000 are claimed in 24 s. A claim that is lost is free again 30 s later, still inside the minute. A lock that waits for the end of the job never goes away.\n\n**A frozen machine.** It wakes after its claim has ended and does not know it. Time alone cannot stop it, because it does not look at the clock again. The claim number can: the row holds the newest number, and a write that carries an older one is refused.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "a machine that froze for 3 minutes wakes and writes over the result of the newer start"
+    },
+    {
+      "option": 2,
+      "mistake": "a machine that is switched off never ends its jobs, so their rows stay locked past the 60 s"
+    },
+    {
+      "option": 3,
+      "mistake": "36,000 jobs are due at 06:00, which is 600 a second for a minute, and one machine hands out 300"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json\ndue, minute, one = 30000 + 4800 + 1200, 60, 300\nneed = due // minute\nassert need > one and need <= 4 * one and need <= 5000\nprint(json.dumps({\"answer\": \"Any scheduler: it claims the row for 30 s under a new claim number, and older numbers may not write\"}))\n",
+  "revision_card": {
+    "front": "Why does a lease need a claim number too?",
+    "back": "The lease lets others go on after a crash; the number stops a holder that froze, woke late and still wants to write."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Paanch schedulers aur ek jo jam gaya",
+      "stem": "Agla due job kaun chune, taaki dono vaade nibhein?",
+      "passage": {
+        "id": "hld-job-scheduler-brief",
+        "title": "Milk union ke timed jobs",
+        "text": "Ek milk union apne gaon ke collection centres ke liye timed jobs chalati hai. Saare jobs ek `jobs` table ki rows hain.\n\n```text\nkind of job       jobs     runs at\nfarmer payments   30,000   06:00 every day\nstock counts       4,800   every hour, at :00\ncooler checks      1,200   every 10 minutes, from :00\n```\n\n- **5 scheduler machines** table padhti hain aur due jobs workers ko deti hain. Ek machine har second zyada se zyada **300 jobs** de sakti hai. Database har second 5,000 single-row updates le sakta hai.\n- Ek job 20 seconds leta hai. Row par claim ya lock poore job ke liye hota hai, dene se result tak.\n- **Vaada 1:** har due job **60 seconds** ke andar shuru hota hai, chahe ek scheduler machine band ho jaaye.\n- **Vaada 2:** ek job do baar shuru ho sakta hai, par der se laut kar aayi purani shuruaat naye wale ka result kharab na kare.\n- Koi bhi machine 3 minutes tak jam sakti hai. Phir wo apne code ki theek agli line se chalne lagti hai, jaise beech me samay beeta hi na ho. Machines bina bataaye band bhi kar di jaati hain."
+      },
+      "options": [
+        "Koi bhi scheduler: wo row ko 30 s ke liye leta hai, aur jo result sabse aakhir me likha jaaye wahi rehta hai",
+        "Koi bhi scheduler: wo row ko 30 s ke liye naye claim number se leta hai, aur purane number likh nahi sakte",
+        "Koi bhi scheduler: wo row ko apne liye lock karta hai, aur lock tabhi hatta hai jab job khatam ho jaaye",
+        "Ek chuna hua leader: wo saare jobs deta hai, aur uske chup hone par baaki naya leader chunte hain"
+      ],
+      "explanation": "**Raftaar.** 06:00 par teeno type due hain: 30,000 + 4,800 + 1,200 = 36,000 jobs, yaani ek minute tak har second 600. Ek leader 300 deta hai, isliye kai schedulers ko ek saath chunna hoga. Claim ek single-row update hai, aur database har second 5,000 leta hai.\n\n**Gayi hui machine.** Uska claim apne aap khatam hona chahiye. 5 machines milkar har second 1,500 deti hain, isliye saare 36,000 jobs 24 s me claim ho jaate hain. Khoya hua claim 30 s baad phir khul jaata hai, minute ke andar hi. Jo lock job ke khatam hone ka intezaar kare, wo kabhi nahi hatta.\n\n**Jami hui machine.** Wo claim khatam hone ke baad jaagti hai aur use pata nahi hota. Sirf samay use nahi rok sakta, kyunki wo ghadi dobara nahi dekhti. Claim number rok sakta hai: row me sabse naya number hai, aur purane number wala write mana ho jaata hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "jo machine 3 minutes jami thi wo jaagkar nayi shuruaat ke result ke upar likh deti hai"
+        },
+        {
+          "option": 2,
+          "mistake": "jo machine band kar di gayi wo apne jobs kabhi khatam nahi karti, isliye unki rows 60 s ke baad bhi lock rehti hain"
+        },
+        {
+          "option": 3,
+          "mistake": "06:00 par 36,000 jobs due hain, yaani ek minute tak har second 600, aur ek machine 300 hi deti hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Lease ke saath claim number kyun chahiye?",
+        "back": "Lease crash ke baad doosron ko aage badhne deti hai; number us holder ko rokta hai jo jam gaya, der se jaaga aur ab bhi likhna chahta hai."
+      }
+    }
+  }
+}

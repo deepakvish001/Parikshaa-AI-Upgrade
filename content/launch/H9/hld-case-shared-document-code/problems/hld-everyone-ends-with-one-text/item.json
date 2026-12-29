@@ -1,0 +1,445 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-everyone-ends-with-one-text",
+  "version": 1,
+  "title": "Five Phones, One School Notice",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "system-design",
+      "collaboration",
+      "consistency"
+    ],
+    "patterns": [
+      "operational-transformation",
+      "total-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of transforming operations against each other with one server that orders them.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "A document edited together",
+      "position": 101
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The program has a function `apply(text, change)`, which returns the changed text. Changes arrive at a phone in the server's order; none is lost and none arrives twice.\n\nThe first line is `q`, the number of lines after it, the second line included. The second line is `phones text`: the number of phones, which are numbered from 1, and the notice at the start, `-` when it is empty. Then:\n\n- `ins <phone> <pos> <text>` and `del <phone> <pos>`: the teacher types or deletes on that phone. The program takes `pos` modulo the number of possible places, and skips a `del` on an empty screen.\n- `up <phone>`: the program asks that phone for `next()` and gives the change to the server.\n- `down <phone> <k>`: the next `k` placed changes arrive at that phone, or all that are left if there are fewer.\n\nAt the end the program sends and delivers everything that is left.",
+  "output_format": "After each `up`, the server's text in brackets, or `phone <number> sends nothing`. After each `down`, the text of that phone in brackets. At the end `final`, the server's text and then the text of each phone.",
+  "constraints": "- `1 ≤ q ≤ 501`\n- `1 ≤ phones ≤ 5`, `0 ≤ pos ≤ 10^4`, `1 ≤ k ≤ 500`\n- The notice at the start has at most 200 letters, a typed text 1 to 10, all lowercase",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 501,
+      "note": "lines after the first"
+    },
+    {
+      "name": "phones",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "pos",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty text is printed as `[]`; the final lines are always printed.",
+    "ties": "At the same place the text of the phone with the smaller number stands first, whichever change was placed first."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tie-goes-to-the-first-placed.py"
+      },
+      "expect": "WA",
+      "why": "At the same place it always moves the change that is being rewritten, so server and phone move different ones and the texts differ."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-letter-deleted-twice.py"
+      },
+      "expect": "WA",
+      "why": "Two phones delete the same letter, and the second delete takes its neighbour, a letter that nobody wanted to lose."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shows-arrivals-as-they-are.py"
+      },
+      "expect": "WA",
+      "why": "Applies an arriving change to the screen without rewriting it past the waiting ones, so it lands beside its place."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-uses-the-new-form-too-early.py"
+      },
+      "expect": "WA",
+      "why": "Rewrites the arriving change past a waiting one that has already been rewritten, so the first step counts twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-insert-before-a-doomed-letter.py"
+      },
+      "expect": "WA",
+      "why": "When another phone inserts exactly at the letter to be deleted, the delete stays where it is and eats the new text."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\n2 cat\nins 1 1 h\nins 2 3 s\nup 1\nup 2\ndown 1 2\ndown 2 1\n",
+          "expected": "[chat]\n[chats]\n[chats]\n[chats]\nfinal\n[chats]\n[chats]\n[chats]\n",
+          "explanation": "Phone 1 types `h` at 1 and phone 2 types `s` at 3, both on `cat`. The server places `h` first, so the `s` moves to 4. When the `h` arrives at phone 2, its screen shows `cats`, and position 1 is still right."
+        },
+        {
+          "input": "11\n2 at\nins 2 2 on\nins 1 2 by\ndel 1 0\ndel 2 0\nup 2\nup 2\nup 1\ndown 2 2\ndown 1 9\nup 1\n",
+          "expected": "[aton]\nphone 2 sends nothing\n[atbyon]\n[tbyon]\n[tbyon]\n[tbyon]\nfinal\n[tbyon]\n[tbyon]\n[tbyon]\n",
+          "explanation": "Both insert at 2: `by` stands first because phone 1 has the smaller number, although `on` was placed first. Phone 2 may not send again until its `on` has come back. Phone 1 deletes the `a` first; the delete of phone 2 means the same letter and becomes `\"none\"`, so the `t` stays."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 a\n",
+          "note": "nobody types"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\n2 -\ndel 1 0\nup 1\nins 1 0 a\nins 2 0 b\nup 2\nup 1\ndel 2 0\ndown 2 5\n",
+          "note": "an empty notice, a delete that is skipped, an empty text in the end"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n2 abc\ndel 1 1\nins 2 1 xy\nup 2\nup 1\ndown 1 2\ndown 2 2\n",
+          "note": "another phone inserts exactly at the letter that is deleted"
+        },
+        {
+          "input": "7\n3 abcd\ndel 2 2\ndel 2 2\nins 1 2 pq\nup 1\ndown 2 1\nup 2\n",
+          "note": "the insert comes first on the server, the delete is still waiting on its phone"
+        },
+        {
+          "input": "14\n3 school\nins 3 2 aa\nins 3 4 bb\ndel 3 1\nins 1 2 cc\ndel 2 2\nup 1\nup 2\ndown 3 1\ndown 3 1\nup 3\ndown 3 1\nup 3\ndown 1 9\n",
+          "note": "two arrivals go past three waiting changes"
+        },
+        {
+          "input": "11\n3 ab\nins 3 1 z\nins 2 1 y\nins 1 1 x\nup 3\nup 1\nup 2\ndown 1 1\ndown 2 2\ndown 3 9\ndown 1 9\n",
+          "note": "three phones insert at one place, the largest number is placed first"
+        },
+        {
+          "input": "11\n3 abc\ndel 1 1\ndel 2 1\ndel 3 1\nins 1 1 m\nup 3\nup 2\nup 1\ndown 1 3\nup 1\ndown 2 9\n",
+          "note": "all delete the same letter, and phone 1 goes on typing there"
+        },
+        {
+          "input": "9\n2 notice\nins 1 6 x\ndel 1 0\nins 2 0 the\nup 2\ndown 1 1\nup 1\ndown 1 1\nup 1\n",
+          "note": "the waiting change is rewritten by arrivals before it is sent"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          12,
+          2,
+          3,
+          "near"
+        ],
+        [
+          2,
+          16,
+          2,
+          2,
+          "near"
+        ],
+        [
+          3,
+          20,
+          3,
+          4,
+          "near"
+        ],
+        [
+          4,
+          25,
+          3,
+          5,
+          "deletes"
+        ],
+        [
+          5,
+          30,
+          3,
+          3,
+          "offline"
+        ],
+        [
+          6,
+          40,
+          5,
+          4,
+          "near"
+        ],
+        [
+          7,
+          50,
+          5,
+          10,
+          "offline"
+        ],
+        [
+          8,
+          60,
+          4,
+          12,
+          "deletes"
+        ],
+        [
+          9,
+          60,
+          3,
+          0,
+          "near"
+        ],
+        [
+          10,
+          80,
+          5,
+          8,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          501,
+          5,
+          200,
+          "near"
+        ],
+        [
+          12,
+          501,
+          5,
+          100,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          13,
+          400,
+          5,
+          5,
+          "offline"
+        ],
+        [
+          14,
+          400,
+          2,
+          30,
+          "deletes"
+        ],
+        [
+          15,
+          501,
+          3,
+          20,
+          "offline"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take the text `abc` and write out `transform` for all pairs of kinds. Check each pair both ways: `a` and then the rewritten `b` must give the same text as `b` and then the rewritten `a`.",
+    "An arriving change does not know the waiting ones. It has to be rewritten past the first, then the second, and so on, before it fits the screen.",
+    "While the arriving change goes past a waiting one, that one must be rewritten too, and both must use the forms from before this step."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(waiting changes × text) per arrival",
+      "space": "O(changes + text)",
+      "summary": "Number the letters, do the other change on them and look where the place went. Each phone keeps the server's text and builds its screen anew after every arrival."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per transform, O(waiting changes) per arrival",
+      "space": "O(changes)",
+      "summary": "The server fixes one order. A phone carries each arriving change past its waiting ones and moves both sides at every step."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Two people change one text at once. What must hold for the two rewritten changes?",
+    "back": "`a` and then the rewritten `b` gives the same text as `b` and then the rewritten `a`. With one server that fixes the order, this is enough for all copies."
+  },
+  "related": [
+    "hld-two-devices-one-folder",
+    "hld-direct-chat-many-devices"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Paanch phones, school ka ek notice",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Program me ek function `apply(text, change)` hai, jo badla hua text lautata hai. Phone par badlaav server ke kram me pahunchte hain; koi khota nahi aur koi do baar nahi pahunchta.\n\nPehli line `q` hai, uske baad ki lines ki ginti, doosri line ko milakar. Doosri line `phones text` hai: phones ki ginti, jinke number 1 se shuru hote hain, aur shuru ka notice, khaali ho to `-`. Phir:\n\n- `ins <phone> <pos> <text>` aur `del <phone> <pos>`: teacher us phone par type ya delete karta hai. Program `pos` ka mumkin jagahon ki ginti se modulo leta hai, aur khaali screen par `del` chhod deta hai.\n- `up <phone>`: program us phone se `next()` maangta hai aur badlaav server ko deta hai.\n- `down <phone> <k>`: agle `k` rakhe gaye badlaav us phone par pahunchte hain, ya jitne bache hain sab, agar kam hon.\n\nAnt me program bacha hua sab kuch bhej aur pahuncha deta hai.",
+      "output_format": "Har `up` ke baad server ka text brackets me, ya `phone <number> sends nothing`. Har `down` ke baad us phone ka text brackets me. Ant me `final`, server ka text aur phir har phone ka text.",
+      "constraints": "- `1 ≤ q ≤ 501`\n- `1 ≤ phones ≤ 5`, `0 ≤ pos ≤ 10^4`, `1 ≤ k ≤ 500`\n- Shuru ke notice me zyada se zyada 200 letters, type kiye gaye text me 1 se 10, sab lowercase",
+      "statement_rules": {
+        "output_when_empty": "Khaali text `[]` print hota hai; final wali lines hamesha print hoti hain.",
+        "ties": "Ek hi jagah par chhote number wale phone ka text pehle aata hai, chahe koi bhi badlaav pehle rakha gaya ho."
+      },
+      "hints": [
+        "Text `abc` lo aur kinds ki saari jodiyon ke liye `transform` likho. Har jodi dono taraf se jaancho: `a` aur phir likha hua `b` wahi text de jo `b` aur phir likha hua `a` deta hai.",
+        "Aane wala badlaav intezaar karne walon ko nahi jaanta. Screen par baithne se pehle use pehle ke paar, phir doosre ke paar, aur aage bhi aise hi likhna hoga.",
+        "Jab aane wala badlaav kisi intezaar karte badlaav ke paar jaata hai, to us badlaav ko bhi likhna hai, aur dono ko is kadam se pehle wale roop lene hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Letters ko number do, un par doosra badlaav karo aur dekho ki jagah kahan gayi. Har phone server wala text rakhta hai aur har baar kuch aane par screen naye sire se banata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Server ek kram tay karta hai. Phone har aane wale badlaav ko apne intezaar karte badlaavon ke paar le jaata hai aur har kadam par dono taraf ko khiskata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Phone 1 `h` ko 1 par aur phone 2 `s` ko 3 par type karta hai, dono `cat` par. Server `h` ko pehle rakhta hai, isliye `s` 4 par khisakta hai. Jab `h` phone 2 par aata hai, uski screen `cats` dikhati hai, aur position 1 ab bhi sahi hai."
+            },
+            {
+              "explanation": "Dono 2 par insert karte hain: `by` pehle aata hai kyunki phone 1 ka number chhota hai, jabki `on` pehle rakha gaya tha. Phone 2 tab tak phir nahi bhej sakta jab tak uska `on` wapas na aaye. Phone 1 `a` ko pehle delete karta hai; phone 2 ka delete bhi usi letter ka hai aur `\"none\"` ban jaata hai, isliye `t` rehta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Do log ek saath ek text badalte hain. Dono likhe gaye badlaavon ke liye kya sach hona chahiye?",
+        "back": "`a` aur phir likha hua `b` wahi text de jo `b` aur phir likha hua `a` deta hai. Kram tay karne wala ek server ho, to saari copies ke liye itna kaafi hai."
+      }
+    }
+  }
+}

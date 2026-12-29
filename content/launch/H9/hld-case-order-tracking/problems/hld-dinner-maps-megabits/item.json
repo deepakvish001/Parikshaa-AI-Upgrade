@@ -1,0 +1,70 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-dinner-maps-megabits",
+  "version": 1,
+  "title": "Megabits for the maps at dinner",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-case-order-tracking",
+  "tags": {
+    "topics": [
+      "system-design",
+      "estimation"
+    ],
+    "patterns": [
+      "bandwidth",
+      "estimation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "Live order tracking",
+      "position": 2
+    }
+  ],
+  "kind": "numeric",
+  "passage": {
+    "id": "hld-order-tracking-brief",
+    "title": "Dinner on the road",
+    "text": "A food delivery service takes 300,000 orders a day.\n\n- Each order has 4 status events: `accepted`, `cooked`, `picked`, `delivered`. Each is stored with its time.\n- An order is on the road for 20 minutes. All that time the rider's phone sends a position every 4 seconds, and the customer sees it on a map. At the dinner peak 30,000 orders are on the road at the same moment.\n- After a delivery the rider goes straight on to the next order, and the phone keeps sending.\n- **Refunds:** if more than 25 minutes lie between `cooked` and `delivered`, the customer gets money back.\n- **Disputes:** for 90 days a customer may say \"my food never came\". Support must then judge whether the rider really was at the customer's door when the order was closed.\n- A stored event or position takes 100 bytes. For all orders of 90 days together, the storage budget is 50 GB (1 GB = 1,000,000,000 bytes)."
+  },
+  "stem": "At the dinner peak an order on the road is followed on 1.5 open maps on average, because families share the link. The service forwards each position it gets to every open map of that order as one message of 400 bytes, headers included. But 1 in 3 positions is the same as the one before (the rider is standing), and those are not forwarded. How much bandwidth do the messages to the maps need at the peak, on average? Answer in Mbps (1 Mbps = 1,000,000 bits a second, 1 byte = 8 bits).",
+  "answer": 24,
+  "tolerance": 0.48,
+  "unit": "Mbps",
+  "explanation": "1. **Open maps:** 30,000 × 1.5 = 45,000.\n2. **Positions for them:** one every 4 seconds, so 45,000 / 4 = 11,250 a second.\n3. **Forwarded:** 2 of 3 are new, so 7,500 messages a second.\n4. **Bytes:** 7,500 × 400 = 3,000,000 bytes a second.\n5. **Bits:** × 8 = 24,000,000 bits a second = **24 Mbps**.\n\nThe 300,000 orders of the day play no part: only those on the road at the same moment have a live map.\n\nThe interval is the cheapest knob. With a position every 8 seconds the same maps would need 12 Mbps.\n\n**If you got another number**\n\n- 3: stopped at megabytes a second and did not turn bytes into bits\n- 36: forwarded every position, also the 1 in 3 where the rider has not moved\n- 16: counted one map for each order instead of 1.5\n- 96: sent a message every second, but a position comes only every 4 seconds",
+  "time_target_sec": 150,
+  "solver": "import json\nfrom fractions import Fraction\nbits_per_order = 0\nfor tick in range(0, 12, 4):          # 3 positions in 12 seconds, one of them unchanged\n    if tick != 0:\n        bits_per_order += Fraction(3, 2) * 400 * 8\nrate = 30_000 * bits_per_order / 12\nprint(json.dumps({\"answer\": float(rate / 1_000_000)}))\n",
+  "revision_card": {
+    "front": "How do you size live updates to many screens?",
+    "back": "Screens open at the same moment ÷ interval × bytes × 8, less the updates that are skipped."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Dinner ke waqt maps ke megabits",
+      "stem": "Dinner ke peak par raaste wala ek order average me 1.5 khule maps par dekha jaata hai, kyunki ghar wale link share karte hain. Service ko jo position milti hai, use wo us order ke har khule map ko 400 bytes ke ek message me bhejti hai, headers milakar. Par 3 me se 1 position pichhli jaisi hi hoti hai (rider khada hai), aur wo aage nahi bheji jaati. Peak par maps ko jaane wale messages ko average me kitni bandwidth chahiye? Jawab Mbps me do (1 Mbps = 1,000,000 bits ek second me, 1 byte = 8 bits).",
+      "passage": {
+        "id": "hld-order-tracking-brief",
+        "title": "Raaste me dinner",
+        "text": "Ek food delivery service din me 300,000 orders leti hai.\n\n- Har order ke 4 status events hain: `accepted`, `cooked`, `picked`, `delivered`. Har ek apne samay ke saath store hota hai.\n- Order 20 minute raaste me rehta hai. Us poore samay rider ka phone har 4 seconds me position bhejta hai, aur customer use map par dekhta hai. Dinner ke peak par ek hi pal me 30,000 orders raaste me hote hain.\n- Delivery ke baad rider seedha agle order par nikal jaata hai, aur phone position bhejta rehta hai.\n- **Refund:** `cooked` aur `delivered` ke beech 25 minute se zyada ho, to customer ko paise wapas milte hain.\n- **Shikayat:** customer 90 din tak keh sakta hai \"mera khaana aaya hi nahi\". Tab support ko tay karna hota hai ki order band hote waqt rider sach me customer ke darwaaze par tha ya nahi.\n- Store kiya hua ek event ya position 100 bytes leta hai. 90 din ke saare orders ke liye kul 50 GB storage ka budget hai (1 GB = 1,000,000,000 bytes)."
+      },
+      "unit": "Mbps",
+      "explanation": "1. **Khule maps:** 30,000 × 1.5 = 45,000.\n2. **Unke liye positions:** har 4 seconds me ek, yaani 45,000 / 4 = 11,250 ek second me.\n3. **Aage bheji gayi:** 3 me se 2 nayi hain, yaani 7,500 messages ek second me.\n4. **Bytes:** 7,500 × 400 = 3,000,000 bytes ek second me.\n5. **Bits:** × 8 = 24,000,000 bits ek second me = **24 Mbps**.\n\nDin ke 300,000 orders ka yahan koi kaam nahi: live map sirf unka hai jo ek hi pal me raaste me hain.\n\nInterval sabse sasta knob hai. Position har 8 seconds me aaye to inhi maps ko 12 Mbps chahiye.\n\n**Agar tumhara number alag aaya**\n\n- 3: megabytes per second par ruk gaye, bytes ko bits me nahi badla\n- 36: har position aage bheji, 3 me se wo 1 bhi jisme rider hila nahi\n- 16: har order ka ek hi map gina, 1.5 nahi\n- 96: har second message bheja, par position har 4 seconds me hi aati hai",
+      "revision_card": {
+        "front": "Bahut si screens ke live updates ka size kaise nikaalein?",
+        "back": "Ek hi pal me khuli screens ÷ interval × bytes × 8, un updates ko ghata kar jo bheje nahi jaate."
+      }
+    }
+  }
+}
