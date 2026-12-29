@@ -1,8 +1,9 @@
-A row of `n` sacks has weights `w[1], ..., w[n]`. A foreman gives a **stretch** (sacks next to each other) of at least `t` sacks to two porters.
+Find the longest stretch of neighbouring sacks where the sum of the `t` heaviest minus the sum of the `t` lightest is at most `d`.
 
-The senior porter looks at the `t` heaviest sacks of the stretch, and the junior looks at the `t` lightest. Each one adds up his `t` weights. The two groups are chosen separately, so in a short stretch one sack may be in both.
-
-The stretch is **fair** if the senior's total minus the junior's total is at most `d`.
+- The weights are `w[1], ..., w[n]`.
+- A **stretch** has at least `t` neighbouring sacks.
+- The senior porter adds the `t` heaviest weights of the stretch; the junior adds the `t` lightest. The two groups are chosen separately, so in a short stretch one sack may be in both.
+- The stretch is **fair** if senior's total minus junior's total is at most `d`.
 
 **Find the number of sacks in the longest fair stretch.**
 

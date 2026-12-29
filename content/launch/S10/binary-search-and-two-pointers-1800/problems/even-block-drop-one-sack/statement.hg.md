@@ -1,7 +1,8 @@
-Mandi ke porters ko lagbhag barabar wazan wali boriyan pasand hain. `n` boriyan ek line me khadi hain, aur bori `i` ka wazan `w[i]` kg hai.
+Padosi boriyon ka sabse lamba block dhoondo jo zyada se zyada ek bori chhodne par lagbhag barabar ho jaaye.
 
-**Lagataar** boriyon ka block **even** hai agar porters block ki **zyada se zyada ek** bori peeche chhod kar baaki boriyon me sabse bhaari minus sabse halki ko `d` tak la sakein.
+- Line me `n` boriyan hain. Bori `i` ka wazan `w[i]` kg hai.
+- Block **even** hai agar uski **zyada se zyada ek** bori chhod kar baaki me sabse bhaari minus sabse halki `d` tak ho.
 
-**Sabse lambe even block ki length batao, aur wo position jahan se wo shuru hota hai.** Length me block ki saari boriyan gini jaati hain, chhodi hui bhi. Agar is length ke kai even blocks hain, to sabse pehle shuru hone wala lo.
+**Sabse lambe even block ki length aur uska starting position batao.** Length me saari boriyan gini jaati hain, chhodi hui bhi. Is length ke kai blocks hon to sabse pehle shuru hone wala lo.
 
 Function `longestEven(n, d, w)` likho (Python aur C me: `longest_even`) jo length aur start lautaye.
