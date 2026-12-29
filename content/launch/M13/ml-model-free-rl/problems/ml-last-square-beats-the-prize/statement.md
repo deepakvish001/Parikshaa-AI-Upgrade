@@ -1,13 +1,13 @@
-Meera's Ludo helper learns from a log of practice rounds. It keeps a score table `Q` of shape `(S, A)`: how good is it to move token `a` when the leader stands on square `s`? The table starts at zero. The whole log is read `passes` times, always from the first row to the last, and each row changes one score **at once**, so later rows see it.
+Repair `scores_from_log(log, S, A, passes, alpha, gamma)`, Q-learning over a log. It is broken: with one prize of 10 points for reaching home, the square before home scores more than 10, and it climbs with more passes. No score can exceed all the points still to come.
 
-**The program in the starter is broken.** In Meera's test the only prize is 10 points, for reaching home. Yet the square just before home gets a score of more than 10, and the more often she reads the log, the higher it climbs. No score can be worth more than all the points that still come.
+The table `Q` `(S, A)` starts at zero. The whole log is read `passes` times, first row to last; each row changes one score **at once**, so later rows see it.
 
-A log row is `(s, a, r, z, flag)`: on square `s` token `a` was moved, it gave `r` points (negative when a token was cut), and `z` is the square written down next.
+A row is `(s, a, r, z, flag)`: on square `s` token `a` moved, gave `r` points (negative when a token was cut), and `z` is the next square written down.
 
-- `flag = 0`: the round goes on, and the leader stands on `z`.
-- `flag = 1`: a token reached home and the round is **over**. The recorder has already set up the next round, so `z` is the first square of that new round.
-- `flag = 2`: the bell rang and practice **stopped in the middle** of the round. The leader stands on `z`, and the round could have gone on from there.
+- `flag = 0`: the round goes on, leader on `z`.
+- `flag = 1`: a token reached home, the round is **over**; `z` is the first square of the new round.
+- `flag = 2`: practice **stopped in the middle** of the round; leader on `z`, the round could have gone on.
 
-The score should mean: the points of this move, plus $\gamma$ times the points that could still be won **in the same round** with the best moves. One row moves the score a part $\alpha$ of the way to that number, worked out with the table as it is. Every square from 0 to `S - 1` is an ordinary square; home has no number.
+The score means: this move's points, plus $\gamma$ times the points that could still be won **in the same round** with the best moves. A row moves the score a part $\alpha$ of the way to that number, using the table as it is. Every square 0 to `S - 1` is ordinary; home has no number.
 
-**Repair `scores_from_log(log, S, A, passes, alpha, gamma)`.** `log` is an integer array of shape `(n, 5)`. Return the table.
+`log` is an integer array `(n, 5)`. **Return the table.**

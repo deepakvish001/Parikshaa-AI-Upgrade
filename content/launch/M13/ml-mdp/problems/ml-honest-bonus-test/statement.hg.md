@@ -1,16 +1,14 @@
-Kabir ek puppy robot ko chappal laana sikha raha hai. Madad ke liye wo kamre `s` se kamre `s2` ki har chaal par toffee ka bonus `F(s, s2)` deta hai. Bonus ka kharab table galat cheez sikhata hai: puppy toffee ke liye gol gol ghoomta rehta hai. Ek tarah ka table surakshit hai. Har kamre `s` ka ek chhupa hua **mark** $\Phi(s)$ hai, aur har chaal ka bonus ye hai
+Room `s` se room `s2` ke har move par bonus `F(s, s2)` milta hai. Aisi table **honest** (potential-based, yaani best behaviour kabhi nahi badalta) hai agar har room `s` ka ek mark $\Phi(s)$ ho jisse har move ka bonus ye bane:
 
 $$F(s, s_2) = \gamma \cdot \Phi(s_2) - \Phi(s)$$
 
-yahan $\gamma$ `gamma` hai, yaani discount. Aisa table kabhi nahi badalta ki kaunsa bartaav sabse achha hai. Use hum **honest** kehte hain.
+jahan $\gamma$ = `gamma`. Tay karo ki marks hain ya nahi, aur unhe dhundho.
 
-Kabir tumhe table dikhata hai, marks nahi. **`find_marks(n, src, dst, bonus, gamma)` likho.** Kamron ke number 0 se `n - 1` tak hain. Chaal `i` kamre `src[i]` se kamre `dst[i]` jaati hai aur uska bonus `bonus[i]` hai. Batao ki kya koi marks **saari** chaalein samjha sakte hain.
+**`find_marks(n, src, dst, bonus, gamma)` likho.** Rooms 0 se `n - 1` hain. Move `i` room `src[i]` se room `dst[i]` jaata hai, bonus `bonus[i]`.
 
-- Agar nahi, to `None` return karo.
-- Agar haan, to `n` marks ka float array return karo.
+- Koi marks **saare** moves ko explain na karein to `None` return karo.
+- Warna `n` marks float array mein return karo.
 
-Do kamre ek hi **group** mein hain jab chaalon ki koi kadi unhe jodti ho, chaahe kisi bhi disha mein. Kuch groups mein marks ka ek hi set fit hota hai: wahi return karo. Baaki mein kai set fit hote hain: wo return karo jisme **group ke sabse chhote number wale kamre ka mark 0** ho. Bina chaal wala kamra apne aap mein ek group hai.
+Do rooms ek **group** mein hain jab moves ki chain unhe jodti ho, kisi bhi disha mein. Kuch groups mein marks ka ek hi set fit hota hai: wahi do. Baaki mein kai fit hote hain: wo do jisme **group ke sabse chhote number wale room ka mark 0** ho. Bina moves wala room apna alag group hai.
 
-Koi chaal usi kamre mein wapas ja sakti hai, aur kamron ki ek hi jodi kai baar aa sakti hai. Chaal ko samjhaya hua tab maano jab dono taraf ka farq 0.000001 se zyada na ho. Jo table honest nahi hai, usme koi bhi marks kisi na kisi chaal ko 0.0001 se zyada galat chhodte hain. Inputs ko mat badalna.
-
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+Move usi room par wapas aa sakta hai, aur rooms ka same pair kai baar aa sakta hai. Move tab explained hai jab dono sides ka farak 0.000001 se zyada na ho. Jo table honest nahi, usme koi bhi marks lo, kisi move mein galti 0.0001 se zyada rahegi. Inputs ko mat badalna.
