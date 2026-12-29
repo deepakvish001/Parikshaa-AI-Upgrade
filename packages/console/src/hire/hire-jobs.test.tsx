@@ -17,6 +17,7 @@ afterEach(() => {
 
 const BASE: Routes = {
   "GET /hire/jobs": { jobs: [summary(), summary({ id: "job-draft", title: "Data analyst", status: "draft", publicCode: null, publishedAt: null, applicants: 0, active: 0 })] },
+  "GET /hire/home": { jobs: [{ id: "job-be", title: "Backend engineer", waiting: 2, asks: [{ ask: "read", n: 1, roundId: "r1" }, { ask: "test", n: 1, roundId: "r2" }, { ask: "signs", n: 1, roundId: null }] }] },
   "GET /hire/jobs/job-be/applications": pipelineOf(),
   "GET /hire/jobs/job-be": JOB,
   "GET /exams": [{ id: "exam-1", title: "Backend test", questionCount: 4 }],
@@ -55,6 +56,19 @@ describe("the hiring home", () => {
     expect(screen.getByRole("link", { name: /See it as a candidate/ })).toHaveAttribute("href", expect.stringMatching(/\/careers\/TRNG2345$/));
     expect(await violations(container)).toEqual([]);
   });
+  it("adds a job's counts to another's, names both, and opens the one with the most", async () => {
+    const of = (id: string, title: string, n: number) => ({ id, title, waiting: n, asks: [{ ask: "read", n, roundId: `${id}-1` }] });
+    open({ "GET /hire/home": { jobs: [of("b", "Data analyst", 1200), of("a", "QA engineer", 3)] } });
+    const ask = await screen.findByRole("link", { name: /1,203 resumes to read/ });
+    expect(ask).toHaveTextContent("Data analyst 1,200, QA engineer 3");
+    expect(ask).toHaveAttribute("href", "?hire=b&round=b-1");
+    expect(screen.getByText("1,203 candidates waiting for your team.")).toBeInTheDocument();
+  });
+  it("says so when nobody waits", async () => {
+    open({ "GET /hire/home": { jobs: [] } });
+    expect(await screen.findByText("Nobody is waiting for your team.")).toBeInTheDocument();
+    expect(screen.getByText(/Nothing waits for you/)).toBeInTheDocument();
+  });
   it("says how to begin when there are no jobs, and offers nothing to one who may not post", async () => {
     open({ "GET /hire/jobs": { jobs: [] } }, { permissions: ["hire:review"] });
     expect(await screen.findByText(/No jobs yet/)).toBeInTheDocument();
@@ -63,6 +77,7 @@ describe("the hiring home", () => {
   it("still shows the rest when one part cannot be read, in the server's words", async () => {
     open({ "GET /hire/jobs/job-be/applications": () => refusal(503, "busy", "The pipeline is busy") });
     expect(await screen.findByRole("alert")).toHaveTextContent("The pipeline is busy");
+    expect(await screen.findByRole("link", { name: /resume to read/ })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Your page" })).toBeInTheDocument();
   });
 });

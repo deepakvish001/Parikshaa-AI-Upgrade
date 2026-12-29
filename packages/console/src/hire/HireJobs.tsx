@@ -4,7 +4,6 @@ import { Plus } from "lucide-react";
 import type { JobSummary } from "./hire-api.ts";
 import { Box, BtnTo, cell, count, daysSince, Head, None, NotYet, plural, Read, Seg, Table, Tag, To, useHire, type Column } from "./hire-kit.tsx";
 import { JobMenu, ShareButton } from "./job-actions.tsx";
-import { useGoing, waitingRows } from "./hire-counts.ts";
 import { JOB_STATUS } from "./hire-words.ts";
 import "./jobs.css";
 
@@ -25,7 +24,7 @@ const SHOWN: Readonly<Record<Shown, readonly JobSummary["status"][]>> = { going:
 export default function HireJobs() {
   const { api, can } = useHire();
   const jobs = useQuery({ queryKey: ["hire", "jobs"], queryFn: () => api.jobs() });
-  const going = useGoing(jobs.data);
+  const home = useQuery({ queryKey: ["hire", "home"], queryFn: () => api.home() });
   const [picked, setPicked] = useState<Shown | null>(null);
   const post = can("hire:manage") ? (
     <BtnTo to={{ page: "new" }} kind="main" icon={Plus}>
@@ -56,7 +55,8 @@ export default function HireJobs() {
               <section className="hr-box">
                 <Table label="Jobs" tall columns={Object.values(COLUMNS)}>
                   {of(shown).map((j) => {
-                    const p = going.pipelines.get(j.id);
+                    // The server names only the jobs where someone waits.
+                    const waiting = home.data === undefined ? null : (home.data.find((x) => x.id === j.id)?.waiting ?? 0);
                     return (
                       <tr key={j.id}>
                         <td className="hr-first">
@@ -73,7 +73,7 @@ export default function HireJobs() {
                           {j.newToday === 0 ? null : <p className="hr-new">{count(j.newToday)} new</p>}
                         </td>
                         <td className={cell({ ...COLUMNS.progress, className: "num" })}>{count(j.active)}</td>
-                        <td className={cell({ ...COLUMNS.waiting, className: "num" })}>{j.active === 0 ? 0 : p === undefined ? <NotYet /> : count(waitingRows(p).length)}</td>
+                        <td className={cell({ ...COLUMNS.waiting, className: "num" })}>{waiting === null ? <NotYet /> : count(waiting)}</td>
                         <td className={cell({ ...COLUMNS.open, className: "hr-mut" })}>{openFor(j)}</td>
                         <td>
                           <Tag tone={JOB_STATUS[j.status][1]}>{JOB_STATUS[j.status][0]}</Tag>
