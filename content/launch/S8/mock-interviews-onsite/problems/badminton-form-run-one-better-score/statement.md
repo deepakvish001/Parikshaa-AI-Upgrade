@@ -1,5 +1,5 @@
-A badminton league lists one player's points in `n` matches, in order. The app shows a **form run** next to every match: the longest block of back-to-back matches ending at this one in which **at most one match scored strictly more** than this match did.
+**For every match, find its form run.** You get one player's points in `n` matches, in order.
 
-**Find the form run of every match.**
+The **form run** of a match is the longest block of back-to-back matches ending at this one in which **at most one match scored strictly more** than this match did.
 
 Write the function `formRuns(points)` (in Python and C: `form_runs`) that returns `n` lengths.
