@@ -301,15 +301,26 @@ export class HireTests {
     orgId: OrgId,
     applicationId: string,
     page: { readonly consent?: { readonly noticeVersion: number } | undefined; readonly camera?: boolean | undefined; readonly ip: string; readonly userAgent: string },
+    viaSafeBrowser = false,
   ): Promise<{ readonly token: string; readonly attemptId: string; readonly resumed: boolean }> {
     const test = await this.#open(account, orgId, applicationId);
     try {
-      return await this.#o.invitations.redeem(this.#o.invitations.hireCode(orgId, test.invitationId), page.consent, page.camera, page.ip, page.userAgent, { viaHire: true });
+      return await this.#o.invitations.redeem(this.#o.invitations.hireCode(orgId, test.invitationId), page.consent, page.camera, page.ip, page.userAgent, { viaHire: true, viaSafeBrowser });
     } catch (error) {
       // The company sees who was turned away, so that it buys more; the candidate is told it is not their doing.
       if (error instanceof OutOfCredits) await this.#o.store.blocked(orgId, applicationId, test.roundId, new Date(this.#now()));
       throw error;
     }
+  }
+
+  /** From Safe Exam Browser, its settings checked (safe-browser.ts). */
+  startSafely(account: CandidateAccount, orgId: OrgId, applicationId: string, page: Parameters<HireTests["start"]>[3]) {
+    return this.start(account, orgId, applicationId, page, true);
+  }
+
+  /** Which invitation their test is, for a way into it in Safe Exam Browser. */
+  async invitationOf(account: CandidateAccount, orgId: OrgId, applicationId: string): Promise<string> {
+    return (await this.#open(account, orgId, applicationId)).invitationId;
   }
 
   // --- what came of it (P15, F21) ------------------------------------------------------------------

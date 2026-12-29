@@ -5,11 +5,12 @@ import type { CodeRunner } from "@parikshaa/runner";
 import type { JudgeOptions } from "./judge-queue.js";
 import { attemptId, examId, orgId, type OrgId } from "@parikshaa/core";
 import { BillingStore, DataKeys, IdentityStore, ProctorStore, InvigilationStore, InvitationStore, LedgerStore, OutboxStore, PracticeStore, PrepCampusStore, ClassStore, PrepCommunityStore, PrepEngageStore, PrepPlusStore, PrepStore, LearnSettingsStore, LearnAnnouncementStore, LearnCatalogStore, LearnSearchStore, LearnCountsStore, PrivacyStore, QuestionBank, QuestionMedia, ReportStore, FeedbackStore, LabStore, RecheckStore, MarkingStore, PlacementStore, SeatStore, ShortlistStore, InterviewStore, AiInterviewStore,
-  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, staffScope, LibraryStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, HireScreeningStore, HireTestStore, HireInterviewStore, LiveVideoStore, HireOfferStore, HireIntegrityStore, HireReportStore, HireOperatorStore, ContentStore, ContentMediaStore, type BlobStore, type SqlExecutor } from "@parikshaa/store";
+  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, staffScope, LibraryStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, HireScreeningStore, HireTestStore, HireInterviewStore, LiveVideoStore, SafeBrowserStore, HireOfferStore, HireIntegrityStore, HireReportStore, HireOperatorStore, ContentStore, ContentMediaStore, type BlobStore, type SqlExecutor } from "@parikshaa/store";
 import { MediaEncoder } from "./content-media-encode.js";
 import { ContentUploads } from "./content-uploads.js";
 import { TestSets } from "./test-sets.js";
 import { LabService } from "./lab.js";
+import { SafeBrowserService } from "./safe-browser.js";
 import { RecheckService } from "./rechecks.js";
 import { MarkingService } from "./marking.js";
 import { PlacementService } from "./placement.js";
@@ -316,7 +317,20 @@ export function assemble(o: AssembleOptions): {
   // Made below, once the results it reads exist; the hook is called only when a candidate starts.
   let proxy: ProxyService | null = null;
   const seatStore = new SeatStore(o.sql);
-  const invitations = new InvitationService({
+  const safeBrowser: SafeBrowserService = new SafeBrowserService({
+    store: new SafeBrowserStore(o.sql),
+    exams: service,
+    ledger: store,
+    invitations: () => invitations,
+    tokens,
+    accounts: new CandidateStore(o.sql),
+    hire: () => hireTests,
+    secret: o.secret,
+    publicUrl: o.publicUrl,
+    attemptTtlSeconds: o.server?.attemptTtlSeconds ?? 3 * 60 * 60,
+  });
+  const invitations: InvitationService = new InvitationService({
+    safeBrowser,
     notice: (orgId) => privacy.noticeFor(orgId),
     seat: async (orgId, examId, ref) => (await seatStore.seats(orgId, examId)).find((s) => s.ref === ref) ?? null,
     origin: async (...args) => proxy?.recordOrigin(...args),
@@ -374,6 +388,7 @@ export function assemble(o: AssembleOptions): {
       await hireTests.eraseLeft(orgId);
       await hireInterviews.eraseLeft(orgId);
       await liveVideo.eraseLeft(orgId);
+      await safeBrowser.sweep(orgId);
     },
     warn: (line) => app.log.warn(line),
   });
@@ -620,6 +635,7 @@ export function assemble(o: AssembleOptions): {
     departments,
     feedback: new FeedbackStore(o.sql),
     lab,
+    safeBrowser,
     rechecks,
     marking: new MarkingService({ store, marking: new MarkingStore(o.sql), exams: service }),
     seats: new SeatService({ seats: seatStore, invitations: invitationStore, store, identity, exams: service, codes: new InviteCodes(o.secret), secret: o.secret }),

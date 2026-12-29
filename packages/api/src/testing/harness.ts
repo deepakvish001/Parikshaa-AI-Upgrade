@@ -35,7 +35,7 @@ import {
   HirePrivacyStore,
   HireScreeningStore,
   HireTestStore,
-  HireInterviewStore, LiveVideoStore, HireOfferStore, HireIntegrityStore, HireReportStore, HireOperatorStore,
+  HireInterviewStore, LiveVideoStore, SafeBrowserStore, HireOfferStore, HireIntegrityStore, HireReportStore, HireOperatorStore,
   OutboxStore,
   HireStore,
   InvigilationStore,
@@ -82,6 +82,7 @@ import {
 import type { CodeRunner } from "@parikshaa/runner";
 import type { JudgeOptions } from "../judge-queue.js";
 import { LabService } from "../lab.js";
+import { SafeBrowserService } from "../safe-browser.js";
 import { RecheckService } from "../rechecks.js";
 import { MarkingService } from "../marking.js";
 import { PlacementService } from "../placement.js";
@@ -382,7 +383,21 @@ export async function wire(
   const lab = new LabService({ lab: labStore, invitations: invitationStore, store, exams: service, ...(options.now === undefined ? {} : { now: options.now }) });
   let proxy: ProxyService | null = null;
   const seatStore = new SeatStore(sql);
-  const invitations = new InvitationService({
+  const safeBrowser: SafeBrowserService = new SafeBrowserService({
+    store: new SafeBrowserStore(sql),
+    exams: service,
+    ledger: store,
+    invitations: () => invitations,
+    tokens,
+    accounts: new CandidateStore(sql),
+    hire: () => hireTests,
+    secret: TOKEN_SECRET,
+    publicUrl: PUBLIC_URL,
+    attemptTtlSeconds: 3 * 60 * 60,
+    ...(options.now === undefined ? {} : { now: options.now }),
+  });
+  const invitations: InvitationService = new InvitationService({
+    safeBrowser,
     notice: (orgId) => privacy.noticeFor(orgId),
     seat: async (orgId, examId, ref) => (await seatStore.seats(orgId, examId)).find((s) => s.ref === ref) ?? null,
     origin: async (...args) => proxy?.recordOrigin(...args),
@@ -571,6 +586,7 @@ export async function wire(
       await hireTests.eraseLeft(orgId);
       await hireInterviews.eraseLeft(orgId);
       await liveVideo.eraseLeft(orgId);
+      await safeBrowser.sweep(orgId);
     },
     ...(options.now === undefined ? {} : { now: options.now }),
   });
@@ -763,6 +779,7 @@ export async function wire(
     departments,
     feedback: new FeedbackStore(sql),
     lab,
+    safeBrowser,
     rechecks,
     marking: new MarkingService({ store, marking: new MarkingStore(sql), exams: service, ...(options.now === undefined ? {} : { now: options.now }) }),
     seats: new SeatService({ seats: seatStore, invitations: invitationStore, store, identity, exams: service, codes: new InviteCodes(TOKEN_SECRET), secret: TOKEN_SECRET, ...(options.now === undefined ? {} : { now: options.now }) }),

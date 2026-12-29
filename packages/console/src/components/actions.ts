@@ -23,6 +23,7 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   "attempt.erased": "erased a candidate's data",
   "results.exported": "downloaded results",
   "results.released": "sent candidates their results",
+  "exam.safe_browser_set": "changed whether a test opens only in Safe Exam Browser",
   "exam.lab_set": "changed lab mode",
   "exam.lab_started": "started the sitting for everyone",
   "attempt.score_revised": "changed a mark",

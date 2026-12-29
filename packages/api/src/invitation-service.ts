@@ -19,6 +19,7 @@ import { can, type Actor, type Permission } from "./staff-auth.js";
 import { ConsentRequired, type Notice } from "./privacy.js";
 import { needsCamera } from "./proctoring.js";
 import type { LabService } from "./lab.js";
+import { SafeBrowserRequired, type SafeBrowserService } from "./safe-browser.js";
 import type { Exam, ProctoringPolicy } from "@parikshaa/core";
 
 /**
@@ -96,6 +97,8 @@ export interface InvitationServiceOptions {
   readonly notice?: (orgId: OrgId, exam?: Exam) => Promise<Notice | null>;
   /** Lab mode: where an exam may be taken from, and whether it waits for its invigilator. */
   readonly lab?: LabService;
+  /** Which exams open only in Safe Exam Browser (row 108). */
+  readonly safeBrowser?: Pick<SafeBrowserService, "holds">;
   /** Where a candidate sits on exam day, when the exam is held in rooms. */
   readonly seat?: (orgId: OrgId, examId: string, ref: string) => Promise<{ readonly centre: string; readonly room: string; readonly seat: string } | null>;
   /** Where an attempt was opened from, for spotting a proxy. Never stops a candidate. */
@@ -111,6 +114,8 @@ export interface RedeemOptions {
   readonly viaContest?: boolean;
   /** An applicant opening their test signed in, through Hire (B23): a hiring test's invitation opens no other way. */
   readonly viaHire?: boolean;
+  /** From Safe Exam Browser, whose settings have been checked (safe-browser.ts): without it a test that asks for it is refused. */
+  readonly viaSafeBrowser?: boolean;
   /** The contest's notice, from its policy: consent commits to it (its hash), in place of the organisation's. */
   readonly notice?: Notice | null;
 }
@@ -127,12 +132,13 @@ export interface ImportPreview {
 export const isHireTest = (invitation: Pick<Invitation, "source">): boolean => typeof invitation.source?.["hire"] === "string";
 
 export class InvitationService {
-  readonly #o: Required<Omit<InvitationServiceOptions, "reminderLeadMs" | "now" | "newId" | "notice" | "lab" | "seat" | "origin">>;
+  readonly #o: Required<Omit<InvitationServiceOptions, "reminderLeadMs" | "now" | "newId" | "notice" | "lab" | "safeBrowser" | "seat" | "origin">>;
   readonly #seat: NonNullable<InvitationServiceOptions["seat"]>;
   /** Arrangements for a candidate with a disability (CL62); late-bound. */
   arrangements: AccommodationService | null = null;
   readonly #notice: (orgId: OrgId, exam?: Exam) => Promise<Notice | null>;
   readonly #lab: LabService | null;
+  readonly #safeBrowser: Pick<SafeBrowserService, "holds"> | null;
   readonly #origin: NonNullable<InvitationServiceOptions["origin"]> | null;
   readonly #lead: number;
   readonly #now: () => number;
@@ -145,6 +151,7 @@ export class InvitationService {
     this.#newId = options.newId ?? (() => crypto.randomUUID());
     this.#notice = options.notice ?? (async () => null);
     this.#lab = options.lab ?? null;
+    this.#safeBrowser = options.safeBrowser ?? null;
     this.#origin = options.origin ?? null;
     this.#seat = options.seat ?? (async () => null);
   }
@@ -378,6 +385,21 @@ export class InvitationService {
     return { exam, invited: new Map(made.map((i) => [i.candidateRef, i])), before: existing };
   }
 
+  /** What an invitation's link is for, when it is one anyone may open by: a job's test is not, nor one withdrawn. */
+  async named(code: string): Promise<{ readonly orgId: OrgId; readonly examId: string; readonly invitationId: string }> {
+    const named = this.#o.codes.verify(code);
+    const invitation = named === null ? null : await this.#o.invitations.get(staffScope(toOrgId(named.orgId)), named.invitationId);
+    if (named === null || invitation === null || invitation.revoked) throw new InvalidInvitation();
+    if (isHireTest(invitation)) throw new AttemptError("use_hire_portal", "This test opens from your applications: sign in with the address you applied with");
+    return { orgId: toOrgId(named.orgId), examId: invitation.examId, invitationId: invitation.id };
+  }
+
+  async examOf(orgId: OrgId, invitationId: string): Promise<string> {
+    const invitation = await this.#o.invitations.get(staffScope(orgId), invitationId);
+    if (invitation === null || invitation.revoked) throw new InvalidInvitation();
+    return invitation.examId;
+  }
+
   /** The code for an invitation Hire opens for its signed-in applicant. Never sent to anyone. */
   hireCode(orgId: string, invitationId: string): string {
     return this.#o.codes.issue(orgId, invitationId);
@@ -509,6 +531,8 @@ export class InvitationService {
     if (isHireTest(invitation) && options.viaHire !== true) throw new AttemptError("use_hire_portal", "This test opens from your applications: sign in with the address you applied with");
 
     const starting = invitation.attemptId === null || !(await this.#o.store.hasStarted(scope, invitation.attemptId as AttemptId));
+    // First, so that nobody agrees to a notice or tries a camera in a browser the test does not open in.
+    if (options.viaSafeBrowser !== true && (await this.#safeBrowser?.holds(orgId, exam.id, starting ? null : invitation.attemptId)) === true) throw new SafeBrowserRequired();
     const notice = !starting ? null : options.notice !== undefined ? options.notice : await this.#notice(orgId, exam);
     // A consent commits to the notice shown: its version, and its hash where the page sends it (a contest's always does).
     const agreed = notice !== null && consent?.noticeVersion === notice.version && (consent.noticeHash === undefined ? options.viaContest !== true : consent.noticeHash === notice.hash);
@@ -574,7 +598,8 @@ export class InvitationService {
     const notice = started ? null : await this.#notice(toOrgId(named.orgId), exam);
     const seat = await this.#seat(toOrgId(named.orgId), invitation.examId, invitation.candidateRef);
     const arrangements = (await this.arrangements?.forCandidate(toOrgId(named.orgId), invitation.examId, invitation.candidateRef, exam.policy.durationMs)) ?? null;
-    return { ...briefingOf(exam, invitation, started), notice, seat, arrangements };
+    const safeBrowser = (await this.#safeBrowser?.holds(toOrgId(named.orgId), exam.id, started ? invitation.attemptId : null)) === true;
+    return { ...briefingOf(exam, invitation, started), notice, seat, arrangements, safeBrowser };
   }
 }
 
@@ -609,13 +634,15 @@ export interface Briefing {
   readonly seat: { readonly centre: string; readonly room: string; readonly seat: string } | null;
   /** This candidate's arrangements (CL62): extra minutes, a scribe, larger text. */
   readonly arrangements: CandidateArrangements | null;
+  /** It opens only in Safe Exam Browser. */
+  readonly safeBrowser: boolean;
 }
 
 export function briefingOf(
   exam: Exam,
   invitation: Pick<Invitation, "name" | "candidateRef" | "opensAt" | "closesAt">,
   started: boolean,
-): Omit<Briefing, "notice" | "seat" | "arrangements"> {
+): Omit<Briefing, "notice" | "seat" | "arrangements" | "safeBrowser"> {
   const sections = exam.sections ?? [];
   const every = [...exam.questions, ...sections.flatMap((s) => s.pool)];
   const kinds = new Set<Briefing["kinds"][number]>();
