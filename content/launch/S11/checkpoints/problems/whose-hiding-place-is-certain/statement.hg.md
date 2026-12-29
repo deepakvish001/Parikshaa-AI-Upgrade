@@ -1,10 +1,9 @@
-Ek gang ne museum se gehnon ke `s` packets chura liye. Jis club me gang milta hai wahan `n` lockers hain, number `1` se `n` tak. Inspector Zoya ko ye pata chala hai:
+Har gang member ka wo locker batao jisme saare packets chhupane ke har mumkin tareeke me uska packet hota hai.
 
-- gang member `i` ne theek ek packet chhupaya, locker `a_i` ya locker `b_i` me (ye dono ek hi locker bhi ho sakte hain),
-- kisi locker me ek se zyada packet nahi hai.
+- `s` packets `n` lockers me chhupe hain, `1` se `n`.
+- Member `i` ne theek ek packet locker `a_i` ya `b_i` me chhupaya (dono same bhi ho sakte hain).
+- Kisi locker me ek se zyada packet nahi.
 
-Zoya warrant ke bina locker nahi khol sakti, aur wo warrant wahin chahti hai jahan use pakka pata ho. **Har member ke liye wo locker batao jisme saare packets chhupane ke har mumkin tareeke me uska packet hota hai. Agar do me se koi bhi locker ho sakta hai, to uske liye `0` do.**
+Uska packet do me se kisi bhi locker me ho sakta ho to `0` do. Saare packets is tarah chhupane ka **koi** tareeka na ho to wahi batao.
 
-Agar saare packets ko is tarah chhupane ka **koi** tareeka nahi hai ki upar ki baatein sach hon, to kisi ne jhooth bola hai: tab wahi batao.
-
-Function `certainLockers(n, pairs)` likho (Python aur C me: `certain_lockers`). Ye har member ke liye ek number lautata hai, ya batata hai ki baatein namumkin hain.
+Function `certainLockers(n, pairs)` likho (Python aur C me: `certain_lockers`). **Har member ka ek number return karo, ya batao ki baatein namumkin hain.**

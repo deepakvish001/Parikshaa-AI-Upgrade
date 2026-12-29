@@ -1,9 +1,9 @@
-Ek zoo me `n` enclosures aur `m` raaste hain. Har raasta do alag enclosures ko jodta hai aur dono taraf chala ja sakta hai. Zoo kai alag hisson me bhi ho sakta hai.
+Har raaste ko subah (`M`) ya shaam (`E`) ki shift do taaki har busy enclosure ko dono milen, ya batao ki ye nahi ho sakta.
 
-Har raaste ki din me ek baar safai honi hai, ya to **subah** (`M`) ya **shaam** (`E`) ko.
+- `n` enclosures aur `m` raaste hain. Har raasta do alag enclosures ko jodta hai, dono taraf. Zoo kai alag hisson me ho sakta hai.
+- **Do ya zyada** raaston wala enclosure busy hai: use kam se kam ek subah wala **aur** ek shaam wala raasta chahiye.
+- Do se kam raaston walon ki koi demand nahi.
 
-Jis enclosure se **do ya zyada** raaste judte hain wo busy hai. Zoo chahta hai ki har busy enclosure se kam se kam ek subah wala **aur** kam se kam ek shaam wala raasta jude. Do se kam raaston wale enclosure ki koi demand nahi.
+Koi bhi sahi jawab chalega.
 
-**Har raaste ko aisi shift do ki har busy enclosure ko dono milen, ya batao ki ye ho nahi sakta.** Koi bhi sahi jawab maana jayega.
-
-Function `splitShifts(n, roads)` likho (Python aur C me: `split_shifts`). Ye `m` letters `M` ya `E` ki string lautaata hai, jahan letter `i` raaste `i` ki shift hai, ya text `-1`.
+Function `splitShifts(n, roads)` likho (Python aur C me: `split_shifts`). **`m` letters `M` ya `E` ki string return karo, letter `i` raaste `i` ka, ya text `-1`.**
