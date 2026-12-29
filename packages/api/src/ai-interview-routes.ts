@@ -43,6 +43,12 @@ const assessment = z
     concerns: z.array(z.string()).readonly(),
   })
   .describe(`The model's reading of the transcript: ${CRITERIA.join(", ")}, each 1–5 with the candidate's own words as evidence (0 when it gave none). A suggestion for the person who decides.`);
+const spot = (most: number) => z.number().int().min(-100).max(most + 100);
+const drawing = z.object({
+  boxes: z.array(z.object({ x: spot(800), y: spot(450), text: z.string().max(80) }).strict()).max(30).readonly(),
+  arrows: z.array(z.object({ from: z.number().int().min(0).max(29), to: z.number().int().min(0).max(29) }).strict()).max(60).readonly().describe("From one box to another, by their places in `boxes`."),
+  lines: z.array(z.array(spot(800)).min(2).max(4_000).readonly()).max(200).readonly().describe("Drawn by hand: each `x, y, x, y, …`."),
+});
 const turn = z.object({
   seq: z.number(),
   speaker: z.enum(["interviewer", "candidate"]),
@@ -51,6 +57,7 @@ const turn = z.object({
   code: z.string().nullable(),
   language: z.string().nullable(),
   at: z.string(),
+  drawing: drawing.nullable().describe("What the candidate drew with it. The AI is told that there is one, and not what is in it."),
   hash: z.string(),
 });
 const interview = z.object({
@@ -93,11 +100,12 @@ export const aiRoomSchema = z.object({
   status,
   startedAt: z.string().nullable(),
   endsAt: z.string().nullable(),
-  turns: z.array(z.object({ speaker: z.enum(["interviewer", "candidate"]), kind: z.enum(["question", "follow_up", "answer", "closing"]), body: z.string(), code: z.string().nullable(), language: z.string().nullable(), at: z.string() })).readonly(),
+  turns: z.array(z.object({ speaker: z.enum(["interviewer", "candidate"]), kind: z.enum(["question", "follow_up", "answer", "closing"]), body: z.string(), code: z.string().nullable(), language: z.string().nullable(), at: z.string(), drawing: drawing.nullable() })).readonly(),
 });
 export const aiAnswerSchema = z.object({ text: z.string().max(8_000), code: z.string().max(40_000).nullable().default(null), language: z.string().max(20).nullable().default(null) });
 /** With what the page counted while the answer was written: an applicant's page sends it (P8). */
 export const aiAnswerSignalsSchema = aiAnswerSchema.extend({
+  drawing: drawing.nullable().default(null).refine((d) => d === null || d.arrows.every((a) => a.from !== a.to && a.from < d.boxes.length && a.to < d.boxes.length), "An arrow goes from one box to another"),
   signals: z
     .object({ pastes: z.number().int().min(0).max(10_000), pastedChars: z.number().int().min(0).max(1_000_000), awayMs: z.number().int().min(0).max(86_400_000) })
     .strict()
