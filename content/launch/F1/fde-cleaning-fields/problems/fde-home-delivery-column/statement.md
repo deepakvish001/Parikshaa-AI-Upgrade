@@ -1,9 +1,11 @@
-Eleven neighbourhood medicine shops are joining one system. Each shop kept its patients in its own sheet, and every shop filled the column *home delivery* in its own way. If a cell is guessed wrongly, somebody waits at home for medicines that never come.
+Turn one cell of a yes/no column into `True`, `False` or `None`.
 
-**Write `wants_delivery(cell)`.** It gets one cell and returns:
+Eleven medicine shops are joining one system, and each filled the column *home delivery* in its own way. After a wrong guess, somebody waits at home for medicines that never come.
+
+**Write `wants_delivery(cell)`.** Capital letters and spaces at the two ends do not matter. A cell is not always text: it can be the number `1` or `0`, a real `true` or `false`, or an empty `null` (in Python, `None`).
+
+**Return:**
 
 - `True` for `yes`, `y`, `true`, `1`, `haan` and `ha`;
 - `False` for `no`, `n`, `false`, `0`, `nahi` and `nahin`;
-- `None` for everything else, an empty cell too. The shop will be asked about these.
-
-Capital or small letters do not matter, and neither do spaces at the two ends. A cell is not always text: some sheets hold the numbers `1` and `0`, some hold real `true` and `false`, and an empty cell can be `null` (in Python, `None`).
+- `None` for everything else, an empty cell too.

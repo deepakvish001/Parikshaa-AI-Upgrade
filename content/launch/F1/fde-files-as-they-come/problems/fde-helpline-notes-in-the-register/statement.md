@@ -1,4 +1,6 @@
-Members of the dairy cooperative call a helpline, and an operator types what they say. The register comes as a CSV file, and the notes have everything in them: commas, quotes, even line breaks. The first loader cut the file at line ends, and half of the notes became members. When a row is wrong, the operator opens the file in an editor, so she needs the **line number** there.
+Parse a CSV file whose cells can hold commas, quotes and line breaks, and give the line on which each record begins.
+
+A dairy cooperative's helpline writes its notes into this register. To repair a wrong row in an editor, the operator needs its **line number**.
 
 ```
 no,note,state
@@ -7,11 +9,15 @@ called twice",open
 42,"she said ""sour""",closed
 ```
 
-**Write `read_register(text)`.** Return `(records, open_line)`. A record is a pair `(line, cells)`: the number of the line on which it begins, the first line of the file being 1, and the list of its cells.
+**Write `read_register(text)`.**
 
-- Commas separate the cells, a line end ends the record. A line end is `\n` or `\r\n`.
-- If the **very first** character of a cell is `"`, the cell is quoted. It goes on to its closing `"`. Inside it commas and line ends belong to the cell, and `""` stands for one `"`. After the closing `"` comes a comma, a line end or the end of the file.
+- Commas separate the cells. A line end, `\n` or `\r\n`, ends the record.
+- If the **very first** character of a cell is `"`, the cell is quoted and goes on to its closing `"`. Inside it, commas and line ends belong to the cell, and `""` stands for one `"`. After the closing `"` comes a comma, a line end or the end of the file.
 - A `"` at any other place is an ordinary character, as in `6" pipe`.
-- Change nothing in a cell: keep its spaces, and keep its line ends as they came.
-- A line with nothing on it, outside a quoted cell, is no record. The last record may end without a line end.
-- Sometimes an operator forgets the closing `"`, and the cell swallows the rest of the file. That record is **not** in `records`. `open_line` is then the number of the line on which that opening `"` stands. Otherwise `open_line` is `None`.
+- Keep the spaces and line ends in a cell as they came.
+- An empty line outside a quoted cell is no record. The last record may end without a line end.
+
+**Return `(records, open_line)`:**
+
+- `records`: pairs `(line, cells)`, the number of the line on which the record begins and the list of its cells. The first line is number 1, blank lines count too.
+- `open_line`: `None`. But if a closing `"` is missing, the cell swallows the rest of the file: then that record is **not** in `records`, and `open_line` is the line of that opening `"`.

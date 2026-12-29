@@ -1,4 +1,6 @@
-Every village centre has a cooler for its milk, and the cooler writes a log: one JSON object on each line. When the power goes, a line stops in the middle. When it comes back, the next object is written right behind the piece, without a new line. The dairy cooperative pays for the milk by this log, so no whole record may be lost.
+Read every whole record from a log of JSON objects, and list the damaged lines.
+
+A milk cooler writes one JSON object on each line. When the power goes, a line stops in the middle, and the next object is written right behind the piece. The dairy cooperative pays for the milk by this log.
 
 ```
 {"id": 71, "litres": 640, "temp": {"top": 4, "low": 3}}
@@ -7,14 +9,14 @@ Every village centre has a cooler for its milk, and the cooler writes a log: one
 {"id": 76, "temp": {"top": 5}, "li
 ```
 
-**Write `read_log(text)`.** Return `(records, damaged)`: the records as dicts, in the order of the log, and the numbers of the damaged lines, the first line of the file being 1.
+**Write `read_log(text)`.** Read every line from left to right:
 
-Read every line from left to right:
+1. Where a **whole** JSON object begins, take it in one piece, with everything inside it, and go on behind its end.
+2. It is a record if it has the key `id`. A whole object without `id` is no record.
+3. If no whole object begins at a character, leave that character out and go on with the next one.
 
-- Where a **whole** JSON object begins, take it in one piece, with everything inside it, and go on behind its end.
-- It is a record if it has the key `id`. A whole object without `id` is no record: it is the inside of a record that was cut, or something else.
-- If no whole object begins at a character, leave that character out and go on with the next one.
+A line is **damaged** if anything on it, apart from spaces, is not part of a record. Two whole records on one line are not damage. A blank line is not damaged, but it counts as a line.
 
-A line is **damaged** if anything on it is not part of a record, apart from spaces. Two whole records on one line are not damage. A blank line is not damaged, but it counts as a line. If the same record comes twice, return it twice.
+**Return `(records, damaged)`:** the records as dicts in the order of the log, repeated ones too, and the numbers of the damaged lines, counted from 1.
 
-In the log above the records are 71, 73, 74 and 75, and the lines 2 and 4 are damaged.
+Above, the records are 71, 73, 74 and 75, and the lines 2 and 4 are damaged.

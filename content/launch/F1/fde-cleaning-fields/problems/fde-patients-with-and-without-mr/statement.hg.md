@@ -1,11 +1,13 @@
-Dawa dukaanon ki ek chain ko patients ki ek hi list chahiye. Wahi aadmi ek register mein `MR. RAMESH KUMAR` hai, doosre mein `ramesh   kumar` aur teesre mein `Shri Ramesh Kumar`. Naam milane se pehle unka ek hi roop chahiye.
+Register mein likhe patient ke naam ko ek hi common form mein lao.
 
-**`tidy_name(raw)` likho.** Ye in rules se, isi kram mein, naam return karta hai:
+Dawa dukaanon ki ek chain ko patients ki ek hi list chahiye. Wahi aadmi teen registers mein `MR. RAMESH KUMAR`, `ramesh   kumar` aur `Shri Ramesh Kumar` hai.
 
-1. Dot ko space gino. Words spaces se alag hote hain, chahe kitne bhi spaces hon.
-2. **Shuruaat ke** titles hatao, kai hon to saare: `mr`, `mrs`, `ms`, `miss`, `dr`, `smt`, `shri`. Bade letters se fark nahi padta. Title poora word hota hai: `Shrikant` ek naam hai.
-3. Do ya teen letters ka word, jisme sab consonants hon (English ke `a`, `e`, `i`, `o`, `u`, `y` ke alawa letters), saath likhe hue initials hain. Har letter ko alag word banao: `RK` ka `R K` banta hai. Sirf `Md` alag hai, wo ek naam hai.
-4. Har word ka pehla letter bada hota hai, aur `'` ya `-` ke theek baad wala letter bhi. Baaki saare letters chhote.
+**`tidy_name(raw)` likho.** Ye rules isi kram mein lagao:
+
+1. Dot ko space gino. Words spaces se alag hote hain, chahe kitne bhi hon.
+2. **Shuruaat ke** saare titles hatao: `mr`, `mrs`, `ms`, `miss`, `dr`, `smt`, `shri`, bade ya chhote letters mein. Title poora word hota hai: `Shrikant` ek naam hai.
+3. Do ya teen letters ka word, jisme sab consonants hon (English ke `a`, `e`, `i`, `o`, `u`, `y` ke alawa letters), initials hai. Har letter ko alag word banao: `RK` ka `R K` banta hai. Sirf `Md` ek naam hai aur ek hi word rehta hai.
+4. Har word ka pehla letter bada hota hai, aur `'` ya `-` ke theek baad wala bhi. Baaki saare chhote.
 5. Words ke beech ek space rakho.
 
-Yaani `dr.s.k.VERMA` ka `S K Verma` banta hai.
+**Naam return karo:** `dr.s.k.VERMA` ka `S K Verma` banta hai.
