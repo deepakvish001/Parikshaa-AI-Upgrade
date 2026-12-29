@@ -110,7 +110,7 @@ function AskThem({ a, i, onClose }: { a: Application; i: Integrity; onClose: () 
         />
       )}
       <Area label="Your question" rows={4} maxLength={MAX} value={question} onText={setQuestion} hint="They read only this. Leave out what was seen, how, and what you make of it." />
-      <p className="hr-sub">They get a mail that a question waits, and answer it signed in, within 24 hours. No answer is no sign by itself.</p>
+      <p className="hr-sub">They get a mail that a question waits, and answer it signed in, within 24 hours. No answer is no sign by itself. You get a mail when there is something to read.</p>
       {ask.error === null ? null : <Note tone="bad">{wordsOf(ask.error)}</Note>}
     </Ask>
   );

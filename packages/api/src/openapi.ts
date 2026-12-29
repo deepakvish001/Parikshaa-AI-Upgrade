@@ -194,7 +194,7 @@ export async function specDocument(): Promise<Record<string, unknown>> {
         store: new HireOfferStore(unusable), jobs: new HireStore(unusable), hire: new HireService({ store: new HireStore(unusable), identity, recordAudit: async () => undefined }),
         pipeline: new HirePipelineStore(unusable), candidates: { confirm: async () => false }, identity, recordAudit: async () => undefined,
       }),
-      mornings: new HireStaffMail({ store: new HireOfferStore(unusable), identity, mailer: null, consoleUrl: "https://example.invalid/console/" }),
+      mornings: new HireStaffMail({ store: new HireOfferStore(unusable), questions: new HireQuestionStore(unusable), identity, mailer: null, consoleUrl: "https://example.invalid/console/" }),
     },
     liveVideo: new LiveVideoService({
       store: new LiveVideoStore(unusable), provider: null, managed: async () => new Set(), interviews: new InterviewStore(unusable), jobs: new HireStore(unusable), identity, blobs: null, keys: new DataKeys(Buffer.alloc(32)),

@@ -570,8 +570,9 @@ export function assemble(o: AssembleOptions): {
     reporters: keys.blind("hire-report"),
   });
   const hireInsight = new HireInsight({ jobs: hireStore, pipeline: hirePipelineStore, screenings: hireScreeningStore, integrity: hireIntegrityStore, reports: new HireReportStore(o.sql), results, proctor: proctorStore, photo: (org, attempt, id) => proctorService.photoFor(org, attempt, id) });
+  const hireQuestionStore = new HireQuestionStore(o.sql, keys.records("hire"));
   const hireQuestions = new HireQuestions({
-    store: new HireQuestionStore(o.sql, keys.records("hire")),
+    store: hireQuestionStore,
     integrity: hireIntegrity,
     signs: hireIntegrityStore,
     applications: hireApplications,
@@ -588,7 +589,7 @@ export function assemble(o: AssembleOptions): {
     identity,
     recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
   });
-  const hireStaffMail = new HireStaffMail({ store: hireOfferStore, identity, mailer: o.mailer ?? null, consoleUrl: `${o.publicUrl.replace(/\/$/, "")}/console/` });
+  const hireStaffMail = new HireStaffMail({ store: hireOfferStore, questions: hireQuestionStore, identity, mailer: o.mailer ?? null, consoleUrl: `${o.publicUrl.replace(/\/$/, "")}/console/` });
   const proctorService = new ProctorService({ store, proctor: proctorStore, exams: service });
   proxy = new ProxyService({
     photos: proctorStore,

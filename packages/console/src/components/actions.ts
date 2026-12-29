@@ -104,7 +104,7 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   "hire.job_closed": "closed a job",
   "hire.job_duplicated": "copied a job",
   "hire.job_deleted": "deleted a draft job",
-  "hire.recording_set": "changed whether a job's interviews may be recorded",
+  "hire.recording_set": "changed whether interviews may be recorded",
   "hire.recording_started": "started recording an interview",
   "hire.recording_stopped": "stopped recording an interview",
   "hire.recording_watched": "opened an interview's recording",
