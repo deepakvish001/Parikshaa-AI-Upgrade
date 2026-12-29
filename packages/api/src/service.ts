@@ -40,6 +40,7 @@ import {
   type LedgerEntry,
   type OrgId,
   type ProbeTarget,
+  type RoundRules,
   type QuestionId,
   type QuestionScore,
   type Timestamp,
@@ -641,7 +642,7 @@ export class ExamService {
     if (first === undefined || first.event.type !== "attempt_started") {
       throw new AttemptError("invalid_state", "Ledger does not open with attempt_started");
     }
-    const definition = await this.#store.loadExam(scope, first.event.examId);
+    const definition = await this.#store.loadExamFor(scope, first.event.examId, id);
     if (definition === null) {
       throw new AttemptError("not_found", `No such exam: ${first.event.examId}`);
     }
@@ -943,7 +944,9 @@ export class ExamService {
     /** The privacy notice the candidate agreed to before starting, if they were asked. */
     consent?: { readonly noticeVersion: number; readonly noticeHash: string },
     /** Compensatory time set for this candidate beforehand (CL62): in the ledger from the start, with who set it. */
-    extra?: { readonly extraMs: number; readonly reason: string; readonly decidedBy: { readonly userId: string; readonly name: string } } | null,
+    extra?: ExtraAtStart | readonly ExtraAtStart[] | null,
+    /** What a job's round asks of this attempt (docs/HIRE-V2.md §10 M3, M4): kept with it before it starts. */
+    rules?: RoundRules | null,
   ): Promise<void> {
     const scope = staffScope(orgId);
     const exam = loaded ?? (await this.#store.loadExam(scope, examId));
@@ -955,6 +958,7 @@ export class ExamService {
     // Idempotent, so that a redemption can finish a start an earlier one began
     // and did not complete: the invitation already names this attempt.
     await this.#store.ensureAttempt(scope, attemptId, examId, candidateId);
+    if (rules != null) await this.#store.setRoundRules(scope, attemptId, rules);
     let started = true;
     try {
       await this.#store.append(
@@ -986,7 +990,9 @@ export class ExamService {
         });
     }
     if (!started) return;
-    if (extra != null) await this.#store.append(scope, attemptId, { type: "time_extended", attemptId, extraMs: extra.extraMs, reason: extra.reason, decidedBy: extra.decidedBy });
+    for (const e of extra == null ? [] : Array.isArray(extra) ? (extra as readonly ExtraAtStart[]) : [extra as ExtraAtStart]) {
+      await this.#store.append(scope, attemptId, { type: "time_extended", attemptId, extraMs: e.extraMs, reason: e.reason, decidedBy: e.decidedBy });
+    }
     // The audit log is append-only and outlives an erasure, so it names the
     // invitation and the attempt, never the candidate.
     await this.#store.appendAudit(scope, {
@@ -2322,6 +2328,13 @@ export interface UsageSummary extends UsageReport {
   readonly monthStartedAt: string;
   readonly spentThisMonthMicroUsd: number;
   readonly monthlyCapMicroUsd: number | null;
+}
+
+/** Time an attempt starts with, beyond its exam's: how much, why, and who set it. */
+export interface ExtraAtStart {
+  readonly extraMs: number;
+  readonly reason: string;
+  readonly decidedBy: { readonly userId: string; readonly name: string };
 }
 
 export interface CandidateState {

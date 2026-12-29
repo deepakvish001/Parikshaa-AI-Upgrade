@@ -91,7 +91,10 @@ export const briefingSchema = z.object({
   allowRevision: z.boolean(),
   calculator: z.boolean(),
   proctored: z.boolean(),
-  proctoring: S.proctoringPolicy.nullable().describe("What a proctored test's camera will do; null when it has none."),
+  proctoring: S.watchedPolicy.nullable().describe("What a proctored test's camera will do; null when it has none."),
+  level: S.testLevel.optional().describe("How strictly a job's round watches it. Absent: as the exam itself says."),
+  aiRule: S.aiRule.optional().describe("What the job's round says of AI, for questions that say nothing themselves."),
+  setupMinutes: z.number().optional().describe("Minutes added to the clock for setting up the phone camera."),
   notice: noticeSchema
     .nullable()
     .describe("The privacy notice opening will ask agreement to, so it can be shown first; null when there is none or the attempt has begun."),

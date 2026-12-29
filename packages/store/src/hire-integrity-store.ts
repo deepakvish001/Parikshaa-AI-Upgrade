@@ -164,7 +164,11 @@ export class HireIntegrityStore {
       let test: IntegrityFacts["test"] = null;
       if (sat !== undefined) {
         const attempt = sat.attempt_id!;
-        const events = await tx.query<{ kind: string; n: number }>(`SELECT kind, count(*)::int AS n FROM proctor_events WHERE org_id = $1 AND attempt_id = $2 GROUP BY kind`, [orgId, attempt]);
+        const events = await tx.query<{ kind: string; n: number }>(// The phone's events, and the server's own of a kind the page sends too, are counted apart (core integrity.ts
+          // counterKeyOf); an exit from full screen the page itself caused is none (core contest.ts countedExit).
+          `SELECT kind || CASE WHEN source = 'phone' THEN '.phone' WHEN source = 'server' AND kind IN ('camera_off', 'offline', 'face_check_unavailable') THEN '.server' ELSE '' END AS kind,
+                  count(*)::int AS n FROM proctor_events
+            WHERE org_id = $1 AND attempt_id = $2 AND NOT (kind = 'fullscreen_exit' AND coalesce(detail ->> 'expected', '') = 'true') GROUP BY 1`, [orgId, attempt]);
         const [origin] = await tx.query<{ network: number; device: number }>(
           `SELECT count(DISTINCT o.candidate_ref)::int AS network, count(DISTINCT o.candidate_ref) FILTER (WHERE o.device = m.device)::int AS device
              FROM attempt_origins m JOIN attempt_origins o ON o.org_id = m.org_id AND o.exam_id = m.exam_id AND o.network = m.network AND o.attempt_id <> m.attempt_id

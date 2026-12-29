@@ -9,6 +9,7 @@ import { HirePipeline } from "../hire-pipeline.js";
 import { HireInvitations } from "../hire-invites.js";
 import { HirePrivacy } from "../hire-privacy.js";
 import { HireScreening } from "../hire-screen.js";
+import { testPrivacy } from "../hire-proctoring.js";
 import { HireTests } from "../hire-tests.js";
 import { HireInterviews } from "../hire-interviews.js";
 import { HireOffers } from "../hire-offers.js";
@@ -529,6 +530,11 @@ export async function wire(
     labbed: async (orgId, examId) => (await labStore.get(staffScope(orgId), examId)).networks.length > 0,
     // As assemble.ts: a proctored contest's photos never go to AI photo compare (409 not_for_contests).
     contestExam: async (orgId, examId) => (await contestStoreSet.integrity.contestOfExam(staffScope(orgId), examId)) !== null,
+    // A job's test: only where the notice its candidate agreed to said so (docs/hire/lanes/L5.md D4).
+    photosAgreed: async (orgId, attemptId) => {
+      const rules = await store.roundRules(staffScope(orgId), attemptId as never);
+      return rules === null || rules.level === null ? null : rules.aiPhotos;
+    },
     ...(options.now === undefined ? {} : { now: options.now }),
   });
   const operator = new OperatorService({
@@ -579,6 +585,11 @@ export async function wire(
     ...(options.now === undefined ? {} : { now: options.now }),
   });
   const hireTests: HireTests = new HireTests({
+    noticeFrom: async (orgId) => {
+      const org = await identity.getOrganisation(orgId);
+      return org === null ? null : testPrivacy(org, { privacy: new PrivacyStore(sql), retention: hirePrivacyStore, grievance: options.hireGrievance === undefined ? TEST_GRIEVANCE : options.hireGrievance });
+    },
+    lock: () => contests.lock ?? null,
     settled: async (orgId, id) => {
       await hireIntegrity.heard(orgId, id);
       await hireChecks.ask(orgId, id);

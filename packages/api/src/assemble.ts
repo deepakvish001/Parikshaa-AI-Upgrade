@@ -84,6 +84,7 @@ import { HirePipeline } from "./hire-pipeline.js";
 import { HireInvitations } from "./hire-invites.js";
 import { HirePrivacy } from "./hire-privacy.js";
 import { HireScreening } from "./hire-screen.js";
+import { testPrivacy } from "./hire-proctoring.js";
 import { HireTests } from "./hire-tests.js";
 import { HireInterviews } from "./hire-interviews.js";
 import { HireOffers } from "./hire-offers.js";
@@ -454,6 +455,11 @@ export function assemble(o: AssembleOptions): {
   const rechecks = new RecheckService({ store, rechecks: recheckStore, invitations: invitationStore, identity, exams: service, secret: o.secret, publicUrl: o.publicUrl });
   const results = new ResultsService({ store, invitations: invitationStore, exams: service, proctor: proctorStore, identity, mailer: o.mailer ?? null, whatsapp: (o.whatsapp ?? null) !== null, releases: recheckStore });
   const hireTests: HireTests = new HireTests({
+    noticeFrom: async (orgId) => {
+      const org = await identity.getOrganisation(orgId);
+      return org === null ? null : testPrivacy(org, { privacy: new PrivacyStore(o.sql), retention: hirePrivacyStore, grievance: o.hireGrievance ?? null });
+    },
+    lock: () => contests.lock ?? null,
     settled: async (orgId, id) => {
       await hireIntegrity.heard(orgId, id);
       await hireChecks.ask(orgId, id);
@@ -525,6 +531,11 @@ export function assemble(o: AssembleOptions): {
     labbed: async (orgId, examId) => (await labStore.get(staffScope(orgId), examId)).networks.length > 0,
     // A proctored contest's photos never go to AI photo compare (409 not_for_contests, docs/learn/CONTEST.md §9.3).
     contestExam: async (orgId, examId) => (await contestStoreSet.integrity.contestOfExam(staffScope(orgId), examId)) !== null,
+    // A job's test: only where the notice its candidate agreed to said so (docs/hire/lanes/L5.md D4).
+    photosAgreed: async (orgId, attemptId) => {
+      const rules = await store.roundRules(staffScope(orgId), attemptId as never);
+      return rules === null || rules.level === null ? null : rules.aiPhotos;
+    },
   });
   // Learn's pictures (plan P18): the library, its bucket or (development, CI) its rows, and the encoder's child process.
   const mediaInRows = !(o.requireMediaStorage ?? o.requireTestStorage ?? false);

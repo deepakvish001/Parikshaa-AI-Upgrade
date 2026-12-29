@@ -19,7 +19,12 @@ const AiInterviewPage = lazy(() => import("./components/AiInterview.tsx").then((
 const InterviewPage = lazy(() => import("./components/PublicPages.tsx").then((m) => ({ default: m.InterviewPage })));
 const OfferPage = lazy(() => import("./components/PublicPages.tsx").then((m) => ({ default: m.OfferPage })));
 const StatusPage = lazy(() => import("./components/PublicPages.tsx").then((m) => ({ default: m.StatusPage })));
+/** Only a job's stricter test, or a question that says what the AI rule is, loads these. */
+const StrictTest = lazy(() => import("./strict/StrictTest.tsx"));
+const AiRuleNote = lazy(() => import("./strict/AiRuleNote.tsx"));
 const ApplyPage = lazy(() => import("./components/PublicPages.tsx").then((m) => ({ default: m.ApplyPage })));
+import type { TestWatch } from "./strict/StrictTest.tsx";
+import { isStrict } from "./strict/token.ts";
 import { InviteGate } from "./components/InviteGate.tsx";
 import { TokenGate } from "./components/TokenGate.tsx";
 import { IdentityCapture } from "./components/IdentityCapture.tsx";
@@ -249,7 +254,15 @@ function Screens({ client: injected }: { client?: ParikshaaClient }) {
   // A token that ran out, with the invitation still in hand: open it again.
   // Without one, the candidate is asked for a code once more.
   const onExpired = invite !== null ? expired : injected === undefined ? refuse : undefined;
-  return <Attempt client={client} {...(onExpired === undefined ? {} : { onExpired })} />;
+  const expiry = onExpired === undefined ? {} : { onExpired };
+  if (injected === undefined && token !== null && isStrict(token)) {
+    return (
+      <Suspense fallback={null}>
+        <StrictTest token={token}>{(own: ParikshaaClient, watch: TestWatch) => <Attempt client={own} watch={watch} {...expiry} />}</StrictTest>
+      </Suspense>
+    );
+  }
+  return <Attempt client={client} {...expiry} />;
 }
 
 /** Where a question's unsent text stands. */
@@ -270,7 +283,8 @@ function useOnline(): boolean {
   return online;
 }
 
-function Attempt({ client, onExpired }: { client: ParikshaaClient; onExpired?: () => void }) {
+/** `watch`: a job's stricter test, watched by what is around this page (strict/StrictTest.tsx) rather than by the page. */
+function Attempt({ client, onExpired, watch }: { client: ParikshaaClient; onExpired?: () => void; watch?: TestWatch }) {
   const queryClient = useQueryClient();
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<Record<string, DraftStatus>>({});
@@ -344,7 +358,7 @@ function Attempt({ client, onExpired }: { client: ParikshaaClient; onExpired?: (
   // Proctored (ROADMAP §14): photos and browser events once the identity step, if any, is done.
   const policy = state.data?.exam.proctoring ?? null;
   const identityDue = inProgress && policy?.identity === true && state.data?.identityCaptured === false;
-  const { cameraOn, screenShared, shareAgain } = useProctoring(client, policy, inProgress && !identityDue, lite);
+  const { cameraOn, screenShared, shareAgain } = useProctoring(client, watch === undefined ? policy : null, inProgress && !identityDue, lite);
   const [shareProblem, setShareProblem] = useState<ShareProblem | null>(null);
 
   const announcements = useQuery({ queryKey: ["announcements"], queryFn: () => client.announcements(), enabled: inProgress });
@@ -675,6 +689,8 @@ function Attempt({ client, onExpired }: { client: ParikshaaClient; onExpired?: (
       // Submitting commits what the server has: with an answer still only on this device, it would be lost.
       if (!(await flushPending(SEND_LIMIT_MS))) throw new NotSent();
       setMovedAt(Date.now());
+      // What the watching still has to say goes first: nothing is taken of a test that is in.
+      await watch?.flush();
       await client.submit();
     },
     // Refused (submitted already, closed): the state read next says which.
@@ -1200,6 +1216,11 @@ function Attempt({ client, onExpired }: { client: ParikshaaClient; onExpired?: (
           {isCode ? <span className="q-title">{inline(splitStem(q.stem).title || t("code.problem"))}</span> : q.stem}
         </h2>
         <Figures images={q.images ?? []} />
+        {original_.aiRule === undefined ? null : (
+          <Suspense fallback={null}>
+            <AiRuleNote rule={original_.aiRule} assistant={original_.kind === "code" && original_.aiAssist} watched={watch !== undefined} />
+          </Suspense>
+        )}
         {q.kind === "mcq" && q.multiple ? <p className="notice choose-all">{t("exam.chooseAll")}</p> : null}
         {language !== "en" && original_.translations?.[language] !== undefined ? (
           <button

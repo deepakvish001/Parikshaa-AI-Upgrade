@@ -73,10 +73,10 @@ const BATTERY_LOW = 0.2;
 const TURNS = ["in front of you", "to your right", "behind you", "to your left"] as const;
 
 const ENDED: Readonly<Record<Ended, { readonly title: string; readonly body: string }>> = {
-  closed: { title: "The contest is over for you", body: "Nothing more is needed from this phone. You can close this page." },
-  unlinked: { title: "This phone was unlinked", body: "It no longer sends photos to the contest. To pair a phone again, ask the laptop for a new code." },
-  expired: { title: "This phone's link has ended", body: "If the contest is still on, ask the laptop for a new code and open it on this phone." },
-  full: { title: "All photos sent", body: "This phone has sent every photo the contest takes. You can close this page." },
+  closed: { title: "You have finished", body: "Nothing more is needed from this phone. You can close this page." },
+  unlinked: { title: "This phone was unlinked", body: "It no longer sends photos. To pair a phone again, ask the laptop for a new code." },
+  expired: { title: "This phone's link has ended", body: "If you have not finished, ask the laptop for a new code and open it on this phone." },
+  full: { title: "All photos sent", body: "This phone has sent every photo it needs to. You can close this page." },
   invalid: {
     title: "This code cannot pair a phone",
     body: "It was used already, it has expired (a code lasts five minutes), or it was typed wrong. Ask the laptop for a new one.",
@@ -304,7 +304,7 @@ export default function EyeApp({ deps: given }: { readonly deps?: Partial<EyeDep
     if (current === null) {
       try {
         const claimed = await deps.client.claimEye(code, deviceIdOf(deps.storage));
-        current = { code, eyeToken: claimed.eyeToken, everySeconds: claimed.everySeconds, endsAt: claimed.endsAt, title: claimed.title, roomDone: 0, placed: false };
+        current = { code, eyeToken: claimed.eyeToken, everySeconds: claimed.everySeconds, endsAt: claimed.endsAt, title: claimed.title, ...(claimed.test === true ? { test: true as const } : {}), roomDone: 0, placed: false };
       } catch (error) {
         media.getTracks().forEach((t) => t.stop());
         setBusy(false);
@@ -339,6 +339,9 @@ export default function EyeApp({ deps: given }: { readonly deps?: Partial<EyeDep
     setSessionState(loadSession(deps.storage, typed));
   };
 
+  // A job's test at Maximum uses the same page (docs/HIRE-V2.md §10 M4); which it is, the claim says.
+  const what = session?.test === true ? "test" : "contest";
+
   const view = (() => {
     if (ended !== null) {
       const { title, body } = ENDED[ended];
@@ -359,7 +362,7 @@ export default function EyeApp({ deps: given }: { readonly deps?: Partial<EyeDep
       return (
         <>
           <h1 id="eye-title">Pair this phone</h1>
-          <p>Type the code the contest laptop shows, or scan its QR code with this phone's camera.</p>
+          <p>Type the code your laptop shows, or scan its QR code with this phone's camera.</p>
           <form className="eye-form" onSubmit={enter}>
             <CodeField />
             <button type="submit">Continue</button>
@@ -372,8 +375,8 @@ export default function EyeApp({ deps: given }: { readonly deps?: Partial<EyeDep
         <>
           <h1 id="eye-title">{session === null ? "Use this phone as a second camera" : "Turn the camera back on"}</h1>
           <p>
-            For the contest it watches your desk: you from the side, the laptop's screen, the keyboard and your hands. It sends a photo every half minute or so to
-            the contest's reviewers. Nothing else on this phone is seen.
+            For your contest or test it watches your desk: you from the side, the laptop's screen, the keyboard and your hands. It sends a photo every half minute or so
+            to its reviewers. Nothing else on this phone is seen.
           </p>
           <p className="eye-muted">
             Code <span className="eye-code">{code}</span>
@@ -419,7 +422,7 @@ export default function EyeApp({ deps: given }: { readonly deps?: Partial<EyeDep
     return (
       <>
         <h1 id="eye-title">Watching your desk</h1>
-        <p className="eye-big">Do not touch the phone until the contest ends.</p>
+        <p className="eye-big">Do not touch the phone until the {what} ends.</p>
         {/* Its clock ticks every second: not read out each time (the card's other changes are). */}
         <dl className="eye-facts" aria-live="off">
           <div>
@@ -435,7 +438,7 @@ export default function EyeApp({ deps: given }: { readonly deps?: Partial<EyeDep
             <dd>{battery === null ? "Not shown by this browser" : `${Math.round(battery.level * 100)}%${battery.charging ? ", charging" : ""}`}</dd>
           </div>
           <div>
-            <dt>Contest</dt>
+            <dt>{what === "test" ? "Test" : "Contest"}</dt>
             <dd>{session.title}</dd>
           </div>
         </dl>

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { orgId as toOrgId, type OrgId } from "@parikshaa/core";
+import { orgId as toOrgId, testLevelOf, type AiRule, type OrgId, type TestLevel } from "@parikshaa/core";
 import {
   type ApplicationSource,
   type BlindIndex,
@@ -22,7 +22,7 @@ import {
   type RoundKind,
   type ScreeningQuestion,
 } from "@parikshaa/store";
-import { aiRuleOf, HireRefused, UNVERIFIED_LIMITS, type AiRule } from "./hire.js";
+import { aiRuleOf, HireRefused, levelOf, UNVERIFIED_LIMITS } from "./hire.js";
 import { hireKeepDays, SHORT_KEEP_DAYS } from "./hire-privacy.js";
 
 /**
@@ -86,8 +86,8 @@ export interface PublicJob {
   readonly noteToCandidates: string;
   /** The questions asked on applying, knockouts shown as such (S23: the candidate knows before applying). */
   readonly questions: readonly ScreeningQuestion[];
-  /** `aiRule`: whether the candidate may use AI in the round, as the company set it (M3); null where it has not said. */
-  readonly steps: readonly { readonly kind: RoundKind; readonly title: string; readonly aiRule: AiRule | null }[];
+  /** `aiRule`: whether the candidate may use AI in the round, as the company set it (M3); null where it has not said. `level`: how strictly a test is watched (M4), so they know before they apply what they will need. */
+  readonly steps: readonly { readonly kind: RoundKind; readonly title: string; readonly aiRule: AiRule | null; readonly level: TestLevel | null }[];
   /** Whether it takes applications now, and if not why. */
   readonly accepting: boolean;
   readonly notAccepting: "paused" | "closed" | "past_apply_by" | "full" | null;
@@ -137,9 +137,9 @@ export interface MyApplication {
   readonly appliedAt: string;
   readonly status: "in_progress" | "not_moving_forward" | "withdrawn" | "hired" | "joined" | "did_not_join";
   readonly decidedAt: string | null;
-  readonly steps: readonly { readonly kind: RoundKind; readonly title: string; readonly state: StepState; readonly current: boolean; readonly aiRule: AiRule | null }[];
+  readonly steps: readonly { readonly kind: RoundKind; readonly title: string; readonly state: StepState; readonly current: boolean; readonly aiRule: AiRule | null; readonly level: TestLevel | null }[];
   /** The test waiting for them now, if there is one (B23): opened from here, signed in. */
-  readonly test: { readonly opensAt: string; readonly closesAt: string; readonly minutes: number; readonly started: boolean } | null;
+  readonly test: { readonly opensAt: string; readonly closesAt: string; readonly minutes: number; readonly started: boolean; /** How strictly it is watched (M4), where the round says. */ readonly level?: TestLevel } | null;
   /** The AI interview waiting for them now, if there is one (B25). */
   readonly aiInterview: { readonly closesAt: string; readonly minutes: number; readonly questions: number; readonly started: boolean } | null;
   /** The interview with people they are to choose a time for, or come to. The times are asked for on their own. */
@@ -332,7 +332,7 @@ export class HireApplications {
       description: job.description,
       noteToCandidates: job.noteToCandidates,
       questions: job.questions,
-      steps: job.rounds.map((r) => ({ kind: r.kind, title: r.title, aiRule: aiRuleOf(r.config) })),
+      steps: job.rounds.map((r) => ({ kind: r.kind, title: r.title, aiRule: aiRuleOf(r.config), level: levelOf(r) })),
       accepting: notAccepting === null,
       notAccepting,
       noindex: org.verified === null,
@@ -505,10 +505,11 @@ export class HireApplications {
   #test(org: Organisation, a: PortalApplication, over: boolean): MyApplication["test"] {
     const round = a.rounds.find((r) => r.id === a.roundId);
     if (over || org.suspended !== null || round?.kind !== "assessment" || (round.status !== "invited" && round.status !== "in_progress")) return null;
-    const { opensAt, closesAt, minutes } = round.detail as { readonly opensAt?: string; readonly closesAt?: string; readonly minutes?: number };
+    const { opensAt, closesAt, minutes, level } = round.detail as { readonly opensAt?: string; readonly closesAt?: string; readonly minutes?: number; readonly level?: string };
     if (opensAt === undefined || closesAt === undefined || minutes === undefined) return null;
     const started = round.status === "in_progress";
-    return !started && Date.parse(closesAt) <= this.#now() ? null : { opensAt, closesAt, minutes, started };
+    const watched = testLevelOf(level);
+    return !started && Date.parse(closesAt) <= this.#now() ? null : { opensAt, closesAt, minutes, started, ...(watched === null ? {} : { level: watched }) };
   }
 
   #aiInterview(org: Organisation, a: PortalApplication, over: boolean): MyApplication["aiInterview"] {
@@ -567,7 +568,7 @@ export class HireApplications {
       else if (current && (r.status === "invited" || r.status === "in_progress")) state = "your_turn";
       else if (ended && a.status === "rejected" && r.id === a.roundId) state = "not_moving_forward";
       else state = "waiting";
-      return { kind: r.kind, title: r.title, state, current, aiRule: aiRuleOf(r.config) };
+      return { kind: r.kind, title: r.title, state, current, aiRule: aiRuleOf(r.config), level: levelOf(r) };
     });
     const status: MyApplication["status"] =
       held || a.status === "active" || a.status === "invited" || a.status === "not_claimed" ? "in_progress" : a.status === "rejected" ? "not_moving_forward" : a.status;
