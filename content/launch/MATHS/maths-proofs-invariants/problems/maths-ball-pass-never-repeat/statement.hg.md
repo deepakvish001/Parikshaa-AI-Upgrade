@@ -1,6 +1,4 @@
-Gaon ke mele me `n` stalls hain jo `n - 1` raaston se jude hain, aur kisi bhi stall se har doosre stall tak pahuncha ja sakta hai. Do captains, A aur B, ek cricket ball se khelte hain.
-
-Ball kisi stall par shuru hoti hai. Captains baari baari khelte hain, pehle A. Apni baari me captain ball ko ek raaste se agle aise stall par le jaata hai jahan **ball pehle kabhi nahi rahi**, shuru wala stall bhi ismein gina jaata hai. Jo aisa na kar sake wo haar jaata hai. Dono sabse achha khelte hain.
+`n` stalls `n - 1` raaston se jude hain, aur har stall se har doosre tak pahunch sakte hain. Ball kisi stall par shuru hoti hai. Captains A aur B baari baari khelte hain, pehle A. Baari me ball ko ek raaste se aise agle stall par le jaate hain jahan **ball pehle kabhi nahi rahi**, shuru wala stall bhi gina jaata hai. Jo aisa na kar sake wo haarta hai. Dono sabse achha khelte hain.
 
 **Wo starting stalls gino jahan se A jeetta hai, aur unme sabse chhota batao.**
 

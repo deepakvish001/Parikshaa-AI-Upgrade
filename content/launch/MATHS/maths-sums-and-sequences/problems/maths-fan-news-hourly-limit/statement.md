@@ -1,4 +1,4 @@
-Your cricket team has won. At hour `0`, `s` fans know the result. In every hour, each fan who knows it at the start of the hour can tell one new person. The town network lets at most `k` new people be told in one hour. So in one hour, the number of new people is the smaller of "people who know" and `k`.
+At hour `0`, `s` fans know a result. In every hour, each fan who knows it at the start of the hour can tell one new person, but at most `k` new people can be told in one hour. So the number of new people in an hour is the smaller of "people who know" and `k`.
 
 **Find the smallest number of hours after which at least `n` people know the result.**
 

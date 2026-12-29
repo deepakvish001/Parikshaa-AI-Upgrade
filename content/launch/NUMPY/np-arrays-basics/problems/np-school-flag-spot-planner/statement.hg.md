@@ -1,8 +1,6 @@
-Sports day par school `k` flags barabar doori par lagata hai, metre marks `start` aur `end` ke beech.
+**`flag_spots(start, end, k, loop)` likho.** `start` aur `end` ke beech barabar doori par lage `k` flags ki positions ka `float64` array, `start` se aage, return karo.
 
-- Agar `loop` `0` hai to raasta seedha hai: ek flag `start` par, ek `end` par, aur baaki raaste ko barabar gaps mein baant-te hain.
-- Agar `loop` `1` hai to raasta ek ring hai jo `start` se nikal kar `end` mark par wahi aa jaata hai. Ek flag `start` par lagta hai, aur **`end` par koi flag nahi**, kyunki wo same jagah hai. Ring ke `k` gaps sab barabar hain.
-
-**`flag_spots(start, end, k, loop)` likho.** `start` se aage ke `k` positions ka `float64` array return karo.
+- `loop` `0` ho to raasta seedha hai: ek flag `start` par, ek `end` par, aur baaki raaste ko barabar gaps me baant-te hain.
+- `loop` `1` ho to raasta ek ring hai jo `start` se nikal kar `end` mark par wahi aa jaata hai. Ek flag `start` par, aur **`end` par koi flag nahi**, kyunki wo same jagah hai. Ring ke `k` gaps sab barabar hain.
 
 Function ke aas paas ka program positions print karta hai.

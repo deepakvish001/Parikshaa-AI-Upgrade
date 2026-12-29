@@ -1,5 +1,5 @@
-Ek photo studio ne purani tasveerein scan ki. Tasveer `0` se `255` tak grey values ka grid hai. Jo jagah scanner padh nahi paaya wo **dead pixels** hain, `-1` se marked.
+**`soften(img, k)` likho.** `img` `0` se `255` tak grey values ka grid hai, **dead pixels** `-1` hain. Usi shape ka integer array nayi values ke saath return karo.
 
-Tasveer soft karne ke liye **har** pixel ko, dead ko bhi, nayi value milti hai: `k` rows aur `k` columns tak door wale pixels ka square dekho, sirf wo rakho jo tasveer ke andar hain aur dead nahi, aur unka average **neeche round** karke lo. Koi na bache to nayi value `-1` hai. Saari nayi values purani tasveer se aati hain.
+**Har** pixel ko, dead ko bhi, `k` rows aur `k` columns tak door wale un pixels ka average, **neeche round** karke, milta hai jo tasveer ke andar hain aur dead nahi. Koi na bache to nayi value `-1` hai. Saari nayi values purani tasveer se aati hain.
 
-**`soften(img, k)` likho.** Usi shape ka integer array return karo. `k` bada ho sakta hai, isliye poore arrays par kaam karo aur time ko `k` ke saath badhne mat do.
+`k` bada ho sakta hai, isliye poore arrays par kaam karo aur time ko `k` ke saath badhne mat do.

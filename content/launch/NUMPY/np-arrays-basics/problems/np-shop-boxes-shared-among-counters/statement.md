@@ -1,5 +1,5 @@
-Two vans bring boxes to a big shop. Each box has a number. The boxes are lined up: **all boxes of the first van, then all boxes of the second**. The line is cut into `k` pieces, one for each counter, without changing the order.
+**Write `share_boxes(van1, van2, k)`.** `van1` and `van2` are 1-D arrays of dtype `int64`, and either may be empty. Line up **all of `van1`, then all of `van2`**, and cut the line into `k` pieces without changing the order. Return a list of `k` 1-D arrays, the boxes of counter 1, counter 2, and so on.
 
-The pieces are as equal as possible: if `m` boxes are in the line, the first `m % k` counters get one box more than the others. A counter may get no box.
+The pieces are as equal as possible: with `m` boxes, the first `m % k` counters get one box more than the others. A counter may get no box.
 
-**Write `share_boxes(van1, van2, k)`.** `van1` and `van2` are 1-D arrays of dtype `int64`, and either may be empty. Return a list of `k` 1-D arrays, the boxes of counter 1, counter 2, and so on. Do not change the inputs. The program around your function reads the cases and prints the results.
+Do not change the inputs. The program around your function reads the cases and prints the results.

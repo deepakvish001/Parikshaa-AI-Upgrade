@@ -1,7 +1,6 @@
-Mess manager lagaataar `n` dinon ka dinner plan karta hai. Har din wo `k` dishes me se ek chunta hai, aur wahi dish jitne chahe utne dinon par chun sakta hai. Plan matlab din 1, din 2, aur aage din `n` tak ki dishes ki list.
+Dinner plan `n` lagaataar dinon me se har din ke liye `k` dishes me se ek chunta hai. Wahi dish jitne chahe utne dinon par ho sakti hai. **Aise plans gino jinme kam se kam ek dish do padosi dinon par bane**, modulo `1000000007`.
 
-Students kisi plan ki shikayat karte hain agar **kam se kam ek dish do padosi dinon par bane**.
-
-**Aise plans gino jinki shikayat hogi**, `1000000007` se bhaag dene par bache remainder ke roop me. `n = 1` par koi do padosi din hote hi nahi.
+- Plan matlab din 1, din 2, aur aage din `n` tak ki dishes ki list.
+- `n = 1` par koi do padosi din hote hi nahi.
 
 Function `countRepeatPlans(n, k)` likho (Python aur C me: `count_repeat_plans`).
