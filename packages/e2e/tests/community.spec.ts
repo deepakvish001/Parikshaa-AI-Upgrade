@@ -1,4 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
+import { BOARD_NOTICE_VERSION } from "@parikshaa/core";
 import { expect, test, type Page } from "@playwright/test";
 import { as, bearer, ok, seed } from "./community-seed.js";
 import { consoleSignIn } from "./support.js";
@@ -28,7 +29,7 @@ async function fits(page: Page, part = "body") {
 test("a learner joins the leaderboard under a name of their own, and leaves it", async ({ page, request }) => {
   const s = await seed(request);
   for (const [who, name] of [["ravi", "Blue Fox"], ["meena", "Quiet Cat"]] as const) {
-    await ok(request.put(`/api/practice/${s.site}/board/me`, { headers: bearer(s.learners[who]), data: { name, adult: true, noticeVersion: 2 } }));
+    await ok(request.put(`/api/practice/${s.site}/board/me`, { headers: bearer(s.learners[who]), data: { name, adult: true, noticeVersion: BOARD_NOTICE_VERSION } }));
   }
   await as(page, s, s.learners.asha, "leaderboard");
   // Two have joined and three are needed: nobody is named.
