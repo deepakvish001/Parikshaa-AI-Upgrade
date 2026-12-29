@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState, type FormEvent } from "react";
 import type { Profile } from "./client.ts";
 import { useHire } from "./context.tsx";
+import { useFocusAfter } from "./focus.ts";
 import { Ask, Box, Button, Field, Head, Lines, Loading, NotLoaded, Note, Refused } from "./kit.tsx";
 import { formOf, NUMBERS, profileOf, type FormFaults, type ProfileForm } from "./profile-form.ts";
 import { mineKey, useMe, useProfile } from "./queries.ts";
@@ -163,6 +164,8 @@ function Devices() {
   const list = useMutation({ mutationFn: client.export });
   const everywhere = useMutation({ mutationFn: client.signOutEverywhere, onSuccess: forget });
   const sessions = list.data?.sessions;
+  const shown = useRef<HTMLUListElement>(null);
+  useFocusAfter(sessions !== undefined, shown);
   return (
     <Box
       title="Where you are signed in"
@@ -180,7 +183,7 @@ function Devices() {
           </Button>
         </div>
       ) : (
-        <ul className="hj-asked" aria-label="Sign-ins" tabIndex={-1}>
+        <ul ref={shown} className="hj-asked" aria-label="Sign-ins" tabIndex={-1}>
           {sessions.map((s, i) => (
             <li key={i}>
               Signed in {ago(s.createdAt)}

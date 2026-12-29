@@ -4,7 +4,7 @@ import type { Learner, OutboxItem, PracticeSite, PracticeStore } from "@pariksha
 import type { ItemHandler, Mailer } from "./delivery.js";
 import { withoutTrailingSlashes } from "./linear-text.js";
 import { OidcClient, OidcError, randomToken } from "./oidc.js";
-import { PracticeError, type LearnerSession, type PracticeService, type SignInFrom } from "./practice.js";
+import { PracticeError, type LearnerSession, type PracticeService, type SessionHow, type SignInFrom } from "./practice.js";
 import { RateLimiter } from "./rate-limit.js";
 import type { SafeHttpOptions } from "./safe-http.js";
 import type { StaffSecrets } from "./staff-secrets.js";
@@ -226,19 +226,34 @@ export class PracticeIdentity {
     }
     if (claims.email === null || claims.emailVerified !== true) throw fail("Google did not confirm an email address");
 
-    const existing = await this.#store.learnerByEmail(site.orgId, claims.email);
+    const { created: _, ...session } = await this.signInProven(site, { email: claims.email, name: claims.name ?? null }, from === undefined ? undefined : { ...from, method: "google" });
+    return session;
+  }
+
+  /**
+   * Sign in someone who has shown that an address is theirs, by Google's word or a code mailed to it for Jobs
+   * (hire-learn.ts), making the account the first time. An account in that address that nobody had confirmed is taken from
+   * whoever opened it: their password and their sessions end.
+   */
+  async signInProven(
+    site: PracticeSite,
+    who: { readonly email: string; readonly name: string | null },
+    from?: SignInFrom,
+    how: Pick<SessionHow, "root" | "until"> = {},
+  ): Promise<LearnerSession & { readonly created: boolean }> {
+    const existing = await this.#store.learnerByEmail(site.orgId, who.email);
     let learner: Learner;
     if (existing === null) {
-      const name = (claims.name ?? claims.email.split("@")[0] ?? "Learner").slice(0, 80);
-      // No password: this account signs in with Google. "!" is no argon2 hash, so no password matches it.
-      learner = await this.#store.createLearner({ orgId: site.orgId, email: claims.email, name, passwordHash: "!", verified: true });
+      const name = (who.name ?? who.email.split("@")[0] ?? "Learner").slice(0, 80);
+      // No password: this account signs in with Google, or from Jobs. "!" is no argon2 hash, so no password matches it.
+      learner = await this.#store.createLearner({ orgId: site.orgId, email: who.email, name, passwordHash: "!", verified: true });
     } else {
       await this.#store.claimAddress(site.orgId, existing.id, existing.email);
       const { passwordHash: _, ...rest } = existing;
       learner = { ...rest, emailVerified: true };
     }
     await this.#onVerified(site.orgId, learner);
-    return this.#practice.sessionFor(learner, from === undefined ? undefined : { ...from, method: "google" });
+    return { ...(await this.#practice.sessionFor(learner, from, { ...how, proved: true })), created: existing === null };
   }
 }
 

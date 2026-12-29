@@ -5,7 +5,7 @@ import type { CodeRunner } from "@parikshaa/runner";
 import type { JudgeOptions } from "./judge-queue.js";
 import { attemptId, examId, orgId, type OrgId } from "@parikshaa/core";
 import { BillingStore, DataKeys, IdentityStore, ProctorStore, InvigilationStore, InvitationStore, LedgerStore, OutboxStore, PracticeStore, PrepCampusStore, ClassStore, PrepCommunityStore, PrepEngageStore, PrepPlusStore, PrepStore, LearnSettingsStore, LearnAnnouncementStore, LearnCatalogStore, LearnSearchStore, LearnCountsStore, PrivacyStore, QuestionBank, QuestionMedia, ReportStore, FeedbackStore, LabStore, RecheckStore, MarkingStore, PlacementStore, SeatStore, ShortlistStore, InterviewStore, AiInterviewStore,
-  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, staffScope, LibraryStore, QuestionDraftStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, HireScreeningStore, HireTestStore, HireInterviewStore, LiveVideoStore, HireRoomStore, SafeBrowserStore, HireOfferStore, HireIntegrityStore, HireReportStore, HireOperatorStore, ContentStore, ContentMediaStore, type BlobStore, type SqlExecutor } from "@parikshaa/store";
+  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, staffScope, LibraryStore, QuestionDraftStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, HireScreeningStore, HireTestStore, HireInterviewStore, LiveVideoStore, HireRoomStore, SafeBrowserStore, HireOfferStore, HireIntegrityStore, HireLearnStore, HireReportStore, HireOperatorStore, ContentStore, ContentMediaStore, type BlobStore, type SqlExecutor } from "@parikshaa/store";
 import { MediaEncoder } from "./content-media-encode.js";
 import { ContentUploads } from "./content-uploads.js";
 import { TestSets } from "./test-sets.js";
@@ -88,6 +88,7 @@ import { HirePrivacy } from "./hire-privacy.js";
 import { HireScreening } from "./hire-screen.js";
 import { testPrivacy } from "./hire-proctoring.js";
 import { HireTests } from "./hire-tests.js";
+import { HireLearn } from "./hire-learn.js";
 import { HireInterviews } from "./hire-interviews.js";
 import { LiveVideoService } from "./live-video.js";
 import { HireRooms } from "./hire-rooms.js";
@@ -187,6 +188,8 @@ export interface AssembleOptions {
   readonly hireGrievance?: HireContact | null;
   /** Jobs may have applications read by the AI as they arrive (P16). Off until its readings have been measured; staff can always ask. */
   readonly hireAutoScreen?: boolean;
+  /** The address (slug) of Parikshaa's own Learn site, whose learners are one person with the candidates of Jobs (M1). Absent: joined to nothing. */
+  readonly hireLearnSite?: string;
   readonly server?: Pick<ServerOptions, "clients" | "log" | "trustProxy" | "rateLimits" | "loginThrottle" | "attemptTtlSeconds" | "signupLimit" | "openerPolicy" | "androidApp" | "sha">;
 }
 
@@ -249,7 +252,7 @@ export function assemble(o: AssembleOptions): {
     store,
     identity,
     client: o.client,
-    locked: (org, exam) => examReviews?.locked(org, exam) ?? Promise.resolve(null),
+    locked: async (org, exam, next) => (await examReviews?.locked(org, exam)) ?? (next === undefined ? null : safeBrowser.refuses(org, next)),
     ...(o.runner === undefined ? {} : { runner: o.runner }),
     meter: { consume: (org, attempt) => billing!.consume(org, attempt), refund: (org, attempt) => billing!.refund(org, attempt) },
     ...examContestOptions(contestStoreSet, o.judge),
@@ -488,6 +491,8 @@ export function assemble(o: AssembleOptions): {
       return org === null ? null : testPrivacy(org, { privacy: new PrivacyStore(o.sql), retention: hirePrivacyStore, grievance: o.hireGrievance ?? null });
     },
     lock: () => contests.lock ?? null,
+    gradeByKey: (orgId, attemptId) => service.gradeByKey(orgId, attemptId),
+    safeBrowser: (orgId, examId) => safeBrowser.required(orgId, examId),
     settled: async (orgId, id) => {
       await hireIntegrity.heard(orgId, id);
       await hireChecks.ask(orgId, id);
@@ -646,8 +651,22 @@ export function assemble(o: AssembleOptions): {
   });
   learnLanes.notices.useSenders({ mailer: o.mailer ?? null, push: (o.push ?? null) === null ? null : (learner, message) => prepEngage.notify(learner, message) });
   prepEngage.useNotices(learnLanes.notices);
+  const hireLearn = new HireLearn({
+    store: new HireLearnStore(o.sql),
+    site: o.hireLearnSite ?? null,
+    practice,
+    learners: practiceStore,
+    identity: practiceIdentity,
+    lanes: learnLanes,
+    candidates,
+    accounts: candidateStore,
+    applications: hireApplications,
+    pipeline: hirePipelineStore,
+    jobs: hireStore,
+  });
   const app = buildServer({
     service,
+    hireLearn,
     invitations,
     results,
     webhooks: integrations.webhooks,

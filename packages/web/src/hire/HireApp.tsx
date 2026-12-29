@@ -6,6 +6,7 @@ import { CHECK, ROOMS } from "../hire-rooms/index.ts";
 import { lazy } from "../lazy-chunk.ts";
 import { useLook, usePageTheme } from "../look.ts";
 import { HireProvider, useHire } from "./context.tsx";
+import { useFocusAfter } from "./focus.ts";
 import { ButtonLink, Loading, Nothing, NotLoaded } from "./kit.tsx";
 import { useApplication, mineKey } from "./queries.ts";
 import { hireRouteOf, hrefs, navigate, usePath, type HireRoute } from "./routes.ts";
@@ -41,6 +42,7 @@ export default function HireApp() {
 function Pages() {
   const path = usePath();
   const route = hireRouteOf(path);
+  const { signedIn } = useHire();
   const main = useRef<HTMLElement>(null);
   const first = useRef(true);
 
@@ -53,6 +55,9 @@ function Pages() {
     window.scrollTo(0, 0);
     main.current?.focus({ preventScroll: true });
   }, [path]);
+
+  // Signing in or out puts another page in this one's place at the same address: what had the focus is gone with it.
+  useFocusAfter(signedIn, main);
 
   const page = (
     <Broken at={path}>

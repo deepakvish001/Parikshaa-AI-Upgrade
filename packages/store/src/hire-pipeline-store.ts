@@ -78,6 +78,11 @@ export interface PipelineRow {
   readonly integrity: { readonly level: IntegrityLevel; readonly verdict: "genuine" | "not_genuine" | null };
 }
 
+/** A row, with the job it is of. */
+export interface PlacedRow extends PipelineRow {
+  readonly jobId: string;
+}
+
 export interface Pipeline {
   /** The rows the filter matches, in the order they applied, up to the limit. */
   readonly rows: readonly PipelineRow[];
@@ -147,6 +152,8 @@ export interface ApplicationDetail {
     readonly detail: Readonly<Record<string, unknown>>;
     readonly invitedAt: string | null;
     readonly completedAt: string | null;
+    /** The test's attempt, once it has begun: what its photos, answers and code hang on. */
+    readonly attemptId: string | null;
     readonly decidedBy: string | null;
     readonly decidedAt: string | null;
   }[];
@@ -251,78 +258,116 @@ export class HirePipelineStore {
     });
   }
 
+  /** One page of applications as the pipeline shows them, of these jobs and, when said, in rounds of these kinds only; and how many match in all. */
+  async #page(tx: SqlExecutor, orgId: OrgId, of: { readonly jobIds: readonly string[]; readonly kinds?: readonly RoundKind[] }, filter: PipelineFilter, now: Date): Promise<{ readonly total: number; readonly rows: readonly PlacedRow[] }> {
+    const limit = Math.min(Math.max(filter.limit ?? 1000, 1), 1000);
+    const offset = Math.max(filter.offset ?? 0, 0);
+    const search = filter.search?.trim() ?? "";
+    const rows = await tx.query<{
+      id: string;
+      job_id: string;
+      ref: string;
+      name: string;
+      status: ApplicationStatus;
+      reject_reason: RejectReason | null;
+      round_id: string | null;
+      round_since: string | Date;
+      past_sla: boolean;
+      created_at: string | Date;
+      decided_at: string | Date | null;
+      source: ApplicationSource;
+      source_tag: string | null;
+      results: Record<string, { status: RoundResultStatus; score: string | number | null }> | string;
+      screen_status: "done" | "failed" | "skipped" | null;
+      screen_score: number | null;
+      recommendation: ScreenRecommendation | null;
+      integrity: IntegrityLevel;
+      verdict: "genuine" | "not_genuine" | null;
+      total: number;
+    }>(
+      `WITH matching AS (
+         SELECT a.org_id, a.id, a.job_id, a.ref, a.name, a.status, a.reject_reason, a.round_id, a.round_since, a.created_at,
+                a.decided_at, a.source, a.source_tag,
+                (a.status = 'active' AND a.round_since < $3::timestamptz - make_interval(days => j.review_sla_days)) AS past_sla,
+                s.status AS screen_status, s.score AS screen_score, s.recommendation,
+                coalesce(i.level, 'not_checked') AS integrity, i.verdict
+           FROM hire_applications a
+           JOIN hire_jobs j ON j.org_id = a.org_id AND j.id = a.job_id
+           LEFT JOIN hire_screenings s ON s.org_id = a.org_id AND s.application_id = a.id
+           LEFT JOIN hire_integrity i ON i.org_id = a.org_id AND i.application_id = a.id
+          WHERE a.org_id = $1 AND a.job_id = ANY($2) AND ${SEEN}
+            AND ($4::text IS NULL OR a.round_id = $4)
+            AND ($12::text[] IS NULL OR EXISTS (SELECT 1 FROM hire_rounds r WHERE r.org_id = a.org_id AND r.id = a.round_id AND r.kind = ANY($12)))
+            AND ($5::text IS NULL OR a.status = $5)
+            AND ($6::text = '' OR a.name ILIKE '%' || $6 || '%' OR a.ref = upper($6))
+            AND ($7::text IS NULL OR s.recommendation = $7)
+            AND ($8::text IS NULL OR coalesce(i.level, 'not_checked') = $8)
+       ), shown AS (
+         SELECT m.* FROM matching m WHERE NOT $9::boolean OR m.past_sla
+       ), page AS (
+         SELECT s.* FROM shown s ORDER BY s.created_at, s.id LIMIT $10 OFFSET $11
+       )
+       -- The total comes on a row of its own when the page is past the end (no page rows).
+       SELECT t.total, p.*,
+              coalesce((SELECT jsonb_object_agg(r.round_id, jsonb_build_object('status', r.status, 'score', r.score))
+                          FROM hire_round_results r WHERE r.org_id = p.org_id AND r.application_id = p.id), '{}'::jsonb) AS results
+         FROM (SELECT count(*)::int AS total FROM shown) t LEFT JOIN page p ON true
+        ORDER BY p.created_at, p.id`,
+      [
+        orgId,
+        [...of.jobIds],
+        now,
+        filter.roundId ?? null,
+        filter.status ?? null,
+        search.replace(/[\\%_]/g, (c) => `\\${c}`),
+        filter.recommendation ?? null,
+        filter.integrity ?? null,
+        filter.pastSla === true,
+        limit,
+        offset,
+        of.kinds === undefined ? null : [...of.kinds],
+      ],
+    );
+    return {
+      total: rows[0]?.total ?? 0,
+      rows: rows.filter((r) => r.id !== null).map((r) => {
+        const results = Object.fromEntries(Object.entries(json(r.results)).map(([round, x]) => [round, { status: x.status, score: num(x.score) }]));
+        return {
+          id: r.id,
+          jobId: r.job_id,
+          ref: r.ref,
+          name: r.name,
+          status: r.status,
+          rejectReason: r.reject_reason,
+          roundId: r.round_id,
+          roundSince: iso(r.round_since),
+          pastSla: r.past_sla,
+          createdAt: iso(r.created_at),
+          decidedAt: isoOrNull(r.decided_at),
+          source: r.source,
+          sourceTag: r.source_tag,
+          current: r.round_id === null ? null : (results[r.round_id] ?? null),
+          rounds: results,
+          screening: r.screen_status === null ? null : { status: r.screen_status, score: r.screen_score, recommendation: r.recommendation },
+          integrity: { level: r.integrity, verdict: r.verdict },
+        };
+      }),
+    };
+  }
+
+  /** Everyone standing in a round of these kinds, over these jobs, first come first: at most a thousand, and how many there are. */
+  async inRounds(orgId: OrgId, jobIds: readonly string[], kinds: readonly RoundKind[], now: Date): Promise<{ readonly total: number; readonly rows: readonly PlacedRow[] }> {
+    return hireScoped(this.#sql, hireStaff(orgId), (tx) => this.#page(tx, orgId, { jobIds, kinds }, {}, now));
+  }
+
   /**
    * A job's pipeline: the applications the filter matches, with where each
    * stands, in one query; and the counts by round and status over the whole
    * job. Erased applications are left out.
    */
   async pipeline(orgId: OrgId, jobId: string, filter: PipelineFilter, now: Date): Promise<Pipeline> {
-    const limit = Math.min(Math.max(filter.limit ?? 1000, 1), 1000);
-    const offset = Math.max(filter.offset ?? 0, 0);
-    const search = filter.search?.trim() ?? "";
     return hireScoped(this.#sql, hireStaff(orgId), async (tx) => {
-      const rows = await tx.query<{
-        id: string;
-        ref: string;
-        name: string;
-        status: ApplicationStatus;
-        reject_reason: RejectReason | null;
-        round_id: string | null;
-        round_since: string | Date;
-        past_sla: boolean;
-        created_at: string | Date;
-        decided_at: string | Date | null;
-        source: ApplicationSource;
-        source_tag: string | null;
-        results: Record<string, { status: RoundResultStatus; score: string | number | null }> | string;
-        screen_status: "done" | "failed" | "skipped" | null;
-        screen_score: number | null;
-        recommendation: ScreenRecommendation | null;
-        integrity: IntegrityLevel;
-        verdict: "genuine" | "not_genuine" | null;
-        total: number;
-      }>(
-        `WITH matching AS (
-           SELECT a.org_id, a.id, a.ref, a.name, a.status, a.reject_reason, a.round_id, a.round_since, a.created_at,
-                  a.decided_at, a.source, a.source_tag,
-                  (a.status = 'active' AND a.round_since < $3::timestamptz - make_interval(days => j.review_sla_days)) AS past_sla,
-                  s.status AS screen_status, s.score AS screen_score, s.recommendation,
-                  coalesce(i.level, 'not_checked') AS integrity, i.verdict
-             FROM hire_applications a
-             JOIN hire_jobs j ON j.org_id = a.org_id AND j.id = a.job_id
-             LEFT JOIN hire_screenings s ON s.org_id = a.org_id AND s.application_id = a.id
-             LEFT JOIN hire_integrity i ON i.org_id = a.org_id AND i.application_id = a.id
-            WHERE a.org_id = $1 AND a.job_id = $2 AND ${SEEN}
-              AND ($4::text IS NULL OR a.round_id = $4)
-              AND ($5::text IS NULL OR a.status = $5)
-              AND ($6::text = '' OR a.name ILIKE '%' || $6 || '%' OR a.ref = upper($6))
-              AND ($7::text IS NULL OR s.recommendation = $7)
-              AND ($8::text IS NULL OR coalesce(i.level, 'not_checked') = $8)
-         ), shown AS (
-           SELECT m.* FROM matching m WHERE NOT $9::boolean OR m.past_sla
-         ), page AS (
-           SELECT s.* FROM shown s ORDER BY s.created_at, s.id LIMIT $10 OFFSET $11
-         )
-         -- The total comes on a row of its own when the page is past the end (no page rows).
-         SELECT t.total, p.*,
-                coalesce((SELECT jsonb_object_agg(r.round_id, jsonb_build_object('status', r.status, 'score', r.score))
-                            FROM hire_round_results r WHERE r.org_id = p.org_id AND r.application_id = p.id), '{}'::jsonb) AS results
-           FROM (SELECT count(*)::int AS total FROM shown) t LEFT JOIN page p ON true
-          ORDER BY p.created_at, p.id`,
-        [
-          orgId,
-          jobId,
-          now,
-          filter.roundId ?? null,
-          filter.status ?? null,
-          search.replace(/[\\%_]/g, (c) => `\\${c}`),
-          filter.recommendation ?? null,
-          filter.integrity ?? null,
-          filter.pastSla === true,
-          limit,
-          offset,
-        ],
-      );
+      const { total, rows } = await this.#page(tx, orgId, { jobIds: [jobId] }, filter, now);
       const counts = await tx.query<{ round_id: string | null; status: ApplicationStatus; past_sla: number; n: number }>(
         `SELECT a.round_id, a.status, count(*)::int AS n,
                 count(*) FILTER (WHERE a.status = 'active' AND a.round_since < $3::timestamptz - make_interval(days => j.review_sla_days))::int AS past_sla
@@ -339,31 +384,7 @@ export class HirePipelineStore {
         if (c.status === "active" && c.round_id !== null) byRound[c.round_id] = (byRound[c.round_id] ?? 0) + c.n;
         pastSla += c.past_sla;
       }
-      return {
-        total: rows[0]?.total ?? 0,
-        counts: { byRound, byStatus, pastSla },
-        rows: rows.filter((r) => r.id !== null).map((r) => {
-          const results = Object.fromEntries(Object.entries(json(r.results)).map(([round, x]) => [round, { status: x.status, score: num(x.score) }]));
-          return {
-            id: r.id,
-            ref: r.ref,
-            name: r.name,
-            status: r.status,
-            rejectReason: r.reject_reason,
-            roundId: r.round_id,
-            roundSince: iso(r.round_since),
-            pastSla: r.past_sla,
-            createdAt: iso(r.created_at),
-            decidedAt: isoOrNull(r.decided_at),
-            source: r.source,
-            sourceTag: r.source_tag,
-            current: r.round_id === null ? null : (results[r.round_id] ?? null),
-            rounds: results,
-            screening: r.screen_status === null ? null : { status: r.screen_status, score: r.screen_score, recommendation: r.recommendation },
-            integrity: { level: r.integrity, verdict: r.verdict },
-          };
-        }),
-      };
+      return { total, counts: { byRound, byStatus, pastSla }, rows: rows.map(({ jobId: _, ...row }) => row) };
     });
   }
 
@@ -430,10 +451,11 @@ export class HirePipelineStore {
         detail: Record<string, unknown> | string;
         invited_at: string | Date | null;
         completed_at: string | Date | null;
+        attempt_id: string | null;
         decided_by: string | null;
         decided_at: string | Date | null;
       }>(
-        `SELECT r.round_id, r.status, r.score, r.detail, r.invited_at, r.completed_at, r.decided_by, r.decided_at
+        `SELECT r.round_id, r.status, r.score, r.detail, r.invited_at, r.completed_at, r.attempt_id, r.decided_by, r.decided_at
            FROM hire_round_results r JOIN hire_rounds x ON x.org_id = r.org_id AND x.id = r.round_id
           WHERE r.org_id = $1 AND r.application_id = $2 ORDER BY x.position`,
         [orgId, applicationId],
@@ -483,6 +505,7 @@ export class HirePipelineStore {
           detail: json(r.detail),
           invitedAt: isoOrNull(r.invited_at),
           completedAt: isoOrNull(r.completed_at),
+          attemptId: r.attempt_id,
           decidedBy: r.decided_by,
           decidedAt: isoOrNull(r.decided_at),
         })),

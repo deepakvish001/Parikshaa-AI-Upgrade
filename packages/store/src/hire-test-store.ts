@@ -291,6 +291,28 @@ export class HireTestStore {
     });
   }
 
+  /** Tests handed in before then and not marked, that nobody is asked to mark: the longest waiting first. */
+  async unmarked(orgId: OrgId, before: Date, limit: number): Promise<readonly { readonly applicationId: string; readonly roundId: string; readonly attemptId: string }[]> {
+    return hireScoped(this.#sql, hireStaff(orgId), async (tx) => {
+      const rows = await tx.query<{ application_id: string; round_id: string; attempt_id: string }>(
+        `SELECT x.application_id, x.round_id, x.attempt_id FROM hire_round_results x
+           JOIN hire_applications a ON a.org_id = x.org_id AND a.id = x.application_id
+          WHERE x.org_id = $1 AND x.attempt_id IS NOT NULL AND x.status NOT IN ('pending', 'invited', 'in_progress') AND x.completed_at <= $2
+            AND x.detail ->> 'graded' = 'false' AND coalesce(x.detail ->> 'voided', 'false') = 'false' AND x.detail ->> 'marking' IS NULL AND a.erased_at IS NULL
+          ORDER BY x.completed_at LIMIT $3`,
+        [orgId, before, limit],
+      );
+      return rows.map((r) => ({ applicationId: r.application_id, roundId: r.round_id, attemptId: r.attempt_id }));
+    });
+  }
+
+  /** Some answer in it needs a reader: marking it waits for a person to ask. */
+  async marksWait(orgId: OrgId, applicationId: string, roundId: string): Promise<void> {
+    await hireScoped(this.#sql, hireStaff(orgId), (tx) =>
+      tx.query(`UPDATE hire_round_results SET detail = detail || '{"marking": "person"}'::jsonb WHERE org_id = $1 AND application_id = $2 AND round_id = $3`, [orgId, applicationId, roundId]),
+    );
+  }
+
   // --- erasing (S3) -----------------------------------------------------------------------
 
   /**

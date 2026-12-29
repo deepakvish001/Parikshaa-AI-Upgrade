@@ -84,6 +84,21 @@ describe("Overview", () => {
     expect(screen.queryByRole("link", { name: "AI credits" })).toBeNull();
   });
 
+  it("says what deleting it does to Jobs, before it is deleted", async () => {
+    at("/account");
+    api.routes["GET /practice/demo/me/jobs"] = () => ({ body: { jobs: true, ifDeleted: { en: "Your Jobs account stays.", hi: "आपका Jobs खाता बना रहता है।" } } });
+    const { unmount } = renderLearn();
+    await userEvent.click(await screen.findByRole("button", { name: "Delete my account" }));
+    expect(await screen.findByText("Your Jobs account stays.")).toBeInTheDocument();
+    expect(screen.getByText("आपका Jobs खाता बना रहता है।")).toHaveAttribute("lang", "hi");
+    unmount();
+    // Where it cannot be asked, what holds for anyone is said.
+    api.routes["GET /practice/demo/me/jobs"] = () => ({ status: 500, body: { error: "oops" } });
+    renderLearn();
+    await userEvent.click(await screen.findByRole("button", { name: "Delete my account" }));
+    expect(await screen.findByText(/If you also use Jobs with this email/)).toBeInTheDocument();
+  });
+
   it("deletes the account only once its email is typed, then signs out", async () => {
     at("/account");
     api.routes["DELETE /practice/demo/me"] = () => ({ body: { ok: true } });

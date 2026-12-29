@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { HireError, type Resume as Kept } from "./client.ts";
 import { useHire } from "./context.tsx";
+import { useFocusAfter } from "./focus.ts";
 import { Button, Refused, Tile } from "./kit.tsx";
 import { mineKey } from "./queries.ts";
 import { day } from "./words.ts";
@@ -35,7 +36,10 @@ export function Resume({ resume, error, children }: { readonly resume: Kept | nu
   const { client } = useHire();
   const queries = useQueryClient();
   const input = useRef<HTMLInputElement>(null);
+  const box = useRef<HTMLDivElement>(null);
   const id = useId();
+  // Removed: the button that did it goes too.
+  useFocusAfter(resume === null, box, "button");
   const [sending, setSending] = useState("");
   const upload = useMutation({
     mutationFn: async (file: File) => {
@@ -46,7 +50,7 @@ export function Resume({ resume, error, children }: { readonly resume: Kept | nu
     onSuccess: (profile) => queries.setQueryData([...mineKey, "profile"], profile),
   });
   return (
-    <div className="hj-form" role="group" aria-label="Resume">
+    <div ref={box} className="hj-form" role="group" aria-label="Resume">
       <div className="hj-file">
         <Tile icon="file-text" tone={4} />
         <div className="hj-grow" role="status">

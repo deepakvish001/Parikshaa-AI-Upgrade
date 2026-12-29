@@ -281,6 +281,10 @@ describe("a job's interview with people", () => {
     // The way in is the portal alone: neither the call's link nor the room's.
     expect(mail.text + ics(mail)).not.toMatch(/meet\.jit\.si|interview=/);
 
+    // The question waits for the room to open.
+    clock = Date.parse(at(0)) - 20 * 60_000;
+    expect((await theirs(asha, id, "interview/room")).json()).toMatchObject({ problem: "", code: "" });
+    clock += 5 * 60_000;
     expect((await theirs(asha, id, "interview/room")).json()).toMatchObject({ problem: "Design a ledger", code: "" });
     expect((await call(asha, "PUT", `/candidate/applications/${id}/interview/room/code`, { code: "select 1", language: "sql" })).statusCode).toBe(200);
     expect((await theirs(ravi, id, "interview/room")).statusCode).toBe(404);

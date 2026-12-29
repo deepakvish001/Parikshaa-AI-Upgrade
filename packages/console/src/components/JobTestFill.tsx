@@ -27,6 +27,7 @@ export function FillShort({ client, draft, onFilled }: { client: ConsoleClient; 
       const next = await client.jobDraft({
         roleId: draft.roleId,
         seniority: draft.seniority,
+        restAfter: draft.restAfter,
         ...(draft.source === "model" ? { read: { title: draft.title, skills: draft.skills, keywords: job?.keywords ?? [] } } : {}),
       });
       return { added, next };

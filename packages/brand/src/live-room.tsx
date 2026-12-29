@@ -114,7 +114,7 @@ function Ask({ notice, busy, onAnswer, onClose }: { readonly notice: RecordingNo
           <li key={line}>{line}</li>
         ))}
       </ul>
-      <div className="lr-row">
+      <div className="lr-choices">
         {/* Alike in size and place: neither is the one we would rather have. */}
         <button type="button" className="lr-choice" disabled={busy} onClick={() => onAnswer(true)}>
           {hindi ? "हाँ, रिकॉर्ड कर सकते हैं" : "Yes, it may be recorded"}
@@ -122,7 +122,8 @@ function Ask({ notice, busy, onAnswer, onClose }: { readonly notice: RecordingNo
         <button type="button" className="lr-choice" disabled={busy} onClick={() => onAnswer(false)}>
           {hindi ? "नहीं, रिकॉर्ड न करें" : "No, do not record"}
         </button>
-        <span className="lr-gap" />
+      </div>
+      <div className="lr-row">
         <button type="button" className="lr-plain" lang={hindi ? "en" : "hi"} onClick={() => setHindi(!hindi)}>
           {hindi ? "Read in English" : "हिंदी में पढ़ें"}
         </button>

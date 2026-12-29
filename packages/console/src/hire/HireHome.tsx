@@ -26,7 +26,7 @@ const ASKS: readonly (readonly [WaitingFor | "signs", string, string, LucideIcon
 ];
 
 export default function HireHome() {
-  const { api, me, can } = useHire();
+  const { api, me, can, waits } = useHire();
   const jobs = useQuery({ queryKey: ["hire", "jobs"], queryFn: () => api.jobs() });
   const home = useQuery({ queryKey: ["hire", "home"], queryFn: () => api.home() });
   const waiting = home.data?.reduce((n, j) => n + j.waiting, 0);
@@ -56,7 +56,7 @@ export default function HireHome() {
                   ) : undefined
                 }
               >
-                No jobs yet. Post one, share its link, and everyone who applies is here with what to do next.
+                {waits("hire:manage") ? "No jobs yet. Confirm your email address, then post the first one here." : "No jobs yet. Post one, share its link, and everyone who applies is here with what to do next."}
               </None>
             </Box>
           ) : (

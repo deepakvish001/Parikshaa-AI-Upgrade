@@ -17,6 +17,8 @@ import type { HirePrivacy } from "./hire-privacy.js";
 import type { HireScreening } from "./hire-screen.js";
 import { registerHireTestRoutes } from "./hire-test-routes.js";
 import type { HireTests } from "./hire-tests.js";
+import { registerHireLearnRoutes } from "./hire-learn-routes.js";
+import type { HireLearn } from "./hire-learn.js";
 import { registerHireInterviewRoutes } from "./hire-interview-routes.js";
 import type { HireInterviews } from "./hire-interviews.js";
 import { registerLiveVideoRoutes } from "./live-video-routes.js";
@@ -359,6 +361,8 @@ export interface ServerOptions {
   readonly hireScreening?: HireScreening;
   /** A job's online test (H4a). Needs `hireApplications` and `candidates`. */
   readonly hireTests?: HireTests;
+  /** One sign-in for Learn and Jobs, and the Learn record a candidate shares (docs/HIRE-V2.md §10 M1). */
+  readonly hireLearn?: HireLearn;
   /** Hire's interview rounds (H4b). Needs `hireApplications` and `candidates`. */
   readonly hireInterviews?: HireInterviews;
   /** A live interview's video in our own room (row 106). Needs `hireInterviews`. */
@@ -1091,6 +1095,28 @@ export function buildServer(options: ServerOptions): FastifyInstance {
     );
 
     routes.get(
+      "/exams/:examId/resting",
+      {
+        schema: {
+          tags: INSTITUTION,
+          summary: "Which of an exam's sections have questions resting",
+          description: "For an exam with `restAfter`: how many of each section's questions enough people have seen. A section with fewer than `pick` left makes up its number with the resting ones fewest have seen, so no paper is short.",
+          security: [{ staffAuth: [] }],
+          params: S.examParams,
+          response: {
+            200: z.object({ after: z.number().int().nullable(), sections: z.array(z.object({ id: z.string(), pick: z.number().int(), pool: z.number().int(), resting: z.number().int() })).readonly() }),
+            ...errors,
+          },
+        },
+      },
+      async (request, reply) => {
+        const actor = await staff(request, reply, "exam:read");
+        if (actor === null) return;
+        return reply.send(await service.resting(actor, examId(request.params.examId)));
+      },
+    );
+
+    routes.get(
       "/exams/:examId/attempts",
       {
         schema: {
@@ -1793,6 +1819,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       if (options.hireTests !== undefined) registerHireTestRoutes(routes, { tests: options.hireTests, applications: options.hireApplications, candidates: options.candidates, bearer, staff });
       if (options.hireInterviews !== undefined) registerHireInterviewRoutes(routes, { interviews: options.hireInterviews, applications: options.hireApplications, candidates: options.candidates, bearer, staff });
       if (options.liveVideo !== undefined) registerLiveVideoRoutes(routes, { video: options.liveVideo, applications: options.hireApplications, candidates: options.candidates, throttle, bearer, staff });
+      if (options.hireLearn !== undefined && options.practice !== undefined) registerHireLearnRoutes(routes, { learn: options.hireLearn, candidates: options.candidates, practice: options.practice, bearer, staff });
       if (options.hireRooms !== undefined) registerHireRoomRoutes(routes, { rooms: options.hireRooms, applications: options.hireApplications, candidates: options.candidates, bearer, staff });
       if (options.hireOffers !== undefined) registerHireOfferRoutes(routes, { ...options.hireOffers, applications: options.hireApplications, candidates: options.candidates, bearer, staff });
     }

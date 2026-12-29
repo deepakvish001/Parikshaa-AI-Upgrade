@@ -29,6 +29,8 @@ export function JobTestDrawer({ client, onClose, onCreated }: { client: ConsoleC
   const [find, setFind] = useState("");
   const [description, setDescription] = useState("");
   const [seniority, setSeniority] = useState<Seniority | "">("");
+  const [rest, setRest] = useState(false);
+  const [restAfter, setRestAfter] = useState("60");
   const [draft, setDraft] = useState<JobDraft | null>(null);
 
   const ask = useMutation({
@@ -37,6 +39,7 @@ export function JobTestDrawer({ client, onClose, onCreated }: { client: ConsoleC
         ...(mode === "description" ? { description } : {}),
         ...(roleId === "" ? {} : { roleId }),
         ...(seniority === "" ? {} : { seniority }),
+        ...(rest ? { restAfter: Math.min(100_000, Math.max(1, Math.round(Number(restAfter) || 60))) } : {}),
       }),
     onSuccess: setDraft,
   });
@@ -118,6 +121,13 @@ export function JobTestDrawer({ client, onClose, onCreated }: { client: ConsoleC
               ))}
             </select>
           </div>
+          <div className="field">
+            <label className="inline">
+              <input type="checkbox" checked={rest} onChange={(e) => setRest(e.target.checked)} /> Rest a question after{" "}
+              <input type="number" className="minutes-input" aria-label="How many people" min={1} max={100_000} disabled={!rest} value={restAfter} onChange={(e) => setRestAfter(e.target.value)} /> people have seen it
+            </label>
+            <p className="notice">Another of the same section takes its place, while there is one.</p>
+          </div>
           {ask.error === null ? null : (
             <p className="error" role="alert">
               {failure(ask.error)}
@@ -157,6 +167,7 @@ function DraftReview({ client, draft, onDraft, onBack, onCreated }: { client: Co
         title,
         durationMinutes: Number(minutes),
         cutoffPercent: cutoff.trim() === "" ? null : Number(cutoff),
+        restAfter: draft.restAfter,
         sections: filled.map((s) => ({ title: s.title, questionIds: s.pool.map((q) => q.id), pick: Math.max(1, s.pick) })),
       }),
     onSuccess: ({ examId, questions: count }) => {

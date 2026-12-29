@@ -11,6 +11,8 @@ export default defineConfig({
   },
   resolve: {
     alias: {
+      // The page beside the real API, for src/hire/road.test.tsx alone (`@vitest-environment hire-road`): the web's own.
+      "vitest-environment-hire-road": fileURLToPath(new URL("../web/src/hire/road-environment.ts", import.meta.url)),
       "@parikshaa/core/browser": fileURLToPath(new URL("../core/src/browser.ts", import.meta.url)),
       "@parikshaa/core/scene": fileURLToPath(new URL("../core/src/scene.ts", import.meta.url)),
       "@parikshaa/core/visual": fileURLToPath(new URL("../core/src/visuals.ts", import.meta.url)),

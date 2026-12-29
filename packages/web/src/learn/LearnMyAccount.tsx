@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { useMutation, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
 import { Moon, Sun } from "lucide-react";
 import { Empty, Seg } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
@@ -85,6 +85,7 @@ const W = {
   delFirst: "Want a copy? Download your data first, under Privacy and data.",
   delType: "Type {email} to go on",
   delGone: "Your account is deleted.",
+  delJobs: "If you also use Jobs with this email, your Jobs account stays. Companies stop seeing your Learn record.",
   cancel: "Cancel",
   saved: "Saved",
   saving: "Saving…",
@@ -175,7 +176,7 @@ const W = {
   creditsNone: "No credits used or added yet.",
 } as const;
 
-const METHOD: Record<SignInMethod, string> = { password: "Password", google: "Google", signup: "New account" };
+const METHOD: Record<SignInMethod, string> = { password: "Password", google: "Google", signup: "New account", jobs: "From Jobs" };
 const END: Record<SignInEnd, string> = { active: "Signed in", signed_out: "Signed out", removed: "Signed out from another device", password_changed: "Password changed", new_sign_in: "Signed in on another device", expired: "Ended by itself" };
 const REASON = { monthly: "Monthly credits", purchase: "Bought", grant: "From this site", spend: "Sahayak", refund: "Given back", order_refund: "Order refunded" } as const;
 
@@ -422,6 +423,9 @@ function DeleteAccount({ email, onClose }: { readonly email: string; readonly on
     },
   });
   const ready = typed.trim().toLowerCase() === email.toLowerCase();
+  // What becomes of Jobs, said before anything is deleted: the server's word for this learner, or what holds for anyone where it cannot be asked.
+  const jobs = useQuery({ queryKey: ["learn", site, token, "jobs-account"], queryFn: () => client.jobsAccount(), retry: false });
+  const said = jobs.data?.ifDeleted ?? null;
   return (
     <Dialog label={W.delAsk} onClose={onClose} className="le-dialog" dismissable={!remove.isPending}>
       <form
@@ -433,6 +437,13 @@ function DeleteAccount({ email, onClose }: { readonly email: string; readonly on
       >
         <h2 className="ln-h3">{W.delAsk}</h2>
         <p>{W.delWhat}</p>
+        {said === null ? null : (
+          <>
+            <p>{said.en}</p>
+            <p lang="hi">{said.hi}</p>
+          </>
+        )}
+        {jobs.isError ? <p>{W.delJobs}</p> : null}
         <p className="ln-faint">{W.delFirst}</p>
         <label className="ln-field">
           <span className="le-break">{fill(W.delType, { email })}</span>

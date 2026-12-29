@@ -19,13 +19,18 @@ const WIDTHS = [
 ];
 
 /** Characters outside ASCII that WinAnsi has, by their byte. */
-const WIN_ANSI: Record<string, number> = { "—": 0x97, "–": 0x96, "‘": 0x91, "’": 0x92, "“": 0x93, "”": 0x94, "•": 0x95, "…": 0x85, "₹": 0x3f, "·": 0xb7, "é": 0xe9, "ü": 0xfc, "×": 0xd7 };
+const WIN_ANSI: Record<string, number> = { "—": 0x97, "–": 0x96, "‘": 0x91, "’": 0x92, "“": 0x93, "”": 0x94, "•": 0x95, "…": 0x85, "₹": 0x3f, "€": 0x80, "™": 0x99, "Š": 0x8a, "š": 0x9a, "Ž": 0x8e, "ž": 0x9e, "Œ": 0x8c, "œ": 0x9c, "Ÿ": 0x9f, "·": 0xb7, "é": 0xe9, "ü": 0xfc, "×": 0xd7 };
 
 const byteOf = (c: string): number => {
   const code = c.charCodeAt(0);
   if (code >= 32 && code <= 126) return code;
+  // Latin-1's letters and signs keep their numbers in WinAnsi: ñ, ä, ç, °…
+  if (code >= 0xa1 && code <= 0xff && code !== 0xad) return code;
   return WIN_ANSI[c] ?? 0x3f;
 };
+
+/** Whether Helvetica here can print this character, rather than "?". */
+export const hasLatin = (c: string): boolean => c === "?" || byteOf(c) !== 0x3f;
 
 /** Courier's advance width, the same for every character, in thousandths of the size. */
 const MONO_WIDTH = 600;
@@ -104,6 +109,23 @@ const literal = (text: string): string => {
 
 const n = (value: number) => (Math.round(value * 100) / 100).toString();
 
+/** A shape of a {@link DrawnFont}, in thousandths of the size: its outline in PDF operators, and the characters it stands for. */
+export interface DrawnGlyph {
+  readonly advance: number;
+  readonly outline: string;
+  readonly says: string;
+}
+
+/** A font made of the shapes one document uses (pdf-scripts.ts); a shape's code is its place, from one. */
+export interface DrawnFont {
+  readonly name: string;
+  readonly glyphs: readonly DrawnGlyph[];
+}
+
+const utf16 = (text: string): string => [...Buffer.from(text, "utf16le").swap16()].map((b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+/** Text a viewer shows as its own (the title): any script, where the page's own fonts have only Latin. */
+const anyText = (text: string): string => ([...text].every(hasLatin) ? literal(text) : `<FEFF${utf16(text)}>`);
+
 export type Rgb = readonly [number, number, number];
 
 /** A JPEG's size and colours, read from its frame header; null when the bytes are not a JPEG this writer can place. */
@@ -175,6 +197,7 @@ interface PlacedImage {
 export class Page {
   readonly #ops: string[] = [];
   readonly #images: PlacedImage[] = [];
+  readonly #drawn = new Set<DrawnFont>();
   #mono = false;
   #size = 0;
 
@@ -192,6 +215,18 @@ export class Page {
     const left = options.align === "right" ? x - width : options.align === "center" ? x - width / 2 : x;
     const [r, g, b] = options.color ?? [0.07, 0.09, 0.15];
     this.#push(`BT ${n(r)} ${n(g)} ${n(b)} rg /${mono ? "F3" : bold ? "F2" : "F1"} ${n(size)} Tf ${n(left)} ${n(A4.height - top - size)} Td ${literal(text)} Tj ET`);
+    return this;
+  }
+
+  /** Shapes of one stretch of text, each at its own place; `says` is that text, for a reader's search and voice. */
+  glyphs(glyphs: readonly { readonly font: DrawnFont; readonly code: number; readonly x: number }[], top: number, says: string, options: { readonly size: number; readonly color?: Rgb }): this {
+    const [r, g, b] = options.color ?? [0.07, 0.09, 0.15];
+    const base = A4.height - top - options.size;
+    const shown = glyphs.map((s) => {
+      this.#drawn.add(s.font);
+      return `/${s.font.name} ${n(options.size)} Tf 1 0 0 1 ${n(s.x)} ${n(base)} Tm <${s.code.toString(16).padStart(2, "0")}> Tj`;
+    });
+    this.#push(`/Span << /ActualText <FEFF${utf16(says)}> >> BDC BT ${n(r)} ${n(g)} ${n(b)} rg ${shown.join(" ")} ET EMC`);
     return this;
   }
 
@@ -264,10 +299,23 @@ export class Page {
     return this.#images;
   }
 
+  /** The fonts of drawn shapes this page uses. */
+  get drawnFonts(): ReadonlySet<DrawnFont> {
+    return this.#drawn;
+  }
+
   /** Whether any text on the page is in Courier. */
   get usesMono(): boolean {
     return this.#mono;
   }
+}
+
+/** The box an outline lies in, by its points: a curve never leaves the box of its own. */
+function boxOf(outline: string): string {
+  const v = (outline.match(/-?\d+(?:\.\d+)?/g) ?? ["0", "0"]).map(Number);
+  const xs = v.filter((_, i) => i % 2 === 0);
+  const ys = v.filter((_, i) => i % 2 === 1);
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)].map(n).join(" ");
 }
 
 /** A PDF object: its dictionary, and for a stream its bytes. */
@@ -291,6 +339,32 @@ export function pdf(pages: readonly Page[], title: string, options: { readonly c
   // Courier only when some page sets code in it, so a document without code is the same file as before it existed.
   const mono = pages.some((page) => page.usesMono) ? add("<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>") : null;
   const fonts = `/F1 ${regular} 0 R /F2 ${bold} 0 R${mono === null ? "" : ` /F3 ${mono} 0 R`}`;
+  // A font of drawn shapes: a small drawing for each, its width, and the characters it stands for.
+  const drawn = new Map<DrawnFont, number>();
+  for (const font of new Set(pages.flatMap((page) => [...page.drawnFonts]))) {
+    const procs = font.glyphs.map((g) => {
+      const stream = zlibSync(Buffer.from(`${n(g.advance)} 0 ${boxOf(g.outline)} d1\n${g.outline}`, "latin1"), { level: 9 });
+      return add(`<< /Length ${stream.length} /Filter /FlateDecode >>`, stream);
+    });
+    const codes = font.glyphs.map((g, i) => `<${(i + 1).toString(16).padStart(2, "0")}> <${utf16(g.says)}>`);
+    const lines: string[] = [];
+    // At most a hundred to a block, by the format's rule.
+    for (let i = 0; i < codes.length; i += 100) lines.push(`${Math.min(100, codes.length - i)} beginbfchar`, ...codes.slice(i, i + 100), "endbfchar");
+    const map = zlibSync(
+      Buffer.from(
+        `/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CMapName /Adobe-Identity-UCS def /CMapType 2 def\n1 begincodespacerange <00> <FF> endcodespacerange\n${lines.join("\n")}\nendcmap end end`,
+        "latin1",
+      ),
+    );
+    const unicode = add(`<< /Length ${map.length} /Filter /FlateDecode >>`, map);
+    const names = font.glyphs.map((_, i) => `/g${i + 1}`);
+    drawn.set(
+      font,
+      add(
+        `<< /Type /Font /Subtype /Type3 /Name /${font.name} /FontBBox [0 0 0 0] /FontMatrix [0.001 0 0 0.001 0 0] /Resources << >> /FirstChar 1 /LastChar ${names.length} /Widths [${font.glyphs.map((g) => n(g.advance)).join(" ")}] /Encoding << /Type /Encoding /Differences [1 ${names.join(" ")}] >> /CharProcs << ${procs.map((p, i) => `${names[i]} ${p} 0 R`).join(" ")} >> /ToUnicode ${unicode} 0 R >>`,
+      ),
+    );
+  }
   // Each JPEG once in the file, however many pages draw it.
   const imageObjects = new Map<Uint8Array, number>();
   const kids = pages.map((page) => {
@@ -309,10 +383,10 @@ export function pdf(pages: readonly Page[], title: string, options: { readonly c
     const plain = Buffer.from(page.content, "latin1");
     const stream = options.compress === true ? zlibSync(plain, { level: 6 }) : plain;
     const content = add(`<< /Length ${stream.length}${options.compress === true ? " /Filter /FlateDecode" : ""} >>`, stream);
-    return add(`<< /Type /Page /Parent ${tree} 0 R /MediaBox [0 0 ${n(A4.width)} ${n(A4.height)}] /Resources << /Font << ${fonts} >>${xobjects} >> /Contents ${content} 0 R >>`);
+    return add(`<< /Type /Page /Parent ${tree} 0 R /MediaBox [0 0 ${n(A4.width)} ${n(A4.height)}] /Resources << /Font << ${fonts}${[...page.drawnFonts].map((f) => ` /${f.name} ${drawn.get(f)} 0 R`).join("")} >>${xobjects} >> /Contents ${content} 0 R >>`);
   });
   objects[tree - 1] = { body: `<< /Type /Pages /Kids [${kids.map((k) => `${k} 0 R`).join(" ")}] /Count ${kids.length} >>` };
-  const info = add(`<< /Title ${literal(title)} /Producer (Parikshaa) >>`);
+  const info = add(`<< /Title ${anyText(title)} /Producer (Parikshaa) >>`);
   objects[catalog - 1] = { body: `<< /Type /Catalog /Pages ${tree} 0 R >>` };
 
   const chunks: Buffer[] = [];

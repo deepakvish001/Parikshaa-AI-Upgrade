@@ -134,6 +134,27 @@ describe("the page Safe Exam Browser starts at", () => {
     expect(window.location.search).toBe("?entry=acme.e1.mac");
   });
 
+  it("tells how a company's test is watched before anything else, agrees by the notice's hash, and says Hire's refusals in its words", async () => {
+    at();
+    seb({ security: { configKey: KEY } });
+    const notice = { version: 3, hash: "c".repeat(64), controllerName: "Acme", purpose: "The test", retentionDays: 90, grievance: { name: "G", email: "g@x.test" }, collected: ["Answers"], rights: ["See it"], test: { lines: ["Your camera: a photo every minute."], automatic: [], hi: { lines: ["कैमरा"], automatic: [] } } };
+    answers["/api/safe-browser/briefing"] = () => ({ body: { briefing: { ...BRIEF, level: "secure", notice } } });
+    answers["/api/safe-browser/open"] = () => ({ status: 409, body: { error: "conflict", message: "This company's account is paused: your test waits", problems: ["paused"] } });
+    const { container } = show(<SafeBrowser App={App} InviteGate={InviteGate} />);
+    expect(await screen.findByText("Your camera: a photo every minute.")).toBeInTheDocument();
+    expect(await faults(container)).toEqual([]);
+    expect(screen.getByRole("button", { name: "Next" })).toBeDisabled();
+    await userEvent.click(screen.getByRole("checkbox", { name: /I have read this/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+    // The privacy notice, then the instructions.
+    for (let i = 0; i < 2; i++) {
+      await userEvent.click((await screen.findAllByRole("checkbox")).find((c) => !/bandwidth/i.test(c.closest("label")?.textContent ?? ""))!);
+      await userEvent.click(screen.getAllByRole("button").find((b) => /start|begin|continue|ready/i.test(b.textContent ?? ""))!);
+    }
+    expect(await screen.findByText("This company's account is paused: your test waits")).toBeInTheDocument();
+    expect(asked.find((a) => a.url === "/api/safe-browser/open")!.body).toEqual({ entry: "acme.e1.mac", consent: { noticeVersion: 3, noticeHash: notice.hash } });
+  });
+
   it("says so in another browser, and when the way in is used", async () => {
     at();
     answers["/api/safe-browser/briefing"] = () => ({ status: 403, body: { error: "safe_browser_required" } });

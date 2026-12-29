@@ -23,6 +23,10 @@ export const SECRET = "e2e-secret-".repeat(4);
 export const PRIVATE_ORG = "e2e-private";
 export const PRIVATE_OWNER_EMAIL = "owner@private.e2e.test";
 
+/** Parikshaa's own operators (PARIKSHAA_OPERATORS), in an organisation of Parikshaa's: a test takes the next one ({@link seedOperator}). */
+const PARIKSHAA_ORG = "e2e-parikshaa";
+export const OPERATORS: readonly string[] = Array.from({ length: 60 }, (_, i) => `operator-${i + 1}@parikshaa.e2e.test`);
+
 /** The key-encryption key for attempts' data keys: fixed, so a kept database (E2E_RESET=0) still opens. */
 export const DATA_KEY = Buffer.alloc(32, 5).toString("base64");
 
@@ -58,7 +62,56 @@ export async function resetDatabase(hashPassword: (password: string) => Promise<
       role: "owner",
       passwordHash: await hashPassword(OWNER_PASSWORD),
     });
+    await identity.createOrganisation(orgId(PARIKSHAA_ORG), "Parikshaa");
+  } finally {
+    await sql.end();
+  }
+}
 
+/**
+ * An operator of a test's own: their pages need a second factor, whose codes work once each, so two tests (or the same
+ * one in three browsers) cannot share one.
+ */
+export async function seedOperator(hashPassword: (password: string) => Promise<string>): Promise<{ email: string; password: string }> {
+  const sql = connect(ownerUrl, { max: 1 });
+  try {
+    const identity = new IdentityStore(sql);
+    const passwordHash = await hashPassword(OWNER_PASSWORD);
+    for (const email of OPERATORS) {
+      if ((await sql.query(`SELECT 1 FROM staff_users WHERE email = $1`, [email])).length > 0) continue;
+      try {
+        await identity.createUser({ orgId: orgId(PARIKSHAA_ORG), email, name: "Omkar Joshi", role: "owner", passwordHash });
+        return { email, password: OWNER_PASSWORD };
+      } catch {
+        // Another test took it in the same moment: the next.
+      }
+    }
+    throw new Error("Every operator is taken: start the e2e server anew");
+  } finally {
+    await sql.end();
+  }
+}
+
+/** A company as Parikshaa's operator leaves it once checked, for a test that is not about the checking. */
+export async function verifyCompany(publicId: string): Promise<void> {
+  const sql = connect(ownerUrl, { max: 1 });
+  try {
+    const rows = await sql.query(`UPDATE organisations SET verified_at = now(), verified_by = 'e2e' WHERE public_id = $1 RETURNING id`, [publicId]);
+    if (rows.length === 0) throw new Error(`No company ${publicId}`);
+  } finally {
+    await sql.end();
+  }
+}
+
+/** The day a candidate waits before a rejection is shown and mailed (HIRE-V2 §10 P14, B12), gone by: a test cannot wait it. */
+export async function dayAfterRejection(applicationId: string): Promise<void> {
+  const sql = connect(ownerUrl, { max: 1 });
+  try {
+    await sql.transaction(async (tx) => {
+      const rows = await tx.query<{ decided_at: string | Date }>(`UPDATE hire_applications SET decided_at = decided_at - interval '25 hours' WHERE id = $1 AND status = 'rejected' RETURNING decided_at`, [applicationId]);
+      if (rows[0] === undefined) throw new Error(`${applicationId} is not rejected`);
+      await tx.query(`UPDATE outbox SET send_after = now(), subject = subject || jsonb_build_object('decidedAt', $2::text) WHERE purpose = 'mail_rejected' AND subject ->> 'applicationId' = $1`, [applicationId, new Date(rows[0].decided_at).toISOString()]);
+    });
   } finally {
     await sql.end();
   }
