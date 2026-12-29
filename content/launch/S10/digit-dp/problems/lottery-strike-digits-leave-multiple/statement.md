@@ -1,7 +1,9 @@
-A lottery has tickets `1` to `N`, and a lucky number `k`. A ticket owner may **strike out any digits** of the ticket, or none. The digits that stay keep their order and are read as a number.
+Count the numbers from 1 to `N` from which you can get a positive multiple of `k` by deleting digits.
 
-The ticket is **lucky** if its owner can make a **positive** number that is divisible by `k`. A result like `0` or `00` is not positive and does not count. A result like `05` is read as 5.
+- You may **strike out any digits** of the number, or none. The rest keep their order and are read as a number.
+- A number is **lucky** if you can make a **positive** number divisible by `k` this way.
+- `0` or `00` is not positive and does not count. `05` is read as 5.
 
-**How many tickets from 1 to N are lucky?**
+**How many numbers from 1 to `N` are lucky?**
 
 Write the function `countLucky(n, k)` (in Python and C: `count_lucky`).
