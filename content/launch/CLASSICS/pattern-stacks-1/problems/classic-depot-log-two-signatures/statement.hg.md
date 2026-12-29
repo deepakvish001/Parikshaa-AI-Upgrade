@@ -1,6 +1,6 @@
-Bus depot ke gate ka log marks ki ek string hai. `(` ka matlab hai ek bus bahar gayi. Jab wo lautti hai to driver aur conductor ek ke baad ek sign karte hain, isliye wapsi `))` likhi jaati hai: **do `)` marks bilkul saath saath**.
+Kam se kam brackets daalo taaki har `(` ek `))` jodi se band ho. Log ek string hai: `(` matlab ek bus bahar gayi, aur uski wapsi `))` likhi jaati hai, **do `)` marks bilkul saath saath**.
 
-Log tab sahi hai jab har `(` ka apna `))` string me aage ho, har `))` apne se pehle wale ek `(` ka ho, aur trips brackets ki tarah nest hon. Kuch marks likhne se chhoot gaye. Tum kisi bhi jagah `(` ya `)` daal sakte ho. Koi mark hata ya khiska nahi sakte.
+Log tab sahi hai jab har `(` ka apna `))` string me aage ho, har `))` apne se pehle wale ek `(` ka ho, aur trips brackets ki tarah nest hon. Tum kisi bhi jagah `(` ya `)` daal sakte ho. Koi mark hata ya khiska nahi sakte.
 
 **Kam se kam kitne marks daalne par log sahi ho jayega, ye batao.**
 

@@ -1,6 +1,6 @@
-A college has `n` classes. In class `i`, `p_i` of its `t_i` students are sure to pass. Its **pass rate** is `p_i / t_i`.
+Place `m` students who will surely pass into classes so that the average pass rate is as high as possible. There are `n` classes. In class `i`, `p_i` of its `t_i` students are sure to pass, so its **pass rate** is `p_i / t_i`.
 
-`m` new toppers join the college. Each topper joins exactly one class and will pass for sure, so that class gets one more student and one more pass. You decide the class of every topper.
+Each new student joins exactly one class and will pass for sure, so that class gets one more student and one more pass. You decide the class of each.
 
 **Find the largest possible average of the pass rates of all `n` classes.**
 
