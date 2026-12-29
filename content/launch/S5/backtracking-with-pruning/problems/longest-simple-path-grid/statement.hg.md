@@ -1,4 +1,4 @@
-Grid par `S` se `E` tak ki sabse lambi walk dhoondho jo kisi tile par 2 baar na chale.
+Grid par `S` se `E` tak ki sabse lambi walk dhoondho jo kisi tile par do baar na chale.
 
 `#` tiles par nahi chal sakte. Ek step me neeche, left, right ya upar jaate ho. `E` par pahunchte hi walk khatam. Uski **lambai** us par tiles ki ginti hai, `S` aur `E` samet; `E`, `S` ke bagal me ho to walk ki lambai `2` ho sakti hai.
 

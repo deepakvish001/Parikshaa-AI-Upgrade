@@ -4,7 +4,7 @@ Grid me `r` rows aur `c` columns, har cell me ek lowercase letter. Word **mil ga
 
 - pehle letter wale kisi bhi cell se shuru karo;
 - agla letter pichle cell ke **side padosi** (upar, neeche, left, right) me ho; diagonal nahi ginte;
-- ek trail me **koi cell 2 baar nahi**.
+- ek trail me **koi cell do baar nahi**.
 
 Jaise is board par
 

@@ -4,7 +4,7 @@ Ring me `n` stops clockwise `1` se `n` tak numbered hain; `n` ke baad `1`. Stop 
 
 - Kisi bhi stop se shuru karo aur bina chhode **clockwise** chalo.
 - **Kam se kam 1** aur **zyada se zyada `k`** stops par kaam karo.
-- Koi stop 2 baar nahi (isliye `k ≤ n`).
+- Koi stop do baar nahi (isliye `k ≤ n`).
 
 Stretch stop `n` se stop `1` par ja sakta hai. **Ek stretch ka sabse bada total print karo.** Har stop loss de tab bhi ek stop karna hai, to jawab negative hoga.
 

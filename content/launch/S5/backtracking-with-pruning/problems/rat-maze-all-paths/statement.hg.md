@@ -1,8 +1,8 @@
 Maze ke top-left se bottom-right cell tak ke saare paths, phir unki ginti print karo.
 
-Maze `n × n` grid hai; `1` khula aur `0` deewar. `(0, 0)` se shuru, `(n - 1, n - 1)` par khatam. Har move padosi khule cell par: down (`D`), left (`L`), right (`R`) ya up (`U`). Ek path me koi cell 2 baar nahi. **Path** moves ki string hai, jaise `DRDR`, aur end cell par pahunchte hi ruk jaata hai.
+Maze `n × n` grid hai; `1` khula aur `0` deewar. `(0, 0)` se shuru, `(n - 1, n - 1)` par khatam. Har move padosi khule cell par: down (`D`), left (`L`), right (`R`) ya up (`U`). Ek path me koi cell do baar nahi. **Path** moves ki string hai, jaise `DRDR`, aur end cell par pahunchte hi ruk jaata hai.
 
-**Har path, 1 line me 1, dictionary order (`D < L < R < U`) me, phir paths ki ginti print karo.** Start ya end deewar ho, ya koi path na ho, to sirf `0` print karo.
+**Har path, har line me ek, dictionary order (`D < L < R < U`) me, phir paths ki ginti print karo.** Start ya end deewar ho, ya koi path na ho, to sirf `0` print karo.
 
 Recursive `findPaths(r, c, path, out)` likho (Python aur C me: `find_paths`):
 

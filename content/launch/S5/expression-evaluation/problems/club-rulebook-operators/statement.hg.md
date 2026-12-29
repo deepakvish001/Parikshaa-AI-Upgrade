@@ -2,11 +2,11 @@ Operator levels aur direction ki di gayi table se infix lines ko postfix me badl
 
 Har operator symbol ka **level** (`1` se `9`, bada zyada tight) aur **direction** hai: `L` chain ko left se right group karta hai, `R` right se left. Ek level ke operators ki direction same. Brackets aam tareeke se.
 
-Jaise `# 2 L`, `@ 5 R`, `$ 2 L`:
+Jaise `# 2 L`, `@ 5 R`, `$ 2 L` ke saath:
 
 - `a#b@c` matlab `a#(b@c)`;
 - `a@b@c` matlab `a@(b@c)`;
-- `a#b$c` matlab `(a#b)$c`.
+- `a#b$c` matlab `(a#b)$c`, kyunki `#` aur `$` dono level 2 par hain, jo left se right group karta hai.
 
 Postfix me operator apne do operands ke baad aata hai: `a#(b@c)` `abc@#` hai. Operands ek lowercase letter hain.
 

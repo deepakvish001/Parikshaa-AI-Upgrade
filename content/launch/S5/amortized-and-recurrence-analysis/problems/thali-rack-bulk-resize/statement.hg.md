@@ -1,6 +1,6 @@
 Bulk commands me, bharne par double aur chauthai bhare par half hone wale dynamic array ke moves gino.
 
-Rack **1 slot** aur 0 thali se shuru hota hai.
+Rack **1 slot** aur bina kisi thali ke shuru hota hai.
 
 - **Thali aati hai.** Rack **bhara** ho (thalis = slots) to pehle har thali **do guna** slots wale rack me move karo; har ek **1 move**. Phir nayi thali rakho.
 - **Thali jaati hai.** Use utaaro. Phir agar rack me 1 se zyada slot hain aur `4 · thalis ≤ slots` hai, to har bachi thali **aadhe** slots wale rack me move karo; har ek 1 move.
