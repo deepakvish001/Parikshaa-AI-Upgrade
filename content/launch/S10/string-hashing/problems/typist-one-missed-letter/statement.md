@@ -1,6 +1,9 @@
-A newspaper keeps one long `page` of typed text. A trainee typist copies parts of it, and each copy misses **exactly one** letter.
+You have one long `page` of typed text. For each query `(a, b, m)`:
 
-For each query `(a, b, m)`: the original piece has `m + 1` letters and starts at position `a` of the page. The copy has `m` letters and starts at position `b`. Positions start at 1.
+- the original piece has `m + 1` letters and starts at position `a` of the page;
+- the copy has `m` letters and starts at position `b`.
+
+Positions start at 1.
 
 **For each query, count the positions of the original piece such that deleting the letter there gives exactly the copy.** Two different positions count twice, even if they give the same text. If no deletion works, the answer is `0`.
 
