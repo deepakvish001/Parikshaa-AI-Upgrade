@@ -1,6 +1,6 @@
-A help desk model is tuned on pairs: for one question, one answer was picked and the other was not. There is no separate reward model. The **new** model is compared with a frozen copy of itself from before the tuning, the **old** model.
+Compute the DPO loss of answer pairs: for one question one answer was picked and the other was not, and there is no separate reward model. The **new** model is compared with a frozen copy from before the tuning, the **old** model.
 
-Both models have read both answers and given the log-probability of every token that is there. A mask says which places count: 1 for a token of the answer, 0 for the question and for the filling at the end. The numbers at places with mask 0 mean nothing.
+Both models have given the log-probability of every token of both answers. A mask says which places count: 1 for a token of the answer, 0 for the question and for the filling at the end. The numbers at places with mask 0 mean nothing.
 
 The **gain** of an answer is the sum over its counted tokens:
 

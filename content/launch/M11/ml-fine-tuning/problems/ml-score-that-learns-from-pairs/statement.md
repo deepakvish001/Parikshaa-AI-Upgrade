@@ -1,4 +1,4 @@
-At a help desk, a senior reads two answers to the same question and picks the better one. A **reward model** must learn to give the picked answer the higher score.
+Compute the loss, accuracy and gradient of a linear **reward model** that must score the picked answer of each pair higher.
 
 Each answer is a row of $d$ features. With weights $w$, the score of an answer $x$ is $x \cdot w$. For pair $i$ let $g_i$ be the picked answer, $b_i$ the other one, and
 
