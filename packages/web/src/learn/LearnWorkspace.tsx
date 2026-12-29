@@ -501,7 +501,7 @@ function Loaded({
   const { t, site } = useLearn();
   const test = useTestWork();
   const panes = usePanes<"stmt" | "code">({ stmt: true, code: true });
-  const [phoneTab, setPhoneTab] = useState<Pane>(() => (toDiscussion() ? "stmt" : "code"));
+  const [phoneTab, setPhoneTab] = useState<Pane>(() => (toDiscussion() || problem.question.kind !== "code" ? "stmt" : "code"));
   const [side, setSide] = useState<Side>(() => (toDiscussion() && test === null ? "discussion" : "statement"));
   // The draft on this device: code tabs, each its own (editor-tools.tsx); one tab is the draft as it always was.
   const tabs = useCodeTabs(site, draftOf(test, problem.slug));
@@ -785,6 +785,16 @@ function Statement({ problem, langSwitch = false }: { readonly problem: Problem;
         </Suspense>
       ) : null}
       {langSwitch ? <TextLangSwitch compact languages={problem.textLanguages} served={problem.textLanguage} /> : null}
+      {/* What the question is about: a customer's brief that a case's questions share. */}
+      {q.passage === null ? null : (
+        <section className="lw-passage" data-content lang={langOf(problem.textLanguage)}>
+          {q.passage.title === undefined ? null : <h3>{q.passage.title}</h3>}
+          <div className="ln-md">
+            <RichText source={q.passage.text} copy={copy} />
+            <QuestionFigures images={q.passage.images} passage />
+          </div>
+        </section>
+      )}
       <div className="ln-md" data-content lang={langOf(problem.textLanguage)}>
         <RichText source={statementBody(q.stem, problem.title)} copy={copy} />
         <QuestionFigures images={q.images} />

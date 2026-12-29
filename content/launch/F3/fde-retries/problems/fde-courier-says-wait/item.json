@@ -1,0 +1,385 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-courier-says-wait",
+  "version": 1,
+  "title": "The courier says wait",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "apis",
+      "retries"
+    ],
+    "patterns": [
+      "backoff",
+      "time-budget"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of waiting between tries within a time budget.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Retries that do no harm",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `budget`, `base`, `cap`, and `replies`, the courier's answers in order. In a reply, `takes` is how many seconds the call takes. After the last reply the courier repeats it.",
+  "output_format": "For every case one line of JSON: `status`, the value you returned; `tries`, how many calls you made; `waits`, the waits in order.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of replies ≤ 40`\n- `0 ≤ budget ≤ 5000`\n- `1 ≤ base ≤ cap ≤ 1000`\n- `0 ≤ takes ≤ 60, 1 ≤ retry_after ≤ 2000, all whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 0,
+      "max": 5000,
+      "note": "seconds"
+    },
+    {
+      "name": "base",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "cap",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one reply.",
+    "no_answer": "When the budget ends the tries, return the last status, whatever it is."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-caps-what-was-asked.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the courier's own retry_after down to cap, so it comes back while the courier is still closed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repeats-every-error.py"
+      },
+      "expect": "WA",
+      "why": "Repeats a 400 or a 409 too, which will never succeed and only wastes the shopkeeper's time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-checks-before-the-wait.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at whether the budget is over now, so the last wait can end long after it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"budget\": 20, \"base\": 2, \"cap\": 5, \"replies\": [{\"status\": 503, \"takes\": 1}, {\"status\": 0, \"takes\": 5}, {\"status\": 201, \"takes\": 1}]}\n{\"budget\": 60, \"base\": 1, \"cap\": 8, \"replies\": [{\"status\": 429, \"takes\": 1, \"retry_after\": 30}, {\"status\": 429, \"takes\": 1, \"retry_after\": 30}]}\n",
+          "expected": "{\"status\": 201, \"tries\": 3, \"waits\": [2, 4]}\n{\"status\": 429, \"tries\": 2, \"waits\": [30]}\n",
+          "explanation": "Case 1: the first call ends at 1, a wait of 2 at 3, the second call at 8, a wait of 4 at 12, and the third call is accepted. Case 2: at 32 seconds another 30 would end at 62, after the budget of 60."
+        },
+        {
+          "input": "1\n{\"budget\": 100, \"base\": 1, \"cap\": 8, \"replies\": [{\"status\": 409, \"takes\": 2}, {\"status\": 201, \"takes\": 1}]}\n",
+          "expected": "{\"status\": 409, \"tries\": 1, \"waits\": []}\n",
+          "explanation": "409 says that this pickup is booked already. It is final, so there is no second call."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"budget\": 0, \"base\": 1, \"cap\": 1, \"replies\": [{\"status\": 201, \"takes\": 0}]}\n",
+          "note": "accepted at once"
+        },
+        {
+          "input": "1\n{\"budget\": 0, \"base\": 1, \"cap\": 1, \"replies\": [{\"status\": 503, \"takes\": 0}]}\n",
+          "note": "no time for even one wait"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"budget\": 4, \"base\": 3, \"cap\": 3, \"replies\": [{\"status\": 500, \"takes\": 1}, {\"status\": 201, \"takes\": 9}]}\n",
+          "note": "a wait that ends exactly at the budget is allowed"
+        },
+        {
+          "input": "1\n{\"budget\": 3, \"base\": 3, \"cap\": 3, \"replies\": [{\"status\": 500, \"takes\": 1}, {\"status\": 201, \"takes\": 9}]}\n",
+          "note": "one second less"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"budget\": 500, \"base\": 1, \"cap\": 8, \"replies\": [{\"status\": 503, \"takes\": 1, \"retry_after\": 90}, {\"status\": 201, \"takes\": 1}]}\n",
+          "note": "the courier asks for more than cap"
+        },
+        {
+          "input": "1\n{\"budget\": 500, \"base\": 1, \"cap\": 100, \"replies\": [{\"status\": 500, \"takes\": 1}, {\"status\": 429, \"takes\": 1, \"retry_after\": 7}, {\"status\": 500, \"takes\": 1}, {\"status\": 201, \"takes\": 1}]}\n",
+          "note": "growing waits go on counting after a retry_after"
+        },
+        {
+          "input": "1\n{\"budget\": 100, \"base\": 2, \"cap\": 10, \"replies\": [{\"status\": 0, \"takes\": 5}]}\n",
+          "note": "only timeouts, until the budget ends"
+        },
+        {
+          "input": "1\n{\"budget\": 100, \"base\": 2, \"cap\": 10, \"replies\": [{\"status\": 501, \"takes\": 5}, {\"status\": 201, \"takes\": 1}]}\n",
+          "note": "501 is final although it starts with 5"
+        },
+        {
+          "input": "1\n{\"budget\": 20, \"base\": 1, \"cap\": 10, \"replies\": [{\"status\": 504, \"takes\": 30}, {\"status\": 201, \"takes\": 1}]}\n",
+          "note": "the call itself uses up the budget"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "tight"
+        ],
+        [
+          4,
+          40,
+          5,
+          "busy"
+        ],
+        [
+          5,
+          40,
+          5,
+          "asked"
+        ],
+        [
+          6,
+          60,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          40,
+          "busy"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "tight"
+        ],
+        [
+          22,
+          200,
+          12,
+          "asked"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write down the time after each call and each wait for sample 1. Which number do you compare with `budget`?",
+    "One loop is enough: call, decide whether the status is final, work out the wait, check the clock, sleep.",
+    "The check is `client.now() + wait > budget`. Ask the clock after the call, because the call itself took time."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r) per case",
+      "space": "O(r)",
+      "summary": "Play the whole evening on paper first: list every call with its end time, then cut the list where a wait would pass the budget."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r) per case",
+      "space": "O(1)",
+      "summary": "One loop that calls, stops on a final status, and sleeps only when the wait still ends within the budget."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Which three things decide whether a failed call is tried again?",
+    "back": "The status (only failures that may pass by themselves), the wait (theirs if they gave one, else growing up to a cap), and whether that wait still ends within the time budget."
+  },
+  "related": [
+    "fde-webhooks-in",
+    "fde-pages-and-cursors"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Courier kehta hai ruko",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `budget`, `base`, `cap`, aur `replies`, yaani courier ke jawab kram se. Reply mein `takes` batata hai ki call kitne second leti hai. Aakhri reply ke baad courier usi ko dohraata hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `status`, jo tumne return kiya; `tries`, kitni calls ki; `waits`, saare wait kram se.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of replies ≤ 40`\n- `0 ≤ budget ≤ 5000`\n- `1 ≤ base ≤ cap ≤ 1000`\n- `0 ≤ takes ≤ 60, 1 ≤ retry_after ≤ 2000, all whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek reply hamesha hoti hai.",
+        "no_answer": "Budget khatam hone par aakhri status return karo, jo bhi ho."
+      },
+      "hints": [
+        "Sample 1 ke liye har call aur har wait ke baad ka time likho. `budget` se kis number ko milaoge?",
+        "Ek loop kaafi hai: call karo, dekho status aakhri hai ya nahi, wait nikalo, ghadi dekho, sleep karo.",
+        "Check hai `client.now() + wait > budget`. Ghadi call ke baad dekho, kyunki call mein bhi time laga."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle poori shaam kaagaz par chalao: har call aur uske khatam hone ka time likho, phir list wahan kaato jahan wait budget ke paar jaata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek loop jo call karta hai, aakhri status par rukta hai, aur tabhi sota hai jab wait budget ke andar khatam ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: pehli call 1 par khatam, 2 ka wait 3 par, doosri call 8 par, 4 ka wait 12 par, aur teesri call maan li jaati hai. Case 2: 32 second par aur 30 rukna 62 par khatam hota, 60 ke budget ke baad."
+            },
+            {
+              "explanation": "409 kehta hai ki ye pickup pehle se book hai. Ye aakhri jawab hai, isliye doosri call nahi hoti."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Fail hui call dobara karni hai ya nahi, ye kaunsi teen baatein tay karti hain?",
+        "back": "Status (sirf wo failure jo apne aap theek ho sakti hain), wait (unhone diya ho to unka, warna badhta hua, cap tak), aur wo wait time budget ke andar khatam hota hai ya nahi."
+      }
+    }
+  }
+}

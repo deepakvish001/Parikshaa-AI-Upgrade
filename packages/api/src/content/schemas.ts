@@ -2501,7 +2501,8 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
           "lang-java",
           "lang-javascript",
           "sql-concept",
-          "dsa-concept"
+          "dsa-concept",
+          "fde"
         ],
         "x-db": "library_questions.section is coarser (aptitude, cs, programming, dsa, sql); the full value goes in tags."
       },

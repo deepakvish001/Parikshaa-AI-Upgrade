@@ -368,7 +368,8 @@ function dsa(item: DsaItem, r: RuleReport) {
     count[g.group] = (count[g.group] ?? 0) + n;
     total += n;
   }
-  const slow = item.languages.length === 1 && item.tags.topics.some((t) => SLOW_START.includes(t));
+  // An FDE problem's tests are as few: each holds many cases, whole records and replies (docs/content/SESSION-BRIEF-FDE.md).
+  const slow = item.languages.length === 1 && (item.tags.topics.some((t) => SLOW_START.includes(t)) || familyOf(item.slug) === "fde");
   const need: Record<string, number> = slow ? { samples: 2, minimal: 1, boundary: 1, edge: 5, random_small: 5, random_large: 2, anti: 2 } : { samples: 2, minimal: 2, boundary: 2, edge: 5, random_small: item.level === "L0" ? 5 : 10, random_large: 3, anti: 1 };
   for (const [group, min] of Object.entries(need)) if ((count[group] ?? 0) < min) r.errors.push(`test_plan: ${count[group] ?? 0} ${group} tests, need at least ${min}`);
   const least = slow ? 18 : (MIN_TESTS[item.level] ?? 0);
@@ -431,7 +432,8 @@ const WEB_HIDDEN_CHECKS = 2;
 function web(item: WebItem, r: RuleReport) {
   for (const m of webSetupProblems(webSetup(item))) r.errors.push(`setup.${m}`);
   // Its address is its family: without the prefix it would stand among DSA Problems (core problem-families.ts).
-  if (familyOf(item.slug) !== "web") r.errors.push("slug: a web problem's starts with web-");
+  // An FDE problem may be a server too (docs/content/SESSION-BRIEF-FDE.md).
+  if (!["web", "fde"].includes(familyOf(item.slug))) r.errors.push("slug: a web problem's starts with web- (or fde-)");
   // The web judge opens index.html.
   const runs = item.setup.runs;
   for (const k of runs === undefined ? (["start", "packages", "env", "seed"] as const) : runs === "next" ? (["start", "packages", "seed"] as const) : []) if (item.setup[k] !== undefined) r.errors.push(`setup.${k}: only for a server or a program`);

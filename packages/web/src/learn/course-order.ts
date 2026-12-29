@@ -8,9 +8,9 @@ import type { CoursePart, ProblemSummary } from "../practice/client.ts";
 
 export type CourseProblem = ProblemSummary & { readonly no: number };
 
-/** Opened from that order: the address's `?order=course`; from ML or Web Problems' own, `?order=ml`, `?order=web`. */
+/** Opened from that order: the address's `?order=course`; from ML, Web or FDE Problems' own, `?order=ml`, `?order=web`, `?order=fde`. */
 export const ORDER_PARAM = "order";
-const ORDERS: Readonly<Record<string, ProblemFamily>> = { course: "dsa", ml: "ml", web: "web" };
+const ORDERS: Readonly<Record<string, ProblemFamily>> = { course: "dsa", ml: "ml", web: "web", fde: "fde" };
 /** Whose order a problem was opened from; null when from none. */
 export const orderFamily = (search: string = typeof window === "undefined" ? "" : window.location.search): ProblemFamily | null => ORDERS[new URLSearchParams(search).get(ORDER_PARAM) ?? ""] ?? null;
 /** That part of an address, for a problem met in its page's order. */

@@ -3,7 +3,7 @@ import { LearnSettingsChanged, practiceStaff, staffScope, type LedgerStore, type
 import type { LearnSettings } from "./learn-settings.js";
 
 /**
- * ML Problems and Web Problems, on or off for a practice site's learners (learn-family-page-cli.ts; owner, 28 Dec 2026),
+ * ML Problems, Web Problems and FDE Problems, on or off for a practice site's learners (learn-family-page-cli.ts; owner, 28 Dec 2026),
  * without a sign-in to the console. Web Problems has two switches, its page and `webStudio`, which every web problem's
  * own address hangs on too: they go together, in one save, as docs/learn/ML-WEB-BUILD.md asks.
  *
@@ -19,6 +19,8 @@ const TRIES = 4;
 export const FAMILY_SWITCHES: Readonly<Record<OwnFamily, { readonly screen: LearnScreenId; readonly features: readonly LearnFeatureId[] }>> = {
   ml: { screen: FAMILY_SCREEN.ml, features: [] },
   web: { screen: FAMILY_SCREEN.web, features: ["webStudio"] },
+  // Its servers (F5 and a few more) show while `webStudio` is on: that switch is Web Problems' own.
+  fde: { screen: FAMILY_SCREEN.fde, features: [] },
 };
 
 export type FamilyPageOutcome =
