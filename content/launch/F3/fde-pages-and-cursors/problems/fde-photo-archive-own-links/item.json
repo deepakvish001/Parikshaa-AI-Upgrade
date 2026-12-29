@@ -1,0 +1,376 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-photo-archive-own-links",
+  "version": 1,
+  "title": "The photo archive shows the way",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1180,
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "next-links",
+      "stop-condition"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of following the next link that a server sends.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Pages and cursors",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `start`, the first address, and `pages`, a dict from an address to the archive's answer for it.",
+  "output_format": "For every case one line of JSON: `asked`, the addresses you asked for, in order; `photos`, the list you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of pages ≤ 40`\n- `0 ≤ photos on a page ≤ 20`\n- `1 ≤ photo number ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "pages",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "photo",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no page has a photo, return an empty list, after you have followed all links."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-at-an-empty-page.py"
+      },
+      "expect": "WA",
+      "why": "Takes a page without photos for the end, although the archive still gives a next link on it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-last-link.py"
+      },
+      "expect": "WA",
+      "why": "Expects next to be the last link in the list, as it was in the first answer someone looked at."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-links-are-always-there.py"
+      },
+      "expect": "RE",
+      "why": "Reads links as if every answer had them, and breaks on a small district whose photos fit on one page."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"start\": \"/photos?district=Bhind\", \"pages\": {\"/photos?district=Bhind\": {\"photos\": [311, 320], \"links\": [{\"rel\": \"self\", \"href\": \"/photos?district=Bhind\"}, {\"rel\": \"next\", \"href\": \"/photos?district=Bhind&at=q81\"}]}, \"/photos?district=Bhind&at=q81\": {\"photos\": [318], \"links\": [{\"rel\": \"prev\", \"href\": \"/photos?district=Bhind\"}]}}}\n",
+          "expected": "{\"asked\": [\"/photos?district=Bhind\", \"/photos?district=Bhind&at=q81\"], \"photos\": [311, 320, 318]}\n",
+          "explanation": "The first page links to `at=q81`. That page has no link `next`, so it is the last one, and its photo 318 belongs to the list too."
+        },
+        {
+          "input": "2\n{\"start\": \"/photos?district=Rewa\", \"pages\": {\"/photos?district=Rewa\": {\"photos\": [], \"links\": [{\"rel\": \"next\", \"href\": \"/photos?district=Rewa&at=x7\"}, {\"rel\": \"last\", \"href\": \"/photos?district=Rewa&at=x7\"}]}, \"/photos?district=Rewa&at=x7\": {\"photos\": [44], \"links\": [{\"rel\": \"next\", \"href\": null}, {\"rel\": \"last\", \"href\": \"/photos?district=Rewa&at=x7\"}]}}}\n{\"start\": \"/photos?district=Kollam\", \"pages\": {\"/photos?district=Kollam\": {\"photos\": [9, 12]}}}\n",
+          "expected": "{\"asked\": [\"/photos?district=Rewa\", \"/photos?district=Rewa&at=x7\"], \"photos\": [44]}\n{\"asked\": [\"/photos?district=Kollam\"], \"photos\": [9, 12]}\n",
+          "explanation": "Case 1: the first page has no photos, but it has a next page. On the second one `href` is `null`: the end. Case 2: one page, no links at all."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"start\": \"/photos?district=Rewa\", \"pages\": {\"/photos?district=Rewa\": {\"photos\": []}}}\n",
+          "note": "one empty page without links"
+        },
+        {
+          "input": "1\n{\"start\": \"/photos?district=Rewa\", \"pages\": {\"/photos?district=Rewa\": {\"photos\": [5], \"links\": []}}}\n",
+          "note": "one photo, an empty list of links"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"start\": \"/a\", \"pages\": {\"/a\": {\"photos\": [], \"links\": [{\"rel\": \"next\", \"href\": \"/b\"}]}, \"/b\": {\"photos\": [], \"links\": [{\"rel\": \"next\", \"href\": \"/c\"}]}, \"/c\": {\"photos\": [7], \"links\": []}}}\n",
+          "note": "only the last page has photos"
+        },
+        {
+          "input": "1\n{\"start\": \"/a\", \"pages\": {\"/a\": {\"photos\": [7], \"links\": [{\"rel\": \"next\", \"href\": \"/b\"}]}, \"/b\": {\"photos\": [], \"links\": [{\"rel\": \"prev\", \"href\": \"/a\"}]}}}\n",
+          "note": "the last page is empty"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"start\": \"/a\", \"pages\": {\"/a\": {\"photos\": [1], \"links\": [{\"rel\": \"next\", \"href\": \"/b\"}, {\"rel\": \"last\", \"href\": \"/c\"}]}, \"/b\": {\"photos\": [2], \"links\": [{\"rel\": \"next\", \"href\": \"/c\"}, {\"rel\": \"last\", \"href\": \"/c\"}]}, \"/c\": {\"photos\": [3], \"links\": [{\"rel\": \"last\", \"href\": \"/c\"}]}}}\n",
+          "note": "last stands after next and jumps over a page"
+        },
+        {
+          "input": "1\n{\"start\": \"/a\", \"pages\": {\"/a\": {\"photos\": [1], \"links\": [{\"rel\": \"next\", \"href\": \"/b\"}, {\"rel\": \"self\", \"href\": \"/a\"}]}, \"/b\": {\"photos\": [2], \"links\": [{\"rel\": \"self\", \"href\": \"/b\"}]}}}\n",
+          "note": "next stands first in the list, self last"
+        },
+        {
+          "input": "1\n{\"start\": \"/photos?page=1\", \"pages\": {\"/photos?page=1\": {\"photos\": [1], \"links\": [{\"rel\": \"next\", \"href\": \"/photos?page=2\"}]}, \"/photos?page=2\": {\"photos\": [2], \"links\": [{\"rel\": \"next\", \"href\": \"/photos?page=5\"}]}, \"/photos?page=5\": {\"photos\": [3], \"links\": [{\"rel\": \"prev\", \"href\": \"/photos?page=2\"}]}}}\n",
+          "note": "page numbers with a hole"
+        },
+        {
+          "input": "1\n{\"start\": \"/a\", \"pages\": {\"/a\": {\"photos\": [9, 4], \"links\": [{\"rel\": \"next\", \"href\": \"/b\"}]}, \"/b\": {\"photos\": [4, 1], \"links\": []}}}\n",
+          "note": "the same photo on two pages stays twice, in the archive's order"
+        },
+        {
+          "input": "1\n{\"start\": \"/a\", \"pages\": {\"/a\": {\"photos\": [2], \"links\": [{\"rel\": \"next\", \"href\": null}]}}}\n",
+          "note": "a next link that says null on the only page"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "gaps"
+        ],
+        [
+          4,
+          40,
+          4,
+          "single"
+        ],
+        [
+          5,
+          60,
+          6,
+          "gaps"
+        ],
+        [
+          6,
+          60,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          40,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          10,
+          "gaps"
+        ],
+        [
+          22,
+          200,
+          8,
+          "single"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What exactly tells you that there is another page? Is it the number of photos, or something else?",
+    "Go through all the links of an answer and look at `rel`. Their place in the list means nothing.",
+    "Keep one variable, the address to ask for. After each page it becomes the `href` of `next`, or `None`, and the loop runs while it is there."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(p²) per case, p pages",
+      "space": "O(p)",
+      "summary": "Write down which page follows which for all the archive's pages first, and then read that chain from the start."
+    },
+    {
+      "name": "optimal",
+      "time": "O(p) calls per case, p pages",
+      "space": "O(1) besides the answer",
+      "summary": "Keep the address to ask for; after each page it becomes the href of the link named next, and the loop ends when there is none."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An API sends links with every page. How do you know where to go next, and when to stop?",
+    "back": "Follow the link whose rel is next, exactly as it was sent. No such link (or null) is the end; the number of rows on the page says nothing."
+  },
+  "related": [
+    "fde-coin-cards-numbered-pages",
+    "fde-letters-odd-bookmarks",
+    "web-next-page-from-this-page"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Photo archive khud raasta dikhata hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `start`, pehla address, aur `pages`, ek dict jismein har address ke saamne archive ka jawab hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `asked`, tumhare maange hue addresses kram se; `photos`, tumhari return ki hui list.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of pages ≤ 40`\n- `0 ≤ photos on a page ≤ 20`\n- `1 ≤ photo number ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kisi page par photo na ho to saare links follow karne ke baad khaali list return karo."
+      },
+      "hints": [
+        "Theek kis cheez se pata chalta hai ki ek aur page hai? Photos ki ginti se, ya kisi aur cheez se?",
+        "Jawab ke saare links dekho aur `rel` padho. List mein unki jagah ka koi matlab nahi.",
+        "Ek variable rakho, agla address. Har page ke baad wo `next` ka `href` ban jaata hai, ya `None`, aur jab tak wo hai loop chalta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle archive ke saare pages ke liye likh lo ki kis page ke baad kaunsa aata hai, phir shuru se us chain ko padho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Agla address yaad rakho; har page ke baad wo next naam ke link ka href ban jaata hai, aur link na ho to loop khatam."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla page `at=q81` ka link deta hai. Us page par `next` link nahi hai, isliye wo aakhri hai, aur uska photo 318 bhi list mein aata hai."
+            },
+            {
+              "explanation": "Case 1: pehle page par photo nahi, par agla page hai. Doosre par `href` `null` hai: ant. Case 2: ek page, links hain hi nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek API har page ke saath links bhejti hai. Kaise pata chale ki aage kahan jaana hai aur kab rukna hai?",
+        "back": "Jis link ka rel next hai use bilkul waise hi follow karo jaise aaya. Aisa link na ho (ya null ho) to ant; page par rows ki ginti kuch nahi batati."
+      }
+    }
+  }
+}

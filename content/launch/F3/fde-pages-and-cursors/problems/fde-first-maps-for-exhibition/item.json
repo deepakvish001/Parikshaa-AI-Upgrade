@@ -1,0 +1,384 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-first-maps-for-exhibition",
+  "version": 1,
+  "title": "The first maps for the exhibition",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "short-pages",
+      "offset"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of going on from the rows that really came.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Pages and cursors",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `need`; `archive`, all the titles in order; `gives`, how many maps the archive sends at most in call 1, call 2 and so on. After the last number of `gives` the archive repeats it.",
+  "output_format": "For every case one line of JSON: `asked`, the pairs `[skip, take]` in order; `maps`, the list you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ need ≤ 500`\n- `0 ≤ maps in the archive ≤ 500`\n- `1 ≤ numbers in gives ≤ 20, each from 1 to 500`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "need",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "archive",
+      "type": "int",
+      "min": 0,
+      "max": 500,
+      "note": "maps in the archive"
+    },
+    {
+      "name": "gives",
+      "type": "int",
+      "min": 1,
+      "max": 500,
+      "note": "most maps in one answer"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty archive answers with no maps and `more` as `false`: return an empty list after that one call."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-short-means-last.py"
+      },
+      "expect": "WA",
+      "why": "Takes an answer with fewer maps than asked for the end of the list, which is what happened to Meenal in the evening."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-skips-what-it-asked-for.py"
+      },
+      "expect": "WA",
+      "why": "Moves on by the number it asked for instead of the number that came, and so jumps over the maps in between."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-for-the-full-number-again.py"
+      },
+      "expect": "WA",
+      "why": "Asks for all 120 again in every call and cuts the list at the end, so the archive sends maps that nobody needs."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"need\": 2, \"archive\": [\"River 1804\", \"Salt road\", \"Fort 1790\"], \"gives\": [50]}\n{\"need\": 5, \"archive\": [\"River 1804\", \"Salt road\", \"Fort 1790\"], \"gives\": [50]}\n",
+          "expected": "{\"asked\": [[0, 2]], \"maps\": [\"River 1804\", \"Salt road\"]}\n{\"asked\": [[0, 5]], \"maps\": [\"River 1804\", \"Salt road\", \"Fort 1790\"]}\n",
+          "explanation": "Case 1: two maps are enough, so there is no second call although `more` is `true`. Case 2: three maps came and `more` is `false`: the archive has only three."
+        },
+        {
+          "input": "1\n{\"need\": 6, \"archive\": [\"Untitled\", \"Untitled\", \"Fort 1790\", \"Harbour 1888\", \"Tea gardens\", \"River 1804\", \"City walls\"], \"gives\": [2, 1, 9]}\n",
+          "expected": "{\"asked\": [[0, 6], [2, 4], [3, 3]], \"maps\": [\"Untitled\", \"Untitled\", \"Fort 1790\", \"Harbour 1888\", \"Tea gardens\", \"River 1804\"]}\n",
+          "explanation": "Two maps came, so four are missing: `[2, 4]`. One more came: `[3, 3]`. The third answer has all three, and 6 is enough."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"need\": 3, \"archive\": [], \"gives\": [5]}\n",
+          "note": "an empty archive"
+        },
+        {
+          "input": "1\n{\"need\": 1, \"archive\": [\"Fort 1790\"], \"gives\": [1]}\n",
+          "note": "one map, and one is needed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"need\": 4, \"archive\": [\"a\", \"b\", \"c\", \"d\"], \"gives\": [2, 2]}\n",
+          "note": "exactly as many maps as needed, in two answers"
+        },
+        {
+          "input": "1\n{\"need\": 5, \"archive\": [\"a\", \"b\", \"c\", \"d\"], \"gives\": [2, 2]}\n",
+          "note": "one map fewer than needed"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"need\": 4, \"archive\": [\"a\", \"b\", \"c\", \"d\", \"e\"], \"gives\": [1]}\n",
+          "note": "one map in every answer"
+        },
+        {
+          "input": "1\n{\"need\": 9, \"archive\": [\"a\", \"b\", \"c\", \"d\", \"e\"], \"gives\": [3, 1, 1]}\n",
+          "note": "short answers, and the archive ends before enough"
+        },
+        {
+          "input": "1\n{\"need\": 5, \"archive\": [\"a\", \"b\", \"c\", \"d\", \"e\", \"f\"], \"gives\": [1, 4]}\n",
+          "note": "the first answer is short, the second full"
+        },
+        {
+          "input": "1\n{\"need\": 4, \"archive\": [\"Untitled\", \"Untitled\", \"Untitled\", \"Untitled\", \"Untitled\"], \"gives\": [3]}\n",
+          "note": "all titles are the same"
+        },
+        {
+          "input": "1\n{\"need\": 3, \"archive\": [\"a\", \"b\", \"c\", \"d\", \"e\", \"f\"], \"gives\": [2, 6]}\n",
+          "note": "the archive could send more than is needed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          10,
+          "busy"
+        ],
+        [
+          4,
+          40,
+          8,
+          "exact"
+        ],
+        [
+          5,
+          60,
+          12,
+          "busy"
+        ],
+        [
+          6,
+          60,
+          12,
+          "exact"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          100,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          500,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          60,
+          "busy"
+        ],
+        [
+          22,
+          200,
+          60,
+          "exact"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "You asked for 100 and got 40. Which two things could that mean, and which field tells them apart?",
+    "How many maps must the second call leave out: the ones you asked for, or the ones that came?",
+    "Both numbers of a call come from the list you already have: `skip` is its length, `take` is `need` minus its length."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(need) per case",
+      "space": "O(need)",
+      "summary": "Cut the archive's list at need first, then work out on paper how the archive's answers cut that piece into calls."
+    },
+    {
+      "name": "optimal",
+      "time": "O(need) per case",
+      "space": "O(need)",
+      "summary": "Work out both numbers of each call from the maps you hold, and stop on enough maps or on the archive's own word that nothing more is there."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "You asked for 100 rows and 40 came. Is that the last page?",
+    "back": "Not by itself: servers cut answers to their own limit. Trust the field that says whether there is more, and go on from the number of rows that really came."
+  },
+  "related": [
+    "fde-coin-cards-numbered-pages",
+    "fde-catalogue-as-it-stood",
+    "web-old-catalogue-search"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Exhibition ke liye pehle maps",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `need`; `archive`, saare titles kram se; `gives`, call 1, call 2 aur aage mein archive zyada se zyada kitne maps bhejta hai. `gives` ke aakhri number ke baad archive usi ko dohraata hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `asked`, saare `[skip, take]` kram se; `maps`, tumhari return ki hui list.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ need ≤ 500`\n- `0 ≤ maps in the archive ≤ 500`\n- `1 ≤ numbers in gives ≤ 20, each from 1 to 500`",
+      "statement_rules": {
+        "output_when_empty": "Khaali archive bina maps ke jawab deta hai aur `more` `false` hota hai: us ek call ke baad khaali list return karo."
+      },
+      "hints": [
+        "Tumne 100 maange aur 40 aaye. Iske kaunse do matlab ho sakte hain, aur kaunsa field unmein fark batata hai?",
+        "Doosri call ko kitne maps chhodne chahiye: jitne maange the, ya jitne aaye?",
+        "Call ke dono numbers tumhari ab tak ki list se bante hain: `skip` uski length hai, `take` `need` mein se uski length ghata kar."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle archive ki list ko need par kaato, phir kaagaz par nikalo ki archive ke jawab us tukde ko kin calls mein baantte hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har call ke dono numbers apne paas ke maps se nikalo, aur tab ruko jab maps kaafi hon ya archive khud kahe ki aage kuch nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: do maps kaafi hain, isliye `more` `true` hone par bhi doosri call nahi hoti. Case 2: teen maps aaye aur `more` `false` hai: archive ke paas teen hi hain."
+            },
+            {
+              "explanation": "Do maps aaye, to chaar baaki hain: `[2, 4]`. Ek aur aaya: `[3, 3]`. Teesre jawab mein teeno hain, aur 6 kaafi hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Tumne 100 rows maangi aur 40 aayi. Kya ye aakhri page hai?",
+        "back": "Sirf is se nahi pata: server jawab ko apni limit par kaat dete hain. Us field par bharosa karo jo batata hai ki aur hai ya nahi, aur jitni rows sach mein aayi wahan se aage badho."
+      }
+    }
+  }
+}

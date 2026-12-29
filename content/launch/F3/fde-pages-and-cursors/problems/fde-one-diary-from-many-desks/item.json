@@ -1,0 +1,428 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-one-diary-from-many-desks",
+  "version": 1,
+  "title": "One diary from many desks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "apis",
+      "data-pipelines"
+    ],
+    "patterns": [
+      "k-way-merge",
+      "heap",
+      "lazy-paging",
+      "time-zones"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the classic merge of sorted lists, with pages that are asked for only when needed and times in different zones.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Pages and cursors",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `need`, and `desks`, each with `name` and `pages`, a list of pages of moves.",
+  "output_format": "For every case one line of JSON: `diary`, the list you returned; `pages`, the number of pages asked for, in the order of `desks`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ need ≤ 1000`\n- `1 ≤ number of desks ≤ 8`\n- `1 ≤ pages of a desk ≤ 20`\n- `0 ≤ moves on a page ≤ 20`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "need",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "desks",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "pages",
+      "type": "int",
+      "min": 1,
+      "max": 20,
+      "note": "pages of one desk"
+    },
+    {
+      "name": "moves",
+      "type": "int",
+      "min": 0,
+      "max": 20,
+      "note": "moves on one page"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no desk has a move, return an empty list; every page of every desk has then been asked for.",
+    "ties": "The same moment in two time zones is a tie. The desk that stands earlier in `desks` comes first."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compares-the-texts.py"
+      },
+      "expect": "WA",
+      "why": "Compares the times as texts, so a move in London at 04:30 UTC is written before one in Kolkata that happened at 09:30 local time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fetches-everything-first.py"
+      },
+      "expect": "WA",
+      "why": "Reads all pages of all desks before the first move is chosen; the diary is right, but the desks are asked for far too much."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-page-is-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Takes a page without moves for the end of a desk, so all that comes after a quiet week is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-refills-too-early.py"
+      },
+      "expect": "WA",
+      "why": "Fetches the next page as soon as a desk's last held move is used, even when the diary is full with it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"need\": 9, \"desks\": [{\"name\": \"coins\", \"pages\": [[{\"at\": \"2026-03-02T09:30:00+05:30\", \"object\": \"C-12\"}, {\"at\": \"2026-03-02T11:00:00+05:30\", \"object\": \"C-3\"}]]}, {\"name\": \"photos\", \"pages\": [[{\"at\": \"2026-03-02T09:30:00+05:30\", \"object\": \"P-8\"}, {\"at\": \"2026-03-02T10:15:00+05:30\", \"object\": \"P-1\"}]]}]}\n",
+          "expected": "{\"diary\": [[\"coins\", \"C-12\"], [\"photos\", \"P-8\"], [\"photos\", \"P-1\"], [\"coins\", \"C-3\"]], \"pages\": [1, 1]}\n",
+          "explanation": "C-12 and P-8 moved at the same moment, and coins stands first in `desks`. There are only four moves, fewer than 9."
+        },
+        {
+          "input": "2\n{\"need\": 3, \"desks\": [{\"name\": \"London loans\", \"pages\": [[{\"at\": \"2026-03-02T04:30:00Z\", \"object\": \"X-5\"}], [{\"at\": \"2026-03-02T08:00:00Z\", \"object\": \"X-6\"}]]}, {\"name\": \"coins\", \"pages\": [[{\"at\": \"2026-03-02T09:30:00+05:30\", \"object\": \"C-12\"}], [], [{\"at\": \"2026-03-02T09:45:00+05:30\", \"object\": \"C-3\"}], [{\"at\": \"2026-03-02T18:00:00+05:30\", \"object\": \"C-9\"}]]}]}\n{\"need\": 1, \"desks\": [{\"name\": \"maps\", \"pages\": [[{\"at\": \"2026-03-01T23:50:00-05:00\", \"object\": \"M-1\"}], [{\"at\": \"2026-03-02T08:00:00-05:00\", \"object\": \"M-2\"}]]}, {\"name\": \"coins\", \"pages\": [[{\"at\": \"2026-03-02T10:20:00+05:30\", \"object\": \"C-1\"}]]}]}\n",
+          "expected": "{\"diary\": [[\"coins\", \"C-12\"], [\"coins\", \"C-3\"], [\"London loans\", \"X-5\"]], \"pages\": [1, 4]}\n{\"diary\": [[\"maps\", \"M-1\"]], \"pages\": [1, 1]}\n",
+          "explanation": "Case 1: 09:30 and 09:45 at +05:30 are 04:00 and 04:15 in UTC, before London's 04:30. After C-3 no move of coins is held, and a third move is wanted, so its page 4 is needed. After X-5 the diary is full: London's page 2 is not asked for. Case 2: both moves happened at 04:50 UTC, and maps stands first."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"need\": 1, \"desks\": [{\"name\": \"coins\", \"pages\": [[]]}]}\n",
+          "note": "one desk with one empty page"
+        },
+        {
+          "input": "1\n{\"need\": 1, \"desks\": [{\"name\": \"coins\", \"pages\": [[{\"at\": \"2026-03-02T09:30:00+05:30\", \"object\": \"C-1\"}]]}]}\n",
+          "note": "one desk, one move"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"need\": 2, \"desks\": [{\"name\": \"coins\", \"pages\": [[{\"at\": \"2026-03-02T09:30:00Z\", \"object\": \"C-1\"}, {\"at\": \"2026-03-02T09:31:00Z\", \"object\": \"C-2\"}], [{\"at\": \"2026-03-02T09:32:00Z\", \"object\": \"C-3\"}]]}]}\n",
+          "note": "need is met exactly by the last move of a page"
+        },
+        {
+          "input": "1\n{\"need\": 4, \"desks\": [{\"name\": \"coins\", \"pages\": [[{\"at\": \"2026-03-02T09:30:00Z\", \"object\": \"C-1\"}, {\"at\": \"2026-03-02T09:31:00Z\", \"object\": \"C-2\"}], [{\"at\": \"2026-03-02T09:32:00Z\", \"object\": \"C-3\"}], []]}]}\n",
+          "note": "need is one more than all moves: every page is asked for"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"need\": 3, \"desks\": [{\"name\": \"photos\", \"pages\": [[{\"at\": \"2027-01-01T04:00:00+05:30\", \"object\": \"P-1\"}]]}, {\"name\": \"coins\", \"pages\": [[{\"at\": \"2026-12-31T22:30:00Z\", \"object\": \"C-1\"}]]}, {\"name\": \"maps\", \"pages\": [[{\"at\": \"2026-12-31T17:30:00-05:00\", \"object\": \"M-1\"}]]}]}\n",
+          "note": "the same moment around midnight and the new year, in three zones"
+        },
+        {
+          "input": "1\n{\"need\": 5, \"desks\": [{\"name\": \"London loans\", \"pages\": [[{\"at\": \"2026-03-29T00:59:00+00:00\", \"object\": \"X-1\"}, {\"at\": \"2026-03-29T02:01:00+01:00\", \"object\": \"X-2\"}]]}, {\"name\": \"coins\", \"pages\": [[{\"at\": \"2026-03-29T06:30:00+05:30\", \"object\": \"C-1\"}]]}]}\n",
+          "note": "one desk changes its distance from UTC in the middle"
+        },
+        {
+          "input": "1\n{\"need\": 1, \"desks\": [{\"name\": \"coins\", \"pages\": [[], [], [{\"at\": \"2026-03-02T09:30:00Z\", \"object\": \"C-1\"}]]}, {\"name\": \"maps\", \"pages\": [[], [{\"at\": \"2026-03-02T09:00:00Z\", \"object\": \"M-1\"}], []]}]}\n",
+          "note": "several empty pages at the beginning"
+        },
+        {
+          "input": "1\n{\"need\": 3, \"desks\": [{\"name\": \"maps\", \"pages\": [[{\"at\": \"2026-05-01T09:00:00Z\", \"object\": \"M-1\"}], [{\"at\": \"2026-05-02T09:00:00Z\", \"object\": \"M-2\"}]]}, {\"name\": \"coins\", \"pages\": [[{\"at\": \"2026-03-02T09:30:00Z\", \"object\": \"C-1\"}], [{\"at\": \"2026-03-02T09:31:00Z\", \"object\": \"C-2\"}], [{\"at\": \"2026-03-02T09:32:00Z\", \"object\": \"C-3\"}], [{\"at\": \"2026-03-02T09:33:00Z\", \"object\": \"C-4\"}]]}]}\n",
+          "note": "a desk whose moves are all late is asked once"
+        },
+        {
+          "input": "1\n{\"need\": 4, \"desks\": [{\"name\": \"maps\", \"pages\": [[{\"at\": \"2026-03-02T09:00:00Z\", \"object\": \"M-9\"}], [{\"at\": \"2026-03-02T09:00:00Z\", \"object\": \"M-2\"}]]}, {\"name\": \"coins\", \"pages\": [[{\"at\": \"2026-03-02T09:00:00Z\", \"object\": \"C-1\"}, {\"at\": \"2026-03-02T14:30:00+05:30\", \"object\": \"C-0\"}]]}]}\n",
+          "note": "equal moments run over a page's end: the earlier desk goes on first"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          4,
+          3,
+          "zones"
+        ],
+        [
+          3,
+          40,
+          4,
+          2,
+          "ties"
+        ],
+        [
+          4,
+          40,
+          5,
+          2,
+          "gaps"
+        ],
+        [
+          5,
+          40,
+          5,
+          3,
+          "zones"
+        ],
+        [
+          6,
+          40,
+          5,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          8,
+          4,
+          "zones"
+        ],
+        [
+          12,
+          6,
+          12,
+          12,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          8,
+          3,
+          "gaps"
+        ],
+        [
+          22,
+          60,
+          8,
+          3,
+          "ties"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which moves can be the next one in the diary? With three desks, how many do you have to compare?",
+    "Turn `at` into one moment before you compare; Python's `datetime` reads the distance from UTC. As texts, 09:30 in one zone and 04:00 in another compare wrongly.",
+    "Hold the first unused move of each desk in a heap as (moment, place of the desk). After a move is taken, only that desk can need a refill, and only if one more move is wanted."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m log m) per case, m moves of all desks",
+      "space": "O(m)",
+      "summary": "Fetch everything and sort it by moment and desk; then count on paper which pages a careful reader would have needed."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m log d) per case, m moves fetched, d desks",
+      "space": "O(d) pages held",
+      "summary": "Keep the first unused move of each desk in a heap ordered by moment and desk, and refill a desk only when the next choice needs it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Three desks as three lines on one time axis, their moves as dots in pages of two. Step by step the earliest move that is held goes into the diary, and a desk is asked for its next page only when none of its moves is held.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"day","kind":"choice","label":{"en":"The day","hi-Latn":"Din"},"values":[{"en":"all busy","hi-Latn":"sab busy"},{"en":"London quiet","hi-Latn":"London shaant"}],"start":0}],"marks":[{"type":"segments","pairs":[[0,0,20,0],[0,1,20,1],[0,2,20,2]],"tone":"mute"},{"type":"rects","boxes":[[0.6,-0.28,4.4,0.28]],"tone":"second"},{"type":"dots","points":[[6,0],[11,0],[14,0],[17,0],[2,1],[3,1],[8,1],[9,1],[15,1],[18,1],[5,2],[7,2],[10,2],[12,2],[13,2],[19,2]],"tone":"mute","shape":"cross","big":true},{"type":"dots","points":[[1,0],[4,0]],"tone":"main","big":true},{"type":"words","at":[20.5,-0.38],"text":{"en":"coins"},"tone":"mute"},{"type":"words","at":[20.5,0.62],"text":{"en":"photos"},"tone":"mute"},{"type":"words","at":[20.5,1.62],"text":{"en":"London"},"tone":"mute"},{"type":"rects","boxes":[[0.6,-0.28,4.4,0.28],[1.6,0.72,3.4,1.28]],"tone":"second"},{"type":"dots","points":[[6,0],[11,0],[14,0],[17,0],[8,1],[9,1],[15,1],[18,1],[5,2],[7,2],[10,2],[12,2],[13,2],[19,2]],"tone":"mute","shape":"cross","big":true},{"type":"dots","points":[[1,0],[4,0],[2,1],[3,1]],"tone":"main","big":true},{"type":"rects","boxes":[[0.6,-0.28,4.4,0.28],[1.6,0.72,3.4,1.28],[4.6,1.72,7.4,2.28]],"tone":"second"},{"type":"dots","points":[[6,0],[11,0],[14,0],[17,0],[8,1],[9,1],[15,1],[18,1],[10,2],[12,2],[13,2],[19,2]],"tone":"mute","shape":"cross","big":true},{"type":"dots","points":[[1,0],[4,0],[2,1],[3,1],[5,2],[7,2]],"tone":"main","big":true},{"type":"dots","points":[[4,0],[2,1],[3,1],[5,2],[7,2]],"tone":"main","big":true},{"type":"dots","points":[[1,0]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[4,0],[3,1],[5,2],[7,2]],"tone":"main","big":true},{"type":"dots","points":[[1,0],[2,1]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[4,0],[5,2],[7,2]],"tone":"main","big":true},{"type":"dots","points":[[1,0],[2,1],[3,1]],"tone":"good","shape":"square","big":true},{"type":"rects","boxes":[[0.6,-0.28,4.4,0.28],[1.6,0.72,3.4,1.28],[7.6,0.72,9.4,1.28],[4.6,1.72,7.4,2.28]],"tone":"second"},{"type":"dots","points":[[6,0],[11,0],[14,0],[17,0],[15,1],[18,1],[10,2],[12,2],[13,2],[19,2]],"tone":"mute","shape":"cross","big":true},{"type":"dots","points":[[4,0],[8,1],[9,1],[5,2],[7,2]],"tone":"main","big":true},{"type":"dots","points":[[8,1],[9,1],[5,2],[7,2]],"tone":"main","big":true},{"type":"dots","points":[[1,0],[4,0],[2,1],[3,1]],"tone":"good","shape":"square","big":true},{"type":"rects","boxes":[[0.6,-0.28,4.4,0.28],[5.6,-0.28,11.4,0.28],[1.6,0.72,3.4,1.28],[7.6,0.72,9.4,1.28],[4.6,1.72,7.4,2.28]],"tone":"second"},{"type":"dots","points":[[14,0],[17,0],[15,1],[18,1],[10,2],[12,2],[13,2],[19,2]],"tone":"mute","shape":"cross","big":true},{"type":"dots","points":[[6,0],[11,0],[8,1],[9,1],[5,2],[7,2]],"tone":"main","big":true},{"type":"dots","points":[[6,0],[11,0],[8,1],[9,1],[7,2]],"tone":"main","big":true},{"type":"dots","points":[[1,0],[4,0],[2,1],[3,1],[5,2]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[11,0],[8,1],[9,1],[7,2]],"tone":"main","big":true},{"type":"dots","points":[[1,0],[4,0],[6,0],[2,1],[3,1],[5,2]],"tone":"good","shape":"square","big":true},{"type":"rects","boxes":[[0.6,-0.28,3.4,0.28]],"tone":"second"},{"type":"dots","points":[[5,0],[8,0],[9,0],[12,0],[2,1],[4,1],[6,1],[7,1],[10,1],[13,1],[14,2],[15,2],[16,2],[17,2],[18,2],[19,2]],"tone":"mute","shape":"cross","big":true},{"type":"dots","points":[[1,0],[3,0]],"tone":"main","big":true},{"type":"rects","boxes":[[0.6,-0.28,3.4,0.28],[1.6,0.72,4.4,1.28]],"tone":"second"},{"type":"dots","points":[[5,0],[8,0],[9,0],[12,0],[6,1],[7,1],[10,1],[13,1],[14,2],[15,2],[16,2],[17,2],[18,2],[19,2]],"tone":"mute","shape":"cross","big":true},{"type":"dots","points":[[1,0],[3,0],[2,1],[4,1]],"tone":"main","big":true},{"type":"rects","boxes":[[0.6,-0.28,3.4,0.28],[1.6,0.72,4.4,1.28],[13.6,1.72,15.4,2.28]],"tone":"second"},{"type":"dots","points":[[5,0],[8,0],[9,0],[12,0],[6,1],[7,1],[10,1],[13,1],[16,2],[17,2],[18,2],[19,2]],"tone":"mute","shape":"cross","big":true},{"type":"dots","points":[[1,0],[3,0],[2,1],[4,1],[14,2],[15,2]],"tone":"main","big":true},{"type":"dots","points":[[3,0],[2,1],[4,1],[14,2],[15,2]],"tone":"main","big":true},{"type":"dots","points":[[3,0],[4,1],[14,2],[15,2]],"tone":"main","big":true},{"type":"dots","points":[[4,1],[14,2],[15,2]],"tone":"main","big":true},{"type":"dots","points":[[1,0],[3,0],[2,1]],"tone":"good","shape":"square","big":true},{"type":"rects","boxes":[[0.6,-0.28,3.4,0.28],[4.6,-0.28,8.4,0.28],[1.6,0.72,4.4,1.28],[13.6,1.72,15.4,2.28]],"tone":"second"},{"type":"dots","points":[[9,0],[12,0],[6,1],[7,1],[10,1],[13,1],[16,2],[17,2],[18,2],[19,2]],"tone":"mute","shape":"cross","big":true},{"type":"dots","points":[[5,0],[8,0],[4,1],[14,2],[15,2]],"tone":"main","big":true},{"type":"dots","points":[[5,0],[8,0],[14,2],[15,2]],"tone":"main","big":true},{"type":"dots","points":[[1,0],[3,0],[2,1],[4,1]],"tone":"good","shape":"square","big":true},{"type":"rects","boxes":[[0.6,-0.28,3.4,0.28],[4.6,-0.28,8.4,0.28],[1.6,0.72,4.4,1.28],[5.6,0.72,7.4,1.28],[13.6,1.72,15.4,2.28]],"tone":"second"},{"type":"dots","points":[[9,0],[12,0],[10,1],[13,1],[16,2],[17,2],[18,2],[19,2]],"tone":"mute","shape":"cross","big":true},{"type":"dots","points":[[5,0],[8,0],[6,1],[7,1],[14,2],[15,2]],"tone":"main","big":true},{"type":"dots","points":[[8,0],[6,1],[7,1],[14,2],[15,2]],"tone":"main","big":true},{"type":"dots","points":[[1,0],[3,0],[5,0],[2,1],[4,1]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[8,0],[7,1],[14,2],[15,2]],"tone":"main","big":true},{"type":"dots","points":[[1,0],[3,0],[5,0],[2,1],[4,1],[6,1]],"tone":"good","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"No move of coins is held, so its page 1 is asked for.","hi-Latn":"coins ka koi move haath mein nahi, isliye uska page 1 maanga jaata hai."},"panels":[{"type":"plot","x":[0,23],"y":[-0.7,2.6],"marks":[0,1,2,3,4,5,6],"xLabel":{"en":"time","hi-Latn":"time"},"yDown":true,"hideNumbers":"y","title":{"en":"Dot: held, square: used, cross: not yet","hi-Latn":"Dot: abhi hai, square: use, cross: aage"}},{"type":"cells","rows":[[null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null]],"title":{"en":"The diary","hi-Latn":"Diary"}}],"readouts":[{"label":{"en":"Pages asked","hi-Latn":"Maange gaye pages"},"value":"1","tone":"second"},{"label":{"en":"In the diary","hi-Latn":"Diary mein"},"value":"0 of 6"}]},{"caption":{"en":"No move of photos is held, so its page 1 is asked for.","hi-Latn":"photos ka koi move haath mein nahi, isliye uska page 1 maanga jaata hai."},"panels":[{"type":"plot","x":[0,23],"y":[-0.7,2.6],"marks":[0,7,8,9,4,5,6],"xLabel":{"en":"time","hi-Latn":"time"},"yDown":true,"hideNumbers":"y","title":{"en":"Dot: held, square: used, cross: not yet","hi-Latn":"Dot: abhi hai, square: use, cross: aage"}},{"type":"cells","rows":[[null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null]],"title":{"en":"The diary","hi-Latn":"Diary"}}],"readouts":[{"label":{"en":"Pages asked","hi-Latn":"Maange gaye pages"},"value":"2","tone":"second"},{"label":{"en":"In the diary","hi-Latn":"Diary mein"},"value":"0 of 6"}]},{"caption":{"en":"No move of London is held, so its page 1 is asked for.","hi-Latn":"London ka koi move haath mein nahi, isliye uska page 1 maanga jaata hai."},"panels":[{"type":"plot","x":[0,23],"y":[-0.7,2.6],"marks":[0,10,11,12,4,5,6],"xLabel":{"en":"time","hi-Latn":"time"},"yDown":true,"hideNumbers":"y","title":{"en":"Dot: held, square: used, cross: not yet","hi-Latn":"Dot: abhi hai, square: use, cross: aage"}},{"type":"cells","rows":[[null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null]],"title":{"en":"The diary","hi-Latn":"Diary"}}],"readouts":[{"label":{"en":"Pages asked","hi-Latn":"Maange gaye pages"},"value":"3","tone":"second"},{"label":{"en":"In the diary","hi-Latn":"Diary mein"},"value":"0 of 6"}]},{"caption":{"en":"The earliest held move is at time 1, from coins. It goes into the diary.","hi-Latn":"Haath ka sabse pehla move time 1 ka hai, coins se. Wo diary mein jaata hai."},"panels":[{"type":"plot","x":[0,23],"y":[-0.7,2.6],"marks":[0,10,11,13,14,4,5,6],"xLabel":{"en":"time","hi-Latn":"time"},"yDown":true,"hideNumbers":"y","title":{"en":"Dot: held, square: used, cross: not yet","hi-Latn":"Dot: abhi hai, square: use, cross: aage"}},{"type":"cells","rows":[["C 1",null,null,null,null,null]],"tones":[["good",null,null,null,null,null]],"title":{"en":"The diary","hi-Latn":"Diary"}}],"readouts":[{"label":{"en":"Pages asked","hi-Latn":"Maange gaye pages"},"value":"3","tone":"second"},{"label":{"en":"In the diary","hi-Latn":"Diary mein"},"value":"1 of 6"}]},{"caption":{"en":"The earliest held move is at time 2, from photos. It goes into the diary.","hi-Latn":"Haath ka sabse pehla move time 2 ka hai, photos se. Wo diary mein jaata hai."},"panels":[{"type":"plot","x":[0,23],"y":[-0.7,2.6],"marks":[0,10,11,15,16,4,5,6],"xLabel":{"en":"time","hi-Latn":"time"},"yDown":true,"hideNumbers":"y","title":{"en":"Dot: held, square: used, cross: not yet","hi-Latn":"Dot: abhi hai, square: use, cross: aage"}},{"type":"cells","rows":[["C 1","P 2",null,null,null,null]],"tones":[["good","good",null,null,null,null]],"title":{"en":"The diary","hi-Latn":"Diary"}}],"readouts":[{"label":{"en":"Pages asked","hi-Latn":"Maange gaye pages"},"value":"3","tone":"second"},{"label":{"en":"In the diary","hi-Latn":"Diary mein"},"value":"2 of 6"}]},{"caption":{"en":"The earliest held move is at time 3, from photos. It goes into the diary.","hi-Latn":"Haath ka sabse pehla move time 3 ka hai, photos se. Wo diary mein jaata hai."},"panels":[{"type":"plot","x":[0,23],"y":[-0.7,2.6],"marks":[0,10,11,17,18,4,5,6],"xLabel":{"en":"time","hi-Latn":"time"},"yDown":true,"hideNumbers":"y","title":{"en":"Dot: held, square: used, cross: not yet","hi-Latn":"Dot: abhi hai, square: use, cross: aage"}},{"type":"cells","rows":[["C 1","P 2","P 3",null,null,null]],"tones":[["good","good","good",null,null,null]],"title":{"en":"The diary","hi-Latn":"Diary"}}],"readouts":[{"label":{"en":"Pages asked","hi-Latn":"Maange gaye pages"},"value":"3","tone":"second"},{"label":{"en":"In the diary","hi-Latn":"Diary mein"},"value":"3 of 6"}]},{"caption":{"en":"No move of photos is held, so its page 2 is asked for.","hi-Latn":"photos ka koi move haath mein nahi, isliye uska page 2 maanga jaata hai."},"panels":[{"type":"plot","x":[0,23],"y":[-0.7,2.6],"marks":[0,19,20,21,18,4,5,6],"xLabel":{"en":"time","hi-Latn":"time"},"yDown":true,"hideNumbers":"y","title":{"en":"Dot: held, square: used, cross: not yet","hi-Latn":"Dot: abhi hai, square: use, cross: aage"}},{"type":"cells","rows":[["C 1","P 2","P 3",null,null,null]],"tones":[["good","good","good",null,null,null]],"title":{"en":"The diary","hi-Latn":"Diary"}}],"readouts":[{"label":{"en":"Pages asked","hi-Latn":"Maange gaye pages"},"value":"4","tone":"second"},{"label":{"en":"In the diary","hi-Latn":"Diary mein"},"value":"3 of 6"}]},{"caption":{"en":"The earliest held move is at time 4, from coins. It goes into the diary.","hi-Latn":"Haath ka sabse pehla move time 4 ka hai, coins se. Wo diary mein jaata hai."},"panels":[{"type":"plot","x":[0,23],"y":[-0.7,2.6],"marks":[0,19,20,22,23,4,5,6],"xLabel":{"en":"time","hi-Latn":"time"},"yDown":true,"hideNumbers":"y","title":{"en":"Dot: held, square: used, cross: not yet","hi-Latn":"Dot: abhi hai, square: use, cross: aage"}},{"type":"cells","rows":[["C 1","P 2","P 3","C 4",null,null]],"tones":[["good","good","good","good",null,null]],"title":{"en":"The diary","hi-Latn":"Diary"}}],"readouts":[{"label":{"en":"Pages asked","hi-Latn":"Maange gaye pages"},"value":"4","tone":"second"},{"label":{"en":"In the diary","hi-Latn":"Diary mein"},"value":"4 of 6"}]},{"caption":{"en":"No move of coins is held, so its page 2 is asked for.","hi-Latn":"coins ka koi move haath mein nahi, isliye uska page 2 maanga jaata hai."},"panels":[{"type":"plot","x":[0,23],"y":[-0.7,2.6],"marks":[0,24,25,26,23,4,5,6],"xLabel":{"en":"time","hi-Latn":"time"},"yDown":true,"hideNumbers":"y","title":{"en":"Dot: held, square: used, cross: not yet","hi-Latn":"Dot: abhi hai, square: use, cross: aage"}},{"type":"cells","rows":[["C 1","P 2","P 3","C 4",null,null]],"tones":[["good","good","good","good",null,null]],"title":{"en":"The diary","hi-Latn":"Diary"}}],"readouts":[{"label":{"en":"Pages asked","hi-Latn":"Maange gaye pages"},"value":"5","tone":"second"},{"label":{"en":"In the diary","hi-Latn":"Diary mein"},"value":"4 of 6"}]},{"caption":{"en":"The earliest held move is at time 5, from London. It goes into the diary.","hi-Latn":"Haath ka sabse pehla move time 5 ka hai, London se. Wo diary mein jaata hai."},"panels":[{"type":"plot","x":[0,23],"y":[-0.7,2.6],"marks":[0,24,25,27,28,4,5,6],"xLabel":{"en":"time","hi-Latn":"time"},"yDown":true,"hideNumbers":"y","title":{"en":"Dot: held, square: used, cross: not yet","hi-Latn":"Dot: abhi hai, square: use, cross: aage"}},{"type":"cells","rows":[["C 1","P 2","P 3","C 4","L 5",null]],"tones":[["good","good","good","good","good",null]],"title":{"en":"The diary","hi-Latn":"Diary"}}],"readouts":[{"label":{"en":"Pages asked","hi-Latn":"Maange gaye pages"},"value":"5","tone":"second"},{"label":{"en":"In the diary","hi-Latn":"Diary mein"},"value":"5 of 6"}]},{"caption":{"en":"The earliest held move is at time 6, from coins. It goes into the diary.","hi-Latn":"Haath ka sabse pehla move time 6 ka hai, coins se. Wo diary mein jaata hai."},"panels":[{"type":"plot","x":[0,23],"y":[-0.7,2.6],"marks":[0,24,25,29,30,4,5,6],"xLabel":{"en":"time","hi-Latn":"time"},"yDown":true,"hideNumbers":"y","title":{"en":"Dot: held, square: used, cross: not yet","hi-Latn":"Dot: abhi hai, square: use, cross: aage"}},{"type":"cells","rows":[["C 1","P 2","P 3","C 4","L 5","C 6"]],"tones":[["good","good","good","good","good","good"]],"title":{"en":"The diary","hi-Latn":"Diary"}}],"readouts":[{"label":{"en":"Pages asked","hi-Latn":"Maange gaye pages"},"value":"5","tone":"second"},{"label":{"en":"In the diary","hi-Latn":"Diary mein"},"value":"6 of 6"}]}]},{"frames":[{"caption":{"en":"No move of coins is held, so its page 1 is asked for.","hi-Latn":"coins ka koi move haath mein nahi, isliye uska page 1 maanga jaata hai."},"panels":[{"type":"plot","x":[0,23],"y":[-0.7,2.6],"marks":[0,31,32,33,4,5,6],"xLabel":{"en":"time","hi-Latn":"time"},"yDown":true,"hideNumbers":"y","title":{"en":"Dot: held, square: used, cross: not yet","hi-Latn":"Dot: abhi hai, square: use, cross: aage"}},{"type":"cells","rows":[[null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null]],"title":{"en":"The diary","hi-Latn":"Diary"}}],"readouts":[{"label":{"en":"Pages asked","hi-Latn":"Maange gaye pages"},"value":"1","tone":"second"},{"label":{"en":"In the diary","hi-Latn":"Diary mein"},"value":"0 of 6"}]},{"caption":{"en":"No move of photos is held, so its page 1 is asked for.","hi-Latn":"photos ka koi move haath mein nahi, isliye uska page 1 maanga jaata hai."},"panels":[{"type":"plot","x":[0,23],"y":[-0.7,2.6],"marks":[0,34,35,36,4,5,6],"xLabel":{"en":"time","hi-Latn":"time"},"yDown":true,"hideNumbers":"y","title":{"en":"Dot: held, square: used, cross: not yet","hi-Latn":"Dot: abhi hai, square: use, cross: aage"}},{"type":"cells","rows":[[null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null]],"title":{"en":"The diary","hi-Latn":"Diary"}}],"readouts":[{"label":{"en":"Pages asked","hi-Latn":"Maange gaye pages"},"value":"2","tone":"second"},{"label":{"en":"In the diary","hi-Latn":"Diary mein"},"value":"0 of 6"}]},{"caption":{"en":"No move of London is held, so its page 1 is asked for.","hi-Latn":"London ka koi move haath mein nahi, isliye uska page 1 maanga jaata hai."},"panels":[{"type":"plot","x":[0,23],"y":[-0.7,2.6],"marks":[0,37,38,39,4,5,6],"xLabel":{"en":"time","hi-Latn":"time"},"yDown":true,"hideNumbers":"y","title":{"en":"Dot: held, square: used, cross: not yet","hi-Latn":"Dot: abhi hai, square: use, cross: aage"}},{"type":"cells","rows":[[null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null]],"title":{"en":"The diary","hi-Latn":"Diary"}}],"readouts":[{"label":{"en":"Pages asked","hi-Latn":"Maange gaye pages"},"value":"3","tone":"second"},{"label":{"en":"In the diary","hi-Latn":"Diary mein"},"value":"0 of 6"}]},{"caption":{"en":"The earliest held move is at time 1, from coins. It goes into the diary.","hi-Latn":"Haath ka sabse pehla move time 1 ka hai, coins se. Wo diary mein jaata hai."},"panels":[{"type":"plot","x":[0,23],"y":[-0.7,2.6],"marks":[0,37,38,40,14,4,5,6],"xLabel":{"en":"time","hi-Latn":"time"},"yDown":true,"hideNumbers":"y","title":{"en":"Dot: held, square: used, cross: not yet","hi-Latn":"Dot: abhi hai, square: use, cross: aage"}},{"type":"cells","rows":[["C 1",null,null,null,null,null]],"tones":[["good",null,null,null,null,null]],"title":{"en":"The diary","hi-Latn":"Diary"}}],"readouts":[{"label":{"en":"Pages asked","hi-Latn":"Maange gaye pages"},"value":"3","tone":"second"},{"label":{"en":"In the diary","hi-Latn":"Diary mein"},"value":"1 of 6"}]},{"caption":{"en":"The earliest held move is at time 2, from photos. It goes into the diary.","hi-Latn":"Haath ka sabse pehla move time 2 ka hai, photos se. Wo diary mein jaata hai."},"panels":[{"type":"plot","x":[0,23],"y":[-0.7,2.6],"marks":[0,37,38,41,16,4,5,6],"xLabel":{"en":"time","hi-Latn":"time"},"yDown":true,"hideNumbers":"y","title":{"en":"Dot: held, square: used, cross: not yet","hi-Latn":"Dot: abhi hai, square: use, cross: aage"}},{"type":"cells","rows":[["C 1","P 2",null,null,null,null]],"tones":[["good","good",null,null,null,null]],"title":{"en":"The diary","hi-Latn":"Diary"}}],"readouts":[{"label":{"en":"Pages asked","hi-Latn":"Maange gaye pages"},"value":"3","tone":"second"},{"label":{"en":"In the diary","hi-Latn":"Diary mein"},"value":"2 of 6"}]},{"caption":{"en":"The earliest held move is at time 3, from coins. It goes into the diary.","hi-Latn":"Haath ka sabse pehla move time 3 ka hai, coins se. Wo diary mein jaata hai."},"panels":[{"type":"plot","x":[0,23],"y":[-0.7,2.6],"marks":[0,37,38,42,43,4,5,6],"xLabel":{"en":"time","hi-Latn":"time"},"yDown":true,"hideNumbers":"y","title":{"en":"Dot: held, square: used, cross: not yet","hi-Latn":"Dot: abhi hai, square: use, cross: aage"}},{"type":"cells","rows":[["C 1","P 2","C 3",null,null,null]],"tones":[["good","good","good",null,null,null]],"title":{"en":"The diary","hi-Latn":"Diary"}}],"readouts":[{"label":{"en":"Pages asked","hi-Latn":"Maange gaye pages"},"value":"3","tone":"second"},{"label":{"en":"In the diary","hi-Latn":"Diary mein"},"value":"3 of 6"}]},{"caption":{"en":"No move of coins is held, so its page 2 is asked for.","hi-Latn":"coins ka koi move haath mein nahi, isliye uska page 2 maanga jaata hai."},"panels":[{"type":"plot","x":[0,23],"y":[-0.7,2.6],"marks":[0,44,45,46,43,4,5,6],"xLabel":{"en":"time","hi-Latn":"time"},"yDown":true,"hideNumbers":"y","title":{"en":"Dot: held, square: used, cross: not yet","hi-Latn":"Dot: abhi hai, square: use, cross: aage"}},{"type":"cells","rows":[["C 1","P 2","C 3",null,null,null]],"tones":[["good","good","good",null,null,null]],"title":{"en":"The diary","hi-Latn":"Diary"}}],"readouts":[{"label":{"en":"Pages asked","hi-Latn":"Maange gaye pages"},"value":"4","tone":"second"},{"label":{"en":"In the diary","hi-Latn":"Diary mein"},"value":"3 of 6"}]},{"caption":{"en":"The earliest held move is at time 4, from photos. It goes into the diary.","hi-Latn":"Haath ka sabse pehla move time 4 ka hai, photos se. Wo diary mein jaata hai."},"panels":[{"type":"plot","x":[0,23],"y":[-0.7,2.6],"marks":[0,44,45,47,48,4,5,6],"xLabel":{"en":"time","hi-Latn":"time"},"yDown":true,"hideNumbers":"y","title":{"en":"Dot: held, square: used, cross: not yet","hi-Latn":"Dot: abhi hai, square: use, cross: aage"}},{"type":"cells","rows":[["C 1","P 2","C 3","P 4",null,null]],"tones":[["good","good","good","good",null,null]],"title":{"en":"The diary","hi-Latn":"Diary"}}],"readouts":[{"label":{"en":"Pages asked","hi-Latn":"Maange gaye pages"},"value":"4","tone":"second"},{"label":{"en":"In the diary","hi-Latn":"Diary mein"},"value":"4 of 6"}]},{"caption":{"en":"No move of photos is held, so its page 2 is asked for.","hi-Latn":"photos ka koi move haath mein nahi, isliye uska page 2 maanga jaata hai."},"panels":[{"type":"plot","x":[0,23],"y":[-0.7,2.6],"marks":[0,49,50,51,48,4,5,6],"xLabel":{"en":"time","hi-Latn":"time"},"yDown":true,"hideNumbers":"y","title":{"en":"Dot: held, square: used, cross: not yet","hi-Latn":"Dot: abhi hai, square: use, cross: aage"}},{"type":"cells","rows":[["C 1","P 2","C 3","P 4",null,null]],"tones":[["good","good","good","good",null,null]],"title":{"en":"The diary","hi-Latn":"Diary"}}],"readouts":[{"label":{"en":"Pages asked","hi-Latn":"Maange gaye pages"},"value":"5","tone":"second"},{"label":{"en":"In the diary","hi-Latn":"Diary mein"},"value":"4 of 6"}]},{"caption":{"en":"The earliest held move is at time 5, from coins. It goes into the diary.","hi-Latn":"Haath ka sabse pehla move time 5 ka hai, coins se. Wo diary mein jaata hai."},"panels":[{"type":"plot","x":[0,23],"y":[-0.7,2.6],"marks":[0,49,50,52,53,4,5,6],"xLabel":{"en":"time","hi-Latn":"time"},"yDown":true,"hideNumbers":"y","title":{"en":"Dot: held, square: used, cross: not yet","hi-Latn":"Dot: abhi hai, square: use, cross: aage"}},{"type":"cells","rows":[["C 1","P 2","C 3","P 4","C 5",null]],"tones":[["good","good","good","good","good",null]],"title":{"en":"The diary","hi-Latn":"Diary"}}],"readouts":[{"label":{"en":"Pages asked","hi-Latn":"Maange gaye pages"},"value":"5","tone":"second"},{"label":{"en":"In the diary","hi-Latn":"Diary mein"},"value":"5 of 6"}]},{"caption":{"en":"The earliest held move is at time 6, from photos. It goes into the diary.","hi-Latn":"Haath ka sabse pehla move time 6 ka hai, photos se. Wo diary mein jaata hai."},"panels":[{"type":"plot","x":[0,23],"y":[-0.7,2.6],"marks":[0,49,50,54,55,4,5,6],"xLabel":{"en":"time","hi-Latn":"time"},"yDown":true,"hideNumbers":"y","title":{"en":"Dot: held, square: used, cross: not yet","hi-Latn":"Dot: abhi hai, square: use, cross: aage"}},{"type":"cells","rows":[["C 1","P 2","C 3","P 4","C 5","P 6"]],"tones":[["good","good","good","good","good","good"]],"title":{"en":"The diary","hi-Latn":"Diary"}}],"readouts":[{"label":{"en":"Pages asked","hi-Latn":"Maange gaye pages"},"value":"5","tone":"second"},{"label":{"en":"In the diary","hi-Latn":"Diary mein"},"value":"6 of 6"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Several paged lists, each in time order, must become one. What do you hold, and when do you ask for a page?",
+    "back": "Hold the first unused row of every list, compared as real moments with their zones, ties by a fixed order. Ask a list for its next page only when you hold none of its rows and need one more."
+  },
+  "related": [
+    "fde-changes-since-last-night",
+    "fde-photo-archive-own-links",
+    "py-emergency-room-queue-order"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kai desks ki ek diary",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `need`, aur `desks`, har ek `name` aur `pages` ke saath, yaani moves ke pages ki list.",
+      "output_format": "Har case ke liye JSON ki ek line: `diary`, tumhari return ki hui list; `pages`, maange gaye pages ki ginti, `desks` ke kram mein.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ need ≤ 1000`\n- `1 ≤ number of desks ≤ 8`\n- `1 ≤ pages of a desk ≤ 20`\n- `0 ≤ moves on a page ≤ 20`",
+      "statement_rules": {
+        "output_when_empty": "Kisi desk ke paas move na ho to khaali list return karo; tab har desk ka har page maanga ja chuka hota hai.",
+        "ties": "Do time zones mein ek hi pal barabari hai. `desks` mein pehle wala desk pehle aata hai."
+      },
+      "hints": [
+        "Diary ka agla move kaunse moves ho sakte hain? Teen desks hon to kitne moves compare karne padte hain?",
+        "Compare karne se pehle `at` ko ek pal mein badlo; Python ka `datetime` UTC se doori padh leta hai. Text ki tarah, ek zone ka 09:30 aur doosre ka 04:00 galat compare hote hain.",
+        "Har desk ka pehla bacha hua move heap mein rakho, (pal, desk ki jagah) ki tarah. Ek move lene ke baad sirf usi desk ko refill chahiye ho sakta hai, aur wo bhi tab jab ek aur move chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sab kuch lao aur pal aur desk se sort karo; phir kaagaz par gino ki sambhal kar padhne wale ko kaunse pages chahiye hote."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har desk ka pehla bacha move heap mein rakho, pal aur desk se order karke, aur desk ko tabhi refill karo jab agla faisla uske bina na ho sake."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "C-12 aur P-8 ek hi pal mein hile, aur `desks` mein coins pehle hai. Kul chaar hi moves hain, 9 se kam."
+            },
+            {
+              "explanation": "Case 1: +05:30 ka 09:30 aur 09:45 UTC mein 04:00 aur 04:15 hai, London ke 04:30 se pehle. C-3 ke baad coins ka koi move haath mein nahi, aur teesra move chahiye, isliye uska page 4 lagta hai. X-5 ke baad diary bhar gayi: London ka page 2 nahi maanga jaata. Case 2: dono moves 04:50 UTC par hue, aur maps pehle hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen desks ek time axis par teen lines ki tarah, unke moves do do ke pages mein dots hain. Kadam dar kadam haath ka sabse pehla move diary mein jaata hai, aur desk se agla page tabhi maanga jaata hai jab uska koi move haath mein na ho."
+        }
+      ],
+      "revision_card": {
+        "front": "Kai paged lists, har ek time ke kram mein, ek banani hain. Tum kya haath mein rakhte ho, aur page kab maangte ho?",
+        "back": "Har list ki pehli bachi row rakho, zone ke saath asli pal ki tarah compare karke, barabari mein ek pakka kram. List se agla page tabhi maango jab uski koi row haath mein na ho aur ek aur chahiye."
+      }
+    }
+  }
+}

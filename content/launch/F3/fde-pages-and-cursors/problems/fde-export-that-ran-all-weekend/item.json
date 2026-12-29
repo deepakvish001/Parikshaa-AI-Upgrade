@@ -1,0 +1,380 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-export-that-ran-all-weekend",
+  "version": 1,
+  "title": "The export that ran all weekend",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1470,
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "cursor",
+      "cycle-detection",
+      "call-limit"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of ending an export when a cursor comes back.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Pages and cursors",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `most`, and `pages`, the server's pages. Each page has `at`, the cursor that leads to it (`null` for the first page), `rows` and `next`.",
+  "output_format": "For every case one line of JSON: `calls`, how many calls you made; `ended` and `nos`, as you returned them.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ most ≤ 100`\n- `1 ≤ number of pages ≤ 40`\n- `0 ≤ rows on a page ≤ 20`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "most",
+      "type": "int",
+      "min": 1,
+      "max": 100,
+      "note": "most calls"
+    },
+    {
+      "name": "pages",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no row came, `nos` is an empty list; `ended` still says why you stopped.",
+    "ties": "When two reasons hold after the same page, the earlier one in the list counts."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-cursor-before.py"
+      },
+      "expect": "WA",
+      "why": "Compares the new cursor only with the one just sent, so a circle of two or more pages runs until the limit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-nothing-new-means-loop.py"
+      },
+      "expect": "WA",
+      "why": "Takes a page whose rows are all known, or an empty page, for the sign of a circle and leaves the rest of the catalogue behind."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-is-no-cursor.py"
+      },
+      "expect": "WA",
+      "why": "Tests the cursor for truth, so the cursor 0 looks like the end of the catalogue."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"most\": 50, \"pages\": [{\"at\": null, \"rows\": [{\"no\": \"T-4\", \"title\": \"Silk saree\"}, {\"no\": \"T-6\", \"title\": \"Cotton shawl\"}], \"next\": \"k2\"}, {\"at\": \"k2\", \"rows\": [{\"no\": \"T-6\", \"title\": \"Cotton shawl\"}, {\"no\": \"T-9\", \"title\": \"Woollen cap\"}], \"next\": null}]}\n{\"most\": 50, \"pages\": [{\"at\": null, \"rows\": [{\"no\": \"T-1\", \"title\": \"Ikat dupatta\"}], \"next\": \"k5\"}, {\"at\": \"k5\", \"rows\": [{\"no\": \"T-2\", \"title\": \"Block print\"}], \"next\": \"k5\"}]}\n",
+          "expected": "{\"calls\": 2, \"ended\": \"done\", \"nos\": [\"T-4\", \"T-6\", \"T-9\"]}\n{\"calls\": 2, \"ended\": \"loop\", \"nos\": [\"T-1\", \"T-2\"]}\n",
+          "explanation": "Case 1: T-6 comes twice and is kept once. Case 2: the page behind `k5` gives `k5` again. Its row T-2 is kept, and `k5` is not sent a second time."
+        },
+        {
+          "input": "2\n{\"most\": 9, \"pages\": [{\"at\": null, \"rows\": [{\"no\": \"T-1\", \"title\": \"Ikat dupatta\"}], \"next\": 0}, {\"at\": 0, \"rows\": [], \"next\": 7}, {\"at\": 7, \"rows\": [{\"no\": \"T-3\", \"title\": \"Block print\"}], \"next\": 0}]}\n{\"most\": 1, \"pages\": [{\"at\": null, \"rows\": [{\"no\": \"T-1\", \"title\": \"Ikat dupatta\"}], \"next\": \"z\"}, {\"at\": \"z\", \"rows\": [{\"no\": \"T-5\", \"title\": \"Silk saree\"}], \"next\": null}]}\n",
+          "expected": "{\"calls\": 3, \"ended\": \"loop\", \"nos\": [\"T-1\", \"T-3\"]}\n{\"calls\": 1, \"ended\": \"limit\", \"nos\": [\"T-1\"]}\n",
+          "explanation": "Case 1: the cursor `0` is sent, its page is empty, and 7 leads back to `0`: a circle of two pages. Case 2: one call is allowed, and there would be more."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"most\": 1, \"pages\": [{\"at\": null, \"rows\": [], \"next\": null}]}\n",
+          "note": "one empty page"
+        },
+        {
+          "input": "1\n{\"most\": 5, \"pages\": [{\"at\": null, \"rows\": [{\"no\": \"T-1\", \"title\": \"a\"}], \"next\": null}]}\n",
+          "note": "one page with one row"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"most\": 2, \"pages\": [{\"at\": null, \"rows\": [{\"no\": \"T-1\", \"title\": \"a\"}], \"next\": \"b\"}, {\"at\": \"b\", \"rows\": [{\"no\": \"T-2\", \"title\": \"b\"}], \"next\": null}]}\n",
+          "note": "the last allowed call reaches the end: done, not limit"
+        },
+        {
+          "input": "1\n{\"most\": 2, \"pages\": [{\"at\": null, \"rows\": [{\"no\": \"T-1\", \"title\": \"a\"}], \"next\": \"b\"}, {\"at\": \"b\", \"rows\": [{\"no\": \"T-2\", \"title\": \"b\"}], \"next\": \"b\"}]}\n",
+          "note": "the last allowed call finds the circle: loop, not limit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"most\": 90, \"pages\": [{\"at\": null, \"rows\": [{\"no\": \"T-1\", \"title\": \"a\"}], \"next\": \"b\"}, {\"at\": \"b\", \"rows\": [{\"no\": \"T-2\", \"title\": \"b\"}], \"next\": \"c\"}, {\"at\": \"c\", \"rows\": [{\"no\": \"T-3\", \"title\": \"c\"}], \"next\": \"d\"}, {\"at\": \"d\", \"rows\": [{\"no\": \"T-4\", \"title\": \"d\"}], \"next\": \"b\"}]}\n",
+          "note": "a circle of three pages"
+        },
+        {
+          "input": "1\n{\"most\": 90, \"pages\": [{\"at\": null, \"rows\": [{\"no\": \"T-1\", \"title\": \"a\"}], \"next\": \"b\"}, {\"at\": \"b\", \"rows\": [{\"no\": \"T-1\", \"title\": \"a\"}], \"next\": \"c\"}, {\"at\": \"c\", \"rows\": [{\"no\": \"T-3\", \"title\": \"c\"}], \"next\": null}]}\n",
+          "note": "a page with only known rows, and the catalogue goes on"
+        },
+        {
+          "input": "1\n{\"most\": 90, \"pages\": [{\"at\": null, \"rows\": [{\"no\": \"T-1\", \"title\": \"a\"}], \"next\": 0}, {\"at\": 0, \"rows\": [{\"no\": \"T-2\", \"title\": \"b\"}], \"next\": \"0\"}, {\"at\": \"0\", \"rows\": [{\"no\": \"T-3\", \"title\": \"c\"}], \"next\": null}]}\n",
+          "note": "the cursor 0 and the text \"0\" are two cursors"
+        },
+        {
+          "input": "1\n{\"most\": 90, \"pages\": [{\"at\": null, \"rows\": [{\"no\": \"T-1\", \"title\": \"a\"}, {\"no\": \"T-2\", \"title\": \"b\"}], \"next\": \"m\"}, {\"at\": \"m\", \"rows\": [{\"no\": \"T-3\", \"title\": \"c\"}], \"next\": \"top\"}, {\"at\": \"top\", \"rows\": [{\"no\": \"T-1\", \"title\": \"a\"}, {\"no\": \"T-2\", \"title\": \"b\"}], \"next\": \"m\"}]}\n",
+          "note": "a cursor that shows the first page's rows again"
+        },
+        {
+          "input": "1\n{\"most\": 90, \"pages\": [{\"at\": null, \"rows\": [{\"no\": \"T-1\", \"title\": \"a\"}, {\"no\": \"T-1\", \"title\": \"b\"}, {\"no\": \"T-2\", \"title\": \"c\"}], \"next\": null}]}\n",
+          "note": "the same number twice on one page, with two titles"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "circle"
+        ],
+        [
+          4,
+          40,
+          5,
+          "same"
+        ],
+        [
+          5,
+          60,
+          6,
+          "circle"
+        ],
+        [
+          6,
+          60,
+          8,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          40,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "circle"
+        ],
+        [
+          22,
+          200,
+          10,
+          "same"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A circle can be longer than one page: A leads to B, B to C, and C back to A. What must you remember to notice it?",
+    "The rows of a page are good even when its `next` is a cursor you know. Take them before you look at `next`.",
+    "Keep a set of all cursors you have sent. Compare with `None` itself, because `0` counts as false in Python."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(p²) per case, p pages",
+      "space": "O(p)",
+      "summary": "Draw the pages as a chain on paper, look at every step through all the pages passed so far, and cut the chain where the first reason to stop holds."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r) per case, r rows received",
+      "space": "O(r)",
+      "summary": "One loop with a set of the cursors sent and a set of the numbers kept; the three reasons are tested after the rows are taken."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does an export notice that a server leads it in a circle?",
+    "back": "It remembers every cursor it has sent and stops when one of them comes back. A largest number of calls stands behind that, for cursors that never repeat and never end."
+  },
+  "related": [
+    "fde-letters-odd-bookmarks",
+    "fde-export-that-died-at-night",
+    "fde-courier-says-wait"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Export jo poore weekend chalta raha",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `most`, aur `pages`, server ke pages. Har page mein `at` hai, yaani wo cursor jo us tak le jaata hai (pehle page ka `null`), aur `rows` aur `next`.",
+      "output_format": "Har case ke liye JSON ki ek line: `calls`, kitni calls ki; `ended` aur `nos`, jaise tumne return kiye.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ most ≤ 100`\n- `1 ≤ number of pages ≤ 40`\n- `0 ≤ rows on a page ≤ 20`",
+      "statement_rules": {
+        "output_when_empty": "Koi row na aaye to `nos` khaali list hai; `ended` phir bhi batata hai ki kyun ruke.",
+        "ties": "Ek hi page ke baad do wajah sahi hon to list mein jo pehle hai wo ginti hai."
+      },
+      "hints": [
+        "Chakkar ek page se lamba ho sakta hai: A se B, B se C, aur C se wapas A. Ise pakadne ke liye kya yaad rakhna hoga?",
+        "Page ki rows achhi hain, chahe uska `next` jaana hua cursor ho. `next` dekhne se pehle unhe le lo.",
+        "Bheje hue saare cursors ka set rakho. Tulna seedhe `None` se karo, kyunki Python mein `0` false gina jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pages ko kaagaz par chain ki tarah banao, har kadam par ab tak ke saare pages dekho, aur chain wahan kaato jahan rukne ki pehli wajah mile."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek loop, bheje hue cursors ka ek set aur rakhe hue numbers ka ek set; teeno wajah rows lene ke baad dekhi jaati hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: T-6 do baar aata hai aur ek baar rakha jaata hai. Case 2: `k5` wala page phir `k5` deta hai. Uski row T-2 rakhi jaati hai, aur `k5` dobara nahi bheja jaata."
+            },
+            {
+              "explanation": "Case 1: cursor `0` bheja jaata hai, uska page khaali hai, aur 7 wapas `0` par le jaata hai: do pages ka chakkar. Case 2: ek hi call allowed hai, aur aage aur bhi tha."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Export ko kaise pata chale ki server use gol gol ghuma raha hai?",
+        "back": "Wo har bheja hua cursor yaad rakhta hai aur unmein se koi wapas aaye to ruk jaata hai. Uske peeche calls ki ek upar ki limit hoti hai, un cursors ke liye jo na dohraate hain na khatam hote hain."
+      }
+    }
+  }
+}

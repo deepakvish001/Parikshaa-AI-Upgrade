@@ -1,0 +1,378 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-coin-cards-numbered-pages",
+  "version": 1,
+  "title": "Coin cards, page after page",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "page-numbers",
+      "stop-condition"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of reading numbered pages until an empty one.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Pages and cursors",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `pages`, the catalogue's pages from page 1 on, each a list of cards. No page in the list is empty; every page after them is.",
+  "output_format": "For every case one line of JSON: `asked`, the page numbers you asked for, in order; `cards`, the list you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of pages ≤ 40`\n- `1 ≤ cards on a page ≤ 20`\n- `every no is a text of 3 to 8 characters`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "pages",
+      "type": "int",
+      "min": 0,
+      "max": 40,
+      "note": "pages that hold cards"
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 20,
+      "note": "cards on a page"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no cards at all, page 1 is empty: return an empty list after that one call."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-when-nothing-kept.py"
+      },
+      "expect": "WA",
+      "why": "Chooses the public cards first and stops when none is left, so a page of private cards in the middle ends the export."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-false-is-private.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out only cards with false, so cards that nobody has decided about go on the website."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-field-is-always-there.py"
+      },
+      "expect": "RE",
+      "why": "Reads the field as if every card had it and breaks on the first old card without it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"pages\": [[{\"no\": \"C-104\", \"title\": \"Copper half anna\", \"public\": true}, {\"no\": \"C-105\", \"title\": \"Silver rupee\", \"public\": false}], [{\"no\": \"C-109\", \"title\": \"Gold fanam\", \"public\": true}]]}\n{\"pages\": []}\n",
+          "expected": "{\"asked\": [1, 2, 3], \"cards\": [\"C-104\", \"C-109\"]}\n{\"asked\": [1], \"cards\": []}\n",
+          "explanation": "Case 1: pages 1 and 2 have cards, page 3 is empty and ends the export. C-105 is not public. Case 2: page 1 is empty already."
+        },
+        {
+          "input": "1\n{\"pages\": [[{\"no\": \"C-7\", \"title\": \"Temple token\", \"public\": true}], [{\"no\": \"C-8\", \"title\": \"Lead coin with a bull\", \"public\": null}, {\"no\": \"C-9\", \"title\": \"Broken paisa\"}], [{\"no\": \"C-12\", \"title\": \"Silver rupee\", \"public\": true}]]}\n",
+          "expected": "{\"asked\": [1, 2, 3, 4], \"cards\": [\"C-7\", \"C-12\"]}\n",
+          "explanation": "Page 2 has no public card, but it is not empty. The catalogue goes on, and C-12 is on page 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"pages\": [[{\"no\": \"C-1\", \"title\": \"Silver rupee\", \"public\": true}]]}\n",
+          "note": "one public card"
+        },
+        {
+          "input": "1\n{\"pages\": [[{\"no\": \"C-1\", \"title\": \"Silver rupee\", \"public\": false}]]}\n",
+          "note": "one private card"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"pages\": [[{\"no\": \"C-1\", \"title\": \"a\", \"public\": false}], [{\"no\": \"C-2\", \"title\": \"b\", \"public\": false}], [{\"no\": \"C-3\", \"title\": \"c\", \"public\": false}], [{\"no\": \"C-4\", \"title\": \"d\", \"public\": true}]]}\n",
+          "note": "one card on every page, the only public one is the last"
+        },
+        {
+          "input": "1\n{\"pages\": [[{\"no\": \"C-1\", \"title\": \"a\", \"public\": true}, {\"no\": \"C-2\", \"title\": \"b\", \"public\": true}], [{\"no\": \"C-3\", \"title\": \"c\", \"public\": true}, {\"no\": \"C-4\", \"title\": \"d\", \"public\": true}]]}\n",
+          "note": "the last page is as full as the others"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"pages\": [[{\"no\": \"C-1\", \"title\": \"a\", \"public\": null}, {\"no\": \"C-2\", \"title\": \"b\", \"public\": true}]]}\n",
+          "note": "null means that nobody has decided"
+        },
+        {
+          "input": "1\n{\"pages\": [[{\"no\": \"C-1\", \"title\": \"a\"}, {\"no\": \"C-2\", \"title\": \"b\", \"public\": true}]]}\n",
+          "note": "old cards have no field at all"
+        },
+        {
+          "input": "1\n{\"pages\": [[{\"no\": \"C-1\", \"title\": \"a\", \"public\": true}, {\"no\": \"C-2\", \"title\": \"b\", \"public\": true}], [{\"no\": \"C-3\", \"title\": \"c\", \"public\": true}], [{\"no\": \"C-4\", \"title\": \"d\", \"public\": true}, {\"no\": \"C-5\", \"title\": \"e\", \"public\": true}]]}\n",
+          "note": "a small page in the middle"
+        },
+        {
+          "input": "1\n{\"pages\": [[{\"no\": \"C-1\", \"title\": \"a\", \"public\": false}], [{\"no\": \"C-2\", \"title\": \"b\", \"public\": true}]]}\n",
+          "note": "the first page has only private cards"
+        },
+        {
+          "input": "1\n{\"pages\": [[{\"no\": \"C-90\", \"title\": \"a\", \"public\": true}, {\"no\": \"C-11\", \"title\": \"b\", \"public\": true}], [{\"no\": \"B-5\", \"title\": \"c\", \"public\": true}]]}\n",
+          "note": "numbers do not come in order: keep the catalogue's order"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "dark"
+        ],
+        [
+          4,
+          40,
+          5,
+          "old"
+        ],
+        [
+          5,
+          60,
+          5,
+          "dark"
+        ],
+        [
+          6,
+          60,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          40,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "dark"
+        ],
+        [
+          22,
+          200,
+          12,
+          "old"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take a page on which every card is still private. Is the catalogue over there?",
+    "Look at the page itself to decide about the end, before you choose cards from it.",
+    "One endless loop: ask for the page, leave the loop if it is empty, add its public cards, go to the next number."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c) per case, c cards",
+      "space": "O(c)",
+      "summary": "With the whole catalogue on the table, go through all its cards and keep the public ones; the pages asked for are all of them and one more."
+    },
+    {
+      "name": "optimal",
+      "time": "O(c) per case, c cards",
+      "space": "O(c)",
+      "summary": "One loop over the page numbers that ends on an empty page and only then looks at which cards are public."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "You read numbered pages and keep only some rows of each. When is the list over?",
+    "back": "When the page that came is empty, not when nothing on it was worth keeping. Decide about the end before you filter."
+  },
+  "related": [
+    "fde-photo-archive-own-links",
+    "fde-first-maps-for-exhibition",
+    "web-next-page-from-this-page"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sikkon ke card, page dar page",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `pages`, yaani page 1 se catalogue ke pages, har ek cards ki list. List ka koi page khaali nahi hai; unke baad ka har page khaali hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `asked`, tumhare maange hue page numbers kram se; `cards`, tumhari return ki hui list.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of pages ≤ 40`\n- `1 ≤ cards on a page ≤ 20`\n- `every no is a text of 3 to 8 characters`",
+      "statement_rules": {
+        "output_when_empty": "Ek bhi card na ho to page 1 hi khaali hai: us ek call ke baad khaali list return karo."
+      },
+      "hints": [
+        "Aisa page socho jiska har card abhi private hai. Kya catalogue wahan khatam ho gaya?",
+        "Ant ka faisla page ko dekh kar karo, usmein se card chunne se pehle.",
+        "Ek aisa loop jo apne aap nahi rukta: page maango, page khaali ho to loop se bahar aa jao, warna uske public card jodo aur agle number par jao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poora catalogue saamne ho to saare card dekho aur public wale rakho; maange gaye pages saare pages hain aur ek aur."
+        },
+        {
+          "name": "optimal",
+          "summary": "Page numbers par ek loop jo khaali page par rukta hai, aur uske baad hi dekhta hai ki kaunse card public hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: page 1 aur 2 mein card hain, page 3 khaali hai aur export khatam karta hai. C-105 public nahi hai. Case 2: page 1 hi khaali hai."
+            },
+            {
+              "explanation": "Page 2 mein koi public card nahi, par page khaali nahi hai. Catalogue aage chalta hai, aur C-12 page 3 par hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Tum numbered pages padhte ho aur har page se kuch hi rows rakhte ho. List kab khatam hai?",
+        "back": "Jab aaya hua page khaali ho, na ki jab usmein rakhne layak kuch na ho. Filter karne se pehle ant ka faisla karo."
+      }
+    }
+  }
+}
