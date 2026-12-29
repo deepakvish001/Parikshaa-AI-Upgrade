@@ -35,6 +35,10 @@ const learnV2 = practiceSite !== null && learnV2On(window.location.search, impor
 const EyeApp = lazy(() => import("./contest/EyeApp.tsx"));
 const eyePage = /^\/eye(?:\/|$)/.test(window.location.pathname);
 
+// Hire's pages for candidates (docs/HIRE-V2.md §2): /jobs/<company>.<code>, /careers/<company> and /my, loaded only there.
+const HireApp = lazy(() => import("./hire/HireApp.tsx"));
+const hirePage = /^\/(?:jobs|careers|my)(?:\/|$)/.test(window.location.pathname);
+
 const root = document.getElementById("root");
 if (root === null) throw new Error("No #root element");
 
@@ -43,10 +47,8 @@ const draw = () =>
     <StrictMode>
       <Broken>
         <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-          {eyePage ? (
-            <Suspense fallback={<p role="status">Loading…</p>}>
-              <EyeApp />
-            </Suspense>
+          {eyePage || hirePage ? (
+            <Suspense fallback={<p role="status">Loading…</p>}>{eyePage ? <EyeApp /> : <HireApp />}</Suspense>
           ) : practiceSite === null ? (
             <App />
           ) : (
