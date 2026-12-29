@@ -1,6 +1,4 @@
-At a society's gate you say your password once and get a numbered token. Then the token is enough. But the numbers are 1, 2, 3, so whoever writes `2` passes for the neighbour.
-
-The website does the same: after a login it sends a small text, a **cookie**, and the browser sends it back with every request. The cookie `sid` holds the number, called the **session id**. **Change `sessions.js` so that nobody can guess an id or make one up.**
+**Change `sessions.js` so that nobody can guess a session id or make one up.** After a login the server sends a **cookie** `sid` with the **session id**, and the browser sends it back with every request. Today the ids are 1, 2, 3, so whoever writes `2` passes for the neighbour.
 
 - `startSession(flat)` gives a new text id at every login. Two logins of one flat both work.
 - `findSession(id)` gives the flat of that id, or `undefined` if the server never gave it out.

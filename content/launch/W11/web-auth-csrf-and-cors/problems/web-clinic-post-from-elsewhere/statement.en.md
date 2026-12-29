@@ -1,6 +1,6 @@
-On the clinic's site every change is a `POST` or a `PUT`, and the login cookie is `SameSite=Lax`. Still, an appointment was cancelled by a form on `https://news.clinic.example`, a page that someone else looks after. For the browser it is the same **site** as ours, so the cookie went along.
+**Finish `ownPagesOnly` in `guard.js`: allow a change (a `POST` or a `PUT`) only from our own pages.** A form on `https://news.clinic.example` cancelled an appointment: the browser counts it as the same **site**, so the `SameSite=Lax` cookie went along.
 
-**Finish `ownPagesOnly` in `guard.js`.** It runs before everything else, `/login` too. It lets a request go on, or answers `403` with `{"error": "..."}` in your own words; then nothing is changed.
+It runs before everything else, `/login` too. It lets a request go on, or answers `403` with `{"error": "..."}` in your own words; then nothing is changed.
 
 Go through these rules in order. The first that fits decides.
 

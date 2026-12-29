@@ -1,10 +1,10 @@
-> **From: Mr. Pathan, Sana's father**
->
+**Fix: filled form refused, classes overfull.** Settings: `settings.txt`, changeable.
+
 > I want to put my daughter into the demo class for Physics. I choose the class, type "Sana Pathan" and "99210 77881", and press **Ask for a place**. The page answers "Name and phone are needed". Both are there!
 >
 > **And from Leena, front desk, Sharma Classes:** the parents who come here we enter with our own tablet, on the same server, and that works. The tablet must stay as it is. But our demo room has four chairs, and last Sunday seven children stood there. On the page it says "null places left" beside every class.
 
-**Find out why and repair it.** What the office has set on the server stands in `settings.txt`. The office may change it on any day.
+What the office has set on the server stands in `settings.txt`. The office may change it on any day.
 
 How it should work:
 

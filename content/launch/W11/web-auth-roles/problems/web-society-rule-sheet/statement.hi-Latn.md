@@ -1,6 +1,4 @@
-Ek society apna office web par chalati hai. Kaun kya kar sakta hai, yeh ek hi sheet par likha hai, `rules.json`. Par code me uske apne purane rules hain, aur jo wo nahi jaanta use jaane deta hai. Sunday ko ek resident ne apne hi dues cancel kar diye.
-
-**`may.js` me `may` aur `guard` naye sire se likho, taaki darwaza sirf sheet se khule.**
+**`may.js` me `may` aur `guard` naye sire se likho taaki darwaza sirf sheet `rules.json` se khule.** Abhi code me apne purane rules hain, aur jo wo nahi jaanta use jaane deta hai.
 
 ```json
 {"hall:see": "public", "pump:switch": ["watchman"]}

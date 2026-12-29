@@ -1,4 +1,4 @@
-Ek cricket match phone tak chhote pieces mein bheja jaata hai, numbers `1`, `2`, `3` aur aage, har ek mein ek word. Raaste mein pieces late ho sakte hain, do baar aa sakte hain, ya kho sakte hain. Phone par do apps wahi match sunte hain:
+**Class `Listener` likho: dikhao ki UDP app aur TCP app ko kya milta hai** jab match pieces `1`, `2`, `3` me aata hai, har ek me ek word, late, do baar ya kabhi nahi.
 
 - **Radio app** **UDP** use karta hai. UDP har piece ko **aate hi** de deta hai: na rukta hai, na sort karta hai, na copies dhoondhta hai. Chup rehne se thoda shor behtar hai.
 - **Text app** **TCP** use karta hai. TCP har piece **ek baar** aur **order mein** deta hai: `1`, phir `2`, phir `3`. Wo kabhi gap ke aage nahi jaata. Jo piece jaldi aa gaya wo tab tak roka jaata hai jab tak usse pehle ke saare pieces na aa jaayein. Jo piece roka hua hai ya diya ja chuka hai, uski copy phenk di jaati hai.

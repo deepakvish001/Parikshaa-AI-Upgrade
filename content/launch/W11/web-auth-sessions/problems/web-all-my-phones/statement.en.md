@@ -1,6 +1,4 @@
-Padma sold a phone that was still logged in to the society's app. The buyer reads every notice, even after a password change.
-
-**Finish `phones.js`, so that a person can see where they are logged in, and end it.** The first draft shows the secret id from the cookie in the list. That must never happen.
+**Finish `phones.js`, so that a person can see where they are logged in, and end it.** A sold phone stayed logged in even after a password change. The first draft shows the secret id from the cookie in the list; that must never happen.
 
 | Request | Answer |
 |---|---|

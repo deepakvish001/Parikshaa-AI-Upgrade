@@ -1,8 +1,8 @@
-> **Joseph, gate 1, Shivaji Ground se**
->
+**Theek karo: gate 1, aaj gayab.** Din: `clock.js`, `2026-11-08`.
+
 > Sunday 8 November, subah 8:40, log aa rahe hain. Gate ki badi screen par aaj ka match dikhna chahiye: Shivaji Cricket Club aur Deolali Union, 9:30. Uski jagah likha hai "No match with this number", aur neeche **Next** wali line bhi yahi kehti hai. Maine koi number likha hi nahi, screen apne aap khulti hai. Match hai: board ke neeche fixtures list me khada hai, aur use dabata hoon to board use dikha deta hai. Pavilion ki screen bhi inhi addresses se poochti hai aur wahan bhi yahi dikkat hai, to addresses wahi rakhna.
 
-**Pata lagao kyun, aur theek karo.** Ground ka din `clock.js` se aata hai; yahan wo `2026-11-08` rakha hai.
+Ground ka din `clock.js` se aata hai; yahan wo `2026-11-08` rakha hai.
 
 Kaise chalna chahiye:
 

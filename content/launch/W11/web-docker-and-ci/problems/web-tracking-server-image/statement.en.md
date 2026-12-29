@@ -1,4 +1,4 @@
-The tracking server of a courier company runs well on Asha's laptop in Bhopal. In the branches it does not: each machine has another Node. An **image** takes the server, its packages and the right Node to every branch as one piece. **Write `Dockerfile` and `.dockerignore`.** `project.js` lists the files in the folder.
+**Write `Dockerfile` and `.dockerignore` so that the tracking server runs the same on every machine.** An **image** takes the server, its packages and the right Node along as one piece. `project.js` lists the files in the folder.
 
 - **Base:** the official `node` image, with a version that does not move: two numbers or more, such as `22.12`.
 - **Folder:** everything lies in `/app`.

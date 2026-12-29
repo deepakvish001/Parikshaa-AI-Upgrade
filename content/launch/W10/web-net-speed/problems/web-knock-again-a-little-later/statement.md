@@ -1,6 +1,4 @@
-A helper program books seats for a village drama. On the first evening the booking server is overloaded. A helper that asks again at once makes things worse, so ours waits a little longer after each failure.
-
-**Write `knockAgain(method, plan, send)`.**
+**Write `knockAgain(method, plan, send)`, which retries a failed request, waiting longer after each failure.**
 
 - `send(time)` sends the request at that time in **milliseconds**. The answer comes back in the same millisecond, as `{ status, after }`. `status` is the HTTP status, or `0` when no answer came at all. `after` is the number of **seconds** in the `Retry-After` header, or `null` when there is no such header. Here only `429` and `503` carry it.
 - `plan` is `{ base, cap, tries, last, percent }`.

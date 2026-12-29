@@ -1,4 +1,4 @@
-Madurai me parcel haath me dete hi bhejne wale ko SMS jaata hai. `app.js` sahi hai. `createApp({ sms })` SMS service leta hai aur ek Express app deta hai, jisme do parcels raaste me hain: `MDU-41` (bhejne wale ka phone `90000 00041`) aur `MDU-42` (`90000 00042`).
+**`delivery-test.js` poora karo: sahi `app.js` par green, ek bug par red, asli SMS bina.** `createApp({ sms })` ka Express app `MDU-41` (phone `90000 00041`) aur `MDU-42` (`90000 00042`) rakhta hai; delivery par SMS jaata hai.
 
 Service koi bhi object hai jisme `send(phone, text)` function ho jo promise de. **`sms.js` asli wali hai: har SMS sach me jaata hai aur bill par chadhta hai, `sms-bill.txt` me. Koi test ek bhi na bheje.** Diya hua test bhejta hai.
 

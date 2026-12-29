@@ -1,4 +1,4 @@
-Gowri Hegde keeps a homestay in Sakleshpur. She writes:
+**Find why some bills have one night extra, and repair it; other answers stay.** The owner writes:
 
 > "My son put in a new slip printer, and now guests fight with me. Suresh Iyer slept here on 3 and 4 October and left on the morning of the 5th. The slip has **three** nights: Rs 5,040. He owed me Rs 3,240! The Fernandes family's slip, that weekend, was right. This printer adds a night when it likes."
 
@@ -11,5 +11,3 @@ Gowri Hegde keeps a homestay in Sakleshpur. She writes:
 - `POST /api/stays/:id/checkout` with `{"out": "2026-11-08", "leftAt": "10:15"}` answers the bill; `400` for an hour that is none, `409` for a guest who has left. The hour is shown as the desk typed it.
 
 `stays.json` and the page's CSS are fixed. The server listens on `process.env.PORT`.
-
-**Find the cause and repair it; every other answer must stay as it is.**

@@ -1,4 +1,4 @@
-A clinic lets its partners (a medical store, a lab, the reception tablet) search for free appointments. This morning the store's new program asked without a pause, and reception could not book for anybody. **Finish `searchLimit` in `limiter.js`.** `who.js` has already put the partner's name into `req.caller`.
+**Finish `searchLimit` in `limiter.js` so that each partner gets only 5 slot searches per clock minute.** One partner's program asked without a pause and nobody else could book. `who.js` has already put the partner's name into `req.caller`.
 
 **`GET /slots`**, header `Authorization: Key shanti-41`:
 

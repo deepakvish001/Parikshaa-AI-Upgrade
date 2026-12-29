@@ -1,10 +1,8 @@
-> **Shabnam, menu desk, Annapurna Caterers se**
->
+**Theek karo: bina save wali dish par bhi "Saved".**
+
 > Saturday ko maine menu par do dishes daali. Pehle Kesar Phirni, ek sweet, ₹0 par, kyunki rate tay nahi hua tha. Page ne kaha "Saved: Kesar Phirni, ₹0 a plate" aur form khaali kar diya. Phir Paneer Tikka ₹110 par, aur phir se Saved. Sunday ko menu par Phirni thi hi nahi, aur Paneer Tikka purane ₹95 par tha. Agar kuch nahi kar sakte to bata to do! Rate badalna bhi aisa hi hai: Dal Makhani ke liye 0 likha, "Saved", aur wo ab bhi ₹70 hai. Sahi rate wali dishes save ho jaati hain.
 >
 > **Aur Raju, kitchen se:** mera tablet usi address par dishes bhejta hai aur sirf status dekhta hai. Usne bhi ₹0 wali Phirni par tick laga diya. Paneer Tikka par nahi lagaya.
-
-**Pata lagao kyun, aur theek karo.**
 
 Kaise chalna chahiye:
 

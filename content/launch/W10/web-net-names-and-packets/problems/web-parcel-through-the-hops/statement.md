@@ -1,4 +1,4 @@
-A parcel goes from one district sorting office to the next, and every office only knows whom to hand it to. The internet carries **packets** the same way. The offices are called **routers**, and each has a table.
+**Write `carry(tables, start, address, limit)`: follow a packet from router to router and tell where and how it ends.** Each **router** has a table.
 
 A table line reads `block target`. A block `a.b.c.d/p` covers every address whose first `p` bits (of 32) are the same as in `a.b.c.d`. So `/32` covers one address and `/0` covers all. The target is the number of the next router, or `here`: this router hands the packet over itself.
 
@@ -11,6 +11,6 @@ Every packet has a destination address and a **hop limit**. A router that holds 
 
 Tables can be wrong and send a packet round in a circle.
 
-**Write `carry(tables, start, address, limit)`.** `tables[r]` is the array of lines of router `r` (routers count from 1), each line an object `{ block, length, next }`: `block` is the address as a whole number from 0 to 2^32 − 1, `length` is `p`, `next` is a router number or the text `"here"`. `address` is a whole number too. Return `[router, result]`: the router where the packet ended and one of the three texts.
+`tables[r]` is the array of lines of router `r` (routers count from 1), each line an object `{ block, length, next }`: `block` is the address as a whole number from 0 to 2^32 − 1, `length` is `p`, `next` is a router number or the text `"here"`. `address` is a whole number too. Return `[router, result]`: the router where the packet ended and one of the three texts.
 
 The program around your function reads the input, turns addresses into numbers and prints.

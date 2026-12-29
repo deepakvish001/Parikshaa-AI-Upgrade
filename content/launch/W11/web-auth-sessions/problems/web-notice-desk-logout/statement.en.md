@@ -1,6 +1,4 @@
-In a society office one computer stands on the notice desk, and everybody posts notices from it. Gurleen logged out and went home. Someone had copied the cookie earlier, and that evening a notice went up in Gurleen's name.
-
-**Finish `desk.js`, so that logging out truly ends the login.** Logging in works already, but its cookie is not protected yet.
+**Finish `desk.js`, so that logging out truly ends the login.** Today a copy of the cookie still works after logout. Logging in works already, but its cookie is not protected yet.
 
 | Request | Body | Answer |
 |---|---|---|

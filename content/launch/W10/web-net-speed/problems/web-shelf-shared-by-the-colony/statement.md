@@ -1,6 +1,4 @@
-A colony shares one newspaper shelf. Who wants a page looks there first; only if needed the **origin**, the press, is asked. Shared web caches work like this. We leave out many rules of the real ones and give each lifetime directly in seconds.
-
-**Write the class `Shelf`.** `new Shelf(askOrigin)` starts empty.
+**Write the class `Shelf`, a shared web cache that answers readers from stored copies and asks the origin only when needed.** `new Shelf(askOrigin)` starts empty. We leave out many rules of real caches and give each lifetime directly in seconds.
 
 **`askOrigin(url, headers, tag)`** asks the origin now. `tag` is the tag of the stored answer you want checked, or `null`. The reply holds `status`, `tag`, `life`, `swr`, `vary`:
 

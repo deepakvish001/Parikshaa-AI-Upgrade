@@ -1,8 +1,6 @@
-> **Sunil Deshmukh, maths teacher, Sharma Classes se**
->
-> Is Monday se hum naye marks register par aa gaye. Asha Kulkarni ke papa 5:30 baje aaye, maine uski sheet kholi, aur naam ke neeche likha tha "No marks yet." Par Algebra test ki list me uske 50 me se 38 hain, aur Light me 31. Maine doosre students bhi dekhe: har sheet khaali hai. Phir maine Asha ko Triangles me uske 44 diye. Saved likha aaya, aur ab uski sheet par wahi ek mark hai, par Triangles ki list me Asha hai hi nahi. Purane tests ki lists sahi hain. Is hafte ke marks main khud dobara daal dunga; tumhari copy me sab waisa hai jaisa Sunday ko tha.
+**Theek karo: marks dikhte nahi.**
 
-**Pata lagao kyun, aur theek karo.**
+> Is Monday se hum naye marks register par aa gaye. Asha Kulkarni ke papa 5:30 baje aaye, maine uski sheet kholi, aur naam ke neeche likha tha "No marks yet." Par Algebra test ki list me uske 50 me se 38 hain, aur Light me 31. Maine doosre students bhi dekhe: har sheet khaali hai. Phir maine Asha ko Triangles me uske 44 diye. Saved likha aaya, aur ab uski sheet par wahi ek mark hai, par Triangles ki list me Asha hai hi nahi. Purane tests ki lists sahi hain. Is hafte ke marks main khud dobara daal dunga; tumhari copy me sab waisa hai jaisa Sunday ko tha.
 
 Kaise chalna chahiye:
 

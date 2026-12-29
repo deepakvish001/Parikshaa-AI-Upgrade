@@ -1,6 +1,4 @@
-Ek society ki website par kisi ne request me `"role": "secretary"` jod diya, aur secretary ban gaya. Office ne role wapas le liya, par khule login me wo bana raha.
-
-**`people.js` aur `who.js` ko aise theek karo ki koi apna role khud na chune, aur wapas liya role turant chala jaaye.**
+**`people.js` aur `who.js` theek karo taaki koi apna role khud na chune, aur wapas liya role turant chala jaaye.** Abhi request me `"role": "secretary"` jodne se koi bhi secretary ban jaata hai, aur khule login me wapas liya role bana rehta hai.
 
 | Request | Body | Jawab |
 |---|---|---|

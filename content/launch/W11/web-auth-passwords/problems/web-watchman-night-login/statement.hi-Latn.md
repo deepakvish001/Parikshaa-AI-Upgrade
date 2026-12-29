@@ -1,4 +1,4 @@
-Ek housing society ke night guards gate par badge number aur password se login karte hain. Server password nahi rakhta, sirf usse bana ek text rakhta hai. Ye text `scrypt` se banta hai, ek aisa hash jo jaan-boojhkar dheema hai. **`check.js` me `matches(password, kept)` likho**: ek promise jo `true` deta hai jab `kept` isi password se bana ho, warna `false`.
+**`check.js` me `matches(password, kept)` likho**: ek promise jo `true` de jab `kept` isi password se bana ho, warna `false`. Server password nahi, sirf `scrypt` se bana text rakhta hai, jo jaan-boojhkar dheema hash hai.
 
 `kept` ek text hai. Jab wo sahi-salaamat ho, to usme chhe hisse hote hain, jinke beech me `$` hai:
 

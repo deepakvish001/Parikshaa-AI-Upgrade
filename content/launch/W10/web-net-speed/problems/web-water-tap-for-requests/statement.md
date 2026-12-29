@@ -1,8 +1,4 @@
-In a colony every house has its own water bucket under a thin tap. Water runs in all the time, but a full bucket stays full. Who wants more water than the bucket holds must wait.
-
-Many web servers hold back greedy clients in the same way. This is one common method among several. Each client has a bucket of **tokens**, and each request costs some.
-
-**Write the class `TapLimiter`.**
+**Write the class `TapLimiter`, which allows or rejects each client's request using a token bucket.** Each client has a bucket of **tokens** that refills all the time, and each request costs some.
 
 - `new TapLimiter(b, r, s)`: a bucket holds at most `b` tokens, and `r` tokens run into it every `s` seconds, **evenly**: with `r = 2` and `s = 8` it is a quarter of a token each second. Parts of tokens count exactly; nothing is rounded.
 - `ask(time, client, cost)` is one request, at the second `time`. It returns a string:

@@ -1,4 +1,4 @@
-Ek clinic apne partners ko (ek medical store, ek lab, reception ka tablet) khaali appointments dhoondhne deta hai. Aaj subah store ka naya program bina ruke poochta raha, aur reception kisi ke liye booking nahi kar paaya. **`limiter.js` me `searchLimit` poora karo.** `who.js` partner ka naam pehle hi `req.caller` me rakh chuka hai.
+**`limiter.js` me `searchLimit` poora karo taaki har partner ko ek clock minute me sirf 5 slot searches milein.** Ek partner ka program bina ruke poochta raha aur koi aur booking nahi kar paaya. `who.js` partner ka naam `req.caller` me rakh chuka hai.
 
 **`GET /slots`**, header `Authorization: Key shanti-41`:
 

@@ -1,4 +1,4 @@
-On Thursday Nikhil put a new version onto the live server in Satara, by hand from his laptop. A test was red, he was in a hurry, and until the evening nobody could follow a parcel. From now on GitHub does it. **Finish `ci.yml`.** Today it only tries to run the tests, and they are red.
+**Finish `ci.yml` so that GitHub tests every change and deploys only tested code from `main`.** Today it only tries to run the tests, and they are red. Once a version with a red test was put live by hand.
 
 | Command | What it needs besides the code and `npm ci` |
 |---|---|

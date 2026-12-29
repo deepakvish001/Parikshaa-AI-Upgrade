@@ -1,8 +1,6 @@
-> **From: Meera, bookings, Annapurna Caterers, Lucknow**
->
-> The Mishra family rang at 11:15: 350 plates for the wedding on 21 November, and not 300. I typed 350, pressed **Save plates**, and the page said "Saved: 350 plates". After lunch I opened the page again: 300. I did it three times. The kitchen buys for 300 if I do not see it in time. Farhan says the same about cancelling: he cancelled the Khan engagement yesterday, and today it is "booked" again. An advance that I add stays, and I never see an error.
+**Fix: saved changes are later gone.**
 
-**Find out why and repair it.**
+> The Mishra family rang at 11:15: 350 plates for the wedding on 21 November, and not 300. I typed 350, pressed **Save plates**, and the page said "Saved: 350 plates". After lunch I opened the page again: 300. I did it three times. The kitchen buys for 300 if I do not see it in time. Farhan says the same about cancelling: he cancelled the Khan engagement yesterday, and today it is "booked" again. An advance that I add stays, and I never see an error.
 
 How it should work:
 

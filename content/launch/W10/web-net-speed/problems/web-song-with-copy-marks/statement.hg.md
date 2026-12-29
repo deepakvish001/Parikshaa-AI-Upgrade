@@ -1,4 +1,4 @@
-Ek cousin shaadi ke gaane ke bol bhejti hai. Chorus baar baar aata hai, isliye wo use ek hi baar likhti hai. Baad mein wo sirf ek **copy mark** `(back,length)` lagati hai.
+**`unpack(pieces)` likho: copy marks `(back,length)` wale packed gaane ko kholo aur bache characters gino.**
 
 Packed gaana baayein se daayein padha jaata hai, aur text apne ant mein badhta hai:
 

@@ -1,4 +1,4 @@
-A mandi's server sends out price lists. A phone may keep a copy in its **own** cache. The traders' office keeps copies for everybody in a **shared** cache. The server says with each list what a cache may do, in the header `Cache-Control`.
+**Write `checkCopy(place, age, passed, control)`: from the `Cache-Control` header, decide whether a cached price list may be used.** A phone keeps copies in its **own** cache; an office keeps copies for everybody in a **shared** cache.
 
 Its value holds **directives** with a comma between them; there may be one space before and one after the comma. A directive is a name, or a name, `=` and a value: `no-cache`, `max-age=60`. Capital and small letters in names mean the same.
 

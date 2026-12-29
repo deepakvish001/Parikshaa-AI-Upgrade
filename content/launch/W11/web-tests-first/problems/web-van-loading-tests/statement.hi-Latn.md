@@ -1,4 +1,4 @@
-`load.js` tay karta hai ki Madurai ki shaam wali van me kaunse parcels jaayenge aur kaunse subah tak rukenge. Wo diya hua hai aur sahi hai. `loadVan(parcels)` `[{ id: "P1", kilos: 40 }, { id: "P2", kilos: 12 }]` jaisi list leta hai, poore kilos me, aur bilkul `{ goes: ["P1", "P2"], waits: [] }` deta hai.
+**`load-test.js` poora karo: `loadVan(parcels)` ka har rule test karo.** Wo tay karta hai kaunse parcels jaayenge, aur sahi hai. Wo `[{ id: "P1", kilos: 40 }, { id: "P2", kilos: 12 }]` leta hai, poore kilos, aur bilkul `{ goes: ["P1", "P2"], waits: [] }` deta hai.
 
 **Iske rules**
 

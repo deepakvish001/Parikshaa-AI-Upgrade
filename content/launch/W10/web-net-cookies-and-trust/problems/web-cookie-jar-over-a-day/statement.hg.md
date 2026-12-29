@@ -1,4 +1,4 @@
-Ek hostel mess ki website hai, `mess.example`. Wo student ke browser mein chhote notes chhodti hai, jinhe **cookies** kehte hain: ek aaj ke token ke liye, ek chune hue menu ke liye. Browser unhe ek jar mein rakhta hai. Site cookie ko text ki ek line mein bhejti hai:
+**Class `CookieJar` likho, jo cookies ko browser ki tarah store, expire aur list kare.** Site `mess.example` cookie ko text ki ek line me bhejti hai:
 
 `token=A7; Max-Age=3600; Path=/lunch`
 

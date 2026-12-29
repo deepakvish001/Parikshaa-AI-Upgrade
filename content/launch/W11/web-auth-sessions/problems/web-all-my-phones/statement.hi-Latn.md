@@ -1,6 +1,4 @@
-Padma ne apna purana phone bech diya, jo society ke app me abhi bhi logged in tha. Kharidne wala har notice padh raha hai, password badalne ke baad bhi.
-
-**`phones.js` ko poora karo, taaki person dekh sake ki wo kahan-kahan logged in hai, aur use khatam kar sake.** Pehla draft cookie wali secret id list me dikha deta hai. Aisa kabhi nahi hona chahiye.
+**`phones.js` poora karo taaki person dekh sake ki wo kahan logged in hai, aur use khatam kar sake.** Becha hua phone password badalne ke baad bhi logged in raha. Pehla draft cookie wali secret id list me dikhata hai; aisa kabhi nahi hona chahiye.
 
 | Request | Jawab |
 |---|---|

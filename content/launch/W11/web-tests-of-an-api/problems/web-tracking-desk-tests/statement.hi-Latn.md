@@ -1,4 +1,4 @@
-Kollam ka tracking desk parcels book karta hai aur batata hai ki wo kahan hain. `app.js` sahi hai. `createApp()` bina parcels wala naya desk deta hai; wo ek Express app hai jo abhi listen nahi kar raha, isliye use tumhara test start karta hai. **`app-test.js` poora karo**: har sahi `app.js` par green, aur inme se koi rule toote to red.
+**`app-test.js` poora karo: har sahi `app.js` par green, aur koi rule toote to red.** Desk parcels book karta hai aur batata hai wo kahan hain. `createApp()` bina parcels wala naya desk deta hai; ye Express app abhi listen nahi karta, isliye test use start karta hai.
 
 | Request | Status | Jawab |
 |---|---|---|

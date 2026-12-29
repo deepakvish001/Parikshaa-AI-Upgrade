@@ -1,4 +1,4 @@
-Nashik ki branch intezaar karte parcels ko 4 number wali jagahon ki ek shelf par rakhti hai. Shelf ko `shelf.js` sambhalta hai, aur wo sahi hai. Uske tests sahi nahi hain: `shelf-test.js` chalao to wo red hai, jabki shelf me koi galti nahi. **`shelf-test.js` ko dobara likho** taaki wo har sahi `shelf.js` par green ho, aur inme se koi rule toote to red.
+**`shelf-test.js` dobara likho taaki wo har sahi `shelf.js` par green ho, aur koi rule toote to red.** `shelf.js` parcels ko 4 number wali jagahon par rakhta hai aur sahi hai. Diye hue tests bina galti ke red hain.
 
 | Call | Kya karta hai |
 |---|---|

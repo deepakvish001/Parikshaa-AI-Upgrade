@@ -1,6 +1,4 @@
-Pagdandi Trekking Club apne sardi ke treks aaj bhi ek seedhi text file me rakhta hai, `lib/register.txt`. Office use haath se badalta hai. Website par wahi dikhna chahiye jo file me likha hai.
-
-**`app/page.tsx` poora karo** taaki wo file padhe aur treks dikhaye.
+**`app/page.tsx` poora karo taaki wo `lib/register.txt` padhe aur usme likhe sardi ke treks dikhaye.** Office ye file haath se badalta hai.
 
 File aise likhi hai:
 

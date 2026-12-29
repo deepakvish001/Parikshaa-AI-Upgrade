@@ -1,4 +1,4 @@
-The clinic keeps lab reports on a shelf: the folder `reports/`, one folder for each patient. Patients keep their own letters there too. Asha (`p1`) may read all that is in `reports/p1`, and nothing else. But the server believes every name it is given. **Repair `reports.js`**; the other files are given.
+**Repair `reports.js` so that a patient can download only files of their own folder.** The clinic keeps lab reports in `reports/`, one folder for each patient; patients keep letters there too. Asha (`p1`) may read all in `reports/p1` and nothing else, but the server believes every name it is given. The other files are given.
 
 `GET /reports/file?name=<name>` gives one file. The name counts from the folder of the patient who asks, and may hold folders: `scans/x-ray..final.txt`. `server.js` already finds out who asks and puts the patient into `req.patient`.
 

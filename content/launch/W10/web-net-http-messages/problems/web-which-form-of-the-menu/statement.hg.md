@@ -1,4 +1,4 @@
-Ek hostel mess ek hi menu kai roop mein rakhta hai: browser ke liye page, chhoti screen ke liye saada text, notice board ke liye picture, app ke liye data. Har roop ka ek **media type** hai, jaise `text/html`: ek type, ek `/`, ek subtype. Poochhne wala `Accept` header mein bata sakta hai ki use kaunse roop pasand hain, aur kitne.
+**`chooseForm(accept, forms)` likho, jo request ke `Accept` header se chune ki server kaunsa media type bheje.** `text/html` jaisa **media type** matlab ek type, ek `/`, ek subtype.
 
 Header **ranges** ki list hai, jo commas se alag hote hain. Range hai
 
@@ -17,4 +17,4 @@ Server sabse bade weight wala acceptable roop bhejta hai. Kai barabar hon to wo 
 
 Asli media types ke saath `;charset=utf-8` jaisi details bhi ho sakti hain, aur asli server `406` ki jagah koi roop bhej bhi sakta hai. Yahan dono nahi hote.
 
-**`chooseForm(accept, forms)` likho.** `accept` header ki value hai, `forms` server ke media types ki list, uske kram mein. Chuna hua media type return karo, bilkul waisa jaisa `forms` mein likha hai, ya string `"406"`.
+`accept` header ki value hai, `forms` server ke media types ki list, uske kram me. Chuna hua media type bilkul waisa return karo jaisa `forms` me likha hai, ya string `"406"`.

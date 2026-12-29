@@ -1,4 +1,4 @@
-The doctors' old program delivers a patient's advice as finished HTML. Last month a `<script>` was hiding in one, and it ran. Now the clinic wants a second wall: headers that tell the browser what a page may do. **Write them in `server.js`, and make `pages.js` fit.**
+**Write security headers in `server.js`, and make `pages.js` fit them, so that only our own scripts run.** An old program delivers a patient's advice as finished HTML, and a `<script>` hidden in it once ran. The headers tell the browser what a page may do.
 
 **Every answer** carries these headers: pages, `clinic.css`, `404` and `500` too.
 

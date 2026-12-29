@@ -1,4 +1,4 @@
-Ek housing society ke gate par delivery laane wale har person ke phone par ek pass aata hai, aur lift use padhti hai. Pichhle hafte koi January ke pass se upar chala gaya. **`pass.js` ko aise badlo ki pass das minute chale, usse zyada nahi.**
+**`pass.js` ko aise badlo ki delivery pass das minute chale, usse zyada nahi.** Pichhle hafte kisi ne January wala pass chala liya.
 
 `givePass` pass banata hai, `checkPass` sahi pass ke andar ki cheezein deta hai, ya ek error. `server.js` dono ko use karta hai:
 

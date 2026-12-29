@@ -1,10 +1,8 @@
-> **Meera Joshi, Sharma Classes, Gandhi Chowk se**
->
+**Theek karo: note doosre student par, aur lists baar-baar.**
+
 > Tuesday ko maine Kabir Shaikh, roll 103, ke saamne "late" likha. Phir Asha Kulkarni ko list se hataya; wo class chhod chuki hai. Usi pal "late" Neha Pawar ke saamne aa gaya, jo time par aayi thi! Main uski mummy ko phone karne hi wali thi.
 >
 > **Aur Dinesh, office se:** jab Meera ka page khula hota hai, hum wahi list baar-baar bhejte rehte hain. Maine page khola aur kuch nahi chhua. Das second baad neeche ka meter 251 par tha. Lists khud sahi hain.
-
-**Pata lagao kyun, aur theek karo.**
 
 Kaise chalna chahiye:
 

@@ -1,4 +1,4 @@
-Highway ke khaane ki ek guide har dhabe ko ek link deti hai jiske andar uska naam hota hai. Par `Tea & Toast` ya `₹50 Thali` jaise naamon mein spaces aur signs hote hain, jinhe link waise ka waisa nahi le ja sakta, ya jinka wahan kuch aur matlab hota hai. Isliye naam ko pehle **percent-encode** karte hain.
+**`encodePart(text)` likho, jo naam ko percent-encode karke return kare taaki wo link ke andar ja sake.** `Tea & Toast` ya `₹50 Thali` jaise naamon me spaces aur signs hote hain, jinhe link waise ka waisa nahi le ja sakta, ya jinka wahan kuch aur matlab hota hai.
 
 Ek naam ke rules:
 
@@ -9,7 +9,5 @@ Ek naam ke rules:
 UTF-8 text ko bytes mein rakhne ka aam tareeka hai. Ek character ko 1 se 4 bytes lagte hain, aur har byte 0 se 255 tak ka number hai. Jaise space ek hi byte 32 hai, isliye wo `%20` banta hai. Sign `₹` teen bytes 226, 130, 185 hai, isliye wo `%E2%82%B9` banta hai. Node mein `Buffer.from(text, "utf8")` text ke bytes deta hai.
 
 Naam hamesha saada text hai, pehle se encode kiya hua kabhi nahi. Isliye naam mein `%41` sirf teen characters hain, aur uska `%` bhi encode hota hai: `%2541`.
-
-**`encodePart(text)` likho.** Wo encode kiya hua naam return karta hai.
 
 Function ke aas paas ka program naam padhta hai, unke aas paas ke double quotes hataata hai, aur tumhare jawab print karta hai.

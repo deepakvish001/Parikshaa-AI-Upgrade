@@ -1,8 +1,8 @@
-> **From: Meera, office, Shivaji Ground**
->
+**Fix: the page cannot book or give back.**
+
 > The new page for the practice nets is open since Monday, and nobody can book on it. Sahil Shinde stood beside me: Net 2, 07:00, his name, **Book**. The page said "Could not book", though that hour is free. I tried other nets and hours, always the same. Farida cannot come at 17:00 either, and when I press **Give back** at her name, it says "Could not give it back". The board itself is right. And the old phone app, on the same server, books and gives back all day long. Many people have it, so for the app everything must stay as it is.
 
-**Find out why and repair it.** After each press, the browser's network panel shows what was asked and what came back.
+After each press, the browser's network panel shows what was asked and what came back.
 
 What the server offers, and the phone app uses:
 

@@ -1,4 +1,4 @@
-**Suresh Namdeo, Annapurna Gas, Chhatarpur:**
+**Dhoondho ki price board fail kyun hota ya atka kyun rehta hai, aur theek karo; baaki har jawab waisa hi rahe.** Dealer kehta hai:
 
 "Hamara price board aath baje sahi hota hai: 14.2 kg, ₹911. Koi page dobara kholta hai aur padhta hai 'Something went wrong'. Thodi der baad ek baar sahi, phir galat. Aur Friday ko oil company ka computer band tha, aur board poora din pahiya ghumata raha! Purane daam chalte, agar board ye bata de."
 
@@ -11,5 +11,3 @@
 - `/api/bookings` hamesha chalta hai.
 
 Fixed hain: data, style sheet, `clock.js` (`patience()` badal sakta hai: har baar poochho), `company.js` (company ki jagah) aur `routes/ops.js`, jisse aazma sakte ho: `POST /ops/company {"mode": "silent"}` (ya `fails`, `halfway`, `answers`), `POST /ops/clock {"minutes": 11}` ya `{"patience": 100}`. `GET /ops/company` sawaal ginta hai, `asked`, aur `hungUp`: wo chuppiyan jo company ne khud khatam ki, 1.5 second baad. Uska intezaar kabhi nahi.
-
-**Wajah dhoondho aur theek karo; baaki har jawab waisa hi rehna chahiye.**

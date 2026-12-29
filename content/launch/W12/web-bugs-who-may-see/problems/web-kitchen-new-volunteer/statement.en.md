@@ -1,4 +1,4 @@
-**Raghunath Shastri, trustee, Shri Annakshetra kitchen, Wai:**
+**Fix who can become storekeeper, and the secrets sent; other answers stay.**
 
 "On Monday, 9 November, a boy named Kunal joined through our page. By evening he had read the store-room ledger, which only our storekeeper, Sulochana-tai, may see. The register called him a storekeeper. She never made him one, and the joining form does not even ask for a role!
 
@@ -13,5 +13,3 @@ One more thing: what `/api/volunteers` sends has long rows of letters and digits
 - `POST /api/sign-in` `{"phone": "9800000101", "password": "brass-lamp"}` is Sulochana. Devdatta is `9800000102`, `sunday-rotis`.
 
 `data/` and `public/style.css` are fixed. The server listens on `process.env.PORT`.
-
-**Find the cause and repair it; every other answer must stay as it is.**

@@ -1,4 +1,4 @@
-Clinic ki branches patients ko SMS se yaad dilati hain. Pichle hafte ek ne 300 saath bhej diye, aur SMS company ne hume block kar diya. **`reminders.js` me `sendReminders` poora karo**, har branch ke liye ek **bucket** ke saath.
+**`reminders.js` me `sendReminders` poora karo, har branch ke liye ek **bucket** ke saath jo SMS reminders ko limit kare.** Ek branch ne ek baar 300 saath bhej diye aur hum block ho gaye.
 
 - Usme zyada se zyada 10 reminders aate hain, shuru me bhara. Jab tak bhara nahi, har 6 seconds me ek wapas aata hai.
 - `n` ka batch `n` leta hai; kam hain to **kuch bhi nahi**.

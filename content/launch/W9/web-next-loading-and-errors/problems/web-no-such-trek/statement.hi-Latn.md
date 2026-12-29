@@ -1,6 +1,4 @@
-Pichhle saal ki diary me aaj bhi `/treks/neel-valley` ka link hai, ek trek jo ab club ke paas nahi hai. Page jawab deta hai `Sorry!`, aur status 200 ke saath, jaise sab theek ho. Isliye search engines us mare hue page ko apni list me rakhe hue hain.
-
-**Teen files poori karo:** `app/treks/[slug]/page.tsx`, `app/treks/[slug]/not-found.tsx` aur `app/not-found.tsx`. Treks `lib/treks.ts` se aate hain, jo taiyaar hai.
+**Anjaan addresses par status 404 aur madad wala page dikhao.** Teen files poori karo: `app/treks/[slug]/page.tsx`, `app/treks/[slug]/not-found.tsx` aur `app/not-found.tsx`. Treks `lib/treks.ts` se aate hain, jo taiyaar hai. Abhi `/treks/neel-valley`, jo trek club ke paas ab nahi, `Sorry!` deta hai, aur status 200, jaise sab theek ho.
 
 | Address | Status | Page kya dikhata hai |
 |---|---|---|

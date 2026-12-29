@@ -1,4 +1,4 @@
-Ek housing society mein kai buildings hain, aur har building mein number wale darwaze hain. Guard apne register mein likhta hai ki har visitor ne kaunsa darwaza khatkhataya. Internet par server bhi kuch aise hi chalta hai: **host** building hai aur **port** darwaze ka number.
+**`gateRegister(addresses)` likho: har web address ka port nikaalo aur gino ki kitne alag "darwaze" (host aur port saath me) use hue.**
 
 Address aisa dikhta hai. Square brackets wale hisse gayab ho sakte hain:
 
@@ -18,6 +18,6 @@ Jab port likha na ho, to scheme ka apna port hota hai:
 
 Do addresses **ek hi darwaza** khatkhatate hain jab unke host ek jaise hon aur port bhi ek jaise hon. Host mein bade aur chhote letters ka matlab ek hi hai. Scheme khud darwaze ka hissa nahi hai.
 
-**`gateRegister(addresses)` likho.** Wo object `{ ports, doors }` return karta hai: `ports` array mein har address ka port hai, usi kram mein, aur `doors` batata hai ki kitne alag darwaze khatkhataye gaye.
+Ye object `{ ports, doors }` return karta hai: `ports` array me har address ka port hai, usi kram me, aur `doors` batata hai ki kitne alag darwaze khatkhataye gaye.
 
 Function ke aas paas ka program addresses padhta hai aur result print karta hai. Agar `new URL(...)` use karo: jab port scheme ka apna ho, to uska `port` khaali text hota hai.

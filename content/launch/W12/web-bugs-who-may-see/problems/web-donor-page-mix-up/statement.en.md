@@ -1,4 +1,4 @@
-Mrs Deshpande, a donor of Shri Datta Annadan Trust in Karad, rang the office:
+**Find why one donor sees another's page and one month shows another's events, and repair it; every other answer must stay as it is.** A donor rang the office:
 
 > I signed in with my own pin, and the page said **"Good morning, Mr Kulkarni"**. I could read all his gifts, even his PAN!
 
@@ -12,5 +12,3 @@ Mr Jadhav, the clerk, adds: "The first donor each morning always sees the right 
 - When the ledger is busy: `503`, and the next request tries again.
 
 To try: `9822041001` pin `2714` (Mr Kulkarni), `9822041002` pin `6085` (Mrs Deshpande). Fixed files: `ledger.js` and its data (the old ledger, not ours) and the style sheet.
-
-**Find the cause and repair it; every other answer must stay as it is.**

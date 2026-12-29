@@ -1,4 +1,4 @@
-The Neem Tree Clinic lets new patients sign up on its site. A letter with a link proves that the email is really theirs, and only then may they book. The app runs, but its letters are easy to misuse. **Repair `patients.js`**; every other file is given.
+**Repair `patients.js` so that a new patient must prove the email with a link before booking.** The app runs, but its letters are easy to misuse. Every other file is given.
 
 | Request | Body | Answer |
 |---|---|---|

@@ -1,6 +1,4 @@
-A society runs its office on the web. Who may do what stands on one sheet, `rules.json`. But the code has old rules of its own, and lets through whatever it does not know. On Sunday a resident cancelled their own dues.
-
-**Write `may` and `guard` in `may.js` anew, so that only the sheet opens a door.**
+**Write `may` and `guard` in `may.js` anew, so that only the sheet `rules.json` opens a door.** Today the code has old rules of its own and lets through whatever it does not know.
 
 ```json
 {"hall:see": "public", "pump:switch": ["watchman"]}

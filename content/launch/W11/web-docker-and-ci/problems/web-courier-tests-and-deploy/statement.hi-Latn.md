@@ -1,4 +1,4 @@
-Thursday ko Nikhil ne apne laptop se, haath se, Satara ke live server par naya version daal diya. Ek test red tha, use jaldi thi, aur shaam tak koi apna parcel track nahi kar paaya. Ab se ye kaam GitHub karega. **`ci.yml` poori karo.** Abhi wo bas tests chalane ki koshish karti hai, aur wo red hain.
+**`ci.yml` poori karo taaki GitHub har change test kare aur sirf `main` ka tested code deploy kare.** Abhi wo bas tests chalane ki koshish karti hai, aur wo red hain. Ek baar red test wala version haath se live kar diya gaya tha.
 
 | Command | Code aur `npm ci` ke alawa use kya chahiye |
 |---|---|

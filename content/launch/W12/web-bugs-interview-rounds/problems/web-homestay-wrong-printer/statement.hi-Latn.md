@@ -1,4 +1,4 @@
-Gowri Hegde Sakleshpur me homestay chalati hain. Wo likhti hain:
+**Dhoondho kuch bills me ek raat zyada kyun, theek karo; baaki jawab waise.** Owner likhti hain:
 
 > "Mere bete ne naya slip printer lagaya, aur ab guests mujhse jhagadte hain. Suresh Iyer 3 aur 4 October ko soye aur 5 ki subah gaye. Slip me **teen** raatein hain: Rs 5,040. Unhe Rs 3,240 dene the! Usi weekend Fernandes family ki slip sahi thi. Ye printer jab mann kare ek raat jod deta hai."
 
@@ -11,5 +11,3 @@ Gowri Hegde Sakleshpur me homestay chalati hain. Wo likhti hain:
 - `POST /api/stays/:id/checkout`, `{"out": "2026-11-08", "leftAt": "10:15"}` ke saath, bill deta hai; galat time par `400`, jo guest ja chuka us par `409`. Time waisa hi dikhta hai jaisa desk ne likha.
 
 `stays.json` aur page ka CSS fixed hain. Server `process.env.PORT` par sunta hai.
-
-**Wajah dhundho aur use theek karo; baaki har jawab waisa hi rehna chahiye.**

@@ -1,4 +1,4 @@
-Ek bus depot ke server par ek timetable hai. Uska ek **tag** hai, yaani chhota text jo har version ke liye naya hota hai, uske aakhri badlaav ka time, aur bytes mein size. Jiske ghar par copy hai, wo shart ke saath pooch sakta hai, taaki wahi bytes do baar na bheje jaayein.
+**`answer(request, table)` likho: conditional request ka status aur bheje gaye bytes do.** Server ke ek timetable ka **tag** (har version ka naya), aakhri badlaav ka time aur bytes me size hai.
 
 Tag double quotes mein likha jaata hai: `"v7"`. Aage `W/` ho, `W/"v7"`, to wo **weak** hai. Quotes ke andar spaces aur quotes ke alawa koi bhi sign ho sakta hai, comma bhi.
 
@@ -18,4 +18,4 @@ Server is kram mein faisla karta hai:
 
 Sirf `200` wala `GET` timetable ke bytes bhejta hai; baaki har jawab unmein se 0 bhejta hai.
 
-**`answer(request, table)` likho** aur `[status, bytes]` return karo. `request` mein `method`, `ifMatch`, `ifNoneMatch` (texts) aur `since` (number) hain; jo header nahi hai wo `null` hai. `table` mein `tag`, `changed` aur `size` hain. Har request ko timetable waisa hi milta hai jaisa diya gaya hai: yahan use sach mein kuch nahi badalta. Asli servers time ko date ki tarah likhte hain.
+`[status, bytes]` return karo. `request` me `method`, `ifMatch`, `ifNoneMatch` (texts) aur `since` (number); jo header nahi wo `null`. `table` me `tag`, `changed`, `size`. Koi request timetable sach me nahi badalti. Asli servers time ko date ki tarah likhte hain.
