@@ -5,7 +5,7 @@
   - `#`: a bush square, where nobody can walk;
   - `?`: smudged, either a path square or a bush square.
 - Each way to replace every `?` by `.` or `#` gives one possible map.
-- A walk starts on the **first square of the top row** and ends on the **first square of the bottom row**. It goes over path squares only, one step up, down, left or right. These two squares must be path squares too.
+- Lata's walk starts on the **first square of the top row** and ends on the **first square of the bottom row**. It goes over path squares only, one step up, down, left or right. These two squares must be path squares too.
 - The length of a walk is the number of its steps.
 - A map is **good** if there is such a walk.
 

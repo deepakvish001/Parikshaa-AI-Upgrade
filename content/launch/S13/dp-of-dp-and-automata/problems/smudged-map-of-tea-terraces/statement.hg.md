@@ -5,7 +5,7 @@
   - `#`: jhaadi wala square, jahan koi nahi chal sakta;
   - `?`: dhundhla, ya to raasta ya jhaadi.
 - Har `?` ko `.` ya `#` se badalne ka har tareeka ek mumkin naksha deta hai.
-- Walk **upar wali row ke pehle square** se shuru hokar **neeche wali row ke pehle square** par khatam hoti hai. Wo sirf raaste wale squares par, ek step upar, neeche, baayen ya daayen chalti hai. Ye dono squares bhi raaste wale hone chahiye.
+- Lata ki walk **upar wali row ke pehle square** se shuru hokar **neeche wali row ke pehle square** par khatam hoti hai. Wo sirf raaste wale squares par, ek step upar, neeche, baayen ya daayen chalti hai. Ye dono squares bhi raaste wale hone chahiye.
 - Walk ki length uske steps ki ginti hai.
 - Naksha **good** hai agar aisi walk hai.
 
