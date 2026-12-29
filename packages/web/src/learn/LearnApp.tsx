@@ -23,14 +23,14 @@ import { FoldersContext, FoldersPane, type FoldersHead } from "./side-folders.ts
 import { FORGOT, isRecoverPath, RESET } from "./reset-link.ts";
 import { screenOn } from "./screen-on.ts";
 import { useSignOut } from "./sign-out.tsx";
-import { lanePage, LabWork, ProjectWork, TestWorkspace } from "./lane-pages.tsx";
+import { BattleStage, lanePage, LabWork, ProjectWork, TestWorkspace } from "./lane-pages.tsx";
 import { ShellSlot } from "./lane-slots.tsx";
 import { useCourseIdValid } from "./catalog-id.ts";
 import { courseFromAddress, FULL_CONFIG, homeOf, LAUNCH_HOME, launchRoute, launchShows, learnFullOn, placeQuery, routeSetting } from "./launch.ts";
 import { dropScreenEarly } from "./early.ts";
 import { CHUNKS, fromChunk } from "./screen-chunks.tsx";
 import { NewCount, useNews } from "./news.tsx";
-import { EDITORIAL_ROUTE, LAB_ROUTE, LANE_ROUTE, LEARN_GROUPS, navScreens, opensAt, PROJECT_WORK_ROUTE, screenById, screenOfRoute, SUB_ROUTE, tabOf, TEST_WORK_ROUTE, type LearnScreen, type Tri } from "./screens.ts";
+import { BATTLE_ROUTE, EDITORIAL_ROUTE, LAB_ROUTE, LANE_ROUTE, LEARN_GROUPS, navScreens, opensAt, PROJECT_WORK_ROUTE, screenById, screenOfRoute, SUB_ROUTE, tabOf, TEST_WORK_ROUTE, type LearnScreen, type Tri } from "./screens.ts";
 import { A, AI, D, fill, T, useLearnLang } from "./text.ts";
 import { TopStreak } from "./top-streak.tsx";
 import "./learn.css";
@@ -57,6 +57,8 @@ const EditorialPage = fromChunk(CHUNKS.editorial, (m) => m.EditorialPage);
 // The courses (courses.ts): the Courses page and a course's page, one chunk; Aaj in launch mode its own (TP1 S0c).
 const Courses = fromChunk(CHUNKS.course, (m) => m.Courses);
 // Learn's announcement (migration 0098): the quiet line above the page, with its CSS; nothing shows until it comes.
+/** What friends in Battles want of the learner, over every page. */
+const BattleBell = optional(() => import("./battles/Bell.tsx").then((m) => ({ default: m.Bell })));
 const LearnBanner = optional(() => import("./LearnBanner.tsx").then((m) => ({ default: m.LearnBanner })));
 const Course = fromChunk(CHUNKS.course, (m) => m.Course);
 const LaunchToday = fromChunk(CHUNKS.today, (m) => m.LaunchToday);
@@ -466,7 +468,15 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
   const work = testWorkOf(route);
   const project = route === null || !config.features.projects ? null : PROJECT_WORK_ROUTE.exec(route);
   const lab = route === null ? null : LAB_ROUTE.exec(route);
-  if (focus !== null || work !== null || project !== null || lab !== null) {
+  const battle = route !== null && screenOn(config, "battles") && BATTLE_ROUTE.test(route);
+  // A friend's challenge comes over any page but a battle, a timed test and a project's run.
+  const bell =
+    signedIn && screenOn(config, "battles") ? (
+      <Suspense fallback={null}>
+        <BattleBell quiet={work !== null || project !== null || battle} />
+      </Suspense>
+    ) : null;
+  if (focus !== null || work !== null || project !== null || lab !== null || battle) {
     return (
       <LearnProvider value={state}>
         <div className="ln-app ln-focus" lang="en">
@@ -484,7 +494,9 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
             {noticeLine}
             <Broken at={path}>
               <Suspense fallback={<Loading shape="workspace" />}>
-                {project !== null ? (
+                {battle ? (
+                  <BattleStage key={route} at={route.slice("battles/".length)} more={<FocusMore />} />
+                ) : project !== null ? (
                   <ProjectWork key={project[1]} id={project[1]!} more={<FocusMore />} />
                 ) : lab !== null ? (
                   <LabWork key={lab[1]} slug={lab[1]!} more={<FocusMore />} />
@@ -497,6 +509,7 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
             </Broken>
           </main>
           {searchDialog}
+          {bell}
         </div>
       </LearnProvider>
     );
@@ -572,6 +585,7 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
         {phone && !quiet ? <BottomTabs route={place} launch={launch} nav={nav} ai={ai} {...toggle} /> : null}
         {more ? <MoreSheet route={place} nav={nav} {...toggle} onClose={() => setMore(false)} /> : null}
         {searchDialog}
+        {bell}
       </div>
     </LearnProvider>
   );

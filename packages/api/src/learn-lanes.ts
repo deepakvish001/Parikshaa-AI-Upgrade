@@ -33,6 +33,10 @@ import { LearnProjects } from "./learn-projects.js";
 import { registerLearnProjectsRoutes } from "./learn-projects-routes.js";
 import { LearnLabs } from "./learn-labs.js";
 import { registerLearnLabsRoutes } from "./learn-labs-routes.js";
+import { LearnBattles } from "./learn-battles.js";
+import { LearnFriends } from "./learn-friends.js";
+import { registerLearnFriendsRoutes } from "./learn-friends-routes.js";
+import { registerLearnBattlesRoutes } from "./learn-battles-routes.js";
 import { LearnProof } from "./learn-proof.js";
 import { registerLearnProofRoutes } from "./learn-proof-routes.js";
 
@@ -58,9 +62,11 @@ export interface LearnLanes {
   readonly aiWork: LearnAiWork;
   readonly projects: LearnProjects;
   readonly labs: LearnLabs;
+  readonly battles: LearnBattles;
+  readonly friends: LearnFriends;
   /** Verified solves and the Pramaan Score: `proof.proofOf(learner)`, and the questions on accepted code, `proof.questions`. */
   readonly proof: LearnProof;
-  /** The problems of the learner's timed set or stage test running now, or null when neither runs: the tutor is closed then. */
+  /** The problems of the learner's timed set, stage test or battle running now, or null when none runs: the tutor is closed then. */
   readonly runningPaper: (site: PracticeSite, learner: Learner) => Promise<ReadonlySet<string> | null>;
   /** Every lane that keeps itself tidy, one after the other; one that fails does not stop the rest. */
   readonly sweep: () => Promise<void>;
@@ -86,6 +92,8 @@ export function createLearnLanes(base: LaneBase): LearnLanes {
   const aiWork = new LearnAiWork(base);
   const projects = new LearnProjects(base);
   const labs = new LearnLabs(base);
+  const battles = new LearnBattles(base);
+  const friends = new LearnFriends(base, battles, async (site, learner) => ((await stageTests.runningPaper(site, learner)) ?? (await aptitude.runningPaper(site, learner))) !== null);
   const proof = new LearnProof(base);
   // The profile's page shows it to whoever may open the page.
   space.useProof((orgId, id) => proof.proofOf({ orgId, id }));
@@ -96,7 +104,7 @@ export function createLearnLanes(base: LaneBase): LearnLanes {
     const own = base.practice.questionsOpen;
     base.practice.questionsOpen = async (orgId, learnerId) => (own !== null && (await own(orgId, learnerId))) || rounds.asking(orgId, learnerId);
   }
-  const services: readonly LaneService[] = [badges, social, planner, space, account, help, contests, aptitude, ide, pages, notices, stageTests, potd, aiWork, projects, labs, proof];
+  const services: readonly LaneService[] = [badges, social, planner, space, account, help, contests, aptitude, ide, pages, notices, stageTests, potd, aiWork, projects, labs, battles, friends, proof];
   // What a learner finishes, told to each lane that listens. Never fails the step itself: the learner's answer is stored.
   base.prep.useSteps(async (step: LearnerStep) => {
     for (const service of services) {
@@ -127,9 +135,11 @@ export function createLearnLanes(base: LaneBase): LearnLanes {
     aiWork,
     projects,
     labs,
+    battles,
+    friends,
     proof,
     // A stage test closes the tutor everywhere, as nobody can tell which problem a question is about.
-    runningPaper: async (site, learner) => (await stageTests.runningPaper(site, learner)) ?? (await aptitude.runningPaper(site, learner)),
+    runningPaper: async (site, learner) => (await stageTests.runningPaper(site, learner)) ?? (await aptitude.runningPaper(site, learner)) ?? (await battles.runningPaper(site, learner)),
     sweep: async () => {
       for (const service of services) {
         try {
@@ -160,5 +170,7 @@ export function registerLearnLaneRoutes(routes: LaneRoutes, lanes: LearnLanes, d
   registerLearnAiWorkRoutes(routes, all, lanes.aiWork);
   registerLearnProjectsRoutes(routes, all, lanes.projects);
   registerLearnLabsRoutes(routes, all, lanes.labs);
+  registerLearnBattlesRoutes(routes, all, lanes.battles, lanes.friends);
+  registerLearnFriendsRoutes(routes, all, lanes.friends);
   registerLearnProofRoutes(routes, all, lanes.proof);
 }

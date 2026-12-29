@@ -1,5 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import { useMe } from "./data.tsx";
+import { useQuery } from "@tanstack/react-query";
+import type { FriendsBell } from "@parikshaa/core/browser";
+import { learnKey, useLearnData, useMe } from "./data.tsx";
 
 /**
  * What is new for the learner (migration 0112), beside the entries it is under: reports the desk answered, and discussions
@@ -7,7 +9,15 @@ import { useMe } from "./data.tsx";
  */
 export function useNews(): (screen: string) => number {
   const news = useMe().data?.news ?? null;
-  return (screen) => (news === null ? 0 : screen === "reports" ? news.reports : screen === "posts" ? news.posts : 0);
+  const bell = useBell();
+  return (screen) => (screen === "battles" ? (bell === null ? 0 : bell.asks + bell.unread + (bell.invite === null ? 0 : 1)) : news === null ? 0 : screen === "reports" ? news.reports : screen === "posts" ? news.posts : 0);
+}
+
+/** What friends in Battles want of the learner, as battles/Bell.tsx last heard it: this reads nothing itself. */
+export const bellKey = (site: string, token: string | null) => learnKey(site, "battles", "bell", token);
+export function useBell(): FriendsBell | null {
+  const { site, token } = useLearnData();
+  return useQuery<FriendsBell>({ queryKey: bellKey(site, token), queryFn: () => Promise.reject(new Error("Asked by battles/Bell.tsx")), enabled: false }).data ?? null;
 }
 
 /** A count beside an entry, or (`corner`) small, on the corner of an icon; said to a screen reader as "3 new". Nothing for none. */

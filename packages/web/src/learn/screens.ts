@@ -23,6 +23,7 @@ import {
   Shapes,
   Sigma,
   SquareTerminal,
+  Swords,
   Trophy,
   UserRound,
   Zap,
@@ -98,6 +99,7 @@ export const LEARN_SCREENS: readonly LearnScreen[] = [
   s({ id: "ai-track", group: "main", icon: Bot, tone: "violet", title: ["Work with AI"], desc: ["Find an AI's mistakes, fix tickets with one, read and explain its code"] }),
   s({ id: "interview", group: "main", icon: Timer, tone: "orange", title: ["Mock Interview"], desc: ["Without AI or with AI; rubric with evidence"] }),
   s({ id: "contests", group: "main", icon: Trophy, tone: "pink", title: ["Contests"], desc: ["Proctored contests, rating"] }),
+  s({ id: "battles", group: "main", icon: Swords, tone: "red", title: ["Battles"], desc: ["One problem, two people, one clock"] }),
   s({ id: "leaderboard", group: "main", icon: Medal, tone: "gold", title: ["Leaderboard"], desc: ["Everyone who joined, by contest rating and by points"] }),
   // more
   s({ id: "roadmap", group: "more", icon: MapIcon, tone: "green", title: ["Roadmap"], desc: ["Role roadmap you can follow"] }),
@@ -177,6 +179,12 @@ export const PROJECT_WORK_ROUTE = /^build\/work\/([a-z0-9][a-z0-9-]{0,63})$/;
 
 /** A lab, `labs/<lab>`: a focus screen. The free notebooks, `labs/notebook/<id>`, are in the shell. Group: the lab. */
 export const LAB_ROUTE = /^labs\/([a-z0-9][a-z0-9-]{0,79})$/;
+
+/**
+ * A battle's stage, over the whole window: choosing one (`battles/new`, `battles/with/<friend>`), a friend's link (`battles/join/<code>`), 
+ * the battle from finding an opponent to its end (`battles/play/<battle>`), and my code in it after (`battles/code/<battle>`).
+ */
+export const BATTLE_ROUTE = /^battles\/(new(?:\/computer)?|with\/[a-z0-9]{10}|join\/[a-z0-9]{10}|(?:play|code)\/[a-z0-9][a-z0-9-]{0,63})$/;
 
 /** Screens that came after the first sites had saved their settings: core put these at the end of what a site had. */
 const CAME_LATER: ReadonlySet<string> = new Set(["core-cs", "blog", "achievements", "ide", "hall-of-fame", "pricing", "referral", "help", "saved-code", "reports", "posts", "account"]);
@@ -272,7 +280,7 @@ export const SUB_ROUTE = /^(sheet|lessons|problems|aptitude|course|roadmap)\/([a
  * `contest/<contest>` and its pages are the contests screen's (lane F): the contest app opens Learn for them while
  * `contestShell` is on (contest/ContestApp.tsx). A finding's page has three parts: `contest/<contest>/integrity/<case>`.
  */
-export const LANE_ROUTE = /^(achievements|plan|lists|notes|profile|companies|experiences|posts|account|help|reports|aptitude|core-cs|ide|saved-code|blog|pricing|referral|hall-of-fame|contest|stage-tests|build|interview|ai-track|labs|pramaan)\/([a-z0-9][a-z0-9-]{0,120}(?:\/[a-z0-9][a-z0-9-]{0,120})?|(?<=^contest\/)[a-z0-9][a-z0-9-]{0,120}\/integrity\/[A-Za-z0-9_-]{1,64})$/;
+export const LANE_ROUTE = /^(achievements|plan|lists|notes|profile|companies|experiences|posts|account|help|reports|aptitude|core-cs|ide|saved-code|blog|pricing|referral|hall-of-fame|contest|stage-tests|build|interview|ai-track|labs|pramaan|battles)\/([a-z0-9][a-z0-9-]{0,120}(?:\/[a-z0-9][a-z0-9-]{0,120})?|(?<=^contest\/)[a-z0-9][a-z0-9-]{0,120}\/integrity\/[A-Za-z0-9_-]{1,64})$/;
 
 /** The screen a route belongs to: its own, the sheet's for `sheet/<track>` (aptitude's for `aptitude/<topic>`, a course's page for `course/<course>`), a lesson's for `lessons/<slug>`, the workspace for `problems/<slug>`, the editorial's for `problems/<slug>/editorial`. */
 export function screenOfRoute(route: string | null): LearnScreen | undefined {
