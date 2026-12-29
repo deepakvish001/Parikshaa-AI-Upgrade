@@ -1,9 +1,10 @@
-Camp me scouts ne `n` pebbles ek line me rakhe. Har pebble white (`0`) ya black (`1`) hai.
+Bits ki row ke har hisse ke liye wo ek bit nikaalo jo baar baar padosiyon ka XOR lene ke baad bachti hai.
 
-Game me line ke ek hisse par tower banta hai. Pebbles `l..r` ko neeche ki manzil maano. Upar wali manzil me ek pebble kam hota hai: uska har pebble do padosi pebbles par baithta hai, aur wo black **theek tab hota hai jab un dono ke rang alag hon**. Aise manzil par manzil banao, jab tak ek manzil me sirf ek pebble na bache. Wahi top pebble hai. Agar `l = r` hai, to top pebble khud pebble `l` hai.
+- `n` pebbles line me hain, har ek safed (`0`) ya kaala (`1`).
+- Part `l..r` ke liye un pebbles ko tower ki neeche wali floor maano.
+- Upar wali floor me ek pebble kam hota hai: har ek do padosiyon par baithta hai aur **theek tab kaala** hota hai jab un dono ke rang alag hon.
+- Tab tak banao jab tak floor me ek pebble bache: wahi top pebble hai. `l = r` ho to wo pebble `l` hi hai.
 
-Scout master line ke `q` hisse batata hai. Line kabhi nahi badalti: har tower ke baad pebbles wapas rakh diye jaate hain.
+`q` parts diye jaate hain. Row kabhi nahi badalti. **Har part ke top pebble ka rang batao.**
 
-**Har hisse ke liye top pebble ka rang batao.**
-
-Function `topStones(n, row, parts)` likho (Python aur C me: `top_stones`) jo rang usi order me `0` aur `1` ki ek string me lautaye.
+Function `topStones(n, row, parts)` likho (Python aur C me: `top_stones`) jo rang kram me, `0` aur `1` ki ek string me lautaye.

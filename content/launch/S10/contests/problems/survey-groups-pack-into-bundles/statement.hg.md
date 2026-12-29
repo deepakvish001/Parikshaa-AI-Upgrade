@@ -1,7 +1,9 @@
-Ek support service aaj chat kiye hue `n` customers me se kuch ka survey karna chahti hai. Group size `k` ke liye wo `k` customers ka **har** possible group likhti hai, ek line me ek group. Us list me `C(n, k)` lines hoti hain, yani `n` cheezon me se `k` chunne ke tareeke.
+Wo group sizes `k` gino jinke liye `C(n, k)` `p^e` se divide hota hai.
 
-Lines printing ke liye theek `p^e` lines ke bundles me bheji jaati hain, jahan `p` ek prime hai. Size `k` **neat** hai agar koi line bachi na rahe, yani `p^e`, `C(n, k)` ko divide karta ho.
+- `C(n, k)` `n` me se `k` cheezein chunne ke tareeke hain. Ye `k` customers ke saare groups ki list me lines ki ginti hai.
+- Lines theek `p^e` lines ke bundles me chhapti hain, jahan `p` prime hai.
+- Size `k` **neat** hai agar koi line na bache, yaani `p^e` `C(n, k)` ko divide kare.
 
-**`0 ≤ k ≤ K` me neat sizes `k` gino.**
+**`0 ≤ k ≤ K` wale neat sizes `k` gino.**
 
-Tumhe `t` alag alag sawaal milte hain. Function `countSizes(n, K, p, e)` likho (Python aur C me: `count_sizes`) jo ek sawaal ka jawab de.
+`t` independent sawaal hain. Function `countSizes(n, K, p, e)` likho (Python aur C me: `count_sizes`) jo unme se ek ka jawab de.
