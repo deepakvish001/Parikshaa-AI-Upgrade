@@ -1,6 +1,4 @@
-A grocery shop sells `n` packs of dal. Pack `i` costs `price[i]` rupees and holds `gram[i]` grams. Its **rate** is `price[i] / gram[i]`, the exact fraction, with no rounding.
-
-`q` customers come. Each says an offer they got elsewhere: `x` rupees for `y` grams.
+There are `n` packs of dal. Pack `i` costs `price[i]` rupees and holds `gram[i]` grams; its **rate** is `price[i] / gram[i]`, the exact fraction with no rounding. `q` customers each give an offer: `x` rupees for `y` grams.
 
 **For every offer, count the packs whose rate is strictly lower than `x / y`, and the packs whose rate is exactly equal to it.**
 
