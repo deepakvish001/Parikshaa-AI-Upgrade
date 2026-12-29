@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { RUN_SAYS, type RoomEntry } from "@parikshaa/brand/room-log";
+import { passedOf, RUN_SAYS, type RoomEntry } from "@parikshaa/brand/room-log";
 import { Button } from "../hire/kit.tsx";
 import { roomError, type RoomError } from "./client.ts";
 import { Mark } from "./icons.tsx";
@@ -15,14 +15,16 @@ const who = (entry: RoomEntry) => (entry.mine ? "You" : entry.name);
 const seconds = (ms: number) => `${(ms / 1000).toFixed(ms < 995 ? 2 : 1)} s`;
 
 /** Under the code: the last run, whoever ran it, and what the next one is to read. */
-export function Output({ last, runs, busy, failed, input, sql, onInput }: { readonly last: RoomEntry | null; readonly runs: boolean | null; readonly busy: boolean; readonly failed: RoomError | null; readonly input: string; readonly sql: boolean; readonly onInput: (input: string) => void }) {
+export function Output({ last, runs, busy, failed, input, sql, tests, onInput }: { readonly last: RoomEntry | null; readonly runs: boolean | null; readonly busy: boolean; readonly failed: RoomError | null; readonly input: string; readonly sql: boolean; /** How many the company gave: with no input of one's own, it is these that run. */ readonly tests: number; readonly onInput: (input: string) => void }) {
   const [asks, setAsks] = useState(input !== "");
   const box = useId();
   const run = last?.run ?? null;
+  const each = run?.tests ?? null;
+  const good = each === null ? run?.outcome === "ran" : each.every((t) => t.passed);
   return (
-    <section className="hj-box hr-fill hr-output" aria-label="Output">
+    <section className="hj-box hr-fill hr-output" aria-label={tests > 0 ? "Tests" : "Output"}>
       <div className="hj-bh">
-        <h2>Output</h2>
+        <h2>{tests > 0 ? "Tests" : "Output"}</h2>
         <span className="hj-grow" />
         {runs === false ? null : (
           <Button size="s" aria-expanded={asks} aria-controls={box} onClick={() => setAsks(!asks)}>
@@ -34,13 +36,14 @@ export function Output({ last, runs, busy, failed, input, sql, onInput }: { read
         <div id={box} hidden={!asks || runs === false} className="hr-input">
           <label>
             {sql ? "SQL that makes the tables your query reads" : "What your program reads as its input"}
+            {tests > 0 ? ". Leave it empty to run the tests." : ""}
             <textarea rows={3} maxLength={10_000} value={input} spellCheck={false} onChange={(event) => onInput(event.target.value)} />
           </label>
         </div>
         {failed === null ? null : <Failed error={failed} />}
         {/* Said aloud: that it is running, and how it ended. */}
-        <p className={cx("hr-ran", run !== null && run.outcome !== "ran" && !busy && "hr-bad")} role="status">
-          {busy ? "Running…" : runs === false ? "Code cannot be run here. Talk the panel through it." : run === null ? "Run your code to see what it prints here." : `${RUN_SAYS[run.outcome]}.`}
+        <p className={cx("hr-ran", run !== null && !good && !busy && "hr-bad")} role="status">
+          {busy ? "Running…" : runs === false ? "Code cannot be run here. Talk the panel through it." : run === null ? (tests > 0 ? "Run your code to see each test here." : "Run your code to see what it prints here.") : `${each === null ? RUN_SAYS[run.outcome] : passedOf(each)}.`}
           {busy || run === null ? null : (
             <span className="hj-mut">
               {" "}
@@ -57,7 +60,21 @@ export function Output({ last, runs, busy, failed, input, sql, onInput }: { read
                 <pre>{run.input}</pre>
               </div>
             )}
-            {run.output === "" ? run.outcome === "ran" ? <p className="hj-mut">It printed nothing.</p> : null : <pre>{run.output}</pre>}
+            {each === null ? null : (
+              <ol className="hr-tests">
+                {each.map((t, i) => (
+                  <li key={i}>
+                    <span className={t.passed ? "hr-good" : "hr-bad"}>
+                      <Mark name={t.passed ? "circle-check" : "circle-x"} />
+                    </span>
+                    <span>Test {i + 1}</span>
+                    <code>{t.input}</code>
+                    <span className="hj-mut">{t.passed ? "Pass" : t.outcome !== "ran" ? RUN_SAYS[t.outcome] : `got ${t.output.trim() || "nothing"}, want ${t.expected.trim() || "nothing"}`}</span>
+                  </li>
+                ))}
+              </ol>
+            )}
+            {each !== null ? null : run.output === "" ? run.outcome === "ran" ? <p className="hj-mut">It printed nothing.</p> : null : <pre>{run.output}</pre>}
             {run.errors === "" ? null : (
               <pre className="hr-bad" aria-label="Errors">
                 {run.errors}

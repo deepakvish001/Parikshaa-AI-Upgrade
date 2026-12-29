@@ -4,7 +4,7 @@ import type { RoomEntry } from "@parikshaa/brand/room-log";
 import type { RoomsClient } from "./client.ts";
 import InterviewTime from "./InterviewTime.tsx";
 import LiveRoom from "./LiveRoom.tsx";
-import { at, axeProblems, broke, HOME, ID, INTERVIEW, JUDGED, LIVE, LOG, MESSAGE, offline, openRoom, refused, RUN, T0 } from "./testing.tsx";
+import { at, axeProblems, broke, HOME, ID, INTERVIEW, JUDGED, LIVE, LOG, MESSAGE, offline, openRoom, PROBLEMS, refused, RUN, T0 } from "./testing.tsx";
 import { callAddress, CallLink } from "./CallLink.tsx";
 
 /** The interview with people: its time, and its room (docs/HIRE-V2.md §10 P10, B25, B27). */
@@ -241,7 +241,7 @@ describe("running the code, and the chat", () => {
     fireEvent.change(box.getByRole("textbox", { name: "What your program reads as its input" }), { target: { value: "1 2" } });
     fireEvent.change(screen.getByRole("textbox", { name: "Shared code" }), { target: { value: "add(3, 4)" } });
     press("Run");
-    expect(run).toHaveBeenCalledWith(ID, { code: "add(3, 4)", language: "javascript", input: "1 2" });
+    expect(run).toHaveBeenCalledWith(ID, { code: "add(3, 4)", language: "javascript", input: "1 2", problem: 1 });
     // One at a time.
     press("Running");
     expect(run).toHaveBeenCalledTimes(1);
@@ -347,5 +347,56 @@ describe("running the code, and the chat", () => {
     await wait(3_100);
     expect(screen.queryByText(/is not coming through/)).toBeNull();
     expect(screen.getByRole("button", { name: "Chat 1 new" })).toBeVisible();
+  });
+
+  it("has each problem under its number, with its own code, tests and results", async () => {
+    const saveProblem = vi.fn(async () => ({ savedAt: "" }));
+    const passed = { ...RUN, seq: 5, run: { ...RUN.run!, problem: 2, output: "", tests: [{ input: "1 2", expected: "3", output: "3\n", passed: true, outcome: "ran" as const }, { input: "2 2", expected: "4", output: "3\n", passed: false, outcome: "ran" as const }] } };
+    const run = vi.fn(async () => passed);
+    const { client } = inside([], { problems: vi.fn(async () => PROBLEMS), saveProblem, run });
+    const code = () => screen.getByRole("textbox", { name: "Shared code" });
+    const second = await screen.findByRole("button", { name: "Problem 2" });
+    fireEvent.change(code(), { target: { value: "first" } });
+    await wait(800);
+    fireEvent.click(second);
+    expect(second).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("heading", { name: "Add them" })).toBeVisible();
+    expect(code()).toHaveValue("");
+    expect(screen.getByRole("combobox", { name: "Language" })).toHaveValue("python");
+    fireEvent.change(code(), { target: { value: "print(3)" } });
+    await wait(800);
+    expect(saveProblem).toHaveBeenCalledWith(ID, 2, "print(3)", "python");
+    expect(client.saveCode).toHaveBeenCalledTimes(1);
+    const box = within(screen.getByRole("region", { name: "Tests" }));
+    expect(box.getByRole("status")).toHaveTextContent("Run your code to see each test here.");
+    press("Run");
+    expect(run).toHaveBeenCalledWith(ID, { code: "print(3)", language: "python", input: "", problem: 2 });
+    expect(await box.findByText("1 of 2 tests pass.")).toBeVisible();
+    expect(box.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Test 11 2Pass", "Test 22 2got 3, want 4"]);
+    expect(await axeProblems()).toEqual([]);
+    press("Problem 1");
+    expect(code()).toHaveValue("first");
+    expect(screen.queryByText("1 of 2 tests pass.")).toBeNull();
+  });
+
+  it("does not lose code written to a problem left before it was saved", async () => {
+    const saveProblem = vi.fn().mockRejectedValue(offline());
+    inside([], { problems: vi.fn(async () => PROBLEMS), saveProblem });
+    fireEvent.click(await screen.findByRole("button", { name: "Problem 2" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Shared code" }), { target: { value: "kept" } });
+    press("Problem 1");
+    await wait(100);
+    press("Problem 2");
+    expect(screen.getByRole("textbox", { name: "Shared code" })).toHaveValue("kept");
+    saveProblem.mockResolvedValue({ savedAt: "" });
+    await wait(2_500);
+    expect(saveProblem).toHaveBeenLastCalledWith(ID, 2, "kept", "python");
+    expect(screen.getByText("Saved")).toBeVisible();
+  });
+
+  it("goes on with the room's own problem when the others do not come", async () => {
+    inside([], { problems: vi.fn(async () => Promise.reject(offline())) });
+    expect(await screen.findByRole("textbox", { name: "Shared code" })).toHaveValue("add(1, 2)");
+    expect(screen.queryByRole("group", { name: "Problems" })).toBeNull();
   });
 });

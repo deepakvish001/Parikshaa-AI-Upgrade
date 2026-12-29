@@ -598,6 +598,16 @@ export interface AiInterview {
   readonly link: string;
 }
 
+/** One problem of an applicant's interview, as its panel has it. */
+export interface InterviewProblem {
+  readonly n: number;
+  readonly problem: string;
+  readonly language: string;
+  readonly code: string;
+  readonly codeUpdatedAt: string | null;
+  readonly tests: readonly { readonly input: string; readonly expected: string }[];
+}
+
 export interface AiInterviewDetail extends AiInterview {
   /** Of its questions, how many the candidate answered. */
   readonly answered?: number;
@@ -2145,8 +2155,20 @@ export class ConsoleClient {
   }
 
   /** Run the candidate's code as it stands; they see what it printed too. */
-  runInterviewCode(id: string, input: string): Promise<RoomEntry> {
-    return this.#request(`/hire/interviews/${encodeURIComponent(id)}/run`, { method: "POST", body: JSON.stringify({ input }) });
+  runInterviewCode(id: string, input: string, problem = 1): Promise<RoomEntry> {
+    return this.#request(`/hire/interviews/${encodeURIComponent(id)}/run`, { method: "POST", body: JSON.stringify({ input, problem }) });
+  }
+
+  async interviewProblems(id: string): Promise<readonly InterviewProblem[]> {
+    return (await this.#request<{ problems: readonly InterviewProblem[] }>(`/hire/interviews/${encodeURIComponent(id)}/problems`)).problems;
+  }
+
+  async putInterviewProblem(id: string, n: number, what: Pick<InterviewProblem, "problem" | "tests">): Promise<readonly InterviewProblem[]> {
+    return (await this.#request<{ problems: readonly InterviewProblem[] }>(`/hire/interviews/${encodeURIComponent(id)}/problems/${n}`, { method: "PUT", body: JSON.stringify(what) })).problems;
+  }
+
+  async dropInterviewProblem(id: string, n: number): Promise<readonly InterviewProblem[]> {
+    return (await this.#request<{ problems: readonly InterviewProblem[] }>(`/hire/interviews/${encodeURIComponent(id)}/problems/${n}`, { method: "DELETE" })).problems;
   }
 
   writeInInterview(id: string, text: string): Promise<RoomEntry> {
