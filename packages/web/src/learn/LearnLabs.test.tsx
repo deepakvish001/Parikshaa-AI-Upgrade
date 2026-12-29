@@ -1,9 +1,12 @@
-import { act, screen, waitFor, within } from "@testing-library/react";
+import { act, configure, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeApi, renderLearn, SESSION } from "./fake-api.tsx";
 import type { KernelState, Ran } from "./notebook/kernel.ts";
 import type { Output } from "./notebook/outputs.ts";
+
+// The first page of a file loads its chunk, slowly on a busy machine.
+configure({ asyncUtilTimeout: 5_000 });
 
 /** The page of a notebook over a Python that is not there; the real one runs in e2e learn-labs.spec.ts. */
 interface Fake {

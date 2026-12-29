@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, configure, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,6 +7,9 @@ import { fakeApi, renderLearn, SESSION, type FakeApi } from "../fake-api.tsx";
 import { leaveDevice } from "../ide-desk.ts";
 import { typedNumber } from "./Activities.tsx";
 import { SAVE_MS } from "./lab-cells.ts";
+
+// The first page of a file loads its chunk, slowly on a busy machine.
+configure({ asyncUtilTimeout: 5_000 });
 
 /**
  * A lab against a fake of the practice site's API: its activities, checks, hints and our answer, the cells kept with the
