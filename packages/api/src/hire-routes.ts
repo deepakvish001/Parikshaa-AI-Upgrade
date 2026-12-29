@@ -58,7 +58,7 @@ export const screeningQuestion = z
   })
   .strict();
 
-export const roundKind = z.enum(["screen", "assessment", "ai_interview", "interview", "review", "offer"]);
+export const roundKind = z.enum(["screen", "assessment", "ai_interview", "interview", "final_check", "review", "offer"]);
 const round = z.object({
   id: z.string().min(1).max(80).optional().describe("Keep this round (and what applicants did in it): send its id back."),
   kind: roundKind,

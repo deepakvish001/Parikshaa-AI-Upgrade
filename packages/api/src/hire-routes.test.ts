@@ -69,7 +69,7 @@ describe("writing a job", () => {
     expect(made.statusCode, made.payload).toBe(201);
     const job = made.json();
     expect(job).toMatchObject({ title: "Backend engineer", status: "draft", publicCode: null, workMode: "hybrid", employment: "full_time", openings: 1 });
-    expect(job.rounds.map((r: { kind: string }) => r.kind)).toEqual(["screen", "assessment", "ai_interview", "interview", "review", "offer"]);
+    expect(job.rounds.map((r: { kind: string }) => r.kind)).toEqual(["screen", "assessment", "ai_interview", "interview", "final_check", "offer"]);
 
     const [screen, , , interview, , offer] = job.rounds;
     expect(job.rejectionLine).toBe("");

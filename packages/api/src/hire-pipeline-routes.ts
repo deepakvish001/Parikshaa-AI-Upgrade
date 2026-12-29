@@ -133,6 +133,38 @@ const applicationView = z.object({
     })
     .nullable()
     .describe("What the candidate gave: only for those who may decide on the application (hire:decide)."),
+  reading: z
+    .object({
+      at: z.string(),
+      model: z.string().nullable(),
+      status: z.enum(["done", "failed", "skipped"]),
+      reason: z.string().nullable().describe("When not done: spend_cap, no_resume, refused or model_error."),
+      score: z.number().int().nullable().describe("Worked out from the skills, never by the model."),
+      recommendation: recommendation.nullable(),
+      result: z
+        .object({
+          skills: z
+            .array(
+              z.object({
+                skill: z.string(),
+                must: z.boolean(),
+                level: z.enum(["strong", "some", "none"]),
+                quotes: z.array(z.string()).readonly().describe("The resume's own words, each found in it."),
+                unverified: z.boolean().describe("The model claimed the skill, and its quotes were not in the resume: counted as none."),
+              }),
+            )
+            .readonly(),
+          experienceYears: z.number().nullable(),
+          experienceFit: z.enum(["below", "within", "above", "unknown"]),
+          answered: z.object({ given: z.number().int(), asked: z.number().int() }),
+          flags: z.array(z.object({ kind: z.enum(["inconsistency", "vague", "other"]), detail: z.string() })).readonly().describe("Things to ask about, from the model."),
+          signs: z.array(z.object({ code: z.enum(["resume_injection", "keyword_stuffing"]), detail: z.string() })).readonly().describe("Patterns found by rule, to look at. They change no score."),
+          summary: z.string().describe("The model's summary: may be wrong."),
+        })
+        .nullable(),
+    })
+    .nullable()
+    .describe("The AI's reading in full: only for those who may decide on the application."),
 });
 
 const bulkOutcome = z.object({

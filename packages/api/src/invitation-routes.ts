@@ -75,6 +75,51 @@ const csvCell = (value: string | null) => {
   return `"${safe.replace(/"/g, '""')}"`;
 };
 
+/** What an invitation opens, before it is opened. */
+export const briefingSchema = z.object({
+  title: z.string(),
+  candidate: z.object({ name: z.string(), ref: z.string() }),
+  started: z.boolean(),
+  opensAt: z.string(),
+  closesAt: z.string(),
+  durationMs: z.number(),
+  questionCount: z.number(),
+  totalMarks: z.number(),
+  sections: z.array(z.object({ title: z.string(), questionCount: z.number(), durationMs: z.number().nullable() })).readonly(),
+  kinds: z.array(z.enum(["mcq", "multiple", "numeric", "short", "code"])).readonly(),
+  negativeMarks: z.number().describe("The largest mark taken away for a wrong answer; zero when nothing is."),
+  allowRevision: z.boolean(),
+  calculator: z.boolean(),
+  proctored: z.boolean(),
+  proctoring: S.proctoringPolicy.nullable().describe("What a proctored test's camera will do; null when it has none."),
+  notice: noticeSchema
+    .nullable()
+    .describe("The privacy notice opening will ask agreement to, so it can be shown first; null when there is none or the attempt has begun."),
+  seat: z
+    .object({ centre: z.string(), room: z.string(), seat: z.string() })
+    .nullable()
+    .describe("Where to sit, when the exam is held in rooms; the admit card (GET /invitations/admit-card.pdf) says the same."),
+  arrangements: z
+    .object({ extraMinutes: z.number(), scribe: z.boolean(), largeText: z.boolean() })
+    .nullable()
+    .describe("This candidate's arrangements for a disability: extra minutes (added as the attempt starts), a scribe, larger text."),
+});
+
+/** Why an invitation did not open, as a status and a body; null for an error that is not a refusal. */
+export function redeemRefusal(error: unknown): { readonly status: 403 | 404 | 410 | 428; readonly body: Readonly<Record<string, unknown>> } | null {
+  if (error instanceof ConsentRequired) return { status: 428, body: { error: "consent_required", notice: error.notice } };
+  if (error instanceof CameraRequired) return { status: 428, body: { error: "camera_required", proctoring: error.proctoring } };
+  if (error instanceof InvalidInvitation) return { status: 404, body: { error: "invalid_invitation", message: error.message } };
+  if (error instanceof OutsideNetwork) return { status: 403, body: { error: "outside_network", message: error.message } };
+  if (error instanceof WaitingForStart) return { status: 403, body: { error: "waiting_for_start", message: error.message } };
+  if (error instanceof OutsideWindow) {
+    return error.when === "early"
+      ? { status: 403, body: { error: "not_open_yet", opensAt: error.opensAt, closesAt: error.closesAt } }
+      : { status: 410, body: { error: "window_closed", opensAt: error.opensAt, closesAt: error.closesAt } };
+  }
+  return null;
+}
+
 /**
  * Inviting a cohort (ROADMAP §5): the exam's window, the candidate list, and
  * the one unauthenticated route a candidate uses to open their link.
@@ -300,34 +345,7 @@ export function registerInvitationRoutes(routes: Routes, deps: InvitationRouteDe
           "The paper's shape and marking, for the instructions a candidate reads before beginning, and what opening it will ask for (the privacy notice, the camera). Starts nothing and claims nothing; opening the test is still POST /invitations/redeem. `started` says the attempt has begun, so the page can skip straight to it.",
         body: z.object({ code: z.string().min(1).max(512) }),
         response: {
-          200: z.object({
-            title: z.string(),
-            candidate: z.object({ name: z.string(), ref: z.string() }),
-            started: z.boolean(),
-            opensAt: z.string(),
-            closesAt: z.string(),
-            durationMs: z.number(),
-            questionCount: z.number(),
-            totalMarks: z.number(),
-            sections: z.array(z.object({ title: z.string(), questionCount: z.number(), durationMs: z.number().nullable() })).readonly(),
-            kinds: z.array(z.enum(["mcq", "multiple", "numeric", "short", "code"])).readonly(),
-            negativeMarks: z.number().describe("The largest mark taken away for a wrong answer; zero when nothing is."),
-            allowRevision: z.boolean(),
-            calculator: z.boolean(),
-            proctored: z.boolean(),
-            proctoring: S.proctoringPolicy.nullable().describe("What a proctored test's camera will do; null when it has none."),
-            notice: noticeSchema
-              .nullable()
-              .describe("The privacy notice opening will ask agreement to, so it can be shown first; null when there is none or the attempt has begun."),
-            seat: z
-              .object({ centre: z.string(), room: z.string(), seat: z.string() })
-              .nullable()
-              .describe("Where to sit, when the exam is held in rooms; the admit card (GET /invitations/admit-card.pdf) says the same."),
-            arrangements: z
-              .object({ extraMinutes: z.number(), scribe: z.boolean(), largeText: z.boolean() })
-              .nullable()
-              .describe("This candidate's arrangements for a disability: extra minutes (added as the attempt starts), a scribe, larger text."),
-          }),
+          200: briefingSchema,
           404: S.errorResponse,
           429: S.errorResponse,
         },
@@ -392,19 +410,10 @@ export function registerInvitationRoutes(routes: Routes, deps: InvitationRouteDe
         const opened = await invitations.redeem(request.body.code, request.body.consent, request.body.camera, request.ip, request.headers["user-agent"] ?? "");
         return reply.send(opened);
       } catch (error) {
-        if (error instanceof ConsentRequired) return reply.code(428).send({ error: "consent_required", notice: error.notice });
-        if (error instanceof CameraRequired) return reply.code(428).send({ error: "camera_required", proctoring: error.proctoring });
-        if (error instanceof InvalidInvitation) {
-          throttle.failed(request.ip, "invitation");
-          return reply.code(404).send({ error: "invalid_invitation", message: error.message });
-        }
-        if (error instanceof OutsideNetwork) return reply.code(403).send({ error: "outside_network", message: error.message });
-        if (error instanceof WaitingForStart) return reply.code(403).send({ error: "waiting_for_start", message: error.message });
-        if (error instanceof OutsideWindow) {
-          return error.when === "early"
-            ? reply.code(403).send({ error: "not_open_yet", opensAt: error.opensAt, closesAt: error.closesAt })
-            : reply.code(410).send({ error: "window_closed", opensAt: error.opensAt, closesAt: error.closesAt });
-        }
+        if (error instanceof InvalidInvitation) throttle.failed(request.ip, "invitation");
+        const refusal = redeemRefusal(error);
+        // Each body is one of the responses above, by its status.
+        if (refusal !== null) return reply.code(refusal.status).send(refusal.body as never);
         throw error;
       }
     },

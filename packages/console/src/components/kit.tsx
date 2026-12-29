@@ -474,3 +474,17 @@ export function SecretField({ id, label, value }: { id: string; label: string; v
     </div>
   );
 }
+
+/** One choice of a few, as buttons after the question. */
+export function Chips<T extends string | number>({ label, options, value, onPick }: { label: string; options: readonly (readonly [T, string | number])[]; value: T | null | undefined; onPick: (value: T) => void }) {
+  return (
+    <div role="group" aria-label={label} className="row">
+      <span className="criterion">{label}</span>
+      {options.map(([v, text]) => (
+        <button key={v} type="button" className="chip" aria-pressed={value === v} onClick={() => onPick(v)}>
+          {text}
+        </button>
+      ))}
+    </div>
+  );
+}

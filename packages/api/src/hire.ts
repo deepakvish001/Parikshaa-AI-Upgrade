@@ -37,9 +37,14 @@ export const DEFAULT_ROUNDS: readonly RoundFields[] = [
   { kind: "assessment", title: "Online test", config: { daysToComplete: 3 } },
   { kind: "ai_interview", title: "AI interview", config: { questions: 4, minutes: 20, passRating: 3 } },
   { kind: "interview", title: "Interview", config: { minutes: 45, panel: [], passRating: 3 } },
-  { kind: "review", title: "Hiring manager review", config: {} },
+  { kind: "final_check", title: "Final check", config: { minutes: 15, panel: [] } },
   { kind: "offer", title: "Offer", config: {} },
 ];
+
+/** Whether a candidate may use AI in a round (M3), as the company says it before they apply. */
+export const AI_RULES = ["off", "limited", "allowed"] as const;
+export type AiRule = (typeof AI_RULES)[number];
+export const aiRuleOf = (config: Readonly<Record<string, unknown>>): AiRule | null => AI_RULES.find((r) => r === config["aiRule"]) ?? null;
 
 /** Until verified (S18): open jobs, applications per job. */
 export const UNVERIFIED_LIMITS = { openJobs: 2, applicants: 100 } as const;
@@ -267,6 +272,9 @@ export class HireService {
   }
 }
 
+/** Whether an offer's words ask the candidate for money (S18). What the company says it pays them is what an offer is for. */
+export const offerAsksForMoney = (text: string): boolean => ASKS_FOR_MONEY.test(text.replace(/\b(?:we|the company)\s+(?:(?:will|shall|also)\s+)*pay\b/gi, ""));
+
 /** Whether a job's own words, its rounds' titles among them, ask applicants for money (S18). */
 export const asksForMoney = (
   job: Pick<JobFields, "title" | "description" | "noteToCandidates"> & { readonly rounds?: readonly { readonly title: string }[] },
@@ -310,6 +318,7 @@ export function roundProblems(rounds: readonly { readonly kind: RoundKind; reado
     const c = r.config;
     // Tell the candidate by mail when they reach this round (P20).
     if (c["sendOnMove"] !== undefined && typeof c["sendOnMove"] !== "boolean") problems.push(`Round ${n + 1}: sendOnMove is true or false.`);
+    if (c["aiRule"] !== undefined && aiRuleOf(c) === null) problems.push(`Round ${n + 1}: aiRule is off, limited or allowed.`);
     const number = (key: string, min: number, max: number) => {
       const v = c[key];
       if (v !== undefined && (typeof v !== "number" || !Number.isFinite(v) || v < min || v > max)) problems.push(`Round ${n + 1}: ${key} must be between ${min} and ${max}.`);
@@ -322,10 +331,20 @@ export function roundProblems(rounds: readonly { readonly kind: RoundKind; reado
       number("questions", 2, 8);
       number("minutes", 10, 90);
       number("passRating", 1, 5);
+      number("daysToComplete", 1, 14);
+      if (c["seniority"] !== undefined && !["fresher", "junior", "mid", "senior"].includes(String(c["seniority"]))) problems.push(`Round ${n + 1}: seniority is fresher, junior, mid or senior.`);
     }
-    if (r.kind === "interview") {
-      number("minutes", 15, 240);
+    if (r.kind === "interview" || r.kind === "final_check") {
+      number("minutes", r.kind === "interview" ? 15 : 10, 240);
       number("passRating", 1, 5);
+      const words = (key: string, most: number, longest: number) => {
+        const v = c[key];
+        const fine = Array.isArray(v) && v.length <= most && new Set(v).size === v.length && v.every((x) => typeof x === "string" && x.trim() !== "" && x.length <= longest);
+        if (v !== undefined && !fine) problems.push(`Round ${n + 1}: ${key} is a list of at most ${most}, each once.`);
+      };
+      words("panel", 8, 100);
+      // What every member of the panel scores (P10).
+      words("criteria", 12, 100);
     }
   }
   return problems;

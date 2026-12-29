@@ -19,6 +19,9 @@ export interface FakeModelScript {
     question: string;
     reading: { criteria: { name: string; score: number; evidence: string[] }[]; summary: string; concerns: string[] };
   };
+  /** What reading a resume for a job finds; `null`: the model declines. Each prompt is kept, for tests to see what it was told. */
+  screen: { skills: { skill: string; level: "strong" | "some" | "none"; evidence: string[] }[]; experienceYears: number | null; flags: { kind: "inconsistency" | "vague" | "other"; detail: string }[]; summary: string } | null;
+  screenPrompts: string[];
   /** What the AI assistant on an AI-fluency question answers. */
   assist: string;
   /** Each conversation sent to the AI assistant, its messages joined: tests read it to see what the model was told. */
@@ -65,6 +68,8 @@ export function fakeModel(overrides: Partial<FakeModelScript> = {}): { client: A
       },
     },
     interviewPrompts: [],
+    screen: { skills: [], experienceYears: 2, flags: [], summary: "Has built and run a small service." },
+    screenPrompts: [],
     tutor: {
       text: "Look at what the sum can reach. **Which type** holds it?\n\n```python\nprint(a + b)\n```",
       review: {
@@ -123,6 +128,10 @@ export function fakeModel(overrides: Partial<FakeModelScript> = {}): { client: A
           const reading = system.includes("You read a finished");
           const parsed = reading ? script.interview.reading : { question: `${script.interview.question} (${script.interviewPrompts.length})` };
           return { stop_reason: "end_turn", stop_details: null, parsed_output: parsed, usage: USAGE };
+        }
+        if (system.includes("You screen job applications")) {
+          script.screenPrompts.push(((params.messages?.[0]?.content ?? []) as { text: string }[]).map((b) => b.text).join("\n"));
+          return { stop_reason: script.screen === null ? "refusal" : "end_turn", stop_details: null, parsed_output: script.screen, usage: USAGE };
         }
         const grading = system.includes("grade exam answers");
         const parsed = system.includes("compare photos of an exam candidate") ? script.identity : system.includes("read job descriptions") ? script.job : grading ? { score: script.rubricScore, criteriaMet: [], reasoning: "Scored against the rubric." } : script.verdict;

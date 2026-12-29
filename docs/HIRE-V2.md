@@ -576,7 +576,77 @@ item there is ADOPTED unless listed under "Not adopted / changed" below. Builder
   portal, the rejection line and the note to candidates are left out, a round is named by its kind, and the money
   check (`asksForMoney`) reads round titles too. A viewer's drawer has names, refs, rounds, statuses and scores, and no
   timeline text (S22).
+- B18 (H2d) An invitation (P11) is taken up by applying: the same page, notice, resume and rules as anyone, and the invited
+  row becomes the application (event `claimed`, source kept). There is no claim route of its own. The person invited is not held
+  to the job's last day, its limit or the waiting time after a rejection. Nothing says whether an address has an account.
+- B19 (H2d, 0128) An application keeps the number of days its notice said (`keep_days`). A company that shortens its period
+  shortens it for all; one that lengthens it does so only for applications made from then on.
+- B20 (H2d) An invitation is open 14 days, then `not_claimed`; it and a withdrawn application are erased 30 days later. An
+  active application in a closed job is erased as if decided on the day the job closed. Someone hired (or whose offer is
+  accepted) stays by name with the offer, and everything else about them goes.
+- B21 (H3) The model's level for a skill is held to its quotes: none found in the text sent, `none`; one place, at most `some`.
+  A part the job does not ask about (no nice-to-have skills, no open questions) is left out of the score, not counted as zero.
+  The reading is sealed. College names are taken out with the other personal details.
+- B22 (H3, F8) Readings are outbox items with a purpose of their own (`hire_screen`), taken by a loop of their own, two at once;
+  the mail worker leaves them. Reading on arrival needs the server's `HIRE_AUTO_SCREEN=on` (P16) as well as the job's own switch.
+- B23 (H4a, the mock) A job's test has no link. Its invitation says which application it is for (`source.hire`), and opens only
+  through `/candidate/applications/{id}/test`, signed in; the open redeem route refuses it (`use_hire_portal`), staff cannot
+  resend it or export a link, and the mail says to sign in at `/my`. This replaces §2's "invite code" and F10's changes to the
+  worker: Hire writes its own mails (ready, closing 24 h and 3 h before, more time, a nudge at most once an hour).
+- B24 (H4a) Whoever has this very test from another job is not sent it again: the result is taken (`reuse`) or it is sat again for a
+  reason (`retake`, a marked reference `~2`…). A round's result is written from the attempt as it stands, whatever event said so;
+  a round a person has decided keeps the decision. An erased application's tests go with it; one still being written goes when its
+  time is over, and one another application stands on waits for that.
+- B25 (H4b) No interview of a job has a link either. An AI interview or an interview with people says whose application it is for
+  (`hire_application`), and opens only through `/candidate/applications/{id}/ai-interview` or `/interview`, signed in; the open room
+  routes refuse it (`use_hire_portal`), staff see the portal's address where the link was, and neither the mail nor the calendar file
+  carries the video call's link. Hire writes the candidate's mails; the panel's calendar mails stay the interview's own. This replaces
+  F11's "the `ai_invite` mail stays".
+- B26 (H4b) The AI interview is given the resume with name, address, phone and links taken out before it is stored, so what staff read
+  in `/ai-interviews` holds none of them (F13; a viewer gets no resume at all). Whoever asked that no AI read their application (S8) is
+  not sent one; the company books them a person. As with screening, an unverified company cannot send one.
+- B27 (H4b) Times offered (P10) are the panel's: one at which someone on it has another interview is not offered, not shown and cannot
+  be taken, so two candidates never get the same hour. A booking holds a lock per organisation while it looks. A new time keeps the
+  interview, its calendar entry (UID) and counts SEQUENCE up; only the time that stands is mailed.
+- B28 (H4b) A round's score is the mean of its criteria times twenty: the person's scorecard where there is one, else the AI's reading,
+  marked so. An interview tells its round when something changes, and a timer every five minutes tells the rounds that did not hear, ends
+  AI interviews left open, and calls off interviews whose application has ended; for a rejection only once the candidate was told
+  (B12), unless the interview would come first.
+- B29 (H4b, M2) In a final check each scorecard says whether this is who sat the test: yes, unsure or no. One "no" on the panel sets the
+  application's integrity to `high`, so it goes on only with a typed reason. The photos side by side and the questions on the candidate's
+  own code come with H5 and the screens.
+- B30 (H4c) Only a company Parikshaa has verified makes an offer: a false offer is how job seekers are robbed. An offer's words may not ask
+  the candidate for money. Pay is in no mail and in no audit entry; it is shown to those who decide on the application.
+- B31 (H4c, S13, S19) An offer has no link and no code of its own (§5 is replaced): it is read at `/my`, signed in, and answered once with a
+  fresh mailed code. It is not changed after it is sent: withdrawn, and another made; one withdrawn is gone from the candidate's page. It is
+  open to the end of its last day in India, and reads as over from then on. The letter is made from the offer each time, with the acceptance
+  and its time on it.
+- B32 (H4c, M2) Where a job has a final check, an offer waits until someone has said there who came. While an offer is out or accepted the
+  application is neither moved nor rejected (`offer_standing`); if the candidate withdraws, the offer goes too.
+- B33 (H4c, P13, P17) Accepting does not make someone hired: the company says so, and from the joining date on whether they joined. Not
+  joining frees the opening. The team hears at once of an answer, or of a question before joining, and the day after someone was to join. The
+  morning mail goes at nine, India time (until noon if the server was down), only when something waits, names no applicant, and each person
+  can turn theirs off. "Close and tell the rest" leaves those with an offer standing.
+- B34 (H5a, S14, P2) A sign says where it comes from: the record, a person, a pattern or the AI. Only the first two can be `high`: the same
+  identity photo, phone or resume under another address; photos a person rejected; an interviewer's "not the same person". `clear` needs a
+  test watched by identity photos, snapshots and browser events, and someone who has matched the face: a person's review, the AI's
+  comparison, or an interviewer in a final check. Otherwise it stays `not_checked`, which is no fault of the candidate's.
+- B35 (H5a, P9, F5) One person applying to several jobs of a company is one person (the same `ref`): never a duplicate. Two addresses with one
+  phone or one resume within 180 days are a sign on both, read when the second applies.
+- B36 (H5a, F18) A sign a person confirms counts as `high`; a verdict of `genuine` lets the application move on. Reading again keeps both, but a
+  verdict is dropped when something certain comes up that its giver had not seen. Notes are sealed; audits carry codes only.
 - Migration numbers moved on: H2b took 0072, so H4b's `no_show` and H5b's room signals take the next free numbers.
+
+### After the owner's mock (29 Dec 2026, binding for the slices below)
+The owner called [hire/mock-v1](hire/mock-v1/README.md) final. The screens follow it (H8, H9), and it adds:
+- M1 One sign-in for Learn and Jobs: a verified learner's address and a candidate account of the same address are one person. A
+  company sees the Learn record only while the candidate shares it. (Row 192.)
+- M2 A round of its own, `final_check`: fifteen minutes with a person, the photo ID, the test photo and today's face side by side,
+  and questions on the candidate's own code. Default order: screen, assessment, AI interview, interview, final check, offer. (Row 193.)
+- M3 Each round, and each question of a test, says what the AI rule is: off, limited or allowed. The job page shows it. (H4a.)
+- M4 Company tests use the contest's strict proctoring and phone camera (row 105, 107), not only the old secure mode. (Row 194.)
+- M5 The live interview's video is in our own room, with the phone camera and recording (row 106).
+- M6 A desktop secure app, Safe Exam Browser first (row 108). Until it is there no screen says a hidden overlay can be found.
 
 ### Not adopted / changed
 - None of the items are rejected. Conflicts resolved: integrity `high` follows S14 (not P8/P9); unverified employers get

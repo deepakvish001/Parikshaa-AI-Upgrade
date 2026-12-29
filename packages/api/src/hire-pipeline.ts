@@ -2,6 +2,7 @@ import {
   REJECT_REASONS,
   type ApplicationDetail,
   type HirePipelineStore,
+  type HireScreeningStore,
   type HireStore,
   type IdentityStore,
   type IntegrityLevel,
@@ -11,6 +12,7 @@ import {
   type PipelineRow,
   type RejectReason,
   type RoundKind,
+  type Screening,
   type ScreenRecommendation,
 } from "@parikshaa/store";
 import { HireRefused } from "./hire.js";
@@ -47,6 +49,7 @@ export const MAX_TEXT = 2000;
 export interface HirePipelineOptions {
   readonly jobs: HireStore;
   readonly pipeline: HirePipelineStore;
+  readonly screenings: Pick<HireScreeningStore, "screening">;
   readonly identity: IdentityStore;
   readonly recordAudit: (actor: Actor, action: string, target: string, detail?: Record<string, unknown>) => Promise<void>;
   readonly now?: () => number;
@@ -128,6 +131,8 @@ export interface ApplicationView {
     /** False until Parikshaa verifies the company (S18). */
     readonly resumeDownload: boolean;
   } | null;
+  /** The AI's reading in full, with the resume's words. Null for those who may not decide on it, and until there is one. */
+  readonly reading: Screening | null;
 }
 
 export interface ResumeDownload {
@@ -241,7 +246,7 @@ export class HirePipeline {
       screening: a.screening,
       integrity: a.integrity,
       timeline: a.events.map((e) => ({ id: e.id, at: e.at, kind: e.kind, roundId: e.roundId, by: who(e.by)!, text: decides ? e.text : null, candidateVisible: e.candidateVisible })),
-      contact: decides
+      contact: decides && !a.erased
         ? {
             email: a.email,
             phone: a.phone,
@@ -252,6 +257,7 @@ export class HirePipeline {
             resumeDownload: a.resume !== null && (await this.#verified(actor)),
           }
         : null,
+      reading: decides && !a.erased ? await this.#o.screenings.screening(actor.orgId, a.id) : null,
     };
   }
 

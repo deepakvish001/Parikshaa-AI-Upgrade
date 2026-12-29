@@ -57,8 +57,10 @@ export class OutboxStore {
   /**
    * Claim up to `limit` due items. An item another worker claimed and did not
    * finish — it crashed — becomes claimable again when its lease runs out.
+   * `purposes`: a worker with a loop of its own takes only its items, and the
+   * mail worker leaves them to it.
    */
-  async claimDue(now: Date, limit: number): Promise<readonly OutboxItem[]> {
+  async claimDue(now: Date, limit: number, purposes: { readonly only?: readonly string[]; readonly except?: readonly string[] } = {}): Promise<readonly OutboxItem[]> {
     return this.#sql.transaction(async (tx) => {
       const rows = await tx.query<{
         id: string;
@@ -73,11 +75,12 @@ export class OutboxStore {
             SELECT id FROM outbox
              WHERE send_after <= $1
                AND (status = 'pending' OR (status = 'sending' AND locked_until < $1))
+               AND ($4::text[] IS NULL OR purpose = ANY($4)) AND NOT (purpose = ANY($5::text[]))
              ORDER BY send_after
              LIMIT $2
              FOR UPDATE SKIP LOCKED)
         RETURNING id, org_id, kind, subject, purpose, attempts`,
-        [now.toISOString(), limit, LEASE_SECONDS],
+        [now.toISOString(), limit, LEASE_SECONDS, purposes.only === undefined ? null : [...purposes.only], [...(purposes.except ?? [])]],
       );
       return rows.map((r) => ({
         id: r.id,

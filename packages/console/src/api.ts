@@ -475,6 +475,8 @@ export interface InterviewScorecard {
   readonly criteria: readonly { readonly name: string; readonly score: number }[];
   readonly recommendation: Recommendation;
   readonly summary: string;
+  /** Whether this is the person in the test's photos: asked in a final check. */
+  readonly samePerson?: "yes" | "no" | "unsure" | undefined;
 }
 
 export interface Interview {
@@ -493,8 +495,13 @@ export interface Interview {
   readonly codeUpdatedAt: string | null;
   readonly notes: string;
   readonly scorecard: InterviewScorecard | null;
-  readonly status: "scheduled" | "done" | "cancelled";
+  readonly status: "scheduled" | "done" | "cancelled" | "no_show";
   readonly link: string;
+  /** What each member scores, when the job says it; an older server leaves these three out. */
+  readonly criteria?: readonly string[];
+  readonly checkPerson?: boolean;
+  /** The application it is for, whose candidate opens it signed in: there is no link to send. */
+  readonly hireApplication?: string | null;
   /** The staff on its panel, and who has scored; an older server leaves it out. */
   readonly panel?: readonly { readonly userId: string; readonly name: string; readonly scored: boolean }[];
   /** Each panel member's own scorecard; the interview's scorecard is their average. */
@@ -536,6 +543,8 @@ export interface AiInterview {
   readonly decidedAt: string | null;
   readonly createdBy: string;
   readonly createdAt: string;
+  /** The application it is for, whose candidate opens it signed in: there is no link to send. */
+  readonly hireApplication?: string | null;
   readonly link: string;
 }
 
@@ -2026,6 +2035,11 @@ export class ConsoleClient {
 
   scoreInterview(id: string, card: InterviewScorecard): Promise<Interview> {
     return this.#request(`/interviews/${encodeURIComponent(id)}/scorecard`, { method: "POST", body: JSON.stringify(card) });
+  }
+
+  /** The candidate did not come; said once its time has begun. */
+  interviewNoShow(id: string): Promise<Interview> {
+    return this.#request(`/interviews/${encodeURIComponent(id)}/no-show`, { method: "POST" });
   }
 
   // --- AI interviews ------------------------------------------------------------
