@@ -654,6 +654,7 @@ export function assemble(o: AssembleOptions): {
   });
   learnLanes.notices.useSenders({ mailer: o.mailer ?? null, push: (o.push ?? null) === null ? null : (learner, message) => prepEngage.notify(learner, message) });
   prepEngage.useNotices(learnLanes.notices);
+  if ((o.push ?? null) !== null) learnLanes.friends.usePush((learner, message) => prepEngage.notify(learner, message));
   const hireLearn = new HireLearn({
     store: new HireLearnStore(o.sql),
     site: o.hireLearnSite ?? null,

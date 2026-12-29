@@ -57,6 +57,8 @@ const EditorialPage = fromChunk(CHUNKS.editorial, (m) => m.EditorialPage);
 // The courses (courses.ts): the Courses page and a course's page, one chunk; Aaj in launch mode its own (TP1 S0c).
 const Courses = fromChunk(CHUNKS.course, (m) => m.Courses);
 // Learn's announcement (migration 0098): the quiet line above the page, with its CSS; nothing shows until it comes.
+/** What friends in Battles want of the learner, over every page. */
+const BattleBell = optional(() => import("./battles/Bell.tsx").then((m) => ({ default: m.Bell })));
 const LearnBanner = optional(() => import("./LearnBanner.tsx").then((m) => ({ default: m.LearnBanner })));
 const Course = fromChunk(CHUNKS.course, (m) => m.Course);
 const LaunchToday = fromChunk(CHUNKS.today, (m) => m.LaunchToday);
@@ -465,6 +467,13 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
   const work = testWorkOf(route);
   const project = route === null || !config.features.projects ? null : PROJECT_WORK_ROUTE.exec(route);
   const battle = route !== null && screenOn(config, "battles") && BATTLE_ROUTE.test(route);
+  // A friend's challenge comes over any page but a battle, a timed test and a project's run.
+  const bell =
+    signedIn && screenOn(config, "battles") ? (
+      <Suspense fallback={null}>
+        <BattleBell quiet={work !== null || project !== null || battle} />
+      </Suspense>
+    ) : null;
   if (focus !== null || work !== null || project !== null || battle) {
     return (
       <LearnProvider value={state}>
@@ -496,6 +505,7 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
             </Broken>
           </main>
           {searchDialog}
+          {bell}
         </div>
       </LearnProvider>
     );
@@ -571,6 +581,7 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
         {phone && !quiet ? <BottomTabs route={place} launch={launch} nav={nav} ai={ai} {...toggle} /> : null}
         {more ? <MoreSheet route={place} nav={nav} {...toggle} onClose={() => setMore(false)} /> : null}
         {searchDialog}
+        {bell}
       </div>
     </LearnProvider>
   );

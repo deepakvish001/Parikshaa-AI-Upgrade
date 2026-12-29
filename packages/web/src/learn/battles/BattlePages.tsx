@@ -8,8 +8,9 @@ import { SignedOut, useLearnConfig, useLearnData } from "../data.tsx";
 import { Lightbulb, Lock, Medal, Timer, Users } from "../icons.tsx";
 import { PageHead } from "../page-head.tsx";
 import { screenOn } from "../screen-on.ts";
+import { friendPath, useOpponent } from "./api-friends.ts";
 import { BattlesApi, battleKey, codePath, playPath, refusedBattle, useBattle, useLobby, useTick, type Battle } from "./api-battles.ts";
-import { askWords, Before, Bot, headline, initialsOf, Lane, reasonOf, Rematch, Row, signed, Swords, Tabs } from "./battle-parts.tsx";
+import { askWords, Before, Befriend, Bot, headline, initialsOf, Lane, reasonOf, Rematch, Row, signed, Swords, Tabs } from "./battle-parts.tsx";
 
 /**
  * Battles' own pages, in the shell (docs/learn/BATTLES.md): `battles` to start one, with a sample that plays itself;
@@ -307,7 +308,8 @@ const RULES: readonly (readonly [ReactNode, string, string, string])[] = [
   [<Lightbulb key="i" />, "No help until the end", "Hints, the editorial and Sahayak are closed on that problem until the battle is over.", "violet"],
   [<Medal key="i" />, "Rating and coins", "Battles have a rating of their own, which only players found for you change. A problem you solve in a battle counts as solved, with its usual coins and streak.", "gold"],
   [<Timer key="i" />, "If you lose the connection", `The clock keeps running. Be back within ${BATTLE_AWAY_S} seconds and you carry on where you were.`, "red"],
-  [<Users key="i" />, "What they see", `Your username if your profile is public, else a number, and how many tests you have passed. Your code only if you both say yes at the end. A friend's link works for ${BATTLE_LINK_HOURS} hours.`, "teal"],
+  [<Users key="i" />, "Friends", "Add somebody you played, or send your friend link to anyone, anywhere. Friends see each other online, challenge each other, and can write to each other if both are 18 or older. During a battle you can write only to the one you play.", "pink"],
+  [<Lock key="i" />, "What they see", `Your username if your profile is public, else a number, and how many tests you have passed. Your code only if you both say yes at the end. A friend's link works for ${BATTLE_LINK_HOURS} hours.`, "teal"],
 ];
 
 const Rules = () => (
@@ -361,8 +363,9 @@ function Went({ battle }: { readonly battle: Battle }) {
   const queryClient = useQueryClient();
   const them = battle.them!;
   const { outcome } = battle.result!;
+  const person = useOpponent(battle.id, !them.computer);
   const swap = useMutation({ mutationFn: () => new BattlesApi(client).act(battle.id, "swap"), onSuccess: (next) => queryClient.setQueryData(battleKey(site, battle.id, token), next) });
-  const solved = battle.tests > 0 && battle.me.best >= battle.tests;
+  const solved = battle.total > 0 && battle.me.best >= battle.total;
   return (
     <div className="lbt-page">
       <Tabs at="battles/history" />
@@ -372,6 +375,13 @@ function Went({ battle }: { readonly battle: Battle }) {
           <p>{reasonOf(battle)}</p>
           <div className="lbt-ctas">
             <Rematch battle={battle} primary />
+            {person === null ? null : person.state === "friends" ? (
+              <ScreenLink to={friendPath(person.person)} className="ln-btn">
+                {person.chat ? "Message" : "Your friend"}
+              </ScreenLink>
+            ) : (
+              <Befriend person={person.person} name={person.name} state={person.state} />
+            )}
             <ScreenLink to="battles/new" className="ln-btn">
               New battle
             </ScreenLink>
@@ -448,7 +458,7 @@ const span = (battle: Battle): number => Math.max(60, battle.result!.seconds);
 
 /** One side's tries on the time line: a step up for each that passed more. */
 function Race({ who, name, side, battle }: { readonly who: "me" | "them"; readonly name: string; readonly side: Battle["me"]; readonly battle: Battle }) {
-  const total = Math.max(1, battle.tests);
+  const total = Math.max(1, battle.total);
   const x = (s: number) => (100 * Math.min(s, span(battle))) / span(battle);
   let top = 0;
   const steps = side.tries.map((t) => ({ at: x(t.at), passed: t.passed, y: (100 * (top = Math.max(top, t.passed))) / total }));
@@ -458,7 +468,7 @@ function Race({ who, name, side, battle }: { readonly who: "me" | "them"; readon
       <p>
         <b>{name}</b>{" "}
         <span>
-          {side.best} of {battle.tests}
+          {side.best} of {battle.total}
         </span>
       </p>
       <div role="img" aria-label={side.tries.length === 0 ? "No submits" : side.tries.map((t) => `${t.passed} tests at ${Math.floor(t.at / 60)}:${String(t.at % 60).padStart(2, "0")}`).join(", ")}>

@@ -2,16 +2,19 @@ import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Dialog } from "@parikshaa/brand/ui";
 import { BATTLE_MINUTES, BATTLE_WORDS, LEVEL_MINUTES } from "@parikshaa/core/battles";
-import type { BattleLevel, BattleLobby, BattlePace } from "@parikshaa/core/browser";
+import type { BattleLevel, BattleLobby, BattlePace, FriendPerson } from "@parikshaa/core/browser";
 import { ApiError } from "../../api.ts";
 import { ScreenLink, useLearn } from "../context.tsx";
 import { Loading, SignedOut, useLearnConfig, useLearnData, useLearnQuery, useOnline } from "../data.tsx";
 import { Flag, MessagesSquare } from "../icons.tsx";
 import { clockOf, useLeft, useSaid } from "../run-clock.tsx";
 import { CHUNKS, fromChunk } from "../screen-chunks.tsx";
+import { NewCount, useBell } from "../news.tsx";
 import { TestWorkScope, type TestWork } from "../test-work.ts";
+import { FriendsApi, useFriends, useOpponent, usePerson } from "./api-friends.ts";
 import { BattlesApi, battleKey, codePath, joinPath, playPath, resultPath, useBattle, useLobby, useTick, type Battle, type BattleAsk } from "./api-battles.ts";
-import { askWords, Before, Bot, Copy, Half, headline, initialsOf, Lane, LEVELS, LinkIcon, reasonOf, Refused, Rematch, saidOf, Scene, signed, StageHead, Swords, until } from "./battle-parts.tsx";
+import { askWords, Before, Befriend, Bot, Copy, Half, headline, initialsOf, Lane, LEVELS, LinkIcon, reasonOf, Refused, Rematch, saidOf, Scene, signed, StageHead, Swords, until } from "./battle-parts.tsx";
+import { Talk } from "./Talk.tsx";
 
 /**
  * A battle's stage, over the whole window (docs/learn/BATTLES.md; the mock's scenes in docs/learn/mock-v7/battles.js):
@@ -32,7 +35,7 @@ export function BattleStage({ at, more }: { readonly at: string; readonly more: 
         <SignedOut title="Sign in to battle" />
       </Plain>
     );
-  return what === "play" || what === "code" ? <Play id={rest!} code={what === "code"} more={more} /> : <New computer={rest === "computer"} />;
+  return what === "play" || what === "code" ? <Play id={rest!} code={what === "code"} more={more} /> : <New computer={rest === "computer"} person={/^with\/([a-z0-9]{10})$/.exec(at)?.[1] ?? null} />;
 }
 
 const Plain = ({ title, children }: { readonly title: string; readonly children: ReactNode }) => (
@@ -66,7 +69,8 @@ const PACES: readonly (readonly [BattlePace, string, string])[] = [
   ["fast", "Fast", "Done in under half the clock"],
 ];
 
-function New({ computer }: { readonly computer: boolean }) {
+/** `person`: a friend it is offered to, so nobody is asked who. */
+function New({ computer, person }: { readonly computer: boolean; readonly person: string | null }) {
   const lobby = useLobby();
   if (lobby.data === undefined)
     return (
@@ -74,10 +78,21 @@ function New({ computer }: { readonly computer: boolean }) {
         <Before query={lobby} />
       </Plain>
     );
-  return <Choose lobby={lobby.data} computer={computer} />;
+  return person === null ? <Choose lobby={lobby.data} computer={computer} friend={null} /> : <With lobby={lobby.data} person={person} />;
 }
 
-function Choose({ lobby, computer }: { readonly lobby: BattleLobby; readonly computer: boolean }) {
+function With({ lobby, person }: { readonly lobby: BattleLobby; readonly person: string }) {
+  const query = usePerson(person);
+  if (query.data === undefined)
+    return (
+      <Plain title="New battle">
+        <Before query={query} />
+      </Plain>
+    );
+  return <Choose lobby={lobby} computer={false} friend={query.data.state === "friends" ? query.data : null} />;
+}
+
+function Choose({ lobby, computer, friend }: { readonly lobby: BattleLobby; readonly computer: boolean; readonly friend: FriendPerson | null }) {
   const { config } = useLearnConfig();
   const [step, setStep] = useState(0);
   const [topic, setTopic] = useState<string | null>(null);
@@ -98,9 +113,9 @@ function Choose({ lobby, computer }: { readonly lobby: BattleLobby; readonly com
     setStep((s) => s + 1);
   };
   const answers = [topic ?? "Any topic", config.levelNames[level], `${minutes} min`];
-  const begin = (kind: BattleAsk["kind"], pace?: BattlePace) => start.mutate({ kind, topic, level, minutes, ...(pace === undefined ? {} : { pace }) });
+  const begin = (kind: BattleAsk["kind"], pace?: BattlePace, to?: string) => start.mutate({ kind, topic, level, minutes, ...(pace === undefined ? {} : { pace }), ...(to === undefined ? {} : { to }) });
   const waiting = lobby.waiting.filter((w) => w.level === level && w.minutes === minutes && (w.topic === null || topic === null || w.topic === topic)).length;
-  const asks = ["What do you want to battle on?", "How hard?", "How long?", computer ? "How fast should the computer be?" : "Against whom?"];
+  const asks = ["What do you want to battle on?", "How hard?", "How long?", friend !== null ? `Challenge ${friend.name}?` : computer ? "How fast should the computer be?" : "Against whom?"];
   return (
     <div className="lbt-stage lbt-new">
       <StageHead title="New battle" />
@@ -177,8 +192,21 @@ function Choose({ lobby, computer }: { readonly lobby: BattleLobby; readonly com
               </button>
             ))}
           </div>
+        ) : friend !== null ? (
+          <>
+            <p className="lbt-lede">
+              {answers.join(", ")}. {friend.name} is told at once, on their page and on their phone if they allowed it. Your rating does not change.
+            </p>
+            <div className="lbt-ctas">
+              <button type="button" className="ln-btn ln-btn-pri lbt-big" disabled={lobby.closed || start.isPending} onClick={() => begin("friend", undefined, friend.person)}>
+                <Swords aria-hidden="true" />
+                Send the challenge
+              </button>
+            </div>
+          </>
         ) : (
           <>
+            {computer ? null : <Around onPick={(person) => begin("friend", undefined, person)} disabled={lobby.closed || start.isPending} />}
             {computer ? null : (
               <div className="lbt-cards lbt-who">
                 <button type="button" disabled={lobby.closed || start.isPending} onClick={() => begin("quick")}>
@@ -213,6 +241,30 @@ function Choose({ lobby, computer }: { readonly lobby: BattleLobby; readonly com
         ) : null}
         <Refused error={start.error} />
       </div>
+    </div>
+  );
+}
+
+/** My friends who are online, to challenge with one press. Nothing while none is. */
+function Around({ onPick, disabled }: { readonly onPick: (person: string) => void; readonly disabled: boolean }) {
+  const online = useFriends().data?.friends.filter((f) => f.online) ?? [];
+  if (online.length === 0) return null;
+  return (
+    <div className="lbt-around" role="group" aria-label="Friends online">
+      {online.slice(0, 6).map((f) => (
+        <button key={f.person} type="button" disabled={disabled} onClick={() => onPick(f.person)}>
+          <span className="lbt-dot-n lbt-on" aria-hidden="true">
+            {initialsOf(f.name)}
+          </span>
+          <span>
+            <b>
+              <span className="ln-sr">Challenge </span>
+              {f.name}
+            </b>
+            <span>Online, rated {f.rating}</span>
+          </span>
+        </button>
+      ))}
     </div>
   );
 }
@@ -427,6 +479,14 @@ function SendLink({ battle }: { readonly battle: Battle }) {
   const [copied, setCopied] = useState(false);
   const link = `${window.location.origin}${href(joinPath(battle.code ?? ""))}`;
   const words = `Battle me on Parikshaa: ${askWords(battle, config.levelNames[battle.level])}.`;
+  // Offered to one friend by name: how it stands with them.
+  const offered = useLearnQuery(["battles", "offered", battle.id], (c) => new FriendsApi(c).offered(battle.id), {});
+  const { refetch } = offered;
+  useEffect(() => {
+    const timer = window.setInterval(() => void refetch(), JOIN_MS);
+    return () => window.clearInterval(timer);
+  }, [refetch]);
+  const to = offered.data?.to ?? null;
   const share = typeof navigator.share === "function";
   const copy = async () => {
     try {
@@ -442,7 +502,13 @@ function SendLink({ battle }: { readonly battle: Battle }) {
       me={<Half who="me" name={battle.me.name} mark={initialsOf(battle.me.name)} sub="Ready" />}
       core={<b>vs</b>}
       them={
-        <Half who="them" name="Your friend" mark="?" seeking sub="Send them this link">
+        <Half
+          who="them"
+          name={to?.name ?? "Your friend"}
+          mark={to === null ? "?" : initialsOf(to.name)}
+          seeking={to?.declined !== true}
+          sub={to === null ? "Send them this link" : to.declined ? "Not now, they said" : to.online ? "Has been told. Waiting for them" : "Away just now. Their phone is told if they allowed it"}
+        >
           <div className="lbt-link">
             <input type="text" readOnly value={link} aria-label="The link to send" onFocus={(event) => event.target.select()} />
             <button type="button" className="ln-btn ln-btn-pri" onClick={() => void copy()}>
@@ -459,7 +525,7 @@ function SendLink({ battle }: { readonly battle: Battle }) {
       }
       foot={
         <>
-          <p role="status">{askWords(battle, config.levelNames[battle.level])}. Come back to this page after you send it: it starts when they open the link. The link works for a day, for one person.</p>
+          <p role="status">{askWords(battle, config.levelNames[battle.level])}. {to === null ? "Come back to this page after you send it: it starts when they open the link. The link works for a day, for one person." : to.declined ? "Call it off, or send them the link for later." : "Stay on this page: it starts when they say yes. You can also send them the link."}</p>
           <button type="button" className="ln-btn" disabled={cancel.isPending} onClick={() => cancel.mutate()}>
             Call it off
           </button>
@@ -523,7 +589,7 @@ function standing(battle: Battle, who: "me" | "them"): string {
   const side = battle[who]!;
   if (side.checking) return who === "me" ? "Checking your code" : "Being checked";
   if (side.tries.length === 0) return who === "me" ? "No try yet" : "Writing";
-  return `${side.best} of ${battle.tests} tests, ${side.tries.length} ${side.tries.length === 1 ? "try" : "tries"}`;
+  return `${side.best} of ${battle.total} tests, ${side.tries.length} ${side.tries.length === 1 ? "try" : "tries"}`;
 }
 
 function lead(battle: Battle): string {
@@ -550,6 +616,10 @@ function TheBar({ battle, online }: { readonly battle: Battle; readonly online: 
   const over = battle.state === "over";
   const left = useLeft({ endsAt: battle.endsAt!, ahead: battle.ahead });
   const minutes = useSaid(left);
+  // Against a friend I may write to: the talk itself, in place of the few words.
+  const friend = useOpponent(battle.id, !them.computer);
+  const [talking, setTalking] = useState(false);
+  const unread = useBell()?.unread ?? 0;
   const say = useMutation({
     mutationFn: (n: number) => new BattlesApi(client).say(battle.id, n),
     onMutate: () => setWords(false),
@@ -560,9 +630,9 @@ function TheBar({ battle, online }: { readonly battle: Battle; readonly online: 
   const [news, setNews] = useState("");
   const seen = useRef(them.tries.length);
   useEffect(() => {
-    if (them.tries.length > seen.current) setNews(`${them.name}: ${them.best} of ${battle.tests} tests`);
+    if (them.tries.length > seen.current) setNews(`${them.name}: ${them.best} of ${battle.total} tests`);
     seen.current = them.tries.length;
-  }, [them.tries.length, them.best, them.name, battle.tests]);
+  }, [them.tries.length, them.best, them.name, battle.total]);
   const last = battle.me.tries.at(-1);
   const theirLast = them.tries.at(-1);
   return (
@@ -572,7 +642,7 @@ function TheBar({ battle, online }: { readonly battle: Battle; readonly online: 
           <b>{battle.me.name}</b> <span>{standing(battle, "me")}</span>
           {saidOf(battle.me) === null ? null : <em className="lbt-said lbt-me">{saidOf(battle.me)}</em>}
         </p>
-        <Lane who="me" best={battle.me.best} tests={battle.tests} stopped={last !== undefined && last.passed < battle.tests} />
+        <Lane who="me" best={battle.me.best} tests={battle.total} stopped={last !== undefined && last.passed < battle.total} />
       </div>
       <div className="lbt-bar-mid">
         <b className={!over && left <= 60 ? "lbt-low" : undefined} role="timer" aria-label="Time left">
@@ -585,7 +655,7 @@ function TheBar({ battle, online }: { readonly battle: Battle; readonly online: 
           <b>{them.name}</b> <span>{standing(battle, "them")}</span>
           {saidOf(them) === null || muted() ? null : <em className="lbt-said lbt-them">{saidOf(them)}</em>}
         </p>
-        <Lane key={them.tries.length} who="them" best={them.best} tests={battle.tests} stopped={theirLast !== undefined && theirLast.passed < battle.tests} className={them.tries.length > 0 ? "lbt-hit" : ""} />
+        <Lane key={them.tries.length} who="them" best={them.best} tests={battle.total} stopped={theirLast !== undefined && theirLast.passed < battle.total} className={them.tries.length > 0 ? "lbt-hit" : ""} />
       </div>
       {over ? (
         <ScreenLink to={resultPath(battle.id)} className="ln-btn ln-btn-sm ln-btn-pri">
@@ -593,7 +663,12 @@ function TheBar({ battle, online }: { readonly battle: Battle; readonly online: 
         </ScreenLink>
       ) : (
         <div className="lbt-bar-acts">
-          {them.computer ? null : (
+          {friend?.chat === true ? (
+            <button type="button" className="ln-icon-btn ln-sm" aria-expanded={talking} aria-label={`Messages with ${them.name}`} title="Messages" onClick={() => setTalking(!talking)}>
+              <MessagesSquare aria-hidden="true" />
+              {talking ? null : <NewCount n={unread} corner />}
+            </button>
+          ) : them.computer ? null : (
             <div className="lbt-words">
               <button type="button" className="ln-icon-btn ln-sm" aria-expanded={words} aria-label="Say something" title="Say something" onClick={() => setWords(!words)}>
                 <MessagesSquare aria-hidden="true" />
@@ -636,6 +711,11 @@ function TheBar({ battle, online }: { readonly battle: Battle; readonly online: 
       <span className="ln-sr" role="status">
         {[news, minutes].filter((w) => w !== "").join(". ")}
       </span>
+      {talking && !over && friend !== null ? (
+        <section className="lbt-float" aria-label={`Messages with ${them.name}`}>
+          <Talk person={friend.person} name={them.name} compact />
+        </section>
+      ) : null}
       {asking ? <GiveUp battle={battle} onClose={() => setAsking(false)} /> : null}
     </div>
   );
@@ -689,8 +769,9 @@ function GiveUp({ battle, onClose }: { readonly battle: Battle; readonly onClose
 /** The end: the winner's half takes the stage. */
 function Over({ battle }: { readonly battle: Battle }) {
   const them = battle.them!;
+  const person = useOpponent(battle.id, !them.computer);
   const { outcome, seconds } = battle.result!;
-  const did = (side: Battle["me"]) => (side.best >= battle.tests ? `All ${battle.tests} tests at ${clockOf(side.tries.at(-1)?.at ?? seconds)}` : `${side.best} of ${battle.tests} tests`);
+  const did = (side: Battle["me"]) => (side.best >= battle.total ? `All ${battle.total} tests at ${clockOf(side.tries.at(-1)?.at ?? seconds)}` : `${side.best} of ${battle.total} tests`);
   return (
     <Scene
       title={headline(battle)}
@@ -698,7 +779,7 @@ function Over({ battle }: { readonly battle: Battle }) {
       {...(outcome === "draw" ? {} : { split: outcome === "won" ? ("me" as const) : ("them" as const) })}
       me={
         <Half who="me" name={outcome === "won" ? "You won" : battle.me.name} won={outcome === "won"} mark={initialsOf(battle.me.name)} sub={did(battle.me)}>
-          <Lane who="me" best={battle.me.best} tests={battle.tests} />
+          <Lane who="me" best={battle.me.best} tests={battle.total} />
           {battle.me.change === null ? null : (
             <p className="lbt-rated">
               <b>{battle.me.rating! + battle.me.change}</b> {signed(battle.me.change)}
@@ -709,7 +790,7 @@ function Over({ battle }: { readonly battle: Battle }) {
       core={<b>{clockOf(seconds)}</b>}
       them={
         <Half who="them" name={outcome === "lost" ? headline(battle) : them.name} won={outcome === "lost"} mark={markOf(them)} sub={did(them)}>
-          <Lane who="them" best={them.best} tests={battle.tests} />
+          <Lane who="them" best={them.best} tests={battle.total} />
         </Half>
       }
       foot={
@@ -718,6 +799,7 @@ function Over({ battle }: { readonly battle: Battle }) {
           <ScreenLink to={codePath(battle.id)} className="ln-btn">
             Look at my code
           </ScreenLink>
+          {person === null ? null : <Befriend person={person.person} name={person.name} state={person.state} />}
           <Rematch battle={battle} />
           <ScreenLink to={resultPath(battle.id)} className="ln-btn ln-btn-pri">
             See how it went

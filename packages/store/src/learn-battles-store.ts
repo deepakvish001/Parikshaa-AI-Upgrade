@@ -490,14 +490,14 @@ export class BattleQueue {
     ask: BattleAsk,
     seat: BattleSeat,
     at: Date,
-    more: { readonly kind: BattleKind; readonly code?: string; readonly pace?: BattlePace; readonly rematchOf?: string; readonly start?: BattleStart },
+    more: { readonly kind: BattleKind; readonly code?: string; readonly pace?: BattlePace; readonly rematchOf?: string; /** The friend it is offered to (migration 0171). */ readonly invited?: string; readonly start?: BattleStart },
   ): Promise<Battle> {
     const id = this.newId();
     const { start } = more;
     await this.tx.query(
-      `INSERT INTO prep_battles (org_id, id, kind, status, topic, difficulty, minutes, pace, code, rematch_of, created_at, problem_id, tests, starts_at, ends_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)`,
-      [this.orgId, id, more.kind, start === undefined ? "waiting" : "running", ask.topic, ask.level, ask.minutes, more.pace ?? null, more.code ?? null, more.rematchOf ?? null, at, start?.problemId ?? null, start?.tests ?? null, start?.startsAt ?? null, start?.endsAt ?? null],
+      `INSERT INTO prep_battles (org_id, id, kind, status, topic, difficulty, minutes, pace, code, rematch_of, created_at, problem_id, tests, starts_at, ends_at, invited)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)`,
+      [this.orgId, id, more.kind, start === undefined ? "waiting" : "running", ask.topic, ask.level, ask.minutes, more.pace ?? null, more.code ?? null, more.rematchOf ?? null, at, start?.problemId ?? null, start?.tests ?? null, start?.startsAt ?? null, start?.endsAt ?? null, more.invited ?? null],
     );
     await this.#sit(id, 1, seat, at);
     return (await this.battle(id))!;

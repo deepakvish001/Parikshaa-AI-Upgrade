@@ -194,8 +194,8 @@ export interface BattleView {
   readonly now: string;
   /** Its problem, from the moment it opens. */
   readonly problem: { readonly slug: string; readonly title: string } | null;
-  /** How many tests it has; 0 until it is known. */
-  readonly tests: number;
+  /** How many tests it has; 0 until it is known. Not named `tests`: no answer to a learner has that name (openapi.test.ts). */
+  readonly total: number;
   readonly me: BattleSideView;
   readonly them: BattleSideView | null;
   /** When my Submit opens again after a try that did not pass; null while it is open. */
@@ -217,7 +217,7 @@ export interface BattleRow {
   readonly change: number | null;
   readonly mine: number;
   readonly theirs: number;
-  readonly tests: number;
+  readonly total: number;
   readonly at: string;
 }
 

@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "../fake-api.tsx";
-import { AGAIN, BATTLE, battleOf, battles, CODE, COMPUTER, LOBBY, WON, type BattleServer } from "../fixtures-battles.ts";
+import { AGAIN, BATTLE, battleOf, battles, CODE, friends, COMPUTER, LOBBY, WON, type BattleServer } from "../fixtures-battles.ts";
 
 /**
  * Battles' pages and stage against a fake of the site's API (docs/learn/BATTLES.md): what a new one asks and sends, who
@@ -41,6 +41,7 @@ beforeEach(() => {
   localStorage.setItem(SESSION, "pl_good");
   api = fakeApi();
   server = battles(api);
+  friends(api);
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -50,7 +51,7 @@ afterEach(() => {
 
 describe("a new battle", () => {
   it("asks topic, level, time and opponent, then makes the battle on them", async () => {
-    server.battle = battleOf({ state: "waiting", startsAt: null, endsAt: null, them: null, problem: null, tests: 0, createdAt: new Date().toISOString() });
+    server.battle = battleOf({ state: "waiting", startsAt: null, endsAt: null, them: null, problem: null, total: 0, createdAt: new Date().toISOString() });
     const { container } = open("battles/new");
     await heading("What do you want to battle on?", 2);
     expect(await violations(container)).toEqual([]);
@@ -76,7 +77,7 @@ describe("a new battle", () => {
   });
 
   it("against the computer, asks its pace in place of who", async () => {
-    server.battle = battleOf({ kind: "computer", pace: "steady", state: "ready", startsAt: new Date(Date.now() + 5_000).toISOString(), them: COMPUTER, problem: null, tests: 0 });
+    server.battle = battleOf({ kind: "computer", pace: "steady", state: "ready", startsAt: new Date(Date.now() + 5_000).toISOString(), them: COMPUTER, problem: null, total: 0 });
     open("battles/new/computer");
     await press(/^Any topic/);
     await press(/^Easy/);
@@ -111,7 +112,7 @@ describe("a new battle", () => {
 
 describe("nobody around", () => {
   it("offers the computer and a friend after a while, on what was asked", async () => {
-    server.battle = battleOf({ state: "waiting", startsAt: null, endsAt: null, them: null, problem: null, tests: 0, createdAt: new Date(Date.now() - 20_000).toISOString() });
+    server.battle = battleOf({ state: "waiting", startsAt: null, endsAt: null, them: null, problem: null, total: 0, createdAt: new Date(Date.now() - 20_000).toISOString() });
     open(`battles/play/${BATTLE}`);
     await heading("Nobody yet");
     await press(/^Play the computer now/);
@@ -124,7 +125,7 @@ describe("a friend's link", () => {
   const invite = (more: object = {}) => ({ body: { from: "kite_zoya", topic: "Arrays", level: "easy", minutes: 10, state: "open", id: null, here: true, ...more } });
 
   it("gives a link to send, and can be called off", async () => {
-    server.battle = battleOf({ kind: "friend", state: "waiting", code: CODE, startsAt: null, endsAt: null, them: null, problem: null, tests: 0 });
+    server.battle = battleOf({ kind: "friend", state: "waiting", code: CODE, startsAt: null, endsAt: null, them: null, problem: null, total: 0 });
     const { container } = open(`battles/play/${BATTLE}`);
     expect(((await screen.findByRole("textbox", { name: "The link to send" })) as HTMLInputElement).value).toBe(`${window.location.origin}/practice/${SITE}/battles/join/${CODE}`);
     expect(await violations(container)).toEqual([]);

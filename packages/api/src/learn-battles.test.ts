@@ -166,12 +166,12 @@ describe("two learners who look for somebody", () => {
   it("find each other; the problem opens for both at the same moment, by the server's clock", async () => {
     const [a, b] = [await learner("Asha"), await learner("Bala")];
     const waits = await start(a);
-    expect(waits).toMatchObject({ state: "waiting", kind: "quick", them: null, problem: null, code: null, tests: 0 });
+    expect(waits).toMatchObject({ state: "waiting", kind: "quick", them: null, problem: null, code: null, total: 0 });
     expect((await lobby(b)).waiting).toEqual([{ id: waits.id, name: waits.me.name, rating: 1200, topic: null, level: "easy", minutes: 10 }]);
     expect((await lobby(a)).waiting).toEqual([]);
     after(4);
     const found = await start(b, { topic: "Two pointers" });
-    expect(found).toMatchObject({ id: waits.id, state: "ready", problem: null, tests: 4 });
+    expect(found).toMatchObject({ id: waits.id, state: "ready", problem: null, total: 4 });
     await refused(409, "not_yet", "GET", `${B}/${found.id}/problem`, token[b]!);
     await refused(409, "not_yet", "POST", `${B}/${found.id}/submit`, token[b]!, { answer: "x", language: "python" });
     after(6);
@@ -292,7 +292,7 @@ describe("a battle", () => {
 
     const mine = await lobby(a);
     expect(mine.me).toMatchObject({ rating: 1216, rated: 1, won: 1, lost: 0, drawn: 0, history: [1216] });
-    expect(mine.recent).toEqual([expect.objectContaining({ id, outcome: "won", change: 16, mine: 4, theirs: 0, tests: 4, problem: `The ${slug}` })]);
+    expect(mine.recent).toEqual([expect.objectContaining({ id, outcome: "won", change: 16, mine: 4, theirs: 0, total: 4, problem: `The ${slug}` })]);
     expect(mine.mine).toBeNull();
     expect((await lobby(b)).me).toMatchObject({ rating: 1184, lost: 1 });
   });

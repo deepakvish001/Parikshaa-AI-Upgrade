@@ -62,6 +62,8 @@ const Projects = page("build", () => import("./LearnProjects.tsx"), (m) => m.Pro
 export const ProjectWork = page("project-work", () => import("./projects/ProjectWork.tsx"), (m) => m.ProjectWork);
 // ---- Battles ----
 const Battles = page("battles", () => import("./battles/BattlePages.tsx"), (m) => m.Battles);
+const BattleBoard = page("battle-friends", () => import("./battles/BattleFriends.tsx"), (m) => m.Board);
+const BattleFriends = page("battle-friends", () => import("./battles/BattleFriends.tsx"), (m) => m.Friends);
 /** The stage of one: a focus screen. The workspace comes with the problem, not before. */
 export const BattleStage = page("battle-stage", () => import("./battles/BattleStage.tsx"), (m) => m.BattleStage);
 const Interview = page("interview", () => import("./LearnInterview.tsx"), (m) => m.Interview);
@@ -112,7 +114,10 @@ const PAGES: Readonly<Record<string, (sub: string | null) => ReactNode>> = {
   "study-plans": () => <StudyPlans />,
   // ---- The mock's own pages ----
   build: (sub) => <Projects sub={sub} />,
-  battles: (sub) => <Battles sub={sub} />,
+  battles: (sub) => {
+    const friends = sub === null ? null : /^friends(?:\/([a-z0-9]{10}))?$/.exec(sub);
+    return sub === "board" ? <BattleBoard /> : friends !== null ? <BattleFriends person={friends[1] ?? null} /> : <Battles sub={sub} />;
+  },
   interview: (sub) => <Interview sub={sub} />,
   // ---- Work with AI ----
   "ai-track": (sub) => (sub?.startsWith("labs/") === true ? <AiLab key={sub} id={sub.slice("labs/".length)} /> : <AiWork sub={sub} />),

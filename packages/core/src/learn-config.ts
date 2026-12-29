@@ -126,6 +126,8 @@ export const LEARN_FEATURE_IDS = [
   "stageTests",
   // ---- Projects: a small system built in a timed run (docs/learn/PROJECTS-PLAN.md) ----
   "projects",
+  // ---- Friends in Battles write to each other (docs/learn/BATTLES.md, "Dost") ----
+  "battleChat",
   // ---- Code Studio: web problems (migration 0124 reads this id too: a learner sees none while it is off) ----
   "webStudio",
   // ---- Questions on a learner's own accepted code, and the Pramaan Score made from them (migration 0126) ----

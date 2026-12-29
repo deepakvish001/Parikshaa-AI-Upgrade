@@ -14,7 +14,7 @@ export const PROBLEMS = {
 } as const;
 const EDITORIAL = `## Problem\n\nPrint the sum of two numbers.\n\n## Writing The Solution\n\n\`\`\`python\n${SUM_SOLUTION}\`\`\`\n`;
 
-/** A practice site with Battles on (screen `battles`) and problems on arrays. */
+/** A practice site with Battles on (screen `battles`), messages between friends too, and problems on arrays. */
 export async function seedBattles(request: APIRequestContext, site: string): Promise<void> {
   const owner = await seedOrganisation(hashPassword, site, "Nalanda Institute of Technology");
   const staff = (await ok(request, "post", "/auth/login", { email: owner.email, password: owner.password }))["token"] as string;
@@ -49,7 +49,7 @@ export async function seedBattles(request: APIRequestContext, site: string): Pro
     request,
     "put",
     "/practice-admin/learn-config",
-    { version: 0, config: { ...DEFAULT_LEARN_CONFIG, launch: false, screens: DEFAULT_LEARN_CONFIG.screens.map((s) => (s.id === "battles" || s.id === "practice" ? { ...s, state: "on" } : s)) } },
+    { version: 0, config: { ...DEFAULT_LEARN_CONFIG, launch: false, features: { ...DEFAULT_LEARN_CONFIG.features, battleChat: true }, screens: DEFAULT_LEARN_CONFIG.screens.map((s) => (s.id === "battles" || s.id === "practice" ? { ...s, state: "on" } : s)) } },
     staff,
   );
 }

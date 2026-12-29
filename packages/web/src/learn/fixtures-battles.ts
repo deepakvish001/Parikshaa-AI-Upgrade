@@ -1,4 +1,4 @@
-import type { BattleLobby, BattleView } from "@parikshaa/core/browser";
+import type { BattleBoard, BattleLobby, BattleView, Friend, FriendMessage, FriendsBell, FriendsPage } from "@parikshaa/core/browser";
 import type { FakeApi } from "./fake-api.tsx";
 import { testProblem } from "./fixtures-stage-tests.ts";
 
@@ -17,7 +17,7 @@ export const LOBBY: BattleLobby = {
   ],
   mine: null,
   waiting: [{ id: AGAIN, name: "kite_zoya", rating: 1190, topic: "Arrays", level: "easy", minutes: 10 }],
-  recent: [{ id: BATTLE, kind: "quick", them: "kite_zoya", problem: "Pair with target sum", level: "easy", outcome: "won", change: 16, mine: 8, theirs: 3, tests: 8, at: "2026-12-29T10:00:00.000Z" }],
+  recent: [{ id: BATTLE, kind: "quick", them: "kite_zoya", problem: "Pair with target sum", level: "easy", outcome: "won", change: 16, mine: 8, theirs: 3, total: 8, at: "2026-12-29T10:00:00.000Z" }],
   closed: false,
 };
 
@@ -41,7 +41,7 @@ export const battleOf = (more: Partial<BattleView> = {}): BattleView => ({
   endsAt: iso(Date.now() + 540_000),
   now: iso(Date.now()),
   problem: { slug: "pair-sum", title: "Pair with target sum" },
-  tests: 8,
+  total: 8,
   me: SIDE,
   them: THEM,
   submitOpensAt: null,
@@ -94,6 +94,72 @@ export function battles(api: FakeApi): BattleServer {
     };
     api.routes[`GET ${base}/${id}/problem`] = () => ({ body: testProblem("pair-sum", "Pair with target sum", server.battle.state === "over") });
     api.routes[`GET ${base}/${id}/submissions`] = () => ({ body: { submissions: [] } });
+  }
+  return server;
+}
+
+/* ---------------- friends ---------------- */
+
+export const ZOYA = "zoya234567";
+export const ME = "mecode2345";
+export const FRIEND: Friend = { person: ZOYA, name: "kite_zoya", rating: 1190, online: true, unread: 1, last: { text: "Arrays today?", mine: false, at: "2026-12-29T10:00:00.000Z" }, chat: true };
+export const PAGE: FriendsPage = {
+  me: { person: ME, name: "Player 48211", rating: 1216 },
+  friends: [FRIEND],
+  asks: [{ person: "dev2345678", name: "Player 30101", rating: 1200 }],
+  asked: [],
+  blocked: [],
+  chat: "on",
+};
+const row = { drawn: 0, won: 3, lost: 1 };
+export const BOARD: BattleBoard = {
+  rows: [
+    { ...row, rank: 1, person: ZOYA, name: "kite_zoya", rating: 1290, state: "friends" },
+    { ...row, rank: 2, person: "dev2345678", name: "Player 30101", rating: 1240, state: "none" },
+  ],
+  total: 40,
+  page: 1,
+  pages: 2,
+  me: { ...row, rank: 31, person: ME, name: "Player 48211", rating: 1184, state: "me" },
+};
+const message = (id: string, mine: boolean, text: string): FriendMessage => ({ id, mine, text, at: "2026-12-29T10:00:00.000Z", read: false });
+
+export interface FriendServer {
+  page: FriendsPage;
+  bell: FriendsBell;
+  board: BattleBoard;
+  messages: FriendMessage[];
+}
+
+/** Friends' answers beside `battles(api)`. */
+export function friends(api: FakeApi): FriendServer {
+  const server: FriendServer = { page: PAGE, bell: { asks: 0, unread: 0, invite: null }, board: BOARD, messages: [message("m1", false, "Arrays today?")] };
+  const base = "/practice/demo/battles";
+  const none = () => ({ status: 204, body: null });
+  api.routes[`GET ${base}/bell`] = () => ({ body: server.bell });
+  api.routes[`GET ${base}/board`] = () => ({ body: server.board });
+  api.routes[`GET ${base}/friends`] = () => ({ body: server.page });
+  api.routes[`PUT ${base}/chat`] = () => {
+    server.page = { ...server.page, chat: "on" };
+    return none();
+  };
+  for (const person of [ZOYA, "dev2345678", ME]) {
+    api.routes[`GET ${base}/friends/${person}`] = () => ({ body: { person, name: person === ME ? "Player 48211" : "Player 30101", rating: 1200, state: person === ME ? "me" : "none" } });
+    api.routes[`POST ${base}/friends/${person}`] = () => ({ body: { state: "asked" } });
+    api.routes[`DELETE ${base}/friends/${person}`] = none;
+    api.routes[`PUT ${base}/friends/${person}/block`] = none;
+    api.routes[`GET ${base}/friends/${person}/messages`] = () => ({ body: { with: server.page.friends[0] ?? FRIEND, messages: server.messages, more: false } });
+    api.routes[`POST ${base}/friends/${person}/messages`] = () => {
+      const made = message(`m${server.messages.length + 1}`, true, "Yes, ten minutes");
+      server.messages = [...server.messages, made];
+      return { status: 201, body: made };
+    };
+  }
+  api.routes[`POST ${base}/messages/m1/report`] = none;
+  for (const id of [BATTLE, AGAIN]) {
+    api.routes[`GET ${base}/${id}/opponent`] = () => ({ body: { them: { person: ZOYA, name: "kite_zoya", rating: 1190, state: "none", chat: false } } });
+    api.routes[`GET ${base}/${id}/offered`] = () => ({ body: { to: null } });
+    api.routes[`POST ${base}/${id}/decline`] = none;
   }
   return server;
 }

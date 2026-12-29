@@ -800,6 +800,7 @@ export async function wire(
     settings: (orgId) => learnSettings.config(orgId), secret: TOKEN_SECRET, publicUrl: PUBLIC_URL, now: options.now ?? (() => Date.now()), warn: (line) => app.log.warn(line),
   });
   learnLanes.notices.useSenders({ mailer: options.mailer ?? null, push: options.push === undefined ? null : (learner, message) => prepEngage.notify(learner, message) });
+  if (options.push !== undefined) learnLanes.friends.usePush((learner, message) => prepEngage.notify(learner, message));
   prepEngage.useNotices(learnLanes.notices);
   const hireApplications = new HireApplications({ settled: (orgId, id) => hireIntegrity.heard(orgId, id), 
     jobs: hireStore,

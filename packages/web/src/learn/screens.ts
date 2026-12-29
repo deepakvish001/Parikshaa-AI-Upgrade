@@ -176,10 +176,10 @@ export const TEST_WORK_ROUTE = /^stage-tests\/attempts\/([a-z0-9][a-z0-9-]{0,63}
 export const PROJECT_WORK_ROUTE = /^build\/work\/([a-z0-9][a-z0-9-]{0,63})$/;
 
 /**
- * A battle's stage, over the whole window: choosing one (`battles/new`), a friend's link (`battles/join/<code>`), 
+ * A battle's stage, over the whole window: choosing one (`battles/new`, `battles/with/<friend>`), a friend's link (`battles/join/<code>`), 
  * the battle from finding an opponent to its end (`battles/play/<battle>`), and my code in it after (`battles/code/<battle>`).
  */
-export const BATTLE_ROUTE = /^battles\/(new(?:\/computer)?|join\/[a-z0-9]{10}|(?:play|code)\/[a-z0-9][a-z0-9-]{0,63})$/;
+export const BATTLE_ROUTE = /^battles\/(new(?:\/computer)?|with\/[a-z0-9]{10}|join\/[a-z0-9]{10}|(?:play|code)\/[a-z0-9][a-z0-9-]{0,63})$/;
 
 /** Screens that came after the first sites had saved their settings: core put these at the end of what a site had. */
 const CAME_LATER: ReadonlySet<string> = new Set(["core-cs", "blog", "achievements", "ide", "hall-of-fame", "pricing", "referral", "help", "saved-code", "reports", "posts", "account"]);

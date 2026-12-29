@@ -19,6 +19,8 @@ export interface BattleAsk {
   readonly level: BattleLevel;
   readonly minutes: number;
   readonly pace?: BattlePace;
+  /** The friend it is offered to. */
+  readonly to?: string;
 }
 
 const clocked = (answer: BattleView): Battle => ({ ...answer, ahead: Date.parse(answer.now) - Date.now() });

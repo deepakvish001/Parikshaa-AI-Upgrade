@@ -4,6 +4,7 @@ import { BATTLE_MINUTES, BATTLE_WORDS } from "@parikshaa/core";
 import { embedsQuery, sendVisual, textLang, VISUAL_DOC_LIMIT, visualDocSchema, wantsEmbeds } from "./content-view.js";
 import { LANE_LEARNER, LANE_OPEN, LANE_PRACTICE, laneGuards, laneRefusals, laneSite, type LaneRouteDeps, type LaneRoutes } from "./learn-lane-base.js";
 import type { LearnBattles } from "./learn-battles.js";
+import type { LearnFriends } from "./learn-friends.js";
 import { problemView, runBody, submission, submitBody, verdict } from "./practice-routes.js";
 import { RateLimiter } from "./rate-limit.js";
 import * as S from "./schemas.js";
@@ -41,7 +42,7 @@ const view = z.object({
   endsAt: z.string().nullable(),
   now: z.string().describe("The server's clock when it answered: count by it."),
   problem: z.object({ slug: z.string(), title: z.string() }).nullable().describe("From the moment it opens."),
-  tests: z.number().int(),
+  total: z.number().int().describe("How many tests the problem has."),
   me: side,
   them: side.nullable(),
   submitOpensAt: z.string().nullable(),
@@ -66,7 +67,7 @@ const lobby = z.object({
   mine: z.object({ id: z.string(), state: z.enum(["waiting", "ready", "running"]), them: z.string().nullable() }).nullable(),
   waiting: z.array(z.object({ id: z.string(), name: z.string(), rating: z.number().int(), topic: z.string().nullable(), level, minutes: z.number().int() })).readonly(),
   recent: z
-    .array(z.object({ id: z.string(), kind, them: z.string(), problem: z.string(), level, outcome, change: z.number().int().nullable(), mine: z.number().int(), theirs: z.number().int(), tests: z.number().int(), at: z.string() }))
+    .array(z.object({ id: z.string(), kind, them: z.string(), problem: z.string(), level, outcome, change: z.number().int().nullable(), mine: z.number().int(), theirs: z.number().int(), total: z.number().int(), at: z.string() }))
     .readonly(),
   closed: z.boolean().describe("A proctored contest runs: nobody starts a battle until it is over."),
 });
@@ -85,6 +86,7 @@ const startBody = z.object({
   level,
   minutes: z.number().int().refine((n) => BATTLE_MINUTES.includes(n), `one of ${BATTLE_MINUTES.join(", ")}`),
   pace: pace.nullable().default(null).describe("How fast the computer goes; only for `computer`."),
+  to: z.string().regex(/^[a-z0-9]{10}$/).nullable().default(null).describe("Only for `friend`: the friend it is offered to, by their code (GET /battles/friends). They are told at once."),
 });
 const battleSubmission = submission.omit({ inContest: true });
 
@@ -97,7 +99,7 @@ const refusals = { ...laneRefusals, 503: S.errorResponse } as const;
  * Battles: the learner's routes under `/practice/:site/battles`. Every one answers 403 `off` while the site has the
  * screen off. A battle is read by its two sides alone; anyone else's is not found.
  */
-export function registerLearnBattlesRoutes(routes: LaneRoutes, deps: LaneRouteDeps, lane: LearnBattles): void {
+export function registerLearnBattlesRoutes(routes: LaneRoutes, deps: LaneRouteDeps, lane: LearnBattles, friends: LearnFriends): void {
   const guards = laneGuards(deps);
   const { base } = deps;
   /** Starting, joining and asking again: 40 in ten minutes for one learner. */
@@ -155,7 +157,8 @@ export function registerLearnBattlesRoutes(routes: LaneRoutes, deps: LaneRouteDe
     async (request, reply) => {
       const who = await learnerOf(request, reply);
       if (who === null || !(await limited(reply, who.learner.id))) return;
-      const started = await lane.start(who.site, who.learner, request.body);
+      const { to, ...ask } = request.body;
+      const started = ask.kind === "friend" && to !== null ? await friends.challenge(who.site, who.learner, to, ask) : await lane.start(who.site, who.learner, ask);
       return mine(reply).code(started.fresh ? 201 : 200).send(started.battle);
     },
   );

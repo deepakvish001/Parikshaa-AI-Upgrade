@@ -167,7 +167,13 @@ export class PracticeError extends Error {
       | "battle_gone"
       | "friend_away"
       | "no_battle_problem"
-      | "submit_closed",
+      | "submit_closed"
+      /** Friends in Battles (learn-friends.ts): they are not my friend; one of us may not write yet, or was stopped; I am in a battle; too many already. */
+      | "not_friends"
+      | "chat_closed"
+      | "chat_agree"
+      | "in_battle"
+      | "too_many_friends",
     message: string,
   ) {
     super(message);

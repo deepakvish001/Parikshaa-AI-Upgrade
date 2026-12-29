@@ -83,6 +83,8 @@ const PROBLEMS_KEEP_MS = 5 * 60_000;
 export interface BattleInput extends BattleAsk {
   readonly kind: BattleKind;
   readonly pace: BattlePace | null;
+  /** A friend's learner id: the battle is offered to them (learn-friends.ts), beside its link. */
+  readonly invited?: string;
 }
 
 interface Choice {
@@ -112,15 +114,21 @@ export class LearnBattles implements LaneService {
   // --- names and problems --------------------------------------------------------------------------------------------------
 
   /** What others read: the public username, or, for a learner whose profile is not public, a name of numbers that is always the same. */
-  async #nameOf(orgId: OrgId, learnerId: string): Promise<{ readonly name: string; readonly named: boolean }> {
+  async nameOf(orgId: OrgId, learnerId: string): Promise<{ readonly name: string; readonly named: boolean }> {
     const username = (await this.base.community.people(orgId, [learnerId])).get(learnerId)?.username ?? null;
     if (username !== null) return { name: username, named: true };
-    const number = createHmac("sha256", this.base.secret).update(`battle-name:${orgId}:${learnerId}`).digest().readUInt32BE(0) % 90_000;
-    return { name: `Player ${10_000 + number}`, named: false };
+    return { name: this.#numbered(orgId, learnerId), named: false };
+  }
+  #numbered = (orgId: OrgId, learnerId: string): string => `Player ${10_000 + (createHmac("sha256", this.base.secret).update(`battle-name:${orgId}:${learnerId}`).digest().readUInt32BE(0) % 90_000)}`;
+
+  /** The names others read, by learner. */
+  async names(orgId: OrgId, learnerIds: readonly string[]): Promise<ReadonlyMap<string, string>> {
+    const people = await this.base.community.people(orgId, learnerIds);
+    return new Map(learnerIds.map((id) => [id, people.get(id)?.username ?? this.#numbered(orgId, id)]));
   }
 
   async #seat(site: PracticeSite, learner: Learner): Promise<BattleSeat> {
-    const [{ name }, rating] = await Promise.all([this.#nameOf(site.orgId, learner.id), this.store.rating(site.orgId, learner.id)]);
+    const [{ name }, rating] = await Promise.all([this.nameOf(site.orgId, learner.id), this.store.rating(site.orgId, learner.id)]);
     return { learnerId: learner.id, name, rating };
   }
 
@@ -163,6 +171,7 @@ export class LearnBattles implements LaneService {
   }
 
   /** A proctored contest runs: the judge is its own until it is over. */
+  closed = (orgId: OrgId): Promise<boolean> => this.#closed(orgId);
   async #closed(orgId: OrgId): Promise<boolean> {
     return ((await this.base.practice.liveContestProblems?.(orgId))?.size ?? 0) > 0;
   }
@@ -183,7 +192,7 @@ export class LearnBattles implements LaneService {
     if (learner === null) return { me: null, topics, mine: null, waiting: [], recent: [], closed };
     const open = await this.#fresh(orgId, await this.store.open(orgId, learner.id), at);
     const [{ name, named }, record, waiting, recent] = await Promise.all([
-      this.#nameOf(orgId, learner.id),
+      this.nameOf(orgId, learner.id),
       this.store.record(orgId, learner.id),
       this.store.waiting(orgId, new Date(at.getTime() - HERE_MS)),
       this.store.recent(orgId, learner.id),
@@ -234,7 +243,7 @@ export class LearnBattles implements LaneService {
       const start = await this.#startFor(queue, pool, ask, [learner.id], at);
       if (start === null) throw noProblem();
       if (input.kind === "computer") return { fresh: true, battle: await queue.add(ask, seat, at, { kind: "computer", pace: input.pace ?? "steady", start }) };
-      return { fresh: true, battle: await queue.add(ask, seat, at, { kind: "friend", code: newCode() }) };
+      return { fresh: true, battle: await queue.add(ask, seat, at, { kind: "friend", code: newCode(), ...(input.invited === undefined ? {} : { invited: input.invited }) }) };
     });
     return { fresh, battle: await this.#view(site, learner, battle) };
   }
@@ -481,7 +490,7 @@ export class LearnBattles implements LaneService {
       endsAt: battle.endsAt,
       now: at.toISOString(),
       problem: p === undefined ? null : { slug: p.slug, title: p.title },
-      tests: battle.tests ?? 0,
+      total: battle.tests ?? 0,
       me: player(me),
       them: them !== undefined ? player(them) : battle.kind === "computer" ? computer() : null,
       submitOpensAt: opensAt !== null && opensAt > at.getTime() ? new Date(opensAt).toISOString() : null,
@@ -611,6 +620,9 @@ export class LearnBattles implements LaneService {
     return battle !== null && battle.status === "running" && this.base.now() < Date.parse(battle.endsAt!) ? battle : null;
   }
 
+  /** The learner's battle under way, or null. */
+  running = (orgId: OrgId, learnerId: string): Promise<Battle | null> => this.#running(orgId, learnerId);
+
   /** The problem of my battle under way, or null: the tutor is closed meanwhile. */
   async runningPaper(site: PracticeSite, learner: Learner): Promise<ReadonlySet<string> | null> {
     const battle = await this.#running(site.orgId, learner.id);
@@ -637,7 +649,7 @@ export class LearnBattles implements LaneService {
 const COMPUTER = "Computer";
 const ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789";
 /** Ten letters and digits nobody can guess (about 49 bits), none that look alike. */
-const newCode = (): string => {
+export const newCode = (): string => {
   let code = "";
   while (code.length < 10) for (const byte of randomBytes(16)) if (byte < 248 && code.length < 10) code += ALPHABET[byte % 31];
   return code;
@@ -679,7 +691,7 @@ function rowOf(battle: Battle & { readonly title: string; readonly best: readonl
     change: me.ratingAfter === null ? null : me.ratingAfter - me.rating,
     mine: battle.best[mine - 1]!,
     theirs: them === undefined ? (computerOf(battle, new Date(battle.finishedAt!)).at(-1)?.passed ?? 0) : battle.best[them.side - 1]!,
-    tests: battle.tests ?? 0,
+    total: battle.tests ?? 0,
     at: battle.finishedAt!,
   };
 }

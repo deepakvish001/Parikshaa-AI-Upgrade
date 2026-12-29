@@ -10,7 +10,7 @@ yahan aata hai.
 | Hire v2 (job post se offer tak) | **Chal raha** (29 Dec 2026, owner: "mock final hai, ab backend build karna shuru karo"): branch `deepakvish001/dreamy-hawking-mp87m2`, PR [#222](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/222). Backend, screens aur baaki sab saat lanes me ([hire/lanes/README.md](hire/lanes/README.md)), `claude/hire-base` par jud rahe hain; PR [#225](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/225) | `claude/festive-maxwell-pb4k5v` (ab `main` ke upar; #65 ke baad ka kaam isi par) | [#65](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/65) merge ho chuka (12 Oct, H0–H2a ke 2 kadam tak). Ab [#66](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/66) (lockfile fix + H2a + aage ka kaam) | [HIRE-HANDOFF.md](HIRE-HANDOFF.md) |
 
 
-**Migration numbers (29 Dec 2026, shaam):** `main` par Hire (PR #225) ke saath 0154 tak liye ja chuke; Projects (PR #226) `0155`; Battles (PR #232) `0170`; Hire ki branch 0156 se 0164 tak le rahi hai. Agla khaali 0171. Purana: Learn 0097–0114, Hire 0115 se ([learn/launch/TUF-PARITY-PLAN.md](learn/launch/TUF-PARITY-PLAN.md) §4).
+**Migration numbers (29 Dec 2026, shaam):** `main` par Hire (PR #225) ke saath 0154 tak liye ja chuke; Projects (PR #226) `0155`; Battles `0170` aur `0171`; Hire ki branch 0156 se 0164 tak le rahi hai. Agla khaali 0172. Purana: Learn 0097–0114, Hire 0115 se ([learn/launch/TUF-PARITY-PLAN.md](learn/launch/TUF-PARITY-PLAN.md) §4).
 **Niyam:**
 - Branch ya PR badle (jaise PR merge hokar kaam nayi branch par shift ho), to **sabse pehle is table ko update karke
   push karo**. Agla session isi se rasta dhoondhta hai.

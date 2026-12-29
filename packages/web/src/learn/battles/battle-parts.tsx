@@ -1,12 +1,14 @@
 import type { ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { BattleLevel, BattleResult, BattleRow, BattleView } from "@parikshaa/core/browser";
+import type { BattleLevel, BattleResult, BattleRow, BattleView, FriendState } from "@parikshaa/core/browser";
 import { BATTLE_WORDS } from "@parikshaa/core/battles";
 import { ScreenLink, useLearn } from "../context.tsx";
 import { Failed, Loading, Offline, useLearnData, waitingForNetwork } from "../data.tsx";
 import { icon } from "../icons.tsx";
+import { NewCount, useBell } from "../news.tsx";
 import { clockOf } from "../run-clock.tsx";
 import { BattlesApi, battleKey, playPath, refusedBattle, type Battle } from "./api-battles.ts";
+import { FriendsApi, refusedFriend, useFriendsChanged } from "./api-friends.ts";
 import "./battles.css";
 
 /** What the battle's pages share: the icons, the row of tests, the words, and the stage's two halves. */
@@ -40,6 +42,15 @@ export const LinkIcon = icon(
   <>
     <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
     <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+  </>,
+);
+export const SendIcon = icon("send-horizontal", <path d="M3.714 3.048a.498.498 0 0 0-.683.627l2.843 7.627a2 2 0 0 1 0 1.396l-2.842 7.627a.498.498 0 0 0 .682.627l18-8.5a.5.5 0 0 0 0-.904zM6 12h16" />);
+export const UserPlus = icon(
+  "user-plus",
+  <>
+    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+    <circle cx="9" cy="7" r="4" />
+    <path d="M19 8v6M22 11h-6" />
   </>,
 );
 export const Left = icon("arrow-left", <path d="m12 19-7-7 7-7M19 12H5" />);
@@ -98,7 +109,7 @@ export const headline = (battle: BattleView): string => (battle.result === null 
 
 /** Why, in one line. */
 export function reasonOf(battle: BattleView): string {
-  const { result, me, them, tests } = battle;
+  const { result, me, them, total: tests } = battle;
   if (result === null) return "";
   const name = them?.name ?? "They";
   const when = atWords(result.seconds);
@@ -110,16 +121,43 @@ export function reasonOf(battle: BattleView): string {
   return `Time ran out. You had ${me.best} of ${tests} tests, ${name} had ${them?.best ?? 0}.`;
 }
 
-/** The three pages of Battles. */
-export function Tabs({ at }: { readonly at: "battles" | "battles/history" | "battles/rules" }) {
+/** Battles' pages. `friends` may show how much waits there. */
+export function Tabs({ at }: { readonly at: "battles" | "battles/board" | "battles/friends" | "battles/history" | "battles/rules" }) {
+  const bell = useBell();
+  const waits = bell === null ? 0 : bell.asks + bell.unread;
   return (
     <nav className="lbt-tabs" aria-label="Battles">
-      {([["battles", "Play"], ["battles/history", "Your battles"], ["battles/rules", "How it works"]] as const).map(([to, name]) => (
+      {([["battles", "Play"], ["battles/board", "Leaderboard"], ["battles/friends", "Friends"], ["battles/history", "Your battles"], ["battles/rules", "How it works"]] as const).map(([to, name]) => (
         <ScreenLink key={to} to={to} current={to === at}>
           {name}
+          {to === "battles/friends" ? <NewCount n={waits} /> : null}
         </ScreenLink>
       ))}
     </nav>
+  );
+}
+
+/** Two learners who are not friends yet: asks, or says yes. Nothing where there is nothing to ask. */
+export function Befriend({ person, name, state, small = false }: { readonly person: string; readonly name: string; readonly state: FriendState; readonly small?: boolean }) {
+  const { client } = useLearnData();
+  const changed = useFriendsChanged();
+  const ask = useMutation({ mutationFn: () => new FriendsApi(client).ask(person), onSuccess: changed });
+  const now = ask.data?.state ?? state;
+  const size = small ? "ln-btn ln-btn-sm" : "ln-btn";
+  if (now === "asked") return <span className="lbt-asked">Asked</span>;
+  if (now !== "none" && now !== "asks") return null;
+  return (
+    <>
+      <button type="button" className={now === "asks" ? `${size} ln-btn-pri` : size} disabled={ask.isPending} onClick={() => ask.mutate()} aria-label={now === "asks" ? `Accept ${name}` : `Add friend: ${name}`}>
+        {now === "asks" ? null : <UserPlus aria-hidden="true" />}
+        {now === "asks" ? "Accept" : "Add friend"}
+      </button>
+      {ask.isError ? (
+        <span className="lbt-low" role="alert">
+          {refusedFriend(ask.error)}
+        </span>
+      ) : null}
+    </>
   );
 }
 
@@ -135,8 +173,8 @@ export function Row({ row }: { readonly row: BattleRow }) {
         <span data-content>{row.problem}</span>
       </span>
       <span className="lbt-row-l">
-        <Lane who="me" best={row.mine} tests={row.tests} />
-        <Lane who="them" best={row.theirs} tests={row.tests} />
+        <Lane who="me" best={row.mine} tests={row.total} />
+        <Lane who="them" best={row.theirs} tests={row.total} />
       </span>
       <span className={`lbt-row-c${row.change === null || row.change === 0 ? "" : row.change > 0 ? " lbt-up" : " lbt-down"}`}>{row.change === null ? "Not rated" : signed(row.change)}</span>
     </ScreenLink>

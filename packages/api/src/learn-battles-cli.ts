@@ -4,7 +4,8 @@ import { LearnSettings } from "./learn-settings.js";
 import { setSwitches } from "./learn-switches.js";
 
 /**
- * Open Battles to a practice site's learners, or close them again: the screen `battles` (docs/learn/BATTLES.md).
+ * Open Battles to a practice site's learners, or close them again: the screen `battles`, and messages
+ * between friends in it, `battleChat` (docs/learn/BATTLES.md).
  *
  *   node packages/api/dist/learn-battles-cli.js --site demo --on --dry-run    says what it would do, writes nothing
  *   node packages/api/dist/learn-battles-cli.js --site demo --on --confirm
@@ -35,7 +36,7 @@ try {
   const site = (await new PracticeStore(sql).siteBySlug(slug.trim())) ?? fail(`No practice site ${slug}`);
   const changes = await setSwitches(
     { settings: new LearnSettings({ store: new LearnSettingsStore(sql) }), ledger: new LedgerStore(sql) },
-    { site, screen: "battles", features: [], on: values.on, dryRun, by: "learn-battles-cli", action: values.on ? "learn.battles_on" : "learn.battles_off" },
+    { site, screen: "battles", features: ["battleChat"], on: values.on, dryRun, by: "learn-battles-cli", action: values.on ? "learn.battles_on" : "learn.battles_off" },
   );
   if (dryRun) say("DRY RUN: nothing is written");
   for (const line of changes) say(line);
