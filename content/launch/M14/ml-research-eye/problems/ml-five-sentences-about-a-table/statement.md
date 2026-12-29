@@ -1,6 +1,10 @@
-A paper on reading handwriting shows a table of accuracies in percent: one row a model, one column a test set. Column `j` is printed with `places[j]` decimals (0, 1 or 2). So a printed value `v` hides a true value: any real number at most half a unit of the last printed digit away from `v`, both ends included, and never below 0 or above 100. With 1 decimal, `78.4` may be anything from 78.35 to 78.45. The hidden values do not depend on each other.
+A results table prints rounded accuracies. Decide for each claim whether it is surely true, surely false or cannot be told.
 
-Under the table stand claims. Let `A` and `B` be the **true** accuracies of models `a` and `b` on test set `j`, and $\bar{A}$, $\bar{B}$ their plain averages over all test sets:
+**Write `judge_claims(table, places, kind, j, a, b, x)`.** `table` `(r, c)`: rows are models, columns test sets, in percent; column `j` has `places[j]` decimals (0, 1 or 2). A printed `v` hides any real true value at most half a unit of the last digit away, ends included, and within 0 to 100; with 1 decimal `78.4` may be 78.35 to 78.45. Hidden values are independent.
+
+`table` and `x` are whole numbers in thousandths: 78.4 is `78400`, "at least 2 test sets" is `x = 2000`. The last five are equal-length arrays, one per claim; unused values are 0; `j`, `a`, `b` from 0.
+
+With true $A$, $B$ of models `a`, `b` on set `j`, and $\bar{A}$, $\bar{B}$ their averages over all sets:
 
 | kind | the claim says | exactly |
 |---|---|---|
@@ -12,6 +16,4 @@ Under the table stand claims. Let `A` and `B` be the **true** accuracies of mode
 | `wins` | a is strictly above b on at least x test sets | number of sets with $A > B$ is $\ge x$ |
 | `best` | on set j, a is strictly above every other model | `A >` all others |
 
-Answer `1` if the claim is true for **every** possible set of hidden values, `0` if it is true for **none**, and `-1` if the printed table cannot tell.
-
-**Write `judge_claims(table, places, kind, j, a, b, x)`.** To keep everything exact, `table` (shape `(r, c)`) and `x` hold whole numbers in thousandths: 78.4 is given as `78400`, and "at least 2 test sets" as `x = 2000`. `places` has length `c`. The last five are arrays of equal length, one entry a claim; `kind` holds the words. `j`, `a`, `b` count from 0; a value that a claim does not use is 0. Return an integer array with one answer a claim. Do not change the inputs.
+**Return one integer per claim:** `1` if true for **every** possible hidden values, `0` if true for **none**, `-1` if the table cannot tell. Do not change the inputs.
