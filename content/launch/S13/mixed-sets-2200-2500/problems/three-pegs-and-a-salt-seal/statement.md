@@ -1,7 +1,7 @@
-Every salt trader at the market has a seal with a number. The number of trader `i` is `a_i`. Different traders can have the same number.
+**Count the groups of three traders whose ropes form a real triangle.** There are `n` traders, and trader `i` has the number `a_i`; numbers may repeat.
 
-The market has a strange rule for shade tents. Between traders `i` and `j` there must be a rope of length `a_i xor a_j` (bitwise exclusive or). A tent for three traders is a triangle of their three ropes. The tent stands only if it is a **real triangle**: each rope is strictly shorter than the other two together. So a rope of length 0, or two ropes that together are only as long as the third, give no tent.
+The rope between traders `i` and `j` has length `a_i xor a_j` (bitwise exclusive or). Three traders give three ropes. They form a **real triangle** only if each rope is strictly shorter than the other two together. So a rope of length 0, or two ropes that only equal the third, give none.
 
-**Count the groups of three traders whose ropes form a real triangle.** The order inside a group does not matter. Two groups are different if some trader is in only one of them, even when the numbers are the same.
+Order inside a group does not matter. Groups differ if some trader is in only one of them, even with equal numbers.
 
-Write the function `ropeTriples(n, a)` (in Python and C: `rope_triples`) that returns this count.
+Write `ropeTriples(n, a)` (in Python and C: `rope_triples`) that returns this count.
