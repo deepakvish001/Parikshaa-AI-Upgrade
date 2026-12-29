@@ -1,6 +1,6 @@
-import type { CareersJob, Company, PublicJob } from "./client.ts";
+import { HireError, type CareersJob, type Company, type PublicJob } from "./client.ts";
 import { Icon } from "./icons.tsx";
-import { Tag } from "./kit.tsx";
+import { Nothing, NotLoaded, Tag } from "./kit.tsx";
 import { EMPLOYMENT, WORK_MODE, experience, pay } from "./words.ts";
 
 /** What a job's page and its form share. */
@@ -51,4 +51,19 @@ export function jobLine(job: CareersJob): string {
   const mode = WORK_MODE[job.workMode];
   const where = job.location === "" ? mode : `${job.location}, ${mode.toLowerCase()}`;
   return [where, ...(job.employment === "full_time" ? [] : [EMPLOYMENT[job.employment]]), experience(job)].join(". ") + ".";
+}
+
+/** A draft, a closed company's job and a wrong address read alike: the server does not say which. */
+export function JobMissing({ error, onAgain }: { readonly error: unknown; readonly onAgain: () => void }) {
+  return (
+    <div className="hj-pg">
+      {error instanceof HireError && error.status === 404 ? (
+        <Nothing title={error.message} asPage>
+          <p>The link may be cut short, or the company may have taken the job down.</p>
+        </Nothing>
+      ) : (
+        <NotLoaded error={error} onAgain={onAgain} />
+      )}
+    </div>
+  );
 }

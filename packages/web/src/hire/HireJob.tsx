@@ -1,14 +1,14 @@
-import { useHire } from "./context.tsx";
-import { HireError, type PublicJob, type RoundKind } from "./client.ts";
+import type { PublicJob, RoundKind } from "./client.ts";
 import type { IconName } from "./icons.tsx";
-import { JobFacts, Verified } from "./job-parts.tsx";
+import { useInvited } from "./invited.ts";
+import { JobFacts, JobMissing, Verified } from "./job-parts.tsx";
 import { JobText } from "./JobText.tsx";
-import { Box, ButtonLink, Lines, Link, Loading, Mono, Nothing, NotLoaded, Note, Tag, Tile } from "./kit.tsx";
-import { useApplications, useInvitations, useJob } from "./queries.ts";
+import { Box, ButtonLink, Lines, Link, Loading, Mono, Note, Tag, Tile } from "./kit.tsx";
+import { useApplications, useJob } from "./queries.ts";
 import { ReportJob } from "./ReportJob.tsx";
 import { hrefs } from "./routes.ts";
 import { useTitle } from "./title.ts";
-import { aiTag, day, mustBe, NOT_ACCEPTING, plural, STEP } from "./words.ts";
+import { aiTag, day, isLive, mustBe, NOT_ACCEPTING, plural, STEP } from "./words.ts";
 
 /** A job's page (docs/HIRE-V2.md §2): anyone may read it. What it is, how hiring works there, and what to keep ready. */
 export default function HireJob({ company, code }: { readonly company: string; readonly code: string }) {
@@ -18,21 +18,6 @@ export default function HireJob({ company, code }: { readonly company: string; r
   if (job.isPending) return <Loading boxes={[200, 420]} />;
   if (found === undefined) return <JobMissing error={job.error} onAgain={() => void job.refetch()} />;
   return <Job job={found} />;
-}
-
-/** A draft, a closed company's job and a wrong address read alike: the server does not say which. */
-export function JobMissing({ error, onAgain }: { readonly error: unknown; readonly onAgain: () => void }) {
-  return (
-    <div className="hj-pg">
-      {error instanceof HireError && error.status === 404 ? (
-        <Nothing title={error.message} asPage>
-          <p>The link may be cut short, or the company may have taken the job down.</p>
-        </Nothing>
-      ) : (
-        <NotLoaded error={error} onAgain={onAgain} />
-      )}
-    </div>
-  );
 }
 
 function Job({ job }: { readonly job: PublicJob }) {
@@ -185,10 +170,5 @@ function whatToHave(kinds: readonly RoundKind[]): readonly (readonly [IconName, 
 /** Their application to this job that is still going, if they are signed in and have one. */
 function useApplied(job: PublicJob): string | null {
   const mine = useApplications();
-  return mine.data?.find((a) => a.company.publicId === job.company.publicId && a.job.code === job.code && a.status !== "withdrawn" && a.status !== "not_moving_forward" && a.status !== "did_not_join")?.id ?? null;
-}
-export function useInvited(job: PublicJob): boolean {
-  const { signedIn } = useHire();
-  const invitations = useInvitations();
-  return signedIn && (invitations.data?.some((i) => i.company.publicId === job.company.publicId && i.job.code === job.code) ?? false);
+  return mine.data?.find((a) => a.company.publicId === job.company.publicId && a.job.code === job.code && isLive(a))?.id ?? null;
 }

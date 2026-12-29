@@ -64,7 +64,7 @@ export const STEP: Readonly<Record<RoundKind, StepLook>> = {
   assessment: { icon: "code-xml", tone: 2, says: "You sit it online, in one go, on a computer" },
   ai_interview: { icon: "audio-lines", tone: 1, says: "An AI interviewer asks and follows up. A person reads the result" },
   interview: { icon: "video", tone: 4, says: "You talk with people from the team" },
-  final_check: { icon: "shield-check", tone: 5, says: "A short call: same person, same work" },
+  final_check: { icon: "safe", tone: 5, says: "A short call: same person, same work" },
   review: { icon: "users", tone: 3, says: "The team reads everything together and decides" },
   offer: { icon: "file-signature", tone: 8, says: "Letter, date and answer, all on your page here" },
 };
@@ -141,13 +141,16 @@ export function standingOf(a: MyApplication, now: number = Date.now()): Standing
     if (a.interview.state === "choose") return { title: `Choose a time: ${lower(name)}`, tone: "wait", tint: 3, says: `${a.company.name} has offered you times. The first to take one gets it.`, next: { label: "Choose a time", room: "time", icon: "calendar-clock" }, waiting: true };
     if (a.interview.state === "asked") return { title: "New time asked for", tone: "blue", tint: 0, says: `${a.company.name} will answer with a new time. You hear by email and here.`, ...quiet };
     if (a.interview.scheduledAt !== null)
-      return { title: `Your turn: ${lower(name)}`, tone: "wait", tint: 3, says: `${moment(a.interview.scheduledAt, now)}. ${plural(a.interview.minutes, "minute")}.`, next: { label: step?.kind === "final_check" ? "Join the final check" : "Join the interview", room: "interview", icon: step?.kind === "final_check" ? "shield-check" : "video" }, waiting: true };
+      return { title: `Your turn: ${lower(name)}`, tone: "wait", tint: 3, says: `${moment(a.interview.scheduledAt, now)}. ${plural(a.interview.minutes, "minute")}.`, next: { label: step?.kind === "final_check" ? "Join the final check" : "Join the interview", room: "interview", icon: step?.kind === "final_check" ? "safe" : "video" }, waiting: true };
   }
   if (step === undefined) return { title: "With the team", tone: "blue", tint: 0, says: "You hear by email and here.", ...quiet };
   if (step.kind === "screen") return { title: "Resume with the team", tone: "blue", tint: 0, says: "They are reading it. You hear by email and here.", ...quiet };
   if (step.kind === "offer") return { title: "With the team", tone: "blue", tint: 0, says: "You are through every step before the offer. You hear by email and here.", ...quiet };
   return { title: `${name}: with the team`, tone: "blue", tint: 0, says: "Nothing for you to do now. You hear by email and here.", ...quiet };
 }
+
+/** Whether an application stands in the way of another to the same job (B9). */
+export const isLive = (a: MyApplication): boolean => a.status === "in_progress" || a.status === "hired" || a.status === "joined";
 
 /** A step's name inside a sentence: "Online test" → "online test", but "AI interview" and "SQL round" stay. */
 export const lower = (name: string): string => (/^[A-Z][a-z]/.test(name) ? name[0]!.toLowerCase() + name.slice(1) : name);
