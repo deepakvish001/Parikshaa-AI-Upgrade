@@ -1,6 +1,6 @@
-A jeweller at the fair owns `n` brass weights of `1, 3, 5, ..., 2n − 1` grams, one of each. For a show he must put **every** weight on his balance, each on the left pan or on the right pan.
+There are `n` brass weights of `1, 3, 5, ..., 2n − 1` grams, one of each. **Every** weight must go on the left pan or the right pan of a balance.
 
-He wants the left pan to be heavier than the right pan by exactly `d` grams. A negative `d` means the right pan is the heavier one.
+The left pan must be heavier than the right pan by exactly `d` grams. A negative `d` means the right pan is the heavier one.
 
 **Choose a pan for every weight, or say that it cannot be done.**
 
