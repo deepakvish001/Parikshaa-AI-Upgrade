@@ -650,8 +650,8 @@ const NO_ROOM = 125;
  * the lists and not on the machine is passed over. That nothing else can be written in is the start-up test's to see
  * (selftest.ts), in the very container the runs will have.
  */
-const ROOM = [
-  "import ctypes, os, sys",
+export const ROOM = [
+  "import ctypes, errno, os, sys",
   "def room(tmp, small):",
   "    NOSUID, NODEV, NOEXEC, RDONLY, BIND = 2, 4, 8, 1, 4096",
   "    libc = ctypes.CDLL(None, use_errno=True)",
@@ -661,11 +661,16 @@ const ROOM = [
   "    here = os.getcwd()",
   "    shared = [('/tmp', tmp), ('/var/tmp', small), ('/dev/shm', small), ('/run/lock', 1), ('/run/shm', 1)]",
   "    # Other runs' directories go from this namespace's list of mounts too: covered, they would still be named there.",
-  "    with open('/proc/self/mounts') as f:",
-  "        stood = [(line.split(' ')[1], line.split(' ')[3].split(',')) for line in f]",
+  "    def listed():",
+  "        with open('/proc/self/mounts') as f:",
+  "            return [(line.split(' ')[1], line.split(' ')[3].split(',')) for line in f]",
+  "    stood = listed()",
   "    for at, _ in reversed(stood):",
   "        if not (here + '/').startswith(at + '/') and any(at.startswith(place + '/') for place, _ in shared) and libc.umount2(at.encode(), 2) != 0:",
-  "            raise OSError(ctypes.get_errno(), 'could not let go of %s: %s' % (at, os.strerror(ctypes.get_errno())))",
+  "            no = ctypes.get_errno()",
+  // A run beside this one ended meanwhile: its directory went, and with it the mount, from this namespace too.
+  "            if no not in (errno.ENOENT, errno.EINVAL) or any(at == still for still, _ in listed()):",
+  "                raise OSError(no, 'could not let go of %s: %s' % (at, os.strerror(no)))",
   "    # '.' still is the run's directory, whatever covers its path.",
   "    for place, megabytes in shared:",
   "        if os.path.realpath(place) != place or not os.path.isdir(place):",

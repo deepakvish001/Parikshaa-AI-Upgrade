@@ -121,6 +121,10 @@ jobs:
           sudo -E env "PATH=$PATH" RUNSC="$PWD/gvisor/usr/bin/runsc" scripts/runner-gvisor.sh
 
       # The web judge's too: its browser in a slot's sandbox, against hostile pages. The hosted image has Chrome.
+      # From a cold disk the browser's first start can take longer than the judge gives it.
+      - name: Chromium once, to have it in memory
+        if: ${{ !cancelled() }}
+        run: timeout 120 "$(node -e 'import("./packages/webjudge/dist/index.js").then((m) => console.log(m.chromiumPath()))')" --headless --no-sandbox --disable-gpu --dump-dom about:blank
       - name: Web judge as root
         if: ${{ !cancelled() }}
         run: sudo -E env "PATH=$PATH" REQUIRE_CHROMIUM=1 npx vitest run

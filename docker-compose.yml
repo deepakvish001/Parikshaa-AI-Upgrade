@@ -198,7 +198,8 @@ services:
 
   # Judges Code Studio's web projects in headless Chromium. Off unless asked for: `--profile webjudge`, which
   # setup-server.sh adds when WEB_JUDGE=on. The same sandbox as the runner above (see its notes on SYS_ADMIN, which is
-  # gVisor's own, and on exec), on an internal network of its own, so neither judge can reach the other.
+  # gVisor's own, and on exec), on an internal network of its own, so neither judge can reach the other. NET_ADMIN is gVisor's
+  # own too: since late 2026 the loopback of a learner's server's namespace has to be brought up. A learner's program holds none.
   webjudge:
     profiles: [webjudge]
     build:
@@ -206,7 +207,7 @@ services:
       dockerfile: Dockerfile.webjudge
     runtime: runsc
     restart: unless-stopped
-    cap_add: [SYS_ADMIN]
+    cap_add: [SYS_ADMIN, NET_ADMIN]
     environment:
       RUNNER_ISOLATION: gvisor
       RUNNER_TOKEN: ${RUNNER_TOKEN:?set RUNNER_TOKEN (32+ characters)}

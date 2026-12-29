@@ -29,6 +29,11 @@ describe.runIf(gvisor)("a server's limits under gVisor", { timeout: 60_000 }, ()
     expect(await stillWell()).toBe(true);
   });
 
+  it("may take most of its memory: Node's own program, the same for all, is not counted to it", async () => {
+    const [much, hashes] = await run(server("globalThis.held = Buffer.alloc(9e7, 1);", `const { scryptSync } = await import("node:crypto"); for (let i = 0; i < 5; i++) scryptSync("sunday-rotis", "salt" + i, 32); res.end("ok")`), [[{ do: "wait", ms: 500 }, ...OK, { expect: "running" }], [...OK, ...OK, ...OK, { expect: "running" }]]);
+    expect([much!.message, much!.log, hashes!.message, hashes!.log]).toEqual(["", "", "", ""]);
+  });
+
   it("may start two more Node processes, or four threads", async () => {
     const me = `import { isMainThread, Worker } from "node:worker_threads"; import cluster from "node:cluster"; import { fork } from "node:child_process"; import { fileURLToPath } from "node:url"; import http from "node:http"; const me = fileURLToPath(import.meta.url); const serve = () => http.createServer((q, r) => r.end("ok")).listen(process.env.PORT); const idle = () => setInterval(() => {}, 1000);`;
     const steps: ServerStep[] = [{ do: "wait", ms: 1000 }, ...OK, { expect: "running" }];
