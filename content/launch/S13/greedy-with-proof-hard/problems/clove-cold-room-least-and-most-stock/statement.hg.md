@@ -1,11 +1,11 @@
-Kozhikode ke ek laung vyapari ke paas ek cold room hai, jo shuru me khaali hai. Use agle `n` dino ke numbers pata hain. Din `i` par:
+**`n` dino me stock limits maante hue sabse bada trading profit batao, ya batao ki limits nahi rakhi ja sakti.** Room shuru me khaali hai. Din `i` par:
 
-- Wo zyada se zyada `a` kilogram khareed sakta hai, har ek `p` rupaye me.
-- Wo zyada se zyada `b` kilogram bech sakta hai, har ek `s` rupaye me. Usi din khareeda hua maal bhi bech sakta hai.
-- Raat ko room ka stock kam se kam `lo` aur zyada se zyada `hi` kilogram hona chahiye. Us raat room me rehne wale har kilogram ke wo `h` rupaye deta hai.
+- Zyada se zyada `a` kilogram khareedo, `p` rupaye har ek.
+- Zyada se zyada `b` kilogram becho, `s` rupaye har ek. Usi din ka khareeda maal bhi bech sakte ho.
+- Raat ko stock kam se kam `lo` aur zyada se zyada `hi` kilogram ho. Us raat rukne wale har kilogram ka kharcha `h` rupaye.
 
-Wo sirf poore kilogram ka vyapar karta hai. Laung room se sirf bikne par nikalti hai: kuch phenka nahi jaata. Aakhri raat ke baad jo bachta hai uski koi keemat nahi, par uska aur kharcha bhi nahi.
+Sirf poore kilogram ka vyapar hota hai. Stock sirf bikne par nikalta hai: kuch phenka nahi jaata. Aakhri raat ke baad bacha maal bekaar hai, par uska aur kharcha nahi.
 
-**Sabse bada profit (bikri minus khareed minus raat ka kharcha) batao, ya batao ki limits nahi rakhi ja sakti.** Profit negative ho sakta hai, kyunki vyapari ko limits rakhni hi hain.
+Profit = bikri minus khareed minus raat ka kharcha. Limits rakhni hi hain, isliye ye negative ho sakta hai.
 
-Function `bestProfit(days)` likho (Python aur C me: `best_profit`) jo profit lautaye, ya ye nishaan ki ye namumkin hai (har starter batata hai kaunsa).
+`bestProfit(days)` likho (Python aur C me: `best_profit`) jo profit lautaye, ya namumkin ka nishaan (har starter batata hai kaunsa).
