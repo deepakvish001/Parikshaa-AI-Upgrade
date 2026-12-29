@@ -283,7 +283,7 @@ describe("deciding between applicants", () => {
     const a = await apply(asha, j.publicCode);
     clock += 60_000;
     const b = await apply(ravi, j.publicCode);
-    const other = await job({ title: "Designer" }, null);
+    const other = await job({ title: "Designer", rounds: [{ kind: "screen", title: "Screening", config: {} }, { kind: "offer", title: "Offer", config: {} }] });
     const c = await apply(ravi, other.publicCode);
     const papers = (id: string, who = "owner") => call(staff[who]!, "GET", `/hire/applications/${id}/final-check`);
     expect((await papers(a)).json()).toMatchObject({ name: "Asha Rao", test: null });

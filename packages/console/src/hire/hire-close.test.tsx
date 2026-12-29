@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AiInterviewDetail, Interview } from "../api.ts";
 import { INTEGRITY } from "./decide-fixtures.ts";
 import type { Application, Offer, PipelineRow, RoundResult } from "./hire-api.ts";
-import { application, JOB, openHiring, pipelineOf, refusal, row, summary, violations, type Routes } from "./hire-fixtures.tsx";
+import { application, JOB, openHiring, refusal, row, summary, violations, type Routes } from "./hire-fixtures.tsx";
 import { rupees } from "./offer-panel.tsx";
 import { dateIn, fromField, toField } from "./when.ts";
 
@@ -60,7 +60,11 @@ function open(page: "interviews" | "offers", rows: readonly PipelineRow[], a: Ap
     {
       "GET /hire/jobs": { jobs: [summary()] },
       "GET /hire/jobs/job-be": JOB,
-      "GET /hire/jobs/job-be/applications": ({ path }: { path: string }) => pipelineOf(rows.filter((r) => path.includes(`round=${r.roundId}`))),
+      "GET /hire/applications": ({ path }: { path: string }) => {
+        const rounds = JOB.rounds.filter((r) => path.includes(`kind=${r.kind}`));
+        const there = rows.filter((r) => rounds.some((x) => x.id === r.roundId)).map((r) => ({ ...r, jobId: JOB.id }));
+        return { total: there.length, jobs: there.length === 0 ? [] : [{ id: JOB.id, title: JOB.title, location: JOB.location, rounds }], rows: there };
+      },
       "GET /hire/applications/dev": a,
       "GET /interviews": [],
       "GET /staff": STAFF,
