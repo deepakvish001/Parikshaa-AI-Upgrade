@@ -1,15 +1,13 @@
-**Interviewer:** "Ye chhota network seekhta to hai, par kharab. Maine har weight ko thoda sa hilaya aur loss ke badlaav ko apne code ke slopes se milaya. `w2` aur `b2` ke liye dono milte hain. `w1` aur `b1` ke liye zyadatar nahi milte. Kuch cases kismat se milte hain. Ise theek karo."
+`loss_and_slopes(x, y, w1, b1, w2, b2)` theek karo, jo do-layer network ka loss aur gradients deta hai. Numerical check `w2` aur `b2` par match karta hai, par `w1` aur `b1` par zyaadatar nahi. Loss aur aakhri do gradients sahi hain; ek se zyada galti hai.
 
-Network ye hai. $X$ mein `d` inputs ki `n` rows hain aur $Y$ mein `m` targets ki `n` rows.
+Shapes: `x` `(n, d)`, `y` `(n, m)`, `w1` `(d, h)`, `b1` `(h,)`, `w2` `(h, m)`, `b2` `(m,)`.
 
 $$Z = X W_1 + b_1, \quad H = \max(Z, 0), \quad P = H W_2 + b_2$$
 
-Maximum har number par alag liya jaata hai, aur $b_1$ aur $b_2$ har row mein jodte hain. Loss hai
+Maximum number-number par hai; $b_1$, $b_2$ har row mein judte hain.
 
 $$L = \frac{1}{n} \sum_{i=1}^{n} \frac{1}{2} \|P_i - Y_i\|^2$$
 
-**Slope** matlab $\partial L / \partial w$: ek number $w$ badle aur baaki sab ruke rahen to loss kitni tezi se badalta hai. Jahan $Z$ ka number theek 0 ho, wahan $\max(z, 0)$ ka slope 0 lo.
+**Slope** $\partial L / \partial w$ hai. Jahan $Z$ ka koi number theek 0 ho, wahan $\max(z, 0)$ ka slope 0 lo.
 
-**`loss_and_slopes(x, y, w1, b1, w2, b2)` ko theek karo.** Shapes hain `(n, d)`, `(n, m)`, `(d, h)`, `(h,)`, `(h, m)` aur `(m,)`. Loss aur `w1`, `b1`, `w2`, `b2` ke slopes return karo, har ek apne array ke shape mein. Inputs ko mat badalna.
-
-Starter mein poora toota hua program hai. "Loss sahi hai, aur aakhri do slopes bhi. Galti ek se zyada hai."
+**Loss aur `w1`, `b1`, `w2`, `b2` ke slopes return karo**, har ek apne array ki shape mein. Inputs ko mat badalna.

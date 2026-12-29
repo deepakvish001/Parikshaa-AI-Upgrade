@@ -1,17 +1,15 @@
-**Interviewer:** "Ye program ek housing colony ki shaam ki bijli ka andaaza lagata hai. Ye ek seedhe guess se shuru karta hai aur use round dar round sudhaarta hai, aur har round ke baad apni training rows par error print karta hai. Wo error kabhi upar nahi jaana chahiye. Mere runs mein wo kuch rounds girta hai, aur phir chadhta hi jaata hai. Nayi rows ke guesses bhi bekaabu hain, training rows se copy ki hui row ke liye bhi. Ise theek karo."
+`boost(x, y, x_new, rounds, rate)` theek karo. Ye colony ka shaam ka bijli use andazta hai: flat guess se shuru karke round-round sudharta hai. Training error kabhi badhna nahi chahiye, par pehle girta hai, phir chadhta hai, aur nayi rows ke guess ajeeb hain, training se copy ki row ke bhi.
 
-Program ko ye karna chahiye. Pehla guess har row ke liye saare targets ka mean hai:
+**Ise kya karna chahiye.** `x` `(n, d)`, `y` `(n,)`, `x_new` `(m, d)`. Har row ka pehla guess:
 
 $$F_0(x) = \text{mean}(y)$$
 
-Har round $k$ mein ek **stump** $h_k$ banta hai: ek column, ek cut, aur do numbers. Jis row ki us column mein value cut ke **barabar ya neeche** ho use left number milta hai, baaki har row ko right number. Stump us par fit hota hai jo abhi baaki hai, $y_i - F_{k-1}(x_i)$. Phir guess uske ek hisse se hilta hai:
+Round $k$ ek **stump** $h_k$ banata hai: ek column, ek cut, do numbers. Jis row ki us column mein value cut **ke barabar ya neeche** ho use left number milta hai, warna right. Stump abhi jo baaki hai, $y_i - F_{k-1}(x_i)$, par fit hota hai. Phir
 
 $$F_k(x) = F_{k-1}(x) + \text{rate} \cdot h_k(x)$$
 
-Round $k$ ke baad training error $(y_i - F_k(x_i))^2$ ka mean hai.
+Round $k$ ke baad error $(y_i - F_k(x_i))^2$ ka mean hai.
 
-**`boost(x, y, x_new, rounds, rate)` ko theek karo.** Shapes hain `(n, d)`, `(n,)` aur `(m, d)`. Har round ke baad ka training error return karo, aur `x_new` ki har row ke liye aakhri round ke baad ka $F$. Inputs ko mat badalna.
+`best_stump` sahi aur tested hai, use chhod do: wo column ki paas-paas ki alag values ke beech aadhe mein cut karta hai aur sabse chhota squared error leta hai; sabse chhote se `1e-6` ke andar wale errors barabar, tab sabse chhota column, phir sabse chhota cut. Kisi column mein do alag values na hon to har row left jaati hai. `boost` mein ek se zyada galti hai.
 
-Starter mein poora toota hua program hai. "`best_stump` sahi hai, maine use alag se test kiya hai, isliye use waise hi rehne do. `boost` mein galti ek se zyada hai."
-
-Jaankari ke liye: `best_stump` kisi column ki do padosi alag values ke theek beech mein kaatta hai aur sabse chhote squared error wala cut leta hai. Jin cuts ka squared error sabse chhote se zyada se zyada `1e-6` door ho wo barabar maane jaate hain: tab sabse chhota column jeetta hai, phir sabse chhota cut. Agar kisi column mein do alag values na hon, to har row left jaati hai.
+**Har round ke baad training error, aur `x_new` ki har row ke liye aakhri round ke baad $F$ return karo.** Inputs ko mat badalna.
