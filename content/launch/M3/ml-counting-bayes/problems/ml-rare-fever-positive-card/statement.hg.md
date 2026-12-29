@@ -1,16 +1,20 @@
-Ek clinic ek rare monsoon bukhaar ka test chhote card se karti hai, jo laal ho jaata hai (**positive**) ya safed rehta hai (**negative**). Card galtiyan karta hai. Har gaon ke liye clinic ko 0 se 1 tak ke teen numbers pata hain:
+Har gaon ke liye red card ke baad aur white card ke baad beemari ka chance nikaalo.
 
-- `ill`: gaon ke logon ka wo hissa jinhe bukhaar hai;
-- `hit`: iska chance ki beemar insaan ke liye card laal ho;
-- `alarm`: iska chance ki **healthy** insaan ke liye card laal ho.
+Card red (**positive**) hota hai ya white rehta hai. Har gaon ke liye:
 
-Gaon se ek insaan random chuna jaata hai, aur card ek baar use hota hai. Clinic ko do chances chahiye:
+- `ill`: bukhaar wale logon ka share;
+- `hit`: beemar ke liye red ka chance;
+- `alarm`: **swasth** ke liye red ka chance.
 
-1. $P(\text{ill} \mid \text{red})$: insaan beemar hai, jab pata ho ki card laal hua;
-2. $P(\text{ill} \mid \text{white})$: insaan beemar hai, jab pata ho ki card safed raha.
+Ek random insaan card ek baar use karta hai. Nikaalo:
 
-**`after_card(ill, hit, alarm)` likho.** Teeno arguments length `n` ke 1-D float arrays hain, har gaon ke liye ek jagah. Length `n` ke do 1-D float arrays return karo: pehle har gaon ka pehla chance, phir doosra.
+1. $P(\text{ill} \mid \text{red})$
+2. $P(\text{ill} \mid \text{white})$
 
-Kuch gaon mein ek rang kabhi aa hi nahi sakta: jaise, koi beemar nahi hai aur `alarm` 0 hai, to koi card laal nahi hota. Jo rang aa hi nahi sakta, uske diye hone par chance ka koi matlab nahi. Us jagah `-1.0` rakho. Koi rang theek tabhi nahi aa sakta jab uska kul chance 0 ho.
+**`after_card(ill, hit, alarm)` likho.** Teeno lambai `n` ke 1-D float arrays hain, har gaon ki ek entry.
 
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+**Lambai `n` ke do 1-D float arrays return karo:** har gaon ka pehla chance, phir doosra.
+
+Jo colour aa hi nahi sakta (uska total chance theek 0, jaise koi beemar nahi aur `alarm` 0 to red nahi) uspar chance ka matlab nahi: wahan `-1.0` rakho.
+
+Aas paas ka program cases padhta hai aur results print karta hai.

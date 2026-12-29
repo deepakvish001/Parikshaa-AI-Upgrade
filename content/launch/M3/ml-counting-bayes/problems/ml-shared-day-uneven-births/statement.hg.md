@@ -1,11 +1,16 @@
-Ek district hospital ne `d` dinon mein se har din ke janm gine hain. Saare din ek jaise nahi hain: monsoon ke baad kuch din bahut zyada busy hote hain. District ka bachcha din $j$ par is chance se paida hota hai:
+Har class size ke liye, jab din barabar likely na hon, kam se kam do bachchon ke same birth day ka chance nikaalo.
+
+Bachcha `d` me se din $j$ par is chance se paida hota hai:
 
 $$p_j = \frac{\text{births}_j}{\text{births}_1 + \dots + \text{births}_d}$$
 
-Ab district ke `s` bachche ek class mein baithe hain. Unke janm ke din ek doosre se independent hain, har ek ke liye upar wale chance. Iska chance kya hai ki unmein se **kam se kam do** ka din ek ho?
+`s` bachchon ke din in chances ke saath independent hain.
 
-**`shared_day(births, sizes)` likho.** `births` length `d` ka 1-D whole number array hai; kuch entries 0 ho sakti hain, par saari nahi. `sizes` class sizes ka 1-D whole number array hai, kisi bhi order mein, shayad repeats ke saath. `sizes` jitna lamba float array return karo: har size `s` ke liye, `s` bachchon ki class mein saajha din hone ka chance.
+**`shared_day(births, sizes)` likho.** `births` lambai `d` ka 1-D poore numbers ka array (kuch 0 ho sakte hain, sab nahi). `sizes` class sizes ka 1-D poore numbers ka array, kisi order me, repeats bhi.
 
-Ek bachche ki class ka chance 0 hai. Agar `s` un dinon ki ginti se bada hai jinme koi janm hua, to chance 1 hai. Hospital yahi function din se bahut chhote slots ke saath aur class se bahut bade groups ke liye bhi chalata hai: 40,000 slots aur 3,000 bachchon par bhi ise tez chalna chahiye. Inputs ko mat badalna.
+**`sizes` jitna lamba float array return karo:** har `s` ke liye same din ka chance.
 
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+- Ek bachcha: chance 0.
+- `s` births wale dino se zyada ho: chance 1.
+
+Ye chhote slots aur bade groups ke saath bhi use hota hai: 40,000 slots aur 3,000 bachchon par bhi tez hona chahiye. Inputs ko mat badalna. Aas paas ka program cases padhta hai aur results print karta hai.
