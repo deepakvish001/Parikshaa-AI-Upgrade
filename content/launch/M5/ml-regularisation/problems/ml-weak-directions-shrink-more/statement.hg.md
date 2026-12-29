@@ -4,7 +4,7 @@ Penalty $\lambda$ ke liye ridge weights $w_\lambda$ ye sabse chhota karte hain (
 
 $$\|y - Xw\|^2 + \lambda \|w\|^2$$
 
-`X` mein har din ki ek row, $y$ targets, $\|v\|^2$ squares ka jod. $s_1, \dots, s_k$ `X` ke singular values hain, $k = \min(n, d)$; value 0 bhi ho sakti hai. Direction $i$ apne sade least squares fit ka ye **hissa** rakhti hai:
+$X$ mein har din ki ek row, $y$ targets, $\|v\|^2$ squares ka jod. $s_1, \dots, s_k$ $X$ ke singular values hain, $k = \min(n, d)$; value 0 bhi ho sakti hai. Direction $i$ apne sade least squares fit ka ye **hissa** rakhti hai:
 
 $$f_i = \frac{s_i^2}{s_i^2 + \lambda}$$
 

@@ -12,7 +12,7 @@ aur dono groups mein se koi khaali ho to `0.5`.
 - **gap strength**: saari rows se, khaali cell par number 1 aur bhare par 0;
 - **code**, jo pehle fit ho: `1` agar value strength kam se kam `bar` ho; `2` agar gap strength kam se kam `bar` ho; `3` agar column ID jaisa lage: koi khaali cell nahi, sirf poore numbers, sab alag; warna `0`.
 
-Jo strength `bar` se $10^{-9}$ se zyada kam na ho, wo `bar` tak pahunchi maani jaati hai.
+Jo strength `bar` se $10^{-9}$ se zyada kam na ho, wo wahan tak pahunchi maani jaati hai.
 
 Aakhir mein **shared rows** gino: wo test rows jo har column mein kisi train row ke barabar hon; khaali cell khaali cell ke barabar hai. Do barabar test rows do gini jaati hain.
 

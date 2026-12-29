@@ -6,7 +6,7 @@ $$\left( \sin(2 \pi f), \; \cos(2 \pi f) \right)$$
 
 angle radians mein.
 
-- **Time** ke liye $f$ din ka beeta hissa hai. Din mein 1440 minute hain, aur 00:00 par kuch nahi beeta. (Jaise 23:50 par lagbhag poora chakkar beet chuka hai.)
+- **Time** ke liye $f$ din ka beeta hissa hai. Din mein 1440 minute hain, aur 00:00 par kuch nahi beeta.
 - **Date** ke liye $f$ saal ka beeta hissa hai: is date se **pehle** ke poore din (usi saal ke), bhaag us saal ke din. 1 January par kuch nahi beeta. Yahan din ka time nahi gina jaata.
 
 Saal mein 366 din (29 February ke saath) tab hain jab wo 4 se bhaag ho par 100 se nahi, ya 400 se bhaag ho. Baaki har saal mein 365 din.

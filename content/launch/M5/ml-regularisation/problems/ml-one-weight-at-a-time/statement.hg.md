@@ -2,7 +2,7 @@ Ek baar mein ek weight ko uski best value par rakhkar Lasso cost kam karo.
 
 $$C(w) = \frac{1}{2n} \|y - Xw\|^2 + \lambda \sum_{j=1}^{d} |w_j|$$
 
-$w$ mein $d$ weights hain, `X` ke har column ka ek, $y$ mein $n$ targets, $\lambda$ `lam` hai, aur $\|v\|^2$ squares ka jod. `X` ke columns kisi bhi tarah overlap kar sakte hain.
+$w$ mein $d$ weights hain, $X$ ke har column ka ek, $y$ mein $n$ targets, $\lambda$ `lam` hai, aur $\|v\|^2$ squares ka jod. $X$ ke columns kisi bhi tarah overlap kar sakte hain.
 
 Ek **sweep** weights par $1, 2, \dots, d$ kram mein chalta hai. Har weight us value par rakha jaata hai jo $C(w)$ ko sabse chhota kare, jab baaki sab **abhi** jaise hain waise rahein, is sweep ke badlaav samet. Column saara zero ho to uska weight 0.
 

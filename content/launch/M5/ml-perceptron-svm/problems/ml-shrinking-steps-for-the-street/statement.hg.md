@@ -15,4 +15,4 @@ $$w_{\text{new}} = (1 - \eta_t \lambda)\,w + \frac{\eta_t}{k} \sum_{\text{too cl
 
 Batch mein ek row ek se zyada baar ho sakti hai; tab har baar gini jaati hai. Jod hamesha $k$ se bhaag hota hai, chahe kuch hi rows bahut paas hon.
 
-**`train_with_shrinking_steps(X, y, lam, batches)` likho.** `X` ka shape `(n, d)`, `y` ka `(n,)`. `batches` `(T, k)` shape ka integer array hai; pehli row mein step 1 ke row indices, aur aage, 0 se gine. **Aakhri `w` aur saari rows par uska cost $J(w)$ return karo.** Inputs mat badalna.
+**`train_with_shrinking_steps(X, y, lam, batches)` likho.** `X` ka shape `(n, d)`, `y` ka `(n,)`. `batches` `(T, k)` shape ka integer array hai; row 1 mein step 1 ke row indices, aur aage, 0 se gine. **Aakhri `w` aur saari rows par uska cost $J(w)$ return karo.** Inputs mat badalna.

@@ -12,7 +12,7 @@ $n$ rows ki ginti hai aur $\|w\|^2$ weights ke squares ka jod. Bias par penalty 
 
 - $m_i < 1$ ho to $a_i = 1$;
 - $m_i > 1$ ho to $a_i = 0$;
-- $m_i$ theek 1 ho to $a_i$ = `corner`, jo 0 se 1 tak diya gaya number hai.
+- $m_i$ theek 1 ho to $a_i$ = `corner`, jahan `corner` 0 se 1 tak diya gaya number hai.
 
 $$g_w = \lambda w - \frac{1}{n}\sum_{i=1}^{n} a_i\,y_i\,x_i, \qquad g_b = -\frac{1}{n}\sum_{i=1}^{n} a_i\,y_i$$
 

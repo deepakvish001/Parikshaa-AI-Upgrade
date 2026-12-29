@@ -4,7 +4,7 @@
 
 $$w_{\text{new}} = w - \frac{s}{n} X^\top (Xw - y)$$
 
-$n$ `X` ki rows ki ginti hai. Koi penalty nahi. `steps` 1,000,000,000 tak ho sakta hai.
+$n$ $X$ ki rows ki ginti hai. Koi penalty nahi. `steps` 1,000,000,000 tak ho sakta hai.
 
 **Directions.** Data ki direction length 1 ka vector $v$ hai jisme $\frac{1}{n} X^\top X v = \mu v$; $\mu \ge 0$ uski **strength** hai. $d$ directions ek doosre se right angle par hain, aur har weight vector unke hisson ka jod hai. Sirf wo directions gini jaati hain jinki strength sabse badi strength ke `0.000000001` guna se upar ho. Baaki ki strength 0 maani jaati hai: training un par kabhi nahi hilti.
 

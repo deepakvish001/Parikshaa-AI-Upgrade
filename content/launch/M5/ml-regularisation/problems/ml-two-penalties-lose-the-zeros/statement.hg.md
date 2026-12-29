@@ -2,7 +2,7 @@ Proximal gradient steps wali elastic net training theek karo. Har weight ke size
 
 $$C(w) = \frac{1}{2n} \|y - Xw\|^2 + a \sum_{j=1}^{d} |w_j| + \frac{b}{2} \sum_{j=1}^{d} w_j^2, \qquad a = \lambda m, \quad b = \lambda (1 - m)$$
 
-`X` mein har match ki row hai, $y$ runs, $w$ $d$ weights, $n$ rows, $\lambda$ `lam` hai aur $m$ `mix`, 0 se 1. Saare weights 0 se shuru karo aur `steps` baar ye dohraao, step size $s$ = `step`:
+$X$ mein har match ki row hai, $y$ runs, $w$ $d$ weights, $n$ rows, $\lambda$ `lam` hai aur $m$ `mix`, 0 se 1. Saare weights 0 se shuru karo aur `steps` baar ye dohraao, step size $s$ = `step`:
 
 1. Sirf $C$ ka pehla hissa (error) dekho. $w$ se uske slope ke ulta $s$ guna slope chalo. Us point ko $v$ kaho.
 2. Naya $w$ wo point $u$ hai jo $\frac{1}{2s} \|u - v\|^2 + a \sum_j |u_j| + \frac{b}{2} \sum_j u_j^2$ sabse chhota kare.
