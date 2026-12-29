@@ -157,6 +157,8 @@ export class HireOperator {
     await this.#o.operator.check(actor);
     const why = HireOperator.#why(reason);
     const org = await this.#find(publicId);
+    // The rule the company itself is held to (hire-place.ts): a name that looks official is for one we have looked at.
+    if (org.verified === null) throw new OperatorRefused("invalid", "Say that the company is real first: only then may it have an address");
     const read = readAddress(typed);
     if ("problem" in read) throw new OperatorRefused("invalid", read.problem);
     if (!(await this.#o.places.move(org.id, read.address, new Date(this.#now())))) throw new OperatorRefused("invalid", "Another company has this address");

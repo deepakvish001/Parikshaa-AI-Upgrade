@@ -104,6 +104,8 @@ describe("the short careers address", () => {
   });
 
   it("is changed by Parikshaa alone; the old one still opens the page and is never another company's", async () => {
+    // The company's own rule holds here too: checked first.
+    expect((await call(staff["ops"]!, "POST", `/operator/hire/companies/${company["acme"]}/address`, { address: "acme", reason: "They asked for it by mail" })).statusCode).toBe(422);
     await verify("acme");
     await verify("beta");
     await choose("acme", "acme");
