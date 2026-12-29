@@ -9,6 +9,7 @@ import { IDENTITY_LABEL, ProctoringReview } from "./Proctoring.tsx";
 // Loaded when the Live page is: most staff never open it.
 const RoomsCard = lazy(() => import("./Rooms.tsx").then((m) => ({ default: m.RoomsCard })));
 const LabCard = lazy(() => import("./Lab.tsx").then((m) => ({ default: m.LabCard })));
+const SafeBrowserCard = lazy(() => import("./SafeBrowser.tsx").then((m) => ({ default: m.SafeBrowserCard })));
 
 /**
  * The sitting, live (ROADMAP §8): who has started, how far each candidate is,
@@ -166,6 +167,9 @@ export function LivePanel({
       </Suspense>
       <Suspense fallback={null}>
         <RoomsCard client={client} examId={examId} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <SafeBrowserCard client={client} examId={examId} canConfigure={canConfigure} />
       </Suspense>
 
       {announcements.length === 0 ? null : (

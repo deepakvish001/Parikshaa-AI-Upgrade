@@ -12,10 +12,12 @@ import {
   type PipelineRow,
   type RejectReason,
   type RoundKind,
+  type RoundResultStatus,
   type Screening,
   type ScreenRecommendation,
 } from "@parikshaa/store";
 import { HireRefused } from "./hire.js";
+import { overall } from "./hire-overall.js";
 import { sniffResume } from "./resume.js";
 import { Forbidden } from "./service.js";
 import { can, type Actor, type Permission } from "./staff-auth.js";
@@ -48,6 +50,8 @@ export const MAX_TEXT = 2000;
 
 export interface HirePipelineOptions {
   readonly jobs: HireStore;
+  /** The jobs this actor sees (`Hire.titles`). */
+  readonly list: (actor: Actor) => Promise<readonly { readonly id: string; readonly title: string }[]>;
   readonly pipeline: HirePipelineStore;
   readonly screenings: Pick<HireScreeningStore, "screening">;
   readonly identity: IdentityStore;
@@ -81,7 +85,9 @@ export interface BulkOutcome {
   readonly refused: readonly { readonly id: string; readonly reason: string }[];
 }
 
-export interface PipelineView extends Pipeline {
+export interface PipelineView extends Omit<Pipeline, "rows"> {
+  /** Each with its marks over the whole job, null until a round that counts has a score. */
+  readonly rows: readonly (PipelineRow & { readonly overall: number | null })[];
   readonly job: {
     readonly id: string;
     readonly title: string;
@@ -91,6 +97,38 @@ export interface PipelineView extends Pipeline {
   };
 }
 
+/** What an application waits for the company to do: read it, send its test or look at it, and so on. `signs`: cheating signs nobody has looked at. */
+export const ASKS = ["read", "send_test", "test", "send_interview", "interview", "signs", "review", "offer"] as const;
+export type Ask = (typeof ASKS)[number];
+export interface Waiting {
+  readonly ask: Ask;
+  readonly n: number;
+  /** The round where most of them stand; null for `signs`, which may be in any. */
+  readonly roundId: string | null;
+}
+export interface HireHome {
+  /** The jobs where something waits, those with the most first. */
+  readonly jobs: readonly { readonly id: string; readonly title: string; readonly waiting: number; readonly asks: readonly Waiting[] }[];
+}
+
+export interface InRounds {
+  readonly total: number;
+  /** The jobs the rows are of, with their rounds of the kinds asked for. */
+  readonly jobs: readonly { readonly id: string; readonly title: string; readonly location: string; readonly rounds: readonly { readonly id: string; readonly kind: RoundKind; readonly title: string; readonly position: number; readonly config: Readonly<Record<string, unknown>> }[] }[];
+  readonly rows: readonly (PipelineView["rows"][number] & { readonly jobId: string })[];
+}
+
+/** What those who stand in this round with this result wait for; null when it is the candidate's turn. */
+export function askOf(kind: RoundKind, status: RoundResultStatus | null): Exclude<Ask, "signs"> | null {
+  if (kind === "screen") return "read";
+  if (kind === "review") return "review";
+  if (status === "invited" || (status === "in_progress" && kind !== "offer")) return null;
+  if (kind === "offer") return "offer";
+  const over = status === "done" || status === "abandoned";
+  if (kind === "assessment") return over ? "test" : "send_test";
+  return over ? "interview" : "send_interview";
+}
+
 /** One application for the drawer, as this actor may see it (S22). */
 export interface ApplicationView {
   readonly id: string;
@@ -98,6 +136,8 @@ export interface ApplicationView {
   readonly ref: string;
   readonly name: string;
   readonly status: ApplicationDetail["status"];
+  /** Over the whole job, by the rounds' weights. */
+  readonly overall: number | null;
   readonly rejectReason: RejectReason | null;
   readonly roundId: string | null;
   readonly roundSince: string;
@@ -203,6 +243,51 @@ export class HirePipeline {
 
   // --- reading ------------------------------------------------------------------
 
+  /** What waits for the company, over the jobs this actor sees. */
+  async home(actor: Actor): Promise<HireHome> {
+    this.#require(actor, "hire:review");
+    // A hiring manager's few jobs are counted alone; for everyone else, all of them, while their titles are read.
+    const manager = actor.kind === "user" && actor.role === "hiring_manager";
+    const listed = this.#o.list(actor);
+    const [jobs, standings] = await Promise.all([listed, manager ? listed.then((mine) => this.#o.pipeline.standings(actor.orgId, mine.map((j) => j.id))) : this.#o.pipeline.standings(actor.orgId)]);
+    const found = jobs.flatMap((job) => {
+      const asks = new Map<Ask, { n: number; most: number; roundId: string | null }>();
+      const add = (ask: Ask, n: number, roundId: string | null) => {
+        if (n === 0) return;
+        const so = asks.get(ask) ?? { n: 0, most: 0, roundId: null };
+        asks.set(ask, { n: so.n + n, ...(n > so.most ? { most: n, roundId } : { most: so.most, roundId: so.roundId }) });
+      };
+      let waiting = 0;
+      for (const s of standings) {
+        if (s.jobId !== job.id) continue;
+        const ask = askOf(s.kind, s.status);
+        if (ask !== null) {
+          waiting += s.n;
+          add(ask, s.n, s.roundId);
+        }
+        add("signs", s.signs, null);
+      }
+      if (asks.size === 0) return [];
+      return [{ id: job.id, title: job.title, waiting, asks: ASKS.flatMap((ask) => (asks.has(ask) ? [{ ask, n: asks.get(ask)!.n, roundId: asks.get(ask)!.roundId }] : [])) }];
+    });
+    return { jobs: found.sort((a, b) => b.waiting - a.waiting) };
+  }
+
+  /** Everyone standing in a round of these kinds, over the jobs this actor sees: whom to interview, whose offers are out. */
+  async inRounds(actor: Actor, kinds: readonly RoundKind[]): Promise<InRounds> {
+    this.#require(actor, "hire:review");
+    const jobs = await this.#o.list(actor);
+    const { total, rows } = await this.#o.pipeline.inRounds(actor.orgId, jobs.map((j) => j.id), kinds, new Date(this.#now()));
+    const placed = new Set(rows.map((r) => r.jobId));
+    const found = await this.#o.jobs.jobsNamed(actor.orgId, [...placed]);
+    const roundsOf = new Map(found.map((j) => [j.id, j.rounds]));
+    return {
+      total,
+      jobs: found.map((j) => ({ id: j.id, title: j.title, location: j.location, rounds: j.rounds.filter((r) => kinds.includes(r.kind)).map((r) => ({ id: r.id, kind: r.kind, title: r.title, position: r.position, config: r.config })) })),
+      rows: rows.map((r) => ({ ...r, overall: overall(roundsOf.get(r.jobId) ?? [], (round) => r.rounds[round]?.score, r.screening?.score ?? null) })),
+    };
+  }
+
   async pipeline(actor: Actor, jobId: string, filter: PipelineFilter): Promise<PipelineView> {
     this.#require(actor, "hire:review");
     const job = await this.#job(actor, jobId);
@@ -216,12 +301,13 @@ export class HirePipeline {
         rounds: job.rounds.map((r) => ({ id: r.id, kind: r.kind, title: r.title, position: r.position })),
       },
       ...read,
+      rows: read.rows.map((r) => ({ ...r, overall: overall(job.rounds, (round) => r.rounds[round]?.score, r.screening?.score ?? null) })),
     };
   }
 
   async application(actor: Actor, applicationId: string): Promise<ApplicationView> {
     this.#require(actor, "hire:review");
-    await this.#ofApplication(actor, applicationId);
+    const job = await this.#ofApplication(actor, applicationId);
     const a = await this.#o.pipeline.application(actor.orgId, applicationId);
     if (a === null) throw new HireRefused("not_found", "There is no such application");
     const decides = can(actor, "hire:decide");
@@ -233,6 +319,7 @@ export class HirePipeline {
       ref: a.ref,
       name: a.name,
       status: a.status,
+      overall: overall(job.rounds, (round) => a.results.find((r) => r.roundId === round)?.score, a.screening?.score ?? null),
       rejectReason: a.rejectReason,
       roundId: a.roundId,
       roundSince: a.roundSince,

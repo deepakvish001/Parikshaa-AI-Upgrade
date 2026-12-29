@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { importCandidates } from "./candidate-import.js";
-import { isBareEmailAddress, isEmailAddress, newlinesAsSpaces, withoutTrailing, withoutTrailingSlashes } from "./linear-text.js";
+import { isBareEmailAddress, isEmailAddress, isHttpsLink, newlinesAsSpaces, withoutTrailing, withoutTrailingSlashes } from "./linear-text.js";
 import { slugOf } from "./practice.js";
 import { cohortEmails } from "./prep-campus.js";
 import { importStudents } from "./student-import.js";
@@ -64,6 +64,15 @@ describe("text checks in one pass", () => {
     // The text CodeQL named: '!@!.' then many '!.', ending where the address cannot.
     const attack = `!@${"!.".repeat(25_000)} `;
     expect(timed(() => expect(isEmailAddress(attack)).toBe(false))).toBeLessThan(250);
+  });
+
+  it("tell an https link as /^https:\\/\\/[^\\s/]+\\.[^\\s]+$/ did, in time linear in the text", () => {
+    const LINK = /^https:\/\/[^\s/]+\.[^\s]+$/;
+    for (const s of randomTexts(["a", ".", "..", "/", "x.y", "?", " ", "\n", "@", "!."], 50_000, 20261229)) {
+      for (const link of [`https://${s}`, s]) expect(isHttpsLink(link), JSON.stringify(link)).toBe(LINK.test(link));
+    }
+    const attack = `https://${"!.".repeat(25_000)} `;
+    expect(timed(() => expect(isHttpsLink(attack)).toBe(false))).toBeLessThan(250);
   });
 
   it("drop any trailing character as /<char>+$/ did: a student sheet's `_` too", () => {

@@ -125,6 +125,19 @@ Jab tak ye set nahi, dono workflows kuch nahi karte aur "Not deployed: set …" 
 - **Terms, Privacy, Refund:** draft console me (Content → Landing and blog). Jab tak kisi field me `[to fill]` hai, server
   publish nahi karta. Pehle vakeel padhe, phir publish, phir Learn settings → Features me us page ka switch.
 
+## 2d. Hire ki settings (officer, LiveKit)
+
+GitHub → **Settings → Environments → `staging` → Environment secrets → Add environment secret**. Value kabhi chat, commit ya PR me nahi. Agla
+*Deploy API (VM)* inhe VM par laga deta hai (log me nahi dikhte, command line par nahi jaate); khaali chhoda naam VM ki purani value rehne deta hai.
+
+| Secret | Kya |
+|---|---|
+| `HIRE_GRIEVANCE_NAME`, `HIRE_GRIEVANCE_EMAIL` | Shikayat officer. **Har public job page par dikhte hain.** Dono saath; inke bina job pages aur apply 503 |
+| `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` | Interview ka apna video room. Teeno saath; aadhe hon to deploy ruk jaata hai, purana server chalta rehta hai. `LIVEKIT_URL`: `wss://naam.livekit.cloud`. Iske baad *Deploy pages (Vercel)* bhi, kyunki pages ki security policy me yahi pata aata hai |
+| `LIVE_RECORDING_S3_ENDPOINT`, `_REGION`, `_BUCKET`, `_ACCESS_KEY`, `_SECRET` | Baad me: interview ki recording. Paancho saath, bucket private aur alag |
+
+`HIRE_LEARN_SITE` (Learn aur Jobs ka ek login) staging par apne aap `demo`; production me environment ka variable.
+
 ## 2a. Content import (Learn ka course repo se staging par)
 
 DSA + CP course ka content repo me hai: `content/launch/S0`, `S1`, `S2` (aage `S3`, `S4` … jab lanes ke branch merge

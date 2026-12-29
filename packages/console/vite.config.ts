@@ -11,6 +11,8 @@ export default defineConfig({
   },
   resolve: {
     alias: {
+      // The page beside the real API, for src/hire/road.test.tsx alone (`@vitest-environment hire-road`): the web's own.
+      "vitest-environment-hire-road": fileURLToPath(new URL("../web/src/hire/road-environment.ts", import.meta.url)),
       "@parikshaa/core/browser": fileURLToPath(new URL("../core/src/browser.ts", import.meta.url)),
       "@parikshaa/core/scene": fileURLToPath(new URL("../core/src/scene.ts", import.meta.url)),
       "@parikshaa/core/visual": fileURLToPath(new URL("../core/src/visuals.ts", import.meta.url)),
@@ -24,7 +26,17 @@ export default defineConfig({
     rolldownOptions: {
       output: {
         codeSplitting: {
-          groups: [{ name: "announcement", test: (id: string) => /packages[\\/]core[\\/]src[\\/]learn-announcement\.ts$/.test(id) }],
+          includeDependenciesRecursively: false,
+          groups: [
+            { name: "announcement", test: (id: string) => /packages[\\/]core[\\/]src[\\/]learn-announcement\.ts$/.test(id) },
+            // The query library's shared parts, held in the chunk they always had; what only the entry uses stays in it. Left to
+            // rolldown, half of them moved into the entry when Hiring's screens came (29 Dec 2026).
+            {
+              name: "useQuery",
+              test: (id: string) =>
+                /@tanstack[\\/](react-query|query-core)[\\/].*[\\/](?!(queryClient|queryCache|mutationCache|mutation|mutationObserver|useMutation|infiniteQueryObserver|useInfiniteQuery)\.)\w+\.js$/.test(id),
+            },
+          ],
         },
       },
     },

@@ -567,6 +567,7 @@ export interface EyeClaim {
   readonly everySeconds: number;
   readonly endsAt: string;
   readonly title: string;
+  readonly test?: true;
 }
 
 export type PhoneEvent = "phone_camera_off" | "phone_camera_on" | "phone_backgrounded";

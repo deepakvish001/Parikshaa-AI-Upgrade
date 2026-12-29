@@ -14,6 +14,7 @@ import type { Candidates } from "./candidates.js";
 import { HireRefused } from "./hire.js";
 import type { ApplyInput, HireApplications } from "./hire-apply.js";
 import { hireRefusal, roundKind, screeningQuestion } from "./hire-routes.js";
+import { RateLimiter } from "./rate-limit.js";
 import * as S from "./schemas.js";
 
 /**
@@ -46,6 +47,7 @@ const notice = z.object({
   contacts: z.object({ company: contact.nullable(), parikshaa: contact }),
 });
 
+const level = S.testLevel.nullable().describe("How strictly a test is watched: secure, strict (full screen, one device, pictures of the screen) or maximum (and a phone as a second camera). Null: as the test itself says, or not a test.");
 const aiRule = z.enum(["off", "limited", "allowed"]).nullable().describe("Whether AI may be used in the round; null where the company has not said.");
 
 const publicJob = z.object({
@@ -66,7 +68,7 @@ const publicJob = z.object({
   description: z.string(),
   noteToCandidates: z.string(),
   questions: z.array(screeningQuestion).readonly().describe("Asked on applying. A question with `knockout` ends the application when the answer misses it."),
-  steps: z.array(z.object({ kind: roundKind, title: z.string(), aiRule })).readonly(),
+  steps: z.array(z.object({ kind: roundKind, title: z.string(), aiRule, level })).readonly(),
   accepting: z.boolean(),
   notAccepting: z.enum(["paused", "closed", "past_apply_by", "full"]).nullable(),
   noindex: z.boolean().describe("Ask search engines not to list the page: the employer is not verified yet."),
@@ -92,6 +94,33 @@ const careers = z.object({
     .readonly(),
 });
 
+/** A whole college may search from one address: the first pages come at once, then a few a second. */
+const FINDS_FROM_ONE_NETWORK = { burst: 120, perSecond: 4 } as const;
+const words = (max: number) => z.string().trim().max(max);
+const findQuery = z.object({
+  q: words(100).default("").describe("Words, each somewhere in the job's title, its company, its place or its skills."),
+  place: words(80).default(""),
+  mode: workMode.optional(),
+  years: z.coerce.number().int().min(0).max(60).optional().describe("The years of experience I have."),
+  skill: z.union([words(40).min(1), z.array(words(40).min(1)).max(5)]).default([]).describe("A skill the job names, whole. More than one: all of them."),
+  page: z.coerce.number().int().min(1).max(50).default(1),
+});
+const foundJob = z.object({
+  company: z.object({ name: z.string(), publicId: z.string() }),
+  code: z.string(),
+  title: z.string(),
+  location: z.string(),
+  workMode,
+  employment,
+  expMin: z.number().int(),
+  expMax: z.number().int().nullable(),
+  ctc: z.object({ minLpa: z.number().nullable(), maxLpa: z.number().nullable() }).nullable().describe("Null when the company does not show it."),
+  openings: z.number().int(),
+  skills: z.array(z.string()).readonly(),
+  applyBy: z.string().nullable(),
+  publishedAt: z.string(),
+});
+
 const company = z.string().min(3).max(40).describe("The company's Parikshaa ID, such as PKC-7K2M9Q.");
 const code = z.string().min(4).max(12).describe("The job's code within the company.");
 
@@ -103,6 +132,7 @@ const applyBody = z
     noticeHash: z.string().max(100),
     adult: z.boolean().describe("I am 18 or older."),
     aiOptOut: z.boolean().default(false).describe("Have a person read my application without AI."),
+    shareLearn: z.boolean().default(false).describe("Show the company my Learn record (GET /candidate/learn says what is in it) until I stop. Does nothing where I have none."),
     deviceReady: z.boolean().nullable().default(null).describe("A laptop with a webcam is available for the test. Never a reason to turn anyone down."),
     source: z.enum(["link", "careers", "referral"]).default("link"),
     sourceTag: z
@@ -125,9 +155,9 @@ const myApplication = z.object({
   appliedAt: z.string(),
   status: z.enum(["in_progress", "not_moving_forward", "withdrawn", "hired", "joined", "did_not_join"]),
   decidedAt: z.string().nullable(),
-  steps: z.array(z.object({ kind: roundKind, title: z.string(), state: stepState, current: z.boolean(), aiRule })).readonly(),
+  steps: z.array(z.object({ kind: roundKind, title: z.string(), state: stepState, current: z.boolean(), aiRule, level })).readonly(),
   test: z
-    .object({ opensAt: z.string(), closesAt: z.string(), minutes: z.number(), started: z.boolean() })
+    .object({ opensAt: z.string(), closesAt: z.string(), minutes: z.number(), started: z.boolean(), level: S.testLevel.optional().describe("How strictly it is watched, where the round says: strict and maximum need a laptop or computer, maximum a phone too.") })
     .nullable()
     .describe("The test waiting for me now. Opened with POST /candidate/applications/{id}/test, signed in: it has no link."),
   aiInterview: z
@@ -156,6 +186,7 @@ export function registerHireApplyRoutes(
   deps: { readonly applications: HireApplications; readonly candidates: Candidates; readonly bearer: (request: FastifyRequest) => string | null },
 ): void {
   const { applications, candidates, bearer } = deps;
+  const finding = new RateLimiter(FINDS_FROM_ONE_NETWORK);
 
   /** Runs `fn`, answering a refusal in Hire's terms (and then returning REFUSED). */
   async function answer<T>(reply: FastifyReply, fn: () => Promise<T>): Promise<T | typeof REFUSED> {
@@ -190,6 +221,28 @@ export function registerHireApplyRoutes(
       const job = await answer(reply, () => applications.publicJob(request.params.company, request.params.code));
       // The store's readonly arrays are the schema's arrays; the cast says only that.
       if (job !== REFUSED) return reply.send(job as z.infer<typeof publicJob>);
+    },
+  );
+
+  routes.get(
+    "/hire/public/jobs",
+    {
+      schema: {
+        tags: JOBS,
+        summary: "Find a job",
+        description:
+          "Every company's open jobs, newest first, twenty a page: only companies Parikshaa has checked, only jobs that take applications now, and never one its company keeps off the list. Says nothing the job's own page does not.",
+        security: OPEN,
+        querystring: findQuery,
+        response: { 200: z.object({ jobs: z.array(foundJob).readonly(), more: z.boolean().describe("There is another page.") }), ...refusals },
+      },
+    },
+    async (request, reply) => {
+      const turn = finding.take(request.ip);
+      if (!turn.ok) return reply.code(429).header("retry-after", String(turn.retryAfterSeconds)).send({ error: "too_many", message: "Too many searches at once. Try again in a minute" });
+      const { q, place, mode, years, skill, page } = request.query;
+      const found = await answer(reply, () => applications.find({ words: q, place: place === "" ? null : place, workMode: mode ?? null, years: years ?? null, skills: typeof skill === "string" ? [skill] : skill, page }));
+      if (found !== REFUSED) return reply.send(found);
     },
   );
 

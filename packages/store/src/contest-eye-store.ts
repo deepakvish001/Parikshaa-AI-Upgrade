@@ -603,6 +603,36 @@ export class ContestEyeStore {
     });
   }
 
+  /** As {@link silent}, of these attempts: a job's tests watched at Maximum, which are no contest's (hire-proctoring.ts). */
+  async silentOf(scope: Scope, attemptIds: readonly string[], before: Date): Promise<readonly EyeLinkRecord[]> {
+    if (attemptIds.length === 0) return [];
+    return withScope(this.#sql, scope, async (tx) => {
+      const rows = await tx.query<LinkRow>(
+        `SELECT ${L_COLUMNS} FROM contest_eye_links l
+          WHERE l.org_id = $1 AND l.attempt_id = ANY($2::text[]) AND l.state = 'paired' AND ${QUIET_SINCE} < $3 ORDER BY l.attempt_id`,
+        [scope.orgId, attemptIds, before.toISOString()],
+      );
+      return rows.map((r) => toLink(r));
+    });
+  }
+
+  /** As {@link unpaired}, of these attempts, begun before `startedBefore`. */
+  async unpairedOf(scope: Scope, attemptIds: readonly string[], startedBefore: Date): Promise<readonly string[]> {
+    if (attemptIds.length === 0) return [];
+    return withScope(this.#sql, scope, async (tx) => {
+      const rows = await tx.query<{ attempt_id: string }>(
+        `SELECT h.attempt_id FROM hire_attempt_rules h
+          WHERE h.org_id = $1 AND h.attempt_id = ANY($2::text[]) AND h.created_at < $3
+            AND NOT EXISTS (SELECT 1 FROM contest_eye_links l WHERE l.org_id = h.org_id AND l.attempt_id = h.attempt_id AND l.state IN ('paired', 'lost'))
+            AND NOT EXISTS (SELECT 1 FROM proctor_event_counts c WHERE c.org_id = h.org_id AND c.attempt_id = h.attempt_id
+                              AND c.kind = 'third_eye_lost' AND c.open_since IS NOT NULL)
+          ORDER BY h.attempt_id`,
+        [scope.orgId, attemptIds, startedBefore.toISOString()],
+      );
+      return rows.map((r) => r.attempt_id);
+    });
+  }
+
   /**
    * A paired phone that went quiet since `before` becomes lost, with third_eye_lost from the server at `at`, timed
    * from when it went quiet (its last photo, or the yes if later). False if it no longer is one: a photo came, or it

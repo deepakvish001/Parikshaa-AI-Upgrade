@@ -1,6 +1,7 @@
 import { languagesOf, sampleTests, starterOf } from "./code.js";
 import type { Parameter, ValueType } from "./signature.js";
-import type { CodeLimits, ContentLocale, Exam, ExamId, ProctoringPolicy, Question, QuestionId, QuestionImage, QuestionKind, QuestionTranslation } from "./domain.js";
+import { questionAiRule } from "./test-levels.js";
+import type { AiRule, CodeLimits, ContentLocale, Exam, ExamId, ProctoringPolicy, Question, QuestionId, QuestionImage, QuestionKind, QuestionTranslation, TestLevel } from "./domain.js";
 import { choosesSeveral } from "./scoring.js";
 
 /**
@@ -26,6 +27,8 @@ interface CandidateQuestionBase {
   readonly translations: Readonly<Partial<Record<ContentLocale, QuestionTranslation>>>;
   readonly images: readonly QuestionImage[];
   readonly passage: CandidatePassage | null;
+  /** Whether they may use AI on it (M3). Absent where nobody has said. */
+  readonly aiRule?: AiRule;
 }
 
 /** A passage as the candidate reads it: its pictures always listed, if only as none. */
@@ -108,6 +111,8 @@ export interface CandidateExam {
   readonly codeCompletion: boolean;
   /** Whether the exam bar offers a calculator. */
   readonly calculator: boolean;
+  /** How strictly a job's round watches this test (M4). Absent: as the exam itself says. */
+  readonly level?: TestLevel;
 }
 
 /** A question's limits, copied field by field: nothing else a limits object might one day hold rides along. */
@@ -120,7 +125,8 @@ function limitsOf(limits: CodeLimits): CodeLimits {
   };
 }
 
-export function candidateQuestion(question: Question): CandidateQuestion {
+/** `round`: what the job's round says of AI, for a question that says nothing itself. */
+export function candidateQuestion(question: Question, round?: AiRule | null): CandidateQuestion {
   // Copied field by field, so nothing a translation might one day grow can ride along.
   const translations: Partial<Record<ContentLocale, QuestionTranslation>> = {};
   for (const [locale, t] of Object.entries(question.translations ?? {}) as [ContentLocale, QuestionTranslation][]) {
@@ -136,7 +142,8 @@ export function candidateQuestion(question: Question): CandidateQuestion {
           text: question.passage.text,
           images: (question.passage.images ?? []).map((i) => ({ media: i.media, alt: i.alt })),
         };
-  const base = { id: question.id, stem: question.stem, maxScore: question.maxScore, translations, images, passage } as const;
+  const aiRule = questionAiRule(question, round);
+  const base = { id: question.id, stem: question.stem, maxScore: question.maxScore, translations, images, passage, ...(aiRule === null ? {} : { aiRule }) } as const;
 
   switch (question.kind) {
     case "mcq":
@@ -193,10 +200,11 @@ export function candidateView(exam: Exam): CandidateExam {
     title: exam.title,
     durationMs: exam.policy.durationMs,
     allowRevision: exam.policy.allowRevision,
-    questions: exam.questions.map(candidateQuestion),
+    questions: exam.questions.map((q) => candidateQuestion(q, exam.policy.round?.aiRule)),
     proctoring: exam.policy.proctoring ?? null,
     testFeedback: exam.policy.testFeedback ?? "all",
     codeCompletion: exam.policy.codeCompletion ?? false,
     calculator: exam.policy.calculator ?? false,
+    ...(exam.policy.round?.level == null ? {} : { level: exam.policy.round.level }),
   };
 }

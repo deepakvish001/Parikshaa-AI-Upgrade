@@ -635,6 +635,40 @@ item there is ADOPTED unless listed under "Not adopted / changed" below. Builder
   phone or one resume within 180 days are a sign on both, read when the second applies.
 - B36 (H5a, F18) A sign a person confirms counts as `high`; a verdict of `genuine` lets the application move on. Reading again keeps both, but a
   verdict is dropped when something certain comes up that its giver had not seen. Notes are sealed; audits carry codes only.
+- B37 (H5b, P7, S8) An applicant's photos go to the AI by themselves only when the notice they agreed to said so (`hire-2` on: the same notice
+  adds it, English and Hindi), when they did not ask for a person instead of AI, and when no person has looked at them yet. Once per test,
+  within the month's spending limit. The code of a job's applicants is compared ten minutes after a test comes in, for all who hand theirs
+  in meanwhile; only with each other, and only as a `warn`.
+- B38 (H5b, P8) An AI interview's page may send, with each answer, how many pastes, characters pasted and how long it was out of view; the
+  server adds how fast the rest was written. It is kept beside the transcript, outside its hash chain, and goes with it.
+- B39 (H5b) The overall marks are the mean of the rounds that have a score, by weight: `weight` in a round's settings, else 20 for screening,
+  40 for the test, 20 for each interview, none for the final check. Integrity is shown beside them, never in them. The comparison is of two to
+  four applicants; the job report has counts and medians and nobody's name.
+- B40 (H7, S18) An operator says a company is real only with a GSTIN or CIN, and either the owner's address on the company's own domain or a
+  talk with them; what was looked at is kept (`organisations.verification`). A job held for its wording is opened, or sent back as a draft with
+  a reason its company reads.
+- B41 (H7) "Report this job" is anyone's, from the job's page; one person counts once a job (a blind index of the account or the network). Only
+  Parikshaa reads it. The company never learns that someone wrote: a job kept is said in the operators' own log alone. A job taken down
+  closes for good, its page is gone, its company reads the reason, and those still in it get a mail that says what to do if they paid.
+  Decided reports go after a year.
+- B42 (H7, F1, S11) Operators find a candidate only by the whole address and for a reason, written down without the address, and see counts:
+  not names, nor where they applied. They can sign them out and erase them as their own button does. `OPERATOR_ALLOW_CIDRS` limits the
+  operators' pages to networks; elsewhere they are 404.
+- B43 (P15, F6) The hiring home is one reading, `GET /hire/home`: per job, how many applications wait for the company and what for (read, send the test,
+  look at it, send or book the interview, decide on it, integrity signs, the team's review, the offer). It counts over every job the reader sees and
+  names nobody. Where it is the candidate's turn (a test sent, an offer out) nothing is counted.
+- B44 (P15) Lanes, 29 Dec 2026: what each decided is binding too, and stands in its own notes: strict tests and one sign-in
+  ([L5](hire/lanes/L5.md), D1 to D13), live video, recording and Safe Exam Browser ([L6](hire/lanes/L6.md)), question drafts
+  ([L7](hire/lanes/L7.md): a draft has a table of its own, in place of §7's `status`), the console ([L1](hire/lanes/L1.md),
+  [L2](hire/lanes/L2.md)) and the candidate's pages ([L3](hire/lanes/L3.md), [L4](hire/lanes/L4.md)).
+- B45 (P15) A job's test is marked by itself fifteen minutes after it is handed in (until then it can be given back), when every answer is
+  marked by its own key or by its tests: nothing is read and nothing is spent. Where an answer needs a model, a person asks for the marking
+  (`detail.marking: "person"`), as before. The log says that Parikshaa marked it.
+- B46 `GET /hire/applications?kind=` is everyone who stands in a kind of round, over the jobs the reader sees: the interviews' and the offers' pages.
+- B47 (owner, 29 Dec 2026) A hiring manager takes interviews and gives marks, for applicants of the jobs they manage alone (F6). It is a right of
+  its own, checked job by job: never `attempt:review`, which opens every interview and attempt of the organisation.
+- B48 (owner, 29 Dec 2026) One public list of all companies' open jobs. Only verified companies' jobs that anyone can open now; a company can
+  keep a job off it; nothing in the list that the job's own page does not say.
 - Migration numbers moved on: H2b took 0072, so H4b's `no_show` and H5b's room signals take the next free numbers.
 
 ### After the owner's mock (29 Dec 2026, binding for the slices below)

@@ -204,53 +204,70 @@ export class ContestSweep {
     if (watched.length === 0) return 0;
     const exam = await this.#o.ledger.loadExam(scope, toExamId(contest.examId));
     const policy: ProctoringPolicy | null = exam?.policy.proctoring ?? null;
-    const start = Date.parse(contest.startsAt);
-    const [devices, webcam, screen, counted] = await Promise.all([
-      this.#o.live.sweepDevices(scope, watched),
-      policy?.snapshotEverySeconds === null || policy === null ? Promise.resolve(new Map<string, number>()) : this.#o.proctor.lastTaken(scope, watched, "snapshot"),
-      policy?.screenShare === true && (policy.screenSnapshotEverySeconds ?? null) !== null ? this.#o.proctor.lastTaken(scope, watched, "screen") : Promise.resolve(new Map<string, number>()),
-      this.#o.proctor.lastCounted(scope, watched, ["screen_missing", "face_check_unavailable.server", "offline.server", "camera_off.server"]),
-    ]);
-    const deviceOf = new Map<string, SweepDevice>(devices.map((d) => [d.attemptId, d]));
-    let recorded = 0;
-    for (const attemptId of watched) {
-      const device = deviceOf.get(attemptId);
-      if (device === undefined) continue;
-      const since = Math.max(start, Date.parse(device.firstSeenAt));
-      const keys = counted.get(attemptId);
-      const events: { kind: "offline" | "camera_off" | "screen_missing" | "face_check_unavailable"; detail: Record<string, number>; when: { key: string; open?: boolean; lastBefore?: Date } }[] = [];
-
-      const lastSeen = Date.parse(device.lastSeenAt);
-      if (now - lastSeen > LOCK_STALE_MS) {
-        events.push({ kind: "offline", detail: { gapMs: now - lastSeen }, when: { key: "offline.server", open: false } });
-      }
-      const every = policy?.snapshotEverySeconds ?? null;
-      if (every !== null) {
-        const last = Math.max(webcam.get(attemptId) ?? 0, since);
-        if (now - last > MISSED_INTERVALS * every * 1000 + CAMERA_GRACE_MS) {
-          events.push({ kind: "camera_off", detail: { gapMs: now - last }, when: { key: "camera_off.server", open: false } });
-        }
-      }
-      const screenEvery = policy?.screenShare === true ? (policy.screenSnapshotEverySeconds ?? null) : null;
-      if (screenEvery !== null) {
-        const last = Math.max(screen.get(attemptId) ?? 0, keys?.get("screen_missing")?.lastAt ?? 0, since);
-        if (now - last > MISSED_INTERVALS * screenEvery * 1000) {
-          events.push({ kind: "screen_missing", detail: { gapMs: now - last }, when: { key: "screen_missing", lastBefore: new Date(last + 1) } });
-        }
-      }
-      if (policy?.faceCheck === true) {
-        const faceAt = typeof device.status?.faceAt === "string" ? Date.parse(device.status.faceAt) : 0;
-        const last = Math.max(faceAt, keys?.get("face_check_unavailable.server")?.lastAt ?? 0, since);
-        if (now - last > FACE_SILENT_MS) {
-          events.push({ kind: "face_check_unavailable", detail: { gapMs: now - last }, when: { key: "face_check_unavailable.server", lastBefore: new Date(last + 1) } });
-        }
-      }
-      if (events.length === 0) continue;
-      const added = await this.#o.proctoring.serverEvents(orgId, attemptId, events);
-      recorded += events.length - added.skipped.length;
-    }
-    return recorded;
+    return observe(this.#o, orgId, policy, watched, { from: Date.parse(contest.startsAt), now });
   }
+}
+
+/**
+ * What the server itself sees of open attempts (§5.4): beats, photos, pictures of the screen and word of the face that
+ * stopped coming. A contest's, from its start; and, with the same thresholds, a job's stricter test (hire-proctoring.ts),
+ * which has no sweep of its own to close it: `still` is asked before anything is written of one, so an attempt whose
+ * time is up is not said to have gone quiet. Returns how many were recorded.
+ */
+export async function observe(
+  deps: Pick<ContestSweepOptions, "live" | "proctor" | "proctoring">,
+  orgId: OrgId,
+  policy: ProctoringPolicy | null,
+  watched: readonly string[],
+  at: { readonly from: number; readonly now: number; readonly still?: (attemptId: string) => Promise<boolean> },
+): Promise<number> {
+  const scope = staffScope(orgId);
+  const { now } = at;
+  const [devices, webcam, screen, counted] = await Promise.all([
+    deps.live.sweepDevices(scope, watched),
+    policy?.snapshotEverySeconds === null || policy === null ? Promise.resolve(new Map<string, number>()) : deps.proctor.lastTaken(scope, watched, "snapshot"),
+    policy?.screenShare === true && (policy.screenSnapshotEverySeconds ?? null) !== null ? deps.proctor.lastTaken(scope, watched, "screen") : Promise.resolve(new Map<string, number>()),
+    deps.proctor.lastCounted(scope, watched, ["screen_missing", "face_check_unavailable.server", "offline.server", "camera_off.server"]),
+  ]);
+  const deviceOf = new Map<string, SweepDevice>(devices.map((d) => [d.attemptId, d]));
+  let recorded = 0;
+  for (const attemptId of watched) {
+    const device = deviceOf.get(attemptId);
+    if (device === undefined) continue;
+    const since = Math.max(at.from, Date.parse(device.firstSeenAt));
+    const keys = counted.get(attemptId);
+    const events: { kind: "offline" | "camera_off" | "screen_missing" | "face_check_unavailable"; detail: Record<string, number>; when: { key: string; open?: boolean; lastBefore?: Date } }[] = [];
+
+    const lastSeen = Date.parse(device.lastSeenAt);
+    if (now - lastSeen > LOCK_STALE_MS) {
+      events.push({ kind: "offline", detail: { gapMs: now - lastSeen }, when: { key: "offline.server", open: false } });
+    }
+    const every = policy?.snapshotEverySeconds ?? null;
+    if (every !== null) {
+      const last = Math.max(webcam.get(attemptId) ?? 0, since);
+      if (now - last > MISSED_INTERVALS * every * 1000 + CAMERA_GRACE_MS) {
+        events.push({ kind: "camera_off", detail: { gapMs: now - last }, when: { key: "camera_off.server", open: false } });
+      }
+    }
+    const screenEvery = policy?.screenShare === true ? (policy.screenSnapshotEverySeconds ?? null) : null;
+    if (screenEvery !== null) {
+      const last = Math.max(screen.get(attemptId) ?? 0, keys?.get("screen_missing")?.lastAt ?? 0, since);
+      if (now - last > MISSED_INTERVALS * screenEvery * 1000) {
+        events.push({ kind: "screen_missing", detail: { gapMs: now - last }, when: { key: "screen_missing", lastBefore: new Date(last + 1) } });
+      }
+    }
+    if (policy?.faceCheck === true) {
+      const faceAt = typeof device.status?.faceAt === "string" ? Date.parse(device.status.faceAt) : 0;
+      const last = Math.max(faceAt, keys?.get("face_check_unavailable.server")?.lastAt ?? 0, since);
+      if (now - last > FACE_SILENT_MS) {
+        events.push({ kind: "face_check_unavailable", detail: { gapMs: now - last }, when: { key: "face_check_unavailable.server", lastBefore: new Date(last + 1) } });
+      }
+    }
+    if (events.length === 0 || (at.still !== undefined && !(await at.still(attemptId)))) continue;
+    const added = await deps.proctoring.serverEvents(orgId, attemptId, events);
+    recorded += events.length - added.skipped.length;
+  }
+  return recorded;
 }
 
 /** The pauses open in a contest: the whole contest's, and the attempts paused on their own. */

@@ -43,6 +43,14 @@ export const noticeSchema = z.object({
   collected: z.array(z.string()).readonly(),
   rights: z.array(z.string()).readonly(),
   translations: z.object({ hi: z.object({ collected: z.array(z.string()).readonly(), rights: z.array(z.string()).readonly() }) }),
+  test: z
+    .object({
+      lines: z.array(z.string()).readonly(),
+      automatic: z.array(z.string()).readonly().describe("What happens by itself."),
+      hi: z.object({ lines: z.array(z.string()).readonly(), automatic: z.array(z.string()).readonly() }),
+    })
+    .optional()
+    .describe("How a job's test is watched, line by line, English and Hindi: everything its level does. Agreeing names this notice's hash."),
 });
 
 const settingsBody = z.object({
@@ -130,6 +138,7 @@ export function registerPrivacyRoutes(routes: Routes, deps: PrivacyRouteDeps): v
             you: z.object({ reference: z.string(), name: z.string(), email: z.string().nullable(), phone: z.string().nullable() }).nullable(),
             consent: z.object({ noticeVersion: z.number(), noticeHash: z.string(), at: z.number() }).nullable(),
             erased: z.boolean(),
+            note: z.string().optional().describe("In a job's test: what is not here, and whose it is."),
             answers: z.array(z.object({ questionId: z.string(), answer: z.string(), at: z.number() })).readonly(),
             followUps: z.array(z.object({ questionId: z.string(), question: z.string(), reply: z.string().nullable(), at: z.number() })).readonly(),
             assists: z.array(z.object({ questionId: z.string(), prompt: z.string(), reply: z.string(), at: z.number() })).readonly().describe("What was asked of the AI assistant on AI-fluency questions, and its answers."),
