@@ -621,6 +621,7 @@ export async function wire(
       return org === null ? null : testPrivacy(org, { privacy: new PrivacyStore(sql), retention: hirePrivacyStore, grievance: options.hireGrievance === undefined ? TEST_GRIEVANCE : options.hireGrievance });
     },
     lock: () => contests.lock ?? null,
+    gradeByKey: (orgId, attemptId) => service.gradeByKey(orgId, attemptId),
     safeBrowser: (orgId, examId) => safeBrowser.required(orgId, examId),
     settled: async (orgId, id) => {
       await hireIntegrity.heard(orgId, id);

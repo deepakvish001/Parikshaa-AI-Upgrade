@@ -44,6 +44,10 @@ import type { EventListener } from "./webhooks.js";
 const DAY = 86_400_000;
 const HOUR = 3_600_000;
 const DEFAULT_DAYS = 3;
+/** A test handed in is marked by itself after this long: until then it can be given back, if it was handed in by mistake. */
+const MARK_AFTER = 15 * 60_000;
+/** Marked in one round for one company; the rest in the next. */
+const MARK_AT_ONCE = 50;
 /** How long before the test closes its applicant hears of it again, if they have not begun (P6). */
 const CLOSING = [24 * HOUR, 3 * HOUR] as const;
 
@@ -64,6 +68,8 @@ export interface HireTestsOptions {
   readonly lock: () => Pick<SessionLock, "claim"> | null;
   /** Whether an exam opens only in Safe Exam Browser (safe-browser.ts). */
   readonly safeBrowser: (orgId: OrgId, examId: string) => Promise<boolean>;
+  /** Marks a test whose answers need no reader (ExamService.gradeByKey). */
+  readonly gradeByKey: (orgId: OrgId, attemptId: AttemptId) => Promise<"graded" | "needs_person">;
   /** Told of each application whose test is over, or marked: its integrity is read again (H5a). */
   readonly settled?: (orgId: OrgId, applicationId: string) => Promise<void>;
   readonly now?: () => number;
@@ -92,6 +98,7 @@ function messages(applicationId: string, roundId: string, first: string, closesA
 export class HireTests {
   readonly #o: HireTestsOptions;
   readonly #now: () => number;
+  #ticking: Promise<{ readonly expired: number; readonly marked: number }> | null = null;
 
   constructor(o: HireTestsOptions) {
     this.#o = o;
@@ -415,11 +422,32 @@ export class HireTests {
     for (const id of applications) await this.#o.settled?.(orgId, id);
   }
 
-  /** Mark tests nobody opened in time. Run every few minutes. */
-  async tick(): Promise<number> {
+  /** Tests nobody opened in time are over, and those handed in are marked where no one need read them. Run every few minutes. */
+  tick(): Promise<{ readonly expired: number; readonly marked: number }> {
+    // Marking code can take longer than the time between two rounds.
+    return (this.#ticking ??= this.#tick().finally(() => (this.#ticking = null)));
+  }
+
+  async #tick(): Promise<{ readonly expired: number; readonly marked: number }> {
     let expired = 0;
-    for (const id of await this.#o.identity.organisationIds()) expired += await this.#o.store.expire(toOrgId(id), new Date(this.#now()));
-    return expired;
+    let marked = 0;
+    let failed: unknown = null;
+    for (const id of await this.#o.identity.organisationIds()) {
+      const orgId = toOrgId(id);
+      expired += await this.#o.store.expire(orgId, new Date(this.#now()));
+      for (const t of await this.#o.store.unmarked(orgId, new Date(this.#now() - MARK_AFTER), MARK_AT_ONCE)) {
+        try {
+          if ((await this.#o.gradeByKey(orgId, t.attemptId as AttemptId)) === "graded") marked++;
+          else await this.#o.store.marksWait(orgId, t.applicationId, t.roundId);
+        } catch (error) {
+          // Marked by someone meanwhile, or nothing left to mark. Anything else, as a runner that is away, is tried again in the next round.
+          if (error instanceof AttemptError) await this.#o.store.marksWait(orgId, t.applicationId, t.roundId);
+          else failed ??= error;
+        }
+      }
+    }
+    if (failed !== null) throw failed;
+    return { expired, marked };
   }
 
   /** The invitations and attempts of applications erased since (S3). One still being written is tried again later. */

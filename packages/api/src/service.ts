@@ -2086,6 +2086,25 @@ export class ExamService {
    */
   async grade(actor: Actor, id: AttemptId): Promise<number> {
     const scope = this.#require(actor, "attempt:grade");
+    const total = (await this.#gradeNow(scope, id, actor.orgId, true))!;
+    await this.#audit(actor, "attempt.graded", id, { total });
+    return total;
+  }
+
+  /**
+   * Graded with nobody asking, when every answer is marked by the question's own key or by running its tests: no model
+   * reads anything, and nothing is spent. `needs_person`: some answer needs a reader, so grading waits to be asked for.
+   */
+  async gradeByKey(orgId: OrgId, id: AttemptId): Promise<"graded" | "needs_person"> {
+    const scope = staffScope(orgId);
+    const total = await this.#gradeNow(scope, id, orgId, false);
+    if (total === null) return "needs_person";
+    await this.#store.appendAudit(scope, { actorKind: "system", actorId: null, action: "attempt.graded", target: id, detail: { total } });
+    return "graded";
+  }
+
+  /** The grading itself. Null, and nothing written, when an answer needs a model and `model` does not allow one. */
+  async #gradeNow(scope: Scope, id: AttemptId, orgId: OrgId, model: boolean): Promise<number | null> {
     const { projection, exam, definition } = await this.#context(scope, id);
     // A contest's result is its board (ContestService.publishResults): never graded, never its tests sent to a model.
     this.#refuseIfContest(definition);
@@ -2108,6 +2127,7 @@ export class ExamService {
     const needsModel = answered.some(
       ({ question, response }) => !byTests(question) && scoreDeterministic(question, response.answer) === null,
     );
+    if (needsModel && !model) return null;
     if (needsModel && !(await this.#withinBudget(scope))) throw new SpendCapReached();
 
     const scores: QuestionScore[] = [];
@@ -2118,7 +2138,7 @@ export class ExamService {
         // the answer was committed at the close of the window).
         let result = projection.codeScores.get(question.id);
         if (result === undefined) {
-          result = await this.#runAllTests(question, response.answer, actor.orgId);
+          result = await this.#runAllTests(question, response.answer, orgId);
           tested.push({ type: "code_tested", attemptId: id, questionId: question.id, ...result });
         }
         scores.push({ questionId: question.id, score: result.score, maxScore: question.maxScore, method: "tests", reasoning: null });
@@ -2142,7 +2162,6 @@ export class ExamService {
 
     const total = totalScore(scores);
     await this.#store.append(scope, id, { type: "attempt_graded", attemptId: id, total });
-    await this.#audit(actor, "attempt.graded", id, { total });
     return total;
   }
 

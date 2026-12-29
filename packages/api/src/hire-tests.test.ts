@@ -162,6 +162,45 @@ describe("a job's online test", () => {
     expect(seen.status).toBe("active");
   });
 
+  it("marks itself a while after it is handed in, but waits for a person where an answer has to be read", async () => {
+    const j = await job();
+    const asha = await candidate("asha@example.com");
+    const id = await apply(asha, j.publicCode);
+    await act(j.id, "send-test", { ids: [id] });
+    const { attemptId } = await sit(asha, id, ["1", "1"]);
+    // It can still be given back, if they handed it in by mistake.
+    clock += 14 * 60_000;
+    expect(await wiring.hireTests.tick()).toEqual({ expired: 0, marked: 0 });
+    clock += 60_000;
+    expect(await Promise.all([wiring.hireTests.tick(), wiring.hireTests.tick()])).toEqual([{ expired: 0, marked: 1 }, { expired: 0, marked: 1 }]);
+    await settle();
+    expect((await drawer(id)).results[0]).toMatchObject({ status: "done", score: 50, detail: { graded: true, qualified: false } });
+    expect(await asOwner(`SELECT actor_kind, detail FROM audit_log WHERE action = 'attempt.graded'`)).toEqual([{ actor_kind: "system", detail: { total: 1 } }]);
+    expect(await wiring.hireTests.tick()).toEqual({ expired: 0, marked: 0 });
+    // The people's own way to mark is refused now, as for any marked attempt.
+    expect((await call(staff["owner"]!, "POST", `/attempts/${attemptId}/grade`)).statusCode).toBe(409);
+
+    // Code with no tests is read by a model, which costs: nobody but a person asks for that.
+    const read = await call(staff["owner"]!, "POST", "/exams", {
+      id: "read",
+      title: "Read by someone",
+      questions: [
+        { id: "q1", kind: "mcq", stem: "2 + 2?", maxScore: 1, rubric: [], options: ["3", "4"], correctIndex: 1 },
+        { id: "q2", kind: "code", stem: "Find a duplicate.", maxScore: 10, rubric: [{ id: "r1", description: "Finds it", weight: 1 }], language: "python" },
+      ],
+      policy: { durationMs: HOUR, allowRevision: true, vivaTriggerRatio: 0.99 },
+    });
+    expect(read.statusCode, read.payload).toBe(201);
+    const other = await job({}, "read");
+    const second = await apply(asha, other.publicCode);
+    await act(other.id, "send-test", { ids: [second] });
+    await sit(asha, second, ["1", "print(1)"]);
+    clock += HOUR;
+    expect((await wiring.hireTests.tick()).marked).toBe(0);
+    expect((await drawer(second)).results[0]).toMatchObject({ status: "done", score: null, detail: { graded: false, marking: "person" } });
+    expect(await asOwner(`SELECT count(*)::int AS n FROM model_usage`)).toEqual([{ n: 0 }]);
+  });
+
   it("opens for nobody but the applicant: not by a code, not for another candidate, and staff get no link to pass on", async () => {
     const j = await job();
     const asha = await candidate("asha@example.com");
@@ -259,7 +298,7 @@ describe("a job's online test", () => {
 
     clock = T0 + 2 * DAY + HOUR;
     expect((await mine(asha, id)).test).toBeNull();
-    expect(await wiring.hireTests.tick()).toBe(1);
+    expect(await wiring.hireTests.tick()).toEqual({ expired: 1, marked: 0 });
     staff["owner"] = await signIn(app, "owner@acme.test");
     expect((await drawer(id)).results[0].status).toBe("expired");
     expect((await mine(asha, id)).steps[0].state).toBe("not_moving_forward");

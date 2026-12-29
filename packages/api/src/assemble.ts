@@ -489,6 +489,7 @@ export function assemble(o: AssembleOptions): {
       return org === null ? null : testPrivacy(org, { privacy: new PrivacyStore(o.sql), retention: hirePrivacyStore, grievance: o.hireGrievance ?? null });
     },
     lock: () => contests.lock ?? null,
+    gradeByKey: (orgId, attemptId) => service.gradeByKey(orgId, attemptId),
     safeBrowser: (orgId, examId) => safeBrowser.required(orgId, examId),
     settled: async (orgId, id) => {
       await hireIntegrity.heard(orgId, id);
