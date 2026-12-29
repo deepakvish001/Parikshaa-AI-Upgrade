@@ -7,7 +7,7 @@ import type { Briefing } from "../api.ts";
 import type { HireClient, MyApplication } from "../hire/client.ts";
 import type { RoomProps } from "../hire/rooms.ts";
 import { application } from "../hire/testing.tsx";
-import { RoomError, type AiRoomView, type LiveRoomView, type MyInterview, type MyOffer, type RoomsClient } from "./client.ts";
+import { RoomError, type AiRoomView, type LiveRoomView, type MyInterview, type MyOffer, type RoomProblem, type RoomsClient } from "./client.ts";
 
 /**
  * What the rooms' tests stand on: answers shaped as the API gives them (contract.test.ts), and a room drawn on its own
@@ -56,6 +56,7 @@ const entry = { at: new Date(T0).toISOString(), mine: false, name: "Meghna Bose"
 export const MESSAGE: RoomEntry = { ...entry, seq: 1, text: "Take two minutes to read, then talk us through it." };
 export const RUN: RoomEntry = { ...entry, seq: 2, mine: true, name: "Dev Sharma", run: { language: "javascript", input: "", outcome: "ran", output: "3\n", errors: "", timeMs: 41 } };
 export const LOG: RoomLog = { runs: true, entries: [MESSAGE, RUN] };
+export const PROBLEMS: { readonly problems: readonly RoomProblem[] } = { problems: [{ n: 1, problem: LIVE.problem, language: "javascript", code: "", tests: 0 }, { n: 2, problem: "## Add them\n\nPrint the sum.", language: "python", code: "", tests: 3 }] };
 export const OFFER: MyOffer = {
   id: "offer-1",
   company: "Tarang Systems",
@@ -107,7 +108,7 @@ const unasked = (name: string) => vi.fn(async () => Promise.reject(new Error(`${
 export type FakeClient = { readonly [K in keyof RoomsClient]: Mock } & RoomsClient;
 /** A client that answers only what a test gives it. */
 export function fakeClient(over: Partial<Record<keyof RoomsClient, unknown>> = {}): FakeClient {
-  const names = ["ai", "startAi", "answerAi", "finishAi", "interview", "choose", "askAnotherTime", "room", "saveCode", "log", "run", "say", "mailLink", "briefing", "openTest", "safeBrowser", "offer", "letter", "stepUp", "answerOffer", "joining"] as const;
+  const names = ["ai", "startAi", "answerAi", "finishAi", "interview", "choose", "askAnotherTime", "room", "saveCode", "log", "run", "say", "problems", "saveProblem", "mailLink", "briefing", "openTest", "safeBrowser", "offer", "letter", "stepUp", "answerOffer", "joining"] as const;
   return {
     now: vi.fn(() => Date.now()),
     ...Object.fromEntries(names.map((n) => [n, unasked(n)])),

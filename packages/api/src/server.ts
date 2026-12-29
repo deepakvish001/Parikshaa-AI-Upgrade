@@ -28,6 +28,8 @@ import type { HireRooms } from "./hire-rooms.js";
 import { registerHireRoomRoutes } from "./hire-rooms-routes.js";
 import { registerHireOfferRoutes } from "./hire-offer-routes.js";
 import type { HireOffers } from "./hire-offers.js";
+import { registerHireQuestionRoutes } from "./hire-question-routes.js";
+import type { HireQuestions } from "./hire-questions.js";
 import { registerHireIntegrityRoutes } from "./hire-integrity-routes.js";
 import type { HireIntegrity } from "./hire-integrity.js";
 import { registerHireInsightRoutes } from "./hire-insight-routes.js";
@@ -374,6 +376,7 @@ export interface ServerOptions {
   readonly jobTest?: (orgId: AttemptClaims["orgId"], attemptId: AttemptClaims["attemptId"]) => Promise<boolean>;
   /** Whether an applicant is who they say (H5a). */
   readonly hireIntegrity?: HireIntegrity;
+  readonly hireQuestions?: HireQuestions;
   /** Applicants compared, job reports and the final check's papers (H5b). */
   readonly hireInsight?: HireInsight;
   /** Hire for Parikshaa's operators, and "Report this job" (H7). Needs `operator` and `candidates`. */
@@ -1816,6 +1819,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       if (options.liveVideo !== undefined) registerLiveVideoRoutes(routes, { video: options.liveVideo, applications: options.hireApplications, candidates: options.candidates, throttle, bearer, staff });
       if (options.hireLearn !== undefined && options.practice !== undefined) registerHireLearnRoutes(routes, { learn: options.hireLearn, candidates: options.candidates, practice: options.practice, bearer, staff });
       if (options.hireRooms !== undefined) registerHireRoomRoutes(routes, { rooms: options.hireRooms, applications: options.hireApplications, candidates: options.candidates, bearer, staff });
+      if (options.hireQuestions !== undefined) registerHireQuestionRoutes(routes, { questions: options.hireQuestions, candidates: options.candidates, bearer, staff });
       if (options.hireOffers !== undefined) registerHireOfferRoutes(routes, { ...options.hireOffers, applications: options.hireApplications, candidates: options.candidates, bearer, staff });
     }
 

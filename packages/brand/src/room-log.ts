@@ -12,7 +12,12 @@ export interface RoomRun {
   readonly output: string;
   readonly errors: string;
   readonly timeMs: number | null;
+  /** Which of the interview's problems; the first when absent. */
+  readonly problem?: number | undefined;
+  /** The company's tests, when it was these that ran. */
+  readonly tests?: readonly { readonly input: string; readonly expected: string; readonly output: string; readonly passed: boolean; readonly outcome: RoomRun["outcome"] }[] | undefined;
 }
+export const passedOf = (tests: NonNullable<RoomRun["tests"]>): string => `${tests.filter((t) => t.passed).length} of ${tests.length} ${tests.length === 1 ? "test passes" : "tests pass"}`;
 export interface RoomEntry {
   readonly seq: number;
   readonly at: string;

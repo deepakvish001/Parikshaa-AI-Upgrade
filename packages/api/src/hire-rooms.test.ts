@@ -199,6 +199,81 @@ describe("running the code", () => {
   });
 });
 
+describe("more than one problem, and tests", () => {
+  const TESTS = [{ input: "1 2", expected: "3" }, { input: "2 2", expected: "4" }];
+  const both = async () => {
+    const b = await booked();
+    const put = await panel(b, "PUT", "problems/2", { problem: "Add the two numbers.", tests: TESTS });
+    expect(put.statusCode, put.payload).toBe(200);
+    clock = AT;
+    return b;
+  };
+
+  it("shows the candidate each problem once the room is open, with how many tests it has, and keeps code for each", async () => {
+    const b = await booked();
+    expect((await panel(b, "PUT", "problems/3", { problem: "Third" })).json().problems).toEqual(["out_of_order"]);
+    expect((await panel(b, "PUT", "problems/2", { problem: " " })).json().problems).toEqual(["empty"]);
+    expect((await panel(b, "PUT", "problems/2", { problem: "Add the two numbers.", tests: TESTS })).statusCode).toBe(200);
+    expect((await mine(b, "GET", "problems")).json().problems).toEqual(["too_early"]);
+    clock = AT;
+    const seen = await mine(b, "GET", "problems");
+    expect(seen.json().problems).toEqual([expect.objectContaining({ n: 1, tests: 0, code: "" }), { n: 2, problem: "Add the two numbers.", language: expect.any(String), code: "", tests: 2 }]);
+    // What the tests are, they learn by running them.
+    expect(seen.payload).not.toContain("1 2");
+    expect((await mine(b, "PUT", "problems/1/code", { code: "one", language: "python" })).statusCode).toBe(200);
+    expect((await mine(b, "PUT", "problems/2/code", { code: "two", language: "javascript" })).statusCode).toBe(200);
+    expect((await mine(b, "PUT", "problems/4/code", { code: "x", language: "python" })).statusCode).toBe(404);
+    expect((await mine(b, "GET", "problems")).json().problems.map((p: { code: string; language: string }) => [p.code, p.language])).toEqual([["one", "python"], ["two", "javascript"]]);
+    expect((await panel(b, "GET", "problems")).json().problems[1]).toMatchObject({ code: "two", tests: TESTS });
+    // The first is the interview's own, as every other screen reads it.
+    expect((await call(b.token, "GET", `/candidate/applications/${b.id}/interview/room`)).json().code).toBe("one");
+    // Changed meanwhile: the code stays.
+    expect((await panel(b, "PUT", "problems/2", { problem: "Add them all.", tests: [] })).json().problems[1]).toMatchObject({ problem: "Add them all.", code: "two", tests: [] });
+    expect((await panel(b, "DELETE", "problems/2")).json().problems).toEqual(["in_use"]);
+    expect((await panel(b, "PUT", "problems/3", { problem: "Third" })).statusCode).toBe(200);
+    expect((await panel(b, "DELETE", "problems/3")).json().problems).toHaveLength(2);
+    expect(JSON.stringify(await asOwner(`SELECT * FROM interview_problems`))).not.toMatch(/Add them all|two"/);
+  });
+
+  it("runs the company's tests, and says how each went, to both", async () => {
+    const b = await both();
+    says = async (request) => ({ compiled: true, tests: request.tests.map((t) => ({ id: t.id, status: t.id === "1" ? "passed" : "wrong_answer", stdout: "3\n", stderr: "", timeMs: 4, memoryKb: 1 })) });
+    const run = await mine(b, "POST", "run", { ...HELLO, problem: 2 });
+    expect(run.statusCode, run.payload).toBe(200);
+    expect(ran[0]!.tests).toEqual([{ id: "1", ...TESTS[0] }, { id: "2", ...TESTS[1] }]);
+    expect(run.json().run).toMatchObject({ problem: 2, outcome: "ran", tests: [{ ...TESTS[0], output: "3\n", passed: true, outcome: "ran" }, { ...TESTS[1], passed: false, outcome: "ran" }] });
+    expect((await panel(b, "GET", "log")).json().entries[0].run.tests).toHaveLength(2);
+    // An input of one's own is run alone, and the panel runs the code of the problem it names.
+    says = async (request) => jsRunner.run(request);
+    const own = await panel(b, "POST", "run", { problem: 2, input: "9 9" });
+    expect(own.json().run).toMatchObject({ problem: 2, input: "9 9", output: "hello\n" });
+    expect(own.json().run.tests).toBeUndefined();
+    expect((await panel(b, "POST", "run", { problem: 1 })).json().problems).toEqual(["no_code"]);
+    expect((await mine(b, "POST", "run", { ...HELLO, problem: 3 })).statusCode).toBe(404);
+  });
+
+  it("says when it does not compile, or a test stops it", async () => {
+    const b = await both();
+    says = async () => ({ compiled: false, compileOutput: "missing ;" });
+    expect((await mine(b, "POST", "run", { ...HELLO, problem: 2 })).json().run).toMatchObject({ outcome: "did_not_compile", errors: "missing ;", problem: 2 });
+    says = async (request) => ({ compiled: true, tests: request.tests.map((t) => ({ id: t.id, status: t.id === "1" ? "passed" : "time_limit", stdout: "", stderr: "", timeMs: 4, memoryKb: 1 })) });
+    expect((await mine(b, "POST", "run", { ...HELLO, problem: 2 })).json().run).toMatchObject({ outcome: "too_slow", tests: [{ passed: true }, { passed: false, outcome: "too_slow" }] });
+  });
+
+  it("is the panel's to set, until the interview is over, and goes with the application", async () => {
+    const b = await both();
+    for (const who of ["owner", "viewer"]) expect((await panel(b, "PUT", "problems/2", { problem: "x" }, who)).json().problems).toEqual(["not_on_panel"]);
+    expect((await panel(b, "GET", "problems", undefined, "beta")).statusCode).toBe(404);
+    const other = await candidate("ravi@example.com");
+    expect((await call(other, "GET", `/candidate/applications/${b.id}/interview/room/problems`)).statusCode).toBe(404);
+    expect((await call(staff["reviewer"]!, "POST", `/interviews/${b.interviewId}/scorecard`, { criteria: [{ name: "Go", score: 4 }], recommendation: "yes", summary: "" })).statusCode).toBe(200);
+    expect((await panel(b, "GET", "problems")).json().problems).toHaveLength(2);
+    expect((await panel(b, "PUT", "problems/2", { problem: "Late" })).json().problems).toEqual(["over"]);
+    expect(await wiring.hirePrivacy.eraseApplication(orgId("acme"), b.id, "operator")).toBe(true);
+    expect(await asOwner(`SELECT 1 AS n FROM interview_problems`)).toEqual([]);
+  });
+});
+
 describe("the chat", () => {
   it("goes both ways in one order, and is sealed where it is kept", async () => {
     const b = await booked();
@@ -357,10 +432,17 @@ describe("a hiring manager's interviews", () => {
     expect((await as("manager", "GET", "/interviews")).json().interviews.map((i: { id: string }) => i.id)).toEqual([b.interviewId]);
     // The rest of the organisation: books no interview outside a job, and no exam, attempt, photo or AI interview opens.
     expect((await as("manager", "POST", "/interviews", { title: "x", candidateName: "y", scheduledAt: new Date(AT).toISOString() })).statusCode).toBe(403);
-    for (const url of ["/exams", "/exams/any", "/exams/any/results", "/attempts/any/report", "/attempts/any/review", "/attempts/any/playback", "/attempts/any/proctoring", "/attempts/any/proctoring/photos/any", "/ai-interviews", "/ai-interviews/any"]) {
+    for (const url of ["/exams", "/exams/any", "/exams/any/results", "/attempts/any/report", "/attempts/any/review", "/attempts/any/playback", "/attempts/any/proctoring", "/attempts/any/proctoring/photos/any"]) {
       expect((await as("manager", "GET", url)).statusCode, url).toBe(403);
     }
     expect((await as("manager", "POST", "/hire/recordings/any/watch")).statusCode).toBe(404);
+    // AI interviews open for their own jobs' applicants alone (B47): one that is no job's is not there for them.
+    const chat = await as("owner", "POST", "/ai-interviews", { title: "Campus chat", job: "A backend engineer who knows Go and SQL well.", candidateName: "Bala Iyer" });
+    expect(chat.statusCode, chat.payload).toBe(201);
+    expect((await as("reviewer", "GET", "/ai-interviews")).json().interviews).toHaveLength(1);
+    expect((await as("manager", "GET", "/ai-interviews")).json().interviews).toEqual([]);
+    for (const [method, what] of [["GET", ""], ["POST", "/assess"]] as const) expect((await as("manager", method, `/ai-interviews/${chat.json().id}${what}`)).statusCode).toBe(404);
+    expect((await as("manager", "POST", "/ai-interviews", { title: "x", job: "A backend engineer who knows Go and SQL well.", candidateName: "y" })).statusCode).toBe(403);
   });
 
   it("for their own jobs are arranged, held, noted and scored by them", async () => {

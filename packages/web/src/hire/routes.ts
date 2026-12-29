@@ -10,6 +10,8 @@ export const ROOM_NAMES = ["test", "ai-interview", "time", "interview", "offer",
 export type RoomName = (typeof ROOM_NAMES)[number];
 
 export type HireRoute =
+  /** Every company's open jobs (§10 B48). */
+  | { readonly page: "find" }
   | { readonly page: "job"; readonly company: string; readonly code: string }
   | { readonly page: "apply"; readonly company: string; readonly code: string }
   | { readonly page: "careers"; readonly company: string }
@@ -33,6 +35,7 @@ export function hireRouteOf(pathname: string): HireRoute {
   if (job !== null) return { page: job[3] === undefined ? "job" : "apply", company: job[1]!, code: job[2]!.toUpperCase() };
   const careers = CAREERS.exec(path);
   if (careers !== null) return { page: "careers", company: careers[1]! };
+  if (path === "/jobs") return { page: "find" };
   if (path === "/my") return { page: "applications" };
   if (path === "/my/profile") return { page: "profile" };
   if (path === "/my/check") return { page: "check" };
@@ -44,6 +47,7 @@ export function hireRouteOf(pathname: string): HireRoute {
 }
 
 export const hrefs = {
+  find: "/jobs",
   job: (company: string, code: string) => `/jobs/${company}.${code}`,
   apply: (company: string, code: string) => `/jobs/${company}.${code}/apply`,
   careers: (company: string) => `/careers/${company}`,
@@ -74,6 +78,9 @@ export function navigate(to: string, how: { readonly replace?: boolean } = {}): 
 
 /** The address as it stands, drawn again when it changes. */
 export const usePath = (): string => useSyncExternalStore(subscribe, () => window.location.pathname);
+
+/** And what follows its `?`, for a page that keeps what it shows there. */
+export const useSearch = (): string => useSyncExternalStore(subscribe, () => window.location.search);
 
 /** Where a candidate came from (P19), as the job's link says it: `?src=linkedin`, `?ref=Asha`, `?from=careers`. */
 export interface CameFrom {

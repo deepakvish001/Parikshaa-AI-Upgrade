@@ -115,10 +115,12 @@ beforeEach(async () => {
   const beta = await addOrganisation(wiring.identity, "beta", "Beta");
   await addStaff(wiring.identity, acme, "owner@acme.test", "owner");
   await addStaff(wiring.identity, acme, "reviewer@acme.test", "reviewer");
+  await addStaff(wiring.identity, acme, "viewer@acme.test", "viewer");
   await addStaff(wiring.identity, beta, "owner@beta.test", "owner");
   await db.exec("SET ROLE parikshaa_app");
   staff["owner"] = await signIn(app, "owner@acme.test");
   staff["reviewer"] = await signIn(app, "reviewer@acme.test");
+  staff["viewer"] = await signIn(app, "viewer@acme.test");
   staff["beta"] = await signIn(app, "owner@beta.test");
   company = (await wiring.identity.getOrganisation(acme))!.publicId;
   const exam = await call(staff["owner"]!, "POST", "/exams", {
@@ -280,5 +282,120 @@ describe("an applicant's integrity", () => {
     const [row] = await asOwner(`SELECT note, reasons::text AS reasons FROM hire_integrity WHERE application_id = $1`, [a]);
     expect(row!["note"]).toBeNull();
     expect(JSON.parse(row!["reasons"] as string)).toEqual([{ code: "same_phone", severity: "high" }]);
+  });
+});
+
+describe("a question to the applicant", () => {
+  const ask = (id: string, body: object, who = "owner") => call(staff[who]!, "POST", `/hire/applications/${id}/questions`, body);
+  const asked = async (id: string, who = "owner") => call(staff[who]!, "GET", `/hire/applications/${id}/questions`);
+  const answer = (token: string, id: string, question: string, words: string) => call(token, "POST", `/candidate/applications/${id}/questions/${question}/answer`, { answer: words });
+  const mail = async () => {
+    const worker = new DeliveryWorker({ outbox: new OutboxStore(sql), handlers: { hire: wiring.handlers.hire }, now: () => clock } as unknown as ConstructorParameters<typeof DeliveryWorker>[0]);
+    while ((await worker.tick()) > 0);
+  };
+  const HOW = "How did you write your answer to the second question?";
+
+  async function handedIn() {
+    const j = await job();
+    const asha = await candidate("asha@example.com", "9876543210", "Go");
+    const a = await apply(asha, j.publicCode);
+    await act(j.id, "send-test", { ids: [a] });
+    await sit(asha, a, { selfie: 1, during: (t) => call(t, "POST", "/attempts/me/proctor-events", { events: Array(4).fill("paste") }) });
+    return { j, asha, a };
+  }
+
+  it("is read signed in, says nothing of the sign, and is answered once", async () => {
+    const { asha, a } = await handedIn();
+    const made = await ask(a, { question: `  ${HOW} `, code: "pasted" });
+    expect(made.statusCode, made.payload).toBe(200);
+    expect(made.json().questions).toMatchObject([{ code: "pasted", question: HOW, askedBy: expect.any(String), answer: null, state: "waiting", answerBy: new Date(clock + 24 * HOUR).toISOString() }]);
+    await mail();
+    const letter = sent.at(-1)!;
+    expect(letter.subject).toBe("A question from Acme Fintech about Backend engineer");
+    // The mail does not repeat the question: it is read signed in.
+    expect(letter.text).toContain("not held against you by itself");
+    expect(letter.text).not.toMatch(/second question|past|integrity|sign you|camera/i);
+
+    const portal = await mine(asha, a);
+    const id = portal.questions[0].id as string;
+    expect(portal.questions).toEqual([{ id, question: HOW, askedAt: expect.any(String), answerBy: expect.any(String), answer: null, answeredAt: null, open: true }]);
+    expect(JSON.stringify(portal)).not.toMatch(/pasted|integrity|question_asked/);
+    // Sealed where it lies.
+    expect(JSON.stringify(await asOwner(`SELECT question FROM hire_questions`))).not.toContain("second question");
+
+    expect((await ask(a, { question: "And what about the first question?" })).json().problems).toEqual(["waiting"]);
+    expect((await answer(asha, a, id, "   ")).statusCode).toBe(422);
+    expect((await answer(asha, a, "another", "Hello")).statusCode).toBe(404);
+    const done = await answer(asha, a, id, "I wrote it in my notes first.");
+    expect(done.statusCode, done.payload).toBe(200);
+    expect(done.json().questions[0]).toMatchObject({ answer: "I wrote it in my notes first.", open: false });
+    expect((await answer(asha, a, id, "No, wait")).json().problems).toEqual(["answered"]);
+    expect((await asked(a)).json().questions).toMatchObject([{ state: "answered", answer: "I wrote it in my notes first." }]);
+    expect((await drawer(a)).timeline.map((e: { kind: string }) => e.kind)).toEqual(expect.arrayContaining(["question_asked", "question_answered"]));
+    // The signs are as they were: an answer changes nothing by itself.
+    expect(codes(await integrity(a, "/refresh"))).toEqual(["pasted"]);
+  });
+
+  it("is over after a day, which is no sign, and at most five are asked", async () => {
+    const { asha, a } = await handedIn();
+    const before = codes(await integrity(a));
+    await ask(a, { question: HOW });
+    const id = (await mine(asha, a)).questions[0].id as string;
+    clock += 24 * HOUR;
+    await mail();
+    expect(sent.some((m) => m.subject.startsWith("A question from"))).toBe(false);
+    expect((await mine(asha, a)).questions[0].open).toBe(false);
+    expect((await answer(asha, a, id, "Late")).json()).toMatchObject({ problems: ["over"], message: expect.stringContaining("not held against you") });
+    expect((await asked(a)).json().questions[0].state).toBe("not_answered");
+    expect(codes(await integrity(a, "/refresh"))).toEqual(before);
+    for (let i = 1; i < 5; i++) {
+      expect((await ask(a, { question: HOW })).statusCode).toBe(200);
+      clock += 24 * HOUR;
+    }
+    expect((await ask(a, { question: HOW })).json().problems).toEqual(["too_many"]);
+  });
+
+  it("asks only what happened, of an application that is going, by someone who decides on it", async () => {
+    const { j, asha, a } = await handedIn();
+    for (const question of ["Did you cheat in the test?", "We detected a paste. Explain it.", "The proctoring flagged you, why?"]) expect((await ask(a, { question })).json().problems, question).toEqual(["question", "judges"]);
+    expect((await ask(a, { question: "Will you pay a registration fee of ₹999 to go on?" })).json().problems).toEqual(["question", "asks_for_money"]);
+    expect((await ask(a, { question: "Why?" })).statusCode).toBe(422);
+    expect((await ask(a, { question: HOW, code: "same_phone" })).statusCode).toBe(404);
+    expect((await ask(a, { question: HOW }, "beta")).statusCode).toBe(404);
+    expect((await ask(a, { question: HOW }, "viewer")).statusCode).toBe(403);
+    expect((await asked(a, "beta")).statusCode).toBe(404);
+    const ravi = await candidate("ravi@example.com", "9876543211", "Rust");
+    await ask(a, { question: HOW });
+    const id = (await mine(asha, a)).questions[0].id as string;
+    expect((await answer(ravi, a, id, "Not mine")).statusCode).toBe(404);
+    // Turned down, and not told yet: the page is as it was, and so is their answer.
+    await act(j.id, "reject", { ids: [a], rejectReason: "skills", mail: true });
+    expect((await mine(asha, a)).questions[0].open).toBe(true);
+    expect((await answer(asha, a, id, "On paper first.")).statusCode).toBe(200);
+    expect((await ask(a, { question: HOW })).json().problems).toEqual(["not_active"]);
+  });
+
+  it("goes when the application is erased", async () => {
+    const { asha, a } = await handedIn();
+    await ask(a, { question: HOW });
+    await answer(asha, a, (await mine(asha, a)).questions[0].id, "On paper first.");
+    await wiring.hirePrivacy.eraseApplication("acme" as never, a, "retention");
+    expect(await asOwner(`SELECT * FROM hire_questions`)).toEqual([]);
+  });
+
+  it("shows the test on one line of time, to someone who may read answers", async () => {
+    const j = await job();
+    const asha = await candidate("asha@example.com", "9876543210", "Go");
+    const a = await apply(asha, j.publicCode);
+    const read = (who = "owner") => call(staff[who]!, "GET", `/hire/applications/${a}/integrity/timeline`);
+    expect((await read()).json()).toEqual({ timeline: null });
+    await act(j.id, "send-test", { ids: [a] });
+    const { attemptId } = await sit(asha, a, { selfie: 1, during: (t) => call(t, "POST", "/attempts/me/proctor-events", { events: [...Array(4).fill("paste"), "tab_hidden"] }) });
+    const { timeline } = (await read()).json();
+    expect(timeline).toMatchObject({ attemptId, photos: { camera: [{ at: expect.any(String) }], screen: [], phone: [] }, more: 0 });
+    // Leaving the tab once made no sign, so it is not among the moments.
+    expect(timeline.moments.map((m: { code: string }) => m.code)).toEqual(Array(4).fill("pasted"));
+    expect((await read("beta")).statusCode).toBe(404);
+    expect((await read("viewer")).statusCode).toBe(403);
   });
 });

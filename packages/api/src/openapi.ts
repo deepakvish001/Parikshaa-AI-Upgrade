@@ -14,6 +14,7 @@ import { HireInterviews } from "./hire-interviews.js";
 import { LiveVideoService } from "./live-video.js";
 import { HireRooms } from "./hire-rooms.js";
 import { HireOffers } from "./hire-offers.js";
+import { HireQuestions } from "./hire-questions.js";
 import { HireIntegrity } from "./hire-integrity.js";
 import { HireInsight } from "./hire-insight.js";
 import { HireOperator } from "./hire-operator.js";
@@ -21,7 +22,7 @@ import { HireStaffMail } from "./hire-staff-mail.js";
 import { HireApplications } from "./hire-apply.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { BillingStore, FeedbackStore, IdentityStore, LabStore, RecheckStore, MarkingStore, PlacementStore, SeatStore, ShortlistStore, InterviewStore, AiInterviewStore, LiveVideoStore, HireRoomStore, SafeBrowserStore,
-  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, ProctorStore, InvigilationStore, InvitationStore, LedgerStore, PracticeStore, PrepCampusStore, LearnSettingsStore, LearnAnnouncementStore, LearnCatalogStore, LearnSearchStore, LearnCountsStore, ClassStore, PrepCommunityStore, PrepEngageStore, PrepPlusStore, PrepStore, PrivacyStore, QuestionBank, QuestionMedia, ReportStore, LibraryStore, QuestionDraftStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, HireScreeningStore, HireTestStore, HireInterviewStore, HireOfferStore, HireIntegrityStore, HireLearnStore, HireReportStore, HireOperatorStore, OutboxStore, ContentStore, DataKeys, type SqlExecutor } from "@parikshaa/store";
+  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, ProctorStore, InvigilationStore, InvitationStore, LedgerStore, PracticeStore, PrepCampusStore, LearnSettingsStore, LearnAnnouncementStore, LearnCatalogStore, LearnSearchStore, LearnCountsStore, ClassStore, PrepCommunityStore, PrepEngageStore, PrepPlusStore, PrepStore, PrivacyStore, QuestionBank, QuestionMedia, ReportStore, LibraryStore, QuestionDraftStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, HireScreeningStore, HireTestStore, HireInterviewStore, HireOfferStore, HireIntegrityStore, HireLearnStore, HireQuestionStore, HireReportStore, HireOperatorStore, OutboxStore, ContentStore, DataKeys, type SqlExecutor } from "@parikshaa/store";
 import { DEFAULT_LEARN_CONFIG } from "@parikshaa/core";
 import { LabService } from "./lab.js";
 import { SafeBrowserService } from "./safe-browser.js";
@@ -185,6 +186,10 @@ export async function specDocument(): Promise<Record<string, unknown>> {
     }),
     hireInsight: new HireInsight({ jobs: new HireStore(unusable), pipeline: new HirePipelineStore(unusable), screenings: new HireScreeningStore(unusable), integrity: new HireIntegrityStore(unusable), reports: new HireReportStore(unusable), results, proctor: new ProctorStore(unusable, new DataKeys(Buffer.alloc(32))), evidence: { photo: unused, watched: unused, playback: unused, assists: unused } }),
     hireIntegrity: new HireIntegrity({ store: new HireIntegrityStore(unusable), jobs: new HireStore(unusable), pipeline: new HirePipelineStore(unusable), results, proctor: new ProctorStore(unusable, new DataKeys(Buffer.alloc(32))), identity, recordAudit: async () => undefined }),
+    hireQuestions: new HireQuestions({
+      store: new HireQuestionStore(unusable), integrity: { allowed: async () => undefined }, signs: new HireIntegrityStore(unusable), identity, recordAudit: async () => undefined,
+      applications: { one: async () => Promise.reject(new Error("unusable")), orgOf: async () => Promise.reject(new Error("unusable")) },
+    }),
     hireOffers: {
       offers: new HireOffers({
         store: new HireOfferStore(unusable), jobs: new HireStore(unusable), hire: new HireService({ store: new HireStore(unusable), identity, recordAudit: async () => undefined }),

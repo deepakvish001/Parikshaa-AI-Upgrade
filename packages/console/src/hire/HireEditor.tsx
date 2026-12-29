@@ -400,6 +400,7 @@ function LastLook({ draft: d, change, gaps }: Part & { gaps: readonly string[] }
           </div>
         ))}
       </dl>
+      <Switch label="Show it in Find a job" hint="The public list of open jobs on Parikshaa, once Parikshaa has verified your company. Off, the job's link and your careers page still work." on={d.listed} onSet={(listed) => change({ listed })} />
       <Switch label="AI reads each application" hint="It adds a summary with quotes from the resume, and moves nobody. It begins once Parikshaa has verified your company." on={d.autoScreen} onSet={(autoScreen) => change({ autoScreen })} />
       <div className="hr-g2">
         {d.autoScreen ? <Num label="A good match from" value={d.screenThreshold} empty={60} hint="Marks out of 100" onNum={(n) => change({ screenThreshold: n ?? 60 })} /> : null}

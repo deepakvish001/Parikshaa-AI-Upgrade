@@ -70,7 +70,7 @@ const FIELDS: JobFields = {
   screenDailyMax: 200,
   maxApplicants: null,
   reapplyAfterDays: 90,
-  reviewSlaDays: 2,
+  reviewSlaDays: 2, listed: true,
   managers: [],
 };
 

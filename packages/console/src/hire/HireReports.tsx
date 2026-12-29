@@ -2,8 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Download } from "lucide-react";
 import { Bars, Nums } from "./decide-kit.tsx";
 import type { JobReport, JobSummary, RejectReason } from "./hire-api.ts";
-import { Box, Btn, count, daysSince, Head, None, Pick, plural, Read, useHire } from "./hire-kit.tsx";
-import { reportCsv, saveBlob } from "./report-csv.ts";
+import { Box, Btn, count, daysSince, Head, None, Pick, plural, Read, useAct, useHire } from "./hire-kit.tsx";
 import type { HireRoute } from "./hire-nav.ts";
 import { DECLINE_REASON } from "./offer-words.ts";
 import { JOB_STATUS, REJECT_REASON, sourceName, within } from "./hire-words.ts";
@@ -58,9 +57,13 @@ function useReport(jobId: string) {
 }
 function Export({ job }: { job: JobSummary }) {
   const { data } = useReport(job.id);
+  const file = useAct(async (r: JobReport) => {
+    const { reportCsv, saveBlob } = await import("./report-csv.ts");
+    saveBlob(new Blob([reportCsv(job.title, r, { source: sourceName, within, declined: DECLINE_REASON, stopped: REJECT_REASON })], { type: "text/csv" }), `${job.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "job"}-report.csv`);
+  });
   if (data === undefined || data.applied === 0) return null;
   return (
-    <Btn icon={Download} onClick={() => saveBlob(new Blob([reportCsv(job.title, data)], { type: "text/csv" }), `${job.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "job"}-report.csv`)}>
+    <Btn icon={Download} busy={file.isPending} onClick={() => file.mutate(data)}>
       Export
     </Btn>
   );
@@ -108,7 +111,7 @@ function Figures({ r }: { r: JobReport }) {
         </Box>
         <Box
           title="Where good people come from"
-          sub={r.farRound === null ? "How many of them were hired stands beside" : `"Far" means ${/^[aeiou]/i.test(r.farRound) ? "an" : "a"} ${within(r.farRound)} or beyond`}
+          sub={r.farRound === null ? "How many of them were hired stands beside" : `"Far" means the ${within(r.farRound)} or beyond`}
         >
           <Bars of={sources[0]?.applied ?? 1} lines={sources.map((s) => ({ key: `${s.source}/${s.tag ?? ""}`, name: sourceName(s.source, s.tag), n: s.applied, beside: r.farRound === null ? `${count(s.hired)} hired` : `${count(s.far)} far` }))} />
         </Box>

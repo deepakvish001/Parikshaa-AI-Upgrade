@@ -22,7 +22,7 @@ const later = (days: number) => new Date(T0.getTime() + days * DAY);
 const FIELDS: JobFields = {
   title: "Backend engineer", roleId: null, department: "", location: "Pune", workMode: "hybrid", employment: "full_time", expMin: 0, expMax: null, ctcMinLpa: null, ctcMaxLpa: null, showCtc: false,
   openings: 1, skillsMust: [], skillsNice: [], description: "", questions: [], noteToCandidates: "", rejectionLine: "", contactEmail: null, applyBy: null, autoScreen: false, screenThreshold: 60,
-  screenDailyMax: 200, maxApplicants: null, reapplyAfterDays: 90, reviewSlaDays: 2, managers: [],
+  screenDailyMax: 200, maxApplicants: null, reapplyAfterDays: 90, reviewSlaDays: 2, listed: true, managers: [],
 };
 
 let db: PGlite;

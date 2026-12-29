@@ -24,8 +24,12 @@ const BATCH = 200;
 
 /** How long a company keeps applications: its own period for hiring, else its privacy setting's, else 180 days (F4). */
 export async function hireKeepDays(orgId: OrgId, retention: Pick<HirePrivacyStore, "keepDays">, privacy: Pick<PrivacyStore, "get">): Promise<number> {
-  return (await retention.keepDays(orgId)) ?? (await privacy.get(staffScope(orgId)))?.retentionDays ?? DEFAULT_KEEP_DAYS;
+  const own = await retention.keepDays(orgId);
+  return keepDaysOf(own, own === null ? await privacy.get(staffScope(orgId)) : null);
 }
+
+/** The same, from what was read already: the company's own period for hiring, and its privacy settings. */
+export const keepDaysOf = (own: number | null, privacy: { readonly retentionDays: number | null } | null): number => own ?? privacy?.retentionDays ?? DEFAULT_KEEP_DAYS;
 
 export interface HireSettings {
   /** What applies now, and what a notice says. */

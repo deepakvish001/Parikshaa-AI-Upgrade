@@ -202,9 +202,11 @@ describe("the job editor", () => {
     expect(await violations()).toEqual([]);
 
     await next();
+    expect(screen.getByRole("switch", { name: "Show it in Find a job" })).toBeChecked();
+    await user.click(screen.getByRole("switch", { name: "Show it in Find a job" }));
     await user.click(screen.getByRole("button", { name: "Publish" }));
     expect(await screen.findByText("Live. The link is ready to share.")).toBeInTheDocument();
-    expect(sent).toMatchObject({ title: "Backend engineer, settlements", skillsMust: ["Node.js"], skillsNice: ["Queues"], ctcMinLpa: 14.5, contactEmail: "nisha@tarang.example", questions: [{ kind: "yes_no", knockout: { equals: "yes" } }] });
+    expect(sent).toMatchObject({ title: "Backend engineer, settlements", skillsMust: ["Node.js"], skillsNice: ["Queues"], ctcMinLpa: 14.5, listed: false, contactEmail: "nisha@tarang.example", questions: [{ kind: "yes_no", knockout: { equals: "yes" } }] });
     expect(sent!.rounds!.map((r) => [r.kind, r.id])).toEqual(["screen", "ai_interview", "assessment", "interview", "offer"].map((k) => [k, undefined]));
     expect(sent!.rounds![2]!.config).toMatchObject({ examId: "exam-1", aiRule: "off", weight: 50 });
     expect(sent!.rounds![3]!.config).toMatchObject({ panel: ["u-farid"] });
