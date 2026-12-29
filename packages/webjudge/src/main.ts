@@ -63,8 +63,9 @@ const judge: typeof own = (request, options) => {
 };
 /** One small server started, asked and restarted in the sandbox with a package of ours, and one with a database of its own. */
 async function serversWork(): Promise<boolean> {
-  const project = { "server.js": 'import express from "express";\nexpress().get("/", (req, res) => res.json({ uid: process.getuid() })).listen(process.env.PORT);\n' };
-  const check: ServerCheck = { title: { en: "Self-test", hg: "Self-test" }, steps: [{ do: "request", path: "/" }, { expect: "json", is: { uid: slots[0]!.uid } }, { do: "restart" }, { do: "request", path: "/" }, { expect: "status", is: 200 }] };
+  // It holds 90 MB, which it may: a judge that cannot tell a program's own memory from Node's (110 MB) would stop it, and learners' with it.
+  const project = { "server.js": 'import express from "express";\nglobalThis.held = Buffer.alloc(9e7, 1);\nexpress().get("/", (req, res) => res.json({ uid: process.getuid() })).listen(process.env.PORT);\n' };
+  const check: ServerCheck = { title: { en: "Self-test", hg: "Self-test" }, steps: [{ do: "wait", ms: 300 }, { do: "request", path: "/" }, { expect: "json", is: { uid: slots[0]!.uid } }, { do: "restart" }, { do: "request", path: "/" }, { expect: "status", is: 200 }] };
   const began = Date.now();
   try {
     const source = encodeProject(project, { runs: "server", start: "node server.js", packages: ["express"] });
