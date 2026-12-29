@@ -1,8 +1,8 @@
 {
   "schema": "parikshaa.content/sql-problem@1",
   "slug": "sql-station-storm-warning-gust",
-  "version": 1,
-  "title": "Where should each station's storm warning sit?",
+  "version": 2,
+  "title": "90th Percentile Wind Gust per Station",
   "tier": "public",
   "text_language": "en",
   "difficulty": "hard",
@@ -36,7 +36,7 @@
     }
   ],
   "dialect": "sqlite",
-  "stem": "A weather office sets each station's storm warning at its **90th percentile** gust.\n\n**Tables**\n\n`stations`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `station_id` | INTEGER, primary key | |\n| `station` | TEXT, unique | Station name |\n\n`gusts` (primary key `(station_id, reading_date)`)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `station_id` | INTEGER, not null | |\n| `reading_date` | TEXT, not null | ISO date |\n| `gust_kmph` | INTEGER | Strongest gust of the day; **NULL if the sensor failed** |\n\nUse the **nearest-rank** rule. Take a station's `n` non-NULL gusts, sorted from smallest to largest (equal values each keep their own place). The rank is the smallest whole number that is **not less than 0.9 × `n`**. The 90th percentile is the value at that place, so it is always a value that was really recorded.\n\n**Task:** return `station`, `readings` (that `n`) and `p90_gust`, only for stations with at least one non-NULL gust. Sort by `p90_gust` from highest to lowest, then `station`.",
+  "stem": "Find each weather station's **90th percentile** gust, used as its storm warning level.\n\n**Tables**\n\n`stations`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `station_id` | INTEGER, primary key | |\n| `station` | TEXT, unique | Station name |\n\n`gusts` (primary key `(station_id, reading_date)`)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `station_id` | INTEGER, not null | |\n| `reading_date` | TEXT, not null | ISO date |\n| `gust_kmph` | INTEGER | Strongest gust of the day; **NULL if the sensor failed** |\n\nUse the **nearest-rank** rule. Take a station's `n` non-NULL gusts, sorted from smallest to largest (equal values each keep their own place). The rank is the smallest whole number that is **not less than 0.9 × `n`**. The 90th percentile is the value at that place, so it is always a value that was really recorded.\n\n**Task:** return `station`, `readings` (that `n`) and `p90_gust`, only for stations with at least one non-NULL gust. Sort by `p90_gust` from highest to lowest, then `station`.",
   "schema_sql": "CREATE TABLE stations (\n  station_id INTEGER PRIMARY KEY,\n  station TEXT NOT NULL UNIQUE\n);\nCREATE TABLE gusts (\n  station_id INTEGER NOT NULL REFERENCES stations(station_id),\n  reading_date TEXT NOT NULL,\n  gust_kmph INTEGER,\n  PRIMARY KEY (station_id, reading_date)\n);",
   "datasets": [
     {
@@ -188,8 +188,8 @@
   },
   "translations": {
     "hi-Latn": {
-      "title": "Har station ki storm warning kahan lage?",
-      "stem": "Ek weather office har station ki storm warning uske **90th percentile** gust par lagata hai.\n\n**Tables**\n\n`stations`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `station_id` | INTEGER, primary key | |\n| `station` | TEXT, unique | Station ka naam |\n\n`gusts` (primary key `(station_id, reading_date)`)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `station_id` | INTEGER, not null | |\n| `reading_date` | TEXT, not null | ISO date |\n| `gust_kmph` | INTEGER | Din ka sabse tez jhonka; **NULL matlab sensor kharab tha** |\n\n**Nearest-rank** rule lagao. Station ke `n` non-NULL gusts lo, chhote se bade sort karke (barabar values bhi apni-apni jagah rakhti hain). Rank wo sabse chhota poora number hai jo **0.9 × `n` se kam nahi**. 90th percentile us jagah ki value hai, yaani hamesha sach me record hui value.\n\n**Task:** `station`, `readings` (wahi `n`) aur `p90_gust` do, sirf un stations ke liye jinka kam se kam ek non-NULL gust hai. Sort: `p90_gust` zyada se kam, phir `station`.",
+      "title": "Har Station ka 90th Percentile Gust",
+      "stem": "Har weather station ka **90th percentile** gust nikaalo, jo uska storm warning level banta hai.\n\n**Tables**\n\n`stations`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `station_id` | INTEGER, primary key | |\n| `station` | TEXT, unique | Station ka naam |\n\n`gusts` (primary key `(station_id, reading_date)`)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `station_id` | INTEGER, not null | |\n| `reading_date` | TEXT, not null | ISO date |\n| `gust_kmph` | INTEGER | Din ka sabse tez jhonka; **NULL matlab sensor kharab tha** |\n\n**Nearest-rank** rule lagao. Station ke `n` non-NULL gusts lo, chhote se bade sort karke (barabar values bhi apni-apni jagah rakhti hain). Rank wo sabse chhota poora number hai jo **0.9 × `n` se kam nahi**. 90th percentile us jagah ki value hai, yaani hamesha sach me record hui value.\n\n**Task:** `station`, `readings` (wahi `n`) aur `p90_gust` do, sirf un stations ke liye jinka kam se kam ek non-NULL gust hai. Sort: `p90_gust` zyada se kam, phir `station`.",
       "hints": [
         "Ek station ki readings order me likho. 10 readings par kaun si jagah padhoge? 7 par?",
         "Har station ke non-NULL gusts ko size se number do aur group ka size har row ke saath rakho.",
