@@ -1,6 +1,7 @@
-A railway coach has seats `1` to `n`. Its chart is a string of `n` characters: `.` for a free seat, or the capital letter of the passenger. A family books or cancels several seats in one request. A request must happen **completely or not at all**, whatever goes wrong in the middle.
+Write the class `Chart`, which books or cancels several train seats in one request so that the request happens **completely or not at all**.
 
-**Write the class `Chart`:**
+A coach has seats `1` to `n`. The chart is a string of `n` characters: `.` for a free seat, or the passenger's capital letter.
+
 - `Chart(int n)`: all seats free;
 - `const string& seats() const`: the chart;
 - `int sold() const`: the number of seats taken;
@@ -14,4 +15,4 @@ Both work through the list in order. For each entry:
 
 If anything is thrown, the chart and `sold()` must be exactly as before the request, and the exception must reach the caller unchanged. Tickets already printed stay printed; the printer counts them.
 
-The program around your class is written for you. It makes the printer jam on a chosen call, and after every request it prints the result, the chart, the seats sold and the tickets printed so far.
+The rest is written: it makes the printer jam on a chosen call and prints the result, chart, seats sold and tickets printed after every request.

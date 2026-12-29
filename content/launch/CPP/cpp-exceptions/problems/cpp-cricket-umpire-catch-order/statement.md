@@ -1,6 +1,4 @@
-At a local cricket ground the scoring machine plays one ball at a time. `bowl(code, value)` is written for you: it returns normally or throws something.
-
-**Write `std::string umpireCall(int code, int value)`.** It calls `bowl(code, value)` and returns:
+Write `std::string umpireCall(int code, int value)`: call `bowl(code, value)` (already written; it returns normally or throws something) and return a string that says what came out.
 
 | what comes out of `bowl` | returned string |
 |---|---|
@@ -14,4 +12,4 @@ At a local cricket ground the scoring machine plays one ball at a time. `bowl(co
 | an `int` | `signal N`, where `N` is that int |
 | anything else | `unknown` |
 
-`V` is `value`. The message is what `what()` returns. No exception may leave `umpireCall`.
+`V` is `value`. The message is what `what()` returns. **No exception may leave `umpireCall`.**

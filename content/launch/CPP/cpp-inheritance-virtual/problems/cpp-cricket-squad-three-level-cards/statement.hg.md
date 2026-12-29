@@ -1,6 +1,4 @@
-Cricket coach har player ka ek card rakhta hai. Squad sabko `Player` pointers mein rakhti hai.
-
-**`Player`, `Bowler` (`Player` ka child) aur `AllRounder` (`Bowler` ka child) likho.** Har ek player ki `id` leta hai.
+`Player`, `Bowler` (`Player` ka child) aur `AllRounder` (`Bowler` ka child) likho, yaani teen tarah ke cricket player cards. Har ek player ki `id` leta hai, aur program sabko `Player` pointers mein rakhta hai.
 
 - `play(runs, wickets)` `points <p>` print karta hai aur card ke total mein `p` jodta hai. `Player` ko `runs` milte hain. `Bowler` ko `Player` points plus har wicket ke `25`. `AllRounder` ko `Bowler` points, plus `15` agar `runs >= 30` aur `wickets >= 2`.
 - Uske baad, agar `p >= 50`, card `<id> fifty` print karta hai. `AllRounder` bhi karta hai, aur phir `<id> both ways`.
