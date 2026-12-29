@@ -1,17 +1,17 @@
-**Interviewer:** "A medicine shop has a search box. For every search we know how useful each of the `m` medicines would have been, as a grade: 0 is useless, a larger grade is better. The search shows a list of `s` medicines, best guess first. Give me three marks for it."
+Score a medicine search with three ranking metrics: recall at `k`, reciprocal rank and NDCG at `k`.
 
-A medicine is **useful** when its grade is above 0. For one search:
+**Write `search_marks(grades, shown, k)`.** `grades` is a whole-number array `(q, m)`, one row per search: 0 is useless, larger is better. `shown` `(q, s)`: medicine numbers from 0, all different in a row, best guess first. A medicine is **useful** when its grade is above 0.
 
-- **recall**: how many useful medicines are among the first `k` shown, divided by how many useful medicines there are among all `m`.
-- **first hit**: 1 divided by the place of the first useful medicine in the shown list. Places count from 1, and the **whole** list counts, not only the first `k`. If no useful one is shown, it is 0.
-- **order mark**: with $g_r$ the grade of the medicine at place $r$,
+For one search:
+
+- **recall**: useful medicines among the first `k` shown / useful medicines among all `m`.
+- **first hit**: 1 / place of the first useful medicine in the shown list (places count from 1, and the **whole** list counts). 0 if none shown.
+- **order mark**: with $g_r$ the grade at place $r$,
 
 $$D = \sum_{r=1}^{k} \frac{2^{g_r} - 1}{\log_2(r + 1)}$$
 
-and the order mark is $D / D_{best}$. Here $D_{best}$ is the same sum for the best possible list: the grades of **all** `m` medicines from the largest to the smallest, first `k` places.
+ and the mark is $D / D_{best}$, where $D_{best}$ is the same sum for the grades of **all** `m` medicines sorted largest first, first `k` places.
 
-If a list has fewer than `k` medicines, use all it has. `k` may be larger than `s` and also larger than `m`.
+A list with fewer than `k` medicines uses all it has; `k` may exceed `s` and `m`. A search with no useful medicine among all `m` is **left out**.
 
-A search with no useful medicine at all among the `m` is **left out**. Each mark is the mean over the searches that are not left out.
-
-**Write `search_marks(grades, shown, k)`.** `grades` is a whole-number array of shape `(q, m)`, one row for each search. `shown` has shape `(q, s)`: the medicine numbers, counted from 0, all different inside a row. Return the mean recall, the mean first hit, the mean order mark and how many searches were counted. If every search is left out, return `-1.0, -1.0, -1.0, 0`. Do not change the inputs.
+**Return the mean recall, mean first hit, mean order mark and the number of searches counted.** If all are left out, return `-1.0, -1.0, -1.0, 0`. Do not change the inputs.
