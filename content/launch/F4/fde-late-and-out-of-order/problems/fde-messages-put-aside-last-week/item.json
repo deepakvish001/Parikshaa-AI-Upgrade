@@ -1,0 +1,385 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-messages-put-aside-last-week",
+  "version": 1,
+  "title": "Send last week's messages through again",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1560,
+  "tags": {
+    "topics": [
+      "apis",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "dead-letter-replay",
+      "per-key-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, trucks, numbers and tests; the common practice of replaying dead letters in order and skipping state that is out of date.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Late and out of order",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `letters`; `newest`, the newest target number for each truck that has one; and `fails`, the ids for which `apply` fails.",
+  "output_format": "For every case one line of JSON: `calls`, for each truck the ids you gave to `apply`, in order; `record`, for each truck what the desk wrote (`target` and `opened`); `left`, what you returned, sorted by `id`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(letters) ≤ 1000`\n- `1 ≤ n ≤ 10^6`, no two letters of one truck have the same `n`\n- `1 ≤ tries ≤ 50, 1 ≤ value ≤ 20` for `\"opened\"`, `-30 ≤ value ≤ 10` for `\"target\"`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "tries",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": -30,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "No letters: apply nothing and return an empty list.",
+    "ties": "A target with the same n as the record holds is already there: drop it."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-in-the-order-of-the-list.py"
+      },
+      "expect": "WA",
+      "why": "Replays in the order in which the letters were put aside, so an older target can be written over a newer one or a later letter passes an earlier one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-old-openings-too.py"
+      },
+      "expect": "WA",
+      "why": "Drops every letter older than the newest target, so door openings that happened are never paid."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-goes-on-after-a-failure.py"
+      },
+      "expect": "WA",
+      "why": "Goes on with the same truck after a letter has failed, so a later letter is written before an earlier one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"letters\": [{\"id\": \"d1\", \"truck\": \"PB-10\", \"n\": 5, \"kind\": \"target\", \"value\": -4, \"tries\": 1}, {\"id\": \"d2\", \"truck\": \"PB-10\", \"n\": 8, \"kind\": \"opened\", \"value\": 3, \"tries\": 1}, {\"id\": \"d3\", \"truck\": \"HR-26\", \"n\": 2, \"kind\": \"target\", \"value\": 4, \"tries\": 1}], \"newest\": {\"PB-10\": 7}, \"fails\": []}\n",
+          "expected": "{\"calls\": {\"HR-26\": [\"d3\"], \"PB-10\": [\"d2\"]}, \"left\": [], \"record\": {\"HR-26\": {\"opened\": 0, \"target\": 4}, \"PB-10\": {\"opened\": 3, \"target\": null}}}\n",
+          "explanation": "PB-10 holds target number 7, so target 5 is out of date and is dropped. The three openings count. HR-26 has no target yet and gets 4 degrees."
+        },
+        {
+          "input": "1\n{\"letters\": [{\"id\": \"e4\", \"truck\": \"UP-14\", \"n\": 9, \"kind\": \"target\", \"value\": 2, \"tries\": 1}, {\"id\": \"e1\", \"truck\": \"UP-14\", \"n\": 3, \"kind\": \"opened\", \"value\": 6, \"tries\": 1}, {\"id\": \"e3\", \"truck\": \"UP-14\", \"n\": 6, \"kind\": \"opened\", \"value\": 1, \"tries\": 2}, {\"id\": \"e2\", \"truck\": \"UP-14\", \"n\": 4, \"kind\": \"target\", \"value\": -8, \"tries\": 1}], \"newest\": {\"UP-14\": 4}, \"fails\": [\"e3\"]}\n",
+          "expected": "{\"calls\": {\"UP-14\": [\"e1\", \"e3\"]}, \"left\": [{\"id\": \"e3\", \"kind\": \"opened\", \"n\": 6, \"tries\": 3, \"truck\": \"UP-14\", \"value\": 1}, {\"id\": \"e4\", \"kind\": \"target\", \"n\": 9, \"tries\": 1, \"truck\": \"UP-14\", \"value\": 2}], \"record\": {\"UP-14\": {\"opened\": 6, \"target\": null}}}\n",
+          "explanation": "The order by n is e1, e2, e3, e4. e1 is old but an opening, so it counts. e2 is in the record already. e3 fails and its tries go up to 3, and e4 stays untouched behind it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"letters\": [], \"newest\": {}, \"fails\": []}\n",
+          "note": "no dead letters"
+        },
+        {
+          "input": "1\n{\"letters\": [{\"id\": \"a\", \"truck\": \"DL-01\", \"n\": 1, \"kind\": \"opened\", \"value\": 1, \"tries\": 1}], \"newest\": {}, \"fails\": [\"a\"]}\n",
+          "note": "one letter that fails again"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"letters\": [{\"id\": \"a\", \"truck\": \"DL-01\", \"n\": 6, \"kind\": \"target\", \"value\": 1, \"tries\": 1}, {\"id\": \"b\", \"truck\": \"DL-01\", \"n\": 7, \"kind\": \"target\", \"value\": 2, \"tries\": 1}, {\"id\": \"c\", \"truck\": \"DL-01\", \"n\": 8, \"kind\": \"target\", \"value\": 3, \"tries\": 1}], \"newest\": {\"DL-01\": 7}, \"fails\": []}\n",
+          "note": "one below, the same, and one above the number in the record"
+        },
+        {
+          "input": "1\n{\"letters\": [{\"id\": \"a\", \"truck\": \"DL-01\", \"n\": 1, \"kind\": \"target\", \"value\": 1, \"tries\": 50}, {\"id\": \"b\", \"truck\": \"DL-01\", \"n\": 2, \"kind\": \"target\", \"value\": 2, \"tries\": 1}, {\"id\": \"c\", \"truck\": \"DL-01\", \"n\": 3, \"kind\": \"opened\", \"value\": 3, \"tries\": 1}], \"newest\": {}, \"fails\": [\"a\", \"b\"]}\n",
+          "note": "the first letter of a truck fails, everything stays"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"letters\": [{\"id\": \"a\", \"truck\": \"DL-01\", \"n\": 1, \"kind\": \"opened\", \"value\": 2, \"tries\": 1}, {\"id\": \"b\", \"truck\": \"RJ-14\", \"n\": 2, \"kind\": \"opened\", \"value\": 3, \"tries\": 1}, {\"id\": \"c\", \"truck\": \"DL-01\", \"n\": 3, \"kind\": \"opened\", \"value\": 4, \"tries\": 1}, {\"id\": \"d\", \"truck\": \"RJ-14\", \"n\": 4, \"kind\": \"target\", \"value\": 5, \"tries\": 1}], \"newest\": {}, \"fails\": [\"a\"]}\n",
+          "note": "a truck that fails does not stop another"
+        },
+        {
+          "input": "1\n{\"letters\": [{\"id\": \"a\", \"truck\": \"DL-01\", \"n\": 1, \"kind\": \"opened\", \"value\": 2, \"tries\": 1}, {\"id\": \"b\", \"truck\": \"DL-01\", \"n\": 2, \"kind\": \"target\", \"value\": 3, \"tries\": 1}], \"newest\": {\"DL-01\": 9}, \"fails\": [\"a\"]}\n",
+          "note": "a target behind a failure stays, even if it is out of date"
+        },
+        {
+          "input": "1\n{\"letters\": [{\"id\": \"a\", \"truck\": \"DL-01\", \"n\": 1, \"kind\": \"target\", \"value\": 2, \"tries\": 1}, {\"id\": \"b\", \"truck\": \"DL-01\", \"n\": 20, \"kind\": \"opened\", \"value\": 3, \"tries\": 1}], \"newest\": {\"DL-01\": 9}, \"fails\": [\"a\"]}\n",
+          "note": "an old target on the fails list is dropped, not tried"
+        },
+        {
+          "input": "1\n{\"letters\": [{\"id\": \"a\", \"truck\": \"पनीर-2\", \"n\": 30, \"kind\": \"target\", \"value\": 4, \"tries\": 1}, {\"id\": \"b\", \"truck\": \"पनीर-2\", \"n\": 20, \"kind\": \"target\", \"value\": 3, \"tries\": 1}, {\"id\": \"c\", \"truck\": \"पनीर-2\", \"n\": 10, \"kind\": \"target\", \"value\": 2, \"tries\": 1}], \"newest\": {\"पनीर-2\": 15}, \"fails\": []}\n",
+          "note": "targets from new to old in the list"
+        },
+        {
+          "input": "1\n{\"letters\": [{\"id\": \"a\", \"truck\": \"DL-01\", \"n\": 100, \"kind\": \"target\", \"value\": 4, \"tries\": 1}, {\"id\": \"b\", \"truck\": \"DL-01\", \"n\": 20, \"kind\": \"target\", \"value\": 3, \"tries\": 1}, {\"id\": \"c\", \"truck\": \"DL-01\", \"n\": 9, \"kind\": \"opened\", \"value\": 2, \"tries\": 1}], \"newest\": {}, \"fails\": []}\n",
+          "note": "numbers are compared as numbers"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          10,
+          "fail"
+        ],
+        [
+          3,
+          60,
+          10,
+          "mix"
+        ],
+        [
+          4,
+          40,
+          8,
+          "calm"
+        ],
+        [
+          5,
+          60,
+          14,
+          "fail"
+        ],
+        [
+          6,
+          100,
+          14,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          5,
+          1000,
+          "mix"
+        ],
+        [
+          12,
+          5,
+          1000,
+          "fail"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          25,
+          "mix"
+        ],
+        [
+          22,
+          150,
+          25,
+          "fail"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one truck with target letters 5 and 9 while its record holds target 7. Which letters may touch the record?",
+    "Group the letters by truck and sort every group by `n`. Then a truck is one simple walk.",
+    "After a failure two things happen: this letter gets one try more, and the rest of the walk goes to the result as it is."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²) per case",
+      "space": "O(n)",
+      "summary": "Again and again search the whole list for the letter with the smallest number whose truck is not blocked, decide about it, and cross it out."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n) per case",
+      "space": "O(n)",
+      "summary": "Sort the letters by number, walk once, and keep a set of trucks in which a letter has failed."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Before you replay dead letters, what must you ask about each one?",
+    "back": "Is it a state or an event? An old state must not overwrite a newer one; an old event still counts. And keep the order of each key: after a failure, the later ones of that key wait."
+  },
+  "related": [
+    "fde-one-truck-stops-the-map",
+    "fde-ten-workers-one-truck",
+    "fde-board-says-door-open"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pichhle hafte ke messages phir se chalao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `letters`; `newest`, jis truck ka target hai uska sabse naya target number; aur `fails`, wo ids jinke liye `apply` fail hota hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `calls`, har truck ke wo ids jo tumne `apply` ko diye, kram se; `record`, har truck ke liye desk ne kya likha (`target` aur `opened`); `left`, jo tumne return kiya, `id` se sort kiya hua.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(letters) ≤ 1000`\n- `1 ≤ n ≤ 10^6`, ek truck ke do letters ka `n` kabhi same nahi\n- `1 ≤ tries ≤ 50, 1 ≤ value ≤ 20` jab `\"opened\"` ho, `-30 ≤ value ≤ 10` jab `\"target\"` ho",
+      "statement_rules": {
+        "output_when_empty": "Koi letter na ho: kuch apply mat karo aur khaali list return karo.",
+        "ties": "Jis target ka n wahi hai jo record mein hai, wo pehle se wahan hai: use chhod do."
+      },
+      "hints": [
+        "Ek truck lo jiske target letters 5 aur 9 hain, aur record mein target 7 hai. Kaunse letters record ko chhoo sakte hain?",
+        "Letters ko truck ke hisaab se baanto aur har group ko `n` se sort karo. Phir har truck ek seedhi chaal hai.",
+        "Fail hone par do baatein hoti hain: is letter ka ek try badhta hai, aur baaki letters waise ke waise result mein jaate hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Baar baar poori list mein sabse chhote number wala wo letter dhoondho jiska truck ruka nahi hai, uska faisla karo, aur use kaat do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Letters ko number se sort karo, ek baar chalo, aur un trucks ka set rakho jinme koi letter fail hua hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "PB-10 ke record mein target number 7 hai, isliye target 5 purana hai aur chhod diya jaata hai. Teen openings ginti hain. HR-26 ka abhi koi target nahi tha, use 4 degree milta hai."
+            },
+            {
+              "explanation": "n ke kram mein e1, e2, e3, e4. e1 purana hai par opening hai, isliye ginta hai. e2 pehle se record mein hai. e3 fail hota hai aur uske tries 3 ho jaate hain, aur e4 uske peeche bina chhue rehta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Dead letters replay karne se pehle har ek ke baare mein kya poochna hai?",
+        "back": "Ye state hai ya event? Purani state nayi ke upar nahi likhni chahiye; purana event phir bhi ginta hai. Aur har key ka kram rakho: fail hone ke baad us key ke baad wale rukte hain."
+      }
+    }
+  }
+}

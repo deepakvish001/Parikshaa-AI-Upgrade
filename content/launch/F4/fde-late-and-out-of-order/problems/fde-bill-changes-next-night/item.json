@@ -1,0 +1,407 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-bill-changes-next-night",
+  "version": 1,
+  "title": "Yesterday's door minutes change tonight",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1720,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "logs"
+    ],
+    "patterns": [
+      "late-events",
+      "corrections",
+      "restatement"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, bills, numbers and tests; the common practice of sending a corrected total for an open day and an extra line for a closed one.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Late and out of order",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `nights`, a list in order; each night has `locked` and `events`.",
+  "output_format": "For every case one line of JSON: a list with what each call of `night` returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ len(nights) ≤ 40`\n- at most `2000` events in a case, `0 ≤ day, locked ≤ 1000`\n- one truck never has two different events in the same minute of a day",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "day",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "locked",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "minute",
+      "type": "int",
+      "min": 0,
+      "max": 1439
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A night without events returns an empty list.",
+    "ties": "The same event a second time changes nothing.",
+    "no_answer": "When no open minutes changed, return an empty list."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walks-in-the-order-of-arrival.py"
+      },
+      "expect": "WA",
+      "why": "Goes through the events of a day as they came, so a late shut in the middle of the day is taken for the last thing that happened."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sends-the-same-total-again.py"
+      },
+      "expect": "WA",
+      "why": "Sends a new version whenever an event comes, although the minutes are the same, and the exporter's clerk checks it for nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-extras-it-sent.py"
+      },
+      "expect": "WA",
+      "why": "Measures every extra from the last total and not from what was billed since, so the first extra is billed twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-open-until-midnight-is-nothing.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out a door that was never shut, so the longest opening of all is missing on the bill."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"nights\": [{\"locked\": 0, \"events\": [{\"truck\": \"GA-03\", \"day\": 5, \"minute\": 600, \"door\": \"open\"}, {\"truck\": \"GA-03\", \"day\": 5, \"minute\": 640, \"door\": \"shut\"}]}, {\"locked\": 0, \"events\": [{\"truck\": \"GA-03\", \"day\": 5, \"minute\": 700, \"door\": \"open\"}, {\"truck\": \"GA-03\", \"day\": 5, \"minute\": 712, \"door\": \"shut\"}, {\"truck\": \"GA-03\", \"day\": 6, \"minute\": 500, \"door\": \"open\"}, {\"truck\": \"GA-03\", \"day\": 6, \"minute\": 505, \"door\": \"shut\"}]}, {\"locked\": 5, \"events\": [{\"truck\": \"GA-03\", \"day\": 5, \"minute\": 800, \"door\": \"open\"}, {\"truck\": \"GA-03\", \"day\": 5, \"minute\": 803, \"door\": \"shut\"}]}]}\n",
+          "expected": "[[{\"day\": 5, \"kind\": \"total\", \"minutes\": 40, \"truck\": \"GA-03\", \"version\": 1}], [{\"day\": 5, \"kind\": \"total\", \"minutes\": 52, \"truck\": \"GA-03\", \"version\": 2}, {\"day\": 6, \"kind\": \"total\", \"minutes\": 5, \"truck\": \"GA-03\", \"version\": 1}], [{\"day\": 5, \"kind\": \"extra\", \"minutes\": 3, \"truck\": \"GA-03\"}]]\n",
+          "explanation": "Night 1 sends 40 minutes. In night 2 another 12 minutes of day 5 come to light, so version 2 says 52. In night 3 day 5 is paid, so only the 3 new minutes go out."
+        },
+        {
+          "input": "1\n{\"nights\": [{\"locked\": 6, \"events\": [{\"truck\": \"KL-08\", \"day\": 7, \"minute\": 1400, \"door\": \"open\"}]}, {\"locked\": 6, \"events\": [{\"truck\": \"KL-08\", \"day\": 7, \"minute\": 1410, \"door\": \"shut\"}]}, {\"locked\": 7, \"events\": [{\"truck\": \"KL-08\", \"day\": 7, \"minute\": 1404, \"door\": \"shut\"}]}, {\"locked\": 7, \"events\": [{\"truck\": \"KL-08\", \"day\": 7, \"minute\": 1404, \"door\": \"shut\"}]}]}\n",
+          "expected": "[[{\"day\": 7, \"kind\": \"total\", \"minutes\": 40, \"truck\": \"KL-08\", \"version\": 1}], [{\"day\": 7, \"kind\": \"total\", \"minutes\": 10, \"truck\": \"KL-08\", \"version\": 2}], [{\"day\": 7, \"kind\": \"extra\", \"minutes\": -6, \"truck\": \"KL-08\"}], []]\n",
+          "explanation": "Without a shut the door counts until 1440: 40 minutes. The late shut at 1410 leaves 10. Then an even earlier shut comes, 4 minutes are true, and since the bill is paid the line says -6. The repeat in night 4 changes nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"nights\": [{\"locked\": 0, \"events\": []}]}\n",
+          "note": "a night without news"
+        },
+        {
+          "input": "1\n{\"nights\": [{\"locked\": 0, \"events\": [{\"truck\": \"GA-03\", \"day\": 1, \"minute\": 30, \"door\": \"shut\"}]}]}\n",
+          "note": "a first total of 0 is sent"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"nights\": [{\"locked\": 4, \"events\": [{\"truck\": \"GA-03\", \"day\": 4, \"minute\": 10, \"door\": \"open\"}, {\"truck\": \"GA-03\", \"day\": 4, \"minute\": 15, \"door\": \"shut\"}, {\"truck\": \"GA-03\", \"day\": 5, \"minute\": 10, \"door\": \"open\"}, {\"truck\": \"GA-03\", \"day\": 5, \"minute\": 15, \"door\": \"shut\"}]}]}\n",
+          "note": "the day equal to locked is paid, the next one is not"
+        },
+        {
+          "input": "1\n{\"nights\": [{\"locked\": 0, \"events\": [{\"truck\": \"GA-03\", \"day\": 1, \"minute\": 0, \"door\": \"open\"}]}, {\"locked\": 0, \"events\": [{\"truck\": \"GA-03\", \"day\": 1, \"minute\": 1439, \"door\": \"shut\"}]}, {\"locked\": 0, \"events\": [{\"truck\": \"GA-03\", \"day\": 2, \"minute\": 1439, \"door\": \"open\"}]}]}\n",
+          "note": "the first and the last minute of a day"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"nights\": [{\"locked\": 0, \"events\": [{\"truck\": \"GA-03\", \"day\": 1, \"minute\": 100, \"door\": \"open\"}, {\"truck\": \"GA-03\", \"day\": 1, \"minute\": 110, \"door\": \"shut\"}]}, {\"locked\": 1, \"events\": [{\"truck\": \"GA-03\", \"day\": 1, \"minute\": 200, \"door\": \"open\"}, {\"truck\": \"GA-03\", \"day\": 1, \"minute\": 205, \"door\": \"shut\"}]}, {\"locked\": 1, \"events\": [{\"truck\": \"GA-03\", \"day\": 1, \"minute\": 300, \"door\": \"open\"}, {\"truck\": \"GA-03\", \"day\": 1, \"minute\": 307, \"door\": \"shut\"}]}]}\n",
+          "note": "two extras after a paid total"
+        },
+        {
+          "input": "1\n{\"nights\": [{\"locked\": 9, \"events\": [{\"truck\": \"GA-03\", \"day\": 2, \"minute\": 50, \"door\": \"open\"}, {\"truck\": \"GA-03\", \"day\": 2, \"minute\": 58, \"door\": \"shut\"}, {\"truck\": \"KL-08\", \"day\": 2, \"minute\": 58, \"door\": \"shut\"}]}]}\n",
+          "note": "a paid day never heard of before: minutes give an extra, 0 minutes give nothing"
+        },
+        {
+          "input": "1\n{\"nights\": [{\"locked\": 0, \"events\": [{\"truck\": \"GA-03\", \"day\": 1, \"minute\": 100, \"door\": \"open\"}, {\"truck\": \"GA-03\", \"day\": 1, \"minute\": 120, \"door\": \"open\"}, {\"truck\": \"GA-03\", \"day\": 1, \"minute\": 130, \"door\": \"shut\"}, {\"truck\": \"GA-03\", \"day\": 1, \"minute\": 150, \"door\": \"shut\"}]}]}\n",
+          "note": "open twice, shut twice"
+        },
+        {
+          "input": "1\n{\"nights\": [{\"locked\": 0, \"events\": [{\"truck\": \"GA-03\", \"day\": 1, \"minute\": 100, \"door\": \"open\"}, {\"truck\": \"GA-03\", \"day\": 1, \"minute\": 130, \"door\": \"shut\"}]}, {\"locked\": 0, \"events\": [{\"truck\": \"GA-03\", \"day\": 1, \"minute\": 110, \"door\": \"open\"}]}, {\"locked\": 0, \"events\": [{\"truck\": \"GA-03\", \"day\": 1, \"minute\": 105, \"door\": \"shut\"}]}, {\"locked\": 0, \"events\": [{\"truck\": \"GA-03\", \"day\": 1, \"minute\": 106, \"door\": \"open\"}, {\"truck\": \"GA-03\", \"day\": 1, \"minute\": 99, \"door\": \"open\"}]}]}\n",
+          "note": "a new event that changes no minutes, then one that brings the old number back"
+        },
+        {
+          "input": "1\n{\"nights\": [{\"locked\": 0, \"events\": [{\"truck\": \"मछली-9\", \"day\": 10, \"minute\": 5, \"door\": \"shut\"}, {\"truck\": \"TN-07\", \"day\": 9, \"minute\": 5, \"door\": \"shut\"}, {\"truck\": \"GA-03\", \"day\": 10, \"minute\": 5, \"door\": \"shut\"}, {\"truck\": \"GA-03\", \"day\": 9, \"minute\": 5, \"door\": \"shut\"}]}]}\n",
+          "note": "sorted by day as a number, then by truck"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          3,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          4,
+          12,
+          "late"
+        ],
+        [
+          3,
+          60,
+          4,
+          12,
+          "again"
+        ],
+        [
+          4,
+          60,
+          4,
+          12,
+          "open"
+        ],
+        [
+          5,
+          60,
+          6,
+          20,
+          "late"
+        ],
+        [
+          6,
+          80,
+          6,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          3,
+          40,
+          1500,
+          "mix"
+        ],
+        [
+          12,
+          3,
+          40,
+          1500,
+          "late"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          6,
+          25,
+          "late"
+        ],
+        [
+          22,
+          150,
+          6,
+          25,
+          "again"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In sample 2 a late `\"shut\"` makes the total smaller. Can you get the new total from the old number and the late event alone?",
+    "Keep all events of each truck and day, and work the minutes out again when a new one comes.",
+    "Keep two more things for each truck and day: the last version and the sum billed so far. An extra moves the sum, but not the version."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k · e · 1440) per case, for k nights and e events",
+      "space": "O(e)",
+      "summary": "Every night work out every truck and day from all events ever seen, minute by minute, and add up the lines sent before to know what was billed."
+    },
+    {
+      "name": "optimal",
+      "time": "O(e · d log d) per case, for e events and d events in one truck's day",
+      "space": "O(e)",
+      "summary": "Keep the events of each truck and day, work out only the days that had news tonight, and compare them with the sum billed so far."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A late event changes a total that was already sent. What do you send?",
+    "back": "Work the total out again from the kept events. If the period is still open, send the whole new total with a higher version. If it is closed, send only the difference to all that was billed. If nothing changed, send nothing."
+  },
+  "related": [
+    "fde-warmest-reading-every-ten-minutes",
+    "fde-openings-more-than-stops",
+    "fde-crane-bills-by-april-year"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kal ke darwaze ke minute aaj raat badal gaye",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `nights`, kram se ek list; har raat mein `locked` aur `events` hain.",
+      "output_format": "Har case ke liye JSON ki ek line: ek list jisme `night` ki har call ka return hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ len(nights) ≤ 40`\n- ek case mein zyada se zyada `2000` events, `0 ≤ day, locked ≤ 1000`\n- ek truck ke ek din ke ek minute mein kabhi do alag events nahi hote",
+      "statement_rules": {
+        "output_when_empty": "Bina event wali raat khaali list return karti hai.",
+        "ties": "Wahi event doosri baar aaye to kuch nahi badalta.",
+        "no_answer": "Koi open minutes na badle hon to khaali list return karo."
+      },
+      "hints": [
+        "Sample 2 mein late aaya `\"shut\"` total ko chhota kar deta hai. Kya naya total sirf purane number aur late event se nikal sakta hai?",
+        "Har truck aur din ke saare events rakho, aur naya aane par minutes phir se nikalo.",
+        "Har truck aur din ke liye do cheezein aur rakho: aakhri version aur ab tak ka bill kiya hua jod. Extra us jod ko badalta hai, version ko nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har raat ab tak ke saare events se har truck aur din ko minute minute karke nikalo, aur pehle bheji lines jod kar pata karo ki kitna bill hua."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har truck aur din ke events rakho, sirf un dino ko phir se nikalo jinki aaj khabar aayi, aur unhe ab tak ke bill kiye hue jod se milao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Raat 1 mein 40 minute jaate hain. Raat 2 mein din 5 ke 12 minute aur pata chalte hain, isliye version 2 mein 52 hai. Raat 3 tak din 5 ka bill bhar chuka hai, isliye sirf 3 naye minute jaate hain."
+            },
+            {
+              "explanation": "Shut ke bina darwaza 1440 tak ginta hai: 40 minute. Late aaye 1410 ke shut se 10 bachte hain. Phir usse bhi pehle ka shut aata hai, sach 4 minute hai, aur bill bhar chuka hai isliye line -6 kehti hai. Raat 4 mein dobara aaya event kuch nahi badalta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Late event ne wo total badal diya jo pehle hi bheja ja chuka hai. Ab kya bhejoge?",
+        "back": "Rakhe hue events se total phir se nikalo. Period khula hai to poora naya total bade version ke saath bhejo. Band hai to sirf ab tak ke saare bill se farak bhejo. Kuch nahi badla to kuch mat bhejo."
+      }
+    }
+  }
+}

@@ -1,0 +1,426 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-warmest-reading-every-ten-minutes",
+  "version": 1,
+  "title": "The warmest reading of every ten minutes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "logs"
+    ],
+    "patterns": [
+      "event-time-window",
+      "watermark"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, trucks, numbers and tests; the common practice of closing a time window only some minutes after its end by the time of the events.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Late and out of order",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `messages`, `size`, `wait` and `ahead`.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(messages) ≤ 2000`\n- `1 ≤ size ≤ 60, 0 ≤ wait ≤ 120, 0 ≤ ahead ≤ 10`\n- `0 ≤ at, made ≤ 10^6, -80 ≤ temp ≤ 60`, and `at` never goes down",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 60,
+      "note": "minutes"
+    },
+    {
+      "name": "wait",
+      "type": "int",
+      "min": 0,
+      "max": 120,
+      "note": "minutes"
+    },
+    {
+      "name": "ahead",
+      "type": "int",
+      "min": 0,
+      "max": 10,
+      "note": "minutes"
+    },
+    {
+      "name": "made",
+      "type": "int",
+      "min": 0,
+      "max": 1000000,
+      "note": "minutes"
+    },
+    {
+      "name": "temp",
+      "type": "int",
+      "min": -80,
+      "max": 60
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "No messages give four empty lists.",
+    "ties": "A row is closed when newest is exactly start + size + wait.",
+    "no_answer": "Minutes without any reading give no row."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-wrong-clock-shuts-every-row.py"
+      },
+      "expect": "WA",
+      "why": "Lets a message from a box with a wrong clock move the newest time, so one box in the future closes the rows of all the others."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-row-opens-again.py"
+      },
+      "expect": "WA",
+      "why": "Calls a message late only if its row was printed already, so a row that had no reading in time is opened after it was closed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-closes-by-the-arrival.py"
+      },
+      "expect": "WA",
+      "why": "Uses the time of arrival as the clock, so a slow evening on the network closes rows whose readings are all still on the road."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-closes-one-minute-late.py"
+      },
+      "expect": "WA",
+      "why": "Uses greater than, so the row stays open for one minute more than was agreed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"size\": 10, \"wait\": 5, \"ahead\": 2, \"messages\": [{\"id\": \"r1\", \"at\": 103, \"made\": 103, \"temp\": 4}, {\"id\": \"r2\", \"at\": 112, \"made\": 112, \"temp\": 5}, {\"id\": \"r3\", \"at\": 113, \"made\": 108, \"temp\": 9}, {\"id\": \"r4\", \"at\": 116, \"made\": 116, \"temp\": 6}, {\"id\": \"r5\", \"at\": 118, \"made\": 104, \"temp\": 3}]}\n",
+          "expected": "{\"clock\": [], \"late\": [\"r5\"], \"open\": [110], \"rows\": [{\"count\": 2, \"start\": 100, \"warmest\": 9}]}\n",
+          "explanation": "r3 is on the road for 5 minutes. When it comes, newest is 112, below 100 + 10 + 5, so the 9 degrees still count. r4 closes the row, and r5 is late."
+        },
+        {
+          "input": "1\n{\"size\": 10, \"wait\": 5, \"ahead\": 2, \"messages\": [{\"id\": \"a\", \"at\": 203, \"made\": 203, \"temp\": -2}, {\"id\": \"b\", \"at\": 204, \"made\": 264, \"temp\": 30}, {\"id\": \"c\", \"at\": 206, \"made\": 206, \"temp\": 3}, {\"id\": \"d\", \"at\": 227, \"made\": 225, \"temp\": 1}, {\"id\": \"e\", \"at\": 228, \"made\": 219, \"temp\": 2}]}\n",
+          "expected": "{\"clock\": [\"b\"], \"late\": [\"e\"], \"open\": [220], \"rows\": [{\"count\": 2, \"start\": 200, \"warmest\": 3}]}\n",
+          "explanation": "b was made an hour in the future: a wrong clock, and it closes nothing. d brings newest to 225, exactly 210 + 10 + 5, so row 210 is closed although it never had a reading, and e is late."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"size\": 10, \"wait\": 5, \"ahead\": 2, \"messages\": []}\n",
+          "note": "no messages"
+        },
+        {
+          "input": "1\n{\"size\": 10, \"wait\": 0, \"ahead\": 0, \"messages\": [{\"id\": \"a\", \"at\": 7, \"made\": 7, \"temp\": -80}]}\n",
+          "note": "one message, its row stays open"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"size\": 10, \"wait\": 5, \"ahead\": 0, \"messages\": [{\"id\": \"a\", \"at\": 1, \"made\": 1, \"temp\": 1}, {\"id\": \"b\", \"at\": 14, \"made\": 14, \"temp\": 1}, {\"id\": \"c\", \"at\": 14, \"made\": 9, \"temp\": 7}, {\"id\": \"d\", \"at\": 15, \"made\": 15, \"temp\": 1}, {\"id\": \"e\", \"at\": 15, \"made\": 9, \"temp\": 8}]}\n",
+          "note": "one minute before closing, then the closing minute"
+        },
+        {
+          "input": "1\n{\"size\": 5, \"wait\": 0, \"ahead\": 2, \"messages\": [{\"id\": \"a\", \"at\": 3, \"made\": 5, \"temp\": 2}, {\"id\": \"b\", \"at\": 3, \"made\": 6, \"temp\": 3}, {\"id\": \"c\", \"at\": 4, \"made\": 4, \"temp\": 4}]}\n",
+          "note": "a clock exactly ahead minutes in front is fine, one more is not"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"size\": 10, \"wait\": 0, \"ahead\": 0, \"messages\": [{\"id\": \"a\", \"at\": 1, \"made\": 1, \"temp\": -21}, {\"id\": \"b\", \"at\": 2, \"made\": 2, \"temp\": -19}, {\"id\": \"c\", \"at\": 30, \"made\": 30, \"temp\": -5}]}\n",
+          "note": "all below zero: the warmest is still a real reading"
+        },
+        {
+          "input": "1\n{\"size\": 10, \"wait\": 20, \"ahead\": 0, \"messages\": [{\"id\": \"a\", \"at\": 5, \"made\": 5, \"temp\": 1}, {\"id\": \"b\", \"at\": 16, \"made\": 16, \"temp\": 2}, {\"id\": \"c\", \"at\": 24, \"made\": 24, \"temp\": 3}, {\"id\": \"d\", \"at\": 500, \"made\": 500, \"temp\": 4}]}\n",
+          "note": "hours without a message, and one jump closes several rows"
+        },
+        {
+          "input": "1\n{\"size\": 10, \"wait\": 0, \"ahead\": 0, \"messages\": [{\"id\": \"a\", \"at\": 5, \"made\": 5, \"temp\": 1}, {\"id\": \"b\", \"at\": 90, \"made\": 6, \"temp\": 7}, {\"id\": \"c\", \"at\": 91, \"made\": 9, \"temp\": 3}]}\n",
+          "note": "the network was slow: nothing closes while newest stands still"
+        },
+        {
+          "input": "1\n{\"size\": 10, \"wait\": 0, \"ahead\": 1, \"messages\": [{\"id\": \"a\", \"at\": 5, \"made\": 50, \"temp\": 1}, {\"id\": \"b\", \"at\": 6, \"made\": 80, \"temp\": 7}]}\n",
+          "note": "every clock is wrong"
+        },
+        {
+          "input": "1\n{\"size\": 1, \"wait\": 1, \"ahead\": 0, \"messages\": [{\"id\": \"a\", \"at\": 5, \"made\": 4, \"temp\": 1}, {\"id\": \"b\", \"at\": 5, \"made\": 5, \"temp\": 7}, {\"id\": \"c\", \"at\": 6, \"made\": 4, \"temp\": 2}, {\"id\": \"d\", \"at\": 6, \"made\": 6, \"temp\": 3}, {\"id\": \"e\", \"at\": 7, \"made\": 4, \"temp\": 9}]}\n",
+          "note": "rows of one minute"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          12,
+          "clock"
+        ],
+        [
+          3,
+          60,
+          12,
+          "road"
+        ],
+        [
+          4,
+          60,
+          12,
+          "limit"
+        ],
+        [
+          5,
+          100,
+          10,
+          "limit"
+        ],
+        [
+          6,
+          60,
+          25,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          5,
+          1500,
+          "mix"
+        ],
+        [
+          12,
+          5,
+          1500,
+          "road"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          30,
+          "clock"
+        ],
+        [
+          22,
+          200,
+          30,
+          "limit"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which of the two times puts a reading into its row, and which one only tells about the road?",
+    "You do not need a list of closed rows. `newest`, `size` and `wait` tell you about any `start` whether it is closed.",
+    "Keep a dict from `start` to count and warmest. At the end, the same test splits it into `rows` and `open`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²) per case",
+      "space": "O(n)",
+      "summary": "For every message look back at all messages before it to find the newest making time, decide its fate alone, and then build each row by going through the list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + r log r) per case, for r rows",
+      "space": "O(r)",
+      "summary": "Keep the newest making time seen so far; it alone says of any row whether it is closed, both when a message comes and at the end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Readings arrive one after another. Each stands at the minute when it was made; a dashed line moves right as newer ones come, and rows behind it close. The control changes how long a row waits.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"wait","kind":"slider","label":{"en":"wait after the end","hi-Latn":"ant ke baad wait"},"values":["0","5","10","15"],"start":1}],"marks":[{"type":"segments","pairs":[[0,0,0,12],[10,0,10,12],[20,0,20,12],[30,0,30,12],[40,0,40,12]],"tone":"mute"},{"type":"dots","points":[[2,3]],"tone":"main","labels":["a"]},{"type":"segments","pairs":[[2,0,2,12]],"tone":"good"},{"type":"dots","points":[[2,3],[7,4]],"tone":"main","labels":["a","b"]},{"type":"segments","pairs":[[7,0,7,12]],"tone":"good"},{"type":"rects","boxes":[[0,0,10,12]],"tone":"mute"},{"type":"dots","points":[[2,3],[7,4],[11,4]],"tone":"main","labels":["a","b","c"]},{"type":"segments","pairs":[[11,0,11,12]],"tone":"good"},{"type":"dots","points":[[9,8]],"tone":"bad","shape":"cross","labels":["d"]},{"type":"dots","points":[[2,3],[7,4],[11,4],[16,5]],"tone":"main","labels":["a","b","c","e"]},{"type":"segments","pairs":[[16,0,16,12]],"tone":"good"},{"type":"dots","points":[[9,8],[5,9]],"tone":"bad","shape":"cross","labels":["d","f"]},{"type":"rects","boxes":[[0,0,10,12],[10,0,20,12]],"tone":"mute"},{"type":"dots","points":[[2,3],[7,4],[11,4],[16,5],[21,3]],"tone":"main","labels":["a","b","c","e","g"]},{"type":"segments","pairs":[[21,0,21,12]],"tone":"good"},{"type":"dots","points":[[9,8],[5,9],[18,7]],"tone":"bad","shape":"cross","labels":["d","f","h"]},{"type":"dots","points":[[2,3],[7,4],[11,4],[16,5],[21,3],[27,4]],"tone":"main","labels":["a","b","c","e","g","i"]},{"type":"segments","pairs":[[27,0,27,12]],"tone":"good"},{"type":"dots","points":[[9,8],[5,9],[18,7],[13,8]],"tone":"bad","shape":"cross","labels":["d","f","h","j"]},{"type":"rects","boxes":[[0,0,10,12],[10,0,20,12],[20,0,30,12]],"tone":"mute"},{"type":"dots","points":[[2,3],[7,4],[11,4],[16,5],[21,3],[27,4],[36,5]],"tone":"main","labels":["a","b","c","e","g","i","k"]},{"type":"segments","pairs":[[36,0,36,12]],"tone":"good"},{"type":"segments","pairs":[[2,0,2,12]],"tone":"second","dashed":true},{"type":"segments","pairs":[[6,0,6,12]],"tone":"second","dashed":true},{"type":"dots","points":[[2,3],[7,4],[11,4],[9,8]],"tone":"main","labels":["a","b","c","d"]},{"type":"dots","points":[[2,3],[7,4],[11,4],[9,8],[16,5]],"tone":"main","labels":["a","b","c","d","e"]},{"type":"segments","pairs":[[11,0,11,12]],"tone":"second","dashed":true},{"type":"dots","points":[[5,9]],"tone":"bad","shape":"cross","labels":["f"]},{"type":"dots","points":[[2,3],[7,4],[11,4],[9,8],[16,5],[21,3]],"tone":"main","labels":["a","b","c","d","e","g"]},{"type":"segments","pairs":[[16,0,16,12]],"tone":"second","dashed":true},{"type":"dots","points":[[2,3],[7,4],[11,4],[9,8],[16,5],[21,3],[18,7]],"tone":"main","labels":["a","b","c","d","e","g","h"]},{"type":"dots","points":[[2,3],[7,4],[11,4],[9,8],[16,5],[21,3],[18,7],[27,4]],"tone":"main","labels":["a","b","c","d","e","g","h","i"]},{"type":"segments","pairs":[[22,0,22,12]],"tone":"second","dashed":true},{"type":"dots","points":[[5,9],[13,8]],"tone":"bad","shape":"cross","labels":["f","j"]},{"type":"dots","points":[[2,3],[7,4],[11,4],[9,8],[16,5],[21,3],[18,7],[27,4],[36,5]],"tone":"main","labels":["a","b","c","d","e","g","h","i","k"]},{"type":"segments","pairs":[[31,0,31,12]],"tone":"second","dashed":true},{"type":"segments","pairs":[[1,0,1,12]],"tone":"second","dashed":true},{"type":"dots","points":[[2,3],[7,4],[11,4],[9,8],[16,5],[5,9]],"tone":"main","labels":["a","b","c","d","e","f"]},{"type":"dots","points":[[2,3],[7,4],[11,4],[9,8],[16,5],[5,9],[21,3]],"tone":"main","labels":["a","b","c","d","e","f","g"]},{"type":"dots","points":[[2,3],[7,4],[11,4],[9,8],[16,5],[5,9],[21,3],[18,7]],"tone":"main","labels":["a","b","c","d","e","f","g","h"]},{"type":"dots","points":[[2,3],[7,4],[11,4],[9,8],[16,5],[5,9],[21,3],[18,7],[27,4]],"tone":"main","labels":["a","b","c","d","e","f","g","h","i"]},{"type":"segments","pairs":[[17,0,17,12]],"tone":"second","dashed":true},{"type":"dots","points":[[2,3],[7,4],[11,4],[9,8],[16,5],[5,9],[21,3],[18,7],[27,4],[13,8]],"tone":"main","labels":["a","b","c","d","e","f","g","h","i","j"]},{"type":"dots","points":[[2,3],[7,4],[11,4],[9,8],[16,5],[5,9],[21,3],[18,7],[27,4],[13,8],[36,5]],"tone":"main","labels":["a","b","c","d","e","f","g","h","i","j","k"]},{"type":"segments","pairs":[[26,0,26,12]],"tone":"second","dashed":true},{"type":"segments","pairs":[[12,0,12,12]],"tone":"second","dashed":true},{"type":"segments","pairs":[[21,0,21,12]],"tone":"second","dashed":true}],"scenes":[{"frames":[{"caption":{"en":"Rows of ten minutes, and a row waits 0 minutes more after its end.","hi-Latn":"Das minute ki rows, aur row apne ant ke baad 0 minute aur rukti hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[0],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"0"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"0"},{"label":{"en":"late","hi-Latn":"late"},"value":"0","tone":"mute"}]},{"caption":{"en":"a was made at 2. Newest is 2, row 0 is open, and it counts.","hi-Latn":"a minute 2 par bana. Sabse naya 2 hai, row 0 khuli hai, aur wo ginta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[0,1,2],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"2"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"0"},{"label":{"en":"late","hi-Latn":"late"},"value":"0","tone":"mute"}]},{"caption":{"en":"b was made at 7. Newest is 7, row 0 is open, and it counts.","hi-Latn":"b minute 7 par bana. Sabse naya 7 hai, row 0 khuli hai, aur wo ginta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[0,3,4],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"7"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"0"},{"label":{"en":"late","hi-Latn":"late"},"value":"0","tone":"mute"}]},{"caption":{"en":"c was made at 11. Newest is 11, row 10 is open, and it counts.","hi-Latn":"c minute 11 par bana. Sabse naya 11 hai, row 10 khuli hai, aur wo ginta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[5,0,6,7],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"11"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"1"},{"label":{"en":"late","hi-Latn":"late"},"value":"0","tone":"mute"}]},{"caption":{"en":"d was made at 9, but newest is 11 and row 0 is closed: late.","hi-Latn":"d minute 9 par bana, par sabse naya 11 hai aur row 0 band hai: late."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[5,0,6,8,7],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"11"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"1"},{"label":{"en":"late","hi-Latn":"late"},"value":"1","tone":"bad"}]},{"caption":{"en":"e was made at 16. Newest is 16, row 10 is open, and it counts.","hi-Latn":"e minute 16 par bana. Sabse naya 16 hai, row 10 khuli hai, aur wo ginta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[5,0,9,8,10],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"16"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"1"},{"label":{"en":"late","hi-Latn":"late"},"value":"1","tone":"bad"}]},{"caption":{"en":"f was made at 5, but newest is 16 and row 0 is closed: late.","hi-Latn":"f minute 5 par bana, par sabse naya 16 hai aur row 0 band hai: late."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[5,0,9,11,10],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"16"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"1"},{"label":{"en":"late","hi-Latn":"late"},"value":"2","tone":"bad"}]},{"caption":{"en":"g was made at 21. Newest is 21, row 20 is open, and it counts.","hi-Latn":"g minute 21 par bana. Sabse naya 21 hai, row 20 khuli hai, aur wo ginta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[12,0,13,11,14],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"21"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"2"},{"label":{"en":"late","hi-Latn":"late"},"value":"2","tone":"bad"}]},{"caption":{"en":"h was made at 18, but newest is 21 and row 10 is closed: late.","hi-Latn":"h minute 18 par bana, par sabse naya 21 hai aur row 10 band hai: late."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[12,0,13,15,14],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"21"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"2"},{"label":{"en":"late","hi-Latn":"late"},"value":"3","tone":"bad"}]},{"caption":{"en":"i was made at 27. Newest is 27, row 20 is open, and it counts.","hi-Latn":"i minute 27 par bana. Sabse naya 27 hai, row 20 khuli hai, aur wo ginta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[12,0,16,15,17],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"27"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"2"},{"label":{"en":"late","hi-Latn":"late"},"value":"3","tone":"bad"}]},{"caption":{"en":"j was made at 13, but newest is 27 and row 10 is closed: late.","hi-Latn":"j minute 13 par bana, par sabse naya 27 hai aur row 10 band hai: late."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[12,0,16,18,17],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"27"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"2"},{"label":{"en":"late","hi-Latn":"late"},"value":"4","tone":"bad"}]},{"caption":{"en":"k was made at 36. Newest is 36, row 30 is open, and it counts.","hi-Latn":"k minute 36 par bana. Sabse naya 36 hai, row 30 khuli hai, aur wo ginta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[19,0,20,18,21],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"36"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"3"},{"label":{"en":"late","hi-Latn":"late"},"value":"4","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Rows of ten minutes, and a row waits 5 minutes more after its end.","hi-Latn":"Das minute ki rows, aur row apne ant ke baad 5 minute aur rukti hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[0],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"0"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"0"},{"label":{"en":"late","hi-Latn":"late"},"value":"0","tone":"mute"}]},{"caption":{"en":"a was made at 2. Newest is 2, row 0 is open, and it counts.","hi-Latn":"a minute 2 par bana. Sabse naya 2 hai, row 0 khuli hai, aur wo ginta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[0,1,2],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"2"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"0"},{"label":{"en":"late","hi-Latn":"late"},"value":"0","tone":"mute"}]},{"caption":{"en":"b was made at 7. Newest is 7, row 0 is open, and it counts.","hi-Latn":"b minute 7 par bana. Sabse naya 7 hai, row 0 khuli hai, aur wo ginta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[0,3,4,22],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"7"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"0"},{"label":{"en":"late","hi-Latn":"late"},"value":"0","tone":"mute"}]},{"caption":{"en":"c was made at 11. Newest is 11, row 10 is open, and it counts.","hi-Latn":"c minute 11 par bana. Sabse naya 11 hai, row 10 khuli hai, aur wo ginta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[0,6,7,23],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"11"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"0"},{"label":{"en":"late","hi-Latn":"late"},"value":"0","tone":"mute"}]},{"caption":{"en":"d was made at 9. Newest is 11, row 0 is open, and it counts.","hi-Latn":"d minute 9 par bana. Sabse naya 11 hai, row 0 khuli hai, aur wo ginta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[0,24,7,23],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"11"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"0"},{"label":{"en":"late","hi-Latn":"late"},"value":"0","tone":"mute"}]},{"caption":{"en":"e was made at 16. Newest is 16, row 10 is open, and it counts.","hi-Latn":"e minute 16 par bana. Sabse naya 16 hai, row 10 khuli hai, aur wo ginta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[5,0,25,10,26],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"16"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"1"},{"label":{"en":"late","hi-Latn":"late"},"value":"0","tone":"mute"}]},{"caption":{"en":"f was made at 5, but newest is 16 and row 0 is closed: late.","hi-Latn":"f minute 5 par bana, par sabse naya 16 hai aur row 0 band hai: late."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[5,0,25,27,10,26],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"16"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"1"},{"label":{"en":"late","hi-Latn":"late"},"value":"1","tone":"bad"}]},{"caption":{"en":"g was made at 21. Newest is 21, row 20 is open, and it counts.","hi-Latn":"g minute 21 par bana. Sabse naya 21 hai, row 20 khuli hai, aur wo ginta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[5,0,28,27,14,29],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"21"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"1"},{"label":{"en":"late","hi-Latn":"late"},"value":"1","tone":"bad"}]},{"caption":{"en":"h was made at 18. Newest is 21, row 10 is open, and it counts.","hi-Latn":"h minute 18 par bana. Sabse naya 21 hai, row 10 khuli hai, aur wo ginta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[5,0,30,27,14,29],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"21"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"1"},{"label":{"en":"late","hi-Latn":"late"},"value":"1","tone":"bad"}]},{"caption":{"en":"i was made at 27. Newest is 27, row 20 is open, and it counts.","hi-Latn":"i minute 27 par bana. Sabse naya 27 hai, row 20 khuli hai, aur wo ginta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[12,0,31,27,17,32],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"27"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"2"},{"label":{"en":"late","hi-Latn":"late"},"value":"1","tone":"bad"}]},{"caption":{"en":"j was made at 13, but newest is 27 and row 10 is closed: late.","hi-Latn":"j minute 13 par bana, par sabse naya 27 hai aur row 10 band hai: late."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[12,0,31,33,17,32],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"27"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"2"},{"label":{"en":"late","hi-Latn":"late"},"value":"2","tone":"bad"}]},{"caption":{"en":"k was made at 36. Newest is 36, row 30 is open, and it counts.","hi-Latn":"k minute 36 par bana. Sabse naya 36 hai, row 30 khuli hai, aur wo ginta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[19,0,34,33,21,35],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"36"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"3"},{"label":{"en":"late","hi-Latn":"late"},"value":"2","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Rows of ten minutes, and a row waits 10 minutes more after its end.","hi-Latn":"Das minute ki rows, aur row apne ant ke baad 10 minute aur rukti hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[0],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"0"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"0"},{"label":{"en":"late","hi-Latn":"late"},"value":"0","tone":"mute"}]},{"caption":{"en":"a was made at 2. Newest is 2, row 0 is open, and it counts.","hi-Latn":"a minute 2 par bana. Sabse naya 2 hai, row 0 khuli hai, aur wo ginta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[0,1,2],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"2"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"0"},{"label":{"en":"late","hi-Latn":"late"},"value":"0","tone":"mute"}]},{"caption":{"en":"b was made at 7. Newest is 7, row 0 is open, and it counts.","hi-Latn":"b minute 7 par bana. Sabse naya 7 hai, row 0 khuli hai, aur wo ginta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[0,3,4],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"7"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"0"},{"label":{"en":"late","hi-Latn":"late"},"value":"0","tone":"mute"}]},{"caption":{"en":"c was made at 11. Newest is 11, row 10 is open, and it counts.","hi-Latn":"c minute 11 par bana. Sabse naya 11 hai, row 10 khuli hai, aur wo ginta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[0,6,7,36],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"11"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"0"},{"label":{"en":"late","hi-Latn":"late"},"value":"0","tone":"mute"}]},{"caption":{"en":"d was made at 9. Newest is 11, row 0 is open, and it counts.","hi-Latn":"d minute 9 par bana. Sabse naya 11 hai, row 0 khuli hai, aur wo ginta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[0,24,7,36],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"11"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"0"},{"label":{"en":"late","hi-Latn":"late"},"value":"0","tone":"mute"}]},{"caption":{"en":"e was made at 16. Newest is 16, row 10 is open, and it counts.","hi-Latn":"e minute 16 par bana. Sabse naya 16 hai, row 10 khuli hai, aur wo ginta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[0,25,10,23],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"16"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"0"},{"label":{"en":"late","hi-Latn":"late"},"value":"0","tone":"mute"}]},{"caption":{"en":"f was made at 5. Newest is 16, row 0 is open, and it counts.","hi-Latn":"f minute 5 par bana. Sabse naya 16 hai, row 0 khuli hai, aur wo ginta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[0,37,10,23],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"16"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"0"},{"label":{"en":"late","hi-Latn":"late"},"value":"0","tone":"mute"}]},{"caption":{"en":"g was made at 21. Newest is 21, row 20 is open, and it counts.","hi-Latn":"g minute 21 par bana. Sabse naya 21 hai, row 20 khuli hai, aur wo ginta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[5,0,38,14,26],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"21"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"1"},{"label":{"en":"late","hi-Latn":"late"},"value":"0","tone":"mute"}]},{"caption":{"en":"h was made at 18. Newest is 21, row 10 is open, and it counts.","hi-Latn":"h minute 18 par bana. Sabse naya 21 hai, row 10 khuli hai, aur wo ginta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[5,0,39,14,26],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"21"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"1"},{"label":{"en":"late","hi-Latn":"late"},"value":"0","tone":"mute"}]},{"caption":{"en":"i was made at 27. Newest is 27, row 20 is open, and it counts.","hi-Latn":"i minute 27 par bana. Sabse naya 27 hai, row 20 khuli hai, aur wo ginta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[5,0,40,17,41],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"27"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"1"},{"label":{"en":"late","hi-Latn":"late"},"value":"0","tone":"mute"}]},{"caption":{"en":"j was made at 13. Newest is 27, row 10 is open, and it counts.","hi-Latn":"j minute 13 par bana. Sabse naya 27 hai, row 10 khuli hai, aur wo ginta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[5,0,42,17,41],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"27"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"1"},{"label":{"en":"late","hi-Latn":"late"},"value":"0","tone":"mute"}]},{"caption":{"en":"k was made at 36. Newest is 36, row 30 is open, and it counts.","hi-Latn":"k minute 36 par bana. Sabse naya 36 hai, row 30 khuli hai, aur wo ginta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[12,0,43,21,44],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"36"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"2"},{"label":{"en":"late","hi-Latn":"late"},"value":"0","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Rows of ten minutes, and a row waits 15 minutes more after its end.","hi-Latn":"Das minute ki rows, aur row apne ant ke baad 15 minute aur rukti hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[0],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"0"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"0"},{"label":{"en":"late","hi-Latn":"late"},"value":"0","tone":"mute"}]},{"caption":{"en":"a was made at 2. Newest is 2, row 0 is open, and it counts.","hi-Latn":"a minute 2 par bana. Sabse naya 2 hai, row 0 khuli hai, aur wo ginta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[0,1,2],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"2"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"0"},{"label":{"en":"late","hi-Latn":"late"},"value":"0","tone":"mute"}]},{"caption":{"en":"b was made at 7. Newest is 7, row 0 is open, and it counts.","hi-Latn":"b minute 7 par bana. Sabse naya 7 hai, row 0 khuli hai, aur wo ginta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[0,3,4],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"7"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"0"},{"label":{"en":"late","hi-Latn":"late"},"value":"0","tone":"mute"}]},{"caption":{"en":"c was made at 11. Newest is 11, row 10 is open, and it counts.","hi-Latn":"c minute 11 par bana. Sabse naya 11 hai, row 10 khuli hai, aur wo ginta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[0,6,7],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"11"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"0"},{"label":{"en":"late","hi-Latn":"late"},"value":"0","tone":"mute"}]},{"caption":{"en":"d was made at 9. Newest is 11, row 0 is open, and it counts.","hi-Latn":"d minute 9 par bana. Sabse naya 11 hai, row 0 khuli hai, aur wo ginta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[0,24,7],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"11"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"0"},{"label":{"en":"late","hi-Latn":"late"},"value":"0","tone":"mute"}]},{"caption":{"en":"e was made at 16. Newest is 16, row 10 is open, and it counts.","hi-Latn":"e minute 16 par bana. Sabse naya 16 hai, row 10 khuli hai, aur wo ginta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[0,25,10,36],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"16"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"0"},{"label":{"en":"late","hi-Latn":"late"},"value":"0","tone":"mute"}]},{"caption":{"en":"f was made at 5. Newest is 16, row 0 is open, and it counts.","hi-Latn":"f minute 5 par bana. Sabse naya 16 hai, row 0 khuli hai, aur wo ginta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[0,37,10,36],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"16"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"0"},{"label":{"en":"late","hi-Latn":"late"},"value":"0","tone":"mute"}]},{"caption":{"en":"g was made at 21. Newest is 21, row 20 is open, and it counts.","hi-Latn":"g minute 21 par bana. Sabse naya 21 hai, row 20 khuli hai, aur wo ginta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[0,38,14,23],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"21"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"0"},{"label":{"en":"late","hi-Latn":"late"},"value":"0","tone":"mute"}]},{"caption":{"en":"h was made at 18. Newest is 21, row 10 is open, and it counts.","hi-Latn":"h minute 18 par bana. Sabse naya 21 hai, row 10 khuli hai, aur wo ginta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[0,39,14,23],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"21"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"0"},{"label":{"en":"late","hi-Latn":"late"},"value":"0","tone":"mute"}]},{"caption":{"en":"i was made at 27. Newest is 27, row 20 is open, and it counts.","hi-Latn":"i minute 27 par bana. Sabse naya 27 hai, row 20 khuli hai, aur wo ginta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[5,0,40,17,45],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"27"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"1"},{"label":{"en":"late","hi-Latn":"late"},"value":"0","tone":"mute"}]},{"caption":{"en":"j was made at 13. Newest is 27, row 10 is open, and it counts.","hi-Latn":"j minute 13 par bana. Sabse naya 27 hai, row 10 khuli hai, aur wo ginta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[5,0,42,17,45],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"27"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"1"},{"label":{"en":"late","hi-Latn":"late"},"value":"0","tone":"mute"}]},{"caption":{"en":"k was made at 36. Newest is 36, row 30 is open, and it counts.","hi-Latn":"k minute 36 par bana. Sabse naya 36 hai, row 30 khuli hai, aur wo ginta hai."},"panels":[{"type":"plot","x":[0,40],"y":[0,12],"marks":[12,0,43,21,46],"xLabel":{"en":"minute when it was made","hi-Latn":"banne ka minute"},"yLabel":{"en":"degrees","hi-Latn":"degree"}}],"readouts":[{"label":{"en":"newest","hi-Latn":"sabse naya"},"value":"36"},{"label":{"en":"rows closed","hi-Latn":"band rows"},"value":"2"},{"label":{"en":"late","hi-Latn":"late"},"value":"0","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "When may you print a row for a stretch of time, if messages come late?",
+    "back": "When the newest event time seen is past the end of the row plus an agreed wait. What comes after that goes to a list of late ones, and clocks from the future may not move that time."
+  },
+  "related": [
+    "fde-openings-more-than-stops",
+    "fde-bill-changes-next-night",
+    "fde-flower-truck-missing-number"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har das minute ki sabse garam reading",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `messages`, `size`, `wait` aur `ahead`.",
+      "output_format": "Har case ke liye JSON ki ek line: jo dict tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(messages) ≤ 2000`\n- `1 ≤ size ≤ 60, 0 ≤ wait ≤ 120, 0 ≤ ahead ≤ 10`\n- `0 ≤ at, made ≤ 10^6, -80 ≤ temp ≤ 60`, aur `at` kabhi ghat-ta nahi",
+      "statement_rules": {
+        "output_when_empty": "Koi message na ho to chaar khaali lists.",
+        "ties": "Jab newest theek start + size + wait ho tab row band hai.",
+        "no_answer": "Jin minutes mein koi reading nahi, unki koi row nahi."
+      },
+      "hints": [
+        "Dono time mein se kaunsa reading ko uski row mein daalta hai, aur kaunsa sirf raste ke baare mein batata hai?",
+        "Band rows ki list ki zaroorat nahi. Kisi bhi `start` ke liye `newest`, `size` aur `wait` bata dete hain ki wo band hai ya nahi.",
+        "`start` se count aur warmest ka dict rakho. Ant mein wahi test use `rows` aur `open` mein baant deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har message ke liye pehle ke saare messages dekh kar sabse naya banne ka time nikalo, uska faisla alag se karo, phir list par chal kar har row banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ab tak ka sabse naya banne ka time rakho; wahi akela kisi bhi row ke liye batata hai ki wo band hai, message aane par bhi aur ant mein bhi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "r3 raste mein 5 minute laga deta hai. Uske aane par newest 112 hai, 100 + 10 + 5 se kam, isliye 9 degree gine jaate hain. r4 row ko band karta hai, aur r5 late hai."
+            },
+            {
+              "explanation": "b ek ghanta aage ka bana hai: ghadi galat, aur wo kuch band nahi karta. d se newest 225 hota hai, theek 210 + 10 + 5, isliye row 210 band hai jabki usme koi reading thi hi nahi, aur e late hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Readings ek ke baad ek aati hain. Har ek us minute par khadi hai jab wo bani; naye aane par dashed line daayein jaati hai, aur uske peeche ki rows band hoti hain. Control se badlo ki row kitna ruke."
+        }
+      ],
+      "revision_card": {
+        "front": "Messages late aate hon to kisi time ke hisse ki row kab print kar sakte ho?",
+        "back": "Jab ab tak ka sabse naya event time row ke ant aur tay kiye hue wait ke paar ho. Uske baad jo aaye wo late ki list mein, aur future wali ghadi us time ko nahi badha sakti."
+      }
+    }
+  }
+}

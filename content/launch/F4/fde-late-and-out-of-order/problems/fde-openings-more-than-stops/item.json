@@ -1,0 +1,398 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-openings-more-than-stops",
+  "version": 1,
+  "title": "Sixty-one openings for forty stops",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "apis"
+    ],
+    "patterns": [
+      "deduplication",
+      "sliding-window",
+      "heap"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, devices, numbers and tests; the common practice of remembering message IDs only as long as a repeat can still be accepted.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Late and out of order",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `keep`, and `messages`, a list of `[at, made, id]` in the order in which they come.",
+  "output_format": "For every case one line of JSON: `words`, what your calls returned; `held`, the size of `self.seen` after each call.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(messages) ≤ 2000`\n- `0 ≤ keep ≤ 1440`\n- `0 ≤ made ≤ at ≤ 10^6`, and `at` never goes down",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "keep",
+      "type": "int",
+      "min": 0,
+      "max": 1440,
+      "note": "minutes"
+    },
+    {
+      "name": "at",
+      "type": "int",
+      "min": 0,
+      "max": 1000000,
+      "note": "minutes"
+    },
+    {
+      "name": "made",
+      "type": "int",
+      "min": 0,
+      "max": 1000000,
+      "note": "minutes"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "No messages give two empty lists.",
+    "ties": "A message made exactly keep minutes ago is not old yet."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-in-order-of-arrival.py"
+      },
+      "expect": "WA",
+      "why": "Treats the IDs as a queue and looks only at the first one put in, so an older one behind it stays in memory."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-the-age-from-arrival.py"
+      },
+      "expect": "WA",
+      "why": "Measures the age from the moment the message came, not from when it was made, so memory holds IDs that can never come again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-and-then-counts-again.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the ID in time but never refuses an old message, so a very late repeat is paid once more."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-minute-too-early.py"
+      },
+      "expect": "WA",
+      "why": "Calls a message old that was made exactly keep minutes ago."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"keep\": 10, \"messages\": [[100, 100, \"a7\"], [103, 100, \"a7\"], [105, 105, \"a8\"], [112, 111, \"a9\"]]}\n",
+          "expected": "{\"held\": [1, 1, 2, 2], \"words\": [\"counted\", \"repeat\", \"counted\", \"counted\"]}\n",
+          "explanation": "At 112 a message made at 100 would be old (100 < 112 - 10), so a7 is forgotten. a8 and a9 are held."
+        },
+        {
+          "input": "1\n{\"keep\": 10, \"messages\": [[220, 218, \"x\"], [221, 212, \"y\"], [223, 222, \"z\"], [224, 212, \"y\"], [228, 218, \"x\"]]}\n",
+          "expected": "{\"held\": [1, 2, 2, 2, 2], \"words\": [\"counted\", \"counted\", \"counted\", \"old\", \"repeat\"]}\n",
+          "explanation": "y came after x but was made before it, so at 223 it is y that is forgotten. When y comes again at 224, it is old, not new. At 228 x is exactly 10 minutes old and still known."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"keep\": 5, \"messages\": []}\n",
+          "note": "no messages"
+        },
+        {
+          "input": "1\n{\"keep\": 0, \"messages\": [[0, 0, \"a\"]]}\n",
+          "note": "one message, no memory of the past"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"keep\": 5, \"messages\": [[10, 10, \"a\"], [15, 10, \"a\"], [16, 10, \"a\"], [16, 11, \"b\"], [17, 11, \"b\"]]}\n",
+          "note": "exactly keep minutes, then one more"
+        },
+        {
+          "input": "1\n{\"keep\": 0, \"messages\": [[3, 3, \"a\"], [3, 3, \"a\"], [4, 3, \"a\"], [4, 3, \"b\"], [4, 4, \"c\"]]}\n",
+          "note": "keep 0: only the same minute counts"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"keep\": 5, \"messages\": [[50, 10, \"a\"], [50, 10, \"a\"], [51, 51, \"b\"]]}\n",
+          "note": "old at its first coming: not remembered, old again"
+        },
+        {
+          "input": "1\n{\"keep\": 5, \"messages\": [[10, 9, \"a\"], [11, 10, \"b\"], [40, 20, \"c\"]]}\n",
+          "note": "an old message comes, and others are forgotten at the same moment"
+        },
+        {
+          "input": "1\n{\"keep\": 10, \"messages\": [[30, 30, \"a\"], [30, 28, \"b\"], [30, 25, \"c\"], [30, 21, \"d\"], [32, 32, \"e\"], [36, 36, \"f\"], [39, 39, \"g\"], [41, 41, \"h\"]]}\n",
+          "note": "the made times come backwards"
+        },
+        {
+          "input": "1\n{\"keep\": 3, \"messages\": [[7, 7, \"a\"], [7, 7, \"b\"], [8, 7, \"c\"], [10, 7, \"a\"], [11, 11, \"d\"], [11, 7, \"b\"]]}\n",
+          "note": "many made in the same minute go together"
+        },
+        {
+          "input": "1\n{\"keep\": 1440, \"messages\": [[0, 0, \"a\"], [1440, 0, \"a\"], [1441, 1441, \"b\"], [1000000, 1000000, \"c\"]]}\n",
+          "note": "a long silence empties the memory"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          80,
+          10,
+          "mix"
+        ],
+        [
+          2,
+          80,
+          14,
+          "again"
+        ],
+        [
+          3,
+          80,
+          14,
+          "late"
+        ],
+        [
+          4,
+          80,
+          14,
+          "limit"
+        ],
+        [
+          5,
+          60,
+          25,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          25,
+          "late"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          5,
+          1500,
+          "mix"
+        ],
+        [
+          12,
+          5,
+          1500,
+          "late"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          30,
+          "limit"
+        ],
+        [
+          22,
+          200,
+          30,
+          "again"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If a message made at 12 would be refused as old anyway, what use is it to remember its ID?",
+    "The first ID you put in is not always the first that may go, because a message can be late on the road.",
+    "You need the smallest `made` among the remembered ones again and again. Which structure from the standard library hands it out?"
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²) per case",
+      "space": "O(n)",
+      "summary": "Remember nothing between the calls: for every message look back through the whole list and see which earlier messages were counted and are still young."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n) per case",
+      "space": "O(k) for the k messages that are still young",
+      "summary": "A dict answers whether an ID is known, and a heap by the time of making says which IDs may be forgotten now."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you count every message once without keeping all IDs for ever?",
+    "back": "Refuse messages older than a limit. Then an ID is needed only while its message would still be accepted, and after that it can be forgotten safely."
+  },
+  "related": [
+    "fde-board-says-door-open",
+    "fde-warmest-reading-every-ten-minutes",
+    "fde-bill-changes-next-night"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chaalis stop, iksath baar darwaza",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `keep`, aur `messages`, yaani `[at, made, id]` ki list, aane ke kram mein.",
+      "output_format": "Har case ke liye JSON ki ek line: `words`, tumhari calls ne jo return kiya; `held`, har call ke baad `self.seen` ka size.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(messages) ≤ 2000`\n- `0 ≤ keep ≤ 1440`\n- `0 ≤ made ≤ at ≤ 10^6`, aur `at` kabhi ghat-ta nahi",
+      "statement_rules": {
+        "output_when_empty": "Koi message na ho to do khaali lists.",
+        "ties": "Theek keep minute pehle bana message abhi old nahi hai."
+      },
+      "hints": [
+        "Agar 12 par bana message waise bhi old kehkar mana ho jaayega, to uski ID yaad rakhne ka kya fayda?",
+        "Jo ID pehle daali, wahi pehle jaaye ye zaroori nahi, kyunki message raste mein late ho sakta hai.",
+        "Yaad rakhi IDs mein sabse chhota `made` baar baar chahiye. Standard library ki kaunsi cheez ye deti hai?"
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Calls ke beech kuch yaad mat rakho: har message ke liye poori list mein peeche dekho ki kaunse message gine gaye the aur abhi bhi naye hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dict batata hai ki ID jaani hui hai ya nahi, aur banne ke time ka heap batata hai ki abhi kaunsi IDs bhooli ja sakti hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "112 par 100 ka bana message old hota (100 < 112 - 10), isliye a7 bhool jaate hain. a8 aur a9 yaad rehte hain."
+            },
+            {
+              "explanation": "y, x ke baad aaya par usse pehle bana tha, isliye 223 par y bhoola jaata hai. 224 par y dobara aata hai to wo old hai, naya nahi. 228 par x theek 10 minute purana hai aur abhi bhi yaad hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Har message ek hi baar kaise gino, bina saari IDs hamesha rakhe?",
+        "back": "Ek limit se purane messages lene se mana karo. Tab ID sirf tab tak chahiye jab tak uska message liya ja sakta hai, uske baad use aaram se bhool sakte ho."
+      }
+    }
+  }
+}
