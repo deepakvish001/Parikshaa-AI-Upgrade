@@ -9,6 +9,7 @@ import { HirePrivacy } from "./hire-privacy.js";
 import { HireScreening } from "./hire-screen.js";
 import { HireTests } from "./hire-tests.js";
 import { HireInterviews } from "./hire-interviews.js";
+import { LiveVideoService } from "./live-video.js";
 import { HireOffers } from "./hire-offers.js";
 import { HireIntegrity } from "./hire-integrity.js";
 import { HireInsight } from "./hire-insight.js";
@@ -16,7 +17,7 @@ import { HireOperator } from "./hire-operator.js";
 import { HireStaffMail } from "./hire-staff-mail.js";
 import { HireApplications } from "./hire-apply.js";
 import type Anthropic from "@anthropic-ai/sdk";
-import { BillingStore, FeedbackStore, IdentityStore, LabStore, RecheckStore, MarkingStore, PlacementStore, SeatStore, ShortlistStore, InterviewStore, AiInterviewStore,
+import { BillingStore, FeedbackStore, IdentityStore, LabStore, RecheckStore, MarkingStore, PlacementStore, SeatStore, ShortlistStore, InterviewStore, AiInterviewStore, LiveVideoStore,
   AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, ProctorStore, InvigilationStore, InvitationStore, LedgerStore, PracticeStore, PrepCampusStore, LearnSettingsStore, LearnAnnouncementStore, LearnCatalogStore, LearnSearchStore, LearnCountsStore, ClassStore, PrepCommunityStore, PrepEngageStore, PrepPlusStore, PrepStore, PrivacyStore, QuestionBank, QuestionMedia, ReportStore, LibraryStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, HireScreeningStore, HireTestStore, HireInterviewStore, HireOfferStore, HireIntegrityStore, HireReportStore, HireOperatorStore, OutboxStore, ContentStore, DataKeys, type SqlExecutor } from "@parikshaa/store";
 import { DEFAULT_LEARN_CONFIG } from "@parikshaa/core";
 import { LabService } from "./lab.js";
@@ -175,6 +176,10 @@ export async function specDocument(): Promise<Record<string, unknown>> {
       }),
       mornings: new HireStaffMail({ store: new HireOfferStore(unusable), identity, mailer: null, consoleUrl: "https://example.invalid/console/" }),
     },
+    liveVideo: new LiveVideoService({
+      store: new LiveVideoStore(unusable), provider: null, interviews: new InterviewStore(unusable), jobs: new HireStore(unusable), identity, blobs: null, keys: new DataKeys(Buffer.alloc(32)),
+      booked: async () => { throw new Error("unused"); }, secret: "x".repeat(40), publicUrl: "https://example.invalid", recordAudit: async () => undefined,
+    }),
     hireInterviews: new HireInterviews({
       store: new HireInterviewStore(unusable), jobs: new HireStore(unusable), calendar: new InterviewStore(unusable), identity, recordAudit: async () => undefined,
       ai: new AiInterviewService({ store: new AiInterviewStore(unusable), exams: service, secret: "x".repeat(40), publicUrl: "https://example.invalid" }),

@@ -519,10 +519,15 @@ export class HireInterviews {
     return this.mine(account, orgId, applicationId);
   }
 
-  async #liveCode(account: CandidateAccount, orgId: OrgId, applicationId: string): Promise<string> {
+  /** The interview booked for them and still to be held: for its call in our own room (live-video.ts), too. */
+  async booked(account: CandidateAccount, orgId: OrgId, applicationId: string): Promise<Interview> {
     const { interview } = await this.#myLive(account, orgId, applicationId);
     if (interview === null) throw new HireRefused("conflict", "Your interview has no time yet", ["not_scheduled"]);
-    return this.#o.live.hireCode(orgId, interview.id);
+    return interview;
+  }
+
+  async #liveCode(account: CandidateAccount, orgId: OrgId, applicationId: string): Promise<string> {
+    return this.#o.live.hireCode(orgId, (await this.booked(account, orgId, applicationId)).id);
   }
 
   async room(account: CandidateAccount, orgId: OrgId, applicationId: string): Promise<RoomView> {
