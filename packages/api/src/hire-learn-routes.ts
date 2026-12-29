@@ -61,6 +61,20 @@ export function registerHireLearnRoutes(
     return found;
   };
 
+  routes.get(
+    "/hire/public/learn",
+    {
+      schema: {
+        tags: ["Jobs"],
+        summary: "The Learn site joined to Jobs here",
+        description: "Whoever is signed in there may open Jobs from it (POST /candidate/from-learn). `site: null` where nothing is joined: say nothing of Learn.",
+        security: [],
+        response: { 200: z.object({ site: z.object({ slug: z.string(), title: z.string() }).nullable() }) },
+      },
+    },
+    async (_request, reply) => reply.send({ site: await learn.joined() }),
+  );
+
   routes.post(
     "/candidate/from-learn",
     {

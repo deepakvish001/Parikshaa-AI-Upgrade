@@ -2,10 +2,12 @@ import { useMedia } from "@parikshaa/brand/kit";
 import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import { Name } from "../learn/logo.tsx";
 import { useTheme } from "../look.ts";
+import { wordsOf } from "./client.ts";
 import { useHire } from "./context.tsx";
 import { Icon } from "./icons.tsx";
 import { ButtonLink, Link } from "./kit.tsx";
-import { useApplications, useMe } from "./queries.ts";
+import { useOpenLearn } from "./Learn.tsx";
+import { useApplications, useLearn, useMe } from "./queries.ts";
 import { hrefs, type HireRoute } from "./routes.ts";
 import { standingOf } from "./words.ts";
 
@@ -24,6 +26,8 @@ export function Shell({ route, main, children }: { readonly route: HireRoute; re
   const { dark, choose } = useTheme();
   const applications = useApplications();
   const me = useMe();
+  const learn = useLearn();
+  const openLearn = useOpenLearn();
   const [menu, setMenu] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
   const closer = useRef<HTMLButtonElement>(null);
@@ -93,8 +97,22 @@ export function Shell({ route, main, children }: { readonly route: HireRoute; re
               <span>Profile</span>
             </Link>
           </nav>
+          {learn.data === undefined || learn.data.site === null ? null : (
+            <nav aria-label="Learn">
+              <p className="hj-mut">Learn</p>
+              <button type="button" className="hj-nav hj-t2" aria-busy={openLearn.isPending || undefined} onClick={() => openLearn.isPending || openLearn.mutate()}>
+                <Icon name="code-xml" />
+                <span>Open Learn</span>
+              </button>
+              {openLearn.isError ? (
+                <p className="hj-error" role="alert">
+                  {wordsOf(openLearn.error)}
+                </p>
+              ) : null}
+            </nav>
+          )}
           {signedIn ? (
-            <nav aria-label="Account">
+            <nav className="hj-side-end" aria-label="Account">
               <button type="button" className="hj-nav hj-t6" onClick={signOut}>
                 <Icon name="log-out" />
                 <span>Sign out</span>
