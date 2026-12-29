@@ -6,4 +6,4 @@
 
 **Har group ke andar parcels apna purana order rakhte hain.**
 
-**Function `arrange(line)` likho.** Wo `vector<Parcel>` ko usi jagah reorder karta hai aur `pair<int, int>` return karta hai: group 1 ka size, aur saare ready parcels ki ginti. Aas paas ka program parcels padhta hai aur tumhara result print karta hai.
+Function `pair<int, int>` return karta hai: group 1 ka size, aur saare ready parcels ki ginti. Aas paas ka program parcels padhta hai aur tumhara result print karta hai.

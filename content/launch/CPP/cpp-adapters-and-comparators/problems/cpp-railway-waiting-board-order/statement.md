@@ -5,6 +5,6 @@
 3. otherwise (two seniors of one age, or two non-seniors, **whatever their ages**) the smaller `stamp` is ahead;
 4. same `stamp` too: the smaller `pnr` is ahead.
 
-**Write the comparator `Ahead`.** It returns `true` when `a` stands ahead of `b`. Passengers with different `pnr` must all stay on the board.
+The comparator returns `true` when `a` stands ahead of `b`. Passengers with different `pnr` must all stay on the board.
 
 The program around it is written for you.

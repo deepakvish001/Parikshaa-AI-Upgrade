@@ -2,7 +2,8 @@
 
 **Undo** takes back the **latest serve that is not yet taken back**: that order waits again, with its old token and minutes. Undo can be pressed many times, going further back each time.
 
-**Write the class `Counter`:**
+The class has:
+
 - `void add(int minutes)` adds an order with the next token.
 - `int serve()` serves one order and returns its token, or `-1` if none waits.
 - `int undo()` takes back one serve and returns that token, or `-1` if there is nothing to take back.

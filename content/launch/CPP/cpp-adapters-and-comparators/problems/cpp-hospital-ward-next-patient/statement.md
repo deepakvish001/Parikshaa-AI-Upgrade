@@ -1,6 +1,4 @@
 **Write the class `Ward`**, which calls patients by how serious they are:
-
-**Write the class `Ward`** with:
 - `void admit(int id, int level)`: the patient joins. Ignore it if `id` is already waiting.
 - `void change(int id, int level)`: set a new level. Ignore it if `id` is not waiting.
 - `void leave(int id)`: the patient goes home. Ignore it if `id` is not waiting.

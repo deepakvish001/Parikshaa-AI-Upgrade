@@ -1,6 +1,4 @@
 **Class `EarliestBoard` likho**, ek gate ka board, jo hamesha sabse chhote minute wali bus pehle bulaye. Iske chaar functions:
-
-**Class `EarliestBoard` likho**, ek gate ke liye ek board, in chaar functions ke saath:
 - `void add(int t)` minute `t` par nikalne wali bus likhta hai. Do buses ka minute same ho sakta hai.
 - `int call()` sabse chhote minute wali ek bus hataata hai aur wo minute return karta hai, ya `-1` agar koi bus wait nahi kar rahi.
 - `int earliest()` bina kuch hataaye sabse chhota minute return karta hai, ya `-1` agar koi bus wait nahi kar rahi.

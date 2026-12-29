@@ -1,6 +1,7 @@
 **Class template `LoanQueue<T>` likho**, pehle aao pehle pao wali queue jiske growth rules apne hain. Types `Bat` aur `Net` likhe hue hain. Dono default se ban sakte, copy aur move ho sakte hain, aur `id` rakhte hain. Copy **throw** kar sakti hai. `Bat` ka move throw nahi karta (`noexcept`); `Net` ke moves aise mark nahi hain. Program har item ki copy aur move ginta hai.
 
-**Class template `LoanQueue<T>` likho:**
+Template mein ye hain:
+
 - `LoanQueue()` khali hai, capacity `0`. Destructor sab free karta hai.
 - `void add(const T& x)` `x` ki copy peeche rakhta hai; `void add(T&& x)` `x` ko peeche move karta hai. `x` queue ka apna `front()` bhi ho sakta hai.
 - `void take(T& out)` aage wala item hata kar `out` mein **move** karta hai. Ye tabhi bulaya jaata hai jab queue khali na ho.

@@ -6,4 +6,4 @@
 
 **Inside each group the parcels keep their old order.**
 
-**Write the function `arrange(line)`.** It reorders the `vector<Parcel>` in place and returns a `pair<int, int>`: the size of group 1, and the number of all ready parcels. The program around it reads the parcels and prints your result.
+The function returns a `pair<int, int>`: the size of group 1, and the number of all ready parcels. The program around it reads the parcels and prints your result.

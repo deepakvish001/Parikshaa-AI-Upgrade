@@ -5,6 +5,6 @@
 3. warna (ek hi age ke do seniors, ya do non-seniors, **unki age kuch bhi ho**) chhota `stamp` aage hai;
 4. `stamp` bhi same ho: chhota `pnr` aage hai.
 
-**Comparator `Ahead` likho.** Jab `a`, `b` se aage khada ho to wo `true` return kare. Alag `pnr` wale saare passengers board par rehne chahiye.
+Jab `a`, `b` se aage khada ho to comparator `true` return kare. Alag `pnr` wale saare passengers board par rehne chahiye.
 
 Iske aas paas ka program likha hua hai.

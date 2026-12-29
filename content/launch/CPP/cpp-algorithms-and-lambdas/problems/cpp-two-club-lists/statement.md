@@ -1,4 +1,4 @@
-**Write the function `compareLists(drama, music)`** (given below) over two unsorted lists of roll numbers, where a number may appear many times (once for every slot a student takes).
+**Write the function `compareLists(drama, music)`** over two unsorted lists of roll numbers, where a number may appear many times (once for every slot a student takes).
 
 Say a roll number is `x` times on the drama sheet and `y` times on the music sheet. Four new lists hold it this many times:
 
@@ -7,4 +7,4 @@ Say a roll number is `x` times on the drama sheet and `y` times on the music she
 - `onlyDrama`: `x - y`, or `0` if that is negative,
 - `unmatched`: the difference between `x` and `y`, whichever is larger.
 
-**Write the function `compareLists(drama, music)`** that returns the four lists in a `Lists` object, in this order, each sorted from small to large. The program around it prints the length and the sum of every list.
+The function returns the four lists in a `Lists` object, in this order, each sorted from small to large. The program around it prints the length and the sum of every list.
