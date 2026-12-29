@@ -1,7 +1,9 @@
-Gaon ke mele me har lottery ticket ek ring par `n` digits ki tarah chhapta hai. Tumhara ticket number string `s` hai: nishaan wali jagah se padhe gaye digits. Aage zero ho sakte hain.
+Ticket ke digits ghuma kar padhe ja sakne wale wo alag numbers gino jo ticket se strictly bade hain.
 
-Seller nishaan ko `n` jagahon me se kisi par bhi ghuma sakta hai. Jagah `i` se padha number `i` se end tak ke digits hai, aur uske baad `i` se pehle wale digits. Aise har number me theek `n` digits hote hain.
+Ticket `n` digits ki string `s` hai, jo ghere me likhi hai. Aage zero allowed hain.
 
-**Gino ki ring se kitne alag alag number padhe ja sakte hain jo tumhare ticket se strictly bade hain.** Jo number kai jagahon se padha ja sakta hai wo ek hi baar gino.
+Nishaan `n` me se kisi bhi jagah ghumaya ja sakta hai. Jagah `i` se padha number: `i` se ant tak ke digits, phir `i` se pehle wale. Har aise number me theek `n` digits hain.
 
-Function `biggerRotations(s)` likho (Python aur C me: `bigger_rotations`) jo ye ginti lautaye.
+Jo number kai jagah se padha ja sake wo ek hi baar ginta hai. **Ginti lautao.**
+
+Function `biggerRotations(s)` likho (Python aur C me: `bigger_rotations`).

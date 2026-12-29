@@ -1,7 +1,9 @@
-Ek typist ki machine par ek chhota meter hai. Page shuru me khaali hota hai. Har key ya to ek lowercase letter hai, jo page ke ant me wo letter jodta hai, ya `<`, yaani backspace, jo aakhri letter mitata hai. Khaali page par backspace kuch nahi karta.
+Har keystroke ke baad page ka wo sabse lamba hissa batao jo page ka shuru bhi ho aur ant bhi.
 
-Har key ke baad meter ek number dikhata hai: us sabse lambe hisse ki lambai jo **page ka shuru bhi ho aur ant bhi, par poora page na ho**. Aisa hissa na ho to 0 dikhta hai.
+Page shuru me khaali hai. Har key ya to lowercase letter hai, jo ant me judta hai, ya `<` yaani backspace, jo aakhri letter hataata hai. Khaali page par backspace kuch nahi karta.
 
-**Har key ke baad ki reading batao.**
+Reading us sabse lambe hisse ki length hai jo **page ka shuru aur ant dono hai, par poora page nahi**. Aisa koi na ho to 0.
+
+**Har key ke baad ki reading lautao.**
 
 Function `meterReadings(keys)` likho (Python aur C me: `meter_readings`) jo readings kram se lautaye.

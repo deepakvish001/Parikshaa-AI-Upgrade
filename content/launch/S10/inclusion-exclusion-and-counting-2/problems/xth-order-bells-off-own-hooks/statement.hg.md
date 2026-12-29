@@ -1,7 +1,9 @@
-Ek mandir me `n` ghantiyan aur `n` hooks hain, dono `1` se `n` number. Ghanti `i` aam taur par hook `i` par latakti hai. Naye saal ke liye ghantiyan dobara latkaayi jaati hain, taaki **har hook par ek ghanti ho aur koi ghanti apne hook par na ho**.
+`n` ghantiyon ko aise taangne ke saare tareekon ki sorted list me line `x` nikaalo, jisme koi ghanti apne hook par na ho.
 
-Ek purane panchang me aise saare orders likhe hain. Order ko hooks `1, 2, ..., n` par lagi ghantiyon ke numbers se likhte hain. List dictionary jaisi sorted hai: jis pehle hook par do orders alag hon, wahan chhoti ghanti wala pehle aata hai.
+Ghantiyan aur hook `1` se `n` numbered hain, aur ghanti `i` aam taur par hook `i` par tangti hai. Sahi order me **har hook par ek ghanti hoti hai aur koi ghanti apne hook par nahi hoti**.
 
-**List ki line `x` wala order batao** (pehli line, line 1 hai). Agar list me `x` se kam lines hain to `-1` print karo.
+Order hooks `1, 2, ..., n` par ghantiyon ke numbers hain. List dictionary ki tarah sorted hai: jis pehle hook par do order alag hain, wahan chhota number pehle aata hai. Pehli line line 1 hai.
+
+**Line `x` wala order lautao.** Agar list me `x` se kam lines hain, to `-1` print karo.
 
 Function `xthOrder(n, x)` likho (Python aur C me: `xth_order`) jo ye order lautaye, ya khaali list (C me: 0 lautaye).
