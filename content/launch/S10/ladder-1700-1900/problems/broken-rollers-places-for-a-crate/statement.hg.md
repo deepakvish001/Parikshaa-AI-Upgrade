@@ -1,7 +1,9 @@
-Ek lambi roller conveyor me seedhi line me `n` rollers hain, number `1` se `n`, shuru me sab chalte hue. Phir unme se `m` ek-ek karke kharab hote hain: `j`-va kharab hone wala roller `b_j` hai. Kharab roller kharab hi rehta hai.
+Kuch rollers tootne ke baad gino ki length `len` ka crate ab kitni jagah rakha ja sakta hai.
 
-`len` length ka crate sirf `len` **saath-saath wale chalte rollers** par tik sakta hai. Do jagah alag hain agar wo alag roller se shuru hoti hain.
+`n` rollers ek line me hain, `1` se `n` numbered, shuru me saare chalu. Phir `m` rollers ek-ek karke toot-te hain: `j`-vi kharabi roller `b_j` ki hai. Toota roller toota hi rehta hai.
 
-Tumhe `q` sawaal `t len` milte hain: **pehle `t` breakdowns ke baad, `len` length ka crate kitni jagah tik sakta hai?**
+Length `len` ka crate sirf `len` **saath wale chalu rollers** par tik sakta hai. Do jagahein alag hain agar alag roller se shuru hon.
 
-Function `countPlaces(n, breaks, asks)` likho (Python aur C me: `count_places`) jo jawab sawaalon ke order me lautaye.
+`q` sawaal `t len` hain: **pehli `t` kharabiyon ke baad length `len` ka crate kitni jagah rakha ja sakta hai?**
+
+Function `countPlaces(n, breaks, asks)` likho (Python aur C me: `count_places`) jo sawaalon ke kram me jawab lautaye.

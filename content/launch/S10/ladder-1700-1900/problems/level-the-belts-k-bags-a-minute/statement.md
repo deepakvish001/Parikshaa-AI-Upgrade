@@ -1,5 +1,7 @@
-An airport has `n` luggage belts, and belt `i` holds `a_i` bags now. Every minute, the control room picks **exactly `k` different belts**, and each of them gets **one new bag**. No bag is ever taken off.
+Find the fewest minutes after which all belts hold the same number of bags.
 
-**Find the smallest number of minutes after which all belts hold the same number of bags**, or `-1` if that can never happen.
+There are `n` belts, and belt `i` holds `a_i` bags. Every minute, **exactly `k` different belts** are picked, and each gets **one new bag**. No bag is ever taken off.
 
-Write the function `minMinutes(n, k, a)` (in Python and C: `min_minutes`) that returns it.
+**Return the smallest number of minutes**, or `-1` if it can never happen.
+
+Write the function `minMinutes(n, k, a)` (in Python and C: `min_minutes`).

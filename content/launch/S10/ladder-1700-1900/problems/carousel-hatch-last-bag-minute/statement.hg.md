@@ -1,7 +1,9 @@
-Ek luggage carousel me `L` stops hain, aur ek chakkar me `L` minute lagte hain. Stop `p` par rakha bag ekmatra exit hatch se minutes `p, p + L, p + 2L, ...` par guzarta hai. Loader bag tabhi utha sakta hai jab wo hatch par ho, aur **kisi ek minute me zyada se zyada ek bag**.
+Wo sabse chhota minute nikaalo jab tak ghoomte carousel se saare bags uthaye ja sakein.
 
-`n` bags hain, aur bag `i` stop `p_i` par hai. Ek stop par kai bags ho sakte hain. **Minute `0` se pehle** tum **zyada se zyada `k` bags** ko kisi bhi stop par rakh sakte ho.
+Carousel me `L` stops hain aur ek poora chakkar `L` minute ka hai. Stop `p` wala bag ekmatr exit hatch se minutes `p, p + L, p + 2L, ...` par guzarta hai. Bag tabhi uthta hai jab wo hatch par ho, aur **ek minute me zyada se zyada ek bag**.
 
-**Wo sabse chhota minute batao jis tak saare bags uth sakein**, yaani jis minute me aakhri bag jaata hai.
+`n` bags hain, bag `i` stop `p_i` par hai. Ek stop par kai bags ho sakte hain. **Minute `0` se pehle** tum **zyada se zyada `k` bags** ko kisi bhi stop par rakh sakte ho.
 
-Function `lastMinute(n, L, k, p)` likho (Python aur C me: `last_minute`) jo ye minute lautaye.
+**Aakhri bag ke nikalne ka sabse chhota possible minute lautao.**
+
+Function `lastMinute(n, L, k, p)` likho (Python aur C me: `last_minute`).

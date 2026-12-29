@@ -1,7 +1,9 @@
-Airport ke cargo shed me parcels ek purane counter par gine jaate hain jisme number wale pahiye hain. Jab crew reading `x` me `K` parcels jodta hai, to pahiye ghoom kar `x + K` dikhate hain. Har baar jab koi pahiya `9` se `0` par jaata hai aur apne left wale pahiye ko dhakka deta hai, counter ek **khat** ki awaaz karta hai. Jis pahiye ko dhakka mila wo bhi ghoom kar aage dhakka de sakta hai. Wo ek aur khat hai.
+Range ke wo numbers `x` gino jinme `K` jodne par theek `c` carries aati hain.
 
-Matlab khat ki ginti wahi hai jitne carry `x` aur `K` ko haath se jodne par aate hain. Counter me jitne chahiye utne pahiye hain, aur khaali pahiye `0` dikhate hain.
+Ek counter me number wheels hain. Reading `x` me `K` jodne par wheels ghoom kar `x + K` dikhati hain. Jab koi wheel `9` se `0` hokar left wali wheel ko dhakka deti hai, wo ek **clunk** hai. Dhakka khaane wali wheel bhi palat kar aage dhakka de sakti hai, wo ek aur clunk hai.
 
-**Har sawaal `L R K c` ke liye gino ki `L ≤ x ≤ R` wali kitni readings `x` me `K` jodne par theek `c` baar khat hota hai.**
+Yaani clunks ki ginti wahi hai jo `x` aur `K` ko haath se jodne par carries ki. Counter me jitni chahiye utni wheels hain, aur bina use wali `0` dikhati hain.
 
-Function `countReadings(L, R, K, c)` likho (Python aur C me: `count_readings`) jo ye ginti lautaye.
+**Har sawaal `L R K c` ke liye `L ≤ x ≤ R` wale wo readings `x` gino jinme `K` jodne par theek `c` clunks hon.**
+
+Function `countReadings(L, R, K, c)` likho (Python aur C me: `count_readings`).

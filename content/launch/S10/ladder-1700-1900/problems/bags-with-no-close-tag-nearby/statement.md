@@ -1,7 +1,9 @@
-`n` bags lie on a luggage belt in a row. Bag `i` has the tag number `w[i]`. Two bags look alike when their tag numbers differ by **at most** `D`.
+For each range, count the bags whose tag is not close to any other tag in that range.
 
-A porter picks the stretch of bags `l` to `r`. A bag of this stretch is **clear** if no other bag **of the same stretch** looks like it. Bags outside the stretch do not matter.
+There are `n` bags in a row, and bag `i` has the tag number `w[i]`. Two bags look alike when their tags differ by **at most** `D`.
 
-**For each of `q` stretches `l r`, find the number of clear bags.**
+A query `l r` takes the bags `l` to `r`. A bag of this range is **clear** if no other bag **of the same range** looks like it. Bags outside the range do not matter.
 
-Write the function `countClear(w, D, queries)` (in Python and C: `count_clear`) that returns one number per stretch.
+**For each of `q` ranges, return the number of clear bags.**
+
+Write the function `countClear(w, D, queries)` (in Python and C: `count_clear`).
