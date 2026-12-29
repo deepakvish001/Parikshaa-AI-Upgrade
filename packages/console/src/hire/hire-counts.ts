@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import type { JobSummary, Pipeline, PipelineRow, RoundKind } from "./hire-api.ts";
+import type { HireApi, JobSummary, Pipeline, PipelineRow, RoundKind } from "./hire-api.ts";
 import { useHire } from "./hire-kit.tsx";
 import { waitsForTeam } from "./hire-words.ts";
 
@@ -11,6 +11,18 @@ import { waitsForTeam } from "./hire-words.ts";
 /** The most jobs read at once for these counts: those with the most people in them. */
 export const MOST_JOBS = 12;
 export const pipelineKey = (jobId: string) => ["hire", "pipeline", jobId, {}] as const;
+
+/** Every application of a job: the server gives a thousand at a time. */
+export async function wholePipeline(api: Pick<HireApi, "pipeline">, jobId: string): Promise<Pipeline> {
+  const first = await api.pipeline(jobId);
+  const rows = [...first.rows];
+  while (rows.length < first.total) {
+    const next = (await api.pipeline(jobId, { offset: rows.length })).rows;
+    if (next.length === 0) break;
+    rows.push(...next);
+  }
+  return { ...first, rows };
+}
 
 export type WaitingFor = "read" | "send_test" | "test" | "send_interview" | "interview" | "review" | "offer";
 export const WAITING: readonly WaitingFor[] = ["read", "send_test", "test", "send_interview", "interview", "review", "offer"];
@@ -56,7 +68,7 @@ export function useGoing(jobs: readonly JobSummary[] | undefined): Going {
     enabled: jobs !== undefined,
     staleTime: 60_000,
     queryFn: async () => {
-      const out = await Promise.allSettled(ids.map((id) => api.pipeline(id)));
+      const out = await Promise.allSettled(ids.map((id) => wholePipeline(api, id)));
       const pipelines = out.flatMap((o) => (o.status === "fulfilled" ? [o.value] : []));
       for (const p of pipelines) cache.setQueryData(pipelineKey(p.job.id), p);
       return { pipelines: new Map(pipelines.map((p) => [p.job.id, p] as const)), error: out.find((o) => o.status === "rejected")?.reason as unknown };
