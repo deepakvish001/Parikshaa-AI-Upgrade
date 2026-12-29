@@ -1,9 +1,9 @@
-Ek naye cargo terminal me `n` tarah ka equipment lagana hai: scanner, cold room, crane waghera. Kind `i` lagane me `t[i]` din lagte hain. Crew ek baar me ek kind lagata hai, bina ruke.
+`n` kism ke equipment lagane ka aisa order chuno ki ruke contracts ka total nuksaan sabse kam ho.
 
-`m` airline contracts intezaar me hain. Contract `j` ko kuch kinds ka ek set chahiye. Wo tabhi shuru ho sakta hai jab uske **saare** kinds lag jaayein. Tab tak terminal ko kaam shuru hone se har din `p[j]` rupaye ka nuksaan hota hai.
+Kism `i` lagane me `t[i]` din lagte hain. Ek baar me ek kism lagti hai, bina break.
 
-Yaani agar contract `j` din `d` ke ant me shuru ho sakta hai, to uska kharch `p[j] · d` rupaye hai. Lagane ka order tum chunte ho.
+`m` contracts wait kar rahe hain. Contract `j` ko kuch kismon ka set chahiye, aur wo tabhi shuru hota hai jab **wo saari** lag jaayein. Tab tak wo har din `p[j]` rupaye ka nuksaan karta hai, kaam shuru hone se ginti. To agar wo din `d` ke ant me shuru ho sake, to kharch `p[j] · d` rupaye.
 
-**Sabse chhota total nuksaan batao.**
+**Sabse kam total nuksaan lautao.**
 
-Function `minLoss(t, contracts)` likho (Python aur C me: `min_loss`) jo ise lautaye.
+Function `minLoss(t, contracts)` likho (Python aur C me: `min_loss`).

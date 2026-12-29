@@ -1,7 +1,9 @@
-Ek plane ko junction `1` se junction `n` ke runway tak taxi karna hai. `m` two-way taxiways hain. Taxiway `i` `u` aur `v` ko jodti hai, `t` seconds leti hai, aur control tower use radio channel `f` par dekhta hai.
+Junction `1` se junction `n` tak driving aur radio dial ghumane ka sabse kam total time nikaalo.
 
-Pilot kisi taxiway par tabhi chal sakta hai jab radio dial us ke channel par ho. Shuru me dial `s` par hai. Dial ko **upar** ghumane me har channel number ke liye `up` seconds lagte hain, aur **neeche** ghumane me har channel number ke liye `down` seconds. Dial kisi bhi junction par ghumaya ja sakta hai.
+`m` two-way taxiways hain. Taxiway `i` `u` aur `v` ko jodta hai, `t` second leta hai, aur uska radio channel `f` hai. Us par tabhi chala sakte ho jab dial par wahi channel ho.
 
-**Junction `n` tak pahunchne ka sabse kam total time batao, chalana aur ghumana dono milakar.** Agar plane wahan pahunch hi nahi sakta, to jawab `-1` hai.
+Shuru me dial `s` dikhata hai. Dial **upar** ghumane me har paar kiye channel number ke `up` second, aur **neeche** ghumane me `down` second lagte hain. Dial kisi bhi junction par ghuma sakte ho.
+
+**Sabse kam total time lautao.** Agar plane `n` tak na pahunch sake, to jawab `-1`.
 
 Function `fastestTaxi(n, s, up, down, edges)` likho (Python aur C me: `fastest_taxi`), jahan har taxiway `(u, v, t, f)` hai.
