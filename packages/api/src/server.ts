@@ -573,10 +573,14 @@ export function buildServer(options: ServerOptions): FastifyInstance {
   });
   // The pages themselves (page-headers.ts): scripts only from this origin.
   app.addHook("onSend", async (request, reply, payload) => {
+    // Before the type is asked: a 304 has none, and Safari takes that answer's X-Frame-Options over the kept page's.
+    if (isPreviewPage(request.originalUrl)) {
+      for (const [name, value] of Object.entries(previewHeaders())) reply.header(name, value);
+      return payload;
+    }
     const type = reply.getHeader("content-type");
     if (typeof type !== "string" || !type.startsWith("text/html")) return payload;
-    if (isPreviewPage(request.originalUrl)) for (const [name, value] of Object.entries(previewHeaders())) reply.header(name, value);
-    else reply.header("content-security-policy", pagePolicy(request.originalUrl));
+    reply.header("content-security-policy", pagePolicy(request.originalUrl));
     return payload;
   });
   // The route *pattern*, never the URL: a URL can carry a token or an invitation code.

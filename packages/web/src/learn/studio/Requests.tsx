@@ -242,7 +242,6 @@ function RequestForm({ busy, canSend, first, onSend }: FormProps) {
 
 function RunForm({ busy, canSend, onSend }: FormProps) {
   const { t } = useLearn();
-  const id = useId();
   const [args, setArgs] = useState("");
   const [stdin, setStdin] = useState("");
   const submit = (event: FormEvent) => {
@@ -260,7 +259,7 @@ function RunForm({ busy, canSend, onSend }: FormProps) {
       </div>
       <details className="sto-more">
         <summary>{t(RW.stdin)}</summary>
-        <textarea className="ln-input" aria-label={t(RW.stdin)} id={`${id}-i`} rows={4} maxLength={10_000} spellCheck={false} value={stdin} onChange={(e) => setStdin(e.target.value)} />
+        <textarea className="ln-input" aria-label={t(RW.stdin)} rows={4} maxLength={10_000} spellCheck={false} value={stdin} onChange={(e) => setStdin(e.target.value)} />
       </details>
       <p className="ln-faint lw-small">{t(RW.startNote)}</p>
     </form>

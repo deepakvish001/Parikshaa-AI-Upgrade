@@ -7,6 +7,7 @@
  *   npm ci && npm run build                          once
  *   node scripts/web-qa/run-shown.mjs content/launch/W2/web-tabs/problems/*
  *   node scripts/web-qa/run-shown.mjs --json out.json --jobs 2 <item folder or item.json>…
+ *   node scripts/web-qa/run-shown.mjs --refuse-focus …               Run in a browser that gives a script no focus, as Safari (focus.ts)
  *   node scripts/web-qa/run-shown.mjs --repo /tmp/other-checkout …    Studio and judge of another built checkout
  *
  * One line for each problem, then a line for each difference: DIFF <problem> <solution> <check>: Run …, Submit ….
@@ -31,11 +32,16 @@ const option = (name) => {
   const at = args.indexOf(name);
   return at < 0 ? undefined : args.splice(at, 2)[1];
 };
+const flag = (name) => {
+  const at = args.indexOf(name);
+  return at >= 0 && args.splice(at, 1).length > 0;
+};
+const refuseFocus = flag("--refuse-focus");
 const jsonFile = option("--json");
 const root = resolve(option("--repo") ?? join(dirname(fileURLToPath(import.meta.url)), "../.."));
 const jobs = Number(option("--jobs") ?? 3);
 if (args.length === 0 || args.some((a) => a.startsWith("--")) || !Number.isInteger(jobs) || jobs < 1) {
-  process.stderr.write("usage: run-shown.mjs [--json file] [--jobs 3] [--repo folder] <item folder or item.json>…\n");
+  process.stderr.write("usage: run-shown.mjs [--json file] [--jobs 3] [--refuse-focus] [--repo folder] <item folder or item.json>…\n");
   process.exit(2);
 }
 
@@ -56,7 +62,7 @@ const bundled = await build({
   logLevel: "error",
   build: { write: false, minify: false, lib: { entry: "src/learn/studio/run.ts", formats: ["es"], fileName: "run" } },
 });
-const runJs = [bundled].flat()[0].output.find((o) => o.type === "chunk").code;
+const runJs = [bundled].flat()[0].output.find((o) => o.type === "chunk").code.replace("focus-without-user-activation *", refuseFocus ? "focus-without-user-activation 'none'" : "$&");
 const preview = await readFile(join(root, "packages/web/public/studio-preview.html"), "utf8");
 const { previewHeaders } = await import(pathToFileURL(join(root, "packages/api/dist/page-headers.js")).href);
 const offstage = (await readFile(join(root, "packages/web/src/learn/studio/studio.css"), "utf8")).match(/\.sto-offstage\s*{[^}]*}/)?.[0];
@@ -126,7 +132,7 @@ async function byRun(page, checks, files, entry) {
   return checks.map((_, i) => ({ state: seen[i]?.state ?? "failed", why: seen[i]?.message?.en ?? "" }));
 }
 
-const judge = webJudge(chromiumPath());
+const judge = webJudge(chromiumPath);
 const workRoot = await mkdtemp(join(tmpdir(), "parikshaa-run-shown-"));
 // The slot's user must reach its own folder inside.
 await chmod(workRoot, 0o711);

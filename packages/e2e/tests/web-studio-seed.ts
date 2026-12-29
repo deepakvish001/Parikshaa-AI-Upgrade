@@ -83,6 +83,8 @@ export async function seedWebSite(request: APIRequestContext, stages: readonly s
  * `clipboardData` out of what the constructor takes, and the editor would then be emptied without a word.
  */
 export async function pasteOver(page: Page, editor: Locator, text: string): Promise<void> {
+  // Not the plain field that stands there until the editor itself has come.
+  await expect(editor).toHaveClass(/cm-content/);
   await editor.click();
   await page.keyboard.press("ControlOrMeta+a");
   const taken = await editor.evaluate((el, t) => {

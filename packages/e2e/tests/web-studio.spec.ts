@@ -14,6 +14,8 @@ import { itemsOf, pasteOver, seedWebSite, type WebSite } from "./web-studio-seed
  */
 // In order, on one site; not serial: each stands alone, so one that fails hides no other.
 test.describe.configure({ mode: "default" });
+// The practice site's worker asks for the draft itself once it has the page, past `page.route`.
+test.use({ serviceWorkers: "block" });
 
 /** TypeScript and React: built on the page's own worker for the preview and Run, and in the judge's sandbox for Submit. */
 const REACT = itemsOf("W5").find((i) => (i["setup"].files as { path: string }[]).some((f) => f.path.endsWith(".tsx")))!;
@@ -204,7 +206,14 @@ let n = 0; const tick = () => { n++; f.textContent = n + " frames"; if (n < 8) r
   });
 }
 
-test("Run does as the judge where a script's hand is not a real one: double click, Tab, links, the focus ring", async ({ page }) => {
+// Safari gives a script no focus in a check's frame, whatever the frame allows; Chromium does as much when it is told so.
+const REFUSE = () => {
+  const own = Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, "allow")!;
+  Object.defineProperty(HTMLIFrameElement.prototype, "allow", { ...own, set(this: HTMLIFrameElement, value: string) { own.set!.call(this, value.replace("activation *", "activation 'none'")); } });
+};
+for (const [focus, refuse] of [["the browser's own focus", async () => undefined], ["no focus given to a script", (page: Page) => page.addInitScript(REFUSE)]] as const) {
+test(`Run does as the judge where a script's hand is not a real one: double click, Tab, links, the focus ring; ${focus}`, async ({ page }) => {
+  await refuse(page);
   const step = (title: string, ...steps: unknown[]) => ({ title: { en: title, hg: title }, steps });
   const text = (css: string, is: string) => ({ expect: "text", on: { css }, is });
   const checks = [
@@ -265,7 +274,8 @@ document.querySelector("form").addEventListener("submit", (e) => { e.preventDefa
   expect(judged.compiled && judged.tests.map((t) => t.stdout)).toEqual(checks.map(() => ""));
 });
 
-test("a key reaches React's onChange in Run", async ({ page }) => {
+test(`a key reaches React's onChange in Run; ${focus}`, async ({ page }) => {
+  await refuse(page);
   const steps = [{ do: "type", on: { css: "input" }, text: "12" }, { expect: "text", on: { css: "p" }, is: "12" }, { do: "press", key: "Backspace" }, { expect: "text", on: { css: "p" }, is: "1" }, { do: "press", key: "7" }, { expect: "text", on: { css: "p" }, is: "17" }, { expect: "value", on: { css: "input" }, is: "17" }];
   const files = [
     { path: "index.html", content: `<!doctype html><html lang="en"><head><title>x</title></head><body><div id="root"></div><script type="module" src="main.jsx"></script></body></html>` },
@@ -286,6 +296,7 @@ test("a key reaches React's onChange in Run", async ({ page }) => {
   await expect(page.locator(".sto-sum")).toContainText(/checks pass|Every check/, { timeout: 60_000 });
   expect(await page.locator(".sto-checks .sto-failed").allInnerTexts()).toEqual([]);
 });
+}
 
 test("a React problem in TypeScript: the starter runs, a type error is named, the reference is accepted", async ({ page }) => {
   test.setTimeout(120_000);

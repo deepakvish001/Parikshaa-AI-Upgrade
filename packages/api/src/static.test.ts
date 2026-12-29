@@ -125,6 +125,10 @@ describe("serving the clients", () => {
     expect(preview.payload).toContain("preview");
     expect(String(preview.headers["content-security-policy"])).toMatch(/^sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline' blob:;.*frame-ancestors 'self'$/);
     expect(preview.headers["x-frame-options"]).toBe("SAMEORIGIN");
+    // The copy a browser has is the newest: it is told so with the same headers, not the site's own.
+    const again = await app.inject({ method: "GET", url: "/studio-preview.html", headers: { ...html, "if-none-match": String(preview.headers["etag"]) } });
+    expect(again.statusCode).toBe(304);
+    for (const name of ["x-frame-options", "content-security-policy", "permissions-policy"]) expect(again.headers[name], name).toBe(preview.headers[name]);
   });
 
   it("still answers API routes rather than the shell", async () => {
