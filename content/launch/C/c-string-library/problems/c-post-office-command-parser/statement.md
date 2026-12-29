@@ -1,10 +1,12 @@
-The counter of a post office writes one command per line. The fields are separated by `;`. Spaces at the start and end of a field do not count. Empty fields are fields too. The three commands are:
+**Write `int parse_command(char *line, struct Command *cmd)`.** It parses one command whose fields are separated by `;`. You may change `line`.
+
+Spaces at the start and end of a field do not count. Empty fields are fields too. The three commands are:
 
 - `POST;name;pin;grams`
 - `HOLD;pin;days`
 - `CANCEL;pin`
 
-**Write `int parse_command(char *line, struct Command *cmd)`.** You may change `line`. Check in this order and return the first code that applies:
+Check in this order and return the first code that applies:
 
 1. the first field is not exactly `POST`, `HOLD` or `CANCEL`
 2. the number of fields is wrong for that command

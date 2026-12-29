@@ -1,6 +1,6 @@
-The mess keeps the day's orders in a list that grows and also becomes smaller. The type is `typedef struct { int *data; int size; int cap; } List;` and an empty one is `{NULL, 0, 0}`.
+Write four functions for a list of orders that grows and also becomes smaller.
 
-**Write these four functions.**
+The type is `typedef struct { int *data; int size; int cap; } List;` and an empty one is `{NULL, 0, 0}`.
 
 - `void list_push(List *a, int x)`: add `x` at the end. When full, the new `cap` is `1` if `cap` is `0`, else twice the old one.
 - `int list_pop(List *a)`: remove the last order and return it, or return `-1` if the list is empty. After removing, if `cap > 1` and `size <= cap / 4`, make `cap` half (`cap / 2`).

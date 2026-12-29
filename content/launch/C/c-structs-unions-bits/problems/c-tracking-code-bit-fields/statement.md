@@ -1,4 +1,4 @@
-A post office prints one `unsigned` number (32 bits) on each parcel. Counting bit 0 as the lowest:
+**Write three functions** that build, split and edit a 32-bit `unsigned` tracking code. Counting bit 0 as the lowest:
 
 | bits | field |
 |---|---|
@@ -9,8 +9,6 @@ A post office prints one `unsigned` number (32 bits) on each parcel. Counting bi
 | 25 to 31 | `zone` |
 
 The program also has `Slip`, a struct with bit fields `type:3`, `express:1`, `insured:1`, `grams:20`, `zone:7`. The order of bit fields in memory is the compiler's choice, so the code must be built with **shifts and masks**.
-
-**Write three functions.**
 
 - `unsigned pack(Slip s)` builds the code.
 - `Slip unpack(unsigned code)` splits it back.

@@ -1,7 +1,5 @@
-A cricket club played four rounds in a season, with `n` matches in each round. For every match the scorer noted the **run margin**: positive when the club was ahead, negative when it was behind.
+**Count the picks of one number from each of four lists of `n` numbers whose sum is exactly `0`.** Positions count separately: equal numbers give different picks.
 
-A fan picks one match from each of the four rounds. The pick is **balanced** if the four margins add up to exactly `0`.
-
-**Count the balanced picks.** Matches are different picks even when their margins are equal.
+The numbers are the run margins of the matches of four rounds, positive or negative.
 
 Write the function `countChoices(n, a, b, c, d)` (in Python and C: `count_choices`), where `a`, `b`, `c` and `d` are the margins of the four rounds.

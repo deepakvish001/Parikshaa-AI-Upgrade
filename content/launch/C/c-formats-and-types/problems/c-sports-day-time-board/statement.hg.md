@@ -1,5 +1,3 @@
-Sports day par school ek chhote board par race ke times dikhata hai. Board mein jagah kam hai, isliye lambe naam **kaat** diye jaate hain, aur har time **point ke baad do digits** ke saath dikhta hai.
-
 **Function `print_runner(const char *name, int cut, double seconds)` likho.** Ye `[name][time]` ke roop mein ek line print karta hai:
 
 - naam: sirf uske **pehle `cut` letters** (naam chhota ho to poora), **8 characters chaude** column mein, **left mein chipka**;

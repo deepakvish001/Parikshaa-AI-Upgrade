@@ -1,6 +1,6 @@
-Class ke har bachche ke paas ek card hai jisme `stars` aur `points` hain. Har 100 points turant ek star ban jaate hain, isliye kisi bhi badlaav ke baad card par 100 se kam points hote hain.
+Stars aur points wale cards ke **teen functions likho**. Har 100 points turant ek star ban jaate hain, isliye kisi bhi badlaav ke baad card par 100 se kam points hote hain.
 
-**Type `typedef struct { int stars; int points; } Card;` hai. Teen functions likho:**
+**Type `typedef struct { int stars; int points; } Card;` hai.**
 
 - `void award(Card *c, int p)` us **card mein** `p` points jodta hai jise `c` point karta hai.
 - `Card preview(Card c, int p)` batata hai ki `p` points ke baad card kaisa dikhega. Asli card waisa hi rehta hai.

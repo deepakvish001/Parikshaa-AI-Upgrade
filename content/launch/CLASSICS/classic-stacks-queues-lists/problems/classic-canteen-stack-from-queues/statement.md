@@ -1,8 +1,6 @@
-The hostel mess keeps token numbers in **queues**: a new token joins at the back, and only the front token can be seen or taken out. The cook, Raju, wants a **stack**: the token put in last must come out first.
+**Build the class `MyStack` using only `MessQueue` objects and four queue operations.** The type `MessQueue` is given. It has `push(x)` (join at the back), `pop()` (remove and return the front), `front()` and `size()`.
 
-The type `MessQueue` is given. It has `push(x)` (join at the back), `pop()` (remove and return the front), `front()` and `size()`.
-
-**Build the class `MyStack` using only `MessQueue` objects and these four operations**, with:
+`MyStack` needs:
 - `push(x)`: put `x` on the stack;
 - `pop()`: remove and return the top value, or `-1` if the stack is empty;
 - `top()`: return the top value without removing it, or `-1` if empty;

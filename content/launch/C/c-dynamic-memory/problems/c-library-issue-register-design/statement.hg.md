@@ -1,6 +1,6 @@
-Ek library register mein members hain. Har member ka naam aur li hui books ke titles ki list hai. Members judte, books lete, lautate, saari books dost ko dete aur chale jaate hain.
+**Ek library register likho.** Members judte, books lete, lautate, saari books dost ko dete aur chale jaate hain.
 
-**Register likho.** `struct Member { char *name; char **book; int n; int cap; }` aur `struct Register { struct Member *m; int count; int cap; }`. Member ids judne ke order mein 0, 1, 2, ... hain.
+`struct Member { char *name; char **book; int n; int cap; }` aur `struct Register { struct Member *m; int count; int cap; }`. Member ids judne ke order mein 0, 1, 2, ... hain.
 
 - `void reg_join(struct Register *r, const char *name)` bina books ka member jodta hai.
 - `void reg_borrow(struct Register *r, int id, const char *title)` `title` ki copy list ke end mein jodta hai.

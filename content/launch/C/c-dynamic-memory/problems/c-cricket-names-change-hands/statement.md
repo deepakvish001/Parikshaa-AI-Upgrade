@@ -1,6 +1,4 @@
-A cricket team has two piles of name cards: the bench and the pitch side. Each pile is a stack: you add and take at its top.
-
-**Write the functions of `struct Pile { char **c; int n; int cap; }`.**
+**Write the functions of `struct Pile { char **c; int n; int cap; }`,** a stack of name cards. There are two piles, the bench and the pitch side; you add and take at the top.
 
 - `void push_name(struct Pile *p, const char *name)` puts a copy of `name` on top.
 - `int move_top(struct Pile *from, struct Pile *to)` moves the top card to `to`. **The name must not be copied:** the same block changes owner. Returns 0 if `from` is empty, else 1.
