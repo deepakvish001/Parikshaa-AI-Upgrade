@@ -79,7 +79,7 @@ function simulatedRunner(ms: number): CodeRunner {
 const judgeNumber = (name: string) => (process.env[name] === undefined ? undefined : Number.parseInt(process.env[name]!, 10));
 
 const sql = connect(appUrl, { max: Number.parseInt(process.env["DATABASE_POOL_MAX"] ?? "20", 10) });
-const { app, contests } = assemble({
+const { app, contests, questionDrafts } = assemble({
   sql,
   client: fakeModel({ latencyMs: Number.parseInt(process.env["E2E_MODEL_LATENCY_MS"] ?? "300", 10) }).client,
   // Sahayak's AI open, on the scripted model above, as the API's own harness has it: each Learn spec says through its
@@ -138,6 +138,10 @@ if (contestSweep !== undefined && sweepEvery > 0) {
     contestSweep.tick().catch((error: unknown) => process.stderr.write(`contest sweep failed: ${error instanceof Error ? error.message : String(error)}\n`));
   }, sweepEvery).unref();
 }
+// Questions drafted for a bank (main.ts ticks every 5 s): the scripted model writes them, and a browser test waits less.
+setInterval(() => {
+  questionDrafts.tick().catch((error: unknown) => process.stderr.write(`question drafts failed: ${error instanceof Error ? error.message : String(error)}\n`));
+}, 1000).unref();
 await app.listen({ port, host: "127.0.0.1" });
 process.stdout.write(`e2e server on http://localhost:${port}\n`);
 

@@ -167,7 +167,7 @@ export interface ApiKey {
 }
 
 export interface RouteUsage {
-  readonly route: "probe" | "assess" | "grade" | "tutor" | "author";
+  readonly route: "probe" | "assess" | "grade" | "tutor" | "author" | "interview" | "assist" | "screen" | "drafts";
   readonly calls: number;
   readonly inputTokens: number;
   readonly outputTokens: number;
@@ -212,6 +212,50 @@ export interface BankEntry {
   readonly tags: readonly string[];
   readonly updatedAt: string;
   readonly archived: boolean;
+  readonly source: "manual" | "import" | "starter" | "library" | "ai";
+  /** How many exams hold a copy of it, how many people were given it, and when last. */
+  readonly uses: number;
+  readonly seen: number;
+  readonly lastUsedAt: string | null;
+}
+
+/** Questions the AI drafts for the bank (H6): what may be asked for, one request, and one draft. */
+export type DraftKind = "mcq" | "numeric" | "code";
+
+export interface DraftsRequest {
+  readonly topic: string;
+  readonly skills: readonly string[];
+  readonly about: string;
+  readonly kind: DraftKind;
+  readonly difficulty: Difficulty;
+  readonly count: number;
+  readonly marks?: number;
+}
+
+export interface DraftAsk {
+  readonly id: string;
+  readonly asked: DraftsRequest & { readonly marks: number };
+  readonly askedBy: string;
+  readonly at: string;
+  readonly status: "waiting" | "writing" | "done" | "failed";
+  readonly reason: string | null;
+  readonly written: number;
+  readonly dropped: { readonly invalid: number; readonly alike: number; readonly reference: number };
+}
+
+export interface QuestionDraft {
+  readonly id: string;
+  readonly askId: string;
+  readonly question: Question;
+  readonly topic: string;
+  readonly difficulty: Difficulty;
+  readonly tags: readonly string[];
+  readonly explanation: string;
+  readonly reference: { readonly language: string; readonly source: string } | null;
+  readonly status: "waiting" | "approved" | "discarded";
+  readonly revision: number;
+  readonly at: string;
+  readonly editedAt: string | null;
 }
 
 /** The Parikshaa Library (G2). */
@@ -622,6 +666,8 @@ export interface JobDraft {
     readonly wanted: number;
     readonly pick: number;
     readonly pool: readonly { readonly id: string; readonly stem: string; readonly kind: string; readonly topic: string; readonly difficulty: string; readonly maxScore: number }[];
+    /** What would fill it, when the bank has too few: Library questions to take, then new ones to draft. */
+    readonly short: { readonly missing: number; readonly library: readonly string[]; readonly marks: number | null } | null;
   }[];
   readonly durationMinutes: number;
   readonly cutoffPercent: number;
@@ -1340,6 +1386,28 @@ export class ConsoleClient {
       Object.entries(filter).filter((entry): entry is [string, string] => entry[1] !== undefined && entry[1] !== ""),
     ).toString();
     return this.#request(`/bank${query === "" ? "" : `?${query}`}`);
+  }
+
+  // --- questions the AI drafts (H6) --------------------------------------------------------
+
+  questionDrafts(): Promise<{ readonly drafts: readonly QuestionDraft[]; readonly asks: readonly DraftAsk[] }> {
+    return this.#request("/bank/drafts");
+  }
+
+  askForDrafts(request: DraftsRequest): Promise<DraftAsk> {
+    return this.#request("/bank/drafts", { method: "POST", body: JSON.stringify(request) });
+  }
+
+  editDraft(id: string, change: BankDraft & { readonly revision: number; readonly explanation: string; readonly reference: QuestionDraft["reference"] }): Promise<QuestionDraft> {
+    return this.#request(`/bank/drafts/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify(change) });
+  }
+
+  approveDraft(id: string, revision: number): Promise<BankEntry> {
+    return this.#request(`/bank/drafts/${encodeURIComponent(id)}/approve`, { method: "POST", body: JSON.stringify({ revision }) });
+  }
+
+  async discardDraft(id: string): Promise<void> {
+    await this.#request(`/bank/drafts/${encodeURIComponent(id)}/discard`, { method: "POST" });
   }
 
   // --- the Parikshaa Library (G2) ---------------------------------------------------------
@@ -2213,7 +2281,7 @@ export class ConsoleClient {
   }
 
   /** A draft from a role, or from a job description read by the model. Nothing is saved. */
-  jobDraft(request: { readonly roleId?: string; readonly description?: string; readonly seniority?: Seniority }): Promise<JobDraft> {
+  jobDraft(request: { readonly roleId?: string; readonly description?: string; readonly seniority?: Seniority; readonly read?: { readonly title: string; readonly skills: readonly string[]; readonly keywords: readonly string[] } }): Promise<JobDraft> {
     return this.#request("/job-tests/draft", { method: "POST", body: JSON.stringify(request) });
   }
 
