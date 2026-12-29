@@ -1,7 +1,5 @@
-The stalls of a mela are numbered `0, 1, 2, ...`. Every evening the committee gives a diya to stall `l`, then jumps ahead by exactly `2^s` stalls and gives another one, and so on, **as long as the stall number is not above `r`**. So the chosen stalls are `l, l + 2^s, l + 2·2^s, ...`.
+**For each of `q` queries, find the bitwise XOR of the numbers `l, l + 2^s, l + 2·2^s, ...`, taken as long as the number is not above `r`.**
 
-The **lucky code** of the evening is the bitwise XOR of the numbers of all chosen stalls.
+In words: stalls are numbered `0, 1, 2, ...`. A diya goes to stall `l`, then to every stall exactly `2^s` further on. The **lucky code** is the XOR of the chosen stall numbers.
 
-**You are given `q` evenings. Find the lucky code of each one.**
-
-Write the function `luckyCode(q, l, r, s)` (in Python and C: `lucky_code`) that returns the `q` codes in the order of the evenings.
+Write the function `luckyCode(q, l, r, s)` (in Python and C: `lucky_code`) that returns the `q` codes in the order of the queries.

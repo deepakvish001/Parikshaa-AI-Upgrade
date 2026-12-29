@@ -1,6 +1,6 @@
-A phone has `k` apps, numbered `1` to `k`. One badge on the home screen shows how many unread notifications there are. At the start there are none and no app is muted.
+**After each event, find the number on the notification badge.** A phone has `k` apps, numbered `1` to `k`. At the start there are no notifications and no app is muted.
 
-Three things can happen:
+The events are:
 
 - `P a`: app `a` gets 1 new notification, even when it is muted.
 - `R a`: you open app `a`, so all its notifications become read.
@@ -8,4 +8,4 @@ Three things can happen:
 
 The badge counts the unread notifications of apps that are **not muted**. A muted app keeps its unread ones, and they count again when you unmute it.
 
-**After each event, find the number on the badge.** Write the function `badgeTotals(k, kind, app)` (in Python and C: `badge_totals`) that returns these numbers.
+Write the function `badgeTotals(k, kind, app)` (in Python and C: `badge_totals`) that returns these numbers.

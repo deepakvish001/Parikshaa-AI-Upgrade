@@ -1,7 +1,5 @@
-Ek mele ke stalls ke number `0, 1, 2, ...` hain. Har shaam committee stall `l` ko diya deti hai, phir theek `2^s` stall aage kood kar ek aur diya deti hai, aur aise hi chalti hai, **jab tak stall number `r` se upar na ho**. Yaani chune gaye stalls `l, l + 2^s, l + 2·2^s, ...` hain.
+**`q` queries me se har ek ke liye numbers `l, l + 2^s, l + 2·2^s, ...` ka bitwise XOR batao, jab tak number `r` se upar na ho.**
 
-Us shaam ka **lucky code** saare chune gaye stall numbers ka bitwise XOR hai.
+Matlab: stalls ke number `0, 1, 2, ...` hain. Stall `l` ko diya milta hai, phir har theek `2^s` aage wale stall ko. **Lucky code** chune gaye stall numbers ka XOR hai.
 
-**Tumhe `q` shaamein di gayi hain. Har ek ka lucky code batao.**
-
-Function `luckyCode(q, l, r, s)` likho (Python aur C me: `lucky_code`) jo shaamon ke kram me `q` codes lautaye.
+Function `luckyCode(q, l, r, s)` likho (Python aur C me: `lucky_code`) jo queries ke kram me `q` codes lautaye.
