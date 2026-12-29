@@ -7,13 +7,13 @@ import { Dialog } from "@parikshaa/brand/ui";
 import { lineDiff } from "@parikshaa/core/ai-work";
 import { decodeWebFiles, startFiles, WEB_LIMITS, type WebCheck, type WebFiles } from "@parikshaa/core/web";
 import { ApiError } from "../../api.ts";
-import type { CodeEditor as TheEditor } from "../../components/CodeEditor.tsx";
 import { PlainCode } from "../../components/PlainCode.tsx";
 import { lazy } from "../../lazy-chunk.ts";
 import { ProjectsApi, projectPath, resultPath, useRun, type Run } from "../api-projects.ts";
 import { useLearn } from "../context.tsx";
 import { learnKey, useLearnData, useOnline } from "../data.tsx";
 import { EditorSettingsButton, indentOf, RowDivider, useEditorSettings } from "../editor-tools.tsx";
+import { CodeEditor } from "../studio/editor.tsx";
 import { FileList } from "../studio/FileList.tsx";
 import { Play, Send } from "../studio/glyphs.tsx";
 import { useJudgedRun } from "../studio/judged-run.ts";
@@ -33,7 +33,6 @@ import "../studio/studio.css";
  * their editor, what the judge says of them, and the author's hints. A run's clock is the server's. The editor, the
  * list of files, the requests and the checks are Code Studio's own (../studio).
  */
-const CodeEditor = lazy(() => import("../../components/CodeEditor.tsx").then((m) => ({ default: m.CodeEditor })), (props: Parameters<typeof TheEditor>[0]) => <PlainCode {...props} className="lw-plain" />);
 const Requests = lazy(() => import("../studio/Requests.tsx"));
 
 const README = "README.md";
@@ -190,7 +189,7 @@ function Work({ run, more }: { readonly run: Run; readonly more: ReactNode }) {
         ) : null}
         {open === README || open === CHANGES ? null : <EditorSettingsButton settings={settings} onChange={setSettings} />}
       </div>
-      <div className="sto-desk">
+      <div className="pr-desk">
         <div className="pr-files">
           <button type="button" className="pr-special" aria-current={open === README ? "true" : undefined} onClick={() => setAt(README)}>
             <BookOpen aria-hidden="true" />
@@ -347,9 +346,9 @@ function Work({ run, more }: { readonly run: Run; readonly more: ReactNode }) {
             min: 420,
             rail: false,
             content: phone ? (
-              <div className="lw-codepane sto-code">{editor}</div>
+              <div className="lw-codepane">{editor}</div>
             ) : (
-              <div className="lw-codepane sto-code">
+              <div className="lw-codepane">
                 {editor}
                 <RowDivider share={share} onChange={setShare} controls={`${id}-box`} />
                 <div className="lw-box lw-box-tests" id={`${id}-box`} style={{ "--share": `${share}%` } as CSSProperties}>
@@ -435,7 +434,7 @@ function OneFile({ path, text, readOnly, dark, settings, onChange, onRun, onSubm
   const mode = python ? undefined : modeOf(path);
   const props = { value: text, language: python ? "python" : languageOf(path), label: fill(t(SW.editorOf), { file: path }), disabled: readOnly, onChange };
   return (
-    <div className="sto-one" data-content>
+    <div className="pr-one" data-content>
       {readOnly ? <p className="sto-ro">You can read this file, not change it. The program needs it as it is.</p> : null}
       <Suspense fallback={<PlainCode {...props} className="lw-plain" />}>
         <CodeEditor {...props} {...(mode === undefined ? {} : { mode })} dark={dark} completion onRunShortcut={onRun} onSubmitShortcut={onSubmit} fontSize={settings.fontSize} tabSize={settings.tabSize ?? (text.trim() === "" ? (python ? 4 : 2) : indentOf(text))} />

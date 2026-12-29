@@ -94,6 +94,27 @@ files (`style.css`, `app.js`, `pic.svg`, `./module.js`) blob banti hain (`build.
 **Farak jo rahega:** `:hover` script se nahi banta, isliye hover wala check sirf Submit par. `fetch("data.json")` preview me nahi chalta
 (network band hai). `img[src="a.svg"]` jaisa CSS selector preview me nahi milta, kyunki wahan src blob hai; judge par milta hai.
 
+## The workspace: panes of tabs (29 Dec 2026)
+
+`packages/web/src/learn/studio`. Three panes (the kit's `Panes`: they resize, close, and are tabs on a phone), each a row of tabs over what is in front.
+
+| Part | File | What it does |
+|---|---|---|
+| Layout | `dock.ts` | Which tab stands in which pane, as plain data: show, put, close, swap. Kept on the device for each problem (`….tabs`); a tab whose file or feature is not there now is kept and not drawn |
+| Pane | `Dock.tsx` | The row (arrow keys, Home, End, Delete; drag with a mouse), `+` (an empty tab that lists everything), `⋯` (move to another pane, close, the usual layout) |
+| All tabs | `Studio.tsx` `defs` | One list: the problem's own (`useProblemSides` in `LearnWorkspace.tsx`), the tools, a tab for each file. A new tool is one entry there |
+| Browser | `Preview.tsx` | Back, forward, reload and an address for the project's own pages; screen sizes |
+| Solution | `solution.ts`, `Solution.tsx` | Once the editorial is open: its code laid over the starter's files, to read, to see as a page, to open in the editor. A block is the file whose starter it shares the most lines with; when that is not certain only the editorial shows. Over the 900 problems: about 95% found, none wrong |
+| Saved code | `saved.ts`, `SavedCode.tsx` | Up to 10 versions a problem, on this device. A reset, a submission or a solution put in the editor keeps what was there first |
+| Checklist | `Checklist.tsx` | The shown checks, ticked by a Run that passes them, and what to try by hand |
+| Foot | `Stack.tsx` | What the project is written in, by its files; the menu leads to the other stages of Web Problems |
+
+Editors, the browser and the Requests panel stay mounted behind another tab (undo, the page's state, a half-written request); every other tab is drawn when it is in front.
+Run shows **Run tests** and Submit shows **Verdict** wherever the learner has put them. The solution, and its preview, are only ever what the API sends with an open editorial.
+
+**One problem, one stack.** A problem's starter, solution, wrong answers and checks are in one stack, so the foot's menu is links and not a switch. The same problem in React, Vue, Angular or Svelte would need each of
+those written and judged for each, and compilers for the last three in the browser and on the judge.
+
 ### Alag domain (abhi nahi; owner ka DNS chahiye)
 
 Naya domain isi web build ko serve kare (bas `/studio-preview.html` chahiye). Phir teen setting:

@@ -445,12 +445,14 @@ export function Workspace({ slug, more, back, ai, setAi }: WorkspaceProps) {
   return <Loaded problem={problem.data} refetch={problem.refetch} bar={bar} ai={ai} setAi={setAi} />;
 }
 
-/** A web problem: the statement's pane as every problem has it, in Code Studio (studio/Studio.tsx), a chunk of its own. */
+/** A web problem: the statement's tabs as every problem has them, in Code Studio's dock (studio/Studio.tsx), a chunk of its own. */
 function WebLoaded({ problem, refetch, bar }: { readonly problem: Problem; readonly refetch: () => unknown; readonly bar: (title: string, sub?: string, right?: ReactNode, center?: ReactNode, after?: ReactNode) => ReactNode }) {
   const test = useTestWork();
   const { config } = useLearnConfig();
   const noLevel = useDifficultyHidden();
-  const [side, setSide] = useState<Side>(() => (toDiscussion() && test === null ? "discussion" : "statement"));
+  const { t } = useLearn();
+  const [first] = useState<Side>(() => (toDiscussion() && test === null ? "discussion" : "statement"));
+  const sides = useProblemSides(problem);
   const sources = useMemo(() => sourcesOf({ kind: "problem", slug: problem.slug, ...(test === null ? {} : { read: (client, key) => test.calls(client).visual(problem.slug, key) }) }, problem, { codeLang: null, refetch: () => void refetch() }), [problem, refetch, test]);
   const sub = [...(noLevel ? [] : [config.levelNames[problem.difficulty]]), ...problem.tags.slice(0, 2)].join(" · ");
   const head = (toggles?: ReactNode) =>
@@ -479,7 +481,23 @@ function WebLoaded({ problem, refetch, bar }: { readonly problem: Problem; reado
           </div>
         }
       >
-        <Studio problem={problem} bar={head} statement={(onLoad) => <ProblemPane problem={problem} side={side} setSide={setSide} onLoad={(value) => onLoad(readCodeAnswer(value, problem.question as CandidateCodeQuestion, null).source)} />} onEditorial={() => setSide("editorial")} />
+        <Studio
+          key={problem.slug}
+          problem={problem}
+          bar={head}
+          first={first}
+          sides={sides.map(({ id, label, icon, count }) => ({
+            id,
+            label: t(label),
+            icon,
+            count,
+            body: (onLoad) => (
+              <div className="lw-body">
+                <SideBody problem={problem} side={id} langSwitch onLoad={(value) => onLoad(readCodeAnswer(value, problem.question as CandidateCodeQuestion, null).source)} />
+              </div>
+            ),
+          }))}
+        />
       </Suspense>
     </RichSourcesProvider>
   );
@@ -646,6 +664,53 @@ function Loaded({
 
 /* ---------------- the problem pane: statement, editorial, submissions ---------------- */
 
+interface ProblemSide {
+  readonly id: Side;
+  readonly label: Tri;
+  readonly icon: ReactNode;
+  readonly count: number;
+}
+
+/** The problem's own tabs: which there are, for this problem, site and learner. */
+function useProblemSides(problem: Problem): readonly ProblemSide[] {
+  const { signedIn } = useLearnData();
+  const submissions = useSubmissions(signedIn ? problem.slug : null);
+  // Other learners' solutions: a tab only while the site has them on (Learn settings; off by default), and only for
+  // code (the API shares and lists code only; a choice problem has nothing to share).
+  const { config } = useLearnConfig();
+  const test = useTestWork();
+  const peers = config.peerSolutions === "on" && problem.question.kind === "code" && test === null;
+  // The lanes' tabs (lane-slots.tsx), each while its switch is on, and only for code: a choice problem is a quiz.
+  const laneTabs = useProblemTabs();
+  const lanes = problem.question.kind === "code" && test === null ? laneTabs : [];
+  const one = (id: Side, label: Tri, icon: ReactNode, count = 0): ProblemSide => ({ id, label, icon, count });
+  return [
+    one("statement", LW.tabStatement, <FileText />),
+    ...(test === null || test.over ? [one("editorial", LW.tabEditorial, <Lightbulb />)] : []),
+    ...(peers ? [one("solutions", LW.tabSolutions, <Users />)] : []),
+    ...lanes.map((tab) => one(tab.id, [tab.label], <MessagesSquare />)),
+    one("submissions", LW.tabSubmissions, <History />, submissions.data?.length ?? 0),
+    ...(test === null ? [one("note", LW.tabNote, <NotebookPen />)] : []),
+  ];
+}
+
+/** What one of the problem's tabs shows. */
+function SideBody({ problem, side, onLoad, langSwitch }: { readonly problem: Problem; readonly side: Side; readonly onLoad: (value: string) => void; /** The statement's reading language stands atop it. */ readonly langSwitch: boolean }) {
+  const { signedIn } = useLearnData();
+  const submissions = useSubmissions(signedIn ? problem.slug : null);
+  const lane = useProblemTabs().find((tab) => tab.id === side);
+  if (side === "statement") return <Statement problem={problem} langSwitch={langSwitch} />;
+  if (side === "editorial") return <Editorial problem={problem} failures={(submissions.data ?? []).filter((s) => s.status !== "passed").length} />;
+  if (side === "solutions")
+    return (
+      <Suspense fallback={<Loading shape="list" />}>
+        <Solutions problem={problem} />
+      </Suspense>
+    );
+  if (lane !== undefined) return lane.panel(problem.slug);
+  return side === "submissions" ? <Submissions problem={problem} onLoad={onLoad} /> : <ProblemNote slug={problem.slug} />;
+}
+
 function ProblemPane({
   problem,
   side,
@@ -658,52 +723,29 @@ function ProblemPane({
   readonly onLoad: (value: string) => void;
 }) {
   const { t } = useLearn();
-  const { signedIn } = useLearnData();
   const id = useId();
-  const submissions = useSubmissions(signedIn ? problem.slug : null);
   // The statement's reading language: `EN | HG` in the pane's head; on a phone, where the head is the tabs', atop the statement (as the mock).
   const phone = useMedia(PHONE_QUERY);
-  // Other learners' solutions: a tab only while the site has them on (Learn settings; off by default), and only for
-  // code (the API shares and lists code only; a choice problem has nothing to share).
-  const { config } = useLearnConfig();
-  const test = useTestWork();
-  const peers = config.peerSolutions === "on" && problem.question.kind === "code" && test === null;
-  // The lanes' tabs (lane-slots.tsx), each while its switch is on, and only for code: a choice problem is a quiz.
-  const laneTabs = useProblemTabs();
-  const lanes = problem.question.kind === "code" && test === null ? laneTabs : [];
-  const lane = lanes.find((tab) => tab.id === side);
-  const tabs: readonly [Side, Tri, ReactNode][] = [
-    ["statement", LW.tabStatement, <FileText key="i" />],
-    ...(test === null || test.over ? [["editorial", LW.tabEditorial, <Lightbulb key="i" />] satisfies [Side, Tri, ReactNode]] : []),
-    ...(peers ? [["solutions", LW.tabSolutions, <Users key="i" />] satisfies [Side, Tri, ReactNode]] : []),
-    ...lanes.map((tab): [Side, Tri, ReactNode] => [tab.id, [tab.label], <MessagesSquare key="i" />]),
-    ["submissions", LW.tabSubmissions, <History key="i" />],
-    ...(test === null ? [["note", LW.tabNote, <NotebookPen key="i" />] satisfies [Side, Tri, ReactNode]] : []),
-  ];
-  // The site turned them off while the tab was open: back to the statement.
-  useEffect(() => {
-    if (!peers && side === "solutions") setSide("statement");
-  }, [peers, side, setSide]);
-  // An address may name a tab that is off, or that this problem has not.
-  const missing = side === "discussion" && lane === undefined;
+  const tabs = useProblemSides(problem);
+  // An address may name a tab that is off, or that this problem has not; or the site turned it off while it was open.
+  const missing = !tabs.some((tab) => tab.id === side);
   useEffect(() => {
     if (missing) setSide("statement");
     // The strip scrolls sideways in a narrow pane: the chosen tab is brought into view.
     else document.getElementById(`${id}-tab-${side}`)?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
   }, [missing, side, setSide, id]);
-  const count = submissions.data?.length ?? 0;
   const onKey = (event: KeyboardEvent, index: number) => {
     const to = event.key === "ArrowRight" ? (index + 1) % tabs.length : event.key === "ArrowLeft" ? (index - 1 + tabs.length) % tabs.length : null;
     if (to === null) return;
     event.preventDefault();
-    setSide(tabs[to]![0]);
-    document.getElementById(`${id}-tab-${tabs[to]![0]}`)?.focus();
+    setSide(tabs[to]!.id);
+    document.getElementById(`${id}-tab-${tabs[to]!.id}`)?.focus();
   };
   return (
     <>
       <PaneHead>
         <div className="lw-tabs" role="tablist" aria-label={t(LW.problem)}>
-          {tabs.map(([name, label, glyph], index) => (
+          {tabs.map(({ id: name, label, icon: glyph, count }, index) => (
             <button
               key={name}
               type="button"
@@ -718,28 +760,14 @@ function ProblemPane({
             >
               {glyph}
               {t(label)}
-              {name === "submissions" && count > 0 ? <span className="lw-count">{count}</span> : null}
+              {count > 0 ? <span className="lw-count">{count}</span> : null}
             </button>
           ))}
         </div>
         {side === "statement" && !phone ? <TextLangSwitch compact languages={problem.textLanguages} served={problem.textLanguage} className="lw-tl" /> : null}
       </PaneHead>
       <div className="lw-body" role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${side}`} tabIndex={0}>
-        {side === "statement" ? (
-          <Statement problem={problem} langSwitch={phone} />
-        ) : side === "editorial" ? (
-          <Editorial problem={problem} failures={(submissions.data ?? []).filter((s) => s.status !== "passed").length} />
-        ) : side === "solutions" && peers ? (
-          <Suspense fallback={<Loading shape="list" />}>
-            <Solutions problem={problem} />
-          </Suspense>
-        ) : lane !== undefined ? (
-          lane.panel(problem.slug)
-        ) : side === "submissions" || side === "solutions" ? (
-          <Submissions problem={problem} onLoad={onLoad} />
-        ) : (
-          <ProblemNote slug={problem.slug} />
-        )}
+        {missing ? null : <SideBody problem={problem} side={side} onLoad={onLoad} langSwitch={phone} />}
       </div>
     </>
   );

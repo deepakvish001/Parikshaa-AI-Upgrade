@@ -1,4 +1,4 @@
--- Projects (docs/learn/PROJECTS-PLAN.md §6; PREP-TRACKER 196): a small real system a learner builds or mends in a timed
+-- Projects (docs/learn/PROJECTS-PLAN.md §6; PREP-TRACKER 197): a small real system a learner builds or mends in a timed
 -- run, held to checks for points out of 100.
 --
 -- 1. learn_projects: a project as its card in the list says it. Written when its content is published.

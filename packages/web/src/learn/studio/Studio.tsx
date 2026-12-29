@@ -1,40 +1,47 @@
-import { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import type { EditorView } from "@codemirror/view";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Panes, PHONE_QUERY, useMedia, usePanes } from "@parikshaa/brand/kit";
+import { Panes, usePanes } from "@parikshaa/brand/kit";
 import type { CandidateCodeQuestion } from "@parikshaa/core/browser";
 import { decodeWebFiles, encodeWebFiles, startFiles, WEB_LIMITS, webFilesProblems, webSetupOf, type WebFiles, type WebSetup } from "@parikshaa/core/web";
 import { ApiError } from "../../api.ts";
 import { PlainCode } from "../../components/PlainCode.tsx";
-import type { CodeEditor as TheEditor } from "../../components/CodeEditor.tsx";
 import { lazy } from "../../lazy-chunk.ts";
-import type { Problem, Verdict } from "../../practice/client.ts";
+import type { Problem, Verdict as JudgeVerdict } from "../../practice/client.ts";
 import { ScreenLink, useLearn } from "../context.tsx";
 import { Failed as Trouble, useLearnData, useOnline } from "../data.tsx";
-import { EditorSettingsButton, indentOf, RowDivider, useEditorSettings } from "../editor-tools.tsx";
-import { CodeXml, FileText } from "../icons.tsx";
+import { EditorSettingsButton, indentOf, useEditorSettings } from "../editor-tools.tsx";
+import { CodeXml, FileText, Lightbulb, ListChecks } from "../icons.tsx";
 import { problemReturnPath } from "../sequence.ts";
 import { draftOf, useTestWork } from "../test-work.ts";
 import { langOf } from "../text-lang.ts";
 import { fill } from "../text.ts";
 import { useBuild } from "./builder.ts";
-import { useWebFiles, webDraftKey } from "./draft.ts";
+import { closeTab, fileTab, keepDock, onlyTab, paneOf, putTab, readDock, showTab, swapTab, newTab, type Dock, type PaneId } from "./dock.ts";
+import { DockPane, type DockActs, type TabDef } from "./Dock.tsx";
+import { useWebFiles, webDraftKey, withOwnFiles } from "./draft.ts";
+import { CodeEditor } from "./editor.tsx";
 import { FileList, KindMark } from "./FileList.tsx";
-import { Close, Files, Page, Play, RotateCcw, Send } from "./glyphs.tsx";
+import { Failed, Files, Flask, Folder, Keyboard, Page, Play, RotateCcw, Send, Terminal, Verdict, Wire } from "./glyphs.tsx";
 import { languageOf, modeOf } from "./modes.ts";
 import { Preview } from "./Preview.tsx";
 import { BuildProblems, ConsoleLines, RunResults, shownCheck, VerdictResults, type ConsoleLine, type Words } from "./Results.tsx";
 import { useJudgedRun } from "./judged-run.ts";
 import type { CheckResult } from "./run.ts";
+import { useSavedCode } from "./saved.ts";
+import { solutionFiles } from "./solution.ts";
+import { Stack } from "./Stack.tsx";
 import { SW } from "./words.ts";
 import "./studio.css";
 
 /**
- * Code Studio (docs/learn/WEB-STUDIO.md): a web problem's workspace. The statement, the files with their editor, and the
- * page they make, live. What the learner writes runs only in the preview's frame (frame.ts), which can reach nothing of
- * ours; Run does the visible checks there at once, and Submit sends the files to the judge, whose word alone counts.
+ * Code Studio (docs/learn/WEB-STUDIO.md): a web problem's workspace. Three panes, each with tabs of its own that open,
+ * close and move between them (Dock.tsx): the problem's (statement, solution, submissions…), a tab for each file, and
+ * the page the files make, live, with its checks and console. The layout is kept on this device for each problem.
+ *
+ * What the learner writes runs only in the preview's frame (frame.ts), which can reach nothing of ours; Run does the
+ * visible checks there at once, and Submit sends the files to the judge, whose word alone counts.
  */
-const CodeEditor = lazy(() => import("../../components/CodeEditor.tsx").then((m) => ({ default: m.CodeEditor })), (props: Parameters<typeof TheEditor>[0]) => <PlainCode {...props} className="lw-plain" />);
 
 /** Run itself, with the checks' engine: fetched once the page stands, so it is there without a network too. */
 const runChunk = () => import("./run.ts");
@@ -44,15 +51,32 @@ const Requests = lazy(() => import("./Requests.tsx"));
 /** What the compiler and the preview are given of a project that has no page of its own to show. */
 const NO_PAGE: WebFiles = {};
 
-type Pane = "stmt" | "code" | "view";
+/** Tabs that open later, in chunks of their own. */
+const solutionChunk = () => import("./Solution.tsx");
+const Solution = lazy(() => solutionChunk().then((m) => ({ default: m.Solution })));
+const SolutionPage = lazy(() => solutionChunk().then((m) => ({ default: m.SolutionPage })));
+const tabsChunk = () => import("./studio-tabs.ts");
+const SavedCode = lazy(() => tabsChunk().then((m) => ({ default: m.SavedCode })));
+const Checklist = lazy(() => tabsChunk().then((m) => ({ default: m.Checklist })));
+const Shortcuts = lazy(() => tabsChunk().then((m) => ({ default: m.Shortcuts })));
+
+/** A tab of the problem's own: its statement, editorial, submissions, note… (LearnWorkspace.tsx). */
+export interface ProblemTabDef {
+  readonly id: string;
+  readonly label: string;
+  readonly icon: ReactNode;
+  readonly count?: number;
+  /** `onLoad` puts a submission's files in the editor. */
+  readonly body: (onLoad: (source: string) => void) => ReactNode;
+}
 
 export interface StudioProps {
   readonly problem: Problem;
   /** The page's own bar over the panes, given the panes' switches. */
   readonly bar: (toggles: ReactNode) => ReactNode;
-  /** The statement's pane; `onLoad` puts a submission's files back in the editor. */
-  readonly statement: (onLoad: (source: string) => void) => ReactNode;
-  readonly onEditorial: () => void;
+  readonly sides: readonly ProblemTabDef[];
+  /** The one of `sides` the address asks for. */
+  readonly first: string;
 }
 
 export default function Studio(props: StudioProps) {
@@ -67,53 +91,96 @@ export default function Studio(props: StudioProps) {
 /** The file Studio opens on: the first the learner may change, as the work is there; the page itself when none is. */
 const firstToEdit = (setup: WebSetup): string => (setup.files.find((f) => f.readOnly !== true) ?? { path: setup.entry }).path;
 
-function Work({ problem, bar, statement, onEditorial, question, setup }: StudioProps & { readonly question: CandidateCodeQuestion; readonly setup: WebSetup }) {
+const side = (id: string): string => `side:${id}`;
+/** How many files open with the problem: those to change first, and up to four with those to read. */
+const OPEN_MOST = 6;
+const OPEN_WITH_READ = 4;
+
+/** The layout a problem opens with, until its learner makes another. */
+export function usualDock(setup: WebSetup): Dock {
+  const toEdit = setup.files.filter((f) => f.readOnly !== true).slice(0, OPEN_MOST);
+  const toRead = setup.files.filter((f) => f.readOnly === true).slice(0, Math.max(0, OPEN_WITH_READ - toEdit.length));
+  const view = setup.runs === undefined ? ["browser", "tests", "problems", "console"] : setup.runs === "next" ? ["site", "tests"] : ["requests", "tests"];
+  return {
+    stmt: { tabs: [side("statement"), side("editorial"), side("submissions"), "saved"], at: side("statement") },
+    code: { tabs: ["files", ...[...toEdit, ...toRead].map((f) => fileTab(f.path))], at: fileTab(firstToEdit(setup)) },
+    view: { tabs: view, at: view[0]! },
+  };
+}
+
+function Work({ problem, bar, sides, first, question, setup }: StudioProps & { readonly question: CandidateCodeQuestion; readonly setup: WebSetup }) {
   const { t, theme, site, notify } = useLearn();
   const { signedIn, client } = useLearnData();
   const test = useTestWork();
   const online = useOnline();
   const queryClient = useQueryClient();
   const id = useId();
-  const phone = useMedia(PHONE_QUERY);
-  const panes = usePanes<Pane>({ stmt: true, code: true, view: true });
-  const [phoneTab, setPhoneTab] = useState<Pane>("stmt");
+  const panes = usePanes<PaneId>({ stmt: true, code: true, view: true });
+  const [phoneTab, setPhoneTab] = useState<PaneId>("stmt");
   const [settings, setSettings] = useEditorSettings();
 
   const calls = useMemo(() => (signedIn && test === null ? { load: () => client.webDraft(problem.slug), save: (source: string, leaving?: boolean) => client.saveWebDraft(problem.slug, source, leaving) } : null), [signedIn, test, client, problem.slug]);
+  const store = webDraftKey(site, draftOf(test, problem.slug));
   const { files, change, saved } = useWebFiles(
-    webDraftKey(site, draftOf(test, problem.slug)),
+    store,
     setup,
     calls,
     useCallback(() => notify({ tone: "ok", text: t(SW.fromAccount) }), [notify, t]),
   );
-  const paths = Object.keys(files);
-  const [tabs, setTabs] = useState<readonly string[]>(() => paths.slice(0, 6));
-  const [active, setActive] = useState<string | null>(() => firstToEdit(setup));
-  const [tree, setTree] = useState(true);
-  // A file that went (a reset, the account's copy) takes its tab along.
-  const open = tabs.filter((p) => Object.hasOwn(files, p));
-  const at = active !== null && open.includes(active) ? active : (open[0] ?? null);
-  const show = (path: string) => {
-    setTabs((was) => (was.includes(path) ? was : [...was, path]));
-    setActive(path);
-    if (phone) setTree(false);
+  const versions = useSavedCode(`${store}.saved`, setup);
+
+  const dockKey = `${store}.tabs`;
+  const [dock, setDock] = useState<Dock>(() => {
+    const kept = readDock(dockKey) ?? usualDock(setup);
+    return first === "statement" ? kept : showTab(kept, side(first), "stmt");
+  });
+  useEffect(() => keepDock(dockKey, dock), [dockKey, dock]);
+  // As it stands now, for a run that ends later than it began.
+  const docked = useRef(dock);
+  docked.current = dock;
+  /** A tab that takes the keyboard once it is drawn: the one beside a closed one, the one picked or moved. */
+  const toFocus = useRef<PaneId | null>(null);
+  /** In front, and its pane open; in `pane` when it is not open anywhere. */
+  const show = (tab: string, pane: PaneId) => {
+    const at = paneOf(docked.current, tab) ?? pane;
+    setDock((was) => showTab(was, tab, pane));
+    setPhoneTab(at);
+    panes.show(at);
   };
-  useEffect(() => setTree(!phone), [phone]);
-  // The row of tabs scrolls: the one in front is brought into view, on a phone once its pane is shown.
+  const openFile = (path: string) => show(fileTab(path), paneOf(dock, "files") ?? "code");
+  const acts: DockActs = {
+    show: (tab) => setDock((was) => showTab(was, tab, "code")),
+    close: (tab) => {
+      toFocus.current = paneOf(dock, tab);
+      setDock((was) => closeTab(was, tab));
+    },
+    only: (tab) => setDock((was) => onlyTab(was, tab)),
+    put: (tab, pane, before) => {
+      toFocus.current = pane;
+      setDock((was) => putTab(was, tab, pane, before));
+      setPhoneTab(pane);
+      panes.show(pane);
+    },
+    pick: (pane, tab) => {
+      toFocus.current = pane;
+      setDock((was) => (was[pane].tabs.includes(newTab(pane)) ? swapTab(was, newTab(pane), tab) : putTab(was, tab, pane)));
+    },
+    usual: () => setDock(usualDock(setup)),
+  };
   useEffect(() => {
-    if (at !== null) document.getElementById(`${id}-t-${at}`)?.parentElement?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
-  }, [at, id, phoneTab]);
+    const pane = toFocus.current;
+    toFocus.current = null;
+    if (pane !== null) document.querySelector<HTMLElement>(`[data-dock="${CSS.escape(id)}-${pane}"] [role="tab"][aria-selected="true"]`)?.focus({ preventScroll: true });
+  }, [dock, id]);
 
   const checks = useMemo(() => question.samples.flatMap((s) => shownCheck(s.input) ?? []), [question.samples]);
   const hg = langOf(problem.textLanguage) === "en-IN";
   const words: Words = (w) => (hg ? w.hg : w.en);
-  const [panel, setPanel] = useState<"tests" | "problems" | "console">("tests");
   const [results, setResults] = useState<readonly (CheckResult | undefined)[]>([]);
   const [running, setRunning] = useState(false);
-  const [verdict, setVerdict] = useState<{ readonly verdict: Verdict; readonly of: WebFiles } | null>(null);
+  const [verdict, setVerdict] = useState<{ readonly verdict: JudgeVerdict; readonly of: WebFiles } | null>(null);
   const [ranOn, setRanOn] = useState<WebFiles | null>(null);
   const [lines, setLines] = useState<readonly ConsoleLine[]>([]);
-  const [share, setShare] = useState(38);
   const errors = lines.filter((l) => l.kind === "crash" || l.level === "error").length;
   /** How the project runs, when it is not a page: a server or a program on the judge, for Run too; a Next.js site on Submit alone. */
   const { runs } = setup;
@@ -127,18 +194,12 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
   useEffect(() => {
     if (building.build.state === "ready") setRanBroken(false);
   }, [building.build.state]);
-  // A project that stops needing the compiler has no Problems panel to stay on.
-  useEffect(() => {
-    if (!building.needed) setPanel((was) => (was === "problems" ? "tests" : was));
-  }, [building.needed]);
-
   // Each open file's editor, for what an error leads to and for its underlines.
   const views = useRef(new Map<string, EditorView>());
   const [jump, setJump] = useState<{ readonly path: string; readonly line: number; readonly column: number } | null>(null);
   const goTo = (path: string, line: number, column = 1) => {
     if (!Object.hasOwn(files, path)) return;
-    show(path);
-    setPhoneTab("code");
+    openFile(path);
     setJump({ path, line, column });
   };
   const land = useCallback((view: EditorView | undefined, to: { readonly line: number; readonly column: number }) => {
@@ -149,8 +210,8 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
     return true;
   }, []);
   useEffect(() => {
-    if (jump !== null && jump.path === at && land(views.current.get(jump.path), jump)) setJump(null);
-  }, [jump, at, land]);
+    if (jump !== null && land(views.current.get(jump.path), jump)) setJump(null);
+  }, [jump, dock, land]);
   const marked = useRef(false);
   const mark = useCallback(async (errors: typeof problems) => {
     if (errors.length === 0 && !marked.current) return;
@@ -162,7 +223,7 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
   useEffect(() => {
     // Without its chunk the Problems panel still has them all.
     if (underlined !== null) mark(underlined).catch(() => undefined);
-  }, [underlined, mark, tabs]);
+  }, [underlined, mark, dock]);
   const tooLarge = webFilesProblems(files, runs).length > 0;
 
   // A page runs in this browser, for anyone; the judge takes a learner's program, one at a time.
@@ -176,9 +237,7 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
   const run = async () => {
     if (!canRun) return;
     const no = ++runNo.current;
-    setPanel("tests");
-    setVerdict(null);
-    submit.reset();
+    show("tests", "view");
     setResults([]);
     setRunning(true);
     setRanOn(files);
@@ -202,7 +261,7 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
       if (page === null) {
         setRanOn(null);
         setRanBroken(true);
-        setPanel("problems");
+        show("problems", "view");
         return;
       }
       await chunk.runChecks(
@@ -222,7 +281,7 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
   };
   const submit = useMutation({
     mutationFn: (of: WebFiles) => (test?.calls(client) ?? client).submit(problem.slug, encodeWebFiles(of), "web"),
-    onMutate: () => setPanel("tests"),
+    onMutate: () => show("verdict", "view"),
     onSuccess: async (told, of) => {
       setVerdict({ verdict: told, of });
       await queryClient.invalidateQueries({ queryKey: ["practice", site] });
@@ -250,24 +309,28 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
   const put = (path: string, text: string) => {
     if (files[path] !== text) change({ ...files, [path]: text });
   };
-  const closeTab = (path: string) => {
-    const i = open.indexOf(path);
-    setTabs(open.filter((p) => p !== path));
-    if (at === path) setActive(open[i + 1] ?? open[i - 1] ?? null);
+  /** Other files in place of the learner's, whose own are kept in Saved code first. False when they said no. */
+  const replace = (next: WebFiles): boolean => {
+    if (versions.keep("", files) !== "kept" && !window.confirm(t(SW.keepFailed))) return false;
+    change(withOwnFiles(setup, next));
+    return true;
   };
   const reset = () => {
-    if (!window.confirm(t(SW.resetConfirm))) return;
-    change(startFiles(setup));
-    setTabs(setup.files.map((f) => f.path).slice(0, 6));
-    setActive(firstToEdit(setup));
+    if (!window.confirm(t(SW.resetConfirm)) || !replace(startFiles(setup))) return;
+    openFile(firstToEdit(setup));
   };
   const load = (source: string) => {
     const from = decodeWebFiles(source, runs);
-    if (from !== null) change({ ...from });
+    if (from !== null) replace(from);
+  };
+  const openVersion = (version: WebFiles) => {
+    if (!window.confirm(t(SW.openConfirm)) || !replace(version)) return;
+    notify({ tone: "ok", text: t(SW.opened) });
+    openFile(firstToEdit(setup));
   };
 
-  const labels: Readonly<Record<Pane, string>> = { stmt: t(SW.problem), code: t(SW.code), view: t(runs === undefined ? SW.preview : runs === "server" ? SW.requests : runs === "program" ? SW.runs : SW.site) };
-  const icons: Readonly<Record<Pane, ReactNode>> = { stmt: <FileText />, code: <CodeXml />, view: <Page /> };
+  const labels: Readonly<Record<PaneId, string>> = { stmt: t(SW.problem), code: t(SW.code), view: t(runs === undefined ? SW.preview : runs === "server" ? SW.requests : runs === "program" ? SW.runs : SW.site) };
+  const icons: Readonly<Record<PaneId, ReactNode>> = { stmt: <FileText />, code: <CodeXml />, view: <Page /> };
   const toggles = (
     <div className="lw-toggles" role="group" aria-label={t(SW.panes)}>
       {(["stmt", "code", "view"] as const).map((pane) => (
@@ -283,192 +346,241 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
   const away = isAway(submit.error);
   const tooFast = judgedRun.error instanceof ApiError && judgedRun.error.status === 429;
 
-  const code = (
-    <div className="lw-codepane sto-code">
-      <div className="lw-box lw-box-code">
-        <div className="kit-pane-h">
-          <button type="button" className={tree ? "ln-icon-btn ln-sm sto-on" : "ln-icon-btn ln-sm"} aria-pressed={tree} aria-label={t(tree ? SW.hideFiles : SW.showFiles)} title={t(tree ? SW.hideFiles : SW.showFiles)} onClick={() => setTree(!tree)}>
-            <Files />
-          </button>
-          <div className="sto-tabs" role="tablist" aria-label={t(SW.openFiles)}>
-            {open.map((path, i) => (
-              <span key={path} className={path === at ? "sto-tab sto-on" : "sto-tab"} role="presentation">
-                <button
-                  type="button"
-                  role="tab"
-                  id={`${id}-t-${path}`}
-                  aria-selected={path === at}
-                  aria-controls={`${id}-editor`}
-                  tabIndex={path === at ? 0 : -1}
-                  data-content
-                  onClick={() => setActive(path)}
-                  onKeyDown={(event) => {
-                    const to = event.key === "ArrowRight" ? open[(i + 1) % open.length] : event.key === "ArrowLeft" ? open[(i - 1 + open.length) % open.length] : event.key === "Delete" ? null : undefined;
-                    if (to === undefined) return;
-                    event.preventDefault();
-                    if (to === null) return closeTab(path);
-                    setActive(to);
-                    document.getElementById(`${id}-t-${to}`)?.focus();
-                  }}
-                >
-                  <KindMark path={path} />
-                  {path}
-                </button>
-                {/* Not a stop of its own in the tab order (a tablist holds tabs alone): Delete closes from the keyboard. */}
-                <button type="button" className="sto-tab-x" tabIndex={-1} aria-hidden="true" title={fill(t(SW.closeTab), { file: path })} onClick={() => closeTab(path)}>
-                  <Close />
-                </button>
-              </span>
-            ))}
-          </div>
-          <button type="button" className="ln-icon-btn ln-sm" aria-label={t(SW.reset)} title={t(SW.reset)} onClick={reset}>
-            <RotateCcw />
-          </button>
-          <EditorSettingsButton settings={settings} onChange={setSettings} />
-        </div>
-        <div className="sto-desk">
-          {tree ? (
-            <FileList
-              setup={setup}
-              files={files}
-              active={at}
-              onOpen={show}
-              onAdd={(path) => {
-                change({ ...files, [path]: "" });
-                show(path);
-              }}
-              onRename={(from, to) => {
-                change(Object.fromEntries(Object.entries(files).map(([p, text]) => [p === from ? to : p, text])));
-                setTabs((was) => was.map((p) => (p === from ? to : p)));
-                if (at === from) setActive(to);
-              }}
-              onDelete={(path) => {
-                change(Object.fromEntries(Object.entries(files).filter(([p]) => p !== path)));
-              }}
-            />
-          ) : null}
-          <div className={`lw-editor${settings.font === "system" ? " lw-own-font" : ""}`} {...(settings.colours === "dark" ? { "data-theme": "dark" } : {})} id={`${id}-editor`} role="tabpanel" {...(at === null ? { "aria-label": t(SW.openFiles) } : { "aria-labelledby": `${id}-t-${at}` })}>
-            {at === null ? <p className="ln-faint sto-none">{t(SW.noneOpen)}</p> : null}
-            {/* Each open file keeps its editor, and so its own undo, while another is in front. */}
-            {open.map((path) => {
-              const readOnly = setup.files.find((f) => f.path === path)?.readOnly === true;
-              const props = {
-                value: files[path]!,
-                language: languageOf(path),
-                label: fill(t(SW.editorOf), { file: path }),
-                disabled: readOnly,
-                onChange: (text: string) => put(path, text),
-              };
-              const mode = modeOf(path);
-              return (
-                <div key={path} className="sto-one" hidden={path !== at} data-content>
-                  {readOnly ? <p className="sto-ro">{t(SW.readOnlyNote)}</p> : null}
-                  <Suspense fallback={<PlainCode {...props} className="lw-plain" />}>
-                    <CodeEditor {...props} {...(mode === undefined ? {} : { mode })} dark={dark} completion onReady={(view) => {
-                        if (view === null) views.current.delete(path);
-                        else {
-                          views.current.set(path, view);
-                          if (jump?.path === path && land(view, jump)) setJump(null);
-                          else if (underlined !== null) mark(underlined).catch(() => undefined);
-                        }
-                      }} onRunShortcut={() => void run()} onSubmitShortcut={doSubmit} fontSize={settings.fontSize} tabSize={settings.tabSize ?? (files[path]!.trim() === "" ? 2 : indentOf(files[path]!))} />
-                  </Suspense>
+
+  const wait = <p className="ln-faint lw-small sto-page" />;
+  const later = (node: ReactNode) => <Suspense fallback={wait}>{node}</Suspense>;
+  const solution = useMemo(() => solutionFiles(problem.editorial, setup), [problem.editorial, setup]);
+  const isLast = ranOn === files;
+
+  const editorOf = (path: string): ReactNode => {
+    const readOnly = setup.files.find((f) => f.path === path)?.readOnly === true;
+    const props = {
+      value: files[path]!,
+      language: languageOf(path),
+      label: fill(t(SW.editorOf), { file: path }),
+      disabled: readOnly,
+      onChange: (text: string) => put(path, text),
+    };
+    const mode = modeOf(path);
+    const ready = (view: EditorView | null) => {
+      if (view === null) {
+        views.current.delete(path);
+        return;
+      }
+      views.current.set(path, view);
+      if (jump?.path === path && land(view, jump)) setJump(null);
+      else if (underlined !== null) mark(underlined).catch(() => undefined);
+    };
+    return (
+      <div className={`lw-editor${settings.font === "system" ? " lw-own-font" : ""}`} {...(settings.colours === "dark" ? { "data-theme": "dark" } : {})} data-content>
+        {readOnly ? <p className="sto-ro">{t(SW.readOnlyNote)}</p> : null}
+        <Suspense fallback={<PlainCode {...props} className="lw-plain" />}>
+          <CodeEditor {...props} {...(mode === undefined ? {} : { mode })} dark={dark} completion onReady={ready} onRunShortcut={() => void run()} onSubmitShortcut={doSubmit} fontSize={settings.fontSize} tabSize={settings.tabSize ?? (files[path]!.trim() === "" ? 2 : indentOf(files[path]!))} />
+        </Suspense>
+      </div>
+    );
+  };
+
+  const tests = (): ReactNode => (
+    <div className="lw-console-body">
+      {judgedRun.error !== null && !judgedRun.busy ? (
+        tooFast || isAway(judgedRun.error) ? (
+          <p className="ln-notice ln-notice-info" role="status">
+            {t(tooFast ? SW.tooFast : SW.awayRun)}
+          </p>
+        ) : (
+          <Trouble error={judgedRun.error} onRetry={() => void run()} headingLevel={3} />
+        )
+      ) : (
+        <RunResults
+          checks={checks}
+          results={results}
+          running={running}
+          changed={ranOn !== null && !isLast}
+          words={words}
+          {...(judged ? { note: t(SW.serverNote), wait: `${t(SW.serverRunning)}${judgedRun.ahead === null ? "" : ` ${judgedRun.ahead === 0 ? t(SW.aheadNone) : fill(t(SW.ahead), { n: judgedRun.ahead })}`}` } : runs === "next" ? { note: t(SW.noRunNote) } : {})}
+        />
+      )}
+    </div>
+  );
+  const verdictBody = (): ReactNode => (
+    <div className="lw-console-body">
+      {submit.isPending ? (
+        <p className="ln-faint" role="status">
+          {t(runs === "next" ? SW.buildingSite : SW.judging)}
+        </p>
+      ) : submit.isError ? (
+        away ? (
+          <p className="ln-notice ln-notice-info" role="status">
+            {t(SW.away)}
+          </p>
+        ) : (
+          <Trouble error={submit.error} onRetry={doSubmit} headingLevel={3} />
+        )
+      ) : verdict === null ? (
+        <p className="ln-faint lw-small">{t(SW.verdictNone)}</p>
+      ) : (
+        <VerdictResults verdict={verdict.verdict} changed={verdict.of !== files} words={words} onOpen={goTo} onEditorial={test === null ? () => show(side("editorial"), "stmt") : null} />
+      )}
+    </div>
+  );
+
+  // Studio's own names for two of the problem's tabs; every other keeps the one it has on every problem.
+  const names: Readonly<Record<string, string>> = { statement: t(SW.description), editorial: t(SW.solution), solutions: t(SW.peers) };
+  const defs: TabDef[] = [
+    ...sides.map(
+      (s): TabDef => ({
+        id: side(s.id),
+        label: names[s.id] ?? s.label,
+        icon: s.icon,
+        ...(s.count === undefined ? {} : { count: s.count }),
+        body: () =>
+          s.id === "editorial" && solution !== null
+            ? later(
+                <Solution solution={solution} setup={setup} dark={dark} settings={settings} onUse={test?.over === true ? null : () => openVersion(solution.files)}>
+                  {s.body(load)}
+                </Solution>,
+              )
+            : s.body(load),
+      }),
+    ),
+    ...(solution !== null && runs === undefined ? [{ id: "solution-page", label: t(SW.solutionPage), icon: <Lightbulb />, stays: true, body: () => later(<SolutionPage solution={solution} entry={setup.entry} />) }] : []),
+    { id: "saved", label: t(SW.saved), icon: <Files />, body: () => later(<SavedCode saved={versions} files={files} onOpen={openVersion} />) },
+    { id: "checklist", label: t(SW.checklist), icon: <ListChecks />, body: () => later(<Checklist store={`${store}.checklist`} checks={checks} results={isLast ? results : []} runs={runs} words={words} />) },
+    {
+      id: "files",
+      label: t(SW.files),
+      icon: <Folder />,
+      body: () => (
+        <FileList
+          setup={setup}
+          files={files}
+          active={[dock.code, dock.stmt, dock.view].map((p) => p.at).find((tab) => tab?.startsWith("file:"))?.slice(5) ?? null}
+          onOpen={openFile}
+          onAdd={(path) => {
+            change({ ...files, [path]: "" });
+            toFocus.current = paneOf(dock, "files") ?? "code";
+            openFile(path);
+          }}
+          onRename={(from, to) => {
+            change(Object.fromEntries(Object.entries(files).map(([p, text]) => [p === from ? to : p, text])));
+            setDock((was) => swapTab(was, fileTab(from), fileTab(to)));
+          }}
+          onDelete={(path) => {
+            change(Object.fromEntries(Object.entries(files).filter(([p]) => p !== path)));
+            setDock((was) => closeTab(was, fileTab(path)));
+          }}
+        />
+      ),
+    },
+    ...(runs === undefined
+      ? [
+          {
+            id: "browser",
+            label: t(SW.browser),
+            icon: <Page />,
+            stays: true,
+            body: () => <Preview building={building} onProblems={() => show("problems", "view")} entry={setup.entry} fresh={() => setLines([])} hear={(line) => setLines((was) => (was.length >= 400 ? was : [...was, line]))} />,
+          },
+        ]
+      : runs === "next"
+        ? [
+            {
+              id: "site",
+              label: t(SW.site),
+              icon: <Page />,
+              body: () => (
+                <div className="sto-stuck">
+                  <p>{t(SW.noRun)}</p>
                 </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-      <RowDivider share={share} onChange={setShare} controls={`${id}-box`} />
-      <div className="lw-box lw-box-tests" id={`${id}-box`} style={{ "--share": `${share}%` } as CSSProperties}>
-        <section className="lw-console" aria-label={t(SW.results)}>
-          <div className="lw-console-tabs" role="tablist" aria-label={t(SW.results)}>
-            {(runs !== undefined ? (["tests"] as const) : building.needed ? (["tests", "problems", "console"] as const) : (["tests", "console"] as const)).map((name) => (
-              <button key={name} type="button" role="tab" id={`${id}-${name}`} aria-selected={panel === name} aria-controls={`${id}-panel`} className={panel === name ? "lw-tab lw-on" : "lw-tab"} onClick={() => setPanel(name)}>
-                {t(SW[name])}
-                {name === "problems" && problems.length > 0 ? <span className="lw-count sto-errors">{problems.length}</span> : null}
-                {name === "console" && lines.length > 0 ? <span className={errors > 0 ? "lw-count sto-errors" : "lw-count"}>{errors > 0 ? errors : lines.length}</span> : null}
-              </button>
-            ))}
-            {panel === "console" && lines.length > 0 ? (
-              <button type="button" className="ln-btn ln-btn-sm ln-btn-ghost sto-clear" onClick={() => setLines([])}>
-                {t(SW.clear)}
-              </button>
-            ) : null}
-          </div>
-          <div className="lw-console-body" role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-${panel}`} tabIndex={0}>
-            {panel === "console" ? (
-              <ConsoleLines lines={lines} onOpen={goTo} />
-            ) : panel === "problems" ? (
-              <BuildProblems build={building.build} run={ranBroken} onOpen={goTo} again={building.again} />
-            ) : submit.isPending ? (
-              <p className="ln-faint" role="status">
-                {t(runs === "next" ? SW.buildingSite : SW.judging)}
-              </p>
-            ) : submit.isError ? (
-              away ? (
-                <p className="ln-notice ln-notice-info" role="status">
-                  {t(SW.away)}
-                </p>
-              ) : (
-                <Trouble error={submit.error} onRetry={doSubmit} headingLevel={3} />
-              )
-            ) : verdict !== null ? (
-              <VerdictResults verdict={verdict.verdict} words={words} onOpen={goTo} onEditorial={test === null ? () => (onEditorial(), setPhoneTab("stmt"), panes.show("stmt")) : null} />
-            ) : judgedRun.error !== null && !judgedRun.busy ? (
-              tooFast || isAway(judgedRun.error) ? (
-                <p className="ln-notice ln-notice-info" role="status">
-                  {t(tooFast ? SW.tooFast : SW.awayRun)}
-                </p>
-              ) : (
-                <Trouble error={judgedRun.error} onRetry={() => void run()} headingLevel={3} />
-              )
-            ) : (
-              <RunResults
-                checks={checks}
-                results={results}
-                running={running}
-                changed={ranOn !== null && ranOn !== files}
-                words={words}
-                {...(judged ? { note: t(SW.serverNote), wait: `${t(SW.serverRunning)}${judgedRun.ahead === null ? "" : ` ${judgedRun.ahead === 0 ? t(SW.aheadNone) : fill(t(SW.ahead), { n: judgedRun.ahead })}`}` } : runs === "next" ? { note: t(SW.noRunNote) } : {})}
-              />
-            )}
-          </div>
-        </section>
-        <div className="lw-status">
-          {tooLarge ? (
-            <span className="lw-small lw-off" role="alert">
-              {fill(t(SW.tooLarge), { n: WEB_LIMITS.totalBytes / 1000, m: WEB_LIMITS.fileBytes / 1000 })}
-            </span>
-          ) : online && typeErrors ? (
-            <span className="lw-small lw-off">{t(SW.typeWarn)}</span>
-          ) : online ? (
-            <span className="ln-faint lw-small">{saved === "none" ? "" : t(saved === "saving" ? SW.saving : saved === "account" ? SW.savedAccount : SW.savedDevice)}</span>
-          ) : (
-            <span className="lw-small lw-off" role="status">
-              {t(SW.offline)}
-            </span>
-          )}
-          <span className="ln-grow" />
-          <span className="ln-faint lw-small lw-aside lw-keys">{t(SW.shortcuts)}</span>
-          {runs === "next" || (judged && !signedIn) ? null : (
-            <button type="button" className="ln-btn ln-btn-sm" disabled={!canRun || submit.isPending} onClick={() => void run()} aria-keyshortcuts="Control+Enter">
-              <Play />
-              {t(running ? SW.running : SW.run)}
-            </button>
-          )}
-          {signedIn ? (
-            <button type="button" className="ln-btn ln-btn-sm ln-btn-go" disabled={!canSubmit} onClick={doSubmit} aria-keyshortcuts="Control+'">
-              <Send />
-              {t(submit.isPending ? SW.judging : SW.submit)}
-            </button>
-          ) : (
-            <ScreenLink to={`signin?next=${encodeURIComponent(problemReturnPath(problem.slug))}`} className="ln-btn ln-btn-sm ln-btn-pri">
-              {t(SW.signIn)}
-            </ScreenLink>
-          )}
-        </div>
-      </div>
+              ),
+            },
+          ]
+        : [
+            {
+              id: "requests",
+              label: t(runs === "program" ? SW.runs : SW.requests),
+              icon: <Wire />,
+              stays: true,
+              body: () => (
+                <Suspense fallback={null}>
+                  <Requests program={runs === "program"} start={setup.start ?? "node"} checks={checks} run={judgedRun} send={(ask) => void judgedRun.send(files, ask)} canSend={canRun && !submit.isPending} words={words} />
+                </Suspense>
+              ),
+            },
+          ]),
+    { id: "tests", label: t(runs === "next" ? SW.checksTab : SW.tests), icon: <Flask />, body: tests },
+    { id: "verdict", label: t(SW.verdict), icon: <Verdict />, body: verdictBody },
+    ...(building.needed ? [{ id: "problems", label: t(SW.problems), icon: <Failed />, count: problems.length, bad: true, body: () => <div className="lw-console-body"><BuildProblems build={building.build} run={ranBroken} onOpen={goTo} again={building.again} /></div> }] : []),
+    ...(runs === undefined
+      ? [
+          {
+            id: "console",
+            label: t(SW.console),
+            icon: <Terminal />,
+            count: errors > 0 ? errors : lines.length,
+            bad: errors > 0,
+            body: () => (
+              <div className="lw-console-body">
+                {lines.length === 0 ? null : (
+                  <button type="button" className="ln-btn ln-btn-sm ln-btn-ghost sto-clear" onClick={() => setLines([])}>
+                    {t(SW.clear)}
+                  </button>
+                )}
+                <ConsoleLines lines={lines} onOpen={goTo} />
+              </div>
+            ),
+          },
+        ]
+      : []),
+    { id: "keys", label: t(SW.keys), icon: <Keyboard />, body: () => later(<Shortcuts />) },
+    ...Object.keys(files).map((path): TabDef => ({ id: fileTab(path), label: path, icon: <KindMark path={path} />, stays: true, body: () => editorOf(path) })),
+  ];
+  const tabs = new Map(defs.map((d) => [d.id, d]));
+  const paneBody = (pane: PaneId): ReactNode => (
+    <div className="sto-dock-in" data-dock={`${id}-${pane}`}>
+      <DockPane pane={pane} dock={dock} tabs={tabs} base={id} names={labels} acts={acts} />
+    </div>
+  );
+
+  const foot = (
+    <div className="sto-foot">
+      <Stack setup={setup} links={test === null} />
+      <button type="button" className="ln-icon-btn ln-sm" aria-label={t(SW.reset)} title={t(SW.reset)} onClick={reset}>
+        <RotateCcw />
+      </button>
+      <EditorSettingsButton settings={settings} onChange={setSettings} />
+      {tooLarge ? (
+        <span className="lw-small lw-off" role="alert">
+          {fill(t(SW.tooLarge), { n: WEB_LIMITS.totalBytes / 1000, m: WEB_LIMITS.fileBytes / 1000 })}
+        </span>
+      ) : online && typeErrors ? (
+        <span className="lw-small lw-off">{t(SW.typeWarn)}</span>
+      ) : online ? (
+        <span className="ln-faint lw-small sto-said">{saved === "none" ? "" : t(saved === "saving" ? SW.saving : saved === "account" ? SW.savedAccount : SW.savedDevice)}</span>
+      ) : (
+        <span className="lw-small lw-off" role="status">
+          {t(SW.offline)}
+        </span>
+      )}
+      <span className="ln-grow" />
+      <span className="ln-faint lw-small lw-keys">{t(SW.shortcuts)}</span>
+      {runs === "next" || (judged && !signedIn) ? null : (
+        <button type="button" className="ln-btn" disabled={!canRun || submit.isPending} onClick={() => void run()} aria-keyshortcuts="Control+Enter">
+          <Play />
+          {t(running ? SW.running : SW.run)}
+        </button>
+      )}
+      {signedIn ? (
+        <button type="button" className="ln-btn ln-btn-go" disabled={!canSubmit} onClick={doSubmit} aria-keyshortcuts="Control+'">
+          <Send />
+          {t(submit.isPending ? SW.judging : SW.submit)}
+        </button>
+      ) : (
+        <ScreenLink to={`signin?next=${encodeURIComponent(problemReturnPath(problem.slug))}`} className="ln-btn ln-btn-pri">
+          {t(SW.signIn)}
+        </ScreenLink>
+      )}
     </div>
   );
 
@@ -476,7 +588,7 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
     <div className="lw sto">
       {bar(toggles)}
       {test === null ? null : test.bar}
-      <Panes<Pane>
+      <Panes<PaneId>
         className="lw-panes"
         open={panes.open}
         toggle={panes.toggle}
@@ -486,29 +598,12 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
         railLabel={(pane) => fill(t(SW.show), { pane: labels[pane.id] })}
         resizeLabel={(a, b) => fill(t(SW.resize), { a: labels[a.id], b: labels[b.id] })}
         panes={[
-          { id: "stmt", label: labels.stmt, icon: icons.stmt, weight: 0.27, min: 280, content: statement(load), rail: false },
-          { id: "code", label: labels.code, icon: icons.code, weight: 0.43, min: 380, content: code, rail: false },
-          {
-            id: "view",
-            label: labels.view,
-            icon: icons.view,
-            weight: 0.3,
-            min: 280,
-            rail: false,
-            content: judged ? (
-              <Suspense fallback={null}>
-                <Requests program={runs === "program"} start={setup.start ?? "node"} checks={checks} run={judgedRun} send={(ask) => void judgedRun.send(files, ask)} canSend={canRun && !submit.isPending} words={words} />
-              </Suspense>
-            ) : runs === "next" ? (
-              <div className="sto-stuck">
-                <p>{t(SW.noRun)}</p>
-              </div>
-            ) : (
-              <Preview building={building} onProblems={() => (setPanel("problems"), setPhoneTab("code"), panes.show("code"))} entry={setup.entry} fresh={() => setLines([])} hear={(line) => setLines((was) => (was.length >= 400 ? was : [...was, line]))} />
-            ),
-          },
+          { id: "stmt", label: labels.stmt, icon: icons.stmt, weight: 0.32, min: 280, content: paneBody("stmt"), rail: false },
+          { id: "code", label: labels.code, icon: icons.code, weight: 0.36, min: 340, content: paneBody("code"), rail: false },
+          { id: "view", label: labels.view, icon: icons.view, weight: 0.32, min: 280, content: paneBody("view"), rail: false },
         ]}
       />
+      {foot}
     </div>
   );
 }

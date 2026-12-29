@@ -4,7 +4,7 @@ Status: **saatvaan daur taiyaar; look Dots chuna gaya, owner ki haan ka intezaar
 
 Chalana: `cd docs/learn && python3 -m http.server 8127`, phir `http://localhost:8127/mock-v7/index.html`. Jaanch: `node docs/learn/mock-v7/tools/test.mjs` (port 8127; 943 jaanch, kareeb 45 second). Data dobara: `python3 docs/learn/mock-v7/tools/build-data.py`. Naya icon likha ho to: `node docs/learn/mock-v7/tools/build-icons.mjs`.
 
-## Aathvaan daur: Projects (owner, 29 Dec: "Mock shuru karo"; tracker 196)
+## Aathvaan daur: Projects (owner, 29 Dec: "Mock shuru karo"; tracker 197)
 Plan: [PROJECTS-PLAN.md](../PROJECTS-PLAN.md). Preview (owner ka, private): https://claude.ai/artifact/E3cgzecNXW2X9yAkQcceJL. Side bar me **Projects** ab Problems ke neeche.
 | Page | Kya |
 |---|---|

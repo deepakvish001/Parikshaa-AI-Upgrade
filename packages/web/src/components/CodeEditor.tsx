@@ -11,7 +11,7 @@ import { Compartment, EditorState, Prec, type Extension } from "@codemirror/stat
 import { EditorView, drawSelection, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
 
-interface Props {
+export interface Props {
   readonly value: string;
   readonly language: string;
   readonly label: string;

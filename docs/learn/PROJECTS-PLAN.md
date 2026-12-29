@@ -1,7 +1,7 @@
 # Projects: asli chhota system banao, browser me (plan, 29 Dec 2026)
 
 **Owner ne kya maanga (29 Dec 2026):** LeetCode ke "Project" page ke 8 screenshot dekar: "kuch aisa projects build kar sakte kya? pura
-detailed plan do, complete end to end, hamare existing ke hisab se". Tracker row 196. **P0 mock ban gaya** ([mock-v7](mock-v7/README.md) "Aathvaan daur", 29 Dec); **P1 (judge aur content ka roop)** aur **P2 (database, API, pages)** bhi bane; switch `projects` band hai, isliye learner ko abhi kuch nahi dikhta.
+detailed plan do, complete end to end, hamare existing ke hisab se". Tracker row 197. **P0 mock ban gaya** ([mock-v7](mock-v7/README.md) "Aathvaan daur", 29 Dec); **P1 (judge aur content ka roop)** aur **P2 (database, API, pages)** bhi bane; switch `projects` band hai, isliye learner ko abhi kuch nahi dikhta.
 
 **Seedha jawab: haan.** Iska sabse mushkil hissa (learner ka server band sandbox me chalana aur chhupe checks se jaanchna) hamare paas
 pehle se chal raha hai. Naya kaam: project ka roop, timer wala run, score, Python, content, aur aakhir me AI agent.
