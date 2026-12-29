@@ -207,7 +207,7 @@ export class HireOperator {
     const account = await this.#o.accounts.accountByEmail(email.trim().toLowerCase());
     // Written down whether they are here or not, and before anything is said. Never the address itself.
     await this.#audit(actor, null, ["", action], account?.id ?? "nobody", { reason: why });
-    if (account === null) throw new OperatorRefused("not_found", "Nobody has an account with that address");
+    if (account === null) throw new OperatorRefused("nobody", "Nobody has an account with that address");
     return account;
   }
 

@@ -183,7 +183,7 @@ export async function specDocument(): Promise<Record<string, unknown>> {
     hireScreening: new HireScreening({ store: new HireScreeningStore(unusable), applications: new HireApplicationStore(unusable), jobs: new HireStore(unusable), identity, exams: service, outbox: new OutboxStore(unusable) }),
     hirePrivacy: new HirePrivacy({ store: new HirePrivacyStore(unusable), accounts: new CandidateStore(unusable), identity, privacy: new PrivacyStore(unusable), recordAudit: async () => undefined }),
     hire: new HireService({ store: new HireStore(unusable), identity, recordAudit: async () => undefined }),
-    hirePipeline: new HirePipeline({ jobs: new HireStore(unusable), pipeline: new HirePipelineStore(unusable), screenings: new HireScreeningStore(unusable), identity, recordAudit: async () => undefined }),
+    hirePipeline: new HirePipeline({ jobs: new HireStore(unusable), list: async () => [], pipeline: new HirePipelineStore(unusable), screenings: new HireScreeningStore(unusable), identity, recordAudit: async () => undefined }),
     hireApplications: new HireApplications({
       jobs: new HireStore(unusable),
       applications: new HireApplicationStore(unusable),

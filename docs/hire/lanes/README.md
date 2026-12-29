@@ -28,3 +28,20 @@ lane, runs the whole check, and is the only one that touches that branch, `main`
 5. Do not edit the coordinator's files. Write what you built, what is left and every decision to `docs/hire/lanes/<lane>.md`.
 6. Shared files (`server.ts`, `assemble.ts`, `main.ts`, `harness.ts`, `openapi.ts`, `actions.ts`, `App.tsx`): add your lines, move nobody's.
 7. When a piece is finished or you are stuck, message the coordinator's session. A decision that is the owner's goes through it.
+
+## Sessions (opened 29 Dec 2026, 10:23 UTC, from `claude/hire-base` at `4eb8ca7e20`)
+
+| Lane | Session |
+|---|---|
+| Coordinator | `session_01MiRzQ99yWQ479zZLV4F8bQ` |
+| L1 | `session_01MiRzQ8ARXZWSMVbYxErfga` |
+| L2 | `session_01MiRzQ5qskKgSFJhPwDzQEf` |
+| L3 | `session_01MiRzQ9AfgYCRJm4vnsT6Fh` |
+| L4 | `session_01MiRzQ6n6p1nvajs1bhbzmf` |
+| L5 | `session_01MiRzQ6p77rRLup1Fd1AQ9H` |
+| L6 | `session_01MiRzQ6BH4WE8H7fKrhBMBY` |
+| L7 | `session_01MiRzQ7A1gwQjH8VQJxBDvA` |
+
+The coordinator then: joins each lane as its pieces arrive (merge commits), regenerates `docs/openapi.json`, runs the whole check, pushes PR
+#222, writes the tracker, and last builds H10: the whole way from sign-up to hired in Playwright. Merging to `main` (which deploys staging)
+only with CI green and no content import running; production never without the owner's own order.
