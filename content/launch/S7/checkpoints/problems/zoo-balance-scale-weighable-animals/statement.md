@@ -1,7 +1,10 @@
-A zoo vet weighs small animals on a balance scale with two pans. She has `n` iron blocks, and block `i` weighs `w[i]` grams. The animal sits on the left pan.
+Count the animal weights that a two-pan balance can measure with `n` iron blocks.
 
-For one weighing she may put **each block on the left pan, on the right pan, or leave it off**. The scale balances when both pans weigh the same. An animal of `x` grams **can be weighed** if some placement of the blocks balances the scale with that animal on the left.
+- Block `i` weighs `w[i]` grams. The animal sits on the left pan.
+- In one weighing, **each block goes on the left pan, on the right pan, or stays off**.
+- The scale balances when both pans weigh the same.
+- A weight of `x` grams **can be weighed** if some placement balances the scale.
 
-**Count the animal weights `x ≥ 1`, in whole grams, that can be weighed.**
+**Return the number of whole gram weights `x ≥ 1` that can be weighed.**
 
 Write the function `countWeighable(w)` (in Python and C: `count_weighable`) that returns this count.

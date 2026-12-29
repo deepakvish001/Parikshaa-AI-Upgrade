@@ -1,7 +1,9 @@
-Chef Imran has `n` jars of chilli powder. Jar `i` has a strength `s[i]`. He wants to pour some of the jars into one big blend.
+Pick jars for the largest total strength, without two strengths that are close but unequal.
 
-Two strengths that are close but not equal spoil the taste. So for any two jars he picks, **their strengths must be either exactly equal or differ by more than `d`**. He may pick any number of jars.
+- There are `n` jars. Jar `i` has strength `s[i]`.
+- For any two picked jars, **their strengths are either exactly equal or differ by more than `d`**.
+- You may pick any number of jars.
 
-**Find the largest total strength of the picked jars.**
+**Return the largest total strength.**
 
 Write the function `strongestBlend(s, d)` (in Python and C: `strongest_blend`) that returns this total.

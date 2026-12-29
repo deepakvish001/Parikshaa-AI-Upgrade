@@ -1,7 +1,9 @@
-Ek cricket coach apne players ko `1` se `n` tak number deti hai. Wo ek batting chain banati hai jo **player `1` se shuru aur player `n` par khatam** hoti hai. `m` allowed jodiyan hain: jodi `j` kehti hai ki player `a[j]` ke turant baad player `b[j]` bat kar sakta hai, aur hamesha `a[j] < b[j]`. Koi jodi do baar nahi aati.
+Player `1` se player `n` tak ki batting chains me dictionary order se `k`-th chain batao.
 
-Coach saari mumkin chains ko dictionary order me likhti hai: do chains ko pehli alag jagah par milao, aur chhota player number pehle aata hai.
+- Players `1` se `n` hain. `m` allowed jodiyan hain: `a[j]` ke turant baad `b[j]` bat kar sakta hai, hamesha `a[j] < b[j]`. Koi jodi do baar nahi.
+- Chain **player `1` se shuru aur player `n` par khatam** hoti hai.
+- Do chains ko pehli alag jagah par milao: chhota number pehle.
 
-**Is order me `k`-th chain lautao.** Agar chains `k` se kam hain, to khaali list lautao.
+**`k`-th chain lautao. Chains `k` se kam hon to khaali list.**
 
 Function `kthChain(n, k, a, b)` likho (Python aur C me: `kth_chain`).

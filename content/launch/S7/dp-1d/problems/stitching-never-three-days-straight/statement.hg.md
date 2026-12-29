@@ -1,7 +1,8 @@
-Nasreen ghar se blouse silti hai. Agle `n` dino me har din ka ek offer hai: din `i` par kaam kare to `earn[i]` rupaye milte hain. Kisi bhi din wo aaram bhi kar sakti hai, tab kuch nahi milta.
+`n` dino me kaam ke din aise chuno ki kamaai sabse zyada ho.
 
-Doctor ne kalai bachane ko kaha hai: **use kabhi lagataar teen din kaam nahi karna**.
+- Din `i` par kaam se `earn[i]` rupaye. Aaram se kuch nahi.
+- **Kabhi lagataar teen din kaam nahi.**
 
-**`n` dino me Nasreen zyada se zyada kitna kama sakti hai, ye batao.**
+**Sabse zyada kamaai lautao.**
 
 Function `bestStitching(earn)` likho (Python aur C me: `best_stitching`) jo ye amount lautaye.

@@ -1,7 +1,10 @@
-Gurpreet sabzi ka truck shehar ki mandi le jaata hai. Sadak par stops `0` se `n` tak number hain. Wo stop `0` se shuru karta hai aur mandi stop `n` par hai.
+Stop `0` se stop `n` tak rukne ke sabse kam total fee me pahuncho.
 
-Ek normal drive use `1` se `k` stops aage le jaati hai, phir use rukna padta hai. **Poore safar me sirf ek baar**, kadak chai peekar, wo iski jagah `1` se `m` stops ki ek lambi drive kar sakta hai. Stop `i` par rukne ka kharcha `fee[i]` rupaye hai. `fee[i] = -1` wala stop band hai aur wahan ruk nahi sakta.
+- Normal drive `1` se `k` stops aage jaati hai, phir rukna padta hai.
+- **Poore safar me sirf ek baar** iski jagah `1` se `m` stops ki ek lambi drive.
+- Stop `i` par rukne ka kharcha `fee[i]` rupaye.
+- `fee[i] = -1` wala stop band hai, wahan ruk nahi sakte.
 
-**Stop `n` par pahunchne ka sabse kam total fee batao.** Agar wo pahunch hi nahi sakta, to jawab `-1` hai.
+**Stop `n` tak ka sabse kam total fee lautao. Pahunch hi na sako to `-1`.**
 
 Function `cheapestDrive(fee, k, m)` likho (Python aur C me: `cheapest_drive`), jisme `fee` me stop `1` se `n` tak ki fees hain, jo ye total lautaye.

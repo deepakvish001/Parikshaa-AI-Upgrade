@@ -1,11 +1,10 @@
-In the wedding season, one order comes to Noor's shop every day, for `n` days. Order `i` has three numbers: `pay_i`, `penalty_i` and `rest_i`.
+Decide which orders to accept over `n` days for the largest final balance.
 
-If Noor is **free** on day `i`, she chooses:
-- **Accept:** she earns `pay_i`, and is busy for the next `rest_i` days.
-- **Refuse:** the customer is upset, and she loses `penalty_i`.
+- One order comes every day. Order `i` has `pay_i`, `penalty_i` and `rest_i`.
+- If free on day `i`, **accept**: earn `pay_i`, and be busy for the next `rest_i` days.
+- Or **refuse**: lose `penalty_i`.
+- Orders that come while busy go away: no pay and no penalty.
 
-Orders that come while she is busy go away quietly: no pay and no penalty.
-
-**Find the largest final balance** (all pay minus all penalties). It can be negative.
+**Return the largest final balance** (all pay minus all penalties). It can be negative.
 
 Write the function `bestBalance(pay, penalty, rest)` (in Python and C: `best_balance`) that returns it.

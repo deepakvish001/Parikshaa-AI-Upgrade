@@ -1,7 +1,8 @@
-An underground network has `n` joints and `n - 1` cables. Every joint can be reached from every other one. The transformer is at joint `s`, and each cable has a length in metres.
+Find the joint of a tree that is farthest in metres from joint `s`, and that distance.
 
-Voltage is weakest at the joint whose cable route from the transformer is the longest **in metres**. An electrician must check it.
+- There are `n` joints and `n - 1` cables. Every joint can be reached from every other.
+- The transformer is at joint `s`, and each cable has a length in metres.
 
-**Find that joint and the length of its route.** If several joints are equally far, take the one with the smallest number.
+**Return the joint and the length of its route.** If several joints are equally far, take the one with the smallest number.
 
 Write the function `farthestJoint(n, s, u, v, w)` (in Python and C: `farthest_joint`) that returns the joint and the metres.

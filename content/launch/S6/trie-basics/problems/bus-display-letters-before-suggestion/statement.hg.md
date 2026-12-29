@@ -1,7 +1,9 @@
-Ek bus me electric destination display hai jise `n` alag jagahon ke naam pata hain. Har jagah ka ek number hai: wahan ke liye kitne tickets bike.
+Har jagah ke liye batao ki kitne letters type karne par display use pehli baar suggest karta hai.
 
-Conductor naam ek-ek letter karke type karta hai. Har letter ke baad, aur pehle letter se pehle bhi, display **ek** suggestion dikhata hai: typed letters se shuru hone wali jagahon me sabse zyada tickets wali. Tickets barabar hon to dictionary order me pehle aane wala naam.
+- `n` alag jagahein hain. Har ek ka number wahan ke bike tickets hain.
+- Naam ek-ek letter type hota hai. Har letter ke baad, aur pehle letter se pehle bhi, display **ek** suggestion dikhata hai.
+- Wo typed letters se shuru hone wali sabse zyada tickets wali jagah hai. Tickets barabar hon to dictionary order me pehle wala naam.
 
-**Har jagah ke liye batao ki kitne letters type karne par display use pehli baar dikhata hai.** Jawab `0` bhi ho sakta hai. Agar poora naam type karne par bhi wo na dikhe, to jawab `-1` hai.
+**Har jagah ke letters ki ginti lautao.** Jawab `0` bhi ho sakta hai. Poora naam type karne par bhi na dikhe to `-1`.
 
 Function `lettersNeeded(names, tickets)` likho (Python aur C me: `letters_needed`).

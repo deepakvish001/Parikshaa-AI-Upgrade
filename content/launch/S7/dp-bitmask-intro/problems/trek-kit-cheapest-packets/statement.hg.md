@@ -1,5 +1,10 @@
-Trek se pehle Meera ke club ko `k` kism ka saamaan chahiye, jinke number `1` se `k` hain. Ek dukaan `m` packet bechti hai. Har packet ka ek daam hai aur usme inme se kuch kismein hain. Packet khola nahi ja sakta aur zyada se zyada ek baar khareeda ja sakta hai. Koi kism do baar aa jaye to koi nuksaan nahi.
+Aise packets khareedo jinme milkar saari `k` kismein aa jaayein, kul daam sabse kam ho.
 
-**Un packets ka sabse kam kul daam batao jinme milkar saari `k` kismein aa jayein.** Agar ye ho hi nahi sakta, to jawab `-1` hai.
+- Kismein `1` se `k` hain.
+- Dukaan `m` packets bechti hai. Har ek ka daam hai aur usme kuch kismein hain.
+- Packet khulta nahi aur zyada se zyada ek baar khareeda ja sakta hai.
+- Koi kism do baar aaye to nuksaan nahi.
+
+**Sabse kam kul daam lautao. Ho hi na sake to `-1`.**
 
 Function `cheapestKit(k, price, covers)` likho (Python aur C me: `cheapest_kit`). `covers[i]` ka bit `j` on hai agar packet `i` me kism `j + 1` hai.

@@ -1,7 +1,10 @@
-Do halwaiyon ne shaadi me dishes parosne ka apna apna kram likha hai. Har kram English letters ki ek string hai, har dish ke liye ek letter. **Capital** letter meethi dish hai, **small** letter namkeen dish hai. Capital aur small roop alag dishes hain.
+Dono kramon me maujood aur meethi-namkeen baari baari wali sabse lambi list ki lambai batao.
 
-Parivaar ko aisi parosne ki list chahiye jo **dono** kramon me ho: dishes chhod sakte ho, par unka kram kabhi nahi badal sakte. List me **baari baari** bhi honi chahiye: usme saath wali do dishes dono meethi ya dono namkeen nahi ho sakti. Shuruaat kisi bhi tarah ki dish se ho sakti hai.
+- Har kram English letters ki string hai, har dish ka ek letter.
+- **Capital** letter meethi dish, **small** letter namkeen. Capital aur small alag dishes hain.
+- Dishes chhod sakte ho, kram nahi badal sakte.
+- List me saath wali do dishes dono meethi ya dono namkeen nahi. Shuruaat kisi se bhi.
 
-**Aisi sabse lambi list ki lambai batao.** Agar koi dish common nahi, to jawab `0` hai.
+**Sabse lambi aisi list ki lambai lautao. Koi dish common na ho to `0`.**
 
 Function `longestFeast(a, b)` likho (Python aur C me: `longest_feast`) jo ye lambai lautaye.

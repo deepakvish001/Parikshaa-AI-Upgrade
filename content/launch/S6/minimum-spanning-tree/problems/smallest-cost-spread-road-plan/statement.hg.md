@@ -1,6 +1,6 @@
-`n` gaon aur `m` sadkein hain jo baadh ke baad repair ho sakti hain. Har contractor milte-julte size ka kaam chahta hai, isliye district pehle total kharcha nahi dekhta.
+Aisi sadkein chuno jo saare `n` gaon ko jodein aur jinke kharche ek doosre ke jitna ho sake paas hon.
 
-Use aisi repairs chunni hain jo har gaon ko har doosre gaon se jod dein. Kisi plan ka **spread** hai: chuni hui sabse mehngi sadak ka kharcha minus chuni hui sabse sasti sadak ka kharcha.
+`m` sadkein repair ho sakti hain. Kisi plan ka **spread** hai: chuni hui sabse mehngi sadak ka kharcha minus chuni hui sabse sasti sadak ka kharcha.
 
 **Sabse chhota possible spread batao. Us spread wale saare plans me sabse chhota total kharcha bhi batao.** Agar saare gaon jud nahi sakte, to jawab `-1` hai.
 

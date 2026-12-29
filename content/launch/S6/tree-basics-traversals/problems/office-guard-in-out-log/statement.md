@@ -1,5 +1,10 @@
-An office has rooms joined like a tree. The guard starts outside the main room. Behind each room are at most two more rooms, a left one and a right one. On his night round he enters a room, first does the full round of the left room behind it, then the full round of the right room, and only then leaves the room.
+Print the guard's register for a binary tree of rooms.
 
-His register gets two entries for every room. When he **goes in**, he writes the room number. When he **comes out** for good, he writes the same number with a minus sign. **Print the whole register in order.**
+- He starts outside the main room. Behind each room are at most a left and a right room.
+- He enters a room, does the full round of the left room behind it, then of the right room, and only then leaves.
+- When he **goes in**, he writes the room number.
+- When he **comes out**, he writes the same number with a minus sign.
 
-Write the function `guardLog(root)` (in Python and C: `guard_log`) that returns the entries as a list. `root` is the top node; the tree is already built for you from the input.
+**Return the whole register in order.**
+
+Write the function `guardLog(root)` (in Python and C: `guard_log`) that returns the entries as a list. `root` is the top node; the tree is built for you.

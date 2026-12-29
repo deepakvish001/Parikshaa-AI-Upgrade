@@ -1,7 +1,11 @@
-The water works store has `n` pipe pieces. Plumbers come one at a time, and each needs one length `L`.
+For every request, give the length of the pipe piece that gets cut.
 
-The storekeeper picks **the shortest piece that is at least `L` long**, cuts off exactly `L` for the plumber, and puts the leftover (if its length is more than `0`) back in the store. Later plumbers may get that leftover. If no piece is long enough, the plumber goes away and the store stays as it is.
+The store has `n` pipe pieces. Requests come one at a time, and each needs a length `L`.
 
-**For every plumber, give the length of the piece that was picked, before cutting, or `-1` if there was none.**
+- Pick **the shortest piece that is at least `L` long**.
+- Cut off exactly `L`, and put the leftover back if its length is more than `0`. Later requests may use it.
+- If no piece is long enough, nothing changes.
+
+**For every request, return the length of the picked piece before cutting, or `-1` if there was none.**
 
 Write the function `givePieces(pieces, needs)` (in Python and C: `give_pieces`) that returns these answers in order.

@@ -1,10 +1,10 @@
-Ek colony ke water pipes ek main joint se shuru hote hain. Har joint se zyada se zyada ek pipe **left** joint tak aur ek **right** joint tak jaata hai. Joints ke number `1` se `n` hain. Kisi joint ka **part** wo joint khud aur uske through paani paane wale saare joints hain.
+Joints ke binary tree ke inorder aur postorder logs se har joint ke part ka pehla aur aakhri joint batao.
 
-Drawing gayab hai. Do logs bache hain.
+- Har joint se zyada se zyada ek pipe **left** joint tak aur ek **right** joint tak jaata hai. Joints `1` se `n` hain.
+- Joint ka **part** wo joint aur uske through paani paane wale saare joints hain.
+- **Walking log** left side ke saare joints, phir joint, phir right side ke likhta hai.
+- **Repair log** left side ke saare, phir right side ke saare, phir joint likhta hai.
 
-- **Walking log** pehle left side ke saare joints likhta hai, phir joint, phir right side ke saare joints.
-- **Repair log** pehle left side ke saare joints, phir right side ke saare, aur uske baad joint likhta hai.
-
-**Har joint ke liye batao ki walking log me uske part ka pehla aur aakhri joint kaunsa hai.**
+**Har joint ke liye walking log me uske part ka pehla aur aakhri joint batao.**
 
 Function `jointEnds(walking, repair)` likho (Python aur C me: `joint_ends`) jo joints `1..n` ke liye ye do numbers lautaye.

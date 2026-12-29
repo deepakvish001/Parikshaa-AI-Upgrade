@@ -1,10 +1,12 @@
-A courier plans `n` days. Each day he does **at most one** round:
+Plan `n` days of courier rounds for the largest total pay.
 
-- the **letter round**, which pays `light[i]` rupees and may be done on any day; or
-- the **parcel round**, which pays `heavy[i]` rupees but may be done on day `i` only if he did **no round at all** on the two days before it.
+Each day he does **at most one** round:
 
-Days before day 1 count as free, so the parcel round is allowed on day 1, and on day 2 if day 1 was free. He may also rest on any day.
+- the **letter round** pays `light[i]` rupees and may be done on any day;
+- the **parcel round** pays `heavy[i]` rupees, but on day `i` only if he did **no round at all** on the two days before.
 
-**Find the largest total pay.**
+Days before day 1 count as free. So the parcel round is allowed on day 1, and on day 2 if day 1 was free. He may rest on any day.
+
+**Return the largest total pay.**
 
 Write the function `bestPay(light, heavy)` (in Python and C: `best_pay`) that returns this total.

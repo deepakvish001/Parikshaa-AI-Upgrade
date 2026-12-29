@@ -1,5 +1,8 @@
-Ek sinchai vibhaag ke paas `n` canal gates hain jo `n - 1` channels se jude hain. Paani gate `1` se shuru hota hai aur channels se har gate tak pahunchta hai. Purane register me har channel ek jodi `u v` ki tarah likha hai, par **usme ye nahi likha ki paani kis taraf behta hai**: ho sakta hai `u` gate `1` ke paas wali taraf ho, ya `v`.
+Gate `1` par rooted tree me har gate ke theek pehle wala gate batao.
 
-Kisi gate ka **feeder** wo gate hai jo gate `1` se aate hue us gate se theek pehle padta hai. **Har gate ka feeder nikaalo.** Gate `1` ka koi feeder nahi, isliye uske liye `0` likho.
+- `n` gates `n - 1` channels se jude hain. Gate `1` ka paani har gate tak pahunchta hai.
+- Har channel ek jodi `u v` hai, par **ye nahi likha ki paani kis taraf behta hai**: `u` gate `1` ke paas wali taraf ho sakta hai, ya `v`.
+
+**Har gate ka feeder (theek pehle wala gate) nikaalo.** Gate `1` ka koi feeder nahi, to gate `1` ke liye `0` likho.
 
 Function `feeders(n, u, v)` likho. Ye `n` numbers lautata hai: gate `1`, gate `2`, ..., gate `n` ka feeder.

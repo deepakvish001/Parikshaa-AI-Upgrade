@@ -1,7 +1,10 @@
-A large family lives in houses joined by lanes in the shape of a binary tree, with the ancestral house at the top. Every house has its own number.
+Three sisters live in houses `a`, `b` and `c` of a binary tree. Find the house where they can meet with the fewest lanes walked in total.
 
-Three sisters live in houses `a`, `b` and `c`. They want to meet in **one house**, any house at all, so that the **total number of lanes** the three walk is as small as possible.
+- Every house has its own number. The ancestral house is at the top.
+- They may meet in **any** house.
+- The **total number of lanes** the three walk must be as small as possible.
+- Only one house gives the smallest total.
 
-**Find that house and the total.** It can be shown that only one house gives the smallest total.
+**Return that house and the total.**
 
 Write the function `bestHouse(root, a, b, c)` (in Python and C: `best_house`) that returns both numbers.

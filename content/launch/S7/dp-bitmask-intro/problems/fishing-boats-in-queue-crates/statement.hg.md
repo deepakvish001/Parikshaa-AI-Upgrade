@@ -1,5 +1,10 @@
-Malpe harbour se machhli ke `n` crate bhejne hain. `k` naavein line me khadi hain, number `1` se `k`, aur naav `b` zyada se zyada `cap[b]` kilogram le ja sakti hai. Naavein sakhti se line ke order me nikalti hain. Crate toda nahi ja sakta. Naav saath fit hone wale koi bhi crate le kar, ya khaali bhi, nikal sakti hai, aur wapas nahi aati.
+Sabse chhota naav number batao ki naav `1` se us tak saare `n` crates le ja sakein.
 
-**Wo sabse chhota naav number batao ki naav `1` se us number tak saare crate le ja sakein.** Agar saari `k` naavein bhi nahi le ja saktin, to jawab `-1` hai.
+- `k` naavein line me hain, `1` se `k`. Naav `b` zyada se zyada `cap[b]` kilogram.
+- Naavein sakhti se line ke order me nikalti hain.
+- Crate toda nahi ja sakta.
+- Naav saath fit hone wale koi bhi crates le ya khaali jaaye, wapas nahi aati.
+
+**Wo naav number lautao. Saari `k` naavein bhi kam padein to `-1`.**
 
 Function `lastBoat(weight, cap)` likho (Python aur C me: `last_boat`).
