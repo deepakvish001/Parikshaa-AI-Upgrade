@@ -2,7 +2,7 @@ Width 1 ke `n` pillars ek row me saate hue khade hain, aur pillar `i` ki height 
 
 `min(tallest pillar on the left, tallest pillar on the right) - h[i]`,
 
-yaani left aur right ke sabse unche pillars me se chhota, minus `h[i]`, pillar `i` ko dono taraf ginte hue, isliye kabhi negative nahi. Siron ka paani beh jaata hai. Jaise `3 0 2 0 4 1` me `3 + 1 + 3 = 7` units rukte hain.
+yaani left aur right ke sabse unche pillars me se chhota, minus uski height, pillar `i` ko dono taraf ginte hue, isliye kabhi negative nahi. Siron ka paani beh jaata hai. Jaise `3 0 2 0 4 1` me `3 + 1 + 3 = 7` units rukte hain.
 
 **Har row ke liye ruke paani ke kul units print karo.**
 

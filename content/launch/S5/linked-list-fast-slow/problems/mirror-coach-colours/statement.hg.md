@@ -4,7 +4,7 @@ Train `n` coaches ki linked list hai, `1` se `n` numbered. Coach `i` ka colour c
 
 Doosri line check karti hai ki tumhare kaam ke baad train waisi hi hai. Check karte waqt sirf kuch variables se links badal sakte ho, par unhe wapas theek karo, phir `h` se train dobara chalo.
 
-Coaches arrays me nodes hain: `val[i]` node `i` ki value hai, `nxt[i]` uska `next`, aur `0`, `nullptr` / `null` ka kaam karta hai. Arrays par chal sakte ho ya asli nodes bana sakte ho.
+Coaches arrays me nodes hain: `val[i]`, `nxt[i]`, aur `0`, `nullptr` / `null` ka kaam karta hai. Arrays par chal sakte ho ya asli nodes bana sakte ho.
 
 Do functions likho:
 

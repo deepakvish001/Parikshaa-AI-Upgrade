@@ -1,4 +1,4 @@
-Coaches `1, 2, …, n` order me aate hain. **Dead-end siding** ek stack hai. Moves:
+Coaches order me aate hain: pehle coach 1, phir coach 2, aur aise hi coach `n` tak. **Dead-end siding** ek stack hai. Moves:
 
 - `I`: agla aane wala coach siding **ke andar** jaata hai;
 - `O`: khule sire wala coach departure line par **bahar** jaata hai.

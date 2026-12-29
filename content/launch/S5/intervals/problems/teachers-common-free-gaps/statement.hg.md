@@ -1,6 +1,6 @@
 Tumhe `k` teachers ke busy periods aur minute `S` se minute `E` tak ka school day diya hai. Wo time print karo jab **har** teacher free hai.
 
-Busy period do numbers `l` aur `r` hai: teacher minute `l` ke dauraan busy hai aur minute `r` tak, par minute `r` me nahi. Ek teacher ke periods time ke order me hain aur overlap nahi karte (ek theek tab shuru ho sakta hai jab pichhla khatam ho). Alag teachers ke periods kaise bhi overlap kar sakte hain. Kuch school day se pehle shuru ya uske baad khatam hote hain.
+Busy period do numbers `l` aur `r` hai: teacher minute `l` ke dauraan busy hai aur minute `r` tak, par usme nahi. Ek teacher ke periods time ke order me hain aur overlap nahi karte (ek theek tab shuru ho sakta hai jab pichhla khatam ho). Alag teachers ke periods kaise bhi overlap kar sakte hain. Kuch school day se pehle shuru ya uske baad khatam hote hain.
 
 **Free window** `[S, E)` ke andar ka wo hissa hai jab koi teacher busy nahi. Usme kam se kam 1 minute hota hai aur wo jitna lamba ho sake utna hota hai.
 
