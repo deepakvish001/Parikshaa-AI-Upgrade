@@ -1,6 +1,6 @@
-Sharma Kirana Store writes every item on a paper card. When the shop closes, a program forgets everything it knew; a **database** does not. MongoDB keeps **documents**, which look just like JavaScript objects, and similar documents lie together in a **collection**.
+**Finish `add.js`** so that it saves one shop item as a card in a database. A program forgets everything when it closes; a **database** does not. MongoDB keeps **documents**, which look just like JavaScript objects, and similar documents lie together in a **collection**.
 
-**Finish `add.js`**, so that this command puts one card into the collection `products`:
+This command must put one card into the collection `products`:
 
 ```
 node add.js "Toor dal 1 kg" 168 24

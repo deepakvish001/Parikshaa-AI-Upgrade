@@ -1,10 +1,10 @@
-At the end of each month the Panchganga milk cooperative puts up a board at every centre: the members who brought the most milk. Each pour is one document in the collection `pours`:
+**Finish `topPourers({ from, to, atLeast, top })` in `reports.js`**: the members who brought the most milk. Each pour is a document in `pours`:
 
 ```json
 { "member": 14, "day": "2026-12-01", "session": "morning", "litres": 6.5 }
 ```
 
-**Finish `topPourers({ from, to, atLeast, top })` in `reports.js`.** It gives back a pipeline. `server.js` runs it on `pours` and sends what comes out; you cannot change that file.
+It gives back a pipeline. `server.js` runs it on `pours` and sends what comes out; you cannot change that file.
 
 | Name | Meaning |
 |---|---|

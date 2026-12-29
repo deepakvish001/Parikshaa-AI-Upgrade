@@ -1,10 +1,10 @@
-Shaam ko Sharma Kirana Store ka counter har sale ek JSON file me deta hai, jaise taiyaar file `sale.json`:
+**`sell.js` poora karo** taaki `node sell.js sale.json` ek sale save kare, jaise `sale.json`:
 
 ```json
 {"item": "Basmati rice", "kg": 1.5, "rupees": "82.10", "at": "2026-11-03T18:40:00+05:30", "phone": null}
 ```
 
-**`sell.js` poora karo**, taaki `node sell.js sale.json` collection `sales` me ek document daale aur `Saved Basmati rice` print kare. Document me types sahi hone chahiye:
+Ye collection `sales` me ek document daale aur `Saved Basmati rice` print kare. Document me types sahi hone chahiye:
 
 | Field | Kaise rakhna hai | Yahan |
 |---|---|---|

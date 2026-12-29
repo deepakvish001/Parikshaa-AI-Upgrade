@@ -1,4 +1,4 @@
-A customer at Sharma Kirana Store asks "What can I get for under 60 rupees?" So far you found documents where a field **equals** a value. A filter can also compare: in place of the value stands an object with an **operator**, so `{ stock: { $gt: 5 } }` finds items with more than 5 in stock.
+**Write the three functions in `prices.js`** that find a shop's items by category and price. So far you found documents where a field **equals** a value. A filter can also compare: in place of the value stands an object with an **operator**, so `{ stock: { $gt: 5 } }` finds items with more than 5 in stock.
 
 | Operator | Means |
 |---|---|
@@ -7,7 +7,7 @@ A customer at Sharma Kirana Store asks "What can I get for under 60 rupees?" So 
 
 One such object may hold two operators; then both must be true.
 
-**Write the three functions in `prices.js`.** `server.js` is ready and calls them. `price` is a number, in rupees.
+`server.js` is ready and calls them. `price` is a number, in rupees.
 
 | Address | Function | Finds |
 |---|---|---|

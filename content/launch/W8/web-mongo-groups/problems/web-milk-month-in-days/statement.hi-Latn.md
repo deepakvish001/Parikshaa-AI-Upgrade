@@ -1,4 +1,4 @@
-Panchganga milk cooperative ke centres par ab taraazu har pour ka samay khud likhta hai. Collection `pours` me field `at` ek `Date` hai, yaani ek pakka pal:
+**`reports.js` me `byDay(month)` aur `byMonth(year)` poore karo**, jo doodh ko din-ba-din aur mahine-ba-mahine dikhate hain. `pours` collection me `at` field `Date` hai, ek theek pal:
 
 ```js
 { member: 14, centre: "Kagal", at: new Date("2026-12-01T05:15:00+05:30"), litres: 6.5 }
@@ -6,7 +6,7 @@ Panchganga milk cooperative ke centres par ab taraazu har pour ka samay khud lik
 
 Office ko mahina din-ba-din dekhna hai, aur saal mahina-dar-mahina. Din aur mahine hamesha wahi hain jo **India ki ghadi** dikhati hai (UTC se 5 ghante 30 minute aage, poore saal). Upar wala pour 1 December ka hai. Server ki apni ghadi UTC par chalti hai.
 
-**`reports.js` me `byDay(month)` aur `byMonth(year)` poore karo.** Dono ek-ek pipeline dete hain. `server.js` use `pours` par chalata hai aur jo nikle wahi bhej deta hai; us file ko aap badal nahi sakte. `month` aur `year` text me aate hain aur hamesha sahi hote hain.
+Dono ek-ek pipeline dete hain. `server.js` use `pours` par chalata hai aur jo nikle wahi bhej deta hai; us file ko aap badal nahi sakte. `month` aur `year` text me aate hain aur hamesha sahi hote hain.
 
 **`GET /reports/days?month=2026-12`** ka jawab `200` aur us mahine ke har us din ka ek object hai jis din kam se kam ek pour hua:
 
