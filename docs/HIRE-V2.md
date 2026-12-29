@@ -669,6 +669,14 @@ item there is ADOPTED unless listed under "Not adopted / changed" below. Builder
   its own, checked job by job: never `attempt:review`, which opens every interview and attempt of the organisation.
 - B48 (owner, 29 Dec 2026) One public list of all companies' open jobs. Only verified companies' jobs that anyone can open now; a company can
   keep a job off it; nothing in the list that the job's own page does not say.
+- B49 (the mock, final) An AI interview marked by the AI alone has no score of the round: its mark is shown as the AI's and counts once a person agrees
+  or gives their own. What the AI wished to ask about is shown with the interview and is no sign by itself. (Migration 0147 puts older rows right.)
+- B50 (S8, L5's review) "Without AI" holds for the test too: no AI follow-up, no AI marking, no comparison of photos, whoever asks. A person marks
+  what was written; until then the round has no score (`detail.toMark` says how many answers wait).
+- B51 A company's line, logo and place are public only once it is verified (as S18's words in mails). A candidate may write to the company from the
+  application, ten times a day; a company may ask about a sign, and the applicant has 24 hours to answer: no answer is no sign.
+- B52 (L5's D19; the owner may turn it down) Parikshaa's operator can free a careers address taken by a company it does not belong to: with a reason,
+  in both audit logs. Never the present address of a verified company that is not paused: that one is given another first.
 - Migration numbers moved on: H2b took 0072, so H4b's `no_show` and H5b's room signals take the next free numbers.
 
 ### After the owner's mock (29 Dec 2026, binding for the slices below)

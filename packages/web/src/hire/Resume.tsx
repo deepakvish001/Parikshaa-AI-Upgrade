@@ -5,7 +5,7 @@ import { useHire } from "./context.tsx";
 import { useFocusAfter } from "./focus.ts";
 import { Button, Refused, Tile } from "./kit.tsx";
 import { mineKey } from "./queries.ts";
-import { day } from "./words.ts";
+import { day, plural } from "./words.ts";
 
 const MAX_BYTES = 2 * 1024 * 1024;
 
@@ -32,7 +32,7 @@ export function save(file: Blob, name: string): void {
  * The resume on file, and giving another (S1, B5). The server reads the file and says itself when it cannot: a
  * password, no text in it, not a PDF or Word file. `children`: more to do with the one on file.
  */
-export function Resume({ resume, error, children }: { readonly resume: Kept | null; /** Why the page cannot go on without one. */ readonly error?: string | null; readonly children?: ReactNode }) {
+export function Resume({ resume, used = 0, error, children }: { /** How many applications it went out with. */ readonly used?: number; readonly resume: Kept | null; /** Why the page cannot go on without one. */ readonly error?: string | null; readonly children?: ReactNode }) {
   const { client } = useHire();
   const queries = useQueryClient();
   const input = useRef<HTMLInputElement>(null);
@@ -67,7 +67,10 @@ export function Resume({ resume, error, children }: { readonly resume: Kept | nu
           ) : (
             <>
               <b>{resume.name}</b>
-              <p className="hj-mut">Added {day(resume.at)}</p>
+              <p className="hj-mut">
+                Added {day(resume.at)}
+                {used === 0 ? "" : `. Used in ${plural(used, "application")}`}
+              </p>
             </>
           )}
         </div>

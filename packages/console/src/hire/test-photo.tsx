@@ -1,13 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useHire } from "./hire-kit.tsx";
 
-/** One photo of a test. It needs the session to be read, so it comes as an object URL, given back when it leaves the page. */
-export function TestPhoto({ attemptId, id, name, when, of }: { attemptId: string } & Shown) {
-  const { client } = useHire();
-  const open = useCallback((photo: string) => client.photoUrl(attemptId, photo), [client, attemptId]);
-  return <Photo open={open} id={id} name={name} when={when} of={of} />;
-}
-/** The same in the final check, whose photos open for whoever holds it, attempts or not. */
+/** A photo of the final check, whose photos open for whoever holds it, attempts or not. */
 export function CheckPhoto({ applicationId, id, name, when, of }: { applicationId: string } & Shown) {
   const { api } = useHire();
   const open = useCallback(async (photo: string) => URL.createObjectURL(await api.finalCheckPhoto(applicationId, photo)), [api, applicationId]);
@@ -19,7 +13,8 @@ interface Shown {
   readonly when: string;
   readonly of: string;
 }
-function Photo({ open, id, name, when, of }: { open: (photo: string) => Promise<string> } & Shown) {
+/** One photo of a test. It needs the session to be read, so it comes as an object URL, given back when it leaves the page. */
+export function Photo({ open, id, name, when, of }: { open: (photo: string) => Promise<string> } & Shown) {
   const [url, setUrl] = useState<string | null>(null);
   const [gone, setGone] = useState(false);
   useEffect(() => {

@@ -1,4 +1,4 @@
-import { type AttemptId, type OrgId } from "@parikshaa/core";
+import { type AttemptId, type AttemptProjection, type OrgId } from "@parikshaa/core";
 import {
   staffScope,
   type HireIntegrityStore,
@@ -17,8 +17,9 @@ import {
 import { HireRefused } from "./hire.js";
 import { overall } from "./hire-overall.js";
 import { takesInterviewsOf } from "./interview-reach.js";
-import type { ResultsService } from "./results.js";
-import { Forbidden } from "./service.js";
+import type { CodePlayback, ProctoringView } from "./proctoring.js";
+import type { CandidateReport, ResultsService } from "./results.js";
+import { AttemptError, Forbidden } from "./service.js";
 import { can, type Actor, type Permission } from "./staff-auth.js";
 
 /**
@@ -41,7 +42,7 @@ export interface Compared {
   /** As the applicant wrote it in their profile when they applied. Never the AI's reading. */
   readonly experienceYears: number | null;
   readonly overall: number | null;
-  readonly rounds: readonly { readonly id: string; readonly title: string; readonly kind: RoundKind; readonly status: RoundResultStatus | null; readonly score: number | null; readonly rating: number | null; readonly recommendation: string | null }[];
+  readonly rounds: readonly { readonly id: string; readonly title: string; readonly kind: RoundKind; readonly status: RoundResultStatus | null; readonly score: number | null; readonly rating: number | null; /** Whose marks the rating is; only a person's count (B49). */ readonly ratedBy: "person" | "ai" | null; readonly recommendation: string | null }[];
   /** The test's parts, by title. */
   readonly sections: readonly { readonly title: string; readonly percent: number | null }[];
   /** What the AI found of each skill the job must have, in the resume's words. */
@@ -63,6 +64,14 @@ export interface FinalCheck {
   } | null;
 }
 
+/** An applicant's test: the marks and answers, what was watched, how the code was written, and what was asked of the assistant. */
+export interface TestRead {
+  readonly report: CandidateReport;
+  readonly watched: ProctoringView | null;
+  readonly playback: readonly CodePlayback[];
+  readonly assists: readonly { readonly questionId: string; readonly prompt: string; readonly reply: string; readonly code: string | null; readonly at: number }[];
+}
+
 export interface HireInsightOptions {
   readonly jobs: HireStore;
   readonly pipeline: Pick<HirePipelineStore, "application" | "jobOf">;
@@ -71,8 +80,13 @@ export interface HireInsightOptions {
   readonly reports: HireReportStore;
   readonly results: Pick<ResultsService, "reportFor">;
   readonly proctor: Pick<ProctorStore, "media">;
-  /** One photo of a test, opened and checked against its hash; who may see it is settled here. */
-  readonly photo: (orgId: OrgId, attemptId: AttemptId, mediaId: string) => Promise<{ readonly image: Buffer; readonly type: string }>;
+  /** An attempt's evidence with no one's right asked: who may see it is settled here, by the job. */
+  readonly evidence: {
+    readonly photo: (orgId: OrgId, attemptId: AttemptId, mediaId: string) => Promise<{ readonly image: Buffer; readonly type: string }>;
+    readonly watched: (orgId: OrgId, attemptId: AttemptId) => Promise<ProctoringView>;
+    readonly playback: (orgId: OrgId, attemptId: AttemptId) => Promise<readonly CodePlayback[]>;
+    readonly assists: (orgId: OrgId, attemptId: AttemptId) => Promise<AttemptProjection["assists"]>;
+  };
 }
 
 export class HireInsight {
@@ -114,8 +128,8 @@ export class HireInsight {
       overall: overall(job.rounds, (round) => resultOf.get(round)?.score, a.screening?.score ?? null),
       rounds: job.rounds.map((r) => {
         const x = resultOf.get(r.id);
-        const { rating, recommendation } = (x?.detail ?? {}) as { readonly rating?: number | null; readonly recommendation?: string | null };
-        return { id: r.id, title: r.title, kind: r.kind, status: x?.status ?? null, score: x?.score ?? (r.kind === "screen" ? (a.screening?.score ?? null) : null), rating: rating ?? null, recommendation: recommendation ?? null };
+        const { rating, ratedBy, recommendation } = (x?.detail ?? {}) as { readonly rating?: number | null; readonly ratedBy?: "person" | "ai" | null; readonly recommendation?: string | null };
+        return { id: r.id, title: r.title, kind: r.kind, status: x?.status ?? null, score: x?.score ?? (r.kind === "screen" ? (a.screening?.score ?? null) : null), rating: rating ?? null, ratedBy: ratedBy ?? null, recommendation: recommendation ?? null };
       }),
       sections: Array.isArray(sections) ? (sections as Compared["sections"]) : [],
       skills: (screening?.result?.skills ?? []).filter((s) => s.must).map(({ skill, level, quotes, unverified }) => ({ skill, level, quotes, unverified })),
@@ -174,6 +188,49 @@ export class HireInsight {
   async finalCheckPhoto(actor: Actor, applicationId: string, photoId: string): Promise<{ readonly image: Buffer; readonly type: string }> {
     const { test } = await this.#papers(actor, applicationId);
     if (test === null || ![test.photos.selfie, test.photos.id, ...test.photos.during].includes(photoId)) throw new HireRefused("not_found", "There is no such photo");
-    return this.#o.photo(actor.orgId, test.attemptId, photoId);
+    return this.#o.evidence.photo(actor.orgId, test.attemptId, photoId);
+  }
+
+  // --- the applicant's test, whole (B47) ----------------------------------------------------------------
+
+  /** That this attempt is this applicant's, and that the reader takes the job's interviews and decides on it. */
+  async #theirTest(actor: Actor, applicationId: string, attemptId: string): Promise<AttemptId> {
+    const job = await this.#job(actor, await this.#o.pipeline.jobOf(actor.orgId, applicationId), ["hire:decide"], "application");
+    if (!takesInterviewsOf(actor, job.managers)) throw new Forbidden("attempt:review");
+    const a = await this.#o.pipeline.application(actor.orgId, applicationId);
+    if (a === null || a.erased || !a.results.some((r) => r.attemptId === attemptId)) throw new HireRefused("not_found", "There is no such test");
+    return attemptId as AttemptId;
+  }
+
+  /** The test as a reviewer of attempts reads it, for who decides on this applicant alone. What has been erased of it is left out. */
+  async test(actor: Actor, applicationId: string, attemptId: string): Promise<TestRead> {
+    const id = await this.#theirTest(actor, applicationId, attemptId);
+    const kept = async <T>(read: Promise<T>, none: T): Promise<T> => {
+      try {
+        return await read;
+      } catch (error) {
+        if (error instanceof AttemptError && error.code === "not_found") return none;
+        throw error;
+      }
+    };
+    const { evidence } = this.#o;
+    const [report, watched, playback, assists] = await Promise.all([
+      this.#o.results.reportFor(actor.orgId, id),
+      kept<ProctoringView | null>(evidence.watched(actor.orgId, id), null),
+      kept(evidence.playback(actor.orgId, id), []),
+      kept(evidence.assists(actor.orgId, id), []),
+    ]);
+    return { report, watched, playback, assists: assists.map(({ questionId, prompt, reply, code, at }) => ({ questionId, prompt, reply, code, at })) };
+  }
+
+  /** A photo of that test. */
+  async testPhoto(actor: Actor, applicationId: string, attemptId: string, photoId: string): Promise<{ readonly image: Buffer; readonly type: string }> {
+    const id = await this.#theirTest(actor, applicationId, attemptId);
+    try {
+      return await this.#o.evidence.photo(actor.orgId, id, photoId);
+    } catch (error) {
+      if (error instanceof AttemptError && error.code === "not_found") throw new HireRefused("not_found", "There is no such photo");
+      throw error;
+    }
   }
 }

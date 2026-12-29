@@ -23,6 +23,9 @@ To report a vulnerability, see [`.github/SECURITY.md`](../.github/SECURITY.md).
 | Where an attempt was opened from (proctored or not) | Candidate | `attempt_origins` | Only a keyed hash of the network address and a hash of the browser description; deleted on erasure |
 | The model's comparison of identity photos | Candidate | `identity_checks` | Row-level security; deleted on erasure |
 | Student list (roll number, contact, CGPA, placement, offers) | Student | `students`, `drive_applications` | Email and phone sealed under a derived key, bound to the student; the rest under row-level security; removed when the college removes the student (not by the retention sweep: it is the college's register) |
+| Job applicants (Hire): name, address, phone, profile, answers, resume, messages, notes | Applicant | `hire_applications` and the tables beside it | Sealed under a derived key, bound to the organisation and the application; searched only through keyed hashes; erased with the application, with the applicant's account, or by the retention sweep (the company's own days, else its privacy setting, else 180) |
+| Candidate accounts for Jobs | Applicant | `candidate_accounts`, `candidate_sessions`, `candidate_codes` | No password: a mailed six-digit code, held as a hash, for ten minutes; the profile sealed whole; sessions stored as hashes; an account unused for three years is told, then erased |
+| An interview's recording (only if the job turns it on and the applicant agrees) | Applicant | Object storage | Sealed; removed on the day the notice names |
 | Interview code, notes and scorecard | Candidate | `interviews` | Candidate's email, code and the interviewer's notes sealed under a derived key; finished interviews removed by the retention sweep |
 | Arrangements for a disability | Candidate | `accommodations` | The note (which may name a condition) sealed under a derived key; never shown to the candidate or written to the audit log; the extra time itself is in the attempt's ledger with who granted it |
 
@@ -63,9 +66,26 @@ docs/SUPABASE.md). Parikshaa never uses that API, so a leaked key opens nothing.
 - **API keys:** scoped to a role below owner, revocable, last use recorded.
   Setting an attempt aside and granting time are refused to keys: they are a
   person's decisions, recorded under that person's name.
-- **Candidates:** no accounts. A signed, short-lived token scoped to one
+- **Candidates of an exam:** no accounts. A signed, short-lived token scoped to one
   attempt; candidate routes address the attempt as `me`, so there is no id in
   the path to tamper with.
+- **Applicants for a job (Hire):** one account for every company they apply to,
+  opened by a code mailed to them, with limits per address and per network. The
+  answer is the same whether or not an account exists. A session lasts 12
+  hours, or 14 days from its last use when they ask for it. Deleting the
+  account asks for a new code (`candidates.ts`). The same confirmed address on
+  Parikshaa's own Learn site is the same person; nothing stores that link, and
+  a company sees the Learn record only while the applicant shares it
+  (`hire-learn.ts`).
+- **Hiring managers** read, interview and mark the applicants of the jobs they
+  manage, and no others; this is checked job by job in every service of Hire.
+  `hire-access.test.ts` asks every route of Hire in the OpenAPI document as
+  everyone who has no business with it, a new route included.
+- **Parikshaa's operators:** staff named in the server's settings
+  (`PARIKSHAA_OPERATORS`), with two-step sign-in on, from the networks the
+  server allows (`OPERATOR_ALLOW_CIDRS`). They find an applicant only by the
+  whole address and with a reason, and each look-up is in the audit log
+  (`operator.ts`, `hire-operator.ts`).
 
 ## 4. The web front ends
 
@@ -108,7 +128,10 @@ One call staff start themselves is an exception by its nature: comparing
 identity photos sends the candidate's face and photo ID (`proxy.ts`).
 The model never grades on its own authority in a way a person cannot see:
 verdicts are evidence beside the grade, and nothing sets an attempt aside
-without a person's written reason. Every call's tokens and cost are recorded;
+without a person's written reason. In hiring, the model orders and points out;
+a person moves an applicant on or turns them down, and an applicant may ask
+for people instead of AI throughout (`hire-people-only.test.ts`). A resume goes
+to the model without name, address, phone and links. Every call's tokens and cost are recorded;
 a per-organisation monthly cap stops spend.
 
 ## 8. Integrity of the record
@@ -132,7 +155,10 @@ an append-only audit log (`GET /audit`).
 Consent before the clock starts, recorded in the ledger with the notice's
 version and hash; a stated retention period with an hourly sweep; erasure by
 destroying the attempt's key; a candidate's download of everything held about
-them. See ROADMAP §11 and OPERATIONS.md.
+them. See ROADMAP §11 and OPERATIONS.md. An applicant for a job agrees to each
+company's notice when applying, downloads or deletes everything from their own
+pages, and one test follows a person through a test, two interviews and an
+offer, deletes them, and searches every table and file (`hire-erased.test.ts`).
 
 **Where data lives.** The database and backups belong in an Indian region;
 OPERATIONS.md names the managed services. Model calls go to Anthropic; whether
@@ -143,8 +169,9 @@ way.
 **Sub-processors**, each optional except the model: Anthropic (follow-up
 questions and rubric grading; reading job descriptions,
 and comparing identity photos, when staff ask), your SMTP provider (email),
-MSG91 (SMS), Razorpay (payments), Jitsi Meet (an interview's video when no
-call link of the institution's own is given), and any ATS or webhook endpoint
+MSG91 (SMS), Razorpay (payments), LiveKit (an interview's video in Parikshaa's
+own room and its recording, once set up), Jitsi Meet (an interview's video when
+there is neither that nor a call link of the institution's own), and any ATS or webhook endpoint
 the institution itself configures. The full list is Annex C of the DPA
 template.
 

@@ -8,10 +8,11 @@ const code = { id: "q1", kind: "code", stem: "Find a duplicate.", maxScore: 10, 
 const field = () => screen.getByRole("combobox", { name: "AI on this question" });
 
 describe("the AI rule of a question", () => {
-  it("is the round's until it is chosen, and can be given back to the round", () => {
+  it("is none until it is chosen, in words that fit an exam of a college and a job's test, and can be taken back", () => {
     const onChange = vi.fn();
     const { rerender } = render(<QuestionFields question={code} onChange={onChange} />);
-    expect(field()).toHaveValue("");
+    expect(field()).toHaveDisplayValue("No rule of its own");
+    expect(field()).toHaveAccessibleDescription(/a job's test goes by its round; any other exam says nothing of AI/);
     fireEvent.change(field(), { target: { value: "off" } });
     expect(onChange).toHaveBeenLastCalledWith({ ...code, aiRule: "off" });
     rerender(<QuestionFields question={{ ...code, aiRule: "off" }} onChange={onChange} />);

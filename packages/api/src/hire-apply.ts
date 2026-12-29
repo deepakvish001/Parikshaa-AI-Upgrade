@@ -9,6 +9,7 @@ import {
   type FindJobs,
   type FoundJob,
   type HireApplicationStore,
+  type HirePlaceStore,
   type HirePrivacyStore,
   type HireStore,
   type IdentityStore,
@@ -47,10 +48,13 @@ import { keepDaysOf, SHORT_KEEP_DAYS } from "./hire-privacy.js";
 export const FOUND_PER_PAGE = 20;
 /** Applications one candidate may make in a day, everywhere (S17). */
 export const DAILY_APPLICATIONS = 20;
+/** Messages a candidate may send about one application in a day, and how long one may be. */
+export const DAILY_MESSAGES = 10;
+export const LONGEST_MESSAGE = 2000;
 /** The notice's version: moves on whenever its wording does, so a consent says which it was. */
-export const NOTICE_VERSION = "hire-3";
+export const NOTICE_VERSION = "hire-4";
 /** Notices that say an AI may compare a test's photos: under an older one it never does by itself. */
-export const NOTICES_WITH_PHOTOS: ReadonlySet<string> = new Set(["hire-2", "hire-3"]);
+export const NOTICES_WITH_PHOTOS: ReadonlySet<string> = new Set(["hire-2", "hire-3", "hire-4"]);
 const DAY = 86_400_000;
 /** The applicant's mail is held this long at a time while their company is suspended (F2). */
 export const HELD_FOR_MS = 3_600_000;
@@ -70,9 +74,23 @@ export interface ApplyNotice {
   readonly contacts: { readonly company: HireContact | null; readonly parikshaa: HireContact };
 }
 
+/** A company, as anyone may see it. */
+export interface PublicCompany {
+  readonly name: string;
+  readonly publicId: string;
+  readonly verified: boolean;
+  /** Where it is and about how many it is, in its own words: empty and null until it says, and until it is verified (S18). */
+  readonly city: string;
+  readonly people: number | null;
+  /** Its own line for candidates; empty without one, or until it is verified. */
+  readonly line: string;
+  /** The logo's address under the API, moving on when the logo does; null without one. */
+  readonly logo: string | null;
+}
+
 /** A job as its public page shows it. */
 export interface PublicJob {
-  readonly company: { readonly name: string; readonly publicId: string; readonly verified: boolean };
+  readonly company: PublicCompany;
   readonly code: string;
   readonly title: string;
   readonly department: string;
@@ -101,7 +119,7 @@ export interface PublicJob {
 }
 
 export interface CareersPage {
-  readonly company: { readonly name: string; readonly publicId: string; readonly verified: boolean };
+  readonly company: PublicCompany;
   readonly noindex: boolean;
   readonly jobs: readonly {
     readonly code: string;
@@ -111,6 +129,8 @@ export interface CareersPage {
     readonly employment: Job["employment"];
     readonly expMin: number;
     readonly expMax: number | null;
+    /** Only where the company shows it, as on the job's own page. */
+    readonly ctc: PublicJob["ctc"];
     readonly publishedAt: string | null;
   }[];
 }
@@ -155,8 +175,12 @@ export interface MyApplication {
   readonly timeline: readonly { readonly at: string; readonly kind: string }[];
   /** What the company wrote to every applicant of the job (P14). */
   readonly noteToCandidates: string;
-  /** The company's messages to the candidate about this application (P14), oldest first. Never a note (S4). */
-  readonly messages: readonly { readonly at: string; readonly text: string }[];
+  /** What the company and the candidate wrote to each other about this application (P14), oldest first. Never a note (S4). */
+  readonly messages: readonly { readonly at: string; readonly by: "me" | "company"; readonly text: string }[];
+  /** Whether the candidate can write to the company now. */
+  readonly canWrite: boolean;
+  /** What the company asked me, the oldest first. `open`: it can be answered still. */
+  readonly questions: readonly { readonly id: string; readonly question: string; readonly askedAt: string; readonly answerBy: string; readonly answer: string | null; readonly answeredAt: string | null; readonly open: boolean }[];
   readonly canWithdraw: boolean;
 }
 
@@ -166,8 +190,9 @@ export interface HireApplicationsOptions {
   readonly accounts: CandidateStore;
   readonly identity: IdentityStore;
   readonly privacy: PrivacyStore;
+  readonly place: Pick<HirePlaceStore, "place" | "companyAt">;
   /** The company's own period for applications (F4). */
-  readonly retention: Pick<HirePrivacyStore, "keepDays">;
+  readonly retention: Pick<HirePrivacyStore, "keepDays" | "company" | "logo">;
   readonly keys: DataKeys;
   /** Parikshaa's grievance officer, named in every notice (S8). Null: this server takes no applications. */
   readonly grievance: HireContact | null;
@@ -265,6 +290,19 @@ export class HireApplications {
     return org;
   }
 
+  /** Its own words and logo are shown once Parikshaa has verified it, as its words in mails are (S18). */
+  async #publicCompany(org: Organisation): Promise<PublicCompany> {
+    const [said, place] = org.verified === null ? [null, null] : await Promise.all([this.#o.retention.company(org.id), this.#o.place.place(org.id)]);
+    return { name: org.name, publicId: org.publicId, verified: org.verified !== null, line: said?.line ?? "", logo: said?.logoAt == null ? null : `/hire/public/careers/${org.publicId}/logo?v=${Date.parse(said.logoAt)}`, city: place?.city ?? "", people: place?.people ?? null };
+  }
+
+  async logo(publicId: string): Promise<{ readonly mime: string; readonly bytes: Uint8Array }> {
+    const org = await this.#company(publicId);
+    const logo = org.verified === null ? null : await this.#o.retention.logo(org.id);
+    if (logo === null) throw new HireRefused("not_found", "There is no such logo");
+    return logo;
+  }
+
   async #publishedJob(publicId: string, code: string): Promise<{ readonly org: Organisation; readonly job: Job }> {
     const org = await this.#company(publicId);
     const upper = code.trim().toUpperCase();
@@ -300,7 +338,7 @@ export class HireApplications {
     const kaun = company === null ? `Parikshaa ke grievance officer, ${parikshaa.name} (${parikshaa.email}), jo ise aage bhejenge` : `${name} ke liye ${company.name} (${company.email})`;
     const en = [
       `${name} is hiring for this job and decides who moves forward. Parikshaa runs these pages, and the tests and interviews, for ${name}.`,
-      "What is collected: your name, email address and phone, the profile and resume you add, your answers to the questions here, and later how you do in each step: your answers, your code and what it printed when it was run, and the messages you write in an interview.",
+      "What is collected: your name, email address and phone, the profile and resume you add, your answers to the questions here, and later how you do in each step: your answers, your code and what it printed when it was run, what you draw in an interview, the messages you write, in an interview or to the company, and what you answer when the company asks you about something in it.",
       "An AI model (Claude, made by Anthropic in the United States) may read your resume and answers to help the team sort applications and, if a test takes photos of you, compare them with each other and with your photo ID, so your data leaves India for this. It is not used to train the model. A person makes every decision. Tick the box to have a person do all of this without AI.",
       `${name} keeps your application for ${keepDays} days after a decision on it; then it is erased. If you withdraw, it is erased within ${SHORT_KEEP_DAYS} days.`,
       `Questions or complaints: ${who}; for Parikshaa, ${parikshaa.name} (${parikshaa.email}). After that, the Data Protection Board of India.`,
@@ -308,7 +346,7 @@ export class HireApplications {
     ];
     const hi = [
       `${name} is naukri ke liye bharti kar raha hai aur wahi tay karta hai ki kaun aage badhega. Parikshaa ${name} ke liye ye pages, test aur interview chalata hai.`,
-      "Kya liya jaata hai: aapka naam, email aur phone, aapki profile aur resume, yahan ke sawaalon ke jawab, aur baad me har kadam me aapka pradarshan: aapke jawab, aapka code aur chalane par usne jo dikhaya, aur interview me likhe aapke messages.",
+      "Kya liya jaata hai: aapka naam, email aur phone, aapki profile aur resume, yahan ke sawaalon ke jawab, aur baad me har kadam me aapka pradarshan: aapke jawab, aapka code aur chalane par usne jo dikhaya, interview me aapki drawing, interview me ya company ko likhe aapke messages, aur company kisi baat par aapse poochhe to aapka jawab.",
       "Ek AI model (Claude, America ki Anthropic ka) team ki madad ke liye aapka resume aur jawab padh sakta hai, aur kisi test me aapki photo li jaaye to unhe aapas me aur aapki photo ID se mila sakta hai, isliye aapka data iske liye Bharat se bahar jaata hai. Isse model ko train nahi kiya jaata. Har faisla ek insaan karta hai. Agar aap chahte hain ki ye sab bina AI ke ek insaan kare, to box par tick karein.",
       `${name} faisle ke baad aapki application ${keepDays} din rakhta hai, phir use mita diya jaata hai. Aap application wapas lete hain to ${SHORT_KEEP_DAYS} din ke andar mita di jaati hai.`,
       `Sawaal ya shikayat: ${kaun}; Parikshaa ke liye ${parikshaa.name} (${parikshaa.email}). Uske baad Data Protection Board of India.`,
@@ -324,7 +362,7 @@ export class HireApplications {
     const { org, job } = await this.#publishedJob(publicId, code);
     const [notAccepting, notice] = await Promise.all([this.#notAccepting(org, job), this.notice(org)]);
     return {
-      company: { name: org.name, publicId: org.publicId, verified: org.verified !== null },
+      company: await this.#publicCompany(org),
       code: job.publicCode!,
       title: job.title,
       department: job.department,
@@ -369,11 +407,12 @@ export class HireApplications {
     return { jobs: found.slice(0, FOUND_PER_PAGE), more: found.length > FOUND_PER_PAGE };
   }
 
-  async careers(publicId: string): Promise<CareersPage> {
-    const org = await this.#company(publicId);
+  /** `at`: the company's ID, or an address it picked, now or before. */
+  async careers(at: string): Promise<CareersPage> {
+    const org = await this.#company((await this.#o.place.companyAt(at.toLowerCase())) ?? at);
     const jobs = await this.#o.jobs.openJobList(org.id);
     return {
-      company: { name: org.name, publicId: org.publicId, verified: org.verified !== null },
+      company: await this.#publicCompany(org),
       noindex: org.verified === null,
       jobs: jobs
         .filter((j) => j.applyBy === null || this.#now() <= applyByEnds(j.applyBy))
@@ -385,6 +424,7 @@ export class HireApplications {
           employment: j.employment,
           expMin: j.expMin,
           expMax: j.expMax,
+          ctc: j.showCtc ? { minLpa: j.ctcMinLpa, maxLpa: j.ctcMaxLpa } : null,
           publishedAt: j.publishedAt,
         })),
     };
@@ -527,6 +567,31 @@ export class HireApplications {
     return this.one(account, applicationId);
   }
 
+  /**
+   * Write to the company about an application (P14). The job's managers and whoever made it hear of it by mail, once a
+   * day at most for one application, without the words. The page reads the same while a rejection waits to be told (B12).
+   */
+  async write(account: CandidateAccount, applicationId: string, body: string): Promise<MyApplication> {
+    const { org, application } = await this.#own(account, applicationId);
+    const text = body.trim();
+    if (text === "") throw new HireRefused("invalid", "Write something first", ["message"]);
+    if (text.length > LONGEST_MESSAGE) throw new HireRefused("invalid", `Keep it under ${LONGEST_MESSAGE} characters`, ["message"]);
+    if (org.suspended !== null) throw new HireRefused("conflict", "This company's account is paused, so it cannot be written to now", ["paused"]);
+    const now = this.#now();
+    const job = await this.#o.jobs.job(org.id, application.jobId);
+    const people = new Set([...(job?.managers ?? []), ...(job?.createdBy == null ? [] : [job.createdBy])]);
+    const day = new Date(now + 5.5 * 3_600_000).toISOString().slice(0, 10);
+    const out = await this.#o.applications.write(org.id, account.id, applicationId, text, {
+      now: new Date(now),
+      toldSince: new Date(now - REJECTION_MAIL_DELAY_MS),
+      mostADay: DAILY_MESSAGES,
+      outbox: [...people].map((to) => ({ kind: "hire", purpose: "staff_candidate_wrote", subject: { applicationId, to }, id: `hire:${applicationId}:staff_candidate_wrote:${day}:${to}`, sendAfter: new Date(now) })),
+    });
+    if (out === "over") throw new HireRefused("conflict", "This application is over, so nothing more can be sent", ["over"]);
+    if (out === "limit") throw new HireRefused("conflict", `You have sent ${DAILY_MESSAGES} messages today. Write again tomorrow`, ["limit"]);
+    return this.one(account, applicationId);
+  }
+
   /** The organisation an application of the candidate's is in, or not found. */
   async orgOf(account: CandidateAccount, applicationId: string): Promise<OrgId> {
     return (await this.#own(account, applicationId)).org.id;
@@ -617,7 +682,9 @@ export class HireApplications {
       offer: this.#offer(org, a),
       timeline: a.events.filter((_, i) => !unseen.has(i)).map((e) => ({ at: e.at, kind: e.kind })),
       noteToCandidates: a.job.noteToCandidates,
-      messages: a.events.filter((e) => e.kind === "message").map((e) => ({ at: e.at, text: e.text ?? "" })),
+      messages: a.events.filter((e) => e.text !== null && e.text !== "").map((e) => ({ at: e.at, by: e.by === "candidate" ? ("me" as const) : ("company" as const), text: e.text! })),
+      canWrite: org.suspended === null && (held || a.status === "active" || a.status === "hired"),
+      questions: a.questions.map((q) => ({ ...q, open: status === "in_progress" && q.answer === null && Date.parse(q.answerBy) > now })),
       canWithdraw: a.status === "active",
     };
   }

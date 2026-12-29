@@ -381,7 +381,7 @@ export class InvitationService {
   async inviteApplicants(
     actor: Actor,
     examId: string,
-    people: readonly { readonly applicationId: string; readonly ref: string; readonly name: string; readonly email: string; readonly phone: string | null }[],
+    people: readonly { readonly applicationId: string; readonly ref: string; readonly name: string }[],
     window: { readonly opensAt: string; readonly closesAt: string },
     round: RoundAsks = { level: null, aiRule: null },
   ): Promise<{ readonly exam: Exam; readonly invited: ReadonlyMap<string, Invitation>; readonly before: ReadonlyMap<string, Invitation> }> {
@@ -392,7 +392,7 @@ export class InvitationService {
     const made = await this.#o.invitations.invite(
       scope,
       examId,
-      fresh.map((p) => ({ candidateRef: p.ref, name: p.name, email: p.email, phone: p.phone, ...window, hardClose: true, source: { hire: p.applicationId, ...(round.level === null ? {} : { level: round.level }), ...(round.aiRule === null ? {} : { aiRule: round.aiRule }) } })),
+      fresh.map((p) => ({ candidateRef: p.ref, name: p.name, email: null, phone: null, ...window, hardClose: true, source: { hire: p.applicationId, ...(round.level === null ? {} : { level: round.level }), ...(round.aiRule === null ? {} : { aiRule: round.aiRule }) } })),
       () => [],
       { skipTaken: true },
     );

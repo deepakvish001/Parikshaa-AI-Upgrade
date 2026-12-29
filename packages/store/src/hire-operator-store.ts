@@ -1,5 +1,8 @@
 import type { OrgId } from "@parikshaa/core";
+import type { BillingMode } from "./billing-store.js";
 import { hireOperator, hireScoped, hireStaff } from "./candidate-store.js";
+import { lifecycleSql } from "./ledger-store.js";
+import type { CompanyPlace } from "./hire-place-store.js";
 import { enqueue } from "./outbox-store.js";
 import { NO_SEAL, type RecordSeal } from "./sealing.js";
 import type { SqlExecutor } from "./sql.js";
@@ -51,10 +54,22 @@ export interface HireFacts {
   readonly openJobs: number;
   readonly heldJobs: number;
   readonly applications30d: number;
+  /** Tests handed in. */
+  readonly tests30d: number;
+  /** Applicants in a test, and in an AI interview, whose time has not run out. */
+  readonly inTests: number;
+  readonly inAiInterviews: number;
+  /** How they pay for tests; null: not billed. `testsLeft`: of a prepaid plan. */
+  readonly plan: { readonly mode: BillingMode; readonly pricePaise: number; readonly testsLeft: number | null } | null;
+  /** The most the company lets the AI cost it in a month, in millionths of a dollar: its owner's own setting. */
+  readonly aiCapMicroUsd: number | null;
   readonly hired: number;
   /** What the AI cost this month, in millionths of a dollar. */
   readonly modelCostMicroUsd: number;
   readonly verification: Verification | null;
+  /** What the company says of itself, and its careers page's own address if it has one. */
+  /** `older`: addresses it had before, which open its page still. */
+  readonly place: CompanyPlace & { readonly older: readonly string[] };
 }
 
 export interface HireWeek {
@@ -71,6 +86,8 @@ export interface HireWeek {
 
 const iso = (d: string | Date) => new Date(d).toISOString();
 const json = <T>(value: T | string): T => (typeof value === "string" ? (JSON.parse(value) as T) : value);
+/** Minutes past its time that a test still counts as running: more time given to someone, or a page slow to hand in. */
+const SLACK = 30;
 const noteAad = (id: string) => `hire-job-report/${id}/note`;
 const WEEK = (column: string) => `to_char(date_trunc('week', ${column} AT TIME ZONE 'Asia/Kolkata'), 'YYYY-MM-DD')`;
 
@@ -186,17 +203,41 @@ export class HireOperatorStore {
 
   async facts(orgId: OrgId, now: Date): Promise<HireFacts> {
     return hireScoped(this.#sql, hireStaff(orgId), async (tx) => {
-      const [r] = await tx.query<{ jobs: number; open: number; held: number; applied: number; hired: number; cost: string | number; verification: Verification | string | null }>(
+      const [r] = await tx.query<{ jobs: number; open: number; held: number; applied: number; hired: number; cost: string | number; tests: number; in_tests: number; in_ai: number; mode: BillingMode | null; price: number | null; credits: number | null; cap: string | number | null; city: string | null; people: number | null; address: string | null; older: string[]; verification: Verification | string | null }>(
         `SELECT (SELECT count(*)::int FROM hire_jobs WHERE org_id = $1) AS jobs,
                 (SELECT count(*)::int FROM hire_jobs WHERE org_id = $1 AND status = 'open') AS open,
                 (SELECT count(*)::int FROM hire_jobs WHERE org_id = $1 AND status = 'held') AS held,
                 (SELECT count(*)::int FROM hire_applications WHERE org_id = $1 AND status NOT IN ('invited', 'not_claimed') AND created_at > $2::timestamptz - interval '30 days') AS applied,
                 (SELECT count(*)::int FROM hire_applications WHERE org_id = $1 AND status IN ('hired', 'joined')) AS hired,
                 (SELECT coalesce(sum(cost_micro_usd), 0) FROM model_usage WHERE org_id = $1 AND at >= date_trunc('month', $2::timestamptz AT TIME ZONE 'Asia/Kolkata') AT TIME ZONE 'Asia/Kolkata') AS cost,
-                (SELECT verification FROM organisations WHERE id = $1) AS verification`,
+                (SELECT count(*)::int FROM hire_events WHERE org_id = $1 AND kind = 'test_done' AND at > $2::timestamptz - interval '30 days') AS tests,
+                (SELECT count(*)::int FROM hire_round_results x
+                  WHERE x.org_id = $1 AND x.status = 'in_progress'
+                    -- By the attempt itself: one handed in is over before its round has been told.
+                    AND coalesce(${lifecycleSql("x.org_id", "x.attempt_id")}, '') NOT IN ('attempt_submitted', 'attempt_graded', 'attempt_voided')
+                    AND (x.detail ->> 'startedAt')::timestamptz > $2::timestamptz - make_interval(mins => coalesce((x.detail ->> 'minutes')::int, 180) + ${SLACK})) AS in_tests,
+                (SELECT count(*)::int FROM ai_interviews WHERE org_id = $1 AND hire_application IS NOT NULL AND status = 'in_progress' AND started_at > $2::timestamptz - make_interval(mins => minutes + ${SLACK})) AS in_ai,
+                b.mode, b.price_paise::int AS price, b.credits::int AS credits, o.monthly_spend_cap_micro_usd AS cap, o.verification, p.city, p.people, c.address,
+                ARRAY(SELECT address FROM hire_addresses WHERE org_id = $1 AND NOT current ORDER BY chosen_at, address) AS older
+           FROM organisations o LEFT JOIN billing_accounts b ON b.org_id = o.id LEFT JOIN hire_company_place p ON p.org_id = o.id
+           LEFT JOIN hire_addresses c ON c.org_id = o.id AND c.current WHERE o.id = $1`,
         [orgId, now],
       );
-      return { jobs: r!.jobs, openJobs: r!.open, heldJobs: r!.held, applications30d: r!.applied, hired: r!.hired, modelCostMicroUsd: Number(r!.cost), verification: r!.verification === null ? null : json(r!.verification) };
+      return {
+        jobs: r!.jobs,
+        openJobs: r!.open,
+        heldJobs: r!.held,
+        applications30d: r!.applied,
+        tests30d: r!.tests,
+        inTests: r!.in_tests,
+        inAiInterviews: r!.in_ai,
+        plan: r!.mode === null ? null : { mode: r!.mode, pricePaise: r!.price ?? 0, testsLeft: r!.mode === "prepaid" ? (r!.credits ?? 0) : null },
+        aiCapMicroUsd: r!.cap === null ? null : Number(r!.cap),
+        hired: r!.hired,
+        modelCostMicroUsd: Number(r!.cost),
+        verification: r!.verification === null ? null : json(r!.verification),
+        place: { city: r!.city ?? "", people: r!.people, address: r!.address, older: r!.older },
+      };
     });
   }
 

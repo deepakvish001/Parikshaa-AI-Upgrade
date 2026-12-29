@@ -62,6 +62,7 @@ export default function HireIntegrity() {
                               {c.job.title}
                               {c.round === null ? null : `, ${within(c.round)}`}
                             </span>
+                            {c.integrity.signs === undefined || c.integrity.signs.length === 0 ? null : <span className="hr-sub hr-sm hd-signs">{c.integrity.signs.slice(0, 3).join(". ")}</span>}
                           </span>
                           <Tag tone={tone} icon={icon}>
                             {words}

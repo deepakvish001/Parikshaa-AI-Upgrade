@@ -29,6 +29,15 @@ const SECURED = [{ staffAuth: [] }];
 const settings = z.object({
   keepDays: z.number().int().describe("How long an application is kept after a decision, as a new candidate's notice says."),
   ownKeepDays: z.number().int().nullable().describe("The company's own choice; null while it follows its privacy setting, else 180 days."),
+  company: z
+    .object({
+      line: z.string().describe("One line for candidates, on the company's public pages once Parikshaa has verified it."),
+      replyTo: z.string().nullable().describe("Where replies go for a job that names no address."),
+      rejectionLine: z.string().describe("In the rejection mail of a job with no line of its own; sent once the company is verified."),
+      videoDays: z.number().int().nullable().describe("How long a recorded interview is kept where the job does not say; null: thirty days."),
+      logoAt: z.string().nullable().describe("When the logo was last changed; null without one."),
+    })
+    .describe("What the company says once for all its jobs."),
 });
 const jobParams = z.object({ jobId: z.string().min(1).max(80) });
 const invited = z.object({ outcome: z.enum(["invited", "already_invited", "already_applied"]) });
@@ -89,6 +98,44 @@ export function registerHirePeopleRoutes(
     },
     async (request, reply) => {
       const s = await as(request, reply, "hire:manage", (actor) => privacy.saveSettings(actor, request.body));
+      if (s !== undefined) return reply.send(s);
+    },
+  );
+
+  routes.put(
+    "/hire/settings/company",
+    {
+      schema: {
+        tags: HIRING,
+        summary: "What the company says to candidates, once for all its jobs",
+        description: "A job's own address, line and days come before these. Needs hire:manage. Audited.",
+        security: SECURED,
+        body: z.object({ line: z.string().max(1000), replyTo: z.string().trim().email().max(200).nullable(), rejectionLine: z.string().max(2000), videoDays: z.number().int().nullable() }).strict(),
+        response: { 200: settings, ...hireRefusals },
+      },
+    },
+    async (request, reply) => {
+      const s = await as(request, reply, "hire:manage", (actor) => privacy.saveCompany(actor, request.body));
+      if (s !== undefined) return reply.send(s);
+    },
+  );
+
+  routes.put(
+    "/hire/settings/logo",
+    {
+      bodyLimit: 200_000,
+      schema: {
+        tags: HIRING,
+        summary: "Give the company its logo, or take it away",
+        description: "A square PNG, JPEG or WebP picture of 256 to 2048 px a side and at most 100 KB, in base64; read from its bytes, and kept without anything hidden in it. Null takes it away. Needs hire:manage. Audited.",
+        security: SECURED,
+        body: z.object({ logo: z.string().max(140_000).nullable() }).strict(),
+        response: { 200: settings, ...hireRefusals },
+      },
+    },
+    async (request, reply) => {
+      const { logo } = request.body;
+      const s = await as(request, reply, "hire:manage", (actor) => privacy.setLogo(actor, logo === null ? null : new Uint8Array(Buffer.from(logo, "base64"))));
       if (s !== undefined) return reply.send(s);
     },
   );

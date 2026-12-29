@@ -272,12 +272,18 @@ function Console({
       toast("Your email address is confirmed. You can invite candidates and colleagues now.", "success");
     } else toast(emailVerified, "error");
   }, [emailVerified, toast]);
-  // `?report=<attempt>` opens one candidate's report: the link webhooks and Greenhouse carry.
+  // `?report=<attempt>` opens one candidate's report: the link webhooks and Greenhouse carry. `?marking=<exam>` opens
+  // the exam's results, where its written answers are marked by hand: Hiring's link to it.
   const [view, setView] = useState<View>(() => {
     const query = new URLSearchParams(window.location.search);
     if (query.has("gallery")) return { name: "gallery" };
     if (query.has("hire")) return { name: "hiring" };
     const report = query.get("report");
+    const marking = query.get("marking");
+    if (marking !== null && marking !== "") {
+      window.history.replaceState(null, "", window.location.pathname);
+      return { name: "results", examId: marking };
+    }
     if (report === null || report === "") return { name: "home" };
     window.history.replaceState(null, "", window.location.pathname);
     return { name: "report", examId: "", attemptId: report };
