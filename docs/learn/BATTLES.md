@@ -1,6 +1,6 @@
 # Battles: ek sawaal, do log, ek ghadi (29 Dec 2026)
 
-Owner (29 Dec 2026): "ye game add karna hai hamare platform per hamare hisab se", "Mock shuru karo", phir "complete game end to end build karke live kar do bs jab game start ho to topic level time pucho phir game create karo". Idea ek 1v1 coding game (LitCode) se; uska naam, design aur code nahi liya. Tracker row 199. Mock: [mock-v7](mock-v7/README.md) (`#battles`); jahan mock aur ye file alag hon, ye file sahi hai.
+Owner (29 Dec 2026): "ye game add karna hai hamare platform per hamare hisab se", "Mock shuru karo", phir "complete game end to end build karke live kar do bs jab game start ho to topic level time pucho phir game create karo". Idea ek 1v1 coding game (LitCode) se; uska naam, design aur code nahi liya. Tracker rows 200 aur 201. Mock: [mock-v7](mock-v7/README.md) (`#battles`); jahan mock aur ye file alag hon, ye file sahi hai.
 
 ## Kaise khelte hain
 **Start a battle** chaar sawaal poochta hai: **topic → level → time → kiske saath**. Battle uske baad banti hai.
