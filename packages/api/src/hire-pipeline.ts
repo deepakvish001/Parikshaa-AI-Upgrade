@@ -16,6 +16,7 @@ import {
   type ScreenRecommendation,
 } from "@parikshaa/store";
 import { HireRefused } from "./hire.js";
+import { overall } from "./hire-overall.js";
 import { sniffResume } from "./resume.js";
 import { Forbidden } from "./service.js";
 import { can, type Actor, type Permission } from "./staff-auth.js";
@@ -81,7 +82,9 @@ export interface BulkOutcome {
   readonly refused: readonly { readonly id: string; readonly reason: string }[];
 }
 
-export interface PipelineView extends Pipeline {
+export interface PipelineView extends Omit<Pipeline, "rows"> {
+  /** Each with its marks over the whole job, null until a round that counts has a score. */
+  readonly rows: readonly (PipelineRow & { readonly overall: number | null })[];
   readonly job: {
     readonly id: string;
     readonly title: string;
@@ -98,6 +101,8 @@ export interface ApplicationView {
   readonly ref: string;
   readonly name: string;
   readonly status: ApplicationDetail["status"];
+  /** Over the whole job, by the rounds' weights. */
+  readonly overall: number | null;
   readonly rejectReason: RejectReason | null;
   readonly roundId: string | null;
   readonly roundSince: string;
@@ -216,12 +221,13 @@ export class HirePipeline {
         rounds: job.rounds.map((r) => ({ id: r.id, kind: r.kind, title: r.title, position: r.position })),
       },
       ...read,
+      rows: read.rows.map((r) => ({ ...r, overall: overall(job.rounds, (round) => r.rounds[round]?.score, r.screening?.score ?? null) })),
     };
   }
 
   async application(actor: Actor, applicationId: string): Promise<ApplicationView> {
     this.#require(actor, "hire:review");
-    await this.#ofApplication(actor, applicationId);
+    const job = await this.#ofApplication(actor, applicationId);
     const a = await this.#o.pipeline.application(actor.orgId, applicationId);
     if (a === null) throw new HireRefused("not_found", "There is no such application");
     const decides = can(actor, "hire:decide");
@@ -233,6 +239,7 @@ export class HirePipeline {
       ref: a.ref,
       name: a.name,
       status: a.status,
+      overall: overall(job.rounds, (round) => a.results.find((r) => r.roundId === round)?.score, a.screening?.score ?? null),
       rejectReason: a.rejectReason,
       roundId: a.roundId,
       roundSince: a.roundSince,

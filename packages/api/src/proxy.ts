@@ -1,7 +1,8 @@
 import { createHash, createHmac } from "node:crypto";
+import type Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { examId as toExamId, type AttemptId, type OrgId, type ProctoringPolicy } from "@parikshaa/core";
-import type { ProxyStore } from "@parikshaa/store";
+import { staffScope, type ProctorStore, type ProxyStore } from "@parikshaa/store";
 import { z } from "zod";
 import { ContestError } from "./contest-errors.js";
 import type { ProctorService } from "./proctoring.js";
@@ -48,6 +49,7 @@ export interface ProxyReport {
 export class ProxyService {
   readonly #store: ProxyStore;
   readonly #proctor: ProctorService;
+  readonly #photos: Pick<ProctorStore, "media" | "open"> | null;
   readonly #results: ResultsService;
   readonly #exams: ExamService;
   readonly #key: Buffer;
@@ -58,6 +60,8 @@ export class ProxyService {
   constructor(options: {
     readonly store: ProxyStore;
     readonly proctor: ProctorService;
+    /** For the comparison no member of staff asked for ({@link checkAsSystem}). */
+    readonly photos?: Pick<ProctorStore, "media" | "open">;
     readonly results: ResultsService;
     readonly exams: ExamService;
     readonly secret: string;
@@ -72,6 +76,7 @@ export class ProxyService {
   }) {
     this.#store = options.store;
     this.#proctor = options.proctor;
+    this.#photos = options.photos ?? null;
     this.#results = options.results;
     this.#exams = options.exams;
     this.#key = createHmac("sha256", options.secret).update("parikshaa-origins").digest();
@@ -147,41 +152,79 @@ export class ProxyService {
     await this.#refuseContest(actor.orgId, view.examId);
     const { selfie, id } = view.identity;
     if (selfie === null) throw new AttemptError("invalid_state", "This attempt has no identity photos to compare");
-    const spread = view.snapshots.length <= SNAPSHOTS_COMPARED ? view.snapshots : Array.from({ length: SNAPSHOTS_COMPARED }, (_, i) => view.snapshots[Math.floor((i * view.snapshots.length) / SNAPSHOTS_COMPARED)]!);
-    const photos = await Promise.all([selfie, ...(id === null ? [] : [id]), ...spread].map((m) => this.#proctor.photo(actor, attemptId as AttemptId, m.id)));
-    const examId = view.examId;
-    const reading = await this.#exams.authoring(
-      actor,
-      async (client, model) => {
-        const response = await client.messages.parse({
-          model,
-          max_tokens: 2048,
-          output_config: { effort: "low", format: zodOutputFormat(Reading) },
-          system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }],
-          messages: [
-            {
-              role: "user",
-              content: [
-                { type: "text", text: `Selfie, then ${id === null ? "no ID photo (none was taken)" : "the photo ID"}, then ${spread.length} webcam photos numbered 1 to ${spread.length}.` },
-                ...photos.map((p) => ({ type: "image" as const, source: { type: "base64" as const, media_type: p.type as "image/jpeg" | "image/png", data: p.image.toString("base64") } })),
-              ],
-            },
-          ],
-        });
-        return { result: response.stop_reason === "refusal" ? null : (response.parsed_output ?? null), usage: response.usage };
-      },
-      { permission: "attempt:read", route: "assess" },
+    const result = await this.#compare(
+      { selfie, id, snapshots: view.snapshots },
+      (mediaId) => this.#proctor.photo(actor, attemptId as AttemptId, mediaId),
+      (run) => this.#exams.authoring(actor, run, { permission: "attempt:read", route: "assess" }),
     );
-    if (reading === null) throw new AttemptError("invalid_state", "The photos could not be compared: look at them yourself");
+    if (result === null) throw new AttemptError("invalid_state", "The photos could not be compared: look at them yourself");
+    const flagged = result.flags.length > 0;
+    await this.#store.saveCheck(actor.orgId, view.examId, { attemptId, result, flagged, checkedBy: actor.name, checkedAt: new Date(this.#now()).toISOString() });
+    await this.#exams.recordAudit(actor, "attempt.identity_compared", attemptId, { flagged });
+    return { flagged, flags: result.flags, summary: result.summary };
+  }
+
+  /**
+   * The same comparison with no member of staff behind it (docs/HIRE-V2.md §10 P7, F14): an applicant's test, once it
+   * is handed in. Within the month's spend cap ({@link SpendCapReached}), and never a contest's. `null`: there is
+   * nothing to compare, it has been compared, or the model gave no reading.
+   */
+  async checkAsSystem(orgId: OrgId, attempt: { readonly attemptId: string; readonly examId: string; readonly policy: ProctoringPolicy | null }): Promise<{ readonly flagged: boolean } | null> {
+    const photos = this.#photos;
+    if (photos === null || attempt.policy === null || contestShaped(attempt.policy) || (await this.#contestExam(orgId, attempt.examId))) return null;
+    if ((await this.#store.checks(orgId, attempt.examId)).some((c) => c.attemptId === attempt.attemptId)) return null;
+    const scope = staffScope(orgId);
+    const media = await photos.media(scope, attempt.attemptId);
+    const latest = (kind: string) => media.filter((m) => m.kind === kind).at(-1) ?? null;
+    const selfie = latest("selfie");
+    if (selfie === null) return null;
+    const open = async (id: string) => {
+      const found = await photos.open(scope, attempt.attemptId, id);
+      // As ProctorService.photo: a photo that is not the one that was stored is not looked at.
+      if (found === null || createHash("sha256").update(found.image).digest("hex") !== found.record.sha256) throw new AttemptError("invalid_state", "A photo is gone, or is not the one that was stored");
+      return { image: found.image, type: found.image[0] === 0x89 ? "image/png" : "image/jpeg" };
+    };
+    const result = await this.#compare({ selfie, id: latest("id"), snapshots: media.filter((m) => m.kind === "snapshot") }, open, (run) => this.#exams.modelCall(orgId, "assess", run));
+    if (result === null) return null;
+    const flagged = result.flags.length > 0;
+    await this.#store.saveCheck(orgId, attempt.examId, { attemptId: attempt.attemptId, result, flagged, checkedBy: "Parikshaa (automatic)", checkedAt: new Date(this.#now()).toISOString() });
+    return { flagged };
+  }
+
+  /** Show the model the selfie, the ID and a spread of the webcam's photos. Null when it gives no reading. */
+  async #compare(
+    seen: { readonly selfie: { readonly id: string }; readonly id: { readonly id: string } | null; readonly snapshots: readonly { readonly id: string }[] },
+    open: (mediaId: string) => Promise<{ readonly image: Buffer; readonly type: string }>,
+    pay: (run: (client: Anthropic, model: string) => Promise<{ readonly result: z.infer<typeof Reading> | null; readonly usage: Anthropic.Usage }>) => Promise<z.infer<typeof Reading> | null>,
+  ): Promise<IdentityReading | null> {
+    const { selfie, id, snapshots } = seen;
+    const spread = snapshots.length <= SNAPSHOTS_COMPARED ? snapshots : Array.from({ length: SNAPSHOTS_COMPARED }, (_, i) => snapshots[Math.floor((i * snapshots.length) / SNAPSHOTS_COMPARED)]!);
+    const photos = await Promise.all([selfie, ...(id === null ? [] : [id]), ...spread].map((m) => open(m.id)));
+    const reading = await pay(async (client, model) => {
+      const response = await client.messages.parse({
+        model,
+        max_tokens: 2048,
+        output_config: { effort: "low", format: zodOutputFormat(Reading) },
+        system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }],
+        messages: [
+          {
+            role: "user",
+            content: [
+              { type: "text", text: `Selfie, then ${id === null ? "no ID photo (none was taken)" : "the photo ID"}, then ${spread.length} webcam photos numbered 1 to ${spread.length}.` },
+              ...photos.map((p) => ({ type: "image" as const, source: { type: "base64" as const, media_type: p.type as "image/jpeg" | "image/png", data: p.image.toString("base64") } })),
+            ],
+          },
+        ],
+      });
+      return { result: response.stop_reason === "refusal" ? null : (response.parsed_output ?? null), usage: response.usage };
+    });
+    if (reading === null) return null;
     const flags = [
       ...(id !== null && reading.idMatchesSelfie === "different" ? ["The ID photo does not look like the selfie"] : []),
       ...reading.snapshots.filter((s) => s.person === "different").map((s) => `Someone else answering in photo ${s.photo}`),
       ...reading.snapshots.filter((s) => s.otherPeople).map((s) => `Another person in photo ${s.photo}`),
     ];
-    const result: IdentityReading = { ...reading, summary: reading.summary.slice(0, 1000), flags, snapshotIds: spread.map((s) => s.id) };
-    await this.#store.saveCheck(actor.orgId, examId, { attemptId, result, flagged: flags.length > 0, checkedBy: actor.name, checkedAt: new Date(this.#now()).toISOString() });
-    await this.#exams.recordAudit(actor, "attempt.identity_compared", attemptId, { flagged: flags.length > 0 });
-    return { flagged: flags.length > 0, flags, summary: result.summary };
+    return { ...reading, summary: reading.summary.slice(0, 1000), flags, snapshotIds: spread.map((s) => s.id) };
   }
 
   /** Compare every attempt of the exam with identity photos and no check yet, up to a limit. */

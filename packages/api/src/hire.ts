@@ -323,6 +323,8 @@ export function roundProblems(rounds: readonly { readonly kind: RoundKind; reado
       const v = c[key];
       if (v !== undefined && (typeof v !== "number" || !Number.isFinite(v) || v < min || v > max)) problems.push(`Round ${n + 1}: ${key} must be between ${min} and ${max}.`);
     };
+    // How much it counts in the overall marks (hire-overall.ts); none for a round without marks.
+    number("weight", 0, 100);
     if (r.kind === "assessment") {
       number("daysToComplete", 1, 14);
       number("passPercent", 0, 100);

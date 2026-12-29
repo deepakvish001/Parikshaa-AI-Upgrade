@@ -43,6 +43,9 @@ const FAST_MARKS = 80;
 /** With fewer who finished the same test, there is no usual time to compare with. */
 const FAST_OTHERS = 5;
 const WEAK_SECTION = 30;
+/** In an AI interview: out of view this long in all, and written this fast, are worth a look (P8). */
+const AWAY_MS = 30_000;
+const FASTEST_TYPING = 15;
 const COST = { info: 0, warn: 10, high: 30 } as const;
 
 /** What a browser or camera event says once there are more of it than `over` (F20). A kind not here is not a sign. */
@@ -114,6 +117,7 @@ export function signsOf(facts: IntegrityFacts, record: TestRecord | null): Asses
       const rule = EVENT_REASONS[kind];
       if (rule !== undefined && n > rule.over) add(rule.code, "warn", "pattern", rule.says(n));
     }
+    if (t.similar != null) add("similar_code", "warn", "pattern", `Code ${Math.round(t.similar.percent)}% alike with ${people(t.similar.people)}'s of this job`);
     if (t.faceCheck?.flagged === true) add("face_check", "warn", "ai", `The AI compared the photos: ${t.faceCheck.flags.slice(0, 3).join("; ")}`);
   }
   if (t !== null && record !== null) {
@@ -141,10 +145,18 @@ export function signsOf(facts: IntegrityFacts, record: TestRecord | null): Asses
   check("browser", sat && record.watches.browser, ...BROWSER);
   check("network", sat, "same_device");
   check("typing", sat, "code_large_paste", "typing_burst", "very_fast");
+  check("similar_code", t?.similar !== undefined, "similar_code");
   check("viva", sat && record.viva.asked > 0, "viva_inconsistent", "viva_shallow", "viva_unanswered");
 
   // The interviews.
   for (const concern of facts.aiConcerns.slice(0, 3)) add("ai_interview_concern", "warn", "ai", concern);
+  const room = facts.room;
+  if (room !== null) {
+    if (room.pastedChars >= LARGE_PASTE) add("ai_paste", "warn", "pattern", `Pasted ${room.pastedChars.toLocaleString("en-IN")} characters into answers of the AI interview`);
+    if (room.awayMs >= AWAY_MS) add("ai_away", "warn", "pattern", `Away from the AI interview's page for ${Math.round(room.awayMs / 1000)} seconds in all`);
+    if (room.fastest > FASTEST_TYPING) add("ai_fast", "warn", "pattern", `An answer in the AI interview was written at ${Math.round(room.fastest)} characters a second, faster than people type`);
+  }
+  check("ai_room", room !== null, "ai_paste", "ai_away", "ai_fast");
   check("ai_interview", facts.results.some((r) => r.kind === "ai_interview" && r.status === "done"), "ai_interview_concern");
   const seen = facts.results.map((r) => r.detail["samePerson"]).filter((v) => typeof v === "string");
   if (seen.includes("no")) add("not_same_person", "high", "person", "An interviewer said this is not the person who sat the test");

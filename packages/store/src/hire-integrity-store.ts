@@ -4,6 +4,7 @@ import { HireApplicationStore } from "./hire-application-store.js";
 import type { IntegrityLevel } from "./hire-pipeline-store.js";
 import type { ScreeningResult } from "./hire-screening-store.js";
 import type { RoundKind } from "./hire-store.js";
+import { enqueue, type OutboxDraft } from "./outbox-store.js";
 import { NO_SEAL, type RecordSeal } from "./sealing.js";
 import type { SqlExecutor } from "./sql.js";
 
@@ -57,6 +58,8 @@ export interface IntegrityFacts {
   readonly results: readonly { readonly kind: RoundKind; readonly status: string; readonly score: number | null; readonly detail: Readonly<Record<string, unknown>>; readonly attemptId: string | null; readonly aiInterviewId: string | null }[];
   readonly screening: ScreeningResult | null;
   readonly aiConcerns: readonly string[];
+  /** Of the AI interview, over its answers (P8); null when its page counted nothing. */
+  readonly room: { readonly pastedChars: number; readonly awayMs: number; /** The fastest answer of some length, in characters a second. */ readonly fastest: number } | null;
   /** For the latest test they took. */
   readonly test: {
     readonly attemptId: string;
@@ -71,8 +74,31 @@ export interface IntegrityFacts {
     readonly samePhoto: number;
     readonly faceCheck: { readonly flagged: boolean; readonly flags: readonly string[] } | null;
     readonly snapshots: number;
+    /** Code alike with another applicant's of this job (P15): the closest, or null; undefined until they have been compared. */
+    readonly similar?: { readonly percent: number; readonly people: number } | null | undefined;
   } | null;
 }
+
+/** The latest test an applicant handed in, for the checks made after it. */
+export interface HandedIn {
+  readonly jobId: string;
+  readonly attemptId: string;
+  readonly examId: string;
+  readonly aiOptOut: boolean;
+  /** The notice they agreed to. */
+  readonly noticeVersion: string | null;
+}
+
+/** One applicant's code alike with another's. */
+export interface Alike {
+  readonly applicationId: string;
+  readonly with: string;
+  readonly question: string;
+  readonly percent: number;
+}
+
+/** What the outbox items for the checks made after a test are called: they have a loop of their own. */
+export const CHECK_PURPOSES = ["hire_face_check", "hire_similarity"] as const;
 
 interface IntegrityRow {
   computed_at: string | Date;
@@ -87,6 +113,12 @@ interface IntegrityRow {
 }
 
 const json = <T>(value: T | string): T => (typeof value === "string" ? (JSON.parse(value) as T) : value);
+/** The closest of the people whose code is alike, from what a round's result keeps. */
+function similarOf(kept: unknown): { readonly percent: number; readonly people: number } | null | undefined {
+  if (!Array.isArray(kept)) return undefined;
+  const pairs = kept as readonly Omit<Alike, "applicationId">[];
+  return pairs.length === 0 ? null : { percent: Math.max(...pairs.map((p) => p.percent)), people: new Set(pairs.map((p) => p.with)).size };
+}
 const iso = (d: string | Date) => new Date(d).toISOString();
 
 export class HireIntegrityStore {
@@ -120,6 +152,12 @@ export class HireIntegrityStore {
       const [screened] = await tx.query<{ result: ScreeningResult | string | null }>(`SELECT result FROM hire_screenings WHERE org_id = $1 AND application_id = $2 AND status = 'done'`, [orgId, applicationId]);
       const interviews = await tx.query<{ assessment: { concerns?: string[] } | string | null }>(
         `SELECT assessment FROM ai_interviews WHERE org_id = $1 AND id = ANY($2)`,
+        [orgId, results.map((r) => r.ai_interview_id).filter((id) => id !== null)],
+      );
+      const [room] = await tx.query<{ n: number; pasted: number; away: number; fastest: number | null }>(
+        `SELECT count(*)::int AS n, coalesce(sum(pasted_chars), 0)::int AS pasted, coalesce(sum(away_ms), 0)::int AS away,
+                max(typed_chars * 1000.0 / greatest(took_ms, 1)) FILTER (WHERE typed_chars >= 200)::float8 AS fastest
+           FROM ai_interview_signals WHERE org_id = $1 AND interview_id = ANY($2)`,
         [orgId, results.map((r) => r.ai_interview_id).filter((id) => id !== null)],
       );
       const sat = results.filter((r) => r.attempt_id !== null).at(-1);
@@ -160,6 +198,7 @@ export class HireIntegrityStore {
           samePhoto: photo?.n ?? 0,
           faceCheck: face === undefined ? null : { flagged: face.flagged, flags: json(face.result).flags ?? [] },
           snapshots: snapshots?.n ?? 0,
+          similar: similarOf(json(sat.detail)["similar"]),
         };
       }
       return {
@@ -170,9 +209,58 @@ export class HireIntegrityStore {
         results: results.map((r) => ({ kind: r.kind, status: r.status, score: r.score === null ? null : Number(r.score), detail: json(r.detail), attemptId: r.attempt_id, aiInterviewId: r.ai_interview_id })),
         screening: screened?.result == null ? null : json(screened.result),
         aiConcerns: interviews.flatMap((i) => (i.assessment === null ? [] : (json(i.assessment).concerns ?? []))),
+        room: (room?.n ?? 0) === 0 ? null : { pastedChars: room!.pasted, awayMs: room!.away, fastest: room!.fastest ?? 0 },
         test,
       };
     });
+  }
+
+  /** The latest test of an application that is over. Null if there is none. */
+  async handedIn(orgId: OrgId, applicationId: string): Promise<HandedIn | null> {
+    return hireScoped(this.#sql, hireStaff(orgId), async (tx) => {
+      const rows = await tx.query<{ job_id: string; attempt_id: string; exam_id: string; ai_opt_out: boolean; consent_version: string | null }>(
+        `SELECT a.job_id, x.attempt_id, x.exam_id, a.ai_opt_out, a.consent_version FROM hire_applications a
+           JOIN hire_round_results x ON x.org_id = a.org_id AND x.application_id = a.id JOIN hire_rounds r ON r.org_id = x.org_id AND r.id = x.round_id
+          WHERE a.org_id = $1 AND a.id = $2 AND a.erased_at IS NULL AND x.attempt_id IS NOT NULL AND x.exam_id IS NOT NULL AND x.completed_at IS NOT NULL ORDER BY r.position DESC LIMIT 1`,
+        [orgId, applicationId],
+      );
+      const r = rows[0];
+      return r === undefined ? null : { jobId: r.job_id, attemptId: r.attempt_id, examId: r.exam_id, aiOptOut: r.ai_opt_out, noticeVersion: r.consent_version };
+    });
+  }
+
+  /** The attempts at one test handed in by a job's applicants, by attempt. */
+  async attempts(orgId: OrgId, jobId: string, examId: string): Promise<ReadonlyMap<string, string>> {
+    return hireScoped(this.#sql, hireStaff(orgId), async (tx) => {
+      const rows = await tx.query<{ attempt_id: string; application_id: string }>(
+        `SELECT x.attempt_id, x.application_id FROM hire_round_results x JOIN hire_applications a ON a.org_id = x.org_id AND a.id = x.application_id
+          WHERE x.org_id = $1 AND a.job_id = $2 AND x.exam_id = $3 AND x.attempt_id IS NOT NULL AND x.completed_at IS NOT NULL AND a.erased_at IS NULL`,
+        [orgId, jobId, examId],
+      );
+      return new Map(rows.map((r) => [r.attempt_id, r.application_id]));
+    });
+  }
+
+  /** Keep whose code is alike with whose, over all of these applications: those with none are said to have none. Returns whose changed. */
+  async saveAlike(orgId: OrgId, examId: string, applicationIds: readonly string[], pairs: readonly Alike[]): Promise<readonly string[]> {
+    return hireScoped(this.#sql, hireStaff(orgId), async (tx) => {
+      const changed: string[] = [];
+      for (const id of applicationIds) {
+        const similar = pairs.filter((p) => p.applicationId === id).map(({ applicationId: _, ...p }) => p).slice(0, 20);
+        const rows = await tx.query(
+          `UPDATE hire_round_results SET detail = detail || jsonb_build_object('similar', $4::jsonb)
+            WHERE org_id = $1 AND application_id = $2 AND exam_id = $3 AND completed_at IS NOT NULL AND detail -> 'similar' IS DISTINCT FROM $4::jsonb RETURNING application_id`,
+          [orgId, id, examId, JSON.stringify(similar)],
+        );
+        if (rows.length > 0) changed.push(id);
+      }
+      return changed;
+    });
+  }
+
+  /** Put checks in the outbox; one queued already is left as it is. */
+  async queue(orgId: OrgId, drafts: readonly OutboxDraft[]): Promise<void> {
+    await hireScoped(this.#sql, hireStaff(orgId), (tx) => enqueue(tx, orgId, drafts, () => crypto.randomUUID()));
   }
 
   readonly #aad = (orgId: string, applicationId: string) => HireApplicationStore.aad(orgId, applicationId, "integrity_note");

@@ -5,7 +5,7 @@ import type { CodeRunner } from "@parikshaa/runner";
 import type { JudgeOptions } from "./judge-queue.js";
 import { attemptId, examId, orgId, type OrgId } from "@parikshaa/core";
 import { BillingStore, DataKeys, IdentityStore, ProctorStore, InvigilationStore, InvitationStore, LedgerStore, OutboxStore, PracticeStore, PrepCampusStore, ClassStore, PrepCommunityStore, PrepEngageStore, PrepPlusStore, PrepStore, LearnSettingsStore, LearnAnnouncementStore, LearnCatalogStore, LearnSearchStore, LearnCountsStore, PrivacyStore, QuestionBank, QuestionMedia, ReportStore, FeedbackStore, LabStore, RecheckStore, MarkingStore, PlacementStore, SeatStore, ShortlistStore, InterviewStore, AiInterviewStore,
-  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, staffScope, LibraryStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, HireScreeningStore, HireTestStore, HireInterviewStore, HireOfferStore, HireIntegrityStore, ContentStore, ContentMediaStore, type BlobStore, type SqlExecutor } from "@parikshaa/store";
+  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, staffScope, LibraryStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, HireScreeningStore, HireTestStore, HireInterviewStore, HireOfferStore, HireIntegrityStore, HireReportStore, ContentStore, ContentMediaStore, type BlobStore, type SqlExecutor } from "@parikshaa/store";
 import { MediaEncoder } from "./content-media-encode.js";
 import { ContentUploads } from "./content-uploads.js";
 import { TestSets } from "./test-sets.js";
@@ -88,6 +88,8 @@ import { HireTests } from "./hire-tests.js";
 import { HireInterviews } from "./hire-interviews.js";
 import { HireOffers } from "./hire-offers.js";
 import { HireIntegrity } from "./hire-integrity.js";
+import { HireChecks } from "./hire-checks.js";
+import { HireInsight } from "./hire-insight.js";
 import { HireStaffMail, STAFF_PURPOSE } from "./hire-staff-mail.js";
 import type { InterviewListener } from "./interviews.js";
 import type { AiInterviewListener } from "./ai-interview.js";
@@ -201,6 +203,8 @@ export function assemble(o: AssembleOptions): {
   hireTests: HireTests;
   /** Hire's interview rounds; `tick()` ends what nobody came to and tells the rounds that did not hear (H4b). */
   hireInterviews: HireInterviews;
+  /** `tick()` makes the checks after a test: photos and code compared (H5b). */
+  hireChecks: HireChecks;
   /** `tick()` ends offers past their last day (H4c). */
   hireOffers: HireOffers;
   /** `tick()` queues the hiring team's morning mail (P13). */
@@ -442,7 +446,11 @@ export function assemble(o: AssembleOptions): {
   const recheckStore = new RecheckStore(o.sql);
   const rechecks = new RecheckService({ store, rechecks: recheckStore, invitations: invitationStore, identity, exams: service, secret: o.secret, publicUrl: o.publicUrl });
   const results = new ResultsService({ store, invitations: invitationStore, exams: service, proctor: proctorStore, identity, mailer: o.mailer ?? null, whatsapp: (o.whatsapp ?? null) !== null, releases: recheckStore });
-  const hireTests: HireTests = new HireTests({ settled: (orgId, id) => hireIntegrity.heard(orgId, id), 
+  const hireTests: HireTests = new HireTests({
+    settled: async (orgId, id) => {
+      await hireIntegrity.heard(orgId, id);
+      await hireChecks.ask(orgId, id);
+    }, 
     store: new HireTestStore(o.sql, keys.records("hire")),
     jobs: hireStore,
     invitations,
@@ -465,8 +473,9 @@ export function assemble(o: AssembleOptions): {
   });
   interviewListeners.push(hireInterviews.onLive);
   aiInterviewListeners.push(hireInterviews.onAi);
+  const hireIntegrityStore = new HireIntegrityStore(o.sql, keys.records("hire"));
   const hireIntegrity: HireIntegrity = new HireIntegrity({
-    store: new HireIntegrityStore(o.sql, keys.records("hire")),
+    store: hireIntegrityStore,
     jobs: hireStore,
     pipeline: hirePipelineStore,
     results,
@@ -475,6 +484,8 @@ export function assemble(o: AssembleOptions): {
     recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
     warn: (line) => app.log.warn(line),
   });
+  const hireChecks: HireChecks = new HireChecks({ store: hireIntegrityStore, outbox: new OutboxStore(o.sql), identity, proxy: () => proxy, results, heard: hireIntegrity.heard });
+  const hireInsight = new HireInsight({ jobs: hireStore, pipeline: hirePipelineStore, screenings: hireScreeningStore, integrity: hireIntegrityStore, reports: new HireReportStore(o.sql), results, proctor: proctorStore });
   const hireOfferStore = new HireOfferStore(o.sql, keys.records("hire"));
   const hireOffers = new HireOffers({
     store: hireOfferStore,
@@ -488,6 +499,7 @@ export function assemble(o: AssembleOptions): {
   const hireStaffMail = new HireStaffMail({ store: hireOfferStore, identity, mailer: o.mailer ?? null, consoleUrl: `${o.publicUrl.replace(/\/$/, "")}/console/` });
   const proctorService = new ProctorService({ store, proctor: proctorStore, exams: service });
   proxy = new ProxyService({
+    photos: proctorStore,
     store: new ProxyStore(o.sql),
     proctor: proctorService,
     results,
@@ -598,6 +610,7 @@ export function assemble(o: AssembleOptions): {
     hireInterviews,
     hireOffers: { offers: hireOffers, mornings: hireStaffMail },
     hireIntegrity,
+    hireInsight,
     hsts: o.publicUrl.startsWith("https://"),
     identity,
     bank,
@@ -672,5 +685,5 @@ export function assemble(o: AssembleOptions): {
     return deleted;
   };
 
-  return { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, candidates, hirePrivacy, hireScreening, hireTests, hireInterviews, hireOffers, hireStaffMail, contentUploads, contests, learnLanes };
+  return { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, candidates, hirePrivacy, hireScreening, hireTests, hireInterviews, hireChecks, hireOffers, hireStaffMail, contentUploads, contests, learnLanes };
 }

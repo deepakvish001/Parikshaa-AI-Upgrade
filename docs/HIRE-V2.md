@@ -635,6 +635,15 @@ item there is ADOPTED unless listed under "Not adopted / changed" below. Builder
   phone or one resume within 180 days are a sign on both, read when the second applies.
 - B36 (H5a, F18) A sign a person confirms counts as `high`; a verdict of `genuine` lets the application move on. Reading again keeps both, but a
   verdict is dropped when something certain comes up that its giver had not seen. Notes are sealed; audits carry codes only.
+- B37 (H5b, P7, S8) An applicant's photos go to the AI by themselves only when the notice they agreed to said so (`hire-2` on: the same notice
+  adds it, English and Hindi), when they did not ask for a person instead of AI, and when no person has looked at them yet. Once per test,
+  within the month's spending limit. The code of a job's applicants is compared ten minutes after a test comes in, for all who hand theirs
+  in meanwhile; only with each other, and only as a `warn`.
+- B38 (H5b, P8) An AI interview's page may send, with each answer, how many pastes, characters pasted and how long it was out of view; the
+  server adds how fast the rest was written. It is kept beside the transcript, outside its hash chain, and goes with it.
+- B39 (H5b) The overall marks are the mean of the rounds that have a score, by weight: `weight` in a round's settings, else 20 for screening,
+  40 for the test, 20 for each interview, none for the final check. Integrity is shown beside them, never in them. The comparison is of two to
+  four applicants; the job report has counts and medians and nobody's name.
 - Migration numbers moved on: H2b took 0072, so H4b's `no_show` and H5b's room signals take the next free numbers.
 
 ### After the owner's mock (29 Dec 2026, binding for the slices below)

@@ -13,6 +13,8 @@ import { HireTests } from "../hire-tests.js";
 import { HireInterviews } from "../hire-interviews.js";
 import { HireOffers } from "../hire-offers.js";
 import { HireIntegrity } from "../hire-integrity.js";
+import { HireChecks } from "../hire-checks.js";
+import { HireInsight } from "../hire-insight.js";
 import { HireStaffMail, STAFF_PURPOSE } from "../hire-staff-mail.js";
 import type { InterviewListener } from "../interviews.js";
 import type { AiInterviewListener } from "../ai-interview.js";
@@ -30,7 +32,7 @@ import {
   HirePrivacyStore,
   HireScreeningStore,
   HireTestStore,
-  HireInterviewStore, HireOfferStore, HireIntegrityStore,
+  HireInterviewStore, HireOfferStore, HireIntegrityStore, HireReportStore,
   OutboxStore,
   HireStore,
   InvigilationStore,
@@ -213,6 +215,7 @@ export interface Wiring {
   readonly hireTests: HireTests;
   readonly hireInterviews: HireInterviews;
   readonly hireOffers: HireOffers;
+  readonly hireChecks: HireChecks;
   readonly hireStaffMail: HireStaffMail;
   readonly hirePrivacy: HirePrivacy;
   /** A proctored contest's services as the server has them (contest-wiring.ts): a test can tick their sweep. */
@@ -513,6 +516,7 @@ export async function wire(
     ...(options.now === undefined ? {} : { now: options.now }),
   });
   proxy = new ProxyService({
+    photos: new ProctorStore(sql, new DataKeys(DATA_KEY), { blobs: options.blobs ?? null }),
     store: new ProxyStore(sql),
     proctor: proctorService,
     results,
@@ -569,7 +573,11 @@ export async function wire(
     outbox: new OutboxStore(sql),
     ...(options.now === undefined ? {} : { now: options.now }),
   });
-  const hireTests: HireTests = new HireTests({ settled: (orgId, id) => hireIntegrity.heard(orgId, id), 
+  const hireTests: HireTests = new HireTests({
+    settled: async (orgId, id) => {
+      await hireIntegrity.heard(orgId, id);
+      await hireChecks.ask(orgId, id);
+    }, 
     store: new HireTestStore(sql, new DataKeys(DATA_KEY).records("hire")),
     jobs: hireStore,
     invitations,
@@ -608,8 +616,9 @@ export async function wire(
     ...(options.now === undefined ? {} : { now: () => new Date(options.now!()) }),
   });
   const hirePipelineStore = new HirePipelineStore(sql, new DataKeys(DATA_KEY).records("hire"), { blobs: options.blobs ?? null });
+  const hireIntegrityStore = new HireIntegrityStore(sql, new DataKeys(DATA_KEY).records("hire"));
   const hireIntegrity: HireIntegrity = new HireIntegrity({
-    store: new HireIntegrityStore(sql, new DataKeys(DATA_KEY).records("hire")),
+    store: hireIntegrityStore,
     jobs: hireStore,
     pipeline: hirePipelineStore,
     results,
@@ -618,6 +627,8 @@ export async function wire(
     recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
     ...(options.now === undefined ? {} : { now: options.now }),
   });
+  const hireChecks: HireChecks = new HireChecks({ store: hireIntegrityStore, outbox: new OutboxStore(sql), identity, proxy: () => proxy, results, heard: hireIntegrity.heard, ...(options.now === undefined ? {} : { now: options.now }) });
+  const hireInsight = new HireInsight({ jobs: hireStore, pipeline: hirePipelineStore, screenings: hireScreeningStore, integrity: hireIntegrityStore, reports: new HireReportStore(sql), results, proctor: new ProctorStore(sql, new DataKeys(DATA_KEY), { blobs: options.blobs ?? null }) });
   const hireOfferStore = new HireOfferStore(sql, new DataKeys(DATA_KEY).records("hire"));
   const hireOffers = new HireOffers({
     store: hireOfferStore,
@@ -740,6 +751,7 @@ export async function wire(
     hireInterviews,
     hireOffers: { offers: hireOffers, mornings: hireStaffMail },
     hireIntegrity,
+    hireInsight,
     hireInvitations: new HireInvitations({
       jobs: hireStore,
       store: hirePrivacyStore,
@@ -823,6 +835,7 @@ export async function wire(
     hireScreening,
     hireTests,
     hireInterviews,
+    hireChecks,
     hireOffers,
     hireStaffMail,
     hirePrivacy,

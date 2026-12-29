@@ -12,7 +12,7 @@ import { z } from "zod";
 import type { OrgId } from "@parikshaa/core";
 import type { CandidateAccount } from "@parikshaa/store";
 import { AiInterviewGone } from "./ai-interview.js";
-import { aiAnswerSchema, aiRoomSchema } from "./ai-interview-routes.js";
+import { aiAnswerSignalsSchema, aiRoomSchema } from "./ai-interview-routes.js";
 import type { Candidates } from "./candidates.js";
 import { HireRefused } from "./hire.js";
 import type { HireApplications } from "./hire-apply.js";
@@ -236,7 +236,7 @@ export function registerHireInterviewRoutes(
 
   routes.post(
     "/candidate/applications/:applicationId/ai-interview/answer",
-    { schema: { tags: APPLICANT, summary: "Answer the question on screen", security: SIGNED_IN, params: applicationParams, body: aiAnswerSchema, response: { 200: aiRoomSchema, ...applicantRefusals } } },
+    { schema: { tags: APPLICANT, summary: "Answer the question on screen", security: SIGNED_IN, params: applicationParams, body: aiAnswerSignalsSchema, response: { 200: aiRoomSchema, ...applicantRefusals } } },
     async (request, reply) => {
       const { applicationId } = request.params;
       const out = await own(request, reply, applicationId, (account, orgId) => interviews.answerAi(account, orgId, applicationId, request.body));

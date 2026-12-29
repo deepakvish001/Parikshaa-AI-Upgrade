@@ -70,6 +70,15 @@ export interface AiTurn {
   readonly hash: string;
 }
 
+/** What a room saw as an answer was written: the browser's counts, and the server's of what was typed and how long it took. */
+export interface AnswerSignals {
+  readonly pastes: number;
+  readonly pastedChars: number;
+  readonly awayMs: number;
+  readonly typedChars: number;
+  readonly tookMs: number;
+}
+
 export type NewTurn = Pick<AiTurn, "speaker" | "kind" | "body" | "code" | "language" | "at">;
 
 const GENESIS = "0".repeat(64);
@@ -280,6 +289,16 @@ export class AiInterviewStore {
       }
       return [...after, ...written];
     });
+  }
+
+  /** What the room saw as the answer at `seq` was written (P8). Written once. */
+  async addSignals(orgId: OrgId, id: string, seq: number, s: AnswerSignals): Promise<void> {
+    await withScope(this.#sql, staffScope(orgId), (tx) =>
+      tx.query(
+        `INSERT INTO ai_interview_signals (org_id, interview_id, seq, pastes, pasted_chars, away_ms, typed_chars, took_ms) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT DO NOTHING`,
+        [orgId, id, seq, s.pastes, s.pastedChars, s.awayMs, s.typedChars, s.tookMs],
+      ),
+    );
   }
 
   /** Hire's interviews under way whose time is over: nobody has come back to them. */

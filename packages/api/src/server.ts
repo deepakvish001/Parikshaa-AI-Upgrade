@@ -23,6 +23,8 @@ import { registerHireOfferRoutes } from "./hire-offer-routes.js";
 import type { HireOffers } from "./hire-offers.js";
 import { registerHireIntegrityRoutes } from "./hire-integrity-routes.js";
 import type { HireIntegrity } from "./hire-integrity.js";
+import { registerHireInsightRoutes } from "./hire-insight-routes.js";
+import type { HireInsight } from "./hire-insight.js";
 import type { HireStaffMail } from "./hire-staff-mail.js";
 import { registerHireScreenRoutes } from "./hire-screen-routes.js";
 import { registerHirePipelineRoutes } from "./hire-pipeline-routes.js";
@@ -345,6 +347,8 @@ export interface ServerOptions {
   readonly hireInterviews?: HireInterviews;
   /** Whether an applicant is who they say (H5a). */
   readonly hireIntegrity?: HireIntegrity;
+  /** Applicants compared, job reports and the final check's papers (H5b). */
+  readonly hireInsight?: HireInsight;
   /** Offers and joining, and the hiring team's mails (H4c). Need `hireApplications` and `candidates`. */
   readonly hireOffers?: { readonly offers: HireOffers; readonly mornings: HireStaffMail };
   /**
@@ -1731,6 +1735,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
     if (options.candidates !== undefined) registerCandidateRoutes(routes, { candidates: options.candidates, bearer, throttle });
     if (options.hire !== undefined) registerHireRoutes(routes, { hire: options.hire, staff });
     if (options.hirePipeline !== undefined) registerHirePipelineRoutes(routes, { pipeline: options.hirePipeline, staff });
+    if (options.hireInsight !== undefined) registerHireInsightRoutes(routes, { insight: options.hireInsight, staff });
     if (options.hireIntegrity !== undefined) registerHireIntegrityRoutes(routes, { integrity: options.hireIntegrity, staff });
     if (options.hireScreening !== undefined) registerHireScreenRoutes(routes, { screening: options.hireScreening, staff });
     if (options.hireInvitations !== undefined && options.hirePrivacy !== undefined) {

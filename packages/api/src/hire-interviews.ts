@@ -460,7 +460,7 @@ export class HireInterviews {
     return this.#o.ai.start(await this.#aiCode(account, orgId, applicationId, false), { viaHire: true });
   }
 
-  async answerAi(account: CandidateAccount, orgId: OrgId, applicationId: string, reply: { readonly text: string; readonly code?: string | null; readonly language?: string | null }): Promise<AiRoomView> {
+  async answerAi(account: CandidateAccount, orgId: OrgId, applicationId: string, reply: Parameters<AiInterviewService["answer"]>[1]): Promise<AiRoomView> {
     return this.#o.ai.answer(await this.#aiCode(account, orgId, applicationId, false), reply, { viaHire: true });
   }
 

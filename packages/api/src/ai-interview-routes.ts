@@ -93,6 +93,14 @@ export const aiRoomSchema = z.object({
   turns: z.array(z.object({ speaker: z.enum(["interviewer", "candidate"]), kind: z.enum(["question", "follow_up", "answer", "closing"]), body: z.string(), code: z.string().nullable(), language: z.string().nullable(), at: z.string() })).readonly(),
 });
 export const aiAnswerSchema = z.object({ text: z.string().max(8_000), code: z.string().max(40_000).nullable().default(null), language: z.string().max(20).nullable().default(null) });
+/** With what the page counted while the answer was written: an applicant's page sends it (P8). */
+export const aiAnswerSignalsSchema = aiAnswerSchema.extend({
+  signals: z
+    .object({ pastes: z.number().int().min(0).max(10_000), pastedChars: z.number().int().min(0).max(1_000_000), awayMs: z.number().int().min(0).max(86_400_000) })
+    .strict()
+    .optional()
+    .describe("Pastes, characters pasted, and how long the page was not in view, since the question was asked."),
+});
 const idParams = z.object({ id: z.string() });
 const codeParams = z.object({ code: z.string().min(5).max(300) });
 
