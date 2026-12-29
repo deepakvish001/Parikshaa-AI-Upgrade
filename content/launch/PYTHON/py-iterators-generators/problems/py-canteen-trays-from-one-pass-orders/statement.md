@@ -1,4 +1,4 @@
-A canteen window receives orders one after another. Each order is a number of plates, and `0` means the manager rang the bell.
+Group canteen orders into trays with a generator. Each order is a number of plates, and `0` means a bell rang.
 
 **Write the generator `trays(orders, cap)`.** `orders` is an iterator that can be read **only once**, and it may never end. Yield one pair `(orders_on_tray, plates)` for each tray sent out:
 
@@ -8,4 +8,4 @@ A canteen window receives orders one after another. Each order is a number of pl
 - A bell sends the open tray. With an empty tray it does nothing.
 - If the orders end, a tray that is not empty is sent.
 
-The program around it is written for you. It repeats a register of orders `rounds` times (`rounds = 0`: for ever), takes at most `m` trays, and prints after each tray how many orders have been read so far.
+The program around it repeats a register of orders `rounds` times (`rounds = 0`: for ever), takes at most `m` trays, and prints after each tray how many orders have been read so far.
