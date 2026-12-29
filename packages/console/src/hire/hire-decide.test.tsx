@@ -287,7 +287,7 @@ describe("integrity", () => {
 });
 
 describe("where the company is", () => {
-  const settings = { "GET /hire/settings": { keepDays: 180, ownKeepDays: 180 }, "GET /hire/morning-mail": { on: true } };
+  const settings = { "GET /hire/settings": { keepDays: 180, ownKeepDays: 180, company: { line: "", replyTo: null, rejectionLine: "", videoDays: null, logoAt: null } }, "GET /hire/morning-mail": { on: true } };
   const place = (over: object = {}) => ({ city: "", people: null, address: null, mayChoose: true, ...over });
 
   it("saves the city and the size, and keeps the words when they are refused", async () => {
@@ -356,7 +356,7 @@ describe("where the company is", () => {
 });
 
 describe("settings", () => {
-  const routes = { "GET /hire/settings/place": { city: "", people: null, address: null, mayChoose: false }, "GET /hire/settings": { keepDays: 180, ownKeepDays: 180 }, "GET /hire/morning-mail": { on: true }, "PUT /hire/settings": { keepDays: 365, ownKeepDays: 365 } };
+  const routes = { "GET /hire/settings/place": { city: "", people: null, address: null, mayChoose: false }, "GET /hire/settings": { keepDays: 180, ownKeepDays: 180, company: { line: "", replyTo: null, rejectionLine: "", videoDays: null, logoAt: null } }, "GET /hire/morning-mail": { on: true }, "PUT /hire/settings": { keepDays: 365, ownKeepDays: 365, company: { line: "", replyTo: null, rejectionLine: "", videoDays: null, logoAt: null } } };
 
   it("asks before a time that erases; a longer one is just saved", async () => {
     const { calls } = openHiring("?hire=settings", routes);

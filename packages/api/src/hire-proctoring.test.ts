@@ -408,6 +408,20 @@ describe("a strict test while it runs", () => {
     expect((await signs(who.id)).reasons.map((r) => r.code)).toEqual(expect.arrayContaining(["left_full_screen", "handed_in_by_rule"]));
   });
 
+  it("shows on the exam's live view as it is watched, beside someone the exam alone watches", async () => {
+    const strict = await invited({ proctoring: "strict" });
+    const watched = await open(strict);
+    const plain = await invited({}, "ravi@example.com");
+    const unwatched = await open(plain);
+    await page(watched.token, "POST", "/attempts/me/identity", { selfie: jpeg(1), id: jpeg(2) });
+    clock += 5 * 60_000;
+    const live = (await call(owner, "GET", `/exams/java/live`)).json();
+    const row = (attemptId: string) => live.rows.find((r: { attemptId: string }) => r.attemptId === attemptId);
+    expect(row(watched.attemptId)).toMatchObject({ proctoring: { identity: "pending" }, flags: { cameraOff: true } });
+    expect(row(unwatched.attemptId)).toMatchObject({ proctoring: null, flags: { cameraOff: false } });
+    expect(live.counts).toMatchObject({ cameraOff: 1 });
+  });
+
   it("goes with the application: its devices, its phone, its photos", async () => {
     const who = await invited({ proctoring: "maximum" });
     const { token, attemptId } = await open(who);

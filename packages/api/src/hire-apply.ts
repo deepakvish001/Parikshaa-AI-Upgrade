@@ -52,9 +52,9 @@ export const DAILY_APPLICATIONS = 20;
 export const DAILY_MESSAGES = 10;
 export const LONGEST_MESSAGE = 2000;
 /** The notice's version: moves on whenever its wording does, so a consent says which it was. */
-export const NOTICE_VERSION = "hire-3";
+export const NOTICE_VERSION = "hire-4";
 /** Notices that say an AI may compare a test's photos: under an older one it never does by itself. */
-export const NOTICES_WITH_PHOTOS: ReadonlySet<string> = new Set(["hire-2", "hire-3"]);
+export const NOTICES_WITH_PHOTOS: ReadonlySet<string> = new Set(["hire-2", "hire-3", "hire-4"]);
 const DAY = 86_400_000;
 /** The applicant's mail is held this long at a time while their company is suspended (F2). */
 export const HELD_FOR_MS = 3_600_000;
@@ -74,7 +74,7 @@ export interface ApplyNotice {
   readonly contacts: { readonly company: HireContact | null; readonly parikshaa: HireContact };
 }
 
-/** A company as anyone may see it. */
+/** A company, as anyone may see it. */
 export interface PublicCompany {
   readonly name: string;
   readonly publicId: string;
@@ -82,6 +82,10 @@ export interface PublicCompany {
   /** Where it is and about how many it is, in its own words: empty and null until it says, and until it is verified (S18). */
   readonly city: string;
   readonly people: number | null;
+  /** Its own line for candidates; empty without one, or until it is verified. */
+  readonly line: string;
+  /** The logo's address under the API, moving on when the logo does; null without one. */
+  readonly logo: string | null;
 }
 
 /** A job as its public page shows it. */
@@ -188,7 +192,7 @@ export interface HireApplicationsOptions {
   readonly privacy: PrivacyStore;
   readonly place: Pick<HirePlaceStore, "place" | "companyAt">;
   /** The company's own period for applications (F4). */
-  readonly retention: Pick<HirePrivacyStore, "keepDays">;
+  readonly retention: Pick<HirePrivacyStore, "keepDays" | "company" | "logo">;
   readonly keys: DataKeys;
   /** Parikshaa's grievance officer, named in every notice (S8). Null: this server takes no applications. */
   readonly grievance: HireContact | null;
@@ -286,9 +290,17 @@ export class HireApplications {
     return org;
   }
 
+  /** Its own words and logo are shown once Parikshaa has verified it, as its words in mails are (S18). */
   async #publicCompany(org: Organisation): Promise<PublicCompany> {
-    const said = org.verified === null ? null : await this.#o.place.place(org.id);
-    return { name: org.name, publicId: org.publicId, verified: org.verified !== null, city: said?.city ?? "", people: said?.people ?? null };
+    const [said, place] = org.verified === null ? [null, null] : await Promise.all([this.#o.retention.company(org.id), this.#o.place.place(org.id)]);
+    return { name: org.name, publicId: org.publicId, verified: org.verified !== null, line: said?.line ?? "", logo: said?.logoAt == null ? null : `/hire/public/careers/${org.publicId}/logo?v=${Date.parse(said.logoAt)}`, city: place?.city ?? "", people: place?.people ?? null };
+  }
+
+  async logo(publicId: string): Promise<{ readonly mime: string; readonly bytes: Uint8Array }> {
+    const org = await this.#company(publicId);
+    const logo = org.verified === null ? null : await this.#o.retention.logo(org.id);
+    if (logo === null) throw new HireRefused("not_found", "There is no such logo");
+    return logo;
   }
 
   async #publishedJob(publicId: string, code: string): Promise<{ readonly org: Organisation; readonly job: Job }> {
@@ -326,7 +338,7 @@ export class HireApplications {
     const kaun = company === null ? `Parikshaa ke grievance officer, ${parikshaa.name} (${parikshaa.email}), jo ise aage bhejenge` : `${name} ke liye ${company.name} (${company.email})`;
     const en = [
       `${name} is hiring for this job and decides who moves forward. Parikshaa runs these pages, and the tests and interviews, for ${name}.`,
-      "What is collected: your name, email address and phone, the profile and resume you add, your answers to the questions here, and later how you do in each step: your answers, your code and what it printed when it was run, the messages you write, in an interview or to the company, and what you answer when the company asks you about something in it.",
+      "What is collected: your name, email address and phone, the profile and resume you add, your answers to the questions here, and later how you do in each step: your answers, your code and what it printed when it was run, what you draw in an interview, the messages you write, in an interview or to the company, and what you answer when the company asks you about something in it.",
       "An AI model (Claude, made by Anthropic in the United States) may read your resume and answers to help the team sort applications and, if a test takes photos of you, compare them with each other and with your photo ID, so your data leaves India for this. It is not used to train the model. A person makes every decision. Tick the box to have a person do all of this without AI.",
       `${name} keeps your application for ${keepDays} days after a decision on it; then it is erased. If you withdraw, it is erased within ${SHORT_KEEP_DAYS} days.`,
       `Questions or complaints: ${who}; for Parikshaa, ${parikshaa.name} (${parikshaa.email}). After that, the Data Protection Board of India.`,
@@ -334,7 +346,7 @@ export class HireApplications {
     ];
     const hi = [
       `${name} is naukri ke liye bharti kar raha hai aur wahi tay karta hai ki kaun aage badhega. Parikshaa ${name} ke liye ye pages, test aur interview chalata hai.`,
-      "Kya liya jaata hai: aapka naam, email aur phone, aapki profile aur resume, yahan ke sawaalon ke jawab, aur baad me har kadam me aapka pradarshan: aapke jawab, aapka code aur chalane par usne jo dikhaya, interview me ya company ko likhe aapke messages, aur company kisi baat par aapse poochhe to aapka jawab.",
+      "Kya liya jaata hai: aapka naam, email aur phone, aapki profile aur resume, yahan ke sawaalon ke jawab, aur baad me har kadam me aapka pradarshan: aapke jawab, aapka code aur chalane par usne jo dikhaya, interview me aapki drawing, interview me ya company ko likhe aapke messages, aur company kisi baat par aapse poochhe to aapka jawab.",
       "Ek AI model (Claude, America ki Anthropic ka) team ki madad ke liye aapka resume aur jawab padh sakta hai, aur kisi test me aapki photo li jaaye to unhe aapas me aur aapki photo ID se mila sakta hai, isliye aapka data iske liye Bharat se bahar jaata hai. Isse model ko train nahi kiya jaata. Har faisla ek insaan karta hai. Agar aap chahte hain ki ye sab bina AI ke ek insaan kare, to box par tick karein.",
       `${name} faisle ke baad aapki application ${keepDays} din rakhta hai, phir use mita diya jaata hai. Aap application wapas lete hain to ${SHORT_KEEP_DAYS} din ke andar mita di jaati hai.`,
       `Sawaal ya shikayat: ${kaun}; Parikshaa ke liye ${parikshaa.name} (${parikshaa.email}). Uske baad Data Protection Board of India.`,

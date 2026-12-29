@@ -181,7 +181,6 @@ export const CHECKS: Readonly<Record<string, string>> = {
   viva: "Could explain their own work",
   network: "Device is theirs alone",
   ai_room: "Typed their own answers to the AI",
-  ai_interview: "Nothing odd in the AI interview",
   duplicates: "One person, one address",
   resume: "Resume written for people, not for an AI",
 };

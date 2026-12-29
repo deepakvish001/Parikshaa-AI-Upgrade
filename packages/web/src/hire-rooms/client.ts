@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import type { Drawing } from "@parikshaa/brand/drawing";
 import type { RoomEntry, RoomLog } from "@parikshaa/brand/room-log";
 import type { Briefing } from "../api.ts";
 import { HireError, wordsOf, type HireClient } from "../hire/client.ts";
@@ -17,6 +18,7 @@ export interface AiTurn {
   readonly code: string | null;
   readonly language: string | null;
   readonly at: string;
+  readonly drawing: Drawing | null;
 }
 export interface AiRoomView {
   readonly title: string;
@@ -39,6 +41,7 @@ export interface AiAnswer {
   readonly text: string;
   readonly code: string | null;
   readonly language: string | null;
+  readonly drawing: Drawing | null;
   readonly signals: AnswerSignals;
 }
 

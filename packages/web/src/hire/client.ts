@@ -20,6 +20,9 @@ export interface Company {
   /** Where it is and about how many it is, in its own words; empty and null until it says. */
   readonly city: string;
   readonly people: number | null;
+  /** Its own line for candidates, and its logo's address under the API; only where the page shows them. */
+  readonly line?: string;
+  readonly logo?: string | null;
 }
 export interface Contact {
   readonly name: string;

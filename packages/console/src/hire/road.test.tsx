@@ -269,7 +269,7 @@ describe("the company, on the real API", () => {
       const talk = await screen.findByRole("region", { name: "The conversation" }, { timeout: 10_000 });
       expect(talk).toHaveTextContent("I would lock the row first, answer 0");
       await user.click(await button("Yes"));
-      await user.click(await button("Save"));
+      await user.click(await button("I agree"));
       expect(await screen.findByRole("region", { name: "Your team's marks" })).toHaveTextContent("Would take them onYes");
       await next();
 
@@ -349,7 +349,7 @@ describe("the company, on the real API", () => {
       await user.type(days, "90{Enter}");
       await user.click(dialog().getByRole("button", { name: "Shorten it" }));
       await closed();
-      expect(await ask(staff["owner"]!, "GET", "/hire/settings")).toEqual({ keepDays: 90, ownKeepDays: 90 });
+      expect(await ask(staff["owner"]!, "GET", "/hire/settings")).toMatchObject({ keepDays: 90, ownKeepDays: 90 });
     },
     120_000,
   );

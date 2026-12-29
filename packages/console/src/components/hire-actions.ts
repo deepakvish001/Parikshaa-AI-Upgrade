@@ -46,5 +46,7 @@ export const HIRE_ACTIONS: Readonly<Record<string, string>> = {
   "hire.place_saved": "changed where the company is",
   "hire.address_chosen": "picked the careers address",
   "hire.address_changed": "changed the careers address",
+  "hire.company_saved": "changed what the company says to candidates",
+  "hire.logo_saved": "changed the company's logo",
   "hire.settings_saved": "changed how long applications are kept",
 };

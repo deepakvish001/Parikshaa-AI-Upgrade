@@ -12,7 +12,7 @@ vi.mock("../components/CodeEditor.tsx", () => ({
   CodeEditor: ({ value, label, disabled, onChange }: { value: string; label: string; disabled: boolean; onChange: (v: string) => void }) => <textarea aria-label={label} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} />,
 }));
 
-const turn = (speaker: "interviewer" | "candidate", body: string, code: string | null = null) => ({ speaker, kind: speaker === "candidate" ? ("answer" as const) : ("follow_up" as const), body, code, language: null, at: new Date(T0).toISOString() });
+const turn = (speaker: "interviewer" | "candidate", body: string, code: string | null = null) => ({ speaker, kind: speaker === "candidate" ? ("answer" as const) : ("follow_up" as const), body, code, language: null, drawing: null, at: new Date(T0).toISOString() });
 const after = (room: AiRoomView, answer: string, next?: string): AiRoomView => ({ ...room, turns: [...room.turns, turn("candidate", answer), ...(next === undefined ? [] : [turn("interviewer", next)])] });
 
 const open = (over: Partial<Record<keyof RoomsClient, unknown>>) => openRoom(AiRoom, over, at("ai_interview"));
@@ -93,14 +93,14 @@ describe("the conversation", () => {
     setHidden(false);
     press("Send");
     expect(await screen.findByText("And in the same instant?")).toBeVisible();
-    expect(client.answerAi).toHaveBeenCalledWith(at("ai_interview").id, { text: "Two requests, one key.", code: "x = 1", language: "python", signals: { pastes: 2, pastedChars: 17, awayMs: 9_000 } });
+    expect(client.answerAi).toHaveBeenCalledWith(at("ai_interview").id, { text: "Two requests, one key.", code: "x = 1", language: "python", drawing: null, signals: { pastes: 2, pastedChars: 17, awayMs: 9_000 } });
     expect(await answerBox()).toHaveValue("");
     expect(screen.getByRole("textbox", { name: "Your code" })).toHaveValue("");
     expect(await answerBox()).toHaveFocus();
     await type("A unique rule.");
     press("Send");
     await waitFor(() => expect(client.answerAi).toHaveBeenCalledTimes(2));
-    expect(client.answerAi.mock.calls[1]![1]).toEqual({ text: "A unique rule.", code: null, language: null, signals: { pastes: 0, pastedChars: 0, awayMs: 0 } });
+    expect(client.answerAi.mock.calls[1]![1]).toEqual({ text: "A unique rule.", code: null, language: null, drawing: null, signals: { pastes: 0, pastedChars: 0, awayMs: 0 } });
   });
 
   it("tells the candidate all through that pastes and time away are counted, and never how they are judged", async () => {
@@ -182,6 +182,25 @@ describe("the conversation", () => {
     await screen.findByText("One more?");
     act(() => void vi.advanceTimersByTime(6_000));
     expect(await screen.findByRole("heading", { name: "The interview is over" })).toBeVisible();
+  });
+
+  it("takes a drawing with the answer, keeps it over a reload, and says who sees it", async () => {
+    const answerAi = vi.fn(async () => ({ ...asked(), asked: 2, turns: [...asked().turns, { ...turn("candidate", ""), drawing: { boxes: [{ x: 40, y: 50, text: "Phone" }], arrows: [], lines: [] } }, turn("interviewer", "And then?")] }));
+    const first = open({ ai: vi.fn(async () => asked()) });
+    await answerBox();
+    press("Drawing");
+    fireEvent.click(await screen.findByRole("button", { name: "Add a box" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Words in the box" }), { target: { value: "Phone" } });
+    expect(screen.getByText(/The AI is told that there is one and cannot see it/)).toBeVisible();
+    expect(await axeProblems()).toEqual([]);
+    first.unmount();
+    open({ ai: vi.fn(async () => asked()), answerAi });
+    expect(await screen.findByRole("button", { name: "Phone" })).toBeInTheDocument();
+    press("Send");
+    await waitFor(() => expect(answerAi).toHaveBeenCalledWith(ID, expect.objectContaining({ text: "", code: null, drawing: { boxes: [{ x: 40, y: 50, text: "Phone" }], arrows: [], lines: [] } })));
+    expect(await screen.findByRole("img", { name: "Your drawing. boxes: Phone" })).toBeInTheDocument();
+    // The next question starts with an empty one.
+    expect(await screen.findByText(/Add a box to begin/)).toBeVisible();
   });
 
   it("finishes before the time is over, after saying what is left and what is not sent", async () => {

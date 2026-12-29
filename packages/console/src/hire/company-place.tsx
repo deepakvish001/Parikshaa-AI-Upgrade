@@ -4,7 +4,7 @@ import type { CompanyPlace as Place } from "./hire-api.ts";
 import { Ask, Box, Btn, careersUrl, Field, Foot, LinkBox, Note, Read, useAct, useHire, wordsOf } from "./hire-kit.tsx";
 
 /** Where the company is and its size, for its careers page and jobs; and that page's short address, picked once. */
-export function CompanyPlace() {
+export default function CompanyPlace() {
   const { api } = useHire();
   const place = useQuery({ queryKey: ["hire", "place"], queryFn: () => api.place() });
   return (

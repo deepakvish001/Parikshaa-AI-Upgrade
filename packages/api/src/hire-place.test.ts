@@ -59,7 +59,7 @@ describe("where a company is", () => {
     const { publicCode } = (await call(staff["acme"]!, "POST", `/hire/jobs/${made.id}/publish`)).json();
     expect((await place("acme", { city: "  Navi   Mumbai ", people: 120 })).json()).toEqual({ city: "Navi Mumbai", people: 120, address: null, mayChoose: false });
     const page = async () => (await careers(company["acme"]!)).json().company;
-    expect(await page()).toEqual({ name: "Acme Fintech", publicId: company["acme"], verified: false, city: "", people: null });
+    expect(await page()).toEqual({ name: "Acme Fintech", publicId: company["acme"], verified: false, line: "", logo: null, city: "", people: null });
     await verify("acme");
     expect(await page()).toMatchObject({ city: "Navi Mumbai", people: 120 });
     expect((await call(null, "GET", `/hire/public/jobs/${company["acme"]}/${publicCode}`)).json().company).toMatchObject({ city: "Navi Mumbai", people: 120 });

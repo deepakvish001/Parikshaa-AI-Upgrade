@@ -95,6 +95,7 @@ import { StaffSecurity } from "./staff-security.js";
  * registration, and the dependencies exist only to satisfy the constructor.
  */
 export async function specDocument(): Promise<Record<string, unknown>> {
+  const unused = () => Promise.reject(new Error("the spec generator reads nothing"));
   const unusable: SqlExecutor = {
     query: () => Promise.reject(new Error("the spec generator does not query")),
     exec: () => Promise.reject(new Error("the spec generator does not query")),
@@ -186,7 +187,7 @@ export async function specDocument(): Promise<Record<string, unknown>> {
       operator: new OperatorService({ identity, billing: new BillingStore(unusable), reports: new ReportStore(unusable), exams: service, operators: new Operators([]), now: () => 0 }),
       candidates: { signOutEverywhere: async () => 0, eraseFor: async () => undefined },
     }),
-    hireInsight: new HireInsight({ jobs: new HireStore(unusable), pipeline: new HirePipelineStore(unusable), screenings: new HireScreeningStore(unusable), integrity: new HireIntegrityStore(unusable), reports: new HireReportStore(unusable), results, proctor: new ProctorStore(unusable, new DataKeys(Buffer.alloc(32))), photo: async () => { throw new Error("not run"); } }),
+    hireInsight: new HireInsight({ jobs: new HireStore(unusable), pipeline: new HirePipelineStore(unusable), screenings: new HireScreeningStore(unusable), integrity: new HireIntegrityStore(unusable), reports: new HireReportStore(unusable), results, proctor: new ProctorStore(unusable, new DataKeys(Buffer.alloc(32))), evidence: { photo: unused, watched: unused, playback: unused, assists: unused } }),
     hireIntegrity: new HireIntegrity({ store: new HireIntegrityStore(unusable), jobs: new HireStore(unusable), pipeline: new HirePipelineStore(unusable), results, proctor: new ProctorStore(unusable, new DataKeys(Buffer.alloc(32))), identity, recordAudit: async () => undefined }),
     hireQuestions: new HireQuestions({
       store: new HireQuestionStore(unusable), integrity: { allowed: async () => undefined }, signs: new HireIntegrityStore(unusable), identity, recordAudit: async () => undefined,

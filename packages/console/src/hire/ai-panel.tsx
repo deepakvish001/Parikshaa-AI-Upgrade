@@ -17,23 +17,21 @@ const CRITERIA = ["Problem solving", "Technical knowledge", "Code quality", "Com
 const minutes = (i: AiInterviewDetail): string | null => (i.startedAt === null || i.endedAt === null ? null : plural(Math.max(1, Math.round((Date.parse(i.endedAt) - Date.parse(i.startedAt)) / 60_000)), "minute"));
 
 export default function AiTab({ a, job }: PanelProps) {
-  const { client, can } = useHire();
-  const allowed = can("attempt:review");
+  const { client, can, interviews } = useHire();
+  // Had again, there is more than one: the round names the latest.
+  const id = job.rounds.filter((r) => r.kind === "ai_interview").map((r) => a.results.find((x) => x.roundId === r.id)?.aiInterviewId ?? null).filter((x) => x !== null).at(-1) ?? null;
+  const before = Math.max(0, a.timeline.filter((e) => e.kind === "ai_interview_done").length - 1);
   const query = useQuery({
-    queryKey: ["hire", "ai-interview", a.id],
-    // Had again, there is more than one: the latest stands.
-    queryFn: async () => {
-      const mine = (await client.aiInterviews()).filter((i) => i.hireApplication === a.id && i.status !== "cancelled").sort((x, y) => y.createdAt.localeCompare(x.createdAt));
-      return { interview: mine[0] === undefined ? null : await client.aiInterview(mine[0].id), before: Math.max(0, mine.length - 1) };
-    },
-    enabled: allowed,
-    refetchInterval: (q) => (q.state.data?.interview?.status === "in_progress" ? 10_000 : false),
+    queryKey: ["hire", "ai-interview", id],
+    queryFn: () => client.aiInterview(id!),
+    enabled: interviews && id !== null,
+    refetchInterval: (q) => (q.state.data?.status === "in_progress" ? 10_000 : false),
   });
-  if (!allowed) return <NotYours>Your account may not read interviews. Ask an owner.</NotYours>;
+  if (!interviews) return <NotYours>Your account may not read interviews. Ask an owner.</NotYours>;
+  if (id === null) return <NotYours>{job.rounds.some((r) => r.kind === "ai_interview") ? `${a.name.split(" ")[0]} has not been sent the AI interview yet.` : "This job has no AI interview."}</NotYours>;
   return (
     <Read query={query} what="Loading the AI interview">
-      {({ interview: i, before }) => {
-        if (i === null) return <NotYours>{job.rounds.some((r) => r.kind === "ai_interview") ? `${a.name.split(" ")[0]} has not been sent the AI interview yet.` : "This job has no AI interview."}</NotYours>;
+      {(i) => {
         if (i.status === "invited") return <NotYours>It is sent. {a.name.split(" ")[0]} has not begun yet.</NotYours>;
         return (
           <div className="hr-stack hr-stack-l">
@@ -45,11 +43,11 @@ export default function AiTab({ a, job }: PanelProps) {
             <div className="hr-half">
               <div className="hr-stack hr-stack-l">
                 <Measured i={i} />
-                {i.status === "done" ? <Marks key={i.decidedAt ?? "none"} i={i} /> : null}
+                {i.status === "done" && (i.scorecard !== null || can("hire:decide")) ? <Marks key={i.decidedAt ?? "none"} i={i} /> : null}
               </div>
               <Conversation i={i} />
             </div>
-            {before === 0 ? null : <p className="hr-mut hr-sm">They had it before: this is the latest. {before === 1 ? "The earlier one is" : `The ${before} earlier ones are`} under AI interviews in the side menu.</p>}
+            {before === 0 ? null : <p className="hr-mut hr-sm">They had it before: this is the latest. {before === 1 ? "The earlier one is" : `The ${before} earlier ones are`} kept with your AI interviews.</p>}
           </div>
         );
       }}
@@ -58,7 +56,7 @@ export default function AiTab({ a, job }: PanelProps) {
 }
 
 function Measured({ i }: { i: AiInterviewDetail }) {
-  const { client } = useHire();
+  const { client, can } = useHire();
   const again = useAct(() => client.reassessAiInterview(i.id), { said: (u) => (u.assessment === null ? null : "Read") });
   const reading = i.assessment;
   return (
@@ -68,9 +66,11 @@ function Measured({ i }: { i: AiInterviewDetail }) {
       ) : reading === null ? (
         <None
           action={
-            <Btn icon={RefreshCw} busy={again.isPending} onClick={() => again.mutate(undefined)}>
-              Read it now
-            </Btn>
+            can("hire:decide") ? (
+              <Btn icon={RefreshCw} busy={again.isPending} onClick={() => again.mutate(undefined)}>
+                Read it now
+              </Btn>
+            ) : null
           }
         >
           {again.data !== undefined && again.data.assessment === null ? "The AI could not read it this time either. A person can." : "The AI has not read it: it was busy, or this month's limit was reached."}
@@ -108,7 +108,7 @@ function Measured({ i }: { i: AiInterviewDetail }) {
 
 /** A person's marks. They begin as the AI's where it gave any, to agree with or change. */
 function Marks({ i }: { i: AiInterviewDetail }) {
-  const { client } = useHire();
+  const { client, can } = useHire();
   const cache = useQueryClient();
   const [changing, setChanging] = useState(false);
   const given = i.scorecard?.criteria ?? i.assessment?.criteria ?? [];
@@ -138,13 +138,17 @@ function Marks({ i }: { i: AiInterviewDetail }) {
         {i.scorecard.summary === "" ? null : <p className="hr-pad hr-sub hd-said">"{i.scorecard.summary}"</p>}
         <Foot>
           <span className="hr-grow" />
-          <Btn small onClick={() => setChanging(true)}>
-            Change
-          </Btn>
+          {can("hire:decide") ? (
+            <Btn small onClick={() => setChanging(true)}>
+              Change
+            </Btn>
+          ) : null}
         </Foot>
       </Box>
     );
   }
+  /** Nothing changed of what the AI gave. */
+  const asRead = i.scorecard === null && i.assessment !== null && i.assessment.criteria.every((c) => marks[c.name] === (c.score >= 1 ? Math.round(c.score) : undefined));
   const ready = recommendation !== null && Object.keys(marks).length > 0;
   return (
     <form
@@ -153,7 +157,7 @@ function Marks({ i }: { i: AiInterviewDetail }) {
         if (ready) save.mutate(undefined);
       }}
     >
-      <Box title="Your marks" sub={i.assessment === null ? "They count as this round's score" : "They begin as the AI's. Read the conversation, then change what you see otherwise"}>
+      <Box title="Your marks" sub={i.assessment === null ? "They count as this round's score" : "They begin as the AI's draft. Read the conversation, then agree, or change what you see otherwise"}>
         <div className="hr-pad hr-stack">
           {names.map((n) => (
             <Choose key={n} label={n} options={[1, 2, 3, 4, 5].map((v) => [v, String(v)] as const)} value={marks[n]} onPick={(v) => setMarks({ ...marks, [n]: v })} says={(v) => `${v} of 5`} />
@@ -163,9 +167,9 @@ function Marks({ i }: { i: AiInterviewDetail }) {
           {save.error === null ? null : <Note tone="bad">{wordsOf(save.error)}</Note>}
         </div>
         <Foot>
-          <span className="hr-grow hr-mut hr-sm">{i.assessment === null || i.scorecard !== null ? "" : "Until you save, the AI's marks count, and are named as the AI's."}</span>
+          <span className="hr-grow hr-mut hr-sm">{i.assessment === null || i.scorecard !== null ? "" : "Draft by AI. Marks count once a person agrees."}</span>
           <Btn type="submit" kind="main" disabled={!ready} busy={save.isPending}>
-            Save
+            {asRead ? "I agree" : "Save"}
           </Btn>
         </Foot>
       </Box>

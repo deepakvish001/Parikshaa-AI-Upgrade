@@ -208,6 +208,9 @@ function text(value: string, what: string): string {
   return t;
 }
 
+/** What the signs say is for who decides on the applicant; the level is for all who see the row. */
+const signsFor = <T extends PipelineRow>(actor: Actor, r: T): T => (can(actor, "hire:decide") ? r : { ...r, integrity: { ...r.integrity, signs: [] } });
+
 export class HirePipeline {
   readonly #o: HirePipelineOptions;
   readonly #now: () => number;
@@ -284,7 +287,7 @@ export class HirePipeline {
     return {
       total,
       jobs: found.map((j) => ({ id: j.id, title: j.title, location: j.location, rounds: j.rounds.filter((r) => kinds.includes(r.kind)).map((r) => ({ id: r.id, kind: r.kind, title: r.title, position: r.position, config: r.config })) })),
-      rows: rows.map((r) => ({ ...r, overall: overall(roundsOf.get(r.jobId) ?? [], (round) => r.rounds[round]?.score, r.screening?.score ?? null) })),
+      rows: rows.map((r) => ({ ...signsFor(actor, r), overall: overall(roundsOf.get(r.jobId) ?? [], (round) => r.rounds[round]?.score, r.screening?.score ?? null) })),
     };
   }
 
@@ -301,7 +304,7 @@ export class HirePipeline {
         rounds: job.rounds.map((r) => ({ id: r.id, kind: r.kind, title: r.title, position: r.position })),
       },
       ...read,
-      rows: read.rows.map((r) => ({ ...r, overall: overall(job.rounds, (round) => r.rounds[round]?.score, r.screening?.score ?? null) })),
+      rows: read.rows.map((r) => ({ ...signsFor(actor, r), overall: overall(job.rounds, (round) => r.rounds[round]?.score, r.screening?.score ?? null) })),
     };
   }
 

@@ -126,8 +126,13 @@ export class LiveVideoStore {
   // --- the job's setting ---------------------------------------------------------------
 
   async jobRecording(orgId: OrgId, jobId: string): Promise<JobRecording> {
-    const rows = await this.#in(orgId, (tx) => tx.query<{ record: boolean; keep_days: number }>(`SELECT record, keep_days FROM hire_job_video WHERE org_id = $1 AND job_id = $2`, [orgId, jobId]));
-    return rows[0] === undefined ? { record: false, keepDays: RECORDING_KEEP.usual } : { record: rows[0].record, keepDays: rows[0].keep_days };
+    // Where the job does not say, as the company does for all its jobs.
+    const rows = await this.#in(orgId, (tx) => tx.query<{ record: boolean | null; keep_days: number | null }>(
+      `SELECT v.record, coalesce(v.keep_days, c.video_days) AS keep_days FROM (SELECT $1::text AS org_id) o
+         LEFT JOIN hire_job_video v ON v.org_id = o.org_id AND v.job_id = $2 LEFT JOIN hire_company c ON c.org_id = o.org_id`,
+      [orgId, jobId],
+    ));
+    return rows[0]?.record == null || rows[0].keep_days === null ? { record: false, keepDays: rows[0]?.keep_days ?? RECORDING_KEEP.usual } : { record: rows[0].record, keepDays: rows[0].keep_days };
   }
 
   /** The job an application is for. */
