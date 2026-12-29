@@ -32,6 +32,7 @@ import { Stepper } from "./RoomSteps.tsx";
  */
 
 /** Neither is for most who come. */
+const TestSent = lazy(() => import("./TestSent.tsx"));
 const OnComputer = lazy(() => import("./OnComputer.tsx"));
 const SafeBrowserGuide = lazy(() => import("../safe-browser/Guide.tsx"));
 
@@ -117,7 +118,7 @@ export default function TestDoor({ application, client: portal, refresh }: RoomP
   const [phone] = useState(isPhone);
   const [onPhone, setOnPhone] = useState(false);
 
-  if (token !== null) return <Exam key={token} token={token} company={application.company.name} back={hrefs.application(id)} onExpired={() => void open()} onLeft={refresh} />;
+  if (token !== null) return <Exam key={token} token={token} company={application.company.name} title={about(application)} back={hrefs.application(id)} onExpired={() => void open()} onLeft={refresh} />;
 
   const back = hrefs.application(id);
   const sub = about(application);
@@ -474,7 +475,7 @@ function Early({ opensAt, client, onOpen }: { readonly opensAt: string; readonly
  * The exam page as it stands, with this attempt's token, and the way back to the application once it is over. It has a
  * place of its own on the page, with Hire's put away: it brings its own landmarks, and Hire's styles are not for it.
  */
-function Exam({ token, company, back, onExpired, onLeft }: { readonly token: string; readonly company: string; readonly back: string; readonly onExpired: () => void; readonly onLeft: () => Promise<void> }) {
+function Exam({ token, company, title, back, onExpired, onLeft }: { readonly token: string; readonly company: string; readonly title: string; readonly back: string; readonly onExpired: () => void; readonly onLeft: () => Promise<void> }) {
   // Handed in or not, the application is no longer as it was read before.
   useEffect(() => () => void onLeft(), [onLeft]);
   const App = use(ExamPage);
@@ -493,11 +494,11 @@ function Exam({ token, company, back, onExpired, onLeft }: { readonly token: str
     <App
       opened={token}
       onExpired={onExpired}
-      next={[
-        `Your answers are with the team at ${company}. A person there decides what comes next.`,
-        "They write to you by email. Your application page shows where you are.",
-        "Keep your receipt: it shows what you handed in.",
-      ]}
+      sent={(sent) => (
+        <Suspense fallback={null}>
+          <TestSent company={company} about={title} back={back} sent={sent} />
+        </Suspense>
+      )}
       onward={
         <div className="hire">
           <ButtonLink to={back} look="primary">
