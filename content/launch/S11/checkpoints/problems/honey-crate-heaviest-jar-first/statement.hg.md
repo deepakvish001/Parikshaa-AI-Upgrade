@@ -1,4 +1,4 @@
-Har crate ke liye batao ki packer usme kitne jars rakhti hai aur kitna weight khaali rehta hai.
+Type 3 ke har event ke liye batao ki packer usme kitne jars rakhti hai aur kitna weight khaali rehta hai.
 
 Shelf shuru me khaali hai. Phir `q` events hote hain:
 
