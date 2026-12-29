@@ -3,12 +3,15 @@ class WaterTank {
   fill(litres) {
     return 0;
   }
+
   drain(litres) {
     return 0;
   }
+
   level() {
     return 0;
   }
+
   space() {
     return 0;
   }
@@ -34,4 +37,5 @@ for (const row of rows.slice(1)) {
   else if (command === "pour") out.push(pour(tank, tanks.get(rest[0]), Number(rest[1])));
   else out.push(command === "level" ? tank.level() : tank.space());
 }
+
 console.log(out.join("\n"));

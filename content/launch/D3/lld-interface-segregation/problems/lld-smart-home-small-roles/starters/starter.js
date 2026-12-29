@@ -9,15 +9,19 @@ class Device {
   read() {
     return 0;
   }
+
   turnOn() {
     this.lit = true;
   }
+
   turnOff() {
     this.lit = false;
   }
+
   isOn() {
     return this.lit;
   }
+
   setLevel(level) {}
 }
 
@@ -27,6 +31,7 @@ class Thermometer extends Device {
     super();
     this.#degrees = degrees;
   }
+
   read() {
     return this.#degrees;
   }
@@ -39,6 +44,7 @@ class DimLight extends Device {
   read() {
     return this.lit ? this.#level : 0;
   }
+
   setLevel(level) {
     this.lit = level > 0;
     if (level > 0) this.#level = level;
@@ -51,6 +57,7 @@ class SwitchPanel {
     if (!(device instanceof Device)) return 0;
     return this.#devices.push(device);
   }
+
   press(button) {
     const device = this.#devices[button - 1];
     if (!device) return "no-button";
@@ -58,9 +65,11 @@ class SwitchPanel {
       device.turnOff();
       return "off";
     }
+
     device.turnOn();
     return "on";
   }
+
   allOff() {
     let lit = 0;
     for (const device of this.#devices) {
@@ -69,6 +78,7 @@ class SwitchPanel {
         lit++;
       }
     }
+
     return lit;
   }
 }
@@ -82,10 +92,12 @@ class Fan {
     this.spins = true;
     this.ons++;
   }
+
   turnOff() {
     this.spins = false;
     this.offs++;
   }
+
   isOn() {
     return this.spins;
   }
@@ -108,6 +120,7 @@ function use(what, d, level) {
   else d.turnOff();
   return "ok";
 }
+
 for (const row of rows.slice(1)) {
   const [what, name, number] = row.trim().split(" ");
   const d = home.get(name);
@@ -118,4 +131,5 @@ for (const row of rows.slice(1)) {
   else if (what === "calls") out.push(`${d.ons} ${d.offs}`);
   else out.push(use(what, d, Number(number)));
 }
+
 console.log(out.join("\n"));

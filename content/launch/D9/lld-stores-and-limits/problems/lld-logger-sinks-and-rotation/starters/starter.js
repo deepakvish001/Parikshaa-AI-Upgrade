@@ -33,6 +33,7 @@ class RollingFile extends Sink {
   constructor(limit, keep) {
     super();
   }
+
   write(line) {}
   files() {
     return [];
@@ -72,7 +73,9 @@ for (const row of rows.slice(1)) {
       out.push(lines.join(" | ") || "-");
       lines.length = 0;
     }
+
     files.length = 0;
   }
 }
+
 console.log(out.join("\n"));

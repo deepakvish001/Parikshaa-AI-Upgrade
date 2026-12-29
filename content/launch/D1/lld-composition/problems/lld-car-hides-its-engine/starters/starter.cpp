@@ -65,6 +65,7 @@ public:
         if (kind == "petrol") engine = make_unique<PetrolEngine>(n);
         else engine = make_unique<BatteryEngine>(n);
     }
+
     void start() override { starts++; engine->start(); }
     void stop() override { stops++; engine->stop(); }
     bool isRunning() const override { return engine->isRunning(); }

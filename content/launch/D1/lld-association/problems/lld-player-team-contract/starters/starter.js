@@ -3,15 +3,19 @@ class Contract {
   player() {
     return null;
   }
+
   team() {
     return null;
   }
+
   season() {
     return 0;
   }
+
   fee() {
     return 0;
   }
+
   changeFee(fee) {
     return false;
   }
@@ -22,12 +26,15 @@ class Player {
   name() {
     return "";
   }
+
   contractIn(season) {
     return null;
   }
+
   contracts() {
     return [];
   }
+
   earned() {
     return 0;
   }
@@ -38,18 +45,23 @@ class Team {
   name() {
     return "";
   }
+
   budget() {
     return 0;
   }
+
   sign(player, season, fee) {
     return "";
   }
+
   cancel(player, season) {
     return false;
   }
+
   contracts(season) {
     return [];
   }
+
   spent(season) {
     return 0;
   }
@@ -76,4 +88,5 @@ for (const row of rows.slice(1)) {
     out.push(player(a).contracts().map((c) => `${c.season()}:${c.team().name()}:${c.fee()}`).join(" ") || "-");
   } else out.push(what === "spent" ? team.spent(Number(b[0])) : player(a).earned());
 }
+
 console.log(out.join("\n"));

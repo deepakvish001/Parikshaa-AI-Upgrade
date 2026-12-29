@@ -9,17 +9,21 @@ class Build {
   run() {
     return ""; // TODO
   }
+
   skips(step) {
     return false;
   }
+
   fetch() {}
   compile() {
     throw new Error("write compile in your class");
   }
+
   test() {}
   pack() {
     throw new Error("write pack in your class");
   }
+
   clean() {}
 }
 
@@ -27,6 +31,7 @@ class LibraryBuild extends Build {
   constructor(log) {
     super();
   }
+
   compile() {}
   pack() {}
 }
@@ -41,25 +46,32 @@ class ScriptBuild extends Build {
     this.skipped = skipped.split(",");
     this.failing = failing.split(",");
   }
+
   step(name) {
     this.log.add(name);
     if (this.failing.includes(name)) throw new Error(name);
   }
+
   skips(step) {
     return this.skipped.includes(step);
   }
+
   fetch() {
     this.step("fetch");
   }
+
   compile() {
     this.step("compile");
   }
+
   test() {
     this.step("test");
   }
+
   pack() {
     this.step("pack");
   }
+
   clean() {
     this.step("clean");
   }
@@ -72,19 +84,24 @@ class ChangedBuild extends Build {
     this.fresh = fresh;
     this.idle = false;
   }
+
   skips(step) {
     return this.idle && (step === "test" || step === "pack");
   }
+
   compile() {
     this.log.add("compile");
     this.idle = !this.fresh;
   }
+
   test() {
     this.log.add("test");
   }
+
   pack() {
     this.log.add("pack");
   }
+
   clean() {
     this.log.add("clean");
     this.idle = false;
@@ -105,4 +122,5 @@ for (const row of rows.slice(1)) {
   const result = build.run();
   out.push([...log.words, result].join(" "));
 }
+
 console.log(out.join("\n"));

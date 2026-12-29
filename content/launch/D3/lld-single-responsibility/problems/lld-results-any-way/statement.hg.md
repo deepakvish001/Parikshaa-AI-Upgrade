@@ -1,6 +1,6 @@
 **Bhejne ka kaam `Student` se nikalo aur `ResultOffice` ko result kai raaston se bhejne do.**
 
-Starter mein `Student` marks rakhta hai aur SMS bhi khud likhta aur bhejta hai. Office ke paas sirf ek phone hai. Ab school ke paas SMS, mail aur notice board hai, aur aur bhi aayenge.
+Starter mein `Student` marks rakhta hai aur SMS bhi khud likhta aur bhejta hai. Office ke paas sirf ek phone hai. Ab school ke paas SMS, mail aur notice board hai, aage aur bhi aayenge.
 
 `Way` interface diya hua hai. Usme ek method hai, `deliver(text)`. Text pahunch gaya to wo `true` deta hai, aur ye raasta mana kare to `false`. Raaste program ke paas hain; tum koi nahi likhte.
 

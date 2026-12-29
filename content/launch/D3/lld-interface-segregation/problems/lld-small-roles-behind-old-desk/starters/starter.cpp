@@ -38,11 +38,13 @@ public:
         if (books[item] < n) return -1;
         return books[item] -= n;
     }
+
     bool exchange(const string& back, const string& out, int n) override {
         if (sell(out, n) < 0) return false;
         addStock(back, n);
         return true;
     }
+
     int clear(const string& item) override {
         int there = books[item];
         books[item] = 0;
@@ -65,12 +67,14 @@ struct Shelf : Counter, Receiver, Issuer {
         auto it = pieces.find(item);
         return it == pieces.end() ? 0 : it->second;
     }
+
     bool receive(const string& item, int n) override {
         if (n > room) return false;
         room -= n;
         pieces[item] += n;
         return true;
     }
+
     bool issue(const string& item, int n) override {
         if (n > count(item)) return false;
         room += n;

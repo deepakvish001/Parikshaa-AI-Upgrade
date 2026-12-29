@@ -22,6 +22,7 @@ class PayPerUse extends Plan {
   constructor(perMinute, perGig) {
     super(); // TODO
   }
+
   quote(usage) {
     return null;
   }
@@ -31,6 +32,7 @@ class Pack extends Plan {
   constructor(price, minutes, gigs) {
     super();
   }
+
   quote(usage) {
     return null;
   }
@@ -40,9 +42,11 @@ class Adviser {
   add(name, plan) {
     return false;
   }
+
   remove(name) {
     return false;
   }
+
   advise(usage) {
     return "";
   }
@@ -55,6 +59,7 @@ class Trial extends Plan {
     super();
     this.price = price;
   }
+
   quote(usage) {
     this.asked += 1;
     return new Quote(this.price, `asked ${this.asked} times`);
@@ -72,4 +77,5 @@ for (const row of rows.slice(1)) {
   else if (kind === "remove") out.push(adviser.remove(name) ? "removed" : "unknown");
   else out.push(adviser.add(name, new kinds[kind](...a)) ? "added" : "taken");
 }
+
 console.log(out.join("\n"));

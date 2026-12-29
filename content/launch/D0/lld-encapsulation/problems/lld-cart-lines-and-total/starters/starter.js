@@ -11,15 +11,19 @@ class Cart {
   add(name, price, quantity) {
     return false;
   }
+
   change(name, quantity) {
     return false;
   }
+
   remove(name) {
     return false;
   }
+
   total() {
     return 0;
   }
+
   lines() {
     return [];
   }
@@ -44,4 +48,5 @@ for (const row of rows.slice(1)) {
     out.push(mine.map((x) => `${x.name}:${x.price}:${x.quantity}`).join(" ") || "-");
   }
 }
+
 console.log(out.join("\n"));

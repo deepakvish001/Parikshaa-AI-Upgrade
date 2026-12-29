@@ -28,6 +28,7 @@ class BoundedQueue extends PlainQueue {
         return true;
     }
 }
+
 class NoRepeatQueue extends PlainQueue {
     private final Set<String> seen = new HashSet<>();
     @Override
@@ -36,6 +37,7 @@ class NoRepeatQueue extends PlainQueue {
         return true;
     }
 }
+
 class QueueCheck {
     String firstBroken(JobQueue queue, List<String> jobs) { return "ok"; } // TODO
 }

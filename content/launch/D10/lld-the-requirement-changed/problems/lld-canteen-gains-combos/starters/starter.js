@@ -2,9 +2,11 @@ class Deal {
   name() {
     throw new Error("write name in your class");
   }
+
   needs() {
     throw new Error("write needs in your class");
   }
+
   cost(separate) {
     throw new Error("write cost in your class");
   }
@@ -14,12 +16,15 @@ class Combo extends Deal {
   constructor(name, needs, price) {
     super(); // TODO: a deal with a fixed price
   }
+
   name() {
     return "";
   }
+
   needs() {
     return new Map();
   }
+
   cost(separate) {
     return 0;
   }
@@ -32,9 +37,11 @@ class Canteen {
     this.closedTotals = new Map();
     this.closedReceipts = new Map();
   }
+
   setPrice(item, price) {
     this.prices.set(item, price);
   }
+
   addDeal(deal) {} // new: not known to the canteen yet
   add(order, item, count) {
     if (this.closedTotals.has(order) || !this.prices.has(item)) return false;
@@ -43,6 +50,7 @@ class Canteen {
     plates.set(item, (plates.get(item) ?? 0) + count);
     return true;
   }
+
   remove(order, item, count) {
     if (this.closedTotals.has(order) || !this.orders.has(order)) return false;
     const plates = this.orders.get(order);
@@ -52,6 +60,7 @@ class Canteen {
     else plates.set(item, have - count);
     return true;
   }
+
   total(order) {
     if (this.closedTotals.has(order)) return this.closedTotals.get(order);
     if (!this.orders.has(order)) return 0;
@@ -59,6 +68,7 @@ class Canteen {
     for (const [item, count] of this.orders.get(order)) amount += this.prices.get(item) * count;
     return amount;
   }
+
   receipt(order) {
     if (this.closedReceipts.has(order)) return [...this.closedReceipts.get(order)];
     if (!this.orders.has(order)) return [];
@@ -66,8 +76,10 @@ class Canteen {
     for (const [item, count] of this.orders.get(order)) {
       lines.push(`${item}:${count}:${this.prices.get(item) * count}`);
     }
+
     return lines;
   }
+
   close(order) {
     if (this.closedTotals.has(order) || !this.orders.has(order)) return false;
     const amount = this.total(order);
@@ -86,12 +98,15 @@ class PercentDeal extends Deal {
     this.plates = new Map(needs);
     this.percent = percent;
   }
+
   name() {
     return this.title;
   }
+
   needs() {
     return new Map(this.plates);
   }
+
   cost(separate) {
     return separate - Math.floor((separate * this.percent) / 100);
   }
@@ -116,4 +131,5 @@ for (const row of rows.slice(1)) {
   else if (command === "total") out.push(canteen.total(a[0]));
   else out.push(canteen.receipt(a[0]).join(" ") || "-");
 }
+
 console.log(out.join("\n"));

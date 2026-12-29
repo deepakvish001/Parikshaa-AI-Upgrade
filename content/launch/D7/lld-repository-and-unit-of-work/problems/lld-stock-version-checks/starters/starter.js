@@ -11,9 +11,11 @@ class Store {
   add(name, amount) {
     throw new Error("write add in your class");
   }
+
   read(name) {
     throw new Error("write read in your class");
   }
+
   write(snapshot, amount) {
     throw new Error("write write in your class");
   }
@@ -29,9 +31,11 @@ class StockStore extends Store {
   add(name, amount) {
     return false; // TODO
   }
+
   read(name) {
     return null;
   }
+
   write(snapshot, amount) {
     return false;
   }
@@ -55,19 +59,23 @@ class BusyStore extends Store {
     super();
     this.#inner = inner;
   }
+
   add(name, amount) {
     return this.#inner.add(name, amount);
   }
+
   read(name) {
     this.reads++;
     return this.#inner.read(name);
   }
+
   write(snapshot, amount) {
     this.writes++;
     if (this.busy > 0) {
       this.busy--;
       this.#inner.write(this.#inner.read(snapshot.name), this.left);
     }
+
     return this.#inner.write(snapshot, amount);
   }
 }
@@ -77,6 +85,7 @@ class Take extends Step {
     super();
     this.count = count;
   }
+
   next(amount) {
     return amount >= this.count ? amount - this.count : -1;
   }
@@ -112,4 +121,5 @@ for (const row of rows.slice(1)) {
   else if (name === "double") out.push(editor.change(a[0], new Double()));
   else out.push(`${busy.reads} ${busy.writes}`);
 }
+
 console.log(out.join("\n"));

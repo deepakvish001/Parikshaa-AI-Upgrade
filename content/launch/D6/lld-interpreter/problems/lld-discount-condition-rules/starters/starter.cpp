@@ -10,6 +10,7 @@ public:
         auto it = amounts.find(name);
         return it == amounts.end() ? 0 : it->second;
     }
+
     bool has(const string& mark) const { return marks.count(mark) > 0; }
 };
 
@@ -59,6 +60,7 @@ public:
         return order.amount("total") % step == 0;
     }
 };
+
 int Every::asked = 0;
 
 int main() {

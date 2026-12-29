@@ -30,6 +30,7 @@ public:
         items.push_back({name, move(item)});
         return true;
     }
+
     bool send(const string& name) {
         for (auto& i : items) {
             auto parcel = dynamic_pointer_cast<Parcel>(i.second);
@@ -42,6 +43,7 @@ public:
         }
         return false;
     }
+
     vector<string> sendAll() {
         vector<string> names;
         for (auto& i : items) {
@@ -55,6 +57,7 @@ public:
         }
         return names;
     }
+
     int moved() const { return count; }
     string where(const string& name) const {
         for (auto& i : items) if (i.first == name) return i.second->place();
@@ -73,6 +76,7 @@ public:
         told++;
         return told % 2 == 0 && told / 2 < route.size();
     }
+
     string place() const override { return route[min(told / 2, route.size() - 1)]; }
 };
 

@@ -9,6 +9,7 @@ public:
         auto found = levels.find(lamp);
         return found == levels.end() ? 0 : found->second;
     }
+
     void set(const string& lamp, int level) { levels[lamp] = level; }
 };
 

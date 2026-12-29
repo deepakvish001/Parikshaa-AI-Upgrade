@@ -16,12 +16,15 @@ class EventBus {
   addType(name, parent) {
     return false;
   }
+
   subscribe(type, handler) {
     return 0;
   }
+
   unsubscribe(id) {
     return false;
   }
+
   publish(event) {
     return 0;
   }
@@ -35,6 +38,7 @@ class Logger extends Handler {
     super();
     this.name = name;
   }
+
   handle(event) {
     out.push(`${this.name} ${event.type} ${event.text}`);
   }
@@ -46,6 +50,7 @@ class Once extends Logger {
     this.bus = bus;
     this.id = 0;
   }
+
   handle(event) {
     super.handle(event);
     this.bus.unsubscribe(this.id);
@@ -70,4 +75,5 @@ for (const row of rows.slice(1)) {
   } else if (name === "off") out.push(bus.unsubscribe(Number(a)) ? "ok" : "no");
   else out.push(bus.publish(new Event(a, b)));
 }
+
 console.log(out.join("\n"));

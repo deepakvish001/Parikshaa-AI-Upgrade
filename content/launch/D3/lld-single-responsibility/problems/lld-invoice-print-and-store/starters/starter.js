@@ -19,23 +19,29 @@ class Invoice {
   constructor(number) {
     this.#number = number;
   }
+
   addItem(name, price, quantity) {
     this.#items.push(new Item(name, price, quantity));
   }
+
   number() {
     return this.#number;
   }
+
   items() {
     return [...this.#items];
   }
+
   total() {
     return this.#items.reduce((sum, i) => sum + i.price * i.quantity, 0);
   }
+
   static shelf = new Map();
   paperText() {
     const rows = this.#items.map((i) => `${i.name} ${i.quantity}x${i.price}`).join(", ");
     return `bill ${this.#number}: ${rows || "empty"} = ${this.total()}`;
   }
+
   savePaper() {
     Invoice.shelf.set(this.#number, this.paperText());
   }
@@ -76,4 +82,5 @@ for (const row of rows.slice(1)) {
   else if (name === "find") out.push(stores[a[0]].find(Number(a[1])));
   else out.push(printers[name].text(invoice));
 }
+
 console.log(out.join("\n"));

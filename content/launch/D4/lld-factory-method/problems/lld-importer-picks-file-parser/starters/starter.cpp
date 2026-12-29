@@ -43,6 +43,7 @@ public:
         if (n >= 4 && fileName.substr(n - 4) == ".log") return make_unique<WholeParser>();
         return Importer::createParser(fileName);
     }
+
     unique_ptr<Parser> defaultParser() override {
         asked++;
         return make_unique<LengthParser>();

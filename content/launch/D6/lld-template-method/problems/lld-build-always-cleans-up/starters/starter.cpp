@@ -42,6 +42,7 @@ class ScriptBuild : public Build {
     static bool has(const string& list, const string& name) {
         return ("," + list + ",").find("," + name + ",") != string::npos;
     }
+
     void step(const string& name) {
         log.add(name);
         if (has(failing, name)) throw invalid_argument(name);

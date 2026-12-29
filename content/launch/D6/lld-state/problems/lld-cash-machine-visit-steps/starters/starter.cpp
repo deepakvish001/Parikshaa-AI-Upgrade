@@ -32,23 +32,28 @@ public:
         balance[card] = money;
         blocked.erase(card);
     }
+
     string takeCalls() {
         string all = calls.empty() ? "-" : calls.substr(1);
         calls.clear();
         return all;
     }
+
     bool accepts(const string& card) override {
         calls += " accepts:" + card;
         return pins.count(card) && !blocked.count(card);
     }
+
     bool check(const string& card, int pin) override {
         calls += " check:" + card;
         return pins[card] == pin;
     }
+
     void block(const string& card) override {
         calls += " block:" + card;
         blocked.insert(card);
     }
+
     bool take(const string& card, int amount) override {
         calls += " take:" + card + ":" + to_string(amount);
         if (balance[card] < amount) return false;

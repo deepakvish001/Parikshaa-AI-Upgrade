@@ -50,6 +50,7 @@ struct ChatVendor {
         if (!known.count(user)) throw ChatError("no-user");
         return ++sessions;
     }
+
     void push(int session, const string& text) {
         log->push_back("push:" + to_string(session) + ":" + text);
         if (left > 0) {
@@ -57,6 +58,7 @@ struct ChatVendor {
             throw ChatError(trouble == "busy" ? "slow-down" : "line-cut");
         }
     }
+
     void close(int session) { log->push_back("close:" + to_string(session)); }
 };
 

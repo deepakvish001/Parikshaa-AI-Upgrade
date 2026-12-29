@@ -16,14 +16,17 @@ class Labels {
   shelf(paise) {
     return `Rs ${Math.floor(paise / 100)}.${paise % 100}`;
   }
+
   pack(paise, pieces) {
     const total = paise * pieces;
     return `Rs ${Math.floor(total / 100)}.${String(total % 100).padStart(2, "0")}`;
   }
+
   each(paise, pieces) {
     const one = Math.floor(paise / pieces);
     return `Rs ${Math.floor(one / 100)}.${String(one % 100).padStart(2, "0")}`;
   }
+
   sale(paise, percent) {
     const left = paise - Math.floor((paise * percent) / 100);
     return `Rs ${Math.floor((left + 50) / 100)}`;
@@ -49,4 +52,5 @@ for (const row of rows.slice(1)) {
   else if (what === "each") out.push(labels.each(a, b));
   else out.push(labels.sale(a, b));
 }
+
 console.log(out.join("\n"));

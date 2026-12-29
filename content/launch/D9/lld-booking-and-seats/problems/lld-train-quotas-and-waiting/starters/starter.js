@@ -15,18 +15,23 @@ class Train {
   addQuota(name, seats, longest, rule) {
     return false;
   }
+
   book(quota, age, woman) {
     return 0;
   }
+
   cancel(ticket) {
     return false;
   }
+
   makeChart() {
     return false;
   }
+
   status(ticket) {
     return "";
   }
+
   seats() {
     return [];
   }
@@ -50,6 +55,7 @@ class FromAge extends QuotaRule {
     super();
     this.least = least;
   }
+
   allows(age, woman) {
     return age >= this.least;
   }
@@ -81,4 +87,5 @@ for (const row of rows.slice(1)) {
     seats.length = 0;
   }
 }
+
 console.log(out.join("\n"));

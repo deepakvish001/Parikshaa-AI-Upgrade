@@ -2,22 +2,28 @@ class Printer {
   static forFloor(floor) {
     return new Printer(); // TODO
   }
+
   static share(floor, other) {
     return false;
   }
+
   static floors() {
     return [];
   }
+
   static made() {
     return 0;
   }
+
   home() {
     return 0;
   }
+
   add(paper) {}
   printNext() {
     return "";
   }
+
   waiting() {
     return 0;
   }
@@ -44,4 +50,5 @@ for (const row of rows.slice(1)) {
     else out.push(name === "waiting" ? printer.waiting() : printer.home());
   }
 }
+
 console.log(out.join("\n"));

@@ -12,24 +12,31 @@ class Match {
   status() {
     return Status.SCHEDULED;
   }
+
   allowed() {
     return [];
   }
+
   moveTo(status) {
     return false;
   }
+
   goal(team) {
     return false;
   }
+
   cancelGoal(team) {
     return false;
   }
+
   score() {
     return "0-0";
   }
+
   shootout() {
     return "0-0";
   }
+
   winner() {
     return "-";
   }
@@ -53,4 +60,5 @@ for (const row of rows.slice(1)) {
     out.push(done ? "yes" : "no");
   }
 }
+
 console.log(out.join("\n"));

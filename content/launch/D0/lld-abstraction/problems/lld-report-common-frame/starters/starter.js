@@ -2,9 +2,11 @@ class Report {
   title() {
     throw new Error("write title in your class");
   }
+
   body() {
     throw new Error("write body in your class");
   }
+
   render() {
     return []; // TODO
   }
@@ -14,9 +16,11 @@ class SalesReport extends Report {
   title() {
     return "";
   }
+
   body() {
     return [];
   }
+
   addSale(item, amount) {}
 }
 
@@ -24,12 +28,15 @@ class AbsentReport extends Report {
   constructor(names) {
     super();
   }
+
   title() {
     return "";
   }
+
   body() {
     return [];
   }
+
   present(name) {}
 }
 
@@ -39,6 +46,7 @@ class VisitsReport extends Report {
   title() {
     return "visits";
   }
+
   body() {
     this.calls += 1;
     return [`asked ${this.calls}`];
@@ -59,4 +67,5 @@ for (const row of rows.slice(1)) {
   else if (name === "join") names.push(a[0]);
   else out.push(...reports[a[0]].render());
 }
+
 console.log(out.join("\n"));

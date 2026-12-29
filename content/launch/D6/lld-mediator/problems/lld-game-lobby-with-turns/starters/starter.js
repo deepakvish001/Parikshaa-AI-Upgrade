@@ -2,6 +2,7 @@ class Guest {
   name() {
     throw new Error("write name in your class");
   }
+
   tell(news) {
     throw new Error("write tell in your class");
   }
@@ -14,22 +15,28 @@ class Player extends Guest {
   constructor(name, table) {
     super(); // TODO
   }
+
   name() {
     return "";
   }
+
   tell(news) {}
   news() {
     return [];
   }
+
   sit() {
     return "";
   }
+
   ready() {
     return "";
   }
+
   play(points) {
     return "";
   }
+
   leave() {
     return "";
   }
@@ -39,24 +46,31 @@ class Lobby extends Table {
   constructor(seats, target) {
     super();
   }
+
   sit(guest) {
     return "";
   }
+
   ready(name) {
     return "";
   }
+
   play(name, points) {
     return "";
   }
+
   leave(name) {
     return "";
   }
+
   seated() {
     return [];
   }
+
   turn() {
     return "";
   }
+
   score(name) {
     return 0;
   }
@@ -72,20 +86,25 @@ class Robot extends Guest {
     this.table = table;
     this.points = points;
   }
+
   name() {
     return this.id;
   }
+
   tell(news) {
     if (news !== "turn") return;
     out.push(`${this.id} plays ${this.points}`);
     this.table.play(this.id, this.points);
   }
+
   sit() {
     return this.table.sit(this);
   }
+
   ready() {
     return this.table.ready(this.id);
   }
+
   leave() {
     return this.table.leave(this.id);
   }
@@ -110,4 +129,5 @@ for (const row of rows.slice(1)) {
     out.push(`${line || "-"} | ${lobby.turn() || "-"}`);
   } else out.push(c === "sit" ? g.sit() : c === "ready" ? g.ready() : g.leave());
 }
+
 console.log(out.join("\n"));

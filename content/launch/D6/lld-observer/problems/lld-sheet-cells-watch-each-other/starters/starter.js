@@ -2,6 +2,7 @@ class Formula {
   inputs() {
     throw new Error("write inputs in your class");
   }
+
   compute(values) {
     throw new Error("write compute in your class");
   }
@@ -17,10 +18,12 @@ class Sheet {
   value(cell) {
     return 0; // TODO
   }
+
   setNumber(cell, number) {}
   setFormula(cell, formula) {
     return false;
   }
+
   watch(cell, watcher) {}
 }
 
@@ -30,9 +33,11 @@ class Recipe extends Formula {
     super();
     Object.assign(this, { cell, kind, names, made });
   }
+
   inputs() {
     return [...this.names];
   }
+
   compute(values) {
     this.made.push(this.cell);
     if (this.kind === "max") return Math.max(...values);
@@ -46,6 +51,7 @@ class Eye extends CellWatcher {
     super();
     Object.assign(this, { sheet, other, notes });
   }
+
   changed(cell, value) {
     this.notes.push(`${cell}=${value}/${this.other}=${this.sheet.value(this.other)}`);
   }
@@ -70,4 +76,5 @@ for (const row of rows.slice(1)) {
     out.push(fine ? text : "loop " + text);
   }
 }
+
 console.log(out.join("\n"));

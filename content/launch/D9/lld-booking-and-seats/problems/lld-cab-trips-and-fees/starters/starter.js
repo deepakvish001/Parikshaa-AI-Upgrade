@@ -9,27 +9,35 @@ class CabService {
   addCab(cab, x, y) {
     return false;
   }
+
   request(rider, x, y, now) {
     return 0;
   }
+
   arrive(trip) {
     return false;
   }
+
   start(trip) {
     return false;
   }
+
   finish(trip, x, y) {
     return 0;
   }
+
   cancel(trip, now) {
     return 0;
   }
+
   giveUp(trip, now) {
     return false;
   }
+
   show(trip) {
     return "";
   }
+
   owes(rider) {
     return 0;
   }
@@ -47,6 +55,7 @@ class Fair extends MatchRule {
     super();
     this.k = k;
   }
+
   score(distance, trips) {
     return distance + this.k * trips;
   }
@@ -75,4 +84,5 @@ for (const row of rows.slice(1)) {
   else if (name === "show") out.push(service.show(n));
   else out.push(service.owes(first));
 }
+
 console.log(out.join("\n"));

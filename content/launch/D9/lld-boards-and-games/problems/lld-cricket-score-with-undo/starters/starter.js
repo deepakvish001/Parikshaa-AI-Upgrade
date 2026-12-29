@@ -2,15 +2,19 @@ class Ball {
   teamRuns() {
     throw new Error("write teamRuns in your class");
   }
+
   batterRuns() {
     return 0;
   }
+
   ran() {
     return 0;
   }
+
   counts() {
     return true;
   }
+
   isOut() {
     return false;
   }
@@ -20,6 +24,7 @@ class Hit extends Ball {
   constructor(runs) {
     super(); // TODO
   }
+
   teamRuns() {
     return 0;
   }
@@ -29,6 +34,7 @@ class Wide extends Ball {
   constructor(ran) {
     super();
   }
+
   teamRuns() {
     return 0;
   }
@@ -38,6 +44,7 @@ class NoBall extends Ball {
   constructor(runs) {
     super();
   }
+
   teamRuns() {
     return 0;
   }
@@ -47,6 +54,7 @@ class Byes extends Ball {
   constructor(ran) {
     super();
   }
+
   teamRuns() {
     return 0;
   }
@@ -63,21 +71,27 @@ class Innings {
   bowl(ball) {
     return false;
   }
+
   undo() {
     return false;
   }
+
   result() {
     return "";
   }
+
   score() {
     return "";
   }
+
   batting() {
     return [];
   }
+
   runsOf(player) {
     return 0;
   }
+
   extras() {
     return 0;
   }
@@ -89,15 +103,19 @@ class RunOut extends Ball {
     super();
     this.times = times;
   }
+
   teamRuns() {
     return this.times;
   }
+
   batterRuns() {
     return this.times;
   }
+
   ran() {
     return this.times;
   }
+
   isOut() {
     return true;
   }
@@ -107,6 +125,7 @@ class Penalty extends Ball {
   teamRuns() {
     return 5;
   }
+
   counts() {
     return false;
   }
@@ -133,4 +152,5 @@ for (const row of rows.slice(1)) {
   else if (name === "runs") out.push(game.runsOf(a[0]));
   else out.push(game[name]());
 }
+
 console.log(out.join("\n"));

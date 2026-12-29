@@ -16,9 +16,11 @@ class CatalogueWalk {
   peek() {
     return "end"; // TODO
   }
+
   next() {
     return "end";
   }
+
   resume() {
     return false;
   }
@@ -40,17 +42,20 @@ class ShopSource extends Source {
     this.version = 1;
     this.asked = [];
   }
+
   put(item) {
     if (this.names.includes(item)) return;
     this.names.push(item);
     this.names.sort();
     this.version++;
   }
+
   drop(item) {
     if (!this.names.includes(item)) return;
     this.names.splice(this.names.indexOf(item), 1);
     this.version++;
   }
+
   fetch(number) {
     this.asked.push(number);
     const end = number * this.size;
@@ -79,4 +84,5 @@ for (const row of rows.slice(1)) {
     source.asked = [];
   }
 }
+
 console.log(out.join("\n"));

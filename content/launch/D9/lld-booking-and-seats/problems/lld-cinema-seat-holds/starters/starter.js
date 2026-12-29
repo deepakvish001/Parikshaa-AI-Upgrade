@@ -9,18 +9,23 @@ class Cinema {
   addShow(show) {
     return false;
   }
+
   addSeats(show, kind, price, count) {
     return 0;
   }
+
   hold(show, who, seats, now) {
     return 0;
   }
+
   pay(number, now) {
     return "";
   }
+
   release(number, now) {
     return false;
   }
+
   free(show, kind, now) {
     return [];
   }
@@ -34,6 +39,7 @@ class Wallets extends Till {
   add(who, amount) {
     this.money.set(who, (this.money.get(who) ?? 0) + amount);
   }
+
   charge(who, amount) {
     const ok = (this.money.get(who) ?? 0) >= amount;
     if (ok) this.add(who, -amount);
@@ -63,4 +69,5 @@ for (const row of rows.slice(1)) {
   } else if (name === "release") out.push(cinema.release(n[0], n[1]) ? "yes" : "no");
   else out.push(cinema.free(w[0], w[1], n[2]).join(" ") || "-");
 }
+
 console.log(out.join("\n"));

@@ -2,9 +2,11 @@ class TokenCounter {
   static getInstance() {
     return new TokenCounter(); // TODO
   }
+
   nextToken() {
     return 0;
   }
+
   given() {
     return 0;
   }
@@ -15,6 +17,7 @@ class Desk {
   callNext() {
     return "";
   }
+
   lastToken() {
     return 0;
   }
@@ -34,4 +37,5 @@ for (const row of rows.slice(1)) {
     else if (name === "last") out.push(desks.get(desk).lastToken());
   }
 }
+
 console.log(out.join("\n"));

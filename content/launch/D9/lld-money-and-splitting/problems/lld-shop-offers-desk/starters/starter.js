@@ -2,9 +2,11 @@ class BasketView {
   count(item) {
     throw new Error("write count in your class");
   }
+
   price(item) {
     throw new Error("write price in your class");
   }
+
   total() {
     throw new Error("write total in your class");
   }
@@ -14,6 +16,7 @@ class Offer {
   name() {
     throw new Error("write name in your class");
   }
+
   saving(basket) {
     throw new Error("write saving in your class");
   }
@@ -24,12 +27,15 @@ class Basket extends BasketView {
   take(item, count) {
     return false;
   }
+
   count(item) {
     return 0;
   }
+
   price(item) {
     return 0;
   }
+
   total() {
     return 0;
   }
@@ -39,9 +45,11 @@ class FreeUnits extends Offer {
   constructor(name, item, buy, free) {
     super();
   }
+
   name() {
     return "";
   }
+
   saving(basket) {
     return 0;
   }
@@ -51,9 +59,11 @@ class ItemPercent extends Offer {
   constructor(name, item, percent) {
     super();
   }
+
   name() {
     return "";
   }
+
   saving(basket) {
     return 0;
   }
@@ -63,9 +73,11 @@ class PairPrice extends Offer {
   constructor(name, first, second, price) {
     super();
   }
+
   name() {
     return "";
   }
+
   saving(basket) {
     return 0;
   }
@@ -76,6 +88,7 @@ class OfferDesk {
   endOffer(name) {
     return false;
   }
+
   bill(basket) {
     return [];
   }
@@ -87,9 +100,11 @@ class BigBasket extends Offer {
     super();
     Object.assign(this, { title: name, least, amount });
   }
+
   name() {
     return this.title;
   }
+
   saving(basket) {
     return basket.total() >= this.least ? this.amount : 0;
   }
@@ -114,4 +129,5 @@ for (const row of rows.slice(1)) {
   else if (name === "end") out.push(desk.endOffer(a) ? "yes" : "no");
   else out.push(desk.bill(basket).join(" "));
 }
+
 console.log(out.join("\n"));

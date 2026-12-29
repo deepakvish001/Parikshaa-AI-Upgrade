@@ -15,11 +15,13 @@ class Board {
     List<int[]> moves(int row, int col) { return new ArrayList<>(); }
     boolean move(int row, int col, int toRow, int toCol) { return false; }
 }
+
 class Cart implements Piece {
     Cart(String side, int reach) {}
     public String side() { return ""; }
     public List<int[]> moves(Board board, int row, int col) { return new ArrayList<>(); }
 }
+
 class Frog implements Piece {
     Frog(String side) {}
     public String side() { return ""; }

@@ -2,6 +2,7 @@ class Part {
   label() {
     throw new Error("write label in your class");
   }
+
   close() {
     throw new Error("write close in your class");
   }
@@ -20,6 +21,7 @@ class Wiring {
     this.#recipes.push({ name, needs, maker });
     return true;
   }
+
   get(name) {
     // TODO: this trusts the order in which the parts were added
     for (const recipe of this.#recipes) {
@@ -29,8 +31,10 @@ class Wiring {
       }
       if (recipe.name === name) return this.#made.get(name);
     }
+
     throw new Error("missing " + name);
   }
+
   closeAll() {
     for (const part of this.#made.values()) part.close();
     this.#made.clear();
@@ -46,9 +50,11 @@ class NotingPart extends Part {
     super();
     this.text = text;
   }
+
   label() {
     return this.text;
   }
+
   close() {
     out.push(`closed ${this.text}`);
   }
@@ -59,6 +65,7 @@ class NotingMaker extends Maker {
     super();
     this.name = name;
   }
+
   make(parts) {
     const part = new NotingPart(`${this.name}#${++total}`);
     out.push(`made ${part.label()} with ${parts.map((p) => p.label()).join(" ") || "-"}`);
@@ -89,4 +96,5 @@ for (const row of rows.slice(1)) {
     }
   }
 }
+
 console.log(out.join("\n"));

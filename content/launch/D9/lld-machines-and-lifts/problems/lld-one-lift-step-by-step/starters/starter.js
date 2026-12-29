@@ -9,19 +9,24 @@ class Lift {
   floor() {
     return 0;
   }
+
   direction() {
     return "";
   }
+
   waiting() {
     return [];
   }
+
   addPanel(panel) {}
   press(floor) {
     return false;
   }
+
   call(floor, direction) {
     return false;
   }
+
   step() {
     return "";
   }
@@ -35,6 +40,7 @@ class Board extends Panel {
     super();
     this.name = name;
   }
+
   opened(lift, floor) {
     out.push(`${this.name} ${floor}`);
   }
@@ -46,6 +52,7 @@ class Robot extends Panel {
     this.from = from;
     this.to = to;
   }
+
   opened(lift, floor) {
     if (floor === this.from) lift.press(this.to);
   }
@@ -77,4 +84,5 @@ for (const row of rows.slice(1)) {
     out.push(`${lift.floor()} ${lift.direction()}`);
   }
 }
+
 console.log(out.join("\n"));

@@ -18,12 +18,14 @@ public:
     vector<pair<int, int>> moves(int row, int col) const { return {}; }
     bool move(int row, int col, int toRow, int toCol) { return false; }
 };
+
 class Cart : public Piece {
 public:
     Cart(string side, int reach) {}
     string side() const override { return ""; }
     vector<pair<int, int>> moves(const Board& board, int row, int col) const override { return {}; }
 };
+
 class Frog : public Piece {
 public:
     explicit Frog(string side) {}

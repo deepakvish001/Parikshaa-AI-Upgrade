@@ -18,6 +18,7 @@ class PlayerTable {
   rowById(id) {
     throw new Error("a table knows how");
   }
+
   rowsOfTeam(team) {
     throw new Error("a table knows how");
   }
@@ -28,9 +29,11 @@ class PlayerRepository {
   byId(id) {
     return null;
   }
+
   ofTeam(team) {
     return [];
   }
+
   forget() {}
 }
 
@@ -42,10 +45,12 @@ class ClubTable extends PlayerTable {
     const known = this.#rows.get(id);
     this.#rows.set(id, new Row(id, known ? known.team : team, points));
   }
+
   rowById(id) {
     this.reads++;
     return this.#rows.get(id) ?? null;
   }
+
   rowsOfTeam(team) {
     const ids = [...this.#rows.keys()].sort();
     return ids.map((id) => this.#rows.get(id)).filter((r) => r.team === team);
@@ -74,4 +79,5 @@ for (const row of rows.slice(1)) {
     }
   }
 }
+
 console.log(out.join("\n"));

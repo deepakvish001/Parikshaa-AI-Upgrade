@@ -3,39 +3,51 @@ class Catalogue {
   addArtist(name) {
     return false;
   }
+
   addAlbum(title, artist) {
     return false;
   }
+
   addCompilation(title) {
     return false;
   }
+
   addTrack(track, album) {
     return false;
   }
+
   addGuest(track, artist) {
     return false;
   }
+
   include(track, compilation) {
     return false;
   }
+
   deleteAlbum(title) {
     return false;
   }
+
   deleteArtist(name) {
     return false;
   }
+
   tracks(title) {
     return [];
   }
+
   artists(track) {
     return [];
   }
+
   albums(artist) {
     return [];
   }
+
   allTracks() {
     return [];
   }
+
   hasAlbum(title) {
     return false;
   }
@@ -50,6 +62,7 @@ const calls = {
   include: "include", delalbum: "deleteAlbum", delartist: "deleteArtist", tracks: "tracks",
   artists: "artists", albums: "albums", all: "allTracks", has: "hasAlbum",
 };
+
 let now = both[0];
 for (const row of rows.slice(1)) {
   const [name, ...a] = row.trim().split(" ");
@@ -57,7 +70,9 @@ for (const row of rows.slice(1)) {
     now = both[Number(a[0]) - 1];
     continue;
   }
+
   const got = now[calls[name]](...a);
   out.push(Array.isArray(got) ? got.join(" ") || "-" : got ? "yes" : "no");
 }
+
 console.log(out.join("\n"));

@@ -5,6 +5,7 @@ class Glyph {
     this.#letter = letter;
     this.#font = font;
   }
+
   draw(place) {
     return `${this.#letter}/${this.#font}@${place}`;
   }
@@ -29,6 +30,7 @@ class Page {
   glyphAt(place) {
     return null;
   }
+
   draw() {
     return [];
   }
@@ -59,4 +61,5 @@ for (const row of rows.slice(1)) {
   } else if (name === "same") out.push(page.glyphAt(Number(a)) === page.glyphAt(Number(b)) ? "yes" : "no");
   else out.push((name === "draw" ? page.draw() : foundry.notes).join(" ") || "-");
 }
+
 console.log(out.join("\n"));

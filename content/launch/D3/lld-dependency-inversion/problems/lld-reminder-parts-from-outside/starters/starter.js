@@ -23,9 +23,11 @@ class ReminderStore {
   add(due, who, text) {
     throw new Error("write add in your class");
   }
+
   waiting() {
     throw new Error("write waiting in your class");
   }
+
   remove(id) {
     throw new Error("write remove in your class");
   }
@@ -40,11 +42,13 @@ class ReminderService {
     this.#list.push(new Reminder(this.#list.length + 1, this.#minute + minutes, who, text));
     return this.#list.length;
   }
+
   cancel(id) {
     const r = this.#list.find((x) => x.id === id && x.due >= this.#minute);
     if (r) r.due = -1;
     return r !== undefined;
   }
+
   tick() {
     const now = this.#list.filter((r) => r.due === this.#minute);
     for (const r of now) console.log(r.who, r.text);
@@ -70,6 +74,7 @@ class Phones extends Sender {
     super();
     this.clock = clock;
   }
+
   send(who, text) {
     this.clock.minute += this.slow;
     const ok = !this.off.has(who);
@@ -86,9 +91,11 @@ class ListStore extends ReminderStore {
     this.kept.set(this.last, new Reminder(this.last, due, who, text));
     return this.last;
   }
+
   waiting() {
     return [...this.kept.values()];
   }
+
   remove(id) {
     return this.kept.delete(id);
   }
@@ -112,4 +119,5 @@ for (const row of rows.slice(1)) {
   else if (name === "slow") phones.slow = Number(a);
   else service = new ReminderService(clock, phones, store);
 }
+
 console.log(out.join("\n"));

@@ -2,6 +2,7 @@ class Terms {
   mayStart(wanted, available) {
     throw new Error("write mayStart in your class");
   }
+
   restWaits() {
     throw new Error("write restWaits in your class");
   }
@@ -17,6 +18,7 @@ class Stay extends Terms {
   mayStart(wanted, available) {
     return false; // TODO
   }
+
   restWaits() {
     return false;
   }
@@ -26,6 +28,7 @@ class NowOnly extends Terms {
   mayStart(wanted, available) {
     return false;
   }
+
   restWaits() {
     return false;
   }
@@ -35,6 +38,7 @@ class AllNow extends Terms {
   mayStart(wanted, available) {
     return false;
   }
+
   restWaits() {
     return false;
   }
@@ -45,21 +49,27 @@ class OrderBook {
   buy(id, price, quantity, terms) {
     return 0;
   }
+
   sell(id, price, quantity, terms) {
     return 0;
   }
+
   left(id) {
     return 0;
   }
+
   cancel(id) {
     return 0;
   }
+
   change(id, quantity) {
     return false;
   }
+
   bids() {
     return [];
   }
+
   asks() {
     return [];
   }
@@ -71,9 +81,11 @@ class AtLeast extends Terms {
     super();
     this.least = least;
   }
+
   mayStart(wanted, available) {
     return available >= Math.min(this.least, wanted);
   }
+
   restWaits() {
     return true;
   }
@@ -101,4 +113,5 @@ for (const row of rows.slice(1)) {
   else if (name === "left" || name === "cancel") out.push(book[name](id));
   else out.push((name === "tape" ? papers[k].lines.splice(0) : book[name]()).join(" ") || "-");
 }
+
 console.log(out.join("\n"));

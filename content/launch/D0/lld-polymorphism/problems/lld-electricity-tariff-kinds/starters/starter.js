@@ -12,6 +12,7 @@ class SlabTariff extends Tariff {
     this.high = high;
   }
 }
+
 class FlatTariff extends Tariff {
   constructor(fixed, rate) {
     super();
@@ -19,6 +20,7 @@ class FlatTariff extends Tariff {
     this.rate = rate;
   }
 }
+
 class NightTariff extends Tariff {
   constructor(dayRate, nightRate) {
     super();
@@ -26,6 +28,7 @@ class NightTariff extends Tariff {
     this.nightRate = nightRate;
   }
 }
+
 class Meter {
   #tariff;
   #day = 0;
@@ -33,13 +36,16 @@ class Meter {
   constructor(tariff) {
     this.#tariff = tariff;
   }
+
   use(day, night) {
     this.#day += day;
     this.#night += night;
   }
+
   switchTo(tariff) {
     this.#tariff = tariff; // TODO: older units must keep the older tariff
   }
+
   due() {
     const t = this.#tariff;
     const units = this.#day + this.#night;
@@ -47,6 +53,7 @@ class Meter {
       if (units <= t.limit) return units * t.low;
       return t.limit * t.low + (units - t.limit) * t.high;
     }
+
     if (t instanceof FlatTariff) return t.fixed + units * t.rate;
     if (t instanceof NightTariff) return this.#day * t.dayRate + this.#night * t.nightRate;
     return 0;
@@ -60,6 +67,7 @@ class SolarTariff extends Tariff {
     this.free = free;
     this.rate = rate;
   }
+
   cost(day, night) {
     return (Math.max(0, day - this.free) + night) * this.rate;
   }
@@ -78,4 +86,5 @@ for (const row of rows.slice(1)) {
   else if (name === "switch") meters[who].switchTo(tariffs[a[0]]);
   else out.push(meters[who].due());
 }
+
 console.log(out.join("\n"));

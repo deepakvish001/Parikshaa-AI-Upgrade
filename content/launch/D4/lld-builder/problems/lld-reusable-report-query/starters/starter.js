@@ -2,9 +2,11 @@ class ReportQuery {
   text() {
     return ""; // TODO
   }
+
   columns() {
     return [];
   }
+
   toBuilder() {
     return new QueryBuilder("");
   }
@@ -15,15 +17,19 @@ class QueryBuilder {
   column(name) {
     return this;
   }
+
   where(column, value) {
     return this;
   }
+
   orderBy(column) {
     return this;
   }
+
   limit(count) {
     return this;
   }
+
   build() {
     return new ReportQuery();
   }
@@ -57,4 +63,5 @@ for (const row of rows.slice(1)) {
     out.push(got.join(" "));
   } else builders[y] = reports.get(x).toBuilder();
 }
+
 console.log(out.join("\n"));

@@ -54,9 +54,11 @@ struct Printer : Watcher {
     void outbid(const string& item, const string& name, long long price) override {
         cout << "outbid " << item << " " << name << " " << price << "\n";
     }
+
     void sold(const string& item, const string& name, long long price) override {
         cout << "sold " << item << " " << name << " " << price << "\n";
     }
+
     void unsold(const string& item) override { cout << "unsold " << item << "\n"; }
 };
 

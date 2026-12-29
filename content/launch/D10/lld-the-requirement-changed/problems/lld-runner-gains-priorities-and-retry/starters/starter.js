@@ -14,6 +14,7 @@ class FixedRetry extends RetryPlan {
   constructor(times, wait) {
     super(); // TODO: new
   }
+
   waitAfter(attempt) {
     return -1;
   }
@@ -23,6 +24,7 @@ class DoublingRetry extends RetryPlan {
   constructor(times, first) {
     super(); // new
   }
+
   waitAfter(attempt) {
     return -1;
   }
@@ -34,34 +36,42 @@ class Runner {
     this.queue = [];
     this.states = new Map();
   }
+
   submit(id, job, priority, plan) {
     if (this.states.has(id)) return false;
     this.states.set(id, "ready");
     this.queue.push({ id, job }); // new: priority and plan are not used yet
     return true;
   }
+
   tick() {
     if (this.queue.length === 0) return "";
     const { id, job } = this.queue.shift();
     this.states.set(id, job.run(1) ? "done" : "failed");
     return id;
   }
+
   state(id) {
     return this.states.get(id) ?? "unknown";
   }
+
   ready() {
     return this.queue.map((entry) => entry.id);
   }
+
   // new
   pause(id) {
     return false;
   }
+
   resume(id) {
     return false;
   }
+
   pauseAll() {
     return false;
   }
+
   resumeAll() {
     return false;
   }
@@ -73,6 +83,7 @@ class ZigzagRetry extends RetryPlan {
     super();
     this.last = last;
   }
+
   waitAfter(attempt) {
     if (attempt >= this.last) return -1;
     return attempt % 2 === 1 ? 1 : 3;
@@ -86,6 +97,7 @@ class Flaky extends Job {
     super();
     this.fails = fails;
   }
+
   run(attempt) {
     log.push(attempt);
     return attempt > this.fails;
@@ -97,6 +109,7 @@ class Chain extends Job {
     super();
     this.submitNext = submitNext;
   }
+
   run(attempt) {
     log.push(attempt);
     this.submitNext();
@@ -132,4 +145,5 @@ for (const row of rows.slice(1)) {
     out.push(done ? "yes" : "no");
   }
 }
+
 console.log(out.join("\n"));

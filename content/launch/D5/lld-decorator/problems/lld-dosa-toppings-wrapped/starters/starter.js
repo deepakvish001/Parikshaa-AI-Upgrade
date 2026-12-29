@@ -2,6 +2,7 @@ class Dish {
   price() {
     throw new Error("write price in your class");
   }
+
   label() {
     throw new Error("write label in your class");
   }
@@ -11,9 +12,11 @@ class Dosa extends Dish {
   constructor(kind, cost) {
     super(); // TODO
   }
+
   price() {
     return 0;
   }
+
   label() {
     return "";
   }
@@ -23,9 +26,11 @@ class Topping extends Dish {
   constructor(inside, word, cost) {
     super();
   }
+
   price() {
     return 0;
   }
+
   label() {
     return "";
   }
@@ -35,9 +40,11 @@ class Family extends Dish {
   constructor(inside) {
     super();
   }
+
   price() {
     return 0;
   }
+
   label() {
     return "";
   }
@@ -50,6 +57,7 @@ class Special extends Dish {
   price() {
     return board;
   }
+
   label() {
     return "special";
   }
@@ -67,4 +75,5 @@ for (const row of rows.slice(1)) {
   else if (name === "family") dishes.set(x, new Family(dishes.get(y)));
   else out.push(name === "price" ? dishes.get(x).price() : dishes.get(x).label());
 }
+
 console.log(out.join("\n"));

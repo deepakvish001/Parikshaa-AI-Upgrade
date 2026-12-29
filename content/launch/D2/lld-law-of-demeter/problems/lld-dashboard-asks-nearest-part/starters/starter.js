@@ -2,9 +2,11 @@ class Part {
   openTasks() {
     throw new Error("write openTasks in your class");
   }
+
   hoursLeft() {
     throw new Error("write hoursLeft in your class");
   }
+
   lastDay() {
     throw new Error("write lastDay in your class");
   }
@@ -16,15 +18,19 @@ class Task extends Part {
     this.hours = hours;
     this.day = day;
   }
+
   work(hours) {
     this.hours = Math.max(0, this.hours - hours);
   }
+
   openTasks() {
     return 0; // TODO
   }
+
   hoursLeft() {
     return 0;
   }
+
   lastDay() {
     return 0;
   }
@@ -35,12 +41,15 @@ class Member extends Part {
   add(part) {
     this.tasks.push(part);
   }
+
   openTasks() {
     return 0;
   }
+
   hoursLeft() {
     return 0;
   }
+
   lastDay() {
     return 0;
   }
@@ -51,12 +60,15 @@ class Team extends Part {
   add(part) {
     this.members.push(part);
   }
+
   openTasks() {
     return 0;
   }
+
   hoursLeft() {
     return 0;
   }
+
   lastDay() {
     return 0;
   }
@@ -68,15 +80,19 @@ class Project extends Part {
     super();
     this.reserve = reserve;
   }
+
   add(part) {
     this.teams.push(part);
   }
+
   openTasks() {
     return 0;
   }
+
   hoursLeft() {
     return 0;
   }
+
   lastDay() {
     return 0;
   }
@@ -89,6 +105,7 @@ class Dashboard {
     this.#projects.set(name, part);
     return true;
   }
+
   #numbers(project) {
     let count = 0;
     let hours = 0;
@@ -106,13 +123,16 @@ class Dashboard {
         }
       }
     }
+
     return [count, count ? hours + project.reserve : 0, day];
   }
+
   line(name) {
     if (!this.#projects.has(name)) return "unknown";
     const [count, hours, day] = this.#numbers(this.#projects.get(name));
     return count ? `${name} ${count} open ${hours} h day ${day}` : `${name} done`;
   }
+
   busiest() {
     let best = "-";
     let most = 0;
@@ -123,6 +143,7 @@ class Dashboard {
         most = hours;
       }
     }
+
     return best;
   }
 }
@@ -133,15 +154,19 @@ class Vendor extends Part {
     super();
     this.answers = answers;
   }
+
   deliver() {
     this.answers = [0, 0, 0];
   }
+
   openTasks() {
     return this.answers[0];
   }
+
   hoursLeft() {
     return this.answers[1];
   }
+
   lastDay() {
     return this.answers[2];
   }
@@ -167,4 +192,5 @@ for (const row of rows.slice(1)) {
   else if (name === "watch") out.push(board.watch(id, parts.get(id)) ? "yes" : "no");
   else out.push(name === "line" ? board.line(id) : board.busiest());
 }
+
 console.log(out.join("\n"));

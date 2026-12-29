@@ -3,15 +3,19 @@ class Book {
   title() {
     return "";
   }
+
   lend(reader) {
     return false;
   }
+
   giveBack() {
     return "";
   }
+
   holder() {
     return "";
   }
+
   timesLent() {
     return 0;
   }
@@ -31,4 +35,5 @@ for (const row of rows.slice(1)) {
   else if (command === "times") out.push(book.timesLent());
   else out.push(book.title());
 }
+
 console.log(out.join("\n"));

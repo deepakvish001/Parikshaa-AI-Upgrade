@@ -21,6 +21,7 @@ public:
     explicit Seating(int size) {
         for (int seat = 1; seat <= size; seat++) empty.insert(seat);
     }
+
     int seatOf(int roll) const { return taken.count(roll) ? taken.at(roll) : 0; }
     int free() const { return (int)empty.size(); }
     int give(int roll) {
@@ -30,6 +31,7 @@ public:
         cout << "give " << roll << " " << seat << "\n";
         return seat;
     }
+
     void giveBack(int roll) {
         int seat = taken.at(roll);
         taken.erase(roll);

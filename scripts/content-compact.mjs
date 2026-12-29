@@ -231,6 +231,28 @@ export function split(lang, code, where) {
   return { reference: reference.join("\n"), starter: starter.join("\n").replace(/\n{3,}/g, "\n\n\n") };
 }
 
+/**
+ * An LLD starter is code to read: an empty line between two methods, two (Python) or one between two classes, where
+ * the writer's one-line stub left them out. Only empty lines are added.
+ */
+export function airy(lang, code) {
+  const rows = code.split("\n");
+  const out = [];
+  const indent = (row) => /^ */.exec(row)[0].length;
+  for (const row of rows) {
+    const last = out.at(-1);
+    if (last !== undefined && last.trim() !== "" && row.trim() !== "") {
+      const deeper = indent(last) > indent(row);
+      if (lang === "python") {
+        const opens = /^ *(async def|def|class|@)/.test(row) && !/^ *@/.test(last) && indent(last) >= indent(row) && !/^ *#/.test(last);
+        if (opens) out.push(...(indent(row) === 0 ? ["", ""] : [""]));
+      } else if (!deeper && indent(last) === indent(row) && indent(row) <= 4 && /^\s*\}[;)]*$/.test(last) && !/^\s*(\}|else\b|catch\b|finally\b|while\b|public:|private:|protected:)/.test(row)) out.push("");
+    }
+    out.push(row);
+  }
+  return out.join("\n");
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // Reading the compact file.
 
@@ -648,7 +670,7 @@ export function make(text, place, { runSamples = true } = {}) {
     const { reference, starter } = split(lang, one(short), short);
     programs[lang] = whole(lang, reference);
     files[`solutions/reference.${EXT[lang]}`] = programs[lang];
-    files[`starters/starter.${EXT[lang]}`] = whole(lang, starter);
+    files[`starters/starter.${EXT[lang]}`] = whole(lang, place.of?.family === "lld" ? airy(lang, starter) : starter);
     starters[lang] = { $file: `starters/starter.${EXT[lang]}` };
   }
   for (const lang of ["python", "cpp", "java", "c", "javascript", "bash"]) if (programs[lang] !== undefined) solutions.push({ role: "reference", lang, src: { $file: `solutions/reference.${EXT[lang]}` } });

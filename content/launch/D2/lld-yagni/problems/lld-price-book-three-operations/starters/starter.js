@@ -13,20 +13,24 @@ class PriceBook {
   constructor(disk) {
     this.#disk = disk;
   }
+
   set(name, price) {
     this.#prices.set(name, price);
     this.#disk.write(`set ${name} ${price}`);
     this.#changed("set", name);
   }
+
   get(name) {
     return this.#prices.get(name) ?? -1;
   }
+
   remove(name) {
     const known = this.#prices.delete(name);
     this.#disk.write(`remove ${name}`);
     this.#changed("remove", name);
     return known;
   }
+
   // Reads lines like "tea 10" from another program.
   importLines(lines) {
     for (const line of lines) {
@@ -34,18 +38,22 @@ class PriceBook {
       this.set(name, Number(price));
     }
   }
+
   // Copies everything that changed into another book.
   sync(other) {
     for (const name of this.#queue) {
       if (this.#prices.has(name)) other.set(name, this.#prices.get(name));
       else other.remove(name);
     }
+
     this.#queue = [];
   }
+
   // A hook is a function that hears about every change.
   addHook(hook) {
     this.#hooks.push(hook);
   }
+
   #changed(action, name) {
     this.#queue.push(name);
     this.#disk.write(`queue ${name}`);
@@ -77,4 +85,5 @@ for (const row of rows.slice(1)) {
     disks[shop].lines = [];
   }
 }
+
 console.log(out.join("\n"));

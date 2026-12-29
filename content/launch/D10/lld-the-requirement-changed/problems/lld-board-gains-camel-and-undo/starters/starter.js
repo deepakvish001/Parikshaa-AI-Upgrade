@@ -8,9 +8,11 @@ class Piece {
   letter() {
     throw new Error("write letter in your class");
   }
+
   reaches(squares, fromRow, fromCol, toRow, toCol) {
     throw new Error("write reaches in your class");
   }
+
   after(fromRow, fromCol, toRow, toCol) {
     return this;
   }
@@ -20,6 +22,7 @@ class Elephant extends Piece {
   letter() {
     return "e";
   }
+
   reaches(squares, fromRow, fromCol, toRow, toCol) {
     return false; // TODO: new, today the board holds the rule
   }
@@ -29,6 +32,7 @@ class Horse extends Piece {
   letter() {
     return "h";
   }
+
   reaches(squares, fromRow, fromCol, toRow, toCol) {
     return false; // new, today the board holds the rule
   }
@@ -38,6 +42,7 @@ class Camel extends Piece {
   letter() {
     return "c";
   }
+
   reaches(squares, fromRow, fromCol, toRow, toCol) {
     return false; // new
   }
@@ -49,17 +54,21 @@ class Board extends Squares {
     this.grid = Array.from({ length: size }, () => Array(size).fill("."));
     this.turn = "white";
   }
+
   isFree(row, col) {
     return this.grid[row][col] === ".";
   }
+
   at(row, col) {
     return this.grid[row][col];
   }
+
   place(row, col, side, piece) {
     if (!this.isFree(row, col)) return false;
     this.grid[row][col] = side === "white" ? piece.letter().toUpperCase() : piece.letter();
     return true;
   }
+
   move(fromRow, fromCol, toRow, toCol) {
     const isWhite = (letter) => letter === letter.toUpperCase();
     const piece = this.grid[fromRow][fromCol];
@@ -82,18 +91,22 @@ class Board extends Squares {
     } else {
       return "no";
     }
+
     this.grid[fromRow][fromCol] = ".";
     this.grid[toRow][toCol] = piece;
     this.turn = white ? "black" : "white";
     return target === "." ? "ok" : "took";
   }
+
   // new
   undo() {
     return false;
   }
+
   redo() {
     return false;
   }
+
   taken(side) {
     return [];
   }
@@ -105,12 +118,15 @@ class Runner extends Piece {
     super();
     this.breath = breath;
   }
+
   letter() {
     return "r";
   }
+
   reaches(squares, fromRow, fromCol, toRow, toCol) {
     return this.breath > 0 && Math.abs(toRow - fromRow) === 1 && Math.abs(toCol - fromCol) === 1;
   }
+
   after() {
     return new Runner(this.breath - 1);
   }
@@ -136,7 +152,9 @@ for (const row of rows.slice(1)) {
       for (let c = 0; c < size; c++) text += board.at(r, c);
       lines.push(text);
     }
+
     out.push(lines.join("/"));
   } else out.push((name === "undo" ? board.undo() : board.redo()) ? "yes" : "no");
 }
+
 console.log(out.join("\n"));

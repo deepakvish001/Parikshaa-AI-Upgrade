@@ -38,6 +38,7 @@ struct Race : Game {
         int laps;
         explicit Laps(int laps) : laps(laps) {}
     };
+
     int laps = 0, asked = 0;
     shared_ptr<Memo> save() override { asked++; return make_shared<Laps>(laps); }
     void load(const shared_ptr<Memo>& memo) override { laps = static_cast<const Laps&>(*memo).laps; }

@@ -4,6 +4,7 @@ class Game {
   save() {
     throw new Error("write save in your class");
   }
+
   load(memo) {
     throw new Error("write load in your class");
   }
@@ -15,15 +16,19 @@ class Hero extends Game {
   drop(item) {
     return false;
   }
+
   coins() {
     return 0;
   }
+
   bag() {
     return [];
   }
+
   save() {
     return new Memo();
   }
+
   load(memo) {}
 }
 
@@ -32,15 +37,19 @@ class SaveShelf {
   save(slot, game) {
     return "";
   }
+
   load(slot, game) {
     return false;
   }
+
   lock(slot) {
     return false;
   }
+
   unlock(slot) {
     return false;
   }
+
   slots() {
     return [];
   }
@@ -61,6 +70,7 @@ class Race extends Game {
     this.asked++;
     return new Laps(this.laps);
   }
+
   load(memo) {
     this.laps = memo.laps;
   }
@@ -91,4 +101,5 @@ for (const row of rows.slice(1)) {
   else if (name === "unlock") out.push(yes(shelf.unlock(a)));
   else out.push(shelf.slots().join(" ") || "-");
 }
+
 console.log(out.join("\n"));

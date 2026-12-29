@@ -23,18 +23,23 @@ class Broker {
   subscribe(topic, group) {
     return false;
   }
+
   publish(topic, text) {
     return 0;
   }
+
   poll(topic, group, now) {
     return null;
   }
+
   ack(topic, group, id) {
     return false;
   }
+
   fail(topic, group, id, now) {
     return false;
   }
+
   pending(topic, group) {
     return 0;
   }
@@ -46,6 +51,7 @@ class SameWait extends RetryRule {
     super();
     this.seconds = seconds;
   }
+
   waitAfter(tries) {
     return this.seconds;
   }
@@ -83,4 +89,5 @@ for (const row of require("fs").readFileSync(0, "utf8").trim().split("\n").slice
     out.push(message ? `${message.id} ${message.text}` : "-");
   } else out.push(broker.pending(a, b));
 }
+
 console.log(out.join("\n"));

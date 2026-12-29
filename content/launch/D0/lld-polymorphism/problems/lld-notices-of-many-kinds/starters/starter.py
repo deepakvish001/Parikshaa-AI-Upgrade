@@ -6,16 +6,23 @@ class Notice:
 class LostNotice(Notice):
     def __init__(self, item, room):
         pass  # TODO
+
     def text(self):
         return ""
+
+
 class MatchNotice(Notice):
     def __init__(self, home, away, hour):
         pass
+
     def text(self):
         return ""
+
+
 class NoticeBoard:
     def pin(self, notice):
         pass
+
     def announce(self):
         return []
 

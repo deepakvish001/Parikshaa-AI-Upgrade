@@ -6,22 +6,28 @@ class TwoWayAddress {
   line1() {
     return "";
   }
+
   line2() {
     return "";
   }
+
   setLines(line1, line2) {}
   house() {
     return "";
   }
+
   street() {
     return "";
   }
+
   town() {
     return "";
   }
+
   pin() {
     return 0;
   }
+
   change(field, value) {
     return false;
   }
@@ -33,12 +39,15 @@ class PaperCard {
     this.lines = [line1, line2];
     this.writes = 0;
   }
+
   line1() {
     return this.lines[0];
   }
+
   line2() {
     return this.lines[1];
   }
+
   setLines(line1, line2) {
     this.lines = [line1, line2];
     this.writes++;
@@ -66,4 +75,5 @@ for (const row of rows.slice(1)) {
   else if (name === "wrap") cards.set(who, new TwoWayAddress(card));
   else out.push(papers.get(who).writes);
 }
+
 console.log(out.join("\n"));

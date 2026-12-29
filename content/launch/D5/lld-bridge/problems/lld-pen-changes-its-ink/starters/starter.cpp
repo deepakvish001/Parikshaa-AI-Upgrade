@@ -39,6 +39,7 @@ public:
         flows++;
         return wanted;
     }
+
     string colour() const override { return "magic" + to_string(flows); }
 };
 

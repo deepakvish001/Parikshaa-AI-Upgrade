@@ -20,24 +20,31 @@ class ExamForm {
   setCentre(who, centre) {
     return Result.WRONG_STATE;
   }
+
   submit(who) {
     return Result.WRONG_STATE;
   }
+
   correct(who, centre) {
     return Result.WRONG_STATE;
   }
+
   lock(who) {
     return Result.WRONG_STATE;
   }
+
   unlock(who) {
     return Result.WRONG_STATE;
   }
+
   state() {
     return State.DRAFT;
   }
+
   centre() {
     return "";
   }
+
   history() {
     return [];
   }
@@ -62,4 +69,5 @@ for (const row of rows.slice(1)) {
   else if (command === "lock") out.push(form.lock(who));
   else out.push(form.unlock(who));
 }
+
 console.log(out.join("\n"));

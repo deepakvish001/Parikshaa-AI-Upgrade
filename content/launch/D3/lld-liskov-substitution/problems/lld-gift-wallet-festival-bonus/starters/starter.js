@@ -2,6 +2,7 @@ class Wallet {
   balance() {
     throw new Error("write balance in your class");
   }
+
   pay(amount) {
     throw new Error("write pay in your class");
   }
@@ -19,18 +20,22 @@ class RechargeWallet extends Rechargeable {
     super();
     this.#balance = balance;
   }
+
   balance() {
     return this.#balance;
   }
+
   pay(amount) {
     if (amount > this.#balance) return false;
     this.#balance -= amount;
     return true;
   }
+
   recharge(amount) {
     this.#balance += amount;
   }
 }
+
 // TODO: the child refuses what its parent promised
 class GiftWallet extends RechargeWallet {
   recharge(amount) {
@@ -61,4 +66,5 @@ for (const row of rows.slice(1)) {
       }
   }
 }
+
 console.log(out.join("\n"));

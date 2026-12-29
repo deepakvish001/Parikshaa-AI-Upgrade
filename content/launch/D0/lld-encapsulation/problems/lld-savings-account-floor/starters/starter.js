@@ -3,15 +3,19 @@ class SavingsAccount {
   deposit(amount) {
     return false;
   }
+
   withdraw(amount) {
     return false;
   }
+
   setFloor(newFloor) {
     return false;
   }
+
   balance() {
     return 0;
   }
+
   available() {
     return 0;
   }
@@ -28,6 +32,7 @@ for (const row of rows.slice(1)) {
     accounts.set(who, new SavingsAccount(a, b));
     continue;
   }
+
   const account = accounts.get(who);
   if (name === "balance") out.push(account.balance());
   else if (name === "available") out.push(account.available());
@@ -35,4 +40,5 @@ for (const row of rows.slice(1)) {
   else if (name === "withdraw") out.push(account.withdraw(a) ? "yes" : "no");
   else out.push(account.setFloor(a) ? "yes" : "no");
 }
+
 console.log(out.join("\n"));

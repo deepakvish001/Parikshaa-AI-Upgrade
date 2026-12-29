@@ -12,15 +12,19 @@ class Parcel {
   status() {
     return Status.BOOKED; // TODO
   }
+
   moveTo(status) {
     return false;
   }
+
   moves() {
     return 0;
   }
+
   nextStatuses() {
     return [];
   }
+
   isClosed() {
     return false;
   }
@@ -43,4 +47,5 @@ for (const row of rows.slice(1)) {
     got.length = 0;
   }
 }
+
 console.log(out.join("\n"));

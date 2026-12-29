@@ -47,6 +47,7 @@ public:
         books[item->title()] = book;
         return true;
     }
+
     string lend(const string& member, const string& title, int day) {
         if (!books.count(title)) return "unknown";
         vector<pair<string, int>>& mine = dueDays[member];
@@ -58,6 +59,7 @@ public:
         mine.push_back({title, day + 14});
         return "ok";
     }
+
     int giveBack(const string& member, const string& title, int day) {
         vector<pair<string, int>>& mine = dueDays[member];
         for (size_t i = 0; i < mine.size(); i++) {
@@ -69,6 +71,7 @@ public:
         }
         return -1;
     }
+
     vector<string> loans(const string& member, int day) {
         vector<string> answer;
         for (auto& loan : dueDays[member]) answer.push_back(loan.first + ":" + to_string(loan.second));

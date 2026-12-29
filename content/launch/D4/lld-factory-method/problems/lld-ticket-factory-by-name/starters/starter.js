@@ -2,6 +2,7 @@ class Ticket {
   ride(km) {
     throw new Error("write ride in your class");
   }
+
   fare() {
     throw new Error("write fare in your class");
   }
@@ -55,4 +56,5 @@ for (const row of rows.slice(1)) {
     out.push(ticket ? ticket.fare() : "none");
   }
 }
+
 console.log(out.join("\n"));

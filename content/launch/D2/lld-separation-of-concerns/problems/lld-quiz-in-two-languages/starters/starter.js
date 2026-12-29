@@ -24,6 +24,7 @@ class OldQuiz {
     this.score = 0;
     this.last = "";
   }
+
   answer(letter) {
     if (this.at === this.key.length || this.lives === 0) return `the quiz is over, score ${this.score}`;
     if (this.key[this.at] === letter) {
@@ -34,6 +35,7 @@ class OldQuiz {
       this.lives--;
       this.last = `wrong, ${this.lives} ${this.lives === 1 ? "life" : "lives"} left`;
     }
+
     this.at++;
     if (this.at === this.key.length || this.lives === 0) this.last += ` - the end, score ${this.score}`;
     return this.last;
@@ -85,10 +87,12 @@ for (const row of rows.slice(1)) {
       out.push(first[i] ? chosen.show(first[i]) : "-");
       continue;
     }
+
     const result = quizzes[i].answer(a[1]);
     first[i] = first[i] || result;
     if (name === "try") out.push(chosen.show(result));
     else for (const p of Object.values(presenters)) out.push(p.show(result));
   }
 }
+
 console.log(out.join("\n"));

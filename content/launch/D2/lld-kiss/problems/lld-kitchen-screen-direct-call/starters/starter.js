@@ -12,6 +12,7 @@ class EventBus {
     if (!this.#listeners.has(topic)) this.#listeners.set(topic, []);
     this.#listeners.get(topic).push(listener);
   }
+
   publish(topic, text) {
     this.#queue.push({ topic, text });
     if (this.#busy) return;
@@ -20,6 +21,7 @@ class EventBus {
       const event = this.#queue.shift();
       for (const listener of this.#listeners.get(event.topic) || []) listener(event);
     }
+
     this.#busy = false;
   }
 }
@@ -35,12 +37,14 @@ class Kitchen {
       });
     }
   }
+
   order(dish) {
     this.#last++;
     this.#dishes.set(this.#last, dish);
     this.#bus.publish("order.new", `new ${this.#last} ${dish}`);
     return this.#last;
   }
+
   ready(number) {
     if (!this.#dishes.has(number)) return "none";
     const dish = this.#dishes.get(number);
@@ -49,6 +53,7 @@ class Kitchen {
     if (this.#dishes.size === 0) this.#bus.publish("kitchen.clear", "all clear");
     return "served"; // TODO: the screen may answer false
   }
+
   cancel(number) {
     if (!this.#dishes.has(number)) return "none";
     const dish = this.#dishes.get(number);
@@ -57,6 +62,7 @@ class Kitchen {
     if (this.#dishes.size === 0) this.#bus.publish("kitchen.clear", "all clear");
     return "cancelled";
   }
+
   openOrders() {
     return [...this.#dishes.keys()];
   }
@@ -71,6 +77,7 @@ class WallScreen extends Screen {
     this.name = name;
     this.watched = true;
   }
+
   show(text) {
     out.push(`[${this.name}] ${text}`);
     return this.watched;
@@ -86,6 +93,7 @@ for (const row of rows.slice(1)) {
     kitchens.set(name, new Kitchen(screens.get(name)));
     continue;
   }
+
   const kitchen = kitchens.get(name);
   if (command === "look") screens.get(name).watched = word === "yes";
   else if (command === "order") out.push(kitchen.order(word));
@@ -93,4 +101,5 @@ for (const row of rows.slice(1)) {
   else if (command === "cancel") out.push(kitchen.cancel(Number(word)));
   else out.push(kitchen.openOrders().join(" ") || "-");
 }
+
 console.log(out.join("\n"));

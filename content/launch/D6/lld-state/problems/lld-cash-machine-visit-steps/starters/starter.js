@@ -3,12 +3,15 @@ class Bank {
   accepts(card) {
     throw new Error("write accepts in your class");
   }
+
   check(card, pin) {
     throw new Error("write check in your class");
   }
+
   block(card) {
     throw new Error("write block in your class");
   }
+
   take(card, amount) {
     throw new Error("write take in your class");
   }
@@ -19,18 +22,23 @@ class CashMachine {
   fill(amount) {
     return "";
   }
+
   insert(card) {
     return "";
   }
+
   pin(code) {
     return "";
   }
+
   amount(rupees) {
     return "";
   }
+
   cancel() {
     return "";
   }
+
   state() {
     return "";
   }
@@ -45,23 +53,28 @@ class CityBank extends Bank {
     this.blocked = new Set();
     this.calls = [];
   }
+
   openCard(card, pin, money) {
     this.pins.set(card, pin);
     this.balance.set(card, money);
     this.blocked.delete(card);
   }
+
   accepts(card) {
     this.calls.push("accepts:" + card);
     return this.pins.has(card) && !this.blocked.has(card);
   }
+
   check(card, pin) {
     this.calls.push("check:" + card);
     return this.pins.get(card) === pin;
   }
+
   block(card) {
     this.calls.push("block:" + card);
     this.blocked.add(card);
   }
+
   take(card, amount) {
     this.calls.push(`take:${card}:${amount}`);
     if (this.balance.get(card) < amount) return false;
@@ -83,4 +96,5 @@ for (const row of rows.slice(1)) {
     bank.calls = [];
   } else out.push(machines.get(who)[name](name === "insert" ? x : Number(x)));
 }
+
 console.log(out.join("\n"));

@@ -8,6 +8,7 @@ class Item extends Packable {
   constructor(grams) {
     super(); // TODO
   }
+
   weight() {
     return 0;
   }
@@ -17,6 +18,7 @@ class Box extends Packable {
   constructor(grams) {
     super();
   }
+
   put(thing) {}
   weight() {
     return 0;
@@ -29,9 +31,11 @@ class Bottle extends Packable {
     super();
     this.grams = grams;
   }
+
   pour(grams) {
     this.grams += grams;
   }
+
   weight() {
     return this.grams;
   }
@@ -49,4 +53,5 @@ for (const row of rows.slice(1)) {
   else if (name === "put") things.get(arg).put(things.get(key));
   else out.push(things.get(key).weight());
 }
+
 console.log(out.join("\n"));

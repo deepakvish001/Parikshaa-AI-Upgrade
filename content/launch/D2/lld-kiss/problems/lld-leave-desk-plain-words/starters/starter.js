@@ -3,15 +3,18 @@ class LeaveDesk {
   constructor(balance) {
     this.#b = balance;
   }
+
   ask(kind, days, notice) {
     const k = "cse".indexOf(kind[0]) << 2;
     const m = (days > this.#b) | ((notice < ((0x702 >> k) & 15)) << 1) | ((days > 3) << 2);
     this.#b -= days & -!m;
     return m & 3 ? "no" : ["approved", "manager"][m >> 2];
   }
+
   settle(agreed) {
     return "none"; // TODO
   }
+
   left() {
     return 0;
   }
@@ -28,4 +31,5 @@ for (const row of rows.slice(1)) {
   else if (command === "settle") out.push(desks.get(name).settle(a[0] === "yes"));
   else out.push(desks.get(name).left());
 }
+
 console.log(out.join("\n"));

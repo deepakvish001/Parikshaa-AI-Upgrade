@@ -17,6 +17,7 @@ public:
         cout << "train " << last << " for " << people << "\n";
         return last;
     }
+
     void cancel(int ticket) {
         free += tickets[ticket];
         cout << "train " << ticket << " back\n";
@@ -39,6 +40,7 @@ public:
         cout << "room " << last << " for " << rooms << "\n";
         return last;
     }
+
     void release(int key) {
         free += keys[key];
         cout << "room " << key << " back\n";
@@ -59,6 +61,7 @@ public:
         cout << "cab " << ++last << "\n";
         return last;
     }
+
     void callOff(int cab) {
         free++;
         cout << "cab " << cab << " back\n";

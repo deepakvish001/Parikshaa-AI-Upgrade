@@ -5,6 +5,7 @@ class Ticket {
     this.#trip = `${from} ${to} day ${day} seat ${seat} meal ${meal}`;
     this.#passengers = [...passengers];
   }
+
   show() {
     return `${this.#trip} for ${this.#passengers.join(" ") || "-"}`;
   }
@@ -32,12 +33,15 @@ class OptionStep {
   seat(kind) {
     return this;
   }
+
   meal(kind) {
     return this;
   }
+
   passenger(name) {
     return this;
   }
+
   build() {
     return new Ticket("", "", 0, "", "", []);
   }
@@ -55,11 +59,13 @@ for (const row of rows.slice(1)) {
     steps[s] = new FromStep();
     continue;
   }
+
   const method = METHODS[name] ?? name;
   if (typeof steps[s][method] !== "function") {
     out.push("not-now");
     continue;
   }
+
   try {
     if (name === "ticket") out.push(steps[s].build().show());
     else steps[t] = steps[s][method](name === "day" ? Number(word) : word);
@@ -67,4 +73,5 @@ for (const row of rows.slice(1)) {
     out.push("refused");
   }
 }
+
 console.log(out.join("\n"));

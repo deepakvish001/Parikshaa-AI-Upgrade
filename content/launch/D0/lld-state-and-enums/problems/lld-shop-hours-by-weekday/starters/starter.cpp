@@ -10,6 +10,7 @@ public:
         static const vector<Day> days = {Day("MON"), Day("TUE"), Day("WED"), Day("THU"), Day("FRI"), Day("SAT"), Day("SUN")};
         return days;
     }
+
     string name() const { return label; }
     int opens() const { return 0; }
     int closes() const { return 0; }

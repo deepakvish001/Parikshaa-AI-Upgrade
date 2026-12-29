@@ -12,11 +12,13 @@ class HideWord implements Step {
     public int order() { return 0; }
     public String apply(String text) { return ""; }
 }
+
 class KeepFirst implements Step {
     KeepFirst(int order, int limit) {}
     public int order() { return 0; }
     public String apply(String text) { return ""; }
 }
+
 class Pipeline {
     void addStep(Step step) {} // there is no place for it yet
     String run(String text) {
@@ -24,6 +26,7 @@ class Pipeline {
         for (String word : text.split(" ")) words.add(word.equals("secret") ? "******" : word);
         return String.join(" ", words.subList(0, Math.min(8, words.size())));
     }
+
     String runUpTo(int order, String text) { return run(text); }
     int removeSteps(int order) { return 0; }
 }

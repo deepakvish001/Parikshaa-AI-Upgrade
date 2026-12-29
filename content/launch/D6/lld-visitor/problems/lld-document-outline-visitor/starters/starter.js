@@ -2,6 +2,7 @@ class DocVisitor {
   enterSection(section) {
     return true;
   }
+
   leaveSection(section) {}
   visitParagraph(paragraph) {}
   visitPicture(picture) {}
@@ -18,6 +19,7 @@ class Section extends Node {
     super();
     this.title = title; // TODO
   }
+
   add(node) {}
   accept(visitor) {}
 }
@@ -27,6 +29,7 @@ class Paragraph extends Node {
     super();
     this.words = words;
   }
+
   accept(visitor) {}
 }
 
@@ -35,6 +38,7 @@ class Picture extends Node {
     super();
     this.name = name;
   }
+
   accept(visitor) {}
 }
 
@@ -42,6 +46,7 @@ class Outline extends DocVisitor {
   constructor(depth) {
     super();
   }
+
   lines() {
     return [];
   }
@@ -60,16 +65,20 @@ class Trace extends DocVisitor {
     super();
     this.skip = skip;
   }
+
   enterSection(section) {
     this.calls.push("<" + section.title);
     return section.title !== this.skip;
   }
+
   leaveSection(section) {
     this.calls.push(">" + section.title);
   }
+
   visitParagraph(paragraph) {
     this.calls.push("p" + paragraph.words);
   }
+
   visitPicture(picture) {
     this.calls.push("@" + picture.name);
   }
@@ -85,6 +94,7 @@ for (const row of rows.slice(1)) {
     for (const doc of name.startsWith("shelf") ? docs : docs.slice(-1)) doc.accept(v);
     return v;
   };
+
   if (name === "doc") {
     path = [new Section(a)];
     docs.push(path[0]);
@@ -100,4 +110,5 @@ for (const row of rows.slice(1)) {
   else if (name === "outline" || name === "shelf") out.push(visit(new Outline(Number(a))).lines().join(" "));
   else out.push(visit(new WordCount()).counts().join(" "));
 }
+
 console.log(out.join("\n"));

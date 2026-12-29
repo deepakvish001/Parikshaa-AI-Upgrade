@@ -3,12 +3,15 @@ class ClassRegister {
   add(name) {
     return false;
   }
+
   remove(name) {
     return false;
   }
+
   rollNumber(name) {
     return 0;
   }
+
   names() {
     return [];
   }
@@ -32,4 +35,5 @@ for (const row of rows.slice(1)) {
     out.push(mine.join(" ") || "-");
   }
 }
+
 console.log(out.join("\n"));

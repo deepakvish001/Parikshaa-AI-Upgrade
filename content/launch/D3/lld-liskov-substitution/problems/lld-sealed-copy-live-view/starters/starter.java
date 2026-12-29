@@ -21,6 +21,7 @@ class Draft implements Writable {
         return true;
     }
 }
+
 class SealedCopy extends Draft {
     SealedCopy(Readable source) { lines = source.lines(); }
     @Override
@@ -28,6 +29,7 @@ class SealedCopy extends Draft {
     @Override
     public boolean replace(int number, String line) { throw new IllegalArgumentException("this paper is sealed"); }
 }
+
 class LiveView extends Draft {
     private final Readable source;
     LiveView(Readable source) { this.source = source; }
@@ -38,6 +40,7 @@ class LiveView extends Draft {
     @Override
     public boolean replace(int number, String line) { throw new IllegalArgumentException("this is only a view"); }
 }
+
 class Shelf {
     void add(String name, Readable paper) {} // TODO
     List<String> withWord(String word) { return new ArrayList<>(); }

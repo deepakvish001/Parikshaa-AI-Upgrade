@@ -12,6 +12,7 @@ public:
         plates.erase(plates.begin() + index);
         return plate;
     }
+
     int get(int index) const { return plates[index]; }
     int size() const { return (int)plates.size(); }
 };
@@ -37,6 +38,7 @@ string sneak(Thing& thing, int plate) {
         static_cast<Shelf&>(thing).insertAt(0, plate);
         return "got in";
     }
+
     return is_convertible_v<Thing*, vector<int>*> ? "got in" : "closed";
 }
 

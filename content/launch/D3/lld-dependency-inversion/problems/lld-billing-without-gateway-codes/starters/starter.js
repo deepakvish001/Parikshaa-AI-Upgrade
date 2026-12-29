@@ -23,6 +23,7 @@ class SwiftPayGate extends PaymentGate {
     super();
     this.api = api;
   }
+
   pay(bill, amount) {
     return PayResult.REFUSED; // TODO
   }
@@ -33,6 +34,7 @@ class BankPostGate extends PaymentGate {
     super();
     this.api = api;
   }
+
   pay(bill, amount) {
     return PayResult.REFUSED;
   }
@@ -45,6 +47,7 @@ class Billing {
   constructor(gate) {
     this.#gate = gate;
   }
+
   charge(bill, amount) {
     if (this.#paid.has(bill)) return "already";
     if (this.#gate instanceof SwiftPayGate) {
@@ -59,8 +62,10 @@ class Billing {
       }
       return "later";
     }
+
     return "refused";
   }
+
   collected() {
     return this.#collected;
   }
@@ -110,4 +115,5 @@ for (const row of rows.slice(1)) {
     out.push(word);
   } else out.push(billing.collected());
 }
+
 console.log(out.join("\n"));

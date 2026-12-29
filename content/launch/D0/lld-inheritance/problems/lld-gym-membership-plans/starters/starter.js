@@ -3,10 +3,12 @@ class Plan {
   monthlyFee() {
     return 0;
   }
+
   setMonthlyFee(fee) {}
   price(months) {
     return 0;
   }
+
   describe(months) {
     return "";
   }
@@ -36,4 +38,5 @@ for (const row of rows.slice(1)) {
   else if (word === "price") out.push(plans.get(name).price(n));
   else out.push(plans.get(name).describe(n));
 }
+
 console.log(out.join("\n"));

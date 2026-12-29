@@ -10,9 +10,11 @@ class TripBuilder {
   travel(from, to, km) {
     throw new Error("write travel in your class");
   }
+
   stay(city, nights) {
     throw new Error("write stay in your class");
   }
+
   meal(place) {
     throw new Error("write meal in your class");
   }
@@ -36,6 +38,7 @@ class CostSheetBuilder extends TripBuilder {
   constructor(perKm, perNight, perMeal) {
     super();
   }
+
   travel(from, to, km) {}
   stay(city, nights) {}
   meal(place) {}
@@ -50,9 +53,11 @@ class CallNames extends TripBuilder {
   travel() {
     this.names.push("travel");
   }
+
   stay() {
     this.names.push("stay");
   }
+
   meal() {
     this.names.push("meal");
   }
@@ -63,12 +68,15 @@ class Both extends TripBuilder {
     super();
     this.all = all;
   }
+
   travel(from, to, km) {
     for (const b of this.all) b.travel(from, to, km);
   }
+
   stay(city, nights) {
     for (const b of this.all) b.stay(city, nights);
   }
+
   meal(place) {
     for (const b of this.all) b.meal(place);
   }
@@ -104,4 +112,5 @@ for (const row of rows.slice(1)) {
     }
   }
 }
+
 console.log(out.join("\n"));

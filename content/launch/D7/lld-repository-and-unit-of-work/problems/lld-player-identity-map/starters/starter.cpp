@@ -37,11 +37,13 @@ public:
         if (it == rows.end()) rows[id] = Row{id, team, points};
         else it->second.points = points;
     }
+
     optional<Row> rowById(const string& id) override {
         reads++;
         auto it = rows.find(id);
         return it == rows.end() ? nullopt : optional<Row>(it->second);
     }
+
     vector<Row> rowsOfTeam(const string& team) override {
         vector<Row> found;
         for (const auto& entry : rows)

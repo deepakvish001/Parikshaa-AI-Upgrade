@@ -60,6 +60,7 @@ shared_ptr<Question> readQuestion() {
         cin >> right >> a >> b;
         return make_shared<ChoiceQuestion>(right, a, b);
     }
+
     cin >> a;
     if (kind == "essay") return make_shared<Essay>(a);
     cin >> b >> c;

@@ -14,6 +14,7 @@ class ExactSplit extends Split {
   constructor(amounts) {
     super();
   }
+
   shares(total, count) {
     return [];
   }
@@ -23,6 +24,7 @@ class PercentSplit extends Split {
   constructor(percents) {
     super();
   }
+
   shares(total, count) {
     return [];
   }
@@ -32,12 +34,15 @@ class ExpenseBook {
   addMember(name) {
     return false;
   }
+
   addExpense(payer, amount, names, split) {
     return false;
   }
+
   balance(name) {
     return 0;
   }
+
   owes(from, to) {
     return 0;
   }
@@ -49,6 +54,7 @@ class FixedSplit extends Split {
     super();
     this.each = each;
   }
+
   shares(total, count) {
     return Array(count).fill(this.each);
   }
@@ -64,6 +70,7 @@ const refill = (list, items) => {
   list.push(...items);
   return list;
 };
+
 let book = new ExpenseBook();
 for (const row of rows.slice(1)) {
   const [name, ...a] = row.trim().split(" ");
@@ -76,4 +83,5 @@ for (const row of rows.slice(1)) {
   else if (name === "spend") out.push(book.addExpense(a[0], Number(a[1]), refill(people, a.slice(4)), splits.get(a[2])) ? "yes" : "no");
   else out.push(name === "balance" ? book.balance(a[0]) : book.owes(a[0], a[1]));
 }
+
 console.log(out.join("\n"));

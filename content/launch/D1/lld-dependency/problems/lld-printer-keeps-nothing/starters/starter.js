@@ -2,6 +2,7 @@ class Document {
   title() {
     throw new Error("write title in your class");
   }
+
   lineCount() {
     throw new Error("write lineCount in your class");
   }
@@ -12,9 +13,11 @@ class Printer {
   printDocument(document) {
     return 0;
   }
+
   sheetsUsed() {
     return 0;
   }
+
   lastTitle() {
     return "";
   }
@@ -27,9 +30,11 @@ class Paper extends Document {
     this.name = name;
     this.lines = 0;
   }
+
   title() {
     return this.name;
   }
+
   lineCount() {
     return this.lines;
   }
@@ -47,4 +52,5 @@ for (const row of rows.slice(1)) {
   else if (name === "print") out.push(printers[x].printDocument(papers[y]));
   else out.push(name === "used" ? printers[x].sheetsUsed() : printers[x].lastTitle());
 }
+
 console.log(out.join("\n"));

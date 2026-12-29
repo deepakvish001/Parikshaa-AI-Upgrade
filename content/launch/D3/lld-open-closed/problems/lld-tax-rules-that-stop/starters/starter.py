@@ -15,30 +15,44 @@ class TaxRule:
 class PercentTax(TaxRule):
     def __init__(self, name, kind, percent):
         pass  # TODO
+
     def name(self):
         return ""
+
     def applies(self, kind, amount):
         return False
+
     def tax(self, kind, amount):
         return 0
+
     def stops(self):
         return False
+
+
 class FreeBelow(TaxRule):
     def __init__(self, name, limit):
         pass
+
     def name(self):
         return ""
+
     def applies(self, kind, amount):
         return False
+
     def tax(self, kind, amount):
         return 0
+
     def stops(self):
         return False
+
+
 class TaxEngine:
     def add_rule(self, rule):
         return False  # there is no place for it yet
+
     def add_rule_before(self, rule, name):
         return False
+
     def tax_on(self, kind, amount):
         if amount < 100:
             return 0
@@ -47,6 +61,7 @@ class TaxEngine:
         if kind == "gadget":
             return amount * 18 // 100
         return 0
+
     def trail(self, kind, amount):
         if amount < 100:
             return ["small"]

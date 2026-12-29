@@ -13,6 +13,7 @@ function oldMarkSheet(row) {
     total += Number(word);
     if (Number(word) < 33) result = "fail";
   }
+
   const percent = Math.floor(total / (words.length - 1));
   return `${words[0]} total ${total} percent ${percent} ${result}`;
 }
@@ -22,12 +23,15 @@ class MarkSheet {
   name() {
     return "";
   }
+
   total() {
     return 0;
   }
+
   percent() {
     return 0;
   }
+
   passed() {
     return false;
   }
@@ -76,4 +80,5 @@ for (const line of rows.slice(1)) {
     out.push(printers[name].show(sheets[Number(rest[0]) - 1]));
   }
 }
+
 console.log(out.join("\n"));

@@ -3,6 +3,7 @@ class Request {
   get(name) {
     return null; // TODO
   }
+
   close() {}
 }
 
@@ -23,9 +24,11 @@ class Thing {
     this.name = `${name}#${++made}`;
     this.text = this.name + (needs.length ? `(${needs.map(show).join(",")})` : "");
   }
+
   describe() {
     return this.text;
   }
+
   close() {
     out.push(`close ${this.name}`);
   }
@@ -48,4 +51,5 @@ for (const row of rows.slice(1)) {
     out.push("done");
   }
 }
+
 console.log(out.join("\n"));

@@ -9,6 +9,7 @@ class SquareTile extends Tile {
   constructor(side) {
     super(); // TODO
   }
+
   area() {
     return 0;
   }
@@ -18,6 +19,7 @@ class RectTile extends Tile {
   constructor(length, width) {
     super();
   }
+
   area() {
     return 0;
   }
@@ -28,6 +30,7 @@ class Estimate {
   totalArea() {
     return 0;
   }
+
   cost(price) {
     return 0;
   }
@@ -40,6 +43,7 @@ class CornerTile extends Tile {
     this.side = side;
     this.cut = cut;
   }
+
   area() {
     return this.side * this.side - this.cut * this.cut;
   }
@@ -57,4 +61,5 @@ for (const row of rows.slice(1)) {
   else if (name === "corner") estimate.add(new CornerTile(a, b), c);
   else out.push(name === "area" ? estimate.totalArea() : estimate.cost(a));
 }
+
 console.log(out.join("\n"));

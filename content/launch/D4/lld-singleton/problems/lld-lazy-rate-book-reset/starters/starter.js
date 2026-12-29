@@ -11,13 +11,16 @@ class RateBook {
   static getInstance() {
     return new RateBook(); // TODO
   }
+
   static isMade() {
     return false;
   }
+
   static resetForTests() {}
   rate(item) {
     return 0;
   }
+
   change(item, rate) {}
 }
 
@@ -37,4 +40,5 @@ for (const row of rows.slice(1)) {
   else if (name === "kept") out.push(kept.rate(item));
   else out.push(kept === RateBook.getInstance() ? "yes" : "no");
 }
+
 console.log(out.join("\n"));

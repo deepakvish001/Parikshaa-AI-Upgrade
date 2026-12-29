@@ -3,9 +3,11 @@ class Ticket {
   constructor(fields) {
     this.#fields = new Map(fields);
   }
+
   has(field) {
     return this.#fields.has(field);
   }
+
   get(field) {
     return this.#fields.get(field);
   }
@@ -22,6 +24,7 @@ class RuleTable {
   load(text) {
     return "";
   }
+
   decide(ticket) {
     return "";
   }
@@ -40,6 +43,7 @@ class Kind extends Operator {
     super();
     this.kind = kind;
   }
+
   holds(value, number) {
     return KINDS[this.kind](value, number);
   }
@@ -61,4 +65,5 @@ for (const raw of rows.slice(1)) {
     out.push(table.decide(new Ticket(fields)));
   }
 }
+
 console.log(out.join("\n"));

@@ -16,12 +16,14 @@ public:
         jobs.push_back(job);
         return true;
     }
+
     string take() override {
         if (jobs.empty()) return "";
         string job = jobs.front();
         jobs.pop_front();
         return job;
     }
+
     int size() const override { return (int)jobs.size(); }
 };
 
@@ -34,6 +36,7 @@ public:
         return true;
     }
 };
+
 class NoRepeatQueue : public PlainQueue {
     set<string> seen;
 public:
@@ -42,6 +45,7 @@ public:
         return true;
     }
 };
+
 class QueueCheck {
 public:
     string firstBroken(JobQueue& queue, const vector<string>& jobs) { return "ok"; } // TODO
@@ -64,6 +68,7 @@ public:
         jobs.push_back(job);
         return !(full && kind == "keeper");
     }
+
     string take() override {
         if (jobs.empty()) {
             ghosts = max(0, ghosts - 1);
@@ -75,6 +80,7 @@ public:
         else jobs.pop_front();
         return job;
     }
+
     int size() const override { return (int)jobs.size() + ghosts; }
 };
 

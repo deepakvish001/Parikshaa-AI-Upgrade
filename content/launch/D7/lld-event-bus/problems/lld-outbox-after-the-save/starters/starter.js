@@ -15,24 +15,31 @@ class Store {
   begin() {
     return false;
   }
+
   set(key, value) {
     return false;
   }
+
   note(text) {
     return false;
   }
+
   save() {
     return false;
   }
+
   cancel() {
     return false;
   }
+
   get(key) {
     return 0;
   }
+
   deliver() {
     return 0;
   }
+
   waiting() {
     return [];
   }
@@ -61,6 +68,7 @@ class Line extends Sender {
     this.kind = "up";
     this.left = 0;
   }
+
   send(id, text) {
     out.push(`try ${id} ${text}`);
     const good = this.kind === "up" || this.left > 0;
@@ -89,4 +97,5 @@ for (const row of rows.slice(1)) {
   else if (name === "set") out.push(store.set(a, Number(b)) ? "ok" : "no");
   else out.push(store[name](a) ? "ok" : "no");
 }
+
 console.log(out.join("\n"));

@@ -77,6 +77,7 @@ int main() {
         catalogs[name] = make_shared<TableCatalog>();
         shops[name] = wireShop(catalogs[name], make_shared<PrintingMessenger>(name));
     }
+
     int q, n, m;
     cin >> q;
     while (q--) {

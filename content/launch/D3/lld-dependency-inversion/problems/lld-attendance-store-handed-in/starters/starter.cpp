@@ -39,6 +39,7 @@ public:
     bool has(int day, int roll) const override {
         return find(lines.begin(), lines.end(), make_pair(day, roll)) != lines.end();
     }
+
     vector<int> rolls(int day) const override {
         vector<int> answer;
         for (auto& [d, r] : lines)

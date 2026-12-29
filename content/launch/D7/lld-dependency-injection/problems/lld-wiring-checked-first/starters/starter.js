@@ -3,12 +3,15 @@ class Container {
   put(name, lifetime, needs, maker) {
     return false; // TODO
   }
+
   check() {
     return [];
   }
+
   start() {
     return false;
   }
+
   serve(name) {
     return null;
   }
@@ -21,6 +24,7 @@ class Thing {
   constructor(name, needs) {
     this.text = `${name}#${++made}` + (needs.length ? `(${needs.map((x) => x.describe()).join(",")})` : "");
   }
+
   describe() {
     return this.text;
   }
@@ -44,4 +48,5 @@ for (const row of rows.slice(1)) {
     out.push(part ? part.describe() : "nothing");
   }
 }
+
 console.log(out.join("\n"));

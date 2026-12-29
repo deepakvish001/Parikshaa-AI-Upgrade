@@ -24,22 +24,28 @@ class Group {
   join(name) {
     return false;
   }
+
   spend(payer, amount, names) {
     return false;
   }
+
   pay(payer, receiver, amount) {
     return false;
   }
+
   leave(name) {
     return false;
   }
+
   balance(name) {
     return 0;
   }
+
   usePlanner(planner) {}
   suggest() {
     return [];
   }
+
   settle() {
     return [];
   }
@@ -77,4 +83,5 @@ for (const row of rows.slice(1)) {
   else if (name === "pay") out.push(word(group.pay(a[0], a[1], Number(a[2]))));
   else out.push(word(group.spend(a[0], Number(a[1]), a.slice(3))));
 }
+
 console.log(out.join("\n"));

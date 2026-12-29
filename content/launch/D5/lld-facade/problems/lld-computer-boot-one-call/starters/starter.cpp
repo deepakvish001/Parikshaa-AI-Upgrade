@@ -11,6 +11,7 @@ public:
         cout << pc << " power on\n";
         return works;
     }
+
     void turnOff() { cout << pc << " power off\n"; }
 };
 
@@ -48,6 +49,7 @@ public:
         cout << pc << " cpu run " << system << " " << mb << "\n";
         return works;
     }
+
     void halt() { cout << pc << " cpu halt\n"; }
 };
 

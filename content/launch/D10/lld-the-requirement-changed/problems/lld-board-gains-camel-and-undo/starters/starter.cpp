@@ -47,6 +47,7 @@ public:
         grid[row][col] = side == "white" ? (char)toupper(piece->letter()) : piece->letter();
         return true;
     }
+
     string move(int fromRow, int fromCol, int toRow, int toCol) {
         char piece = grid[fromRow][fromCol];
         char target = grid[toRow][toCol];
@@ -72,6 +73,7 @@ public:
         turn = white ? "black" : "white";
         return target == '.' ? "ok" : "took";
     }
+
     // new
     bool undo() { return false; }
     bool redo() { return false; }
@@ -88,6 +90,7 @@ public:
     bool reaches(const Squares&, int fromRow, int fromCol, int toRow, int toCol) const override {
         return breath > 0 && abs(toRow - fromRow) == 1 && abs(toCol - fromCol) == 1;
     }
+
     shared_ptr<const Piece> after(int, int, int, int) const override { return make_shared<Runner>(breath - 1); }
 };
 

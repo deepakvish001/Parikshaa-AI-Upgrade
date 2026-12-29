@@ -1,6 +1,3 @@
-from collections import deque
-
-
 class Card:
     def __init__(self, rank, suit):
         self.rank, self.suit = rank, suit

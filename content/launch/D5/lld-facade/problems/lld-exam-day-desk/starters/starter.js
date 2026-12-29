@@ -4,6 +4,7 @@ class Students {
   constructor() {
     this.classes = new Map();
   }
+
   classOf(roll) {
     return this.classes.get(roll) ?? 0;
   }
@@ -13,6 +14,7 @@ class Fees {
   constructor() {
     this.dues = new Map();
   }
+
   due(roll) {
     return this.dues.get(roll) ?? 0;
   }
@@ -25,12 +27,15 @@ class Seating {
     this.#seats = Array(size + 1).fill(false); // true = taken
     this.#seats[0] = true;
   }
+
   seatOf(roll) {
     return this.#taken.get(roll) ?? 0;
   }
+
   free() {
     return this.#seats.filter((taken) => !taken).length;
   }
+
   give(roll) {
     const seat = this.#seats.indexOf(false);
     this.#seats[seat] = true;
@@ -38,6 +43,7 @@ class Seating {
     out.push(`give ${roll} ${seat}`);
     return seat;
   }
+
   giveBack(roll) {
     const seat = this.#taken.get(roll);
     this.#taken.delete(roll);
@@ -57,9 +63,11 @@ class ExamDesk {
   arrive(roll) {
     return "";
   }
+
   arriveGroup(rolls) {
     return false;
   }
+
   leave(roll) {
     return false;
   }
@@ -90,4 +98,5 @@ for (const row of rows.slice(1)) {
   else word = seating.free();
   if (word !== null) out.push(word);
 }
+
 console.log(out.join("\n"));

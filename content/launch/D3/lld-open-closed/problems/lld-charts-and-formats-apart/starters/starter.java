@@ -28,6 +28,7 @@ class BarChart implements Chart {
         labels.add(label);
         values.add(value);
     }
+
     public void drawOn(Canvas canvas) {} // TODO
     long size(int i) { return values.get(i); }
     String line() {
@@ -35,12 +36,14 @@ class BarChart implements Chart {
         for (int i = 0; i < labels.size(); i++) marks.add(labels.get(i) + "=" + size(i));
         return title + ":" + marks;
     }
+
     String csv() {
         StringBuilder text = new StringBuilder(title);
         for (int i = 0; i < labels.size(); i++) text.append(";").append(labels.get(i)).append(";").append(size(i));
         return text.toString();
     }
 }
+
 class ShareChart extends BarChart {
     ShareChart(String title) { super(title); }
     long size(int i) {
@@ -49,12 +52,15 @@ class ShareChart extends BarChart {
         return total == 0 ? 0 : values.get(i) * 100 / total;
     }
 }
+
 class LineFormat implements Format {
     public Canvas newCanvas() { return null; }
 }
+
 class CsvFormat implements Format {
     public Canvas newCanvas() { return null; }
 }
+
 class Exporter {
     private final Map<String, Chart> charts = new LinkedHashMap<>();
     private final Map<String, Format> formats = new LinkedHashMap<>();
@@ -69,6 +75,7 @@ class Exporter {
         }
         return "unknown";
     }
+
     List<String> exportAll(String chartName) {
         List<String> texts = new ArrayList<>();
         if (charts.containsKey(chartName)) for (String name : formats.keySet()) texts.add(export(chartName, name));

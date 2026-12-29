@@ -18,13 +18,16 @@ class Counter extends ReadyListener {
   constructor(kitchen) {
     super();
   }
+
   order(table, minutes) {
     return 0;
   }
+
   ready(number) {}
   served() {
     return [];
   }
+
   waiting(table) {
     return 0;
   }
@@ -37,6 +40,7 @@ class Board extends ReadyListener {
     super();
     this.following = following;
   }
+
   ready(number) {
     this.heard.push(number);
     this.following.ready(number);
@@ -54,6 +58,7 @@ function open(stoves) {
   board = new Board(counter);
   staff = 5000;
 }
+
 open(2);
 for (const row of rows.slice(1)) {
   const [name, a, b] = row.trim().split(" ");
@@ -72,4 +77,5 @@ for (const row of rows.slice(1)) {
     kitchen.setListener(board);
   } else show(board.heard);
 }
+
 console.log(out.join("\n"));

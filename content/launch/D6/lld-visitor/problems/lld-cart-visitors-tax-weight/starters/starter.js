@@ -8,6 +8,7 @@ class Book {
   constructor(name, price, pages) {
     Object.assign(this, { name, price, pages });
   }
+
   accept(visitor) {
     // TODO
   }
@@ -17,6 +18,7 @@ class Fruit {
   constructor(name, perKilo, grams) {
     Object.assign(this, { name, perKilo, grams });
   }
+
   accept(visitor) {
     // the same for a fruit
   }
@@ -26,6 +28,7 @@ class Lamp {
   constructor(name, price, grams, watts) {
     Object.assign(this, { name, price, grams, watts });
   }
+
   accept(visitor) {
     // the same for a lamp
   }
@@ -69,12 +72,15 @@ class CostVisitor extends Visitor {
   visitBook(book) {
     this.sum += book.price;
   }
+
   visitFruit(fruit) {
     this.sum += Math.floor((fruit.perKilo * fruit.grams) / 1000);
   }
+
   visitLamp(lamp) {
     this.sum += lamp.price;
   }
+
   total() {
     return this.sum;
   }
@@ -108,4 +114,5 @@ for (const row of rows.slice(1)) {
     out.push(visitor.labels().join(" ") || "-");
   }
 }
+
 console.log(out.join("\n"));

@@ -5,15 +5,19 @@ class Kit {
   constructor(plates, spoons, cups, bowls) {
     this.#counts = { plates, spoons, cups, bowls };
   }
+
   get(field) {
     return this.#counts[field];
   }
+
   set(field, n) {
     this.#counts[field] = n;
   }
+
   total() {
     return FIELDS.reduce((sum, field) => sum + this.#counts[field], 0);
   }
+
   copy() {
     return new Kit(...FIELDS.map((field) => this.#counts[field]));
   }
@@ -23,6 +27,7 @@ class Rule {
   accepts(kit) {
     throw new Error("write accepts in your class");
   }
+
   lift(kit) {
     throw new Error("write lift in your class");
   }
@@ -32,9 +37,11 @@ class AtLeast extends Rule {
   constructor(field, n) {
     super(); // TODO
   }
+
   accepts(kit) {
     return false;
   }
+
   lift(kit) {}
 }
 
@@ -42,9 +49,11 @@ class AtMost extends Rule {
   constructor(field, n) {
     super();
   }
+
   accepts(kit) {
     return false;
   }
+
   lift(kit) {}
 }
 
@@ -52,9 +61,11 @@ class Every extends Rule {
   constructor(rules) {
     super();
   }
+
   accepts(kit) {
     return false;
   }
+
   lift(kit) {}
 }
 
@@ -62,9 +73,11 @@ class When extends Rule {
   constructor(field, n, rule) {
     super();
   }
+
   accepts(kit) {
     return false;
   }
+
   lift(kit) {}
 }
 
@@ -73,9 +86,11 @@ class KitDesk {
   check(kit) {
     return false;
   }
+
   filter(kits) {
     return [];
   }
+
   build() {
     return null;
   }
@@ -87,9 +102,11 @@ class NoFewer extends Rule {
     super();
     Object.assign(this, { a, b });
   }
+
   accepts(kit) {
     return kit.get(this.a) >= kit.get(this.b);
   }
+
   lift(kit) {
     kit.set(this.a, Math.max(kit.get(this.a), kit.get(this.b)));
   }
@@ -120,9 +137,11 @@ for (const row of rows.slice(1)) {
     out.push(kit ? FIELDS.map((field) => kit.get(field)).join(" ") : "none");
     if (kit) kit.set("plates", kit.get("plates") + 1);
   }
+
   if (made) {
     rules.set(name, made);
     desks.set(name, new KitDesk(made));
   }
 }
+
 console.log(out.join("\n"));

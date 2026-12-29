@@ -40,6 +40,7 @@ struct CountingMaker : StyleMaker {
         made++;
         return make_shared<LiveStyle>(font + "/" + to_string(size));
     }
+
     void drop(shared_ptr<Style> style) override {
         dropped++;
         static_pointer_cast<LiveStyle>(style)->text = "gone";

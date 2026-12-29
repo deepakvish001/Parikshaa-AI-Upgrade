@@ -16,11 +16,13 @@ public:
         if (grams > 5000) throw invalid_argument("too heavy for a cycle");
         return 10 + 2 * km;
     }
+
     bool book(const string& id, int grams, int km) override {
         if (open.count(id)) return false;
         open[id] = quote(grams, km);
         return true;
     }
+
     bool cancel(const string& id) override { return open.erase(id) > 0; }
     int due() const override {
         int sum = 0;
@@ -28,6 +30,7 @@ public:
         return sum;
     }
 };
+
 class VanPartner : public Partner {
     map<string, int> prices;
     int sum = 0;
@@ -36,20 +39,24 @@ public:
         if (grams < 2000) throw invalid_argument("too light for a van");
         return 60 + km + 4 * ((grams + 999) / 1000);
     }
+
     bool book(const string& id, int grams, int km) override {
         int price = quote(grams, km);
         prices[id] = price;
         sum += price;
         return true;
     }
+
     bool cancel(const string& id) override {
         if (!prices.count(id)) return false;
         sum -= prices[id];
         prices.erase(id);
         return true;
     }
+
     int due() const override { return sum; }
 };
+
 class DronePartner : public Partner {
     map<string, int> prices;
     int paise = 0;
@@ -61,14 +68,17 @@ public:
         paise += prices[id];
         return true;
     }
+
     bool cancel(const string& id) override {
         if (!prices.count(id)) return false;
         paise -= prices[id] / 2;
         prices.erase(id);
         return true;
     }
+
     int due() const override { return paise; }
 };
+
 class Dispatcher {
 public:
     void addPartner(const string& name, shared_ptr<Partner> partner) {} // TODO

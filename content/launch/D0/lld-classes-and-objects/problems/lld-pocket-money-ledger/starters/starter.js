@@ -3,16 +3,20 @@ class Ledger {
   owner() {
     return "";
   }
+
   earn(amount, note) {}
   spend(amount, note) {
     return false;
   }
+
   sendTo(other, amount) {
     return false;
   }
+
   balance() {
     return 0;
   }
+
   history() {
     return [];
   }
@@ -38,4 +42,5 @@ for (const row of rows.slice(1)) {
   } else if (command === "label") labels.set(ledger, a);
   else out.push(labels.has(ledger) ? labels.get(ledger) : "-");
 }
+
 console.log(out.join("\n"));

@@ -11,11 +11,13 @@ public:
     LostNotice(string item, int room) {} // TODO
     string text() const override { return ""; }
 };
+
 class MatchNotice : public Notice {
 public:
     MatchNotice(string home, string away, int hour) {}
     string text() const override { return ""; }
 };
+
 class NoticeBoard {
 public:
     void pin(shared_ptr<Notice> notice) {}

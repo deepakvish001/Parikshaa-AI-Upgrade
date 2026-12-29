@@ -10,19 +10,23 @@ class DeskAdapter {
   stockOf(item) {
     return this.#books.get(item) ?? 0;
   }
+
   addStock(item, n) {
     this.#books.set(item, this.stockOf(item) + n);
     return this.stockOf(item);
   }
+
   sell(item, n) {
     if (this.stockOf(item) < n) return -1;
     return this.addStock(item, -n);
   }
+
   exchange(back, out, n) {
     if (this.sell(out, n) < 0) return false;
     this.addStock(back, n);
     return true;
   }
+
   clear(item) {
     const there = this.stockOf(item);
     this.#books.delete(item);
@@ -43,15 +47,18 @@ class Shelf {
   constructor(room) {
     this.room = room;
   }
+
   count(item) {
     return this.pieces.get(item) ?? 0;
   }
+
   receive(item, n) {
     if (n > this.room) return false;
     this.room -= n;
     this.pieces.set(item, this.count(item) + n);
     return true;
   }
+
   issue(item, n) {
     if (n > this.count(item)) return false;
     this.room += n;
@@ -75,6 +82,7 @@ function open(room, least) {
   desk = new DeskAdapter(counter, receiver, issuer);
   clerk = new RefillClerk(counter, receiver, least);
 }
+
 for (const row of rows.slice(1)) {
   const [what, a, b, c] = row.trim().split(" ");
   if (what === "shelf") open(Number(a), Number(b));
@@ -89,4 +97,5 @@ for (const row of rows.slice(1)) {
   else if (what === "refill") out.push(clerk.refill(a));
   else out.push(diary.splice(0).join(" ") || "-");
 }
+
 console.log(out.join("\n"));

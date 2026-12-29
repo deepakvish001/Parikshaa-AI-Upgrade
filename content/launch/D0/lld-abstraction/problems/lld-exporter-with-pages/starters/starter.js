@@ -10,15 +10,19 @@ class Exporter {
   header(page) {
     throw new Error("write header in your class");
   }
+
   row(number, name, amount) {
     throw new Error("write row in your class");
   }
+
   footer(count, sum) {
     throw new Error("write footer in your class");
   }
+
   keeps(name, amount) {
     return true;
   }
+
   exportRows(rows) {
     return [];
   }
@@ -28,9 +32,11 @@ class CsvExporter extends Exporter {
   header(page) {
     return "";
   }
+
   row(number, name, amount) {
     return "";
   }
+
   footer(count, sum) {
     return "";
   }
@@ -40,12 +46,15 @@ class TextExporter extends Exporter {
   constructor(perPage, least) {
     super(perPage);
   }
+
   header(page) {
     return "";
   }
+
   row(number, name, amount) {
     return "";
   }
+
   footer(count, sum) {
     return "";
   }
@@ -56,12 +65,15 @@ class TagExporter extends Exporter {
   header(page) {
     return `[h ${page}]`;
   }
+
   row(number, name, amount) {
     return `[r ${number} ${name} ${amount}]`;
   }
+
   footer(count, sum) {
     return `[f ${count} ${sum}]`;
   }
+
   keeps(name, amount) {
     return amount % 2 === 0;
   }
@@ -80,4 +92,5 @@ for (const command of commands.slice(1)) {
   else if (name === "tags") exporter = new TagExporter(Number(a[0]));
   else out.push(...exporter.exportRows(rows));
 }
+
 console.log(out.join("\n"));

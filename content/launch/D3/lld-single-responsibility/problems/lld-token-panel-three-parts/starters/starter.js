@@ -2,6 +2,7 @@ class Line {
   join(token, kind) {
     throw new Error("write join in your class");
   }
+
   next() {
     throw new Error("write next in your class");
   }
@@ -11,6 +12,7 @@ class Board {
   show(counter, token) {
     throw new Error("write show in your class");
   }
+
   text() {
     throw new Error("write text in your class");
   }
@@ -20,6 +22,7 @@ class Tally {
   add(counter) {
     throw new Error("write add in your class");
   }
+
   count(counter) {
     throw new Error("write count in your class");
   }
@@ -36,6 +39,7 @@ class LastCallsBoard extends Board {
   constructor(size) {
     super();
   }
+
   show(counter, token) {}
   text() {
     return "-";
@@ -61,6 +65,7 @@ class CounterPanel {
     this.#waiting.push(this.#last);
     return this.#last;
   }
+
   call(counter) {
     if (this.#waiting.length === 0) return 0;
     const token = this.#waiting.shift();
@@ -68,9 +73,11 @@ class CounterPanel {
     this.#served.set(counter, this.served(counter) + 1);
     return token;
   }
+
   board() {
     return this.#calls.map(([c, t]) => `${c}:${t}`).join(" ") || "-";
   }
+
   served(counter) {
     return this.#served.get(counter) ?? 0;
   }
@@ -85,9 +92,11 @@ class SeniorLine extends Line {
     this.seniors = [];
     this.others = [];
   }
+
   join(token, kind) {
     (kind === "senior" ? this.seniors : this.others).push(token);
   }
+
   next() {
     return this.seniors.shift() ?? this.others.shift() ?? 0;
   }
@@ -99,6 +108,7 @@ class LoudBoard extends Board {
     this.shown++;
     out.push(`loud ${counter} ${token}`);
   }
+
   text() {
     return `shown ${this.shown}`;
   }
@@ -120,4 +130,5 @@ for (const row of rows.slice(1)) {
   } else if (name === "board") out.push(panel.board());
   else out.push(panel.served(Number(a[0])));
 }
+
 console.log(out.join("\n"));

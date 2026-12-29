@@ -33,12 +33,14 @@ public:
         for (size_t i = 0; i < rows.size(); i++) text += (i ? "," : "") + rows[i].first + "=" + to_string(size(i));
         return text;
     }
+
     string csv() const {
         string text = name;
         for (size_t i = 0; i < rows.size(); i++) text += ";" + rows[i].first + ";" + to_string(size(i));
         return text;
     }
 };
+
 class ShareChart : public BarChart {
 public:
     explicit ShareChart(string title) : BarChart(move(title)) {}
@@ -48,14 +50,17 @@ public:
         return total == 0 ? 0 : rows[i].second * 100 / total;
     }
 };
+
 class LineFormat : public Format {
 public:
     unique_ptr<Canvas> newCanvas() const override { return nullptr; }
 };
+
 class CsvFormat : public Format {
 public:
     unique_ptr<Canvas> newCanvas() const override { return nullptr; }
 };
+
 class Exporter {
     map<string, shared_ptr<Chart>> charts;
     vector<pair<string, shared_ptr<Format>>> formats;
@@ -66,6 +71,7 @@ public:
         formats.push_back({name, format});
         return true;
     }
+
     string exportOne(const string& chartName, const string& formatName) const {
         auto found = charts.find(chartName);
         if (found == charts.end()) return "unknown";
@@ -77,6 +83,7 @@ public:
         }
         return "unknown";
     }
+
     vector<string> exportAll(const string& chartName) const {
         vector<string> texts;
         if (charts.count(chartName)) for (const auto& each : formats) texts.push_back(exportOne(chartName, each.first));
@@ -117,6 +124,7 @@ public:
     void mark(const string& label, long long size) override {
         if (size > most) { most = size; best = label; }
     }
+
     string finish() const override { return head + "^" + best; }
 };
 

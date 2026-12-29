@@ -2,6 +2,7 @@ class Exhibit {
   name() {
     throw new Error("write name in your class");
   }
+
   value() {
     throw new Error("write value in your class");
   }
@@ -12,18 +13,23 @@ class Museum {
   openRoom(name, places) {
     return false;
   }
+
   show(exhibit, room, lastDay) {
     return false;
   }
+
   move(exhibitName, room) {
     return false;
   }
+
   value(room) {
     return 0;
   }
+
   endDay(day) {
     return [];
   }
+
   closeRoom(name) {
     return [];
   }
@@ -36,9 +42,11 @@ class Piece extends Exhibit {
     this.label = name;
     this.price = price;
   }
+
   name() {
     return this.label;
   }
+
   value() {
     return this.price;
   }
@@ -65,4 +73,5 @@ for (const row of rows.slice(1)) {
   else if (name === "day") home(museum.endDay(Number(a)));
   else home(museum.closeRoom(a));
 }
+
 console.log(out.join("\n"));

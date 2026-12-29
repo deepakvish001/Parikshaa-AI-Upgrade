@@ -3,12 +3,15 @@ class Voucher {
   redeem(attempt) {
     return 0;
   }
+
   state() {
     return "";
   }
+
   label() {
     return "";
   }
+
   sameCode(other) {
     return false;
   }
@@ -24,9 +27,11 @@ for (const row of rows.slice(1)) {
     vouchers.set(who, new Voucher(a, Number(b)));
     continue;
   }
+
   const voucher = vouchers.get(who);
   if (name === "redeem") out.push(voucher.redeem(a));
   else if (name === "same") out.push(voucher.sameCode(vouchers.get(a)) ? "yes" : "no");
   else out.push(name === "state" ? voucher.state() : voucher.label());
 }
+
 console.log(out.join("\n"));

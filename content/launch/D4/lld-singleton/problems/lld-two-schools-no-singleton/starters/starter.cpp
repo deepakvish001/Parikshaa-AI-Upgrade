@@ -15,15 +15,18 @@ public:
         static shared_ptr<Book> one = make_shared<Book>();
         return one;
     }
+
     int enrol(const string& name, int fee) {
         if (place(name) >= 0) return 0;
         dues.push_back({name, fee});
         return ++lastRoll;
     }
+
     int due(const string& name) const {
         int i = place(name);
         return i < 0 ? 0 : dues[i].second;
     }
+
     void lowerDue(const string& name, int amount) { dues[place(name)].second -= amount; }
     int nextReceipt() { return ++lastReceipt; }
     vector<string> owing() const {
@@ -52,6 +55,7 @@ public:
         sum += amount;
         return Book::getInstance()->nextReceipt();
     }
+
     int taken() const { return sum; }
 };
 

@@ -8,28 +8,40 @@ class Shared:
     waiting = []
     dues = {}
     cash = 0
+
+
 class Menu:
     # TODO: give every object its own data, and let Shared go
     def set_price(self, dish, rupees):
         Shared.prices[dish] = rupees
+
     def remove(self, dish):
         return Shared.prices.pop(dish, None) is not None
+
     def price(self, dish):
         return Shared.prices.get(dish, -1)
+
+
 class Cashier(Till):
     def charge(self, table, rupees):
         Shared.dues[table] = Shared.dues.get(table, 0) + rupees
+
     def due(self, table):
         return Shared.dues.get(table, 0)
+
     def pay(self, table):
         rupees = Shared.dues.pop(table, 0)
         Shared.cash += rupees
         return rupees
+
     def cash(self):
         return Shared.cash
+
+
 class Kitchen:
     def __init__(self, menu, till, size):
         self.size = size
+
     def order(self, table, dish):
         if dish not in Shared.prices:
             return "unknown"
@@ -37,16 +49,19 @@ class Kitchen:
             return "full"
         Shared.waiting.append((table, dish, Shared.prices[dish]))
         return "ok"
+
     def cook_next(self):
         if not Shared.waiting:
             return "-"
         table, dish, rupees = Shared.waiting.pop(0)
         Shared.dues[table] = Shared.dues.get(table, 0) + rupees
         return f"{table} {dish}"
+
     def cancel(self, table):
         before = len(Shared.waiting)
         Shared.waiting = [w for w in Shared.waiting if w[0] != table]
         return before - len(Shared.waiting)
+
     def waiting(self):
         return len(Shared.waiting)
 

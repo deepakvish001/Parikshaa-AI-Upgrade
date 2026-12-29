@@ -2,6 +2,7 @@ class Piece {
   side() {
     throw new Error("write side in your class");
   }
+
   moves(board, row, col) {
     throw new Error("write moves in your class");
   }
@@ -12,37 +13,47 @@ class Board {
   put(piece, row, col) {
     return false;
   }
+
   at(row, col) {
     return null;
   }
+
   canLand(side, row, col) {
     return false;
   }
+
   moves(row, col) {
     return [];
   }
+
   move(row, col, toRow, toCol) {
     return false;
   }
 }
+
 class Cart extends Piece {
   constructor(side, reach) {
     super();
   }
+
   side() {
     return "";
   }
+
   moves(board, row, col) {
     return [];
   }
 }
+
 class Frog extends Piece {
   constructor(side) {
     super();
   }
+
   side() {
     return "";
   }
+
   moves(board, row, col) {
     return [];
   }
@@ -54,9 +65,11 @@ class Sparrow extends Piece {
     super();
     this.mySide = side;
   }
+
   side() {
     return this.mySide;
   }
+
   moves(board, row, col) {
     const cells = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([dr, dc]) => [row + dr, col + dc]);
     return cells.filter(([r, c]) => board.canLand(this.mySide, r, c));
@@ -80,4 +93,5 @@ for (const row of rows.slice(1)) {
     else out.push(board.moves(...n).map((cell) => cell.join(":")).join(" ") || "-");
   }
 }
+
 console.log(out.join("\n"));

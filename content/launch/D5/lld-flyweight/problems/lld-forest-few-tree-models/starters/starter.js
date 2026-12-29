@@ -15,6 +15,7 @@ class ModelStore {
   get(species, colour) {
     return null;
   }
+
   made() {
     return 0;
   }
@@ -25,13 +26,16 @@ class Forest {
   plant(x, y, species, colour, height) {
     return false;
   }
+
   cut(x, y) {
     return false;
   }
+
   grow(by) {}
   draw(x1, y1, x2, y2) {
     return [];
   }
+
   drawn() {
     return 0;
   }
@@ -43,6 +47,7 @@ class Full extends TreeModel {
     super();
     this.name = name;
   }
+
   draw(x, y, height) {
     return `${this.name}@${x},${y},${height}`;
   }
@@ -79,4 +84,5 @@ for (const row of rows.slice(1)) {
   else if (name === "counts") out.push(`${store.made()} ${forest.drawn()}`);
   else out.push((name === "draw" ? forest.draw(...a.map(Number)) : loader.notes).join(" ") || "-");
 }
+
 console.log(out.join("\n"));

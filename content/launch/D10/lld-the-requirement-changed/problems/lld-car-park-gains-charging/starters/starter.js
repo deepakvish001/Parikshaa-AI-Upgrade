@@ -2,6 +2,7 @@ class Pass {
   minutesToPay(from, to) {
     throw new Error("write minutesToPay in your class");
   }
+
   stayed(from, to) {
     throw new Error("write stayed in your class");
   }
@@ -11,9 +12,11 @@ class PeriodPass extends Pass {
   constructor(first, last) {
     super(); // TODO: a pass for some days
   }
+
   minutesToPay(from, to) {
     return to - from;
   }
+
   stayed(from, to) {}
 }
 
@@ -21,9 +24,11 @@ class MinutesPass extends Pass {
   constructor(minutes) {
     super(); // new: a pass with prepaid minutes
   }
+
   minutesToPay(from, to) {
     return to - from;
   }
+
   stayed(from, to) {}
 }
 
@@ -33,6 +38,7 @@ class CarPark {
     this.plates = new Array(slots + 1).fill(null); // slot -> plate, slot 0 is not used
     this.since = new Array(slots + 1).fill(0);
   }
+
   enter(plate, needsCharger, now) {
     if (this.plates.includes(plate)) return 0;
     for (let slot = 1; slot < this.plates.length; slot++) {
@@ -42,11 +48,14 @@ class CarPark {
         return slot;
       }
     }
+
     return 0;
   }
+
   charge(plate, units) {
     return false; // new
   }
+
   setPass(plate, pass) {} // new
   fee(plate, now) {
     const slot = this.plates.indexOf(plate);
@@ -56,6 +65,7 @@ class CarPark {
     if (minutes % 60 > 0) hours++;
     return hours * this.rate;
   }
+
   leave(plate, now) {
     const slot = this.plates.indexOf(plate);
     if (slot === -1) return -1;
@@ -65,11 +75,13 @@ class CarPark {
     this.plates[slot] = null;
     return hours * this.rate;
   }
+
   free() {
     const out = [];
     for (let slot = 1; slot < this.plates.length; slot++) {
       if (this.plates[slot] === null) out.push(slot);
     }
+
     return out;
   }
 }
@@ -80,9 +92,11 @@ class FreeStays extends Pass {
     super();
     this.left = stays;
   }
+
   minutesToPay(from, to) {
     return this.left > 0 ? 0 : to - from;
   }
+
   stayed(from, to) {
     this.left--;
   }
@@ -106,4 +120,5 @@ for (const row of rows.slice(1)) {
   else if (name === "leave") out.push(park.leave(a[0], n[1]));
   else out.push(park.free().join(" ") || "-");
 }
+
 console.log(out.join("\n"));

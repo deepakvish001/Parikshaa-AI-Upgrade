@@ -9,6 +9,7 @@ class Email {
     this.#subject = subject;
     this.#lines = [...lines];
   }
+
   show() {
     const words = (a) => a.join(" ") || "-";
     return `to ${words(this.#to)} cc ${words(this.#cc)} subject ${this.#subject} body ${words(this.#lines)}`;
@@ -19,15 +20,19 @@ class EmailBuilder {
   to(name) {
     return this; // TODO
   }
+
   cc(name) {
     return this;
   }
+
   subject(word) {
     return this;
   }
+
   line(word) {
     return this;
   }
+
   build() {
     return new Email([], [], "", []);
   }
@@ -53,4 +58,5 @@ for (const row of rows.slice(1)) {
     }
   }
 }
+
 console.log(out.join("\n"));

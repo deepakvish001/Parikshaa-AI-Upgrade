@@ -2,9 +2,11 @@ class Step {
   name() {
     throw new Error("write name in your class");
   }
+
   act() {
     throw new Error("write act in your class");
   }
+
   undo() {
     throw new Error("write undo in your class");
   }
@@ -14,12 +16,15 @@ class Patient extends Step {
   constructor(step, tries) {
     super(); // TODO
   }
+
   name() {
     return "";
   }
+
   act() {
     return false;
   }
+
   undo() {
     return false;
   }
@@ -29,21 +34,27 @@ class Saga {
   add(step) {
     return false;
   }
+
   run() {
     return "";
   }
+
   cancel() {
     return false;
   }
+
   retry() {
     return 0;
   }
+
   state() {
     return "";
   }
+
   failedAt() {
     return "";
   }
+
   stuck() {
     return [];
   }
@@ -59,14 +70,17 @@ class Errand extends Step {
     this.a = a;
     this.u = u;
   }
+
   name() {
     return this.word;
   }
+
   act() {
     this.a--;
     diary.push((this.a >= 0 ? "!" : "+") + this.word);
     return this.a < 0;
   }
+
   undo() {
     this.u--;
     diary.push((this.u >= 0 ? "?" : "-") + this.word);
@@ -99,4 +113,5 @@ for (const row of rows.slice(1)) {
     names.length = 0;
   }
 }
+
 console.log(out.join("\n"));

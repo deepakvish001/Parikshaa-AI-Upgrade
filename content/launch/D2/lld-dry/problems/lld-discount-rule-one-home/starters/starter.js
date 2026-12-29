@@ -8,6 +8,7 @@ class BulkRule extends DiscountRule {
   constructor(least, percent) {
     super(); // TODO
   }
+
   amountOff(goods) {
     return 0;
   }
@@ -21,12 +22,14 @@ class Shop {
   add(item, cost, pieces) {
     this.#cart.push({ item, rupees: cost * pieces });
   }
+
   cartTotal() {
     let goods = 0;
     for (const line of this.#cart) goods += line.rupees;
     if (goods >= 500) goods -= Math.floor((goods * 10) / 100);
     return goods;
   }
+
   checkout() {
     if (this.#cart.length === 0) return 0;
     let goods = 0;
@@ -36,9 +39,11 @@ class Shop {
     this.#cart = [];
     return this.#bills.length;
   }
+
   paid(number) {
     return number <= this.#bills.length ? this.#bills[number - 1].paid : 0;
   }
+
   refund(number, item) {
     if (number > this.#bills.length) return 0;
     const bill = this.#bills[number - 1];
@@ -60,6 +65,7 @@ class FlatRule extends DiscountRule {
     super();
     this.amount = amount;
   }
+
   amountOff(goods) {
     return Math.min(this.amount, goods);
   }
@@ -78,4 +84,5 @@ for (const row of rows.slice(1)) {
   else if (what === "paid") out.push(shop.paid(Number(a)));
   else out.push(shop.refund(Number(a), b));
 }
+
 console.log(out.join("\n"));

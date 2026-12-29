@@ -3,10 +3,12 @@ class Player {
   name() {
     return "";
   }
+
   score(n) {}
   goals() {
     return 0;
   }
+
   team() {
     return null;
   }
@@ -17,18 +19,23 @@ class Team {
   name() {
     return "";
   }
+
   sign(player) {
     return false;
   }
+
   release(player) {
     return false;
   }
+
   players() {
     return [];
   }
+
   goals() {
     return 0;
   }
+
   disband() {}
 }
 
@@ -45,6 +52,7 @@ for (const row of rows.slice(1)) {
     else all.set(a, name === "player" ? new Player(a) : new Team(a, Number(b)));
     continue;
   }
+
   const both = name === "sign" || name === "release";
   const thing = (["score", "where", "scored"].includes(name) ? players : teams).get(a);
   if (!thing || (both && !players.has(b))) out.push("unknown");
@@ -62,4 +70,5 @@ for (const row of rows.slice(1)) {
     teams.delete(a);
   }
 }
+
 console.log(out.join("\n"));

@@ -19,12 +19,14 @@ class PhotoFrame implements Frame {
         this.width = width;
         this.height = height;
     }
+
     public int width() { return width; }
     public int height() { return height; }
     public int price() { return 6 * (width + height) + 20; }
     public Frame withWidth(int w) { return new PhotoFrame(w, height); }
     public Frame withHeight(int h) { return new PhotoFrame(width, h); }
 }
+
 // TODO: a square that asks for one side and moves both
 class SquareFrame extends PhotoFrame {
     SquareFrame(int side) { super(side, side); }

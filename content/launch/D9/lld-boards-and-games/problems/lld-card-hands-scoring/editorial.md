@@ -13,7 +13,7 @@ score a asha pairs 5 pips 25
 best a suit
 ```
 
-Both hands count 23 pips. The pair rule adds 5 for Asha's two sevens, and the suit rule prefers her 7h and 9h.
+Both hands count 23 pips. The pair rule adds 5 for the two 7 of Asha, and the suit rule prefers her 7h and 9h.
 
 ## Understand The Problem
 

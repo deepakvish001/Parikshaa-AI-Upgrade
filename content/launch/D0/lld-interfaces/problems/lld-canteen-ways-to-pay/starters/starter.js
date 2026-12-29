@@ -2,6 +2,7 @@ class PayMethod {
   pay(amount) {
     throw new Error("write pay in your class");
   }
+
   left() {
     throw new Error("write left in your class");
   }
@@ -11,9 +12,11 @@ class Cash extends PayMethod {
   constructor(inHand) {
     super(); // TODO
   }
+
   pay(amount) {
     return false;
   }
+
   left() {
     return 0;
   }
@@ -23,9 +26,11 @@ class Upi extends PayMethod {
   constructor(balance, limit) {
     super();
   }
+
   pay(amount) {
     return false;
   }
+
   left() {
     return 0;
   }
@@ -35,9 +40,11 @@ class Khata extends PayMethod {
   constructor(limit) {
     super();
   }
+
   pay(amount) {
     return false;
   }
+
   left() {
     return 0;
   }
@@ -47,9 +54,11 @@ class Counter {
   collect(amount, method) {
     return false;
   }
+
   taken() {
     return 0;
   }
+
   refused() {
     return 0;
   }
@@ -62,11 +71,13 @@ class Coupons extends PayMethod {
     this.count = count;
     this.worth = worth;
   }
+
   pay(amount) {
     if (this.count === 0 || amount > this.worth) return false;
     this.count--;
     return true;
   }
+
   left() {
     return this.count * this.worth;
   }
@@ -87,4 +98,5 @@ for (const row of rows.slice(1)) {
   else if (word === "left") out.push(methods.get(name).left());
   else out.push(word === "taken" ? counter.taken() : counter.refused());
 }
+
 console.log(out.join("\n"));

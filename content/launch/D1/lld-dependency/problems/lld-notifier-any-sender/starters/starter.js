@@ -9,12 +9,15 @@ class OrderNotifier {
   follow(order, person) {
     return false;
   }
+
   change(order, status) {
     return 0;
   }
+
   retry() {
     return 0;
   }
+
   waiting() {
     return 0;
   }
@@ -45,4 +48,5 @@ for (const row of rows.slice(1)) {
     fake.calls = [];
   } else out.push(name === "retry" ? notifier.retry() : notifier.waiting());
 }
+
 console.log(out.join("\n"));

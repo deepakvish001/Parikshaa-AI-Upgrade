@@ -9,21 +9,27 @@ class QueueDesk {
   addDepartment(name) {
     return false;
   }
+
   arrive(department, patient) {
     return "";
   }
+
   emergency(patient) {
     return false;
   }
+
   move(patient, department) {
     return "";
   }
+
   leave(patient) {
     return false;
   }
+
   callNext(department) {
     return "";
   }
+
   waiting(department) {
     return [];
   }
@@ -54,4 +60,5 @@ for (const row of rows.slice(1)) {
   if (name === "hospital") k = Number(a[0]) - 1;
   else out.push(text(name === "board" ? boards[k].shown : desks[k][methods[name] ?? name](...a)));
 }
+
 console.log(out.join("\n"));

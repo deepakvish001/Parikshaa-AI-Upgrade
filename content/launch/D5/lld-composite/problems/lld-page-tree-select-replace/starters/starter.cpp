@@ -38,12 +38,14 @@ struct Frame : public PageNode {
     vector<Element*> select(const string& tag, const string& cls) override {
         return inner ? inner->select(tag, cls) : vector<Element*>();
     }
+
     bool replace(const PageNode* old, const PageNode& fresh) override {
         if (!inner) return false;
         if (inner.get() != old) return inner->replace(old, fresh);
         inner = fresh.copy();
         return true;
     }
+
     shared_ptr<PageNode> copy() const override {
         auto twin = make_shared<Frame>();
         if (inner) twin->inner = inner->copy();

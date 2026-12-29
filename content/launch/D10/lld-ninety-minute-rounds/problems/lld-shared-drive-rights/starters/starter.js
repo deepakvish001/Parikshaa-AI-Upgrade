@@ -9,33 +9,43 @@ class Drive {
   openSpace(user, folder) {
     return false;
   }
+
   addFolder(user, item, folder) {
     return false;
   }
+
   addFile(user, item, folder) {
     return false;
   }
+
   share(user, item, other, right) {
     return false;
   }
+
   move(user, item, folder) {
     return false;
   }
+
   remove(user, item) {
     return false;
   }
+
   can(user, item, right) {
     return false;
   }
+
   namesIn(user, folder) {
     return [];
   }
+
   makeLink(user, item, right, minutes) {
     return "";
   }
+
   cutLink(user, link) {
     return false;
   }
+
   canByLink(link, item, right) {
     return false;
   }
@@ -53,6 +63,7 @@ const METHOD = {
   space: "openSpace", folder: "addFolder", file: "addFile", share: "share", move: "move",
   remove: "remove", can: "can", cut: "cutLink", bylink: "canByLink",
 };
+
 const rows = require("fs").readFileSync(0, "utf8").trim().split("\n");
 const out = [];
 const clock = new HandClock();
@@ -68,4 +79,5 @@ for (const row of rows.slice(1)) {
   else if (name === "link") out.push(d.makeLink(a[0], a[1], a[2], Number(a[3])) || "denied");
   else out.push(d[METHOD[name]](...a) ? "yes" : "no");
 }
+
 console.log(out.join("\n"));

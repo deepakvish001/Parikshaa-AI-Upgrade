@@ -41,9 +41,11 @@ public:
     string row(int number, const string& name, long long amount) const override {
         return "[r " + to_string(number) + " " + name + " " + to_string(amount) + "]";
     }
+
     string footer(int count, long long sum) const override {
         return "[f " + to_string(count) + " " + to_string(sum) + "]";
     }
+
     bool keeps(const string& name, long long amount) const override { return amount % 2 == 0; }
 };
 

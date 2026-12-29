@@ -10,24 +10,31 @@ class Day {
   constructor(name) {
     this.#name = name; // TODO: give each day its hours
   }
+
   static all() {
     return [Day.MON, Day.TUE, Day.WED, Day.THU, Day.FRI, Day.SAT, Day.SUN];
   }
+
   name() {
     return this.#name;
   }
+
   opens() {
     return 0;
   }
+
   closes() {
     return 0;
   }
+
   hoursOpen() {
     return 0;
   }
+
   isOpenAt(hour) {
     return false;
   }
+
   next() {
     return this;
   }
@@ -38,9 +45,11 @@ class Shop {
   isOpen(day, hour) {
     return false;
   }
+
   hoursAWeek() {
     return 0;
   }
+
   waitFrom(day, hour) {
     return 0;
   }
@@ -63,4 +72,5 @@ for (const row of rows.slice(1)) {
   else if (command === "open") out.push(shop.isOpen(dayNamed(word), Number(hour)) ? "yes" : "no");
   else out.push(shop.waitFrom(dayNamed(word), Number(hour)));
 }
+
 console.log(out.join("\n"));

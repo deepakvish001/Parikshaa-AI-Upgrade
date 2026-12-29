@@ -9,12 +9,15 @@ class Pad {
   recolor(place, color) {
     return false;
   }
+
   picture() {
     return [];
   }
+
   save(title) {
     return null; // a Snapshot
   }
+
   restore(snapshot) {
     return false;
   }
@@ -43,4 +46,5 @@ for (const row of rows.slice(1)) {
   else if (name === "restore") out.push(give(pad, kept.get(a)));
   else out.push(give(pad, new Blank()));
 }
+
 console.log(out.join("\n"));

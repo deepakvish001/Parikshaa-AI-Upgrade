@@ -14,6 +14,7 @@ class Club {
     this.#members.push(name);
     return "ok";
   }
+
   coach(name, years) {
     if (name.length < 3) return "short";
     if (this.#members.includes(name)) return "taken";
@@ -21,6 +22,7 @@ class Club {
     this.#members.push(name);
     return "ok";
   }
+
   guest(name, days) {
     if (name.length < 3) return "short";
     if (this.#members.includes(name)) return "taken";
@@ -28,6 +30,7 @@ class Club {
     this.#members.push(name);
     return "ok";
   }
+
   members() {
     return [...this.#members];
   }
@@ -39,6 +42,7 @@ class Blocked extends Rule {
     super();
     this.name = name;
   }
+
   refuse(name) {
     return name === this.name ? "blocked" : "";
   }
@@ -63,4 +67,5 @@ for (const row of rows.slice(1)) {
   else if (what === "coach") out.push(club.coach(name, Number(number)));
   else out.push(club.guest(name, Number(number)));
 }
+
 console.log(out.join("\n"));

@@ -2,9 +2,11 @@ class Aircraft {
   name() {
     throw new Error("write name in your class");
   }
+
   need() {
     throw new Error("write need in your class");
   }
+
   onCleared() {
     throw new Error("write onCleared in your class");
   }
@@ -17,23 +19,29 @@ class Plane extends Aircraft {
   constructor(name, fuel, tower) {
     super(); // TODO
   }
+
   name() {
     return "";
   }
+
   need() {
     return 0;
   }
+
   onCleared() {}
   burn(minutes) {}
   land() {
     return "";
   }
+
   leave() {
     return false;
   }
+
   divert() {
     return false;
   }
+
   state() {
     return "";
   }
@@ -43,15 +51,19 @@ class ControlTower extends Tower {
   request(aircraft) {
     return "";
   }
+
   release(name) {
     return false;
   }
+
   cancel(name) {
     return false;
   }
+
   onRunway() {
     return "";
   }
+
   waiting() {
     return [];
   }
@@ -67,12 +79,15 @@ class Drone extends Aircraft {
     this.level = need;
     this.tower = tower;
   }
+
   name() {
     return this.id;
   }
+
   need() {
     return this.level;
   }
+
   onCleared() {
     out.push(`${this.id} in and out`);
     this.tower.release(this.id);
@@ -96,4 +111,5 @@ for (const row of rows.slice(1)) {
   else if (c === "state") out.push(x.state());
   else out.push(`${towers[name].onRunway() || "-"} | ${towers[name].waiting().join(" ") || "-"}`);
 }
+
 console.log(out.join("\n"));

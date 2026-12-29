@@ -42,11 +42,13 @@ public:
         if (!home) return 0;
         return home->city->zone();
     }
+
     int fee() const {
         int now = zone();
         if (now == 0) return -1;
         return price >= 1000 && now <= 2 ? 0 : 30 * now;
     }
+
     bool ship() { return false; }
 };
 

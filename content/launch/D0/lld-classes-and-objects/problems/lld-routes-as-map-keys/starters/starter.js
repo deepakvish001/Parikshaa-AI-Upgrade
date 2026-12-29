@@ -3,15 +3,19 @@ class Route {
   stops() {
     return [];
   }
+
   withStop(stop) {
     return this;
   }
+
   reversed() {
     return this;
   }
+
   equals(other) {
     return false;
   }
+
   key() {
     return "";
   }
@@ -42,4 +46,5 @@ for (const row of rows.slice(1)) {
     out.push(fares.has(key) ? fares.get(key) : "none");
   } else out.push(fares.size);
 }
+
 console.log(out.join("\n"));

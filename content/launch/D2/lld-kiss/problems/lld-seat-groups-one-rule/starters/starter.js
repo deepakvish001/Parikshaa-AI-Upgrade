@@ -3,6 +3,7 @@ class SeatFinder {
   constructor(lengths) {
     this.#rows = lengths.map((n) => new Array(n).fill(true));
   }
+
   seat(size) {
     for (let r = 0; r < this.#rows.length; r++) {
       const row = this.#rows[r];
@@ -42,13 +43,16 @@ class SeatFinder {
         }
       }
     }
+
     return []; // TODO
   }
+
   giveBack(row, seat) {
     if (row > this.#rows.length || seat > this.#rows[row - 1].length || this.#rows[row - 1][seat - 1]) return false;
     this.#rows[row - 1][seat - 1] = true;
     return true;
   }
+
   freeSeats() {
     return this.#rows.map((row) => row.filter((free) => free).length);
   }
@@ -73,4 +77,5 @@ for (const line of rows.slice(1)) {
     answer.fill(0);
   }
 }
+
 console.log(out.join("\n"));

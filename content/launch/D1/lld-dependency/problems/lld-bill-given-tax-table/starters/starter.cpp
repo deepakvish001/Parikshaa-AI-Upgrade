@@ -41,6 +41,7 @@ int main() {
         table = make_shared<RateTable>();
         bills = {BillCalculator(table), BillCalculator(make_shared<HolidayTable>(table))};
     };
+
     fresh();
     while (q--) {
         string name, category;

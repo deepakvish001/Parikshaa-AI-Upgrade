@@ -8,9 +8,11 @@ class Piece {
   constructor(side) {
     this.side = side;
   }
+
   isKing() {
     return false;
   }
+
   reaches(squares, row, col, toRow, toCol) {
     throw new Error("write reaches in your class");
   }
@@ -44,18 +46,23 @@ class Board extends Squares {
   constructor(size) {
     super();
   }
+
   isEmpty(row, col) {
     return false;
   }
+
   place(piece, row, col) {
     return false;
   }
+
   move(side, row, col, toRow, toCol) {
     return "";
   }
+
   movesFrom(row, col) {
     return [];
   }
+
   state(side) {
     return "";
   }
@@ -85,4 +92,5 @@ for (const row of rows.slice(1)) {
   else if (name === "moves") out.push(board.movesFrom(Number(a[0]), Number(a[1])).join(" ") || "-");
   else out.push(board.state(a[0]));
 }
+
 console.log(out.join("\n"));

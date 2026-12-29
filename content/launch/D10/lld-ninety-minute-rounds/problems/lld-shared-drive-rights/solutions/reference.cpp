@@ -25,7 +25,7 @@ struct Item {
             if (at == other) return true;
         return false;
     }
-    string owner() const { return parent ? parent->owner() : topOwner; }
+    const string& owner() const { return parent ? parent->owner() : topOwner; }
     int levelOf(const string& user) const {
         if (user == owner()) return 2;
         for (const Item* at = this; at; at = at->parent) {

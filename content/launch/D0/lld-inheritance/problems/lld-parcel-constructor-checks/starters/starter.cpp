@@ -37,6 +37,7 @@ public:
     GiftParcel(Desk& desk, int weight, int layers, int ribbon) : FragileParcel(desk, weight, layers) {
         if (ribbon < 1 || ribbon > 9) throw invalid_argument("ribbon");
     }
+
     int charge() const override { return FragileParcel::charge() + 10; }
 };
 

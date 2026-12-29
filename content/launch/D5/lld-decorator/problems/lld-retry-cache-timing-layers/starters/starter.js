@@ -9,6 +9,7 @@ class Clock {
   now() {
     return this.#time;
   }
+
   sleep(ms) {
     this.#time += ms;
   }
@@ -19,6 +20,7 @@ class Counts {
   add(name, amount) {
     this.#numbers.set(name, this.get(name) + amount);
   }
+
   get(name) {
     return this.#numbers.get(name) ?? 0;
   }
@@ -28,6 +30,7 @@ class Retry extends Service {
   constructor(inner, tries, wait, clock, counts) {
     super(); // TODO
   }
+
   call(key) {
     return 0;
   }
@@ -37,6 +40,7 @@ class Cache extends Service {
   constructor(inner, life, clock, counts) {
     super();
   }
+
   call(key) {
     return 0;
   }
@@ -46,6 +50,7 @@ class Timing extends Service {
   constructor(inner, clock, counts) {
     super();
   }
+
   call(key) {
     return 0;
   }
@@ -55,6 +60,7 @@ class Client extends Service {
   constructor(service, tries, wait, life, clock, counts) {
     super();
   }
+
   call(key) {
     return 0;
   }
@@ -70,6 +76,7 @@ class Remote extends Service {
     super();
     this.clock = clock;
   }
+
   call(key) {
     this.visits++;
     this.clock.sleep(this.slow);
@@ -77,6 +84,7 @@ class Remote extends Service {
       this.failing--;
       return -1;
     }
+
     return this.values.get(key) ?? -1;
   }
 }
@@ -91,6 +99,7 @@ function stacked(order, tries, wait, life, counts) {
     else if (letter === "c") service = new Cache(service, life, clock, counts);
     else service = new Timing(service, clock, counts);
   }
+
   return service;
 }
 
@@ -114,4 +123,5 @@ for (const row of rows.slice(1)) {
   else if (name === "counts") out.push(names.map((n) => made.get(x).counts.get(n)).join(" "));
   else out.push(remote.visits);
 }
+
 console.log(out.join("\n"));

@@ -71,17 +71,20 @@ public:
         if (running) full->onStart();
         return true;
     }
+
     bool start() {
         if (running) return false;
         running = true;
         for (auto& p : plugins) p->onStart();
         return true;
     }
+
     bool save(const string& file) {
         if (running)
             for (auto& p : plugins) p->onSave(file);
         return running;
     }
+
     bool stop() {
         if (!running) return false;
         running = false;

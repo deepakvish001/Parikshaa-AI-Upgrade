@@ -5,10 +5,12 @@ class Power {
     this.pc = pc;
     this.works = true;
   }
+
   turnOn() {
     out.push(`${this.pc} power on`);
     return this.works;
   }
+
   turnOff() {
     out.push(`${this.pc} power off`);
   }
@@ -19,6 +21,7 @@ class Memory {
     this.pc = pc;
     this.good = 512;
   }
+
   check() {
     out.push(`${this.pc} memory check`);
     return this.good;
@@ -30,6 +33,7 @@ class Disk {
     this.pc = pc;
     this.sectors = ["", ""];
   }
+
   read(sector) {
     out.push(`${this.pc} disk read ${sector}`);
     return this.sectors[sector];
@@ -41,10 +45,12 @@ class Cpu {
     this.pc = pc;
     this.works = true;
   }
+
   run(system, mb) {
     out.push(`${this.pc} cpu run ${system} ${mb}`);
     return this.works;
   }
+
   halt() {
     out.push(`${this.pc} cpu halt`);
   }
@@ -55,6 +61,7 @@ class Computer {
   boot() {
     return "";
   }
+
   shutDown() {
     return false;
   }
@@ -80,4 +87,5 @@ for (const row of rows.slice(1)) {
     out.push(word);
   }
 }
+
 console.log(out.join("\n"));

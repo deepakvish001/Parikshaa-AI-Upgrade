@@ -3,12 +3,15 @@ class Teacher {
   name() {
     return "";
   }
+
   room() {
     return null;
   }
+
   take(room) {
     return false;
   }
+
   leave() {
     return false;
   }
@@ -19,12 +22,15 @@ class Room {
   name() {
     return "";
   }
+
   teacher() {
     return null;
   }
+
   assign(teacher) {
     return false;
   }
+
   clear() {
     return false;
   }
@@ -48,4 +54,5 @@ for (const row of rows.slice(1)) {
   else if (what === "room") partner(teacher(a).room());
   else partner(room(a).teacher());
 }
+
 console.log(out.join("\n"));

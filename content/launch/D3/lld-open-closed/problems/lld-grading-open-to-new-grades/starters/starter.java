@@ -12,6 +12,7 @@ class AtLeast implements Grade {
     public String name() { return ""; }
     public boolean fits(int marks) { return false; }
 }
+
 class GradePolicy {
     void addGrade(Grade grade) {} // there is no place for it yet
     String gradeOf(int marks) {
@@ -20,6 +21,7 @@ class GradePolicy {
         if (marks >= 40) return "c";
         return "f";
     }
+
     List<String> names() { return List.of("a", "b", "c"); }
 }
 

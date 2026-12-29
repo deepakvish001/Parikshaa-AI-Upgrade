@@ -10,56 +10,68 @@ class Shared {
   static dues = new Map();
   static cash = 0;
 }
+
 class Menu {
   // TODO: give every object its own data, and let Shared go
   setPrice(dish, rupees) {
     Shared.prices.set(dish, rupees);
   }
+
   remove(dish) {
     return Shared.prices.delete(dish);
   }
+
   price(dish) {
     return Shared.prices.get(dish) ?? -1;
   }
 }
+
 class Cashier extends Till {
   charge(table, rupees) {
     Shared.dues.set(table, this.due(table) + rupees);
   }
+
   due(table) {
     return Shared.dues.get(table) ?? 0;
   }
+
   pay(table) {
     const rupees = this.due(table);
     Shared.dues.delete(table);
     Shared.cash += rupees;
     return rupees;
   }
+
   cash() {
     return Shared.cash;
   }
 }
+
 class Kitchen {
   constructor(menu, till, size) {
     this.size = size;
   }
+
   order(table, dish) {
     if (!Shared.prices.has(dish)) return "unknown";
     if (Shared.waiting.length >= this.size) return "full";
     Shared.waiting.push({ table, dish, rupees: Shared.prices.get(dish) });
     return "ok";
   }
+
   cookNext() {
     if (Shared.waiting.length === 0) return "-";
     const { table, dish, rupees } = Shared.waiting.shift();
     Shared.dues.set(table, (Shared.dues.get(table) ?? 0) + rupees);
     return `${table} ${dish}`;
   }
+
   cancel(table) {
     const before = Shared.waiting.length;
     Shared.waiting = Shared.waiting.filter((w) => w.table !== table);
     return before - Shared.waiting.length;
   }
+
   waiting() {
     return Shared.waiting.length;
   }
@@ -73,6 +85,7 @@ class Diary extends Till {
     super();
     this.name = name;
   }
+
   charge(table, rupees) {
     out.push(`${this.name}: ${table} ${rupees}`);
   }
@@ -99,4 +112,5 @@ for (const row of rows.slice(1)) {
   else if (kind === "pay") out.push(tills.get(name).pay(Number(a)));
   else out.push(tills.get(name).cash());
 }
+
 console.log(out.join("\n"));

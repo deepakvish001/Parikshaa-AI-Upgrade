@@ -16,30 +16,39 @@ class SnackMachine {
   openService() {
     return false;
   }
+
   closeService() {
     return false;
   }
+
   load(slot, price, count) {
     return false;
   }
+
   addCoins(value, count) {
     return false;
   }
+
   insert(value) {
     return false;
   }
+
   credit() {
     return 0;
   }
+
   buy(slot) {
     return "";
   }
+
   cancel() {
     return 0;
   }
+
   takeTray() {
     return [];
   }
+
   cash() {
     return 0;
   }
@@ -56,6 +65,7 @@ class SmallestFirst extends ChangeMaker {
         picked.push(value);
       }
     }
+
     return amount === 0 ? picked : [];
   }
 }
@@ -70,6 +80,7 @@ for (const row of rows.slice(1)) {
     machines.set(m, new SnackMachine(a === "largest" ? new LargestFirst() : new SmallestFirst()));
     continue;
   }
+
   const machine = machines.get(m);
   if (name === "open") out.push(word(machine.openService()));
   else if (name === "close") out.push(word(machine.closeService()));
@@ -81,4 +92,5 @@ for (const row of rows.slice(1)) {
   else if (name === "take") out.push(machine.takeTray().join(" ") || "-");
   else out.push(name === "credit" ? machine.credit() : machine.cash());
 }
+
 console.log(out.join("\n"));

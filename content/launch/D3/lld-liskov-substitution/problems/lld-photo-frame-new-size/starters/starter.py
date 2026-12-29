@@ -18,24 +18,32 @@ class Frame:
 class PhotoFrame(Frame):
     def __init__(self, width, height):
         self._width, self._height = width, height
+
     def width(self):
         return self._width
+
     def height(self):
         return self._height
+
     def price(self):
         return 6 * (self._width + self._height) + 20
+
     def with_width(self, w):
         return PhotoFrame(w, self._height)
+
     def with_height(self, h):
         return PhotoFrame(self._width, h)
 # TODO: a square that asks for one side and moves both
 class SquareFrame(PhotoFrame):
     def __init__(self, side):
         super().__init__(side, side)
+
     def price(self):
         return 12 * self.width()
+
     def with_width(self, w):
         return SquareFrame(w)
+
     def with_height(self, h):
         return SquareFrame(h)
 

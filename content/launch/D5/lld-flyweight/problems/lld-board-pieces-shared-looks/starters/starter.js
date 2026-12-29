@@ -3,6 +3,7 @@ class Look {
     this.kind = kind;
     this.colour = colour;
   }
+
   draw(square) {
     return `${this.colour}-${this.kind}@${square}`;
   }
@@ -26,15 +27,19 @@ class Board {
   place(id, kind, colour, square) {
     return false;
   }
+
   move(id, square) {
     return "";
   }
+
   promote(id, kind) {
     return false;
   }
+
   at(square) {
     return "-";
   }
+
   lookOf(id) {
     return null;
   }
@@ -73,4 +78,5 @@ for (const row of rows.slice(1)) {
   } else if (name === "same") out.push(yes(board.lookOf(a) && board.lookOf(a) === board.lookOf(b)));
   else out.push(artist.notes.join(" ") || "-");
 }
+
 console.log(out.join("\n"));

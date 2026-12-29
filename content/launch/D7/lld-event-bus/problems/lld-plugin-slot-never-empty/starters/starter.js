@@ -2,9 +2,11 @@ class Plugin {
   name() {
     throw new Error("write name in your class");
   }
+
   change(amount) {
     throw new Error("write change in your class");
   }
+
   told(paid) {
     throw new Error("write told in your class");
   }
@@ -14,9 +16,11 @@ class NoPlugin extends Plugin {
   name() {
     return ""; // TODO
   }
+
   change(amount) {
     return 0;
   }
+
   told(paid) {}
 }
 
@@ -24,9 +28,11 @@ class Slot {
   put(plugin) {
     return new NoPlugin();
   }
+
   take() {
     return new NoPlugin();
   }
+
   current() {
     return new NoPlugin();
   }
@@ -37,6 +43,7 @@ class Till {
   sell(amount) {
     return 0;
   }
+
   takings() {
     return 0;
   }
@@ -52,12 +59,15 @@ class Off extends Plugin {
     this.#name = name;
     this.n = n;
   }
+
   name() {
     return this.#name;
   }
+
   change(amount) {
     return Math.max(0, amount - this.n);
   }
+
   told(paid) {
     out.push(`${this.#name} ${paid}`);
   }
@@ -68,6 +78,7 @@ class Half extends Off {
     super(name, n);
     this.slot = slot;
   }
+
   change(amount) {
     this.n -= 1;
     if (this.n === 0) this.slot.take();
@@ -89,4 +100,5 @@ for (const row of rows.slice(1)) {
   else if (name === "sell") out.push(tills[a - 1].sell(Number(b)));
   else out.push(tills[a - 1].takings());
 }
+
 console.log(out.join("\n"));

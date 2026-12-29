@@ -5,17 +5,21 @@ class HostelUtils:
     LEAST_ABSENT = 5
     FINE_PER_DAY = 2
     FINE_CAP = 100
+
     @staticmethod
     def room_label(room):
         floor = (room - 1) // HostelUtils.ROOMS_PER_FLOOR
         return f"{floor}-{(room - 1) % HostelUtils.ROOMS_PER_FLOOR + 1}"
+
     @staticmethod
     def same_floor(a, b):
         return (a - 1) // HostelUtils.ROOMS_PER_FLOOR == (b - 1) // HostelUtils.ROOMS_PER_FLOOR
+
     @staticmethod
     def mess_bill(days, absent):
         less = absent * HostelUtils.MESS_REBATE if absent >= HostelUtils.LEAST_ABSENT else 0
         return days * HostelUtils.MESS_RATE - less
+
     @staticmethod
     def late_fine(days):
         return min(HostelUtils.FINE_CAP, days * HostelUtils.FINE_PER_DAY)
@@ -23,18 +27,26 @@ class HostelUtils:
 class RoomPlan:
     def __init__(self, per_floor):
         pass
+
     def label(self, room):
         return HostelUtils.room_label(room)
+
     def same_floor(self, a, b):
         return HostelUtils.same_floor(a, b)
+
+
 class MessPlan:
     def __init__(self, rate, rebate, least):
         pass
+
     def bill(self, days, absent):
         return HostelUtils.mess_bill(days, absent)
+
+
 class LateFine:
     def __init__(self, per_day, cap):
         pass
+
     def fine(self, days):
         return HostelUtils.late_fine(days)
 

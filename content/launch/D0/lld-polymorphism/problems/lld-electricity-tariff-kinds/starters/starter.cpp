@@ -12,18 +12,21 @@ public:
     SlabTariff(long long limit, long long low, long long high) : limit(limit), low(low), high(high) {}
     long long cost(long long day, long long night) const override { return 0; } // TODO
 };
+
 class FlatTariff : public Tariff {
 public:
     const long long fixed, rate;
     FlatTariff(long long fixed, long long rate) : fixed(fixed), rate(rate) {}
     long long cost(long long day, long long night) const override { return 0; }
 };
+
 class NightTariff : public Tariff {
 public:
     const long long dayRate, nightRate;
     NightTariff(long long dayRate, long long nightRate) : dayRate(dayRate), nightRate(nightRate) {}
     long long cost(long long day, long long night) const override { return 0; }
 };
+
 class Meter {
     shared_ptr<Tariff> tariff;
     long long day = 0, night = 0;
@@ -33,6 +36,7 @@ public:
         day += d;
         night += n;
     }
+
     void switchTo(shared_ptr<Tariff> next) { tariff = next; } // older units must keep the older tariff
     long long due() const {
         long long units = day + night;

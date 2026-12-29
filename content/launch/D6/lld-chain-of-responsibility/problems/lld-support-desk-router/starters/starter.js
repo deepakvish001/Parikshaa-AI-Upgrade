@@ -16,9 +16,11 @@ class Desk {
   name() {
     throw new Error("write name in your class");
   }
+
   offer(ticket) {
     throw new Error("write offer in your class");
   }
+
   finish(id) {
     throw new Error("write finish in your class");
   }
@@ -28,15 +30,19 @@ class Agent extends Desk {
   constructor(name, topics, from, to, limit, clock) {
     super(); // TODO
   }
+
   name() {
     return "";
   }
+
   offer(ticket) {
     return false;
   }
+
   finish(id) {
     return false;
   }
+
   load() {
     return 0;
   }
@@ -46,15 +52,19 @@ class Waiting extends Desk {
   constructor(name) {
     super();
   }
+
   name() {
     return "";
   }
+
   offer(ticket) {
     return false;
   }
+
   finish(id) {
     return false;
   }
+
   ids() {
     return [];
   }
@@ -66,9 +76,11 @@ class Router {
   route(ticket) {
     return "";
   }
+
   close(id) {
     return "";
   }
+
   retry() {
     return [];
   }
@@ -90,15 +102,18 @@ class Robot extends Desk {
     this.open = new Set();
     this.offers = [];
   }
+
   name() {
     return this.own;
   }
+
   offer(ticket) {
     this.offers.push(ticket.id);
     if (ticket.weight > 1 || this.open.size >= this.n) return false;
     this.open.add(ticket.id);
     return true;
   }
+
   finish(id) {
     return this.open.delete(id);
   }
@@ -133,4 +148,5 @@ for (const row of rows.slice(1)) {
     desks.get(name).offers = [];
   }
 }
+
 console.log(out.join("\n"));

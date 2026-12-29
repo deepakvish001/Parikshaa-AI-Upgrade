@@ -34,6 +34,7 @@ public:
             _Exit(0);
         });
     }
+
     ~Watchdog() {
         {
             lock_guard<mutex> l(m);
@@ -56,6 +57,7 @@ public:
         lock_guard<mutex> l(m);
         need = threads, ms = wait, came = 0, open = threads == 0;
     }
+
     void pass() {
         unique_lock<mutex> l(m);
         if (open) return;
@@ -63,6 +65,7 @@ public:
         open = true;
         cv.notify_all();
     }
+
     int met() {
         lock_guard<mutex> l(m);
         return came;

@@ -2,6 +2,7 @@ class Track {
   seconds() {
     throw new Error("write seconds in your class");
   }
+
   noteAt(second) {
     throw new Error("write noteAt in your class");
   }
@@ -11,9 +12,11 @@ class PlainTrack extends Track {
   constructor(notes) {
     super(); // TODO
   }
+
   seconds() {
     return 0;
   }
+
   noteAt(second) {
     return 0;
   }
@@ -23,9 +26,11 @@ class RunTrack extends Track {
   constructor(packed) {
     super();
   }
+
   seconds() {
     return 0;
   }
+
   noteAt(second) {
     return 0;
   }
@@ -35,9 +40,11 @@ class StepTrack extends Track {
   constructor(first, steps) {
     super();
   }
+
   seconds() {
     return 0;
   }
+
   noteAt(second) {
     return 0;
   }
@@ -48,9 +55,11 @@ class Player {
   play(count) {
     return [];
   }
+
   left() {
     return 0;
   }
+
   rewind() {}
 }
 
@@ -61,9 +70,11 @@ class LoopTrack extends Track {
     this.track = track;
     this.times = times;
   }
+
   seconds() {
     return this.track.seconds() * this.times;
   }
+
   noteAt(second) {
     return this.track.noteAt(second % this.track.seconds());
   }
@@ -85,4 +96,5 @@ for (const row of rows.slice(1)) {
   else if (name === "left") out.push(players[who].left());
   else out.push(players[who].play(numbers[0]).join(" ") || "-");
 }
+
 console.log(out.join("\n"));

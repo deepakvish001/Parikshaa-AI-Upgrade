@@ -28,6 +28,7 @@ public:
         for (const auto& i : list) sum += i.price * i.quantity;
         return sum;
     }
+
     inline static map<int, string> shelf;
     string paperText() const {
         string rows;
@@ -37,6 +38,7 @@ public:
         }
         return "bill " + to_string(no) + ": " + (rows.empty() ? "empty" : rows) + " = " + to_string(total());
     }
+
     void savePaper() const { shelf[no] = paperText(); }
 };
 

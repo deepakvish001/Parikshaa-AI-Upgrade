@@ -26,6 +26,7 @@ struct Thing : Part {
         for (size_t i = 0; i < needs.size(); i++) text += (i ? "," : "(") + needs[i]->describe();
         if (!needs.empty()) text += ")";
     }
+
     string describe() const override { return text; }
 };
 

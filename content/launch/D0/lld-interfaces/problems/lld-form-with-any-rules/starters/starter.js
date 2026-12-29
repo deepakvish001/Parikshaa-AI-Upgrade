@@ -8,6 +8,7 @@ class MinLength extends Validator {
   constructor(least) {
     super(); // TODO
   }
+
   problem(text) {
     return "";
   }
@@ -23,6 +24,7 @@ class OneOf extends Validator {
   constructor(words) {
     super();
   }
+
   problem(text) {
     return "";
   }
@@ -42,6 +44,7 @@ class Fresh extends Validator {
     super();
     this.seen = new Set();
   }
+
   problem(text) {
     if (this.seen.has(text)) return "used";
     this.seen.add(text);
@@ -69,4 +72,5 @@ for (const row of rows.slice(1)) {
   else if (name === "clear") values.clear();
   else out.push(form.check(values).join(" ") || "-");
 }
+
 console.log(out.join("\n"));

@@ -2,15 +2,19 @@ class Device {
   isOn() {
     throw new Error("write isOn in your class");
   }
+
   power(on) {
     throw new Error("write power in your class");
   }
+
   level() {
     throw new Error("write level in your class");
   }
+
   setLevel(level) {
     throw new Error("write setLevel in your class");
   }
+
   topLevel() {
     throw new Error("write topLevel in your class");
   }
@@ -20,10 +24,12 @@ class Tv extends Device {
   isOn() {
     return false; // TODO
   }
+
   power(on) {}
   level() {
     return 0;
   }
+
   setLevel(level) {}
   topLevel() {
     return 0;
@@ -34,10 +40,12 @@ class Fan extends Device {
   isOn() {
     return false;
   }
+
   power(on) {}
   level() {
     return 0;
   }
+
   setLevel(level) {}
   topLevel() {
     return 0;
@@ -49,9 +57,11 @@ class Remote {
   press() {
     return false;
   }
+
   up() {
     return 0;
   }
+
   down() {
     return 0;
   }
@@ -61,9 +71,11 @@ class SmartRemote extends Remote {
   mute() {
     return 0;
   }
+
   jump(level) {
     return 0;
   }
+
   connect(device) {}
 }
 
@@ -74,17 +86,21 @@ class Heater extends Device {
   isOn() {
     return this.on;
   }
+
   power(on) {
     this.on = on;
     out.push(`heater power ${on ? "on" : "off"}`);
   }
+
   level() {
     return this.now;
   }
+
   setLevel(level) {
     this.now = level;
     out.push(`heater level ${level}`);
   }
+
   topLevel() {
     return 9;
   }
@@ -115,4 +131,5 @@ for (const line of lines.slice(1)) {
     out.push(answer);
   }
 }
+
 console.log(out.join("\n"));

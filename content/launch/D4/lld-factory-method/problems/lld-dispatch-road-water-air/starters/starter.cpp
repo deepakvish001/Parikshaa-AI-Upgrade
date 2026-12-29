@@ -48,6 +48,7 @@ public:
         note("go-" + to_string(km));
         return km;
     }
+
     void unload() override { note("unload"); }
 };
 

@@ -62,6 +62,7 @@ struct Robot : Desk {
         offers.push_back(ticket.id);
         return ticket.weight == 1 && open.size() < n && open.insert(ticket.id).second;
     }
+
     bool finish(const string& id) override { return open.erase(id) > 0; }
 };
 

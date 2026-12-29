@@ -8,12 +8,15 @@ class Scheduler {
   add(name, priority, start, every, job) {
     return false; // TODO
   }
+
   runAfter(name, other) {
     return false;
   }
+
   cancel(name) {
     return false;
   }
+
   runDue(now) {
     return [];
   }
@@ -25,6 +28,7 @@ class NotingJob extends Job {
     super();
     Object.assign(this, { name, kind, scheduler, log, count: 0 });
   }
+
   run(now) {
     if (!this.log.has(this.name)) this.log.set(this.name, []);
     this.log.get(this.name).push(now);
@@ -33,6 +37,7 @@ class NotingJob extends Job {
       const extra = `${this.name}-x`;
       this.scheduler.add(extra, 5, now, 0, new NotingJob(extra, "ok", this.scheduler, this.log));
     }
+
     return this.kind !== "bad" && (this.kind !== "second" || this.count > 1);
   }
 }
@@ -54,4 +59,5 @@ for (const row of require("fs").readFileSync(0, "utf8").trim().split("\n").slice
   else if (name === "run") out.push(scheduler.runDue(Number(a)).join(" ") || "-");
   else out.push((log.get(a) ?? ["-"]).join(" "));
 }
+
 console.log(out.join("\n"));

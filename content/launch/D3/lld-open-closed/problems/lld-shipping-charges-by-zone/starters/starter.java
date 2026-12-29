@@ -12,11 +12,13 @@ class CityZone implements Zone {
     public String name() { return ""; }
     public long charge(int grams) { return 0; }
 }
+
 class StateZone implements Zone {
     StateZone(String name, long first, long step) {}
     public String name() { return ""; }
     public long charge(int grams) { return 0; }
 }
+
 class ShippingDesk {
     boolean addZone(Zone zone) { return false; } // there is no place for it yet
     long charge(String name, int grams) {
@@ -24,6 +26,7 @@ class ShippingDesk {
         if (name.equals("state")) return 60 + 25 * ((Math.max(grams, 500) - 1) / 500);
         return -1;
     }
+
     String cheapest(int grams) {
         return charge("city", grams) <= charge("state", grams) ? "city" : "state";
     }

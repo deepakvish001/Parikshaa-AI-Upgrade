@@ -8,25 +8,31 @@ class HostelUtils {
         int floor = (room - 1) / ROOMS_PER_FLOOR;
         return floor + "-" + ((room - 1) % ROOMS_PER_FLOOR + 1);
     }
+
     static boolean sameFloor(int a, int b) {
         return (a - 1) / ROOMS_PER_FLOOR == (b - 1) / ROOMS_PER_FLOOR;
     }
+
     static int messBill(int days, int absent) {
         int less = absent >= LEAST_ABSENT ? absent * MESS_REBATE : 0;
         return days * MESS_RATE - less;
     }
+
     static int lateFine(int days) { return Math.min(FINE_CAP, days * FINE_PER_DAY); }
 }
+
 // TODO: move each function to the class it belongs to, with that hostel's own numbers
 class RoomPlan {
     RoomPlan(int perFloor) {}
     String label(int room) { return HostelUtils.roomLabel(room); }
     boolean sameFloor(int a, int b) { return HostelUtils.sameFloor(a, b); }
 }
+
 class MessPlan {
     MessPlan(int rate, int rebate, int least) {}
     int bill(int days, int absent) { return HostelUtils.messBill(days, absent); }
 }
+
 class LateFine {
     LateFine(int perDay, int cap) {}
     int fine(int days) { return HostelUtils.lateFine(days); }

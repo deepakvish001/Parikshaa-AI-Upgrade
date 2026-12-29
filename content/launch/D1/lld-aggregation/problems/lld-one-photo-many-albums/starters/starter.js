@@ -3,6 +3,7 @@ class Photo {
   caption() {
     return "";
   }
+
   setCaption(text) {}
 }
 
@@ -10,21 +11,27 @@ class Album {
   add(photo) {
     return false;
   }
+
   remove(photo) {
     return false;
   }
+
   setNote(photo, text) {
     return false;
   }
+
   captions() {
     return [];
   }
+
   setCover(photo) {
     return false;
   }
+
   cover() {
     return null;
   }
+
   copy() {
     return new Album();
   }
@@ -60,4 +67,5 @@ for (const row of rows.slice(1)) {
     else albums.set(b, album.copy());
   } else albums.delete(a);
 }
+
 console.log(out.join("\n"));

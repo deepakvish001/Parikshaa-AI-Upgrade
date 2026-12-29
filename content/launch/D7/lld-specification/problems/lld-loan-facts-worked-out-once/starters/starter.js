@@ -16,6 +16,7 @@ class AllTrue extends Rule {
   constructor(names) {
     super();
   }
+
   work(book) {
     return 0;
   }
@@ -57,4 +58,5 @@ for (const row of rows.slice(1)) {
     }));
   }
 }
+
 console.log(out.join("\n"));

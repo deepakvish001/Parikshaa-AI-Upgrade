@@ -3,6 +3,7 @@ class Item {
     this.name = name;
     this.count = count;
   }
+
   use(n) {
     if (n > this.count) return false;
     this.count -= n;
@@ -15,18 +16,23 @@ class Kit {
   name() {
     return "";
   }
+
   add(item) {
     return false;
   }
+
   find(name) {
     return null;
   }
+
   remove(name) {
     return false;
   }
+
   items() {
     return [];
   }
+
   clone(name) {
     return new Kit(name);
   }
@@ -55,4 +61,5 @@ for (const row of rows.slice(1)) {
     listed.length = 0;
   }
 }
+
 console.log(out.join("\n"));

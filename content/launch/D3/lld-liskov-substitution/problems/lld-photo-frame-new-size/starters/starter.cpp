@@ -20,6 +20,7 @@ public:
     shared_ptr<Frame> withWidth(int w) const override { return make_shared<PhotoFrame>(w, high); }
     shared_ptr<Frame> withHeight(int h) const override { return make_shared<PhotoFrame>(wide, h); }
 };
+
 // TODO: a square that asks for one side and moves both
 class SquareFrame : public PhotoFrame {
 public:

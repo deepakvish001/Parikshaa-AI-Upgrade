@@ -27,16 +27,19 @@ public:
         auto it = reports.find(title);
         return it == reports.end() ? vector<string>() : it->second;
     }
+
     string authorOf(const string& title) const override {
         auto it = authors.find(title);
         return it == authors.end() ? "-" : it->second;
     }
+
     bool write(const string& title, const string& line) override {
         if (authors.emplace(title, author).second) order.push_back(title);
         if (authors[title] != author) return false;
         reports[title].push_back(line);
         return true;
     }
+
     bool erase(const string& title) override {
         if (authorOf(title) != author) return false;
         order.erase(find(order.begin(), order.end(), title));

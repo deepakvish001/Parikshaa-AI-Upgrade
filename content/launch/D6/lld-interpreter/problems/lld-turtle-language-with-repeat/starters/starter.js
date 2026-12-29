@@ -2,9 +2,11 @@ class Turtle {
   forward(n) {
     throw new Error("write forward in your class");
   }
+
   left() {
     throw new Error("write left in your class");
   }
+
   right() {
     throw new Error("write right in your class");
   }
@@ -20,6 +22,7 @@ class Repeat extends Step {
   constructor(times, body) {
     super(); // TODO
   }
+
   run(turtle) {}
 }
 
@@ -38,9 +41,11 @@ class Walker extends Turtle {
     this.x += [0, 1, 0, -1][this.way] * n;
     this.y += [1, 0, -1, 0][this.way] * n;
   }
+
   left() {
     this.way = (this.way + 3) % 4;
   }
+
   right() {
     this.way = (this.way + 1) % 4;
   }
@@ -51,9 +56,11 @@ class Scribe extends Turtle {
   forward(n) {
     this.calls.push(`f${n}`);
   }
+
   left() {
     this.calls.push("l");
   }
+
   right() {
     this.calls.push("r");
   }
@@ -64,6 +71,7 @@ class Hop extends Step {
     super();
     this.n = n;
   }
+
   run(turtle) {
     turtle.forward(this.n);
     turtle.right();
@@ -92,4 +100,5 @@ for (const row of rows.slice(1)) {
     out.push(scribe.calls.join(" ") || "-");
   }
 }
+
 console.log(out.join("\n"));

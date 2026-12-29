@@ -2,6 +2,7 @@ class DeliveryDesk {
   openCity(name, base, perKm, maxKm, freeFrom) {
     return false; // TODO
   }
+
   fee(city, total, km) {
     if (total >= 99) {
       if (city === "pune") {
@@ -45,4 +46,5 @@ for (const row of rows.slice(1)) {
   if (command === "open") out.push(desks[number].openCity(city, ...a) ? "opened" : "refused");
   else out.push(desks[number].fee(city, a[0], a[1]));
 }
+
 console.log(out.join("\n"));

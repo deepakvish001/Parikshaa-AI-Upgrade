@@ -24,6 +24,7 @@ class Rock implements SpaceObject {
     public String meetShip(SpaceObject ship) { return ""; }
     public String meetMine(SpaceObject mine) { return ""; }
 }
+
 class Ship implements SpaceObject {
     Ship(long shield) {}
     public long life() { return 0; }
@@ -33,6 +34,7 @@ class Ship implements SpaceObject {
     public String meetShip(SpaceObject ship) { return ""; }
     public String meetMine(SpaceObject mine) { return ""; }
 }
+
 class Mine implements SpaceObject {
     Mine(long power) {}
     public long life() { return 0; }

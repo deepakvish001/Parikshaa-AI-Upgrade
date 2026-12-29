@@ -2,12 +2,15 @@ class Partner {
   quote(grams, km) {
     throw new Error("write quote in your class");
   }
+
   book(id, grams, km) {
     throw new Error("write book in your class");
   }
+
   cancel(id) {
     throw new Error("write cancel in your class");
   }
+
   due() {
     throw new Error("write due in your class");
   }
@@ -19,18 +22,22 @@ class CyclePartner extends Partner {
     if (grams > 5000) throw new Error("too heavy for a cycle");
     return 10 + 2 * km;
   }
+
   book(id, grams, km) {
     if (this.#open.has(id)) return false;
     this.#open.set(id, this.quote(grams, km));
     return true;
   }
+
   cancel(id) {
     return this.#open.delete(id);
   }
+
   due() {
     return [...this.#open.values()].reduce((sum, price) => sum + price, 0);
   }
 }
+
 class VanPartner extends Partner {
   #prices = new Map();
   #due = 0;
@@ -38,50 +45,60 @@ class VanPartner extends Partner {
     if (grams < 2000) throw new Error("too light for a van");
     return 60 + km + 4 * Math.ceil(grams / 1000);
   }
+
   book(id, grams, km) {
     const price = this.quote(grams, km);
     this.#prices.set(id, price);
     this.#due += price;
     return true;
   }
+
   cancel(id) {
     if (!this.#prices.has(id)) return false;
     this.#due -= this.#prices.get(id);
     return this.#prices.delete(id);
   }
+
   due() {
     return this.#due;
   }
 }
+
 class DronePartner extends Partner {
   #prices = new Map();
   #paise = 0;
   quote(grams, km) {
     return km <= 20 ? 2550 + grams : 0;
   }
+
   book(id, grams, km) {
     if (this.#prices.has(id) || km > 20) return false;
     this.#prices.set(id, this.quote(grams, km));
     this.#paise += this.quote(grams, km);
     return true;
   }
+
   cancel(id) {
     if (!this.#prices.has(id)) return false;
     this.#paise -= Math.floor(this.#prices.get(id) / 2);
     return this.#prices.delete(id);
   }
+
   due() {
     return this.#paise;
   }
 }
+
 class Dispatcher {
   addPartner(name, partner) {} // TODO
   send(id, grams, km) {
     return "-";
   }
+
   cancel(id) {
     return false;
   }
+
   total() {
     return 0;
   }
@@ -93,14 +110,17 @@ class Walker extends Partner {
   quote(grams, km) {
     return 6 * km + 4 * Math.ceil(grams / 1000);
   }
+
   book(id, grams, km) {
     if (this.jobs.has(id)) return false;
     this.jobs.set(id, this.quote(grams, km));
     return true;
   }
+
   cancel(id) {
     return this.jobs.delete(id);
   }
+
   due() {
     return [...this.jobs.values()].reduce((sum, price) => sum + price, 0);
   }
@@ -118,6 +138,7 @@ function test(p) {
     if (p.due() !== before) return "money";
     if (p.cancel("#1")) return "twice";
   }
+
   return "ok";
 }
 
@@ -147,4 +168,5 @@ for (const row of rows.slice(1)) {
   else if (what === "cancel") out.push(office.cancel(name) ? "yes" : "no");
   else out.push(office.total());
 }
+
 console.log(out.join("\n"));

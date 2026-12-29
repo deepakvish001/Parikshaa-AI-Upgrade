@@ -11,12 +11,14 @@ class Shared {
     static final Map<Integer, Long> dues = new HashMap<>();
     static long cash = 0;
 }
+
 class Menu {
     // TODO: give every object its own data, and let Shared go
     void setPrice(String dish, long rupees) { Shared.prices.put(dish, rupees); }
     boolean remove(String dish) { return Shared.prices.remove(dish) != null; }
     long price(String dish) { return Shared.prices.getOrDefault(dish, -1L); }
 }
+
 class Cashier implements Till {
     public void charge(int table, long rupees) { Shared.dues.merge(table, rupees, Long::sum); }
     long due(int table) { return Shared.dues.getOrDefault(table, 0L); }
@@ -26,8 +28,10 @@ class Cashier implements Till {
         Shared.cash += rupees;
         return rupees;
     }
+
     long cash() { return Shared.cash; }
 }
+
 class Kitchen {
     private final int size;
     Kitchen(Menu menu, Till till, int size) { this.size = size; }
@@ -37,17 +41,20 @@ class Kitchen {
         Shared.waiting.add(new String[] {"" + table, dish, "" + Shared.prices.get(dish)});
         return "ok";
     }
+
     String cookNext() {
         if (Shared.waiting.isEmpty()) return "-";
         String[] w = Shared.waiting.remove(0);
         Shared.dues.merge(Integer.parseInt(w[0]), Long.parseLong(w[2]), Long::sum);
         return w[0] + " " + w[1];
     }
+
     int cancel(int table) {
         int before = Shared.waiting.size();
         Shared.waiting.removeIf(w -> w[0].equals("" + table));
         return before - Shared.waiting.size();
     }
+
     int waiting() { return Shared.waiting.size(); }
 }
 

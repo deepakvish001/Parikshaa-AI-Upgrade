@@ -2,12 +2,15 @@ class Carrier {
   capacity() {
     throw new Error("write capacity in your class");
   }
+
   load(kg) {
     throw new Error("write load in your class");
   }
+
   travel(km) {
     throw new Error("write travel in your class");
   }
+
   unload() {
     throw new Error("write unload in your class");
   }
@@ -19,12 +22,15 @@ class Dispatch {
   createCarrier() {
     throw new Error("write createCarrier in your class");
   }
+
   send(kg, km) {
     return 0;
   }
+
   orders() {
     return 0;
   }
+
   spent() {
     return 0;
   }
@@ -55,13 +61,16 @@ class Drone extends Carrier {
   capacity() {
     return 500;
   }
+
   load(kg) {
     log.push(`load-${kg}`);
   }
+
   travel(km) {
     log.push(`go-${km}`);
     return km;
   }
+
   unload() {
     log.push("unload");
   }
@@ -87,4 +96,5 @@ for (const row of rows.slice(1)) {
     log = [];
   } else out.push(name === "orders" ? ways[way].orders() : ways[way].spent());
 }
+
 console.log(out.join("\n"));

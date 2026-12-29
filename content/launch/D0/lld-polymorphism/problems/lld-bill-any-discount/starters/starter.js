@@ -8,6 +8,7 @@ class FlatOff extends Discount {
   constructor(amount, least) {
     super(); // TODO
   }
+
   amountOff(total) {
     return 0;
   }
@@ -17,6 +18,7 @@ class PercentOff extends Discount {
   constructor(percent, cap) {
     super(); // TODO
   }
+
   amountOff(total) {
     return 0;
   }
@@ -28,6 +30,7 @@ class Bill {
   total() {
     return 0;
   }
+
   payable() {
     return 0;
   }
@@ -39,6 +42,7 @@ class RoundDown extends Discount {
     super();
     this.step = step;
   }
+
   amountOff(total) {
     return total % this.step;
   }
@@ -57,4 +61,5 @@ for (const row of rows.slice(1)) {
   else if (name === "round") bill.addDiscount(new RoundDown(a));
   else out.push(name === "total" ? bill.total() : bill.payable());
 }
+
 console.log(out.join("\n"));

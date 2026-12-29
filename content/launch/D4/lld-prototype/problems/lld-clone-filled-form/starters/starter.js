@@ -11,6 +11,7 @@ class Form {
   text() {
     return "";
   }
+
   clone() {
     return this;
   }
@@ -40,4 +41,5 @@ for (const row of rows.slice(1)) {
   else if (name === "move") office.places.set(a, b);
   else out.push(office.calls);
 }
+
 console.log(out.join("\n"));

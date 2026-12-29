@@ -8,11 +8,13 @@ class Officer extends Approver {
   constructor(name, limit) {
     super(); // TODO
   }
+
   setNext(next) {}
   setAway(away) {}
   approve(amount) {
     return "";
   }
+
   total() {
     return 0;
   }
@@ -25,6 +27,7 @@ class Board extends Approver {
     this.name = name;
     this.step = step;
   }
+
   approve(amount) {
     return amount % this.step === 0 ? this.name : "nobody";
   }
@@ -42,4 +45,5 @@ for (const row of rows.slice(1)) {
   else if (word === "claim") out.push(people.get(name).approve(Number(x)));
   else out.push(people.get(name).total());
 }
+
 console.log(out.join("\n"));

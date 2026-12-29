@@ -22,6 +22,7 @@ class OldTerminal {
     this.tries = tries;
     this.sum = 0;
   }
+
   pay(card, rupees) {
     for (let i = 0; i < this.tries; i++) {
       const code = this.line.swipe(card, rupees * 100);
@@ -31,34 +32,42 @@ class OldTerminal {
       }
       if (code !== 91 && code !== 96) return "declined";
     }
+
     return "busy";
   }
+
   takings() {
     return this.sum;
   }
 }
+
 // TODO: keep each bank's codes in its own gateway; then OldTerminal can go
 class NorthGateway extends Gateway {
   constructor(line) {
     super();
   }
+
   charge(card, rupees) {
     return "declined";
   }
 }
+
 class SouthGateway extends Gateway {
   constructor(line) {
     super();
   }
+
   charge(card, rupees) {
     return "declined";
   }
 }
+
 class Terminal {
   constructor(gateway, tries) {}
   pay(card, rupees) {
     return "declined";
   }
+
   use(gateway) {}
   takings() {
     return 0;
@@ -92,6 +101,7 @@ class SlipGateway extends Gateway {
       this.busy--;
       return "busy";
     }
+
     return rupees <= 500 ? "paid" : "declined";
   }
 }
@@ -112,4 +122,5 @@ for (const row of rows.slice(1)) {
   else if (kind === "pay") out.push(terminals.get(a[0]).pay(a[1], Number(a[2])));
   else out.push(terminals.get(a[0]).takings());
 }
+
 console.log(out.join("\n"));

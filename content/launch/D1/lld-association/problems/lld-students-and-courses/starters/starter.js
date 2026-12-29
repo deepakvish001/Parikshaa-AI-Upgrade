@@ -3,12 +3,15 @@ class Student {
   name() {
     return "";
   }
+
   enrol(course) {
     return false;
   }
+
   drop(course) {
     return false;
   }
+
   courses() {
     return [];
   }
@@ -19,12 +22,15 @@ class Course {
   name() {
     return "";
   }
+
   enrol(student) {
     return false;
   }
+
   drop(student) {
     return false;
   }
+
   students() {
     return [];
   }
@@ -52,4 +58,5 @@ for (const row of rows.slice(1)) {
     course(b).students().length = 0;
   }
 }
+
 console.log(out.join("\n"));

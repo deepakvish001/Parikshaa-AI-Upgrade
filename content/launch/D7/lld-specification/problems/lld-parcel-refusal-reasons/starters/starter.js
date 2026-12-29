@@ -3,6 +3,7 @@ class Parcel {
   constructor(weight, length, value) {
     this.#facts = { weight, length, value };
   }
+
   get(field) {
     return this.#facts[field];
   }
@@ -18,6 +19,7 @@ class AtMost extends Rule {
   constructor(field, limit, reason) {
     super(); // TODO
   }
+
   reasons(parcel) {
     return [];
   }
@@ -27,6 +29,7 @@ class Every extends Rule {
   constructor(rules) {
     super();
   }
+
   reasons(parcel) {
     return [];
   }
@@ -36,6 +39,7 @@ class OneOf extends Rule {
   constructor(rules) {
     super();
   }
+
   reasons(parcel) {
     return [];
   }
@@ -45,6 +49,7 @@ class Not extends Rule {
   constructor(rule, reason) {
     super();
   }
+
   reasons(parcel) {
     return [];
   }
@@ -79,4 +84,5 @@ for (const row of rows.slice(1)) {
     answer.length = 0;
   }
 }
+
 console.log(out.join("\n"));

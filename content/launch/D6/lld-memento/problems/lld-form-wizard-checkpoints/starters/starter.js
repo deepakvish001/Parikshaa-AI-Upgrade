@@ -9,19 +9,24 @@ class Wizard {
   page() {
     return "";
   }
+
   fill(field, value) {
     return false;
   }
+
   form() {
     return [];
   }
+
   forward() {
     return false;
   }
+
   mark(name) {}
   goBack(name) {
     return false;
   }
+
   marks() {
     return [];
   }
@@ -36,6 +41,7 @@ class Ways extends Route {
     for (const [at, field, value, target] of [...this.rules].reverse()) {
       if (at === page && (field === "any" || form.get(field) === value)) return target;
     }
+
     return "end";
   }
 }
@@ -62,4 +68,5 @@ for (const row of rows.slice(1)) {
   else if (name === "marks") out.push(w.marks().join(" ") || "-");
   else out.push(ways.asked);
 }
+
 console.log(out.join("\n"));

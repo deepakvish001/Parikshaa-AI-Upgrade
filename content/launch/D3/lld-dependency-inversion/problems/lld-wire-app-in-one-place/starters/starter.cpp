@@ -18,6 +18,7 @@ class Wiring {
         vector<string> needs;
         shared_ptr<Maker> maker;
     };
+
     vector<Recipe> recipes;
     map<string, shared_ptr<Part>> made;
 
@@ -26,6 +27,7 @@ public:
         recipes.push_back({name, needs, maker});
         return true;
     }
+
     shared_ptr<Part> get(const string& name) {
         // TODO: this trusts the order in which the parts were added
         for (auto& recipe : recipes) {
@@ -39,6 +41,7 @@ public:
         }
         throw invalid_argument("missing " + name);
     }
+
     void closeAll() {
         for (auto& [name, part] : made) part->close();
         made.clear();

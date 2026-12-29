@@ -89,6 +89,9 @@ describe("the compact form of a DSA problem", () => {
     expect(item["languages"]).toEqual(["java", "python", "cpp", "javascript"]);
     expect(Object.keys(files).filter((f) => f.startsWith("starters/")).sort()).toEqual(["starters/starter.cpp", "starters/starter.java", "starters/starter.js", "starters/starter.py"]);
     for (const f of ["editorial.md", "editorial.hg.md"]) expect(files[f]).toContain("```text\n        «interface»");
+    // The starter's stub is one line in the source, and code with air between its classes and methods for the learner.
+    expect(files["starters/starter.py"]).toContain("        return 0\n\n\nclass PercentOff(Discount):\n    def __init__(self, percent, cap):\n        pass  # TODO\n\n    def amount_off(self, total):");
+    expect(files["starters/starter.java"]).toContain("    public long amountOff(long total) { return 0; }\n}\n\nclass Bill {");
     // C has no classes, a diagram is asked for, and three languages are not four.
     expect(() => compact.make(`${text}\n=== c\nint main() {}\n`, place, { runSamples: false })).toThrow("this track is in java, python, cpp, javascript");
     expect(() => compact.make(text.replace(/^=== classes\n[\s\S]*?(?=^=== )/m, ""), place, { runSamples: false })).toThrow("=== classes");

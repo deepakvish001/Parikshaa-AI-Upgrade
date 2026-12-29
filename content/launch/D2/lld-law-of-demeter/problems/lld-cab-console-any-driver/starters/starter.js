@@ -2,6 +2,7 @@ class Driver {
   pay(amount) {
     throw new Error("write pay in your class");
   }
+
   left() {
     throw new Error("write left in your class");
   }
@@ -25,9 +26,11 @@ class CardDriver extends Driver {
     super();
     this.wallet = new Wallet(new Card(card), cash);
   }
+
   pay(amount) {
     return false; // TODO
   }
+
   left() {
     return this.wallet.card.balance + this.wallet.cash;
   }
@@ -42,12 +45,15 @@ class Console {
       this.#collected += amount;
       return true;
     }
+
     this.#refused++;
     return false;
   }
+
   collected() {
     return this.#collected;
   }
+
   refused() {
     return this.#refused;
   }
@@ -60,12 +66,14 @@ class FleetDriver extends Driver {
     this.account = account;
     this.asked = 0;
   }
+
   pay(amount) {
     this.asked++;
     if (this.account < amount) return false;
     this.account -= amount;
     return true;
   }
+
   left() {
     return this.account;
   }
@@ -84,4 +92,5 @@ for (const row of rows.slice(1)) {
   else if (name === "asked") out.push(drivers.get(who).asked);
   else out.push(name === "collected" ? desk.collected() : desk.refused());
 }
+
 console.log(out.join("\n"));

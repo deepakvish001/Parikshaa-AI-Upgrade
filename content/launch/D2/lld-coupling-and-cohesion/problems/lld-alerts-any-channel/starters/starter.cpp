@@ -37,22 +37,26 @@ public:
         return took;
     }
 };
+
 // TODO: let every channel carry its own settings; then OldRouter can go
 class SmsChannel : public Channel {
 public:
     SmsChannel(Wire& wire, const string& phone, int most) {}
     bool deliver(int level, const string& text) override { return false; }
 };
+
 class MailChannel : public Channel {
 public:
     MailChannel(Wire& wire, const string& address, const string& tag) {}
     bool deliver(int level, const string& text) override { return false; }
 };
+
 class PagerChannel : public Channel {
 public:
     PagerChannel(Wire& wire, const string& number, int least) {}
     bool deliver(int level, const string& text) override { return false; }
 };
+
 class AlertRouter {
 public:
     bool attach(const string& name, shared_ptr<Channel> channel) { return false; }

@@ -11,6 +11,7 @@ public:
         content.insert(place, more);
         return place;
     }
+
     string remove(int at, int count) {
         int from = min(at, (int)content.size());
         string gone = content.substr(from, count);
@@ -56,6 +57,7 @@ struct Paint : Command {
         old = paper;
         paper = colour;
     }
+
     void undo(Page&) override { paper = old; }
 };
 

@@ -2,12 +2,15 @@ class Unit {
   cost() {
     throw new Error("write cost in your class");
   }
+
   raiseCost(percent) {
     throw new Error("write raiseCost in your class");
   }
+
   canRaise(percent) {
     throw new Error("write canRaise in your class");
   }
+
   giveRaise(percent) {
     throw new Error("write giveRaise in your class");
   }
@@ -17,15 +20,19 @@ class Person extends Unit {
   constructor(pay, most) {
     super(); // TODO
   }
+
   cost() {
     return 0;
   }
+
   raiseCost(percent) {
     return 0;
   }
+
   canRaise(percent) {
     return false;
   }
+
   giveRaise(percent) {
     return false;
   }
@@ -35,18 +42,23 @@ class Team extends Unit {
   constructor(budget) {
     super();
   }
+
   add(unit) {
     return false;
   }
+
   cost() {
     return 0;
   }
+
   raiseCost(percent) {
     return 0;
   }
+
   canRaise(percent) {
     return false;
   }
+
   giveRaise(percent) {
     return false;
   }
@@ -59,15 +71,19 @@ class Agency extends Unit {
     this.hands = hands;
     this.rate = rate;
   }
+
   cost() {
     return this.hands * this.rate;
   }
+
   raiseCost(percent) {
     return this.hands * Math.floor((this.rate * percent) / 100);
   }
+
   canRaise(percent) {
     return percent <= 10 && this.rate + Math.floor((this.rate * percent) / 100) <= 5000;
   }
+
   giveRaise(percent) {
     if (!this.canRaise(percent)) return false;
     this.rate += Math.floor((this.rate * percent) / 100);
@@ -91,4 +107,5 @@ for (const row of rows.slice(1)) {
   else if (name === "can") say(unit.canRaise(Number(a)));
   else say(unit.giveRaise(Number(a)));
 }
+
 console.log(out.join("\n"));

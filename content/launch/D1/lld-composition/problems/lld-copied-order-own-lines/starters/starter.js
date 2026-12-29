@@ -11,12 +11,15 @@ class Order {
   setQuantity(item, quantity) {
     return false;
   }
+
   total() {
     return 0;
   }
+
   lines() {
     return [];
   }
+
   copy() {
     return new Order();
   }
@@ -40,4 +43,5 @@ for (const row of rows.slice(1)) {
     lines.length = 0;
   } else orders.set(word, order.copy());
 }
+
 console.log(out.join("\n"));

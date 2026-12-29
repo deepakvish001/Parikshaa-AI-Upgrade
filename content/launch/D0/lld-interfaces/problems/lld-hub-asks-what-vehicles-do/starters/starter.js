@@ -10,9 +10,11 @@ class Bus extends Vehicle {
   constructor(name, seats) {
     super(); // TODO
   }
+
   name() {
     return "";
   }
+
   board(people) {
     return 0;
   }
@@ -22,9 +24,11 @@ class Truck extends Vehicle {
   constructor(name, kilos) {
     super();
   }
+
   name() {
     return "";
   }
+
   load(kilos) {
     return 0;
   }
@@ -34,15 +38,19 @@ class Van extends Vehicle {
   constructor(name, places, units) {
     super();
   }
+
   name() {
     return "";
   }
+
   board(people) {
     return 0;
   }
+
   load(kilos) {
     return 0;
   }
+
   charge(units) {
     return 0;
   }
@@ -52,18 +60,23 @@ class Hub {
   arrive(vehicle) {
     return false;
   }
+
   leave(name) {
     return false;
   }
+
   seatPeople(n) {
     return n;
   }
+
   loadGoods(n) {
     return n;
   }
+
   givePower(n) {
     return n;
   }
+
   whoCan(what) {
     return [];
   }
@@ -78,15 +91,18 @@ class Boat extends Vehicle {
     this.free = seats;
     this.need = units;
   }
+
   name() {
     return this.label;
   }
+
   board(people) {
     Boat.asked++;
     const took = Math.floor(Math.min(people, this.free) / 2) * 2;
     this.free -= took;
     return took;
   }
+
   charge(units) {
     Boat.asked++;
     const took = Math.min(units, this.need);
@@ -100,6 +116,7 @@ class Cycle extends Vehicle {
     super();
     this.label = label;
   }
+
   name() {
     return this.label;
   }
@@ -122,4 +139,5 @@ for (const row of rows.slice(1)) {
   else if (word === "can") out.push(hub.whoCan(name).join(" ") || "-");
   else out.push(Boat.asked);
 }
+
 console.log(out.join("\n"));

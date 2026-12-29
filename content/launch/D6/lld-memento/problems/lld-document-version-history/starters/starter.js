@@ -9,12 +9,15 @@ class Vault {
   put(version, changes) {
     throw new Error("write put in your class");
   }
+
   get(version) {
     throw new Error("write get in your class");
   }
+
   remove(version) {
     throw new Error("write remove in your class");
   }
+
   versions() {
     throw new Error("write versions in your class");
   }
@@ -26,18 +29,23 @@ class History {
   erase(section) {
     return false;
   }
+
   now() {
     return [];
   }
+
   commit() {
     return 0;
   }
+
   rebuild(version) {
     return [];
   }
+
   goTo(version) {
     return false;
   }
+
   drop(version) {
     return false;
   }
@@ -49,12 +57,15 @@ class Drawer extends Vault {
   put(version, changes) {
     this.lists.set(version, [...changes]);
   }
+
   get(version) {
     return [...this.lists.get(version)];
   }
+
   remove(version) {
     this.lists.delete(version);
   }
+
   versions() {
     return [...this.lists.keys()].sort((a, b) => a - b);
   }
@@ -80,4 +91,5 @@ for (const row of rows.slice(1)) {
   else if (name === "rebuild") out.push(h.rebuild(v).join(" ") || "-");
   else out.push(vault.lists.get(v).map((c) => (c.text ? `${c.section}:${c.text}` : `${c.section}!`)).join(" ") || "-");
 }
+
 console.log(out.join("\n"));

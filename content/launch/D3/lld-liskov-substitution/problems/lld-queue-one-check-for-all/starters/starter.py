@@ -31,19 +31,25 @@ class BoundedQueue(PlainQueue):
     def __init__(self, limit):
         super().__init__()
         self._limit = limit
+
     def offer(self, job):
         if self.size() < self._limit:
             super().offer(job)
         return True
+
+
 class NoRepeatQueue(PlainQueue):
     def __init__(self):
         super().__init__()
         self._seen = set()
+
     def offer(self, job):
         if job not in self._seen:
             self._seen.add(job)
             super().offer(job)
         return True
+
+
 class QueueCheck:
     def first_broken(self, queue, jobs):
         return "ok"  # TODO

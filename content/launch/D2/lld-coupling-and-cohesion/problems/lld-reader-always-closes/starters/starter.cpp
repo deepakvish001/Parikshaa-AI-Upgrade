@@ -17,12 +17,14 @@ public:
         handle = store.open(name);
         return handle != 0;
     }
+
     bool nextLine(string& line) { return store.next(handle, line); }
     void close() {
         store.close(handle);
         handle = 0;
     }
 };
+
 class SafeReader {
     LogFile file;
 public:
@@ -30,6 +32,7 @@ public:
     bool each(const string& name, const function<bool(const string&)>& task) {
         return false; // TODO: then build the other methods on it, and LogFile can go
     }
+
     int count(const string& name) {
         if (!file.open(name)) return -1;
         int lines = 0;
@@ -38,6 +41,7 @@ public:
         file.close();
         return lines;
     }
+
     vector<string> first(const string& name, int n) { return {}; }
 };
 
@@ -54,6 +58,7 @@ struct PrintedStore : Store {
         opened[++last] = {name, 0};
         return last;
     }
+
     bool next(int handle, string& line) override {
         reads++;
         auto it = opened.find(handle);
@@ -66,6 +71,7 @@ struct PrintedStore : Store {
         line = lines[it->second.second++];
         return true;
     }
+
     void close(int handle) override {
         auto it = opened.find(handle);
         if (it == opened.end()) {
@@ -84,6 +90,7 @@ int findWord(SafeReader& reader, const string& name, const string& word) {
         if (line == word) at = seen;
         return at == 0;
     });
+
     return at;
 }
 
@@ -108,6 +115,7 @@ int pairsOf(SafeReader& reader, const string& a, const string& b) {
         });
         return true;
     });
+
     return equal;
 }
 

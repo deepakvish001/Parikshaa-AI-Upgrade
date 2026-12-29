@@ -3,9 +3,11 @@ class User {
   constructor(role) {
     this.#role = role;
   }
+
   role() {
     return this.#role;
   }
+
   setRole(role) {
     this.#role = role;
   }
@@ -15,12 +17,15 @@ class Report {
   title() {
     throw new Error("write title in your class");
   }
+
   read(section) {
     throw new Error("write read in your class");
   }
+
   write(section, text) {
     throw new Error("write write in your class");
   }
+
   clear(section) {
     throw new Error("write clear in your class");
   }
@@ -38,15 +43,19 @@ class GuardedReport extends Report {
   constructor(real, user, rules) {
     super();
   }
+
   title() {
     return "";
   }
+
   read(section) {
     return "";
   }
+
   write(section, text) {
     return "";
   }
+
   clear(section) {
     return "";
   }
@@ -60,19 +69,23 @@ class FileReport extends Report {
     super();
     this.name = name;
   }
+
   title() {
     this.log.push("title");
     return this.name + "-report";
   }
+
   read(section) {
     this.log.push("read:" + section);
     return this.texts.get(section) ?? "none";
   }
+
   write(section, text) {
     this.log.push("write:" + section);
     this.texts.set(section, text);
     return "saved";
   }
+
   clear(section) {
     this.log.push("clear:" + section);
     return this.texts.delete(section) ? "cleared" : "none";
@@ -84,10 +97,12 @@ class SealedReport extends FileReport {
     super.read(section);
     return "sealed";
   }
+
   write(section, text) {
     super.write(section, text);
     return "sealed";
   }
+
   clear(section) {
     super.clear(section);
     return "sealed";
@@ -105,6 +120,7 @@ const guard = (name, report) => {
   if (!guards.has(key)) guards.set(key, new GuardedReport(reports[report], users.get(name), rules));
   return guards.get(key);
 };
+
 for (const row of rows.slice(1)) {
   const [cmd, a, b, c, d] = row.trim().split(" ");
   if (cmd === "allow") rules.allow(a, b);
@@ -123,4 +139,5 @@ for (const row of rows.slice(1)) {
     reports[a].log = [];
   }
 }
+
 console.log(out.join("\n"));

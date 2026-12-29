@@ -2,6 +2,7 @@ class Limit {
   allows(day, amount) {
     throw new Error("write allows in your class");
   }
+
   spent(day, amount) {
     throw new Error("write spent in your class");
   }
@@ -11,9 +12,11 @@ class DayLimit extends Limit {
   constructor(most) {
     super(); // TODO
   }
+
   allows(day, amount) {
     return false;
   }
+
   spent(day, amount) {}
 }
 
@@ -21,9 +24,11 @@ class CountLimit extends Limit {
   constructor(most) {
     super();
   }
+
   allows(day, amount) {
     return false;
   }
+
   spent(day, amount) {}
 }
 
@@ -33,15 +38,19 @@ class Wallet {
   add(day, amount) {
     return "";
   }
+
   pay(day, amount) {
     return "";
   }
+
   send(day, amount, other) {
     return "";
   }
+
   balance() {
     return 0;
   }
+
   statement(count) {
     return [];
   }
@@ -55,9 +64,11 @@ class Guard extends Limit {
     super();
     this.top = top;
   }
+
   allows(day, amount) {
     return amount <= this.top;
   }
+
   spent(day, amount) {
     this.calls++;
     this.sum += amount;
@@ -86,4 +97,5 @@ for (const row of rows.slice(1)) {
     entries.length = 0;
   } else out.push(`${limits.get(who).calls} ${limits.get(who).sum}`);
 }
+
 console.log(out.join("\n"));

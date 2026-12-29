@@ -20,10 +20,12 @@ public:
         for (const auto& [subject, mark] : marks) sum += mark;
         return marks.empty() ? 0 : sum / (int)marks.size();
     }
+
     bool passed() const {
         for (const auto& [subject, mark] : marks) if (mark < 35) return false;
         return !marks.empty();
     }
+
     bool sendSms(Way& phone) const {
         return phone.deliver(who + " " + to_string(average()) + " " + (passed() ? "pass" : "fail"));
     }

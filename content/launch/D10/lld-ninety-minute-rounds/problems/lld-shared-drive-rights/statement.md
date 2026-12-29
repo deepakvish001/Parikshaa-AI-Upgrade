@@ -12,7 +12,7 @@ These return true, or false when refused (and then nothing changes):
 - `move(user, item, folder)` needs `write` on both. Refused for a top folder, and when `folder` is `item` or is inside it. What was shared on the item stays on it.
 - `remove(user, item)` needs `write`. All that is inside goes too, with every link to it. The names are free again.
 - `can(user, item, right)`: does the user have `read` or `write` there?
-- `cutLink(user, link)` ends a link, even one whose minutes are over. Only its maker or the item's present owner may do it.
+- `cutLink(user, link)` ends a link, even one whose minutes are over. Only its maker or the item's present owner may do it, also after its time is over; a second cut is refused.
 
 An unknown item or link, or a file given as `folder`, is refused too.
 

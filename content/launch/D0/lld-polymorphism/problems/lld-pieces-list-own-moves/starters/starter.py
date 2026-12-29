@@ -9,28 +9,41 @@ class Piece:
 class Board:
     def __init__(self, rows, cols):
         pass  # TODO
+
     def put(self, piece, row, col):
         return False
+
     def at(self, row, col):
         return None
+
     def can_land(self, side, row, col):
         return False
+
     def moves(self, row, col):
         return []
+
     def move(self, row, col, to_row, to_col):
         return False
+
+
 class Cart(Piece):
     def __init__(self, side, reach):
         pass
+
     def side(self):
         return ""
+
     def moves(self, board, row, col):
         return []
+
+
 class Frog(Piece):
     def __init__(self, side):
         pass
+
     def side(self):
         return ""
+
     def moves(self, board, row, col):
         return []
 

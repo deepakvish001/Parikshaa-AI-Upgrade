@@ -36,6 +36,7 @@ public:
         queue.push_back({id, job});
         return true;
     }
+
     string tick() {
         if (queue.empty()) return "";
         pair<string, shared_ptr<Job>> next = queue.front();
@@ -43,12 +44,14 @@ public:
         states[next.first] = next.second->run(1) ? "done" : "failed";
         return next.first;
     }
+
     string state(const string& id) const { return states.count(id) ? states.at(id) : "unknown"; }
     vector<string> ready() const {
         vector<string> ids;
         for (auto& entry : queue) ids.push_back(entry.first);
         return ids;
     }
+
     // new
     bool pause(const string& id) { return false; }
     bool resume(const string& id) { return false; }

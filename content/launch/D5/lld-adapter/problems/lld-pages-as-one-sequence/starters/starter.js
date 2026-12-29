@@ -5,6 +5,7 @@ class PageServer {
     this.items = items;
     this.asked = [];
   }
+
   fetch(number) {
     this.asked.push(number);
     return this.items.slice((number - 1) * this.pageSize, number * this.pageSize);
@@ -16,12 +17,15 @@ class PageReader {
   constructor(server) {
     this.#server = server;
   }
+
   pageSize() {
     return this.#server.pageSize;
   }
+
   pageCount() {
     return Math.ceil(this.#server.items.length / this.#server.pageSize);
   }
+
   loadPage(number) {
     return this.#server.fetch(number);
   }
@@ -33,12 +37,15 @@ class PagedRows extends PageReader {
   constructor(server) {
     super(server); // TODO
   }
+
   size() {
     return 0;
   }
+
   get(index) {
     return "";
   }
+
   take(start, count) {
     return [];
   }
@@ -68,4 +75,5 @@ for (const line of lines.slice(1)) {
     servers.get(who).asked = [];
   }
 }
+
 console.log(out.join("\n"));

@@ -8,12 +8,15 @@ class Channel {
   join(listener) {
     return false; // TODO
   }
+
   leave(listener) {
     return false;
   }
+
   size() {
     return 0;
   }
+
   say(message) {}
 }
 
@@ -21,6 +24,7 @@ class OnceListener extends Listener {
   constructor(channel, inner) {
     super();
   }
+
   hear(message) {}
 }
 
@@ -31,10 +35,12 @@ class Actor extends Listener {
     super();
     Object.assign(this, { name, channel, people, log });
   }
+
   act(message, verb, word) {
     if (!this.acts.has(message)) this.acts.set(message, []);
     this.acts.get(message).push([verb, word]);
   }
+
   hear(message) {
     this.log.push(`${this.name}:${message}`);
     const mine = this.acts.get(message) ?? [];
@@ -66,4 +72,5 @@ for (const row of rows.slice(1)) {
     out.push(log.join(" ") || "-");
   }
 }
+
 console.log(out.join("\n"));

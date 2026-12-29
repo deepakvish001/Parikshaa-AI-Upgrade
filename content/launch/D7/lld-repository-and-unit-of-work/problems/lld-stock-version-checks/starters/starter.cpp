@@ -43,6 +43,7 @@ public:
         reads++;
         return inner.read(name);
     }
+
     bool write(const Snapshot& snapshot, int amount) override {
         writes++;
         if (busy > 0) {

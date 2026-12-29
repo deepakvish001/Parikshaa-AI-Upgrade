@@ -9,6 +9,7 @@ class Station {
   name() {
     return "";
   }
+
   lines() {
     return [];
   }
@@ -19,12 +20,15 @@ class Line {
   name() {
     return "";
   }
+
   addStation(station) {
     return false;
   }
+
   removeStation(station) {
     return false;
   }
+
   stations() {
     return [];
   }
@@ -34,6 +38,7 @@ class Planner {
   route(start, end, ticket) {
     return [];
   }
+
   reach(start, changes, ticket) {
     return [];
   }
@@ -54,6 +59,7 @@ class City {
   line(name) {
     return this.lines.get(name) || this.lines.set(name, new Line(name)).get(name);
   }
+
   station(name) {
     return this.stations.get(name) || this.stations.set(name, new Station(name)).get(name);
   }
@@ -77,4 +83,5 @@ for (const row of rows.slice(1)) {
   else if (what === "route") list(planner.route(city.station(a), city.station(b), city.ticket));
   else list(planner.reach(city.station(a), Number(b), city.ticket));
 }
+
 console.log(out.join("\n"));

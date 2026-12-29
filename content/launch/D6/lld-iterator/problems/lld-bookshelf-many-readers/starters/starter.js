@@ -2,9 +2,11 @@ class BookWalk {
   hasNext() {
     return false; // TODO
   }
+
   next() {
     return "none";
   }
+
   restart() {}
   fork() {
     return new BookWalk();
@@ -27,6 +29,7 @@ function pairs(shelf) {
     const second = first.fork();
     while (second.hasNext()) found.push(title + "+" + second.next());
   }
+
   return found.join(" ") || "-";
 }
 
@@ -38,6 +41,7 @@ const shelfOf = (name) => {
   if (!shelves.has(name)) shelves.set(name, new Bookshelf());
   return shelves.get(name);
 };
+
 for (const row of rows.slice(1)) {
   const [name, a, b] = row.trim().split(" ");
   if (name === "add") shelfOf(a).add(b);
@@ -48,4 +52,5 @@ for (const row of rows.slice(1)) {
   else if (name === "fork") walks.set(b, walks.get(a).fork());
   else out.push(pairs(shelfOf(a)));
 }
+
 console.log(out.join("\n"));

@@ -23,6 +23,7 @@ class PerKm extends Fare {
   constructor(base, perKm) {
     super(); // TODO
   }
+
   price(ride) {
     return 0;
   }
@@ -32,6 +33,7 @@ class PerMinute extends Fare {
   constructor(perMinute, least) {
     super();
   }
+
   price(ride) {
     return 0;
   }
@@ -41,6 +43,7 @@ class Surge extends Fare {
   constructor(fare, percent) {
     super();
   }
+
   price(ride) {
     return 0;
   }
@@ -50,6 +53,7 @@ class Capped extends Fare {
   constructor(fare, most) {
     super();
   }
+
   price(ride) {
     return 0;
   }
@@ -59,6 +63,7 @@ class HoursBetween extends Condition {
   constructor(start, end) {
     super();
   }
+
   matches(ride) {
     return false;
   }
@@ -68,6 +73,7 @@ class LongerThan extends Condition {
   constructor(km) {
     super();
   }
+
   matches(ride) {
     return false;
   }
@@ -79,9 +85,11 @@ class FareDesk {
   dropRule(name) {
     return false;
   }
+
   capRule(name, most) {
     return false;
   }
+
   charge(ride) {
     return "";
   }
@@ -94,6 +102,7 @@ class RoundUp extends Fare {
     this.fare = fare;
     this.step = step;
   }
+
   price(ride) {
     return Math.ceil(this.fare.price(ride) / this.step) * this.step;
   }
@@ -104,6 +113,7 @@ class InArea extends Condition {
     super();
     this.area = area;
   }
+
   matches(ride) {
     return ride.area === this.area;
   }
@@ -130,4 +140,5 @@ for (const row of rows.slice(1)) {
   else if (word === "cap") out.push(desk.capRule(a, Number(b)) ? "capped" : "unknown");
   else out.push(desk.charge(new Ride(Number(a), Number(b), Number(c), d)));
 }
+
 console.log(out.join("\n"));

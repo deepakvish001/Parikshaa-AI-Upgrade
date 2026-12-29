@@ -13,6 +13,7 @@ public:
     string name() const override { return ""; }
     bool fits(int marks) const override { return false; }
 };
+
 class GradePolicy {
 public:
     void addGrade(shared_ptr<Grade> grade) {} // there is no place for it yet
@@ -22,6 +23,7 @@ public:
         if (marks >= 40) return "c";
         return "f";
     }
+
     vector<string> names() const { return {"a", "b", "c"}; }
 };
 

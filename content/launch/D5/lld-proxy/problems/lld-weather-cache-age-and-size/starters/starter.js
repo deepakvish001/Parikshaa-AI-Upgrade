@@ -14,12 +14,15 @@ class CachedWeather extends Weather {
   constructor(real, clock, maxAge, maxSize) {
     super(); // TODO
   }
+
   report(city) {
     return "";
   }
+
   forget(city) {
     return false;
   }
+
   cities() {
     return [];
   }
@@ -61,4 +64,5 @@ for (const row of rows.slice(1)) {
     station.log = [];
   } else station.works = cmd === "up";
 }
+
 console.log(out.join("\n"));

@@ -62,6 +62,7 @@ public:
         devices.push_back(known);
         return devices.size();
     }
+
     string press(int button) {
         if (button < 1 || button > (int)devices.size()) return "no-button";
         auto& device = devices[button - 1];
@@ -72,6 +73,7 @@ public:
         device->turnOn();
         return "on";
     }
+
     int allOff() {
         int lit = 0;
         for (auto& device : devices) {

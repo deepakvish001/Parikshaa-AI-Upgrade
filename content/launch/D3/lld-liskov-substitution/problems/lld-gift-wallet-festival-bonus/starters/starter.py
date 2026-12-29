@@ -14,13 +14,16 @@ class Rechargeable(Wallet):
 class RechargeWallet(Rechargeable):
     def __init__(self, balance):
         self._balance = balance
+
     def balance(self):
         return self._balance
+
     def pay(self, amount):
         if amount > self._balance:
             return False
         self._balance -= amount
         return True
+
     def recharge(self, amount):
         self._balance += amount
 # TODO: the child refuses what its parent promised

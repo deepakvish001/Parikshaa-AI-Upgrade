@@ -55,6 +55,7 @@ unique_ptr<SongWalk> start(const Playlist& playlist) {
         cin >> minutes;
         return playlist.matching(make_shared<AtLeast>(minutes));
     }
+
     char letter;
     cin >> letter;
     return playlist.matching(make_shared<StartsWith>(letter));

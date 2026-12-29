@@ -23,36 +23,47 @@ class Network {
   join(name) {
     return false; // TODO
   }
+
   follow(name, other) {
     return false;
   }
+
   unfollow(name, other) {
     return false;
   }
+
   block(name, other) {
     return false;
   }
+
   unblock(name, other) {
     return false;
   }
+
   post(name, text) {
     return 0;
   }
+
   editPost(name, id, text) {
     return false;
   }
+
   deletePost(name, id) {
     return false;
   }
+
   hide(name, id) {
     return false;
   }
+
   addFilter(name, filter) {
     return false;
   }
+
   page(name, before, size) {
     return new Page([], 0);
   }
+
   newer(name, after) {
     return 0;
   }
@@ -64,6 +75,7 @@ class NoWord extends Filter {
     super();
     this.word = word;
   }
+
   allows(post) {
     return !post.text.includes(this.word);
   }
@@ -74,6 +86,7 @@ class NoAuthor extends Filter {
     super();
     this.name = name;
   }
+
   allows(post) {
     return post.author !== this.name;
   }
@@ -104,4 +117,5 @@ for (const row of rows.slice(1)) {
     out.push(ok ? "yes" : "no");
   }
 }
+
 console.log(out.join("\n"));

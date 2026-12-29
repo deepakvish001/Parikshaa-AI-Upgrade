@@ -6,6 +6,7 @@ class Wiring {
   replace(name, maker) {
     return new Wiring();
   }
+
   build(name) {
     return null;
   }
@@ -17,6 +18,7 @@ const counted = (make) => (parts) => {
   made++;
   return make(parts);
 };
+
 const total = (fares) => ({ of: (km) => fares.reduce((sum, fare) => sum + fare.of(km), 0) });
 const rows = require("fs").readFileSync(0, "utf8").trim().split("\n");
 const out = [];
@@ -36,4 +38,5 @@ for (const row of rows.slice(1)) {
     out.push(`${fare ? fare.of(n) : "nothing"} ${made}`);
   }
 }
+
 console.log(out.join("\n"));

@@ -2,6 +2,7 @@ class Shape {
   label() {
     throw new Error("write label in your class");
   }
+
   area() {
     throw new Error("write area in your class");
   }
@@ -15,9 +16,11 @@ class Rectangle extends Shape {
     this.#width = width;
     this.#height = height;
   }
+
   label() {
     return "rectangle";
   }
+
   area() {
     return this.#width * this.#height;
   }
@@ -29,9 +32,11 @@ class Square extends Shape {
     super();
     this.#side = side;
   }
+
   label() {
     return "square";
   }
+
   area() {
     return this.#side * this.#side;
   }
@@ -41,6 +46,7 @@ class Tool {
   makeShape(left, top, width, height) {
     throw new Error("write makeShape in your class");
   }
+
   drag(x1, y1, x2, y2) {
     return null; // TODO
   }
@@ -63,9 +69,11 @@ class Canvas {
   drag(x1, y1, x2, y2) {
     return false;
   }
+
   labels() {
     return [];
   }
+
   totalArea() {
     return 0;
   }
@@ -77,9 +85,11 @@ class Stamp extends Shape {
     super();
     this.text = text;
   }
+
   label() {
     return this.text;
   }
+
   area() {
     return 1;
   }
@@ -106,4 +116,5 @@ for (const row of rows.slice(1)) {
   else if (name === "labels") out.push(canvas.labels().join(" ") || "-");
   else out.push(canvas.totalArea());
 }
+
 console.log(out.join("\n"));

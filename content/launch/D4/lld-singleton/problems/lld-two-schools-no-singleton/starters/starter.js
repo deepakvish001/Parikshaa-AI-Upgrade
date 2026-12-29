@@ -7,22 +7,27 @@ class Book {
     if (Book.#one === null) Book.#one = new Book();
     return Book.#one;
   }
+
   enrol(name, fee) {
     if (this.#dues.has(name)) return 0;
     this.#dues.set(name, fee);
     this.#lastRoll += 1;
     return this.#lastRoll;
   }
+
   due(name) {
     return this.#dues.get(name) ?? 0;
   }
+
   lowerDue(name, amount) {
     this.#dues.set(name, this.due(name) - amount);
   }
+
   nextReceipt() {
     this.#lastReceipt += 1;
     return this.#lastReceipt;
   }
+
   owing() {
     return [...this.#dues.keys()].filter((name) => this.due(name) > 0);
   }
@@ -33,6 +38,7 @@ class Admissions {
   constructor(book, fee) {
     this.#fee = fee; // TODO: the book is not used yet
   }
+
   admit(name) {
     return Book.getInstance().enrol(name, this.#fee);
   }
@@ -47,6 +53,7 @@ class FeeDesk {
     this.#taken += amount;
     return Book.getInstance().nextReceipt();
   }
+
   taken() {
     return this.#taken;
   }
@@ -57,6 +64,7 @@ class Report {
   owing() {
     return Book.getInstance().owing();
   }
+
   totalDue() {
     return this.owing().reduce((sum, name) => sum + Book.getInstance().due(name), 0);
   }
@@ -67,18 +75,23 @@ class School {
   constructor(fee) {
     this.#fee = fee;
   }
+
   book() {
     return Book.getInstance();
   }
+
   admissions() {
     return new Admissions(this.book(), this.#fee);
   }
+
   feeDesk(number) {
     return new FeeDesk(this.book());
   }
+
   report() {
     return new Report(this.book());
   }
+
   transfer(name, other) {
     return 0;
   }
@@ -94,6 +107,7 @@ for (const row of rows.slice(1)) {
     schools.set(s, new School(Number(a)));
     continue;
   }
+
   const school = schools.get(s);
   if (name === "admit") out.push(school.admissions().admit(a));
   else if (name === "pay") out.push(school.feeDesk(Number(a)).pay(b, Number(c)));
@@ -103,4 +117,5 @@ for (const row of rows.slice(1)) {
   else if (name === "total") out.push(school.report().totalDue());
   else out.push(school.transfer(a, schools.get(b)));
 }
+
 console.log(out.join("\n"));

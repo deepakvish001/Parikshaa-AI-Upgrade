@@ -39,6 +39,7 @@ public:
         if (stop) return {stop};
         return {};
     }
+
     void link(shared_ptr<Part> part) override { stop = move(part); }
     shared_ptr<Part> blank() const override { return make_shared<Lift>(name, seats); }
 };
@@ -57,6 +58,7 @@ void walk(const shared_ptr<Part>& start) {
             cout << (j ? "," : "") << place[to[j]];
         }
     }
+
     cout << "\n";
 }
 

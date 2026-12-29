@@ -17,6 +17,7 @@ public:
     long long tax(const string& kind, long long amount) const override { return 0; }
     bool stops() const override { return false; }
 };
+
 class FreeBelow : public TaxRule {
 public:
     FreeBelow(string name, long long limit) {}
@@ -25,6 +26,7 @@ public:
     long long tax(const string& kind, long long amount) const override { return 0; }
     bool stops() const override { return false; }
 };
+
 class TaxEngine {
 public:
     bool addRule(shared_ptr<TaxRule> rule) { return false; } // there is no place for it yet
@@ -35,6 +37,7 @@ public:
         if (kind == "gadget") return amount * 18 / 100;
         return 0;
     }
+
     vector<string> trail(const string& kind, long long amount) const {
         if (amount < 100) return {"small"};
         if (kind == "food" || kind == "gadget") return {kind};
@@ -57,6 +60,7 @@ public:
         askedCount++;
         return amount >= from;
     }
+
     long long tax(const string&, long long) const override { return flat; }
     bool stops() const override { return stop; }
 };

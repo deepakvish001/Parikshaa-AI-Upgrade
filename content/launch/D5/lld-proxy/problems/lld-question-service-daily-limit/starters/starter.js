@@ -14,15 +14,19 @@ class LimitedAnswers extends Answers {
   constructor(real, clock, limit) {
     super(); // TODO
   }
+
   ask(user, question) {
     return "";
   }
+
   used(user) {
     return 0;
   }
+
   refused(user) {
     return 0;
   }
+
   topUsers(k) {
     return [];
   }
@@ -62,4 +66,5 @@ for (const row of rows.slice(1)) {
   else if (cmd === "busy") service.busy = a === "on";
   else out.push(service.reached);
 }
+
 console.log(out.join("\n"));

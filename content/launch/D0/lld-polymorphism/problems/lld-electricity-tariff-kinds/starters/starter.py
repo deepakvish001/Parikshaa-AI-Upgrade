@@ -6,22 +6,31 @@ class Tariff:
 class SlabTariff(Tariff):
     def __init__(self, limit, low, high):
         self.limit, self.low, self.high = limit, low, high
+
+
 class FlatTariff(Tariff):
     def __init__(self, fixed, rate):
         self.fixed, self.rate = fixed, rate
+
+
 class NightTariff(Tariff):
     def __init__(self, day_rate, night_rate):
         self.day_rate, self.night_rate = day_rate, night_rate
+
+
 class Meter:
     def __init__(self, tariff):
         self.tariff = tariff
         self.day = 0
         self.night = 0
+
     def use(self, day, night):
         self.day += day
         self.night += night
+
     def switch_to(self, tariff):
         self.tariff = tariff  # TODO: older units must keep the older tariff
+
     def due(self):
         t = self.tariff
         units = self.day + self.night

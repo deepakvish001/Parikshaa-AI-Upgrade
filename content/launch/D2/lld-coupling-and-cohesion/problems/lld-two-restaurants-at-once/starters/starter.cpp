@@ -11,12 +11,14 @@ struct Waiting {
     string dish;
     long long rupees;
 };
+
 struct Shared {
     inline static map<string, long long> prices;
     inline static vector<Waiting> waiting;
     inline static map<int, long long> dues;
     inline static long long cash = 0;
 };
+
 class Menu {
 public:
     // TODO: give every object its own data, and let Shared go
@@ -26,6 +28,7 @@ public:
         return Shared::prices.count(dish) ? Shared::prices[dish] : -1;
     }
 };
+
 class Cashier : public Till {
 public:
     void charge(int table, long long rupees) override { Shared::dues[table] += rupees; }
@@ -36,8 +39,10 @@ public:
         Shared::cash += rupees;
         return rupees;
     }
+
     long long cash() const { return Shared::cash; }
 };
+
 class Kitchen {
     int size;
 public:
@@ -48,6 +53,7 @@ public:
         Shared::waiting.push_back({table, dish, Shared::prices[dish]});
         return "ok";
     }
+
     string cookNext() {
         if (Shared::waiting.empty()) return "-";
         Waiting w = Shared::waiting.front();
@@ -55,6 +61,7 @@ public:
         Shared::dues[w.table] += w.rupees;
         return to_string(w.table) + " " + w.dish;
     }
+
     int cancel(int table) {
         vector<Waiting> rest;
         for (const Waiting& w : Shared::waiting)
@@ -63,6 +70,7 @@ public:
         Shared::waiting = rest;
         return dropped;
     }
+
     int waiting() const { return Shared::waiting.size(); }
 };
 

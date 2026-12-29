@@ -2,6 +2,7 @@ class Drive {
   has(path) {
     throw new Error("write this method in your class");
   }
+
   write(path, text) {
     throw new Error("write this method in your class");
   }
@@ -18,6 +19,7 @@ class FileSaver {
     this.#drive = drive;
     this.#options = { folder, replace, separator, ending, header, footer, upper, backup, copies, longest };
   }
+
   save(name, text) {
     const o = this.#options;
     const path = o.folder + o.separator + name + o.ending;
@@ -38,6 +40,7 @@ class MemoryDrive extends Drive {
   has(path) {
     return this.files.has(path);
   }
+
   write(path, text) {
     this.files.set(path, text);
     this.writes++;
@@ -60,4 +63,5 @@ for (const row of rows.slice(1)) {
   else if (command === "read") out.push(drive.files.get(a) ?? "-");
   else out.push(drive.writes);
 }
+
 console.log(out.join("\n"));

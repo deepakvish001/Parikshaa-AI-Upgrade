@@ -2,6 +2,7 @@ class Button {
   press() {
     throw new Error("write press in your class");
   }
+
   draw() {
     throw new Error("write draw in your class");
   }
@@ -11,6 +12,7 @@ class Menu {
   add(item) {
     throw new Error("write add in your class");
   }
+
   draw() {
     throw new Error("write draw in your class");
   }
@@ -20,6 +22,7 @@ class Theme {
   makeButton(label) {
     throw new Error("write makeButton in your class");
   }
+
   makeMenu() {
     throw new Error("write makeMenu in your class");
   }
@@ -30,6 +33,7 @@ class LightTheme extends Theme {
   makeButton(label) {
     return null;
   }
+
   makeMenu() {
     return null;
   }
@@ -39,6 +43,7 @@ class DarkTheme extends Theme {
   makeButton(label) {
     return null;
   }
+
   makeMenu() {
     return null;
   }
@@ -51,9 +56,11 @@ class Screen {
   addItem(item) {
     return false;
   }
+
   press(label) {
     return false;
   }
+
   show() {
     return [];
   }
@@ -66,9 +73,11 @@ class PaperButton extends Button {
     this.label = label;
     this.times = 0;
   }
+
   press() {
     this.times++;
   }
+
   draw() {
     return `(${this.label}${this.times % 2 ? "!" : ""})`;
   }
@@ -79,6 +88,7 @@ class PaperMenu extends Menu {
   add(item) {
     this.items.push(item);
   }
+
   draw() {
     return `(${this.items.join(",")})`;
   }
@@ -91,6 +101,7 @@ class PaperTheme extends Theme {
     this.buttons++;
     return new PaperButton(label);
   }
+
   makeMenu() {
     this.menus++;
     return new PaperMenu();
@@ -113,4 +124,5 @@ for (const row of rows.slice(1)) {
   else if (name === "show") out.push(screen.show().join(" ") || "-");
   else out.push(`${themes.paper.buttons} ${themes.paper.menus}`);
 }
+
 console.log(out.join("\n"));

@@ -9,27 +9,35 @@ class Warehouse {
   addRack(rack, room) {
     return false;
   }
+
   putAway(item, quantity) {
     return [];
   }
+
   available(item) {
     return 0;
   }
+
   reserve(order, item, quantity) {
     return false;
   }
+
   pick(order) {
     return [];
   }
+
   cancel(order) {
     return false;
   }
+
   takeBack(order, item, quantity, good) {
     return "";
   }
+
   damaged(item) {
     return 0;
   }
+
   show(rack) {
     return [];
   }
@@ -41,6 +49,7 @@ class Nearest extends Walk {
     super();
     this.steps = steps;
   }
+
   rank(rack, pieces) {
     return this.steps.get(rack);
   }
@@ -71,6 +80,7 @@ for (const row of lines.slice(1)) {
     house = new Warehouse(new walks[a](steps));
     continue;
   }
+
   if (name === "rack") {
     r = house.addRack(a, Number(b));
     if (r) steps.set(a, Number(c));
@@ -87,4 +97,5 @@ for (const row of lines.slice(1)) {
     r.length = 0;
   } else out.push(typeof r === "boolean" ? (r ? "yes" : "no") : r);
 }
+
 console.log(out.join("\n"));

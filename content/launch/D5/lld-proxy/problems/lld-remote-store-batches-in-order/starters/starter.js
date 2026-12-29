@@ -16,6 +16,7 @@ class Later {
   ready() {
     throw new Error("write ready in your class");
   }
+
   value() {
     throw new Error("write value in your class");
   }
@@ -25,12 +26,15 @@ class Store {
   put(key, value) {
     throw new Error("write put in your class");
   }
+
   get(key) {
     throw new Error("write get in your class");
   }
+
   flush() {
     throw new Error("write flush in your class");
   }
+
   waiting() {
     throw new Error("write waiting in your class");
   }
@@ -40,6 +44,7 @@ class WaitingReply extends Later {
   ready() {
     return false; // TODO
   }
+
   value() {
     return "";
   }
@@ -49,10 +54,12 @@ class BatchedStore extends Store {
   constructor(remote, maxBatch) {
     super();
   }
+
   put(key, value) {}
   get(key) {
     return new WaitingReply();
   }
+
   flush() {}
   waiting() {
     return 0;
@@ -93,4 +100,5 @@ for (const row of rows.slice(1)) {
     far.trips = [];
   }
 }
+
 console.log(out.join("\n"));

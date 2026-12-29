@@ -8,9 +8,11 @@ class Shape {
   draw() {
     throw new Error("write draw in your class");
   }
+
   grow(factor) {
     throw new Error("write grow in your class");
   }
+
   cells() {
     throw new Error("write cells in your class");
   }
@@ -20,6 +22,7 @@ class TextPainter extends Painter {
   constructor(mark) {
     super(); // TODO
   }
+
   row(gap, length) {
     return "";
   }
@@ -35,12 +38,15 @@ class Box extends Shape {
   constructor(painter, width, height) {
     super();
   }
+
   draw() {
     return [];
   }
+
   grow(factor) {
     return false;
   }
+
   cells() {
     return 0;
   }
@@ -50,12 +56,15 @@ class Stairs extends Shape {
   constructor(painter, steps) {
     super();
   }
+
   draw() {
     return [];
   }
+
   grow(factor) {
     return false;
   }
+
   cells() {
     return 0;
   }
@@ -76,14 +85,17 @@ class Comb extends Shape {
     this.painter = painter;
     this.teeth = teeth;
   }
+
   draw() {
     const rows = [];
     for (let i = 0; i < this.teeth; i++) rows.push(this.painter.row(0, i % 2 ? 1 : this.teeth));
     return rows;
   }
+
   grow(factor) {
     return false;
   }
+
   cells() {
     return Math.floor((this.teeth + 1) / 2) * this.teeth + Math.floor(this.teeth / 2);
   }
@@ -105,4 +117,5 @@ for (const line of lines.slice(1)) {
   else if (name === "grow") out.push(shapes.get(key).grow(Number(a)) ? "yes" : "no");
   else out.push(shapes.get(key).cells());
 }
+
 console.log(out.join("\n"));

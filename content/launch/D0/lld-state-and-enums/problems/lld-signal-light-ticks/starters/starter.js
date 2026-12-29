@@ -5,9 +5,11 @@ class Signal {
   colour() {
     return Colour.RED;
   }
+
   left() {
     return 0;
   }
+
   tick() {}
   jump(colour) {}
 }
@@ -24,4 +26,5 @@ for (const row of rows.slice(1)) {
   else if (command === "jump") signal.jump(Colour[rest[0]]);
   else out.push(signal.colour() + " " + signal.left());
 }
+
 console.log(out.join("\n"));

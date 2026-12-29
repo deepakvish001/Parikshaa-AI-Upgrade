@@ -21,6 +21,7 @@ class Pipeline extends Handler {
   constructor(end) {
     super(); // TODO
   }
+
   use(filter) {}
   handle(request) {
     return "";
@@ -31,6 +32,7 @@ class Guard extends Filter {
   constructor(start) {
     super();
   }
+
   apply(request, next) {
     return "";
   }
@@ -40,6 +42,7 @@ class Rename extends Filter {
   constructor(from, to) {
     super();
   }
+
   apply(request, next) {
     return "";
   }
@@ -58,6 +61,7 @@ class Desk extends Handler {
     this.k = k;
     this.calls = 0;
   }
+
   handle(request) {
     this.calls++;
     if (this.k > 0 && this.calls % this.k === 0) return `503 ${this.calls}`;
@@ -89,4 +93,5 @@ for (const row of rows.slice(1)) {
   else if (word === "ask") request = new Request(a, b);
   else out.push(word === "send" ? pipes.get(a).handle(request) : request.path);
 }
+
 console.log(out.join("\n"));

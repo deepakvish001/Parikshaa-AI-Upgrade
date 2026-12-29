@@ -35,6 +35,7 @@ public:
         cout << (good ? "+" : "!") << name_ << "\n";
         return good;
     }
+
     void stop() override { cout << "-" << name_ << "\n"; }
 };
 

@@ -14,6 +14,7 @@ class Message {
   send(to, text) {
     throw new Error("write send in your class");
   }
+
   waiting(to) {
     return 0;
   }
@@ -23,6 +24,7 @@ class SmsChannel extends Channel {
   constructor(wire) {
     super(); // TODO
   }
+
   send(to, text) {
     return false;
   }
@@ -32,6 +34,7 @@ class MailChannel extends Channel {
   constructor(wire) {
     super();
   }
+
   send(to, text) {
     return false;
   }
@@ -41,6 +44,7 @@ class PlainMessage extends Message {
   constructor(channel) {
     super();
   }
+
   send(to, text) {
     return false;
   }
@@ -50,6 +54,7 @@ class UrgentMessage extends Message {
   constructor(channel, tries) {
     super();
   }
+
   send(to, text) {
     return false;
   }
@@ -59,9 +64,11 @@ class DigestMessage extends Message {
   constructor(channel, size) {
     super();
   }
+
   send(to, text) {
     return false;
   }
+
   waiting(to) {
     return 0;
   }
@@ -74,6 +81,7 @@ class RadioChannel extends Channel {
     this.wire = wire;
     this.calls = 0;
   }
+
   send(to, text) {
     this.calls += 1;
     const good = this.calls % 3 !== 0;
@@ -99,4 +107,5 @@ for (const line of lines.slice(1)) {
     out.push(sent ? "yes" : "no");
   } else out.push(messages.get(key).waiting(a));
 }
+
 console.log(out.join("\n"));

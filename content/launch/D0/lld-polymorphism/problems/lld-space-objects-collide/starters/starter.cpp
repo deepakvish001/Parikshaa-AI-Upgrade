@@ -21,6 +21,7 @@ public:
     string meetShip(SpaceObject& ship) override { return ""; }
     string meetMine(SpaceObject& mine) override { return ""; }
 };
+
 class Ship : public SpaceObject {
 public:
     explicit Ship(long long shield) {}
@@ -31,6 +32,7 @@ public:
     string meetShip(SpaceObject& ship) override { return ""; }
     string meetMine(SpaceObject& mine) override { return ""; }
 };
+
 class Mine : public SpaceObject {
 public:
     explicit Mine(long long power) {}
@@ -51,10 +53,12 @@ public:
         other.lose(1);
         return "fog";
     }
+
     string meetRock(SpaceObject& rock) override {
         rock.lose(2);
         return "soak";
     }
+
     string meetShip(SpaceObject&) override { return "hide"; }
     string meetMine(SpaceObject& mine) override {
         mine.lose(mine.life());

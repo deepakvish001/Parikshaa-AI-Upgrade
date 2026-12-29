@@ -9,11 +9,13 @@ class Trains {
       out.push("train no");
       return 0;
     }
+
     this.free -= people;
     this.#tickets.set(++this.#last, people);
     out.push(`train ${this.#last} for ${people}`);
     return this.#last;
   }
+
   cancel(ticket) {
     this.free += this.#tickets.get(ticket) ?? 0;
     out.push(`train ${ticket} back`);
@@ -29,11 +31,13 @@ class Hotel {
       out.push("room no");
       return 0;
     }
+
     this.free -= rooms;
     this.#keys.set(++this.#last, rooms);
     out.push(`room ${this.#last} for ${rooms}`);
     return this.#last;
   }
+
   release(key) {
     this.free += this.#keys.get(key) ?? 0;
     out.push(`room ${key} back`);
@@ -48,10 +52,12 @@ class Cabs {
       out.push("cab no");
       return 0;
     }
+
     this.free--;
     out.push(`cab ${++this.#last}`);
     return this.#last;
   }
+
   callOff(cab) {
     this.free++;
     out.push(`cab ${cab} back`);
@@ -63,6 +69,7 @@ class TravelDesk {
   book(people) {
     return "";
   }
+
   cancel(trip) {
     return false;
   }
@@ -86,4 +93,5 @@ for (const row of rows.slice(1)) {
     out.push(ok ? "cancelled" : "refused");
   } else out.push(`${trains.free} ${hotel.free} ${cabs.free}`);
 }
+
 console.log(out.join("\n"));

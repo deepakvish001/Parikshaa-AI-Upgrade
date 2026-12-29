@@ -2,6 +2,7 @@ class Grade {
   name() {
     throw new Error("write name in your class");
   }
+
   fits(marks) {
     throw new Error("write fits in your class");
   }
@@ -11,13 +12,16 @@ class AtLeast extends Grade {
   constructor(name, least) {
     super(); // TODO
   }
+
   name() {
     return "";
   }
+
   fits(marks) {
     return false;
   }
 }
+
 class GradePolicy {
   addGrade(grade) {} // there is no place for it yet
   gradeOf(marks) {
@@ -26,6 +30,7 @@ class GradePolicy {
     if (marks >= 40) return "c";
     return "f";
   }
+
   names() {
     return ["a", "b", "c"];
   }
@@ -39,9 +44,11 @@ class Between extends Grade {
     this.low = low;
     this.high = high;
   }
+
   name() {
     return this.label;
   }
+
   fits(marks) {
     return this.low <= marks && marks <= this.high;
   }
@@ -58,4 +65,5 @@ for (const row of rows.slice(1)) {
   else if (command === "grade") out.push(policy.gradeOf(Number(a)));
   else out.push(policy.names().join(" "));
 }
+
 console.log(out.join("\n"));

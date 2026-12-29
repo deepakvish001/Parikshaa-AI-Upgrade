@@ -52,6 +52,7 @@ protected:
     bool mayGoOn(int part, int homeGoals, int awayGoals) override {
         return part <= parts && abs(homeGoals - awayGoals) < gap;
     }
+
     void announce(const string& result) override { told.push_back(result); }
 };
 

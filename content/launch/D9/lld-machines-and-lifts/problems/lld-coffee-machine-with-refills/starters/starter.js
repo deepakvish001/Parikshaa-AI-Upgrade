@@ -2,6 +2,7 @@ class Drink {
   name() {
     throw new Error("write name in your class");
   }
+
   // a Map from ingredient to amount
   needs() {
     throw new Error("write needs in your class");
@@ -18,9 +19,11 @@ class BaseDrink extends Drink {
   constructor(name, needs) {
     super(); // TODO
   }
+
   name() {
     return "";
   }
+
   needs() {
     return new Map();
   }
@@ -30,9 +33,11 @@ class WithExtra extends Drink {
   constructor(drink, ingredient, amount) {
     super();
   }
+
   name() {
     return "";
   }
+
   needs() {
     return new Map();
   }
@@ -44,18 +49,23 @@ class CoffeeMachine {
   menu() {
     return [];
   }
+
   refill(ingredient, amount) {
     return 0;
   }
+
   left(ingredient) {
     return 0;
   }
+
   missing(name) {
     return [];
   }
+
   cups(name) {
     return 0;
   }
+
   make(name) {
     return "";
   }
@@ -67,9 +77,11 @@ class DoubleDrink extends Drink {
     super();
     this.drink = drink;
   }
+
   name() {
     return "double-" + this.drink.name();
   }
+
   needs() {
     const needs = this.drink.needs();
     for (const [ingredient, amount] of needs) needs.set(ingredient, amount * 2);
@@ -115,4 +127,5 @@ for (const row of rows.slice(1)) {
     out.push(word);
   }
 }
+
 console.log(out.join("\n"));

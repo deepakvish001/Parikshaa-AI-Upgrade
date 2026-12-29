@@ -61,6 +61,7 @@ public:
         for (int i = 0; i < teeth; i++) rows.push_back(painter->row(0, i % 2 ? 1 : teeth));
         return rows;
     }
+
     bool grow(int) override { return false; }
     int cells() const override { return (teeth + 1) / 2 * teeth + teeth / 2; }
 };

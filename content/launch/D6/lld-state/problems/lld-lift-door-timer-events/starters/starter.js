@@ -2,9 +2,11 @@ class Motor {
   open() {
     throw new Error("write open in your class");
   }
+
   close() {
     throw new Error("write close in your class");
   }
+
   stop() {
     throw new Error("write stop in your class");
   }
@@ -43,6 +45,7 @@ function pass(seconds) {
     world.time = first.when;
     world.doors.get(first.who).timeUp(first.number);
   }
+
   world.time = end;
 }
 
@@ -51,9 +54,11 @@ class LoggedMotor extends Motor {
   open() {
     this.log.push("open@" + world.time);
   }
+
   close() {
     this.log.push("close@" + world.time);
   }
+
   stop() {
     this.log.push("stop@" + world.time);
   }
@@ -64,6 +69,7 @@ class WorldTimer extends Timer {
     super();
     this.who = who;
   }
+
   after(seconds) {
     world.number += 1;
     world.timers.push({ when: world.time + seconds, number: world.number, who: this.who });
@@ -86,4 +92,5 @@ for (const row of rows.slice(1)) {
   } else if (name === "state") out.push(world.doors.get(who).state());
   else world.doors.get(who)[name]();
 }
+
 console.log(out.join("\n"));

@@ -3,9 +3,11 @@ class Collection {
   makeChair() {
     throw new Error("write makeChair in your class");
   }
+
   makeTable() {
     throw new Error("write makeTable in your class");
   }
+
   makeSofa() {
     throw new Error("write makeSofa in your class");
   }
@@ -15,12 +17,15 @@ class WoodCollection extends Collection {
   constructor(polish) {
     super(); // TODO: also write the class of the pieces
   }
+
   makeChair() {
     return null;
   }
+
   makeTable() {
     return null;
   }
+
   makeSofa() {
     return null;
   }
@@ -30,12 +35,15 @@ class SteelCollection extends Collection {
   constructor(percent) {
     super();
   }
+
   makeChair() {
     return null;
   }
+
   makeTable() {
     return null;
   }
+
   makeSofa() {
     return null;
   }
@@ -46,18 +54,23 @@ class Seller {
   want(kind) {
     return false;
   }
+
   changeTo(collection) {
     return false;
   }
+
   order() {
     return [];
   }
+
   total() {
     return 0;
   }
+
   close() {
     return 0;
   }
+
   closed(k) {
     return [];
   }
@@ -72,17 +85,21 @@ class OwnCollection extends Collection {
     this.price = price;
     this.missing = missing;
   }
+
   make(kind) {
     if (kind === this.missing) return null;
     const label = `${this.word}-${kind}-${++this.made}`;
     return { label: () => label, price: () => this.price };
   }
+
   makeChair() {
     return this.make("chair");
   }
+
   makeTable() {
     return this.make("table");
   }
+
   makeSofa() {
     return this.make("sofa");
   }
@@ -94,6 +111,7 @@ const show = (labels) => {
   out.push(labels.join(" ") || "-");
   labels.push("mine");
 };
+
 const say = (yes) => out.push(yes ? "yes" : "no");
 const seller = new Seller(new WoodCollection(0));
 for (const row of rows.slice(1)) {
@@ -106,4 +124,5 @@ for (const row of rows.slice(1)) {
   else if (name === "closed") show(seller.closed(Number(a)));
   else out.push(name === "total" ? seller.total() : seller.close());
 }
+
 console.log(out.join("\n"));

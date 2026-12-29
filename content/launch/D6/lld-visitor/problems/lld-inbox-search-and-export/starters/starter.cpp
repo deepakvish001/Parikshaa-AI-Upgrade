@@ -101,6 +101,7 @@ void show(const List& items) {
         cout << gap << item;
         gap = " ";
     }
+
     cout << (items.empty() ? "-\n" : "\n");
 }
 

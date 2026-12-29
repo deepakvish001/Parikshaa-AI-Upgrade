@@ -39,6 +39,7 @@ public:
         string dots(depth, '.');
         return {dots + label + " " + to_string(price), dots + "with " + giftName};
     }
+
     Entry* find(const vector<string>& path) override {
         if (path.empty()) return this;
         return path.size() == 1 && path[0] == giftName ? &gift : nullptr;

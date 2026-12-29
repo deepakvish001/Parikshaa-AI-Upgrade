@@ -5,9 +5,11 @@ class Lights {
     this.hall = hall;
     this.now = 100;
   }
+
   level() {
     return this.now;
   }
+
   dim(level) {
     this.now = level;
     out.push(`${this.hall} lights ${level}`);
@@ -19,13 +21,16 @@ class Machine {
     this.title = `${hall} ${name}`;
     this.running = false;
   }
+
   isOn() {
     return this.running;
   }
+
   on() {
     this.running = true;
     out.push(`${this.title} on`);
   }
+
   off() {
     this.running = false;
     out.push(`${this.title} off`);
@@ -36,9 +41,11 @@ class Player {
   constructor(hall) {
     this.hall = hall;
   }
+
   play(film) {
     out.push(`${this.hall} play ${film}`);
   }
+
   stop() {
     out.push(`${this.hall} player stop`);
   }
@@ -49,6 +56,7 @@ class HomeTheatre {
   start(film) {
     return false;
   }
+
   stop() {
     return false;
   }
@@ -68,6 +76,7 @@ for (const row of rows.slice(1)) {
       const theatre = new HomeTheatre(lights, projector, sound, new Player(word));
       halls.set(word, { lights, projector, sound, theatre });
     }
+
     hall = halls.get(word);
   } else if (command === "start") {
     const ok = hall.theatre.start(word);
@@ -78,4 +87,5 @@ for (const row of rows.slice(1)) {
   } else if (command === "lights") hall.lights.now = Number(word);
   else hall[command].running = !hall[command].running;
 }
+
 console.log(out.join("\n"));

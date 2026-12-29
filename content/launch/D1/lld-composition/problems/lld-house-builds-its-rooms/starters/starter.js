@@ -7,15 +7,19 @@ class Room {
     this.#length = length;
     this.#width = width;
   }
+
   area() {
     return this.#length * this.#width;
   }
+
   widen(metres) {
     this.#width += metres;
   }
+
   pullDown() {
     this.#standing = false;
   }
+
   isStanding() {
     return this.#standing;
   }
@@ -25,15 +29,19 @@ class House {
   addRoom(name, length, width) {
     return false; // TODO
   }
+
   room(name) {
     return null;
   }
+
   area() {
     return 0;
   }
+
   removeRoom(name) {
     return false;
   }
+
   pullDown() {}
 }
 
@@ -56,9 +64,11 @@ for (const row of rows.slice(1)) {
       out.push("none");
       continue;
     }
+
     if (name === "widen") room.widen(Number(x));
     else held = room;
     out.push(room.area());
   }
 }
+
 console.log(out.join("\n"));

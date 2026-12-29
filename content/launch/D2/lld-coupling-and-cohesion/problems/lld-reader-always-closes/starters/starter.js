@@ -2,9 +2,11 @@ class Store {
   open(name) {
     throw new Error("the program writes open");
   }
+
   next(handle) {
     throw new Error("the program writes next");
   }
+
   close(handle) {
     throw new Error("the program writes close");
   }
@@ -15,25 +17,31 @@ class LogFile {
     this.store = store;
     this.handle = 0;
   }
+
   open(name) {
     this.handle = this.store.open(name);
     return this.handle !== 0;
   }
+
   nextLine() {
     return this.store.next(this.handle);
   }
+
   close() {
     this.store.close(this.handle);
     this.handle = 0;
   }
 }
+
 class SafeReader {
   constructor(store) {
     this.file = new LogFile(store);
   }
+
   each(name, task) {
     return false; // TODO: then build the other methods on it, and LogFile can go
   }
+
   count(name) {
     if (!this.file.open(name)) return -1;
     let lines = 0;
@@ -41,6 +49,7 @@ class SafeReader {
     this.file.close();
     return lines;
   }
+
   first(name, n) {
     return [];
   }
@@ -59,10 +68,12 @@ class PrintedStore extends Store {
       out.push(`missing ${name}`);
       return 0;
     }
+
     out.push(`open ${name}`);
     this.opened.set(++this.last, { name, at: 0 });
     return this.last;
   }
+
   next(handle) {
     this.reads++;
     const file = this.opened.get(handle);
@@ -70,8 +81,10 @@ class PrintedStore extends Store {
       out.push("misuse");
       return null;
     }
+
     return this.files.get(file.name)[file.at++] ?? null;
   }
+
   close(handle) {
     const file = this.opened.get(handle);
     out.push(file === undefined ? "misuse" : `close ${file.name}`);
@@ -87,6 +100,7 @@ function find(reader, name, word) {
     if (line === word) at = seen;
     return at === 0;
   });
+
   return at;
 }
 
@@ -96,6 +110,7 @@ function check(reader, name, word) {
       if (line === word) throw new Error(line);
       return true;
     });
+
     return found ? "clean" : "no file";
   } catch (error) {
     return `error ${error.message}`;
@@ -109,8 +124,10 @@ function pairs(reader, a, b) {
       if (x === y) equal++;
       return true;
     });
+
     return true;
   });
+
   return equal;
 }
 
@@ -127,4 +144,5 @@ for (const row of rows.slice(1)) {
   else if (kind === "pairs") out.push(pairs(reader, a[0], a[1]));
   else out.push(`reads ${store.reads} open ${store.opened.size}`);
 }
+
 console.log(out.join("\n"));

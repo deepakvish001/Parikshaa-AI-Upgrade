@@ -19,6 +19,7 @@ string oldMarkSheet(const string& row) {
         papers++;
         if (mark < 33) result = "fail";
     }
+
     return name + " total " + to_string(total) + " percent " + to_string(total / papers) + " " + result;
 }
 

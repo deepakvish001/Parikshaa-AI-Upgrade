@@ -8,6 +8,7 @@ class Writable extends Readable {
   add(line) {
     throw new Error("write add in your class");
   }
+
   replace(number, line) {
     throw new Error("write replace in your class");
   }
@@ -18,45 +19,56 @@ class Draft extends Writable {
     super();
     this._lines = [];
   }
+
   lines() {
     return this._lines;
   }
+
   add(line) {
     this._lines.push(line);
   }
+
   replace(number, line) {
     if (number < 1 || number > this._lines.length) return false;
     this._lines[number - 1] = line;
     return true;
   }
 }
+
 class SealedCopy extends Draft {
   constructor(source) {
     super();
     this._lines = source.lines();
   }
+
   add(line) {
     throw new Error("this paper is sealed");
   }
+
   replace(number, line) {
     throw new Error("this paper is sealed");
   }
 }
+
 class LiveView extends Draft {
   constructor(source) {
     super();
     this._source = source;
   }
+
   lines() {
     return this._source.lines();
   }
+
   add(line) {
     throw new Error("this is only a view");
   }
+
   replace(number, line) {
     throw new Error("this is only a view");
   }
 }
+
 class Shelf {
   add(name, paper) {} // TODO
   withWord(word) {
@@ -70,6 +82,7 @@ class Notice extends Readable {
     super();
     this.k = k;
   }
+
   lines() {
     return Array.from({ length: this.k }, (_, i) => `notice ${i + 1}`);
   }
@@ -96,6 +109,7 @@ const makers = {
   view: (more) => new LiveView(papers.get(more)),
   notice: (more) => new Notice(Number(more)),
 };
+
 for (const row of rows.slice(1)) {
   const [what, name, ...rest] = row.trim().split(" ");
   if (makers[what]) {
@@ -107,4 +121,5 @@ for (const row of rows.slice(1)) {
   else if (what === "find") out.push(shelf.withWord(name).join(" ") || "-");
   else out.push(write(papers.get(name), what, rest));
 }
+
 console.log(out.join("\n"));

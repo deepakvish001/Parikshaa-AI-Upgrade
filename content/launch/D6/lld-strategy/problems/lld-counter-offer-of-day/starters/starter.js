@@ -14,6 +14,7 @@ class FlatOff extends Offer {
   constructor(amount) {
     super();
   }
+
   priceAfter(total) {
     return 0;
   }
@@ -23,6 +24,7 @@ class PercentOff extends Offer {
   constructor(percent) {
     super();
   }
+
   priceAfter(total) {
     return 0;
   }
@@ -34,6 +36,7 @@ class Counter {
   bill(total) {
     return 0;
   }
+
   earned() {
     return 0;
   }
@@ -45,6 +48,7 @@ class HalfAbove extends Offer {
     super();
     this.limit = limit;
   }
+
   priceAfter(total) {
     return total - Math.floor(Math.max(0, total - this.limit) / 2);
   }
@@ -63,4 +67,5 @@ for (const row of rows.slice(1)) {
   else if (name === "half") counter.setOffer(new HalfAbove(a));
   else out.push(name === "bill" ? counter.bill(a) : counter.earned());
 }
+
 console.log(out.join("\n"));

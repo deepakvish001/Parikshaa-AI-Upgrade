@@ -11,16 +11,20 @@ class Store {
   get(key) {
     return "";
   }
+
   remove(key) {
     return false;
   }
+
   keys() {
     return [];
   }
+
   begin() {}
   commit() {
     return false;
   }
+
   rollback() {
     return false;
   }
@@ -44,6 +48,7 @@ for (const row of rows.slice(1)) {
     clock.time += Number(what);
     continue;
   }
+
   const store = stores[who];
   if (what === "set") store.set(x, y);
   else if (what === "setfor") store.setFor(x, z, Number(y));
@@ -56,4 +61,5 @@ for (const row of rows.slice(1)) {
   else if (what === "remove") out.push(store.remove(x) ? "yes" : "no");
   else out.push((what === "commit" ? store.commit() : store.rollback()) ? "yes" : "no");
 }
+
 console.log(out.join("\n"));

@@ -8,6 +8,7 @@ class RoundUp extends CashRule {
   constructor(step) {
     super(); // TODO
   }
+
   setStep(step) {}
   payable(amount) {
     return 0;
@@ -48,6 +49,7 @@ class Counter extends CashRule {
     this.inner = inner;
     this.asked = 0;
   }
+
   payable(amount) {
     this.asked++;
     return this.inner.payable(amount);
@@ -80,4 +82,5 @@ for (const row of rows.slice(1)) {
   else if (what === "mess") out.push(here.mess.fine(n));
   else out.push(here.cash.asked);
 }
+
 console.log(out.join("\n"));

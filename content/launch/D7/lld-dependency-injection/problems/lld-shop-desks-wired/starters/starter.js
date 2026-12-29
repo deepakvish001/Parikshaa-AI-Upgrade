@@ -3,6 +3,7 @@ class Ledger {
   add(amount) {
     this.#total += amount;
   }
+
   total() {
     return this.#total;
   }
@@ -44,6 +45,7 @@ for (const name of ["north", "south"]) {
   const catalog = { priceOf: (item) => prices[name].get(item) || 0 };
   shops[name] = wireShop(catalog, { send: (customer, text) => out.push(`${name} ${customer} ${text}`) });
 }
+
 for (const row of rows.slice(1)) {
   const [name, ...a] = row.trim().split(" ");
   if (name === "price") prices[a[0]].set(a[1], Number(a[2]));
@@ -58,4 +60,5 @@ for (const row of rows.slice(1)) {
     out.push(`${cost} ${ledger.total()} ${sent}`);
   }
 }
+
 console.log(out.join("\n"));

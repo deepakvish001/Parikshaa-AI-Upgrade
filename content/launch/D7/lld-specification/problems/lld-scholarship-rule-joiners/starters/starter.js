@@ -3,6 +3,7 @@ class Student {
   constructor(marks, income, distance) {
     this.#facts = { marks, income, distance };
   }
+
   get(field) {
     return this.#facts[field];
   }
@@ -18,6 +19,7 @@ class AtLeast extends Rule {
   constructor(field, least) {
     super(); // TODO
   }
+
   passes(student) {
     return false;
   }
@@ -27,6 +29,7 @@ class AllOf extends Rule {
   constructor(rules) {
     super();
   }
+
   passes(student) {
     return false;
   }
@@ -36,6 +39,7 @@ class AnyOf extends Rule {
   constructor(rules) {
     super();
   }
+
   passes(student) {
     return false;
   }
@@ -45,6 +49,7 @@ class Not extends Rule {
   constructor(rule) {
     super();
   }
+
   passes(student) {
     return false;
   }
@@ -58,6 +63,7 @@ class Below extends Rule {
     super();
     Object.assign(this, { name, field, limit });
   }
+
   passes(student) {
     asked.push(this.name);
     return student.get(this.field) < this.limit;
@@ -86,4 +92,5 @@ for (const row of rows.slice(1)) {
     out.push(`${answer} ${asked.join(" ") || "-"}`);
   }
 }
+
 console.log(out.join("\n"));

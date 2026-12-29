@@ -2,6 +2,7 @@ class Ink {
   flow(wanted) {
     throw new Error("write flow in your class");
   }
+
   colour() {
     throw new Error("write colour in your class");
   }
@@ -11,9 +12,11 @@ class BottleInk extends Ink {
   constructor(colour, amount) {
     super(); // TODO
   }
+
   flow(wanted) {
     return 0;
   }
+
   colour() {
     return "";
   }
@@ -23,9 +26,11 @@ class GelInk extends Ink {
   constructor(colour, amount) {
     super();
   }
+
   flow(wanted) {
     return 0;
   }
+
   colour() {
     return "";
   }
@@ -36,12 +41,15 @@ class Pen {
   write(word) {
     return 0;
   }
+
   change(ink) {
     return ink;
   }
+
   page() {
     return [];
   }
+
   used() {
     return 0;
   }
@@ -54,6 +62,7 @@ class MagicInk extends Ink {
     this.flows += 1;
     return wanted;
   }
+
   colour() {
     return `magic${this.flows}`;
   }
@@ -80,4 +89,5 @@ for (const line of lines.slice(1)) {
     page.push("blot");
   } else out.push(pens.get(key).used());
 }
+
 console.log(out.join("\n"));

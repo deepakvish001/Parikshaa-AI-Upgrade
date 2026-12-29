@@ -36,9 +36,11 @@ class Planner {
   addRoute(route) {
     return false;
   }
+
   closeRoute(name) {
     return false;
   }
+
   setChoice(choice) {}
   best() {
     return "";
@@ -51,6 +53,7 @@ class Within extends RouteChoice {
     super();
     this.limit = limit;
   }
+
   pick(routes) {
     const first = routes[0];
     const kept = routes.filter((r) => r.rupees <= this.limit);
@@ -72,4 +75,5 @@ for (const row of rows.slice(1)) {
   else if (name === "within") planner.setChoice(new Within(Number(a)));
   else out.push(planner.best());
 }
+
 console.log(out.join("\n"));

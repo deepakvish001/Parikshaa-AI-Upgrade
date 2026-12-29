@@ -2,15 +2,19 @@ class Effect {
   begin() {
     throw new Error("write begin in your class");
   }
+
   end() {
     throw new Error("write end in your class");
   }
+
   levelAt(second) {
     throw new Error("write levelAt in your class");
   }
+
   raise(by) {
     throw new Error("write raise in your class");
   }
+
   piece(from, to) {
     throw new Error("write piece in your class");
   }
@@ -20,15 +24,19 @@ class Steady extends Effect {
   constructor(begin, end, level) {
     super(); // TODO
   }
+
   begin() {
     return 0;
   }
+
   end() {
     return 0;
   }
+
   levelAt(second) {
     return 0;
   }
+
   raise(by) {}
   piece(from, to) {
     return null;
@@ -39,15 +47,19 @@ class Fade extends Effect {
   constructor(begin, end, level, step) {
     super();
   }
+
   begin() {
     return 0;
   }
+
   end() {
     return 0;
   }
+
   levelAt(second) {
     return 0;
   }
+
   raise(by) {}
   piece(from, to) {
     return null;
@@ -58,24 +70,31 @@ class Timeline {
   addClip(name, length) {
     return false;
   }
+
   addEffect(clip, effect) {
     return false;
   }
+
   split(name, at, second) {
     return false;
   }
+
   boost(name, by) {
     return false;
   }
+
   remove(name) {
     return false;
   }
+
   levelAt(second) {
     return 0;
   }
+
   clips() {
     return [];
   }
+
   effects(name) {
     return [];
   }
@@ -94,18 +113,23 @@ class Blink extends Effect {
     this.#level = level;
     this.#origin = origin;
   }
+
   begin() {
     return this.#begin;
   }
+
   end() {
     return this.#end;
   }
+
   levelAt(second) {
     return second >= this.#begin && second < this.#end && (second - this.#origin) % 2 === 0 ? this.#level : 0;
   }
+
   raise(by) {
     this.#level += by;
   }
+
   piece(from, to) {
     const b = Math.max(this.#begin, from);
     const e = Math.min(this.#end, to);
@@ -138,4 +162,5 @@ for (const row of rows.slice(1)) {
   else if (name === "boost") yes(film.boost(w[0], a[1]));
   else yes(film.remove(w[0]));
 }
+
 console.log(out.join("\n"));

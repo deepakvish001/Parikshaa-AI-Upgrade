@@ -11,19 +11,24 @@ class Student {
   constructor(name) {
     this.#name = name;
   }
+
   name() {
     return this.#name;
   }
+
   addMark(subject, mark) {
     this.#marks.set(subject, mark);
   }
+
   average() {
     const all = [...this.#marks.values()];
     return all.length ? Math.floor(all.reduce((a, b) => a + b, 0) / all.length) : 0;
   }
+
   passed() {
     return this.#marks.size > 0 && [...this.#marks.values()].every((m) => m >= 35);
   }
+
   sendSms(phone) {
     return phone.deliver(`${this.#name} ${this.average()} ${this.passed() ? "pass" : "fail"}`);
   }
@@ -34,6 +39,7 @@ class ResultOffice {
   addWay(way) {
     this.#phone = way; // TODO: there may be many ways now
   }
+
   send(student) {
     if (this.#phone === null) return 0;
     return student.sendSms(this.#phone) ? 1 : 0;
@@ -49,6 +55,7 @@ class LimitedWay extends Way {
     this.kind = kind;
     this.left = limit;
   }
+
   deliver(text) {
     if (this.left === 0) return false;
     this.left--;
@@ -66,6 +73,7 @@ for (const row of rows.slice(1)) {
     offices[a[0]].addWay(new LimitedWay(a[1], Number(a[2])));
     continue;
   }
+
   const who = name === "send" ? a[1] : a[0];
   if (!students.has(who)) students.set(who, new Student(who));
   const student = students.get(who);
@@ -76,4 +84,5 @@ for (const row of rows.slice(1)) {
     out.push(`sent ${sent}`);
   }
 }
+
 console.log(out.join("\n"));

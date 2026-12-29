@@ -14,6 +14,7 @@ class DistanceFee extends DeliveryFee {
   constructor(perKm, freeFrom) {
     super(); // TODO
   }
+
   fee(food, km) {
     return 0;
   }
@@ -23,6 +24,7 @@ class StageRefund extends RefundRule {
   constructor(percent) {
     super();
   }
+
   refund(stage, food, fee) {
     return 0;
   }
@@ -41,39 +43,50 @@ class FoodApp {
   addRestaurant(restaurant) {
     return false;
   }
+
   addRider(name) {
     return false;
   }
+
   setFee(fee) {}
   setRule(rule) {}
   addToCart(customer, restaurant, dish, quantity) {
     return "";
   }
+
   cartTotal(customer) {
     return 0;
   }
+
   clearCart(customer) {}
   place(customer) {
     return 0;
   }
+
   cook(id) {
     return false;
   }
+
   pickUp(id) {
     return "";
   }
+
   deliver(id) {
     return false;
   }
+
   cancel(id) {
     return 0;
   }
+
   status(id) {
     return "";
   }
+
   bill(id) {
     return 0;
   }
+
   earned() {
     return 0;
   }
@@ -85,6 +98,7 @@ class FlatFee extends DeliveryFee {
     super();
     this.rupees = rupees;
   }
+
   fee(food, km) {
     return this.rupees;
   }
@@ -95,6 +109,7 @@ class KindRefund extends RefundRule {
     super();
     this.extra = extra;
   }
+
   refund(stage, food, fee) {
     return food + fee + this.extra;
   }
@@ -128,10 +143,12 @@ const run = {
   status: (id) => app.status(Number(id)),
   bill: (id) => app.bill(Number(id)),
 };
+
 const out = [];
 for (const row of rows.slice(1)) {
   const [name, ...a] = row.trim().split(" ");
   const answer = run[name](...a);
   if (answer !== undefined) out.push(answer === true ? "ok" : answer === false ? "no" : answer);
 }
+
 console.log(out.join("\n"));

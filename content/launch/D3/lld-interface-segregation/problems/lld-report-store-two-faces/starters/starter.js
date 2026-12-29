@@ -10,28 +10,35 @@ class ReportStore {
   reader() {
     return this;
   }
+
   writer(author) {
     this.#author = author;
     return this;
   }
+
   titles() {
     return [...this.#reports.keys()];
   }
+
   lines(title) {
     return this.#reports.get(title) ?? [];
   }
+
   authorOf(title) {
     return this.#authors.get(title) ?? "-";
   }
+
   write(title, line) {
     if (!this.#authors.has(title)) {
       this.#authors.set(title, this.#author);
       this.#reports.set(title, []);
     }
+
     if (this.#authors.get(title) !== this.#author) return false;
     this.#reports.get(title).push(line);
     return true;
   }
+
   erase(title) {
     if (this.#authors.get(title) !== this.#author) return false;
     this.#authors.delete(title);
@@ -71,4 +78,5 @@ for (const row of rows.slice(1)) {
     for (const got of [now.reader.titles(), now.reader.lines(a)]) if (!Object.isFrozen(got)) got.push("junk");
   } else out.push(`reader ${face(now.reader, "read")} writer ${face(now.writer(a), "write")}`);
 }
+
 console.log(out.join("\n"));

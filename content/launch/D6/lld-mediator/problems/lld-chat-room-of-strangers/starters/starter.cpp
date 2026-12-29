@@ -41,6 +41,7 @@ struct TapRoom : Room {
         cout << "tap broadcast " << from << " " << text << "\n";
         return 9;
     }
+
     bool whisper(const string& from, const string& to, const string& text) override {
         cout << "tap whisper " << from << " " << to << " " << text << "\n";
         return true;

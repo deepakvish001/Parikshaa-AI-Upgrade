@@ -14,6 +14,7 @@ class QuietHours extends Rule {
   constructor(from, to) {
     super(); // TODO: messages wait from minute from to minute to
   }
+
   releaseAt(now) {
     return now;
   }
@@ -23,6 +24,7 @@ class DailyDigest extends Rule {
   constructor(at) {
     super(); // new: messages wait for minute at
   }
+
   releaseAt(now) {
     return now;
   }
@@ -33,16 +35,19 @@ class Notifier {
     this.sender = sender;
     this.topics = new Map(); // user -> the topics followed
   }
+
   follow(user, topic) {
     if (!this.topics.has(user)) this.topics.set(user, new Set());
     if (this.topics.get(user).has(topic)) return false;
     this.topics.get(user).add(topic);
     return true;
   }
+
   unfollow(user, topic) {
     if (!this.topics.has(user)) return false;
     return this.topics.get(user).delete(topic);
   }
+
   publish(now, topic, text, urgent) {
     for (const [user, topics] of this.topics) {
       if (topics.has(topic)) {
@@ -50,6 +55,7 @@ class Notifier {
       }
     }
   }
+
   addRule(user, rule) {} // new
   tick(now) {} // new
   waiting(user) {
@@ -63,6 +69,7 @@ class EverySlot extends Rule {
     super();
     this.step = step;
   }
+
   releaseAt(now) {
     return Math.ceil(now / this.step) * this.step;
   }
@@ -93,4 +100,5 @@ for (const row of rows.slice(1)) {
     record.calls = [];
   }
 }
+
 console.log(out.join("\n"));

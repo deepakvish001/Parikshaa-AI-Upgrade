@@ -52,6 +52,7 @@ optional<Step> nextStep(const Step& step, const string& name, const string& word
         if (name == "meal") return Step(s->meal(word));
         if (name == "passenger") return Step(s->passenger(word));
     }
+
     return nullopt;
 }
 

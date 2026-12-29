@@ -2,12 +2,15 @@ class EvictionRule {
   added(key) {
     throw new Error("write added in your class");
   }
+
   used(key) {
     throw new Error("write used in your class");
   }
+
   removed(key) {
     throw new Error("write removed in your class");
   }
+
   choose() {
     throw new Error("write choose in your class");
   }
@@ -45,18 +48,23 @@ class Cache {
   get(key) {
     return "";
   }
+
   put(key, value) {
     return "";
   }
+
   remove(key) {
     return false;
   }
+
   keys() {
     return [];
   }
+
   resize(capacity) {
     return [];
   }
+
   setRule(rule) {}
 }
 
@@ -69,13 +77,16 @@ class LongestName extends EvictionRule {
     calls.push("+" + key);
     this.known.add(key);
   }
+
   used(key) {
     calls.push("*" + key);
   }
+
   removed(key) {
     calls.push("-" + key);
     this.known.delete(key);
   }
+
   choose() {
     calls.push("?");
     return [...this.known].sort().reduce((best, key) => (key.length > best.length ? key : best), "");
@@ -89,6 +100,7 @@ const show = (words) => {
   out.push(words.join(" ") || "-");
   words.length = 0;
 };
+
 const rows = require("fs").readFileSync(0, "utf8").trim().split("\n");
 for (const row of rows.slice(1)) {
   const [what, name, x, y] = row.trim().split(" ");
@@ -102,4 +114,5 @@ for (const row of rows.slice(1)) {
   else if (what === "resize") show(cache.resize(Number(x)));
   else show(calls);
 }
+
 console.log(out.join("\n"));

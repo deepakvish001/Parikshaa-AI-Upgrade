@@ -8,31 +8,38 @@ class Circle extends Shape {
   constructor(cx, cy, r) {
     super(); // TODO
   }
+
   contains(x, y) {
     return false;
   }
 }
+
 class Rect extends Shape {
   constructor(x1, y1, x2, y2) {
     super();
   }
+
   contains(x, y) {
     return false;
   }
 }
+
 class Cut extends Shape {
   constructor(outer, inner) {
     super();
   }
+
   contains(x, y) {
     return false;
   }
 }
+
 class Rangoli {
   add(colour, shape) {}
   colourAt(x, y) {
     return "";
   }
+
   layersAt(x, y) {
     return 0;
   }
@@ -46,6 +53,7 @@ class Diamond extends Shape {
     this.cy = cy;
     this.r = r;
   }
+
   contains(x, y) {
     return Math.abs(x - this.cx) + Math.abs(y - this.cy) <= this.r;
   }
@@ -67,4 +75,5 @@ for (const row of rows.slice(1)) {
     rangoli.add(a[0], shape);
   }
 }
+
 console.log(out.join("\n"));

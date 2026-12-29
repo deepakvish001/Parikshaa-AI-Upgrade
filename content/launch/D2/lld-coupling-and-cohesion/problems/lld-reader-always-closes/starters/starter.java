@@ -21,18 +21,21 @@ class LogFile {
         handle = store.open(name);
         return handle != 0;
     }
+
     String nextLine() { return store.next(handle); }
     void close() {
         store.close(handle);
         handle = 0;
     }
 }
+
 class SafeReader {
     private final LogFile file;
     SafeReader(Store store) { file = new LogFile(store); }
     boolean each(String name, LineTask task) {
         return false; // TODO: then build the other methods on it, and LogFile can go
     }
+
     int count(String name) {
         if (!file.open(name)) return -1;
         int lines = 0;
@@ -40,6 +43,7 @@ class SafeReader {
         file.close();
         return lines;
     }
+
     List<String> first(String name, int n) { return new ArrayList<>(); }
 }
 

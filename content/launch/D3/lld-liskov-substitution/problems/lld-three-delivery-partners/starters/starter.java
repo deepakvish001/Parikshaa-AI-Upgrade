@@ -17,11 +17,13 @@ class CyclePartner implements Partner {
         if (grams > 5000) throw new IllegalArgumentException("too heavy for a cycle");
         return 10 + 2 * km;
     }
+
     public boolean book(String id, int grams, int km) {
         if (open.containsKey(id)) return false;
         open.put(id, quote(grams, km));
         return true;
     }
+
     public boolean cancel(String id) { return open.remove(id) != null; }
     public int due() {
         int sum = 0;
@@ -29,6 +31,7 @@ class CyclePartner implements Partner {
         return sum;
     }
 }
+
 class VanPartner implements Partner {
     private final Map<String, Integer> prices = new HashMap<>();
     private int due = 0;
@@ -36,18 +39,22 @@ class VanPartner implements Partner {
         if (grams < 2000) throw new IllegalArgumentException("too light for a van");
         return 60 + km + 4 * ((grams + 999) / 1000);
     }
+
     public boolean book(String id, int grams, int km) {
         prices.put(id, quote(grams, km));
         due += prices.get(id);
         return true;
     }
+
     public boolean cancel(String id) {
         if (!prices.containsKey(id)) return false;
         due -= prices.remove(id);
         return true;
     }
+
     public int due() { return due; }
 }
+
 class DronePartner implements Partner {
     private final Map<String, Integer> prices = new HashMap<>();
     private int paise = 0;
@@ -58,13 +65,16 @@ class DronePartner implements Partner {
         paise += prices.get(id);
         return true;
     }
+
     public boolean cancel(String id) {
         if (!prices.containsKey(id)) return false;
         paise -= prices.remove(id) / 2;
         return true;
     }
+
     public int due() { return paise; }
 }
+
 class Dispatcher {
     void addPartner(String name, Partner partner) {} // TODO
     String send(String id, int grams, int km) { return "-"; }

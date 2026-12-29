@@ -23,12 +23,14 @@ public:
         return true;
     }
 };
+
 class SealedCopy : public Draft {
 public:
     explicit SealedCopy(shared_ptr<Readable> source) { all = source->lines(); }
     void add(const string&) override { throw invalid_argument("this paper is sealed"); }
     bool replace(int, const string&) override { throw invalid_argument("this paper is sealed"); }
 };
+
 class LiveView : public Draft {
     shared_ptr<Readable> source;
 public:
@@ -37,6 +39,7 @@ public:
     void add(const string&) override { throw invalid_argument("this is only a view"); }
     bool replace(int, const string&) override { throw invalid_argument("this is only a view"); }
 };
+
 class Shelf {
 public:
     void add(const string& name, shared_ptr<Readable> paper) {} // TODO

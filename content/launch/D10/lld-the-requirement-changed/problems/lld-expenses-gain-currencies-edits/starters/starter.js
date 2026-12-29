@@ -20,6 +20,7 @@ class ExpenseBook {
     for (const person of people) this.balance.set(person, 0);
     this.ids = new Set();
   }
+
   add(id, day, payer, amount, currency, sharers) {
     if (this.ids.has(id)) return false;
     this.ids.add(id);
@@ -30,18 +31,23 @@ class ExpenseBook {
       const part = i < extra ? share + 1 : share;
       this.balance.set(sharers[i], this.balance.get(sharers[i]) - part);
     }
+
     return true;
   }
+
   balances(day) {
     return this.people.map((person) => this.balance.get(person));
   }
+
   // new
   edit(id, day, amount, sharers) {
     return false;
   }
+
   remove(id) {
     return false;
   }
+
   history(id) {
     return [];
   }
@@ -53,6 +59,7 @@ class FeeRates extends Rates {
     super();
     this.inner = inner;
   }
+
   rateOn(currency, day) {
     const rate = this.inner.rateOn(currency, day);
     return rate === 0 || currency === "inr" ? rate : rate + 1;
@@ -81,4 +88,5 @@ for (const row of rows.slice(1)) {
     out.push(done ? "yes" : "no");
   }
 }
+
 console.log(out.join("\n"));

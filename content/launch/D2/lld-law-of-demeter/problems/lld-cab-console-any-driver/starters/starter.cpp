@@ -39,6 +39,7 @@ public:
         missed++;
         return false;
     }
+
     long long collected() const { return sum; }
     int refused() const { return missed; }
 };
@@ -56,6 +57,7 @@ public:
         account -= amount;
         return true;
     }
+
     long long left() const override { return account; }
 };
 

@@ -34,6 +34,7 @@ class Tape extends Display {
     this.name = name;
     this.log = log;
   }
+
   update(changes) {
     this.log.push(`${this.name}[${changes.map((c) => `${c.part}=${c.value}`).join(",")}]`);
     changes.length = 0;
@@ -65,4 +66,5 @@ for (const row of rows.slice(1)) {
     parts.length = 0;
   }
 }
+
 console.log(out.join("\n"));

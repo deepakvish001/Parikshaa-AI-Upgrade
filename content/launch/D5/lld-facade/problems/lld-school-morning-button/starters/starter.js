@@ -5,9 +5,11 @@ class Gates {
     this.school = school;
     this.opened = false;
   }
+
   isOpen() {
     return this.opened;
   }
+
   open() {
     this.opened = true;
     out.push(`${this.school} gates open`);
@@ -19,9 +21,11 @@ class Lights {
     this.school = school;
     this.lit = new Set();
   }
+
   isOn(room) {
     return this.lit.has(room);
   }
+
   on(room) {
     this.lit.add(room);
     out.push(`${this.school} light ${room}`);
@@ -32,6 +36,7 @@ class Bell {
   constructor(school) {
     this.school = school;
   }
+
   ring(times) {
     out.push(`${this.school} bell ${times}`);
   }
@@ -55,6 +60,7 @@ for (const row of rows.slice(1)) {
     schools.set(name, { gates, lights, morning: new SchoolMorning(gates, lights, new Bell(name), Number(number)) });
     continue;
   }
+
   const { gates, lights, morning } = schools.get(name);
   if (command === "start") {
     const lit = morning.start();
@@ -67,4 +73,5 @@ for (const row of rows.slice(1)) {
     lights.lit.clear();
   }
 }
+
 console.log(out.join("\n"));

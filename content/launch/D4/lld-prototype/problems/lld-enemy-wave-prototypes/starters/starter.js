@@ -9,15 +9,19 @@ class Enemy {
   origin() {
     return "";
   }
+
   title() {
     return "";
   }
+
   health() {
     return 0;
   }
+
   speed() {
     return 0;
   }
+
   rename(title) {}
   setSpeed(speed) {}
   hurt(damage) {}
@@ -30,15 +34,19 @@ class Spawner {
   addWave(prototype) {
     return false; // TODO
   }
+
   spawn(origin, change) {
     return null;
   }
+
   split(enemy) {
     return null;
   }
+
   made(origin) {
     return 0;
   }
+
   alive(origin) {
     return 0;
   }
@@ -50,6 +58,7 @@ class Faster extends Change {
     super();
     this.value = Number(value);
   }
+
   apply(enemy) {
     enemy.setSpeed(enemy.speed() + this.value);
   }
@@ -60,6 +69,7 @@ class Weaker extends Change {
     super();
     this.value = Number(value);
   }
+
   apply(enemy) {
     enemy.hurt(this.value);
   }
@@ -70,6 +80,7 @@ class Named extends Change {
     super();
     this.value = value;
   }
+
   apply(enemy) {
     enemy.rename(this.value);
   }
@@ -103,11 +114,14 @@ for (const row of rows.slice(1)) {
       enemy.hurt(Number(b));
       continue;
     }
+
     if (command === "split" && enemy) {
       enemy = spawner.split(enemy);
       if (enemy) enemies.push(enemy);
     }
+
     show(enemy);
   }
 }
+
 console.log(out.join("\n"));

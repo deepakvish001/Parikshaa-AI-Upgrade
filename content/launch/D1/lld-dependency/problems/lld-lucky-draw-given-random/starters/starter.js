@@ -8,6 +8,7 @@ class SeededSource extends RandomSource {
   constructor(seed) {
     super(); // TODO
   }
+
   next(limit) {
     return 0;
   }
@@ -18,9 +19,11 @@ class LuckyDraw {
   enter(name, coupons) {
     return 0;
   }
+
   draw() {
     return "";
   }
+
   winners() {
     return [];
   }
@@ -33,6 +36,7 @@ class FixedSource extends RandomSource {
     this.numbers = numbers;
     this.at = 0;
   }
+
   next(limit) {
     return this.numbers[this.at++ % 3] % limit;
   }
@@ -44,6 +48,7 @@ class NotedSource extends RandomSource {
     this.inner = inner;
     this.asked = [];
   }
+
   next(limit) {
     this.asked.push(limit);
     return this.inner.next(limit);
@@ -68,4 +73,5 @@ for (const row of rows.slice(1)) {
     got.length = 0;
   } else out.push(source.asked.join(" ") || "-");
 }
+
 console.log(out.join("\n"));

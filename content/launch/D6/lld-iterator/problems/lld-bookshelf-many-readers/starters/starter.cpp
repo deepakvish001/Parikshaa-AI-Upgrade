@@ -24,6 +24,7 @@ string pairsOf(const Bookshelf& shelf) {
         auto second = first->fork();
         while (second->hasNext()) found += " " + title + "+" + second->next();
     }
+
     return found.empty() ? "-" : found.substr(1);
 }
 

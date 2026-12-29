@@ -2,12 +2,15 @@ class Store {
   put(key, value) {
     throw new Error("write put in your class");
   }
+
   get(key, fallback) {
     throw new Error("write get in your class");
   }
+
   remove(key) {
     throw new Error("write remove in your class");
   }
+
   keys() {
     throw new Error("write keys in your class");
   }
@@ -18,6 +21,7 @@ class LineFile {
   append(line) {
     this.#lines.push(line);
   }
+
   lines() {
     return [...this.#lines];
   }
@@ -27,12 +31,15 @@ class MemoryStore extends Store {
   put(key, value) {
     return false; // TODO
   }
+
   get(key, fallback) {
     return "";
   }
+
   remove(key) {
     return false;
   }
+
   keys() {
     return [];
   }
@@ -42,15 +49,19 @@ class FileStore extends Store {
   constructor(file) {
     super();
   }
+
   put(key, value) {
     return false;
   }
+
   get(key, fallback) {
     return "";
   }
+
   remove(key) {
     return false;
   }
+
   keys() {
     return [];
   }
@@ -84,4 +95,5 @@ for (const row of rows.slice(1)) {
     out.push(x === y ? x : `memory: ${x} file: ${y}`);
   }
 }
+
 console.log(out.join("\n"));

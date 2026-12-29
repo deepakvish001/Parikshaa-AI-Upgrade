@@ -88,6 +88,7 @@ def main():
             if name == "element":
                 classes = [] if rest[2] == "-" else rest[2].split(",")
                 node = Element(rest[1], classes)
+
                 classes.append("late")
             else:
                 node = Text(rest[1]) if name == "text" else Frame()

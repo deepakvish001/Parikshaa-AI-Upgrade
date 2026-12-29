@@ -11,6 +11,7 @@ class HourlyFee extends FeeRule {
   constructor(freeMinutes, rates) {
     super(); // TODO
   }
+
   fee(size, minutes) {
     return 0;
   }
@@ -21,22 +22,28 @@ class CarPark {
   addLevel(bikes, cars, trucks) {
     return 0;
   }
+
   closeLevel(level) {
     return false;
   }
+
   openLevel(level) {
     return false;
   }
+
   setFeeRule(rule) {}
   park(plate, size, minute) {
     return 0;
   }
+
   leave(ticket, minute) {
     return 0;
   }
+
   where(plate) {
     return "";
   }
+
   free(size) {
     return 0;
   }
@@ -48,6 +55,7 @@ class FlatFee extends FeeRule {
     super();
     this.amount = amount;
   }
+
   fee(size, minutes) {
     return this.amount;
   }
@@ -75,4 +83,5 @@ for (const row of rows.slice(1)) {
   else if (name === "where") out.push(cp.where(a[0]));
   else out.push(cp.free(a[0]));
 }
+
 console.log(out.join("\n"));

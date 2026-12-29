@@ -33,19 +33,23 @@ public:
         }
         return "busy";
     }
+
     long long takings() const { return sum; }
 };
+
 // TODO: keep each bank's codes in its own gateway; then OldTerminal can go
 class NorthGateway : public Gateway {
 public:
     explicit NorthGateway(NorthLine& line) {}
     string charge(const string& card, long long rupees) override { return "declined"; }
 };
+
 class SouthGateway : public Gateway {
 public:
     explicit SouthGateway(SouthLine& line) {}
     string charge(const string& card, long long rupees) override { return "declined"; }
 };
+
 class Terminal {
 public:
     Terminal(shared_ptr<Gateway> gateway, int tries) {}

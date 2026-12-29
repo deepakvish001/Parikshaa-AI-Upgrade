@@ -60,11 +60,13 @@ public:
         cout << name << " readAll " << rows.size() << "\n";
         return rows;
     }
+
     vector<Row> readDays(int from, int to) override {
         vector<Row> found = days("days", from, to);
         cout << name << " readDays " << found.size() << "\n";
         return found;
     }
+
     int sumDays(int from, int to) override {
         int sum = 0;
         for (const Row& row : days("sum", from, to)) sum += row.amount;

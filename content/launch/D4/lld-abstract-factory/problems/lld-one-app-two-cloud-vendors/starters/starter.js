@@ -5,9 +5,11 @@ class Cloud {
   makeStore(purpose) {
     throw new Error("write makeStore in your class");
   }
+
   makeQueue(purpose) {
     throw new Error("write makeQueue in your class");
   }
+
   makeMail(purpose) {
     throw new Error("write makeMail in your class");
   }
@@ -17,12 +19,15 @@ class NimbusCloud extends Cloud {
   constructor(app) {
     super(); // TODO: also write the classes that the clouds make
   }
+
   makeStore(purpose) {
     return null;
   }
+
   makeQueue(purpose) {
     return null;
   }
+
   makeMail(purpose) {
     return null;
   }
@@ -32,12 +37,15 @@ class StratusCloud extends Cloud {
   constructor(app) {
     super();
   }
+
   makeStore(purpose) {
     return null;
   }
+
   makeQueue(purpose) {
     return null;
   }
+
   makeMail(purpose) {
     return null;
   }
@@ -48,12 +56,15 @@ class OrderApp {
   place(buyer, size) {
     return "";
   }
+
   work() {
     return "";
   }
+
   names() {
     return [];
   }
+
   used() {
     return 0;
   }
@@ -66,22 +77,28 @@ class OwnThing {
     this.sum = 0;
     this.texts = [];
   }
+
   name() {
     return this.called;
   }
+
   keep(size) {
     this.sum += size;
     return true;
   }
+
   used() {
     return this.sum;
   }
+
   push(text) {
     this.texts.push(text);
   }
+
   pop() {
     return this.texts.shift() ?? "";
   }
+
   send(to) {
     return `mail:${to}`;
   }
@@ -92,9 +109,11 @@ class OwnCloud extends Cloud {
   makeStore(purpose) {
     return new OwnThing(`${++this.made}:${purpose}`);
   }
+
   makeQueue(purpose) {
     return this.makeStore(purpose);
   }
+
   makeMail(purpose) {
     return this.makeStore(purpose);
   }
@@ -116,4 +135,5 @@ for (const row of rows.slice(1)) {
   else if (name === "names") out.push(app.names().join(" "));
   else out.push(app.used());
 }
+
 console.log(out.join("\n"));

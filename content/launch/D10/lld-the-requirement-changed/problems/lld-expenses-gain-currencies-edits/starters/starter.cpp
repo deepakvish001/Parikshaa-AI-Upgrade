@@ -23,6 +23,7 @@ public:
     ExpenseBook(const vector<string>& people, shared_ptr<Rates> rates) : people(people), rates(rates) {
         for (const string& person : people) balance[person] = 0;
     }
+
     bool add(const string& id, int day, const string& payer, long long amount, const string& currency, const vector<string>& sharers) {
         if (!ids.insert(id).second) return false;
         balance[payer] += amount;
@@ -34,11 +35,13 @@ public:
         }
         return true;
     }
+
     vector<long long> balances(int day) const {
         vector<long long> answer;
         for (const string& person : people) answer.push_back(balance.at(person));
         return answer;
     }
+
     // new
     bool edit(const string& id, int day, long long amount, const vector<string>& sharers) { return false; }
     bool remove(const string& id) { return false; }

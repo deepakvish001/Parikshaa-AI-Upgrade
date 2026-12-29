@@ -58,6 +58,7 @@ int main() {
         bodies[who] = make_shared<Body>();
         players[who] = make_shared<Player>(bodies[who]);
     }
+
     map<string, shared_ptr<Ability>> abilities;
     while (q--) {
         string name, x, y;

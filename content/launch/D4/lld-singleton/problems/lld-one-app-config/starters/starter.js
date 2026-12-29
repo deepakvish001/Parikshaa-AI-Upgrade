@@ -2,10 +2,12 @@ class AppConfig {
   static getInstance() {
     return new AppConfig(); // TODO
   }
+
   set(key, value) {}
   get(key) {
     return "";
   }
+
   count() {
     return 0;
   }
@@ -28,4 +30,5 @@ for (const row of rows.slice(1)) {
   else if (name === "count") out.push(config.count());
   else out.push(config === configOf(a) ? "yes" : "no");
 }
+
 console.log(out.join("\n"));

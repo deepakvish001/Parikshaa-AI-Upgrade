@@ -10,6 +10,7 @@ class FahrenheitProbe {
     this.shown = shown;
     this.asked = 0;
   }
+
   readFahrenheit() {
     this.asked++;
     return this.shown;
@@ -20,6 +21,7 @@ class ProbeAdapter extends Thermometer {
   constructor(probe) {
     super(); // TODO
   }
+
   read() {
     return 0;
   }
@@ -39,6 +41,7 @@ class CelsiusMeter extends Thermometer {
     this.shown = shown;
     this.asked = 0;
   }
+
   read() {
     this.asked++;
     return this.shown;
@@ -60,4 +63,5 @@ for (const row of rows.slice(1)) {
   else if (name === "check") out.push(alarm.tooHot() ? "yes" : "no");
   else out.push(device.asked);
 }
+
 console.log(out.join("\n"));

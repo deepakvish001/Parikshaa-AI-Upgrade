@@ -5,9 +5,11 @@ class KitFactory {
   makeLamp() {
     throw new Error("write makeLamp in your class");
   }
+
   makeSweet(pieces) {
     throw new Error("write makeSweet in your class");
   }
+
   makeCard(name) {
     throw new Error("write makeCard in your class");
   }
@@ -18,9 +20,11 @@ class NorthKits extends KitFactory {
   makeLamp() {
     return null;
   }
+
   makeSweet(pieces) {
     return null;
   }
+
   makeCard(name) {
     return null;
   }
@@ -30,9 +34,11 @@ class SouthKits extends KitFactory {
   makeLamp() {
     return null;
   }
+
   makeSweet(pieces) {
     return null;
   }
+
   makeCard(name) {
     return null;
   }
@@ -43,12 +49,15 @@ class KitShop {
   pack(region, name, pieces) {
     return 0;
   }
+
   addSweets(number, pieces) {
     return false;
   }
+
   price(number) {
     return 0;
   }
+
   open(number) {
     return [];
   }
@@ -61,18 +70,23 @@ class OwnPart {
     this.rate = rate;
     this.pieces = pieces;
   }
+
   add(pieces) {
     this.pieces += pieces;
   }
+
   price() {
     return this.rate * this.pieces;
   }
+
   box() {
     return `${this.words}-${this.pieces}`;
   }
+
   name() {
     return this.words;
   }
+
   text() {
     return this.words;
   }
@@ -84,12 +98,15 @@ class OwnKits extends KitFactory {
     this.region = region;
     this.rate = rate;
   }
+
   makeLamp() {
     return new OwnPart(`${this.region}-lamp`, 25, 1);
   }
+
   makeSweet(pieces) {
     return new OwnPart(`${this.region}-sweet`, this.rate, pieces);
   }
+
   makeCard(name) {
     return new OwnPart(`${this.region}-${name}`, 0, 0);
   }
@@ -108,4 +125,5 @@ for (const row of rows.slice(1)) {
   else if (name === "price") out.push(shop.price(Number(a[0])));
   else out.push(shop.open(Number(a[0])).join(" ") || "-");
 }
+
 console.log(out.join("\n"));

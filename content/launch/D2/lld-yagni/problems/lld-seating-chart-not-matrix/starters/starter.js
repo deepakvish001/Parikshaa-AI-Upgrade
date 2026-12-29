@@ -3,24 +3,31 @@ class Matrix {
   constructor(rows, cols, empty) {
     this.#cells = Array.from({ length: rows }, () => new Array(cols).fill(empty));
   }
+
   rows() {
     return this.#cells.length;
   }
+
   cols() {
     return this.#cells[0].length;
   }
+
   get(r, c) {
     return this.#cells[r][c];
   }
+
   set(r, c, value) {
     this.#cells[r][c] = value;
   }
+
   fill(value) {
     for (const row of this.#cells) row.fill(value);
   }
+
   swapRows(a, b) {
     [this.#cells[a], this.#cells[b]] = [this.#cells[b], this.#cells[a]];
   }
+
   transposed() {
     const turned = new Matrix(this.cols(), this.rows(), null);
     this.#cells.forEach((row, r) => row.forEach((value, c) => turned.set(c, r, value)));
@@ -34,6 +41,7 @@ class SeatingChart {
   constructor(rows, places) {
     this.#seats = new Matrix(rows, places, "");
   }
+
   seat(name, row, place) {
     if (row > this.#seats.rows() || place > this.#seats.cols()) return "outside";
     const there = this.#seats.get(row - 1, place - 1);
@@ -41,14 +49,17 @@ class SeatingChart {
     this.#seats.set(row - 1, place - 1, name);
     return "ok";
   }
+
   placeOf(name) {
     for (let r = 0; r < this.#seats.rows(); r++) {
       for (let c = 0; c < this.#seats.cols(); c++) {
         if (this.#seats.get(r, c) === name) return `${r + 1}-${c + 1}`;
       }
     }
+
     return "none";
   }
+
   leave(name) {
     for (let r = 0; r < this.#seats.rows(); r++) {
       for (let c = 0; c < this.#seats.cols(); c++) {
@@ -58,14 +69,17 @@ class SeatingChart {
         }
       }
     }
+
     return false;
   }
+
   row(row) {
     const names = [];
     if (row > this.#seats.rows()) return names;
     for (let c = 0; c < this.#seats.cols(); c++) {
       if (this.#seats.get(row - 1, c) !== "") names.push(this.#seats.get(row - 1, c));
     }
+
     return names;
   }
 }
@@ -87,4 +101,5 @@ for (const line of rows.slice(1)) {
     names.length = 0;
   }
 }
+
 console.log(out.join("\n"));

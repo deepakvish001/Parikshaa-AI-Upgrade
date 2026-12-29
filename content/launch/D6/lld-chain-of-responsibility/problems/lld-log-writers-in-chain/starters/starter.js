@@ -9,12 +9,15 @@ class LogHandler {
   setNext(next) {
     return next; // TODO
   }
+
   log(level, area, text) {
     return 0;
   }
+
   accepts(level, area) {
     return false;
   }
+
   write(area, text) {}
   stops() {
     return false;
@@ -25,6 +28,7 @@ class AreaLogger extends LogHandler {
   constructor(area, level, page, last) {
     super();
   }
+
   setLevel(level) {}
 }
 
@@ -36,10 +40,12 @@ class EveryNth extends LogHandler {
     this.page = page;
     this.seen = 0;
   }
+
   accepts(level, area) {
     this.seen++;
     return this.seen % this.n === 0;
   }
+
   write(area, text) {
     this.page.add(`no ${this.seen} ${area}`);
   }
@@ -53,6 +59,7 @@ const pageOf = (name) => {
   if (!pages.has(name)) pages.set(name, new Page());
   return pages.get(name);
 };
+
 for (const row of rows.slice(1)) {
   const [word, name, ...a] = row.trim().split(" ");
   if (word === "area") handlers.set(name, new AreaLogger(a[0], Number(a[1]), pageOf(a[2]), a[3] === "stop"));
@@ -68,4 +75,5 @@ for (const row of rows.slice(1)) {
     page.lines = [];
   }
 }
+
 console.log(out.join("\n"));

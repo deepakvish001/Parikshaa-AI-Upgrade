@@ -9,6 +9,7 @@ class TextMessage {
     this.sender = sender;
     this.words = words;
   }
+
   accept(visitor) {
     visitor.visitText(this);
   }
@@ -19,6 +20,7 @@ class VoiceMessage {
     this.sender = sender;
     this.seconds = seconds;
   }
+
   accept(visitor) {
     visitor.visitVoice(this);
   }
@@ -29,6 +31,7 @@ class ForwardMessage {
     this.sender = sender;
     this.inner = inner;
   }
+
   accept(visitor) {
     visitor.visitForward(this);
   }
@@ -46,9 +49,11 @@ class CountVisitor extends MessageVisitor {
   texts() {
     return 0;
   }
+
   voices() {
     return 0;
   }
+
   forwards() {
     return 0;
   }
@@ -58,6 +63,7 @@ class SearchVisitor extends MessageVisitor {
   constructor(word) {
     super();
   }
+
   visitText(message) {}
   visitVoice(message) {}
   visitForward(message) {}
@@ -81,9 +87,11 @@ class PeopleVisitor extends MessageVisitor {
   visitText(message) {
     this.people.add(message.sender);
   }
+
   visitVoice(message) {
     this.people.add(message.sender);
   }
+
   visitForward(message) {
     this.people.add(message.sender);
     message.inner.accept(this);
@@ -100,6 +108,7 @@ const put = (message) => {
   sent.get(at).push(message);
   boxes.get(at).add(message);
 };
+
 for (const row of rows.slice(1)) {
   const [name, a, b, ...words] = row.trim().split(" ");
   if (name === "inbox") {
@@ -131,4 +140,5 @@ for (const row of rows.slice(1)) {
     show(v.found());
   }
 }
+
 console.log(out.join("\n"));

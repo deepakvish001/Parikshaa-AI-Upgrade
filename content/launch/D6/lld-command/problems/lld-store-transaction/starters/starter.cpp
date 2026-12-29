@@ -10,6 +10,7 @@ public:
         auto found = values.find(key);
         return found == values.end() ? 0 : found->second;
     }
+
     void set(const string& key, int value) { values[key] = value; }
     void remove(const string& key) { values.erase(key); }
 };
@@ -54,6 +55,7 @@ struct Note : Change {
         diary.push_back(ok ? word : "no-" + word);
         return ok;
     }
+
     void undo(Store&) override { diary.push_back("back-" + word); }
 };
 

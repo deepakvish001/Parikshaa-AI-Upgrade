@@ -3,12 +3,15 @@ class Ticket {
   static madeSoFar() {
     return 0;
   }
+
   passenger() {
     return "";
   }
+
   label() {
     return "";
   }
+
   number() {
     return 0;
   }
@@ -19,12 +22,15 @@ class BookingCounter {
   issue(passenger) {
     return new Ticket();
   }
+
   cancel(ticket) {
     return false;
   }
+
   issued() {
     return 0;
   }
+
   active() {
     return 0;
   }
@@ -49,4 +55,5 @@ for (const row of rows.slice(1)) {
   } else if (command === "counts") out.push(`${counters.get(a).issued()} ${counters.get(a).active()}`);
   else out.push(Ticket.madeSoFar());
 }
+
 console.log(out.join("\n"));

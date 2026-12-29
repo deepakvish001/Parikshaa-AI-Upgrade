@@ -30,15 +30,19 @@ class LiftBank {
   call(floor) {
     return 0;
   }
+
   tick() {
     return [];
   }
+
   takeOut(id) {
     return [];
   }
+
   putBack(id) {
     return false;
   }
+
   views() {
     return [];
   }
@@ -67,6 +71,7 @@ class Fixed extends Dispatcher {
     super();
     this.id = id;
   }
+
   choose(floor, views) {
     return this.id;
   }
@@ -95,4 +100,5 @@ for (const row of rows.slice(1)) {
     views.length = 0;
   }
 }
+
 console.log(out.join("\n"));

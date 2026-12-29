@@ -3,27 +3,35 @@ class Person {
   name() {
     return "";
   }
+
   follow(other) {
     return false;
   }
+
   unfollow(other) {
     return false;
   }
+
   block(other) {
     return false;
   }
+
   unblock(other) {
     return false;
   }
+
   following() {
     return [];
   }
+
   followers() {
     return [];
   }
+
   friends() {
     return [];
   }
+
   suggestions() {
     return [];
   }
@@ -47,4 +55,5 @@ for (const row of rows.slice(1)) {
     out.push(list.map((p) => p.name()).join(" ") || "-");
   }
 }
+
 console.log(out.join("\n"));

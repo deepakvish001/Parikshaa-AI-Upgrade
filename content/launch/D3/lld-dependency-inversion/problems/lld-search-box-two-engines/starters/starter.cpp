@@ -46,6 +46,7 @@ public:
         if ((int)all.size() > limit) all.resize(limit);
         return all;
     }
+
     void switchTo(shared_ptr<TitleSource> next) { source = move(next); }
 };
 
@@ -62,10 +63,12 @@ struct Library : WordIndex, PageServer {
         }
         return ids;
     }
+
     string titleOf(int id) override {
         calls++;
         return pages[id].first;
     }
+
     vector<string> query(const string& word, int page) override {
         vector<int> ids = lookup(word);
         reverse(ids.begin(), ids.end());
@@ -96,6 +99,7 @@ int main() {
         if (engine == "server") return make_shared<ServerTitles>(library);
         return make_shared<HouseTitles>(library);
     };
+
     unique_ptr<SearchBox> box;
     while (q--) {
         string name, word;

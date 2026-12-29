@@ -3,12 +3,15 @@ class Node {
   name() {
     return "";
   }
+
   size() {
     return 0;
   }
+
   path() {
     return "";
   }
+
   moveTo(folder) {
     return "";
   }
@@ -32,6 +35,7 @@ class LogFile extends Node {
     super(name);
     this.kb = kb;
   }
+
   size() {
     return this.kb;
   }
@@ -54,4 +58,5 @@ for (const row of rows.slice(1)) {
     out.push(node.names().join(" ") || "-");
   } else node.kb += Number(a);
 }
+
 console.log(out.join("\n"));

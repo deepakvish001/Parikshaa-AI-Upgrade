@@ -16,15 +16,19 @@ class Field {
   name() {
     return "";
   }
+
   value() {
     return "";
   }
+
   enabled() {
     return false;
   }
+
   setValue(value) {
     return false;
   }
+
   setEnabled(on) {}
 }
 
@@ -32,12 +36,15 @@ class Form extends Mediator {
   addField(name) {
     return false;
   }
+
   field(name) {
     return new Field(name, this);
   }
+
   addRule(target, source, rule) {
     return false;
   }
+
   changed(name) {}
 }
 
@@ -47,6 +54,7 @@ class Is extends Rule {
     super();
     this.word = word;
   }
+
   allows(value) {
     return value === this.word;
   }
@@ -83,6 +91,7 @@ for (const row of rows.slice(1)) {
       const f = form.field(n);
       return n + "=" + (f.enabled() ? f.value() || "-" : "off");
     });
+
     out.push(all.join(" ") || "-");
   } else if (c === "probe_on" || c === "probe_off") {
     probe.setEnabled(c === "probe_on");
@@ -99,4 +108,5 @@ for (const row of rows.slice(1)) {
     out.push(ok ? "yes" : "no");
   }
 }
+
 console.log(out.join("\n"));

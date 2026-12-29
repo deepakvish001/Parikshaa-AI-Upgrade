@@ -2,6 +2,7 @@ class Store {
   save(record) {
     throw new Error("write save in your class");
   }
+
   close(saved) {
     throw new Error("write close in your class");
   }
@@ -12,9 +13,11 @@ class Importer {
   run(rows) {
     return 0;
   }
+
   parse(row) {
     throw new Error("write parse in your class");
   }
+
   change(record) {
     return "";
   }
@@ -38,6 +41,7 @@ class Notebook extends Store {
   save(record) {
     this.words.push(record);
   }
+
   close(saved) {
     this.words.push(`closed-${saved}`);
   }
@@ -73,6 +77,7 @@ const kinds = {
   tagged: new TaggedImporter(store),
   once: new OnceImporter(store),
 };
+
 const out = [];
 for (const text of lines.slice(1)) {
   const [kind, , ...rows] = text.trim().split(" ");
@@ -80,4 +85,5 @@ for (const text of lines.slice(1)) {
   const saved = kinds[kind].run(rows);
   out.push([saved, ...store.words].join(" "));
 }
+
 console.log(out.join("\n"));

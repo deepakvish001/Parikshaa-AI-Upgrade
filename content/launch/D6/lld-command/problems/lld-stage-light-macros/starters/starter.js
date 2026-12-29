@@ -3,6 +3,7 @@ class Board {
   get(lamp) {
     return this.#levels.get(lamp) ?? 0;
   }
+
   set(lamp, level) {
     this.#levels.set(lamp, level);
   }
@@ -12,6 +13,7 @@ class Command {
   run() {
     throw new Error("write run in your class");
   }
+
   undo() {
     throw new Error("write undo in your class");
   }
@@ -21,6 +23,7 @@ class SetLevel extends Command {
   constructor(board, lamp, level) {
     super(); // TODO
   }
+
   run() {}
   undo() {}
 }
@@ -39,9 +42,11 @@ class Say extends Command {
     super();
     this.word = word;
   }
+
   run() {
     diary.push(this.word);
   }
+
   undo() {
     diary.push("un-" + this.word);
   }
@@ -65,4 +70,5 @@ for (const row of rows.slice(1)) {
     diary = [];
   }
 }
+
 console.log(out.join("\n"));

@@ -9,19 +9,24 @@ class Hotel {
   addType(type, rooms, base) {
     return false;
   }
+
   setTariff(tariff) {}
   free(type, arrive, leave) {
     return 0;
   }
+
   book(type, arrive, leave) {
     return 0;
   }
+
   change(number, arrive, leave) {
     return false;
   }
+
   cancel(number) {
     return false;
   }
+
   prices(number) {
     return [];
   }
@@ -39,6 +44,7 @@ class Season extends Tariff {
     super();
     Object.assign(this, { first, last, percent });
   }
+
   nightPrice(base, day) {
     return base + (this.first <= day && day <= this.last ? Math.floor((base * this.percent) / 100) : 0);
   }
@@ -64,4 +70,5 @@ for (const row of rows.slice(1)) {
     prices.length = 0;
   }
 }
+
 console.log(out.join("\n"));

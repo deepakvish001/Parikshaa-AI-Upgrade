@@ -14,12 +14,16 @@ class OldRouter:
         self.phone, self.sms_most = None, 0
         self.address, self.mail_tag = None, ""
         self.pager, self.pager_least = None, 0
+
     def set_sms(self, phone, most):
         self.phone, self.sms_most = phone, most
+
     def set_mail(self, address, tag):
         self.address, self.mail_tag = address, tag
+
     def set_pager(self, number, least):
         self.pager, self.pager_least = number, least
+
     def send(self, level, text):
         took = []
         if self.phone is not None:
@@ -36,23 +40,34 @@ class OldRouter:
 class SmsChannel(Channel):
     def __init__(self, wire, phone, most):
         pass
+
     def deliver(self, level, text):
         return False
+
+
 class MailChannel(Channel):
     def __init__(self, wire, address, tag):
         pass
+
     def deliver(self, level, text):
         return False
+
+
 class PagerChannel(Channel):
     def __init__(self, wire, number, least):
         pass
+
     def deliver(self, level, text):
         return False
+
+
 class AlertRouter:
     def attach(self, name, channel):
         return False
+
     def detach(self, name):
         return False
+
     def send(self, level, text):
         return []
 

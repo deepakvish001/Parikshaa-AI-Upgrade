@@ -2,6 +2,7 @@ class HouseRule {
   move(at, roll, to) {
     return to;
   }
+
   again(roll, square) {
     return false;
   }
@@ -30,16 +31,20 @@ class Game {
   addJump(start, end) {
     return false;
   }
+
   addRule(rule) {}
   roll(number) {
     return 0;
   }
+
   where(name) {
     return 0;
   }
+
   turn() {
     return "";
   }
+
   winner() {
     return "";
   }
@@ -51,6 +56,7 @@ class Slip extends HouseRule {
     super();
     this.step = step;
   }
+
   move(at, roll, to) {
     return to > 0 && to % this.step === 0 ? to - 1 : to;
   }
@@ -61,6 +67,7 @@ class Rest extends HouseRule {
     super();
     this.square = square;
   }
+
   again(roll, square) {
     return square === this.square;
   }
@@ -80,4 +87,5 @@ for (const row of lines.slice(1)) {
   else if (name === "where") out.push(game.where(a[0]));
   else out.push(name === "turn" ? game.turn() : game.winner());
 }
+
 console.log(out.join("\n"));

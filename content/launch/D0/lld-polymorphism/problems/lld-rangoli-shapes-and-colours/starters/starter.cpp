@@ -11,16 +11,19 @@ public:
     Circle(int cx, int cy, int r) {} // TODO
     bool contains(int x, int y) const override { return false; }
 };
+
 class Rect : public Shape {
 public:
     Rect(int x1, int y1, int x2, int y2) {}
     bool contains(int x, int y) const override { return false; }
 };
+
 class Cut : public Shape {
 public:
     Cut(shared_ptr<Shape> outer, shared_ptr<Shape> inner) {}
     bool contains(int x, int y) const override { return false; }
 };
+
 class Rangoli {
 public:
     void add(string colour, shared_ptr<Shape> shape) {}

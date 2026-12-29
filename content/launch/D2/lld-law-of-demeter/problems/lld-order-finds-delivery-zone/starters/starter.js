@@ -10,9 +10,11 @@ class City extends Zoned {
     super();
     this.#zone = zone;
   }
+
   setZone(zone) {
     this.#zone = zone;
   }
+
   zone() {
     return this.#zone;
   }
@@ -23,6 +25,7 @@ class CityHome extends Zoned {
     super();
     this.city = city;
   }
+
   zone() {
     return 0; // TODO
   }
@@ -33,6 +36,7 @@ class Customer extends Zoned {
   moveTo(home) {
     this.home = home;
   }
+
   zone() {
     return 0;
   }
@@ -45,16 +49,19 @@ class Order {
     this.#buyer = buyer;
     this.#price = price;
   }
+
   zone() {
     if (!(this.#buyer instanceof Customer)) return 0;
     if (!(this.#buyer.home instanceof CityHome)) return 0;
     return this.#buyer.home.city.zone();
   }
+
   fee() {
     const zone = this.zone();
     if (zone === 0) return -1;
     return this.#price >= 1000 && zone <= 2 ? 0 : 30 * zone;
   }
+
   ship() {
     return false;
   }
@@ -66,6 +73,7 @@ class Village extends Zoned {
     super();
     this.number = number;
   }
+
   zone() {
     return this.number;
   }
@@ -94,4 +102,5 @@ for (const row of rows.slice(1)) {
   else if (name === "ask") out.push(orders.get(id).zone() + " " + orders.get(id).fee());
   else out.push(orders.get(id).ship() ? "yes" : "no");
 }
+
 console.log(out.join("\n"));

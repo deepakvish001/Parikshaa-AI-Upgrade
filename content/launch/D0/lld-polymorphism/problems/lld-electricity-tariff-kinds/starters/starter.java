@@ -12,24 +12,30 @@ class SlabTariff implements Tariff {
         this.low = low;
         this.high = high;
     }
+
     public long cost(long day, long night) { return 0; } // TODO
 }
+
 class FlatTariff implements Tariff {
     final long fixed, rate;
     FlatTariff(long fixed, long rate) {
         this.fixed = fixed;
         this.rate = rate;
     }
+
     public long cost(long day, long night) { return 0; }
 }
+
 class NightTariff implements Tariff {
     final long dayRate, nightRate;
     NightTariff(long dayRate, long nightRate) {
         this.dayRate = dayRate;
         this.nightRate = nightRate;
     }
+
     public long cost(long day, long night) { return 0; }
 }
+
 class Meter {
     private Tariff tariff;
     private long day = 0, night = 0;
@@ -38,6 +44,7 @@ class Meter {
         this.day += day;
         this.night += night;
     }
+
     void switchTo(Tariff tariff) { this.tariff = tariff; } // older units must keep the older tariff
     long due() {
         long units = day + night;

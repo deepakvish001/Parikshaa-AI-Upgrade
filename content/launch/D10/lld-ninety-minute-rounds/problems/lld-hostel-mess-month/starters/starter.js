@@ -9,33 +9,43 @@ class Mess {
   addDish(dish, price) {
     return false;
   }
+
   setPrice(dish, price) {
     return false;
   }
+
   join(student, plan) {
     return false;
   }
+
   setMenu(day, dish) {
     return false;
   }
+
   vote(student, day, dish) {
     return false;
   }
+
   closeVote(day) {
     return "";
   }
+
   applyLeave(student, from, to) {
     return "";
   }
+
   comeBack(student) {
     return false;
   }
+
   endDay() {
     return 0;
   }
+
   sheet(student) {
     return [];
   }
+
   bill(student) {
     return 0;
   }
@@ -53,6 +63,7 @@ class LessPlan extends Plan {
     super();
     this.percent = percent;
   }
+
   cost(price) {
     return price - Math.floor((price * this.percent) / 100);
   }
@@ -63,6 +74,7 @@ class CapPlan extends Plan {
     super();
     this.rupees = rupees;
   }
+
   cost(price) {
     return Math.min(price, this.rupees);
   }
@@ -79,6 +91,7 @@ for (const row of lines.slice(1)) {
     mess = new Mess(Number(a), Number(b));
     continue;
   }
+
   if (name === "dish") r = mess.addDish(a, Number(b));
   else if (name === "price") r = mess.setPrice(a, Number(b));
   else if (name === "join") r = mess.join(a, new plans[b](Number(c)));
@@ -94,6 +107,8 @@ for (const row of lines.slice(1)) {
     r = rows.join(" ") || "-";
     rows.length = 0;
   }
+
   out.push(typeof r === "boolean" ? (r ? "yes" : "no") : r);
 }
+
 console.log(out.join("\n"));

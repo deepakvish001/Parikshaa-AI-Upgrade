@@ -15,6 +15,7 @@ class SongWalk {
   hasNext() {
     throw new Error("write hasNext in your class");
   }
+
   next() {
     throw new Error("write next in your class");
   }
@@ -24,6 +25,7 @@ class PlaylistWalk extends SongWalk {
   hasNext() {
     return false; // TODO
   }
+
   next() {
     return "none";
   }
@@ -34,9 +36,11 @@ class Playlist {
   forward() {
     return new PlaylistWalk();
   }
+
   backward() {
     return new PlaylistWalk();
   }
+
   matching(filter) {
     return new PlaylistWalk();
   }
@@ -48,6 +52,7 @@ class AtLeast extends SongFilter {
     super();
     this.minutes = minutes;
   }
+
   accepts(song) {
     return song.minutes >= this.minutes;
   }
@@ -58,6 +63,7 @@ class StartsWith extends SongFilter {
     super();
     this.letter = letter;
   }
+
   accepts(song) {
     return song.name.startsWith(this.letter);
   }
@@ -79,6 +85,7 @@ for (const row of rows.slice(1)) {
     playlist.add(new Song(a[0], Number(a[1])));
     continue;
   }
+
   if (name === "walk") {
     const walk = start(playlist, a);
     while (walk.hasNext() && walk.hasNext()) names.push(walk.next());
@@ -86,6 +93,8 @@ for (const row of rows.slice(1)) {
     const walk = start(playlist, a.slice(1));
     for (let k = Number(a[0]); k > 0; k--) names.push(walk.next());
   }
+
   out.push(names.join(" ") || "-");
 }
+
 console.log(out.join("\n"));

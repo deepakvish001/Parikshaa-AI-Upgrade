@@ -18,6 +18,7 @@ class PercentTax implements TaxRule {
     public long tax(String kind, long amount) { return 0; }
     public boolean stops() { return false; }
 }
+
 class FreeBelow implements TaxRule {
     FreeBelow(String name, long limit) {}
     public String name() { return ""; }
@@ -25,6 +26,7 @@ class FreeBelow implements TaxRule {
     public long tax(String kind, long amount) { return 0; }
     public boolean stops() { return false; }
 }
+
 class TaxEngine {
     boolean addRule(TaxRule rule) { return false; } // there is no place for it yet
     boolean addRuleBefore(TaxRule rule, String name) { return false; }
@@ -34,6 +36,7 @@ class TaxEngine {
         if (kind.equals("gadget")) return amount * 18 / 100;
         return 0;
     }
+
     List<String> trail(String kind, long amount) {
         if (amount < 100) return List.of("small");
         return kind.equals("food") || kind.equals("gadget") ? List.of(kind) : List.of();

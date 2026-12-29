@@ -11,9 +11,11 @@ class Timetable {
   at(minute) {
     return "";
   }
+
   busy() {
     return 0;
   }
+
   periods() {
     return [];
   }
@@ -24,6 +26,7 @@ const text = (periods) => periods.map((p) => `${p.subject}:${p.start}-${p.end}`)
 const setTimes = (periods, i, start, end) => {
   if (i <= periods.length) Object.assign(periods[i - 1], { start, end });
 };
+
 const rows = require("fs").readFileSync(0, "utf8").trim().split("\n");
 const out = [];
 const draft = [];
@@ -45,4 +48,5 @@ for (const row of rows.slice(1)) {
   else if (name === "busy") out.push(table.busy());
   else out.push(text(name === "draft" ? draft : table.periods()));
 }
+
 console.log(out.join("\n"));

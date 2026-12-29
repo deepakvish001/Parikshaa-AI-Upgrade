@@ -10,15 +10,19 @@ class Driver {
   save(row) {
     throw new Error("write save in your class");
   }
+
   readAll() {
     throw new Error("write readAll in your class");
   }
+
   can(skill) {
     throw new Error("write can in your class");
   }
+
   readDays(from, to) {
     throw new Error("write readDays in your class");
   }
+
   sumDays(from, to) {
     throw new Error("write sumDays in your class");
   }
@@ -30,9 +34,11 @@ class Report {
   rowsBetween(from, to) {
     return [];
   }
+
   totalBetween(from, to) {
     return 0;
   }
+
   lines(from, to) {
     throw new Error("write lines in your class");
   }
@@ -48,6 +54,7 @@ class TopReport extends Report {
   constructor(driver, count) {
     super(driver);
   }
+
   lines(from, to) {
     return [];
   }
@@ -61,25 +68,31 @@ class Shelf extends Driver {
     this.skills = new Set(skills);
     this.rows = [];
   }
+
   save(row) {
     this.rows.push(row);
   }
+
   can(skill) {
     return this.skills.has(skill);
   }
+
   readAll() {
     out.push(`${this.name} readAll ${this.rows.length}`);
     return this.rows;
   }
+
   days(skill, from, to) {
     if (!this.can(skill)) throw new Error("this driver cannot " + skill);
     return this.rows.filter((row) => from <= row.day && row.day <= to);
   }
+
   readDays(from, to) {
     const found = this.days("days", from, to);
     out.push(`${this.name} readDays ${found.length}`);
     return found;
   }
+
   sumDays(from, to) {
     const found = this.days("sum", from, to);
     out.push(`${this.name} sumDays`);
@@ -108,4 +121,5 @@ for (const line of lines.slice(1)) {
     out.push(answer);
   }
 }
+
 console.log(out.join("\n"));

@@ -56,11 +56,13 @@ public:
         on = state;
         cout << "heater power " << (on ? "on" : "off") << "\n";
     }
+
     int level() const override { return now; }
     void setLevel(int level) override {
         now = level;
         cout << "heater level " << level << "\n";
     }
+
     int topLevel() const override { return 9; }
 };
 

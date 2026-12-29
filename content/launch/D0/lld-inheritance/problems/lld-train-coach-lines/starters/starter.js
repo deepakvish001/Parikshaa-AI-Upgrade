@@ -3,9 +3,11 @@ class Coach {
   describe() {
     return [];
   }
+
   card() {
     return "";
   }
+
   change(key, value) {
     return false;
   }
@@ -15,9 +17,11 @@ class SleeperCoach extends Coach {
   constructor(name, seats, berths) {
     super(name, seats);
   }
+
   describe() {
     return [];
   }
+
   change(key, value) {
     return false;
   }
@@ -27,9 +31,11 @@ class AcCoach extends SleeperCoach {
   constructor(name, seats, berths, degrees) {
     super(name, seats, berths);
   }
+
   describe() {
     return [];
   }
+
   change(key, value) {
     return false;
   }
@@ -41,9 +47,11 @@ class RoyalCoach extends AcCoach {
     super(name, seats, berths, degrees);
     this.lamps = lamps;
   }
+
   describe() {
     return [...super.describe(), `lamps:${this.lamps}`];
   }
+
   change(key, value) {
     if (key !== "lamps") return super.change(key, value);
     if (value < 1 || value > 9) return false;
@@ -67,4 +75,5 @@ for (const row of rows.slice(1)) {
     got.length = 0;
   }
 }
+
 console.log(out.join("\n"));

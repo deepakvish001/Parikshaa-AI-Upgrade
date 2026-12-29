@@ -2,6 +2,7 @@ class Zone {
   name() {
     throw new Error("write name in your class");
   }
+
   charge(grams) {
     throw new Error("write charge in your class");
   }
@@ -11,33 +12,41 @@ class CityZone extends Zone {
   constructor(name, flat) {
     super(); // TODO
   }
+
   name() {
     return "";
   }
+
   charge(grams) {
     return 0;
   }
 }
+
 class StateZone extends Zone {
   constructor(name, first, step) {
     super();
   }
+
   name() {
     return "";
   }
+
   charge(grams) {
     return 0;
   }
 }
+
 class ShippingDesk {
   addZone(zone) {
     return false; // there is no place for it yet
   }
+
   charge(name, grams) {
     if (name === "city") return grams <= 5000 ? 40 : 80;
     if (name === "state") return 60 + 25 * Math.floor((Math.max(grams, 500) - 1) / 500);
     return -1;
   }
+
   cheapest(grams) {
     return this.charge("city", grams) <= this.charge("state", grams) ? "city" : "state";
   }
@@ -51,9 +60,11 @@ class HillZone extends Zone {
     this.label = name;
     this.rate = rate;
   }
+
   name() {
     return this.label;
   }
+
   charge(grams) {
     return this.rate * Math.ceil(grams / 1000) + HillZone.rain;
   }
@@ -71,4 +82,5 @@ for (const row of rows.slice(1)) {
   else if (command === "cheapest") out.push(desk.cheapest(Number(a)));
   else out.push(desk.addZone(new kinds[command](a, Number(b), Number(c))) ? "yes" : "no");
 }
+
 console.log(out.join("\n"));

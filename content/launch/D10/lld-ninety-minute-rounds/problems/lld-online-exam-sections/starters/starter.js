@@ -14,6 +14,7 @@ class ChoiceQuestion extends Question {
   constructor(right, marks, penalty) {
     super(); // TODO
   }
+
   check(answer) {
     return 0;
   }
@@ -23,6 +24,7 @@ class RangeQuestion extends Question {
   constructor(low, high, marks) {
     super();
   }
+
   check(answer) {
     return 0;
   }
@@ -33,30 +35,39 @@ class Exam {
   addSection(name, minutes) {
     return false;
   }
+
   addQuestion(section, id, question) {
     return false;
   }
+
   start(student) {
     return false;
   }
+
   answer(student, id, text) {
     return false;
   }
+
   next(student) {
     return false;
   }
+
   replaceQuestion(id, question) {
     return false;
   }
+
   openSection(student) {
     return "";
   }
+
   minutesLeft(student) {
     return 0;
   }
+
   report(student) {
     return [];
   }
+
   ranking() {
     return [];
   }
@@ -75,6 +86,7 @@ class Essay extends Question {
     super();
     this.most = most;
   }
+
   check(answer) {
     return Math.min(this.most, answer.length);
   }
@@ -107,4 +119,5 @@ for (const row of rows.slice(1)) {
     out.push(ok ? "yes" : "no");
   }
 }
+
 console.log(out.join("\n"));

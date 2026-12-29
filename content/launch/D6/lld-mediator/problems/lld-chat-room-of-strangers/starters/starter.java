@@ -45,6 +45,7 @@ class TapRoom implements Room {
         write("broadcast " + from + " " + text);
         return 9;
     }
+
     public boolean whisper(String from, String to, String text) { return write("whisper " + from + " " + to + " " + text); }
     private boolean write(String call) {
         Main.out.append("tap ").append(call).append('\n');

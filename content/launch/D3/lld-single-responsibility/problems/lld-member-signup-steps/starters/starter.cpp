@@ -80,6 +80,7 @@ public:
         for (auto& step : steps) step->run(number, form);
         return "member " + to_string(number);
     }
+
     int retry() { return 0; }
 };
 

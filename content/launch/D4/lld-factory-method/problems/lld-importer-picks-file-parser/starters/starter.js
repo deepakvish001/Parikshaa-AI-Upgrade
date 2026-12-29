@@ -8,6 +8,7 @@ class SplitParser extends Parser {
   constructor(separator) {
     super(); // TODO
   }
+
   parse(content) {
     return [];
   }
@@ -23,12 +24,15 @@ class Importer {
   createParser(fileName) {
     return null;
   }
+
   defaultParser() {
     return null;
   }
+
   load(fileName, content) {
     return 0;
   }
+
   fields(fileName) {
     return [];
   }
@@ -48,6 +52,7 @@ class AuditImporter extends Importer {
   createParser(fileName) {
     return fileName.endsWith(".log") ? new WholeParser() : super.createParser(fileName);
   }
+
   defaultParser() {
     this.asked++;
     return new LengthParser();
@@ -67,4 +72,5 @@ for (const row of rows.slice(1)) {
     got.push("changed");
   } else out.push(audit.asked);
 }
+
 console.log(out.join("\n"));

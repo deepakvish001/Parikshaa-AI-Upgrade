@@ -2,18 +2,23 @@ class SpaceObject {
   life() {
     throw new Error("write life in your class");
   }
+
   lose(amount) {
     throw new Error("write lose in your class");
   }
+
   meet(other) {
     throw new Error("write meet in your class");
   }
+
   meetRock(rock) {
     throw new Error("write meetRock in your class");
   }
+
   meetShip(ship) {
     throw new Error("write meetShip in your class");
   }
+
   meetMine(mine) {
     throw new Error("write meetMine in your class");
   }
@@ -23,61 +28,78 @@ class Rock extends SpaceObject {
   constructor(size) {
     super(); // TODO
   }
+
   life() {
     return 0;
   }
+
   lose(amount) {}
   meet(other) {
     return "";
   }
+
   meetRock(rock) {
     return "";
   }
+
   meetShip(ship) {
     return "";
   }
+
   meetMine(mine) {
     return "";
   }
 }
+
 class Ship extends SpaceObject {
   constructor(shield) {
     super();
   }
+
   life() {
     return 0;
   }
+
   lose(amount) {}
   meet(other) {
     return "";
   }
+
   meetRock(rock) {
     return "";
   }
+
   meetShip(ship) {
     return "";
   }
+
   meetMine(mine) {
     return "";
   }
 }
+
 class Mine extends SpaceObject {
   constructor(power) {
     super();
   }
+
   life() {
     return 0;
   }
+
   lose(amount) {}
   meet(other) {
     return "";
   }
+
   meetRock(rock) {
     return "";
   }
+
   meetShip(ship) {
     return "";
   }
+
   meetMine(mine) {
     return "";
   }
@@ -88,18 +110,22 @@ class Cloud extends SpaceObject {
   life() {
     return 1;
   }
+
   lose(amount) {}
   meet(other) {
     other.lose(1);
     return "fog";
   }
+
   meetRock(rock) {
     rock.lose(2);
     return "soak";
   }
+
   meetShip(ship) {
     return "hide";
   }
+
   meetMine(mine) {
     mine.lose(mine.life());
     return "fizzle";
@@ -122,4 +148,5 @@ for (const row of rows.slice(1)) {
     } else out.push("gone");
   }
 }
+
 console.log(out.join("\n"));

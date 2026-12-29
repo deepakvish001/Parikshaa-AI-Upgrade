@@ -27,21 +27,27 @@ class Dispatcher {
   addRider(rider, x, y) {
     return false;
   }
+
   order(id, fromX, fromY, toX, toY) {
     return "";
   }
+
   delivered(id) {
     return false;
   }
+
   cancel(id) {
     return false;
   }
+
   rest(rider) {
     return false;
   }
+
   back(rider) {
     return false;
   }
+
   setRule(rule) {}
   status(id) {
     return "";
@@ -54,6 +60,7 @@ class Mixed extends RiderRule {
     super();
     this.weight = weight;
   }
+
   cost(steps, done) {
     return steps + this.weight * done;
   }
@@ -81,4 +88,5 @@ for (const row of rows.slice(1)) {
     out.push(typeof answer === "string" ? answer : answer ? "yes" : "no");
   }
 }
+
 console.log(out.join("\n"));

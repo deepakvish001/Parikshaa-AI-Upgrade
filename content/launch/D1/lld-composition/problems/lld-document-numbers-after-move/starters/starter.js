@@ -2,18 +2,23 @@ class Document {
   addSection(name, under) {
     return false; // TODO
   }
+
   addParagraph(name, under) {
     return false;
   }
+
   move(name, under, place) {
     return false;
   }
+
   remove(name) {
     return false;
   }
+
   numberOf(name) {
     return "";
   }
+
   outline() {
     return [];
   }
@@ -37,4 +42,5 @@ for (const row of rows.slice(1)) {
   else if (name === "move") out.push(yes(doc.move(a, b, Number(c))));
   else out.push(yes(doc.remove(a)));
 }
+
 console.log(out.join("\n"));

@@ -14,6 +14,7 @@ class Every extends Repeat {
   constructor(gap, times) {
     super(); // TODO
   }
+
   days(first) {
     return [];
   }
@@ -23,18 +24,23 @@ class RoomBooker {
   addRoom(room) {
     return false;
   }
+
   book(room, repeat, first, start, end) {
     return 0;
   }
+
   skipDay(number, day) {
     return false;
   }
+
   cancel(number) {
     return 0;
   }
+
   busy(room, day) {
     return [];
   }
+
   free(day, start, end) {
     return [];
   }
@@ -70,4 +76,5 @@ for (const row of rows.slice(1)) {
     out.push(desk.book(w[0], repeat, n[1], n[2], n[3]));
   }
 }
+
 console.log(out.join("\n"));

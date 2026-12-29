@@ -39,6 +39,7 @@ struct Errand : Step {
         diary.push_back((--a >= 0 ? "!" : "+") + word);
         return a < 0;
     }
+
     bool undo() override {
         diary.push_back((--u >= 0 ? "?" : "-") + word);
         return u < 0;

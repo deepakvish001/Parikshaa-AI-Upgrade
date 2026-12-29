@@ -4,6 +4,7 @@ class Photo {
     this.name = name;
     this.#tags = new Set(tags);
   }
+
   has(tag) {
     return this.#tags.has(tag);
   }
@@ -13,9 +14,11 @@ class Filter {
   matches(photo) {
     throw new Error("write matches in your class");
   }
+
   show() {
     throw new Error("write show in your class");
   }
+
   strength() {
     throw new Error("write strength in your class");
   }
@@ -25,12 +28,15 @@ class And extends Filter {
   constructor(left, right) {
     super(); // TODO
   }
+
   matches(photo) {
     return false;
   }
+
   show() {
     return "";
   }
+
   strength() {
     return 0;
   }
@@ -40,12 +46,15 @@ class Or extends Filter {
   constructor(left, right) {
     super();
   }
+
   matches(photo) {
     return false;
   }
+
   show() {
     return "";
   }
+
   strength() {
     return 0;
   }
@@ -55,12 +64,15 @@ class Not extends Filter {
   constructor(inner) {
     super();
   }
+
   matches(photo) {
     return false;
   }
+
   show() {
     return "";
   }
+
   strength() {
     return 0;
   }
@@ -79,12 +91,15 @@ class Xor extends Filter {
     this.a = a;
     this.b = b;
   }
+
   matches(photo) {
     return photo.has(this.a) !== photo.has(this.b);
   }
+
   show() {
     return `${this.a} xor ${this.b}`;
   }
+
   strength() {
     return 0;
   }
@@ -108,4 +123,5 @@ for (const row of rows.slice(1)) {
     out.push(found.map((p) => p.name).join(" ") || "-");
   } else out.push(filters.get(f).show());
 }
+
 console.log(out.join("\n"));

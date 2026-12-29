@@ -34,6 +34,7 @@ public:
         kept.push_back({int(kept.size()) + 1, minute + minutes, who, text});
         return kept.size();
     }
+
     bool cancel(int id) {
         for (auto& r : kept)
             if (r.id == id && r.due >= minute) {
@@ -42,6 +43,7 @@ public:
             }
         return false;
     }
+
     int tick() {
         int sent = 0;
         for (auto& r : kept)
@@ -83,11 +85,13 @@ public:
         kept[last] = {last, due, who, text};
         return last;
     }
+
     vector<Reminder> waiting() const override {
         vector<Reminder> answer;
         for (auto& [id, r] : kept) answer.push_back(r);
         return answer;
     }
+
     bool remove(int id) override { return kept.erase(id) > 0; }
 };
 

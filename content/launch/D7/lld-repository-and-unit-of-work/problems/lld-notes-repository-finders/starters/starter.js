@@ -5,6 +5,7 @@ class Note {
     this.topic = topic;
     this.stars = stars;
   }
+
   copy() {
     return new Note(this.id, this.author, this.topic, this.stars);
   }
@@ -15,15 +16,19 @@ class NoteRepository {
   byId(id) {
     return null;
   }
+
   remove(id) {
     return false;
   }
+
   writtenBy(author) {
     return [];
   }
+
   aboutTopic(topic) {
     return [];
   }
+
   starredAtLeast(stars) {
     return [];
   }
@@ -60,4 +65,5 @@ for (const row of rows.slice(1)) {
   else if (name === "about") out.push(ids(repo.aboutTopic(a[0])));
   else out.push(ids(repo.starredAtLeast(Number(a[0]))));
 }
+
 console.log(out.join("\n"));

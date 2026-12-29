@@ -22,6 +22,7 @@ class NameRule extends Rule {
   constructor(least, most) {
     super(); // TODO
   }
+
   problem(profile) {
     return "";
   }
@@ -31,6 +32,7 @@ class AgeRule extends Rule {
   constructor(least) {
     super();
   }
+
   problem(profile) {
     return "";
   }
@@ -42,9 +44,11 @@ class ProfileService {
   constructor(rules, store) {
     this.#store = store;
   }
+
   check(profile) {
     return [];
   }
+
   save(profile) {
     if (profile.name.length < 4) return ["short-name"];
     if (profile.name.length > 12) return ["long-name"];
@@ -60,6 +64,7 @@ class CityRule extends Rule {
     super();
     this.city = city;
   }
+
   problem(profile) {
     return profile.city === this.city ? "" : "wrong-city";
   }
@@ -93,4 +98,5 @@ for (const row of rows.slice(1)) {
     out.push(problems.join(" ") || "ok");
   }
 }
+
 console.log(out.join("\n"));

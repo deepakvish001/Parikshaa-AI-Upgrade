@@ -13,6 +13,7 @@ class Thali {
     this.#curd = curd;
     this.#extras = [...extras];
   }
+
   show() {
     const price =
       60 + 8 * this.#rotis + 20 * this.#extras.length + (this.#rice === "none" ? 0 : 30) + (this.#curd ? 15 : 0);
@@ -27,18 +28,23 @@ class ThaliBuilder {
   rotis(count) {
     return this;
   }
+
   rice(kind) {
     return this;
   }
+
   spice(level) {
     return this;
   }
+
   curd(wanted) {
     return this;
   }
+
   extra(name) {
     return this;
   }
+
   build() {
     return new Thali("", 0, "", 0, false, []);
   }
@@ -61,4 +67,5 @@ for (const row of rows.slice(1)) {
   else if (name === "light") order.rotis(0).rice("jeera").extra("salad");
   else out.push(order.build().show());
 }
+
 console.log(out.join("\n"));

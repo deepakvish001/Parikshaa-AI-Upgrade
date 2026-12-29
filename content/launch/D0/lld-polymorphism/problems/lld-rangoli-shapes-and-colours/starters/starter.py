@@ -6,23 +6,34 @@ class Shape:
 class Circle(Shape):
     def __init__(self, cx, cy, r):
         pass  # TODO
+
     def contains(self, x, y):
         return False
+
+
 class Rect(Shape):
     def __init__(self, x1, y1, x2, y2):
         pass
+
     def contains(self, x, y):
         return False
+
+
 class Cut(Shape):
     def __init__(self, outer, inner):
         pass
+
     def contains(self, x, y):
         return False
+
+
 class Rangoli:
     def add(self, colour, shape):
         pass
+
     def colour_at(self, x, y):
         return ""
+
     def layers_at(self, x, y):
         return 0
 

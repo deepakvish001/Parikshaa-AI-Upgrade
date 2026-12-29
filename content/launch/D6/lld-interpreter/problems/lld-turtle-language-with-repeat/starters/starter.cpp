@@ -31,6 +31,7 @@ struct Walker : Turtle {
         x += (way == 1 ? n : way == 3 ? -n : 0);
         y += (way == 0 ? n : way == 2 ? -n : 0);
     }
+
     void left() override { way = (way + 3) % 4; }
     void right() override { way = (way + 1) % 4; }
 };

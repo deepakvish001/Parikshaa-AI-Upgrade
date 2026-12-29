@@ -16,6 +16,7 @@ class Step {
   name() {
     throw new Error("write name in your class");
   }
+
   run(number, form) {
     throw new Error("write run in your class");
   }
@@ -31,6 +32,7 @@ class NameRule extends Rule {
   constructor(least) {
     super(); // TODO
   }
+
   problem(form) {
     return "";
   }
@@ -40,6 +42,7 @@ class AgeRule extends Rule {
   constructor(least, most) {
     super();
   }
+
   problem(form) {
     return "";
   }
@@ -49,9 +52,11 @@ class MemberBook {
   has(name) {
     return false;
   }
+
   add(form) {
     return 0;
   }
+
   count() {
     return 0;
   }
@@ -65,30 +70,36 @@ class SignUp {
   constructor(book, audit) {
     this.#audit = audit;
   }
+
   addRule(rule) {} // the rules are still written into join
   addStep(step) {
     this.#steps.push(step);
   }
+
   join(form) {
     // rules
     if (form.name.length < 3) {
       this.#audit.write(`refuse ${form.name} short`);
       return "refused short";
     }
+
     if (form.age < 12) {
       this.#audit.write(`refuse ${form.name} young`);
       return "refused young";
     }
+
     if (form.age > 80) {
       this.#audit.write(`refuse ${form.name} old`);
       return "refused old";
     }
+
     for (const member of this.#members) {
       if (member.name === form.name) {
         this.#audit.write(`refuse ${form.name} taken`);
         return "refused taken";
       }
     }
+
     // account
     this.#members.push(form);
     const number = this.#members.length;
@@ -97,6 +108,7 @@ class SignUp {
     for (const step of this.#steps) step.run(number, form);
     return `member ${number}`;
   }
+
   retry() {
     return 0;
   }
@@ -111,6 +123,7 @@ class PlanRule extends Rule {
     super();
     this.plan = plan;
   }
+
   problem(form) {
     return form.plan === this.plan ? "full" : "";
   }
@@ -121,9 +134,11 @@ class LoudStep extends Step {
     super();
     this.part = part;
   }
+
   name() {
     return this.part;
   }
+
   run(number, form) {
     if (broken.has(this.part)) throw new Error(this.part + " is down");
     out.push(`${this.part} ${form.name} ${number}`);
@@ -159,4 +174,5 @@ for (const row of rows.slice(1)) {
     out.push(done);
   } else out.push(book.count());
 }
+
 console.log(out.join("\n"));

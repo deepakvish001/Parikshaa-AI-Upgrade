@@ -32,6 +32,7 @@ public:
         bookings.push_back({id, room, start, end});
         return id + " booked";
     }
+
     string cancel(const string& id) {
         for (size_t i = 0; i < bookings.size(); i++) {
             if (bookings[i].id != id) continue;
@@ -75,12 +76,14 @@ public:
     void add(const Booking& b) override {
         rows.insert(rows.begin(), b.id + " " + b.room + " " + to_string(b.start) + " " + to_string(b.end));
     }
+
     void remove(const string& id) override {
         vector<string> kept;
         for (const string& row : rows)
             if (row.rfind(id + " ", 0) != 0) kept.push_back(row);
         rows = kept;
     }
+
     vector<Booking> all() const override {
         vector<Booking> made;
         for (const string& row : rows) {

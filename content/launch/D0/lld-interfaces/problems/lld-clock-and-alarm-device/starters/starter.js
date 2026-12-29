@@ -7,6 +7,7 @@ class WallClock {
   now() {
     return 0;
   }
+
   advance(minutes) {}
 }
 
@@ -16,6 +17,7 @@ class AlarmClock {
   now() {
     return 0;
   }
+
   advance(minutes) {}
   wakeAt(minute) {}
   off() {}
@@ -31,6 +33,7 @@ class House {
   times() {
     return [];
   }
+
   rings() {
     return 0;
   }
@@ -41,9 +44,11 @@ class SlowClock {
   constructor(start) {
     this.time = start;
   }
+
   now() {
     return this.time;
   }
+
   advance(minutes) {
     this.time = (this.time + Math.floor(minutes / 2)) % 1440;
   }
@@ -53,6 +58,7 @@ class DoorBell {
   constructor() {
     this.pressed = 0;
   }
+
   wakeAt(minute) {}
   off() {}
   takeRings() {
@@ -90,4 +96,5 @@ for (const row of rows.slice(1)) {
   else if (word === "times") out.push(house.times().join(" ") || "-");
   else out.push(house.rings());
 }
+
 console.log(out.join("\n"));

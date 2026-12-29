@@ -8,6 +8,7 @@ class DailyFine extends FinePolicy {
   constructor(perDay, cap) {
     super(); // TODO
   }
+
   fine(daysLate) {
     return 0;
   }
@@ -19,21 +20,27 @@ class Library {
   borrow(member, title, day) {
     return "";
   }
+
   hold(member, title) {
     return 0;
   }
+
   giveBack(member, title, day) {
     return 0;
   }
+
   dropHold(member, title) {
     return false;
   }
+
   pay(member, amount) {
     return 0;
   }
+
   waiting(title) {
     return [];
   }
+
   kept(title) {
     return [];
   }
@@ -45,6 +52,7 @@ class LumpFine extends FinePolicy {
     super();
     this.amount = amount;
   }
+
   fine(daysLate) {
     return this.amount;
   }
@@ -68,4 +76,5 @@ for (const row of rows.slice(1)) {
   else if (name === "pay") out.push(lib.pay(w[0], +w[1]));
   else out.push(show(name === "line" ? lib.waiting(w[0]) : lib.kept(w[0])));
 }
+
 console.log(out.join("\n"));

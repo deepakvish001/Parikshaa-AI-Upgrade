@@ -34,6 +34,7 @@ struct Thing : Part {
         for (size_t i = 0; i < needs.size(); i++) text += (i ? "," : "(") + show(needs[i]);
         if (!needs.empty()) text += ")";
     }
+
     string describe() const override { return text; }
     void close() override { cout << "close " << name << "\n"; }
 };

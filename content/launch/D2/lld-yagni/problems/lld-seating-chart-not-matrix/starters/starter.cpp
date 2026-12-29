@@ -14,6 +14,7 @@ public:
     void fill(const T& value) {
         for (auto& row : cells) row.assign(row.size(), value);
     }
+
     void swapRows(int a, int b) { cells[a].swap(cells[b]); }
     Matrix<T> transposed() const {
         Matrix<T> turned(cols(), rows(), T());

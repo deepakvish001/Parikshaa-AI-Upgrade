@@ -13,12 +13,14 @@ public:
     string name() const override { return ""; }
     long long charge(int grams) const override { return 0; }
 };
+
 class StateZone : public Zone {
 public:
     StateZone(string name, long long first, long long step) {}
     string name() const override { return ""; }
     long long charge(int grams) const override { return 0; }
 };
+
 class ShippingDesk {
 public:
     bool addZone(shared_ptr<Zone> zone) { return false; } // there is no place for it yet
@@ -27,6 +29,7 @@ public:
         if (name == "state") return 60 + 25 * ((max(grams, 500) - 1) / 500);
         return -1;
     }
+
     string cheapest(int grams) const {
         return charge("city", grams) <= charge("state", grams) ? "city" : "state";
     }

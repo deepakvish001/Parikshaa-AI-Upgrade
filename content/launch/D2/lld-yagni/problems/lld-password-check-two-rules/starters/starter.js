@@ -12,6 +12,7 @@ class RuleEngine {
   register(rule) {
     RuleEngine.#rules.set(rule.name, rule);
   }
+
   firstFailure(password) {
     const sorted = [...RuleEngine.#rules.values()].sort((a, b) => a.priority - b.priority);
     const failed = sorted.find((rule) => !rule.test(password));
@@ -26,10 +27,12 @@ class PasswordChecker {
     this.#engine.register(new PasswordRule("short", 1, (p) => p.length >= least));
     this.#engine.register(new PasswordRule("no-digit", 2, (p) => /[0-9]/.test(p)));
   }
+
   problems(password) {
     const failure = this.#engine.firstFailure(password);
     return failure ? [failure] : [];
   }
+
   isGood(password) {
     return this.#engine.firstFailure(password) === null;
   }
@@ -48,4 +51,5 @@ for (const row of rows.slice(1)) {
     found.push("seen");
   } else out.push(pages.get(name).isGood(word) ? "yes" : "no");
 }
+
 console.log(out.join("\n"));

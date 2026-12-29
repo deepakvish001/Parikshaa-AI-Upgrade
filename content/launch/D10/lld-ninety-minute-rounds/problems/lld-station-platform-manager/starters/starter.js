@@ -9,22 +9,28 @@ class Station {
   addPlatform(name, coaches) {
     return false;
   }
+
   addListener(listener) {}
   plan(train, coaches, arrival, departure) {
     return "";
   }
+
   delay(train, minutes) {
     return "";
   }
+
   cancel(train) {
     return false;
   }
+
   platformOf(train) {
     return "";
   }
+
   board(platform) {
     return [];
   }
+
   conflicts(platform, arrival, departure) {
     return [];
   }
@@ -39,6 +45,7 @@ class Speaker extends Listener {
     super();
     this.name = name;
   }
+
   hear(train, text) {
     out.push(`${this.name}: ${train} ${text}`);
   }
@@ -50,6 +57,7 @@ class Screen extends Listener {
     this.name = name;
     this.station = station;
   }
+
   hear(train, text) {
     out.push(`${this.name}: ${train} at ${this.station.platformOf(train)}`);
   }
@@ -72,4 +80,5 @@ for (const row of lines.slice(1)) {
   else r = station.conflicts(a, x, y).join(" ") || "-";
   if (r !== null) out.push(typeof r === "boolean" ? (r ? "yes" : "no") : r);
 }
+
 console.log(out.join("\n"));

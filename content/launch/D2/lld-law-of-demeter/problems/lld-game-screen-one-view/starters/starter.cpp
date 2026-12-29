@@ -32,32 +32,38 @@ public:
         rooms[start].name = start;
         player.room = start;
     }
+
     bool addRoom(const string& name) { return rooms.insert({name, Room{name, {}, {}}}).second; }
     bool link(const string& a, const string& b) {
         if (!rooms.count(a) || !rooms.count(b) || a == b) return false;
         rooms[b].doors.insert(a);
         return rooms[a].doors.insert(b).second;
     }
+
     bool addFoe(const string& room, int power) {
         if (!rooms.count(room)) return false;
         rooms[room].foes.push_back(power);
         return true;
     }
+
     bool walk(const string& room) {
         if (player.health == 0 || !rooms[player.room].doors.count(room)) return false;
         player.room = room;
         return true;
     }
+
     int pick(const string& item, int count) {
         for (int i = 0; i < count; i++) player.bag.insert(item);
         return count;
     }
+
     bool drop(const string& item) {
         auto found = player.bag.find(item);
         if (found == player.bag.end()) return false;
         player.bag.erase(found);
         return true;
     }
+
     bool fight() {
         auto& foes = rooms[player.room].foes;
         if (player.health == 0 || foes.empty()) return false;
@@ -66,6 +72,7 @@ public:
         if (!drop("shield")) player.health = max(0, player.health - power);
         return true;
     }
+
     // TODO
     string place() const override { return ""; }
     int health() const override { return 0; }
@@ -87,6 +94,7 @@ public:
         return game->player.room + " " + to_string(game->player.health) + " hp " +
                to_string(game->rooms[game->player.room].foes.size()) + " foes";
     }
+
     string bag() const {
         auto game = dynamic_pointer_cast<Game>(view);
         if (!game) return "?";
@@ -97,6 +105,7 @@ public:
         }
         return text + "free 0";
     }
+
     string doors() const {
         auto game = dynamic_pointer_cast<Game>(view);
         if (!game) return "?";
@@ -104,6 +113,7 @@ public:
         for (auto& door : game->rooms[game->player.room].doors) text += (text.empty() ? "" : " ") + door;
         return text.empty() ? "-" : text;
     }
+
     string advice() const {
         auto game = dynamic_pointer_cast<Game>(view);
         if (!game) return "?";

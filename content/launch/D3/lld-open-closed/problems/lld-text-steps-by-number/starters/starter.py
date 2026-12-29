@@ -9,28 +9,39 @@ class Step:
 class HideWord(Step):
     def __init__(self, order, word):
         pass  # TODO
+
     def order(self):
         return 0
+
     def apply(self, text):
         return ""
+
+
 class KeepFirst(Step):
     def __init__(self, order, limit):
         pass
+
     def order(self):
         return 0
+
     def apply(self, text):
         return ""
+
+
 class Pipeline:
     def add_step(self, step):
         pass  # there is no place for it yet
+
     def run(self, text):
         words = text.split(" ")
         for i in range(len(words)):
             if words[i] == "secret":
                 words[i] = "******"
         return " ".join(words[:8])
+
     def run_up_to(self, order, text):
         return self.run(text)
+
     def remove_steps(self, order):
         return 0
 

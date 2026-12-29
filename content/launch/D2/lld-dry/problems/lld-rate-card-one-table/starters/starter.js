@@ -3,15 +3,18 @@ class RateCard {
   dropSlab(upto) {
     return false;
   }
+
   fee(weight) {
     if (weight <= 500) return 40;
     if (weight <= 1000) return 70;
     if (weight <= 2000) return 120;
     return -1;
   }
+
   table() {
     return ["1-500:40", "501-1000:70", "1001-2000:120"];
   }
+
   heaviest(money) {
     if (money >= 120) return 2000;
     if (money >= 70) return 1000;
@@ -41,4 +44,5 @@ for (const line of lines.slice(1)) {
     rows.length = 0;
   }
 }
+
 console.log(out.join("\n"));

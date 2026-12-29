@@ -45,11 +45,13 @@ struct FileReport : Report {
         log.push_back("read:" + section);
         return texts.count(section) ? texts[section] : "none";
     }
+
     string write(const string& section, const string& text) override {
         log.push_back("write:" + section);
         texts[section] = text;
         return "saved";
     }
+
     string clear(const string& section) override {
         log.push_back("clear:" + section);
         return texts.erase(section) ? "cleared" : "none";

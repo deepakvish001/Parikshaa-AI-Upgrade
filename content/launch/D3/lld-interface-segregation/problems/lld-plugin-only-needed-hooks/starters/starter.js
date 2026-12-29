@@ -14,9 +14,11 @@ class FullPlugin {
     this.myName = name;
     this.log = log;
   }
+
   name() {
     return this.myName;
   }
+
   onStart() {}
   onSave(file) {}
   onStop() {}
@@ -33,6 +35,7 @@ class SaveCounter extends FullPlugin {
   onSave(file) {
     this.#count++;
   }
+
   onStop() {
     this.log.write(`${this.myName} saved ${this.#count}`);
     this.#count = 0;
@@ -49,16 +52,19 @@ class PluginHost {
     if (this.#running) plugin.onStart();
     return true;
   }
+
   start() {
     if (this.#running) return false;
     this.#running = true;
     for (const p of this.#plugins) p.onStart();
     return true;
   }
+
   save(file) {
     if (this.#running) for (const p of this.#plugins) p.onSave(file);
     return this.#running;
   }
+
   stop() {
     if (!this.#running) return false;
     this.#running = false;
@@ -73,6 +79,7 @@ class Named {
     this.mine = name;
     this.out = log;
   }
+
   name() {
     return this.mine;
   }
@@ -82,6 +89,7 @@ class Door extends Named {
   onStart() {
     this.out.write(`${this.mine} opened`);
   }
+
   onStop() {
     this.out.write(`${this.mine} closed`);
   }
@@ -110,4 +118,5 @@ for (const row of rows.slice(1)) {
     log.write(has.join(" ") || "-");
   } else log.write(host[what](word) ? "ok" : "no");
 }
+
 console.log(log.lines.join("\n"));

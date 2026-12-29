@@ -4,9 +4,11 @@ class Employee {
   parts() {
     return [];
   }
+
   pay() {
     return 0;
   }
+
   slip() {
     return "";
   }
@@ -16,6 +18,7 @@ class Manager extends Employee {
   constructor(basic, team) {
     super(basic);
   }
+
   parts() {
     return [];
   }
@@ -25,6 +28,7 @@ class Salesperson extends Employee {
   constructor(basic, sales) {
     super(basic);
   }
+
   parts() {
     return [];
   }
@@ -52,4 +56,5 @@ for (const row of rows.slice(1)) {
     got.length = 0;
   } else out.push(word === "pay" ? staff.get(name).pay() : staff.get(name).slip());
 }
+
 console.log(out.join("\n"));

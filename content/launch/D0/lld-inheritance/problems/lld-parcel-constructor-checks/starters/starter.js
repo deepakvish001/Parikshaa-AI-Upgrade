@@ -9,6 +9,7 @@ class Parcel {
   number() {
     return 0;
   }
+
   charge() {
     return 0;
   }
@@ -18,6 +19,7 @@ class FragileParcel extends Parcel {
   constructor(desk, weight, layers) {
     super(desk, weight);
   }
+
   charge() {
     return 0;
   }
@@ -27,6 +29,7 @@ class ColdParcel extends Parcel {
   constructor(desk, weight, hours) {
     super(desk, weight);
   }
+
   charge() {
     return 0;
   }
@@ -46,6 +49,7 @@ class GiftParcel extends FragileParcel {
     super(desk, weight, layers);
     if (ribbon < 1 || ribbon > 9) throw new Error("ribbon");
   }
+
   charge() {
     return super.charge() + 10;
   }
@@ -61,6 +65,7 @@ for (const row of rows.slice(1)) {
     out.push(desk.given);
     continue;
   }
+
   try {
     const parcel = new kinds[word](desk, ...rest.map(Number));
     out.push(`${parcel.number()} ${parcel.charge()}`);
@@ -68,4 +73,5 @@ for (const row of rows.slice(1)) {
     out.push(`refused ${error.message}`);
   }
 }
+
 console.log(out.join("\n"));

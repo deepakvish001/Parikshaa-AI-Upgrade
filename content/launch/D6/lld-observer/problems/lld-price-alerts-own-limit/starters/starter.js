@@ -14,6 +14,7 @@ class LimitAlert extends PriceWatcher {
   constructor(name, limit, outbox) {
     super(); // TODO
   }
+
   priceChanged(item, price) {}
 }
 
@@ -21,9 +22,11 @@ class PriceBoard {
   watch(item, watcher) {
     return false;
   }
+
   unwatch(item, watcher) {
     return false;
   }
+
   setPrice(item, price) {
     return false;
   }
@@ -43,6 +46,7 @@ class Echo extends PriceWatcher {
     this.name = name;
     this.outbox = outbox;
   }
+
   priceChanged(item, price) {
     this.outbox.send(this.name, item, price);
   }
@@ -65,4 +69,5 @@ for (const row of rows.slice(1)) {
     out.push([...words, ...notes.sent].join(" ") || "-");
   }
 }
+
 console.log(out.join("\n"));

@@ -20,8 +20,10 @@ class RechargeWallet implements Rechargeable {
         balance -= amount;
         return true;
     }
+
     public void recharge(long amount) { balance += amount; }
 }
+
 // TODO: the child refuses what its parent promised
 class GiftWallet extends RechargeWallet {
     GiftWallet(long balance) { super(balance); }

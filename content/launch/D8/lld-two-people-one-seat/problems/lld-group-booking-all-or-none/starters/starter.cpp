@@ -41,6 +41,7 @@ public:
             _Exit(0);
         });
     }
+
     ~Watchdog() {
         {
             lock_guard<mutex> l(m);
@@ -63,6 +64,7 @@ public:
         lock_guard<mutex> l(m);
         need = threads, ms = wait, came = 0, open = threads == 0;
     }
+
     void pass() {
         unique_lock<mutex> l(m);
         if (open) return;
@@ -70,6 +72,7 @@ public:
         open = true;
         cv.notify_all();
     }
+
     int met() {
         lock_guard<mutex> l(m);
         return came;
@@ -96,6 +99,7 @@ class HallSeat : public Seat {
         owner = this_thread::get_id();
         if (++have == 1) firstLock.pass();
     }
+
     void check() const {
         if (!mine()) faults++;
     }
@@ -113,27 +117,32 @@ public:
         door.lock();
         got();
     }
+
     bool try_lock() override {
         if (mine() || !door.try_lock()) return false;
         got();
         return true;
     }
+
     void unlock() override {
         if (!mine()) { faults++; return; }
         have--;
         owner = thread::id();
         door.unlock();
     }
+
     string holder() const override {
         check();
         lock_guard<mutex> l(inside);
         return person;
     }
+
     void give(const string& p) override {
         check();
         lock_guard<mutex> l(inside);
         person = p;
     }
+
     string look() const {
         lock_guard<mutex> l(inside);
         return person;

@@ -2,9 +2,11 @@ class Widget {
   clone() {
     throw new Error("write clone in your class");
   }
+
   resize(width) {
     throw new Error("write resize in your class");
   }
+
   show() {
     throw new Error("write show in your class");
   }
@@ -14,9 +16,11 @@ class Button extends Widget {
   constructor(label, width) {
     super(); // TODO
   }
+
   clone() {
     return null;
   }
+
   resize(width) {}
   show() {
     return "";
@@ -27,9 +31,11 @@ class Slider extends Widget {
   constructor(low, high, width) {
     super(); // TODO
   }
+
   clone() {
     return null;
   }
+
   resize(width) {}
   show() {
     return "";
@@ -41,9 +47,11 @@ class Palette {
   create(name) {
     return null;
   }
+
   remove(name) {
     return false;
   }
+
   names() {
     return [];
   }
@@ -57,13 +65,16 @@ class Stamp extends Widget {
     this.width = width;
     this.times = times;
   }
+
   clone() {
     return new Stamp(this.text, this.width, this.times);
   }
+
   resize(width) {
     this.width = width;
     this.times++;
   }
+
   show() {
     return `stamp:${this.text}:${this.width}:${this.times}`;
   }
@@ -92,4 +103,5 @@ for (const row of rows.slice(1)) {
     else out.push(widget.show());
   }
 }
+
 console.log(out.join("\n"));

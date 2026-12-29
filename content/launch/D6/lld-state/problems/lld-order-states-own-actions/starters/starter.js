@@ -3,9 +3,11 @@ class OrderState {
   name() {
     throw new Error("write name in your class");
   }
+
   actions() {
     throw new Error("write actions in your class");
   }
+
   perform(action, order) {
     throw new Error("write perform in your class");
   }
@@ -15,9 +17,11 @@ class PlacedState extends OrderState {
   name() {
     return "placed";
   }
+
   actions() {
     return []; // TODO: this state, the states after it, and the order
   }
+
   perform(action, order) {
     return "";
   }
@@ -28,16 +32,20 @@ class Order {
   amount() {
     return 0;
   }
+
   state() {
     return null;
   }
+
   moveTo(state) {}
   actions() {
     return [];
   }
+
   act(action) {
     return "";
   }
+
   history() {
     return [];
   }
@@ -49,9 +57,11 @@ class DraftState extends OrderState {
   name() {
     return "draft";
   }
+
   actions() {
     return this.allowed;
   }
+
   perform(action, order) {
     order.moveTo(new PlacedState());
     return "sent in";
@@ -65,17 +75,21 @@ class CheckState extends OrderState {
     super();
     this.before = before;
   }
+
   name() {
     return "check";
   }
+
   actions() {
     return this.allowed;
   }
+
   perform(action, order) {
     if (action === "note") {
       this.notes += 1;
       return `note ${this.notes}`;
     }
+
     order.moveTo(this.before);
     return "approved";
   }
@@ -88,6 +102,7 @@ const show = (words) => {
   out.push(words.join(" ") || "-");
   if (!Object.isFrozen(words)) words.length = 0;
 };
+
 for (const row of rows.slice(1)) {
   const [name, who, extra] = row.trim().split(" ");
   const order = orders.get(who);
@@ -97,4 +112,5 @@ for (const row of rows.slice(1)) {
   else if (name === "act") out.push(order.act(extra));
   else show(name === "actions" ? order.actions() : order.history());
 }
+
 console.log(out.join("\n"));

@@ -21,46 +21,68 @@ class SpaceObject:
 class Rock(SpaceObject):
     def __init__(self, size):
         pass  # TODO
+
     def life(self):
         return 0
+
     def lose(self, amount):
         pass
+
     def meet(self, other):
         return ""
+
     def meet_rock(self, rock):
         return ""
+
     def meet_ship(self, ship):
         return ""
+
     def meet_mine(self, mine):
         return ""
+
+
 class Ship(SpaceObject):
     def __init__(self, shield):
         pass
+
     def life(self):
         return 0
+
     def lose(self, amount):
         pass
+
     def meet(self, other):
         return ""
+
     def meet_rock(self, rock):
         return ""
+
     def meet_ship(self, ship):
         return ""
+
     def meet_mine(self, mine):
         return ""
+
+
 class Mine(SpaceObject):
     def __init__(self, power):
         pass
+
     def life(self):
         return 0
+
     def lose(self, amount):
         pass
+
     def meet(self, other):
         return ""
+
     def meet_rock(self, rock):
         return ""
+
     def meet_ship(self, ship):
         return ""
+
     def meet_mine(self, mine):
         return ""
 

@@ -2,6 +2,7 @@ class Payments {
   pay(order, rupees) {
     throw new Error("write pay in your class");
   }
+
   collected() {
     throw new Error("write collected in your class");
   }
@@ -16,16 +17,19 @@ class OldGateway {
     this.done = new Set();
     this.calls = [];
   }
+
   doTxn(amount, order) {
     this.calls.push(`${amount}:${order}`);
     if (this.busy > 0) {
       this.busy--;
       return "91";
     }
+
     if (this.fault) {
       this.fault = false;
       return "05";
     }
+
     if (amount.length !== 8) return "30";
     if (this.done.has(order)) return "94";
     if (Number(amount) > this.paise) return "51";
@@ -39,9 +43,11 @@ class GatewayPayments extends Payments {
   constructor(gateway) {
     super(); // TODO
   }
+
   pay(order, rupees) {
     return "";
   }
+
   collected() {
     return 0;
   }
@@ -66,4 +72,5 @@ for (const row of rows.slice(1)) {
     gateways.get(shop).calls = [];
   }
 }
+
 console.log(out.join("\n"));

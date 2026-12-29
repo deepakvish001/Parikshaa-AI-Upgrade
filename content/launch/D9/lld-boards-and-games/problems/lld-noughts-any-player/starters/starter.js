@@ -8,6 +8,7 @@ class Nearest extends Player {
   constructor(target) {
     super(); // TODO
   }
+
   choose(cells) {
     return 0;
   }
@@ -19,12 +20,15 @@ class Game {
   step() {
     return "";
   }
+
   turn() {
     return "";
   }
+
   winner() {
     return "";
   }
+
   rows() {
     return [];
   }
@@ -36,6 +40,7 @@ class Script extends Player {
     super();
     this.wishes = wishes;
   }
+
   choose(cells) {
     return this.wishes.length ? this.wishes.shift() : -1;
   }
@@ -46,6 +51,7 @@ class Scribbler extends Player {
     super();
     this.mark = mark;
   }
+
   choose(cells) {
     const last = cells.lastIndexOf(".");
     cells.fill(this.mark);
@@ -68,4 +74,5 @@ for (const row of lines.slice(1)) {
   else if (name === "winner") out.push(game.winner());
   else out.push(game.rows().join(" "));
 }
+
 console.log(out.join("\n"));

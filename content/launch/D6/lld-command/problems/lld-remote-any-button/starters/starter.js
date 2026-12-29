@@ -2,6 +2,7 @@ class Lamp {
   on() {
     throw new Error("write on in your class");
   }
+
   off() {
     throw new Error("write off in your class");
   }
@@ -17,6 +18,7 @@ class TurnOn extends Command {
   constructor(lamp) {
     super(); // TODO
   }
+
   run() {}
 }
 
@@ -24,6 +26,7 @@ class TurnOff extends Command {
   constructor(lamp) {
     super();
   }
+
   run() {}
 }
 
@@ -32,6 +35,7 @@ class Remote {
   program(button, command) {
     return false;
   }
+
   press(button) {
     return false;
   }
@@ -46,9 +50,11 @@ class DiaryLamp extends Lamp {
     super();
     this.name = name;
   }
+
   on() {
     diary.push(this.name + "-on");
   }
+
   off() {
     diary.push(this.name + "-off");
   }
@@ -59,6 +65,7 @@ class Louder extends Command {
     super();
     this.step = step;
   }
+
   run() {
     volume += this.step;
     diary.push("volume-" + volume);
@@ -75,6 +82,7 @@ for (const row of rows.slice(1)) {
     diary = [];
     continue;
   }
+
   const remote = remotes[which];
   let ok;
   if (name === "on") ok = remote.program(Number(button), new TurnOn(new DiaryLamp(word)));
@@ -83,4 +91,5 @@ for (const row of rows.slice(1)) {
   else ok = remote.press(Number(button));
   out.push(ok ? "ok" : "no");
 }
+
 console.log(out.join("\n"));

@@ -16,6 +16,7 @@ class Deck {
   draw() {
     return null;
   }
+
   putUnder(card) {}
   left() {
     return 0;
@@ -27,15 +28,19 @@ class Table {
   deal(count) {
     return false;
   }
+
   swap(name, place) {
     return false;
   }
+
   hand(name) {
     return [];
   }
+
   score(name, scoring) {
     return 0;
   }
+
   best(scoring) {
     return [];
   }
@@ -45,6 +50,7 @@ class Pips extends Scoring {
   constructor(limit) {
     super();
   }
+
   score(cards) {
     return 0;
   }
@@ -60,6 +66,7 @@ class WithPairs extends Scoring {
   constructor(inner, bonus) {
     super();
   }
+
   score(cards) {
     return 0;
   }
@@ -106,4 +113,5 @@ for (const row of lines.slice(1)) {
   else if (name === "score") out.push(table.score(a[0], rule(a.slice(1))));
   else out.push(table.best(rule(a)).join(" "));
 }
+
 console.log(out.join("\n"));

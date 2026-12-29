@@ -24,12 +24,14 @@ public:
     int order() const override { return 0; }
     string apply(const string& text) const override { return ""; }
 };
+
 class KeepFirst : public Step {
 public:
     KeepFirst(int order, int limit) {}
     int order() const override { return 0; }
     string apply(const string& text) const override { return ""; }
 };
+
 class Pipeline {
 public:
     void addStep(shared_ptr<Step> step) {} // there is no place for it yet
@@ -39,6 +41,7 @@ public:
         if (words.size() > 8) words.resize(8);
         return textOf(words);
     }
+
     string runUpTo(int order, const string& text) const { return run(text); }
     int removeSteps(int order) { return 0; }
 };

@@ -13,19 +13,26 @@ class LogFile:
     def __init__(self, store):
         self.store = store
         self.handle = 0
+
     def open(self, name):
         self.handle = self.store.open(name)
         return self.handle != 0
+
     def next_line(self):
         return self.store.next(self.handle)
+
     def close(self):
         self.store.close(self.handle)
         self.handle = 0
+
+
 class SafeReader:
     def __init__(self, store):
         self.file = LogFile(store)
+
     def each(self, name, task):
         return False  # TODO: then build the other methods on it, and LogFile can go
+
     def count(self, name):
         if not self.file.open(name):
             return -1
@@ -34,6 +41,7 @@ class SafeReader:
             lines += 1
         self.file.close()
         return lines
+
     def first(self, name, n):
         return []
 

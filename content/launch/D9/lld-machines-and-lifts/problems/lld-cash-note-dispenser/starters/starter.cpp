@@ -29,6 +29,7 @@ struct NotingFeeder : Feeder {
         calls += " " + to_string(value) + "x" + to_string(count) + (good ? "" : "!");
         return good;
     }
+
     void present() override { calls += " open"; }
     void pullBack() override { calls += " back"; }
 };

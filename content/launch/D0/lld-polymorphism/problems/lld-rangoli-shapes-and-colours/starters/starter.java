@@ -9,14 +9,17 @@ class Circle implements Shape {
     Circle(int cx, int cy, int r) {} // TODO
     public boolean contains(int x, int y) { return false; }
 }
+
 class Rect implements Shape {
     Rect(int x1, int y1, int x2, int y2) {}
     public boolean contains(int x, int y) { return false; }
 }
+
 class Cut implements Shape {
     Cut(Shape outer, Shape inner) {}
     public boolean contains(int x, int y) { return false; }
 }
+
 class Rangoli {
     void add(String colour, Shape shape) {}
     String colourAt(int x, int y) { return ""; }

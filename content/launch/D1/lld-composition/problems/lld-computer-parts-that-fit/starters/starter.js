@@ -2,12 +2,15 @@ class Part {
   name() {
     throw new Error("write name in your class");
   }
+
   kind() {
     throw new Error("write kind in your class");
   }
+
   watts() {
     throw new Error("write watts in your class");
   }
+
   refusal(computer) {
     throw new Error("write refusal in your class");
   }
@@ -18,21 +21,27 @@ class Computer {
   socket() {
     return "";
   }
+
   slots() {
     return 0;
   }
+
   add(part) {
     return "";
   }
+
   remove(name) {
     return false;
   }
+
   countOf(kind) {
     return 0;
   }
+
   powerNeed() {
     return 0;
   }
+
   names() {
     return [];
   }
@@ -42,15 +51,19 @@ class Processor extends Part {
   constructor(name, watts, socket) {
     super();
   }
+
   name() {
     return "";
   }
+
   kind() {
     return "processor";
   }
+
   watts() {
     return 0;
   }
+
   refusal(computer) {
     return "";
   }
@@ -60,15 +73,19 @@ class Memory extends Part {
   constructor(name, watts) {
     super();
   }
+
   name() {
     return "";
   }
+
   kind() {
     return "memory";
   }
+
   watts() {
     return 0;
   }
+
   refusal(computer) {
     return "";
   }
@@ -82,15 +99,19 @@ class Fan extends Part {
     this.#name = name;
     this.now = watts;
   }
+
   name() {
     return this.#name;
   }
+
   kind() {
     return "fan";
   }
+
   watts() {
     return this.now;
   }
+
   refusal(computer) {
     return computer.countOf("processor") > 0 ? "" : "cold";
   }
@@ -120,4 +141,5 @@ for (const row of rows.slice(1)) {
   else if (name === "count") out.push(pc.countOf(a));
   else out.push(pc.names().join(" ") || "-");
 }
+
 console.log(out.join("\n"));

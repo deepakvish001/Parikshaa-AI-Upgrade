@@ -3,9 +3,11 @@ class Song {
   title() {
     return "";
   }
+
   seconds() {
     return 0;
   }
+
   play() {}
   plays() {
     return 0;
@@ -17,6 +19,7 @@ class Playlist {
   length() {
     return 0;
   }
+
   playAll() {}
 }
 
@@ -45,4 +48,5 @@ for (const row of rows.slice(1)) {
   else if (name === "length") out.push(list.length());
   else lists.delete(a);
 }
+
 console.log(out.join("\n"));

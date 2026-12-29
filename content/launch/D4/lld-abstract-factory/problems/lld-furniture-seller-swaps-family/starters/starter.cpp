@@ -59,6 +59,7 @@ struct OwnCollection : Collection {
         if (kind == missing) return nullptr;
         return make_shared<OwnPiece>(word + "-" + kind + "-" + to_string(++made), price);
     }
+
     shared_ptr<Piece> makeChair() override { return make("chair"); }
     shared_ptr<Piece> makeTable() override { return make("table"); }
     shared_ptr<Piece> makeSofa() override { return make("sofa"); }

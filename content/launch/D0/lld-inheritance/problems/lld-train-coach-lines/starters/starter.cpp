@@ -36,6 +36,7 @@ public:
         lines.push_back("lamps:" + to_string(lamps));
         return lines;
     }
+
     bool change(const string& key, int value) override {
         if (key != "lamps") return AcCoach::change(key, value);
         if (value < 1 || value > 9) return false;

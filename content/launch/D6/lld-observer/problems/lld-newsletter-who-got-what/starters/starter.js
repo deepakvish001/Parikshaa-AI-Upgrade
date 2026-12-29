@@ -15,9 +15,11 @@ class Newsletter {
   join(subscriber) {
     return false;
   }
+
   leave(subscriber) {
     return false;
   }
+
   publish(issue) {
     return 0;
   }
@@ -30,6 +32,7 @@ class Bell extends Subscriber {
     this.name = name;
     this.rung = rung;
   }
+
   receive(issue) {
     this.rung.push(this.name);
   }
@@ -56,4 +59,5 @@ for (const row of rows.slice(1)) {
     issues.length = 0;
   }
 }
+
 console.log(out.join("\n"));

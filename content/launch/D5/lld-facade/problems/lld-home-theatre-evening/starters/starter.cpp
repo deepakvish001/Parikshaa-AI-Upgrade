@@ -25,6 +25,7 @@ public:
         running = true;
         cout << title << " on\n";
     }
+
     void off() {
         running = false;
         cout << title << " off\n";

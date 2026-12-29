@@ -12,9 +12,11 @@ class Parsed {
     this.expense = expense;
     this.error = error;
   }
+
   static good(expense) {
     return new Parsed(expense, "");
   }
+
   static bad(error) {
     return new Parsed(null, error);
   }
@@ -36,6 +38,7 @@ class Report {
   saved(row, expense) {
     throw new Error("write saved in your class");
   }
+
   failed(row, stage, why) {
     throw new Error("write failed in your class");
   }
@@ -51,6 +54,7 @@ class LimitCheck extends Check {
   constructor(most) {
     super();
   }
+
   problem(expense) {
     return "";
   }
@@ -62,6 +66,7 @@ class LineReport extends Report {
   lines() {
     return [];
   }
+
   summary() {
     return "";
   }
@@ -74,6 +79,7 @@ class Importer {
     this.#store = store;
     this.#report = report;
   }
+
   // The old run: everything in one loop, and one word for every mistake.
   run(rows) {
     let done = 0;
@@ -88,6 +94,7 @@ class Importer {
         this.#report.failed(i + 1, "row", "bad");
       }
     });
+
     return done;
   }
 }
@@ -98,6 +105,7 @@ class BanCheck extends Check {
     super();
     this.category = category;
   }
+
   problem(expense) {
     return expense.category === this.category ? "banned" : "";
   }
@@ -108,6 +116,7 @@ class RoomStore extends ExpenseStore {
     super();
     this.room = room;
   }
+
   save(expense) {
     if (this.room === 0) return false;
     this.room--;
@@ -121,6 +130,7 @@ class SumReport extends Report {
   saved(row, expense) {
     this.rupees += expense.amount;
   }
+
   failed(row, stage, why) {
     this.bad++;
   }
@@ -146,4 +156,5 @@ for (const line of input.slice(1)) {
     else out.push(`${done} ${report.rupees} ${report.bad}`);
   }
 }
+
 console.log(out.join("\n"));

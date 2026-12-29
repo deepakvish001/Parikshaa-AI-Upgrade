@@ -8,9 +8,11 @@ class Task {
   id() {
     return "";
   }
+
   title() {
     return "";
   }
+
   column() {
     return "";
   }
@@ -20,6 +22,7 @@ class HasWord extends Filter {
   constructor(word) {
     super(); // TODO
   }
+
   matches(task) {
     return false;
   }
@@ -29,6 +32,7 @@ class InColumn extends Filter {
   constructor(column) {
     super();
   }
+
   matches(task) {
     return false;
   }
@@ -38,6 +42,7 @@ class Both extends Filter {
   constructor(first, second) {
     super();
   }
+
   matches(task) {
     return false;
   }
@@ -47,21 +52,27 @@ class TaskBoard {
   addColumn(name, limit) {
     return false;
   }
+
   setLimit(name, limit) {
     return false;
   }
+
   add(id, column, title) {
     return false;
   }
+
   move(id, column) {
     return false;
   }
+
   tasks(column) {
     return [];
   }
+
   history(id) {
     return [];
   }
+
   search(filter) {
     return [];
   }
@@ -73,6 +84,7 @@ class Longer extends Filter {
     super();
     this.words = words;
   }
+
   matches(task) {
     return task.title().split(" ").length > this.words;
   }
@@ -88,6 +100,7 @@ function say(answer) {
     answer.push("scribble");
   } else out.push(answer ? "yes" : "no");
 }
+
 for (const row of rows.slice(1)) {
   const [name, a, b, ...rest] = row.trim().split(" ");
   if (name === "word") kept.set(a, new HasWord(b));
@@ -102,4 +115,5 @@ for (const row of rows.slice(1)) {
   else if (name === "history") say(board.history(a));
   else say(board.search(kept.get(a)));
 }
+
 console.log(out.join("\n"));

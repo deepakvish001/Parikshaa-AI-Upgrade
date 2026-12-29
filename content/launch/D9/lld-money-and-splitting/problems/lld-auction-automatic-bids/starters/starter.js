@@ -21,27 +21,35 @@ class AuctionHouse {
   open(item, start, reserve, minutes, rule) {
     return false;
   }
+
   next(item) {
     return 0;
   }
+
   price(item) {
     return 0;
   }
+
   leader(item) {
     return "";
   }
+
   ends(item) {
     return 0;
   }
+
   bid(item, name, amount) {
     return "";
   }
+
   autoBid(item, name, limit) {
     return "";
   }
+
   stop(item, name) {
     return false;
   }
+
   closeEnded() {
     return 0;
   }
@@ -60,6 +68,7 @@ class FlatStep extends StepRule {
     super();
     this.x = x;
   }
+
   step(price) {
     return this.x;
   }
@@ -70,6 +79,7 @@ class PercentStep extends StepRule {
     super();
     this.x = x;
   }
+
   step(price) {
     return Math.max(1, Math.floor((price * this.x) / 100));
   }
@@ -80,9 +90,11 @@ class Printer extends Watcher {
   outbid(item, name, price) {
     out.push(`outbid ${item} ${name} ${price}`);
   }
+
   sold(item, name, price) {
     out.push(`sold ${item} ${name} ${price}`);
   }
+
   unsold(item) {
     out.push(`unsold ${item}`);
   }
@@ -107,4 +119,5 @@ for (const row of rows.slice(1)) {
   else answer = house[name](item);
   out.push(answer === true ? "ok" : answer === false ? "no" : answer);
 }
+
 console.log(out.join("\n"));

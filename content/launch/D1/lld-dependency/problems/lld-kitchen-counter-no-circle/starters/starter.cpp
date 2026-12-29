@@ -54,6 +54,7 @@ int main() {
         board = make_unique<Board>(*counter);
         staff = 5000;
     };
+
     open(2);
     cin >> q;
     while (q--) {

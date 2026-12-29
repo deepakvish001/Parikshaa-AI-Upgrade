@@ -66,6 +66,7 @@ struct Trace : public DocVisitor {
         calls.push_back("<" + section.title());
         return section.title() != skip;
     }
+
     void leaveSection(const Section& section) override { calls.push_back(">" + section.title()); }
     void visitParagraph(const Paragraph& p) override { calls.push_back("p" + to_string(p.words())); }
     void visitPicture(const Picture& p) override { calls.push_back("@" + p.name()); }

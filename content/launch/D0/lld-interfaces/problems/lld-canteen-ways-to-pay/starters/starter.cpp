@@ -46,6 +46,7 @@ public:
         number--;
         return true;
     }
+
     long long left() const override { return number * worth; }
 };
 

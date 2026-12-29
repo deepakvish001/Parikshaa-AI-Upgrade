@@ -2,9 +2,11 @@ class JobQueue {
   offer(job) {
     throw new Error("write offer in your class");
   }
+
   take() {
     throw new Error("write take in your class");
   }
+
   size() {
     throw new Error("write size in your class");
   }
@@ -16,9 +18,11 @@ class PlainQueue extends JobQueue {
     this.#jobs.push(job);
     return true;
   }
+
   take() {
     return this.#jobs.length ? this.#jobs.shift() : "";
   }
+
   size() {
     return this.#jobs.length;
   }
@@ -30,11 +34,13 @@ class BoundedQueue extends PlainQueue {
     super();
     this.#limit = limit;
   }
+
   offer(job) {
     if (this.size() < this.#limit) super.offer(job);
     return true;
   }
 }
+
 class NoRepeatQueue extends PlainQueue {
   #seen = new Set();
   offer(job) {
@@ -43,6 +49,7 @@ class NoRepeatQueue extends PlainQueue {
     return true;
   }
 }
+
 class QueueCheck {
   firstBroken(queue, jobs) {
     return "ok"; // TODO
@@ -55,23 +62,28 @@ class OddQueue extends JobQueue {
     super();
     Object.assign(this, { kind, limit, jobs: [], ghosts: 0 });
   }
+
   offer(job) {
     const full = this.jobs.length >= this.limit;
     if (full && (this.kind === "silent" || this.kind === "liar")) {
       if (this.kind === "liar") this.ghosts++;
       return true;
     }
+
     this.jobs.push(job);
     return !(full && this.kind === "keeper");
   }
+
   take() {
     if (!this.jobs.length) {
       this.ghosts = Math.max(0, this.ghosts - 1);
       return "";
     }
+
     if (this.kind === "sticky" && this.jobs.length === 1) return this.jobs[0];
     return this.kind === "stack" ? this.jobs.pop() : this.jobs.shift();
   }
+
   size() {
     return this.jobs.length + this.ghosts;
   }
@@ -94,4 +106,5 @@ for (const row of rows.slice(1)) {
   else if (what === "size") out.push(queue.size());
   else out.push(new QueueCheck().firstBroken(make(a, Number(limit)), jobs));
 }
+
 console.log(out.join("\n"));

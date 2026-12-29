@@ -14,34 +14,49 @@ class Writable(Readable):
 class Draft(Writable):
     def __init__(self):
         self._lines = []
+
     def lines(self):
         return self._lines
+
     def add(self, line):
         self._lines.append(line)
+
     def replace(self, number, line):
         if not 1 <= number <= len(self._lines):
             return False
         self._lines[number - 1] = line
         return True
+
+
 class SealedCopy(Draft):
     def __init__(self, source):
         self._lines = source.lines()
+
     def add(self, line):
         raise ValueError("this paper is sealed")
+
     def replace(self, number, line):
         raise ValueError("this paper is sealed")
+
+
 class LiveView(Draft):
     def __init__(self, source):
         self._source = source
+
     def lines(self):
         return self._source.lines()
+
     def add(self, line):
         raise ValueError("this is only a view")
+
     def replace(self, number, line):
         raise ValueError("this is only a view")
+
+
 class Shelf:
     def add(self, name, paper):
         pass  # TODO
+
     def with_word(self, word):
         return []
 

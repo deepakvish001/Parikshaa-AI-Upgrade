@@ -64,6 +64,7 @@ struct Shelf : Stock {
         auto it = items.find(item);
         return it == items.end() ? -1 : it->second;
     }
+
     void change(const string& item, int by) override {
         changes++;
         items[item] += by;

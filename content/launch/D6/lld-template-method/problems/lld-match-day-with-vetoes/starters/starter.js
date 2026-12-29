@@ -3,6 +3,7 @@ class Table {
   add(team, points) {
     this.#points.set(team, this.points(team) + points);
   }
+
   points(team) {
     return this.#points.get(team) ?? 0;
   }
@@ -13,18 +14,23 @@ class MatchDay {
   play(home, away, goals) {
     return "";
   }
+
   winPoints() {
     throw new Error("write winPoints in your class");
   }
+
   mayStart(home, away) {
     return true;
   }
+
   mayGoOn(part, homeGoals, awayGoals) {
     return true;
   }
+
   accepts(homeGoals, awayGoals) {
     return true;
   }
+
   announce(result) {}
 }
 
@@ -49,9 +55,11 @@ class LimitDay extends LeagueDay {
     this.parts = parts;
     this.gap = gap;
   }
+
   mayGoOn(part, homeGoals, awayGoals) {
     return part <= this.parts && Math.abs(homeGoals - awayGoals) < this.gap;
   }
+
   announce(result) {
     told.push(result);
   }
@@ -62,9 +70,11 @@ class GateDay extends KnockoutDay {
     super(table);
     this.team = team;
   }
+
   mayStart(home, away) {
     return this.team !== home && this.team !== away;
   }
+
   announce(result) {
     told.push(result);
   }
@@ -86,4 +96,5 @@ for (const row of rows.slice(1)) {
   else if (a[0] === "limit") day = new LimitDay(table, Number(a[1]), Number(a[2]));
   else day = new GateDay(table, a[1]);
 }
+
 console.log(out.join("\n"));

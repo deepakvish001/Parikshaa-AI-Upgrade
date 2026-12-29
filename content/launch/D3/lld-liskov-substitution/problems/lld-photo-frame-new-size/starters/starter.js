@@ -2,15 +2,19 @@ class Frame {
   width() {
     throw new Error("write width in your class");
   }
+
   height() {
     throw new Error("write height in your class");
   }
+
   price() {
     throw new Error("write price in your class");
   }
+
   withWidth(w) {
     throw new Error("write withWidth in your class");
   }
+
   withHeight(h) {
     throw new Error("write withHeight in your class");
   }
@@ -24,33 +28,42 @@ class PhotoFrame extends Frame {
     this.#width = width;
     this.#height = height;
   }
+
   width() {
     return this.#width;
   }
+
   height() {
     return this.#height;
   }
+
   price() {
     return 6 * (this.#width + this.#height) + 20;
   }
+
   withWidth(w) {
     return new PhotoFrame(w, this.#height);
   }
+
   withHeight(h) {
     return new PhotoFrame(this.#width, h);
   }
 }
+
 // TODO: a square that asks for one side and moves both
 class SquareFrame extends PhotoFrame {
   constructor(side) {
     super(side, side);
   }
+
   price() {
     return 12 * this.width();
   }
+
   withWidth(w) {
     return new SquareFrame(w);
   }
+
   withHeight(h) {
     return new SquareFrame(h);
   }
@@ -76,4 +89,5 @@ for (const row of rows.slice(1)) {
     out.push(`${f.width()} ${f.height()} ${f.price()}`);
   } else out.push(fit(frames.get(name), Number(a), Number(b)));
 }
+
 console.log(out.join("\n"));

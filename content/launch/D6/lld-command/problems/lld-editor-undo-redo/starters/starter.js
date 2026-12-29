@@ -3,11 +3,13 @@ class Page {
   text() {
     return this.#text;
   }
+
   insert(at, text) {
     const place = Math.min(at, this.#text.length);
     this.#text = this.#text.slice(0, place) + text + this.#text.slice(place);
     return place;
   }
+
   remove(at, count) {
     const gone = this.#text.slice(at, at + count);
     this.#text = this.#text.slice(0, at) + this.#text.slice(at + count);
@@ -19,6 +21,7 @@ class Command {
   run(page) {
     throw new Error("write run in your class");
   }
+
   undo(page) {
     throw new Error("write undo in your class");
   }
@@ -28,6 +31,7 @@ class Insert extends Command {
   constructor(at, text) {
     super(); // TODO
   }
+
   run(page) {}
   undo(page) {}
 }
@@ -36,6 +40,7 @@ class Erase extends Command {
   constructor(at, count) {
     super();
   }
+
   run(page) {}
   undo(page) {}
 }
@@ -46,6 +51,7 @@ class Editor {
   undo() {
     return false;
   }
+
   redo() {
     return false;
   }
@@ -58,10 +64,12 @@ class Paint extends Command {
     this.paper = paper;
     this.colour = colour;
   }
+
   run() {
     this.old = this.paper.colour;
     this.paper.colour = this.colour;
   }
+
   undo() {
     this.paper.colour = this.old;
   }
@@ -84,4 +92,5 @@ for (const row of rows.slice(1)) {
   else if (name === "show") out.push((page.text() || "-") + " " + paper.colour);
   else out.push((name === "undo" ? editor.undo() : editor.redo()) ? "yes" : "no");
 }
+
 console.log(out.join("\n"));

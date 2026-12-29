@@ -53,6 +53,7 @@ class FileReport implements Report {
         texts.put(section, text);
         return "saved";
     }
+
     public String clear(String section) {
         log.add("clear:" + section);
         return texts.remove(section) != null ? "cleared" : "none";

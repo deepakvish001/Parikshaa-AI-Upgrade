@@ -51,6 +51,7 @@ class Dashboard {
     struct Numbers {
         int count = 0, hours = 0, day = 0;
     };
+
     vector<pair<string, shared_ptr<Part>>> projects;
 
     static Numbers numbers(const shared_ptr<Part>& watched) {
@@ -82,6 +83,7 @@ public:
         projects.push_back({name, move(part)});
         return true;
     }
+
     string line(const string& name) const {
         for (auto& p : projects) {
             if (p.first != name) continue;
@@ -91,6 +93,7 @@ public:
         }
         return "unknown";
     }
+
     string busiest() const {
         string best = "-";
         int most = 0;

@@ -21,6 +21,7 @@ class OldTerminal {
         this.line = line;
         this.tries = tries;
     }
+
     String pay(String card, long rupees) {
         for (int i = 0; i < tries; i++) {
             int code = line.swipe(card, rupees * 100);
@@ -32,17 +33,21 @@ class OldTerminal {
         }
         return "busy";
     }
+
     long takings() { return sum; }
 }
+
 // TODO: keep each bank's codes in its own gateway; then OldTerminal can go
 class NorthGateway implements Gateway {
     NorthGateway(NorthLine line) {}
     public String charge(String card, long rupees) { return "declined"; }
 }
+
 class SouthGateway implements Gateway {
     SouthGateway(SouthLine line) {}
     public String charge(String card, long rupees) { return "declined"; }
 }
+
 class Terminal {
     Terminal(Gateway gateway, int tries) {}
     String pay(String card, long rupees) { return "declined"; }

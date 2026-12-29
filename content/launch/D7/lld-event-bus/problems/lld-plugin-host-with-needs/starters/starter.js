@@ -2,12 +2,15 @@ class Plugin {
   name() {
     throw new Error("write name in your class");
   }
+
   needs() {
     throw new Error("write needs in your class");
   }
+
   start() {
     throw new Error("write start in your class");
   }
+
   stop() {
     throw new Error("write stop in your class");
   }
@@ -18,18 +21,23 @@ class PluginHost {
   add(plugin) {
     return false;
   }
+
   startAll() {
     return [];
   }
+
   stop(name) {
     return [];
   }
+
   stopAll() {
     return [];
   }
+
   state(name) {
     return "";
   }
+
   running() {
     return [];
   }
@@ -48,18 +56,22 @@ class Part extends Plugin {
     this.#fails = fails;
     this.#needs = needs;
   }
+
   name() {
     return this.#name;
   }
+
   needs() {
     return this.#needs;
   }
+
   start() {
     this.#fails -= 1;
     const good = this.#fails < 0;
     out.push((good ? "+" : "!") + this.#name);
     return good;
   }
+
   stop() {
     out.push("-" + this.#name);
   }
@@ -82,4 +94,5 @@ for (const row of rows.slice(1)) {
   else if (cmd === "stopall") show(host.stopAll());
   else show(host.running());
 }
+
 console.log(out.join("\n"));

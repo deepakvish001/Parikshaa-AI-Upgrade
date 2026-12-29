@@ -1,6 +1,3 @@
-from collections import deque
-
-
 class Card:
     def __init__(self, rank, suit):
         self.rank, self.suit = rank, suit
@@ -13,10 +10,10 @@ class Scoring:
 
 class Deck:
     def __init__(self, cards):
-        self._cards = deque(cards)
+        self._cards = list(cards)
 
     def draw(self):
-        return self._cards.popleft() if self._cards else None
+        return self._cards.pop(0) if self._cards else None
 
     def put_under(self, card):
         self._cards.append(card)

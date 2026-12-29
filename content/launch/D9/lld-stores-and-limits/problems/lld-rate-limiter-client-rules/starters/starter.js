@@ -14,6 +14,7 @@ class FixedWindow extends Rule {
   constructor(limit, length) {
     super(); // TODO
   }
+
   newMeter() {
     return new Meter();
   }
@@ -23,6 +24,7 @@ class SlidingLog extends Rule {
   constructor(limit, length) {
     super();
   }
+
   newMeter() {
     return new Meter();
   }
@@ -32,6 +34,7 @@ class TokenBucket extends Rule {
   constructor(size, every) {
     super();
   }
+
   newMeter() {
     return new Meter();
   }
@@ -42,10 +45,12 @@ class RateLimiter {
   allow(client, now) {
     return false;
   }
+
   setRule(client, rule) {}
   clearRule(client) {
     return false;
   }
+
   denied(client) {
     return 0;
   }
@@ -58,6 +63,7 @@ class PauseMeter extends Meter {
     this.gap = gap;
     this.free = 0;
   }
+
   tryTake(now) {
     if (now < this.free) return false;
     this.free = now + this.gap;
@@ -70,6 +76,7 @@ class Pause extends Rule {
     super();
     this.gap = gap;
   }
+
   newMeter() {
     return new PauseMeter(this.gap);
   }
@@ -90,4 +97,5 @@ for (const row of require("fs").readFileSync(0, "utf8").trim().split("\n").slice
   else if (name === "ask") out.push(limiter.allow(who, Number(rest[0])) ? "yes" : "no");
   else out.push(limiter.denied(who));
 }
+
 console.log(out.join("\n"));

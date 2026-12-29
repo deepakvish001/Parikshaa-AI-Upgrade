@@ -54,6 +54,7 @@ public:
     long long levelAt(long long second) const override {
         return second >= first && second < last && (second - origin) % 2 == 0 ? level : 0;
     }
+
     void raise(long long by) override { level += by; }
     unique_ptr<Effect> piece(long long from, long long to) const override {
         long long b = max(first, from), e = min(last, to);

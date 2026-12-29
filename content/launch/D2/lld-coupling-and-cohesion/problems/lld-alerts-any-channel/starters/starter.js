@@ -15,67 +15,83 @@ class OldRouter {
     this.wire = wire;
     this.phone = this.address = this.pager = null;
   }
+
   setSms(phone, most) {
     this.phone = phone;
     this.smsMost = most;
   }
+
   setMail(address, tag) {
     this.address = address;
     this.mailTag = tag;
   }
+
   setPager(number, least) {
     this.pager = number;
     this.pagerLeast = least;
   }
+
   send(level, text) {
     const took = [];
     if (this.phone !== null) {
       this.wire.post(this.phone, text.slice(0, this.smsMost));
       took.push("sms");
     }
+
     if (this.address !== null) {
       this.wire.post(this.address, `[${this.mailTag}] ${text}`);
       took.push("mail");
     }
+
     if (this.pager !== null && level >= this.pagerLeast) {
       this.wire.post(this.pager, `L${level} ${text}`);
       took.push("pager");
     }
+
     return took;
   }
 }
+
 // TODO: let every channel carry its own settings; then OldRouter can go
 class SmsChannel extends Channel {
   constructor(wire, phone, most) {
     super();
   }
+
   deliver(level, text) {
     return false;
   }
 }
+
 class MailChannel extends Channel {
   constructor(wire, address, tag) {
     super();
   }
+
   deliver(level, text) {
     return false;
   }
 }
+
 class PagerChannel extends Channel {
   constructor(wire, number, least) {
     super();
   }
+
   deliver(level, text) {
     return false;
   }
 }
+
 class AlertRouter {
   attach(name, channel) {
     return false;
   }
+
   detach(name) {
     return false;
   }
+
   send(level, text) {
     return [];
   }
@@ -98,6 +114,7 @@ class DigestChannel extends Channel {
     this.size = size;
     this.seen = 0;
   }
+
   deliver(level, text) {
     this.seen++;
     if (this.seen % this.size !== 0) return false;
@@ -119,4 +136,5 @@ for (const row of rows.slice(1)) {
     out.push(router.attach(first, channel) ? "ok" : "taken");
   }
 }
+
 console.log(out.join("\n"));

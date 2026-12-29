@@ -8,6 +8,7 @@ class WordIndex {
   lookup(word) {
     throw new Error("the engine writes this");
   }
+
   titleOf(id) {
     throw new Error("the engine writes this");
   }
@@ -25,6 +26,7 @@ class IndexTitles extends TitleSource {
     super();
     this.#index = index;
   }
+
   titles(word, limit) {
     return this.#index.lookup(word).map((id) => this.#index.titleOf(id));
   }
@@ -34,6 +36,7 @@ class ServerTitles extends TitleSource {
   constructor(server) {
     super(); // TODO
   }
+
   titles(word, limit) {
     return [];
   }
@@ -46,9 +49,11 @@ class SearchBox {
     this.#source = source;
     this.#limit = limit;
   }
+
   type(word) {
     return this.#source.titles(word, 1000).slice(0, this.#limit);
   }
+
   switchTo(source) {
     this.#source = source;
   }
@@ -65,6 +70,7 @@ class Index extends WordIndex {
   lookup(word) {
     return hits(word);
   }
+
   titleOf(id) {
     library.calls++;
     return library.pages[id].title;
@@ -107,4 +113,5 @@ for (const row of rows.slice(1)) {
     library.calls = 0;
   }
 }
+
 console.log(out.join("\n"));

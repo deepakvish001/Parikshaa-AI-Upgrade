@@ -5,6 +5,7 @@ class Student {
     this.age = age;
     this.#marks = { maths, science, total: maths + science };
   }
+
   marks(subject) {
     return this.#marks[subject];
   }
@@ -20,6 +21,7 @@ class HigherMarks extends Rule {
   constructor(subject) {
     super(); // TODO
   }
+
   compare(a, b) {
     return 0;
   }
@@ -35,6 +37,7 @@ class Reversed extends Rule {
   constructor(rule) {
     super();
   }
+
   compare(a, b) {
     return 0;
   }
@@ -44,6 +47,7 @@ class InOrder extends Rule {
   constructor(rules) {
     super();
   }
+
   compare(a, b) {
     return 0;
   }
@@ -56,6 +60,7 @@ class MeritList {
   names() {
     return [];
   }
+
   rank(name) {
     return 0;
   }
@@ -86,4 +91,5 @@ for (const row of rows.slice(1)) {
   else if (name === "names") out.push(merit.names().join(" ") || "-");
   else out.push(merit.rank(a));
 }
+
 console.log(out.join("\n"));

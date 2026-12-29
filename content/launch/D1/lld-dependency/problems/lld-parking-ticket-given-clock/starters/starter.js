@@ -9,9 +9,11 @@ class ParkingTicket {
   fee() {
     return 0;
   }
+
   pay() {
     return 0;
   }
+
   leave() {
     return false;
   }
@@ -39,4 +41,5 @@ for (const row of rows.slice(1)) {
     else out.push(name === "fee" ? t.fee() : t.pay());
   }
 }
+
 console.log(out.join("\n"));

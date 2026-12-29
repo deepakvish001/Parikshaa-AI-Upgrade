@@ -11,9 +11,11 @@ class BookingStore {
   add(booking) {
     throw new Error("write add in your class");
   }
+
   remove(id) {
     throw new Error("write remove in your class");
   }
+
   all() {
     throw new Error("write all in your class");
   }
@@ -30,15 +32,18 @@ class OldBookings {
   constructor() {
     this.bookings = [];
   }
+
   book(id, room, start, end) {
     if (start >= end) return `${id} bad-time`;
     if (this.bookings.some((b) => b.id === id)) return `${id} same-id`;
     for (const b of this.bookings) {
       if (b.room === room && start < b.end && b.start < end) return `${id} clash`;
     }
+
     this.bookings.push(new Booking(id, room, start, end));
     return `${id} booked`;
   }
+
   cancel(id) {
     const at = this.bookings.findIndex((b) => b.id === id);
     if (at < 0) return `${id} unknown`;
@@ -60,12 +65,15 @@ class BookingDesk {
   book(id, room, start, end) {
     return "";
   }
+
   move(id, start, end) {
     return "";
   }
+
   cancel(id) {
     return "";
   }
+
   day(room) {
     return [];
   }
@@ -85,9 +93,11 @@ class RowStore extends BookingStore {
   add(b) {
     this.rows.unshift(`${b.id} ${b.room} ${b.start} ${b.end}`);
   }
+
   remove(id) {
     this.rows = this.rows.filter((row) => row.split(" ")[0] !== id);
   }
+
   all() {
     return this.rows.map((row) => {
       const [id, room, start, end] = row.split(" ");
@@ -130,4 +140,5 @@ for (const text of input.slice(1)) {
     got.length = 0;
   }
 }
+
 console.log(out.join("\n"));

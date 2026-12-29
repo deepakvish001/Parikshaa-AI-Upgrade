@@ -16,9 +16,11 @@ class BillCalculator {
   add(category, price) {
     return false;
   }
+
   tax() {
     return 0;
   }
+
   total() {
     return 0;
   }
@@ -30,6 +32,7 @@ class HolidayTable extends TaxTable {
     super();
     this.table = table;
   }
+
   rate(category) {
     const full = this.table.rate(category);
     return full < 0 ? full : Math.floor(full / 2);
@@ -43,6 +46,7 @@ function fresh() {
   table = new RateTable();
   bills = { 1: new BillCalculator(table), 2: new BillCalculator(new HolidayTable(table)) };
 }
+
 fresh();
 for (const row of rows.slice(1)) {
   const [name, x, y, z] = row.trim().split(" ");
@@ -51,4 +55,5 @@ for (const row of rows.slice(1)) {
   else if (name === "add") out.push(bills[x].add(y, Number(z)) ? "yes" : "no");
   else out.push(name === "tax" ? bills[x].tax() : bills[x].total());
 }
+
 console.log(out.join("\n"));

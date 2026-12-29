@@ -5,9 +5,11 @@ class WorldKit {
   makeEnemy() {
     throw new Error("write makeEnemy in your class");
   }
+
   makeGround() {
     throw new Error("write makeGround in your class");
   }
+
   makePrize() {
     throw new Error("write makePrize in your class");
   }
@@ -18,9 +20,11 @@ class ForestKit extends WorldKit {
   makeEnemy() {
     return null;
   }
+
   makeGround() {
     return null;
   }
+
   makePrize() {
     return null;
   }
@@ -30,9 +34,11 @@ class SnowKit extends WorldKit {
   makeEnemy() {
     return null;
   }
+
   makeGround() {
     return null;
   }
+
   makePrize() {
     return null;
   }
@@ -42,15 +48,19 @@ class LevelKit extends WorldKit {
   constructor(parent) {
     super();
   }
+
   makeEnemy() {
     return null;
   }
+
   makeGround() {
     return null;
   }
+
   makePrize() {
     return null;
   }
+
   replaceEnemy(kit) {}
   replaceGround(kit) {}
   replacePrize(kit) {}
@@ -64,9 +74,11 @@ class Room {
   look() {
     return [];
   }
+
   hit(damage) {
     return "";
   }
+
   coins() {
     return 0;
   }
@@ -79,15 +91,19 @@ class OwnPart {
     this.number = number;
     this.strength = strength;
   }
+
   name() {
     return this.called;
   }
+
   hit(force) {
     return (this.strength = Math.max(0, this.strength - force));
   }
+
   force(damage) {
     return damage + 1;
   }
+
   coins() {
     return this.number;
   }
@@ -100,16 +116,20 @@ class OwnKit extends WorldKit {
     this.word = word;
     this.strength = strength;
   }
+
   make(part) {
     this.made++;
     return new OwnPart(`${this.word}-${part}-${this.made}`, this.made, this.strength);
   }
+
   makeEnemy() {
     return this.make("enemy");
   }
+
   makeGround() {
     return this.make("ground");
   }
+
   makePrize() {
     return this.make("prize");
   }
@@ -144,4 +164,5 @@ for (const row of rows.slice(1)) {
   else if (name === "hit") out.push(room.hit(Number(a)));
   else out.push(room.coins());
 }
+
 console.log(out.join("\n"));

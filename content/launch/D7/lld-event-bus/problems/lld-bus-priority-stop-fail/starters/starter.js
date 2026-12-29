@@ -17,12 +17,15 @@ class EventBus {
   subscribe(handler, priority) {
     return 0;
   }
+
   cancel(id) {
     return false;
   }
+
   publish(event) {
     return new Report(0, 0, false);
   }
+
   failures() {
     return [];
   }
@@ -37,6 +40,7 @@ class Log extends Handler {
     this.name = name;
     this.word = word;
   }
+
   handle(event) {
     out.push(this.name);
     return false;
@@ -79,4 +83,5 @@ for (const row of rows.slice(1)) {
     got.length = 0;
   }
 }
+
 console.log(out.join("\n"));

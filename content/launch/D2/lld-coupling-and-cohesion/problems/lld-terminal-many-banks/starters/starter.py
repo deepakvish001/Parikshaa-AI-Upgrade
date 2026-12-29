@@ -18,6 +18,7 @@ class OldTerminal:
         self.line = line
         self.tries = tries
         self.sum = 0
+
     def pay(self, card, rupees):
         for _ in range(self.tries):
             code = self.line.swipe(card, rupees * 100)
@@ -27,26 +28,36 @@ class OldTerminal:
             if code != 91 and code != 96:
                 return "declined"
         return "busy"
+
     def takings(self):
         return self.sum
 # TODO: keep each bank's codes in its own gateway; then OldTerminal can go
 class NorthGateway(Gateway):
     def __init__(self, line):
         pass
+
     def charge(self, card, rupees):
         return "declined"
+
+
 class SouthGateway(Gateway):
     def __init__(self, line):
         pass
+
     def charge(self, card, rupees):
         return "declined"
+
+
 class Terminal:
     def __init__(self, gateway, tries):
         pass
+
     def pay(self, card, rupees):
         return "declined"
+
     def use(self, gateway):
         pass
+
     def takings(self):
         return 0
 

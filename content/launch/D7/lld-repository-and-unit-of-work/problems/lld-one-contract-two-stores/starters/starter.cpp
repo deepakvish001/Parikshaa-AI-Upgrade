@@ -76,6 +76,7 @@ struct Adding : MapRepository {
         }
         MapRepository::save(name, balance);
     }
+
     vector<string> names() const override {
         vector<string> there;
         for (const auto& n : added)

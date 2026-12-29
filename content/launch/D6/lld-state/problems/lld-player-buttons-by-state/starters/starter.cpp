@@ -74,6 +74,7 @@ public:
     void skip(Player& player) override {
         if (--skips == 0) player.setState(before);
     }
+
     void hold(Player& player) override { player.setState(make_shared<HeldState>(player.state())); }
 };
 

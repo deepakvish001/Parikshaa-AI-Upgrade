@@ -3,15 +3,19 @@ class Shelf {
   add(plate) {
     this.#plates.push(plate);
   }
+
   insertAt(index, plate) {
     this.#plates.splice(index, 0, plate);
   }
+
   removeAt(index) {
     return this.#plates.splice(index, 1)[0];
   }
+
   get(index) {
     return this.#plates[index];
   }
+
   size() {
     return this.#plates.length;
   }
@@ -22,27 +26,35 @@ class PlateStack {
   push(plate) {
     return false;
   }
+
   pushAll(plates) {
     return false;
   }
+
   pop() {
     return 0;
   }
+
   top() {
     return 0;
   }
+
   size() {
     return 0;
   }
+
   room() {
     return 0;
   }
+
   pushed() {
     return 0;
   }
+
   fromTop() {
     return [];
   }
+
   moveTo(other, count) {
     return false;
   }
@@ -73,4 +85,5 @@ for (const row of rows.slice(1)) {
   } else if (word === "sneak") out.push(sneak(pile, Number(rest[0])));
   else out.push(pile[word]());
 }
+
 console.log(out.join("\n"));

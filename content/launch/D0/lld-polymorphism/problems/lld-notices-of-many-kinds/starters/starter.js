@@ -8,18 +8,22 @@ class LostNotice extends Notice {
   constructor(item, room) {
     super(); // TODO
   }
+
   text() {
     return "";
   }
 }
+
 class MatchNotice extends Notice {
   constructor(home, away, hour) {
     super();
   }
+
   text() {
     return "";
   }
 }
+
 class NoticeBoard {
   pin(notice) {}
   announce() {
@@ -36,6 +40,7 @@ class ExamNotice extends Notice {
     this.subject = subject;
     this.on = today + days;
   }
+
   text() {
     const left = this.on - today;
     return `exam ${this.subject} ${left > 0 ? `in ${left} days` : "is over"}`;
@@ -53,4 +58,5 @@ for (const row of rows.slice(1)) {
   else if (name === "exam") boards[board].pin(new ExamNotice(a, Number(b)));
   else out.push(boards[board].announce().join("\n") || "-");
 }
+
 console.log(out.join("\n"));

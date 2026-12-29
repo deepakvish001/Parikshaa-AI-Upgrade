@@ -3,22 +3,28 @@ class BatterEntry {
   name() {
     return "";
   }
+
   addBall(runs) {}
   correctBall(number, runs) {
     return false;
   }
+
   runs() {
     return 0;
   }
+
   balls() {
     return 0;
   }
+
   boundaries() {
     return 0;
   }
+
   strikeRate() {
     return 0;
   }
+
   isFasterThan(other) {
     return false;
   }
@@ -37,4 +43,5 @@ for (const row of rows.slice(1)) {
   else if (command === "card") out.push([e.name(), e.runs(), e.balls(), e.boundaries(), e.strikeRate()].join(" "));
   else out.push(e.isFasterThan(board.get(a)) ? "yes" : "no");
 }
+
 console.log(out.join("\n"));

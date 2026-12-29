@@ -10,12 +10,15 @@ class PluginRegistry {
   register(name, maker) {
     return false; // TODO
   }
+
   unregister(name) {
     return false;
   }
+
   create(name, setting) {
     return null;
   }
+
   names() {
     return [];
   }
@@ -25,9 +28,11 @@ class RunningTotal extends Plugin {
   constructor(start) {
     super();
   }
+
   handle(number) {
     return 0;
   }
+
   static install(registry) {
     return false;
   }
@@ -37,9 +42,11 @@ class UpperLimit extends Plugin {
   constructor(limit) {
     super();
   }
+
   handle(number) {
     return 0;
   }
+
   static install(registry) {
     return false;
   }
@@ -51,6 +58,7 @@ class Times extends Plugin {
     super();
     this.setting = setting;
   }
+
   handle(number) {
     return number * this.setting;
   }
@@ -63,6 +71,7 @@ const own = (setting) => {
   calls++;
   return new Times(setting);
 };
+
 const registry = new PluginRegistry();
 const items = new Map();
 for (const row of rows.slice(1)) {
@@ -81,4 +90,5 @@ for (const row of rows.slice(1)) {
     got.push("changed");
   } else out.push(calls);
 }
+
 console.log(out.join("\n"));

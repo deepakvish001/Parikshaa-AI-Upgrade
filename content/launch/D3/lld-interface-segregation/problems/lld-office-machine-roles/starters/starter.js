@@ -8,12 +8,15 @@ class SimplePrinter {
   constructor(name) {
     this.#name = name;
   }
+
   printPage(page) {
     return `${this.#name} printed ${page}`;
   }
+
   scanPage(page) {
     return ""; // this machine cannot scan
   }
+
   faxPage(page, number) {
     return ""; // this machine cannot fax
   }
@@ -24,9 +27,11 @@ class CopyMachine {
   printPage(page) {
     return "";
   }
+
   scanPage(page) {
     return "";
   }
+
   faxPage(page, number) {
     return "";
   }
@@ -38,13 +43,16 @@ class OfficeMachine {
   constructor(name) {
     this.#name = name;
   }
+
   printPage(page) {
     return `${this.#name} printed ${page}`;
   }
+
   scanPage(page) {
     this.#scans++;
     return `${this.#name} scan ${this.#scans} ${page}`;
   }
+
   faxPage(page, number) {
     return `${this.#name} sent ${page} to ${number}`;
   }
@@ -62,9 +70,11 @@ for (const row of rows.slice(1)) {
     machines.set(name, new kinds[what](name));
     continue;
   }
+
   const m = machines.get(name);
   const has = (role) => typeof m[methods[role]] === "function";
   if (what === "can") out.push(Object.keys(methods).filter(has).join(" ") || "-");
   else out.push(has(what) ? m[methods[what]](...rest) : "cannot");
 }
+
 console.log(out.join("\n"));

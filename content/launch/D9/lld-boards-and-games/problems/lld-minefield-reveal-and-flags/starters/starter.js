@@ -9,6 +9,7 @@ class Watcher {
   opened(cells) {
     throw new Error("write opened in your class");
   }
+
   ended(state) {
     throw new Error("write ended in your class");
   }
@@ -31,21 +32,27 @@ class MineBoard {
   reveal(row, col) {
     return "";
   }
+
   flag(row, col) {
     return "";
   }
+
   revealAround(row, col) {
     return "";
   }
+
   state() {
     return "";
   }
+
   minesLeft() {
     return 0;
   }
+
   show() {
     return [];
   }
+
   addWatcher(watcher) {}
 }
 
@@ -65,9 +72,11 @@ class Diary extends Watcher {
     this.name = name;
     this.board = board;
   }
+
   opened(cells) {
     out.push(`${this.name} opened ${cells} ${this.board.state()}`);
   }
+
   ended(state) {
     out.push(`${this.name} ended ${state}`);
   }
@@ -91,4 +100,5 @@ for (const line of lines.slice(1)) {
   else if (name === "left") out.push(board.minesLeft());
   else out.push(...board.show());
 }
+
 console.log(out.join("\n"));

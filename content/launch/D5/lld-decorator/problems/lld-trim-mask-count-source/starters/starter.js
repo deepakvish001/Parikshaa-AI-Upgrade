@@ -8,6 +8,7 @@ class Trimmed extends Source {
   constructor(inner, limit) {
     super(); // TODO
   }
+
   read(key) {
     return "";
   }
@@ -17,6 +18,7 @@ class Masked extends Source {
   constructor(inner, keep) {
     super();
   }
+
   read(key) {
     return "";
   }
@@ -26,12 +28,15 @@ class Counted extends Source {
   constructor(inner) {
     super();
   }
+
   read(key) {
     return "";
   }
+
   reads() {
     return 0;
   }
+
   letters() {
     return 0;
   }
@@ -52,6 +57,7 @@ class Flipped extends Source {
     super();
     this.inner = inner;
   }
+
   read(key) {
     return [...this.inner.read(key)].reverse().join("");
   }
@@ -78,4 +84,5 @@ for (const row of rows.slice(1)) {
   else if (name === "counts") out.push(counters.map((c) => `${c.reads()}:${c.letters()}`).join(" ") || "-");
   else out.push(shelf.fetches);
 }
+
 console.log(out.join("\n"));

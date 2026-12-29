@@ -2,9 +2,11 @@ class Canvas {
   title(text) {
     throw new Error("write title in your class");
   }
+
   mark(label, size) {
     throw new Error("write mark in your class");
   }
+
   finish() {
     throw new Error("write finish in your class");
   }
@@ -14,6 +16,7 @@ class Chart {
   add(label, value) {
     throw new Error("write add in your class");
   }
+
   drawOn(canvas) {
     throw new Error("write drawOn in your class");
   }
@@ -31,36 +34,44 @@ class BarChart extends Chart {
     this.title = title;
     this.rows = [];
   }
+
   add(label, value) {
     this.rows.push([label, value]);
   }
+
   drawOn(canvas) {} // TODO
   sizes() {
     return this.rows;
   }
+
   line() {
     return this.title + ":" + this.sizes().map(([label, size]) => `${label}=${size}`).join(",");
   }
+
   csv() {
     return [this.title, ...this.sizes().flat()].join(";");
   }
 }
+
 class ShareChart extends BarChart {
   sizes() {
     const total = this.rows.reduce((sum, [, value]) => sum + value, 0);
     return this.rows.map(([label, value]) => [label, total === 0 ? 0 : Math.floor((value * 100) / total)]);
   }
 }
+
 class LineFormat extends Format {
   newCanvas() {
     return null;
   }
 }
+
 class CsvFormat extends Format {
   newCanvas() {
     return null;
   }
 }
+
 class Exporter {
   charts = new Map();
   formats = new Map();
@@ -69,11 +80,13 @@ class Exporter {
     this.charts.set(name, chart);
     return true;
   }
+
   addFormat(name, format) {
     if (this.formats.has(name)) return false;
     this.formats.set(name, format);
     return true;
   }
+
   export(chartName, formatName) {
     const chart = this.charts.get(chartName);
     const format = this.formats.get(formatName);
@@ -81,8 +94,10 @@ class Exporter {
       if (format instanceof LineFormat) return chart.line();
       if (format instanceof CsvFormat) return chart.csv();
     }
+
     return "unknown";
   }
+
   exportAll(chartName) {
     if (!this.charts.has(chartName)) return [];
     return [...this.formats.keys()].map((name) => this.export(chartName, name));
@@ -96,9 +111,11 @@ class RunningChart extends Chart {
     this.name = title;
     this.list = [];
   }
+
   add(label, value) {
     this.list.push([label, value]);
   }
+
   drawOn(canvas) {
     canvas.title(this.name);
     let sum = 0;
@@ -149,4 +166,5 @@ for (const text of input.slice(1)) {
   else if (command === "export") out.push(exporter.export(name, a));
   else out.push(exporter.exportAll(name).join(" ") || "-");
 }
+
 console.log(out.join("\n"));

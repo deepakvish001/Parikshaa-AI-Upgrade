@@ -2,9 +2,11 @@ class Feeder {
   push(value, count) {
     throw new Error("write push in your class");
   }
+
   present() {
     throw new Error("write present in your class");
   }
+
   pullBack() {
     throw new Error("write pullBack in your class");
   }
@@ -15,18 +17,23 @@ class CashMachine {
   load(value, count) {
     return 0;
   }
+
   withdraw(card, amount) {
     return "";
   }
+
   notesLeft(value) {
     return 0;
   }
+
   total() {
     return 0;
   }
+
   leftToday(card) {
     return 0;
   }
+
   newDay() {}
 }
 
@@ -39,9 +46,11 @@ class NotingFeeder extends Feeder {
     this.calls.push(`${value}x${count}${good ? "" : "!"}`);
     return good;
   }
+
   present() {
     this.calls.push("open");
   }
+
   pullBack() {
     this.calls.push("back");
   }
@@ -68,4 +77,5 @@ for (const row of rows.slice(1)) {
   else if (name === "left") out.push(machine.leftToday(x));
   else machine.newDay();
 }
+
 console.log(out.join("\n"));

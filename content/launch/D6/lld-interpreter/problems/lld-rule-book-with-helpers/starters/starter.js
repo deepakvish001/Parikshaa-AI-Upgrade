@@ -10,6 +10,7 @@ class Helper {
   inputs() {
     throw new Error("write inputs in your class");
   }
+
   answer(values) {
     throw new Error("write answer in your class");
   }
@@ -36,9 +37,11 @@ class Ready extends Helper {
     this.kind = kind;
     this.now = 0;
   }
+
   inputs() {
     return ["tick", "twice", "max", "mid"].indexOf(this.kind);
   }
+
   answer(values) {
     if (this.kind === "tick") return ++this.now;
     if (this.kind === "twice") return 2 * values[0];
@@ -66,4 +69,5 @@ for (const row of rows.slice(1)) {
     out.push(`${error.place} ${error.reason}`);
   }
 }
+
 console.log(out.join("\n"));

@@ -2,9 +2,11 @@ class AttendanceStore {
   save(day, roll) {
     throw new Error("write save in your class");
   }
+
   has(day, roll) {
     throw new Error("write has in your class");
   }
+
   rolls(day) {
     throw new Error("write rolls in your class");
   }
@@ -15,6 +17,7 @@ class MemoryStore extends AttendanceStore {
   has(day, roll) {
     return false;
   }
+
   rolls(day) {
     return [];
   }
@@ -29,9 +32,11 @@ class AttendanceApp {
     this.#rows.get(day).add(roll);
     return true;
   }
+
   present(day) {
     return this.#rows.get(day)?.size ?? 0;
   }
+
   absent(day, size) {
     const answer = [];
     for (let r = 1; r <= size; r++) if (!this.#rows.get(day)?.has(r)) answer.push(r);
@@ -45,9 +50,11 @@ class BookStore extends AttendanceStore {
   save(day, roll) {
     this.lines.unshift([day, roll]);
   }
+
   has(day, roll) {
     return this.rolls(day).includes(roll);
   }
+
   rolls(day) {
     return this.lines.filter((x) => x[0] === day).map((x) => x[1]);
   }
@@ -65,6 +72,7 @@ for (const row of rows.slice(1)) {
     apps.set(app, new AttendanceApp(store));
     continue;
   }
+
   const day = Number(word);
   const number = Number(last);
   if (name === "put") {
@@ -73,4 +81,5 @@ for (const row of rows.slice(1)) {
   else if (name === "present") out.push(apps.get(app).present(day));
   else out.push(apps.get(app).absent(day, number).join(" ") || "-");
 }
+
 console.log(out.join("\n"));

@@ -10,9 +10,11 @@ class Database {
   insert(page) {
     throw new Error("a database knows how");
   }
+
   update(page) {
     throw new Error("a database knows how");
   }
+
   remove(page) {
     throw new Error("a database knows how");
   }
@@ -23,12 +25,15 @@ class UnitOfWork {
   registerNew(page) {
     return false;
   }
+
   registerChanged(page) {
     return false;
   }
+
   registerRemoved(page) {
     return false;
   }
+
   rollback() {}
   commit() {
     return 0;
@@ -43,12 +48,15 @@ class WriteBook extends Database {
     this.total++;
     this.fresh.push(text);
   }
+
   insert(page) {
     this.#note(`+${page.id}:${page.title}`);
   }
+
   update(page) {
     this.#note(`~${page.id}:${page.title}`);
   }
+
   remove(page) {
     this.#note(`-${page.id}`);
   }
@@ -77,4 +85,5 @@ for (const row of rows.slice(1)) {
     book.fresh = [];
   }
 }
+
 console.log(out.join("\n"));

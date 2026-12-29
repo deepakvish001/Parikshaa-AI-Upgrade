@@ -34,19 +34,23 @@ class OldRouter {
         return took;
     }
 }
+
 // TODO: let every channel carry its own settings; then OldRouter can go
 class SmsChannel implements Channel {
     SmsChannel(Wire wire, String phone, int most) {}
     public boolean deliver(int level, String text) { return false; }
 }
+
 class MailChannel implements Channel {
     MailChannel(Wire wire, String address, String tag) {}
     public boolean deliver(int level, String text) { return false; }
 }
+
 class PagerChannel implements Channel {
     PagerChannel(Wire wire, String number, int least) {}
     public boolean deliver(int level, String text) { return false; }
 }
+
 class AlertRouter {
     boolean attach(String name, Channel channel) { return false; }
     boolean detach(String name) { return false; }

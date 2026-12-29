@@ -4,6 +4,7 @@ class Order {
   amount(name) {
     return this.amounts.get(name) ?? 0;
   }
+
   has(mark) {
     return this.marks.has(mark);
   }
@@ -19,6 +20,7 @@ class Above extends Condition {
   constructor(name, limit) {
     super(); // TODO
   }
+
   holds(order) {
     return false;
   }
@@ -28,6 +30,7 @@ class Below extends Condition {
   constructor(name, limit) {
     super();
   }
+
   holds(order) {
     return false;
   }
@@ -37,6 +40,7 @@ class Marked extends Condition {
   constructor(mark) {
     super();
   }
+
   holds(order) {
     return false;
   }
@@ -46,6 +50,7 @@ class Both extends Condition {
   constructor(first, second) {
     super();
   }
+
   holds(order) {
     return false;
   }
@@ -64,6 +69,7 @@ class Every extends Condition {
     super();
     this.step = step;
   }
+
   holds(order) {
     Every.asked++;
     return order.amount("total") % this.step === 0;
@@ -86,4 +92,5 @@ for (const row of rows.slice(1)) {
   else if (name === "check") out.push(rules.get(a).holds(order) ? "yes" : "no");
   else out.push(Every.asked);
 }
+
 console.log(out.join("\n"));

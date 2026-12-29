@@ -53,6 +53,7 @@ public:
         }
         return "refused";
     }
+
     long long collected() const { return sum; }
 };
 

@@ -2,6 +2,7 @@ class Fighter {
   power() {
     throw new Error("write power in your class");
   }
+
   shield() {
     throw new Error("write shield in your class");
   }
@@ -12,12 +13,15 @@ class Ability extends Fighter {
   wrap(fighter) {
     this.#inside = fighter;
   }
+
   inside() {
     return this.#inside;
   }
+
   power() {
     return this.#inside.power();
   }
+
   shield() {
     return this.#inside.shield();
   }
@@ -37,12 +41,15 @@ class Player {
   gain(ability) {
     return false;
   }
+
   lose(ability) {
     return false;
   }
+
   power() {
     return 0;
   }
+
   shield() {
     return 0;
   }
@@ -55,6 +62,7 @@ class Body extends Fighter {
   power() {
     return this.p;
   }
+
   shield() {
     return this.s;
   }
@@ -65,6 +73,7 @@ class Cap extends Ability {
     super();
     this.limit = limit;
   }
+
   power() {
     return Math.min(this.limit, this.inside().power());
   }
@@ -88,4 +97,5 @@ for (const row of rows.slice(1)) {
   } else if (name === "at") out.push(abilities.get(x).inside() === null ? "free" : abilities.get(x).power());
   else out.push(name === "power" ? players[x].power() : players[x].shield());
 }
+
 console.log(out.join("\n"));

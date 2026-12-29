@@ -3,15 +3,19 @@ class Doctor {
   name() {
     return "";
   }
+
   patients() {
     return [];
   }
+
   accept(patient) {
     return "";
   }
+
   release(patient) {
     return false;
   }
+
   handOver(other) {
     return 0;
   }
@@ -22,12 +26,15 @@ class Patient {
   name() {
     return "";
   }
+
   doctor() {
     return null;
   }
+
   moveTo(doctor) {
     return "";
   }
+
   leave() {
     return false;
   }
@@ -55,4 +62,5 @@ for (const row of rows.slice(1)) {
     out.push(d === null ? "-" : d.name());
   }
 }
+
 console.log(out.join("\n"));

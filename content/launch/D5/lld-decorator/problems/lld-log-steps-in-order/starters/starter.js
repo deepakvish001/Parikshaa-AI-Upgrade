@@ -8,6 +8,7 @@ class Tagged extends Log {
   constructor(next, tag) {
     super(); // TODO
   }
+
   write(text) {}
 }
 
@@ -15,6 +16,7 @@ class Numbered extends Log {
   constructor(next) {
     super();
   }
+
   write(text) {}
 }
 
@@ -22,6 +24,7 @@ class Short extends Log {
   constructor(next, limit) {
     super();
   }
+
   write(text) {}
 }
 
@@ -29,6 +32,7 @@ class Skipping extends Log {
   constructor(next, word) {
     super();
   }
+
   write(text) {}
 }
 
@@ -52,6 +56,7 @@ class Twice extends Log {
     super();
     this.next = next;
   }
+
   write(text) {
     this.next.write(text);
     this.next.write(text);
@@ -81,4 +86,5 @@ for (const row of rows.slice(1)) {
     out.push(texts.join(" | ") || "-");
   }
 }
+
 console.log(out.join("\n"));

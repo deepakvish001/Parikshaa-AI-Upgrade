@@ -9,10 +9,12 @@ class LostNotice implements Notice {
     LostNotice(String item, int room) {} // TODO
     public String text() { return ""; }
 }
+
 class MatchNotice implements Notice {
     MatchNotice(String home, String away, int hour) {}
     public String text() { return ""; }
 }
+
 class NoticeBoard {
     void pin(Notice notice) {}
     List<String> announce() { return new ArrayList<>(); }

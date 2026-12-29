@@ -51,6 +51,7 @@ public:
         waiting.push_back(++last);
         return last;
     }
+
     int call(int counter) {
         if (waiting.empty()) return 0;
         int token = waiting.front();
@@ -62,11 +63,13 @@ public:
         counts[counter]++;
         return token;
     }
+
     string board() const {
         string s;
         for (auto& [c, t] : calls) s += (s.empty() ? "" : " ") + to_string(c) + ":" + to_string(t);
         return s.empty() ? "-" : s;
     }
+
     int served(int counter) const {
         auto it = counts.find(counter);
         return it == counts.end() ? 0 : it->second;
@@ -96,6 +99,7 @@ public:
         shown++;
         cout << "loud " << counter << " " << token << "\n";
     }
+
     string text() const override { return "shown " + to_string(shown); }
 };
 

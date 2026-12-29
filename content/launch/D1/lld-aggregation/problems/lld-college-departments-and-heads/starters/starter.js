@@ -3,6 +3,7 @@ class Teacher {
   name() {
     return "";
   }
+
   hours() {
     return 0;
   }
@@ -13,22 +14,28 @@ class Department {
   open(name) {
     return new Department(name);
   }
+
   path() {
     return "";
   }
+
   setHead(teacher) {}
   head() {
     return null;
   }
+
   engage(teacher, hours) {
     return false;
   }
+
   hours() {
     return 0;
   }
+
   people() {
     return [];
   }
+
   close() {}
 }
 
@@ -60,4 +67,5 @@ for (const row of rows.slice(1)) {
   else if (name === "people") out.push(department.people().join(" ") || "-");
   else department.close();
 }
+
 console.log(out.join("\n"));

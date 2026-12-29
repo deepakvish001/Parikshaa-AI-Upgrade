@@ -9,13 +9,18 @@ class Grade:
 class AtLeast(Grade):
     def __init__(self, name, least):
         pass  # TODO
+
     def name(self):
         return ""
+
     def fits(self, marks):
         return False
+
+
 class GradePolicy:
     def add_grade(self, grade):
         pass  # there is no place for it yet
+
     def grade_of(self, marks):
         if marks >= 75:
             return "a"
@@ -24,6 +29,7 @@ class GradePolicy:
         if marks >= 40:
             return "c"
         return "f"
+
     def names(self):
         return ["a", "b", "c"]
 

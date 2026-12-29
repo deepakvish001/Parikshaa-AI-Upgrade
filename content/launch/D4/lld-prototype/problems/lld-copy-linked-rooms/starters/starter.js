@@ -2,15 +2,19 @@ class Part {
   label() {
     throw new Error("write label in your class");
   }
+
   rename(name) {
     throw new Error("write rename in your class");
   }
+
   links() {
     throw new Error("write links in your class");
   }
+
   link(part) {
     throw new Error("write link in your class");
   }
+
   blank() {
     throw new Error("write blank in your class");
   }
@@ -20,13 +24,16 @@ class Room extends Part {
   constructor(name) {
     super(); // TODO
   }
+
   label() {
     return "";
   }
+
   rename(name) {}
   links() {
     return [];
   }
+
   link(part) {}
   blank() {
     return null;
@@ -47,18 +54,23 @@ class Lift extends Part {
     this.seats = seats;
     this.stop = null;
   }
+
   label() {
     return `${this.name}/${this.seats}`;
   }
+
   rename(name) {
     this.name = name;
   }
+
   links() {
     return this.stop ? [this.stop] : [];
   }
+
   link(part) {
     this.stop = part;
   }
+
   blank() {
     return new Lift(this.name, this.seats);
   }
@@ -76,9 +88,11 @@ function walk(start) {
         place.set(other, order.length);
       }
     }
+
     words.push(`${part.label()}:${to.map((x) => place.get(x)).join(",") || "-"}`);
     to.length = 0;
   }
+
   return words.join(" ");
 }
 
@@ -106,4 +120,5 @@ for (const row of rows.slice(1)) {
     }
   }
 }
+
 console.log(out.join("\n"));

@@ -2,6 +2,7 @@ class SongWalk {
   hasNext() {
     throw new Error("write hasNext in your class");
   }
+
   next() {
     throw new Error("write next in your class");
   }
@@ -17,6 +18,7 @@ class FolderWalk extends SongWalk {
   hasNext() {
     return false; // TODO
   }
+
   next() {
     return "none";
   }
@@ -26,6 +28,7 @@ class Song extends Entry {
   constructor(name) {
     super(); // TODO
   }
+
   walk() {
     return new FolderWalk();
   }
@@ -48,9 +51,11 @@ class RemoteWalk extends SongWalk {
     this.size = size;
     this.at = 0;
   }
+
   hasNext() {
     return this.at < this.size;
   }
+
   next() {
     if (this.at === this.size) return "none";
     const song = `${this.name}-${++this.at}`;
@@ -65,6 +70,7 @@ class Remote extends Entry {
     this.name = name;
     this.size = size;
   }
+
   walk() {
     log.push("open:" + this.name);
     return new RemoteWalk(this.name, this.size);
@@ -90,4 +96,5 @@ for (const row of rows.slice(1)) {
     log = [];
   }
 }
+
 console.log(out.join("\n"));

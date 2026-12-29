@@ -21,8 +21,10 @@ public:
         money -= amount;
         return true;
     }
+
     void recharge(long long amount) override { money += amount; }
 };
+
 // TODO: the child refuses what its parent promised
 class GiftWallet : public RechargeWallet {
 public:

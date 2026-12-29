@@ -8,6 +8,7 @@ class StyleMaker {
   make(font, size) {
     throw new Error("write make in your class");
   }
+
   drop(style) {
     throw new Error("write drop in your class");
   }
@@ -26,9 +27,11 @@ class StyledText {
   format(first, last, font, size) {
     return false;
   }
+
   erase(first, last) {
     return false;
   }
+
   runs() {
     return [];
   }
@@ -40,6 +43,7 @@ class LiveStyle extends Style {
     super();
     this.text = text;
   }
+
   name() {
     return this.text;
   }
@@ -52,6 +56,7 @@ class CountingMaker extends StyleMaker {
     this.made++;
     return new LiveStyle(`${font}/${size}`);
   }
+
   drop(style) {
     this.dropped++;
     style.text = "gone";
@@ -75,4 +80,5 @@ for (const row of rows.slice(1)) {
   else if (name === "runs") out.push(text.runs().join(" ") || "-");
   else out.push(`${maker.made} ${maker.dropped} ${pool.size()}`);
 }
+
 console.log(out.join("\n"));

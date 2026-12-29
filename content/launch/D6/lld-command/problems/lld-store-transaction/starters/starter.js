@@ -3,12 +3,15 @@ class Store {
   has(key) {
     return this.#values.has(key);
   }
+
   get(key) {
     return this.#values.get(key) ?? 0;
   }
+
   set(key, value) {
     this.#values.set(key, value);
   }
+
   remove(key) {
     this.#values.delete(key);
   }
@@ -18,6 +21,7 @@ class Change {
   apply(store) {
     throw new Error("write apply in your class");
   }
+
   undo(store) {
     throw new Error("write undo in your class");
   }
@@ -27,9 +31,11 @@ class Put extends Change {
   constructor(key, value) {
     super(); // TODO
   }
+
   apply(store) {
     return false;
   }
+
   undo(store) {}
 }
 
@@ -37,9 +43,11 @@ class Take extends Change {
   constructor(key, amount) {
     super();
   }
+
   apply(store) {
     return false;
   }
+
   undo(store) {}
 }
 
@@ -48,12 +56,15 @@ class Transaction {
   add(change) {
     return false;
   }
+
   commit() {
     return false;
   }
+
   rollback() {
     return false;
   }
+
   state() {
     return "";
   }
@@ -68,10 +79,12 @@ class Note extends Change {
     this.word = word;
     this.ok = ok;
   }
+
   apply() {
     diary.push(this.ok ? this.word : "no-" + this.word);
     return this.ok;
   }
+
   undo() {
     diary.push("back-" + this.word);
   }
@@ -99,4 +112,5 @@ for (const row of rows.slice(1)) {
     out.push(all[t].add(change) ? "queued" : "closed");
   }
 }
+
 console.log(out.join("\n"));

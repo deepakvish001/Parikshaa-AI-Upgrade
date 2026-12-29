@@ -9,12 +9,15 @@ class Num extends Expr {
     super();
     this.value = value;
   }
+
   number() {
     return this.value;
   }
+
   accept(visitor) {
     return visitor.visitNum(this);
   }
+
   toString() {
     return String(this.value);
   }
@@ -25,9 +28,11 @@ class Var extends Expr {
     super();
     this.name = name;
   }
+
   accept(visitor) {
     return visitor.visitVar(this);
   }
+
   toString() {
     return this.name;
   }
@@ -39,9 +44,11 @@ class Add extends Expr {
     this.left = left;
     this.right = right;
   }
+
   accept(visitor) {
     return visitor.visitAdd(this);
   }
+
   toString() {
     return `(${this.left}+${this.right})`;
   }
@@ -53,9 +60,11 @@ class Mul extends Expr {
     this.left = left;
     this.right = right;
   }
+
   accept(visitor) {
     return visitor.visitMul(this);
   }
+
   toString() {
     return `(${this.left}*${this.right})`;
   }
@@ -65,12 +74,15 @@ class Rebuild {
   visitNum(node) {
     return node; // TODO
   }
+
   visitVar(node) {
     return node;
   }
+
   visitAdd(node) {
     return node;
   }
+
   visitMul(node) {
     return node;
   }
@@ -90,6 +102,7 @@ class Raise extends Rebuild {
     super();
     this.step = step;
   }
+
   visitNum(node) {
     return new Num(node.value + this.step);
   }
@@ -115,4 +128,5 @@ for (const row of rows.slice(1)) {
     out.push(`${result} ${result === old ? "same" : "new"}`);
   }
 }
+
 console.log(out.join("\n"));

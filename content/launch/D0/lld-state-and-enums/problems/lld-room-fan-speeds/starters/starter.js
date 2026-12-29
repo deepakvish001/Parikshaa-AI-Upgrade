@@ -4,12 +4,15 @@ class Fan {
   speed() {
     return Speed.OFF; // TODO
   }
+
   next() {
     return false;
   }
+
   previous() {
     return false;
   }
+
   off() {
     return false;
   }
@@ -27,4 +30,5 @@ for (const row of rows.slice(1)) {
   else if (command === "speed") out.push(fan.speed());
   else out.push((command === "next" ? fan.next() : command === "previous" ? fan.previous() : fan.off()) ? "yes" : "no");
 }
+
 console.log(out.join("\n"));

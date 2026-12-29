@@ -2,9 +2,11 @@ class Picture {
   name() {
     throw new Error("write name in your class");
   }
+
   show() {
     throw new Error("write show in your class");
   }
+
   isReady() {
     throw new Error("write isReady in your class");
   }
@@ -20,12 +22,15 @@ class LazyPicture extends Picture {
   constructor(name, loader) {
     super(); // TODO
   }
+
   name() {
     return "";
   }
+
   show() {
     return "";
   }
+
   isReady() {
     return false;
   }
@@ -47,12 +52,15 @@ class PlainPicture extends Picture {
     this.title = name;
     this.size = loader.load(name);
   }
+
   name() {
     return this.title;
   }
+
   show() {
     return `${this.title} ${this.size}`;
   }
+
   isReady() {
     return true;
   }
@@ -75,4 +83,5 @@ for (const row of rows.slice(1)) {
     disk.log = [];
   }
 }
+
 console.log(out.join("\n"));

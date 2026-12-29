@@ -17,6 +17,7 @@ class LogChooser {
     this.days = days;
     this.keep = keep;
   }
+
   choose(files) {
     return []; // TODO: the choosing belongs here
   }
@@ -33,6 +34,7 @@ class CleanReport {
   constructor(words) {
     this.#words = words;
   }
+
   text() {
     return this.#words;
   }
@@ -44,6 +46,7 @@ class LogCleaner {
   constructor(chooser) {
     this.#chooser = chooser;
   }
+
   run(files, remover) {
     let removed = 0;
     let freed = 0;
@@ -58,6 +61,7 @@ class LogCleaner {
         }
       }
     }
+
     return new CleanReport(`removed ${removed} freed ${freed} failed${failed || " -"}`);
   }
 }
@@ -71,6 +75,7 @@ class DiskRemover extends Remover {
     this.locked = locked;
     this.gone = new Set();
   }
+
   remove(file) {
     const free = !this.locked.has(file.name);
     out.push(`${free ? "rm" : "locked"} ${file.name}`);
@@ -102,4 +107,5 @@ for (const row of rows.slice(1)) {
     files = files.filter((f) => !disk.gone.has(f.name));
   }
 }
+
 console.log(out.join("\n"));

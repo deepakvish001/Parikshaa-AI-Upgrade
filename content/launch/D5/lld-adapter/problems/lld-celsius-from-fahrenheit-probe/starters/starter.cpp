@@ -16,6 +16,7 @@ public:
         count++;
         return shown;
     }
+
     void show(int value) { shown = value; }
     int asked() const { return count; }
 };

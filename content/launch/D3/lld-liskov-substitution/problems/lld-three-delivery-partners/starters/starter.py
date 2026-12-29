@@ -15,64 +15,85 @@ class Partner:
 class CyclePartner(Partner):
     def __init__(self):
         self._open = {}
+
     def quote(self, grams, km):
         if grams > 5000:
             raise ValueError("too heavy for a cycle")
         return 10 + 2 * km
+
     def book(self, id, grams, km):
         if id in self._open:
             return False
         self._open[id] = self.quote(grams, km)
         return True
+
     def cancel(self, id):
         return self._open.pop(id, None) is not None
+
     def due(self):
         return sum(self._open.values())
+
+
 class VanPartner(Partner):
     def __init__(self):
         self._prices = {}
         self._due = 0
+
     def quote(self, grams, km):
         if grams < 2000:
             raise ValueError("too light for a van")
         return 60 + km + 4 * ((grams + 999) // 1000)
+
     def book(self, id, grams, km):
         self._prices[id] = self.quote(grams, km)
         self._due += self._prices[id]
         return True
+
     def cancel(self, id):
         if id not in self._prices:
             return False
         self._due -= self._prices.pop(id)
         return True
+
     def due(self):
         return self._due
+
+
 class DronePartner(Partner):
     def __init__(self):
         self._prices = {}
         self._paise = 0
+
     def quote(self, grams, km):
         return 2550 + grams if km <= 20 else 0
+
     def book(self, id, grams, km):
         if id in self._prices or km > 20:
             return False
         self._prices[id] = self.quote(grams, km)
         self._paise += self._prices[id]
         return True
+
     def cancel(self, id):
         if id not in self._prices:
             return False
         self._paise -= self._prices.pop(id) // 2
         return True
+
     def due(self):
         return self._paise
+
+
 class Dispatcher:
     def add_partner(self, name, partner):
         pass  # TODO
+
     def send(self, id, grams, km):
         return "-"
+
     def cancel(self, id):
         return False
+
     def total(self):
         return 0
 

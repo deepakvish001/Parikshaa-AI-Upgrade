@@ -5,12 +5,15 @@ class TileKind {
     this.name = name;
     this.change(symbol, cost);
   }
+
   symbol() {
     return this.#symbol;
   }
+
   cost() {
     return this.#cost;
   }
+
   change(symbol, cost) {
     this.#symbol = symbol;
     this.#cost = cost;
@@ -21,9 +24,11 @@ class Kinds {
   define(name, symbol, cost) {
     return false; // TODO
   }
+
   derive(name, from) {
     return false;
   }
+
   get(name) {
     return null;
   }
@@ -34,12 +39,15 @@ class TerrainMap {
   set(row, col, name) {
     return false;
   }
+
   row(number) {
     return "";
   }
+
   cost(row, col) {
     return 0;
   }
+
   total() {
     return 0;
   }
@@ -65,4 +73,5 @@ for (const row of rows.slice(1)) {
   else if (name === "cost") out.push(map.cost(Number(b), Number(c)));
   else out.push(map.total());
 }
+
 console.log(out.join("\n"));

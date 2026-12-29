@@ -2,15 +2,19 @@ class DoorState {
   name() {
     throw new Error("write name in your class");
   }
+
   open() {
     return null;
   }
+
   close() {
     return null;
   }
+
   lock() {
     return null;
   }
+
   unlock() {
     return null;
   }
@@ -39,15 +43,19 @@ class Door {
   open() {
     return false;
   }
+
   close() {
     return false;
   }
+
   lock() {
     return false;
   }
+
   unlock() {
     return false;
   }
+
   state() {
     return "";
   }
@@ -59,9 +67,11 @@ class JammedState extends DoorState {
     super();
     this.pulls = pulls;
   }
+
   name() {
     return "jammed";
   }
+
   open() {
     this.pulls -= 1;
     return this.pulls === 0 ? new OpenState() : null;
@@ -79,4 +89,5 @@ for (const row of rows.slice(1)) {
   else if (name === "state") out.push(doors.get(who).state());
   else out.push(doors.get(who)[name]() ? "yes" : "no");
 }
+
 console.log(out.join("\n"));
