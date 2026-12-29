@@ -1,4 +1,4 @@
-Drama club aur music club college fest ke liye sign-up sheets rakhte hain. Student apna roll number **har slot ke liye ek baar** likhta hai, isliye ek number sheet par kai baar ho sakta hai. Sheets kisi order mein nahi hain.
+Roll numbers ki do bina order wali lists par **function `compareLists(drama, music)` likho** (neeche bataya), jahan ek number kai baar aa sakta hai (har slot ke liye ek baar).
 
 Maano ek roll number drama sheet par `x` baar aur music sheet par `y` baar hai. Chaar nayi lists use itni baar rakhti hain:
 

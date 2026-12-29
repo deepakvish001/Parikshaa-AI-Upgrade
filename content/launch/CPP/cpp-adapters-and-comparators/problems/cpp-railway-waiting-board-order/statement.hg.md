@@ -1,4 +1,4 @@
-Ek railway station apna waiting board `set<Passenger, Ahead>` mein rakhta hai. `Passenger` mein `int` members `pnr`, `age` aur `stamp` (booking ka time) hain. `60` ya usse zyada age wale **senior** hain. Board ka order ye hai:
+`set<Passenger, Ahead>` ke liye **comparator `Ahead` likho**. `Passenger` mein `int` members `pnr`, `age` aur `stamp` (booking time) hain. `60` ya zyada age wale **senior** hain. Board ka order:
 
 1. har senior har non-senior se aage hai;
 2. do seniors mein bada (zyada umar wala) aage hai;

@@ -1,6 +1,4 @@
-A shop builds its offers while it is open. An **offer** takes a price and gives the price to pay. Offers are numbered `1, 2, 3, …` in the order they are made. The shop also has a **festival rate**, a percent that starts at `0`. "Taking `p` percent off" a price means `price - price * p / 100` with integer division.
-
-**Write the class `Shop`.** Each of the first six methods makes one new offer:
+**Write the class `Shop`.** An **offer** takes a price and gives the price to pay. Offers are numbered `1, 2, 3, …` in the order they are made. The shop also has a **festival rate**, a percent that starts at `0`. "Taking `p` percent off" a price means `price - price * p / 100` with integer division. Each of the first six methods makes one new offer:
 
 - `flat(x)`: takes `x` rupees off, but never goes below `0`.
 - `frozen()`: takes off the festival rate **as it is now**, and never changes later.

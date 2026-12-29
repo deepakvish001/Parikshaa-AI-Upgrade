@@ -1,6 +1,4 @@
-A courier office has `n` parcels standing in a line. Each has a code, a flag `ready` and a flag `express`.
-
-The loader rebuilds the line in three groups:
+**Write the function `arrange(line)`.** It reorders the `vector<Parcel>` in place into three groups. Each parcel has a code, a flag `ready` and a flag `express`.
 
 1. parcels that are ready and express,
 2. parcels that are ready and not express,

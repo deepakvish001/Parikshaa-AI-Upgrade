@@ -1,4 +1,4 @@
-The drama club and the music club keep sign-up sheets for the college fest. A student writes their roll number **once for every slot** they take, so a number may appear many times on a sheet. The sheets are in no order.
+**Write the function `compareLists(drama, music)`** (given below) over two unsorted lists of roll numbers, where a number may appear many times (once for every slot a student takes).
 
 Say a roll number is `x` times on the drama sheet and `y` times on the music sheet. Four new lists hold it this many times:
 

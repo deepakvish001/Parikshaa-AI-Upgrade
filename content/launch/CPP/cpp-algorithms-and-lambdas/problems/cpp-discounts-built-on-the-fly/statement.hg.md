@@ -1,6 +1,4 @@
-Ek dukaan khuli rehte hue apne offers banati hai. **Offer** ek price leta hai aur dene wali price deta hai. Offers ke number `1, 2, 3, …` banne ke order mein hote hain. Dukaan ka ek **festival rate** bhi hai, ek percent jo `0` se shuru hota hai. Price par "`p` percent off" ka matlab hai `price - price * p / 100`, integer division ke saath.
-
-**Class `Shop` likho.** Pehle chhe methods mein se har ek ek naya offer banata hai:
+**Class `Shop` likho.** **Offer** ek price leta hai aur dene wali price deta hai. Offers ke number `1, 2, 3, …` banne ke order mein hain. Dukaan ka ek **festival rate** bhi hai, percent jo `0` se shuru hota hai. "`p` percent off" matlab `price - price * p / 100`, integer division. Pehle chhe methods har ek naya offer banate hain:
 
 - `flat(x)`: `x` rupaye kam karta hai, par `0` se neeche nahi jaata.
 - `frozen()`: festival rate **jo abhi hai** wo off karta hai, aur baad mein kabhi nahi badalta.

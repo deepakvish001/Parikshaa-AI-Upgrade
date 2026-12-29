@@ -1,6 +1,4 @@
-In a school match each batter gets a small **scorer** of their own. All scorers add into one team total. When a scorer is made, it notes the boundary bonus of that moment and keeps it for good.
-
-**Write `makeScorer(int& total, const int& bonus)`.** It returns a lambda that takes `int runs` and:
+**Write `makeScorer(int& total, const int& bonus)`.** All scorers add into one team total, and a scorer keeps the boundary bonus of the moment it was made. It returns a lambda that takes `int runs` and:
 
 - adds `runs` to `total` (the caller's variable);
 - if `runs` is `4` or `6`, also adds the bonus, with the value `bonus` had **when the scorer was made**;

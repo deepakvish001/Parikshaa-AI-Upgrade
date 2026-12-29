@@ -1,6 +1,4 @@
-Town library film discs udhaar deti hai. Har disc ka ek genre aur ek title hota hai. Ek hi title do genres mein ho sakta hai; wo do alag films hain.
-
-**Class `FilmShelf` likho** in chaar functions ke saath:
+Genre aur title wale film discs ke liye **class `FilmShelf` likho** in chaar functions ke saath. Ek title do genres mein ho to wo do alag films hain.
 
 - `void add(const string& genre, const string& title, int copies)` itni copies shelf par rakhta hai.
 - `bool lend(const string& genre, const string& title)` ek copy deta hai aur `true` return karta hai. Agar copy nahi hai to kuch nahi badalta aur `false` return karta hai.

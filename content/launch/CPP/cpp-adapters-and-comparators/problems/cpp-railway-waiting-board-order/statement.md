@@ -1,4 +1,4 @@
-A railway station keeps a waiting board in a `set<Passenger, Ahead>`. A `Passenger` has the `int` members `pnr`, `age` and `stamp` (booking time). Passengers of age `60` or more are **seniors**. The board order is:
+**Write the comparator `Ahead`** for `set<Passenger, Ahead>`. A `Passenger` has the `int` members `pnr`, `age` and `stamp` (booking time). Passengers of age `60` or more are **seniors**. The board order is:
 
 1. every senior is ahead of every non-senior;
 2. between two seniors, the older one is ahead;
