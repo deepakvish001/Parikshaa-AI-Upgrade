@@ -1,14 +1,10 @@
-A mine has `n` caves, numbered `1` to `n`, and `m` one-way tunnels. Tunnel `i` leads from cave `u[i]` down to cave `v[i]`, where `u[i] < v[i]`, and has hardness `w[i]`. Several tunnels may join the same two caves.
+**Answer `q` questions `(c, k)`: what is the `k`-th number in the best route list of cave `c`?** There are `n` caves and `m` one-way tunnels. Tunnel `i` goes from `u[i]` to `v[i]`, `u[i] < v[i]`, with hardness `w[i]`. Several tunnels may join the same caves.
 
-A digging robot starts in cave `1` and goes down to a target cave. It carries **one stick of dynamite**. It may blast **at most one** tunnel of its route open. This tunnel then does not count. All other tunnels of the route count with their hardness.
+A route starts at cave `1`. **At most one** of its tunnels may be blasted, and then does not count. Its **list** is the hardness of all counted tunnels, sorted hardest first. Compare two lists at the first position where they differ:
 
-The **list** of a route has the hardness of all its tunnels that count, sorted from the hardest to the softest. To compare two lists, look for the first position at which they differ:
+- if both have a number, the smaller number is better;
+- if one list has ended, the shorter list is better.
 
-- if both have a number there, the list with the smaller number is better;
-- if one list has already ended there, this shorter list is better.
+Each cave takes the best list over all routes and dynamite uses. If it has fewer than `k` numbers, answer `0`. If `c` cannot be reached, answer `-1`. Cave `1` has an empty list.
 
-For each cave, the robot takes a route and a use of the dynamite that give the best list.
-
-**Answer `q` questions `(c, k)`: what is the `k`-th number in the best list of cave `c`?** If the best list has fewer than `k` numbers, the answer is `0`. If cave `c` cannot be reached from cave `1`, the answer is `-1`. The best list of cave `1` is empty.
-
-Write the function `kthHardest(n, tunnels, questions)` (in Python and C: `kth_hardest`) that returns the answers in order.
+Write `kthHardest(n, tunnels, questions)` (in Python and C: `kth_hardest`) that returns the answers in order.

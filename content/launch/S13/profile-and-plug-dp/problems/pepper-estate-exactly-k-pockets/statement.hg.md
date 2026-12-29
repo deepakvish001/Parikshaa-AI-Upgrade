@@ -1,9 +1,7 @@
-Wayanad me kaali mirch ka ek pahaad plots ka grid hai, jisme `r` rows aur `c` columns hain. Row `i`, column `j` ka plot khareedne se `profit[i][j]` rupaye milte hain; negative number ka matlab nuksaan hai. Trader kam se kam ek plot khareedta hai, aur uske khareede plots **connected** hone chahiye: wo unme se kisi bhi do ke beech sirf khareede plots par chalkar jaa sakta hai, har step common side se.
+**Theek `k` pockets wali estate ka sabse bada kul profit batao, ya `IMPOSSIBLE` print karo.** Pahaad `r` rows aur `c` columns ka grid hai. Plot `(i, j)` khareedne se `profit[i][j]` rupaye milte hain (negative nuksaan).
 
-Jo plots wo nahi khareedta, wo groups banate hain. Aise do plots ek group me hain agar wo **side ya kone** par chhoote hain, ya aise chhoone ki chain unhe jodti hai. Group ek **pocket** hai agar uska koi plot pehli ya aakhri row me aur pehle ya aakhri column me nahi hai. Pocket me pakshi aaram se reh sakte hain, kyunki uski zameen use chaaron taraf se band karti hai.
+Kam se kam ek plot khareedo, aur khareede plots common sides se **connected** hon.
 
-Sarkar permit sirf us estate ko deti hai jisme **theek `k` pockets** hon.
+Na khareede plots groups banate hain: do ek group me hain agar **side ya kone** par chhoote hain, ya aisi chain se jude hain. Group **pocket** hai agar uska koi plot pehli ya aakhri row ya column me nahi.
 
-**Theek `k` pockets wali estate ka sabse bada kul profit nikaalo.** Agar aisi koi estate nahi hai, to `IMPOSSIBLE` print karo.
-
-Function `bestPurchase(r, c, k, profit)` likho (Python aur C me: `best_purchase`). Wo sabse bada profit lautata hai, ya "impossible" ke liye di hui value.
+`bestPurchase(r, c, k, profit)` likho (Python aur C me: `best_purchase`). Wo sabse bada profit lautata hai, ya "impossible" ke liye di hui value.

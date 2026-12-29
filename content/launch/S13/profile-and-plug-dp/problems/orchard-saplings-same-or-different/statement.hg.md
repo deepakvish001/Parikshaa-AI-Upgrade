@@ -1,11 +1,11 @@
-Himachal ke ek orchard me `m` pits ki `n` rows hain. Nursery `k` kism ke paudhe bechti hai, aur har kism ke paudhe kaafi hain. Har pit me ek paudha lagta hai.
+**Saare signs maante hue orchard lagane ke tareeke gino, modulo `10^9 + 7`.** `m` pits ki `n` rows hain aur `k` kism ke paudhe, har ek kaafi. Har pit me ek paudha.
 
-Row me ya column me side by side do pits **neighbours** hain. Neighbours ki har jodi ke liye maalik ne ek sign likha hai.
+Row ya column me bagal wale pits **neighbours** hain, har pair ka ek sign:
 
-- `=` matlab dono paudhe ek hi kism ke hone chahiye.
-- `!` matlab dono paudhe alag kism ke hone chahiye.
-- `.` matlab is jodi ke liye koi niyam nahi hai.
+- `=`: same kism;
+- `!`: alag kism;
+- `.`: koi niyam nahi.
 
-**Orchard lagane ke wo tarike gino jo saare signs maante hain, modulo `10^9 + 7`.** Do tarike alag hain jab kisi pit me alag kism lagti hai. Saari kismein ek doosre se alag hain, aur ek tarike me kitni bhi kam ya zyada kismein aa sakti hain.
+Kisi pit me alag kism ho to tareeke alag. Ek tareeke me kitni bhi kismein aa sakti hain.
 
-Function `plantingWays(n, m, k, right, down)` likho (Python aur C me: `planting_ways`) jo ye ginti lautaye. `right[i][j]` row `i` ke pits `j` aur `j + 1` ke beech ka sign hai, aur `down[i][j]` row `i` ke pit `j` aur row `i + 1` ke pit `j` ke beech ka sign hai.
+`plantingWays(n, m, k, right, down)` likho (Python aur C me: `planting_ways`) jo ye ginti lautaye. `right[i][j]` row `i` ke pits `j` aur `j + 1` ke beech ka sign, `down[i][j]` row `i` ke pit `j` aur row `i + 1` ke pit `j` ke beech ka.
