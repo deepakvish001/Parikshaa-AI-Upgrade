@@ -1,9 +1,5 @@
-It is photo day at a government school in Bhopal. The class teacher, Meena ma'am, lines up `n` students in a fixed order. Then she makes **rows of `k` students**: the first `k` students in the line form row 1, the next `k` form row 2, and so on. If `n` is not a multiple of `k`, the **last row is shorter**, with the students who are left.
+**Print the height of the tallest student in each row, from row 1 to the last.**
 
-The photographer wants to place the stool for each row by its tallest student.
+`n` students stand in a fixed line, in centimetres of height. The first `k` form row 1, the next `k` row 2, and so on. If `n` is not a multiple of `k`, the **last row is shorter**. The order never changes, and 2 students can have the same height.
 
-**Print the height of the tallest student in each row, from row 1 to the last row.**
-
-The order of the students never changes. Heights are in centimetres, and two students can have the same height.
-
-The starter code gives only the skeleton. You write the reading, the solving and the printing.
+The starter gives only the skeleton: you write the reading, solving and printing.
