@@ -1,4 +1,4 @@
-Tumhe numbers `n` milte hain. **Har `n` ke saare divisors badhte order me ek line par print karo.** Number `d` divisor tab hai jab `d`, `n` ko bina remainder ke divide kare.
+Tumhe numbers `n` milte hain. **Har `n` ke liye, `n` ke saare divisors badhte order me ek line par print karo.** Number `d` divisor tab hai jab `d`, `n` ko bina remainder ke divide kare.
 
 Ek function `printDivisors(n)` likho jo unhe **array me store kiye bina** print kare, do loops se:
 

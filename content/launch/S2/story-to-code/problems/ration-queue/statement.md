@@ -7,7 +7,7 @@ The counter works like this:
 - if the counter is free and nobody is there, it **waits** (it stays idle) until the next person comes;
 - a person who starts at time `x` leaves the counter at time `x + s`.
 
-A person's **wait** is the time they stand in the line before Mohan Lal starts on them. That is `finish − arrival − s`.
+A person's **wait** is the time they stand in the line before the counter starts on them. That is `finish − arrival − s`.
 
 **For every person, print the time they leave the counter. Then print the longest wait of anyone.**
 

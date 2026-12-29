@@ -1,6 +1,6 @@
 Tumhe sleeper coach ke `q` berth numbers milte hain. Har ek ka type aur uske theek saamne wali berth nikaalo.
 
-Coach me **72 berths** hain, 1 se 72 tak, **8-8 ke 9 blocks** me: 1 se 8, phir 9 se 16, aise aage. Har block ke andar types hamesha is order me hain:
+Coach me **72 berths** hain, 1 se 72 tak, **9 blocks** me, har block me 8: 1 se 8, phir 9 se 16, aise aage. Har block ke andar types hamesha is order me hain:
 
 `LB, MB, UB, LB, MB, UB, SL, SU`
 

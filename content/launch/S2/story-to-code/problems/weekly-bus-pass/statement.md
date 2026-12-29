@@ -5,7 +5,7 @@ You get the number of bus trips on each of `n` days, numbered from 1. You can bu
 
 The plan covers `n` days, numbered from 1. The calendar weeks are fixed: **days 1 to 7 are week 1, days 8 to 14 are week 2**, and so on. If `n` is not a multiple of 7, the **last week is short**: it has only the days that are left, and its pass still costs `p`.
 
-For each week Kiran chooses one of the two: tickets for every trip of that week, or one pass. **What is the smallest total cost, and how many weeks use a pass?** If the tickets of a week cost exactly the same as the pass, Kiran buys tickets, so that week does not count as a pass week. A week with no trips costs 0.
+For each week you choose one of the two: tickets for every trip of that week, or one pass. **What is the smallest total cost, and how many weeks use a pass?** If the tickets of a week cost exactly the same as the pass, you buy tickets, so that week does not count as a pass week. A week with no trips costs 0.
 
 Write it with three functions:
 

@@ -7,7 +7,7 @@ Counter aise chalta hai:
 - agar counter khaali hai aur koi wahan nahi hai, to wo agle insaan ke aane tak **intezaar** karta hai (khaali baitha rehta hai);
 - jo insaan time `x` par shuru karta hai wo counter se time `x + s` par jaata hai.
 
-Ek insaan ka **intezaar** wo samay hai jo wo line me khada rehta hai jab tak Mohan Lal uska kaam shuru na karein. Wo `finish − arrival − s` hai.
+Ek insaan ka **intezaar** wo samay hai jo wo line me khada rehta hai jab tak counter uska kaam shuru na kare. Wo `finish − arrival − s` hai.
 
 **Har insaan ke liye wo time print karo jab wo counter se jaata hai. Phir kisi ka bhi sabse lamba intezaar print karo.**
 
