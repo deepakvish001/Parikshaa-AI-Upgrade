@@ -1,6 +1,6 @@
-The akhara can send one truck to the Kesari dangal. There are `n` pahalwans who could go. Pahalwan `i` weighs `weight[i]` grams, eats `rotis[i]` rotis on the way, and has strength `strength[i]`.
+There are `n` pahalwans (wrestlers). Pahalwan `i` weighs `weight[i]` grams, eats `rotis[i]` rotis, and has strength `strength[i]`.
 
-The truck can carry a total weight of at most `W` grams. The cook has packed only `R` rotis. You may send any group of pahalwans, also nobody at all, as long as **both** limits hold.
+You may choose any group of them, also nobody at all, as long as **both** limits hold: the total weight is at most `W` grams, and the total rotis eaten are at most `R`.
 
 **Find the largest total strength the group can have.**
 

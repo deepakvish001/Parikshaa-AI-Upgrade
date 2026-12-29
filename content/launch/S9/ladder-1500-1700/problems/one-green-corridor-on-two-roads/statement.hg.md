@@ -1,8 +1,8 @@
-Ek sheher me `n` junctions aur `m` two-way roads hain. Road `j` `u` aur `v` ko jodti hai aur `w` minute leti hai. Ambulance ko junction `1` se junction `n` tak jaana hai.
+`n` junctions aur `m` two-way roads hain. Road `j` `u` aur `v` ko jodti hai aur `w` minute leti hai. Tumhe junction `1` se junction `n` tak jaana hai.
 
-Police poore safar me **zyada se zyada ek baar** green corridor khol sakti hai. Wo do aisi roads par lagta hai jinhe ambulance **ek ke turant baad doosri** chalaati hai. Tab dono roads milkar sirf utna time leti hain jitna dono me se **lambi** wali.
+Poore safar me **zyada se zyada ek baar** green corridor khul sakta hai. Wo do aisi roads par lagta hai jinhe tum **ek ke turant baad doosri** chalate ho. Tab dono roads milkar sirf utna time leti hain jitna dono me se **lambi** wali.
 
-Ambulance kisi road ya junction ko ek se zyada baar use kar sakti hai.
+Kisi road ya junction ko ek se zyada baar use kar sakte ho.
 
 **Junction `1` se junction `n` tak ka sabse kam time batao.** Raasta na ho to `-1` print karo.
 

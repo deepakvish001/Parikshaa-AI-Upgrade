@@ -1,4 +1,4 @@
-Raju is a coolie at Itarsi station. A family has `n` bags lying at the station gate. Their coach is `d` metres from the gate. Raju can carry at most `k` bags at a time.
+There are `n` bags at a gate, and the coach is `d` metres from the gate. Raju carries at most `k` bags at a time.
 
 He starts at the gate and keeps making trips until every bag is at the coach. When the last bag reaches the coach, he stops there. He does **not** walk back to the gate after that.
 

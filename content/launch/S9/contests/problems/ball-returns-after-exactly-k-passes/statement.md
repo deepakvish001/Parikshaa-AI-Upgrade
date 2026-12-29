@@ -1,9 +1,7 @@
-`n` players practise a passing drill. Player `i` always passes the ball to player `p_i`, and no two players pass to the same player. A player may pass to himself.
+`n` players pass a ball, and player `i` always passes it to player `p_i`. No two players pass to the same player, and a player may pass to himself. The ball starts with player `1`.
 
-The ball starts with player `1`. The coach wants it to **come back to player 1 for the first time after exactly `k` passes**.
+In one **swap** you pick two players and exchange whom they pass to: `p_x` and `p_y` change places.
 
-In one **swap** she picks two players and exchanges whom they pass to: `p_x` and `p_y` change places.
-
-**Find the smallest number of swaps she needs.**
+The ball must **come back to player 1 for the first time after exactly `k` passes**. **Find the smallest number of swaps needed.**
 
 Write the function `fewestSwaps(n, k, p)` (in Python and C: `fewest_swaps`).

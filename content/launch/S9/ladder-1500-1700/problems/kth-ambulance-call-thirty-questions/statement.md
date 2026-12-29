@@ -1,8 +1,8 @@
-An ambulance control room has `n` ambulances. Each has a different **badge number** from `0` to `2^30 − 1`. You cannot see the badge numbers.
+There are `n` ambulances, each with a different **badge number** from `0` to `2^30 − 1`. You cannot see the badge numbers.
 
-Every morning there is a **day key** `y`. The **priority** of an ambulance is `badge XOR y`. Ambulances are called in increasing order of priority, so the first call goes to the smallest priority.
+There is a **day key** `y`. The **priority** of an ambulance is `badge XOR y`. Ambulances are called in increasing order of priority, so the first call goes to the smallest priority.
 
-You may question the register with `ask(lo, hi)`. It returns how many badge numbers lie from `lo` to `hi`, both included. **You may call `ask` at most 30 times.**
+`ask(lo, hi)` returns how many badge numbers lie from `lo` to `hi`, both included. **You may call `ask` at most 30 times.**
 
 **Find the badge number of the ambulance that is called k-th.**
 

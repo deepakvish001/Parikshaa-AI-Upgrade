@@ -1,6 +1,6 @@
-`n` pahalwans come to the camp. Each one draws a slip with a lot number; pahalwan `i` gets `lot[i]`, and two pahalwans may get the same number.
+`n` pahalwans (wrestlers) each have a lot number; pahalwan `i` has `lot[i]`, and two may have the same number.
 
-Guruji splits all of them into practice groups. His rule: **inside one group, no pahalwan's lot number may divide another pahalwan's lot number.** A number divides itself, so two pahalwans with equal numbers cannot share a group either.
+Split all of them into groups so that **inside one group, no pahalwan's lot number divides another pahalwan's lot number.** A number divides itself, so two with equal numbers cannot share a group either.
 
 **Find the fewest groups that are enough.**
 

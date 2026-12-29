@@ -1,4 +1,4 @@
-A new district needs `n` railway stations, numbered `1` to `n`. They will be joined by exactly `n - 1` tracks. Every station must be reachable from every other one.
+Join `n` stations, numbered `1` to `n`, with exactly `n - 1` tracks, so that every station is reachable from every other one.
 
 A **dead end** is a station with exactly one track. The **longest ride** is the largest number of tracks on the shortest route between any two stations.
 

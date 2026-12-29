@@ -1,4 +1,4 @@
-The sand pit of a long jump runway is a long row of cells, numbered from `1`. The coach forgets to rake it, and `n` athletes jump one after another.
+A sand pit is a long row of cells, numbered from `1`, and `n` athletes jump into it one after another.
 
 Jump `i` leaves a mark that covers exactly `w` cells: `x[i], x[i] + 1, ..., x[i] + w - 1`. Every mark has the same length `w`. A new mark wipes out whatever was in its cells before.
 
