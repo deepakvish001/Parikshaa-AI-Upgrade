@@ -1,4 +1,4 @@
-School meet ke liye apni saari entries ek hi bundle me bhejte hain. Aaj pehli galat entry par kaam beech me ruk jaata hai: kuch save ho gayi, kuch nahi, aur kisi ko pata nahi kaunsi. **`server.js` me `POST /entries/bundle` poora karo.** `register.js` aur `meet.json` aap badal nahi sakte. Server `process.env.PORT` par sunta hai.
+**`server.js` me `POST /entries/bundle` poora karo**, jahan school apni saari sports entries ek request me bhejta hai. Abhi pehli galat entry par kaam beech me ruk jaata hai. `register.js` aur `meet.json` badal nahi sakte. Server `process.env.PORT` par sunta hai.
 
 Body `{"entries": [...]}` hai, 1 se 50 entries ke saath. Kuch aur aaye to: `400` aur `{"error": "..."}`. Warna `207` aur `results`, har entry ka ek, usi kram me:
 

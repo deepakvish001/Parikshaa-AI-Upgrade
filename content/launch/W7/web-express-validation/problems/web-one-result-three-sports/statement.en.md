@@ -1,4 +1,4 @@
-Every result of the sports meet comes to one address: races, jumps and football matches. **Finish `POST /results` in `server.js`.** `GET /results`, the list, is ready. The server listens on `process.env.PORT`.
+**Finish `POST /results` in `server.js`**, one address that takes the results of races, jumps and football matches. `GET /results`, the list, is ready. The server listens on `process.env.PORT`.
 
 The field `kind` says what else the body holds, and what the `summary` in the answer is:
 

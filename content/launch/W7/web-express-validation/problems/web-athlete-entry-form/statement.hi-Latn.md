@@ -1,4 +1,4 @@
-Zile ki ek sports meet apni entries ek chhoti API se leti hai. Sahi entry theek chalti hai. Galat entry par Express ka apna error page aata hai, status `500` ke saath, aur kuch galat entries to save bhi ho jaati hain. **`server.js` poora karo**: har entry ko save karne se pehle check karo.
+**Sports meet ki entry API ka `server.js` poora karo**: har entry save karne se pehle check karo. Abhi galat entry par Express ka `500` error page aata hai, aur kuch galat entries save bhi ho jaati hain.
 
 **`POST /athletes`** teen fields leta hai, teeno zaroori:
 

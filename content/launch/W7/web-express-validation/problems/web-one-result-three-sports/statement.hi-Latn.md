@@ -1,4 +1,4 @@
-Sports meet ka har result ek hi address par aata hai: race, jump aur football match. **`server.js` me `POST /results` poora karo.** `GET /results`, yaani list, taiyaar hai. Server `process.env.PORT` par sunta hai.
+**`server.js` me `POST /results` poora karo**, ek hi address jo race, jump aur football match ke results leta hai. List `GET /results` taiyaar hai. Server `process.env.PORT` par sunta hai.
 
 Field `kind` batati hai ki body me aur kya hoga, aur jawab ka `summary` kya hoga:
 

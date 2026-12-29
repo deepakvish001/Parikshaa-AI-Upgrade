@@ -1,4 +1,4 @@
-Ek book stall ka server subah-subah shuru hota hai, aur har Sunday jo alag hota hai wo use environment se milta hai. Wahan sab kuch text hai: `"0"`, `"false"`. **`settings.js` me `readSettings(env)` poora karo**: ye `process.env` jaisa object leta hai aur settings sahi types ke saath deta hai, ya throw karta hai.
+**`settings.js` me `readSettings(env)` poora karo**: ye `process.env` jaisa object leta hai aur book stall ki settings sahi types ke saath deta hai, ya error throw karta hai. Environment me sab kuch text hota hai: `"0"`, `"false"`.
 
 | `env` me | Result ka field | Niyam | Na ho to |
 |---|---|---|---|

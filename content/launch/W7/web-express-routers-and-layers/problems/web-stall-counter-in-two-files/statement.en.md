@@ -1,4 +1,4 @@
-Ravi's second-hand book stall has a small API. On Sundays the whole market runs as one server, and Ravi's part hangs somewhere inside it. **Finish `app.js` and `books.js`** so that both files can be used anywhere without a change.
+**Finish `app.js` and `books.js`** of a book stall API so that both files can be used anywhere without a change, even inside a bigger server.
 
 - `books.js` exports `books`, a `Router` with the three book routes. They work under **whatever address** the router is put at.
 - `app.js` exports `app`, which serves `books` at `/books`. It never listens itself.

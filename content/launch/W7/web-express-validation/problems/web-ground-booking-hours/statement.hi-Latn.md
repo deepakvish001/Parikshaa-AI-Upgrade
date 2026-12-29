@@ -1,4 +1,4 @@
-Teams sports meet ke liye practice grounds book karti hain. Aaj har field akeli dekhi jaati hai, isliye booking shuru hone se pehle khatam bhi ho sakti hai. **`server.js` me `POST /bookings` poora karo.** `GET /bookings`, yaani list, taiyaar hai. Server `process.env.PORT` par sunta hai.
+**`server.js` me `POST /bookings` poora karo**, jo practice ground book karta hai. Abhi har field akele dekhi jaati hai, to booking shuru hone se pehle khatam bhi ho sakti hai. List `GET /bookings` taiyaar hai. Server `process.env.PORT` par sunta hai.
 
 ```json
 {"ground": "Lake Ground", "start": "2026-11-14T09:00:00+05:30", "end": "2026-11-14T11:00:00+05:30", "minPlayers": 8, "maxPlayers": 22}

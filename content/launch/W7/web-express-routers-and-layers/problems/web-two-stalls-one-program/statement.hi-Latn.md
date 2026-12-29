@@ -1,4 +1,4 @@
-Ravi ke book stall ka ek chhota program hai. Ab Meena uske bagal me stall khol rahi hai, aur ek hi server dono ko chalata hai. `stall.js` abhi bhi samajhta hai ki duniya me ek hi stall hai. **`stall.js` me `makeStall` ko badlo**, taaki har call apna ek naya stall banaye.
+**`stall.js` me `makeStall` badlo** taaki har call apna alag naya book stall banaye, kyunki ab ek server do stalls chalata hai. Abhi `stall.js` samajhta hai ki stall ek hi hai.
 
 `makeStall({ name, books, today, tell })` ek Express app return karta hai jisme neeche ke routes hain:
 

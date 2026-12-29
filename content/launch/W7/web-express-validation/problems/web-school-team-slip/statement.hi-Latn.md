@@ -1,4 +1,4 @@
-Har team ke liye school ek slip bhejta hai. Slip galat ho to API ek baar me ek hi galti batati hai, isliye slow internet wala school wahi slip chaar baar bhejta hai. **`server.js` me `POST /teams` poora karo**: ek hi jawab me har galat field ka naam aana chahiye.
+**`server.js` me `POST /teams` poora karo** taaki ek jawab school ki team slip ki har galat field bataye. Abhi API ek baar me ek hi galti batati hai.
 
 | Field | Niyam |
 |---|---|

@@ -1,4 +1,4 @@
-A book stall's server starts at dawn, and what is different each Sunday comes to it through the environment. There everything is text: `"0"`, `"false"`. **Finish `readSettings(env)` in `settings.js`**: it takes an object like `process.env` and gives the settings with their right types, or throws.
+**Finish `readSettings(env)` in `settings.js`**: it takes an object like `process.env` and gives a book stall's settings with their right types, or throws. In the environment everything is text: `"0"`, `"false"`.
 
 | In `env` | Field of the result | Rule | When missing |
 |---|---|---|---|

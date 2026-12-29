@@ -1,4 +1,4 @@
-Farida ka book stall program band hote hi kitabein bhool jaata hai. Sunday ko unhe file me rehna hai; practice ke liye memory kaafi hai. **`file-store.js` me `fileStore(path)` likho, aur `server.js` ko store chunne do.**
+**`file-store.js` me `fileStore(path)` likho, aur `server.js` ko store chunne do**, taaki book stall kitabein maange jaane par file me rakhe, warna memory me.
 
 Environment ka `BOOK_FILE` tay karta hai: usme path ho, jaise `notebook.json`, to `server.js` `fileStore` use karta hai. Gayab ya khaali: `memoryStore()`, aur koi file nahi banti.
 

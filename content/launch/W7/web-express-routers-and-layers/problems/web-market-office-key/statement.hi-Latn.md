@@ -1,4 +1,4 @@
-Sunday book market ki ek hi API do tarah ke logon ke liye hai. Stalls koi bhi dekh sakta hai; kiraya sirf market office ke liye hai, jo ek key bhejta hai. Office ke routes likhe hue hain, par wo key nahi maangte aur abhi serve bhi nahi hote. **`office.js` aur `server.js` poora karo.**
+**`office.js` aur `server.js` poora karo** taaki book market ke stalls sab dekh sakein, par `/office/` wale routes ko office key chahiye. Office ke routes likhe hue hain, par wo koi key nahi maangte aur abhi serve bhi nahi hote.
 
 Key `process.env.OFFICE_KEY` me hai aur `X-Office-Key` header me aati hai.
 

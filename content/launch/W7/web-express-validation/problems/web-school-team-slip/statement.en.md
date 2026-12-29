@@ -1,4 +1,4 @@
-Schools send a slip for each team. When a slip is wrong, the API names one mistake at a time, so a school with a slow line sends the same slip four times. **Finish `POST /teams` in `server.js`**: one answer must name every wrong field.
+**Finish `POST /teams` in `server.js`** so that one answer names every wrong field of a school's team slip. Today the API names one mistake at a time.
 
 | Field | Rule |
 |---|---|
