@@ -148,8 +148,8 @@ describe("arranging an interview", () => {
       "POST /hire/jobs/job-be/applications/dev/interview/no-show": { ok: true },
     });
     const today = await screen.findByRole("region", { name: "Today" });
-    expect(today).toHaveTextContent("11:00 amDSDev SharmaLive interview with Nisha Rao, Farid Khan. Backend engineerTo score");
-    await user.click(within(today).getByRole("button", { name: "Open: Dev Sharma" }));
+    expect(today).toHaveTextContent("11:00 amDSDev SharmaLive interview with Nisha Rao, Farid Khan. Backend engineerNow");
+    await user.click(within(today).getByRole("button", { name: "Join: Dev Sharma" }));
     expect(await screen.findByRole("link", { name: "Join the video call" })).toHaveAttribute("href", "https://meet.example/x");
     await user.click(screen.getByRole("button", { name: "Move it" }));
     const ask = screen.getByRole("dialog", { name: "Move Dev Sharma's interview" });
@@ -161,6 +161,20 @@ describe("arranging an interview", () => {
     await user.click(screen.getByRole("button", { name: "They did not come" }));
     await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "They did not come" }));
     await waitFor(() => expect(sent().at(-1)!.key).toMatch(/no-show$/));
+  });
+
+  it("can be joined from half an hour before until its time is up, and then waits for its scores", async () => {
+    clock();
+    const seen = async (scheduledAt: string) => {
+      const { unmount } = open("interviews", [standing("r4", "invited")], at("r4"), { "GET /interviews": [booked({ scheduledAt })] });
+      const line = (await screen.findByRole("button", { name: /^(Join|Open): Dev Sharma$/ })).closest("li")!;
+      const words = line.textContent!.replace(/^.*Backend engineer/, "");
+      unmount();
+      return words;
+    };
+    const now = Date.now();
+    const of = (minutes: number) => new Date(now + minutes * 60_000).toISOString();
+    expect([await seen(of(31)), await seen(of(29)), await seen(of(-59)), await seen(of(-61))]).toEqual(["BookedOpen", "SoonJoin", "NowJoin", "To scoreOpen"]);
   });
 
   it("lets someone who may not arrange look, and asks for no interviews on their behalf", async () => {
@@ -346,7 +360,7 @@ describe("the call, their code and recordings", () => {
     clock();
     const b = booked({ scheduledAt: "2026-12-29T05:30:00.000Z", problem: "Settle the shops in turn", code: "x = 1", codeUpdatedAt: "2026-12-29T05:40:00.000Z" });
     const { user, calls } = open("interviews", [standing("r4", "invited")], live, { "GET /interviews": [b], "GET /interviews/i1": b });
-    await user.click(await screen.findByRole("button", { name: "Open: Dev Sharma" }));
+    await user.click(await screen.findByRole("button", { name: "Join: Dev Sharma" }));
     expect(await screen.findByRole("link", { name: /video call|link/i })).toHaveAttribute("href", "https://meet.example/x");
     expect(calls.some((c) => c.key === "GET /hire/interviews/i1/video")).toBe(true);
     const code = await screen.findByRole("region", { name: "Their code" });

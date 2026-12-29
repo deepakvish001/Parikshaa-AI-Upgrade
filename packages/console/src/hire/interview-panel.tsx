@@ -66,73 +66,83 @@ export function InterviewPanel({ application: a, rounds }: { application: Applic
   const asked = live.askedAt === undefined ? undefined : [...a.timeline].reverse().find((e) => e.kind === "interview_asked" && e.text !== null)?.text;
   const begun = booked !== null && Date.parse(booked) <= Date.now();
   const open = ["pending", "invited", "abandoned", "expired"].includes(status);
+  // What to hold beside the call, in the final check.
+  const beside = round.kind === "final_check" && status !== "over" && may;
   return (
     <div className="hr-stack hr-stack-l">
-      <Box
-        title={round.title}
-        {...(booked === null ? {} : { sub: `${whenLong(booked)}, ${plural(live.minutes ?? 0, "minute")}. India time` })}
-        right={
-          status === "over" ? <Tag>Not going any more</Tag>
-          : status === "done" ? <Tag tone="ok">Held</Tag>
-          : live.askedAt !== undefined ? <Tag tone="warn">Asked for another time</Tag>
-          : live.offer !== undefined ? <Tag tone="info">Waiting for them to choose</Tag>
-          : booked !== null ? <Tag tone="ok">Booked</Tag>
-          : status === "abandoned" ? <Tag tone="bad">Did not come</Tag>
-          : <Tag tone="warn">To arrange</Tag>
-        }
-      >
-        <div className="hr-pad hr-stack">
-          {live.askedAt === undefined ? null : (
-            <Note tone="warn">
-              <b>None of the times suited them.</b> {asked == null ? "They left no note." : `"${asked}"`}
-            </Note>
-          )}
-          {live.offer === undefined ? null : (
-            <div>
-              <p className="hr-sub">{live.askedAt === undefined ? "Times they can choose from:" : "Times they were offered:"}</p>
-              <ul className="hd-times">
-                {live.offer.slots.map((s) => (
-                  <li key={s}>
-                    <CalendarClock aria-hidden="true" />
-                    {whenLong(s)}
-                  </li>
-                ))}
-              </ul>
-              {booked === null ? null : <p className="hr-mut hr-sm">The time booked stands until they choose.</p>}
+      <div className={beside ? "hd-beside" : "hr-stack hr-stack-l"}>
+        <div className="hr-stack hr-stack-l">
+          <Box
+            title={round.title}
+            {...(booked === null ? {} : { sub: `${whenLong(booked)}, ${plural(live.minutes ?? 0, "minute")}. India time` })}
+            right={
+              status === "over" ? <Tag>Not going any more</Tag>
+              : status === "done" ? <Tag tone="ok">Held</Tag>
+              : live.askedAt !== undefined ? <Tag tone="warn">Asked for another time</Tag>
+              : live.offer !== undefined ? <Tag tone="info">Waiting for them to choose</Tag>
+              : booked !== null ? <Tag tone="ok">Booked</Tag>
+              : status === "abandoned" ? <Tag tone="bad">Did not come</Tag>
+              : <Tag tone="warn">To arrange</Tag>
+            }
+          >
+            <div className="hr-pad hr-stack">
+              {live.askedAt === undefined ? null : (
+                <Note tone="warn">
+                  <b>None of the times suited them.</b> {asked == null ? "They left no note." : `"${asked}"`}
+                </Note>
+              )}
+              {live.offer === undefined ? null : (
+                <div>
+                  <p className="hr-sub">{live.askedAt === undefined ? "Times they can choose from:" : "Times they were offered:"}</p>
+                  <ul className="hd-times">
+                    {live.offer.slots.map((s) => (
+                      <li key={s}>
+                        <CalendarClock aria-hidden="true" />
+                        {whenLong(s)}
+                      </li>
+                    ))}
+                  </ul>
+                  {booked === null ? null : <p className="hr-mut hr-sm">The time booked stands until they choose.</p>}
+                </div>
+              )}
+              {open && live.offer === undefined && booked === null ? (
+                <p className="hr-sub">{status === "abandoned" ? "It can be booked again, or their application stopped." : "Offer a few times and they pick one, or book a time you have agreed."}</p>
+              ) : null}
+              {booked !== null && room !== undefined ? (
+                <>
+                  <p className="hr-sub">With {room.panel === undefined || room.panel.length === 0 ? room.interviewer : room.panel.map((p) => p.name).join(", ")}.</p>
+                  <Suspense fallback={<p className="hr-mut">Opening the room…</p>}>
+                    <LiveInterview client={client} interview={room} />
+                  </Suspense>
+                </>
+              ) : null}
+              {status === "done" ? <p className="hr-sub">Held. Move them on, or stop here.</p> : null}
+              {may || !open ? null : <p className="hr-mut hr-sm">Arranging needs an account that decides on applicants and scores interviews. Ask an owner.</p>}
             </div>
-          )}
-          {open && live.offer === undefined && booked === null ? (
-            <p className="hr-sub">{status === "abandoned" ? "It can be booked again, or their application stopped." : "Offer a few times and they pick one, or book a time you have agreed."}</p>
-          ) : null}
-          {booked !== null && room !== undefined ? (
-            <>
-              <p className="hr-sub">With {room.panel === undefined || room.panel.length === 0 ? room.interviewer : room.panel.map((p) => p.name).join(", ")}.</p>
-              <Suspense fallback={<p className="hr-mut">Opening the room…</p>}>
-                <LiveInterview client={client} interview={room} />
-              </Suspense>
-            </>
-          ) : null}
-          {status === "done" ? <p className="hr-sub">Held. Move them on, or stop here.</p> : null}
-          {may || !open ? null : <p className="hr-mut hr-sm">Arranging needs an account that decides on applicants and scores interviews. Ask an owner.</p>}
+            {may && open ? (
+              <Foot>
+                {booked !== null || live.offer !== undefined ? <Btn onClick={() => setAsking("off")}>{booked === null ? "Take the times back" : "Call it off"}</Btn> : null}
+                {begun ? <Btn onClick={() => setAsking("noshow")}>They did not come</Btn> : null}
+                <span className="hr-grow" />
+                <Btn icon={CalendarPlus} onClick={() => setAsking("book")}>
+                  {booked === null ? "Book a time" : "Move it"}
+                </Btn>
+                <Btn kind={booked === null && (live.offer === undefined || live.askedAt !== undefined) ? "main" : "plain"} onClick={() => setAsking("offer")}>
+                  {live.offer === undefined ? "Offer times" : "Offer other times"}
+                </Btn>
+              </Foot>
+            ) : null}
+          </Box>
+          {interviews.error == null ? null : <Note tone="bad">{wordsOf(interviews.error)}</Note>}
+          {booked !== null && room !== undefined ? <TheirCode id={room.id} /> : null}
         </div>
-        {may && open ? (
-          <Foot>
-            {booked !== null || live.offer !== undefined ? <Btn onClick={() => setAsking("off")}>{booked === null ? "Take the times back" : "Call it off"}</Btn> : null}
-            {begun ? <Btn onClick={() => setAsking("noshow")}>They did not come</Btn> : null}
-            <span className="hr-grow" />
-            <Btn icon={CalendarPlus} onClick={() => setAsking("book")}>
-              {booked === null ? "Book a time" : "Move it"}
-            </Btn>
-            <Btn kind={booked === null && (live.offer === undefined || live.askedAt !== undefined) ? "main" : "plain"} onClick={() => setAsking("offer")}>
-              {live.offer === undefined ? "Offer times" : "Offer other times"}
-            </Btn>
-          </Foot>
+        {beside ? (
+          <div className="hr-stack hr-stack-l hd-aside">
+            <FinalCheckPanel applicationId={a.id} />
+          </div>
         ) : null}
-      </Box>
-      {interviews.error == null ? null : <Note tone="bad">{wordsOf(interviews.error)}</Note>}
-      {round.kind === "final_check" && status !== "over" && may ? <FinalCheckPanel applicationId={a.id} /> : null}
-      {booked !== null && room !== undefined ? <TheirCode id={room.id} /> : null}
-      {booked !== null && room !== undefined && can("attempt:review") ? <Score key={room.id} interview={room} /> : null}
+        {booked !== null && room !== undefined && can("attempt:review") ? <Score key={room.id} interview={room} /> : null}
+      </div>
       {held.length === 0 ? null : <Scorecards interviews={held} />}
       <Recordings applicationId={a.id} />
       {asking === "offer" || asking === "book" ? <Arrange how={asking} a={a} round={round} booked={booked} onClose={() => setAsking(null)} /> : null}
