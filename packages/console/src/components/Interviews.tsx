@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, CalendarPlus, Copy, Plus, Users, Video } from "lucide-react";
 import { Drawer, useToast } from "@parikshaa/brand/ui";
 import { ConsoleError, type ConsoleClient, type Interview, type InterviewScorecard, type Recommendation } from "../api.ts";
-import { EmptyState } from "./kit.tsx";
+import { Chips, EmptyState } from "./kit.tsx";
 import "./Interviews.css";
 
 /**
@@ -25,6 +25,7 @@ function save(blob: Blob, name: string) {
   URL.revokeObjectURL(url);
 }
 
+const RATINGS = [1, 2, 3, 4, 5].map((n) => [n, n] as const);
 const LANGUAGES = ["python", "javascript", "java", "cpp", "c", "sql", "text"] as const;
 const CRITERIA = ["Problem solving", "Code quality", "Communication", "Fundamentals"];
 const RECOMMENDATIONS: readonly [Recommendation, string][] = [
@@ -35,9 +36,9 @@ const RECOMMENDATIONS: readonly [Recommendation, string][] = [
 ];
 const STATUS = { scheduled: "Scheduled", done: "Scored", cancelled: "Cancelled", no_show: "Did not come" } as const;
 const SAME_PERSON = [
-  ["yes", "Yes, the same person"],
+  ["yes", "Yes, the same"],
   ["unsure", "Not sure"],
-  ["no", "No, someone else"],
+  ["no", "Someone else"],
 ] as const;
 
 const when = (iso: string) => new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
@@ -220,29 +221,22 @@ function Room({ client, id, onBack }: { client: ConsoleClient; id: string; onBac
     setProblem((p) => p ?? i.problem);
     setNotes((n) => n ?? i.notes);
   }, [i]);
-  const saved = (updated: Interview) => queryClient.setQueryData(["interview", id], updated);
+  const saved = (updated: Interview) => {
+    queryClient.setQueryData(["interview", id], updated);
+    void queryClient.invalidateQueries({ queryKey: ["interviews"] });
+  };
   const edit = useMutation({ mutationFn: (patch: { problem?: string; notes?: string; cancel?: boolean }) => client.editInterview(id, patch), onSuccess: (u) => (saved(u), toast("Saved", "success")) });
   const score = useMutation({
-    mutationFn: () => client.scoreInterview(id, { criteria: Object.entries(scores).map(([name, s]) => ({ name, score: s })), recommendation: recommendation!, summary, ...(samePerson === undefined ? {} : { samePerson }) }),
+    mutationFn: () => client.scoreInterview(id, { criteria: Object.entries(scores).map(([name, s]) => ({ name, score: s })), recommendation: recommendation!, summary, samePerson }),
     onSuccess: (u) => {
       saved(u);
-      void queryClient.invalidateQueries({ queryKey: ["interviews"] });
       toast(u.status === "done" ? "Scorecard saved" : "Your scorecard is saved; waiting for the rest of the panel", "success");
     },
   });
-  const noShow = useMutation({
-    mutationFn: () => client.interviewNoShow(id),
-    onSuccess: (u) => {
-      saved(u);
-      void queryClient.invalidateQueries({ queryKey: ["interviews"] });
-      toast("Saved: the candidate did not come", "success");
-    },
-    onError: (error) => toast(failure(error), "error"),
-  });
+  const noShow = useMutation({ mutationFn: () => client.interviewNoShow(id), onSuccess: saved, onError: (error) => toast(failure(error), "error") });
   if (i === undefined) return <p className="notice">Opening the room…</p>;
   const open = i.status === "scheduled";
-  const hire = (i.hireApplication ?? null) !== null;
-  const given = i.criteria ?? [];
+    const given = i.criteria ?? [];
   const criteria = given.length > 0 ? given : CRITERIA;
   // What the job says to score is all needed; of our own list, whatever was talked about.
   const enough = given.length > 0 ? given.every((c) => scores[c] !== undefined) : Object.keys(scores).length > 0;
@@ -266,7 +260,7 @@ function Room({ client, id, onBack }: { client: ConsoleClient; id: string; onBac
           <Video aria-hidden="true" />
           Join the video call
         </a>
-        {hire ? <span className="notice">The candidate opens this from their application, signed in.</span> : <button
+        {i.hireApplication ? <span className="notice">Opened from their application</span> : <button
           type="button"
           className="quiet"
           onClick={async () => {
@@ -334,7 +328,7 @@ function Room({ client, id, onBack }: { client: ConsoleClient; id: string; onBac
               </li>
             ))}
           </ul>
-          {i.scorecard.samePerson === undefined ? null : <p>Who sat the test? {SAME_PERSON.find(([v]) => v === i.scorecard?.samePerson)?.[1]}</p>}
+          {i.scorecard.samePerson === undefined ? null : <p>In the test's photos: {SAME_PERSON.find(([v]) => v === i.scorecard?.samePerson)?.[1]}</p>}
           {i.scorecard.summary === "" ? null : <p className="pre-line">{i.scorecard.summary}</p>}
           {(i.scores?.length ?? 0) > 1 ? (
             <table>
@@ -362,32 +356,10 @@ function Room({ client, id, onBack }: { client: ConsoleClient; id: string; onBac
         >
           <h3>Scorecard</h3>
           {criteria.map((c) => (
-            <div key={c} role="group" aria-label={c} className="row">
-              <span className="criterion">{c}</span>
-              {[1, 2, 3, 4, 5].map((n) => (
-                <button key={n} type="button" className="chip" aria-pressed={scores[c] === n} onClick={() => setScores({ ...scores, [c]: n })}>
-                  {n}
-                </button>
-              ))}
-            </div>
+            <Chips key={c} label={c} options={RATINGS} value={scores[c]} onPick={(n) => setScores({ ...scores, [c]: n })} />
           ))}
-          {i.checkPerson === true ? (
-            <div role="group" aria-label="Is this the person in the test's photos?" className="row">
-              <span className="criterion">Is this the person in the test's photos?</span>
-              {SAME_PERSON.map(([v, label]) => (
-                <button key={v} type="button" className="chip" aria-pressed={samePerson === v} onClick={() => setSamePerson(v)}>
-                  {label}
-                </button>
-              ))}
-            </div>
-          ) : null}
-          <div role="group" aria-label="Recommendation" className="row">
-            {RECOMMENDATIONS.map(([r, label]) => (
-              <button key={r} type="button" className="chip" aria-pressed={recommendation === r} onClick={() => setRecommendation(r)}>
-                {label}
-              </button>
-            ))}
-          </div>
+          {i.checkPerson ? <Chips label="The person in the test's photos?" options={SAME_PERSON} value={samePerson} onPick={setSamePerson} /> : null}
+          <Chips label="Recommendation" options={RECOMMENDATIONS} value={recommendation} onPick={setRecommendation} />
           <label className="field">
             Summary
             <textarea rows={3} value={summary} onChange={(e) => setSummary(e.target.value)} />
@@ -397,7 +369,7 @@ function Room({ client, id, onBack }: { client: ConsoleClient; id: string; onBac
               {failure(score.error)}
             </p>
           )}
-          <button type="submit" disabled={recommendation === null || !enough || (i.checkPerson === true && samePerson === undefined) || score.isPending}>
+          <button type="submit" disabled={recommendation === null || !enough || (i.checkPerson && !samePerson) || score.isPending}>
             {(i.panel?.length ?? 0) > 1 ? "Save my scorecard" : "Save the scorecard and close"}
           </button>
         </form>

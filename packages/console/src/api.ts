@@ -476,7 +476,7 @@ export interface InterviewScorecard {
   readonly recommendation: Recommendation;
   readonly summary: string;
   /** Whether this is the person in the test's photos: asked in a final check. */
-  readonly samePerson?: "yes" | "no" | "unsure";
+  readonly samePerson?: "yes" | "no" | "unsure" | undefined;
 }
 
 export interface Interview {

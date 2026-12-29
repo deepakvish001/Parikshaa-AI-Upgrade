@@ -97,7 +97,7 @@ describe("the interviews page", () => {
     const interviewNoShow = vi.fn(async () => ({ ...check, status: "no_show" as const }));
     mount({ interviews: async () => [check], interview: async () => check, scoreInterview, interviewNoShow });
     await userEvent.click(await screen.findByRole("button", { name: "Open the room" }));
-    expect(await screen.findByText(/opens this from their application/)).toBeInTheDocument();
+    expect(await screen.findByText(/Opened from their application/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Copy the candidate's link/ })).toBeNull();
     expect(screen.getByRole("button", { name: "The candidate did not come" })).toBeEnabled();
     const save = screen.getByRole("button", { name: "Save the scorecard and close" });
@@ -106,12 +106,12 @@ describe("the interviews page", () => {
     await userEvent.click(within(clarity).getByRole("button", { name: "3" }));
     await userEvent.click(within(screen.getByRole("group", { name: "Recommendation" })).getByRole("button", { name: "No" }));
     expect(save).toBeDisabled();
-    await userEvent.click(screen.getByRole("button", { name: "No, someone else" }));
+    await userEvent.click(screen.getByRole("button", { name: "Someone else" }));
     await userEvent.click(save);
     await waitFor(() =>
       expect(scoreInterview).toHaveBeenCalledWith("i1", { criteria: [{ name: "Own code", score: 2 }, { name: "Clarity", score: 3 }], recommendation: "no", summary: "", samePerson: "no" }),
     );
-    expect(await screen.findByText(/Who sat the test\? No, someone else/)).toBeInTheDocument();
+    expect(await screen.findByText(/In the test's photos: Someone else/)).toBeInTheDocument();
   });
 
   it("marks one the candidate did not come to", async () => {
