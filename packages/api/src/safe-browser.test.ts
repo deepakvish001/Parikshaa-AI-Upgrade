@@ -99,7 +99,7 @@ const wayIn = async () => {
   expect(r.statusCode, r.payload).toBe(200);
   return load(r.json());
 };
-const openIn = (seb: Seb, headers = seb.header("/safe-browser/open")) => call(null, "POST", "/safe-browser/open", { entry: seb.entry }, headers);
+const openIn = (seb: Seb, headers: Record<string, string> = seb.header("/safe-browser/open")) => call(null, "POST", "/safe-browser/open", { entry: seb.entry }, headers);
 
 beforeEach(async () => {
   clock = T0;
@@ -195,7 +195,7 @@ describe("a test that opens only in Safe Exam Browser", () => {
     const seb = await wayIn();
     const other = await wayIn();
     expect(other.key).not.toBe(seb.key);
-    for (const headers of [{}, other.header("/safe-browser/open"), other.page()]) expect((await openIn(seb, headers as never)).json().error).toBe("safe_browser_required");
+    for (const headers of [{}, other.header("/safe-browser/open"), other.page()]) expect((await openIn(seb, headers as Record<string, string>)).json().error).toBe("safe_browser_required");
     expect((await openIn(seb)).statusCode).toBe(200);
     expect((await openIn(seb)).json().error).toBe("entry_gone");
     clock += 15 * MINUTE;
@@ -276,9 +276,9 @@ describe("a company's test", () => {
     const seb = await load((await call(asha.token, "POST", `/candidate/applications/${asha.id}/test/safe-browser`)).json());
     // Hire's own checks again as it opens: here, the company's account.
     await asOwner(`UPDATE organisations SET suspended_at = now(), suspended_reason = 'test' WHERE id = 'acme'`);
-    expect((await openIn(seb, seb.page() as never)).statusCode).toBe(409);
+    expect((await openIn(seb, seb.page())).statusCode).toBe(409);
     await asOwner(`UPDATE organisations SET suspended_at = NULL, suspended_reason = NULL WHERE id = 'acme'`);
-    const opened = await openIn(seb, seb.page() as never);
+    const opened = await openIn(seb, seb.page());
     expect(opened.statusCode, opened.payload).toBe(200);
     expect((await call(opened.json().token, "GET", "/attempts/me", undefined, seb.page())).statusCode).toBe(200);
 

@@ -3,6 +3,7 @@ import { lazy } from "./lazy-chunk.ts";
 import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { App } from "./App.tsx";
+import { InviteGate } from "./components/InviteGate.tsx";
 import { Broken } from "./Broken.tsx";
 import { ExamPage } from "./exam-page.ts";
 import { PracticeRoot } from "./PracticeRoot.tsx";
@@ -31,11 +32,6 @@ if (practiceSite !== null) {
 // Learn v2's shell in its place, only where the flag `learn_v2` is on (learn/flag.ts).
 const learnV2 = practiceSite !== null && learnV2On(window.location.search, import.meta.env.VITE_LEARN_V2, deviceStore());
 
-// A proctored contest's phone camera (docs/learn/CONTEST.md §3.2 E1): /eye/<code>, opened on a phone from the
-// laptop's QR, or /eye to type the code. A page of its own, loaded only there.
-const EyeApp = lazy(() => import("./contest/EyeApp.tsx"));
-const eyePage = /^\/eye(?:\/|$)/.test(window.location.pathname);
-
 // Hire's pages for candidates (docs/HIRE-V2.md §2): /jobs/<company>.<code>, /careers/<company> and /my, loaded only there.
 const HireApp = lazy(() => import("./hire/HireApp.tsx"));
 const hirePage = /^\/(?:jobs|careers|my)(?:\/|$)/.test(window.location.pathname);
@@ -50,9 +46,9 @@ function Exam(props: ComponentProps<typeof App>) {
   );
 }
 
-// A live interview's second camera (row 106): the page a phone opens from the QR on the candidate's computer.
-const InterviewPhone = lazy(() => import("./live-video/InterviewPhone.tsx"));
-const interviewPhone = /^\/interview-phone\/?$/.test(window.location.pathname);
+// Pages a code or a program opens (linked-pages.tsx): a contest's phone camera, an interview's, Safe Exam Browser's.
+const LinkedPage = lazy(() => import("./linked-pages.tsx"));
+const linked = /^\/(?:eye|seb|interview-phone)(?:\/|$)/.test(window.location.pathname);
 
 const root = document.getElementById("root");
 if (root === null) throw new Error("No #root element");
@@ -62,8 +58,8 @@ const draw = () =>
     <StrictMode>
       <Broken>
         <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-          {eyePage || hirePage || interviewPhone ? (
-            <Suspense fallback={<p role="status">Loading…</p>}>{eyePage ? <EyeApp /> : interviewPhone ? <InterviewPhone /> : <ExamPage value={Exam}><HireApp /></ExamPage>}</Suspense>
+          {linked || hirePage ? (
+            <Suspense fallback={<p role="status">Loading…</p>}>{linked ? <LinkedPage App={App} InviteGate={InviteGate} /> : <ExamPage value={Exam}><HireApp /></ExamPage>}</Suspense>
           ) : practiceSite === null ? (
             <App />
           ) : (

@@ -33,7 +33,7 @@ const AiRuleNote = lazy(() => import("./strict/AiRuleNote.tsx"));
 const ApplyPage = lazy(() => import("./components/PublicPages.tsx").then((m) => ({ default: m.ApplyPage })));
 import type { TestWatch } from "./strict/StrictTest.tsx";
 import { isStrict } from "./strict/token.ts";
-import { InviteGate } from "./components/InviteGate.tsx";
+import { InviteGate, SafeBrowserGuide } from "./components/InviteGate.tsx";
 import { TokenGate } from "./components/TokenGate.tsx";
 import { IdentityCapture } from "./components/IdentityCapture.tsx";
 import { refusalCodeOf, refusalOf } from "./proctor/transport.ts";
@@ -909,6 +909,15 @@ function Attempt({ client, onExpired, onward, watch }: { client: ParikshaaClient
   // A paper on screen stays there when reading it again fails for the moment: only a refusal takes its place, or having
   // asked to move on from it since.
   if (state.data === undefined || outdated || (state.error !== null && refusalOf(state.error) !== null)) {
+    if (state.error instanceof ApiError && state.error.code === "safe_browser_required") {
+      return (
+        <main className="page">
+          <Suspense>
+            <SafeBrowserGuide clock="running" enter={() => client.safeBrowser()} />
+          </Suspense>
+        </main>
+      );
+    }
     const outside = state.error instanceof ApiError && state.error.code === "outside_network";
     const unreachable = state.error !== null && refusalOf(state.error) === null;
     const check = refusalCodeOf(state.error) === "security_check";
