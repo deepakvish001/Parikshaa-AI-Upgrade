@@ -1,6 +1,6 @@
-A film set has a crew chart. It is a binary tree. Person `1` is the director at the top. Each person has at most two assistants, a **left** one and a **right** one.
+For every node of a binary tree, find the next node to its right on the same level. Person `1` is at the top. Each person has at most two assistants, a **left** one and a **right** one.
 
-For the group photo, row 1 holds the director, row 2 holds the director's assistants, row 3 holds their assistants, and so on. Inside a row, people stand from left to right in chart order. Everyone under a left assistant stands before everyone under the right assistant.
+Row 1 holds person `1`, row 2 their assistants, row 3 the assistants of those, and so on. Inside a row, people stand from left to right in chart order: everyone under a left assistant stands before everyone under the right assistant.
 
 **For every person, find who stands immediately to the right in the same row.** Write `0` for the last person of a row.
 
