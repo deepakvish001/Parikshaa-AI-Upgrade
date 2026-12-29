@@ -7,6 +7,7 @@ import {
   HireApplicationStore,
   HirePrivacyStore,
   HirePipelineStore,
+  HireScreeningStore,
   HireStore,
   IdentityStore,
   pgliteExecutor,
@@ -161,6 +162,7 @@ beforeEach(async () => {
   service = new HirePipeline({
     jobs,
     pipeline: pipelines,
+    screenings: new HireScreeningStore(sql, KEYS.records("hire")),
     identity,
     recordAudit: async (_actor, action, target, detail) => void audit.push({ action, target, detail: detail ?? {} }),
     now: () => clock,

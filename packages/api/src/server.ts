@@ -14,6 +14,8 @@ import type { HirePipeline } from "./hire-pipeline.js";
 import type { HireInvitations } from "./hire-invites.js";
 import { registerHirePeopleRoutes } from "./hire-people-routes.js";
 import type { HirePrivacy } from "./hire-privacy.js";
+import type { HireScreening } from "./hire-screen.js";
+import { registerHireScreenRoutes } from "./hire-screen-routes.js";
 import { registerHirePipelineRoutes } from "./hire-pipeline-routes.js";
 import { registerCandidateRoutes } from "./candidate-routes.js";
 import { registerOperatorRoutes } from "./operator-routes.js";
@@ -325,6 +327,8 @@ export interface ServerOptions {
   readonly hireInvitations?: HireInvitations;
   /** How long applications are kept (H2d). */
   readonly hirePrivacy?: HirePrivacy;
+  /** The AI's reading of applications (H3). Absent: no way to ask for one. */
+  readonly hireScreening?: HireScreening;
   /**
    * A proctored contest's services (contest-wiring.ts), given to every contest route; its session lock (§5.9) is asked
    * on every attempt request after the lab's check. Absent, or a service absent: its routes answer 501 not_built, and
@@ -1708,6 +1712,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
     if (options.candidates !== undefined) registerCandidateRoutes(routes, { candidates: options.candidates, bearer, throttle });
     if (options.hire !== undefined) registerHireRoutes(routes, { hire: options.hire, staff });
     if (options.hirePipeline !== undefined) registerHirePipelineRoutes(routes, { pipeline: options.hirePipeline, staff });
+    if (options.hireScreening !== undefined) registerHireScreenRoutes(routes, { screening: options.hireScreening, staff });
     if (options.hireInvitations !== undefined && options.hirePrivacy !== undefined) {
       registerHirePeopleRoutes(routes, { invitations: options.hireInvitations, privacy: options.hirePrivacy, candidates: options.candidates, bearer, staff });
     }

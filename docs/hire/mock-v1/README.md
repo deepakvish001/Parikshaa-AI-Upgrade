@@ -1,6 +1,6 @@
 # Hire design mock v1: job post se offer tak (29 Dec 2026)
 
-Status: **pehla daur taiyaar, owner ki haan ka intezaar.** Product (`packages/`) nahi badla (tracker 186).
+Status: **owner ne final kiya (29 Dec 2026).** Screens isi se banengi (tracker 118, 119); naye faisle HIRE-V2 §10 M1–M6.
 
 Roop v7 ka hi hai: rang, dabba, button, table aur logo seedhe `docs/learn/mock-v7/` se aate hain (`style.css`, `logos.js`); yahan sirf Hire ka apna hissa.
 

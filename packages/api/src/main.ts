@@ -139,7 +139,7 @@ async function main(): Promise<void> {
   const learnMediaPurge = mediaPurgeFromEnv(process.env);
   if (learnMediaPurge === null) process.stderr.write("No CDN purge (VERCEL_PURGE_TOKEN, VERCEL_PROJECT_ID): Learn's pictures are not kept by the CDN\n");
 
-  const { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, candidates, hirePrivacy, contentUploads, contests, learnLanes } = assemble({
+  const { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, candidates, hirePrivacy, hireScreening, contentUploads, contests, learnLanes } = assemble({
     blobs,
     testBlobs,
     requireTestStorage,
@@ -150,6 +150,8 @@ async function main(): Promise<void> {
     operators: (process.env["PARIKSHAA_OPERATORS"] ?? "").split(","),
     // Parikshaa's grievance officer for Hire, named in every apply notice (S8).
     // Without both, job pages and applying answer 503: no notice, no applications.
+    // Reading applications as they arrive waits for the readings to be measured (docs/HIRE-V2.md §10 P16).
+    hireAutoScreen: process.env["HIRE_AUTO_SCREEN"] === "on",
     hireGrievance:
       (process.env["HIRE_GRIEVANCE_NAME"] ?? "") !== "" && (process.env["HIRE_GRIEVANCE_EMAIL"] ?? "") !== ""
         ? { name: process.env["HIRE_GRIEVANCE_NAME"]!, email: process.env["HIRE_GRIEVANCE_EMAIL"]! }
@@ -224,6 +226,7 @@ async function main(): Promise<void> {
   // Every instance runs a worker; the outbox's SKIP LOCKED claims keep them
   // from sending anything twice. Set DELIVERY_WORKER=off to run API-only nodes.
   let delivering: ReturnType<typeof setInterval> | undefined;
+  let screening: ReturnType<typeof setInterval> | undefined;
   if (process.env["DELIVERY_WORKER"] !== "off") {
     let busy = false;
     delivering = setInterval(() => {
@@ -234,6 +237,16 @@ async function main(): Promise<void> {
         // By type only: a failed claim's message can quote a row.
         .catch((error: unknown) => app.log.error({ err: { type: error instanceof Error ? error.name : typeof error } }, "delivery tick failed"))
         .finally(() => (busy = false));
+    }, 5_000);
+    // Hire's AI readings take tens of seconds each: a loop of their own, so no mail waits for one (F8).
+    let reading = false;
+    screening = setInterval(() => {
+      if (reading) return;
+      reading = true;
+      hireScreening
+        .tick()
+        .catch((error: unknown) => app.log.error({ err: { type: error instanceof Error ? error.name : typeof error } }, "screening tick failed"))
+        .finally(() => (reading = false));
     }, 5_000);
   }
 
@@ -335,6 +348,7 @@ async function main(): Promise<void> {
   for (const signal of ["SIGINT", "SIGTERM"] as const) {
     process.once(signal, () => {
       clearInterval(delivering);
+      clearInterval(screening);
       clearInterval(retaining);
       clearInterval(invoicing);
       clearInterval(reporting);

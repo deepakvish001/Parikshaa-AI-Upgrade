@@ -435,7 +435,7 @@ export class ExamService {
    */
   async modelCall<T>(
     orgId: OrgId,
-    route: "interview",
+    route: "interview" | "screen",
     run: (client: Anthropic, model: string) => Promise<{ readonly result: T; readonly usage: ReportedUsage }>,
   ): Promise<T> {
     const scope = staffScope(orgId);

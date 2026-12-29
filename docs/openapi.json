@@ -241424,7 +241424,8 @@
                               "tutor",
                               "author",
                               "interview",
-                              "assist"
+                              "assist",
+                              "screen"
                             ]
                           },
                           "calls": {
@@ -265015,6 +265016,236 @@
                         }
                       ],
                       "description": "What the candidate gave: only for those who may decide on the application (hire:decide)."
+                    },
+                    "reading": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "at": {
+                              "type": "string"
+                            },
+                            "model": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "done",
+                                "failed",
+                                "skipped"
+                              ]
+                            },
+                            "reason": {
+                              "description": "When not done: spend_cap, no_resume, refused or model_error.",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "score": {
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Worked out from the skills, never by the model."
+                            },
+                            "recommendation": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "advance",
+                                    "hold",
+                                    "low_match"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "result": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "skills": {
+                                      "readOnly": true,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "skill": {
+                                            "type": "string"
+                                          },
+                                          "must": {
+                                            "type": "boolean"
+                                          },
+                                          "level": {
+                                            "type": "string",
+                                            "enum": [
+                                              "strong",
+                                              "some",
+                                              "none"
+                                            ]
+                                          },
+                                          "quotes": {
+                                            "readOnly": true,
+                                            "description": "The resume's own words, each found in it.",
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string"
+                                            }
+                                          },
+                                          "unverified": {
+                                            "type": "boolean",
+                                            "description": "The model claimed the skill, and its quotes were not in the resume: counted as none."
+                                          }
+                                        },
+                                        "required": [
+                                          "skill",
+                                          "must",
+                                          "level",
+                                          "quotes",
+                                          "unverified"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "experienceYears": {
+                                      "type": [
+                                        "number",
+                                        "null"
+                                      ]
+                                    },
+                                    "experienceFit": {
+                                      "type": "string",
+                                      "enum": [
+                                        "below",
+                                        "within",
+                                        "above",
+                                        "unknown"
+                                      ]
+                                    },
+                                    "answered": {
+                                      "type": "object",
+                                      "properties": {
+                                        "given": {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        },
+                                        "asked": {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        }
+                                      },
+                                      "required": [
+                                        "given",
+                                        "asked"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "flags": {
+                                      "readOnly": true,
+                                      "description": "Things to ask about, from the model.",
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "enum": [
+                                              "inconsistency",
+                                              "vague",
+                                              "other"
+                                            ]
+                                          },
+                                          "detail": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "detail"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "signs": {
+                                      "readOnly": true,
+                                      "description": "Patterns found by rule, to look at. They change no score.",
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "code": {
+                                            "type": "string",
+                                            "enum": [
+                                              "resume_injection",
+                                              "keyword_stuffing"
+                                            ]
+                                          },
+                                          "detail": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "code",
+                                          "detail"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "summary": {
+                                      "type": "string",
+                                      "description": "The model's summary: may be wrong."
+                                    }
+                                  },
+                                  "required": [
+                                    "skills",
+                                    "experienceYears",
+                                    "experienceFit",
+                                    "answered",
+                                    "flags",
+                                    "signs",
+                                    "summary"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "at",
+                            "model",
+                            "status",
+                            "reason",
+                            "score",
+                            "recommendation",
+                            "result"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The AI's reading in full: only for those who may decide on the application."
                     }
                   },
                   "required": [
@@ -265036,7 +265267,8 @@
                     "screening",
                     "integrity",
                     "timeline",
-                    "contact"
+                    "contact",
+                    "reading"
                   ],
                   "additionalProperties": false
                 }
@@ -265765,6 +265997,236 @@
                         }
                       ],
                       "description": "What the candidate gave: only for those who may decide on the application (hire:decide)."
+                    },
+                    "reading": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "at": {
+                              "type": "string"
+                            },
+                            "model": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "done",
+                                "failed",
+                                "skipped"
+                              ]
+                            },
+                            "reason": {
+                              "description": "When not done: spend_cap, no_resume, refused or model_error.",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "score": {
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Worked out from the skills, never by the model."
+                            },
+                            "recommendation": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "advance",
+                                    "hold",
+                                    "low_match"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "result": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "skills": {
+                                      "readOnly": true,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "skill": {
+                                            "type": "string"
+                                          },
+                                          "must": {
+                                            "type": "boolean"
+                                          },
+                                          "level": {
+                                            "type": "string",
+                                            "enum": [
+                                              "strong",
+                                              "some",
+                                              "none"
+                                            ]
+                                          },
+                                          "quotes": {
+                                            "readOnly": true,
+                                            "description": "The resume's own words, each found in it.",
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string"
+                                            }
+                                          },
+                                          "unverified": {
+                                            "type": "boolean",
+                                            "description": "The model claimed the skill, and its quotes were not in the resume: counted as none."
+                                          }
+                                        },
+                                        "required": [
+                                          "skill",
+                                          "must",
+                                          "level",
+                                          "quotes",
+                                          "unverified"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "experienceYears": {
+                                      "type": [
+                                        "number",
+                                        "null"
+                                      ]
+                                    },
+                                    "experienceFit": {
+                                      "type": "string",
+                                      "enum": [
+                                        "below",
+                                        "within",
+                                        "above",
+                                        "unknown"
+                                      ]
+                                    },
+                                    "answered": {
+                                      "type": "object",
+                                      "properties": {
+                                        "given": {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        },
+                                        "asked": {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        }
+                                      },
+                                      "required": [
+                                        "given",
+                                        "asked"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "flags": {
+                                      "readOnly": true,
+                                      "description": "Things to ask about, from the model.",
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "enum": [
+                                              "inconsistency",
+                                              "vague",
+                                              "other"
+                                            ]
+                                          },
+                                          "detail": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "detail"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "signs": {
+                                      "readOnly": true,
+                                      "description": "Patterns found by rule, to look at. They change no score.",
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "code": {
+                                            "type": "string",
+                                            "enum": [
+                                              "resume_injection",
+                                              "keyword_stuffing"
+                                            ]
+                                          },
+                                          "detail": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "code",
+                                          "detail"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "summary": {
+                                      "type": "string",
+                                      "description": "The model's summary: may be wrong."
+                                    }
+                                  },
+                                  "required": [
+                                    "skills",
+                                    "experienceYears",
+                                    "experienceFit",
+                                    "answered",
+                                    "flags",
+                                    "signs",
+                                    "summary"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "at",
+                            "model",
+                            "status",
+                            "reason",
+                            "score",
+                            "recommendation",
+                            "result"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The AI's reading in full: only for those who may decide on the application."
                     }
                   },
                   "required": [
@@ -265786,7 +266248,8 @@
                     "screening",
                     "integrity",
                     "timeline",
-                    "contact"
+                    "contact",
+                    "reading"
                   ],
                   "additionalProperties": false
                 }
@@ -266368,6 +266831,236 @@
                         }
                       ],
                       "description": "What the candidate gave: only for those who may decide on the application (hire:decide)."
+                    },
+                    "reading": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "at": {
+                              "type": "string"
+                            },
+                            "model": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "done",
+                                "failed",
+                                "skipped"
+                              ]
+                            },
+                            "reason": {
+                              "description": "When not done: spend_cap, no_resume, refused or model_error.",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "score": {
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Worked out from the skills, never by the model."
+                            },
+                            "recommendation": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "advance",
+                                    "hold",
+                                    "low_match"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "result": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "skills": {
+                                      "readOnly": true,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "skill": {
+                                            "type": "string"
+                                          },
+                                          "must": {
+                                            "type": "boolean"
+                                          },
+                                          "level": {
+                                            "type": "string",
+                                            "enum": [
+                                              "strong",
+                                              "some",
+                                              "none"
+                                            ]
+                                          },
+                                          "quotes": {
+                                            "readOnly": true,
+                                            "description": "The resume's own words, each found in it.",
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string"
+                                            }
+                                          },
+                                          "unverified": {
+                                            "type": "boolean",
+                                            "description": "The model claimed the skill, and its quotes were not in the resume: counted as none."
+                                          }
+                                        },
+                                        "required": [
+                                          "skill",
+                                          "must",
+                                          "level",
+                                          "quotes",
+                                          "unverified"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "experienceYears": {
+                                      "type": [
+                                        "number",
+                                        "null"
+                                      ]
+                                    },
+                                    "experienceFit": {
+                                      "type": "string",
+                                      "enum": [
+                                        "below",
+                                        "within",
+                                        "above",
+                                        "unknown"
+                                      ]
+                                    },
+                                    "answered": {
+                                      "type": "object",
+                                      "properties": {
+                                        "given": {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        },
+                                        "asked": {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        }
+                                      },
+                                      "required": [
+                                        "given",
+                                        "asked"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "flags": {
+                                      "readOnly": true,
+                                      "description": "Things to ask about, from the model.",
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "enum": [
+                                              "inconsistency",
+                                              "vague",
+                                              "other"
+                                            ]
+                                          },
+                                          "detail": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "detail"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "signs": {
+                                      "readOnly": true,
+                                      "description": "Patterns found by rule, to look at. They change no score.",
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "code": {
+                                            "type": "string",
+                                            "enum": [
+                                              "resume_injection",
+                                              "keyword_stuffing"
+                                            ]
+                                          },
+                                          "detail": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "code",
+                                          "detail"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "summary": {
+                                      "type": "string",
+                                      "description": "The model's summary: may be wrong."
+                                    }
+                                  },
+                                  "required": [
+                                    "skills",
+                                    "experienceYears",
+                                    "experienceFit",
+                                    "answered",
+                                    "flags",
+                                    "signs",
+                                    "summary"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "at",
+                            "model",
+                            "status",
+                            "reason",
+                            "score",
+                            "recommendation",
+                            "result"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The AI's reading in full: only for those who may decide on the application."
                     }
                   },
                   "required": [
@@ -266389,7 +267082,8 @@
                     "screening",
                     "integrity",
                     "timeline",
-                    "contact"
+                    "contact",
+                    "reading"
                   ],
                   "additionalProperties": false
                 }
@@ -266971,6 +267665,236 @@
                         }
                       ],
                       "description": "What the candidate gave: only for those who may decide on the application (hire:decide)."
+                    },
+                    "reading": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "at": {
+                              "type": "string"
+                            },
+                            "model": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "done",
+                                "failed",
+                                "skipped"
+                              ]
+                            },
+                            "reason": {
+                              "description": "When not done: spend_cap, no_resume, refused or model_error.",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "score": {
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Worked out from the skills, never by the model."
+                            },
+                            "recommendation": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "advance",
+                                    "hold",
+                                    "low_match"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "result": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "skills": {
+                                      "readOnly": true,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "skill": {
+                                            "type": "string"
+                                          },
+                                          "must": {
+                                            "type": "boolean"
+                                          },
+                                          "level": {
+                                            "type": "string",
+                                            "enum": [
+                                              "strong",
+                                              "some",
+                                              "none"
+                                            ]
+                                          },
+                                          "quotes": {
+                                            "readOnly": true,
+                                            "description": "The resume's own words, each found in it.",
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string"
+                                            }
+                                          },
+                                          "unverified": {
+                                            "type": "boolean",
+                                            "description": "The model claimed the skill, and its quotes were not in the resume: counted as none."
+                                          }
+                                        },
+                                        "required": [
+                                          "skill",
+                                          "must",
+                                          "level",
+                                          "quotes",
+                                          "unverified"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "experienceYears": {
+                                      "type": [
+                                        "number",
+                                        "null"
+                                      ]
+                                    },
+                                    "experienceFit": {
+                                      "type": "string",
+                                      "enum": [
+                                        "below",
+                                        "within",
+                                        "above",
+                                        "unknown"
+                                      ]
+                                    },
+                                    "answered": {
+                                      "type": "object",
+                                      "properties": {
+                                        "given": {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        },
+                                        "asked": {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        }
+                                      },
+                                      "required": [
+                                        "given",
+                                        "asked"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "flags": {
+                                      "readOnly": true,
+                                      "description": "Things to ask about, from the model.",
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "enum": [
+                                              "inconsistency",
+                                              "vague",
+                                              "other"
+                                            ]
+                                          },
+                                          "detail": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "detail"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "signs": {
+                                      "readOnly": true,
+                                      "description": "Patterns found by rule, to look at. They change no score.",
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "code": {
+                                            "type": "string",
+                                            "enum": [
+                                              "resume_injection",
+                                              "keyword_stuffing"
+                                            ]
+                                          },
+                                          "detail": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "code",
+                                          "detail"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "summary": {
+                                      "type": "string",
+                                      "description": "The model's summary: may be wrong."
+                                    }
+                                  },
+                                  "required": [
+                                    "skills",
+                                    "experienceYears",
+                                    "experienceFit",
+                                    "answered",
+                                    "flags",
+                                    "signs",
+                                    "summary"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "at",
+                            "model",
+                            "status",
+                            "reason",
+                            "score",
+                            "recommendation",
+                            "result"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The AI's reading in full: only for those who may decide on the application."
                     }
                   },
                   "required": [
@@ -266992,7 +267916,237 @@
                     "screening",
                     "integrity",
                     "timeline",
-                    "contact"
+                    "contact",
+                    "reading"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "problems": {
+                      "description": "Each thing to change, in words.",
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "problems": {
+                      "description": "Each thing to change, in words.",
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/hire/jobs/{jobId}/applications/screen": {
+      "post": {
+        "summary": "Have the AI read applications against the job",
+        "tags": [
+          "Hiring"
+        ],
+        "description": "Up to 200 at a time, and at most the job's daily number. Each reading appears on its application within a few minutes, with the resume's own words for every skill; it moves nobody. Left out: those who asked for a person to read theirs without AI. Until Parikshaa verifies the company there are none.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ids": {
+                    "minItems": 1,
+                    "maxItems": 200,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    }
+                  }
+                },
+                "required": [
+                  "ids"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "in": "path",
+            "name": "jobId",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "staffAuth": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "done": {
+                      "readOnly": true,
+                      "description": "The applications queued.",
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "refused": {
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "type": "string",
+                            "description": "not_found, not_active, ai_opt_out or waiting (a reading is on its way)."
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "reason"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "done",
+                    "refused"
                   ],
                   "additionalProperties": false
                 }

@@ -5,7 +5,7 @@ import type { CodeRunner } from "@parikshaa/runner";
 import type { JudgeOptions } from "./judge-queue.js";
 import { attemptId, examId, orgId, type OrgId } from "@parikshaa/core";
 import { BillingStore, DataKeys, IdentityStore, ProctorStore, InvigilationStore, InvitationStore, LedgerStore, OutboxStore, PracticeStore, PrepCampusStore, ClassStore, PrepCommunityStore, PrepEngageStore, PrepPlusStore, PrepStore, LearnSettingsStore, LearnAnnouncementStore, LearnCatalogStore, LearnSearchStore, LearnCountsStore, PrivacyStore, QuestionBank, QuestionMedia, ReportStore, FeedbackStore, LabStore, RecheckStore, MarkingStore, PlacementStore, SeatStore, ShortlistStore, InterviewStore, AiInterviewStore,
-  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, staffScope, LibraryStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, ContentStore, ContentMediaStore, type BlobStore, type SqlExecutor } from "@parikshaa/store";
+  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, staffScope, LibraryStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, HireScreeningStore, ContentStore, ContentMediaStore, type BlobStore, type SqlExecutor } from "@parikshaa/store";
 import { MediaEncoder } from "./content-media-encode.js";
 import { ContentUploads } from "./content-uploads.js";
 import { TestSets } from "./test-sets.js";
@@ -83,6 +83,7 @@ import { HireMessages } from "./hire-messages.js";
 import { HirePipeline } from "./hire-pipeline.js";
 import { HireInvitations } from "./hire-invites.js";
 import { HirePrivacy } from "./hire-privacy.js";
+import { HireScreening } from "./hire-screen.js";
 import { Onboarding, type SignupPolicy } from "./onboarding.js";
 import { DailyPilotReport } from "./pilot-report.js";
 
@@ -163,6 +164,8 @@ export interface AssembleOptions {
   readonly operators?: readonly string[];
   /** Parikshaa's grievance officer, named in Hire's notice (S8). Absent or null: Hire takes no applications. */
   readonly hireGrievance?: HireContact | null;
+  /** Jobs may have applications read by the AI as they arrive (P16). Off until its readings have been measured; staff can always ask. */
+  readonly hireAutoScreen?: boolean;
   readonly server?: Pick<ServerOptions, "clients" | "log" | "trustProxy" | "rateLimits" | "loginThrottle" | "attemptTtlSeconds" | "signupLimit" | "openerPolicy" | "androidApp" | "sha">;
 }
 
@@ -184,6 +187,8 @@ export function assemble(o: AssembleOptions): {
   candidates: Candidates;
   /** Hire's own sweep: applications past their time, lapsed invitations, stale jobs (S9). */
   hirePrivacy: HirePrivacy;
+  /** Hire's AI readings, on a loop of their own (F8). */
+  hireScreening: HireScreening;
   /** The content upload's worker, for the sweep that takes up items left waiting (P16). */
   contentUploads: ContentUploads;
   /** A proctored contest's services: main.ts runs `contests.sweep` every 15 s (contest-wiring.ts). */
@@ -339,11 +344,15 @@ export function assemble(o: AssembleOptions): {
     retention: hirePrivacyStore,
     keys,
     grievance: o.hireGrievance ?? null,
+    autoScreen: o.hireAutoScreen === true,
   });
   const hirePipelineStore = new HirePipelineStore(o.sql, keys.records("hire"), { blobs: o.blobs ?? null });
+  const hireScreeningStore = new HireScreeningStore(o.sql, keys.records("hire"));
+  const hireScreening = new HireScreening({ store: hireScreeningStore, applications: hireApplicationStore, jobs: hireStore, identity, exams: service, outbox: new OutboxStore(o.sql) });
   const hirePipeline = new HirePipeline({
     jobs: hireStore,
     pipeline: hirePipelineStore,
+    screenings: hireScreeningStore,
     identity,
     recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
   });
@@ -511,6 +520,7 @@ export function assemble(o: AssembleOptions): {
     hirePipeline,
     hireInvitations,
     hirePrivacy,
+    hireScreening,
     hsts: o.publicUrl.startsWith("https://"),
     identity,
     bank,
@@ -585,5 +595,5 @@ export function assemble(o: AssembleOptions): {
     return deleted;
   };
 
-  return { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, candidates, hirePrivacy, contentUploads, contests, learnLanes };
+  return { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, candidates, hirePrivacy, hireScreening, contentUploads, contests, learnLanes };
 }

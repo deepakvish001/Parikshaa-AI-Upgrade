@@ -15,6 +15,7 @@ import {
   type PortalApplication,
   type PrivacyStore,
   REJECTION_MAIL_DELAY_MS,
+  screenDraft,
   staffScope,
   type RoundKind,
   type ScreeningQuestion,
@@ -151,6 +152,8 @@ export interface HireApplicationsOptions {
   readonly keys: DataKeys;
   /** Parikshaa's grievance officer, named in every notice (S8). Null: this server takes no applications. */
   readonly grievance: HireContact | null;
+  /** Jobs may have applications read by the AI as they arrive (P16: off until its readings have been measured). */
+  readonly autoScreen?: boolean;
   readonly now?: () => number;
   readonly newId?: () => string;
 }
@@ -380,6 +383,8 @@ export class HireApplications {
     if (today >= DAILY_APPLICATIONS) throw new HireRefused("limit", `You can make ${DAILY_APPLICATIONS} applications a day; try again tomorrow`, ["daily_limit"]);
 
     const id = invitation?.id ?? this.#newId();
+    const knockedOut = job.questions.filter((q) => knocksOut(q, input.answers[q.id])).map((q) => q.id);
+    const screens = this.#o.autoScreen === true && org.verified !== null && job.autoScreen && !input.aiOptOut && knockedOut.length === 0;
     const made = await this.#o.applications.apply(
       org.id,
       {
@@ -409,9 +414,9 @@ export class HireApplications {
         deviceReady: input.deviceReady,
         keepDays: notice.keepDays,
         claims: invitation !== null,
-        knockedOut: job.questions.filter((q) => knocksOut(q, input.answers[q.id])).map((q) => q.id),
+        knockedOut,
         now,
-        outbox: [{ kind: "hire", subject: { applicationId: id }, purpose: "mail_applied", id: `hire:${id}:applied`, sendAfter: now }],
+        outbox: [{ kind: "hire", subject: { applicationId: id }, purpose: "mail_applied", id: `hire:${id}:applied`, sendAfter: now }, ...(screens ? [screenDraft(`hire:${id}:screen`, id, null, now)] : [])],
       },
       { maxApplicants: this.#maxApplicants(org, job), reapplyAfterDays: job.reapplyAfterDays },
     );

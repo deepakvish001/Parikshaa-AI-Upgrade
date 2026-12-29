@@ -8,6 +8,7 @@ import { HireMessages } from "../hire-messages.js";
 import { HirePipeline } from "../hire-pipeline.js";
 import { HireInvitations } from "../hire-invites.js";
 import { HirePrivacy } from "../hire-privacy.js";
+import { HireScreening } from "../hire-screen.js";
 import { Onboarding, type SignupPolicy } from "../onboarding.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { PGlite } from "@electric-sql/pglite";
@@ -19,6 +20,8 @@ import {
   HireApplicationStore,
   HirePipelineStore,
   HirePrivacyStore,
+  HireScreeningStore,
+  OutboxStore,
   HireStore,
   InvigilationStore,
   InvitationStore,
@@ -195,6 +198,9 @@ export interface Wiring {
   readonly prepEngage: PrepEngage;
   /** The bulk content upload: a test waits on its worker with `idle`. */
   readonly contentUploads: ContentUploads;
+  /** Hire's readings and its sweep: a test runs their loops itself. */
+  readonly hireScreening: HireScreening;
+  readonly hirePrivacy: HirePrivacy;
   /** A proctored contest's services as the server has them (contest-wiring.ts): a test can tick their sweep. */
   readonly contests: ContestServices;
   /** TP2 to TP8's services, as assemble.ts builds them. */
@@ -250,6 +256,8 @@ export async function wire(
     readonly operators?: readonly string[];
     /** Hire's grievance officer (S8); null: Hire takes no applications. A test officer when absent. */
     readonly hireGrievance?: HireContact | null;
+    /** Jobs may have applications read as they arrive (P16). */
+    readonly hireAutoScreen?: boolean;
     /**
      * Sahayak's AI coming soon, as every server has it (sahayak.ts TUTOR_COMING_SOON), and with it no credits pack
      * sold. Off unless asked, so the tutor's own tests reach the model; a test of the "coming soon" refusals asks for it.
@@ -527,6 +535,16 @@ export async function wire(
     recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
     ...(options.now === undefined ? {} : { now: options.now }),
   });
+  const hireScreeningStore = new HireScreeningStore(sql, new DataKeys(DATA_KEY).records("hire"));
+  const hireScreening = new HireScreening({
+    store: hireScreeningStore,
+    applications: hireApplicationStore,
+    jobs: hireStore,
+    identity,
+    exams: service,
+    outbox: new OutboxStore(sql),
+    ...(options.now === undefined ? {} : { now: options.now }),
+  });
   const hireMessages = new HireMessages({
     applications: hireApplicationStore,
     identity,
@@ -641,6 +659,7 @@ export async function wire(
       ...(options.now === undefined ? {} : { now: () => new Date(options.now!()) }),
     }),
     hirePrivacy,
+    hireScreening,
     hireInvitations: new HireInvitations({
       jobs: hireStore,
       store: hirePrivacyStore,
@@ -652,6 +671,7 @@ export async function wire(
     hirePipeline: new HirePipeline({
       jobs: hireStore,
       pipeline: new HirePipelineStore(sql, new DataKeys(DATA_KEY).records("hire"), { blobs: options.blobs ?? null }),
+      screenings: hireScreeningStore,
       identity,
       recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
       ...(options.now === undefined ? {} : { now: options.now }),
@@ -664,6 +684,7 @@ export async function wire(
       privacy: new PrivacyStore(sql),
       retention: hirePrivacyStore,
       keys: new DataKeys(DATA_KEY),
+      autoScreen: options.hireAutoScreen === true,
       grievance: options.hireGrievance === undefined ? TEST_GRIEVANCE : options.hireGrievance,
       ...(options.now === undefined ? {} : { now: options.now }),
     }),
@@ -719,6 +740,8 @@ export async function wire(
     contests,
     results,
     rechecks,
+    hireScreening,
+    hirePrivacy,
     handlers: { ...integrations.handlers, staff_email: (item) =>
       item.purpose === "password_reset" || item.purpose === "staff_invite" ? security.resetMail(item) : item.purpose === "results_file" ? results.mail(item) : onboarding.mail(item), learner_email: (item) => (LearnerReset.owns(item) ? learnerReset.mail(item) : item.purpose === "reminder" ? prepEngage.reminderMail(item) : item.purpose === "plan_late" ? prepEngage.lateMail(item) : item.purpose === "learn_notice" ? learnLanes.notices.deliver(item) : practiceIdentity.verificationMail(item)), student: (item) => studentMessages.deliver(item), interview: (item) => (item.purpose.startsWith("ai_") ? aiInterviews.deliver(item) : interviews.deliver(item)),
       hire: (item) => hireMessages.deliver(item) },
