@@ -1,10 +1,9 @@
-`n` crates wait at the foot of the ropeway to Sarkot. Crate `i` weighs `w[i]` grams and earns a fare of `f[i]` paise. One trip carries any set of these crates, even none or all.
+Count the sets of crates that are light enough and pay enough.
 
-The operator sends a set only if **both** rules hold:
+- There are `n` crates. Crate `i` weighs `w[i]` grams and earns a fare of `f[i]` paise.
+- A trip carries any set of them, even none or all.
+- A set is sent only if its total weight is **at most** `limit` and its total fare is **at least** `target`.
 
-- its total weight is **at most** `limit`;
-- its total fare is **at least** `target`.
-
-**Count the sets of crates that the operator will send.** Two sets are different if some crate is in one and not in the other, even when the crates weigh and earn the same.
+**Count the sets that are sent.** Two sets differ if some crate is in one and not the other, even if crates weigh and earn the same.
 
 Write the function `countLoads(n, w, f, limit, target)` (in Python and C: `count_loads`).

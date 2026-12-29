@@ -1,9 +1,10 @@
-Ek ghaati me `n` neeche wale station hain aur upar ridge par `n` upar wale station. Dono baayein se daayein `1..n` number kiye gaye hain. Engineers ko **har** neeche wale station se ek rassi baandhni hai, har ek **alag** upar wale station tak.
+Har neeche wale station ko alag upar wale station se jodo taaki total kharcha sabse kam ho, aur aise plans gino.
 
-Neeche wale station `i` se upar wale station `j` tak ki rassi ka kharcha `cost[i][j]` hai. Agar `cost[i][j]` `-1` hai, to wo rassi nahi lag sakti.
+- `n` neeche aur `n` upar wale station hain, baayein se daayein `1..n`.
+- Neeche `i` se upar `j` ki rassi `cost[i][j]` ki hai. `-1` ho to wo rassi nahi lag sakti.
+- **Har** neeche wale station se ek rassi, har ek **alag** upar wale station tak.
+- Do rassiyan **katti** hain agar ek doosri ke baayein se shuru ho par daayein khatam ho. Har katne wale jode ko ek spacer chahiye jo `p` ka hai. Yani teen ko kaatne wali rassi ko teen spacer.
 
-Do rassiyan **katti** hain agar ek doosri ke baayein se shuru ho par uske daayein khatam ho. Har katne wale jode ko ek spacer chahiye, aur ek spacer ka daam `p` hai. Yaani jo rassi teen rassiyon ko kaatti hai, use teen spacer chahiye.
-
-**Rassiyon aur spacers ka sabse chhota total kharcha batao, aur ye bhi ki kitne alag plan us kharche tak pahunchte hain.** Do plan alag hain agar koi neeche wala station alag upar wale station se juda ho.
+**Rassiyon aur spacers ka sabse chhota total kharcha, aur kitne alag plan us tak pahunchte hain, batao.** Plan alag tab jab koi neeche wala station alag upar wale se jude.
 
 Function `cheapestRopes(n, p, cost)` likho (Python aur C me: `cheapest_ropes`) jo ye do numbers lautaye.
