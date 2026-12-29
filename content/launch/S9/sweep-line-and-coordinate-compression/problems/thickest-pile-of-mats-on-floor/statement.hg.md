@@ -1,7 +1,8 @@
-Workers parcels bachane ke liye godown ke floor par `n` rectangle mats bichhate hain. Mat `i` `x = x1_i` se `x = x2_i` aur `y = y1_i` se `y = y2_i` tak ka rectangle dhakta hai. Mats ki sides axes ke parallel hain.
+Ek jagah par sabse zyada kitne mats padte hain, aur itne overlap wala area kitna hai, batao.
 
-Kisi jagah ki **thickness** us par padi mats ki ginti hai. Edges ka koi area nahi hota, to sirf chhoone wali do mats ka dher nahi banta.
+- `n` mats hain. Mat `i` `x = x1_i` se `x = x2_i` aur `y = y1_i` se `y = y2_i` tak ka rectangle dhakta hai, sides axes ke parallel.
+- Kisi jagah ki **thickness** us par padi mats ki ginti hai. Edges ka koi area nahi, to sirf chhoone wali mats dher nahi banati.
 
-**Floor par sabse badi thickness batao, aur floor ka total area batao jahan itni thickness hai.** Wo area kai alag tukdon me ho sakta hai.
+**Sabse badi thickness aur itni thickness wala total area batao.** Area alag-alag tukdon me ho sakta hai.
 
 Function `thickest(mats)` likho jo thickness aur area lautaye.

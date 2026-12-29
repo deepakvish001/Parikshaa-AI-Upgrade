@@ -1,6 +1,10 @@
-A station has `n` stall spots and `m` vendors. Vendor `j` is willing to take spot `u_j` or spot `v_j` (they may be the same spot), and offers a fee `f_j`. A spot holds at most one vendor. A vendor takes at most one spot, or none at all.
+Choose vendors and give each chosen one a spot so that the total fee is as large as possible.
 
-You choose which vendors to accept and where each one goes. Accepted vendors may be placed on either of their two spots, as you like.
+- `n` stall spots and `m` vendors.
+- Vendor `j` accepts spot `u_j` or spot `v_j` (they may be the same spot), and offers a fee `f_j`.
+- A spot holds at most one vendor. A vendor takes at most one spot, or none.
+
+You choose which vendors to accept, and place each on either of their two spots.
 
 **Find the largest total fee you can collect.**
 

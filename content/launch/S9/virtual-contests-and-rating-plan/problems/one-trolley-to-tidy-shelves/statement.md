@@ -1,7 +1,11 @@
-A godown has `n` shelves in one straight row, numbered 1 to `n`. Walking from a shelf to the next one takes 1 step. Shelf `i` now holds `a[i]` parcels, and the plan says it must hold `b[i]` parcels. All parcels are alike, and the totals of `a` and `b` are equal.
+Find the fewest steps to move parcels so that every shelf matches the plan, using one trolley.
 
-You have one trolley that carries at most `C` parcels. You start at shelf 1 with an empty trolley. At the shelf where you stand you may load or unload any number of parcels, as long as the trolley never holds more than `C` and no shelf goes below 0. A shelf may hold any number of parcels on the way. Loading and unloading take no steps.
+- There are `n` shelves in a row, numbered 1 to `n`. Moving to the next shelf is 1 step.
+- Shelf `i` holds `a[i]` parcels and must hold `b[i]`. Parcels are alike, and `a` and `b` have equal totals.
+- The trolley carries at most `C` parcels. You start at shelf 1 with it empty.
+- Where you stand you may load or unload any number, with the trolley never over `C` and no shelf below 0. A shelf may hold any number on the way. Loading takes no steps.
+- At the end every shelf matches, the trolley is empty, and **you are back at shelf 1**.
 
-At the end every shelf must match the plan, the trolley must be empty, and **you must be back at shelf 1**. **Find the smallest number of steps you need to walk.**
+**Find the smallest number of steps you walk.**
 
 Write the function `minSteps(n, c, a, b)` (in Python and C: `min_steps`) that returns this number.
