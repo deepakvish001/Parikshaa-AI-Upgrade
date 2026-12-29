@@ -55,10 +55,12 @@ describe("the rooms and docs/openapi.json", () => {
   it.each([
     ["GET", "/ai-interview", AI_ROOM],
     ["POST", "/ai-interview/answer", asked()],
+    ["POST", "/ai-interview/finish", asked({ status: "done" })],
     ["GET", "/interview", INTERVIEW],
     ["GET", "/interview/room", LIVE],
     ["GET", "/interview/room/log", LOG],
     ["POST", "/interview/room/run", RUN],
+    ["POST", "/mail-link", { sentTo: "dev@example.com" }],
     ["GET", "/test", BRIEFING],
     ["POST", "/test", { token: "t", attemptId: "a", resumed: false }],
     ["GET", "/offer", OFFER],
@@ -75,14 +77,14 @@ describe("the rooms and docs/openapi.json", () => {
     const c = roomsOf(new HireClient({ token: "t" }));
     const signals = { pastes: 1, pastedChars: 2, awayMs: 3 };
     await Promise.all([
-      c.ai("APP"), c.startAi("APP"), c.answerAi("APP", { text: "a", code: null, language: null, signals }), c.answerAi("APP", { text: "", code: "x", language: "python", signals }),
+      c.ai("APP"), c.startAi("APP"), c.finishAi("APP"), c.answerAi("APP", { text: "a", code: null, language: null, signals }), c.answerAi("APP", { text: "", code: "x", language: "python", signals }),
       c.interview("APP"), c.choose("APP", "2027-01-08T05:30:00.000Z"), c.askAnotherTime("APP", ""), c.room("APP"), c.saveCode("APP", "x", "sql"),
       c.log("APP", 4), c.run("APP", { code: "x", language: "sql", input: "" }), c.say("APP", "hi"),
-      c.briefing("APP"), c.openTest("APP", {}), c.openTest("APP", { consent: { noticeVersion: 1 }, camera: true }),
+      c.briefing("APP"), c.mailLink("APP"), c.openTest("APP", {}), c.openTest("APP", { consent: { noticeVersion: 1 }, camera: true }),
       c.safeBrowser("APP"), c.openTest("APP", { consent: { noticeVersion: 1, noticeHash: "a".repeat(64) }, deviceId: "abcdefgh", takeover: true }), c.offer("APP"), c.letter("APP"), c.stepUp(), c.answerOffer("APP", { offerId: "o", accept: false, reason: "ctc", code: "123456" }), c.joining("APP", true, ""),
     ]);
     vi.unstubAllGlobals();
-    expect(calls).toHaveLength(22);
+    expect(calls).toHaveLength(24);
     expect(
       calls.flatMap(({ method, path, body }) => {
         const schema = operation(method, path).requestBody?.content?.["application/json"]?.schema;

@@ -67,6 +67,7 @@ const interview = z.object({
   status,
   startedAt: z.string().nullable(),
   endedAt: z.string().nullable(),
+  endedBy: z.enum(["questions", "time", "candidate"]).nullable().describe("How it ended: its questions were done, its time ran out, or the candidate finished it. Null when it has not ended, was called off, or ended before this was kept."),
   assessment: assessment.nullable(),
   scorecard: z.object({ criteria: z.array(z.object({ name: z.string(), score: z.number() })).readonly(), recommendation, summary: z.string() }).nullable(),
   decidedBy: z.string().nullable(),
@@ -77,6 +78,7 @@ const interview = z.object({
   link: z.string().describe("The candidate's link to the interview."),
 });
 const full = interview.extend({
+  answered: z.number().describe("Of its `questions`, how many the candidate answered. In one that is over, the rest were not reached: they are not wrong answers, and count for nothing."),
   turns: z.array(turn).readonly(),
   transcriptIntact: z.boolean().describe("Whether every turn's hash holds: false means the transcript was changed after it was written."),
 });

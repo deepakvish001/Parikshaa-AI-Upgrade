@@ -266,6 +266,11 @@ function Transcript({ client, id, canWrite, onBack }: { client: ConsoleClient; i
           </span>
         )}
       </div>
+      {i.status === "done" && i.answered !== undefined && i.answered < i.questions ? (
+        <p className="notice">
+          {i.endedBy === "candidate" ? "The candidate finished it before its last question." : i.endedBy === "time" ? "Its time ran out." : null} {i.questions - i.answered} of {i.questions} questions not reached. That says nothing about the candidate: judge the answers given.
+        </p>
+      ) : null}
       <div className="ai-grid">
         <section aria-label="Transcript">
           {i.resume === null ? null : (

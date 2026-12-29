@@ -2,6 +2,7 @@ import type { OrgId } from "@parikshaa/core";
 import type { CodeRunner, Language, TestStatus } from "@parikshaa/runner";
 import { RunnerUnavailable } from "@parikshaa/runner";
 import type { CandidateAccount, HireRoomStore, IdentityStore, Interview, InterviewStore, RoomEntry, RoomRun } from "@parikshaa/store";
+import type { Candidates } from "./candidates.js";
 import { HireRefused } from "./hire.js";
 import { OPEN_AFTER, OPENS_BEFORE } from "./live-video.js";
 import { RateLimiter } from "./rate-limit.js";
@@ -59,7 +60,10 @@ export interface HireRoomsOptions {
   readonly booked: (account: CandidateAccount, orgId: OrgId, applicationId: string) => Promise<Interview>;
   /** Keep the applicant's code, as when they type. */
   readonly writeCode: (account: CandidateAccount, orgId: OrgId, applicationId: string, code: string, language: string) => Promise<unknown>;
-  readonly identity: Pick<IdentityStore, "listUsers">;
+  readonly identity: Pick<IdentityStore, "listUsers" | "getOrganisation">;
+  /** Mail a link to the candidate's own address, a few a day (candidates.ts). */
+  readonly mailLink: Candidates["mailLink"];
+  readonly publicUrl: string;
   readonly now?: () => number;
 }
 
@@ -172,6 +176,22 @@ export class HireRooms {
 
   async say(account: CandidateAccount, orgId: OrgId, applicationId: string, text: string): Promise<EntryView> {
     return this.#say(orgId, await this.#mine(account, orgId, applicationId), text, APPLICANT);
+  }
+
+  /** "Email me the link" (P12): their application's page, for a computer. It opens nothing without signing in. */
+  async mailLink(account: CandidateAccount, orgId: OrgId, applicationId: string): Promise<{ readonly sentTo: string }> {
+    const org = await this.#o.identity.getOrganisation(orgId);
+    if (org === null || org.suspended !== null) throw new HireRefused("conflict", "This company's account is paused: your application waits", ["paused"]);
+    await this.#o.mailLink(account, {
+      subject: `Your application to ${org.name}: open it on a computer`,
+      url: `${this.#o.publicUrl.replace(/\/$/, "")}/my/${encodeURIComponent(applicationId)}`,
+      lines: [
+        `You asked for the link to your application to ${org.name}, to open on a computer:`,
+        "Sign in there with this email address. The link opens nothing for anyone else.",
+        "If you did not ask for it, someone is signed in to your account: open Profile on Parikshaa and sign out everywhere.",
+      ],
+    });
+    return { sentTo: account.email };
   }
 
   // --- the panel -----------------------------------------------------------------------------------------

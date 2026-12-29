@@ -197,7 +197,7 @@ export async function specDocument(): Promise<Record<string, unknown>> {
     }),
     hireRooms: new HireRooms({
       store: new HireRoomStore(unusable, new DataKeys(Buffer.alloc(32)).records("hire")), runner: null, interviews: new InterviewStore(unusable), identity,
-      booked: async () => { throw new Error("unused"); }, writeCode: async () => undefined,
+      booked: async () => { throw new Error("unused"); }, writeCode: async () => undefined, mailLink: async () => undefined, publicUrl: "https://example.invalid",
     }),
     hireInterviews: new HireInterviews({
       store: new HireInterviewStore(unusable), jobs: new HireStore(unusable), calendar: new InterviewStore(unusable), identity, recordAudit: async () => undefined,
