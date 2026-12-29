@@ -1,19 +1,19 @@
-Caterer ko plate ke hisaab se paisa milta hai. **`script.js` likho** taaki page `FAMILIES` (`data.js`, fixed) dikhaye aur buttons chalein, mouse aur keyboard dono se.
+**`script.js` likho** taaki page `FAMILIES` (`data.js`, fixed) dikhaye aur buttons mouse aur keyboard se chalein.
 
-**List.** `#families` me har family ka ek `<li>` hai, sabse zyada plates wali sabse upar. Barabar number wali `FAMILIES` ke order me rehti hain. Usme:
+**List.** `#families` me har family ka `<li>`, zyada plates upar. Barabar ho to `FAMILIES` order. Usme:
 
-- Ek `<h2>`: `Iyer family`, aur ek `<p>`: `6 plates`, ya `1 plate`.
-- Teen buttons, `−`, `+` aur `Remove`. Unke accessible names hain `One plate less for Iyer family`, `One plate more for Iyer family` aur `Remove Iyer family`.
+- `<h2>` `Iyer family`, `<p>` `6 plates` ya `1 plate`.
+- Teen buttons `−`, `+`, `Remove`, accessible names `One plate less for Iyer family`, `One plate more for Iyer family`, `Remove Iyer family`.
 
-Plates 1 se 20 tak hoti hain: 1 par uska `−` `disabled` hai, 20 par uska `+`.
+Plates 1 se 20: 1 par `−` `disabled`, 20 par `+`.
 
-**Total.** `#total` kehta hai `6 families, 36 plates`; ek ke liye `1 family` aur `1 plate`. Koi na bache to wo kehta hai `No family on the list`.
+**Total.** `#total` `6 families, 36 plates`; ek par `1 family`, `1 plate`. Koi na ho to `No family on the list`.
 
-**Focus.** Har press ke baad order, plates aur total sahi hain, aur focus khota nahi:
+**Focus.** Har press ke baad order, plates, total sahi, aur focus na khoye:
 
-- `−` ya `+` ke baad wo usi family ke usi button par hai, tab bhi jab wo family list me khisak gayi ho.
-- Agar ye button ab `disabled` hai, to wo usi family ke doosre par hai, `+` ya `−`.
-- `Remove` ke baad wo ab us jagah wali family ke `Remove` par hai, ya aakhri family hati ho to nayi aakhri ke.
-- Koi na bache to wo heading `#heading` par hai.
+- `−`/`+` ke baad usi family ke usi button par, family khisak gayi ho tab bhi.
+- Wo button `disabled` ho to usi family ke doosre par.
+- `Remove` ke baad ab us jagah wali family ke `Remove` par, aakhri hati ho to nayi aakhri.
+- Koi na bache to `#heading` par.
 
-**Example.** Banerjee family 4 plates ke saath chauthi hai. `+` ke baad wo 5 ke saath teesri hai, aur focus uske `+` par hai.
+**Example.** Banerjee 4 plates ke saath chauthi. `+` ke baad 5 ke saath teesri, focus unke `+` par.

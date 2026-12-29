@@ -1,4 +1,4 @@
-Someone typed the plan for Onam day as one list of twelve items. Now cleaning the hall is number 10, and nobody sees who helps with what. The plan should be:
+**In `index.html`, turn the one list of twelve items into this nested plan.** Now cleaning the hall is number 10, just one more line:
 
 ```text
 1. Make the flower carpet
@@ -15,7 +15,7 @@ Someone typed the plan for Onam day as one list of twelve items. Now cleaning th
    - Sana takes the leaves to the compost pit
 ```
 
-A list can hold another list. The inner list sits **inside the `<li>` it belongs to**: after its words, before its `</li>`.
+The inner list sits **inside the `<li>` it belongs to**: after its words, before its `</li>`.
 
 ```html
 <ol>
@@ -29,16 +29,14 @@ A list can hold another list. The inner list sits **inside the `<li>` it belongs
 </ol>
 ```
 
-**In `index.html`, give the list this shape:**
-
 - Outside, one `<ol>` with four `<li>`: the steps, whose order matters.
-- Steps 1, 2 and 4 each hold one `<ul>` with two helpers. Among helpers the order does not matter.
+- Steps 1, 2 and 4 each hold one `<ul>` with two helpers, whose order does not matter.
 - `Devika brings the flowers` holds one more `<ul>`, with her two flowers.
 - Step 3 is for everybody, so it has **no** inner list, not even an empty one.
 
 Rules:
 
-- Directly inside `<ol>` and `<ul>` only `<li>` may stand. A `<ul>` between two `<li>` belongs to nobody.
-- All twelve texts stay the same, each one once. Type no numbers and no dashes.
+- Directly inside `<ol>` and `<ul>` only `<li>` may stand.
+- All twelve texts stay, each once. Type no numbers and no dashes.
 
 Example: `Arun lays the leaves` stands in a green box under `Serve lunch on banana leaves`, and the browser counts only 1 to 4.

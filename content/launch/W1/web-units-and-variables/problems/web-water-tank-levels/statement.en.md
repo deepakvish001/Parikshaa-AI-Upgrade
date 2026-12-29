@@ -1,4 +1,4 @@
-Tilak Lane looks at one page each evening to see how much water is left on every roof. The tanks and houses are drawn, but the water and the pipes are missing. **Write their sizes, and the space round the house names, in `style.css`.** The HTML and `page.css` are fixed.
+**Write the sizes of the water, the pipes and the house names' space in `style.css`.** The HTML and `page.css` are fixed.
 
 | Class | What it needs |
 |---|---|
@@ -9,8 +9,8 @@ Tilak Lane looks at one page each evening to see how much water is left on every
 | `.plate` | padding above and below: 5% of the **width** of the house, `.house` |
 | `.plate` | padding left and right: 10% of the width of the house |
 
-- The tanks are not equally high, and two of them carry the same class `.level-75`. On a phone some tanks are drawn lower.
-- The houses and roofs change their width with the screen. Everything in the table must still be true at every width.
+- The tanks are not equally high, and two share the class `.level-75`. On a phone some tanks are drawn lower.
+- Houses and roofs change width with the screen. The table must be true at every width.
 - The page never scrolls sideways.
 
-Example: on a laptop 1280px wide, the first tank is 240px high, so its water is 180px high. A roof is 240px wide, so its pipe is 192px. A house is 280px wide, so its name has 14px above and below and 28px at each side.
+Example: on a 1280px laptop the first tank is 240px high, so its water is 180px. A roof is 240px wide, so its pipe is 192px. A house is 280px wide, so its name has 14px above and below and 28px at each side.

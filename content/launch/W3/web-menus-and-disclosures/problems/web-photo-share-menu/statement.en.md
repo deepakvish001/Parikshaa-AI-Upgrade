@@ -1,6 +1,6 @@
-A wedding album has a `Share` button for each photo. Two items of its menu, `Send to` and `Save as`, open an inner menu of their own. **Write `script.js`.** The HTML and the CSS are fixed.
+**Write `script.js`** for the `Share` menu of a photo. Two of its items, `Send to` and `Save as`, open inner menus. HTML and CSS are fixed.
 
-`#share` and both parent items name their menu in `aria-controls`. A closed menu has `hidden`, and its opener has `aria-expanded="false"`; for an open one it is `"true"`.
+`#share` and both parent items name their menu in `aria-controls`. A closed menu has `hidden`, and its opener `aria-expanded="false"`; for an open one `"true"`.
 
 **Mouse**
 
@@ -15,11 +15,11 @@ A wedding album has a `Share` button for each photo. Two items of its menu, `Sen
 | `ArrowDown`, `ArrowUp` | next or previous item of **this** menu, going round |
 | `ArrowRight`, `Enter`, `Space` on a parent item | opens its inner menu, focus on its first item |
 | `ArrowLeft` in an inner menu | closes only that one, focus on its parent item |
-| `Escape` | closes only the menu with the focus, focus on what opened it: the parent item or `#share` |
-| `Tab` | closes everything; the focus goes on through the page |
+| `Escape` | closes only the focused menu, focus on what opened it: parent item or `#share` |
+| `Tab` | closes everything; focus goes on through the page |
 
 Elsewhere `ArrowRight` and `ArrowLeft` do nothing.
 
-**Choosing** any other item, by click, `Enter` or `Space`, closes everything and puts the focus on `#share`. `#said` shows `Copy link`, or for an inner item `Send to: Family group`. Opened again, the menu has both inner menus closed.
+**Choosing** any other item, by click, `Enter` or `Space`, closes everything and focuses `#share`. `#said` shows `Copy link`, or for an inner item `Send to: Family group`. Reopened, both inner menus are closed.
 
 **Example.** In `Save as`, `Escape` leads back to `Save as`; one more `Escape` closes the menu, focus on `Share`.

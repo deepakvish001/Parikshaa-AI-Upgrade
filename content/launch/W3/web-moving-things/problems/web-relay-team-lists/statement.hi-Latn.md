@@ -1,22 +1,22 @@
-Coach relay team ko keyboard se tay karte hain. **`script.js` likho**: `runners.js` ki dono lists draw karo, aur keys se runner ko le jaane do.
+**`script.js` likho** jo `runners.js` ki dono lists draw kare aur keys se runner ko le jaaye.
 
-**Har runner ek `<li>` hai**, `#team` ya `#reserves` me, jiske andar ek `<button class="runner">` hai. Uska text naam hai. Jab tak wo runner haath me hai, `aria-pressed` `"true"` hai, warna `"false"`.
+**Har runner `<li>`** `#team` ya `#reserves` me, andar `<button class="runner">` jiska text naam. Haath me ho to `aria-pressed` `"true"`, warna `"false"`.
 
-**Keys, us runner par jis par focus hai**
+**Focus wale runner par keys**
 
-| Key | Kya hota hai | `#said` |
+| Key | Kya | `#said` |
 |---|---|---|
-| `Space`, `Enter` ya click | uthata hai | `Asha, picked up, 1 of 3 in Team` |
-| wahi phir se | rakhta hai | `Asha, put down, 2 of 3 in Team` |
-| `ArrowUp`, `ArrowDown` | ek jagah upar ya neeche | `Asha, 2 of 3 in Team` |
+| `Space`, `Enter`, click | uthao | `Asha, picked up, 1 of 3 in Team` |
+| wahi dobara | rakho | `Asha, put down, 2 of 3 in Team` |
+| `ArrowUp`, `ArrowDown` | ek jagah upar/neeche | `Asha, 2 of 3 in Team` |
 | `ArrowLeft` | Team me | `Latha, 2 of 4 in Team` |
 | `ArrowRight` | Reserves me | `Asha, 1 of 4 in Reserves` |
-| `Escape` | wapas wahin jahan se uthaya tha, aur rakh diya | `Asha, back, 1 of 3 in Team` |
+| `Escape` | jahan se uthaya wahin, rakh diya | `Asha, back, 1 of 3 in Team` |
 
-- Doosri list me runner **usi number ki jagah** leta hai, ya aakhri jagah agar wo list chhoti pade.
-- Team me pehle se 4 hain to `ArrowLeft` kisi ko nahi sarkata: `#said` me `Team is full` hai, runner haath me hi rehta hai.
-- List ke sire par, ya usi taraf pehle se hone par, arrow kuch nahi badalta.
-- Jo runner haath me nahi hai us par arrows aur `Escape` kuch nahi karte.
-- Doosra runner uthane par pehla jahan hai wahin rakha jaata hai.
+- Doosri list me **same number** ki jagah, ya list chhoti ho to aakhri.
+- Team me 4 hon to `ArrowLeft` kisi ko na sarkaye: `#said` `Team is full`, runner haath me.
+- List ke sire par ya usi taraf ho to arrow kuch na badle.
+- Jo haath me nahi us par arrows/`Escape` kuch nahi.
+- Doosra uthao to pehla jahan hai wahin rakha jaaye.
 
-Har kadam me **focus runner par hi rehta hai**. Khaali list bhi runners leti hai.
+Har step me **focus runner par**. Khaali list bhi runners leti hai.

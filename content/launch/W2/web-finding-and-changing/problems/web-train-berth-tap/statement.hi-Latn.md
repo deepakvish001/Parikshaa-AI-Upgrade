@@ -1,21 +1,21 @@
-Harish raat ke liye coach ki drawing par tap karke ek berth chunta hai. **`script.js` me function `onTap(spot)` likho**.
+**`script.js` me function `onTap(spot)` likho** taaki coach drawing par tap se berth chune.
 
-`page.js` har tap par ise bulata hai. `spot` ungli ke neeche ka sabse chhota element hai. Wo berth ho sakta hai, ya uska number, shabd, chhota bed, bed ke andar ki line. Wo farsh ya kisi bay ka title bhi ho sakta hai.
+`page.js` har tap par bulata hai. `spot` ungli ke neeche ka sabse chhota element: berth, ya uska number, shabd, chhota bed, bed ki line; ya farsh ya bay ka title.
 
-Har berth par class `berth`, `data-number` aur `data-kind` hai. Wo ek `.bay` ke andar hai, aur har bay ka apna `.bay-title` hai.
+Har berth par class `berth`, `data-number`, `data-kind`. Wo `.bay` ke andar hai, har bay ka apna `.bay-title`.
 
 **Berth ke bahar tap** kuch nahi badalta.
 
-**Class `booked` wali berth par tap:** `#message` kehta hai `Berth 4 is taken`. Aur kuch nahi badalta.
+**`booked` berth par tap:** `#message` `Berth 4 is taken`. Aur kuch nahi.
 
-**Class `ladies` wale bay ki kisi aur berth par tap:** `#message` kehta hai `Berth 17 is kept for ladies`. Aur kuch nahi badalta.
+**`ladies` class wale bay ki kisi aur berth par:** `#message` `Berth 17 is kept for ladies`. Aur kuch nahi.
 
-**Khaali berth par tap:**
+**Khaali berth par:**
 
-- Is berth ko class `mine` milti hai. Ye ek hi berth par ho sakti hai, isliye pichhli wali se hat jaati hai.
-- `#ticket` number, kind aur bay ka title batata hai: `Berth 12, Lower, Bay 2`.
-- `#message` khaali hai.
+- Is berth ko class `mine`; ek hi par, pichhli se hate.
+- `#ticket` number, kind, bay title: `Berth 12, Lower, Bay 2`.
+- `#message` khaali.
 
-Chuni hui berth par doosra tap use waisa hi rakhta hai.
+Chuni berth par dobara tap use rakhta hai.
 
-**Example.** Berth 12 ke shabd `Lower` par tap poori berth ko mark karta hai. Uske baad berth 4 par tap sirf message dikhata hai: mark aur ticket waise hi rehte hain.
+**Example.** Berth 12 ke `Lower` shabd par tap poori berth mark karta hai. Phir berth 4 par tap sirf message dikhata hai: mark aur ticket wahi.

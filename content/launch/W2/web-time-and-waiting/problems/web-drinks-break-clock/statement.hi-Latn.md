@@ -1,11 +1,11 @@
-Mohalle ke match me scorer ka phone dikhata hai ki drinks break kitna bacha hai. Par phone jeb me so jaata hai, aur tab page ki scripts ruk jaati hain. **`script.js` likho** taaki bacha hua time phir bhi sahi rahe.
+**`script.js` likho** taaki drinks break ka bacha time sahi rahe, phone so jaaye aur scripts ruk jaayen tab bhi.
 
-Read-only `clock.js` tumhe `BREAK_MS` deta hai (break, 2 minute 25 seconds, milliseconds me) aur `phoneNow()`, yaani phone ki apni ghadi milliseconds me, jo sone ke baad bhi sahi hoti hai. `phoneNow()` use karo, `Date.now()` nahi.
+Read-only `clock.js` `BREAK_MS` (2 minute 25 seconds, ms me) aur `phoneNow()` deta hai, phone ki ghadi ms me, sone ke baad bhi sahi. `phoneNow()` use karo, `Date.now()` nahi.
 
-- **Start the break** (`#start`): `#call` kehta hai `Drinks break`, aur `#left` `2:25` se ulta ginta hai. Minutes, colon aur seconds ke liye hamesha do digits likho: `1:09`. Second ka hissa poora second gina jaata hai.
-- `#left` har waqt ek second ke andar sahi hota hai, tab bhi jab button **Phone sleeps for 40 seconds** ghadi ko aage badha de.
-- Break ke beech me **Start the break** se kuch nahi badalta: wahi break chalta rehta hai.
-- **Time khatam hone par** `#left` kehta hai `0:00` aur `#call` kehta hai `Play!`. Wo aisa hi rehta hai, aur zero se neeche kabhi nahi jaata, chahe phone khatam hone ke bahut baad jaage.
-- Uske baad **Start the break** naya, poora break shuru karta hai.
+- **Start the break** (`#start`): `#call` `Drinks break`, `#left` `2:25` se ulta gine. Minutes, colon, do digit seconds: `1:09`. Second ka hissa poora gine.
+- `#left` har waqt ek second ke andar sahi, **Phone sleeps for 40 seconds** ke baad bhi.
+- Break ke beech **Start the break** se kuch na badle.
+- **Time khatam par** `#left` `0:00`, `#call` `Play!`. Aisa hi rahe, zero se neeche nahi, phone der se jaage tab bhi.
+- Uske baad **Start the break** naya poora break.
 
-**Example.** Start ke ek second baad `#left` kehta hai `2:24`. Phone 40 seconds sota hai. Ab `#left` kehta hai `1:44`.
+**Example.** Start ke ek second baad `#left` `2:24`. Phone 40 seconds sota hai. Ab `#left` `1:44`.

@@ -1,10 +1,10 @@
-Old Fort post office ke counter 3 par collectors ke stamps ek chhapi hui sheet par rakhe hain, har cell me ek. Stamp bik jaaye to clerk use cell ke kone me khiska deta hai. Page par saare stamps abhi upar left me chipke hain. **`style.css` me stamps ko unki jagah par rakho.** HTML pakka hai: har `.cell` me ek `.stamp` hai, aur bike hue stamp par `sold` class bhi hai.
+**`style.css` me stamps ko unke cells me rakho.** Ye post office ke counter 3 ki stamp sheet hai. HTML pakka hai: har `.cell` me ek `.stamp`, aur bike hue par `sold` class bhi.
 
-- Har stamp apne cell ke theek beech me khada hai, left-right bhi aur upar-neeche bhi.
-- Jis stamp par `sold` class hai, wo beech ke bajaye apne hi cell ke neeche right kone me hai. Wo right kinare aur neeche wale kinare se laga hai.
-- Har stamp ka diya hua size wahi rehta hai: chhota 72 px by 72 px hai, chauda 128 px by 88 px.
-- Ye sab dono sheets par sach hai, chahe unke cells ki oonchai alag hai, aur 320 px aur usse badi har width par.
+- Har stamp apne cell ke theek beech me, dono taraf se.
+- `sold` wala stamp apne cell ke neeche right kone me, right aur neeche ke kinare se laga.
+- Har stamp ka size wahi: chhota 72 px by 72 px, chauda 128 px by 88 px.
+- Dono sheets par sahi, chahe cells ki oonchai alag ho, aur 320 px se upar.
 
-Sheets, cells aur stamps taiyaar hain. Cell ka size mat badlo.
+Sheets, cells aur stamps tayyar. Cell ka size mat badlo.
 
-**Example.** Laptop par pehli sheet ka cell 200 px by 144 px hai. Chhote lotus stamp ke left aur right me 64 px khaali hain, aur upar aur neeche 36 px. Bike hue kite stamp ke left me 128 px khaali hain aur upar 72 px.
+**Example.** Laptop par pehli sheet ka cell 200 px by 144 px. Lotus stamp ke left-right 64 px khaali, upar-neeche 36 px. Bike kite stamp ke left me 128 px aur upar 72 px.

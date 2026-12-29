@@ -1,21 +1,17 @@
-Ek class ne apne roof garden par ye chart banaya. Abhi `103 litres` ek sau teen lagta hai, par class ka matlab 10³ hai: ek hazaar.
-
-Chaar chhote tag ise theek karte hain:
+**`index.html` me roof garden chart par ye tags lagao.** Abhi `103 litres` ek sau teen lagta hai, par matlab 10³ hai.
 
 | Tag | Kaam | Example |
 |---|---|---|
-| `<sub>` | number jo neeche hota hai | `N<sub>2</sub>` |
-| `<sup>` | number jo upar hota hai | `5 cm<sup>2</sup>` |
+| `<sub>` | neeche wala number | `N<sub>2</sub>` |
+| `<sup>` | upar wala number | `5 cm<sup>2</sup>` |
 | `<abbr>` | short form; `title` me poora naam | `<abbr title="Kilogram">kg</abbr>` |
-| `<time>` | date ya time; `datetime` me wahi programs ke liye | `<time datetime="2027-03-05">5 March 2027</time>` |
+| `<time>` | date ya time; `datetime` programs ke liye | `<time datetime="2027-03-05">5 March 2027</time>` |
 
-`datetime` ka ek hi pakka roop hai: date `YYYY-MM-DD` (saal, mahina, din), aur time `HH:MM`, 24 ghante wali ghadi par. Yaani 4:05 pm hua `16:05`.
-
-**`index.html` me ye tag lagao:**
+`datetime` ka pakka roop: date `YYYY-MM-DD` (saal, mahina, din), time `HH:MM`, 24 ghante wali ghadi par. To 4:05 pm hua `16:05`.
 
 - `<sub>`: `CO2`, `H2O` aur `O2` ke `2` par
-- `<sup>`: `m2` ke `2` par aur `103` ke `3` par
-- `<abbr>`: **pehle** `RWH` par (`Rainwater harvesting`) aur `PTA` par (`Parent Teacher Association`)
-- `<time>`: `14 November 2026`, `10:30 am`, `2:15 pm` aur `6 November 2026` par, har ek apne `datetime` ke saath
+- `<sup>`: `m2` ke `2` aur `103` ke `3` par
+- `<abbr>`: **pehle** `RWH` (`Rainwater harvesting`) aur `PTA` (`Parent Teacher Association`) par
+- `<time>`: `14 November 2026`, `10:30 am`, `2:15 pm` aur `6 November 2026`, har ek apne `datetime` ke saath
 
-`<sub>` ya `<sup>` me sirf chhota number jaata hai. `²` jaise bane-banaye nishaan nahi chalenge. Saare shabd aur number waise hi rehte hain.
+`<sub>` ya `<sup>` me sirf chhota number. `²` jaise bane nishaan nahi chalenge. Saare shabd aur numbers wahi.

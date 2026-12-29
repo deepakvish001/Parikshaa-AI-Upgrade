@@ -1,12 +1,10 @@
-In the office register every link looks alike: a file, a phone number, a web page. The HTML is fixed and has no classes, but each tag tells what it is in its **attributes**. CSS finds those with square brackets:
+**Write five rules in `style.css`.** The HTML is fixed and has no classes, but each tag tells what it is in its **attributes**:
 
 - `[name]`: the attribute is there, with any value or none
 - `[name="abc"]`: its value is exactly `abc`
 - `[name^="abc"]`: begins with `abc`
 - `[name$="abc"]`: ends with `abc`
 - `[name*="abc"]`: has `abc` somewhere
-
-**Write five rules in `style.css`:**
 
 | Who | Property | Value |
 |---|---|---|
@@ -19,4 +17,4 @@ In the office register every link looks alike: a file, a phone number, a web pag
 - One link may fit several rules, and gets all their looks.
 - `pdf-on-phone.html` is no PDF file, `renewed` is not `new`, and `telephone-list.html` is no phone number.
 - `download` may stand alone or hold a file name.
-- **Show older circulars** adds rows, and the rules hold there too. Everything else stays as it is.
+- **Show older circulars** adds rows, and the rules hold there too. Everything else stays.

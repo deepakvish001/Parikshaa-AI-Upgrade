@@ -1,21 +1,21 @@
-Photo club apna poster ek form me edit karta hai. Ek galat key, aur saari typing gayi. Dono dialogs, `#editor` aur `#ask`, HTML me hain. **`script.js` likho.** HTML aur CSS pakke hain.
+**`script.js` likho** taaki ek galat key se poster ka type kiya text na khoye. `#editor` aur `#ask` dialogs HTML me. HTML, CSS pakke.
 
-**Khulna.** `Edit poster` (`#edit`) `#editor` ko **modal** ki tarah kholta hai. Fields `Title` aur `Details` me wahi texts hote hain jo abhi poster par hain (`#poster-title`, `#poster-line`).
+**Khulna.** `Edit poster` (`#edit`) `#editor` ko **modal** kholta hai. `Title`, `Details` me poster ke abhi ke texts (`#poster-title`, `#poster-line`).
 
-**`Save`** dono fields poster par likhta hai aur form band karta hai. Wo kabhi nahi poochhta.
+**`Save`** dono fields poster par likhe aur form band. Kabhi na poochhe.
 
-**Form me `Close` ya `Escape` key**
+**Form me `Close` ya `Escape`**
 
-- Kya dono fields bilkul waisi hain jaisi khulte waqt thi? Tab form turant band hota hai. Tab bhi, jab text badla gaya aur phir wapas wahi type kiya gaya.
-- Kya kuch bhi alag hai? Tab form khula rehta hai aur uske upar `#ask` khulta hai, wo bhi modal ki tarah.
+- Dono fields khulte waqt jaisi? Turant band. Text badal kar wapas wahi type kiya ho tab bhi.
+- Kuch alag? Form khula rahe aur upar `#ask` modal.
 
 **`#ask` me**
 
-- `Keep writing` ya `Escape` sirf sawaal ko band karta hai. Type kiya hua text wahin hai, aur focus form me wahin hai jahan pehle tha.
-- `Throw away` dono dialogs band karta hai. Poster waisa hi rehta hai.
+- `Keep writing` / `Escape` sirf sawaal band. Text rahe, focus form me wahin.
+- `Throw away` dono band. Poster wahi.
 
-Form band hone ke baad focus `Edit poster` par hota hai.
+Form band hone ke baad focus `Edit poster` par.
 
-**Baar-baar Escape.** Text badla hua ho to `Escape` sawaal kholta hai, agla use band karta hai, usse agla phir kholta hai, chahe kitni baar ho aur beech me koi aur key ya click na ho. Form khula rehta hai.
+**Baar baar Escape.** Badle text par `Escape` sawaal khole, agla band, agla phir khole, kitni bhi baar, beech me koi aur key/click na ho. Form rahe.
 
-**Example.** Title me `Night walk` type karo aur `Close` dabao, phir `Throw away`. Poster par ab bhi `Monsoon photo walk` hai, aur form dobara khulne par usme bhi.
+**Example.** Title `Night walk`, `Close`, `Throw away`. Poster ab bhi `Monsoon photo walk`, dobara khulne par form bhi.

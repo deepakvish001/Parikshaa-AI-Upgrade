@@ -1,4 +1,4 @@
-Sunita tai's page keeps a home's order in **two keys that belong together**. A phone may go off or fill up between two writes. **Write `script.js`** so that no order is ever half.
+**Write `script.js`** so that a home's order, kept in **two keys that belong together**, is never half saved.
 
 `tiffin-menu` holds `{"version":4,"menu":"Rajma chawal"}`, `tiffin-people` holds `{"version":4,"people":3}`.
 
@@ -14,8 +14,8 @@ Sunita tai's page keeps a home's order in **two keys that belong together**. A p
 - `Not saved yet` after a choice changes
 - `Not saved: this phone is full` after a refused save
 
-`#less` and `#more` change `#people`, from `1` to `6`. At an end that button is disabled, and the press moves the focus to the other.
+`#less` and `#more` change `#people`, from `1` to `6`. At an end that button is disabled, and the press moves focus to the other.
 
-The read-only phone buttons fill the storage and call `openOrder()`. Studio's preview forgets it on reopening, Submit does not.
+The read-only phone buttons fill storage and call `openOrder()`. Studio's preview forgets it on reopening, Submit does not.
 
 **Example.** "Phone that went off" holds versions 8 and 7: Dal roti for 2.
