@@ -442,6 +442,37 @@ export class ResultsService {
     return this.#report(orgId, attemptId, refuseContestFile);
   }
 
+  /** One attempt's result, for Hire's round (docs/HIRE-V2.md §10 P15). Null if it has not started, or its record does not hold. */
+  async attemptResult(orgId: OrgId, attemptId: AttemptId): Promise<AttemptResult | null> {
+    const scope = staffScope(orgId);
+    const entries = await this.#store.load(scope, attemptId);
+    const first = entries[0];
+    if (first === undefined || first.event.type !== "attempt_started") return null;
+    const definition = await this.#store.loadExam(scope, first.event.examId);
+    return definition === null ? null : resultOf(entries, definition);
+  }
+
+  /**
+   * What an attempt's own record says for Hire's integrity checks (docs/HIRE-V2.md §10 F15): its result, the state of
+   * its identity photos, and what the exam watches. Read for the one attempt, never the exam's report. Null as above.
+   */
+  async attemptFacts(orgId: OrgId, attemptId: AttemptId): Promise<{ readonly result: AttemptResult; readonly identity: ReturnType<typeof identityState>; readonly watches: { readonly identity: boolean; readonly snapshots: boolean; readonly browser: boolean } } | null> {
+    const scope = staffScope(orgId);
+    const entries = await this.#store.load(scope, attemptId);
+    const first = entries[0];
+    if (first === undefined || first.event.type !== "attempt_started") return null;
+    const definition = await this.#store.loadExam(scope, first.event.examId);
+    const result = definition === null ? null : resultOf(entries, definition);
+    const folded = definition === null ? null : foldAttempt(entries, { exam: paperOf(definition, first.event.questionIds) });
+    if (definition === null || result === null || folded === null || !folded.ok) return null;
+    const watched = definition.policy.proctoring;
+    return {
+      result,
+      identity: identityState(folded.projection.identity),
+      watches: { identity: watched?.identity === true, snapshots: (watched?.snapshotEverySeconds ?? 0) > 0, browser: watched?.browserEvents === true },
+    };
+  }
+
   async #report(orgId: OrgId, attemptId: AttemptId, rule: (definition: Exam) => void): Promise<CandidateReport> {
     const scope = staffScope(orgId);
     const entries = await this.#store.load(scope, attemptId);

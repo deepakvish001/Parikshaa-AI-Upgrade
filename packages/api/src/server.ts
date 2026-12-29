@@ -11,6 +11,20 @@ import { registerHireRoutes } from "./hire-routes.js";
 import type { HireApplications } from "./hire-apply.js";
 import { registerHireApplyRoutes } from "./hire-apply-routes.js";
 import type { HirePipeline } from "./hire-pipeline.js";
+import type { HireInvitations } from "./hire-invites.js";
+import { registerHirePeopleRoutes } from "./hire-people-routes.js";
+import type { HirePrivacy } from "./hire-privacy.js";
+import type { HireScreening } from "./hire-screen.js";
+import { registerHireTestRoutes } from "./hire-test-routes.js";
+import type { HireTests } from "./hire-tests.js";
+import { registerHireInterviewRoutes } from "./hire-interview-routes.js";
+import type { HireInterviews } from "./hire-interviews.js";
+import { registerHireOfferRoutes } from "./hire-offer-routes.js";
+import type { HireOffers } from "./hire-offers.js";
+import { registerHireIntegrityRoutes } from "./hire-integrity-routes.js";
+import type { HireIntegrity } from "./hire-integrity.js";
+import type { HireStaffMail } from "./hire-staff-mail.js";
+import { registerHireScreenRoutes } from "./hire-screen-routes.js";
 import { registerHirePipelineRoutes } from "./hire-pipeline-routes.js";
 import { registerCandidateRoutes } from "./candidate-routes.js";
 import { registerOperatorRoutes } from "./operator-routes.js";
@@ -319,6 +333,20 @@ export interface ServerOptions {
   readonly hireApplications?: HireApplications;
   /** A job's pipeline for the company: moving, rejecting, restoring, notes and messages (H2c). Absent: none of its routes. */
   readonly hirePipeline?: HirePipeline;
+  /** Inviting people to a job (H2d). Needs `hirePrivacy`. Absent: none of their routes. */
+  readonly hireInvitations?: HireInvitations;
+  /** How long applications are kept (H2d). */
+  readonly hirePrivacy?: HirePrivacy;
+  /** The AI's reading of applications (H3). Absent: no way to ask for one. */
+  readonly hireScreening?: HireScreening;
+  /** A job's online test (H4a). Needs `hireApplications` and `candidates`. */
+  readonly hireTests?: HireTests;
+  /** Hire's interview rounds (H4b). Needs `hireApplications` and `candidates`. */
+  readonly hireInterviews?: HireInterviews;
+  /** Whether an applicant is who they say (H5a). */
+  readonly hireIntegrity?: HireIntegrity;
+  /** Offers and joining, and the hiring team's mails (H4c). Need `hireApplications` and `candidates`. */
+  readonly hireOffers?: { readonly offers: HireOffers; readonly mornings: HireStaffMail };
   /**
    * A proctored contest's services (contest-wiring.ts), given to every contest route; its session lock (§5.9) is asked
    * on every attempt request after the lab's check. Absent, or a service absent: its routes answer 501 not_built, and
@@ -1703,8 +1731,16 @@ export function buildServer(options: ServerOptions): FastifyInstance {
     if (options.candidates !== undefined) registerCandidateRoutes(routes, { candidates: options.candidates, bearer, throttle });
     if (options.hire !== undefined) registerHireRoutes(routes, { hire: options.hire, staff });
     if (options.hirePipeline !== undefined) registerHirePipelineRoutes(routes, { pipeline: options.hirePipeline, staff });
+    if (options.hireIntegrity !== undefined) registerHireIntegrityRoutes(routes, { integrity: options.hireIntegrity, staff });
+    if (options.hireScreening !== undefined) registerHireScreenRoutes(routes, { screening: options.hireScreening, staff });
+    if (options.hireInvitations !== undefined && options.hirePrivacy !== undefined) {
+      registerHirePeopleRoutes(routes, { invitations: options.hireInvitations, privacy: options.hirePrivacy, candidates: options.candidates, bearer, staff });
+    }
     if (options.hireApplications !== undefined && options.candidates !== undefined) {
       registerHireApplyRoutes(routes, { applications: options.hireApplications, candidates: options.candidates, bearer });
+      if (options.hireTests !== undefined) registerHireTestRoutes(routes, { tests: options.hireTests, applications: options.hireApplications, candidates: options.candidates, bearer, staff });
+      if (options.hireInterviews !== undefined) registerHireInterviewRoutes(routes, { interviews: options.hireInterviews, applications: options.hireApplications, candidates: options.candidates, bearer, staff });
+      if (options.hireOffers !== undefined) registerHireOfferRoutes(routes, { ...options.hireOffers, applications: options.hireApplications, candidates: options.candidates, bearer, staff });
     }
 
     // Proctored contests (docs/learn/CONTEST.md §5.2): the contract in place, each route answering 501 not_built until

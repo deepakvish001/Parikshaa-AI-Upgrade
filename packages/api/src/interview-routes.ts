@@ -27,10 +27,12 @@ const TAGS = ["Interviews"];
 const SECURED = [{ staffAuth: [] }];
 const refusals = { 401: S.errorResponse, 403: S.errorResponse, 404: S.errorResponse, 409: S.errorResponse, 429: S.errorResponse } as const;
 const recommendation = z.enum(["strong_yes", "yes", "no", "strong_no"]);
-const scorecard = z.object({ criteria: z.array(z.object({ name: z.string().min(1).max(100), score: z.number().int() })).min(1).max(12).readonly(), recommendation, summary: z.string().max(5000).default("") });
+const samePerson = z.enum(["yes", "no", "unsure"]);
+const status = z.enum(["scheduled", "done", "cancelled", "no_show"]);
+const scorecard = z.object({ criteria: z.array(z.object({ name: z.string().min(1).max(100), score: z.number().int() })).min(1).max(12).readonly(), recommendation, summary: z.string().max(5000).default(""), samePerson: samePerson.optional().describe("Whether this is the person in the test's photos. Needed where `checkPerson` is set.") });
 const language = z.enum(LANGUAGES);
 /** As it is read back: on a panel, each criterion is the average, so not a whole number. */
-const card = z.object({ criteria: z.array(z.object({ name: z.string(), score: z.number() })).readonly(), recommendation, summary: z.string() });
+const card = z.object({ criteria: z.array(z.object({ name: z.string(), score: z.number() })).readonly(), recommendation, summary: z.string(), samePerson: samePerson.optional() });
 const interview = z.object({
   id: z.string(),
   title: z.string(),
@@ -47,13 +49,31 @@ const interview = z.object({
   codeUpdatedAt: z.string().nullable(),
   notes: z.string(),
   scorecard: card.nullable().describe("On a panel, the average of its members' scorecards."),
-  status: z.enum(["scheduled", "done", "cancelled"]),
+  status,
   driveId: z.string().nullable(),
   createdAt: z.string(),
-  link: z.string().describe("The candidate's link to the room."),
+  link: z.string().describe("The candidate's link to the room; for an applicant's interview, the portal they sign in to."),
   panel: z.array(z.object({ userId: z.string(), name: z.string(), scored: z.boolean() })).readonly().describe("The staff on its panel, the one who set it up first."),
   scores: z.array(z.object({ userId: z.string(), name: z.string(), scorecard: card, scoredAt: z.string() })).readonly().describe("Each panel member's own scorecard."),
+  sequence: z.number().describe("How many times it has been moved."),
+  criteria: z.array(z.string()).readonly().describe("What each member scores, when the job says it; empty: each names their own."),
+  checkPerson: z.boolean().describe("Whether each scorecard must say if this is the person who sat the test."),
+  hireApplication: z.string().nullable().describe("The application it is for, when it is a job's round."),
 });
+/** Also what an applicant's portal answers (hire-interview-routes.ts). */
+export const roomSchema = z.object({
+  title: z.string(),
+  candidateName: z.string(),
+  interviewer: z.string(),
+  scheduledAt: z.string(),
+  minutes: z.number(),
+  meetingUrl: z.string(),
+  problem: z.string(),
+  language: z.string(),
+  code: z.string(),
+  status,
+});
+export const roomCodeSchema = z.object({ code: z.string().max(100_000), language });
 const idParams = z.object({ id: z.string() });
 const codeParams = z.object({ code: z.string().min(5).max(300) });
 
@@ -175,6 +195,38 @@ export function registerInterviewRoutes(routes: Routes, deps: InterviewRouteDeps
     },
   );
 
+  routes.post(
+    "/interviews/:id/reschedule",
+    {
+      schema: {
+        tags: TAGS,
+        summary: "Hold the interview at another time",
+        description: "The same interview: its invite is replaced in every calendar it is in, and the panel and the candidate are told. Audited.",
+        security: SECURED,
+        params: idParams,
+        body: z.object({ scheduledAt: z.string(), minutes: z.number().int().min(10).max(240).optional() }),
+        response: { 200: interview, ...refusals },
+      },
+    },
+    async (request, reply) => {
+      const actor = await staff(request, reply, "attempt:review");
+      if (actor === null) return;
+      return reply.send(await interviews.reschedule(actor, request.params.id, request.body));
+    },
+  );
+
+  routes.post(
+    "/interviews/:id/no-show",
+    {
+      schema: { tags: TAGS, summary: "The candidate did not come", description: "Once the interview's time has begun. It can no longer be scored. Audited.", security: SECURED, params: idParams, response: { 200: interview, ...refusals } },
+    },
+    async (request, reply) => {
+      const actor = await staff(request, reply, "attempt:review");
+      if (actor === null) return;
+      return reply.send(await interviews.noShow(actor, request.params.id));
+    },
+  );
+
   routes.get(
     "/interviews/room/:code",
     {
@@ -184,18 +236,7 @@ export function registerInterviewRoutes(routes: Routes, deps: InterviewRouteDeps
         description: "No account: the code in the link is the proof. The time, the video call link, the problem and the candidate's own code; never the notes or the scorecard.",
         params: codeParams,
         response: {
-          200: z.object({
-            title: z.string(),
-            candidateName: z.string(),
-            interviewer: z.string(),
-            scheduledAt: z.string(),
-            minutes: z.number(),
-            meetingUrl: z.string(),
-            problem: z.string(),
-            language: z.string(),
-            code: z.string(),
-            status: z.enum(["scheduled", "done", "cancelled"]),
-          }),
+          200: roomSchema,
           ...refusals,
         },
       },
@@ -210,7 +251,7 @@ export function registerInterviewRoutes(routes: Routes, deps: InterviewRouteDeps
         tags: ["Interview room"],
         summary: "The candidate's code, as they type it",
         params: codeParams,
-        body: z.object({ code: z.string().max(100_000), language }),
+        body: roomCodeSchema,
         response: { 200: z.object({ savedAt: z.string() }), ...refusals },
       },
     },

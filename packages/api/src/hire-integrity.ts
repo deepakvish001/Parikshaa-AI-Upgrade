@@ -1,0 +1,326 @@
+import { LARGE_PASTE, type AttemptId, type OrgId, type TimelineOp } from "@parikshaa/core";
+import {
+  NoDataKey,
+  staffScope,
+  type CheckState,
+  type HireIntegrityStore,
+  type HirePipelineStore,
+  type HireStore,
+  type IdentityStore,
+  type Integrity,
+  type IntegrityFacts,
+  type IntegrityLevel,
+  type IntegrityReason,
+  type ProctorStore,
+} from "@parikshaa/store";
+import { HireRefused } from "./hire.js";
+import { MAX_TEXT, MIN_REASON } from "./hire-pipeline.js";
+import type { ResultsService } from "./results.js";
+import { Forbidden } from "./service.js";
+import { can, type Actor, type Permission } from "./staff-auth.js";
+
+/**
+ * Whether an applicant is who they say, and did their own work (docs/HIRE-V2.md
+ * §6, §10 S14, P2, P9, F15, F18–F20, B34–B36; H5a).
+ *
+ * Signs are gathered from the application, the test's record and the
+ * interviews, each with what was seen. Only what is certain (the same photo,
+ * the same phone under another name) or what a person said can make the level
+ * `high`; a pattern or the AI's word is at most a reason to look (S14). A
+ * person may confirm a sign, and gives the verdict. Nothing here turns
+ * anyone down: `high` only asks whoever moves them on to say why.
+ *
+ * `clear` is said only when the checks that matter have run (P2); otherwise
+ * it is `not_checked`, which is no fault of the candidate's.
+ */
+
+const DAY = 86_400_000;
+/** Someone with the same phone or resume counts for this long (P9). */
+const TWIN_DAYS = 180;
+/** A finish this much faster than others', with marks this high, is worth a look. */
+const FAST_SHARE = 0.3;
+const FAST_MARKS = 80;
+/** With fewer who finished the same test, there is no usual time to compare with. */
+const FAST_OTHERS = 5;
+const WEAK_SECTION = 30;
+const COST = { info: 0, warn: 10, high: 30 } as const;
+
+/** What a browser or camera event says once there are more of it than `over` (F20). A kind not here is not a sign. */
+export const EVENT_REASONS: Readonly<Partial<Record<string, { readonly code: string; readonly over: number; readonly says: (n: number) => string }>>> = {
+  tab_hidden: { code: "left_tab", over: 5, says: (n) => `Left the test's tab ${n} times` },
+  fullscreen_exit: { code: "left_full_screen", over: 3, says: (n) => `Left full screen ${n} times` },
+  paste: { code: "pasted", over: 3, says: (n) => `Pasted ${n} times` },
+  screen_share_off: { code: "stopped_sharing", over: 0, says: (n) => `Stopped sharing the screen${n > 1 ? ` ${n} times` : ""}` },
+  second_screen: { code: "second_screen", over: 0, says: () => "A second screen was connected" },
+  camera_off: { code: "camera_off", over: 0, says: (n) => `The camera went off${n > 1 ? ` ${n} times` : ""}` },
+  voice: { code: "voice", over: 2, says: (n) => `Speech was heard ${n} times` },
+  no_face: { code: "no_face", over: 2, says: (n) => `Nobody was in view ${n} times` },
+  many_faces: { code: "many_faces", over: 0, says: (n) => `More than one face was in view${n > 1 ? ` ${n} times` : ""}` },
+  virtual_camera: { code: "virtual_camera", over: 0, says: () => "The camera is one made by software" },
+  devtools: { code: "devtools", over: 0, says: () => "The browser's developer tools were opened" },
+  device_changed: { code: "device_changed", over: 0, says: () => "Went on with the test on another device" },
+  third_eye_lost: { code: "phone_lost", over: 1, says: (n) => `The phone camera dropped ${n} times` },
+  typing_burst: { code: "typing_burst", over: 0, says: () => "Code appeared faster than anyone types" },
+};
+const BROWSER = new Set(["left_tab", "left_full_screen", "pasted", "stopped_sharing", "second_screen", "devtools", "device_changed"]);
+
+/** What the test's own ledger and typing add to the store's facts. */
+export interface TestRecord {
+  readonly identity: "not_taken" | "pending" | "verified" | "rejected";
+  readonly watches: { readonly identity: boolean; readonly snapshots: boolean; readonly browser: boolean };
+  readonly percent: number | null;
+  readonly sections: readonly { readonly title: string; readonly percent: number | null }[];
+  readonly viva: { readonly asked: number; readonly replied: number; readonly verdicts: Readonly<Record<string, number>> };
+  /** Characters of each paste into the code editor as long as LARGE_PASTE or longer. */
+  readonly largePastes: readonly number[];
+}
+
+const median = (values: readonly number[]): number => {
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = sorted.length >> 1;
+  return sorted.length % 2 === 1 ? sorted[mid]! : (sorted[mid - 1]! + sorted[mid]!) / 2;
+};
+const people = (n: number) => (n === 1 ? "another applicant" : `${n} other applicants`);
+
+export interface Assessment {
+  readonly reasons: readonly IntegrityReason[];
+  readonly coverage: Readonly<Record<string, CheckState>>;
+}
+
+/** Every sign in the records, and which checks ran. */
+export function signsOf(facts: IntegrityFacts, record: TestRecord | null): Assessment {
+  const reasons: IntegrityReason[] = [];
+  const add = (code: string, severity: IntegrityReason["severity"], source: IntegrityReason["source"], detail: string) => reasons.push({ code, severity, source, detail });
+  const has = (...codes: string[]) => reasons.some((r) => codes.includes(r.code));
+  const coverage: Record<string, CheckState> = {};
+  const check = (name: string, ran: boolean, ...codes: string[]) => (coverage[name] = !ran ? "not_run" : has(...codes) ? "flagged" : "passed");
+
+  // The application itself.
+  const phones = facts.twins.filter((t) => t.same === "phone").length;
+  const resumes = facts.twins.filter((t) => t.same === "resume").length;
+  if (phones > 0) add("same_phone", "high", "record", `The same phone number is on the application of ${people(phones)} here, under another address`);
+  if (resumes > 0) add("same_resume", "high", "record", `The very same resume file came from ${people(resumes)} here, under another address`);
+  check("duplicates", true, "same_phone", "same_resume");
+  for (const s of facts.screening?.signs ?? []) add(s.code, "warn", "pattern", s.detail);
+  check("resume", facts.screening !== null, "resume_injection", "keyword_stuffing");
+
+  // The test.
+  const t = facts.test;
+  if (t !== null) {
+    if (t.samePhoto > 0) add("same_photo", "high", "record", `An identity photo is byte for byte the same as in ${t.samePhoto === 1 ? "another person's test" : `${t.samePhoto} other people's tests`}`);
+    if (t.sameDevice > 0) add("same_device", "warn", "pattern", `Took the test from the same network and browser as ${people(t.sameDevice)} of this job`);
+    else if (t.sameNetwork > 0) add("same_network", "info", "pattern", `Took the test from the same network as ${people(t.sameNetwork)} of this job, as in a hostel or an office`);
+    for (const [kind, n] of Object.entries(t.events)) {
+      const rule = EVENT_REASONS[kind];
+      if (rule !== undefined && n > rule.over) add(rule.code, "warn", "pattern", rule.says(n));
+    }
+    if (t.faceCheck?.flagged === true) add("face_check", "warn", "ai", `The AI compared the photos: ${t.faceCheck.flags.slice(0, 3).join("; ")}`);
+  }
+  if (t !== null && record !== null) {
+    if (record.identity === "rejected") add("identity_rejected", "high", "person", "A person looked at the identity photos and rejected them");
+    if (record.watches.identity && record.identity === "not_taken") add("no_identity_photo", "warn", "record", "No identity photo was taken");
+    if (record.largePastes.length > 0) add("code_large_paste", "warn", "pattern", `Pasted ${Math.max(...record.largePastes).toLocaleString("en-IN")} characters into the code at once${record.largePastes.length > 1 ? `, and ${record.largePastes.length - 1} more long pastes` : ""}`);
+    if (t.durationMs !== null && t.others.length >= FAST_OTHERS && record.percent !== null && record.percent >= FAST_MARKS && t.durationMs < FAST_SHARE * median(t.others)) {
+      add("very_fast", "warn", "pattern", `Finished in ${Math.max(1, Math.round(t.durationMs / 60_000))} minutes with ${Math.round(record.percent)}%, where others took ${Math.round(median(t.others) / 60_000)}`);
+    }
+    const inconsistent = record.viva.verdicts["inconsistent"] ?? 0;
+    const shallow = record.viva.verdicts["shallow"] ?? 0;
+    if (inconsistent > 0) add("viva_inconsistent", "warn", "ai", `The AI found ${inconsistent === 1 ? "an answer" : `${inconsistent} answers`} about their own work that does not fit it`);
+    if (shallow > 0) add("viva_shallow", "warn", "ai", `The AI found ${shallow === 1 ? "an answer" : `${shallow} answers`} about their own work thin`);
+    if (record.viva.asked > record.viva.replied) add("viva_unanswered", "warn", "record", `${record.viva.asked - record.viva.replied} of ${record.viva.asked} questions about their own work not answered`);
+    for (const skill of facts.screening?.skills ?? []) {
+      if (!skill.must || skill.level !== "strong") continue;
+      const section = record.sections.find((s) => s.percent !== null && s.percent < WEAK_SECTION && s.title.toLowerCase().split(/[^a-z0-9+#.]+/).includes(skill.skill.toLowerCase()));
+      if (section !== undefined) add("claim_not_shown", "warn", "pattern", `The resume says ${skill.skill} is strong; the test's ${section.title} part came to ${Math.round(section.percent!)}%`);
+    }
+  }
+  const sat = t !== null && record !== null;
+  check("identity", sat && record.identity !== "not_taken", "identity_rejected");
+  check("same_photo", sat && record.identity !== "not_taken", "same_photo");
+  check("face", t?.faceCheck != null, "face_check");
+  check("browser", sat && record.watches.browser, ...BROWSER);
+  check("network", sat, "same_device");
+  check("typing", sat, "code_large_paste", "typing_burst", "very_fast");
+  check("viva", sat && record.viva.asked > 0, "viva_inconsistent", "viva_shallow", "viva_unanswered");
+
+  // The interviews.
+  for (const concern of facts.aiConcerns.slice(0, 3)) add("ai_interview_concern", "warn", "ai", concern);
+  check("ai_interview", facts.results.some((r) => r.kind === "ai_interview" && r.status === "done"), "ai_interview_concern");
+  const seen = facts.results.map((r) => r.detail["samePerson"]).filter((v) => typeof v === "string");
+  if (seen.includes("no")) add("not_same_person", "high", "person", "An interviewer said this is not the person who sat the test");
+  else if (seen.includes("unsure")) add("not_sure_same_person", "warn", "person", "An interviewer was not sure this is the person who sat the test");
+  check("met", seen.length > 0, "not_same_person", "not_sure_same_person");
+
+  return { reasons, coverage };
+}
+
+/** The level and the score from the signs and the checks. A sign a person confirmed counts as `high` (F18). */
+export function levelOf(reasons: readonly IntegrityReason[], coverage: Readonly<Record<string, CheckState>>, identity: TestRecord["identity"] | null, watched: boolean): { readonly level: IntegrityLevel; readonly score: number | null } {
+  const weight = (r: IntegrityReason) => (r.confirmedBy === undefined ? r.severity : "high");
+  // Someone the interviewer knew from the test's photos, or whose photos a person or the AI has compared.
+  const known = coverage["met"] === "passed" || identity === "verified" || coverage["face"] === "passed";
+  const checked = watched && known;
+  const score = Math.max(0, 100 - reasons.reduce((sum, r) => sum + COST[weight(r)], 0));
+  if (reasons.some((r) => weight(r) === "high")) return { level: "high", score };
+  if (reasons.some((r) => weight(r) === "warn")) return { level: "review", score };
+  return checked ? { level: "clear", score } : { level: "not_checked", score: null };
+}
+
+/** What identifies a sign from one reading to the next: two concerns of one interview are two signs. */
+const same = (a: IntegrityReason, b: IntegrityReason) => a.code === b.code && (a.code !== "ai_interview_concern" || a.detail === b.detail);
+
+export interface HireIntegrityOptions {
+  readonly store: HireIntegrityStore;
+  readonly jobs: HireStore;
+  readonly pipeline: Pick<HirePipelineStore, "jobOf">;
+  readonly results: Pick<ResultsService, "attemptFacts">;
+  readonly proctor: Pick<ProctorStore, "timeline">;
+  readonly identity: IdentityStore;
+  readonly recordAudit: (actor: Actor, action: string, target: string, detail?: Record<string, unknown>) => Promise<void>;
+  /** A reading that failed, for the operator: its kind only, never its message, which can quote a row. */
+  readonly warn?: (message: string) => void;
+  readonly now?: () => number;
+}
+
+export interface IntegrityView extends Omit<Integrity, "reasons"> {
+  readonly reasons: readonly (IntegrityReason & { readonly counts: boolean })[];
+}
+
+export class HireIntegrity {
+  readonly #o: HireIntegrityOptions;
+  readonly #now: () => number;
+
+  constructor(o: HireIntegrityOptions) {
+    this.#o = o;
+    this.#now = o.now ?? (() => Date.now());
+  }
+
+  async #allowed(actor: Actor, applicationId: string, permission: Permission): Promise<void> {
+    if (!can(actor, permission)) throw new Forbidden(permission);
+    const jobId = await this.#o.pipeline.jobOf(actor.orgId, applicationId);
+    const job = jobId === null ? null : await this.#o.jobs.job(actor.orgId, jobId);
+    if (job === null || (actor.kind === "user" && actor.role === "hiring_manager" && !job.managers.includes(actor.id))) throw new HireRefused("not_found", "There is no such application");
+  }
+
+  async #record(orgId: OrgId, attemptId: AttemptId): Promise<TestRecord | null> {
+    const facts = await this.#o.results.attemptFacts(orgId, attemptId);
+    if (facts === null) return null;
+    let largePastes: number[] = [];
+    try {
+      const batches = await this.#o.proctor.timeline(staffScope(orgId), attemptId);
+      largePastes = batches.flatMap(({ batch }) => (JSON.parse(batch) as TimelineOp[]).filter((o) => o.paste === true && o.ins.length >= LARGE_PASTE).map((o) => o.ins.length));
+    } catch (error) {
+      // Erased since: there is no typing left to read.
+      if (!(error instanceof NoDataKey)) throw error;
+    }
+    const { result } = facts;
+    return {
+      identity: facts.identity,
+      watches: facts.watches,
+      percent: result.percent,
+      sections: result.sections.map((s) => ({ title: s.title, percent: s.percent })),
+      viva: { asked: result.probes.asked, replied: result.probes.replied, verdicts: { ...result.probes.verdicts } },
+      largePastes,
+    };
+  }
+
+  /**
+   * Read the records again, and keep what they say. What a person confirmed
+   * stays confirmed; their verdict stays too, unless something certain has
+   * come up that they had not seen. Whoever turns out to share a phone or a
+   * resume with this applicant is read again too: it is a sign on both.
+   */
+  async refresh(orgId: OrgId, applicationId: string, spread = true): Promise<Integrity | null> {
+    const now = this.#now();
+    const facts = await this.#o.store.facts(orgId, applicationId, new Date(now - TWIN_DAYS * DAY));
+    if (facts === null) return null;
+    const record = facts.test === null ? null : await this.#record(orgId, facts.test.attemptId as AttemptId);
+    const { reasons: found, coverage } = signsOf(facts, record);
+    const watched = record !== null && record.watches.identity && record.watches.snapshots && record.watches.browser && facts.test!.snapshots > 0;
+    if (spread) for (const id of new Set(facts.twins.map((t) => t.applicationId))) await this.refresh(orgId, id, false);
+    return this.#o.store.change(orgId, applicationId, new Date(now), (before) => {
+      const reasons = found.map((r) => {
+        const was = before?.reasons.find((b) => same(b, r) && b.confirmedBy !== undefined);
+        return was === undefined ? r : { ...r, confirmedBy: was.confirmedBy, confirmedAt: was.confirmedAt, note: was.note };
+      });
+      const unseen = reasons.some((r) => r.severity === "high" && before?.reasons.some((b) => same(b, r)) !== true);
+      const verdict = before?.verdict == null || unseen ? { verdict: null, reviewedBy: null, reviewedAt: null, note: null } : { verdict: before.verdict, reviewedBy: before.reviewedBy, reviewedAt: before.reviewedAt, note: before.note };
+      return { reasons, coverage, ...levelOf(reasons, coverage, record?.identity ?? null, watched), ...verdict };
+    });
+  }
+
+  /**
+   * Something about an application changed: read its records again. A failure
+   * stops nothing that called it, a test handed in or an application made;
+   * it is said to the operator, and "Refresh" reads them again.
+   */
+  readonly heard = async (orgId: OrgId, applicationId: string): Promise<void> => {
+    try {
+      await this.refresh(orgId, applicationId);
+    } catch (error) {
+      this.#o.warn?.(`hire integrity: application ${applicationId} of ${orgId} could not be read (${error instanceof Error ? error.name : typeof error})`);
+    }
+  };
+
+  // --- the company ---------------------------------------------------------------------------------
+
+  async #view(actor: Actor, i: Integrity | null): Promise<IntegrityView | null> {
+    if (i === null) return null;
+    const names = new Map((await this.#o.identity.listUsers(actor.orgId)).map((u) => [u.id, u.name]));
+    const who = (id: string) => names.get(id) ?? "A former member of staff";
+    return {
+      ...i,
+      reviewedBy: i.reviewedBy === null ? null : who(i.reviewedBy),
+      reasons: i.reasons.map((r) => ({ ...r, ...(r.confirmedBy === undefined ? {} : { confirmedBy: who(r.confirmedBy) }), counts: r.confirmedBy !== undefined || r.severity !== "info" })),
+    };
+  }
+
+  /** The signs, the checks and the verdict, for those who decide on the application. */
+  async read(actor: Actor, applicationId: string, again: boolean): Promise<IntegrityView> {
+    await this.#allowed(actor, applicationId, "hire:decide");
+    const kept = again ? null : await this.#o.store.get(actor.orgId, applicationId);
+    const view = await this.#view(actor, kept ?? (await this.refresh(actor.orgId, applicationId)));
+    if (view === null) throw new HireRefused("not_found", "There is no such application");
+    return view;
+  }
+
+  static #note(value: string): string {
+    const note = value.trim();
+    if (note.length < MIN_REASON) throw new HireRefused("invalid", `Say what you saw, in at least ${MIN_REASON} characters`, ["note"]);
+    if (note.length > MAX_TEXT) throw new HireRefused("invalid", `Keep it under ${MAX_TEXT} characters`, ["note"]);
+    return note;
+  }
+
+  /** A person's verdict (§6), kept for the company and in the timeline. It turns nobody down. */
+  async review(actor: Actor, applicationId: string, verdict: "genuine" | "not_genuine", note: string): Promise<IntegrityView> {
+    await this.#allowed(actor, applicationId, "hire:decide");
+    const text = HireIntegrity.#note(note);
+    if ((await this.#o.store.get(actor.orgId, applicationId)) === null) await this.refresh(actor.orgId, applicationId);
+    const now = new Date(this.#now());
+    const after = await this.#o.store.change(actor.orgId, applicationId, now, (before) =>
+      before === null ? null : { ...before, verdict, reviewedBy: actor.id, reviewedAt: now.toISOString(), note: text, event: { by: actor.id } },
+    );
+    if (after === null) throw new HireRefused("not_found", "There is no such application");
+    await this.#o.recordAudit(actor, "hire.integrity_reviewed", applicationId, { verdict });
+    return (await this.#view(actor, after))!;
+  }
+
+  /** Someone looked at a sign and says it is so (F18): from then on it counts as `high`. */
+  async confirm(actor: Actor, applicationId: string, code: string, note: string): Promise<IntegrityView> {
+    await this.#allowed(actor, applicationId, "hire:decide");
+    const text = HireIntegrity.#note(note);
+    const now = new Date(this.#now());
+    let found = false;
+    const after = await this.#o.store.change(actor.orgId, applicationId, now, (before) => {
+      found = before?.reasons.some((r) => r.code === code) === true;
+      if (before === null || !found) return null;
+      const reasons = before.reasons.map((r) => (r.code === code && r.confirmedBy === undefined ? { ...r, confirmedBy: actor.id, confirmedAt: now.toISOString(), note: text } : r));
+      // A confirmed sign is `high` whatever else there is.
+      const score = Math.max(0, 100 - reasons.reduce((sum, r) => sum + COST[r.confirmedBy === undefined ? r.severity : "high"], 0));
+      return { ...before, reasons, level: "high", score };
+    });
+    if (after === null || !found) throw new HireRefused("not_found", "There is no such sign on this application", ["no_such_sign"]);
+    await this.#o.recordAudit(actor, "hire.reason_confirmed", applicationId, { code });
+    return (await this.#view(actor, after))!;
+  }
+}

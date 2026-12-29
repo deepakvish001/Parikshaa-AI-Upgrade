@@ -1,0 +1,7 @@
+// Lucide (ISC) ke jitne icon chahiye, icons.js me. Chalana: LUCIDE=<lucide-react folder> node docs/hire/mock-v1/tools/build-icons.mjs
+import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
+const H = path.dirname(fileURLToPath(import.meta.url)), V = path.join(H, '..'), E = path.join(process.env.LUCIDE ?? path.join(H, '../../../../node_modules/lucide-react'), 'dist/esm/icons');
+const src = fs.readdirSync(V).filter(f => f.endsWith('.js') && f !== 'icons.js').map(f => fs.readFileSync(path.join(V, f), 'utf8')).join('\n');
+const have = new Set(fs.readdirSync(E).filter(f => f.endsWith('.mjs')).map(f => f.slice(0, -4))), want = [...new Set(src.match(/'[a-z0-9]+(?:-[a-z0-9]+)*'/g).map(s => s.slice(1, -1)))].filter(n => have.has(n)).sort(), out = {};
+for (const n of want) { let t = fs.readFileSync(path.join(E, n + '.mjs'), 'utf8'); const al = t.match(/from '\.\/([\w-]+)\.mjs';/); if (al && !t.includes('__iconData =')) t = fs.readFileSync(path.join(E, al[1] + '.mjs'), 'utf8'); const m = t.match(/const __iconData = (\{[\s\S]*?\n\});/); if (!m) { console.log('nahi mila', n); continue } out[n] = Function('return ' + m[1])().node.map(([k, a]) => `<${k} ${Object.entries(a).filter(([x]) => x !== 'key').map(([x, v]) => `${x}="${v}"`).join(' ')}/>`).join('') }
+fs.writeFileSync(path.join(V, 'icons.js'), '// Lucide icons (ISC). Banaya gaya: tools/build-icons.mjs\nwindow.ICONS = ' + JSON.stringify(out).replace(/","/g, '",\n"') + ';\n'); console.log(Object.keys(out).length, 'icon');

@@ -13,7 +13,7 @@ export type WorkMode = "onsite" | "hybrid" | "remote";
 export type Employment = "full_time" | "internship" | "contract";
 /** held: waiting for Parikshaa, because its wording asks applicants for money (S18). */
 export type JobStatus = "draft" | "held" | "open" | "paused" | "closed";
-export type RoundKind = "screen" | "assessment" | "ai_interview" | "interview" | "review" | "offer";
+export type RoundKind = "screen" | "assessment" | "ai_interview" | "interview" | "final_check" | "review" | "offer";
 
 /** A question asked on applying; a knockout one ends the application when the answer misses (S23: never a protected topic). */
 export interface ScreeningQuestion {

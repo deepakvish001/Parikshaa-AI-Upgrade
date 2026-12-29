@@ -240,7 +240,7 @@ function Transcript({ client, id, canWrite, onBack }: { client: ConsoleClient; i
         </span>
       </div>
       <div className="row">
-        <button
+        {(i.hireApplication ?? null) !== null ? <span className="notice">The candidate opens this from their application, signed in.</span> : <button
           type="button"
           className="quiet"
           onClick={async () => {
@@ -250,7 +250,7 @@ function Transcript({ client, id, canWrite, onBack }: { client: ConsoleClient; i
         >
           <Copy aria-hidden="true" />
           Copy the candidate's link
-        </button>
+        </button>}
         {live && canWrite ? (
           <button type="button" className="quiet danger" disabled={cancel.isPending} onClick={() => cancel.mutate()}>
             Cancel the interview

@@ -46,6 +46,8 @@ const notice = z.object({
   contacts: z.object({ company: contact.nullable(), parikshaa: contact }),
 });
 
+const aiRule = z.enum(["off", "limited", "allowed"]).nullable().describe("Whether AI may be used in the round; null where the company has not said.");
+
 const publicJob = z.object({
   company: companyView,
   code: z.string(),
@@ -64,7 +66,7 @@ const publicJob = z.object({
   description: z.string(),
   noteToCandidates: z.string(),
   questions: z.array(screeningQuestion).readonly().describe("Asked on applying. A question with `knockout` ends the application when the answer misses it."),
-  steps: z.array(z.object({ kind: roundKind, title: z.string() })).readonly(),
+  steps: z.array(z.object({ kind: roundKind, title: z.string(), aiRule })).readonly(),
   accepting: z.boolean(),
   notAccepting: z.enum(["paused", "closed", "past_apply_by", "full"]).nullable(),
   noindex: z.boolean().describe("Ask search engines not to list the page: the employer is not verified yet."),
@@ -123,7 +125,23 @@ const myApplication = z.object({
   appliedAt: z.string(),
   status: z.enum(["in_progress", "not_moving_forward", "withdrawn", "hired", "joined", "did_not_join"]),
   decidedAt: z.string().nullable(),
-  steps: z.array(z.object({ kind: roundKind, title: z.string(), state: stepState, current: z.boolean() })).readonly(),
+  steps: z.array(z.object({ kind: roundKind, title: z.string(), state: stepState, current: z.boolean(), aiRule })).readonly(),
+  test: z
+    .object({ opensAt: z.string(), closesAt: z.string(), minutes: z.number(), started: z.boolean() })
+    .nullable()
+    .describe("The test waiting for me now. Opened with POST /candidate/applications/{id}/test, signed in: it has no link."),
+  aiInterview: z
+    .object({ closesAt: z.string(), minutes: z.number(), questions: z.number(), started: z.boolean() })
+    .nullable()
+    .describe("The AI interview waiting for me now. Begun with POST /candidate/applications/{id}/ai-interview/start."),
+  interview: z
+    .object({ state: z.enum(["choose", "asked", "scheduled"]), scheduledAt: z.string().nullable(), minutes: z.number() })
+    .nullable()
+    .describe("The interview I am to choose a time for, or come to. More at GET /candidate/applications/{id}/interview."),
+  offer: z
+    .object({ state: z.enum(["open", "accepted"]), expiresOn: z.string(), joiningDate: z.string().nullable() })
+    .nullable()
+    .describe("The offer I am to answer, or have accepted. What it says is at GET /candidate/applications/{id}/offer."),
   timeline: z.array(z.object({ at: z.string(), kind: z.string() })).readonly(),
   noteToCandidates: z.string().describe("What the company wrote to every applicant of the job."),
   messages: z.array(z.object({ at: z.string(), text: z.string() })).readonly().describe("The company's messages about this application, oldest first. Reply to the mail they came with."),

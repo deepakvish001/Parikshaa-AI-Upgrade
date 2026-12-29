@@ -5,6 +5,7 @@ import {
   CandidateStore,
   DataKeys,
   HireApplicationStore,
+  HirePrivacyStore,
   HireStore,
   IdentityStore,
   pgliteExecutor,
@@ -16,7 +17,7 @@ import {
 } from "@parikshaa/store";
 import type { EmailMessage } from "./delivery.js";
 import { HireRefused } from "./hire.js";
-import { DAILY_APPLICATIONS, HireApplications, canonicalEmail, type ApplyInput } from "./hire-apply.js";
+import { DAILY_APPLICATIONS, HireApplications, canonicalEmail, hireRef, type ApplyInput } from "./hire-apply.js";
 import { HireMessages } from "./hire-messages.js";
 import { freshDatabase } from "./testing/harness.js";
 
@@ -74,7 +75,7 @@ const FIELDS: JobFields = {
 };
 
 const make = (over: Partial<ConstructorParameters<typeof HireApplications>[0]> = {}) =>
-  new HireApplications({ jobs, applications, accounts, identity, privacy: new PrivacyStore(sql), keys: KEYS, grievance: GRIEVANCE, now: () => clock, ...over });
+  new HireApplications({ jobs, applications, accounts, identity, privacy: new PrivacyStore(sql), retention: new HirePrivacyStore(sql), keys: KEYS, grievance: GRIEVANCE, now: () => clock, ...over });
 
 async function asOwner(statement: string, params: unknown[] = []) {
   await db.exec(`RESET ROLE`);
@@ -237,7 +238,7 @@ describe("applying", () => {
     const copy = await applications.snapshot(A, made.id);
     expect(copy).toMatchObject({ name: "Asha Rao", email: "asha@example.com", phone: "+91 98765 43210", profile: { headline: "Go developer" }, answers: { join: "yes", years: 3 } });
     expect(copy!.ref).toMatch(/^A[A-Z2-7]{8}$/);
-    expect(copy!.ref).toBe(service.ref(A, copy!.hashes.emailCanonical));
+    expect(copy!.ref).toBe(hireRef(KEYS.blind("hire-ref"), A, copy!.hashes.emailCanonical));
     expect(Buffer.from(copy!.resume!.file)).toEqual(Buffer.from([37, 80, 68, 70, 45]));
 
     // The same person's ref is the same for every job of the company.

@@ -103,7 +103,7 @@ describe("the public pages", () => {
       title: "Backend engineer",
       accepting: true,
       noindex: true,
-      steps: [{ kind: "screen" }, { kind: "assessment" }, { kind: "ai_interview" }, { kind: "interview" }, { kind: "review" }, { kind: "offer" }],
+      steps: [{ kind: "screen" }, { kind: "assessment" }, { kind: "ai_interview" }, { kind: "interview" }, { kind: "final_check" }, { kind: "offer" }],
       notice: { version: "hire-1", contacts: { parikshaa: { email: "grievance@parikshaa.test" } } },
     });
     // What only the company sees stays off the page.

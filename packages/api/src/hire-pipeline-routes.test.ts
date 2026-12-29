@@ -122,7 +122,7 @@ describe("deciding", () => {
   it("moves and rejects in bulk with what was done, and an override needs a real reason", async () => {
     const asha = await applicant("asha@example.com", "Asha Rao");
     const ravi = await applicant("ravi@example.com", "Ravi Kumar");
-    await asOwner(`INSERT INTO hire_integrity (org_id, application_id, level) VALUES ('acme', $1, 'high')`, [ravi.id]);
+    await asOwner(`UPDATE hire_integrity SET level = CASE WHEN application_id = $1 THEN 'high' ELSE 'not_checked' END WHERE org_id = 'acme'`, [ravi.id]);
 
     const moved = await call(staff["recruiter"]!, "POST", `/hire/jobs/${jobId}/applications/move`, { ids: [asha.id, ravi.id], to: "next" });
     expect(moved.statusCode, moved.payload).toBe(200);

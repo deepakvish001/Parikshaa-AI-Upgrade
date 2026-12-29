@@ -109,6 +109,8 @@ export interface RedeemOptions {
    * invitation is refused (409 use_contest_entry), as the open redeem route would otherwise skip them.
    */
   readonly viaContest?: boolean;
+  /** An applicant opening their test signed in, through Hire (B23): a hiring test's invitation opens no other way. */
+  readonly viaHire?: boolean;
   /** The contest's notice, from its policy: consent commits to it (its hash), in place of the organisation's. */
   readonly notice?: Notice | null;
 }
@@ -120,6 +122,9 @@ export interface ImportPreview {
   readonly warnings: readonly CandidateProblem[];
   readonly preview: readonly InvitationDraft[];
 }
+
+/** An invitation made for an application to a job (B23). */
+export const isHireTest = (invitation: Pick<Invitation, "source">): boolean => typeof invitation.source?.["hire"] === "string";
 
 export class InvitationService {
   readonly #o: Required<Omit<InvitationServiceOptions, "reminderLeadMs" | "now" | "newId" | "notice" | "lab" | "seat" | "origin">>;
@@ -347,6 +352,38 @@ export class InvitationService {
   }
 
   /**
+   * Invite applicants to a test on a window of their own (docs/HIRE-V2.md §10
+   * F9, B23). No message goes from here and no link is made: Hire tells them,
+   * and they open it signed in. Someone invited to this exam before keeps that
+   * invitation, which comes back as theirs.
+   */
+  async inviteApplicants(
+    actor: Actor,
+    examId: string,
+    people: readonly { readonly applicationId: string; readonly ref: string; readonly name: string; readonly email: string; readonly phone: string | null }[],
+    window: { readonly opensAt: string; readonly closesAt: string },
+  ): Promise<{ readonly exam: Exam; readonly invited: ReadonlyMap<string, Invitation>; readonly before: ReadonlyMap<string, Invitation> }> {
+    const scope = this.#require(actor, "attempt:start");
+    const exam = await this.#examExists(actor.orgId, examId);
+    const existing = new Map((await this.#o.invitations.byRefs(scope, examId, people.map((p) => p.ref))).map((i) => [i.candidateRef, i]));
+    const fresh = people.filter((p, n) => !existing.has(p.ref) && people.findIndex((q) => q.ref === p.ref) === n);
+    const made = await this.#o.invitations.invite(
+      scope,
+      examId,
+      fresh.map((p) => ({ candidateRef: p.ref, name: p.name, email: p.email, phone: p.phone, ...window, hardClose: true, source: { hire: p.applicationId } })),
+      () => [],
+      { skipTaken: true },
+    );
+    if (made.length > 0) await this.#audit(actor, "invitations.imported", examId, { candidates: made.length, channels: [], hire: true });
+    return { exam, invited: new Map(made.map((i) => [i.candidateRef, i])), before: existing };
+  }
+
+  /** The code for an invitation Hire opens for its signed-in applicant. Never sent to anyone. */
+  hireCode(orgId: string, invitationId: string): string {
+    return this.#o.codes.issue(orgId, invitationId);
+  }
+
+  /**
    * A proctored contest's invitation for one Learn learner (docs/learn/CONTEST.md §5.4): made by the contest's lobby,
    * without a person (no actor) and without a channel, so nothing is sent and nothing reminds. On the exam's window.
    * The learner is the candidate: `learner:<id>`, with their name and address.
@@ -389,6 +426,7 @@ export class InvitationService {
     const invitation = await this.#o.invitations.get(scope, invitationId);
     if (invitation === null || invitation.revoked) throw new AttemptError("not_found", "No such invitation");
     await this.#invitationExam(actor.orgId, invitation);
+    if (isHireTest(invitation)) throw new AttemptError("use_hire_portal", "This is an applicant's test: remind them from the job's applicants");
     const drafts: OutboxDraft[] = channels
       .filter((c) => (c === "email" ? invitation.email !== null : invitation.phone !== null))
       .map((kind) => ({ kind, subject: { invitationId }, purpose: "invite", sendAfter: new Date(this.#now()) }));
@@ -420,7 +458,8 @@ export class InvitationService {
     await this.#examExists(actor.orgId, examId);
     const all = await this.#o.invitations.list(scope, examId);
     await this.#audit(actor, "invitations.links_exported", examId, { candidates: all.length });
-    return all.filter((i) => !i.revoked).map((i) => ({ ...i, link: this.link(actor.orgId, i.id) }));
+    // An applicant's test has no link to hand out: it opens only when they are signed in (B23).
+    return all.filter((i) => !i.revoked && !isHireTest(i)).map((i) => ({ ...i, link: this.link(actor.orgId, i.id) }));
   }
 
   // --- the candidate's side -------------------------------------------------
@@ -466,6 +505,8 @@ export class InvitationService {
     if (exam === null) throw new InvalidInvitation();
     // A contest's invitation opens only through its lobby, after the registration, late-entry and disqualification checks (§5.4).
     if (isContestExam(exam) && options.viaContest !== true) throw new AttemptError("use_contest_entry", "This is a proctored contest: enter it from its own page");
+
+    if (isHireTest(invitation) && options.viaHire !== true) throw new AttemptError("use_hire_portal", "This test opens from your applications: sign in with the address you applied with");
 
     const starting = invitation.attemptId === null || !(await this.#o.store.hasStarted(scope, invitation.attemptId as AttemptId));
     const notice = !starting ? null : options.notice !== undefined ? options.notice : await this.#notice(orgId, exam);

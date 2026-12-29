@@ -1247,7 +1247,7 @@ export interface AuditRecord {
 
 export interface UsageRecord {
   readonly attemptId: AttemptId | null;
-  readonly route: "probe" | "assess" | "grade" | "tutor" | "author" | "interview" | "assist";
+  readonly route: "probe" | "assess" | "grade" | "tutor" | "author" | "interview" | "assist" | "screen";
   readonly model: string;
   readonly speed: "standard" | "fast";
   readonly inputTokens: number;
