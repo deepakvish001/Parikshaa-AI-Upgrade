@@ -1,7 +1,11 @@
-A sari border is a word `s` of `n` knots; each letter is a thread colour.
+Given a word `s` of `n` letters and a gap length `g`, **count the echoes** in `s`. The word is a sari border: each letter is the thread colour of one knot.
 
-The studio calls a part of the border an **echo** when it is made like this: a motif of `L ≥ 1` knots, then exactly `g` knots of any colours, then `L` knots again. The second group must be the motif woven again, **with at most one knot of a different colour**, compared position by position.
+A part of the border is an **echo** when it is made like this:
 
-**Count the echoes.** Two echoes are different if they differ in their starting knot or in `L`.
+- a motif of `L ≥ 1` knots;
+- then exactly `g` knots of any colours;
+- then `L` knots again. This second group must be the motif again, **with at most one knot of a different colour**, compared position by position.
+
+Two echoes are different if they differ in their starting knot or in `L`.
 
 Write the function `countEchoes(s, g)` (in Python and C: `count_echoes`) that returns the number.
