@@ -1,0 +1,71 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-raw-clicks-beside-minute-sums",
+  "version": 1,
+  "title": "Raw clicks against minute sums on disk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "sd-hld",
+  "topic": "hld-case-ad-clicks",
+  "tags": {
+    "topics": [
+      "system-design",
+      "estimation",
+      "storage"
+    ],
+    "patterns": [
+      "rollup",
+      "capacity-estimate"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "Counting ad clicks",
+      "position": 2
+    }
+  ],
+  "kind": "numeric",
+  "passage": {
+    "id": "hld-ad-clicks-brief",
+    "title": "Shop ads in a recipe app",
+    "text": "A recipe app shows small ads of local shops. A shop pays for each click on its ad.\n\n| | |\n|---|---|\n| Click records arriving | 300 million a day |\n| Size of a record | 200 bytes: click id, phone, ad, zone, time |\n| Ads running | 20,000 |\n| City zones | 12 |\n\n- **Screen.** While a festival offer runs, a shopkeeper watches clicks for each minute and zone. A click should show within 10 seconds. An error of up to 2% is fine.\n- **Bill.** The bill for a day goes out at 6 the next morning. It must be exact.\n- **Repeats.** When the network is weak, a phone sends the same click again, with the same click id. A shop pays for it once.\n- **Fraud.** A separate team looks for fake clicks. Up to 30 days after a click, it may send a list of fake click ids, with nothing else in it. The bills of those days are then made again and must be exact too."
+  },
+  "stem": "Every raw record is kept for 40 days. The screen's minute sums are kept for 400 days: a row of 40 bytes for one ad, one minute and one zone. A row is written only if it has a click; on average an ad fills 3,000 rows a day. When both stores are full, how many times the space of the minute sums do the raw clicks take? Count one copy of each.",
+  "answer": 2.5,
+  "tolerance": 0.05,
+  "unit": "times",
+  "explanation": "**Raw clicks.** 300 million × 200 bytes = 60 GB a day. For 40 days: 2,400 GB.\n\n**Minute sums.** 20,000 ads × 3,000 rows = 60 million rows a day. At 40 bytes that is 2.4 GB a day. For 400 days: 960 GB.\n\n2,400 ÷ 960 = **2.5 times**.\n\nFor one day the sums are 25 times smaller. But they are kept 10 times as long, so only 2.5 is left on disk. Two things decide the size of sums: how many different rows there are, and how long they stay. The number of clicks does not matter much: twice the clicks on the same ads would double the raw store and add fewer rows.\n\n**If you got another number**\n\n- 25: compared one day of each, 60 GB with 2.4 GB, and forgot that sums live 10 times as long\n- 5.2: took one row for each ad and minute, 1,440 a day, and left out the zones\n- 0.43: took a row for every minute and zone, 17,280 a day, though empty ones are not written",
+  "time_target_sec": 240,
+  "solver": "import json\nfrom fractions import Fraction\nraw = sum(300_000_000 * 200 for _ in range(40))\nsums = sum(20_000 * 3_000 * 40 for _ in range(400))\nprint(json.dumps({\"answer\": float(Fraction(raw, sums))}))\n",
+  "revision_card": {
+    "front": "What decides the size of minute sums?",
+    "back": "The number of different rows that have data, times how long they are kept; hardly the number of events."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Disk par raw clicks aur minute ke sums",
+      "stem": "Har raw record 40 din rakha jaata hai. Screen ke minute sums 400 din rakhe jaate hain: ek ad, ek minute aur ek zone ke liye 40 bytes ki ek row. Row tabhi likhi jaati hai jab usme click ho; ek ad ausatan din me 3,000 rows bharta hai. Dono stores bhar jaayein, tab raw clicks minute sums se kitne guna jagah lete hain? Dono ki ek hi copy gino.",
+      "passage": {
+        "id": "hld-ad-clicks-brief",
+        "title": "Recipe app me dukaanon ke ads",
+        "text": "Ek recipe app aas paas ki dukaanon ke chhote ads dikhata hai. Dukaan apne ad par har click ka paisa deti hai.\n\n| | |\n|---|---|\n| Aane wale click records | 300 million ek din me |\n| Ek record ka size | 200 bytes: click id, phone, ad, zone, samay |\n| Chal rahe ads | 20,000 |\n| Sheher ke zones | 12 |\n\n- **Screen.** Tyohaar ka offer chalte waqt dukaandaar har minute aur zone ke clicks dekhta hai. Click 10 seconds ke andar dikhna chahiye. 2% tak ki galti chalegi.\n- **Bill.** Ek din ka bill agli subah 6 baje jaata hai. Wo bilkul sahi hona chahiye.\n- **Repeats.** Network kamzor ho to phone wahi click phir bhejta hai, usi click id ke saath. Dukaan uska paisa ek hi baar deti hai.\n- **Fraud.** Ek alag team nakli clicks dhoondhti hai. Click ke 30 din baad tak wo nakli click ids ki list bhej sakti hai, jisme aur kuch nahi hota. Tab un dinon ke bills phir bante hain, aur wo bhi bilkul sahi hone chahiye."
+      },
+      "unit": "guna",
+      "explanation": "**Raw clicks.** 300 million × 200 bytes = 60 GB ek din me. 40 din ke liye: 2,400 GB.\n\n**Minute sums.** 20,000 ads × 3,000 rows = 60 million rows ek din me. 40 bytes ke hisaab se 2.4 GB ek din me. 400 din ke liye: 960 GB.\n\n2,400 ÷ 960 = **2.5 guna**.\n\nEk din ke liye sums 25 guna chhote hain. Par wo 10 guna lambe samay rakhe jaate hain, isliye disk par sirf 2.5 bachta hai. Sums ka size do cheezein tay karti hain: kitni alag rows hain, aur wo kitne din rehti hain. Clicks ki ginti ka asar kam hai: unhi ads par dugne clicks raw store ko dugna karenge, par rows usse kam badhengi.\n\n**Agar tumhara number alag aaya**\n\n- 25: dono ka ek din milaya, 60 GB aur 2.4 GB, aur bhool gaye ki sums 10 guna lambe samay rehte hain\n- 5.2: har ad aur minute ki ek row li, din me 1,440, aur zones chhod diye\n- 0.43: har minute aur zone ki row li, din me 17,280, jabki khaali rows likhi nahi jaati",
+      "revision_card": {
+        "front": "Minute sums ka size kis se tay hota hai?",
+        "back": "Data wali alag rows ki ginti, guna wo kitne din rehti hain; events ki ginti se bahut kam."
+      }
+    }
+  }
+}

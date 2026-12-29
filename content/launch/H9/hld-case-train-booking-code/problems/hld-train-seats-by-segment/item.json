@@ -1,0 +1,470 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-train-seats-by-segment",
+  "version": 1,
+  "title": "One Seat, Sold for Two Parts of the Route",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "system-design",
+      "booking",
+      "consistency"
+    ],
+    "patterns": [
+      "interval-booking",
+      "lease",
+      "stale-reads"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known ideas of a hold that ends by itself and of booking by stretches of a route.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "The train booking rush",
+      "position": 101
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `seats stops keep age`. Every other line is one call: `hold <now> <name> <a> <b>`, `pay <now> <name>`, `cancel <now> <name>` or `count <now> <a> <b>`.",
+  "output_format": "One line for each call. `hold`: `<name> seat <number>` or `<name> none`. `pay`: `<name> paid` or `<name> refund`. `cancel`: `<name> back` or `<name> nothing`. `count`: `<a>-<b> free <number>`.",
+  "constraints": "- `2 ≤ q ≤ 3001`\n- `1 ≤ seats ≤ 100`, `2 ≤ stops ≤ 20`\n- `1 ≤ keep ≤ 1000`, `1 ≤ age ≤ 1000`\n- `0 ≤ now ≤ 10^6`, `0 ≤ a < b ≤ stops - 1`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 3001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "seats",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "stops",
+      "type": "int",
+      "min": 2,
+      "max": 20
+    },
+    {
+      "name": "keep",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "age",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 18
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 19
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one call after the settings.",
+    "ties": "Several lines may have the same time; they happen in the order given. Of two seats with equal free stretches the smaller number is given."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-journey-a-seat.py"
+      },
+      "expect": "WA",
+      "why": "Treats a seat as taken as soon as any part of it is sold, so nobody can have it for the rest of the route."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hold-trusts-the-page.py"
+      },
+      "expect": "WA",
+      "why": "Lets the number shown on the page decide a hold, so people are refused while a seat has already come back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-late-payment-taken.py"
+      },
+      "expect": "WA",
+      "why": "Does not look at the end of the hold when the money comes, so a payment that is late is still taken for the seat."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-free-seat.py"
+      },
+      "expect": "WA",
+      "why": "Gives the first free seat it meets, so short journeys break up the long free stretches."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-retry-makes-hold-longer.py"
+      },
+      "expect": "WA",
+      "why": "Starts the time of a hold anew when the same person asks again, so a phone that keeps retrying blocks the seat for ever."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "11\n2 5 10 5\nhold 0 asha 0 2\ncount 1 0 4\nhold 2 ravi 2 4\npay 3 asha\nhold 4 meena 1 3\ncount 5 0 4\nhold 5 sunil 0 4\npay 12 ravi\nhold 12 sunil 3 4\ncount 12 2 4\n",
+          "expected": "asha seat 1\n0-4 free 1\nravi seat 1\nasha paid\nmeena seat 2\n0-4 free 1\nsunil none\nravi refund\nsunil seat 2\n2-4 free 1\n",
+          "explanation": "Seat 1 is sold to Asha up to stop 2, and Ravi gets the same seat from there: its free stretch has 2 parts, seat 2's has 4. At 5 the page still shows the number of time 1, but the hold looks at the seats and says none. Ravi's hold ends at 12, so his payment is late. Sunil gets seat 2, where only 1 part is free, and not seat 1 with 2."
+        },
+        {
+          "input": "12\n1 4 5 10\nhold 0 a 0 3\ncount 1 0 3\ncancel 2 a\ncount 3 0 3\nhold 3 b 0 2\nhold 4 b 1 3\npay 7 b\npay 9 b\ncancel 9 a\ncount 11 2 3\nhold 11 a 2 3\n",
+          "expected": "a seat 1\n0-3 free 0\na back\n0-3 free 0\nb seat 1\nb seat 1\nb paid\nb paid\na nothing\n2-3 free 1\na seat 1\n",
+          "explanation": "At 3 the page still says 0, but the hold finds the seat that `a` gave back. The second hold of `b` changes nothing: the journey stays 0 to 2 and the hold still ends at 8. It is paid at 7, and at 11 the same seat is sold to `a` from 2 to 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 2 1 1\nhold 0 a 0 1\n",
+          "note": "one seat, one part, one person"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "12\n1 3 6 4\nhold 0 a 0 2\ncount 1 0 1\ncount 4 0 1\nhold 5 b 0 1\ncancel 5 a\ncount 5 0 1\nhold 5 b 0 2\npay 10 b\ncancel 10 b\nhold 10 c 0 2\npay 16 c\n",
+          "note": "one second before the end of a hold, and exactly at its end; the same for the shown number"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "11\n3 7 50 5\nhold 0 a 0 6\nhold 0 b 0 2\nhold 0 c 4 6\nhold 0 d 0 3\ncancel 1 a\nhold 2 e 2 4\nhold 2 f 3 5\nhold 3 g 0 1\nhold 3 h 5 6\ncount 3 0 6\n",
+          "note": "the tightest stretch wins over the smaller number"
+        },
+        {
+          "input": "9\n1 4 5 1\nhold 0 a 0 3\nhold 5 b 0 3\ncancel 6 a\npay 6 a\ncount 6 0 3\nhold 7 c 0 1\npay 9 b\ncount 10 0 1\n",
+          "note": "a cancel after the hold is over must not free the next person's seat"
+        },
+        {
+          "input": "9\n1 3 10 1\nhold 0 a 0 2\nhold 6 a 0 2\nhold 9 a 0 2\nhold 10 b 0 2\nhold 11 a 0 2\npay 12 a\npay 19 b\ncount 30 0 2\n",
+          "note": "a repeated hold does not make the time longer"
+        },
+        {
+          "input": "9\n1 3 10 1\nhold 0 a 0 1\ncancel 4 a\nhold 5 a 1 2\ncount 10 1 2\ncount 10 0 1\npay 14 a\ncancel 14 a\ncount 15 1 2\n",
+          "note": "holding again after a cancel starts a new hold with its own end"
+        },
+        {
+          "input": "11\n2 4 20 10\ncount 0 1 2\nhold 1 a 0 3\nhold 1 b 1 2\ncount 2 1 2\nhold 2 c 1 2\ncount 10 1 2\ncancel 11 a\ncount 12 1 2\nhold 12 c 1 3\ncount 20 1 2\n",
+          "note": "the page is old in both directions and the hold is not"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          1,
+          4,
+          5,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          2,
+          5,
+          8,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          3,
+          6,
+          6,
+          3,
+          "short"
+        ],
+        [
+          4,
+          80,
+          2,
+          6,
+          10,
+          8,
+          "slow"
+        ],
+        [
+          5,
+          80,
+          4,
+          8,
+          12,
+          6,
+          "short"
+        ],
+        [
+          6,
+          100,
+          3,
+          7,
+          7,
+          9,
+          "crowd"
+        ],
+        [
+          7,
+          100,
+          2,
+          3,
+          4,
+          5,
+          "slow"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          8,
+          3000,
+          100,
+          20,
+          60,
+          10,
+          "short"
+        ],
+        [
+          9,
+          3000,
+          60,
+          20,
+          300,
+          30,
+          "crowd"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          10,
+          700,
+          6,
+          12,
+          15,
+          10,
+          "short"
+        ],
+        [
+          11,
+          700,
+          5,
+          8,
+          9,
+          12,
+          "slow"
+        ],
+        [
+          12,
+          700,
+          8,
+          15,
+          25,
+          20,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Draw one seat as a row of boxes, one box for each part of the route. What does a journey from 1 to 3 fill?",
+    "There is no clock that wakes you when a hold ends. Every method can begin by clearing away the holds that are over by `now`.",
+    "Let `count` keep its numbers in a small table of its own, and let no other method ever read that table."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · stops²) per call",
+      "space": "O(q)",
+      "summary": "Keep a plain list of every ticket ever given, and work out from the whole list who has which part now. Right, but each call reads the whole day again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(seats · stops) per call",
+      "space": "O(seats · stops + names)",
+      "summary": "Each seat is a row of parts, and a part holds the name that has it. Ended holds are cleared at the start of each call from a queue, so what the rows say is always true."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why is one counter of free seats not enough for a train?",
+    "back": "A seat is taken only between two stops. The same seat can be sold again for another part, so the hold must check the parts of each seat."
+  },
+  "related": [
+    "hld-ride-offers-near-you",
+    "hld-flash-stock-in-buckets"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek seat, route ke do hisson ke liye",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `seats stops keep age` hai. Baaki har line ek call hai: `hold <now> <name> <a> <b>`, `pay <now> <name>`, `cancel <now> <name>` ya `count <now> <a> <b>`.",
+      "output_format": "Har call ke liye ek line. `hold`: `<name> seat <number>` ya `<name> none`. `pay`: `<name> paid` ya `<name> refund`. `cancel`: `<name> back` ya `<name> nothing`. `count`: `<a>-<b> free <number>`.",
+      "constraints": "- `2 ≤ q ≤ 3001`\n- `1 ≤ seats ≤ 100`, `2 ≤ stops ≤ 20`\n- `1 ≤ keep ≤ 1000`, `1 ≤ age ≤ 1000`\n- `0 ≤ now ≤ 10^6`, `0 ≤ a < b ≤ stops - 1`",
+      "statement_rules": {
+        "output_when_empty": "Settings ke baad kam se kam ek call hamesha hoti hai.",
+        "ties": "Kai lines ka samay ek ho sakta hai; wo diye hue kram me hoti hain. Barabar free stretch wali do seats me se chhota number diya jaata hai."
+      },
+      "hints": [
+        "Ek seat ko boxes ki line ki tarah banao, route ke har hisse ka ek box. 1 se 3 ki journey kya bharti hai?",
+        "Hold khatam hone par koi ghadi tumhe nahi jagati. Har method shuru me wo holds saaf kar sakta hai jo `now` tak khatam ho chuke.",
+        "`count` apne numbers apni ek chhoti table me rakhe, aur koi doosra method us table ko kabhi na padhe."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har diye gaye ticket ki seedhi list rakho, aur poori list se nikaalo ki abhi kaunsa hissa kiske paas hai. Sahi hai, par har call poora din phir se padhti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har seat hisson ki ek line hai, aur har hisse me us naam ka likha hai jiske paas wo hai. Khatam holds har call ke shuru me ek queue se saaf hote hain, isliye lines hamesha sach batati hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Seat 1 stop 2 tak Asha ko bikti hai, aur wahan se Ravi ko wahi seat milti hai: uska free stretch 2 hisson ka hai, seat 2 ka 4 ka. 5 par page abhi bhi samay 1 ka number dikhata hai, par hold seats dekhta hai aur none kehta hai. Ravi ka hold 12 par khatam hota hai, isliye uska payment late hai. Sunil ko seat 2 milti hai, jahan sirf 1 hissa free hai, seat 1 nahi jahan 2 hain."
+            },
+            {
+              "explanation": "3 par page abhi bhi 0 kehta hai, par hold ko wo seat milti hai jo `a` ne lautayi. `b` ka doosra hold kuch nahi badalta: journey 0 se 2 hi rehti hai aur hold 8 par hi khatam hona hai. Payment 7 par hota hai, aur 11 par wahi seat `a` ko 2 se 3 tak bikti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Train ke liye free seats ka ek counter kaafi kyun nahi?",
+        "back": "Seat sirf do stops ke beech bhari hoti hai. Wahi seat doosre hisse ke liye phir bik sakti hai, isliye hold ko har seat ke hisse check karne hain."
+      }
+    }
+  }
+}

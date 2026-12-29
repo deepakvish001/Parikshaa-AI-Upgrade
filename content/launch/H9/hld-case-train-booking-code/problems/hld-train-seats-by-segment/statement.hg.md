@@ -1,0 +1,12 @@
+**Ek class `Train` likho jo ek train ki number wali seats route ke hisson me bechti hai: seat hold karo, payment lo, aur bina payment wala hold apne aap khatam hone do.**
+
+Program `Train(seats, stops, keep, age)` banata hai. Seats 1 se `seats` tak hain, stops 0 se `stops - 1` tak. `a` se `b` ki journey (`a < b`) me `a` se `b` tak ke padosi stops ke beech ka har hissa lagta hai. Isliye ek seat 0 se 3 tak aur phir 3 se 5 tak bik sakti hai. `now` poore seconds me hai aur kabhi peeche nahi jaata.
+
+- `hold(now, name, a, b)`: is vyakti ke liye ek seat rakho aur uska number lautao, ya `None` agar koi seat `a` se `b` tak poore raaste free nahi. **Agar is naam ke paas pehle se live hold ya paid ticket hai, to usi seat ka number lautao aur kuch mat badlo**, `a` aur `b` chahe jo hon.
+- `pay(now, name)`: agar naam ke paas live hold hai, to wo paid ticket ban jaata hai. `True` lautao agar naam ke paas ab paid ticket hai, tab bhi jab payment pehle ho chuka tha. Warna `False` lautao.
+- `cancel(now, name)`: agar naam ke paas live hold ya paid ticket hai, to uske hisse turant phir free hain: `True` lautao. Warna `False` lautao.
+- `count(now, a, b)`: page par dikhne wala number: kitni seats `a` se `b` tak poore raaste free hain. **Wo purana ho sakta hai, ek pakke niyam se:** jodi `a, b` ke liye samay `t` par nikaala number isi jodi ke liye tab tak lautaya jaata hai jab tak `now < t + age`, seats ke saath chahe jo ho. Uske baad wo phir se nikaala jaata hai.
+
+**`t` par bana hold tab tak live hai jab tak `now < t + keep`.** Phir uske hisse free hain. Paid ticket apne aap kabhi khatam nahi hota. Khatam ya cancel hone ke baad naam phir hold kar sakta hai.
+
+**Kaunsi seat dein.** `a` se `b` tak free har seat ka free stretch lo: free hisson ka sabse lamba bina toota silsila jisme journey aati hai. **Sabse chhote** free stretch wali seat do, taaki lambe stretch poore bache rahein. Barabar ho to chhota number do.

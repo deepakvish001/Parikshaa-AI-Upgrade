@@ -1,0 +1,11 @@
+**Write a class `Clicks` that counts the clicks on shop ads for a live screen, and tells the billing office which counts to charge.**
+
+A recipe app shows ads of shops. Clicks reach you late, twice, or from phones that turn out to be fake. All times are whole seconds. Minute `m` holds the seconds from `60 × m` to `60 × m + 59`, and a click belongs to the minute in which it was **made**.
+
+The program makes one `Clicks(wait, keep)` and calls these methods. `now` never goes back.
+
+- `click(now, id, phone, ad, at)`: a click made at `at` arrives at `now`. Return `True` if you count it, else `False`. Do not count it if a click with this `id` was counted before, if it is too old (`now - at > keep`), or if it is fake. A repeat has the same `id`, `phone`, `ad` and `at` as the first.
+- `fraud(phone, start, end)`: all clicks of this phone with `start ≤ at ≤ end` are fake, **those counted already and those still to come**. A fake click is in no count. Spans of one phone can overlap. Return nothing.
+- `live(ad, minute)`: the count for the screen, as it is at this moment.
+- `close(now)`: return the lines for the billing office, as a list of `(minute, ad, count)`, by minute and then by ad name. A minute is ready when `now ≥ 60 × (minute + 1) + wait`. For a ready minute and an ad, send a line only if the count now differs from the count last sent for them; if none was ever sent, that is 0. So a changed count is sent again later, whole and not as a difference, and it may be 0.
+- `bill(ad, first, last)`: the clicks the office charges for minutes `first` to `last`, both included: the sum of the counts **last sent** for them.
