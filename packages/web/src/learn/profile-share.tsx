@@ -37,7 +37,7 @@ export function ProfileShare({ name, page, onClose, onSettings }: { readonly nam
             Open the page<span className="ln-sr"> (opens in a new tab)</span>
           </a>
         </div>
-        <img className="lds-card" src={`${page}/card.png`} width={1200} height={630} alt="Your card: your name, your numbers and a QR code of your page" />
+        <img className="lds-share-card" src={`${page}/card.png`} width={1200} height={630} alt="Your card: your name, your numbers and a QR code of your page" />
         <div className="lds-share">
           <a className="ln-btn" href={`${page}/card.png`} download={`${file}.png`}>
             Download the card
