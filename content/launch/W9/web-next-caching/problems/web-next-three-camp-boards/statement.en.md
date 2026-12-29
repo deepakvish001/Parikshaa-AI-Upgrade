@@ -1,6 +1,4 @@
-A camp has three kinds of boards. The rules are **printed** once. The list of camps is **pinned up** and looked at again now and then. The number of people waiting is **called out** when somebody asks. The site mixes them up: the queue says `3 people are waiting` all day, and the rules are read anew for each visitor.
-
-Change the three pages. Their texts stay as they are.
+**Change the three pages** of a camp site so that each is drawn at the right time. Today the queue says `3 people are waiting` all day, and the rules are read anew for each visitor. Their texts stay as they are.
 
 | Page | When it is drawn | Its other name |
 |---|---|---|

@@ -1,6 +1,6 @@
-The page `/stock` shows how many bags of blood a town's bank has. For each visit it rings the bank with `askBank(town)`. On the day of the camp hundreds of people look, and the bank can no longer work for all the ringing. A number that is a minute old is good enough.
+**Change `app/stock/page.tsx`** so that a town's blood bank is asked **once for each town** and the answer is kept for minutes, whoever is looking. The page `/stock` shows how many bags of blood the town's bank has; today every visit calls `askBank(town)`.
 
-Change `app/stock/page.tsx`, so that the bank is rung **once for each town** and its answer is kept for minutes, whoever is looking:
+The rules:
 
 - `name` is used in the greeting, `Hello Asha, this is the stock in Nashik.` Without a name it says `Hello guest, …`.
 - `sort=bags` shows the group with the most bags first. Without it the groups stay in the bank's order. Today `sort` does nothing.

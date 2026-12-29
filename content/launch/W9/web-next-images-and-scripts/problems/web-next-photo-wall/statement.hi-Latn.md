@@ -1,4 +1,4 @@
-Nadipur Today ke readers photos aur posters bhejte hain, aur unme se chhe photo wall par lage hain. Unke shape alag alag hain. Wall ke neeche town ke reading room ki big screen ka preview hai.
+**News site ki photo wall par alag shapes ki chhe pictures lagao, aur headline fonts ek jagah rakho.** Wall ke neeche reading room ki badi screen ka preview hai.
 
 **1. Pictures lagao, `components/photo-wall.tsx` aur uski style sheet `components/photo-wall.module.css` me.** `lib/pictures.ts` har ek ka `src`, `alt`, `title` aur `kind` deta hai, par size nahi.
 

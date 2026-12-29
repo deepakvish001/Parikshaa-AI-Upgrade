@@ -1,4 +1,4 @@
-Hall ke darwaze par ek screen aaj ka camp dikhati hai. Uski chaar me se teen lines turant pata hoti hain. Chauthi me waqt lagta hai: kisi ko hall me ghoomkar khaali beds ginne padte hain. Aaj jab tak wo wapas na aaye, poori screen `Loading…` kehti hai.
+**`app/today/page.tsx` badlo** taaki ek dheema number poore page ko na roke. Abhi camp ki screen free beds gine jaane tak `Loading…` dikhati hai. Poore page ke texts waise hi rahenge.
 
 `app/today/page.tsx` badlo. Poore bane page ke texts waise hi rehte hain.
 

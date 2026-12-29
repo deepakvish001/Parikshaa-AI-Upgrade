@@ -1,8 +1,8 @@
-The site of the Nagpur Handloom Fair has three pages: `/`, `/timings` and `/reach-us`. All three look bare: no name of the fair, no menu, no colours.
+**Finish `app/layout.tsx`** so that all three pages of a fair's site (`/`, `/timings` and `/reach-us`) get the fair's name, a menu and colours.
 
 In Next.js, `app/layout.tsx` is the **root layout**. It stands around every page of the site. It gives the `<html>` and the `<body>`, and Next.js puts the page of the moment where it says `{children}`. CSS for the whole site comes in here too: `import "./globals.css"` at the top of the file is all it takes.
 
-**Finish `app/layout.tsx`.** The pages are ready, do not change them. Every page must have:
+The pages are ready, do not change them. Every page must have:
 
 - `lang="en"` on `<html>`, because the site is in English
 - the styles of `app/globals.css`, so the background turns cream

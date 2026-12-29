@@ -1,6 +1,4 @@
-Parents can correct a student's card: a new phone, another bus stop. Last week a parent also sent `feesPaid: true`, and it was saved. And when a student left, the card was wiped out, though the office still needs it.
-
-`students.js` shows one document. A student is always sent as `{"id", "name", "cls", "phone", "stop", "house"}`, as the starter does. **Repair the routes in `students.js`:**
+`students.js` shows one document. **Repair the routes in `students.js`** for a school's student cards. Today a parent's `feesPaid: true` was saved, and a student who left was wiped out though the office still needs the card. A student is always sent as `{"id", "name", "cls", "phone", "stop", "house"}`, as the starter does.
 
 | Request | Answer |
 |---|---|

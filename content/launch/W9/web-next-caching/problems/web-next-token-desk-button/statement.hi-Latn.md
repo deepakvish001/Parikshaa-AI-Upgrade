@@ -1,6 +1,4 @@
-Camp ke desk par doctor **Call the next one** dabate hain. Page par ab bhi `At the desk: token 14` hai. Doctor phir dabate hain, aur kisi ki baari nikal jaati hai.
-
-Tokens `unstable_cache` se tag `tokens` ke neeche rakhe hain, kyunki unhe bahut saari screens dikhati hain. Ye button aur deewar wala bada button, dono `POST /api/next` call karte hain. `components/call-next.tsx` aur `app/api/next/route.ts` poora karo:
+Camp desk ke tokens `unstable_cache` me tag `tokens` ke saath rakhe jaate hain, kyunki kai screens dikhati hain. Abhi doctor **Call the next one** dabata hai, page nahi badalta, aur dobara dabane par koi chhoot jaata hai. Button aur deewar ka bada button dono `POST /api/next` call karte hain. **`components/call-next.tsx` aur `app/api/next/route.ts` poora karo**:
 
 - Dabane ke baad desk ka page naya token aur chhoti list dikhata hai.
 - Page **dobara load nahi hota**. Doctor jo note likh rahe hain wo waisa hi rehta hai.

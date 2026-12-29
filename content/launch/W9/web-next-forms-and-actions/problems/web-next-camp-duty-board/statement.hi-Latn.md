@@ -1,4 +1,4 @@
-Volunteers apni duties ek board par chunte hain. Har badlav me server ko thoda waqt lagta hai, aur tab tak page mara hua lagta hai. `components/duty-board.tsx` poora karo. Action `setDuty(id, join)` taiyaar hai: badlav ho gaya to `null` deta hai, warna volunteer ke liye ek sentence.
+**`components/duty-board.tsx` poora karo** taaki volunteer ka join ya leave turant dikhe, chahe server thoda waqt le. Action `setDuty(id, join)` taiyaar hai: badlaav theek ho to `null`, warna volunteer ke liye ek sentence.
 
 Har duty ek `<li>` hai, jisme ek `<p>` aur ek button hai:
 

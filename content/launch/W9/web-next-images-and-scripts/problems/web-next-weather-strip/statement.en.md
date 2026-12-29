@@ -1,6 +1,4 @@
-Nadipur Today shows the weather in a strip above the news. A partner, Skynote, gives us a script for it and sends a bill for every run.
-
-**Fill the strip, in `components/weather-strip.tsx`.** The script is served at `/partner/weather`. When it runs, it sets `window.skynote`. Then `window.skynote.draw(box, ward)` writes the weather of a ward into an element.
+**Fill the weather strip, in `components/weather-strip.tsx`**, with a partner's script, Skynote, that bills every run. The script at `/partner/weather` sets `window.skynote`; then `window.skynote.draw(box, ward)` writes a ward's weather into an element.
 
 - The strip is the element with the class `weather`. It says `The weather is coming` until the weather is there. This text is in the server's HTML already.
 - Then it shows the weather of the `ward` that it was given, and nothing else.

@@ -1,4 +1,4 @@
-Interview, 30 minutes. Students apply for leave, teachers decide. **Write the API in `server.js`.** The starter listens on `process.env.PORT` and has the MongoDB collection `leaves`, where everything is kept.
+Interview, 30 minutes. **Write the API in `server.js`** where students apply for leave and teachers decide. The starter listens on `process.env.PORT` and has the MongoDB collection `leaves`, where everything is kept.
 
 Every `200` and `201` but the list answers with the application as it is now. `roll` is a whole number, `from` and `to` are days in this form, `from` not after `to`, and `state` is `waiting`, `granted` or `refused`:
 

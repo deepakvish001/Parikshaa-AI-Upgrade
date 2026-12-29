@@ -1,6 +1,6 @@
-The camp orders empty blood bags from the city's blood bank. The bank takes a moment to answer, and the page says nothing meanwhile. So people press again. Last week 24 bags came instead of 12.
+**Change `components/order-form.tsx`** so that the buttons show that an order of blood bags is being sent. Today the page says nothing, so people press again; last week 24 bags came instead of 12.
 
-The form sends well, and `app/actions.ts` is ready. Change `components/order-form.tsx`, so that the buttons show what is going on:
+The form sends well, and `app/actions.ts` is ready.
 
 - **While the form is being sent**, the button that was pressed says `Sending…` (with one `…` character). The other button keeps its words.
 - In that time neither button can be pressed. Two quick clicks are one order.

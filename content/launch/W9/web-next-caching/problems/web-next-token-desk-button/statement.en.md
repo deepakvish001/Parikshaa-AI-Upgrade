@@ -1,6 +1,4 @@
-At the camp's desk a doctor presses **Call the next one**. The page still says `At the desk: token 14`. The doctor presses again, and somebody is skipped.
-
-The tokens are kept with `unstable_cache` under the tag `tokens`, because many screens show them. The button and the big button on the wall both call `POST /api/next`. Finish `components/call-next.tsx` and `app/api/next/route.ts`:
+The tokens of a camp desk are kept with `unstable_cache` under the tag `tokens`, because many screens show them. Today the doctor presses **Call the next one**, the page does not change, and pressing again skips somebody. The button and the wall's big button both call `POST /api/next`. **Finish `components/call-next.tsx` and `app/api/next/route.ts`**:
 
 - After a press the desk's page shows the new token and the shorter list.
 - The page is **not loaded again**. The note that the doctor is writing stays as it is.

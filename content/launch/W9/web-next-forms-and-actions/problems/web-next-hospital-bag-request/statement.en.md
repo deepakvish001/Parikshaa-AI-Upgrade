@@ -1,4 +1,4 @@
-Hospitals ask the camp for blood bags. On a weak network a phone sends the same form twice, and the camp packs twice. From now on each filled form carries a **key** of its own, and the server knows a key that it has seen.
+**Make each request for blood bags count once**, even when a weak network sends the same form twice. Each filled form carries a **key** of its own, and the server knows a key it has seen.
 
 Three files are yours:
 

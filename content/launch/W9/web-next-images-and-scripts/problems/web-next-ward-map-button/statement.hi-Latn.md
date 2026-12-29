@@ -1,4 +1,4 @@
-Nadipur me paanch naye ward offices khule hain, aur Nadipur Today batata hai ki tumhara kaunsa hai. Ek map bhi hai. Wo bhaari hai, aur zyada tar readers ko uski zaroorat nahi.
+**`components/ward-map-box.tsx` me button wala box poora karo** taaki heavy map tabhi load ho jab reader maange. Map taiyaar hai: `components/ward-map.tsx` ka `WardMap`. Wo sirf browser me chalta hai.
 
 **Button wala box poora karo, `components/ward-map-box.tsx` me.** Map taiyaar hai: `components/ward-map.tsx` me `WardMap`. Wo sirf browser me chalta hai.
 

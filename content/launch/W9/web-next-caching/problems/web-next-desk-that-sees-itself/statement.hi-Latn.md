@@ -1,4 +1,4 @@
-Desk par Farida Nashik ka camp doosre din par le jaati hai. Form ke upar ki list me ab bhi purana din hai, isliye wo phir se badalti hai. Wo helpline badalti hai, desk ke page par use dekhti hai, aur visitors purane number par hi phone karte rehte hain.
+**`app/desk/actions.ts` aur `components/camp-list.tsx` theek karo.** Camp desk par dono actions sahi save karte hain, par camp ka din ya helpline badalne ke baad bhi purana dikhta hai.
 
 Dono actions sahi save karte hain. Save ke baad jo hota hai wo galat hai. `app/desk/actions.ts` aur `components/camp-list.tsx` theek karo:
 
