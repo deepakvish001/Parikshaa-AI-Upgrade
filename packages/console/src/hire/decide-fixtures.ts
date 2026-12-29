@@ -8,6 +8,7 @@ export const compared = (id: string, name: string, patch: Partial<Compared> = {}
   ref: id.toUpperCase(),
   status: "active",
   roundId: "r3",
+  experienceYears: 2,
   overall: 85,
   rounds: [
     { id: "r2", title: "Online test", kind: "assessment", status: "passed", score: 91, rating: null, recommendation: null },
@@ -29,14 +30,21 @@ export const REPORT: JobReport = {
     { id: "r6", title: "Offer", kind: "offer", reached: 3, passed: 1, waiting: 1, rejected: 0, medianDays: null },
   ],
   sources: [
-    { source: "careers", tag: null, applied: 16, offered: 0, hired: 0 },
-    { source: "link", tag: "linkedin", applied: 40, offered: 3, hired: 1 },
+    { source: "careers", tag: null, applied: 16, offered: 0, hired: 0, far: 2 },
+    { source: "link", tag: "linkedin", applied: 40, offered: 3, hired: 1, far: 9 },
   ],
+  farRound: "Live interview",
   offers: { made: 3, waiting: 1, accepted: 1, declined: 1, expired: 0, declineReasons: { ctc: 1 } },
   hired: 1,
   joined: 0,
   didNotJoin: 0,
   medianDaysToHire: 9,
+  medianDaysToLive: 6,
+  signs: { cases: 6, decided: 2 },
+  skills: [
+    { roundId: "r2", title: "Hash maps", people: 26, percent: 76, need: 60 },
+    { roundId: "r2", title: "Safe retries", people: 24, percent: 54, need: 65 },
+  ],
   rejectReasons: { experience: 4, skills: 40 },
 };
 export const INTEGRITY: Integrity = {

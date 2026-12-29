@@ -1,5 +1,5 @@
 import type { JobReport, RejectReason } from "./hire-api.ts";
-import { REJECT_REASON, sourceName } from "./hire-words.ts";
+import { REJECT_REASON, sourceName, within } from "./hire-words.ts";
 import { DECLINE_REASON } from "./offer-words.ts";
 
 /** A cell of the file. One that begins like a formula is made plain words: a link's tag is whatever its visitor's address said. */
@@ -15,13 +15,17 @@ export function reportCsv(title: string, r: JobReport): string {
     ["Applied", r.applied],
     ["Hired", r.hired],
     ["Days from applying to hired, median", r.medianDaysToHire],
+    ["Days from applying to live, median", r.medianDaysToLive],
+    ["Applications with a sign", r.signs.cases],
+    ["Of them, decided", r.signs.decided],
     [],
     ["Round", "Reached", "Moved on", "Waiting", "Stopped here", "Days in it, median"],
     ...r.rounds.map((x) => [x.title, x.reached, x.passed, x.waiting, x.rejected, x.medianDays]),
     [],
-    ["Came from", "Applied", "Offered", "Hired"],
-    ...r.sources.map((s) => [sourceName(s.source, s.tag), s.applied, s.offered, s.hired]),
+    ["Came from", "Applied", ...(r.farRound === null ? [] : [`Reached ${within(r.farRound)}`]), "Offered", "Hired"],
+    ...r.sources.map((s) => [sourceName(s.source, s.tag), s.applied, ...(r.farRound === null ? [] : [s.far]), s.offered, s.hired]),
     [],
+    ...(r.skills.length === 0 ? [] : [["Part of the test", "Average percent", "Asked for", "People"], ...r.skills.map((s) => [s.title, s.percent, s.need, s.people]), []]),
     ["Offers", ""],
     ["Made", r.offers.made],
     ["Waiting", r.offers.waiting],
