@@ -1,6 +1,4 @@
-A hostel gate issues passes. The warden wants to know how many pieces of paper are out, and how many passes were ever issued.
-
-**Write the class `GatePass`.**
+Write the class `GatePass`, which counts how many pieces of paper are out and how many hostel passes were ever issued.
 
 - `GatePass()` issues a new pass. Its number is 1 for the first pass, 2 for the next, and so on.
 - Copying a pass makes a duplicate with the same number. A duplicate is a piece of paper, but not a new issue.

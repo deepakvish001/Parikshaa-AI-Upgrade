@@ -1,8 +1,8 @@
-Ek library `n` books track karti hai. Book paanch states mein se ek mein hoti hai: `Shelf`, `Lent`, `Reserved` (udhaar hai aur koi intezaar mein hai), `Waiting` (us insaan ke liye counter par rakhi) aur `Lost`. Saari books `Shelf` se shuru hoti hain.
+`enum class State`, `enum class Action` aur `bool act(State& s, Action a)` likho, jo library book ko states ke beech le jaata hai.
 
-Actions hain `Lend`, `Return`, `Reserve`, `Report` (kho gayi report) aur `Find`. Sirf ye moves allowed hain:
+States, isi order mein: `Shelf`, `Lent`, `Reserved` (issue hui, koi wait kar raha hai), `Waiting` (us person ke liye counter par), `Lost`. Actions, isi order mein: `Lend`, `Return`, `Reserve`, `Report` (lost report), `Find`. Saari `n` books `Shelf` par shuru hoti hain.
 
-| Kahan se | Action | Kahan |
+| From | Action | To |
 |---|---|---|
 | `Shelf` | `Lend` | `Lent` |
 | `Shelf` | `Reserve` | `Waiting` |
@@ -10,9 +10,9 @@ Actions hain `Lend`, `Return`, `Reserve`, `Report` (kho gayi report) aur `Find`.
 | `Lent` | `Reserve` | `Reserved` |
 | `Reserved` | `Return` | `Waiting` |
 | `Waiting` | `Lend` | `Lent` |
-| `Lost` chhod kar koi bhi state | `Report` | `Lost` |
+| `Lost` chhod kar koi bhi | `Report` | `Lost` |
 | `Lost` | `Find` | `Shelf` |
 
-**`enum class State` aur `enum class Action` likho**, theek yahi naam isi order mein, aur **`bool act(State& s, Action a)`**. Allowed move par wo `s` badalta hai aur `true` deta hai. Warna `s` ko waisa hi chhodta hai aur `false` deta hai.
+Allowed move par `act` `s` badal kar `true` deta hai. Warna `s` waisa hi rakh kar `false`.
 
-`main` likha hua hai. Wo saade `enum` ke saath compile hone se mana karta hai.
+`main` likha hua hai. Wo plain `enum` ke saath compile nahi hota.

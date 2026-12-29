@@ -1,8 +1,8 @@
-Ek library reading desks ko batch mein lagati hai. Har desk ke teen parts hain: chair, lamp aur book stand. Helper class `Part` likhi hui hai: `Part` banne par `in <label>` print hota hai, aur destroy hone par `out <label>`.
+Class `ReadingDesk` likho, constructor `ReadingDesk(const string& id)` aur teen `Part` members, labels `<id>.chair`, `<id>.lamp` aur `<id>.stand`.
 
-**Class `ReadingDesk` likho** jiska constructor `ReadingDesk(const string& id)` hai. Usmein teen `Part` members hain jinke labels `<id>.chair`, `<id>.lamp` aur `<id>.stand` hain.
+Class `Part` likhi hui hai: banne par `in <label>` aur destroy par `out <label>` print hota hai.
 
-- Naya desk pehle apni chair laata hai, phir lamp, phir stand. Teeno ke baad wo `open <id>` print karta hai.
-- Hataya jaane wala desk pehle `close <id>` print karta hai, aur phir uske parts aane ke ulte order mein jaate hain.
+- Nayi desk pehle chair laati hai, phir lamp, phir stand. Teeno ke baad `open <id>` print karti hai.
+- Hatayi ja rahi desk pehle `close <id>` print karti hai, phir uske parts aane ke ulte order mein jaate hain.
 
-Aas paas ka program ek batch ke saare desks ko local variables ki tarah saath zinda rakhta hai, aur batch khatam hone par unhe hata deta hai. Har batch ke baad wo `---` print karta hai.
+Program ek batch ki saari desks ko local variables ki tarah saath zinda rakhta hai aur batch khatam hone par hataata hai. Har batch ke baad `---` print karta hai.
