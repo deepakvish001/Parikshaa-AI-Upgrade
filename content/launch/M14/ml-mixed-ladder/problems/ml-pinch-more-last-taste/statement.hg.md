@@ -1,18 +1,16 @@
-Shaadi ka ek rasoiya apni recipe ko chhote steps ki list ki tarah likhta hai. Shuru mein `n` kachchi matra hain, `x[0]` se `x[n-1]`, jo result number `0` se `n - 1` hain. Har step pehle se bane results se ek naya result banata hai, jiska number `n`, `n + 1` aur aage chalta hai. Ek result kai baar use ho sakta hai, ya kabhi nahi.
+Operations ki list evaluate karo aur nikaalo ki aakhri result har input ke saath kitna badalta hai (backpropagation).
 
-Ek step `(op, a, b)` hai, jahan `a` aur `b` result numbers hain:
+**`pinch_effect(x, steps)` likho.** `x` `n` inputs `x[0]` se `x[n-1]` ka 1-D float array hai: results `0` se `n - 1`. `steps` tuples `(op, a, b)` ki list hai; har ek pehle ke results `a` aur `b` se naya result (numbered `n`, `n + 1`, …) banata hai. Result kai baar ya kabhi use na ho sakta hai.
 
-- `add`: result `a` plus result `b`
-- `mul`: result `a` guna result `b`
-- `max`: dono mein se bada
-- `tanh`: result `a` ka $\tanh$ (yahan `b` sirf `a` ko dohrata hai, uska koi matlab nahi)
+- `add`: `a` + `b`
+- `mul`: `a` × `b`
+- `max`: dono mein bada
+- `tanh`: `a` ka $\tanh$ (`b`, `a` ko dohrata hai, koi matlab nahi)
 
-Rasoiya poochta hai: agar main ek kachchi matra mein bahut chhoti chutki badhaun aur baaki ko na chhedun, to chutki ki har unit par **aakhri** result $r$ kitna hilega? Kachchi matra $x_i$ ke liye ye hai
+Aakhri result $r$ ho to:
 
 $$\text{pull}_i = \frac{\partial r}{\partial x_i}$$
 
-Jab `max` do barabar results ko dekhe, to chutki ka asar sirf result `a` se guzarta hai.
+`max` do barabar results compare kare to derivative sirf `a` se jaata hai.
 
-**`pinch_effect(x, steps)` likho.** `x` 1-D float array hai aur `steps` tuples ki list. Aakhri result aur `n` pulls ka array return karo. Inputs ko mat badalna.
-
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+**Aakhri result aur `n` pulls ka array return karo.** Inputs ko mat badalna.
