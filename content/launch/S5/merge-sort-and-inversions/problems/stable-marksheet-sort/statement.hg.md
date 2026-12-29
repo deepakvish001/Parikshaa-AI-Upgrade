@@ -1,12 +1,10 @@
-Term ke aakhir me Mrs. Kulkarni apni class ki merit list banati hain. Marksheet me `n` students roll-number ke kram me hain: har line me ek naam aur kul marks, `0` se `500` tak.
+Marksheet me `n` students roll-number order me hain: har line me naam aur `0` se `500` tak total marks. Merit list **sabse zyada total se sabse kam** ki taraf chalti hai. **Barabar total wale students marksheet wala order rakhte hain** (aisa sort **stable** kehlata hai). Yaani marksheet me Meena, Sana se pehle ho aur dono ke 72 hon to Meena hi pehle rahegi.
 
-Merit list students ko **sabse zyada total se sabse kam tak** dikhati hai. **Barabar total wale students marksheet ka kram rakhte hain**: agar marksheet me Meena Sana se pehle hai aur dono ke 72 hain, to merit list me bhi Meena Sana se pehle aati hai. Jo sort barabar items ko unke purane kram me rakhta hai, use **stable** kehte hain.
+**Merit-list order me naam print karo, ek line me ek. Phir wo ginti print karo ki kitne students ki merit position unki marksheet position se alag hai.**
 
-**Merit list ke kram me naam print karo, har line me ek. Phir ek line aur print karo: un students ki ginti jinki merit list me position marksheet wali position se alag hai.**
+Apna merge sort likho, library sort nahi: C++ ka `std::sort` stable nahi hai.
 
-Apne merge sort se sort karo. Library sort use mat karo: C++ me `std::sort` stable nahi hai aur barabar marks wale students ka kram badal sakta hai.
-
-- Input positions ki ek list `order` rakho, shuru me `0, 1, ..., n − 1`. `mergeSortByMarks(order, marks, lo, hi)` likho (Python me `merge_sort_by_marks(order, marks, tmp, lo, hi)`, C me `merge_sort_by_marks`). Ye `order[lo..hi]` ko aise sort karta hai ki marks `marks[order[...]]` zyada se kam ki taraf jaayein, aur barabar marks apna input kram rakhein.
-- `countMoved(order)` likho (Python me `count_moved`, C me `count_moved(order, n)`). Sort ke baad `order[p]` merit position `p` wale student ki input position hai. Ye lautata hai ki kitni positions `p` par `order[p] ≠ p` hai.
+- Input positions ki list `order` rakho, shuru me `0, 1, ..., n − 1`. `mergeSortByMarks(order, marks, lo, hi)` likho (Python me `merge_sort_by_marks(order, marks, tmp, lo, hi)`, C me `merge_sort_by_marks`). Ye `order[lo..hi]` ko aise sort kare ki `marks[order[...]]` bade se chhote jaayein, aur barabar marks input order rakhein.
+- `countMoved(order)` likho (Python me `count_moved`, C me `count_moved(order, n)`). Sort ke baad `order[p]` merit position `p` wale student ki input position hai. Ye lautaaye ki kitne `p` me `order[p] ≠ p` hai.
 
 Saare naam alag hain.
