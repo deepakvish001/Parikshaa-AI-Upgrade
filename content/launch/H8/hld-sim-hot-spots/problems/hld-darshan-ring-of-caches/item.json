@@ -1,0 +1,404 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-darshan-ring-of-caches",
+  "version": 1,
+  "title": "A Ring of Caches for the Festival Darshan Page",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "system-design",
+      "caching",
+      "consistent-hashing"
+    ],
+    "patterns": [
+      "consistent-hashing",
+      "virtual-nodes",
+      "local-cache",
+      "cost-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common ideas of a hash ring with virtual nodes and a small local cache in front.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h8",
+      "module": "Hot keys and skew",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each of the four needs with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 8`\n- `1 ≤` number of `items` `≤ 40`, `rps` never rises along the list\n- `1 ≤ id ≤ 9999`, all different, `1 ≤ rps ≤ 100000`\n- `1 ≤ apps ≤ 200`, `1 ≤ ttl_s ≤ 60`\n- `100 ≤ node_rps ≤ 50000`, `1 ≤ max_points ≤ 480`\n- prices from 1 to 1000, `1 ≤ budget ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 8,
+      "note": "cases"
+    },
+    {
+      "name": "rps",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "node_rps",
+      "type": "int",
+      "min": 100,
+      "max": 50000
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case with at least one item.",
+    "ties": "A need that is met exactly holds.",
+    "no_answer": "Return None when no design holds all four needs.",
+    "multiple_answers": "Any design that holds all four needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-point-for-each-node.py"
+      },
+      "expect": "WA",
+      "why": "Puts every node on the ring once; the arcs are very unequal, and a dead node hands its whole load to one neighbour."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-local-layer.py"
+      },
+      "expect": "WA",
+      "why": "Trusts the ring alone; an item hotter than a whole node stays on one node, however many nodes and points there are."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-a-dead-node.py"
+      },
+      "expect": "WA",
+      "why": "Checks only the normal evening; when one node fails, the next one gets its load on top and falls too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-most-points-must-be-best.py"
+      },
+      "expect": "WA",
+      "why": "Takes as many points as the table holds and tests nothing else; more points share better on average, not on this ring."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"items\": [[1501, 5000], [2622, 900], [3743, 800], [4864, 600], [5985, 500], [7106, 400]], \"apps\": 20, \"ttl_s\": 5, \"node_rps\": 2000, \"max_points\": 12, \"node_price\": 100, \"local_price\": 2, \"budget\": 320}\n{\"items\": [[1501, 5000], [2622, 900], [3743, 800], [4864, 600], [5985, 500], [7106, 400]], \"apps\": 20, \"ttl_s\": 5, \"node_rps\": 2000, \"max_points\": 12, \"node_price\": 100, \"local_price\": 2, \"budget\": 230}\n",
+          "expected": "{\"nodes\": 2, \"points\": 4, \"local\": 3}\nload:ok one_down:ok table:ok cost:ok\nnull\nno design\n",
+          "explanation": "Item 1501 alone is hotter than a node. With 3 items kept, each costs the ring only 20 / 5 = 4 reads, and 1512 are left in all. With 1 to 3 points a node, one node gets 1508 of them, over the limit of 1400. With 4 points it is 908 and 604, and either node could carry all 1512. 230 pays for nodes or for local items, not for both."
+        },
+        {
+          "input": "1\n{\"items\": [[1501, 700], [2622, 650], [3743, 600], [4864, 600], [5985, 500], [7106, 400]], \"apps\": 100, \"ttl_s\": 1, \"node_rps\": 2000, \"max_points\": 40, \"node_price\": 60, \"local_price\": 5, \"budget\": 300}\n",
+          "expected": "{\"nodes\": 5, \"points\": 2, \"local\": 0}\nload:ok one_down:ok table:ok cost:ok\n",
+          "explanation": "No item is very hot, and 1 kept item would cost 500, so the ring must do the work. With 5 nodes of 1 point each, one node gets 2100 reads. With 2 points each the busiest gets 1100. The worst failure is node 4: its 700 go to node 0, which then has 1800, within 1900."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"items\": [[1, 1]], \"apps\": 1, \"ttl_s\": 1, \"node_rps\": 100, \"max_points\": 2, \"node_price\": 1, \"local_price\": 1, \"budget\": 2}\n",
+          "note": "one item with one read; two nodes, because one may fail"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"items\": [[5, 9000]], \"apps\": 70, \"ttl_s\": 1, \"node_rps\": 100, \"max_points\": 2, \"node_price\": 10, \"local_price\": 1, \"budget\": 90}\n",
+          "note": "exactly 70% with the item kept locally, a full table and the budget met to the last rupee"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"items\": [[12, 100], [40, 50]], \"apps\": 10, \"ttl_s\": 10, \"node_rps\": 1000, \"max_points\": 10, \"node_price\": 50, \"local_price\": 5, \"budget\": 99}\n",
+          "note": "one node carries everything easily, but nobody is left when it fails"
+        },
+        {
+          "input": "1\n{\"items\": [[11, 600], [222, 600], [3333, 600], [404, 600], [5005, 600], [66, 600]], \"apps\": 100, \"ttl_s\": 2, \"node_rps\": 1500, \"max_points\": 60, \"node_price\": 40, \"local_price\": 9, \"budget\": 320}\n",
+          "note": "the local layer is dear: more nodes share the items instead"
+        },
+        {
+          "input": "1\n{\"items\": [[7, 9000], [8, 8000], [9, 90]], \"apps\": 200, \"ttl_s\": 1, \"node_rps\": 250, \"max_points\": 20, \"node_price\": 1, \"local_price\": 1, \"budget\": 100000}\n",
+          "note": "many app servers and a short time to live: even a kept item is asked for 200 times a second"
+        },
+        {
+          "input": "1\n{\"items\": [[77, 3000], [78, 2500]], \"apps\": 3, \"ttl_s\": 2, \"node_rps\": 500, \"max_points\": 10, \"node_price\": 30, \"local_price\": 1, \"budget\": 68}\n",
+          "note": "only two items, both hotter than a node: keep them"
+        },
+        {
+          "input": "1\n{\"items\": [[100, 300], [900, 300], [5000, 200]], \"apps\": 10, \"ttl_s\": 5, \"node_rps\": 1500, \"max_points\": 2, \"node_price\": 100, \"local_price\": 10, \"budget\": 200}\n",
+          "note": "the table has room for two points in all: two nodes with one each"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          3,
+          4,
+          "small",
+          "even"
+        ],
+        [
+          4,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          5,
+          4,
+          "small",
+          "even"
+        ],
+        [
+          6,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          7,
+          4,
+          "small",
+          "even"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          8,
+          8,
+          "large",
+          "mix"
+        ],
+        [
+          9,
+          8,
+          "large",
+          "even"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          10,
+          8,
+          "large",
+          "even"
+        ],
+        [
+          11,
+          8,
+          "large",
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which of the three numbers can calm a node that has one very hot item? Which one helps when a dead node's load all lands on one neighbour?",
+    "One more item in the local layer never makes any node busier. So for a given number of nodes, how much of the budget should go there?",
+    "More points do not always share better: the spots are a matter of luck. For each number of nodes give the rest of the budget to `local`, then try every `points` that the table allows."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(nodes · points · local) runs of the simulator",
+      "space": "O(nodes · points)",
+      "summary": "Run every design whose nodes the budget pays for, from the most points to the fewest and from no local layer upwards."
+    },
+    {
+      "name": "optimal",
+      "time": "O(nodes · points) runs of the simulator",
+      "space": "O(nodes · points)",
+      "summary": "For each number of nodes, what the nodes leave of the budget buys the biggest local layer, which never hurts. Then every number of points in the table is tried."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "On a hash ring, what do more nodes, more virtual nodes and a local layer each repair?",
+    "back": "Nodes add capacity. Virtual nodes even out the arcs and spread a dead node's load. Only a local layer (or copies) helps with one key that is hotter than a node."
+  },
+  "related": [
+    "hld-copies-for-topper-pages",
+    "hld-payroll-tenants-on-shards"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Festival darshan page ke liye caches ki ring",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir chaaron zarooratein `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Expected output kai sahi design me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 8`\n- `1 ≤` `items` ki ginti `≤ 40`, list me `rps` kabhi nahi badhta\n- `1 ≤ id ≤ 9999`, sab alag, `1 ≤ rps ≤ 100000`\n- `1 ≤ apps ≤ 200`, `1 ≤ ttl_s ≤ 60`\n- `100 ≤ node_rps ≤ 50000`, `1 ≤ max_points ≤ 480`\n- prices 1 se 1000, `1 ≤ budget ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai, aur usme kam se kam ek item.",
+        "ties": "Jo zaroorat theek hadd par poori ho wo tikti hai.",
+        "no_answer": "Agar ek bhi design aisa na ho jo chaaron zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design chaaron zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "Teeno me se kaunsa number us node ko shaant karta hai jis par ek bahut garam item hai? Aur kaunsa tab kaam aata hai jab mare hue node ka saara load ek hi padosi par girta hai?",
+        "Local layer me ek aur item kisi node ko zyada busy kabhi nahi karta. To nodes ki ek ginti ke liye budget ka kitna hissa wahan jaana chahiye?",
+        "Zyada points hamesha behtar nahi baantte: spots kismat ki baat hain. Nodes ki har ginti ke liye bacha hua budget `local` ko do, phir table me aane wale har `points` ko aazmao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har wo design chalao jiske nodes budget me aate hain, sabse zyada points se sabse kam tak aur bina local layer se upar ki taraf."
+        },
+        {
+          "name": "optimal",
+          "summary": "Nodes ki har ginti ke liye budget me jo bacha usse sabse badi local layer lo, jo kabhi nuksaan nahi karti. Phir table me aane wali points ki har ginti aazmayi jaati hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Akela item 1501 ek node se zyada garam hai. 3 items rakhne par har ek ring ke sirf 20 / 5 = 4 reads leta hai, aur kul 1512 bachte hain. Har node ke 1 se 3 points par ek node ko 1508 milte hain, jo 1400 ki hadd se zyada hai. 4 points par 908 aur 604 hain, aur dono me se koi bhi node saare 1512 utha sakta hai. 230 me ya to nodes aate hain ya local items, dono nahi."
+            },
+            {
+              "explanation": "Koi item bahut garam nahi hai, aur 1 item bhi local rakhne ka kharcha 500 hai, isliye kaam ring ko hi karna hai. 5 nodes par 1 point ho to ek node ko 2100 reads milte hain. 2 points par sabse busy node ko 1100 milte hain. Sabse buri failure node 4 ki hai: uske 700 node 0 par jaate hain, jis par tab 1800 hain, 1900 ke andar."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Hash ring par zyada nodes, zyada virtual nodes aur local layer, har ek kya theek karta hai?",
+        "back": "Nodes capacity badhate hain. Virtual nodes hisse barabar karte hain aur mare hue node ka load phailate hain. Ek node se zyada garam key me sirf local layer (ya copies) madad karti hai."
+      }
+    }
+  }
+}

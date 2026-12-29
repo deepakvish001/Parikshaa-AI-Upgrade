@@ -1,0 +1,393 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-copies-for-topper-pages",
+  "version": 1,
+  "title": "Extra Copies for the Hottest Result Pages",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "system-design",
+      "caching",
+      "hot-keys"
+    ],
+    "patterns": [
+      "hot-key-replication",
+      "cost-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common idea of keeping several copies of the few hottest cache keys.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h8",
+      "module": "Hot keys and skew",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each of the four needs with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 12`\n- `1 ≤` number of `pages` `≤ 30`, `rps` never rises along the list\n- `1 ≤ id ≤ 9999`, all different, `1 ≤ rps ≤ 50000`, `1 ≤ mb ≤ 500`\n- `100 ≤ node_rps ≤ 20000`, `10 ≤ node_mb ≤ 8000`\n- `1 ≤ write_ms ≤ 100`, `1 ≤ fresh_ms ≤ 1000`\n- prices from 1 to 1000, `1 ≤ budget ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 12,
+      "note": "cases"
+    },
+    {
+      "name": "rps",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "node_rps",
+      "type": "int",
+      "min": 100,
+      "max": 20000
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case with at least one page.",
+    "ties": "A need that is met exactly holds.",
+    "no_answer": "Return None when no design holds all four needs.",
+    "multiple_answers": "Any design that holds all four needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copies-for-every-page.py"
+      },
+      "expect": "WA",
+      "why": "Gives all pages the same number of copies, so the memory and the money go to pages that nobody opens."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sized-by-the-average.py"
+      },
+      "expect": "WA",
+      "why": "Divides all reads by the nodes and trusts the average; the one topper page still sits on one node and drowns it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-hottest-page.py"
+      },
+      "expect": "WA",
+      "why": "Copies the hottest page alone; the second and the third are too hot for a shared node as well."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"pages\": [[101, 3000, 20], [206, 900, 20], [309, 700, 20], [410, 500, 20]], \"node_rps\": 2000, \"node_mb\": 60, \"write_ms\": 10, \"fresh_ms\": 35, \"node_price\": 50, \"copy_price\": 8, \"budget\": 310}\n{\"pages\": [[101, 3000, 20], [206, 900, 20], [309, 700, 20], [410, 500, 20]], \"node_rps\": 2000, \"node_mb\": 60, \"write_ms\": 10, \"fresh_ms\": 15, \"node_price\": 50, \"copy_price\": 8, \"budget\": 900}\n",
+          "expected": "{\"nodes\": 5, \"hot\": 2, \"copies\": 3}\nload:ok memory:ok fresh:ok cost:ok\nnull\nno design\n",
+          "explanation": "A node may take 1500, so page 101 needs copies. With 5 nodes, pages 101 and 206 lie on nodes 1, 2 and 3: 1000 + 300 = 1300 each. The cost is 250 + 32 = 282. In the second case only 1 copy can be corrected in 15 ms, and 3000 on one node never holds."
+        },
+        {
+          "input": "1\n{\"pages\": [[12, 1400, 30], [27, 1300, 30], [33, 300, 30], [47, 200, 30]], \"node_rps\": 2000, \"node_mb\": 60, \"write_ms\": 20, \"fresh_ms\": 100, \"node_price\": 60, \"copy_price\": 70, \"budget\": 240}\n",
+          "expected": "{\"nodes\": 4, \"hot\": 0, \"copies\": 1}\nload:ok memory:ok fresh:ok cost:ok\n",
+          "explanation": "Copies are dear here, and no page is too hot for one node. With 3 nodes, pages 12 and 27 meet on node 0: 2700. With 4 nodes the busiest is node 3 with 1300 + 200 = 1500, exactly 75%."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"pages\": [[1, 1, 1]], \"node_rps\": 100, \"node_mb\": 10, \"write_ms\": 1, \"fresh_ms\": 1, \"node_price\": 1, \"copy_price\": 1, \"budget\": 1}\n",
+          "note": "one page with one read a second"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"pages\": [[4, 1500, 40], [6, 750, 60]], \"node_rps\": 1000, \"node_mb\": 60, \"write_ms\": 5, \"fresh_ms\": 10, \"node_price\": 20, \"copy_price\": 3, \"budget\": 63}\n",
+          "note": "exactly 75% load, the memory full, the correction and the budget met to the last unit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"pages\": [[8, 2100, 10], [9, 30, 10], [10, 20, 10], [11, 10, 10]], \"node_rps\": 1000, \"node_mb\": 50, \"write_ms\": 10, \"fresh_ms\": 40, \"node_price\": 30, \"copy_price\": 5, \"budget\": 100}\n",
+          "note": "the hottest page alone needs three copies, and the others are quiet"
+        },
+        {
+          "input": "1\n{\"pages\": [[8, 2100, 10], [9, 30, 10]], \"node_rps\": 1000, \"node_mb\": 50, \"write_ms\": 30, \"fresh_ms\": 80, \"node_price\": 1, \"copy_price\": 1, \"budget\": 100000}\n",
+          "note": "copies cannot be corrected in time, and one copy is too hot: no money helps"
+        },
+        {
+          "input": "1\n{\"pages\": [[6, 700, 10], [9, 700, 10], [11, 40, 10]], \"node_rps\": 1000, \"node_mb\": 50, \"write_ms\": 10, \"fresh_ms\": 10, \"node_price\": 30, \"copy_price\": 90, \"budget\": 90}\n",
+          "note": "no page is hot, but two of them fall on one node: one more node parts them"
+        },
+        {
+          "input": "1\n{\"pages\": [[2, 1800, 50], [3, 1500, 50], [5, 100, 50], [8, 90, 50], [9, 80, 50], [10, 70, 50]], \"node_rps\": 1500, \"node_mb\": 150, \"write_ms\": 10, \"fresh_ms\": 60, \"node_price\": 40, \"copy_price\": 6, \"budget\": 280}\n",
+          "note": "the memory has no room for copies of all pages"
+        },
+        {
+          "input": "1\n{\"pages\": [[5, 751, 10]], \"node_rps\": 500, \"node_mb\": 50, \"write_ms\": 10, \"fresh_ms\": 60, \"node_price\": 40, \"copy_price\": 6, \"budget\": 132}\n",
+          "note": "the reads of a page do not divide evenly: the share is rounded up"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          3,
+          4,
+          "small",
+          "flat"
+        ],
+        [
+          4,
+          4,
+          "small",
+          "tight"
+        ],
+        [
+          5,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          6,
+          4,
+          "small",
+          "tight"
+        ],
+        [
+          7,
+          4,
+          "small",
+          "flat"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          8,
+          12,
+          "large",
+          "mix"
+        ],
+        [
+          9,
+          12,
+          "large",
+          "tight"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          10,
+          12,
+          "large",
+          "mix"
+        ],
+        [
+          11,
+          12,
+          "large",
+          "flat"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Can a page with more reads than one node may take ever be served from 1 copy, however many nodes you rent?",
+    "Another node moves almost every page, because `id % n` changes. So a larger `nodes` is not always calmer: look at each number of nodes.",
+    "`fresh_ms` and `nodes` bound the copies. For each `nodes` and `copies`, try each `hot`, skip what is over the budget, and ask `report` about the rest."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(nodes · pages · copies · pages)",
+      "space": "O(nodes)",
+      "summary": "Try every design of the whole range with the simulator and keep the first that holds, without asking first whether it can be paid for."
+    },
+    {
+      "name": "optimal",
+      "time": "O(nodes · copies · hot · pages)",
+      "space": "O(nodes)",
+      "summary": "Bound the copies by the correction time and the nodes by the budget and by the total load. Then run only the designs that can be paid for, and return the first that holds."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "One cache key gets more reads than one node can take. Why do more nodes not help, and what does?",
+    "back": "A key lives on one node whatever their number. Give the few hottest keys several copies on different nodes, and pay for each copy in memory and in slower updates."
+  },
+  "related": [
+    "hld-vote-counter-in-parts",
+    "hld-darshan-ring-of-caches"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse garam result pages ki extra copies",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir chaaron zarooratein `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Expected output kai sahi design me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 12`\n- `1 ≤` `pages` ki ginti `≤ 30`, list me `rps` kabhi nahi badhta\n- `1 ≤ id ≤ 9999`, sab alag, `1 ≤ rps ≤ 50000`, `1 ≤ mb ≤ 500`\n- `100 ≤ node_rps ≤ 20000`, `10 ≤ node_mb ≤ 8000`\n- `1 ≤ write_ms ≤ 100`, `1 ≤ fresh_ms ≤ 1000`\n- prices 1 se 1000, `1 ≤ budget ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai, aur usme kam se kam ek page.",
+        "ties": "Jo zaroorat theek hadd par poori ho wo tikti hai.",
+        "no_answer": "Agar ek bhi design aisa na ho jo chaaron zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design chaaron zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "Jis page ke reads ek node ki hadd se zyada hain, kya wo 1 copy se kabhi chal sakta hai, chahe jitne nodes le lo?",
+        "Ek aur node lagbhag har page ko hila deta hai, kyunki `id % n` badal jaata hai. Isliye zyada `nodes` hamesha behtar nahi hote: nodes ki har ginti dekho.",
+        "`fresh_ms` aur `nodes` copies ki hadd baandhte hain. Har `nodes` aur `copies` ke liye har `hot` aazmao, budget se upar wale chhodo, aur baaki ke baare me `report` se poocho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poore range ka har design simulator me aazmao aur pehla jo tike use rakho, bina pehle dekhe ki uska daam budget me hai ya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Copies ki hadd correction ke samay se, aur nodes ki hadd budget aur kul load se nikaalo. Phir sirf wahi design chalao jinka daam budget me hai, aur pehla jo tike use lautao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek node 1500 le sakta hai, isliye page 101 ko copies chahiye. 5 nodes par pages 101 aur 206 nodes 1, 2 aur 3 par hain: har ek par 1000 + 300 = 1300. Cost 250 + 32 = 282 hai. Doosre case me 15 ms me sirf 1 copy sahi ho sakti hai, aur ek node par 3000 kabhi nahi tikta."
+            },
+            {
+              "explanation": "Yahan copies mehengi hain, aur koi page ek node ke liye zyada garam nahi. 3 nodes par pages 12 aur 27 node 0 par milte hain: 2700. 4 nodes par sabse busy node 3 hai, 1300 + 200 = 1500 ke saath, theek 75%."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek cache key par itne reads hain jo ek node nahi le sakta. Zyada nodes se madad kyun nahi milti, aur kisse milti hai?",
+        "back": "Nodes kitne bhi hon, key ek hi node par rehti hai. Sabse garam thodi si keys ki kai copies alag nodes par rakho, aur har copy ka daam memory aur dheeme update me do."
+      }
+    }
+  }
+}
