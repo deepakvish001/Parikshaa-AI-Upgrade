@@ -1,12 +1,12 @@
-Pune ke ek engineering college ki computer lab me ek purana printer hai. Project deadline se pehle `n` print jobs ek line me intezaar karti hain. Jagah `0` wali job sabse aage hai, aur job `i` ki ek **urgency** `u[i]` hai: bada number zyada urgent hai.
+`n` print jobs line me intezaar kar rahe hain. Place `0` wala job sabse aage hai, aur job `i` ki **urgency** `u[i]` hai (bada number, zyada urgent).
 
-Lab assistant Joshi sir ek niyam maante hain. Wo line ke aage wali job lete hain:
+Baar baar aage wala job lo:
 
-- agar **line me abhi intezaar kar rahi** kisi job ki urgency **strictly zyada** hai, to aage wali job line ke **peeche** chali jaati hai;
-- warna wo use print karte hain, aur wo line se nikal jaati hai.
+- **line me abhi maujood** kisi job ki urgency **strictly zyada** ho, to aage wala job **peechhe** chala jaata hai;
+- warna wo print ho kar line se nikal jaata hai.
 
-Har print ek **turn** hai: pehli print hui job turn `1` par print hoti hai, agli turn `2` par, aur aise hi aage. Job ko peeche bhejna turn nahi hai.
+Har print ek **turn** hai: pehle print hone wale ki turn `1`, agle ki `2`, aur aage isi tarah. Job ko peechhe bhejna turn nahi hai. Barabar urgency wale job ek doosre ko peechhe nahi bhejte.
 
-**Har job ke liye print karo ki wo kis turn par print hoti hai.**
+**Har job ke liye print karo ki wo kis turn par chhapta hai.**
 
-Barabar urgency wali jobs ek doosre ko peeche nahi dhakelti. Function `printTurns(u)` likho (Python aur C me: `print_turns`). `10^5` jobs tak ho sakti hain, aur line ko job-dar-job ghumana lagbhag `5 · 10^9` moves le sakta hai, jo bahut slow hai.
+`printTurns(u)` function likho (Python aur C me: `print_turns`). `10^5` jobs ho sakte hain, aur line ko ek ek job ghumane me lagbhag `5 · 10^9` moves lag sakte hain, jo bahut slow hai.
