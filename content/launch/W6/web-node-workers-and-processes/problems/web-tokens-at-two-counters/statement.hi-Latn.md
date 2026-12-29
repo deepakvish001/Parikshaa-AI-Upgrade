@@ -1,4 +1,4 @@
-Exam ke dinon me reading room **do counters** par token deta hai. Har ek alag process hai; aane wale dono me bant jaate hain. Ek aur process, office, unhe start karta hai aur book rakhta hai. **`office.js` aur `ask.js` likho**, taaki dono counters ek hi ginti se token dein. Baaki sab read-only hai; server `process.env.PORT` par sunta hai.
+**`office.js` aur `ask.js` likho** taaki **do counters** ek hi ginti se token dein. Har counter apna alag process hai, aur callers dono me bant jaate hain. Ek aur process, office, unhe shuru karta hai aur register (book) rakhta hai. Baaki sab read-only hai; server `process.env.PORT` par sunta hai.
 
 | Request | Status | Jawab |
 |---|---|---|

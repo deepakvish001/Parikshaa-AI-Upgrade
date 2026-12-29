@@ -1,4 +1,4 @@
-Baner ki ek family ko tiffin chahiye. App unka naam, area aur rotis `POST /customers` par bhejta hai. Server unhe rakh leta hai, par jawab me sirf `{"ok": true}` deta hai, isliye app ko pata nahi chalta ki family ko kaun sa number mila. Aur pichhle hafte kisi ne request me `"balance": 5000` jod diya, aur uske 5000 rupaye ke tiffin paid ho gaye.
+**`server.js` me `POST /customers` theek se likho.** Ye `name`, `area` aur `rotis` se ek tiffin customer jodta hai. Abhi ye sirf `{"ok": true}` bhejta hai, aur jo bheja jaaye sab rakh leta hai, `"balance": 5000` bhi. Do `GET` routes chalte hain. List, `nextId()` aur `today()` `customers.js` me hain; use badal nahi sakte.
 
 **`server.js` me `POST /customers` theek se likho.** Dono `GET` routes chal rahe hain. `customers.js` me list, `nextId()` aur `today()` hain; use aap badal nahi sakte.
 

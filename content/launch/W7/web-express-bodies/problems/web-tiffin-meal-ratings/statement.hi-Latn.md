@@ -1,4 +1,4 @@
-Lunch ke baad log phone par apne tiffin ko rate karte hain: kuch stars aur ek chhota note. `GET /ratings` wali list chal rahi hai. Lekin jo bhi rating bheji jaati hai use `500` milta hai, aur log kehta hai ki `undefined` me se `stars` nahi padha ja sakta.
+**`server.js` me `POST /ratings` ko chalu karo** (tiffin ki rating: stars aur ek note), tab bhi jab JSON na aaye. Abhi har rating ko `500` milta hai, aur log kehta hai ki `stars` `undefined` se padha nahi ja sakta. `GET /ratings` chalta hai.
 
 **`server.js` me `POST /ratings` ko chalu karo**, tab ke liye bhi jab JSON na aaye.
 

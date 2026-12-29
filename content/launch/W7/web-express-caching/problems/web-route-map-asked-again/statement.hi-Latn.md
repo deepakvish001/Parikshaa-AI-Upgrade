@@ -1,4 +1,4 @@
-Pune ke bus stops ki screens har minute apna route map maangti hain. Map mahine me do baar badalta hai, phir bhi har baar naya draw hota hai, jo mehnga hai. **`answer.js` me `answerMap` likho**, jo `GET /maps/:route` ka jawab deta hai. `maps.js` me `stamp(route)` hai, jaldi wala, aur `draw(route, kind)`, dheere wala.
+**`answer.js` me `answerMap` likho**, jo `GET /maps/:route` ka jawab deta hai, taaki jo map caller ke paas pehle se hai wo dobara na banaya jaaye. Map banana mehenga hai. `maps.js` `stamp(route)` (tez) aur `draw(route, kind)` (slow) deta hai.
 
 **Kaun sa kind.** `Accept` tay karta hai: `application/json` ya `image/svg+xml`. Kuch bhi chalega: JSON. Dono nahi chalenge: `406` aur `{"error": "..."}`. Unknown route: `404` aur `{"error": "No such route"}`.
 

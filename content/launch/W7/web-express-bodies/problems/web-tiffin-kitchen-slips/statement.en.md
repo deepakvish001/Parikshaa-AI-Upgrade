@@ -1,4 +1,4 @@
-Orders that come by telephone are chalked on a board at the counter. In the evening Ganesh types them into his phone, one line for each, and sends this slip to the kitchen, which wants the tiffins of each area added up. He also sends a photo of the board, in case he mistyped. The server reads JSON only, so both get `500`.
+**In `server.js`, make the order slips and board photos work.** A slip lists tiffins by area and comes as `text/plain`; a photo comes as `image/png`; you need not check the type. The server reads JSON only, so today both get `500`.
 
 **In `server.js`, make the slips and the photos work.** Slips come as `text/plain`, photos as `image/png`; you need not check the type.
 

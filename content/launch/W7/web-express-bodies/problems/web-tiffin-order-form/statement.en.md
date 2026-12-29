@@ -1,4 +1,4 @@
-People without the app order on a small page, `order.html`, which `GET /` sends. It is a plain HTML form, with no JavaScript. The browser sends the fields to `POST /orders` as `application/x-www-form-urlencoded`. But every order arrives empty, and the customer sees raw JSON.
+**In `server.js`, write `POST /orders`** for a plain HTML form (no JavaScript) on the page `order.html`, which `GET /` sends. The browser sends the fields as `application/x-www-form-urlencoded`. Today every order arrives empty. The two `GET` routes work, and `order.html` cannot be changed.
 
 **In `server.js`, write `POST /orders`.** The two `GET` routes work, and `order.html` cannot be changed.
 

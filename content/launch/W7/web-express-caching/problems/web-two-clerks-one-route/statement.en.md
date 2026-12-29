@@ -1,4 +1,4 @@
-At the Lucknow depot two clerks open route 23. One raises the fare. The other still sees the old page, changes the last bus, saves, and the new fare is gone. **Finish `server.js`** so that nobody saves over a change they have not seen.
+**Finish `server.js`** so that nobody saves over a change they have not seen. Today two clerks can open one bus route, and the second save throws away the first one's change.
 
 **`GET /routes/:no`** also sends an `ETag`: your own tag in double quotes, without `W/`. A changed route has another tag.
 
