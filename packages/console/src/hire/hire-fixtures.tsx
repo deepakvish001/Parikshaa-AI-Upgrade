@@ -149,7 +149,7 @@ export const application = (patch: Partial<Application> = {}): Application => ({
   sourceTag: "linkedin",
   aiOptOut: false,
   deviceReady: true,
-  results: [{ roundId: "r1", status: "pending", score: null, detail: {}, invitedAt: null, completedAt: null, decidedBy: null, decidedAt: null }],
+  results: [{ roundId: "r1", status: "pending", score: null, detail: {}, invitedAt: null, completedAt: null, attemptId: null, decidedBy: null, decidedAt: null }],
   screening: { status: "done", score: 78, recommendation: "advance" },
   integrity: { level: "not_checked", verdict: null },
   timeline: [{ id: "e1", at: "2026-12-26T05:00:00.000Z", kind: "applied", roundId: "r1", by: "candidate", text: null, candidateVisible: true }],

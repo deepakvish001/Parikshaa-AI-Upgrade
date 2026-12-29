@@ -51,6 +51,8 @@ const OFFER_REMINDER = 48 * HOUR;
 const OFFER_AHEAD = HOUR;
 const TAKE_AHEAD = 30 * MINUTE;
 const MAX_AHEAD = 90 * DAY;
+/** The interview's room opens this long before it: a minute more than the page says, so that no clock is too early. */
+const ROOM_OPENS_MS = 16 * MINUTE;
 export const MAX_ASK = 300;
 const MAX_JOB = 12_000;
 const MAX_RESUME = 20_000;
@@ -530,8 +532,11 @@ export class HireInterviews {
     return this.#o.live.hireCode(orgId, (await this.booked(account, orgId, applicationId)).id);
   }
 
+  /** The interview's room. Its question is held back until the room opens. */
   async room(account: CandidateAccount, orgId: OrgId, applicationId: string): Promise<RoomView> {
-    return this.#o.live.room(await this.#liveCode(account, orgId, applicationId), { viaHire: true });
+    const room = await this.#o.live.room(await this.#liveCode(account, orgId, applicationId), { viaHire: true });
+    const early = room.status === "scheduled" && Date.parse(room.scheduledAt) - this.#now() > ROOM_OPENS_MS;
+    return early ? { ...room, problem: "" } : room;
   }
 
   async writeCode(account: CandidateAccount, orgId: OrgId, applicationId: string, source: string, language: string): Promise<{ readonly savedAt: string }> {
