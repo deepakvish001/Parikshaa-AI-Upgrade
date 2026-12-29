@@ -1,13 +1,11 @@
-Ahmedabad me Uttarayan par Hetal ek **kite train** udaati hai: `n` patang, `1` se `n` tak numbered, ek hi lambi dor par ek ke baad ek bandhi. Patang apne numbers ke kram me nahi bandhi hain. Patang `head` sabse pehle bandhi hai, Hetal ke haath ke sabse paas, aur `next_k` wo patang hai jo patang `k` ke theek baad bandhi hai (haath se aur door). Aakhri patang ke liye `next_k = 0`.
+Dor ki har patang ke liye batao pehli sakht oonchi patang kitne links door hai.
 
-Har patang apni oonchai `h_k` par udti hai. Har patang ke liye Hetal jaanna chahti hai ki use dor par, haath se door ki taraf, kitna aage dekhna padega taaki **strictly oonchi** udti patang mile:
+`n` patang, `1` se `n` numbered, ek dor par ek ke baad ek bandhi hain, number order me nahi. Patang `head` pehli hai, haath ke sabse paas, aur `next_k` patang `k` ke baad wali; aakhri ka `next_k = 0`. Patang `k` `h_k` unchai par udti hai.
 
-- patang `k` ka jawab patang `k` se dor par uske baad ki **pehli** strictly oonchi patang tak ke **links** ki ginti hai; theek agli patang 1 link door hai;
-- **barabar** oonchai wali patang nahi ginti;
-- agar patang `k` ke baad koi patang oonchi nahi, to jawab `0` hai.
+- Patang `k` ka jawab uske baad **pehli** sakht oonchi patang tak ke **links** hain; theek agli patang 1 link door hai.
+- **Same** unchai nahi ginti.
+- Baad me koi oonchi na ho to jawab `0`.
 
-**Patang `1, 2, ..., n` ke jawab, unke numbers ke kram me, ek line par print karo.**
+**Patang `1, 2, ..., n` ke jawab number order me ek line par print karo.**
 
-Ek function `higherKiteGaps(head, nxt, h)` likho (Python aur C me: `higher_kite_gaps`) jo jawab lautaye.
-
-`6 · 10^4` tak patang ho sakti hain. Har patang se dor par aage chalne me lagbhag `1.8 · 10^9` steps lag sakte hain, jo bahut dheema hai.
+`higherKiteGaps(head, nxt, h)` likho (Python aur C me: `higher_kite_gaps`). `6 · 10^4` patang ho sakti hain, to har patang se chalna (lagbhag `1.8 · 10^9` steps) bahut dheema hai.

@@ -1,11 +1,11 @@
-Ek exam me `q` sawaal hain, har ek ke options `A` se `D` tak. Examiner ke paas answer key hai aur ek hi bench par baithe do students ki sheets hain. Jo sawaal student ne khaali chhoda wo `-` likha hai.
+Wo run dhoondho jisme do students ne sabse zyada sawaalon par same galat option mark kiya.
 
-Examiner har sawaal ko aise dekhta hai.
+`A` se `D` options wale `q` sawaal, ek answer key aur do students ki sheets hain; `-` matlab khaali. Har sawaal ke liye:
 
-- Agar dono me se **kam se kam ek** ne khaali chhoda, to sawaal **skip** hota hai: wo na run me judta hai na use todta hai.
-- Nahi to, agar dono ne **ek hi galat** option mark kiya, to ye **match** hai aur chalu run me `1` judta hai.
-- Nahi to (alag options, ya dono sahi), chalu run **khatam** ho jaata hai.
+- Dono me se **kam se kam ek** ne khaali chhoda ho to wo **skip**: na run badhta hai, na khatam.
+- Warna dono ne **same galat** option mark kiya ho to wo **match** hai aur current run me `1` jodta hai.
+- Warna (alag options, ya dono sahi), run **khatam**.
 
-**Sabse zyada matches wala run dhoondho.** Uske matches ki ginti, uske pehle match ka question number aur aakhri match ka question number batao. Sawaal `1` se numbered hain. Agar kai runs me sabse zyada matches hain, to sabse pehla wala batao.
+**Sabse zyada matches wala run dhoondho aur uske matches ki ginti, pehle aur aakhri match ke question numbers batao.** Questions `1` se numbered hain. Barabar runs me sabse pehla batao.
 
-Function `longestRun(q, key, a, b)` likho (Python aur C me: `longest_run`). Agar ek bhi match nahi hai, to jawab `0 0 0` hai.
+Function `longestRun(q, key, a, b)` likho (Python aur C me: `longest_run`). Koi match na ho to jawab `0 0 0`.

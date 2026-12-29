@@ -1,10 +1,10 @@
-Hostel desk par ek key board hai jisme hooks `1` se `n` tak hain. Subah room `i` ki chaabi hook `i` par tangi hoti hai.
+Aisa key board chalao jisme lautayi chaabi sabse chhote khaali hook par jaati hai.
 
-Din me `q` entries hoti hain.
+Hooks `1` se `n` tak hain, aur shuru me room `i` ki chaabi hook `i` par hai. `q` entries hain:
 
-- `1 x`: room `x` ka student chaabi `x` **leta** hai, wo jis bhi hook par ho. Wo hook khaali ho jaata hai.
-- `2 x`: room `x` ka student chaabi **lautata** hai. Guard number nahi padhta: wo use **sabse chhote number wale khaali hook** par taang deta hai.
+- `1 x`: room `x` wala chaabi `x` jis hook par hai wahan se **le jaata** hai; wo hook khaali ho jaata hai.
+- `2 x`: room `x` wala chaabi **lautata** hai; wo **sabse chhote number wale khaali hook** par taangi jaati hai.
 
-**Har wapsi ke liye batao chaabi kis hook par gayi. Saari entries ke baad batao kitni chaabiyan apne hook par nahi tangi hain.** Jo chaabiyan abhi students ke paas hain, unhe mat gino.
+**Har return par batao chaabi kis hook par gayi. Saari entries ke baad batao kitni chaabiyan apne se alag hook par tangi hain.** Students ke paas wali chaabiyan nahi ginti.
 
 Function `keyBoard(n, q, kind, room)` likho (Python aur C me: `key_board`).

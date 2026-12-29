@@ -1,7 +1,9 @@
-Hostel ke study room me automatic light hai. Light band ho aur koi student andar aaye to wo **on** hoti hai. Room khaali hone ke baad wo `k` minute aur jalti hai, phir band ho jaati hai. Agar un `k` minute ke andar, aakhri minute par bhi, koi aa jaaye to light bas jalti rehti hai.
+Sabse chhota delay `k` dhoondho jisse automatic light zyada se zyada `m` baar on ho.
 
-Aaj raat `n` visits hain. Visit `i` minute `s[i]` se minute `e[i]` tak room me hai. Agar ek visit usi minute par shuru ho jis par doosri khatam hoti hai, to room khaali nahi maana jaata.
+Light tab **on** hoti hai jab band light me koi andar aaye. Room khaali hone ke baad wo `k` minute aur on rehti hai, phir band. Un `k` minutes me, aakhri minute par bhi, koi aaye to on hi rehti hai.
 
-Warden ko pata hai ki bulb ek raat me sirf `m` baar switch-on sah sakta hai. **Sabse chhota poora number `k ≥ 0` batao jisse light zyada se zyada `m` baar on ho.**
+`n` visits hain; visit `i` minute `s[i]` se `e[i]` tak room me hai. Ek visit ke khatam hote hi doosri usi minute shuru ho to room khaali nahi hota.
+
+**Sabse chhota poora number `k ≥ 0` lautao jisse light zyada se zyada `m` baar on ho.**
 
 Function `smallestWait(n, m, s, e)` likho (Python aur C me: `smallest_wait`).

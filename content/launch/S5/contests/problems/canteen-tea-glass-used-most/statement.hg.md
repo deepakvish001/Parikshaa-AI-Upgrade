@@ -1,10 +1,12 @@
-Hostel canteen me chai steel ke glass me milti hai. Subah tak koi glass use nahi hua hota. Jo glass dhul kar wapas aate hain, wo counter par ek hi pile me rakhe jaate hain.
+Din me kitne glass khole gaye, aur sabse zyada use wala glass kitni baar diya gaya, ye nikaalo.
 
-- Jab koi student chai **leta** hai, canteen wala **pile ke sabse upar** wala glass deta hai. Pile khaali ho to wo box se ek naya glass kholta hai.
-- Jab student glass **wapas** karta hai, wo turant dhulta hai aur pile ke upar rakh diya jaata hai.
+Shuru me koi glass use nahi hua. Lautaye glass turant dhokar **ek pile ke upar** rakhe jaate hain.
 
-Ek student ke paas ek time par zyada se zyada ek glass hota hai. Students apne glass kisi bhi order me lauta sakte hain.
+- Student chai **leta** hai to use pile ke upar wala glass milta hai. Pile khaali ho to naya glass khulta hai.
+- Student glass **lautata** hai to wo pile ke upar jaata hai.
 
-**Batao din me kitne glass khole gaye, aur sabse zyada use hua glass kitni baar diya gaya.**
+Ek student ek baar me zyada se zyada ek glass rakhta hai, aur students kisi bhi order me lautate hain.
 
-Function `glassUse(q, kind, student)` likho (Python aur C me: `glass_use`) jo din ki `q` entries par chale.
+**Dono numbers lautao.**
+
+Function `glassUse(q, kind, student)` likho (Python aur C me: `glass_use`), din ki `q` entries ke liye.

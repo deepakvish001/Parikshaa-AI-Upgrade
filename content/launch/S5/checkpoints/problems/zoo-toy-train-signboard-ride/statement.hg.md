@@ -1,9 +1,9 @@
-Ek zoo me `n` enclosures hain, `1` se `n` tak numbered. Ek toy train ek enclosure se agle par jaati hai. Enclosure `i` ka signboard batata hai ki uske baad train kahan jaayegi: `next[i]`. Agar `next[i] = 0` hai, to train exit gate se bahar chali jaati hai aur ride khatam.
+Signboard ke hisaab se chalti train ki zyada se zyada `k` visits ke stars jodo.
 
-Enclosure `i` dekhne par bachche ko `star[i]` stars milte hain. Train **jitni baar** kisi enclosure par aati hai, utni baar uske stars milte hain.
+`n` enclosures hain, `1` se `n` tak numbered. Enclosure `i` se train `next[i]` par jaati hai; `next[i] = 0` matlab bahar nikal jaati hai aur ride khatam. Enclosure `i` **har visit par** `star[i]` stars deta hai.
 
-Ride enclosure `start` se shuru hoti hai, aur wo pehla visit gina jaata hai. Bachche ke ticket me zyada se zyada `k` visits hain. To ride `k` visits ke baad rukti hai, ya usse pehle exit gate par.
+Ride `start` se shuru hoti hai, jo pehli visit hai, aur `k` visits ke baad, ya pehle hi exit par, ruk jaati hai.
 
-**Bachche ko kul kitne stars milte hain, ye batao.**
+**Kul stars lautao.**
 
-Function `rideStars(start, k, next, star)` likho (Python aur C me: `ride_stars`) jo total lautaye. Arrays index 1 se shuru hote hain. C++, Java, C aur JavaScript me signboard array ka naam `nxt` hai.
+Function `rideStars(start, k, next, star)` likho (Python aur C me: `ride_stars`). Arrays 1 se indexed hain. C++, Java, C aur JavaScript me signboard array ka naam `nxt` hai.

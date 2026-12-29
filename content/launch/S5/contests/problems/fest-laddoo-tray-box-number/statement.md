@@ -1,10 +1,12 @@
-For the college fest, `n` laddoos lie in one long row on a tray, numbered `1` to `n` from the left. They are packed like this.
+Find which box a given laddoo ends up in, and how many laddoos that box holds.
 
-- If a tray holds **at most `k`** laddoos, it becomes **one box**.
-- Otherwise it is cut into two trays: the **left** tray gets the first `⌈x/2⌉` of its `x` laddoos and the **right** tray gets the other `⌊x/2⌋`. Then both trays are packed the same way, the left one first.
+`n` laddoos lie in a row, numbered `1` to `n` from the left.
 
-Boxes are numbered `1, 2, 3, ...` in the order they are packed, which is from left to right.
+- A tray with **at most `k`** laddoos becomes **one box**.
+- Otherwise it is cut in two: the **left** tray gets the first `⌈x/2⌉` of its `x` laddoos, the **right** tray the other `⌊x/2⌋`. Both are packed the same way, left first.
 
-**For laddoo number `p`, find the number of its box and how many laddoos that box holds.** There are `t` questions.
+Boxes are numbered `1, 2, 3, ...` in packing order, which is left to right.
+
+**For laddoo `p`, return its box number and how many laddoos that box holds.** There are `t` questions.
 
 Write the function `findBox(n, k, p)` (in Python and C: `find_box`) for one question.

@@ -1,13 +1,15 @@
-The school library has one computer kiosk near the door. It shows one page at a time and keeps a **history** of the pages, like a browser. The kiosk starts on the page `home`. Three commands work on it:
+Keep the page history of a kiosk with `visit`, `back` and `forward`.
 
-- `visit x`: open the page `x`. It goes right after the current page in the history and becomes the current page. Every page that was **ahead** of the old current page is thrown away.
-- `back k`: go back `k` pages. If fewer than `k` pages are behind, go back as far as possible, to the first page.
-- `forward k`: go forward `k` pages. If fewer than `k` pages are ahead, go forward as far as possible, to the last page.
+It starts on page `home`.
 
-Opening a page with the same name as the current one still makes a new entry. If nothing is behind (or ahead), the kiosk stays where it is.
+- `visit x`: open page `x` right after the current page; every page **ahead** is thrown away.
+- `back k`: go back `k` pages, or as far as possible.
+- `forward k`: go forward `k` pages, or as far as possible.
 
-**After each command, print the name of the page on the screen.**
+Opening a page with the current page's name still makes a new entry.
 
-Keep the history as a **doubly linked list**: each page is a node with a link to the page behind it and a link to the page ahead. Write three functions that work on the current node `cur` and return the page now shown: `visitPage(x)`, `goBack(k)` and `goForward(k)` (in Python and C: `visit_page`, `go_back`, `go_forward`). You may use real nodes, or an array pool where an index plays the role of a pointer and `-1` plays the role of `nullptr` / `null`.
+**After each command, print the page on the screen.**
 
-> **Note:** The sum of all `k` is at most `10^6`, so walking one page at a time is fast enough. The trap is the ends: stop when there is no page left on that side.
+Keep a **doubly linked list** of pages. Write `visitPage(x)`, `goBack(k)` and `goForward(k)` (in Python and C: `visit_page`, `go_back`, `go_forward`) on the current node `cur`, returning the page shown. Real nodes or an array pool both work, with `-1` for `nullptr` / `null`.
+
+> **Note:** The sum of all `k` is at most `10^6`, so one page at a time is fast enough. Stop at the ends.

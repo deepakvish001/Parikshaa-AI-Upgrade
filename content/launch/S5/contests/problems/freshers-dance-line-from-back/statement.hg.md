@@ -1,9 +1,9 @@
-Freshers night par `n` students kai lines me naach rahe hain. Students `1` se `n` tak number kiye gaye hain.
+Student `x` wali line me peeche se `k`-va student dhoondho.
 
-Har student apne **theek aage** wale ke kandhe pakadta hai. `ahead[i]` student `i` ke aage wale ka number hai, ya `0` agar student `i` line me sabse aage hai. Koi bhi do students ek hi insaan ko nahi pakadte.
+`n` students hain, `1` se `n` numbered, kai lines me. `ahead[i]` student `i` ke theek aage wala student hai, ya `i` line ka leader ho to `0`. Do students ke aage ek hi insaan nahi.
 
-Host kisi ko line ke **peeche** se uski jagah se bulana chahta hai.
+Line ka aakhri student peeche se number `1` hai.
 
-**Wo line lo jisme student `x` hai. Us line me peeche se `k`-we student ka number nikalo.** Line ka aakhri student peeche se number `1` hai. Agar line me `k` se kam students hain, to jawab `-1` hai.
+**Us student ka number lautao, ya line me `k` se kam students hon to `-1`.**
 
-Function `fromBack` likho. Use `ahead`, `x` aur `k` milte hain aur wo us student ka number return karta hai.
+Function `fromBack` likho jise `ahead`, `x` aur `k` milte hain.

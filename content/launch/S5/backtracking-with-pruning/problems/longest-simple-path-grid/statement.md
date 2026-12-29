@@ -1,14 +1,14 @@
-At the school Diwali mela, the ground is marked as a grid of square tiles. Some tiles have a stall on them (`#`), and you cannot walk there. Kabir enters at the tile `S` and must leave by the gate tile `E`. He loves the mela, so he wants his walk to be as long as possible.
+Find the longest walk on a grid from `S` to `E` that never steps on a tile twice.
 
-In one step Kabir moves to a neighbouring tile: down, left, right or up. He never steps on the same tile twice. His walk ends as soon as he reaches `E`. The **length** of a walk is the number of tiles on it, counting `S` and `E`. A walk where `E` is the tile right next to `S` has length `2`.
+`#` tiles cannot be walked on. In one step you move down, left, right or up. The walk ends as soon as it reaches `E`. Its **length** is the number of tiles on it, counting `S` and `E`; with `E` right next to `S`, a walk can have length `2`.
 
-**Print the length of the longest walk from `S` to `E`. If `E` cannot be reached at all, print `-1`.**
+**Print the length of the longest walk from `S` to `E`. If `E` cannot be reached, print `-1`.**
 
 Write a recursive function `walk(p, length)`:
 
-- the walk so far has `length` tiles, ends at the tile `p`, and every tile on it is marked used;
-- if `p` is `E`, it updates the best length and returns;
-- otherwise it counts, with a flood fill, the free tiles still reachable from `p`; if `E` is not among them, or if `length` plus that count is not more than the best length found so far, it stops at once;
-- otherwise it tries the four moves to free tiles: mark, call `walk`, unmark.
+- the walk has `length` tiles, ends at tile `p`, and its tiles are marked used;
+- if `p` is `E`, update the best length and return;
+- otherwise flood fill to count the free tiles reachable from `p`; if `E` is not among them, or `length` plus that count is not more than the best so far, stop;
+- otherwise try the four moves to free tiles: mark, call `walk`, unmark.
 
-Store the tile `p` any way you like: as a pair `(r, c)` or as one number. At most `36` tiles are open (the `.` tiles together with `S` and `E`), so the recursion is at most `36` calls deep.
+Store `p` as a pair `(r, c)` or one number. At most `36` tiles are open (`.` together with `S` and `E`), so recursion is at most `36` deep.

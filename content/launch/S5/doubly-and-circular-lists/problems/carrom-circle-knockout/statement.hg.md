@@ -1,13 +1,15 @@
-Hostel ke common room me `n` players carrom board ke chaaron taraf baithe hain, seat ke kram me `1` se `n` tak numbered; player `n` player `1` ke bagal me baitha hai. Warm-up games ke baad har player ka ek score hai. Phir knockout shuru hota hai, **rounds** me:
+Rounds me har wo player hatao jiska score dono padosiyon se kam hai, aur batao kaun kab gaya.
 
-- Round tabhi khela jaata hai jab circle me **kam se kam 3** players bache hon.
-- Ek round me har wo player nikalta hai jiska score uske dono abhi ke padosiyon (baayen aur daayen circle me bacha sabse paas ka player) **dono se strictly kam** hai. Wo sab **ek saath** nikalte hain: har kisi ko un padosiyon se jaancha jaata hai jo round ki shuruaat me uske the.
-- Agar kisi round me koi nahi nikalta, to knockout ruk jaata hai.
+`n` players circle me baithe hain, `1` se `n` numbered; `n` `1` ke bagal me.
 
-Jab koi player nikalta hai, uske dono taraf ke players padosi ban jaate hain.
+- Round tabhi khela jaata hai jab **kam se kam 3** bache hon.
+- Jiska score abhi ke **dono padosiyon se sakht kam** hai wo jaata hai, sab **ek saath**, round ke shuru wale padosiyon se judge.
+- Koi na jaaye to ruk jaata hai.
 
-**Har player ke liye wo round print karo jisme wo nikla, ya `0` agar wo aakhir tak circle me tha.** Ek input me `t` alag circles hain.
+Hataye gaye ke dono taraf wale padosi ban jaate hain.
 
-Ek function `knockoutRounds(n, score)` likho (Python aur C me: `knockout_rounds`). Circle ko ek **circular doubly linked list** me rakho (player `p` ke liye `nxt[p]` aur `prv[p]`), taaki player ko O(1) me hataya ja sake.
+**Har player ke liye jis round me gaya wo, ya end me bacha ho to `0` print karo.** `t` circles hain.
 
-> **Note:** Lagbhag `n` rounds ho sakte hain. Har round har player ko jaanchna bahut dheema hai; socho ki ek round se agle tak kaun se players ka jawab badal sakta hai.
+`knockoutRounds(n, score)` likho (Python aur C me: `knockout_rounds`). O(1) removal ke liye **circular doubly linked list** (`nxt[p]`, `prv[p]`) rakho.
+
+> **Note:** Lagbhag `n` rounds ho sakte hain, to har round sabko check karna bahut dheema; socho kin players ka jawab agle round me badal sakta hai.

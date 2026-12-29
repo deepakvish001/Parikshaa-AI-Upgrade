@@ -1,12 +1,12 @@
-Kanpur ki ek biscuit factory bhare hue pallets ko ek unche dher me rakhti hai. Ek khaas lift dher me kahin se bhi pallet nikaal sakti hai. Uske upar wale pallets neeche sarak jaate hain aur unka kram wahi rehta hai.
+Aisa pile chalao jisme upar add kar sako aur top, sabse bhaari ya sabse halka nikaal sako.
 
-Tumhe `q` operations milte hain, ek ke baad ek:
+Nikale hue ke upar wale neeche khisakte hain aur order wahi rehta hai. `q` operations hain:
 
-- `put w`: `w` weight ka pallet sabse upar rakho.
-- `top`: sabse upar wala pallet nikaalo.
-- `heavy`: sabse bhaari pallet nikaalo. Agar kai barabar bhaari hain, to wo lo jo **top** ke sabse paas hai.
-- `light`: sabse halka pallet nikaalo. Agar kai barabar halke hain, to wo lo jo **bottom** ke sabse paas hai.
+- `put w`: weight `w` ka pallet upar rakho.
+- `top`: upar wala pallet nikaalo.
+- `heavy`: sabse bhaari nikaalo; barabar hon to **top** ke sabse paas wala.
+- `light`: sabse halka nikaalo; barabar hon to **bottom** ke sabse paas wala.
 
-**Har `top`, `heavy` aur `light` ke liye nikaale gaye pallet ka weight batao**, ya dher khaali ho to `-1`.
+**Har `top`, `heavy` aur `light` ke liye nikala weight report karo**, ya pile khaali ho to `-1`.
 
-Function `palletPile(ops)` likho (Python aur C me: `pallet_pile`) jo ye jawab kram se lautaye.
+Function `palletPile(ops)` likho (Python aur C me: `pallet_pile`) jo ye reports order me lautaye.
