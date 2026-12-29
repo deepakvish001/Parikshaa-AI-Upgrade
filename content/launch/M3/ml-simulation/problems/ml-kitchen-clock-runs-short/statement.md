@@ -1,20 +1,22 @@
-A food delivery app wants made-up kitchen waiting times to test its screens. A wait of $x > 0$ minutes should come up in proportion to
+Repair `walk(x0, s, a, b, z, u)`, a Metropolis-Hastings sampler for waiting times.
+
+The target for $x > 0$ is proportional to
 
 $$p(x) = x^{a} \cdot e^{-b x}$$
 
-Nobody knows a direct way to draw such times, so a program **walks** from wait to wait. Standing at $x$, one step does this:
+One step from $x$:
 
-1. It makes a proposal $y = x \cdot e^{s z}$, where $z$ is a draw from the standard normal distribution.
-2. It moves to $y$ when the coin $u$, a uniform number between 0 and 1, is smaller than the move chance $A(x, y)$. Otherwise it stays at $x$.
+1. Propose $y = x \cdot e^{s z}$, with $z$ standard normal.
+2. Move to $y$ if the uniform $u$ (0 to 1) is smaller than $A(x, y)$, else stay.
 
-Let $q(x, y)$ be the density with which the proposal from $x$ lands on $y$. The move chance must keep every pair of waits in balance, with as much traffic one way as the other:
+With $q(x, y)$ the proposal density, the move chance must satisfy
 
 $$p(x) \cdot q(x, y) \cdot A(x, y) = p(y) \cdot q(y, x) \cdot A(y, x)$$
 
-Among all chances from 0 to 1 that do so, $A$ is the **largest** possible one.
+and $A$ is the **largest** such chance in 0 to 1, 1 included.
 
-**The trouble.** The starter holds a program that runs without errors but is wrong. With $a = 2$, $b = 1$, $s = 1$ the average wait should be 3 minutes. After 200,000 steps the program reports about 1.93, and its list holds only about 125,000 waits.
+The starter runs but is wrong: with $a = 2$, $b = 1$, $s = 1$ the mean wait should be 3 minutes, but after 200,000 steps it reports about 1.93, and its list has only about 125,000 entries.
 
-**Repair `walk(x0, s, a, b, z, u)`.** The walk starts at `x0`. `z` and `u` are arrays of length `n`; step `i` uses `z[i]` and `u[i]`. Return an array of `n` floats: where the walker stands after each step. The start itself is not in the list. Do not change the inputs.
+**Repair `walk(x0, s, a, b, z, u)`.** The walk starts at `x0`; `z`, `u` are arrays of length `n`, and step `i` uses `z[i]`, `u[i]`.
 
-The program around your function prints a short summary of the list.
+**Return an array of `n` floats:** the position after each step (the start excluded). Do not change the inputs. The surrounding program prints a summary.
