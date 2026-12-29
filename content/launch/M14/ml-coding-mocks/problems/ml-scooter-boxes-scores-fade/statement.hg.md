@@ -1,6 +1,6 @@
 Overlap wale detection boxes ko delete karne ki jagah unke scores ghatao (soft-NMS).
 
-**`fade_and_pick(boxes, scores, mode, value, floor, keep)` likho.** `boxes` `(n, 4)`, rows `x1, y1, x2, y2`.
+**`fade_and_pick(boxes, scores, mode, value, floor, keep)` likho.** `boxes` `(n, 4)`, rows `x1, y1, x2, y2`, 0 se numbered.
 
 $$o(A, B) = \frac{\text{area}(A \cap B)}{\text{area}(A \cup B)}$$
 
