@@ -1,17 +1,14 @@
-A film club keeps a table $V$: one row per member, one column per film, and each value says how many times that member watched that film. The club believes in a few hidden **tastes**, such as comedy or horror. It wants two smaller tables:
+Factorise a member-by-film watch table $V$ into two non-negative tables: $W$ `(m, k)` (tastes of members) and $H$ `(k, n)` (tastes of films), so that $W H$ is close to $V$.
 
-- $W$, of shape `(m, k)`: how much of each taste a member has.
-- $H$, of shape `(k, n)`: how much of each taste a film has.
-
-Their product $W H$ should be close to $V$. No value may be negative, so tastes only add up and never cancel. The club starts from given tables and repeats one round `steps` times. A round has two parts, **in this order**:
+From given tables repeat `steps` rounds, two parts **in this order**:
 
 $$H \leftarrow H \odot \frac{W^\top V}{W^\top W H + \text{eps}}$$
 
 $$W \leftarrow W \odot \frac{V H^\top}{W H H^\top + \text{eps}}$$
 
-The second part uses the **new** $H$ of the same round. Here $\odot$ and the fraction work entry by entry, $W^\top$ is $W$ with rows and columns swapped, and `eps` is a small number added to every entry below the line.
+The second uses the **new** $H$ of the same round. $\odot$ and the fraction work entry by entry, $W^\top$ is the transpose, and `eps` is added to every entry below the line.
 
-**Write `split_tastes(V, W0, H0, steps, eps)`.** `V` is an integer array of shape `(m, n)`; `W0` and `H0` are float arrays. Return `W`, `H` and the error after the last round,
+**Write `split_tastes(V, W0, H0, steps, eps)`.** `V` is an integer array of shape `(m, n)`; `W0`, `H0` float arrays. **Return `W`, `H` and the error** after the last round,
 
 $$\text{error} = \sqrt{\sum_{i,j} (V_{ij} - (WH)_{ij})^2}$$
 
