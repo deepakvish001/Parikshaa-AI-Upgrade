@@ -76,9 +76,11 @@ export function tokensOf(source: string, language: string): string[] {
   if (!hashComments) text = text.replace(/^\s*#\s*(include|define)\b[^\n]*/gm, (line) => line.replace(/<[^>]*>|"[^"]*"/g, " "));
 
   const tokens: string[] = [];
-  for (const [token] of text.matchAll(/[A-Za-z_]\w*|\d+(?:\.\d+)?|==|!=|<=|>=|&&|\|\||\+\+|--|<<|>>|->|\+=|-=|\*=|\/=|[^\s\w]/g)) {
-    if (/^\d/.test(token)) tokens.push("n");
-    else if (/^[A-Za-z_]/.test(token)) tokens.push(keywords.has(token) ? token : "v");
+  for (const token of text.match(/[A-Za-z_]\w*|\d+(?:\.\d+)?|==|!=|<=|>=|&&|\|\||\+\+|--|<<|>>|->|\+=|-=|\*=|\/=|[^\s\w]/g) ?? []) {
+    // By its first character: a contest asks this of thousands of answers at once.
+    const first = token.charCodeAt(0);
+    if (first >= 48 && first <= 57) tokens.push("n");
+    else if ((first >= 97 && first <= 122) || (first >= 65 && first <= 90) || first === 95) tokens.push(keywords.has(token) ? token : "v");
     else tokens.push(token === "\u0001" ? "s" : token);
   }
   return tokens;
