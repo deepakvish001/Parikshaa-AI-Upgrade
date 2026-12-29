@@ -1,12 +1,12 @@
-On the national highway near Nagpur, the maintenance control room keeps a register of the road that is **closed**. Points on the road are measured in metres. A stretch `[l, r)` is the road from point `l` up to point `r`: point `l` is in it, point `r` is not.
+You keep a record of the **closed** parts of a highway, measured in metres. Process operations that close road, open road, or ask about a point.
 
-Through the day, three kinds of lines are written in the register, one after another:
+A stretch `[l, r)` is the road from point `l` up to point `r`: point `l` is in it, point `r` is not.
 
-- `C l r`: the road `[l, r)` is **closed**. It does not matter if part of it was already closed.
-- `O l r`: the road `[l, r)` is **opened** again. Any closed road inside it becomes open; closed road outside it stays closed. Part of `[l, r)` may already be open.
-- `Q p`: a driver asks about point `p`. Is it closed, and if so, which closed stretch is it in?
+- `C l r`: the road `[l, r)` is **closed**. Part of it may already be closed.
+- `O l r`: the road `[l, r)` is **opened** again. Closed road inside it becomes open; closed road outside it stays closed. Part of `[l, r)` may already be open.
+- `Q p`: is point `p` closed, and if so, in which closed stretch?
 
-Closed road that overlaps or **touches** forms one closed **stretch**: `[100, 250)` and `[250, 400)` closed together are one stretch `[100, 400)`. Opening `[150, 200)` inside it splits it into two stretches, `[100, 150)` and `[200, 400)`.
+Closed road that overlaps or **touches** forms one closed **stretch**: `[100, 250)` and `[250, 400)` are one stretch `[100, 400)`. Opening `[150, 200)` inside it splits it into `[100, 150)` and `[200, 400)`.
 
 **After every `C` and every `O`, print the number of closed stretches and the total closed length. For every `Q p`, print the closed stretch `a b` that contains point `p`, or `-1` if point `p` is open.**
 

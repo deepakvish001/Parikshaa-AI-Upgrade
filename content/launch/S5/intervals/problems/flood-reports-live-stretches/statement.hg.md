@@ -1,7 +1,9 @@
-Konkan railway par monsoon ki pehli tez baarish hai. Track ke points Ratnagiri station se metres me naape jaate hain. Din bhar gangmen control room ko ek ke baad ek reports bhejte hain. Report do numbers `l` aur `r` hai: point `l` se point `r` tak track paani me hai. Point `l` dooba hua hai, aur paani point `r` par rukta hai. Din me paani neeche nahi jaata, to har report sirf aur dooba hua track jodti hai.
+Metres me naapi gayi railway track ki baadh ki reports ek ek karke aati hain. Har report ke baad alag alag flooded stretches ki ginti aur unki kul lambai print karo.
 
-Dooba hua track jo overlap karta hai ya **chhoota** hai, ek **stretch** me jud jaata hai. Agar ek report `[100, 250)` kehti hai aur doosri `[250, 400)`, to ek dooba hua stretch `[100, 400)` hai, do nahi. Koi report pehle se doobe track ke andar bhi pad sakti hai; tab kuch nahi badalta.
+Ek report do numbers `l` aur `r` hai: point `l` se point `r` tak track paani me hai. Point `l` flooded hai, aur paani point `r` par ruk jaata hai. Paani kabhi utarta nahi, isliye har report sirf flooded track jodti hai.
 
-Control room me Mrs. Fernandes ek board rakhti hain jo hamesha sahi hona chahiye. **Har report ke baad alag-alag doobe stretches ki ginti aur doobe track ki kul lambai print karo.**
+Jo flooded track overlap ya **touch** karta hai wo ek **stretch** ban jaata hai: `[100, 250)` aur `[250, 400)` milkar ek stretch `[100, 400)` hain. Pehle se flooded track ke andar aayi report se kuch nahi badalta.
 
-Function `floodReports(reports)` likho (C me: `add_report`, har report par ek baar call hota hai; Python me: `flood_reports`) jo har report ke baad ye do numbers de. Har report ke baad saari reports dobara merge karna bahut dheema hai jab `2 · 10^4` reports hon.
+**Har report ke baad alag flooded stretches ki ginti aur flooded track ki kul lambai print karo.**
+
+`floodReports(reports)` function likho (C me: `add_report`, har report par ek baar call hota hai; Python me: `flood_reports`) jo har report ke baad ye do numbers de. `2 · 10^4` reports hon to har report ke baad sab reports dobara merge karna bahut slow hai.
