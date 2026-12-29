@@ -70,7 +70,7 @@ export default defineConfig(({ command }) => ({
               name: "data",
               test: (id: string) =>
                 /packages[\\/]web[\\/]src[\\/]learn[\\/](data\.tsx|context\.tsx|text\.ts|screens\.ts|launch\.ts|icons\.tsx|screen-on\.ts|ide-desk\.ts|sign-out\.tsx)$/.test(id) ||
-                /lucide-react[\\/].*[\\/]icons[\\/](brain|bug|calendar-check|calendar-range|cpu|database|folder-code|gift|graduation-cap|hammer|house|library|life-buoy|newspaper|route|square-terminal|user-cog|zap)\.m?js$/.test(id),
+                /lucide-react[\\/].*[\\/]icons[\\/](brain|bug|calendar-check|calendar-range|cpu|database|flask-conical|folder-code|gift|graduation-cap|hammer|house|library|life-buoy|newspaper|route|square-terminal|user-cog|zap)\.m?js$/.test(id),
               includeDependenciesRecursively: false,
             },
             // What Hire's pages and rooms share (src/hire/: the kit, client, words and forms), in one chunk of its own

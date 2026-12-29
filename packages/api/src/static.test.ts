@@ -30,6 +30,9 @@ beforeEach(async () => {
   await mkdir(consoleRoot);
   await writeFile(join(web, "index.html"), "<!doctype html><title>candidate</title>");
   await writeFile(join(web, "studio-preview.html"), "<!doctype html><title>preview</title>");
+  await writeFile(join(web, "notebook-frame.html"), "<!doctype html><title>notebook</title>");
+  await mkdir(join(web, "python"));
+  await writeFile(join(web, "python", "pyodide.js"), "1\n");
   await writeFile(join(consoleRoot, "index.html"), "<!doctype html><title>console</title>");
   await mkdir(join(web, "assets"));
   await writeFile(join(web, "assets", "app.js"), "export const x = 1;\n");
@@ -129,6 +132,16 @@ describe("serving the clients", () => {
     const again = await app.inject({ method: "GET", url: "/studio-preview.html", headers: { ...html, "if-none-match": String(preview.headers["etag"]) } });
     expect(again.statusCode).toBe(304);
     for (const name of ["x-frame-options", "content-security-policy", "permissions-policy"]) expect(again.headers[name], name).toBe(preview.headers[name]);
+  });
+
+  it("sends a notebook's frame with a policy of its own too, and Python's files to keep for good; a missing one is no page", async () => {
+    const frame = await app.inject({ method: "GET", url: "/notebook-frame.html", headers: html });
+    expect(String(frame.headers["content-security-policy"])).toMatch(/^sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:;.*connect-src 'none';.*frame-ancestors 'self'$/);
+    expect(frame.headers["x-frame-options"]).toBe("SAMEORIGIN");
+    const python = await app.inject({ method: "GET", url: "/python/pyodide.js" });
+    expect(python.headers["cache-control"]).toBe("public, max-age=31536000, immutable");
+    const gone = await app.inject({ method: "GET", url: "/python/none.whl" });
+    expect([gone.statusCode, gone.headers["cache-control"]]).toEqual([404, undefined]);
   });
 
   it("still answers API routes rather than the shell", async () => {
