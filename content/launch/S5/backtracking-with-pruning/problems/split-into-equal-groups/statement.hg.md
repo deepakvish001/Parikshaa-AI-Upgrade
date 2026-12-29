@@ -1,22 +1,20 @@
-Indore ki Sharma Sweets me Diwali ka hafta hai. Sharma uncle ne mithai ke `n` dibbe pack kiye hain, aur dibba `i` ka wajan `w_i` gram hai. Ek parivaar ne saare dibbe `k` rishtedaaron ke liye order kiye hain. Har rishtedaar ko **barabar total wajan** milna chahiye, aur koi dibba khola nahi jaata: har dibba poora ek hi rishtedaar ke paas jaata hai.
+`n` boxes ko barabar total weight wale `k` groups me baanto.
 
-**Kya dibbon ko barabar total wale `k` groups me baanta ja sakta hai? Agar haan, to `YES` aur ek aisi grouping print karo. Agar nahi, to `NO` print karo.**
+Box `i` ka weight `w_i` gram hai, aur har box poora ek group me jaata hai. **Ho sake to `YES` aur neeche wali grouping print karo; nahi to `NO`.**
 
-Kai groupings chal sakti hain, isliye hum tay karte hain ki kaun si print karni hai:
+Kaunsi grouping print karni hai:
 
-- Dibbon ko sabse bhaari se sabse halke tak line me lagao. Barabar wajan wale dibbe input ka kram rakhte hain (dibba 1 dibbe 3 se pehle).
-- Is line me neeche chalte hue har dibbe ko `1` se `k` tak ek group number do.
-- Saari sahi groupings me se wo print karo jiske group numbers, is line ke saath padhne par, **dictionary order me sabse chhote** hon.
+- Boxes ko bhaari se halke line me lagao; barabar weight input order rakhte hain (box 1, box 3 se pehle).
+- Line me chalte hue har box ko `1` se `k` tak group number do.
+- Wo acchi grouping print karo jiske group numbers, line ke order me padhne par, **dictionary order me sabse chhote** hon.
 
-Ye theek wahi grouping hai jo neeche wali search sabse pehle dhoondhti hai, isliye tumhe khud groupings ki tulna nahi karni. Isme sabse bhaari dibba hamesha group `1` me hota hai.
+Neeche wali search ki pehli milne wali grouping yahi hai, aur sabse bhaari box group `1` me hota hai.
 
-Search ko ek recursive function `place(p, ...)` se likho. Ye line ke `p`-ve dibbe ko ek group deta hai aur dibba `p + 1` ke liye khud ko bulata hai. Groups ko `1, 2, ..., k` ke kram me try karo, aur prune karo:
+Recursive `place(p, ...)` likho: wo line ke `p`-ve box ko group deta hai aur `p + 1` ke liye khud ko call karta hai. Groups `1, 2, ..., k` try karo aur prune:
 
-- Search se pehle, agar `k` total wajan ko divide nahi karta, to jawab `NO` hai. Warna har group ka wajan `target = total / k` hona chahiye.
-- Agar koi dibba `target` se bhaari hai, to jawab `NO` hai.
-- Kabhi kisi dibbe ko aise group me mat daalo jo `target` paar kar jaaye.
-- **Symmetry:** saare khaali groups ek jaise dikhte hain. Ek dibbe ke liye sirf pehla khaali group try karo aur baaki khaali groups chhod do.
+- `k` total ko divide na kare to `NO`; warna `target = total / k`.
+- `target` se bhaari box ho to `NO`.
+- Koi group `target` se aage na jaaye.
+- **Symmetry:** ek box ke liye sirf pehla khaali group try karo.
 
-`splitGroups(w, k)` likho (Python aur C me: `split_groups`) jo ye checks aur search chalata hai, aur har dibbe ka group lautata hai, ya split na ho to kuch nahi.
-
-Groups ko dibbon ke **input kram** me print karo: pehla number dibba 1 ka group hai.
+`splitGroups(w, k)` likho (Python aur C me: `split_groups`) jo har box ka group, ya kuch nahi, lautaye. Groups boxes ke **input order** me print karo.

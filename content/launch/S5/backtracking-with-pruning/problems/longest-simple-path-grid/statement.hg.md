@@ -1,14 +1,14 @@
-School ke Diwali mela me ground ko square tiles ke grid ki tarah mark kiya gaya hai. Kuch tiles par stall hai (`#`), aur wahan chal nahi sakte. Kabir tile `S` se andar aata hai aur use gate tile `E` se bahar jaana hai. Use mela bahut pasand hai, to wo chahta hai ki uski walk jitni ho sake utni lambi ho.
+Grid par `S` se `E` tak ki sabse lambi walk dhoondho jo kisi tile par 2 baar na chale.
 
-Ek step me Kabir bagal ki tile par jaata hai: neeche, left, right ya upar. Wo kabhi ek tile par do baar nahi jaata. `E` tak pahunchte hi uski walk khatam ho jaati hai. Walk ki **length** us par tiles ki ginti hai, `S` aur `E` ko milakar. Jis walk me `E` `S` ke theek bagal wali tile hai, uski length `2` hai.
+`#` tiles par nahi chal sakte. Ek step me neeche, left, right ya upar jaate ho. `E` par pahunchte hi walk khatam. Uski **lambai** us par tiles ki ginti hai, `S` aur `E` samet; `E`, `S` ke bagal me ho to walk ki lambai `2` ho sakti hai.
 
-**`S` se `E` tak ki sabse lambi walk ki length print karo. Agar `E` tak pahunchna mumkin hi nahi, to `-1` print karo.**
+**`S` se `E` tak ki sabse lambi walk ki lambai print karo. `E` tak na pahunch sako to `-1` print karo.**
 
-Ek recursive function `walk(p, length)` likho:
+Recursive function `walk(p, length)` likho:
 
-- ab tak ki walk me `length` tiles hain, wo tile `p` par khatam hoti hai, aur us par har tile used mark hai;
-- agar `p` `E` hai, to ye best length update karta hai aur return karta hai;
-- warna ye flood fill se ginta hai ki `p` se abhi bhi kitni free tiles tak pahuncha ja sakta hai; agar unme `E` nahi, ya agar `length` plus wo ginti ab tak mili best length se zyada nahi, to ye turant ruk jaata hai;
-- warna ye free tiles ki taraf chaaron moves try karta hai: mark, `walk` call, unmark.
+- walk me `length` tiles hain, wo tile `p` par hai, aur uske tiles used mark hain;
+- `p` `E` ho to best lambai update karke return;
+- warna flood fill se `p` se pahunchne wale free tiles gino; `E` unme na ho, ya `length` plus wo ginti ab tak ke best se zyada na ho, to ruk jao;
+- warna free tiles par chaaron moves try karo: mark, `walk` call, unmark.
 
-Tile `p` ko jaise chaho store karo: pair `(r, c)` ki tarah ya ek number ki tarah. Zyada se zyada `36` tiles khuli hain (`.` tiles, `S` aur `E` milakar), to recursion zyada se zyada `36` calls gehri hai.
+`p` ko pair `(r, c)` ya ek number ki tarah rakho. Zyada se zyada `36` tiles khule hain (`.` ke saath `S` aur `E`), to recursion zyada se zyada `36` gehri.

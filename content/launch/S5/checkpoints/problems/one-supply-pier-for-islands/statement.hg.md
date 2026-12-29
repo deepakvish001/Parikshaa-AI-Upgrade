@@ -1,7 +1,7 @@
-Ek seedhe sea route par `n` islands hain. Island `i` lighthouse se `pos[i]` doori par hai, aur us par `people[i]` log rehte hain.
+Supply pier ke liye wo island chuno jisse saare logon ki kul doori sabse kam ho.
 
-Sarkar inme se kisi **ek** island par ek supply pier banayegi. Har hafte har aadmi ke liye ek chhoti boat uske island se pier tak jaati hai. **Total sailing** matlab har aadmi ke island aur pier wale island ke beech ki doori ka jod.
+Ek seedhe raaste par `n` islands hain. Island `i` doori `pos[i]` par hai aur wahan `people[i]` log hain. Kisi ek island par **ek** pier banta hai, aur **total sailing** har aadmi ke island se pier tak ki doori ka jod hai.
 
-**Pier ki position aisi chuno ki total sailing sabse kam ho.** Agar kai positions se same sabse kam total aata hai, to sabse chhoti position lo. Do islands ek hi position par ho sakte hain.
+**Pier ki position aur total sailing lautao, total jitna ho sake kam.** Kai positions barabar hon to sabse chhoti position lo. Do islands ek position par ho sakte hain.
 
-Function `bestPier(pos, people)` likho (Python aur C me: `best_pier`) jo position aur total sailing lautaye.
+Function `bestPier(pos, people)` likho (Python aur C me: `best_pier`).
