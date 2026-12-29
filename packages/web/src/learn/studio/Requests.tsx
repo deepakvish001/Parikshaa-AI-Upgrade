@@ -1,5 +1,4 @@
 import { useId, useMemo, useState, type FormEvent } from "react";
-import { PaneHead } from "@parikshaa/brand/kit";
 import type { ServerSeen, WebWords } from "@parikshaa/core/web";
 import { useLearn } from "../context.tsx";
 import { fill } from "../text.ts";
@@ -7,7 +6,6 @@ import { Close, Failed, Passed, Play, Plus, Send } from "./glyphs.tsx";
 import type { JudgedRun, Seen } from "./judged-run.ts";
 import { coded, type Words } from "./Results.tsx";
 import { RW } from "./requests-words.ts";
-import { SW } from "./words.ts";
 import "./requests.css";
 
 const METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"] as const;
@@ -278,16 +276,11 @@ export default function Requests({ program, start, checks, run, send, canSend, w
   const first = useMemo(() => firstAsk(checks), [checks]);
   const Ask = program ? RunForm : RequestForm;
   return (
-    <>
-      <PaneHead>
-        <span className="sto-pane-n">{t(program ? SW.runs : SW.requests)}</span>
-      </PaneHead>
-      <div className="sto-requests">
-        <Ask first={first} busy={run.busy} canSend={canSend} onSend={onSend} />
-        {run.own === null && run.seen.length === 0 ? <p className="ln-faint lw-small">{t(program ? RW.runsEmpty : RW.requestsEmpty)}</p> : null}
-        {run.own === null ? null : <Shown key={`own-${run.no}`} title={t(program ? RW.yourRun : RW.yourRequest)} seen={run.own} program={program} start={start} words={words} />}
-        {run.seen.map((s, i) => (checks[i] === undefined ? null : <Shown key={`${run.no}-${i}`} title={words(checks[i].title)} seen={s} program={program} start={start} words={words} />))}
-      </div>
-    </>
+    <div className="sto-requests">
+      <Ask first={first} busy={run.busy} canSend={canSend} onSend={onSend} />
+      {run.own === null && run.seen.length === 0 ? <p className="ln-faint lw-small">{t(program ? RW.runsEmpty : RW.requestsEmpty)}</p> : null}
+      {run.own === null ? null : <Shown key={`own-${run.no}`} title={t(program ? RW.yourRun : RW.yourRequest)} seen={run.own} program={program} start={start} words={words} />}
+      {run.seen.map((s, i) => (checks[i] === undefined ? null : <Shown key={`${run.no}-${i}`} title={words(checks[i].title)} seen={s} program={program} start={start} words={words} />))}
+    </div>
   );
 }
