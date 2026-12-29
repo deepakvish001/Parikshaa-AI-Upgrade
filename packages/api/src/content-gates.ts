@@ -61,6 +61,11 @@ export interface Built {
   readonly tests?: readonly BuiltTest[];
   /** DSA and SQL, as kept: the tests' reference in storage, with the samples. */
   readonly storedTests?: StoredTests;
+  /**
+   * As kept: the SHA-256 of a stored set that was read back whole when an earlier version with it went live. Publishing
+   * then asks storage only whether it is there still (an object never changes under its name).
+   */
+  readonly testsReadBack?: string;
   /** MCQ: the values the solver derived for the default set, for the {{name}} in its text. */
   readonly values?: Readonly<Record<string, unknown>>;
 }

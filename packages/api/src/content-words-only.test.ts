@@ -1,7 +1,7 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { encodeWebFiles, orgId, WEB_LANGUAGE, type CodeQuestion, type StoredTests } from "@parikshaa/core";
 import { RunnerUnavailable, type RunRequest } from "@parikshaa/runner";
 import { ContentStore, LearnSettingsStore, LedgerStore, MemoryBlobs, pgliteExecutor, practiceStaff, PracticeStore, PrepStore } from "@parikshaa/store";
@@ -101,6 +101,7 @@ describe("a live problem's new version of other words", () => {
     expect(before.map((q) => q.storedTests !== undefined)).toEqual([true, true, false]);
     const objects = [...blobs.objects.keys()].sort();
     const asked = requests.length;
+    const fetched = vi.spyOn(blobs, "get");
 
     // Twice: version 3 stands on what version 2's row and item keep once live, references alone.
     for (const version of [2, 3]) {
@@ -122,6 +123,8 @@ describe("a live problem's new version of other words", () => {
       expect(web!.tests).toEqual(before[2]!.tests);
     }
 
+    // Publishing them fetched no set: storage said each is there still.
+    expect(fetched).not.toHaveBeenCalled();
     const token = await learner();
     expect((await call("GET", token, "/practice/learn/problems/list-total")).json().question.samples[0].explanation).toBe("Add them: 1, 2 and 3 make 6 (3).");
     const submit = async (slug: string, answer: string, language: string) => (await call("POST", token, `/practice/learn/problems/${slug}/submit`, { answer, language })).json();

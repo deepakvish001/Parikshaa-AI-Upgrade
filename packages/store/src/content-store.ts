@@ -257,12 +257,6 @@ export interface ContentItem {
   readonly updatedAt: string;
 }
 
-/** A kept item as publishing reads it (`ContentStore.itemsLive`). */
-export interface LiveItem extends ContentItem {
-  /** SHA-256 of the stored test set its live problem's row names; null when it has none (inline, a lesson, not live yet). */
-  readonly liveTests: string | null;
-}
-
 /** A published item's place in the tracks, and what it was written to the site as. */
 export interface PlacedItem {
   readonly namespace: ContentNamespace;
@@ -285,6 +279,8 @@ export interface KeptGates {
   readonly built: unknown;
   /** The runner gates its upload ran. */
   readonly gates: GateMode;
+  /** Whether this very version is live. */
+  readonly live: boolean;
   /**
    * Its warnings as kept: its intake's (the language rules, a near duplicate, the editorial's length), the runner's
    * gates' and the projection's. The text-only path passes the runner's on (content-uploads.ts `gateWarning`).
@@ -1110,8 +1106,8 @@ export class ContentStore {
    */
   async keptGates(orgId: OrgId, namespace: ContentNamespace, slug: string): Promise<KeptGates | null> {
     return this.#sql.transaction(async (tx) => {
-      const rows = await tx.query<{ type: ContentType; version: number; hash: string; item: unknown; built: unknown; warnings: unknown; gates: GateMode }>(
-        `SELECT c.type, c.version, c.hash, c.item, c.built, c.warnings, u.gates
+      const rows = await tx.query<{ type: ContentType; version: number; hash: string; item: unknown; built: unknown; warnings: unknown; gates: GateMode; live: boolean }>(
+        `SELECT c.type, c.version, c.hash, c.item, c.built, c.warnings, u.gates, c.state = 'published' AS live
            FROM content_items c
            JOIN content_uploads u ON u.org_id = c.org_id AND u.id = c.upload_id
           WHERE c.org_id = $1 AND c.namespace = $2 AND c.slug = $3`,
@@ -1120,7 +1116,7 @@ export class ContentStore {
       const r = rows[0];
       if (r === undefined) return null;
       const warnings = Array.isArray(r.warnings) ? r.warnings.filter((w): w is string => typeof w === "string") : [];
-      return { type: r.type, version: Number(r.version), hash: r.hash, item: r.item, built: r.built, warnings, gates: r.gates };
+      return { type: r.type, version: Number(r.version), hash: r.hash, item: r.item, built: r.built, warnings, gates: r.gates, live: r.live };
     }, staff(orgId));
   }
 
@@ -1199,22 +1195,18 @@ export class ContentStore {
     }, staff(orgId));
   }
 
-  /**
-   * The items kept under these keys, by `namespace:slug`, each with the stored test set its live problem's row names
-   * now (`liveTests`): what publishing reads, in one query.
-   */
-  async itemsLive(orgId: OrgId, keys: readonly { readonly namespace: ContentNamespace; readonly slug: string }[]): Promise<ReadonlyMap<string, LiveItem>> {
+  /** The items kept under these keys, by `namespace:slug`, in one query: what publishing reads. */
+  async items(orgId: OrgId, keys: readonly { readonly namespace: ContentNamespace; readonly slug: string }[]): Promise<ReadonlyMap<string, ContentItem>> {
     if (keys.length === 0) return new Map();
     return this.#sql.transaction(async (tx) => {
       const of = (namespace: ContentNamespace) => keys.filter((k) => k.namespace === namespace).map((k) => k.slug);
-      const rows = await tx.query<ItemRow & { live_tests: string | null }>(
-        `SELECT ${ITEM_COLUMNS},
-                (SELECT p.question->'storedTests'->>'sha256' FROM practice_problems p WHERE p.org_id = content_items.org_id AND p.id = content_items.problem_id) AS live_tests
+      const rows = await tx.query<ItemRow>(
+        `SELECT ${ITEM_COLUMNS}
            FROM content_items
           WHERE org_id = $1 AND ((namespace = 'problem' AND slug = ANY($2)) OR (namespace = 'lesson' AND slug = ANY($3)))`,
         [orgId, of("problem"), of("lesson")],
       );
-      return new Map(rows.map((r) => [`${r.namespace}:${r.slug}`, { ...toItem(r), liveTests: r.live_tests }]));
+      return new Map(rows.map((r) => [`${r.namespace}:${r.slug}`, toItem(r)]));
     }, staff(orgId));
   }
 

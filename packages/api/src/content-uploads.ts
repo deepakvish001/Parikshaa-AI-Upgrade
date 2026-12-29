@@ -20,7 +20,7 @@ import {
   type GateProblem,
   type IntakeCaps,
   type LessonTextOverlay,
-  type LiveItem,
+  type ContentItem,
   type ModuleTextOverlay,
   type PracticeStore,
   type PrepStore,
@@ -550,7 +550,7 @@ type PublishRefused = PublishResult["refused"][number];
 
 /** An item ready to be written to the site: its row's texts, and what its `built` becomes once live (undefined: as it is). */
 interface PublishReady {
-  readonly kept: LiveItem;
+  readonly kept: ContentItem;
   readonly projection: Exclude<Projection, { kind: "none" }>;
   readonly texts: RowTexts | null;
   readonly plain: { readonly projection: Projection; readonly texts: RowTexts | null } | null;
@@ -1465,8 +1465,10 @@ export class ContentUploads {
     const before = keptBuilt(type, kept.built);
     if (before === null || (before.storedTests !== undefined && !this.#tests.stored)) return null;
     if (gateInputsHash(type, kept.item) !== gateInputsHash(type, claim.item)) return null;
-    const built = builtInWords(type, claim.item, before);
-    if (built === null) return null;
+    const worded = builtInWords(type, claim.item, before);
+    if (worded === null) return null;
+    // A live version's stored set was read back whole as it was published: said on, so this one's publish need not.
+    const built = kept.live && worded.storedTests !== undefined ? { ...worded, testsReadBack: worded.storedTests.sha256 } : worded;
     const mode = kept.gates === "produce" ? "produce only" : "every gate";
     // What its gates warned of stands for this version too (the same programs, tests and limits), as gated afresh;
     // a kept version that passed on its own kept version's gates keeps theirs, so they carry on down the versions.
@@ -1638,7 +1640,7 @@ export class ContentUploads {
     const atOnce = new Set(wanted.map((w) => `${w.namespace}:${w.slug}`)).size === wanted.length ? this.#lanes : 1;
     for (let at = 0; at < wanted.length; at += atOnce) {
       const some = wanted.slice(at, at + atOnce);
-      const keptNow = await this.#store.itemsLive(actor.orgId, some.filter((w) => w.status === "passed"));
+      const keptNow = await this.#store.items(actor.orgId, some.filter((w) => w.status === "passed"));
       const ready = await settled(some.map((want) => this.#ready(actor.orgId, want, keptNow.get(`${want.namespace}:${want.slug}`) ?? null, upload.manifest)));
       const write = async (r: PublishReady | PublishRefused) => ("message" in r ? { refused: r } : this.#putLive(actor, site, r, upload.manifest));
       // A problem on the site already is a row of its own: those are written together. The rest (a new problem takes the
@@ -1659,7 +1661,7 @@ export class ContentUploads {
   async #ready(
     orgId: OrgId,
     want: { readonly namespace: ContentNamespace; readonly slug: string; readonly status: string; readonly version: number; readonly hash: string },
-    kept: LiveItem | null,
+    kept: ContentItem | null,
     manifest: unknown,
   ): Promise<PublishReady | PublishRefused> {
     const refuse = (message: string, code?: PublishRefusalCode): PublishRefused => ({ namespace: want.namespace, slug: want.slug, message, ...(code === undefined ? {} : { code }) });
@@ -1692,9 +1694,9 @@ export class ContentUploads {
     }
     // Stored tests go live only when this server can read them as the reference says (storage configured, the object
     // there, its bytes the SHA-256's): else every submission would get 503. One fetch, checked, through the cache.
-    // One the live row names already was read so when it went live, and an object never changes: that it is there still
+    // One a version before went live with was read so then, and an object never changes: that it is there still
     // is enough, asked without fetching it (a stage of new words would else fetch every set of the site).
-    if (built.storedTests !== undefined && !(built.storedTests.sha256 === kept.liveTests && (await this.#tests.there(orgId, built.storedTests)))) {
+    if (built.storedTests !== undefined && !(built.storedTests.sha256 === built.testsReadBack && (await this.#tests.there(orgId, built.storedTests)))) {
       try {
         await this.#tests.load(orgId, built.storedTests);
       } catch (error) {
