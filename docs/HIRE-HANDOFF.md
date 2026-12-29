@@ -418,6 +418,8 @@ for r in $(snaps); do echo "== $r"; git show "$r":.claude/live/state.md; done   
 
 ## 10. Log (naya upar)
 
+- 29 Dec 2026: owner ne Hire dobara shuru kiya, pehle design. Mock v1 bana ([hire/mock-v1](hire/mock-v1/README.md), tracker 186), v7 roop me. Mock HIRE-V2 se yahan alag hai, owner ki haan par HIRE-V2 me jodna: rounds me **AI interview** aur **final check** alag, ek login Learn aur Jobs ka (aaj `candidate_accounts` alag hai), har round aur sawaal par AI ka niyam, live interview ka video apne andar (LiveKit) third eye ke saath, desktop secure app (pehle Safe Exam Browser). Code nahi badla; agla code H2d kadam 2.
+
 - 18 Oct 2026 (session 5): Owner ke kehne par Learn vs takeUforward ka plan (`docs/LEARN-TUF-GAP.md`, tracker row 121 +
   Faisle: features TUF jaise, code/content apna, TUF ka kuch copy ya reverse engineer nahi). H2d checklist likhi; kadam 1
   (`b52ea00`): migration 0074 (`hire_keep_days`, `erased_reason`, `claim_hash`, `hire_erase_events()`, `hire_claimable()`).
