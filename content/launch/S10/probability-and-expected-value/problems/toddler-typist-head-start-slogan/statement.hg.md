@@ -4,7 +4,7 @@ Keyboard me `k` keys hain, pehle `k` letters `a`, `b`, ... Har hit independent h
 
 Intezaar `w` ke `len(w)` lagaatar hits me aane ka hai.
 
-**`0` se `t` ki length tak har `i` ke liye, `t` ke pehle `i` letters ke baad `w` pehli baar aane tak ke expected hits do.** Agar `w` un `i` letters me aa chuka hai, to `0`.
+**0 se `t` ki length tak har `i` ke liye, `t` ke pehle `i` letters ke baad `w` pehli baar aane tak ke expected hits do.** Agar `w` un `i` letters me aa chuka hai, to `0`.
 
 Har jawab fraction `P/Q` hai. `P · Q⁻¹ mod 1000000007` print karo.
 

@@ -1,6 +1,6 @@
 Updates ke saath, signal ke boxes `l` se `r` paar karne ke baad nikalne wala level batao.
 
-`n` boxes ek line me hain. Box `i` ka shift `a[i]` aur floor `b[i]` hai. Andar aaya level `v` pehle `v + a[i]` banta hai, aur `b[i]` se kam ho to `b[i]` tak utha diya jaata hai. Yaani output `max(v + a[i], b[i])`.
+`n` boxes ek line me hain. Box `i` ka shift `a[i]` aur floor `b[i]` hai. Andar aaya level `v` pehle `v + a[i]` banta hai, aur usse kam ho to `b[i]` tak utha diya jaata hai. Yaani output `max(v + a[i], b[i])`.
 
 `q` events hain, kram se:
 

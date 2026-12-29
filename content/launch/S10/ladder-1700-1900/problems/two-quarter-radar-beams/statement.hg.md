@@ -1,4 +1,4 @@
-90-90 degree ke do radar beams aise ghumao ki sabse zyada total priority cover ho.
+Do radar beams, har ek 90 degree ka, aise ghumao ki sabse zyada total priority cover ho.
 
 Tower `(0, 0)` par hai. Plane `i` `(x_i, y_i)` par hai aur uski priority `w_i` hai.
 
