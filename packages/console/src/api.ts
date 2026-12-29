@@ -1070,6 +1070,12 @@ export function base64Of(file: Blob): Promise<string> {
   });
 }
 
+/** Whether an exam opens only in Safe Exam Browser, and why it cannot be turned on as the exam is. */
+export interface SafeBrowserSetting {
+  readonly required: boolean;
+  readonly problem: string | null;
+}
+
 export class ConsoleError extends Error {
   constructor(
     readonly status: number,
@@ -2433,6 +2439,15 @@ export class ConsoleClient {
   /** An exam's lab mode, and the address this request came from. */
   lab(examId: string): Promise<LabSettings> {
     return this.#request(`/exams/${encodeURIComponent(examId)}/lab`);
+  }
+
+  /** Whether an exam opens only in Safe Exam Browser (row 108). */
+  safeBrowser(examId: string): Promise<SafeBrowserSetting> {
+    return this.#request(`/exams/${encodeURIComponent(examId)}/safe-browser`);
+  }
+
+  setSafeBrowser(examId: string, required: boolean): Promise<SafeBrowserSetting> {
+    return this.#request(`/exams/${encodeURIComponent(examId)}/safe-browser`, { method: "PUT", body: JSON.stringify({ required }) });
   }
 
   setLab(examId: string, settings: { readonly networks: readonly string[]; readonly startTogether: boolean }): Promise<LabSettings> {
