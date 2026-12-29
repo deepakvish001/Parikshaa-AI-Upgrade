@@ -16,6 +16,7 @@ import {
 } from "@parikshaa/store";
 import { AttemptError, Forbidden, type CandidateAccess, type ExamService } from "./service.js";
 import { can, type Actor } from "./staff-auth.js";
+import { isEmailAddress } from "./linear-text.js";
 
 /**
  * The DPDP Act, 2023 (ROADMAP §11): notice and consent before the clock
@@ -535,7 +536,7 @@ export class PrivacyService {
     if ([trimmed.controllerName, trimmed.grievanceName, trimmed.purpose].some((t) => t.length < MIN_TEXT)) {
       throw new AttemptError("invalid_privacy", "The organisation, grievance officer and purpose are all needed");
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed.grievanceEmail)) {
+    if (!isEmailAddress(trimmed.grievanceEmail)) {
       throw new AttemptError("invalid_privacy", "The grievance officer needs an email address candidates can write to");
     }
     const settings = await this.#o.privacy.put(staffScope(actor.orgId), trimmed, new Date(this.#o.now()));

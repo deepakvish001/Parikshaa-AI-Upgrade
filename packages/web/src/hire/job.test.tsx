@@ -52,7 +52,7 @@ describe("a job's page", () => {
     expect(screen.getByText("<img src=x onerror=alert(1)>")).toBeInTheDocument();
     const link = screen.getByRole("link", { name: "https://tarang.example/team" });
     expect(link).toHaveAttribute("rel", "noopener noreferrer nofollow ugc");
-    expect([...container.querySelectorAll("a")].some((a) => a.href.startsWith("javascript:"))).toBe(false);
+    expect([...container.querySelectorAll("a")].every((a) => ["https:", "http:"].includes(a.protocol))).toBe(true);
   });
 
   it("marks an unverified company, warns, and asks search engines to pass by", async () => {
