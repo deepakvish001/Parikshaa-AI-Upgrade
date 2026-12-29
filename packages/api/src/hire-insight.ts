@@ -108,7 +108,7 @@ export class HireInsight {
       rounds: job.rounds.map((r) => {
         const x = resultOf.get(r.id);
         const { rating, recommendation } = (x?.detail ?? {}) as { readonly rating?: number | null; readonly recommendation?: string | null };
-        return { id: r.id, title: r.title, kind: r.kind, status: x?.status ?? null, score: x?.score ?? null, rating: rating ?? null, recommendation: recommendation ?? null };
+        return { id: r.id, title: r.title, kind: r.kind, status: x?.status ?? null, score: x?.score ?? (r.kind === "screen" ? (a.screening?.score ?? null) : null), rating: rating ?? null, recommendation: recommendation ?? null };
       }),
       sections: Array.isArray(sections) ? (sections as Compared["sections"]) : [],
       skills: (screening?.result?.skills ?? []).filter((s) => s.must).map(({ skill, level, quotes, unverified }) => ({ skill, level, quotes, unverified })),

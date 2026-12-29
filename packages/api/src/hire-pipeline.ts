@@ -111,6 +111,13 @@ export interface HireHome {
   readonly jobs: readonly { readonly id: string; readonly title: string; readonly waiting: number; readonly asks: readonly Waiting[] }[];
 }
 
+export interface InRounds {
+  readonly total: number;
+  /** The jobs the rows are of, with their rounds of the kinds asked for. */
+  readonly jobs: readonly { readonly id: string; readonly title: string; readonly location: string; readonly rounds: readonly { readonly id: string; readonly kind: RoundKind; readonly title: string; readonly position: number; readonly config: Readonly<Record<string, unknown>> }[] }[];
+  readonly rows: readonly (PipelineView["rows"][number] & { readonly jobId: string })[];
+}
+
 /** What those who stand in this round with this result wait for; null when it is the candidate's turn. */
 export function askOf(kind: RoundKind, status: RoundResultStatus | null): Exclude<Ask, "signs"> | null {
   if (kind === "screen") return "read";
@@ -261,6 +268,20 @@ export class HirePipeline {
       return [{ id: job.id, title: job.title, waiting, asks: ASKS.flatMap((ask) => (asks.has(ask) ? [{ ask, n: asks.get(ask)!.n, roundId: asks.get(ask)!.roundId }] : [])) }];
     });
     return { jobs: found.sort((a, b) => b.waiting - a.waiting) };
+  }
+
+  /** Everyone standing in a round of these kinds, over the jobs this actor sees: whom to interview, whose offers are out. */
+  async inRounds(actor: Actor, kinds: readonly RoundKind[]): Promise<InRounds> {
+    this.#require(actor, "hire:review");
+    const jobs = await this.#o.list(actor);
+    const { total, rows } = await this.#o.pipeline.inRounds(actor.orgId, jobs.map((j) => j.id), kinds, new Date(this.#now()));
+    const placed = new Set(rows.map((r) => r.jobId));
+    const found = (await Promise.all(jobs.filter((j) => placed.has(j.id)).map((j) => this.#o.jobs.job(actor.orgId, j.id)))).filter((j) => j !== null);
+    return {
+      total,
+      jobs: found.map((j) => ({ id: j.id, title: j.title, location: j.location, rounds: j.rounds.filter((r) => kinds.includes(r.kind)).map((r) => ({ id: r.id, kind: r.kind, title: r.title, position: r.position, config: r.config })) })),
+      rows: rows.map((r) => ({ ...r, overall: overall(found.find((j) => j.id === r.jobId)?.rounds ?? [], (round) => r.rounds[round]?.score, r.screening?.score ?? null) })),
+    };
   }
 
   async pipeline(actor: Actor, jobId: string, filter: PipelineFilter): Promise<PipelineView> {
