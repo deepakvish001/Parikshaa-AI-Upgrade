@@ -47,6 +47,7 @@ export const LEARN_SCREEN_IDS = [
   "roadmap",
   "core-cs",
   "ai-track",
+  "labs",
   "blog",
   "practice",
   "ml",

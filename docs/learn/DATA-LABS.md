@@ -1,6 +1,6 @@
 # Data Labs: browser me notebook, kadam-kadam project (plan, 29 Dec 2026)
 
-**Status: DL0 (mock) ban gaya**, 29 Dec 2026 ([mock-v7](mock-v7/README.md), page `#labs`). Aage badhne ko owner ki haan chahiye; product me abhi koi code nahi. Tracker row 198.
+**Status: DL0 (mock) ban gaya**, 29 Dec 2026 ([mock-v7](mock-v7/README.md), page `#labs`). **DL1 (notebook) product me ban gaya**, 29 Dec: owner ne kaha "Notebook shuru karo". Screen "Labs" har site par band hai, jab tak staff Learn settings me on na kare. Agla: DL2 (activities aur jaanch). Tracker row 198.
 
 Owner ne DataWars ke 4 screenshot diye (dashboard, project, notebook, track ka popup) aur poochha: kya aise lab hamare
 platform par ban sakte hain, aur kya iska plan maujooda plan me jud sakta hai. **Dono ka jawab haan.** Labs ka bada plan
@@ -37,14 +37,28 @@ files usi machine se:
 | `while True` ko Stop | ruka; Python 1.3 s me dobara taiyaar (variables chale jaate hain, cells phir chalane padte hain) |
 | Download, sirf Python | lagbhag 6.3 MB (gzip), phir browser ke cache se |
 
-**Abhi nahi naapa:** NumPy, pandas aur matplotlib ka size aur samay (is environment ka network unki site rokta hai);
-Firefox, Safari; saste phone. Ye DL1 ka pehla kaam hai.
+**DL1 ki naap (29 Dec, container ka Chromium, files usi machine se, 4 CPU):**
+
+| Kya | Kitna |
+|---|---|
+| Pehla download: Python + NumPy + pandas | 21.4 MB files, raste me kareeb 14 MB agar server compress kare; phir browser ke cache se |
+| Chart ke liye matplotlib | 9.6 MB aur, sirf jab pehla chart bane |
+| Python + pandas taiyaar | kareeb 4.5 s |
+| Pehla chart | kareeb 2 s |
+| Python ki memory | 79 MB, matplotlib ke saath 113 MB |
+
+**Abhi nahi naapa:** asli saste phone aur dheema net. Ek phone par haath se dekhna baaki hai.
 
 Banate waqt ke niyam:
 - **Classic worker**, module worker nahi: module wala is band frame me shuru hi nahi hua.
-- Files hamari apni site se, bahar ke CDN se nahi.
+- Files hamari apni site se, bahar ke CDN se nahi. Build unhe Pyodide ki official jagah se laakar SHA-256 se jaanchta hai
+  (`scripts/fetch-python-kit.mjs`, list `python-kit.json`); galat file ya CI me na mile to build ruk jaata hai.
+- **Frame ka network poora band** (`connect-src 'none'`). Files hamara page laata hai aur frame ko de deta hai. Test me learner ke
+  code ne XHR, fetch, script, socket aur worker se ek asli server tak jaane ki koshish ki: ek bhi request nahi pahunchi.
 - WebAssembly ki ijaazat (`wasm-unsafe-eval`) **sirf notebook ke frame ko**. Learn aur contest ke page jaise hain waise.
-- Cell ka output (table, chart, HTML) usi frame me dikhe, hamare page me kabhi nahi.
+- Cell ka output **saade data** ki tarah aata hai (table ke khaane, text, PNG) aur page use khud banata hai. Learner ka HTML kabhi
+  HTML ban kar nahi dikhta. (Plan me output frame ke andar tha; ye usse surakshit, aur theme, phone aur screen reader par behtar.)
+- `input()` nahi chalta, aur bahar ki library install nahi hoti: sirf numpy, pandas, matplotlib. Dono par saaf sandesh.
 - Phone: padhna, number aur MCQ. Notebook ke liye "laptop par jaari rakho".
 
 ## 3. Jaanch kaise ho ki jawab asli ho
@@ -85,7 +99,7 @@ banaya hua, ya khule licence ka; har dataset ke saath uska licence likha ho.
 | Tukda | Kya | Done kab |
 |---|---|---|
 | **DL0 Mock** | 3 screen, hamare v7 roop me: track grid, project page, notebook | Owner haan kahe |
-| **DL1 Notebook** | Frame, cells, table aur chart ka output, Stop, apne aap save | Chrome, Firefox, Safari me; laptop aur saste phone par size, samay aur memory naape; contest ke page ke headers na badlein |
+| **DL1 Notebook** ✅ | Frame, cells, table aur chart ka output, Stop, apne aap save (abhi isi device par; account me DL2 ke saath) | Chrome, Firefox, Safari me; laptop aur saste phone par size, samay aur memory naape; contest ke page ke headers na badlein |
 | **DL2 Lab engine** | Lab ka format, activity list, variable / number / MCQ ki jaanch, hint, progress | Khaali starter fail, sahi hal pass, har galat hal pakda jaaye; data export aur delete me lab bhi |
 | **DL3 Pilot** | 3 lab, kareeb 30 activity: pandas filter, pandas saaf karna, SQL + pandas | Staging par live; 5 learner poora karein; kahan atke ye dikhe |
 | **DL4 Catalogue** | Grid, track popup, datasets page; NumPy, pandas, SQL, statistics ke 30 lab | Grid me wahi dikhe jo sach me bana hai |

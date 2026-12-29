@@ -23,6 +23,8 @@ interface Props {
   readonly completion?: boolean;
   /** Ctrl/Cmd+Enter. */
   readonly onRunShortcut?: () => void;
+  /** Shift+Enter, where a page has a next editor to go on to (a notebook's cells). */
+  readonly onRunNextShortcut?: () => void;
   /** Ctrl/Cmd+'. */
   readonly onSubmitShortcut?: () => void;
   /**
@@ -145,7 +147,7 @@ const setup: Extension = [
  * A code editor for one answer. Tab indents, as it does in every editor a candidate has used;
  * Escape then Tab moves focus on, so the page stays keyboard-navigable.
  */
-export function CodeEditor({ value, language, label, disabled, onChange, dark: isDark = false, fontSize = 14, completion = false, onRunShortcut, onSubmitShortcut, onReady, tabSize, mode }: Props) {
+export function CodeEditor({ value, language, label, disabled, onChange, dark: isDark = false, fontSize = 14, completion = false, onRunShortcut, onRunNextShortcut, onSubmitShortcut, onReady, tabSize, mode }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const languageSlot = useRef(new Compartment());
@@ -161,6 +163,8 @@ export function CodeEditor({ value, language, label, disabled, onChange, dark: i
   onChangeRef.current = onChange;
   const runRef = useRef(onRunShortcut);
   runRef.current = onRunShortcut;
+  const runNextRef = useRef(onRunNextShortcut);
+  runNextRef.current = onRunNextShortcut;
   const submitRef = useRef(onSubmitShortcut);
   submitRef.current = onSubmitShortcut;
 
@@ -169,6 +173,7 @@ export function CodeEditor({ value, language, label, disabled, onChange, dark: i
     const shortcuts = Prec.highest(
       keymap.of([
         { key: "Mod-Enter", run: () => (runRef.current === undefined ? false : (runRef.current(), true)) },
+        { key: "Shift-Enter", run: () => (runNextRef.current === undefined ? false : (runNextRef.current(), true)) },
         { key: "Mod-'", run: () => (submitRef.current === undefined ? false : (submitRef.current(), true)) },
       ]),
     );
