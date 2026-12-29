@@ -1,0 +1,371 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-new-price-was-it-saved",
+  "version": 1,
+  "title": "Show the Saved Record After 200 or 204",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "empty-204"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, records and tests; the common meaning of a 204 answer after a change was sent.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Requests and answers",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `flat`, the record at the start, and `saves` in order. A save has `change`, `status` and `body`, a text.",
+  "output_format": "For every case one line of JSON: `screens`, the list of records shown after each save.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of saves ≤ 20`\n- `200 ≤ status ≤ 599`\n- a record has `1` to `8` fields; prices are whole paise\n- with `204` the body is always empty",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "status",
+      "type": "int",
+      "min": 200,
+      "max": 599
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one save, and every change has at least one field.",
+    "no_answer": "When a change was not saved, the record before it is shown again."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shows-what-was-sent.py"
+      },
+      "expect": "WA",
+      "why": "Shows our own change after a 200 too, so a price that the builder rounded is wrong on the screen."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-an-empty-body-means-saved.py"
+      },
+      "expect": "WA",
+      "why": "Decides by the empty body and not by the status, so a 500 with no text looks like a saved change."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lays-theirs-over-ours.py"
+      },
+      "expect": "WA",
+      "why": "Mixes the builder's record into the old one, so a field that the builder dropped stays on the screen."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"flat\": {\"unit\": \"A-704\", \"price\": 720000000}, \"saves\": [{\"change\": {\"price\": 690000000}, \"status\": 204, \"body\": \"\"}, {\"change\": {\"floor\": 7}, \"status\": 200, \"body\": \"{\\\"unit\\\": \\\"A-704\\\", \\\"price\\\": 690000000, \\\"floor\\\": 7}\"}]}\n",
+          "expected": "{\"screens\": [{\"price\": 690000000, \"unit\": \"A-704\"}, {\"floor\": 7, \"price\": 690000000, \"unit\": \"A-704\"}]}\n",
+          "explanation": "The 204 has no body, yet the price was saved, so the screen shows the new price. The 200 brings the whole record."
+        },
+        {
+          "input": "1\n{\"flat\": {\"unit\": \"B-12\", \"price\": 500000000, \"note\": \"park view\"}, \"saves\": [{\"change\": {\"price\": 480055500}, \"status\": 200, \"body\": \"{\\\"unit\\\": \\\"B-12\\\", \\\"price\\\": 480000000}\"}, {\"change\": {\"price\": 100}, \"status\": 500, \"body\": \"\"}]}\n",
+          "expected": "{\"screens\": [{\"price\": 480000000, \"unit\": \"B-12\"}, {\"price\": 480000000, \"unit\": \"B-12\"}]}\n",
+          "explanation": "The builder rounded the price and dropped the note, so the screen shows their record. The 500 also has an empty body, but nothing was saved."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"flat\": {\"price\": 100}, \"saves\": [{\"change\": {\"price\": 200}, \"status\": 204, \"body\": \"\"}]}\n",
+          "note": "one 204"
+        },
+        {
+          "input": "1\n{\"flat\": {\"price\": 100}, \"saves\": [{\"change\": {\"price\": 200}, \"status\": 409, \"body\": \"{\\\"error\\\": \\\"price is locked\\\"}\"}]}\n",
+          "note": "one refusal"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"flat\": {\"unit\": \"C-1\"}, \"saves\": [{\"change\": {\"parking\": 0}, \"status\": 204, \"body\": \"\"}]}\n",
+          "note": "204 adds a field that was not there"
+        },
+        {
+          "input": "1\n{\"flat\": {\"unit\": \"C-1\", \"price\": 100}, \"saves\": [{\"change\": {\"price\": 90}, \"status\": 202, \"body\": \"\"}]}\n",
+          "note": "202 is not saved yet"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"flat\": {\"unit\": \"C-1\", \"price\": 100}, \"saves\": [{\"change\": {\"price\": 90}, \"status\": 503, \"body\": \"\"}, {\"change\": {\"price\": 90}, \"status\": 204, \"body\": \"\"}]}\n",
+          "note": "503 with no body, then the same change goes through"
+        },
+        {
+          "input": "1\n{\"flat\": {\"unit\": \"C-1\", \"price\": 100}, \"saves\": [{\"change\": {\"price\": 90}, \"status\": 200, \"body\": \"{\\\"unit\\\": \\\"C-1\\\", \\\"price\\\": 100}\"}]}\n",
+          "note": "the builder keeps its own price"
+        },
+        {
+          "input": "1\n{\"flat\": {\"unit\": \"C-1\", \"price\": 100, \"note\": \"corner\"}, \"saves\": [{\"change\": {\"price\": 90}, \"status\": 200, \"body\": \"{\\\"unit\\\": \\\"C-1\\\", \\\"price\\\": 90}\"}, {\"change\": {\"floor\": 3}, \"status\": 204, \"body\": \"\"}]}\n",
+          "note": "the builder drops a field"
+        },
+        {
+          "input": "1\n{\"flat\": {\"unit\": \"C-1\", \"price\": 100}, \"saves\": [{\"change\": {\"price\": 90}, \"status\": 422, \"body\": \"{\\\"price\\\": 0}\"}]}\n",
+          "note": "a refusal whose body looks like a record"
+        },
+        {
+          "input": "1\n{\"flat\": {\"unit\": \"C-1\", \"note\": \"old\"}, \"saves\": [{\"change\": {\"note\": \"\\u0928\\u092f\\u093e\"}, \"status\": 204, \"body\": \"\"}, {\"change\": {\"note\": \"Zo\\u00eb\"}, \"status\": 400, \"body\": \"Busy\"}]}\n",
+          "note": "a note in another script"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          5,
+          "silent"
+        ],
+        [
+          4,
+          40,
+          5,
+          "theirs"
+        ],
+        [
+          5,
+          60,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          4,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          20,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          20,
+          "theirs"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          10,
+          "silent"
+        ],
+        [
+          22,
+          200,
+          10,
+          "theirs"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "An empty body can mean \"done, nothing to add\" or \"I broke down\". Which of the two values tells you?",
+    "There are three branches, and only one of them parses JSON.",
+    "For `204` build a new dict from `flat` and lay `change` over it. For `200` do not mix anything: their record replaces yours."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s · f) per case",
+      "space": "O(f)",
+      "summary": "Walk through the fields one by one: for a 204 take each field from the change if it is there, else from the screen."
+    },
+    {
+      "name": "optimal",
+      "time": "O(f) per save",
+      "space": "O(f)",
+      "summary": "The status picks one of three records: theirs, ours with the change, or ours as it was."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "You sent a change and got 204 with an empty body. What do you show, and how is it different from 200?",
+    "back": "204 means saved as sent: show your record with your change in it. 200 brings their record: show theirs, because they may have changed it. An empty body alone proves nothing."
+  },
+  "related": [
+    "fde-flats-left-on-the-page",
+    "fde-phone-numbers-went-blank",
+    "web-registration-desk-refusals"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "200 ya 204 ke Baad Saved Record Dikhao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `flat`, yaani shuru ka record, aur `saves` kram se. Ek save mein `change`, `status` aur `body` hain, body ek text hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `screens`, yaani har save ke baad dikhne wale records ki list.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of saves ≤ 20`\n- `200 ≤ status ≤ 599`\n- ek record mein `1` se `8` fields; price poore paise mein\n- `204` ke saath body hamesha khaali",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek save hamesha hota hai, aur har change mein kam se kam ek field hota hai.",
+        "no_answer": "Badlaav save na hua ho to usse pehle wala record hi dikhta hai."
+      },
+      "hints": [
+        "Khaali body ka matlab \"ho gaya, aur kuch kehna nahi\" bhi ho sakta hai aur \"main toot gaya\" bhi. Dono mein farak kaunsi value batati hai?",
+        "Teen raaste hain, aur unmein se sirf ek JSON kholta hai.",
+        "`204` par `flat` se naya dict banao aur uske upar `change` rakho. `200` par kuch mat milao: unka record tumhare record ki jagah aata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Fields ko ek ek karke dekho: 204 par har field change se lo agar wahan hai, warna screen se."
+        },
+        {
+          "name": "optimal",
+          "summary": "Status teen mein se ek record chunta hai: unka, hamara badlaav ke saath, ya hamara jaisa tha."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "204 ke saath body nahi hai, phir bhi price save ho gaya, isliye screen naya price dikhati hai. 200 poora record laata hai."
+            },
+            {
+              "explanation": "Builder ne price round kiya aur note hata diya, isliye screen unka record dikhati hai. 500 ki body bhi khaali hai, par kuch save nahi hua."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Tumne badlaav bheja aur khaali body ke saath 204 aaya. Kya dikhaoge, aur 200 se kya farak hai?",
+        "back": "204 matlab jaisa bheja waisa save hua: apna record apne badlaav ke saath dikhao. 200 unka record laata hai: unka dikhao, kyunki unhone kuch badla ho sakta hai. Sirf khaali body se kuch saabit nahi hota."
+      }
+    }
+  }
+}

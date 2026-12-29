@@ -1,0 +1,372 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-junior-got-the-partners-answer",
+  "version": 1,
+  "title": "Fix: Juniors Read Answers Meant for Partners",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "llm",
+      "security"
+    ],
+    "patterns": [
+      "cache-key-from-what-was-allowed",
+      "check-rights-every-time",
+      "find-the-bug"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own law firm, questions, saved answers and tests; the common practice of saving a model's work under what it was given, never under the question alone.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Who may see it, and is it fresh",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `k`; `people`, from a name to their groups; `parts`; `finds`, from a question to the IDs of the parts that fit it, best first; and `steps`, in order. A step is `{\"who\", \"ask\"}`, `{\"edit\": id}` (the text changes and `rev` goes up by 1) or `{\"share\": id, \"readers\": [...]}` (the readers are set anew).",
+  "output_format": "For every case one line of JSON: `calls`, how often the model was called, and `replies`, what you returned for each question. The model's text tells the number of its call and the parts it was given, with their `rev`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ k ≤ 5`\n- `1 ≤ number of parts ≤ 30`\n- `1 ≤ number of steps ≤ 60`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When the person may read no fitting part, return \"No file found\"; the model is not called."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-shelf-for-each-person.py"
+      },
+      "expect": "WA",
+      "why": "Puts the person into the key: safe, but the same work is paid for again by every colleague."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-saved-if-sources-are-open.py"
+      },
+      "expect": "WA",
+      "why": "Gives a saved answer to all who may read its sources, so a partner gets the poor answer that was written for a junior."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-text-same-id.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the revision out of the key, so after an edit the answer still tells the old text."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"k\": 2, \"people\": {\"nikhil\": [\"@juniors\"], \"omar\": [\"@juniors\"]}, \"parts\": [{\"id\": \"F-1/1\", \"rev\": 1, \"text\": \"lease signed by Mr Dey\", \"readers\": [\"@juniors\"]}, {\"id\": \"F-1/2\", \"rev\": 3, \"text\": \"lease ends in May\", \"readers\": [\"@juniors\"]}], \"finds\": {\"who signed the lease\": [\"F-1/1\"], \"when does it end\": [\"F-1/2\", \"F-1/1\"]}, \"steps\": [{\"who\": \"nikhil\", \"ask\": \"who signed the lease\"}, {\"who\": \"nikhil\", \"ask\": \"when does it end\"}, {\"who\": \"nikhil\", \"ask\": \"who signed the lease\"}]}\n",
+          "expected": "{\"calls\": 2, \"replies\": [\"answer 1 from F-1/1.1\", \"answer 2 from F-1/2.3, F-1/1.1\", \"answer 1 from F-1/1.1\"]}\n",
+          "explanation": "Nikhil asks the first question twice, and nothing has changed in between, so the first text comes again without a call."
+        },
+        {
+          "input": "1\n{\"k\": 2, \"people\": {\"nikhil\": [\"@juniors\"], \"leela\": [\"@partners\", \"@juniors\"], \"omar\": [\"@juniors\"]}, \"parts\": [{\"id\": \"F-4/1\", \"rev\": 1, \"text\": \"offer of 40 lakh, secret\", \"readers\": [\"@partners\"]}, {\"id\": \"F-4/2\", \"rev\": 1, \"text\": \"hearing on 9 June\", \"readers\": [\"@juniors\"]}], \"finds\": {\"what is the latest on the port case\": [\"F-4/1\", \"F-4/2\"]}, \"steps\": [{\"who\": \"nikhil\", \"ask\": \"what is the latest on the port case\"}, {\"who\": \"leela\", \"ask\": \"what is the latest on the port case\"}, {\"who\": \"omar\", \"ask\": \"what is the latest on the port case\"}, {\"edit\": \"F-4/2\"}, {\"who\": \"omar\", \"ask\": \"what is the latest on the port case\"}]}\n",
+          "expected": "{\"calls\": 3, \"replies\": [\"answer 1 from F-4/2.1\", \"answer 2 from F-4/1.1, F-4/2.1\", \"answer 1 from F-4/2.1\", \"answer 3 from F-4/2.2\"]}\n",
+          "explanation": "Leela may read one part more than Nikhil, so she needs her own answer. Omar may read what Nikhil read and gets the saved text. After the edit that text is old, and the model writes a new one."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"k\": 1, \"people\": {\"guest\": []}, \"parts\": [{\"id\": \"F-1/1\", \"rev\": 1, \"text\": \"a\", \"readers\": [\"@partners\"]}], \"finds\": {\"fees due\": [\"F-1/1\"]}, \"steps\": [{\"who\": \"guest\", \"ask\": \"fees due\"}]}\n",
+          "note": "nothing that this person may read"
+        },
+        {
+          "input": "1\n{\"k\": 1, \"people\": {\"guest\": []}, \"parts\": [{\"id\": \"F-1/1\", \"rev\": 1, \"text\": \"a\", \"readers\": [\"guest\"]}], \"finds\": {}, \"steps\": [{\"who\": \"guest\", \"ask\": \"fees due\"}, {\"who\": \"guest\", \"ask\": \"fees due\"}]}\n",
+          "note": "a question for which nothing is found"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"k\": 1, \"people\": {\"nikhil\": [\"@juniors\"], \"leela\": [\"@partners\", \"@juniors\"]}, \"parts\": [{\"id\": \"F-1/1\", \"rev\": 1, \"text\": \"a\", \"readers\": [\"@juniors\"]}, {\"id\": \"F-1/2\", \"rev\": 1, \"text\": \"b\", \"readers\": [\"@partners\"]}], \"finds\": {\"fees due\": [\"F-1/1\", \"F-1/2\"]}, \"steps\": [{\"who\": \"nikhil\", \"ask\": \"fees due\"}, {\"who\": \"leela\", \"ask\": \"fees due\"}]}\n",
+          "note": "the difference in rights lies just behind the first k"
+        },
+        {
+          "input": "1\n{\"k\": 2, \"people\": {\"nikhil\": [\"@juniors\"], \"leela\": [\"@partners\", \"@juniors\"]}, \"parts\": [{\"id\": \"F-1/1\", \"rev\": 1, \"text\": \"a\", \"readers\": [\"@juniors\"]}, {\"id\": \"F-1/2\", \"rev\": 1, \"text\": \"b\", \"readers\": [\"@partners\"]}], \"finds\": {\"fees due\": [\"F-1/1\", \"F-1/2\"]}, \"steps\": [{\"who\": \"nikhil\", \"ask\": \"fees due\"}, {\"who\": \"leela\", \"ask\": \"fees due\"}]}\n",
+          "note": "and just inside the first k"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"k\": 3, \"people\": {\"nikhil\": [\"@juniors\"], \"leela\": [\"@partners\"]}, \"parts\": [{\"id\": \"F-1/1\", \"rev\": 1, \"text\": \"a\", \"readers\": [\"@partners\"]}], \"finds\": {\"fees due\": [\"F-1/1\"]}, \"steps\": [{\"who\": \"nikhil\", \"ask\": \"fees due\"}, {\"who\": \"leela\", \"ask\": \"fees due\"}, {\"who\": \"nikhil\", \"ask\": \"fees due\"}]}\n",
+          "note": "first nothing for the junior, then an answer for the partner"
+        },
+        {
+          "input": "1\n{\"k\": 3, \"people\": {\"nikhil\": [\"@juniors\"]}, \"parts\": [{\"id\": \"F-1/1\", \"rev\": 1, \"text\": \"a\", \"readers\": [\"@juniors\"]}, {\"id\": \"F-1/2\", \"rev\": 1, \"text\": \"b\", \"readers\": [\"@juniors\"]}], \"finds\": {\"fees due\": [\"F-1/2\", \"F-1/1\"]}, \"steps\": [{\"who\": \"nikhil\", \"ask\": \"fees due\"}, {\"share\": \"F-1/2\", \"readers\": [\"@partners\"]}, {\"who\": \"nikhil\", \"ask\": \"fees due\"}, {\"share\": \"F-1/2\", \"readers\": [\"@juniors\"]}, {\"who\": \"nikhil\", \"ask\": \"fees due\"}]}\n",
+          "note": "a part is closed between two questions of one person"
+        },
+        {
+          "input": "1\n{\"k\": 3, \"people\": {\"nikhil\": [\"@juniors\"]}, \"parts\": [{\"id\": \"F-1/1\", \"rev\": 1, \"text\": \"a\", \"readers\": [\"nikhil\"]}], \"finds\": {\"fees due\": [\"F-1/1\"], \"who signed the lease\": [\"F-1/1\"]}, \"steps\": [{\"who\": \"nikhil\", \"ask\": \"fees due\"}, {\"who\": \"nikhil\", \"ask\": \"who signed the lease\"}, {\"who\": \"nikhil\", \"ask\": \"fees due\"}]}\n",
+          "note": "two questions with the same parts are two answers"
+        },
+        {
+          "input": "1\n{\"k\": 3, \"people\": {\"nikhil\": [\"@juniors\"], \"leela\": [\"@partners\", \"@juniors\"]}, \"parts\": [{\"id\": \"F-1/1\", \"rev\": 1, \"text\": \"a\", \"readers\": [\"@partners\"]}, {\"id\": \"F-1/2\", \"rev\": 5, \"text\": \"b\", \"readers\": [\"@juniors\"]}], \"finds\": {\"fees due\": [\"F-1/1\", \"F-1/2\"]}, \"steps\": [{\"who\": \"nikhil\", \"ask\": \"fees due\"}, {\"who\": \"leela\", \"ask\": \"fees due\"}, {\"edit\": \"F-1/1\"}, {\"who\": \"nikhil\", \"ask\": \"fees due\"}, {\"who\": \"leela\", \"ask\": \"fees due\"}]}\n",
+          "note": "an edit of a part that this person may not read changes nothing for him"
+        },
+        {
+          "input": "1\n{\"k\": 3, \"people\": {\"nikhil\": [\"@juniors\"], \"leela\": [\"@partners\", \"@juniors\"]}, \"parts\": [{\"id\": \"F-1/1\", \"rev\": 1, \"text\": \"a\", \"readers\": [\"@partners\"]}, {\"id\": \"F-1/2\", \"rev\": 5, \"text\": \"b\", \"readers\": [\"@juniors\"]}], \"finds\": {\"fees due\": [\"F-1/1\", \"F-1/2\"]}, \"steps\": [{\"who\": \"leela\", \"ask\": \"fees due\"}, {\"who\": \"nikhil\", \"ask\": \"fees due\"}]}\n",
+          "note": "the partner first, then the junior"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          5,
+          "ranks"
+        ],
+        [
+          4,
+          40,
+          6,
+          "ranks"
+        ],
+        [
+          5,
+          40,
+          5,
+          "edits"
+        ],
+        [
+          6,
+          60,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          100,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          100,
+          30,
+          "edits"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          6,
+          "ranks"
+        ],
+        [
+          22,
+          100,
+          24,
+          "ranks"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Follow both phone calls through the starter. Which line decides that two people get the same text?",
+    "`find` is free, so nothing stops you from asking it, and checking the rights, at every question. Only the model's work is worth saving.",
+    "The model's text depends on the question and on the parts it was given. Make the key of exactly these: the question and each part's `id` and `rev`, in order."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s · (s · k + parts)) per case",
+      "space": "O(s · k)",
+      "summary": "Keep a plain list of everything the model was ever given, with its text, and compare the new list of parts with each entry."
+    },
+    {
+      "name": "optimal",
+      "time": "O(parts found) per question",
+      "space": "O(answers saved)",
+      "summary": "Find and check the rights at every question, and save the model's text under the question together with the IDs and revisions of the parts it was given."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Under which key may a model's answer be saved when people have different rights?",
+    "back": "Under all that the model was given: the question and the exact parts, with their revisions, that this person was allowed to read. Search and rights run every time; only the model's work is reused."
+  },
+  "related": [
+    "fde-rohan-changed-teams-at-noon",
+    "fde-intern-finds-almost-nothing",
+    "py-records-room-two-doors-cache"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Partners wale Jawab Juniors ko Dikh Jaate Hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `k`; `people`, naam se unke groups tak; `parts`; `finds`, sawaal se un parts ki IDs tak jo mel khaate hain, sabse achha pehle; aur `steps`, kram se. Step `{\"who\", \"ask\"}`, `{\"edit\": id}` (text badalta hai aur `rev` 1 badhta hai) ya `{\"share\": id, \"readers\": [...]}` (readers naye sire se set hote hain) hota hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `calls`, model kitni baar call hua, aur `replies`, har sawaal par jo tumne return kiya. Model ka text apni call ka number aur mile hue parts batata hai, unke `rev` ke saath.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ k ≤ 5`\n- `1 ≤ number of parts ≤ 30`\n- `1 ≤ number of steps ≤ 60`",
+      "statement_rules": {
+        "output_when_empty": "Jab person koi bhi mel khaata part nahi padh sakta, to \"No file found\" return karo; model call nahi hota."
+      },
+      "hints": [
+        "Dono phone calls ko starter ke code mein chala kar dekho. Kaunsi line tay karti hai ki do logon ko ek hi text mile?",
+        "`find` muft hai, isliye har sawaal par use poochhna aur rights check karna tumhe koi nahi rokta. Sirf model ka kaam save karne laayak hai.",
+        "Model ka text sawaal aur mile hue parts par nirbhar hai. Key theek inhi se banao: sawaal aur har part ka `id` aur `rev`, kram mein."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Model ko ab tak jo bhi diya gaya uski seedhi list rakho, uske text ke saath, aur nayi parts list ko har entry se milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har sawaal par find karo aur rights check karo, aur model ka text sawaal ke saath mile hue parts ki IDs aur revisions ke naam se save karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Nikhil pehla sawaal do baar poochhta hai, aur beech mein kuch nahi badla, isliye pehla text bina call ke dobara milta hai."
+            },
+            {
+              "explanation": "Leela Nikhil se ek part zyada padh sakti hain, isliye unhe apna jawab chahiye. Omar wahi padh sakta hai jo Nikhil ne padha, isliye use saved text milta hai. Edit ke baad wo text purana hai, aur model naya likhta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Jab logon ke rights alag hon, to model ka jawab kis key ke naam se save karna chahiye?",
+        "back": "Us sab ke naam se jo model ko diya gaya: sawaal aur wahi parts, revisions ke saath, jo ye person padh sakta tha. Search aur rights har baar chalte hain; sirf model ka kaam dobara use hota hai."
+      }
+    }
+  }
+}

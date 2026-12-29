@@ -1,0 +1,402 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-housekeeping-list-too-long",
+  "version": 1,
+  "title": "Fit a Long Tool Result into a Size Limit",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "agents",
+      "llm"
+    ],
+    "patterns": [
+      "size-budget",
+      "paging"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hotel story, rows and tests; the common practice of cutting a tool's result to a size limit without breaking its JSON.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "Tools and arguments",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `rows`, `start` and `limit`. The values of a row are texts, whole numbers, true, false or null.",
+  "output_format": "For every case one line of JSON: the dict that you returned. The program also stops with a message if you changed `rows`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ start ≤ number of rows ≤ 2000`\n- `120 ≤ limit ≤ 8000`\n- `1 ≤ length of an id ≤ 12`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "start",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 120,
+      "max": 8000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When there is no row at `start`, `rows` is empty and `next` is `None`.",
+    "no_answer": "When the first row alone does not fit, a row with only `id` and `cut` stands in its place."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-frame-not-counted.py"
+      },
+      "expect": "WA",
+      "why": "Counts the rows only, so the reply is over the limit by the names and brackets around them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stuck-on-a-long-row.py"
+      },
+      "expect": "WA",
+      "why": "Returns an empty part when the first row is too long, with next where it was, and the model asks for the same part for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-next-counts-from-zero.py"
+      },
+      "expect": "WA",
+      "why": "Gives the number of rows in this part as next, which is right only for the first part."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-text-one-too-long.py"
+      },
+      "expect": "WA",
+      "why": "Keeps 40 characters and adds the sign, so a shortened text has 41 characters."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"rows\": [{\"id\": \"R101\", \"status\": \"dirty\"}, {\"id\": \"R102\", \"status\": \"dirty\"}, {\"id\": \"R103\", \"status\": \"dirty\"}, {\"id\": \"R104\", \"status\": \"dirty\"}], \"start\": 0, \"limit\": 150}\n",
+          "expected": "{\"next\": 3, \"rows\": [{\"id\": \"R101\", \"status\": \"dirty\"}, {\"id\": \"R102\", \"status\": \"dirty\"}, {\"id\": \"R103\", \"status\": \"dirty\"}], \"total\": 4}\n",
+          "explanation": "One row has 33 characters. Three rows with their commas have 103 and the frame around them 35, together 138. A fourth row would make it 176, over 150. The model reads that there are 4 rows and that it can go on at 3."
+        },
+        {
+          "input": "2\n{\"rows\": [{\"id\": \"R201\", \"floor\": 2}, {\"id\": \"R202\", \"floor\": 2, \"wish\": \"extra towels and a second blanket, please\", \"lost\": \"a blue umbrella\", \"repair\": \"the window does not close\"}, {\"id\": \"R203\", \"floor\": 2}], \"start\": 1, \"limit\": 120}\n{\"rows\": [{\"id\": \"R301\", \"note\": \"guest asks for a room far away from the lift\"}], \"start\": 0, \"limit\": 200}\n",
+          "expected": "{\"next\": 2, \"rows\": [{\"cut\": true, \"id\": \"R202\"}], \"total\": 3}\n{\"next\": null, \"rows\": [{\"id\": \"R301\", \"note\": \"guest asks for a room far away from the\\u2026\"}], \"total\": 1}\n",
+          "explanation": "In case 1 row R202 is too long for the limit even alone, so the model gets its ID and can ask for this room by itself. In case 2 the note has 44 characters and is shortened to 40. The program prints `…` as `\\u2026`; your `size` counts it as one character."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rows\": [], \"start\": 0, \"limit\": 120}\n",
+          "note": "no rows at all"
+        },
+        {
+          "input": "1\n{\"rows\": [{\"id\": \"R101\"}, {\"id\": \"R102\"}], \"start\": 2, \"limit\": 120}\n",
+          "note": "start is after the last row"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"rows\": [{\"id\": \"R101\", \"status\": \"dirty\"}, {\"id\": \"R102\", \"status\": \"dirty\"}, {\"id\": \"R103\", \"status\": \"dirty\"}, {\"id\": \"R104\", \"status\": \"dirty\"}], \"start\": 0, \"limit\": 138}\n{\"rows\": [{\"id\": \"R101\", \"status\": \"dirty\"}, {\"id\": \"R102\", \"status\": \"dirty\"}, {\"id\": \"R103\", \"status\": \"dirty\"}, {\"id\": \"R104\", \"status\": \"dirty\"}], \"start\": 0, \"limit\": 137}\n",
+          "note": "exactly the limit of 138, and one less"
+        },
+        {
+          "input": "3\n{\"rows\": [{\"id\": \"R1\", \"note\": \"123456789012345678901234567890123456789\"}], \"start\": 0, \"limit\": 200}\n{\"rows\": [{\"id\": \"R1\", \"note\": \"1234567890123456789012345678901234567890\"}], \"start\": 0, \"limit\": 200}\n{\"rows\": [{\"id\": \"R1\", \"note\": \"12345678901234567890123456789012345678901\"}], \"start\": 0, \"limit\": 200}\n",
+          "note": "texts of 39, 40 and 41 characters"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rows\": [{\"id\": \"R101\"}, {\"id\": \"R102\", \"wish\": \"extra towels and a second blanket, please\", \"lost\": \"a blue umbrella\", \"repair\": \"the window does not close\"}], \"start\": 1, \"limit\": 120}\n",
+          "note": "the last row is the one that does not fit"
+        },
+        {
+          "input": "1\n{\"rows\": [{\"id\": \"R101\"}, {\"id\": \"R102\", \"wish\": \"extra towels and a second blanket, please\", \"lost\": \"a blue umbrella\", \"repair\": \"the window does not close\"}, {\"id\": \"R103\"}], \"start\": 0, \"limit\": 120}\n",
+          "note": "a long row in the middle ends the part, and is not skipped"
+        },
+        {
+          "input": "1\n{\"rows\": [{\"id\": \"R101\", \"note\": \"चादर और तकिया\"}, {\"id\": \"R102\", \"note\": \"Zoë möchte Tee\"}, {\"id\": \"R103\", \"note\": \"ठीक\"}], \"start\": 0, \"limit\": 170}\n",
+          "note": "letters of other scripts count as one character each"
+        },
+        {
+          "input": "1\n{\"rows\": [{\"id\": \"R101\", \"maid\": null, \"late\": true, \"due\": 1234567890123}, {\"id\": \"R102\", \"maid\": \"\", \"late\": false, \"due\": 0}], \"start\": 0, \"limit\": 300}\n",
+          "note": "null, numbers and booleans are not shortened"
+        },
+        {
+          "input": "2\n{\"rows\": [{\"id\": \"a\"}, {\"id\": \"b\"}, {\"id\": \"c\"}, {\"id\": \"d\"}, {\"id\": \"e\"}, {\"id\": \"f\"}, {\"id\": \"g\"}, {\"id\": \"h\"}, {\"id\": \"i\"}, {\"id\": \"j\"}, {\"id\": \"k\"}], \"start\": 3, \"limit\": 121}\n{\"rows\": [{\"id\": \"a\"}, {\"id\": \"b\"}, {\"id\": \"c\"}, {\"id\": \"d\"}, {\"id\": \"e\"}, {\"id\": \"f\"}, {\"id\": \"g\"}, {\"id\": \"h\"}, {\"id\": \"i\"}, {\"id\": \"j\"}, {\"id\": \"k\"}], \"start\": 4, \"limit\": 133}\n",
+          "note": "next would have two digits, and null at the end"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          6,
+          "wide"
+        ],
+        [
+          3,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          4,
+          40,
+          10,
+          "wide"
+        ],
+        [
+          5,
+          40,
+          25,
+          "mix"
+        ],
+        [
+          6,
+          40,
+          25,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          200,
+          "mix"
+        ],
+        [
+          12,
+          2,
+          2000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          40,
+          "wide"
+        ],
+        [
+          22,
+          100,
+          60,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write one helper that builds the finished reply for `k` rows. Then the question is only: what is the largest `k` whose reply fits?",
+    "`next` depends on `k` too: it may be `None` or a number of one to four digits. That is why you measure the finished reply and not only the rows.",
+    "Go up from `k = 0` while the next reply still fits. If you end at 0 although there is a row at `start`, it is the special case."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · limit) per case",
+      "space": "O(n)",
+      "summary": "Try every possible number of rows from the largest down, build that reply fully, and return the first one that fits."
+    },
+    {
+      "name": "optimal",
+      "time": "O(limit + n) per case",
+      "space": "O(limit)",
+      "summary": "Keep the sum of the rows' sizes with the comma and space between them, add the frame for this number of rows, and stop at the first row that does not fit."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Seven rows of a room list are put one after the other into a reply with a limit. Bars show the size of the frame, of the rows inside and of the row that is tried. Move the limit and press Play.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"limit","kind":"slider","label":{"en":"Limit in characters","hi-Latn":"Limit, characters mein"},"values":["120","160","200","240","280","320"],"start":2}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The reply without any row already needs 35 characters. The limit is 120.","hi-Latn":"Bina kisi row ke bhi reply ko 35 characters chahiye. Limit 120 hai."},"panels":[{"type":"cells","rows":[["R101","32"],["R102","32"],["R103","52"],["R104","29"],["R105","49"],["R106","30"],["R107","31"]],"tones":[["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"colNames":["id","size"],"title":{"en":"Rows","hi-Latn":"Rows"}},{"type":"bars","names":["frame","rows inside","this row","together"],"values":[35,0,0,35],"range":[0,340],"tones":["third","main","second","good"],"title":{"en":"Characters","hi-Latn":"Characters"}}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"120"},{"label":{"en":"rows taken","hi-Latn":"li gayi rows"},"value":"0"}]},{"caption":{"en":"R101 needs 32 more. Together 67, not over 120: it is taken whole.","hi-Latn":"R101 ko 32 aur chahiye. Milakar 67, 120 se zyada nahi: poori row li jaati hai."},"panels":[{"type":"cells","rows":[["R101","32"],["R102","32"],["R103","52"],["R104","29"],["R105","49"],["R106","30"],["R107","31"]],"tones":[["good","good"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"colNames":["id","size"],"title":{"en":"Rows","hi-Latn":"Rows"}},{"type":"bars","names":["frame","rows inside","this row","together"],"values":[35,0,32,67],"range":[0,340],"tones":["third","main","second","good"],"title":{"en":"Characters","hi-Latn":"Characters"}}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"120"},{"label":{"en":"rows taken","hi-Latn":"li gayi rows"},"value":"1","tone":"good"},{"label":{"en":"next","hi-Latn":"next"},"value":"1"}]},{"caption":{"en":"R102 needs 34 more. Together 101, not over 120: it is taken whole.","hi-Latn":"R102 ko 34 aur chahiye. Milakar 101, 120 se zyada nahi: poori row li jaati hai."},"panels":[{"type":"cells","rows":[["R101","32"],["R102","32"],["R103","52"],["R104","29"],["R105","49"],["R106","30"],["R107","31"]],"tones":[["good","good"],["good","good"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"colNames":["id","size"],"title":{"en":"Rows","hi-Latn":"Rows"}},{"type":"bars","names":["frame","rows inside","this row","together"],"values":[35,32,34,101],"range":[0,340],"tones":["third","main","second","good"],"title":{"en":"Characters","hi-Latn":"Characters"}}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"120"},{"label":{"en":"rows taken","hi-Latn":"li gayi rows"},"value":"2","tone":"good"},{"label":{"en":"next","hi-Latn":"next"},"value":"2"}]},{"caption":{"en":"R103 would make it 155, over 120. We stop here, and next is 2.","hi-Latn":"R103 se ye 155 ho jaata, 120 se zyada. Yahin rukte hain, aur next 2 hai."},"panels":[{"type":"cells","rows":[["R101","32"],["R102","32"],["R103","52"],["R104","29"],["R105","49"],["R106","30"],["R107","31"]],"tones":[["good","good"],["good","good"],["bad","bad"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"colNames":["id","size"],"title":{"en":"Rows","hi-Latn":"Rows"}},{"type":"bars","names":["frame","rows inside","this row","together"],"values":[35,66,54,155],"range":[0,340],"tones":["third","main","second","bad"],"title":{"en":"Characters","hi-Latn":"Characters"}}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"120"},{"label":{"en":"rows taken","hi-Latn":"li gayi rows"},"value":"2","tone":"bad"},{"label":{"en":"next","hi-Latn":"next"},"value":"2"}]}]},{"frames":[{"caption":{"en":"The reply without any row already needs 35 characters. The limit is 160.","hi-Latn":"Bina kisi row ke bhi reply ko 35 characters chahiye. Limit 160 hai."},"panels":[{"type":"cells","rows":[["R101","32"],["R102","32"],["R103","52"],["R104","29"],["R105","49"],["R106","30"],["R107","31"]],"tones":[["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"colNames":["id","size"],"title":{"en":"Rows","hi-Latn":"Rows"}},{"type":"bars","names":["frame","rows inside","this row","together"],"values":[35,0,0,35],"range":[0,340],"tones":["third","main","second","good"],"title":{"en":"Characters","hi-Latn":"Characters"}}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"160"},{"label":{"en":"rows taken","hi-Latn":"li gayi rows"},"value":"0"}]},{"caption":{"en":"R101 needs 32 more. Together 67, not over 160: it is taken whole.","hi-Latn":"R101 ko 32 aur chahiye. Milakar 67, 160 se zyada nahi: poori row li jaati hai."},"panels":[{"type":"cells","rows":[["R101","32"],["R102","32"],["R103","52"],["R104","29"],["R105","49"],["R106","30"],["R107","31"]],"tones":[["good","good"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"colNames":["id","size"],"title":{"en":"Rows","hi-Latn":"Rows"}},{"type":"bars","names":["frame","rows inside","this row","together"],"values":[35,0,32,67],"range":[0,340],"tones":["third","main","second","good"],"title":{"en":"Characters","hi-Latn":"Characters"}}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"160"},{"label":{"en":"rows taken","hi-Latn":"li gayi rows"},"value":"1","tone":"good"},{"label":{"en":"next","hi-Latn":"next"},"value":"1"}]},{"caption":{"en":"R102 needs 34 more. Together 101, not over 160: it is taken whole.","hi-Latn":"R102 ko 34 aur chahiye. Milakar 101, 160 se zyada nahi: poori row li jaati hai."},"panels":[{"type":"cells","rows":[["R101","32"],["R102","32"],["R103","52"],["R104","29"],["R105","49"],["R106","30"],["R107","31"]],"tones":[["good","good"],["good","good"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"colNames":["id","size"],"title":{"en":"Rows","hi-Latn":"Rows"}},{"type":"bars","names":["frame","rows inside","this row","together"],"values":[35,32,34,101],"range":[0,340],"tones":["third","main","second","good"],"title":{"en":"Characters","hi-Latn":"Characters"}}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"160"},{"label":{"en":"rows taken","hi-Latn":"li gayi rows"},"value":"2","tone":"good"},{"label":{"en":"next","hi-Latn":"next"},"value":"2"}]},{"caption":{"en":"R103 needs 54 more. Together 155, not over 160: it is taken whole.","hi-Latn":"R103 ko 54 aur chahiye. Milakar 155, 160 se zyada nahi: poori row li jaati hai."},"panels":[{"type":"cells","rows":[["R101","32"],["R102","32"],["R103","52"],["R104","29"],["R105","49"],["R106","30"],["R107","31"]],"tones":[["good","good"],["good","good"],["good","good"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"colNames":["id","size"],"title":{"en":"Rows","hi-Latn":"Rows"}},{"type":"bars","names":["frame","rows inside","this row","together"],"values":[35,66,54,155],"range":[0,340],"tones":["third","main","second","good"],"title":{"en":"Characters","hi-Latn":"Characters"}}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"160"},{"label":{"en":"rows taken","hi-Latn":"li gayi rows"},"value":"3","tone":"good"},{"label":{"en":"next","hi-Latn":"next"},"value":"3"}]},{"caption":{"en":"R104 would make it 186, over 160. We stop here, and next is 3.","hi-Latn":"R104 se ye 186 ho jaata, 160 se zyada. Yahin rukte hain, aur next 3 hai."},"panels":[{"type":"cells","rows":[["R101","32"],["R102","32"],["R103","52"],["R104","29"],["R105","49"],["R106","30"],["R107","31"]],"tones":[["good","good"],["good","good"],["good","good"],["bad","bad"],["mute","mute"],["mute","mute"],["mute","mute"]],"colNames":["id","size"],"title":{"en":"Rows","hi-Latn":"Rows"}},{"type":"bars","names":["frame","rows inside","this row","together"],"values":[35,120,31,186],"range":[0,340],"tones":["third","main","second","bad"],"title":{"en":"Characters","hi-Latn":"Characters"}}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"160"},{"label":{"en":"rows taken","hi-Latn":"li gayi rows"},"value":"3","tone":"bad"},{"label":{"en":"next","hi-Latn":"next"},"value":"3"}]}]},{"frames":[{"caption":{"en":"The reply without any row already needs 35 characters. The limit is 200.","hi-Latn":"Bina kisi row ke bhi reply ko 35 characters chahiye. Limit 200 hai."},"panels":[{"type":"cells","rows":[["R101","32"],["R102","32"],["R103","52"],["R104","29"],["R105","49"],["R106","30"],["R107","31"]],"tones":[["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"colNames":["id","size"],"title":{"en":"Rows","hi-Latn":"Rows"}},{"type":"bars","names":["frame","rows inside","this row","together"],"values":[35,0,0,35],"range":[0,340],"tones":["third","main","second","good"],"title":{"en":"Characters","hi-Latn":"Characters"}}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"200"},{"label":{"en":"rows taken","hi-Latn":"li gayi rows"},"value":"0"}]},{"caption":{"en":"R101 needs 32 more. Together 67, not over 200: it is taken whole.","hi-Latn":"R101 ko 32 aur chahiye. Milakar 67, 200 se zyada nahi: poori row li jaati hai."},"panels":[{"type":"cells","rows":[["R101","32"],["R102","32"],["R103","52"],["R104","29"],["R105","49"],["R106","30"],["R107","31"]],"tones":[["good","good"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"colNames":["id","size"],"title":{"en":"Rows","hi-Latn":"Rows"}},{"type":"bars","names":["frame","rows inside","this row","together"],"values":[35,0,32,67],"range":[0,340],"tones":["third","main","second","good"],"title":{"en":"Characters","hi-Latn":"Characters"}}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"200"},{"label":{"en":"rows taken","hi-Latn":"li gayi rows"},"value":"1","tone":"good"},{"label":{"en":"next","hi-Latn":"next"},"value":"1"}]},{"caption":{"en":"R102 needs 34 more. Together 101, not over 200: it is taken whole.","hi-Latn":"R102 ko 34 aur chahiye. Milakar 101, 200 se zyada nahi: poori row li jaati hai."},"panels":[{"type":"cells","rows":[["R101","32"],["R102","32"],["R103","52"],["R104","29"],["R105","49"],["R106","30"],["R107","31"]],"tones":[["good","good"],["good","good"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"colNames":["id","size"],"title":{"en":"Rows","hi-Latn":"Rows"}},{"type":"bars","names":["frame","rows inside","this row","together"],"values":[35,32,34,101],"range":[0,340],"tones":["third","main","second","good"],"title":{"en":"Characters","hi-Latn":"Characters"}}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"200"},{"label":{"en":"rows taken","hi-Latn":"li gayi rows"},"value":"2","tone":"good"},{"label":{"en":"next","hi-Latn":"next"},"value":"2"}]},{"caption":{"en":"R103 needs 54 more. Together 155, not over 200: it is taken whole.","hi-Latn":"R103 ko 54 aur chahiye. Milakar 155, 200 se zyada nahi: poori row li jaati hai."},"panels":[{"type":"cells","rows":[["R101","32"],["R102","32"],["R103","52"],["R104","29"],["R105","49"],["R106","30"],["R107","31"]],"tones":[["good","good"],["good","good"],["good","good"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"colNames":["id","size"],"title":{"en":"Rows","hi-Latn":"Rows"}},{"type":"bars","names":["frame","rows inside","this row","together"],"values":[35,66,54,155],"range":[0,340],"tones":["third","main","second","good"],"title":{"en":"Characters","hi-Latn":"Characters"}}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"200"},{"label":{"en":"rows taken","hi-Latn":"li gayi rows"},"value":"3","tone":"good"},{"label":{"en":"next","hi-Latn":"next"},"value":"3"}]},{"caption":{"en":"R104 needs 31 more. Together 186, not over 200: it is taken whole.","hi-Latn":"R104 ko 31 aur chahiye. Milakar 186, 200 se zyada nahi: poori row li jaati hai."},"panels":[{"type":"cells","rows":[["R101","32"],["R102","32"],["R103","52"],["R104","29"],["R105","49"],["R106","30"],["R107","31"]],"tones":[["good","good"],["good","good"],["good","good"],["good","good"],["mute","mute"],["mute","mute"],["mute","mute"]],"colNames":["id","size"],"title":{"en":"Rows","hi-Latn":"Rows"}},{"type":"bars","names":["frame","rows inside","this row","together"],"values":[35,120,31,186],"range":[0,340],"tones":["third","main","second","good"],"title":{"en":"Characters","hi-Latn":"Characters"}}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"200"},{"label":{"en":"rows taken","hi-Latn":"li gayi rows"},"value":"4","tone":"good"},{"label":{"en":"next","hi-Latn":"next"},"value":"4"}]},{"caption":{"en":"R105 would make it 237, over 200. We stop here, and next is 4.","hi-Latn":"R105 se ye 237 ho jaata, 200 se zyada. Yahin rukte hain, aur next 4 hai."},"panels":[{"type":"cells","rows":[["R101","32"],["R102","32"],["R103","52"],["R104","29"],["R105","49"],["R106","30"],["R107","31"]],"tones":[["good","good"],["good","good"],["good","good"],["good","good"],["bad","bad"],["mute","mute"],["mute","mute"]],"colNames":["id","size"],"title":{"en":"Rows","hi-Latn":"Rows"}},{"type":"bars","names":["frame","rows inside","this row","together"],"values":[35,151,51,237],"range":[0,340],"tones":["third","main","second","bad"],"title":{"en":"Characters","hi-Latn":"Characters"}}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"200"},{"label":{"en":"rows taken","hi-Latn":"li gayi rows"},"value":"4","tone":"bad"},{"label":{"en":"next","hi-Latn":"next"},"value":"4"}]}]},{"frames":[{"caption":{"en":"The reply without any row already needs 35 characters. The limit is 240.","hi-Latn":"Bina kisi row ke bhi reply ko 35 characters chahiye. Limit 240 hai."},"panels":[{"type":"cells","rows":[["R101","32"],["R102","32"],["R103","52"],["R104","29"],["R105","49"],["R106","30"],["R107","31"]],"tones":[["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"colNames":["id","size"],"title":{"en":"Rows","hi-Latn":"Rows"}},{"type":"bars","names":["frame","rows inside","this row","together"],"values":[35,0,0,35],"range":[0,340],"tones":["third","main","second","good"],"title":{"en":"Characters","hi-Latn":"Characters"}}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"240"},{"label":{"en":"rows taken","hi-Latn":"li gayi rows"},"value":"0"}]},{"caption":{"en":"R101 needs 32 more. Together 67, not over 240: it is taken whole.","hi-Latn":"R101 ko 32 aur chahiye. Milakar 67, 240 se zyada nahi: poori row li jaati hai."},"panels":[{"type":"cells","rows":[["R101","32"],["R102","32"],["R103","52"],["R104","29"],["R105","49"],["R106","30"],["R107","31"]],"tones":[["good","good"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"colNames":["id","size"],"title":{"en":"Rows","hi-Latn":"Rows"}},{"type":"bars","names":["frame","rows inside","this row","together"],"values":[35,0,32,67],"range":[0,340],"tones":["third","main","second","good"],"title":{"en":"Characters","hi-Latn":"Characters"}}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"240"},{"label":{"en":"rows taken","hi-Latn":"li gayi rows"},"value":"1","tone":"good"},{"label":{"en":"next","hi-Latn":"next"},"value":"1"}]},{"caption":{"en":"R102 needs 34 more. Together 101, not over 240: it is taken whole.","hi-Latn":"R102 ko 34 aur chahiye. Milakar 101, 240 se zyada nahi: poori row li jaati hai."},"panels":[{"type":"cells","rows":[["R101","32"],["R102","32"],["R103","52"],["R104","29"],["R105","49"],["R106","30"],["R107","31"]],"tones":[["good","good"],["good","good"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"colNames":["id","size"],"title":{"en":"Rows","hi-Latn":"Rows"}},{"type":"bars","names":["frame","rows inside","this row","together"],"values":[35,32,34,101],"range":[0,340],"tones":["third","main","second","good"],"title":{"en":"Characters","hi-Latn":"Characters"}}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"240"},{"label":{"en":"rows taken","hi-Latn":"li gayi rows"},"value":"2","tone":"good"},{"label":{"en":"next","hi-Latn":"next"},"value":"2"}]},{"caption":{"en":"R103 needs 54 more. Together 155, not over 240: it is taken whole.","hi-Latn":"R103 ko 54 aur chahiye. Milakar 155, 240 se zyada nahi: poori row li jaati hai."},"panels":[{"type":"cells","rows":[["R101","32"],["R102","32"],["R103","52"],["R104","29"],["R105","49"],["R106","30"],["R107","31"]],"tones":[["good","good"],["good","good"],["good","good"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"colNames":["id","size"],"title":{"en":"Rows","hi-Latn":"Rows"}},{"type":"bars","names":["frame","rows inside","this row","together"],"values":[35,66,54,155],"range":[0,340],"tones":["third","main","second","good"],"title":{"en":"Characters","hi-Latn":"Characters"}}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"240"},{"label":{"en":"rows taken","hi-Latn":"li gayi rows"},"value":"3","tone":"good"},{"label":{"en":"next","hi-Latn":"next"},"value":"3"}]},{"caption":{"en":"R104 needs 31 more. Together 186, not over 240: it is taken whole.","hi-Latn":"R104 ko 31 aur chahiye. Milakar 186, 240 se zyada nahi: poori row li jaati hai."},"panels":[{"type":"cells","rows":[["R101","32"],["R102","32"],["R103","52"],["R104","29"],["R105","49"],["R106","30"],["R107","31"]],"tones":[["good","good"],["good","good"],["good","good"],["good","good"],["mute","mute"],["mute","mute"],["mute","mute"]],"colNames":["id","size"],"title":{"en":"Rows","hi-Latn":"Rows"}},{"type":"bars","names":["frame","rows inside","this row","together"],"values":[35,120,31,186],"range":[0,340],"tones":["third","main","second","good"],"title":{"en":"Characters","hi-Latn":"Characters"}}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"240"},{"label":{"en":"rows taken","hi-Latn":"li gayi rows"},"value":"4","tone":"good"},{"label":{"en":"next","hi-Latn":"next"},"value":"4"}]},{"caption":{"en":"R105 needs 51 more. Together 237, not over 240: it is taken whole.","hi-Latn":"R105 ko 51 aur chahiye. Milakar 237, 240 se zyada nahi: poori row li jaati hai."},"panels":[{"type":"cells","rows":[["R101","32"],["R102","32"],["R103","52"],["R104","29"],["R105","49"],["R106","30"],["R107","31"]],"tones":[["good","good"],["good","good"],["good","good"],["good","good"],["good","good"],["mute","mute"],["mute","mute"]],"colNames":["id","size"],"title":{"en":"Rows","hi-Latn":"Rows"}},{"type":"bars","names":["frame","rows inside","this row","together"],"values":[35,151,51,237],"range":[0,340],"tones":["third","main","second","good"],"title":{"en":"Characters","hi-Latn":"Characters"}}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"240"},{"label":{"en":"rows taken","hi-Latn":"li gayi rows"},"value":"5","tone":"good"},{"label":{"en":"next","hi-Latn":"next"},"value":"5"}]},{"caption":{"en":"R106 would make it 269, over 240. We stop here, and next is 5.","hi-Latn":"R106 se ye 269 ho jaata, 240 se zyada. Yahin rukte hain, aur next 5 hai."},"panels":[{"type":"cells","rows":[["R101","32"],["R102","32"],["R103","52"],["R104","29"],["R105","49"],["R106","30"],["R107","31"]],"tones":[["good","good"],["good","good"],["good","good"],["good","good"],["good","good"],["bad","bad"],["mute","mute"]],"colNames":["id","size"],"title":{"en":"Rows","hi-Latn":"Rows"}},{"type":"bars","names":["frame","rows inside","this row","together"],"values":[35,202,32,269],"range":[0,340],"tones":["third","main","second","bad"],"title":{"en":"Characters","hi-Latn":"Characters"}}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"240"},{"label":{"en":"rows taken","hi-Latn":"li gayi rows"},"value":"5","tone":"bad"},{"label":{"en":"next","hi-Latn":"next"},"value":"5"}]}]},{"frames":[{"caption":{"en":"The reply without any row already needs 35 characters. The limit is 280.","hi-Latn":"Bina kisi row ke bhi reply ko 35 characters chahiye. Limit 280 hai."},"panels":[{"type":"cells","rows":[["R101","32"],["R102","32"],["R103","52"],["R104","29"],["R105","49"],["R106","30"],["R107","31"]],"tones":[["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"colNames":["id","size"],"title":{"en":"Rows","hi-Latn":"Rows"}},{"type":"bars","names":["frame","rows inside","this row","together"],"values":[35,0,0,35],"range":[0,340],"tones":["third","main","second","good"],"title":{"en":"Characters","hi-Latn":"Characters"}}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"280"},{"label":{"en":"rows taken","hi-Latn":"li gayi rows"},"value":"0"}]},{"caption":{"en":"R101 needs 32 more. Together 67, not over 280: it is taken whole.","hi-Latn":"R101 ko 32 aur chahiye. Milakar 67, 280 se zyada nahi: poori row li jaati hai."},"panels":[{"type":"cells","rows":[["R101","32"],["R102","32"],["R103","52"],["R104","29"],["R105","49"],["R106","30"],["R107","31"]],"tones":[["good","good"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"colNames":["id","size"],"title":{"en":"Rows","hi-Latn":"Rows"}},{"type":"bars","names":["frame","rows inside","this row","together"],"values":[35,0,32,67],"range":[0,340],"tones":["third","main","second","good"],"title":{"en":"Characters","hi-Latn":"Characters"}}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"280"},{"label":{"en":"rows taken","hi-Latn":"li gayi rows"},"value":"1","tone":"good"},{"label":{"en":"next","hi-Latn":"next"},"value":"1"}]},{"caption":{"en":"R102 needs 34 more. Together 101, not over 280: it is taken whole.","hi-Latn":"R102 ko 34 aur chahiye. Milakar 101, 280 se zyada nahi: poori row li jaati hai."},"panels":[{"type":"cells","rows":[["R101","32"],["R102","32"],["R103","52"],["R104","29"],["R105","49"],["R106","30"],["R107","31"]],"tones":[["good","good"],["good","good"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"colNames":["id","size"],"title":{"en":"Rows","hi-Latn":"Rows"}},{"type":"bars","names":["frame","rows inside","this row","together"],"values":[35,32,34,101],"range":[0,340],"tones":["third","main","second","good"],"title":{"en":"Characters","hi-Latn":"Characters"}}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"280"},{"label":{"en":"rows taken","hi-Latn":"li gayi rows"},"value":"2","tone":"good"},{"label":{"en":"next","hi-Latn":"next"},"value":"2"}]},{"caption":{"en":"R103 needs 54 more. Together 155, not over 280: it is taken whole.","hi-Latn":"R103 ko 54 aur chahiye. Milakar 155, 280 se zyada nahi: poori row li jaati hai."},"panels":[{"type":"cells","rows":[["R101","32"],["R102","32"],["R103","52"],["R104","29"],["R105","49"],["R106","30"],["R107","31"]],"tones":[["good","good"],["good","good"],["good","good"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"colNames":["id","size"],"title":{"en":"Rows","hi-Latn":"Rows"}},{"type":"bars","names":["frame","rows inside","this row","together"],"values":[35,66,54,155],"range":[0,340],"tones":["third","main","second","good"],"title":{"en":"Characters","hi-Latn":"Characters"}}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"280"},{"label":{"en":"rows taken","hi-Latn":"li gayi rows"},"value":"3","tone":"good"},{"label":{"en":"next","hi-Latn":"next"},"value":"3"}]},{"caption":{"en":"R104 needs 31 more. Together 186, not over 280: it is taken whole.","hi-Latn":"R104 ko 31 aur chahiye. Milakar 186, 280 se zyada nahi: poori row li jaati hai."},"panels":[{"type":"cells","rows":[["R101","32"],["R102","32"],["R103","52"],["R104","29"],["R105","49"],["R106","30"],["R107","31"]],"tones":[["good","good"],["good","good"],["good","good"],["good","good"],["mute","mute"],["mute","mute"],["mute","mute"]],"colNames":["id","size"],"title":{"en":"Rows","hi-Latn":"Rows"}},{"type":"bars","names":["frame","rows inside","this row","together"],"values":[35,120,31,186],"range":[0,340],"tones":["third","main","second","good"],"title":{"en":"Characters","hi-Latn":"Characters"}}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"280"},{"label":{"en":"rows taken","hi-Latn":"li gayi rows"},"value":"4","tone":"good"},{"label":{"en":"next","hi-Latn":"next"},"value":"4"}]},{"caption":{"en":"R105 needs 51 more. Together 237, not over 280: it is taken whole.","hi-Latn":"R105 ko 51 aur chahiye. Milakar 237, 280 se zyada nahi: poori row li jaati hai."},"panels":[{"type":"cells","rows":[["R101","32"],["R102","32"],["R103","52"],["R104","29"],["R105","49"],["R106","30"],["R107","31"]],"tones":[["good","good"],["good","good"],["good","good"],["good","good"],["good","good"],["mute","mute"],["mute","mute"]],"colNames":["id","size"],"title":{"en":"Rows","hi-Latn":"Rows"}},{"type":"bars","names":["frame","rows inside","this row","together"],"values":[35,151,51,237],"range":[0,340],"tones":["third","main","second","good"],"title":{"en":"Characters","hi-Latn":"Characters"}}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"280"},{"label":{"en":"rows taken","hi-Latn":"li gayi rows"},"value":"5","tone":"good"},{"label":{"en":"next","hi-Latn":"next"},"value":"5"}]},{"caption":{"en":"R106 needs 32 more. Together 269, not over 280: it is taken whole.","hi-Latn":"R106 ko 32 aur chahiye. Milakar 269, 280 se zyada nahi: poori row li jaati hai."},"panels":[{"type":"cells","rows":[["R101","32"],["R102","32"],["R103","52"],["R104","29"],["R105","49"],["R106","30"],["R107","31"]],"tones":[["good","good"],["good","good"],["good","good"],["good","good"],["good","good"],["good","good"],["mute","mute"]],"colNames":["id","size"],"title":{"en":"Rows","hi-Latn":"Rows"}},{"type":"bars","names":["frame","rows inside","this row","together"],"values":[35,202,32,269],"range":[0,340],"tones":["third","main","second","good"],"title":{"en":"Characters","hi-Latn":"Characters"}}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"280"},{"label":{"en":"rows taken","hi-Latn":"li gayi rows"},"value":"6","tone":"good"},{"label":{"en":"next","hi-Latn":"next"},"value":"6"}]},{"caption":{"en":"R107 would make it 305, over 280. We stop here, and next is 6.","hi-Latn":"R107 se ye 305 ho jaata, 280 se zyada. Yahin rukte hain, aur next 6 hai."},"panels":[{"type":"cells","rows":[["R101","32"],["R102","32"],["R103","52"],["R104","29"],["R105","49"],["R106","30"],["R107","31"]],"tones":[["good","good"],["good","good"],["good","good"],["good","good"],["good","good"],["good","good"],["bad","bad"]],"colNames":["id","size"],"title":{"en":"Rows","hi-Latn":"Rows"}},{"type":"bars","names":["frame","rows inside","this row","together"],"values":[38,234,33,305],"range":[0,340],"tones":["third","main","second","bad"],"title":{"en":"Characters","hi-Latn":"Characters"}}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"280"},{"label":{"en":"rows taken","hi-Latn":"li gayi rows"},"value":"6","tone":"bad"},{"label":{"en":"next","hi-Latn":"next"},"value":"6"}]}]},{"frames":[{"caption":{"en":"The reply without any row already needs 35 characters. The limit is 320.","hi-Latn":"Bina kisi row ke bhi reply ko 35 characters chahiye. Limit 320 hai."},"panels":[{"type":"cells","rows":[["R101","32"],["R102","32"],["R103","52"],["R104","29"],["R105","49"],["R106","30"],["R107","31"]],"tones":[["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"colNames":["id","size"],"title":{"en":"Rows","hi-Latn":"Rows"}},{"type":"bars","names":["frame","rows inside","this row","together"],"values":[35,0,0,35],"range":[0,340],"tones":["third","main","second","good"],"title":{"en":"Characters","hi-Latn":"Characters"}}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"320"},{"label":{"en":"rows taken","hi-Latn":"li gayi rows"},"value":"0"}]},{"caption":{"en":"R101 needs 32 more. Together 67, not over 320: it is taken whole.","hi-Latn":"R101 ko 32 aur chahiye. Milakar 67, 320 se zyada nahi: poori row li jaati hai."},"panels":[{"type":"cells","rows":[["R101","32"],["R102","32"],["R103","52"],["R104","29"],["R105","49"],["R106","30"],["R107","31"]],"tones":[["good","good"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"colNames":["id","size"],"title":{"en":"Rows","hi-Latn":"Rows"}},{"type":"bars","names":["frame","rows inside","this row","together"],"values":[35,0,32,67],"range":[0,340],"tones":["third","main","second","good"],"title":{"en":"Characters","hi-Latn":"Characters"}}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"320"},{"label":{"en":"rows taken","hi-Latn":"li gayi rows"},"value":"1","tone":"good"},{"label":{"en":"next","hi-Latn":"next"},"value":"1"}]},{"caption":{"en":"R102 needs 34 more. Together 101, not over 320: it is taken whole.","hi-Latn":"R102 ko 34 aur chahiye. Milakar 101, 320 se zyada nahi: poori row li jaati hai."},"panels":[{"type":"cells","rows":[["R101","32"],["R102","32"],["R103","52"],["R104","29"],["R105","49"],["R106","30"],["R107","31"]],"tones":[["good","good"],["good","good"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"colNames":["id","size"],"title":{"en":"Rows","hi-Latn":"Rows"}},{"type":"bars","names":["frame","rows inside","this row","together"],"values":[35,32,34,101],"range":[0,340],"tones":["third","main","second","good"],"title":{"en":"Characters","hi-Latn":"Characters"}}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"320"},{"label":{"en":"rows taken","hi-Latn":"li gayi rows"},"value":"2","tone":"good"},{"label":{"en":"next","hi-Latn":"next"},"value":"2"}]},{"caption":{"en":"R103 needs 54 more. Together 155, not over 320: it is taken whole.","hi-Latn":"R103 ko 54 aur chahiye. Milakar 155, 320 se zyada nahi: poori row li jaati hai."},"panels":[{"type":"cells","rows":[["R101","32"],["R102","32"],["R103","52"],["R104","29"],["R105","49"],["R106","30"],["R107","31"]],"tones":[["good","good"],["good","good"],["good","good"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"]],"colNames":["id","size"],"title":{"en":"Rows","hi-Latn":"Rows"}},{"type":"bars","names":["frame","rows inside","this row","together"],"values":[35,66,54,155],"range":[0,340],"tones":["third","main","second","good"],"title":{"en":"Characters","hi-Latn":"Characters"}}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"320"},{"label":{"en":"rows taken","hi-Latn":"li gayi rows"},"value":"3","tone":"good"},{"label":{"en":"next","hi-Latn":"next"},"value":"3"}]},{"caption":{"en":"R104 needs 31 more. Together 186, not over 320: it is taken whole.","hi-Latn":"R104 ko 31 aur chahiye. Milakar 186, 320 se zyada nahi: poori row li jaati hai."},"panels":[{"type":"cells","rows":[["R101","32"],["R102","32"],["R103","52"],["R104","29"],["R105","49"],["R106","30"],["R107","31"]],"tones":[["good","good"],["good","good"],["good","good"],["good","good"],["mute","mute"],["mute","mute"],["mute","mute"]],"colNames":["id","size"],"title":{"en":"Rows","hi-Latn":"Rows"}},{"type":"bars","names":["frame","rows inside","this row","together"],"values":[35,120,31,186],"range":[0,340],"tones":["third","main","second","good"],"title":{"en":"Characters","hi-Latn":"Characters"}}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"320"},{"label":{"en":"rows taken","hi-Latn":"li gayi rows"},"value":"4","tone":"good"},{"label":{"en":"next","hi-Latn":"next"},"value":"4"}]},{"caption":{"en":"R105 needs 51 more. Together 237, not over 320: it is taken whole.","hi-Latn":"R105 ko 51 aur chahiye. Milakar 237, 320 se zyada nahi: poori row li jaati hai."},"panels":[{"type":"cells","rows":[["R101","32"],["R102","32"],["R103","52"],["R104","29"],["R105","49"],["R106","30"],["R107","31"]],"tones":[["good","good"],["good","good"],["good","good"],["good","good"],["good","good"],["mute","mute"],["mute","mute"]],"colNames":["id","size"],"title":{"en":"Rows","hi-Latn":"Rows"}},{"type":"bars","names":["frame","rows inside","this row","together"],"values":[35,151,51,237],"range":[0,340],"tones":["third","main","second","good"],"title":{"en":"Characters","hi-Latn":"Characters"}}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"320"},{"label":{"en":"rows taken","hi-Latn":"li gayi rows"},"value":"5","tone":"good"},{"label":{"en":"next","hi-Latn":"next"},"value":"5"}]},{"caption":{"en":"R106 needs 32 more. Together 269, not over 320: it is taken whole.","hi-Latn":"R106 ko 32 aur chahiye. Milakar 269, 320 se zyada nahi: poori row li jaati hai."},"panels":[{"type":"cells","rows":[["R101","32"],["R102","32"],["R103","52"],["R104","29"],["R105","49"],["R106","30"],["R107","31"]],"tones":[["good","good"],["good","good"],["good","good"],["good","good"],["good","good"],["good","good"],["mute","mute"]],"colNames":["id","size"],"title":{"en":"Rows","hi-Latn":"Rows"}},{"type":"bars","names":["frame","rows inside","this row","together"],"values":[35,202,32,269],"range":[0,340],"tones":["third","main","second","good"],"title":{"en":"Characters","hi-Latn":"Characters"}}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"320"},{"label":{"en":"rows taken","hi-Latn":"li gayi rows"},"value":"6","tone":"good"},{"label":{"en":"next","hi-Latn":"next"},"value":"6"}]},{"caption":{"en":"R107 needs 33 more. Together 305, not over 320: it is taken whole.","hi-Latn":"R107 ko 33 aur chahiye. Milakar 305, 320 se zyada nahi: poori row li jaati hai."},"panels":[{"type":"cells","rows":[["R101","32"],["R102","32"],["R103","52"],["R104","29"],["R105","49"],["R106","30"],["R107","31"]],"tones":[["good","good"],["good","good"],["good","good"],["good","good"],["good","good"],["good","good"],["good","good"]],"colNames":["id","size"],"title":{"en":"Rows","hi-Latn":"Rows"}},{"type":"bars","names":["frame","rows inside","this row","together"],"values":[38,234,33,305],"range":[0,340],"tones":["third","main","second","good"],"title":{"en":"Characters","hi-Latn":"Characters"}}],"readouts":[{"label":{"en":"limit","hi-Latn":"limit"},"value":"320"},{"label":{"en":"rows taken","hi-Latn":"li gayi rows"},"value":"7","tone":"good"},{"label":{"en":"next","hi-Latn":"next"},"value":"null"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A tool gives more rows than the model can take. What must the shortened answer say?",
+    "back": "Whole rows only, how many there are in all, and where to go on. Measure the finished JSON, and make sure that each answer moves forward, even past a row that is too long."
+  },
+  "related": [
+    "fde-delux-room-refused-reply",
+    "fde-front-desk-helper-tools",
+    "ml-hindi-text-token-bill"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lamba Tool Result Size Limit mein Fit Karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `rows`, `start` aur `limit`. Row ki values texts, poore numbers, true, false ya null hain.",
+      "output_format": "Har case ke liye JSON ki ek line: wo dict jo tumne return kiya. Agar tumne `rows` badal di to program ek message ke saath ruk jaata hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ start ≤ number of rows ≤ 2000`\n- `120 ≤ limit ≤ 8000`\n- `1 ≤ length of an id ≤ 12`",
+      "statement_rules": {
+        "output_when_empty": "Jab `start` par koi row nahi hai, `rows` khaali hai aur `next` `None`.",
+        "no_answer": "Jab pehli row akeli bhi nahi aati, uski jagah sirf `id` aur `cut` wali row hoti hai."
+      },
+      "hints": [
+        "Ek helper likho jo `k` rows ke liye taiyaar reply banaye. Phir sawaal sirf itna hai: sabse bada `k` kaunsa hai jiska reply limit mein aata hai?",
+        "`next` bhi `k` par depend karta hai: wo `None` ho sakta hai ya ek se chaar digits ka number. Isliye taiyaar reply naapo, sirf rows nahi.",
+        "`k = 0` se upar jao jab tak agla reply aata rahe. Agar `start` par row hai aur phir bhi 0 par ruke, to wahi special case hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Rows ki har mumkin ginti ko sabse badi se neeche tak try karo, poora reply banao, aur jo pehla aa jaaye use return karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Rows ke size ka jod rakho, beech ke comma aur space ke saath, is ginti ka frame jodo, aur pehli us row par ruko jo nahi aati."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek row mein 33 characters hain. Teen rows apne commas ke saath 103 hain aur unke aas paas ka frame 35, milakar 138. Chauthi row se ye 176 ho jaata, 150 se zyada. Model ko pata chalta hai ki 4 rows hain aur wo 3 se aage maang sakta hai."
+            },
+            {
+              "explanation": "Case 1 mein row R202 akeli bhi limit se lambi hai, isliye model ko uska ID milta hai aur wo is room ke baare mein alag se pooch sakta hai. Case 2 mein note 44 characters ka hai aur 40 ka ho jaata hai. Program `…` ko `\\u2026` print karta hai; tumhara `size` use ek character ginta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Room list ki saat rows ek ke baad ek limit wale reply mein rakhi jaati hain. Bars frame ka size, andar ki rows ka size aur try ho rahi row ka size dikhate hain. Limit badlo aur Play dabao."
+        }
+      ],
+      "revision_card": {
+        "front": "Tool itni rows deta hai ki model le nahi sakta. Chhote kiye hue jawab mein kya hona chahiye?",
+        "back": "Sirf poori rows, kul kitni hain, aur aage kahan se lena hai. Taiyaar JSON naapo, aur dhyaan rakho ki har jawab aage badhe, bahut lambi row ke paar bhi."
+      }
+    }
+  }
+}

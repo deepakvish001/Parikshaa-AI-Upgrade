@@ -1,0 +1,396 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-bank-answers-the-payouts",
+  "version": 1,
+  "title": "Parse a Fixed-Width Bank File by Its Layout",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "data-cleaning"
+    ],
+    "patterns": [
+      "fixed-width",
+      "one-based-positions",
+      "padded-fields"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, bank layout, numbers and tests; the common form of fixed width files, with a layout given as positions.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Files as they come",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of files. Each of the next `t` lines is one file as JSON: `text`, its whole content, and `layout`, a list of `[name, first, last, kind]`.",
+  "output_format": "For every file one line of JSON: the list you returned. `None` is printed as `null`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of text ≤ 6000`\n- `1 ≤ number of fields ≤ 8`, `1 ≤ first ≤ last ≤ 80`\n- A `paise` field that is not blank holds 1 to 12 digits and perhaps a minus behind them.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "min": 0,
+      "max": 6000,
+      "note": "the whole file"
+    },
+    {
+      "name": "fields",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "last",
+      "type": "int",
+      "min": 1,
+      "max": 80,
+      "note": "a position"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A file without a line that begins with `D` gives an empty list.",
+    "no_answer": "A blank `paise` field gives `None`, a blank `text` field gives `\"\"`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-minus-is-dropped.py"
+      },
+      "expect": "WA",
+      "why": "Keeps only the digits of an amount, so money that came back is counted as money that went out."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-short-lines-are-broken.py"
+      },
+      "expect": "WA",
+      "why": "Skips a line that is shorter than the layout, although only its spaces at the end are missing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-numbers-lose-their-zeros.py"
+      },
+      "expect": "WA",
+      "why": "Reads whatever looks like a number as a number, so an account loses the zeros in front."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-blank-is-zero.py"
+      },
+      "expect": "WA",
+      "why": "Turns an amount that the bank left blank into 0, as if it had answered."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"layout\": [[\"account\", 2, 9, \"text\"], [\"name\", 10, 19, \"text\"], [\"amount\", 20, 28, \"paise\"], [\"status\", 29, 30, \"text\"]], \"text\": \"H20261114 SOUTH BRANCH\\nD41770012ASHA DEVI 00125000 OK\\nD51200344BHOLA     00098050 NO\\nT0002\\n\"}\n",
+          "expected": "[{\"account\": \"41770012\", \"amount\": 125000, \"name\": \"ASHA DEVI\", \"status\": \"OK\"}, {\"account\": \"51200344\", \"amount\": 98050, \"name\": \"BHOLA\", \"status\": \"NO\"}]\n",
+          "explanation": "Two lines begin with `D`. The account is the characters 2 to 9, the amount the characters 20 to 28, without its zeros in front."
+        },
+        {
+          "input": "1\n{\"layout\": [[\"account\", 2, 9, \"text\"], [\"name\", 10, 19, \"text\"], [\"amount\", 20, 28, \"paise\"], [\"status\", 29, 30, \"text\"]], \"text\": \"H20261114\\nD00417009MEENA K   00098050-OK\\nD51200344RAVI\\nT0002\\n\"}\n",
+          "expected": "[{\"account\": \"00417009\", \"amount\": -98050, \"name\": \"MEENA K\", \"status\": \"OK\"}, {\"account\": \"51200344\", \"amount\": null, \"name\": \"RAVI\", \"status\": \"\"}]\n",
+          "explanation": "The account keeps its zeros, and the minus behind the digits makes the amount negative. The second line ends after the name, so the amount is blank and the status is `\"\"`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"layout\": [[\"account\", 2, 9, \"text\"], [\"name\", 10, 19, \"text\"], [\"amount\", 20, 28, \"paise\"], [\"status\", 29, 30, \"text\"]], \"text\": \"H20261114\\nT0000\\n\"}\n",
+          "note": "only a head and a tail"
+        },
+        {
+          "input": "1\n{\"layout\": [[\"account\", 2, 9, \"text\"], [\"name\", 10, 19, \"text\"], [\"amount\", 20, 28, \"paise\"], [\"status\", 29, 30, \"text\"]], \"text\": \"\"}\n",
+          "note": "an empty file"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"layout\": [[\"kind\", 1, 1, \"text\"], [\"last\", 6, 6, \"text\"]], \"text\": \"D1234X\\nD12345\\nD1234\\n\"}\n",
+          "note": "a field of one position, at the very first and the very last place"
+        },
+        {
+          "input": "1\n{\"layout\": [[\"account\", 2, 9, \"text\"], [\"name\", 10, 19, \"text\"], [\"amount\", 20, 28, \"paise\"], [\"status\", 29, 30, \"text\"]], \"text\": \"D00000001ABCDEFGHIJ00000001\\n\"}\n",
+          "note": "a line that ends exactly at the end of a field"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"layout\": [[\"account\", 2, 9, \"text\"], [\"name\", 10, 19, \"text\"], [\"amount\", 20, 28, \"paise\"], [\"status\", 29, 30, \"text\"]], \"text\": \"D00417009MEENA K   00098050 N\\r\\nT1\\r\\n\"}\n",
+          "note": "the line ends in \\r\\n and the last field is short"
+        },
+        {
+          "input": "1\n{\"layout\": [[\"account\", 2, 9, \"text\"], [\"name\", 10, 19, \"text\"], [\"amount\", 20, 28, \"paise\"], [\"status\", 29, 30, \"text\"]], \"text\": \"D41770012          00000500 OK\\n\"}\n",
+          "note": "no name at all, only spaces in its place"
+        },
+        {
+          "input": "1\n{\"layout\": [[\"status\", 29, 30, \"text\"], [\"account\", 2, 9, \"text\"], [\"amount\", 20, 28, \"paise\"]], \"text\": \"D00417009D SOUZA   00098050-OK\\n\"}\n",
+          "note": "the layout in another order, with a gap that nobody asked for"
+        },
+        {
+          "input": "1\n{\"layout\": [[\"account\", 2, 9, \"text\"], [\"name\", 10, 19, \"text\"], [\"amount\", 20, 28, \"paise\"], [\"status\", 29, 30, \"text\"]], \"text\": \"D00417009\\nD\\n\"}\n",
+          "note": "a line with nothing after the account"
+        },
+        {
+          "input": "1\n{\"layout\": [[\"account\", 2, 9, \"text\"], [\"name\", 10, 19, \"text\"], [\"amount\", 20, 28, \"paise\"], [\"status\", 29, 30, \"text\"]], \"text\": \"D00000000007       00000000-00\\nD12345678JOS\\u00c9 K    99999999 OK\\n\"}\n",
+          "note": "a name of digits and a name that is not plain English"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          4,
+          "short"
+        ],
+        [
+          4,
+          40,
+          4,
+          "back"
+        ],
+        [
+          5,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          6,
+          "short"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          80,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          80,
+          "back"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          30,
+          "short"
+        ],
+        [
+          22,
+          200,
+          30,
+          "back"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which slice of a Python string holds the characters 2 to 9, when the first one is number 1?",
+    "`line[first - 1:last]` is the field. On a line that is too short a slice gives less, or an empty string, and never an error.",
+    "Cut the spaces first. Then look at what is left: nothing, digits, or digits with a minus behind."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · f) per file",
+      "space": "O(n)",
+      "summary": "Fill every payout line up with spaces to its full width, give each character its position number, and collect the characters of a field one by one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per file",
+      "space": "O(n)",
+      "summary": "For each line that begins with D, take every field with one slice, trim it, and turn a paise field into a number or None."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A layout says \"positions 29 to 30\". Which slice is it, and what if the line is shorter?",
+    "back": "line[28:30], because positions count from 1 and the last one is included. A slice of a short line is simply shorter or empty, which means blank."
+  },
+  "related": [
+    "fde-bank-statement-as-text",
+    "fde-morning-sheet-from-a-centre",
+    "py-bank-note-rupee-amounts"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fixed-Width Bank File ko Layout se Padho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, files ki ginti. Agli `t` lines mein har ek file JSON mein hai: `text`, uska poora content, aur `layout`, `[name, first, last, kind]` ki list.",
+      "output_format": "Har file ke liye JSON ki ek line: tumhari return ki hui list. `None` `null` ban kar print hota hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of text ≤ 6000`\n- `1 ≤ number of fields ≤ 8`, `1 ≤ first ≤ last ≤ 80`\n- Jo `paise` field khaali nahi hai usme 1 se 12 digits hote hain, aur unke peeche shayad ek minus.",
+      "statement_rules": {
+        "output_when_empty": "Jis file mein `D` se shuru hone wali koi line nahi, uske liye khaali list do.",
+        "no_answer": "Khaali `paise` field `None` deta hai, khaali `text` field `\"\"`."
+      },
+      "hints": [
+        "Agar pehla character number 1 hai, to characters 2 se 9 Python string ke kis slice mein hain?",
+        "`line[first - 1:last]` field hai. Chhoti line par slice kam deta hai, ya khaali string, par error kabhi nahi.",
+        "Pehle spaces kaato. Phir dekho kya bacha: kuch nahi, digits, ya digits aur peeche minus."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har payout line ko spaces se poori width tak bharo, har character ko uska position number do, aur field ke characters ek ek karke jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "D se shuru hone wali har line par har field ek slice se lo, spaces kaato, aur paise wale field ko number ya None banao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do lines `D` se shuru hoti hain. Account characters 2 se 9 hai, amount characters 20 se 28, aage ke zeros ke bina."
+            },
+            {
+              "explanation": "Account apne zeros rakhta hai, aur digits ke peeche ka minus amount ko negative banata hai. Doosri line naam ke baad khatam ho jaati hai, isliye amount khaali hai aur status `\"\"` hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Layout kehta hai \"positions 29 to 30\". Ye kaunsa slice hai, aur line chhoti ho to?",
+        "back": "line[28:30], kyunki positions 1 se gini jaati hain aur aakhri bhi shaamil hai. Chhoti line ka slice bas chhota ya khaali hota hai, yaani blank."
+      }
+    }
+  }
+}

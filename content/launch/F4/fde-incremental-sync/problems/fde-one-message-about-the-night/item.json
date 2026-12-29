@@ -1,0 +1,368 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-one-message-about-the-night",
+  "version": 1,
+  "title": "Nightly Sync Report with Counts and Reasons",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "apis"
+    ],
+    "patterns": [
+      "sync-report",
+      "reconciliation",
+      "last-answer-wins"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, records, numbers and tests; the common practice of a sync report whose counts add up.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Only what changed",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of nights. Each of the next `t` lines is one night as JSON with `read` and `answers`.",
+  "output_format": "For every night one line of JSON: the dict you returned. The program prints it with its keys sorted.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ lots in read ≤ 60`\n- `0 ≤ answers ≤ 150`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With an empty read every count is 0, reasons is [] and the verdict is \"nothing read\".",
+    "ties": "Reasons with equal counts are ordered by their text."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-answer-stays.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the first answer of a lot, so a lot that was refused and then accepted on the second call is still reported as refused."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-silence-is-no-problem.py"
+      },
+      "expect": "WA",
+      "why": "Says good although some lots got no answer, and these are the very lots the farmers phone about."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-night-is-a-stop.py"
+      },
+      "expect": "WA",
+      "why": "Treats a night in which nothing was read like a night that stopped, so an empty source and a broken portal look the same."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"read\": [\"L-101\", \"L-102\", \"L-103\", \"L-104\"], \"answers\": [{\"lot\": \"L-101\", \"did\": \"added\"}, {\"lot\": \"L-102\", \"did\": \"refused\", \"why\": \"rate is missing\"}, {\"lot\": \"L-103\", \"did\": \"same\"}, {\"lot\": \"L-104\", \"did\": \"refused\", \"why\": \"rate is missing\"}]}\n{\"read\": [\"L-101\", \"L-102\"], \"answers\": [{\"lot\": \"L-101\", \"did\": \"updated\"}, {\"lot\": \"L-102\", \"did\": \"same\"}]}\n",
+          "expected": "{\"added\": 1, \"read\": 4, \"reasons\": [[\"rate is missing\", 2, [\"L-102\", \"L-104\"]]], \"refused\": 2, \"same\": 1, \"unanswered\": 0, \"updated\": 0, \"verdict\": \"look\"}\n{\"added\": 0, \"read\": 2, \"reasons\": [], \"refused\": 0, \"same\": 1, \"unanswered\": 0, \"updated\": 1, \"verdict\": \"good\"}\n",
+          "explanation": "Night 1: 1 added, 1 the same and 2 refused make 4. Two lots were refused, so the verdict is look. Night 2: both lots arrived."
+        },
+        {
+          "input": "3\n{\"read\": [\"L-7\", \"L-8\", \"L-9\"], \"answers\": [{\"lot\": \"L-7\", \"did\": \"refused\", \"why\": \"unknown crop\"}, {\"lot\": \"L-8\", \"did\": \"added\"}, {\"lot\": \"L-7\", \"did\": \"updated\"}, {\"lot\": \"L-900\", \"did\": \"refused\"}]}\n{\"read\": [], \"answers\": []}\n{\"read\": [\"L-7\", \"L-8\"], \"answers\": [{\"lot\": \"L-8\", \"did\": \"refused\", \"why\": null}]}\n",
+          "expected": "{\"added\": 1, \"read\": 3, \"reasons\": [], \"refused\": 0, \"same\": 0, \"unanswered\": 1, \"updated\": 1, \"verdict\": \"look\"}\n{\"added\": 0, \"read\": 0, \"reasons\": [], \"refused\": 0, \"same\": 0, \"unanswered\": 0, \"updated\": 0, \"verdict\": \"nothing read\"}\n{\"added\": 0, \"read\": 2, \"reasons\": [[\"no reason given\", 1, [\"L-8\"]]], \"refused\": 1, \"same\": 0, \"unanswered\": 1, \"updated\": 0, \"verdict\": \"stopped\"}\n",
+          "explanation": "Night 1: L-7 was refused and then updated, so it counts only as updated. L-900 was not read tonight. L-9 got no answer. Night 2 read nothing. Night 3: neither lot arrived."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"read\": [\"L-1\"], \"answers\": [{\"lot\": \"L-1\", \"did\": \"same\"}]}\n",
+          "note": "one lot, one answer"
+        },
+        {
+          "input": "1\n{\"read\": [\"L-1\"], \"answers\": []}\n",
+          "note": "one lot, no answer"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"read\": [\"L-4\", \"L-3\", \"L-2\", \"L-9\"], \"answers\": [{\"lot\": \"L-2\", \"did\": \"refused\", \"why\": \"x\"}, {\"lot\": \"L-3\", \"did\": \"refused\", \"why\": \"x\"}, {\"lot\": \"L-4\", \"did\": \"refused\", \"why\": \"x\"}, {\"lot\": \"L-9\", \"did\": \"added\"}]}\n{\"read\": [\"L-4\", \"L-3\", \"L-2\", \"L-1\"], \"answers\": [{\"lot\": \"L-1\", \"did\": \"refused\", \"why\": \"x\"}, {\"lot\": \"L-2\", \"did\": \"refused\", \"why\": \"x\"}, {\"lot\": \"L-3\", \"did\": \"refused\", \"why\": \"x\"}, {\"lot\": \"L-4\", \"did\": \"refused\", \"why\": \"x\"}]}\n",
+          "note": "exactly 3 and then 4 lots with one reason"
+        },
+        {
+          "input": "1\n{\"read\": [\"L-1\", \"L-2\", \"L-3\"], \"answers\": [{\"lot\": \"L-1\", \"did\": \"added\"}, {\"lot\": \"L-2\", \"did\": \"added\"}]}\n",
+          "note": "all lots arrive except the last, which is unanswered"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"read\": [\"L-1\", \"L-2\"], \"answers\": [{\"lot\": \"L-1\", \"did\": \"added\"}, {\"lot\": \"L-1\", \"did\": \"refused\", \"why\": \"owner blocked\"}, {\"lot\": \"L-2\", \"did\": \"same\"}]}\n",
+          "note": "accepted first and refused on the repeat"
+        },
+        {
+          "input": "1\n{\"read\": [], \"answers\": [{\"lot\": \"L-5\", \"did\": \"added\"}]}\n",
+          "note": "nothing read, but answers of another night"
+        },
+        {
+          "input": "1\n{\"read\": [\"L-1\", \"L-2\", \"L-3\", \"L-4\", \"L-5\"], \"answers\": [{\"lot\": \"L-1\", \"did\": \"refused\"}, {\"lot\": \"L-2\", \"did\": \"refused\", \"why\": null}, {\"lot\": \"L-3\", \"did\": \"refused\", \"why\": \"\"}, {\"lot\": \"L-4\", \"did\": \"refused\", \"why\": \"no reason given\"}, {\"lot\": \"L-5\", \"did\": \"added\"}]}\n",
+          "note": "missing, null, empty and the words themselves are one reason"
+        },
+        {
+          "input": "1\n{\"read\": [\"L-1\", \"L-2\", \"L-3\", \"L-4\"], \"answers\": [{\"lot\": \"L-1\", \"did\": \"refused\", \"why\": \"unknown crop\"}, {\"lot\": \"L-2\", \"did\": \"refused\", \"why\": \"Unknown crop\"}, {\"lot\": \"L-3\", \"did\": \"refused\", \"why\": \"किसान का नाम नहीं\"}, {\"lot\": \"L-4\", \"did\": \"same\"}]}\n",
+          "note": "equal counts, capital letters before small ones"
+        },
+        {
+          "input": "1\n{\"read\": [\"L-1\", \"L-2\"], \"answers\": [{\"lot\": \"L-1\", \"did\": \"refused\", \"why\": \"a\"}, {\"lot\": \"L-1\", \"did\": \"refused\", \"why\": \"b\"}, {\"lot\": \"L-2\", \"did\": \"added\"}]}\n",
+          "note": "refused twice with two reasons: only the last one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "refused"
+        ],
+        [
+          3,
+          60,
+          4,
+          "smooth"
+        ],
+        [
+          4,
+          40,
+          6,
+          "again"
+        ],
+        [
+          5,
+          40,
+          5,
+          "dead"
+        ],
+        [
+          6,
+          60,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          60,
+          "refused"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          20,
+          "again"
+        ],
+        [
+          22,
+          200,
+          12,
+          "smooth"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If the portal first refuses a lot and then updates it, in how many of your counts does this lot stand?",
+    "First find the one answer that counts for each lot. Only after that begin to count.",
+    "A dict from lot to answer keeps the last one by itself. Then walk through `read`, not through `answers`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r * a) per night",
+      "space": "O(r)",
+      "summary": "For every lot of read, look through all answers from the end until one speaks about this lot, and then count."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r + a) per night, and a sort of the reasons",
+      "space": "O(r + a)",
+      "summary": "Keep the last answer of each lot in a dict, then walk once through the lots that were read and count each of them exactly once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you know that a sync report is honest?",
+    "back": "Every record that was read stands in exactly one count, silence has its own count, and the counts add up to what was read."
+  },
+  "related": [
+    "fde-lots-lost-after-portal-outage",
+    "ml-morning-data-check-report",
+    "ml-bill-rows-entered-twice"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Raat ki Sync Report: Ginti aur Wajah",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, raaton ki ginti. Agli `t` lines mein har ek raat JSON mein hai, `read` aur `answers` ke saath.",
+      "output_format": "Har raat ke liye JSON ki ek line: tumhara return kiya hua dict. Program use keys sort karke print karta hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ lots in read ≤ 60`\n- `0 ≤ answers ≤ 150`",
+      "statement_rules": {
+        "output_when_empty": "read khaali ho to har ginti 0 hai, reasons [] hai aur verdict \"nothing read\" hai.",
+        "ties": "Barabar ginti wali wajahein apne text ke kram mein aati hain."
+      },
+      "hints": [
+        "Agar portal pehle lot ko refuse kare aur phir update kare, to ye lot tumhari kitni gintiyon mein hai?",
+        "Pehle har lot ka wo ek answer dhoondo jo gina jaayega. Uske baad hi ginna shuru karo.",
+        "Lot se answer wali dict aakhri answer apne aap rakhti hai. Phir `read` par chalo, `answers` par nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "read ke har lot ke liye saare answers ko ant se dekho jab tak is lot ka answer na mile, phir gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har lot ka aakhri answer dict mein rakho, phir padhe gaye lots par ek baar chalo aur har lot ko theek ek baar gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Raat 1: 1 added, 1 same aur 2 refused milkar 4 hain. Do lots refused hue, isliye verdict look hai. Raat 2: dono lots pahunch gaye."
+            },
+            {
+              "explanation": "Raat 1: L-7 pehle refused hua aur phir updated, isliye sirf updated mein gina jaata hai. L-900 aaj raat padha hi nahi gaya. L-9 ko koi jawab nahi mila. Raat 2 mein kuch padha nahi gaya. Raat 3: dono mein se koi lot nahi pahuncha."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kaise pata chale ki sync report imaandaar hai?",
+        "back": "Jo bhi record padha gaya wo theek ek ginti mein hai, chuppi ki apni ginti hai, aur saari gintiyon ka jod padhe gaye records ke barabar hai."
+      }
+    }
+  }
+}

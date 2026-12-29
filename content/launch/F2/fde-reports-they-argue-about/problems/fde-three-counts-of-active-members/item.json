@@ -1,0 +1,211 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-three-counts-of-active-members",
+  "version": 1,
+  "title": "Count Active Members by Four Definitions",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "reports",
+      "metrics",
+      "sql"
+    ],
+    "patterns": [
+      "conditional-aggregation"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "An AI coding assistant",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any other site or book.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "The report they argue about",
+      "position": 1
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "For each gym, count the \"active members\" in 4 ways: the 3 old ways and the one now agreed.\n\nThe 2 owners of a gym chain and its marketing agency each had their own number. They want to see all 4 side by side.\n\nThe report day is **30 June 2026**. The data was exported that night, so nothing is later, except the days up to which plans are paid.\n\n**Table** `members`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `member_no` | INTEGER, primary key | |\n| `home_gym` | TEXT, not null | |\n| `kind` | TEXT, not null | `'M'` member, `'T'` trial guest, `'S'` staff |\n| `plan_ends` | TEXT | Last day that is paid for, `'YYYY-MM-DD'`. NULL if nothing was ever paid |\n| `last_app_open` | TEXT | Last day the phone app was opened. NULL if never |\n\n**Table** `door_log`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `swipe_id` | INTEGER, primary key | |\n| `member_no` | INTEGER, not null | Some numbers are day passes and are not in `members`: they belong to no gym |\n| `swiped_at` | TEXT, not null | `'YYYY-MM-DD HH:MM'` |\n| `answer` | TEXT, not null | `'OK'` the door opened, `'NO'` it refused |\n\nEach number counts people (rows of `members`):\n\n- `paid` (owner 1): the plan is paid up to 30 June or later.\n- `came` (owner 2): the door opened for the person at least once in June.\n- `used_app` (the agency): the app was last opened in June.\n- `agreed` (the new rule): kind `'M'`, **and** counted in `paid`, **and** counted in `came`.\n\nThe 3 old numbers count every kind.\n\n**Return `home_gym`, `paid`, `came`, `used_app`, `agreed`** for each `home_gym` in `members`. A number can be 0. **Sort by `home_gym`.**",
+  "schema_sql": "CREATE TABLE members (\n  member_no INTEGER PRIMARY KEY,\n  home_gym TEXT NOT NULL,\n  kind TEXT NOT NULL,\n  plan_ends TEXT,\n  last_app_open TEXT\n);\nCREATE TABLE door_log (\n  swipe_id INTEGER PRIMARY KEY,\n  member_no INTEGER NOT NULL,\n  swiped_at TEXT NOT NULL,\n  answer TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "three-numbers",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO members VALUES\n(101, 'Baner', 'M', '2026-07-14', '2026-06-21'),\n(102, 'Baner', 'M', '2026-06-30', '2026-05-30'),\n(103, 'Baner', 'M', '2026-06-12', '2026-06-02'),\n(104, 'Kothrud', 'M', '2026-09-01', NULL),\n(105, 'Kothrud', 'T', NULL, '2026-06-28'),\n(106, 'Kothrud', 'S', '2026-12-31', '2026-06-10');\nINSERT INTO door_log VALUES\n(1, 101, '2026-06-20 07:10', 'OK'),\n(2, 103, '2026-06-05 18:40', 'OK'),\n(3, 104, '2026-05-28 06:55', 'OK'),\n(4, 105, '2026-06-27 19:05', 'OK'),\n(5, 106, '2026-06-11 05:50', 'OK');",
+      "expected": "Baner\t2\t2\t2\t1\nKothrud\t2\t2\t2\t0\n",
+      "explanation": "Every old number is 2 in both gyms, yet they count different people. In Baner only member 101 is paid and came in June: 102 did not come and the plan of 103 ended on 12 June. In Kothrud, 104 last came in May, 105 is a trial guest and 106 is staff, so `agreed` is 0."
+    },
+    {
+      "id": "door-log-up-close",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO members VALUES\n(201, 'Aundh', 'M', '2026-08-31', '2026-06-01'),\n(202, 'Aundh', 'M', '2026-08-31', '2026-06-29'),\n(203, 'Aundh', 'S', '2026-12-31', NULL);\nINSERT INTO door_log VALUES\n(1, 201, '2026-06-02 06:30', 'OK'),\n(2, 201, '2026-06-03 06:31', 'OK'),\n(3, 202, '2026-06-15 20:00', 'NO'),\n(4, 203, '2026-06-30 05:45', 'OK');",
+      "expected": "Aundh\t3\t2\t2\t1\n",
+      "explanation": "Member 201 swiped twice but is 1 person. The door refused 202, so 202 did not come. 203 came on 30 June, which counts in `came`, but staff are not in `agreed`."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "nothing-paid",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO members VALUES (1, 'Wakad', 'M', NULL, NULL), (2, 'Wakad', 'T', NULL, NULL), (3, 'Wakad', 'M', '2026-07-31', NULL);\nINSERT INTO door_log VALUES (1, 1, '2026-06-10 08:00', 'OK'), (2, 2, '2026-06-10 08:01', 'OK');"
+    },
+    {
+      "id": "no-door-log",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO members VALUES (1, 'Wakad', 'M', '2026-07-31', '2026-06-04'), (2, 'Baner', 'M', '2026-05-31', NULL);"
+    },
+    {
+      "id": "daily-visitors",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO members VALUES (1, 'Baner', 'M', '2026-08-31', '2026-06-04'), (2, 'Baner', 'M', '2026-08-31', NULL);\nINSERT INTO door_log VALUES (1, 1, '2026-06-01 06:00', 'OK'), (2, 1, '2026-06-01 06:45', 'OK'), (3, 1, '2026-06-02 06:00', 'OK'), (4, 1, '2026-06-03 06:00', 'NO'), (5, 1, '2026-06-03 06:01', 'OK');"
+    },
+    {
+      "id": "branches-alike",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO members VALUES (1, 'Wakad', 'M', '2026-07-31', '2026-06-04'), (2, 'Aundh', 'M', '2026-07-31', '2026-06-04'), (3, 'Baner', 'M', '2026-07-31', '2026-06-04');\nINSERT INTO door_log VALUES (1, 3, '2026-06-10 08:00', 'OK'), (2, 2, '2026-06-10 08:00', 'OK'), (3, 1, '2026-06-10 08:00', 'OK');"
+    },
+    {
+      "id": "first-and-last-day",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO members VALUES (1, 'Aundh', 'M', '2026-06-30', '2026-06-30'), (2, 'Aundh', 'M', '2026-06-29', '2026-05-31'), (3, 'Aundh', 'M', '2026-06-30', '2026-06-01'), (4, 'Aundh', 'M', '2026-06-30', '2026-05-31');\nINSERT INTO door_log VALUES (1, 1, '2026-06-30 21:55', 'OK'), (2, 2, '2026-06-30 05:00', 'OK'), (3, 3, '2026-06-01 00:00', 'OK'), (4, 4, '2026-05-31 23:59', 'OK');"
+    },
+    {
+      "id": "day-passes-and-refusals",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO members VALUES (1, 'Baner', 'M', '2026-07-31', NULL), (2, 'Hadapsar', 'S', '2026-12-31', NULL);\nINSERT INTO door_log VALUES (1, 9001, '2026-06-10 08:00', 'OK'), (2, 9001, '2026-06-11 08:00', 'OK'), (3, 1, '2026-06-12 08:00', 'NO'), (4, 2, '2026-06-12 08:00', 'OK');"
+    },
+    {
+      "id": "one-branch-full",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "11 60 150"
+      }
+    },
+    {
+      "id": "whole-chain",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "12 900 5000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-exists.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-counts-swipes.sql"
+      },
+      "why": "Joins the raw door log, so a member with 5 swipes is counted 5 times in every number."
+    },
+    {
+      "src": {
+        "$file": "wrong-last-day-lost.sql"
+      },
+      "why": "Compares a date and time with '2026-06-30', so every swipe on 30 June is lost."
+    },
+    {
+      "src": {
+        "$file": "wrong-refused-swipes.sql"
+      },
+      "why": "Counts people whom the door refused."
+    }
+  ],
+  "starter": "-- home_gym, paid, came, used_app, agreed: one row per home gym.\nSELECT home_gym, COUNT(*) AS paid, 0 AS came, 0 AS used_app, 0 AS agreed\nFROM members\nGROUP BY home_gym\nORDER BY home_gym;",
+  "hints": [
+    "Three of the four numbers need only the member's own row. Which one needs the other table, and how many rows does it bring for one person?",
+    "Reduce the door log to a list of people first: 1 row for each `member_no` that the door let in during June.",
+    "LEFT JOIN that list to `members`, group by `home_gym`, and count each rule with its own CASE. For June, compare with the first day only: `swiped_at` carries a time, so an upper limit of the bare date 30 June loses that day."
+  ],
+  "approaches": [
+    {
+      "name": "List of visitors, then CASE",
+      "summary": "Make a distinct list of members who came in June, join it once, and count each rule with a CASE."
+    },
+    {
+      "name": "EXISTS flags",
+      "summary": "Give each member a 0 or 1 for each rule in a subquery, with EXISTS for the door, then add up the flags."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "revision_card": {
+    "front": "Several meanings of \"active\" in one table: how do you count them safely?",
+    "back": "Bring the log down to 1 row per person first, LEFT JOIN it, then one COUNT(CASE ...) for each meaning. Print the old numbers next to the agreed one."
+  },
+  "related": [
+    "fde-visits-tile-midweek",
+    "fde-campaign-new-or-old-members",
+    "sql-hostel-average-with-missing"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Active Members ki Ginti, Chaar Definitions se",
+      "stem": "Har gym ke \"active members\" 4 tarah se gino: 3 purane tareeke aur ek jo ab tay hua.\n\nGym chain ke 2 owners aur marketing agency, teeno ka apna number tha. Ab woh saare 4 numbers saath dekhna chahte hain.\n\nReport ka din **30 June 2026** hai. Data usi raat export hua, isliye uske baad ka kuch nahi hai, sirf plan ki paid tareekh aage ki ho sakti hai.\n\n**Table** `members`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `member_no` | INTEGER, primary key | |\n| `home_gym` | TEXT, not null | |\n| `kind` | TEXT, not null | `'M'` member, `'T'` trial guest, `'S'` staff |\n| `plan_ends` | TEXT | Aakhri din jiska paisa diya hua hai, `'YYYY-MM-DD'`. Kabhi kuch pay nahi kiya to NULL |\n| `last_app_open` | TEXT | Phone app aakhri baar kis din khola. Kabhi nahi to NULL |\n\n**Table** `door_log`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `swipe_id` | INTEGER, primary key | |\n| `member_no` | INTEGER, not null | Kuch numbers day pass ke hain aur `members` me nahi hain: woh kisi gym ke nahi |\n| `swiped_at` | TEXT, not null | `'YYYY-MM-DD HH:MM'` |\n| `answer` | TEXT, not null | `'OK'` darwaza khula, `'NO'` mana kar diya |\n\nHar number logon ki ginti hai (`members` ki rows):\n\n- `paid` (owner 1): plan 30 June ya uske baad tak paid hai.\n- `came` (owner 2): June me kam se kam ek baar darwaza us insaan ke liye khula.\n- `used_app` (agency): app aakhri baar June me khola gaya.\n- `agreed` (naya rule): kind `'M'`, **aur** `paid` me gina gaya, **aur** `came` me gina gaya.\n\n3 purane numbers har kind ko ginte hain.\n\n`members` ke har `home_gym` ke liye **`home_gym`, `paid`, `came`, `used_app`, `agreed` return karo**. Number 0 bhi ho sakta hai. **`home_gym` se sort karo.**",
+      "hints": [
+        "Chaar me se teen numbers member ki apni row se hi mil jaate hain. Doosri table kise chahiye, aur ek insaan ke liye wahan se kitni rows aati hain?",
+        "Pehle door log ko logon ki list me badlo: June me jise darwaze ne andar aane diya, har aise `member_no` ki 1 row.",
+        "Us list ko `members` se LEFT JOIN karo, `home_gym` par group karo, aur har rule ko apne CASE se gino. June ke liye sirf pehle din se compare karo: `swiped_at` me time bhi hai, isliye upar ki limit sirf 30 June ki date rakhoge to woh din kho jaayega."
+      ],
+      "approaches": [
+        {
+          "name": "List of visitors, then CASE",
+          "summary": "Pehle June me aane wale members ki distinct list banao, use ek baar join karo, aur har rule ko apne CASE se gino."
+        },
+        {
+          "name": "EXISTS flags",
+          "summary": "Subquery me har member ko har rule ke liye 0 ya 1 do, door ke liye EXISTS se, phir flags jod lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Ek table me \"active\" ke kai matlab: safe tareeke se kaise gino?",
+        "back": "Pehle log ko 1 row per insaan karo, LEFT JOIN karo, phir har matlab ka ek COUNT(CASE ...). Purane numbers ko tay hue number ke saath dikhao."
+      }
+    }
+  }
+}

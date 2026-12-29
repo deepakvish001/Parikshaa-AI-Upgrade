@@ -1,0 +1,230 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-treadmill-repairs-on-time",
+  "version": 1,
+  "title": "Check Repair Deadlines in Working Minutes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "reports",
+      "dates",
+      "sql"
+    ],
+    "patterns": [
+      "sla",
+      "interval-overlap"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "An AI coding assistant",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any other site or book.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "The report they argue about",
+      "position": 9
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "For each repair ticket, count the **working minutes** it took and say if the promise was kept.\n\nA firm repairs a gym chain's machines and says almost all repairs were on time. The gym managers do not believe it.\n\n**Table** `tickets`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `ticket_no` | INTEGER, primary key | |\n| `gym_code`, `machine` | TEXT, not null | Which gym, which machine |\n| `urgency` | TEXT, not null | Always one of `promises` |\n| `reported_at` | TEXT, not null | `'YYYY-MM-DD HH:MM'`. Gyms report at any time, also at night and on Sunday |\n| `fixed_at` | TEXT | `'YYYY-MM-DD HH:MM'`, never before `reported_at`. NULL: not repaired yet |\n\n**Table** `promises`: `urgency` (TEXT, primary key), `work_minutes` (INTEGER), the working minutes promised\n\n**Table** `work_hours`: when the firm works\n\n| Column | Type | Meaning |\n|---|---|---|\n| `day_no` | INTEGER | 0 is Sunday, 1 is Monday, up to 6 for Saturday, as in `strftime('%w', ...)` |\n| `from_time`, `to_time` | TEXT | `'HH:MM'` |\n\nA day can have 2 or more rows (before and after lunch); they never overlap. A day without a row is a day off.\n\n**Table** `holidays`: `day` (TEXT, primary key), `'YYYY-MM-DD'`. On these days nobody works, whatever `work_hours` says.\n\n- The clock of a ticket runs from `reported_at` to `fixed_at`. If it is not repaired, it runs to **`2026-06-30 18:00`**, the moment of the list. Nothing in `tickets` is later.\n- Only the minutes inside the working hours count.\n- `result` is `'missed'` if the counted minutes are **more** than promised, repaired or not. Otherwise it is `'met'` if repaired and `'running'` if not. Exactly the promised minutes is still in time.\n\n**Return `ticket_no`, `worked_minutes`** (the counted minutes, can be 0) **and `result`** for each ticket. **Sort by `ticket_no`.**",
+  "schema_sql": "CREATE TABLE tickets (\n  ticket_no INTEGER PRIMARY KEY,\n  gym_code TEXT NOT NULL,\n  machine TEXT NOT NULL,\n  urgency TEXT NOT NULL,\n  reported_at TEXT NOT NULL,\n  fixed_at TEXT\n);\nCREATE TABLE promises (\n  urgency TEXT PRIMARY KEY,\n  work_minutes INTEGER NOT NULL\n);\nCREATE TABLE work_hours (\n  day_no INTEGER NOT NULL,\n  from_time TEXT NOT NULL,\n  to_time TEXT NOT NULL,\n  PRIMARY KEY (day_no, from_time)\n);\nCREATE TABLE holidays (\n  day TEXT PRIMARY KEY\n);",
+  "datasets": [
+    {
+      "id": "a-weekend-between",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO promises VALUES ('RED', 240), ('NORMAL', 900);\nINSERT INTO work_hours VALUES\n(1, '09:30', '13:00'), (1, '14:00', '18:00'),\n(2, '09:30', '13:00'), (2, '14:00', '18:00'),\n(3, '09:30', '13:00'), (3, '14:00', '18:00'),\n(4, '09:30', '13:00'), (4, '14:00', '18:00'),\n(5, '09:30', '13:00'), (5, '14:00', '18:00'),\n(6, '09:30', '13:00');\nINSERT INTO holidays VALUES ('2026-06-26');\nINSERT INTO tickets VALUES\n(1, 'BNR', 'treadmill 4', 'RED', '2026-06-16 11:00', '2026-06-16 15:30'),\n(2, 'BNR', 'cable row', 'RED', '2026-06-19 16:00', '2026-06-22 12:00'),\n(3, 'KTD', 'treadmill 1', 'NORMAL', '2026-06-17 19:20', '2026-06-20 10:00'),\n(4, 'KTD', 'leg press', 'NORMAL', '2026-06-30 09:00', NULL);",
+      "expected": "1\t210\tmet\n2\t480\tmissed\n3\t930\tmissed\n4\t450\trunning\n",
+      "explanation": "1: 120 minutes before lunch and 90 after it. 2: Friday 120, Saturday 210, Monday 150: 480, above 240. 3: reported after closing time on Wednesday; Thursday and Friday 450 each, and 30 on Saturday: 930, above 900. 4: not repaired, but only 450 of 900 minutes are gone."
+    },
+    {
+      "id": "days-off",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO promises VALUES ('RED', 240), ('NORMAL', 900);\nINSERT INTO work_hours VALUES\n(1, '09:30', '13:00'), (1, '14:00', '18:00'),\n(2, '09:30', '13:00'), (2, '14:00', '18:00'),\n(3, '09:30', '13:00'), (3, '14:00', '18:00'),\n(4, '09:30', '13:00'), (4, '14:00', '18:00'),\n(5, '09:30', '13:00'), (5, '14:00', '18:00'),\n(6, '09:30', '13:00');\nINSERT INTO holidays VALUES ('2026-06-26');\nINSERT INTO tickets VALUES\n(1, 'BNR', 'rower', 'RED', '2026-06-25 17:00', '2026-06-27 11:00'),\n(2, 'BNR', 'bike 2', 'RED', '2026-06-20 13:30', '2026-06-21 17:00'),\n(3, 'KTD', 'bike 7', 'RED', '2026-06-29 10:00', NULL),\n(4, 'KTD', 'treadmill 2', 'RED', '2026-06-16 09:00', '2026-06-16 14:30');",
+      "expected": "1\t150\tmet\n2\t0\tmet\n3\t870\tmissed\n4\t240\tmet\n",
+      "explanation": "1: Friday 26 June is a holiday, so only 60 minutes on Thursday and 90 on Saturday count. 2: reported on Saturday after closing time and repaired on Sunday: 0 minutes. 3: not repaired yet, and 870 is already more than 240: missed. 4: 210 before lunch and 30 after it is exactly 240: met."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "nothing-repaired",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO promises VALUES ('RED', 240), ('NORMAL', 900);\nINSERT INTO work_hours VALUES\n(1, '09:30', '13:00'), (1, '14:00', '18:00'),\n(2, '09:30', '13:00'), (2, '14:00', '18:00'),\n(3, '09:30', '13:00'), (3, '14:00', '18:00'),\n(4, '09:30', '13:00'), (4, '14:00', '18:00'),\n(5, '09:30', '13:00'), (5, '14:00', '18:00'),\n(6, '09:30', '13:00');\nINSERT INTO tickets VALUES (1, 'BNR', 'bike', 'RED', '2026-06-30 14:00', NULL), (2, 'BNR', 'bike', 'RED', '2026-06-30 13:59', NULL), (3, 'BNR', 'bike', 'RED', '2026-06-30 11:59', NULL), (4, 'BNR', 'bike', 'NORMAL', '2026-06-01 08:00', NULL), (5, 'BNR', 'bike', 'RED', '2026-06-30 18:00', NULL);"
+    },
+    {
+      "id": "no-working-minute",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO promises VALUES ('RED', 240), ('NORMAL', 900);\nINSERT INTO work_hours VALUES\n(1, '09:30', '13:00'), (1, '14:00', '18:00'),\n(2, '09:30', '13:00'), (2, '14:00', '18:00'),\n(3, '09:30', '13:00'), (3, '14:00', '18:00'),\n(4, '09:30', '13:00'), (4, '14:00', '18:00'),\n(5, '09:30', '13:00'), (5, '14:00', '18:00'),\n(6, '09:30', '13:00');\nINSERT INTO tickets VALUES (1, 'KTD', 'rower', 'RED', '2026-06-21 08:00', '2026-06-21 20:00'), (2, 'KTD', 'rower', 'RED', '2026-06-16 13:00', '2026-06-16 14:00'), (3, 'KTD', 'rower', 'NORMAL', '2026-06-16 18:00', '2026-06-17 09:30'), (4, 'KTD', 'rower', 'NORMAL', '2026-06-16 10:00', '2026-06-16 10:00');"
+    },
+    {
+      "id": "to-the-minute",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO promises VALUES ('RED', 240), ('NORMAL', 900);\nINSERT INTO work_hours VALUES\n(1, '09:30', '13:00'), (1, '14:00', '18:00'),\n(2, '09:30', '13:00'), (2, '14:00', '18:00'),\n(3, '09:30', '13:00'), (3, '14:00', '18:00'),\n(4, '09:30', '13:00'), (4, '14:00', '18:00'),\n(5, '09:30', '13:00'), (5, '14:00', '18:00'),\n(6, '09:30', '13:00');\nINSERT INTO tickets VALUES (1, 'BNR', 'bike', 'RED', '2026-06-16 09:30', '2026-06-16 14:30'), (2, 'BNR', 'bike', 'RED', '2026-06-16 09:30', '2026-06-16 14:31'), (3, 'BNR', 'bike', 'NORMAL', '2026-06-15 09:30', '2026-06-16 18:00'), (4, 'BNR', 'bike', 'NORMAL', '2026-06-15 09:30', '2026-06-17 09:31'), (5, 'BNR', 'bike', 'RED', '2026-06-16 16:00', '2026-06-17 11:30');"
+    },
+    {
+      "id": "week-of-holidays",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO promises VALUES ('RED', 240), ('NORMAL', 900);\nINSERT INTO work_hours VALUES\n(1, '09:30', '13:00'), (1, '14:00', '18:00'),\n(2, '09:30', '13:00'), (2, '14:00', '18:00'),\n(3, '09:30', '13:00'), (3, '14:00', '18:00'),\n(4, '09:30', '13:00'), (4, '14:00', '18:00'),\n(5, '09:30', '13:00'), (5, '14:00', '18:00'),\n(6, '09:30', '13:00');\nINSERT INTO holidays VALUES ('2026-06-08'), ('2026-06-09'), ('2026-06-10'), ('2026-06-11'), ('2026-06-14');\nINSERT INTO tickets VALUES (1, 'BNR', 'bike', 'RED', '2026-06-06 12:00', '2026-06-12 10:00'), (2, 'BNR', 'bike', 'RED', '2026-06-08 10:00', '2026-06-11 17:00'), (3, 'BNR', 'bike', 'NORMAL', '2026-06-08 10:00', '2026-06-16 13:00');"
+    },
+    {
+      "id": "over-the-month-end",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO promises VALUES ('RED', 240), ('NORMAL', 900);\nINSERT INTO work_hours VALUES\n(1, '09:30', '13:00'), (1, '14:00', '18:00'),\n(2, '09:30', '13:00'), (2, '14:00', '18:00'),\n(3, '09:30', '13:00'), (3, '14:00', '18:00'),\n(4, '09:30', '13:00'), (4, '14:00', '18:00'),\n(5, '09:30', '13:00'), (5, '14:00', '18:00'),\n(6, '09:30', '13:00');\nINSERT INTO tickets VALUES (1, 'KTD', 'rower', 'RED', '2026-04-30 17:30', '2026-05-02 10:30'), (2, 'KTD', 'rower', 'NORMAL', '2026-05-30 12:59', '2026-06-01 09:31'), (3, 'KTD', 'rower', 'NORMAL', '2025-12-31 17:00', '2026-01-02 11:00');"
+    },
+    {
+      "id": "three-shifts",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO promises VALUES ('RED', 100);\nINSERT INTO work_hours VALUES (0, '06:00', '08:00'), (0, '10:00', '11:00'), (0, '20:00', '23:59'), (3, '10:00', '12:00');\nINSERT INTO tickets VALUES (1, 'BNR', 'bike', 'RED', '2026-06-21 07:00', '2026-06-21 20:10'), (2, 'BNR', 'bike', 'RED', '2026-06-21 07:00', '2026-06-21 10:40'), (3, 'BNR', 'bike', 'RED', '2026-06-21 23:50', '2026-06-24 11:31');"
+    },
+    {
+      "id": "same-minute-tickets",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO promises VALUES ('RED', 240), ('NORMAL', 900);\nINSERT INTO work_hours VALUES\n(1, '09:30', '13:00'), (1, '14:00', '18:00'),\n(2, '09:30', '13:00'), (2, '14:00', '18:00'),\n(3, '09:30', '13:00'), (3, '14:00', '18:00'),\n(4, '09:30', '13:00'), (4, '14:00', '18:00'),\n(5, '09:30', '13:00'), (5, '14:00', '18:00'),\n(6, '09:30', '13:00');\nINSERT INTO tickets VALUES (1, 'BNR', 'bike', 'RED', '2026-06-18 10:00', '2026-06-18 15:00'), (2, 'BNR', 'rower', 'NORMAL', '2026-06-18 10:00', '2026-06-18 15:00'), (3, 'KTD', 'bike', 'RED', '2026-06-18 10:00', '2026-06-18 14:59');"
+    },
+    {
+      "id": "reported-again",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO promises VALUES ('RED', 240), ('NORMAL', 900);\nINSERT INTO work_hours VALUES\n(1, '09:30', '13:00'), (1, '14:00', '18:00'),\n(2, '09:30', '13:00'), (2, '14:00', '18:00'),\n(3, '09:30', '13:00'), (3, '14:00', '18:00'),\n(4, '09:30', '13:00'), (4, '14:00', '18:00'),\n(5, '09:30', '13:00'), (5, '14:00', '18:00'),\n(6, '09:30', '13:00');\nINSERT INTO holidays VALUES ('2026-06-26');\nINSERT INTO tickets VALUES (1, 'BNR', 'bike', 'RED', '2026-06-25 17:30', '2026-06-29 12:00'), (2, 'BNR', 'bike', 'RED', '2026-06-25 17:30', '2026-06-29 12:00'), (3, 'BNR', 'bike', 'RED', '2026-06-26 17:30', '2026-06-29 12:00');"
+    },
+    {
+      "id": "two-months",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "61 60 4"
+      }
+    },
+    {
+      "id": "whole-chain",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "62 1500 7"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-shared-calendar.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-holidays-forgotten.sql"
+      },
+      "why": "Counts the working hours of a holiday as well."
+    },
+    {
+      "src": {
+        "$file": "wrong-silent-tickets-lost.sql"
+      },
+      "why": "Joins the sums with an inner JOIN, so a ticket without one working minute disappears from the list."
+    },
+    {
+      "src": {
+        "$file": "wrong-open-is-running.sql"
+      },
+      "why": "Calls every ticket that is not repaired 'running', also when the promise is broken long ago."
+    },
+    {
+      "src": {
+        "$file": "wrong-limit-is-missed.sql"
+      },
+      "why": "Treats exactly the promised minutes as missed."
+    }
+  ],
+  "starter": "-- ticket_no, worked_minutes, result: one row for each ticket.\nSELECT ticket_no,\n       (strftime('%s', fixed_at) - strftime('%s', reported_at)) / 60 AS worked_minutes,\n       'met' AS result\nFROM tickets\nORDER BY ticket_no;",
+  "hints": [
+    "Take a ticket reported on Friday at 16:00 and repaired on Monday at 12:00, and count its working minutes by hand. Which pieces do you add up?",
+    "Give each ticket one row for every calendar day it touches, and join each day to its working hours. For 1 piece of working hours, the counted part starts at the later of 2 moments and ends at the earlier of 2 moments.",
+    "Leave out days that are in `holidays` and pieces that end before they start, sum the minutes for each ticket, and LEFT JOIN the sums back to `tickets` with 0 for nothing. Then compare: first missed, then repaired or not."
+  ],
+  "approaches": [
+    {
+      "name": "Days of each ticket",
+      "summary": "A recursive CTE lists the days of each ticket. Each day is joined to its working hours, cut to the ticket's clock and summed."
+    },
+    {
+      "name": "One calendar of shifts",
+      "summary": "Build all real shifts of the period once, as minute numbers, and join each ticket to the shifts it overlaps."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "revision_card": {
+    "front": "SLA in working hours: how do you count the minutes?",
+    "back": "Make one row per working shift (calendar day x hours table, minus holidays). Counted part = MIN(ends) - MAX(starts) if positive. Sum it, LEFT JOIN so 0 stays, and an open ticket over the limit is already missed."
+  },
+  "related": [
+    "fde-visits-tile-midweek",
+    "fde-trial-bookings-to-joinings",
+    "sql-warehouse-dock-double-booking"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Repair ki Deadline Working Minutes me Jaancho",
+      "stem": "Har repair ticket ke **working minutes** gino aur batao ki vaada poora hua ya nahi.\n\nEk firm gym chain ki machines repair karti hai aur kehti hai ki lagbhag saare repairs time par hue. Gym managers nahi maante.\n\n**Table** `tickets`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `ticket_no` | INTEGER, primary key | |\n| `gym_code`, `machine` | TEXT, not null | Kaun sa gym, kaun si machine |\n| `urgency` | TEXT, not null | Hamesha `promises` me se ek |\n| `reported_at` | TEXT, not null | `'YYYY-MM-DD HH:MM'`. Gyms kabhi bhi report karte hain, raat ko aur Sunday ko bhi |\n| `fixed_at` | TEXT | `'YYYY-MM-DD HH:MM'`, `reported_at` se pehle kabhi nahi. NULL: abhi repair nahi hui |\n\n**Table** `promises`: `urgency` (TEXT, primary key), `work_minutes` (INTEGER), kitne working minutes ka vaada hai\n\n**Table** `work_hours`: firm kab kaam karti hai\n\n| Column | Type | Matlab |\n|---|---|---|\n| `day_no` | INTEGER | 0 Sunday hai, 1 Monday, aise hi 6 Saturday tak, jaisa `strftime('%w', ...)` me |\n| `from_time`, `to_time` | TEXT | `'HH:MM'` |\n\nEk din ki 2 ya zyada rows ho sakti hain (lunch se pehle aur baad); woh kabhi overlap nahi karti. Jis din ki row nahi, us din chhutti hai.\n\n**Table** `holidays`: `day` (TEXT, primary key), `'YYYY-MM-DD'`. In dinon koi kaam nahi karta, `work_hours` kuch bhi kahe.\n\n- Ticket ki clock `reported_at` se `fixed_at` tak chalti hai. Repair na hui ho to **`2026-06-30 18:00`** tak, yaani list ke pal tak. `tickets` me usse baad ka kuch nahi hai.\n- Sirf working hours ke andar ke minutes ginte hain.\n- `result` `'missed'` hai agar gine hue minutes vaade se **zyada** hain, repair hui ho ya nahi. Warna repair ho gayi to `'met'`, nahi hui to `'running'`. Theek vaade jitne minutes time par hai.\n\nHar ticket ke liye **`ticket_no`, `worked_minutes`** (gine hue minutes, 0 bhi ho sakte hain) **aur `result` return karo**. **`ticket_no` se sort karo.**",
+      "hints": [
+        "Friday 16:00 par report hui aur Monday 12:00 par repair hui ticket lo, aur uske working minutes haath se gino. Tum kaun se tukde jodte ho?",
+        "Har ticket ko har us calendar din ki ek row do jise woh chhooti hai, aur har din ko uske working hours se join karo. Working hours ke 1 tukde me gina hua hissa 2 me se baad wale pal se shuru hota hai aur 2 me se pehle wale pal par khatam.",
+        "Jo din `holidays` me hain aur jo tukde shuru hone se pehle khatam ho jaate hain unhe chhodo, har ticket ke minutes jodo, aur jod ko `tickets` se LEFT JOIN karo, kuch na ho to 0. Phir compare karo: pehle missed, phir repair hui ya nahi."
+      ],
+      "approaches": [
+        {
+          "name": "Days of each ticket",
+          "summary": "Recursive CTE har ticket ke din list karta hai. Har din ko working hours se join karke ticket ki clock tak kaata aur joda jaata hai."
+        },
+        {
+          "name": "One calendar of shifts",
+          "summary": "Poore samay ki saari asli shifts ek baar minute numbers me banao, aur har ticket ko un shifts se join karo jo usse overlap karti hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Working hours wala SLA: minutes kaise gino?",
+        "back": "Har working shift ki ek row banao (calendar day x hours table, holidays hata kar). Gina hua hissa = MIN(ends) - MAX(starts) agar positive ho. Jodo, LEFT JOIN karo taaki 0 bacha rahe, aur limit se upar gayi open ticket abhi se missed hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,385 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-booking-hidden-in-the-reply",
+  "version": 1,
+  "title": "Extract a JSON Request from a Model Reply",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "llm",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "json-extraction",
+      "scanning"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, replies and tests; the common practice of reading the JSON object out of a model's text with a real JSON reader.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "Answers a program can use",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON with one key, `reply`: the model's text. A `\\n` in it is a new line, and `\\u0020` is a space.",
+  "output_format": "For every case one line of JSON: the booking request you returned, or `null`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of reply ≤ 4000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "reply",
+      "type": "string",
+      "min": 0,
+      "max": 4000,
+      "note": "length of the model's text"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty reply gives null.",
+    "no_answer": "Without a complete object that has the key kind, return None, printed as null.",
+    "ties": "Of several booking requests the last one in the text counts."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-to-last-bracket.py"
+      },
+      "expect": "WA",
+      "why": "Takes everything from the first opening to the last closing bracket, so a bracket in a sentence or a second object spoils it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-first-draft.py"
+      },
+      "expect": "WA",
+      "why": "Returns the first booking request, which is the draft that the model corrected a line later."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-inside-the-fence.py"
+      },
+      "expect": "WA",
+      "why": "Trusts the code fence: a reply without one is lost, and so is a request that has a fence inside a string."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-any-object.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the key kind, so a small object of settings or an inner piece of a broken draft is sent to booking."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"reply\": \"Sure! Here is the request:\\n```json\\n{\\\"kind\\\": \\\"hotel\\\", \\\"to\\\": \\\"Goa\\\", \\\"stay\\\": {\\\"nights\\\": 3}}\\n```\"}\n{\"reply\": \"I am sorry, I could not find a trip in this message.\"}\n",
+          "expected": "{\"kind\": \"hotel\", \"stay\": {\"nights\": 3}, \"to\": \"Goa\"}\nnull\n",
+          "explanation": "Case 1: the object stands between a sentence and a code fence, and it has the key `kind`. Case 2: there is no object at all, so the answer is `None`, printed as `null`."
+        },
+        {
+          "input": "2\n{\"reply\": \"{\\\"kind\\\": \\\"train\\\", \\\"to\\\": \\\"Pune\\\", \\\"travellers\\\": 2}\\nSorry, they are 3:\\n{\\\"kind\\\": \\\"train\\\", \\\"to\\\": \\\"Pune\\\", \\\"travellers\\\": 3}\"}\n{\"reply\": \"I filled {city} for you: {\\\"kind\\\": \\\"bus\\\", \\\"to\\\": \\\"Leh\\\", \\\"note\\\": \\\"gate }\\\"} Used {\\\"tries\\\": 1}.\"}\n",
+          "expected": "{\"kind\": \"train\", \"to\": \"Pune\", \"travellers\": 3}\n{\"kind\": \"bus\", \"note\": \"gate }\", \"to\": \"Leh\"}\n",
+          "explanation": "Case 1: two booking requests, and the last one is the correction. Case 2: `{city}` is not JSON, the bracket in the note belongs to a string, and the last object has no `kind`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"reply\": \"\"}\n",
+          "note": "an empty reply"
+        },
+        {
+          "input": "1\n{\"reply\": \"{\\\"kind\\\": \\\"bus\\\"}\"}\n",
+          "note": "nothing but the request"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"reply\": \"{}\"}\n",
+          "note": "an empty object is an object, but not a request"
+        },
+        {
+          "input": "1\n{\"reply\": \"{\\\"kind\\\": \\\"flight\\\", \\\"to\\\": \\\"Goa\\\"\"}\n",
+          "note": "the last closing bracket is missing"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"reply\": \"{\\\"kind\\\": \\\"hotel\\\", \\\"stay\\\": {\\\"nights\\\": 2}, \\\"to\\\": \\\"Ko\"}\n",
+          "note": "a cut off draft holds a whole inner object; that is not a request"
+        },
+        {
+          "input": "1\n{\"reply\": \"Used {\\\"draft\\\": {\\\"kind\\\": \\\"bus\\\", \\\"to\\\": \\\"Leh\\\"}} as a test.\"}\n",
+          "note": "an inner object with kind is not looked at by itself"
+        },
+        {
+          "input": "1\n{\"reply\": \"```json\\n{\\\"kind\\\": \\\"hotel\\\", \\\"note\\\": \\\"write ```late``` on it\\\"}\\n```\"}\n",
+          "note": "a fence inside a string"
+        },
+        {
+          "input": "1\n{\"reply\": \"[{\\\"kind\\\": \\\"train\\\", \\\"to\\\": \\\"Pune\\\"}]\"}\n",
+          "note": "the request stands in a list"
+        },
+        {
+          "input": "2\n{\"reply\": \"ok {\\\"kind\\\": null, \\\"to\\\": \\\"Goa\\\"} ok\"}\n{\"reply\": \"Namaste {{\\\"kind\\\": \\\"bus\\\", \\\"to\\\": \\\"जयपुर\\\"}} :-}\"}\n",
+          "note": "kind may be null, the key is there"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          1,
+          "words"
+        ],
+        [
+          2,
+          40,
+          2,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          3,
+          "draft"
+        ],
+        [
+          4,
+          40,
+          2,
+          "cut"
+        ],
+        [
+          5,
+          60,
+          3,
+          "cut"
+        ],
+        [
+          6,
+          60,
+          4,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          12,
+          "words"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          3,
+          "cut"
+        ],
+        [
+          22,
+          200,
+          4,
+          "draft"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Finding the first `{` and the last `}` works on a tidy reply. What happens when a sentence after the JSON has a bracket too?",
+    "Python's `json` module has a decoder with a method that reads one value from a given position and tells you where that value ended.",
+    "Keep a position. At a `{`, try to read an object there. If it works, remember the object when it has `kind` and jump to its end; if it fails, move one character."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n³) per case",
+      "space": "O(n)",
+      "summary": "At every opening bracket try each closing bracket after it, nearest first, and see whether the text between them is JSON."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) for a usual reply",
+      "space": "O(n)",
+      "summary": "Walk with one position: at a bracket let the JSON decoder read one object, jump behind it when it works, and keep the last object that has `kind`."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A model's reply has words, fences and brackets around the JSON. How do you get the object out safely?",
+    "back": "Let a real JSON decoder read from each opening bracket and tell you where the value ends. Jump there when it works, move one character when it does not, and check a key that proves it is the object you want."
+  },
+  "related": [
+    "fde-seats-that-fit-the-form",
+    "fde-school-trip-list-cut-short",
+    "py-railway-yard-desk-json"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Model ki Reply se JSON Request Nikaalo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai, jisme ek key hai, `reply`: model ka text. Usme `\\n` nayi line hai aur `\\u0020` space hai.",
+      "output_format": "Har case ke liye JSON ki ek line: jo booking request tumne return ki, ya `null`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of reply ≤ 4000`",
+      "statement_rules": {
+        "output_when_empty": "Khaali reply ka jawab null hai.",
+        "no_answer": "Agar kind key wala koi poora object nahi hai to None return karo, jo null print hota hai.",
+        "ties": "Kai booking requests mein se text ki aakhri wali maani jaayegi."
+      },
+      "hints": [
+        "Pehla `{` aur aakhri `}` dhoondhna saaf reply par chalta hai. Agar JSON ke baad ke vaakya mein bhi bracket ho to?",
+        "Python ke `json` module mein ek decoder hai, jiska ek method di gayi jagah se ek value padhta hai aur batata hai ki wo kahan khatam hui.",
+        "Ek position rakho. `{` par wahan se object padhne ki koshish karo. Mil jaaye to `kind` hone par yaad rakho aur uske ant par jao; na mile to ek character aage badho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har opening bracket par uske baad ke har closing bracket ko try karo, sabse paas wala pehle, aur dekho ki beech ka text JSON hai ya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek position ke saath chalo: bracket par JSON decoder ko ek object padhne do, mil jaaye to uske peeche kood jao, aur `kind` wala aakhri object rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: object ek vaakya aur code fence ke beech hai, aur usme `kind` key hai. Case 2: koi object hai hi nahi, isliye jawab `None` hai, jo `null` print hota hai."
+            },
+            {
+              "explanation": "Case 1: do booking requests hain, aur aakhri wali sudhaar hai. Case 2: `{city}` JSON nahi hai, note wala bracket string ka hissa hai, aur aakhri object mein `kind` nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Model ki reply mein JSON ke aas paas words, fences aur brackets hain. Object safe tareeke se kaise nikaaloge?",
+        "back": "Har opening bracket se asli JSON decoder ko padhne do, wo batayega value kahan khatam hui. Mil jaaye to wahan kood jao, na mile to ek character aage, aur ek key dekho jo saabit kare ki yahi object chahiye."
+      }
+    }
+  }
+}

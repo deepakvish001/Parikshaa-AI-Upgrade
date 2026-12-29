@@ -1,0 +1,372 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-search-link-for-flats",
+  "version": 1,
+  "title": "Build a Search URL with Percent-Encoding",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "percent-encoding"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, names and tests; the common rules of percent-encoding in a URL.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Requests and answers",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON with `base`, `path` and `params`. JSON's `null`, `true` and `false` reach you as `None`, `True` and `False`.",
+  "output_format": "For every case one line of JSON: `link`, the text you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `path` has `1` to `6` parts, none of them empty, `.` or `..`\n- `params` has `0` to `12` pairs\n- a text has at most `40` characters, a list at most `6` items",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no pair left to write, the link ends after the path, without a question mark."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plus-for-a-space.py"
+      },
+      "expect": "WA",
+      "why": "Uses the form style that writes a space as +, which this builder's system reads as a real plus sign."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-slash-in-a-name.py"
+      },
+      "expect": "WA",
+      "why": "Uses quote as it comes, which leaves a slash alone, so one project name becomes two parts of the path."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-false-and-zero.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out every value that counts as false in Python, so parking=0 and furnished=false never reach the builder."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-python-true.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that str(True) is True with a capital letter, a word the builder's system does not know."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"base\": \"https://sales.builder.example/api\", \"path\": [\"projects\", \"GRN-4\", \"flats\"], \"params\": [[\"area\", \"Bandra&Khar\"], [\"bhk\", [2, 3]], [\"facing\", null], [\"max\", 9000000]]}\n",
+          "expected": "{\"link\": \"https://sales.builder.example/api/projects/GRN-4/flats?area=Bandra%26Khar&bhk=2&bhk=3&max=9000000\"}\n",
+          "explanation": "The `&` inside the locality is `%26`, the list gives two pairs, and `facing` was not used."
+        },
+        {
+          "input": "2\n{\"base\": \"https://sales.builder.example/\", \"path\": [\"Sky/Line Phase 2\"], \"params\": [[\"parking\", 0], [\"furnished\", false], [\"q\", \"\"]]}\n{\"base\": \"https://sales.builder.example\", \"path\": [\"area\", \"\\u092a\\u0941\"], \"params\": [[\"facing\", null]]}\n",
+          "expected": "{\"link\": \"https://sales.builder.example/Sky%2FLine%20Phase%202?parking=0&furnished=false&q=\"}\n{\"link\": \"https://sales.builder.example/area/%E0%A4%AA%E0%A5%81\"}\n",
+          "explanation": "Case 1: one project name is one part, and `0`, `false` and the empty text are real values. Case 2: each of the two letters has three bytes, and with no pair left there is no `?`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"base\": \"https://sales.builder.example\", \"path\": [\"projects\"], \"params\": []}\n",
+          "note": "one part and nothing else"
+        },
+        {
+          "input": "1\n{\"base\": \"https://sales.builder.example\", \"path\": [\"flats\"], \"params\": [[\"bhk\", 2]]}\n",
+          "note": "one pair"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"base\": \"https://sales.builder.example/api/\", \"path\": [\"flats\"], \"params\": [[\"bhk\", 2]]}\n",
+          "note": "base with a slash at the end"
+        },
+        {
+          "input": "1\n{\"base\": \"https://sales.builder.example/api\", \"path\": [\"flats\"], \"params\": [[\"bhk\", []], [\"area\", null]]}\n",
+          "note": "only unused filters and an empty list"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"base\": \"https://b.example\", \"path\": [\"a-b_c.d~e\"], \"params\": [[\"x\", \"!*'()\"], [\"y\", \"a:b,c;d@e\"]]}\n",
+          "note": "characters that stay and characters that look harmless"
+        },
+        {
+          "input": "1\n{\"base\": \"https://b.example\", \"path\": [\"50% off\"], \"params\": [[\"code\", \"%20\"], [\"sum\", \"1+1=2\"]]}\n",
+          "note": "a percent sign that is already there is encoded again"
+        },
+        {
+          "input": "1\n{\"base\": \"https://b.example\", \"path\": [\"flats\"], \"params\": [[\"max price\", 100], [\"tower[]\", [\"A\", \"B/2\"]]]}\n",
+          "note": "names need encoding too"
+        },
+        {
+          "input": "1\n{\"base\": \"https://b.example\", \"path\": [\"flats\"], \"params\": [[\"tag\", \"new\"], [\"bhk\", 1], [\"tag\", \"sea view\"]]}\n",
+          "note": "the same name twice, apart from each other"
+        },
+        {
+          "input": "1\n{\"base\": \"https://b.example\", \"path\": [\"flats\"], \"params\": [[\"a\", true], [\"b\", false], [\"c\", 0], [\"d\", \"\"], [\"e\", [\"\"]], [\"f\", [0]]]}\n",
+          "note": "true, false, zero and empty side by side"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          5,
+          "falsy"
+        ],
+        [
+          4,
+          30,
+          4,
+          "none"
+        ],
+        [
+          5,
+          60,
+          6,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          12,
+          "falsy"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          10,
+          "mix"
+        ],
+        [
+          22,
+          200,
+          8,
+          "falsy"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does the builder's server see in `?area=Bandra & Khar&bhk=2`? Count the `&` signs.",
+    "Encode each small piece alone, before you join. After joining nobody can tell your `/` from theirs.",
+    "`urllib.parse.quote` keeps `/` unless you tell it otherwise with `safe`. First turn every value into a list of texts; `None` gives an empty list."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Encode byte by byte with your own table of the letters that stay, and write the link from left to right."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Turn every value into a list of texts, quote each piece with no safe character, and join at the end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When do you encode the pieces of a URL, and which value leaves its pair out?",
+    "back": "Encode every path part, name and value alone, before joining, with `/` encoded too. Only a missing value (`None`) or an empty list leaves the pair out; `0`, `false` and `\"\"` are real."
+  },
+  "related": [
+    "fde-headers-from-two-gateways",
+    "fde-brochure-that-moved-again",
+    "web-old-catalogue-addresses"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Percent-Encoding ke saath Search URL Banao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `base`, `path` aur `params`. JSON ke `null`, `true` aur `false` tumhe `None`, `True` aur `False` ban kar milte hain.",
+      "output_format": "Har case ke liye JSON ki ek line: `link`, yaani tumhara return kiya hua text.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `path` mein `1` se `6` hisse, koi bhi khaali, `.` ya `..` nahi\n- `params` mein `0` se `12` pairs\n- text mein zyada se zyada `40` characters, list mein zyada se zyada `6` items",
+      "statement_rules": {
+        "output_when_empty": "Likhne ko koi pair na bache to link path ke baad khatam hota hai, bina question mark ke."
+      },
+      "hints": [
+        "`?area=Bandra & Khar&bhk=2` mein builder ka server kya dekhta hai? `&` gino.",
+        "Har chhota tukda jodne se pehle alag se encode karo. Jodne ke baad koi nahi bata sakta ki `/` tumhara hai ya unka.",
+        "`urllib.parse.quote` `/` ko chhod deta hai, jab tak `safe` se mana na karo. Pehle har value ko texts ki list bana lo; `None` se khaali list banti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Jo characters rahne hain unki apni list rakho, ek ek byte encode karo, aur link baayein se daayein likhte jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har value ko texts ki list banao, har tukde ko bina kisi safe character ke quote karo, aur ant mein jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ilaake ke andar ka `&` `%26` banta hai, list se do pairs bante hain, aur `facing` lagaya hi nahi gaya."
+            },
+            {
+              "explanation": "Case 1: ek project ka naam ek hi hissa hai, aur `0`, `false` aur khaali text asli values hain. Case 2: dono akshar teen teen byte ke hain, aur koi pair na bacha to `?` bhi nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "URL ke tukde kab encode karte hain, aur kaunsi value apna pair hata deti hai?",
+        "back": "Har path ka hissa, naam aur value alag se, jodne se pehle encode karo, `/` ko bhi. Sirf `None` ya khaali list pair hataate hain; `0`, `false` aur `\"\"` asli values hain."
+      }
+    }
+  }
+}

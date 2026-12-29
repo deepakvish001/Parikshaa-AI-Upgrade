@@ -1,0 +1,375 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-wagon-diverted-overnight",
+  "version": 1,
+  "title": "Handle Unknown Status Values in a Feed",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "apis",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "unknown-enum-value",
+      "fail-soft"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, statuses, data and tests; the common practice of keeping an unknown value visible without stopping.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "A contract that changes",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of nights. Each of the next `t` lines is one night as JSON: `lanes` and `events`.",
+  "output_format": "For every night one line of JSON: the dict you returned. The order of `new` matters.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- 0 to 80 events in a night, 1 to 12 known statuses\n- a `status` is a text with at least one letter\n- no lane in `lanes` is called `\"ask\"`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A night without events gives an empty `lanes` and an empty `new`.",
+    "no_answer": "A wagon whose last status is unknown goes to `ask`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-skips-the-new-word.py"
+      },
+      "expect": "WA",
+      "why": "Skips an event with an unknown word, so the wagon keeps a lane that is no longer true, or is missing from the plan."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-word-means-wait.py"
+      },
+      "expect": "WA",
+      "why": "Sends every unknown word to the lane \"wait\", so a diverted wagon is waited for and nobody asks."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-events.py"
+      },
+      "expect": "WA",
+      "why": "Counts the events with the new word, so one wagon that reports it five times looks like five wagons."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-other-spelling-is-new.py"
+      },
+      "expect": "WA",
+      "why": "Compares the text as it came, so a known status in small letters or with a space is reported as new."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"lanes\": {\"ARRIVED\": \"unload\", \"MOVING\": \"wait\"}, \"events\": [{\"wagon\": \"BX-1\", \"status\": \"MOVING\"}, {\"wagon\": \"BX-2\", \"status\": \"MOVING\"}, {\"wagon\": \"BX-1\", \"status\": \"ARRIVED\"}]}\n",
+          "expected": "{\"lanes\": {\"BX-1\": \"unload\", \"BX-2\": \"wait\"}, \"new\": []}\n",
+          "explanation": "`BX-1` was moving and has arrived since. Its last event counts. No word was new."
+        },
+        {
+          "input": "1\n{\"lanes\": {\"ARRIVED\": \"unload\", \"MOVING\": \"wait\"}, \"events\": [{\"wagon\": \"BX-1\", \"status\": \" arrived\"}, {\"wagon\": \"BX-2\", \"status\": \"DIVERTED\"}, {\"wagon\": \"BX-1\", \"status\": \"Diverted\"}, {\"wagon\": \"BX-2\", \"status\": \"DIVERTED\"}, {\"wagon\": \"BX-2\", \"status\": \"MOVING\"}, {\"wagon\": \"BX-3\", \"status\": \"SICK LINE\"}]}\n",
+          "expected": "{\"lanes\": {\"BX-1\": \"ask\", \"BX-2\": \"wait\", \"BX-3\": \"ask\"}, \"new\": [{\"first\": \"BX-2\", \"status\": \"DIVERTED\", \"wagons\": 2}, {\"first\": \"BX-3\", \"status\": \"SICK LINE\", \"wagons\": 1}]}\n",
+          "explanation": "`BX-1` had arrived, but its last word is unknown, so somebody asks. `BX-2` is moving again; its `DIVERTED` is still reported, and its two events count as one wagon."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"lanes\": {\"ARRIVED\": \"unload\"}, \"events\": []}\n",
+          "note": "a night without events"
+        },
+        {
+          "input": "1\n{\"lanes\": {\"ARRIVED\": \"unload\"}, \"events\": [{\"wagon\": \"BX-1\", \"status\": \"DIVERTED\"}]}\n",
+          "note": "one wagon, one unknown word"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"lanes\": {\"ARRIVED\": \"unload\"}, \"events\": [{\"wagon\": \"BX-1\", \"status\": \"ARRIVED\"}, {\"wagon\": \"BX-1\", \"status\": \"DIVERTED\"}]}\n",
+          "note": "the last event is the unknown one"
+        },
+        {
+          "input": "1\n{\"lanes\": {\"ARRIVED\": \"unload\"}, \"events\": [{\"wagon\": \"BX-1\", \"status\": \"DIVERTED\"}, {\"wagon\": \"BX-1\", \"status\": \"ARRIVED\"}]}\n",
+          "note": "the last event is the known one"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"lanes\": {\"PART UNLOADED\": \"unload\", \"HELD\": \"wait\"}, \"events\": [{\"wagon\": \"BX-1\", \"status\": \" part unloaded \"}, {\"wagon\": \"BX-2\", \"status\": \"Held\"}]}\n",
+          "note": "a known word in small letters with spaces"
+        },
+        {
+          "input": "1\n{\"lanes\": {\"HELD\": \"wait\"}, \"events\": [{\"wagon\": \"BX-9\", \"status\": \"sick line\"}, {\"wagon\": \"BX-1\", \"status\": \"SICK LINE \"}, {\"wagon\": \"BX-5\", \"status\": \"Sick Line\"}]}\n",
+          "note": "one new word in three spellings"
+        },
+        {
+          "input": "1\n{\"lanes\": {\"HELD\": \"wait\"}, \"events\": [{\"wagon\": \"BX-2\", \"status\": \"RE-WEIGH\"}, {\"wagon\": \"BX-1\", \"status\": \"DIVERTED\"}, {\"wagon\": \"BX-1\", \"status\": \"RE-WEIGH\"}, {\"wagon\": \"BX-3\", \"status\": \"AT PORT\"}]}\n",
+          "note": "the order of the new words is the order they came"
+        },
+        {
+          "input": "1\n{\"lanes\": {\"HELD\": \"wait\"}, \"events\": [{\"wagon\": \"BX-1\", \"status\": \"DIVERTED\"}, {\"wagon\": \"BX-1\", \"status\": \"DIVERTED\"}, {\"wagon\": \"BX-1\", \"status\": \"DIVERTED\"}, {\"wagon\": \"BX-1\", \"status\": \"DIVERTED\"}, {\"wagon\": \"BX-1\", \"status\": \"DIVERTED\"}]}\n",
+          "note": "one wagon says the same new word five times"
+        },
+        {
+          "input": "1\n{\"lanes\": {\"ARRIVED\": \"unload\", \"EMPTY\": \"skip\"}, \"events\": [{\"wagon\": \"BX-1\", \"status\": \"ARRIVED LATE\"}, {\"wagon\": \"BX-2\", \"status\": \"empty\"}, {\"wagon\": \"BX-3\", \"status\": \"EMPTY?\"}]}\n",
+          "note": "a new word that begins like a known one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "new"
+        ],
+        [
+          3,
+          40,
+          10,
+          "same"
+        ],
+        [
+          4,
+          40,
+          8,
+          "dirty"
+        ],
+        [
+          5,
+          60,
+          12,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          12,
+          "dirty"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          80,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          80,
+          "new"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          60,
+          "same"
+        ],
+        [
+          22,
+          200,
+          60,
+          "dirty"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two questions are mixed here: where does each wagon go now, and which words were new in the whole night?",
+    "Walk through the events once. A later event of a wagon simply overwrites its lane.",
+    "For every unknown word keep the wagons that had it, without repeats, in the order they came. The first of them is `first`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(e^2) per night",
+      "space": "O(e)",
+      "summary": "For every wagon search the night backwards for its last event, then for every unknown word go through the whole night again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(e) per night",
+      "space": "O(e)",
+      "summary": "One walk through the events: write the wagon's lane, and for an unknown word also remember the wagon under that word."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A feed sends a status your program has never seen. What are the three wrong reactions, and the right one?",
+    "back": "Wrong: crash, skip the record, treat it as a known one. Right: go on, put the record in a lane for a person, and report the new word once with a count."
+  },
+  "related": [
+    "fde-notice-of-version-five",
+    "fde-washery-weights-total"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Feed mein Anjaan Status Values Sambhalo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, raaton ki ginti. Agli `t` lines mein har ek raat JSON mein hai: `lanes` aur `events`.",
+      "output_format": "Har raat ke liye JSON ki ek line: jo dict tumne return kiya. `new` ka order matter karta hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- ek raat mein 0 se 80 events, 1 se 12 jaane hue status\n- `status` aisa text hai jisme kam se kam ek letter hai\n- `lanes` mein kisi lane ka naam `\"ask\"` nahi hai",
+      "statement_rules": {
+        "output_when_empty": "Bina event wali raat ka jawab khaali `lanes` aur khaali `new` hai.",
+        "no_answer": "Jis wagon ka aakhri status anjaan hai wo `ask` mein jaata hai."
+      },
+      "hints": [
+        "Yahan do sawaal mile hue hain: har wagon ab kahan jaayega, aur poori raat mein kaunse word naye the?",
+        "Events par ek baar chalo. Wagon ka baad wala event uski lane ko bas badal deta hai.",
+        "Har anjaan word ke liye uske wagon rakho, bina repeat, aane ke order mein. Unme pehla hi `first` hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har wagon ke liye raat ko ulta dekho aur uska aakhri event dhoondo, phir har anjaan word ke liye poori raat dobara dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Events par ek hi chakkar: wagon ki lane likho, aur word anjaan ho to us word ke neeche wagon bhi yaad rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`BX-1` chal raha tha aur ab pahunch gaya. Uska aakhri event ginti mein hai. Koi word naya nahi tha."
+            },
+            {
+              "explanation": "`BX-1` pahunch gaya tha, par uska aakhri word anjaan hai, isliye koi poochega. `BX-2` phir chal raha hai; uska `DIVERTED` phir bhi report hota hai, aur uske do event ek hi wagon gine jaate hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Feed aisa status bheje jo tumhare program ne kabhi nahi dekha. Teen galat reaction kaunse hain, aur sahi kya hai?",
+        "back": "Galat: crash karna, record chhodna, use jaane hue jaisa maanna. Sahi: aage badho, record ko insaan wali lane mein daalo, aur naya word ek baar ginti ke saath report karo."
+      }
+    }
+  }
+}

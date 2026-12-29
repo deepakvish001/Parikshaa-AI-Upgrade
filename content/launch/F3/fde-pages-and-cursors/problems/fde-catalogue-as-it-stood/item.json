@@ -1,0 +1,398 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-catalogue-as-it-stood",
+  "version": 1,
+  "title": "Offset Paging While New Records Arrive",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1560,
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "offset-drift",
+      "snapshot"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the known drift of offset pages while rows are being added.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Pages and cursors",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `size`, the records on a page; `rows`, the list before your first call; `arrivals`, one list for each call: the records that are put in front after call 1, after call 2 and so on, newest first. After the last of them nothing arrives.",
+  "output_format": "For every case one line of JSON: the list you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ size ≤ 50`\n- `0 ≤ records before the first call ≤ 300`\n- `0 ≤ lists in arrivals ≤ 60, each with 0 to 30 records`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 50,
+      "note": "records on a page"
+    },
+    {
+      "name": "rows",
+      "type": "int",
+      "min": 0,
+      "max": 300,
+      "note": "records before the first call"
+    },
+    {
+      "name": "arrivals",
+      "type": "int",
+      "min": 0,
+      "max": 60
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When the list is empty at the first call, return an empty list, whatever arrives later."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-repeats.py"
+      },
+      "expect": "WA",
+      "why": "Adds every record of every page, so those that moved to the next page stand in the copy twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-late-records.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out repeated numbers, but a record that arrived later and is met on a later page is taken for an old one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-at-a-known-record.py"
+      },
+      "expect": "WA",
+      "why": "Thinks that a record it has already means the end of the list, and leaves the rest of the catalogue out."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"size\": 2, \"rows\": [{\"no\": \"R-81\", \"title\": \"Brass lamp\"}, {\"no\": \"R-12\", \"title\": \"Clay toy\"}, {\"no\": \"R-40\", \"title\": \"Iron lock\"}], \"arrivals\": []}\n",
+          "expected": "[\"R-81\", \"R-12\", \"R-40\"]\n",
+          "explanation": "Nobody types while the export runs. Two calls read the three records."
+        },
+        {
+          "input": "2\n{\"size\": 2, \"rows\": [{\"no\": \"R-81\", \"title\": \"Brass lamp\"}, {\"no\": \"R-12\", \"title\": \"Clay toy\"}, {\"no\": \"R-40\", \"title\": \"Iron lock\"}, {\"no\": \"R-7\", \"title\": \"Toy cart\"}], \"arrivals\": [[{\"no\": \"R-95\", \"title\": \"Ivory comb\"}]]}\n{\"size\": 1, \"rows\": [{\"no\": \"R-5\", \"title\": \"Clay toy\"}, {\"no\": \"R-3\", \"title\": \"Iron lock\"}], \"arrivals\": [[{\"no\": \"R-9\", \"title\": \"Toy cart\"}, {\"no\": \"R-2\", \"title\": \"Brass lamp\"}]]}\n",
+          "expected": "[\"R-81\", \"R-12\", \"R-40\", \"R-7\"]\n[\"R-5\", \"R-3\"]\n",
+          "explanation": "Case 1: after the first call R-95 stands in front, so offset 2 shows R-12 again, and then R-40. Case 2: two records arrive after the first call. Offset 1 then shows R-2, which nobody has seen, but it is late and does not belong to the copy."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"size\": 2, \"rows\": [], \"arrivals\": [[{\"no\": \"R-1\", \"title\": \"a\"}], [{\"no\": \"R-2\", \"title\": \"b\"}]]}\n",
+          "note": "an empty catalogue, and records that come later"
+        },
+        {
+          "input": "1\n{\"size\": 1, \"rows\": [{\"no\": \"R-1\", \"title\": \"a\"}], \"arrivals\": []}\n",
+          "note": "one record"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"size\": 2, \"rows\": [{\"no\": \"R-1\", \"title\": \"a\"}, {\"no\": \"R-2\", \"title\": \"b\"}, {\"no\": \"R-3\", \"title\": \"c\"}, {\"no\": \"R-4\", \"title\": \"d\"}], \"arrivals\": [[{\"no\": \"R-8\", \"title\": \"e\"}, {\"no\": \"R-9\", \"title\": \"f\"}]]}\n",
+          "note": "the last page is exactly full, and records arrive before it"
+        },
+        {
+          "input": "1\n{\"size\": 1, \"rows\": [{\"no\": \"R-1\", \"title\": \"a\"}, {\"no\": \"R-2\", \"title\": \"b\"}, {\"no\": \"R-3\", \"title\": \"c\"}], \"arrivals\": [[{\"no\": \"R-7\", \"title\": \"x\"}], [{\"no\": \"R-8\", \"title\": \"x\"}], [{\"no\": \"R-9\", \"title\": \"x\"}]]}\n",
+          "note": "as many arrive as a page holds, after every call"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"size\": 2, \"rows\": [{\"no\": \"R-1\", \"title\": \"a\"}, {\"no\": \"R-2\", \"title\": \"b\"}, {\"no\": \"R-3\", \"title\": \"c\"}], \"arrivals\": [[{\"no\": \"R-5\", \"title\": \"x\"}, {\"no\": \"R-6\", \"title\": \"x\"}, {\"no\": \"R-7\", \"title\": \"x\"}, {\"no\": \"R-8\", \"title\": \"x\"}, {\"no\": \"R-9\", \"title\": \"x\"}]]}\n",
+          "note": "a whole page of late records in the second answer"
+        },
+        {
+          "input": "1\n{\"size\": 9, \"rows\": [{\"no\": \"R-1\", \"title\": \"a\"}, {\"no\": \"R-2\", \"title\": \"b\"}], \"arrivals\": [[{\"no\": \"R-5\", \"title\": \"x\"}]]}\n",
+          "note": "all on one page: later records do not matter"
+        },
+        {
+          "input": "1\n{\"size\": 2, \"rows\": [{\"no\": \"R-1\", \"title\": \"a\"}, {\"no\": \"R-2\", \"title\": \"b\"}, {\"no\": \"R-3\", \"title\": \"c\"}, {\"no\": \"R-4\", \"title\": \"d\"}, {\"no\": \"R-5\", \"title\": \"e\"}], \"arrivals\": [[], [{\"no\": \"R-8\", \"title\": \"x\"}, {\"no\": \"R-9\", \"title\": \"x\"}, {\"no\": \"R-10\", \"title\": \"x\"}]]}\n",
+          "note": "quiet after the first call, busy after the second"
+        },
+        {
+          "input": "1\n{\"size\": 1, \"rows\": [{\"no\": \"R-50\", \"title\": \"a\"}, {\"no\": \"R-40\", \"title\": \"b\"}], \"arrivals\": [[{\"no\": \"R-1\", \"title\": \"x\"}, {\"no\": \"R-2\", \"title\": \"x\"}]]}\n",
+          "note": "a late record with a small number"
+        },
+        {
+          "input": "1\n{\"size\": 2, \"rows\": [{\"no\": \"R-1\", \"title\": \"Clay toy\"}, {\"no\": \"R-2\", \"title\": \"Clay toy\"}, {\"no\": \"R-3\", \"title\": \"Clay toy\"}], \"arrivals\": [[{\"no\": \"R-4\", \"title\": \"Clay toy\"}]]}\n",
+          "note": "two records with the same title"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          8,
+          "flood"
+        ],
+        [
+          4,
+          40,
+          10,
+          "steady"
+        ],
+        [
+          5,
+          60,
+          12,
+          "flood"
+        ],
+        [
+          6,
+          60,
+          6,
+          "calm"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          100,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          12,
+          300,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          40,
+          "flood"
+        ],
+        [
+          22,
+          100,
+          40,
+          "steady"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write down a list of five records and read two of them. Now put one new record in front. What stands at offset 2?",
+    "From the front, the place of a record changes with every arrival. Is there a side from which its place never changes?",
+    "Remember `total` of the first call. At any later moment, `total` minus the first `total` is the number of late records in front, so you know where the first record that you miss stands."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "Someone who stands in the archive at six simply writes down the list, before the volunteers type the next record."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + a) per case, a late records seen",
+      "space": "O(n)",
+      "summary": "Count places from the end of the list, where they never change: the first total and the number of records held tell which place comes next."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight catalogue records in a row, newest first, and a window of three that each call reads. New records are put in front between the calls, the row moves to the right under the window, and some records are read twice.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"new","kind":"choice","label":{"en":"New after each call","hi-Latn":"Har call ke baad naye"},"values":["0","1","2"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Call 1 reads from place 0. New for the copy: A, B, C.","hi-Latn":"Call 1 jagah 0 se padhti hai. Copy ke liye naye: A, B, C."},"panels":[{"type":"cells","rows":[["A","B","C","D","E","F","G","H"]],"tones":[["good","good","good","mute","mute","mute","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"The list now","hi-Latn":"List abhi"}},{"type":"cells","rows":[["A","B","C",null,null,null,null,null]],"tones":[["good","good","good",null,null,null,null,null]],"title":{"en":"Records in the copy","hi-Latn":"Copy ke records"}}],"readouts":[{"label":{"en":"Total","hi-Latn":"Total"},"value":"8"},{"label":{"en":"Read twice","hi-Latn":"Do baar padhe"},"value":"0","tone":"mute"}]},{"caption":{"en":"Call 2 reads from place 3. New for the copy: D, E, F.","hi-Latn":"Call 2 jagah 3 se padhti hai. Copy ke liye naye: D, E, F."},"panels":[{"type":"cells","rows":[["A","B","C","D","E","F","G","H"]],"tones":[["mute","mute","mute","good","good","good","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"The list now","hi-Latn":"List abhi"}},{"type":"cells","rows":[["A","B","C","D","E","F",null,null]],"tones":[["good","good","good","good","good","good",null,null]],"title":{"en":"Records in the copy","hi-Latn":"Copy ke records"}}],"readouts":[{"label":{"en":"Total","hi-Latn":"Total"},"value":"8"},{"label":{"en":"Read twice","hi-Latn":"Do baar padhe"},"value":"0","tone":"mute"}]},{"caption":{"en":"Call 3 reads from place 6. New for the copy: G, H.","hi-Latn":"Call 3 jagah 6 se padhti hai. Copy ke liye naye: G, H."},"panels":[{"type":"cells","rows":[["A","B","C","D","E","F","G","H"]],"tones":[["mute","mute","mute","mute","mute","mute","good","good"]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"The list now","hi-Latn":"List abhi"}},{"type":"cells","rows":[["A","B","C","D","E","F","G","H"]],"tones":[["good","good","good","good","good","good","good","good"]],"title":{"en":"Records in the copy","hi-Latn":"Copy ke records"}}],"readouts":[{"label":{"en":"Total","hi-Latn":"Total"},"value":"8"},{"label":{"en":"Read twice","hi-Latn":"Do baar padhe"},"value":"0","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Call 1 reads from place 0. New for the copy: A, B, C.","hi-Latn":"Call 1 jagah 0 se padhti hai. Copy ke liye naye: A, B, C."},"panels":[{"type":"cells","rows":[["A","B","C","D","E","F","G","H"]],"tones":[["good","good","good","mute","mute","mute","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"The list now","hi-Latn":"List abhi"}},{"type":"cells","rows":[["A","B","C",null,null,null,null,null]],"tones":[["good","good","good",null,null,null,null,null]],"title":{"en":"Records in the copy","hi-Latn":"Copy ke records"}}],"readouts":[{"label":{"en":"Total","hi-Latn":"Total"},"value":"8"},{"label":{"en":"Read twice","hi-Latn":"Do baar padhe"},"value":"0","tone":"mute"}]},{"caption":{"en":"New in front: 1. Every old record now stands 1 further to the right.","hi-Latn":"Aage naye: 1. Har purana record ab 1 jagah aur daayein hai."},"panels":[{"type":"cells","rows":[["n1","A","B","C","D","E","F","G","H"]],"tones":[["third","mute","mute","mute","mute","mute","mute","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7","8"],"title":{"en":"The list now","hi-Latn":"List abhi"}},{"type":"cells","rows":[["A","B","C",null,null,null,null,null]],"tones":[["good","good","good",null,null,null,null,null]],"title":{"en":"Records in the copy","hi-Latn":"Copy ke records"}}],"readouts":[{"label":{"en":"Total","hi-Latn":"Total"},"value":"9"},{"label":{"en":"Read twice","hi-Latn":"Do baar padhe"},"value":"0","tone":"mute"}]},{"caption":{"en":"Call 2 reads from place 3. New for the copy: D, E. Read a second time: C.","hi-Latn":"Call 2 jagah 3 se padhti hai. Copy ke liye naye: D, E. Doosri baar padhe: C."},"panels":[{"type":"cells","rows":[["n1","A","B","C","D","E","F","G","H"]],"tones":[["mute","mute","mute","bad","good","good","mute","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7","8"],"title":{"en":"The list now","hi-Latn":"List abhi"}},{"type":"cells","rows":[["A","B","C","D","E",null,null,null]],"tones":[["good","good","good","good","good",null,null,null]],"title":{"en":"Records in the copy","hi-Latn":"Copy ke records"}}],"readouts":[{"label":{"en":"Total","hi-Latn":"Total"},"value":"9"},{"label":{"en":"Read twice","hi-Latn":"Do baar padhe"},"value":"1","tone":"bad"}]},{"caption":{"en":"New in front: 1. Every old record now stands 1 further to the right.","hi-Latn":"Aage naye: 1. Har purana record ab 1 jagah aur daayein hai."},"panels":[{"type":"cells","rows":[["n2","n1","A","B","C","D","E","F","G","H"]],"tones":[["third","mute","mute","mute","mute","mute","mute","mute","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"The list now","hi-Latn":"List abhi"}},{"type":"cells","rows":[["A","B","C","D","E",null,null,null]],"tones":[["good","good","good","good","good",null,null,null]],"title":{"en":"Records in the copy","hi-Latn":"Copy ke records"}}],"readouts":[{"label":{"en":"Total","hi-Latn":"Total"},"value":"10"},{"label":{"en":"Read twice","hi-Latn":"Do baar padhe"},"value":"1","tone":"bad"}]},{"caption":{"en":"Call 3 reads from place 6. New for the copy: F, G. Read a second time: E.","hi-Latn":"Call 3 jagah 6 se padhti hai. Copy ke liye naye: F, G. Doosri baar padhe: E."},"panels":[{"type":"cells","rows":[["n2","n1","A","B","C","D","E","F","G","H"]],"tones":[["mute","mute","mute","mute","mute","mute","bad","good","good","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"The list now","hi-Latn":"List abhi"}},{"type":"cells","rows":[["A","B","C","D","E","F","G",null]],"tones":[["good","good","good","good","good","good","good",null]],"title":{"en":"Records in the copy","hi-Latn":"Copy ke records"}}],"readouts":[{"label":{"en":"Total","hi-Latn":"Total"},"value":"10"},{"label":{"en":"Read twice","hi-Latn":"Do baar padhe"},"value":"2","tone":"bad"}]},{"caption":{"en":"Call 4 reads from place 9. New for the copy: H.","hi-Latn":"Call 4 jagah 9 se padhti hai. Copy ke liye naye: H."},"panels":[{"type":"cells","rows":[["n2","n1","A","B","C","D","E","F","G","H"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","good"]],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"The list now","hi-Latn":"List abhi"}},{"type":"cells","rows":[["A","B","C","D","E","F","G","H"]],"tones":[["good","good","good","good","good","good","good","good"]],"title":{"en":"Records in the copy","hi-Latn":"Copy ke records"}}],"readouts":[{"label":{"en":"Total","hi-Latn":"Total"},"value":"10"},{"label":{"en":"Read twice","hi-Latn":"Do baar padhe"},"value":"2","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Call 1 reads from place 0. New for the copy: A, B, C.","hi-Latn":"Call 1 jagah 0 se padhti hai. Copy ke liye naye: A, B, C."},"panels":[{"type":"cells","rows":[["A","B","C","D","E","F","G","H"]],"tones":[["good","good","good","mute","mute","mute","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7"],"title":{"en":"The list now","hi-Latn":"List abhi"}},{"type":"cells","rows":[["A","B","C",null,null,null,null,null]],"tones":[["good","good","good",null,null,null,null,null]],"title":{"en":"Records in the copy","hi-Latn":"Copy ke records"}}],"readouts":[{"label":{"en":"Total","hi-Latn":"Total"},"value":"8"},{"label":{"en":"Read twice","hi-Latn":"Do baar padhe"},"value":"0","tone":"mute"}]},{"caption":{"en":"New in front: 2. Every old record now stands 2 further to the right.","hi-Latn":"Aage naye: 2. Har purana record ab 2 jagah aur daayein hai."},"panels":[{"type":"cells","rows":[["n2","n1","A","B","C","D","E","F","G","H"]],"tones":[["third","third","mute","mute","mute","mute","mute","mute","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"The list now","hi-Latn":"List abhi"}},{"type":"cells","rows":[["A","B","C",null,null,null,null,null]],"tones":[["good","good","good",null,null,null,null,null]],"title":{"en":"Records in the copy","hi-Latn":"Copy ke records"}}],"readouts":[{"label":{"en":"Total","hi-Latn":"Total"},"value":"10"},{"label":{"en":"Read twice","hi-Latn":"Do baar padhe"},"value":"0","tone":"mute"}]},{"caption":{"en":"Call 2 reads from place 3. New for the copy: D. Read a second time: B, C.","hi-Latn":"Call 2 jagah 3 se padhti hai. Copy ke liye naye: D. Doosri baar padhe: B, C."},"panels":[{"type":"cells","rows":[["n2","n1","A","B","C","D","E","F","G","H"]],"tones":[["mute","mute","mute","bad","bad","good","mute","mute","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9"],"title":{"en":"The list now","hi-Latn":"List abhi"}},{"type":"cells","rows":[["A","B","C","D",null,null,null,null]],"tones":[["good","good","good","good",null,null,null,null]],"title":{"en":"Records in the copy","hi-Latn":"Copy ke records"}}],"readouts":[{"label":{"en":"Total","hi-Latn":"Total"},"value":"10"},{"label":{"en":"Read twice","hi-Latn":"Do baar padhe"},"value":"2","tone":"bad"}]},{"caption":{"en":"New in front: 2. Every old record now stands 2 further to the right.","hi-Latn":"Aage naye: 2. Har purana record ab 2 jagah aur daayein hai."},"panels":[{"type":"cells","rows":[["n4","n3","n2","n1","A","B","C","D","E","F","G","H"]],"tones":[["third","third","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The list now","hi-Latn":"List abhi"}},{"type":"cells","rows":[["A","B","C","D",null,null,null,null]],"tones":[["good","good","good","good",null,null,null,null]],"title":{"en":"Records in the copy","hi-Latn":"Copy ke records"}}],"readouts":[{"label":{"en":"Total","hi-Latn":"Total"},"value":"12"},{"label":{"en":"Read twice","hi-Latn":"Do baar padhe"},"value":"2","tone":"bad"}]},{"caption":{"en":"Call 3 reads from place 6. New for the copy: E. Read a second time: C, D.","hi-Latn":"Call 3 jagah 6 se padhti hai. Copy ke liye naye: E. Doosri baar padhe: C, D."},"panels":[{"type":"cells","rows":[["n4","n3","n2","n1","A","B","C","D","E","F","G","H"]],"tones":[["mute","mute","mute","mute","mute","mute","bad","bad","good","mute","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The list now","hi-Latn":"List abhi"}},{"type":"cells","rows":[["A","B","C","D","E",null,null,null]],"tones":[["good","good","good","good","good",null,null,null]],"title":{"en":"Records in the copy","hi-Latn":"Copy ke records"}}],"readouts":[{"label":{"en":"Total","hi-Latn":"Total"},"value":"12"},{"label":{"en":"Read twice","hi-Latn":"Do baar padhe"},"value":"4","tone":"bad"}]},{"caption":{"en":"Call 4 reads from place 9. New for the copy: F, G, H.","hi-Latn":"Call 4 jagah 9 se padhti hai. Copy ke liye naye: F, G, H."},"panels":[{"type":"cells","rows":[["n4","n3","n2","n1","A","B","C","D","E","F","G","H"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","good","good","good"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The list now","hi-Latn":"List abhi"}},{"type":"cells","rows":[["A","B","C","D","E","F","G","H"]],"tones":[["good","good","good","good","good","good","good","good"]],"title":{"en":"Records in the copy","hi-Latn":"Copy ke records"}}],"readouts":[{"label":{"en":"Total","hi-Latn":"Total"},"value":"12"},{"label":{"en":"Read twice","hi-Latn":"Do baar padhe"},"value":"4","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Rows are added in front while you read a list by offset. What goes wrong, and which place stays fixed?",
+    "back": "Rows slide to later pages, so some come twice and late ones mix in. Counted from the end of the list, the place of every old row stays the same."
+  },
+  "related": [
+    "fde-first-maps-for-exhibition",
+    "fde-two-records-short",
+    "web-next-page-from-this-page"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Naye Records Aate Waqt Offset Paging",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `size`, ek page ke records; `rows`, tumhari pehli call se pehle ki list; `arrivals`, har call ke liye ek list: wo records jo call 1 ke baad, call 2 ke baad aur aage list ke aage rakhe jaate hain, sabse naya pehle. Unmein se aakhri ke baad kuch nahi aata.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhari return ki hui list.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ size ≤ 50`\n- `0 ≤ records before the first call ≤ 300`\n- `0 ≤ lists in arrivals ≤ 60, each with 0 to 30 records`",
+      "statement_rules": {
+        "output_when_empty": "Pehli call par list khaali ho to khaali list return karo, baad mein kuch bhi aaye."
+      },
+      "hints": [
+        "Paanch records ki list likho aur do padho. Ab aage ek naya record rakho. Offset 2 par ab kaun hai?",
+        "Aage se ginne par har naye record ke saath jagah badal jaati hai. Kya koi aisi taraf hai jahan se jagah kabhi nahi badalti?",
+        "Pehli call ka `total` yaad rakho. Baad mein kabhi bhi, `total` mein se pehla `total` ghatao to aage ke late records ki ginti milti hai, isliye pata hai ki pehla chhoota hua record kahan hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Jo chhe baje archive mein khada hai wo bas list likh leta hai, isse pehle ki volunteers agla record type karein."
+        },
+        {
+          "name": "optimal",
+          "summary": "Jagah list ke ant se gino, jahan wo kabhi nahi badalti: pehla total aur paas ke records ki ginti batati hai ki agli jagah kaunsi hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Export chalte waqt koi type nahi karta. Do calls teeno records padh leti hain."
+            },
+            {
+              "explanation": "Case 1: pehli call ke baad R-95 aage aa jaata hai, isliye offset 2 par phir R-12 dikhta hai, uske baad R-40. Case 2: pehli call ke baad do records aate hain. Tab offset 1 par R-2 hai, jo kisi ne nahi dekha, par wo late hai aur copy mein nahi aata."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Catalogue ke aath records ek line mein, sabse naya pehle, aur teen ki ek khidki jo har call padhti hai. Calls ke beech naye records aage aate hain, line khidki ke neeche daayein khisakti hai, aur kuch records do baar padhe jaate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Tum list ko offset se padh rahe ho aur aage naye rows judte ja rahe hain. Kya bigadta hai, aur kaunsi jagah pakki rehti hai?",
+        "back": "Rows agle pages par khisak jaati hain, isliye kuch do baar aati hain aur late wali mil jaati hain. List ke ant se ginne par har purani row ki jagah wahi rehti hai."
+      }
+    }
+  }
+}

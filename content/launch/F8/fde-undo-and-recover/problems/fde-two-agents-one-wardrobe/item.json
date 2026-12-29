@@ -1,0 +1,404 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-two-agents-one-wardrobe",
+  "version": 1,
+  "title": "Claims with Expiry So Two Agents Do Not Overwrite",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1570,
+  "tags": {
+    "topics": [
+      "agents",
+      "apis"
+    ],
+    "patterns": [
+      "lease",
+      "fencing-token"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own furniture rental story, events and tests; the common practice of a claim with an end and a number that grows, so that a late worker cannot overwrite a newer one.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "Undo and recover",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `lasts` and `events`. An event is `[\"take\", order, agent, now]`, `[\"save\", order, number, now]` or `[\"leave\", order, number]`.",
+  "output_format": "For every case one line of JSON: a list with what `take` and `save` returned, in order. A `leave` adds nothing.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ lasts ≤ 60`\n- `0 ≤ number of events ≤ 200`\n- `0 ≤ now ≤ 100000`\n- `1 ≤ number ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "lasts",
+      "type": "int",
+      "min": 1,
+      "max": 60,
+      "note": "minutes"
+    },
+    {
+      "name": "events",
+      "type": "int",
+      "min": 0,
+      "max": 200,
+      "note": "events in one case"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "No events give an empty list.",
+    "no_answer": "A save or leave for an order that was never taken gives False or does nothing."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-late-means-no.py"
+      },
+      "expect": "WA",
+      "why": "Refuses a save because the time is over, although nobody else has touched the order, and good work is thrown away."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-number-may-write.py"
+      },
+      "expect": "WA",
+      "why": "Accepts every number that was given once, so the agent that slept for nine minutes writes over the newer plan."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-minute-counts.py"
+      },
+      "expect": "WA",
+      "why": "Lets the claim run through its last minute, so another agent is sent away when the order is already free."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-anybody-gives-back.py"
+      },
+      "expect": "WA",
+      "why": "Does not look at the number in leave, so a late agent gives back an order that now belongs to the other one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"lasts\": 5, \"events\": [[\"take\", \"R-88\", \"delivery\", 0], [\"take\", \"R-88\", \"pickup\", 2], [\"save\", \"R-88\", 1, 4], [\"leave\", \"R-88\", 1], [\"take\", \"R-88\", \"pickup\", 4], [\"save\", \"R-88\", 2, 5]]}\n{\"lasts\": 5, \"events\": [[\"save\", \"R-90\", 1, 0]]}\n",
+          "expected": "[1, null, true, 2, true]\n[false]\n",
+          "explanation": "Case 1: the pickup agent has to wait until the delivery agent has saved and given the order back. Then it gets number 2. Case 2: nobody has ever taken `R-90`."
+        },
+        {
+          "input": "1\n{\"lasts\": 5, \"events\": [[\"take\", \"R-88\", \"delivery\", 0], [\"take\", \"R-88\", \"pickup\", 5], [\"save\", \"R-88\", 1, 9], [\"leave\", \"R-88\", 1], [\"save\", \"R-88\", 2, 12], [\"take\", \"R-88\", \"delivery\", 16], [\"take\", \"R-88\", \"delivery\", 17], [\"save\", \"R-88\", 3, 40]]}\n",
+          "expected": "[1, 2, false, true, null, 3, true]\n",
+          "explanation": "At minute 5 the first claim is over and pickup gets number 2. The late save with number 1 is refused, and its `leave` does nothing. Pickup saves at 12, so its claim runs until 17. Number 3 saves very late, but nobody came in between."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"lasts\": 1, \"events\": []}\n",
+          "note": "no events"
+        },
+        {
+          "input": "1\n{\"lasts\": 1, \"events\": [[\"take\", \"R-1\", \"pickup\", 0]]}\n",
+          "note": "one take"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"lasts\": 5, \"events\": [[\"take\", \"R-1\", \"pickup\", 10], [\"take\", \"R-1\", \"delivery\", 14]]}\n{\"lasts\": 5, \"events\": [[\"take\", \"R-1\", \"pickup\", 10], [\"take\", \"R-1\", \"delivery\", 15]]}\n",
+          "note": "one minute before the end and exactly at the end"
+        },
+        {
+          "input": "1\n{\"lasts\": 1, \"events\": [[\"take\", \"R-1\", \"pickup\", 3], [\"take\", \"R-1\", \"delivery\", 3], [\"take\", \"R-1\", \"delivery\", 4], [\"save\", \"R-1\", 1, 4], [\"save\", \"R-1\", 2, 4]]}\n",
+          "note": "the shortest claim"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"lasts\": 5, \"events\": [[\"take\", \"R-1\", \"pickup\", 0], [\"take\", \"R-1\", \"pickup\", 4], [\"take\", \"R-1\", \"delivery\", 8], [\"take\", \"R-1\", \"delivery\", 9]]}\n",
+          "note": "asking again keeps the number and moves the end"
+        },
+        {
+          "input": "1\n{\"lasts\": 5, \"events\": [[\"take\", \"R-1\", \"pickup\", 0], [\"take\", \"R-1\", \"pickup\", 7], [\"save\", \"R-1\", 1, 8], [\"save\", \"R-1\", 2, 8]]}\n",
+          "note": "the same agent comes back after its claim is over"
+        },
+        {
+          "input": "1\n{\"lasts\": 5, \"events\": [[\"take\", \"R-1\", \"pickup\", 0], [\"leave\", \"R-1\", 1], [\"save\", \"R-1\", 1, 1], [\"take\", \"R-1\", \"pickup\", 1]]}\n",
+          "note": "a save after leaving"
+        },
+        {
+          "input": "1\n{\"lasts\": 5, \"events\": [[\"take\", \"R-1\", \"pickup\", 0], [\"save\", \"R-1\", 1, 20], [\"take\", \"R-1\", \"delivery\", 24], [\"take\", \"R-1\", \"delivery\", 25], [\"save\", \"R-1\", 1, 26]]}\n",
+          "note": "a late save brings the claim back to life"
+        },
+        {
+          "input": "1\n{\"lasts\": 5, \"events\": [[\"take\", \"R-1\", \"pickup\", 0], [\"take\", \"R-2\", \"delivery\", 1], [\"take\", \"R-2\", \"pickup\", 2], [\"leave\", \"R-2\", 1], [\"take\", \"R-1\", \"delivery\", 3], [\"take\", \"R-2\", \"pickup\", 3], [\"leave\", \"R-3\", 1], [\"save\", \"R-1\", 1, 4]]}\n",
+          "note": "two orders do not disturb each other"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          12,
+          "one"
+        ],
+        [
+          3,
+          40,
+          12,
+          "late"
+        ],
+        [
+          4,
+          40,
+          12,
+          "back"
+        ],
+        [
+          5,
+          40,
+          20,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          20,
+          "late"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          200,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          200,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          25,
+          "late"
+        ],
+        [
+          22,
+          200,
+          25,
+          "back"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "When does the late agent do harm, and when not? Ask what happened between its `take` and its `save`, not how long it took.",
+    "For each order keep four things: the newest number, the agent, the end, and whether the claim was given back.",
+    "`take` looks at the end, `save` looks at the number. Both of them set a new end when they succeed."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(e²) per case",
+      "space": "O(e)",
+      "summary": "Keep only the list of what happened. For each question walk back through the order's history to find the last claim and its last sign of life."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per call",
+      "space": "O(orders)",
+      "summary": "One small record for each order. The end of the claim decides who may take it, the growing number decides who may still write."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A time line with the claims of two agents on one order. A slider says how long the first agent's model thinks, and its save falls inside its own claim, after it, or after the other agent has taken the order.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"think","kind":"slider","label":{"en":"Thinking time, minutes","hi-Latn":"Sochne ka time, minute"},"values":["2","4","7","8","11","15"],"start":4}],"marks":[{"type":"words","at":[1.6,2.75],"text":{"en":"delivery agent","hi-Latn":"delivery agent"},"tone":"mute"},{"type":"words","at":[1.4,0.45],"text":{"en":"pickup agent","hi-Latn":"pickup agent"},"tone":"mute"},{"type":"rects","boxes":[[0,1.7,6,2.4]],"tone":"main","labels":["claim 1"]},{"type":"rects","boxes":[[0,1.7,8,2.4]],"tone":"main","labels":["claim 1"]},{"type":"dots","points":[[2,1.4]],"tone":"good","shape":"circle","big":true},{"type":"rects","boxes":[[9,0.1,15,0.8]],"tone":"second","labels":["claim 2"]},{"type":"rects","boxes":[[0,1.7,10,2.4]],"tone":"main","labels":["claim 1"]},{"type":"dots","points":[[4,1.4]],"tone":"good","shape":"circle","big":true},{"type":"dots","points":[[9,0.45]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[0,1.7,6,2.4],[7,1.7,13,2.4]],"tone":"main","labels":["claim 1","claim 1"]},{"type":"dots","points":[[7,1.4]],"tone":"good","shape":"circle","big":true},{"type":"rects","boxes":[[0,1.7,6,2.4],[8,1.7,14,2.4]],"tone":"main","labels":["claim 1","claim 1"]},{"type":"dots","points":[[8,1.4]],"tone":"good","shape":"circle","big":true},{"type":"dots","points":[[11,1.4]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[15,1.4]],"tone":"bad","shape":"cross","big":true}],"scenes":[{"frames":[{"caption":{"en":"Minute 0: the delivery agent takes the order and gets number 1. The claim runs until minute 6.","hi-Latn":"Minute 0: delivery agent order leta hai aur use number 1 milta hai. Claim minute 6 tak hai."},"panels":[{"type":"plot","x":[0,24],"y":[0,3],"marks":[0,1,2],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":"newest number","value":"1"}]},{"caption":{"en":"Minute 2: the model is ready. Number 1 is the newest: the save is allowed.","hi-Latn":"Minute 2: model taiyaar hai. Number 1 sabse naya hai: save chalega."},"panels":[{"type":"plot","x":[0,24],"y":[0,3],"marks":[0,1,3,4],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":"newest number","value":"1"},{"label":"save","value":"yes","tone":"good"}]},{"caption":{"en":"Minute 9: the pickup agent asks. Claim 1 is over, so it gets number 2.","hi-Latn":"Minute 9: pickup agent maangta hai. Claim 1 khatam hai, isliye use number 2 milta hai."},"panels":[{"type":"plot","x":[0,24],"y":[0,3],"marks":[0,1,3,5,4],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":"newest number","value":"2"}]}]},{"frames":[{"caption":{"en":"Minute 0: the delivery agent takes the order and gets number 1. The claim runs until minute 6.","hi-Latn":"Minute 0: delivery agent order leta hai aur use number 1 milta hai. Claim minute 6 tak hai."},"panels":[{"type":"plot","x":[0,24],"y":[0,3],"marks":[0,1,2],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":"newest number","value":"1"}]},{"caption":{"en":"Minute 4: the model is ready. Number 1 is the newest: the save is allowed.","hi-Latn":"Minute 4: model taiyaar hai. Number 1 sabse naya hai: save chalega."},"panels":[{"type":"plot","x":[0,24],"y":[0,3],"marks":[0,1,6,7],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":"newest number","value":"1"},{"label":"save","value":"yes","tone":"good"}]},{"caption":{"en":"Minute 9: the pickup agent asks. Claim 1 runs until minute 10, so it gets nothing.","hi-Latn":"Minute 9: pickup agent maangta hai. Claim 1 minute 10 tak hai, isliye use kuch nahi milta."},"panels":[{"type":"plot","x":[0,24],"y":[0,3],"marks":[0,1,6,7,8],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":"newest number","value":"1"}]}]},{"frames":[{"caption":{"en":"Minute 0: the delivery agent takes the order and gets number 1. The claim runs until minute 6.","hi-Latn":"Minute 0: delivery agent order leta hai aur use number 1 milta hai. Claim minute 6 tak hai."},"panels":[{"type":"plot","x":[0,24],"y":[0,3],"marks":[0,1,2],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":"newest number","value":"1"}]},{"caption":{"en":"Minute 7: the model is ready. Number 1 is the newest: the save is allowed. It is late, but nobody came in between.","hi-Latn":"Minute 7: model taiyaar hai. Number 1 sabse naya hai: save chalega. Der hui, par beech mein koi nahi aaya."},"panels":[{"type":"plot","x":[0,24],"y":[0,3],"marks":[0,1,9,10],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":"newest number","value":"1"},{"label":"save","value":"yes","tone":"good"}]},{"caption":{"en":"Minute 9: the pickup agent asks. Claim 1 runs until minute 13, so it gets nothing.","hi-Latn":"Minute 9: pickup agent maangta hai. Claim 1 minute 13 tak hai, isliye use kuch nahi milta."},"panels":[{"type":"plot","x":[0,24],"y":[0,3],"marks":[0,1,9,10,8],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":"newest number","value":"1"}]}]},{"frames":[{"caption":{"en":"Minute 0: the delivery agent takes the order and gets number 1. The claim runs until minute 6.","hi-Latn":"Minute 0: delivery agent order leta hai aur use number 1 milta hai. Claim minute 6 tak hai."},"panels":[{"type":"plot","x":[0,24],"y":[0,3],"marks":[0,1,2],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":"newest number","value":"1"}]},{"caption":{"en":"Minute 8: the model is ready. Number 1 is the newest: the save is allowed. It is late, but nobody came in between.","hi-Latn":"Minute 8: model taiyaar hai. Number 1 sabse naya hai: save chalega. Der hui, par beech mein koi nahi aaya."},"panels":[{"type":"plot","x":[0,24],"y":[0,3],"marks":[0,1,11,12],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":"newest number","value":"1"},{"label":"save","value":"yes","tone":"good"}]},{"caption":{"en":"Minute 9: the pickup agent asks. Claim 1 runs until minute 14, so it gets nothing.","hi-Latn":"Minute 9: pickup agent maangta hai. Claim 1 minute 14 tak hai, isliye use kuch nahi milta."},"panels":[{"type":"plot","x":[0,24],"y":[0,3],"marks":[0,1,11,12,8],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":"newest number","value":"1"}]}]},{"frames":[{"caption":{"en":"Minute 0: the delivery agent takes the order and gets number 1. The claim runs until minute 6.","hi-Latn":"Minute 0: delivery agent order leta hai aur use number 1 milta hai. Claim minute 6 tak hai."},"panels":[{"type":"plot","x":[0,24],"y":[0,3],"marks":[0,1,2],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":"newest number","value":"1"}]},{"caption":{"en":"Minute 9: the pickup agent asks. Claim 1 is over, so it gets number 2.","hi-Latn":"Minute 9: pickup agent maangta hai. Claim 1 khatam hai, isliye use number 2 milta hai."},"panels":[{"type":"plot","x":[0,24],"y":[0,3],"marks":[0,1,2,5],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":"newest number","value":"2"}]},{"caption":{"en":"Minute 11: the model is ready. Number 1 is not the newest any more: the save is refused.","hi-Latn":"Minute 11: model taiyaar hai. Number 1 ab sabse naya nahi hai: save mana hota hai."},"panels":[{"type":"plot","x":[0,24],"y":[0,3],"marks":[0,1,2,5,13],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":"newest number","value":"2"},{"label":"save","value":"no","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Minute 0: the delivery agent takes the order and gets number 1. The claim runs until minute 6.","hi-Latn":"Minute 0: delivery agent order leta hai aur use number 1 milta hai. Claim minute 6 tak hai."},"panels":[{"type":"plot","x":[0,24],"y":[0,3],"marks":[0,1,2],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":"newest number","value":"1"}]},{"caption":{"en":"Minute 9: the pickup agent asks. Claim 1 is over, so it gets number 2.","hi-Latn":"Minute 9: pickup agent maangta hai. Claim 1 khatam hai, isliye use number 2 milta hai."},"panels":[{"type":"plot","x":[0,24],"y":[0,3],"marks":[0,1,2,5],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":"newest number","value":"2"}]},{"caption":{"en":"Minute 15: the model is ready. Number 1 is not the newest any more: the save is refused.","hi-Latn":"Minute 15: model taiyaar hai. Number 1 ab sabse naya nahi hai: save mana hota hai."},"panels":[{"type":"plot","x":[0,24],"y":[0,3],"marks":[0,1,2,5,14],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":"newest number","value":"2"},{"label":"save","value":"no","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "An agent claimed a record, slept too long and wants to write. How does the record know?",
+    "back": "Each new claim gets a higher number. A write carries its number and is accepted only if it is the newest. The time alone decides only when another agent may take over."
+  },
+  "related": [
+    "fde-fourth-floor-became-ninth",
+    "fde-agent-stopped-mid-swap",
+    "fde-meena-takes-over"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Expiry wale Claims, Taaki Do Agents Overwrite Na Karein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `lasts` aur `events`. Event `[\"take\", order, agent, now]`, `[\"save\", order, number, now]` ya `[\"leave\", order, number]` hota hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `take` aur `save` ne jo return kiya uski list, kram se. `leave` kuch nahi jodta.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ lasts ≤ 60`\n- `0 ≤ number of events ≤ 200`\n- `0 ≤ now ≤ 100000`\n- `1 ≤ number ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Koi event na ho to khaali list.",
+        "no_answer": "Jo order kabhi liya hi nahi gaya, uske liye save False deta hai aur leave kuch nahi karta."
+      },
+      "hints": [
+        "Der se aaya agent kab nuksaan karta hai aur kab nahi? Ye poocho ki uske `take` aur `save` ke beech kya hua, ye nahi ki kitna time laga.",
+        "Har order ke liye chaar baatein rakho: sabse naya number, agent, end, aur claim wapas hua ya nahi.",
+        "`take` end ko dekhta hai, `save` number ko. Dono chal jaane par naya end set karte hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sirf jo hua uski list rakho. Har sawaal ke liye order ki history mein peeche chalkar aakhri claim aur uska aakhri waqt dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har order ka ek chhota record. Claim ka end tay karta hai ki kaun le sakta hai, badhta hua number tay karta hai ki kaun ab bhi likh sakta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: pickup agent ko tab tak rukna padta hai jab tak delivery agent save karke order wapas nahi kar deta. Phir use number 2 milta hai. Case 2: `R-90` ko kabhi kisi ne liya hi nahi."
+            },
+            {
+              "explanation": "Minute 5 par pehla claim khatam hai aur pickup ko number 2 milta hai. Number 1 ka der wala save mana hota hai, aur uska `leave` kuch nahi karta. Pickup 12 par save karta hai, isliye uska claim 17 tak chalta hai. Number 3 bahut der se save karta hai, par beech mein koi nahi aaya."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek order par do agents ke claims ki time line. Slider batata hai ki pehle agent ka model kitni der sochta hai, aur uska save apne claim ke andar, uske baad, ya doosre agent ke lene ke baad aata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Agent ne record claim kiya, bahut der soya aur ab likhna chahta hai. Record ko kaise pata chale?",
+        "back": "Har naye claim ko bada number milta hai. Write apna number saath laata hai aur tabhi maana jaata hai jab wo sabse naya ho. Time sirf ye tay karta hai ki doosra agent kab le sakta hai."
+      }
+    }
+  }
+}

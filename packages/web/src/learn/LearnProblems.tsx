@@ -50,16 +50,16 @@ import "./learn-problems.css";
  * The SQL screen (`sql`, K2-7) is the same list with only the SQL problems (the API names a code problem's
  * languages): no sheets, problem of the day, views or company panel there; the filters and the address are the same.
  *
- * ML Problems (`ml`) and Web Problems (`web`) are this page on their own problems (core problem-families.ts; the API gives
+ * ML Problems (`ml`), Web Problems (`web`) and FDE Problems (`fde`) are this page on their own problems (core problem-families.ts; the API gives
  * each page its own alone): the path of stages with their chapters stands above the list (family-path.tsx) in place of
  * the plans, and picks what the list shows (`?stage=m4&chapter=2`).
  */
 
-/** Which of the pages on this list: DSA Problems, its SQL ones, ML Problems, Web Problems. */
-export type ProblemsPage = "dsa" | "sql" | "ml" | "web";
-const FAMILY = { dsa: "dsa", sql: "dsa", ml: "ml", web: "web" } as const satisfies Record<ProblemsPage, string>;
+/** Which of the pages on this list: DSA Problems, its SQL ones, ML Problems, Web Problems, FDE Problems. */
+export type ProblemsPage = "dsa" | "sql" | "ml" | "web" | "fde";
+const FAMILY = { dsa: "dsa", sql: "dsa", ml: "ml", web: "web", fde: "fde" } as const satisfies Record<ProblemsPage, string>;
 const SCREEN = { ...FAMILY_SCREEN, sql: "sql" } as const satisfies Record<ProblemsPage, string>;
-const HEAD_TONE = { dsa: "blue", sql: "orange", ml: "violet", web: "teal" } as const satisfies Record<ProblemsPage, Tone>;
+const HEAD_TONE = { dsa: "blue", sql: "orange", ml: "violet", web: "teal", fde: "orange" } as const satisfies Record<ProblemsPage, Tone>;
 
 export const PB = {
   random: ["A random problem"],
@@ -95,6 +95,10 @@ export const PB = {
   mlSubNone: ["Machine learning and AI, built by hand: from your first array to research papers."],
   webSub: ["Pages, components, servers and whole sites to build and mend. {n} problems so far."],
   webSubNone: ["Pages, components, servers and whole sites to build and mend."],
+  fdeSub: ["The engineer who sits with the customer: messy data, APIs, AI apps, and the case rounds of the interview. {n} problems so far."],
+  fdeSubNone: ["The engineer who sits with the customer: messy data, APIs, AI apps, and the case rounds of the interview."],
+  fdeNoneTitle: ["The first FDE problems are being checked"],
+  fdeNoneBody: ["Above is the whole path, stage by stage. Each stage opens here once its problems have been checked."],
   mlNoneTitle: ["The first ML problems are being written"],
   mlNoneBody: ["Above is the whole path, stage by stage. Each stage opens here once its problems have been checked."],
   webNoneTitle: ["No web problems yet"],
@@ -306,7 +310,7 @@ function Frame({ children, page }: { readonly children: ReactNode; readonly page
 /** An SQL problem, as the list names it. */
 export const isSqlProblem = (p: ProblemSummary): boolean => p.languages?.includes("sql") === true;
 
-/** The problems among what is published: code. The other kinds (an MCQ, a number to work out) are quiz questions, and stand in Aptitude; a site that has nothing else lists them here. */
+/** The problems among what is published: code. The other kinds (an MCQ, a number to work out) are quiz questions, and stand in Aptitude (FDE Problems' own stand on its page: its cases); a site that has nothing else lists them here. */
 export function problemsOnly(all: readonly ProblemSummary[]): readonly ProblemSummary[] {
   const code = all.filter((p) => p.kind === "code");
   return code.length > 0 ? code : all;
@@ -326,7 +330,7 @@ export function Problems({ page = "dsa" }: { readonly page?: ProblemsPage }) {
   const problems = useProblemSet(FAMILY[page]);
   const tracks = useTracks(page === "dsa").data;
   // The same list while the answer is the same: the page works out its topics, companies and sections from it once.
-  const listed = useMemo(() => (problems.data === undefined ? [] : page === "sql" ? problems.data.problems.filter(isSqlProblem) : problemsOnly(problems.data.problems)), [problems.data, page]);
+  const listed = useMemo(() => (problems.data === undefined ? [] : page === "sql" ? problems.data.problems.filter(isSqlProblem) : page === "fde" ? problems.data.problems : problemsOnly(problems.data.problems)), [problems.data, page]);
   // The sheets of DSA alone: ML's tracks are ML Problems' stages.
   const sheets = useMemo(() => (tracks ?? NO_TRACKS).filter((x) => familyOf(x.slug) === "dsa"), [tracks]);
   if (waitingForNetwork(problems)) {
@@ -352,7 +356,7 @@ export function Problems({ page = "dsa" }: { readonly page?: ProblemsPage }) {
   }
   // The language the list on show was read in: while a switch waits for the other, still the one it came in.
   const listIn = shownIn(textLang, problems.isPlaceholderData);
-  return <Bank all={listed} parts={page === "ml" || page === "web" ? problems.data.parts : NO_PARTS} listIn={listIn} tracks={page === "dsa" ? sheets : NO_TRACKS} page={page} />;
+  return <Bank all={listed} parts={page === "ml" || page === "web" || page === "fde" ? problems.data.parts : NO_PARTS} listIn={listIn} tracks={page === "dsa" ? sheets : NO_TRACKS} page={page} />;
 }
 
 /** Whether a problem's tag is the `?topic=`: the tag itself, or its slug (the dashboard's popular topics link by slug, and count the tag). A topic's name is another thing: `Math` has more problems than the tag `math`. */
@@ -608,7 +612,7 @@ function Bank({ all: served, parts, listIn, tracks, page }: { readonly all: read
   const row = useRef<HTMLUListElement | null>(null);
   // Open from the start for an address that already uses what is in it.
   const [more, setMore] = useState(view !== "all" || pattern !== "" || company !== "" || params.list === "other");
-  const subs = { dsa: null, sql: all.length > 0 ? PB.sqlSub : null, ml: all.length > 0 ? PB.mlSub : PB.mlSubNone, web: all.length > 0 ? PB.webSub : PB.webSubNone }[page];
+  const subs = { dsa: null, sql: all.length > 0 ? PB.sqlSub : null, ml: all.length > 0 ? PB.mlSub : PB.mlSubNone, web: all.length > 0 ? PB.webSub : PB.webSubNone, fde: all.length > 0 ? PB.fdeSub : PB.fdeSubNone }[page];
   const head = (
     <Head page={page} sub={subs === null ? undefined : fill(t(subs), { n: count(all.length) })}>
       {!dsa || plans.length === 0 ? null : (
@@ -649,6 +653,8 @@ function Bank({ all: served, parts, listIn, tracks, page }: { readonly all: read
           />
         ) : page === "ml" ? (
           <Empty title={t(PB.mlNoneTitle)} body={t(PB.mlNoneBody)} headingLevel={2} />
+        ) : page === "fde" ? (
+          <Empty title={t(PB.fdeNoneTitle)} body={t(PB.fdeNoneBody)} headingLevel={2} />
         ) : page === "web" ? (
           <Empty
             title={t(PB.webNoneTitle)}

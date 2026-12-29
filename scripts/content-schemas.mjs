@@ -100,7 +100,7 @@ export function renderCurricula() {
 
 /** The tracks of each family of problems that has a page of its own (`"family"` in language-tracks.json), with their chapters, in order. */
 export function familyTracks() {
-  const families = { ml: [], web: [] };
+  const families = { ml: [], web: [], fde: [] };
   for (const t of JSON.parse(readFileSync(LANGUAGE_TRACKS, "utf8")).tracks) {
     if (t.family === undefined) continue;
     if (families[t.family] === undefined) throw new Error(`language-tracks.json: ${t.slug} has the family ${t.family}, which Learn has no page for`);

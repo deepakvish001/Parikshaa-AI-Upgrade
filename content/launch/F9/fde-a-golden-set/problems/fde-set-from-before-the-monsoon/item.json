@@ -1,0 +1,392 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-set-from-before-the-monsoon",
+  "version": 1,
+  "title": "Find Stale Questions in a Test Set",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "evals",
+      "retrieval"
+    ],
+    "patterns": [
+      "last-event-wins",
+      "share-comparison",
+      "staleness-check"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, advice notes, dates and tests; the common practice of checking a test set against changed sources and against today's questions.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f9",
+      "module": "A golden set",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON with `today`, `golden`, `notes` and `calls`.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ questions in golden ≤ 1000, at most 8000 in all`\n- `1 ≤ notes of a question ≤ 4`\n- `0 ≤ entries in notes ≤ 1000, at most 8000 in all`\n- `0 ≤ kinds in calls ≤ 12, 1 ≤ calls of a kind ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "golden",
+      "type": "int",
+      "min": 0,
+      "max": 1000,
+      "note": "in one case"
+    },
+    {
+      "name": "entries",
+      "type": "int",
+      "min": 0,
+      "max": 1000,
+      "note": "in one case"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Groups without members are empty lists. Without any calls, thin is an empty list.",
+    "ties": "Of two entries for one note on the same day, the one later in the list counts as the last. A share of exactly half is not thin.",
+    "no_answer": "A note without an entry up to today never changed and is in force."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-believes-the-announcement.py"
+      },
+      "expect": "WA",
+      "why": "Counts an entry that is dated after today, and answers that are still right this week are thrown out."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-once-withdrawn-always.py"
+      },
+      "expect": "WA",
+      "why": "Remembers that a note was withdrawn and does not see that it came back into force with a change."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-the-old-ones-too.py"
+      },
+      "expect": "WA",
+      "why": "Measures the kinds over the whole set, so a kind whose questions all went stale still looks well covered."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-day-is-fine.py"
+      },
+      "expect": "WA",
+      "why": "Lets a note that changed on the very day of the check pass, although the agronomist may have read the old one that morning."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"today\": \"2026-09-10\", \"golden\": [{\"id\": \"G1\", \"kind\": \"pest\", \"checked\": \"2026-04-12\", \"notes\": [\"N1\"]}, {\"id\": \"G2\", \"kind\": \"pest\", \"checked\": \"2026-04-12\", \"notes\": [\"N2\", \"N3\"]}, {\"id\": \"G3\", \"kind\": \"water\", \"checked\": \"2026-04-20\", \"notes\": [\"N3\"]}, {\"id\": \"G4\", \"kind\": \"pest\", \"checked\": \"2026-04-20\", \"notes\": [\"N4\"]}], \"notes\": [{\"note\": \"N2\", \"on\": \"2026-06-01\", \"what\": \"changed\"}, {\"note\": \"N1\", \"on\": \"2026-07-15\", \"what\": \"withdrawn\"}], \"calls\": {\"pest\": 30, \"water\": 30, \"disease\": 40}}\n",
+          "expected": "{\"recheck\": [\"G2\"], \"retire\": [\"G1\"], \"thin\": [\"disease\"]}\n",
+          "explanation": "G1 rests on a withdrawn note, and a note of G2 changed after its check. G3 and G4 are good, one water and one pest, half each. Disease has 40 of 100 calls and no good question."
+        },
+        {
+          "input": "2\n{\"today\": \"2026-09-10\", \"golden\": [{\"id\": \"G1\", \"kind\": \"seed\", \"checked\": \"2026-08-01\", \"notes\": [\"N1\"]}, {\"id\": \"G2\", \"kind\": \"seed\", \"checked\": \"2026-05-01\", \"notes\": [\"N1\"]}, {\"id\": \"G3\", \"kind\": \"price\", \"checked\": \"2026-05-01\", \"notes\": [\"N2\"]}], \"notes\": [{\"note\": \"N1\", \"on\": \"2026-06-01\", \"what\": \"withdrawn\"}, {\"note\": \"N1\", \"on\": \"2026-07-01\", \"what\": \"changed\"}, {\"note\": \"N2\", \"on\": \"2026-10-01\", \"what\": \"withdrawn\"}], \"calls\": {\"seed\": 10, \"price\": 10}}\n{\"today\": \"2026-09-10\", \"golden\": [{\"id\": \"G1\", \"kind\": \"seed\", \"checked\": \"2026-08-01\", \"notes\": [\"N1\"]}], \"notes\": [{\"note\": \"N1\", \"on\": \"2026-08-01\", \"what\": \"changed\"}], \"calls\": {\"seed\": 5}}\n",
+          "expected": "{\"recheck\": [\"G2\"], \"retire\": [], \"thin\": []}\n{\"recheck\": [\"G1\"], \"retire\": [], \"thin\": [\"seed\"]}\n",
+          "explanation": "Case 1: N1 came back in July. G1 was checked after that and is good, G2 before it. N2 is withdrawn only in October. Case 2: the note changed on the day of the check, so G1 is checked again, and no good question is left."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"today\": \"2026-09-10\", \"golden\": [], \"notes\": [], \"calls\": {\"water\": 3, \"pest\": 1}}\n",
+          "note": "an empty set, and calls"
+        },
+        {
+          "input": "1\n{\"today\": \"2026-09-10\", \"golden\": [{\"id\": \"G1\", \"kind\": \"pest\", \"checked\": \"2026-09-10\", \"notes\": [\"N1\"]}], \"notes\": [], \"calls\": {}}\n",
+          "note": "one good question and no calls"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"today\": \"2026-09-10\", \"golden\": [{\"id\": \"G1\", \"kind\": \"pest\", \"checked\": \"2026-05-01\", \"notes\": [\"N1\"]}, {\"id\": \"G2\", \"kind\": \"seed\", \"checked\": \"2026-05-01\", \"notes\": [\"N1\"]}, {\"id\": \"G3\", \"kind\": \"seed\", \"checked\": \"2026-05-01\", \"notes\": [\"N1\"]}, {\"id\": \"G4\", \"kind\": \"seed\", \"checked\": \"2026-05-01\", \"notes\": [\"N1\"]}], \"notes\": [], \"calls\": {\"pest\": 50, \"seed\": 50}}\n{\"today\": \"2026-09-10\", \"golden\": [{\"id\": \"G1\", \"kind\": \"pest\", \"checked\": \"2026-05-01\", \"notes\": [\"N1\"]}, {\"id\": \"G2\", \"kind\": \"seed\", \"checked\": \"2026-05-01\", \"notes\": [\"N1\"]}, {\"id\": \"G3\", \"kind\": \"seed\", \"checked\": \"2026-05-01\", \"notes\": [\"N1\"]}, {\"id\": \"G4\", \"kind\": \"seed\", \"checked\": \"2026-05-01\", \"notes\": [\"N1\"]}], \"notes\": [], \"calls\": {\"pest\": 51, \"seed\": 49}}\n",
+          "note": "a share of exactly half is not thin, a little less is"
+        },
+        {
+          "input": "1\n{\"today\": \"2026-09-10\", \"golden\": [{\"id\": \"G1\", \"kind\": \"pest\", \"checked\": \"2026-05-01\", \"notes\": [\"N1\"]}, {\"id\": \"G2\", \"kind\": \"pest\", \"checked\": \"2026-05-01\", \"notes\": [\"N2\"]}], \"notes\": [{\"note\": \"N1\", \"on\": \"2026-09-10\", \"what\": \"withdrawn\"}, {\"note\": \"N2\", \"on\": \"2026-09-11\", \"what\": \"withdrawn\"}], \"calls\": {\"pest\": 1}}\n",
+          "note": "an entry of today counts, one of tomorrow does not"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"today\": \"2026-09-10\", \"golden\": [{\"id\": \"G1\", \"kind\": \"pest\", \"checked\": \"2026-08-01\", \"notes\": [\"N1\"]}], \"notes\": [{\"note\": \"N1\", \"on\": \"2026-06-01\", \"what\": \"withdrawn\"}], \"calls\": {\"pest\": 1}}\n",
+          "note": "checked after the note was withdrawn: still nothing to stand on"
+        },
+        {
+          "input": "1\n{\"today\": \"2026-09-10\", \"golden\": [{\"id\": \"G1\", \"kind\": \"pest\", \"checked\": \"2026-05-01\", \"notes\": [\"N1\", \"N2\"]}, {\"id\": \"G2\", \"kind\": \"pest\", \"checked\": \"2026-05-01\", \"notes\": [\"N3\"]}], \"notes\": [{\"note\": \"N1\", \"on\": \"2026-06-01\", \"what\": \"changed\"}, {\"note\": \"N2\", \"on\": \"2026-07-01\", \"what\": \"withdrawn\"}], \"calls\": {\"pest\": 1}}\n",
+          "note": "one note changed and another withdrawn: retire comes first"
+        },
+        {
+          "input": "1\n{\"today\": \"2026-09-10\", \"golden\": [{\"id\": \"G1\", \"kind\": \"pest\", \"checked\": \"2026-07-01\", \"notes\": [\"N1\"]}, {\"id\": \"G2\", \"kind\": \"pest\", \"checked\": \"2026-07-01\", \"notes\": [\"N2\"]}], \"notes\": [{\"note\": \"N1\", \"on\": \"2026-06-01\", \"what\": \"withdrawn\"}, {\"note\": \"N2\", \"on\": \"2026-06-01\", \"what\": \"changed\"}, {\"note\": \"N1\", \"on\": \"2026-06-01\", \"what\": \"changed\"}, {\"note\": \"N2\", \"on\": \"2026-06-01\", \"what\": \"withdrawn\"}], \"calls\": {\"pest\": 1}}\n",
+          "note": "withdrawn and changed on the same day, in both orders"
+        },
+        {
+          "input": "1\n{\"today\": \"2026-09-10\", \"golden\": [{\"id\": \"G1\", \"kind\": \"water\", \"checked\": \"2026-05-01\", \"notes\": [\"N1\"]}, {\"id\": \"G2\", \"kind\": \"water\", \"checked\": \"2026-05-01\", \"notes\": [\"N1\"]}, {\"id\": \"G3\", \"kind\": \"pest\", \"checked\": \"2026-05-01\", \"notes\": [\"N2\"]}], \"notes\": [{\"note\": \"N1\", \"on\": \"2026-07-01\", \"what\": \"changed\"}], \"calls\": {\"water\": 5, \"pest\": 5}}\n",
+          "note": "a kind whose questions all went stale"
+        },
+        {
+          "input": "1\n{\"today\": \"2026-09-10\", \"golden\": [{\"id\": \"G1\", \"kind\": \"frost\", \"checked\": \"2026-05-01\", \"notes\": [\"N1\"]}, {\"id\": \"G2\", \"kind\": \"frost\", \"checked\": \"2026-05-01\", \"notes\": [\"N1\"]}, {\"id\": \"G3\", \"kind\": \"frost\", \"checked\": \"2026-05-01\", \"notes\": [\"N1\"]}, {\"id\": \"G4\", \"kind\": \"pest\", \"checked\": \"2026-05-01\", \"notes\": [\"N1\"]}], \"notes\": [], \"calls\": {\"pest\": 20}}\n",
+          "note": "questions of a kind that nobody asks any more take the room of others"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          12,
+          "days"
+        ],
+        [
+          4,
+          40,
+          12,
+          "back"
+        ],
+        [
+          5,
+          60,
+          12,
+          "share"
+        ],
+        [
+          6,
+          40,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          6,
+          1000,
+          "full"
+        ],
+        [
+          12,
+          100,
+          60,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          20,
+          "days"
+        ],
+        [
+          22,
+          150,
+          20,
+          "back"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one note, which entry decides whether it is withdrawn, and which day decides whether a question must be checked again? Look at the list from its end.",
+    "Read `notes` once and keep for each note only its last entry up to `today`. Dates written as year, month, day compare correctly as texts.",
+    "Multiply the shares out: a kind is thin when `2 * good_of_kind * all_calls < calls_of_kind * all_good`. Think about `all_good` equal to 0 by itself."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(g * e) per case",
+      "space": "O(g)",
+      "summary": "For each question read the whole list of entries again for each of its notes, and compare the shares as exact fractions."
+    },
+    {
+      "name": "optimal",
+      "time": "O(g + e) per case",
+      "space": "O(g + e)",
+      "summary": "Keep the last entry of each note up to today, sort the questions by it, count the good ones of each kind and compare shares by multiplying out."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In which two ways does a golden set grow old?",
+    "back": "Its answers go stale when the source behind them is changed or withdrawn after the last check. Its mix goes stale when people ask about other things now. Check the sources first, then compare the kinds of what is left with today's calls."
+  },
+  "related": [
+    "fde-mostly-pests-rarely-seeds",
+    "fde-march-set-and-june-set"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Test Set ke Purane Pad Gaye Sawaal Dhoondho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `today`, `golden`, `notes` aur `calls`.",
+      "output_format": "Har case ke liye JSON ki ek line: wo dict jo tumne lautaya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ questions in golden ≤ 1000, at most 8000 in all`\n- `1 ≤ notes of a question ≤ 4`\n- `0 ≤ entries in notes ≤ 1000, at most 8000 in all`\n- `0 ≤ kinds in calls ≤ 12, 1 ≤ calls of a kind ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Jin groups mein koi nahi wo khaali list hain. Calls na hon to thin khaali list hai.",
+        "ties": "Ek note ki ek hi din do entries hon to list mein baad wali aakhri maani jaati hai. Theek aadha hissa thin nahi hai.",
+        "no_answer": "Jis note ki today tak koi entry nahi wo kabhi nahi badla aur laagu hai."
+      },
+      "hints": [
+        "Ek note ke liye kaunsi entry batati hai ki wo withdrawn hai, aur kaunsa din batata hai ki sawaal phir jaanchna hai? List ko ant se dekho.",
+        "`notes` ko ek baar padho aur har note ki sirf `today` tak ki aakhri entry rakho. Saal, mahina, din ke roop mein likhi dates text ki tarah bhi sahi compare hoti hain.",
+        "Hisson ko multiply karke kholo: kind thin hai jab `2 * good_of_kind * all_calls < calls_of_kind * all_good`. `all_good` 0 ho to alag se socho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal ke har note ke liye entries ki poori list phir se padho, aur hisson ko exact fractions mein milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har note ki today tak ki aakhri entry rakho, usse sawaal baanto, har kind ke achhe sawaal gino aur hisson ko multiply karke milao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "G1 ek withdrawn note par tika hai, aur G2 ka ek note uske check ke baad badla. G3 aur G4 achhe hain, ek water aur ek pest, aadha aadha. Disease ki 100 mein se 40 calls hain aur achha sawaal ek bhi nahi."
+            },
+            {
+              "explanation": "Case 1: N1 July mein wapas aa gaya. G1 uske baad check hua aur achha hai, G2 usse pehle. N2 October mein hi withdrawn hoga. Case 2: note check ke hi din badla, isliye G1 phir jaancha jaayega, aur koi achha sawaal nahi bachta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Golden set kin do tareekon se purana hota hai?",
+        "back": "Jawab purane hote hain jab unke peeche ka source aakhri check ke baad badle ya wapas le liya jaaye. Mix purana hota hai jab log ab kuch aur poochhte hain. Pehle source jaancho, phir bache sawaalon ke kinds ko aaj ki calls se milao."
+      }
+    }
+  }
+}

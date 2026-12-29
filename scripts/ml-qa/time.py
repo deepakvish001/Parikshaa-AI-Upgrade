@@ -41,10 +41,10 @@ ref = {}
 print("%s  limit %.1fs %dMB  tests %d  biggest input %d KB" % (it["slug"], lim, it["limits"]["memory_mb"], len(tests), max(len(t[2]) for t in tests) // 1024))
 for prog in [os.path.join(d, "solutions/reference.py")] + pos[1:]:
     slow, mem, bad, over = (0, ""), 0, [], []
-    for g, i, text in tests:
+    for n, (g, i, text) in enumerate(tests):
         st, cpu, mb, out = run(prog, text); slow = max(slow, (cpu, "%s[%d]" % (g, i))); mem = max(mem, mb)
         if cpu > lim: over.append("%s[%d]" % (g, i))
-        if prog.endswith("solutions/reference.py"): ref[g, i] = out
+        if prog.endswith("solutions/reference.py"): ref[n] = out
         if st != 0: bad.append("%s[%d] %s" % (g, i, "stopped at %.1fs" % cpu if cpu > lim * cap - 0.5 else "crashed"))
-        elif not same(out, ref[g, i]): bad.append("%s[%d] differs" % (g, i))
+        elif not same(out, ref[n]): bad.append("%s[%d] differs" % (g, i))
     print("%-34s slowest %6.2fs (%.0f%% of the limit) on %s  peak %d MB%s%s" % (os.path.basename(prog), slow[0], 100 * slow[0] / lim, slow[1], mem, "  OVER THE LIMIT: " + ", ".join(over) if over else "", "  | " + "; ".join(bad[:6]) if bad else "  all answers right"))

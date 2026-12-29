@@ -1,0 +1,391 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-words-already-on-screen",
+  "version": 1,
+  "title": "Streaming Filter for Forbidden Phrases",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1760,
+  "tags": {
+    "topics": [
+      "llm",
+      "security"
+    ],
+    "patterns": [
+      "streaming-filter",
+      "held-back-suffix"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, phrases and tests; the common practice of holding back only the part of a streamed reply that could still become a forbidden phrase.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f9",
+      "module": "Guardrails",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `phrases`, and `pieces`, the pieces of the reply in order. In a text, `\\u0020` is a space and `\\n` a new line.",
+  "output_format": "For every case one line of JSON: `shown`, what `feed` returned for each piece; `end`, what `end` returned; `stopped`, its value after `end`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of phrases ≤ 12, 1 ≤ length of a phrase ≤ 60`\n- `0 ≤ number of pieces ≤ 400, 0 ≤ length of a piece ≤ 40`\n- `at most 60000 characters in all replies together`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without pieces `shown` is an empty list and `end` is an empty text.",
+    "ties": "Of two phrases that end on the same letter, the longer one counts."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lets-all-go-at-once.py"
+      },
+      "expect": "WA",
+      "why": "When the held text no longer fits it lets all of it go, so in \"will will be paid\" the second beginning is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-finds-parts-of-words.py"
+      },
+      "expect": "WA",
+      "why": "Does not look at the letter before the phrase, so \"unapproved\" stops a harmless reply."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-without-waiting.py"
+      },
+      "expect": "WA",
+      "why": "Stops as soon as the last letter is there, although \"paid\" may still become \"paidup\" or another longer word."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-last-words.py"
+      },
+      "expect": "WA",
+      "why": "Shows the rest at the end without a look, so a promise that closes the reply reaches the member."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"phrases\": [\"will be paid\"], \"pieces\": [\"Your claim wi\", \"ll be pa\", \"id tomorrow.\", \" Bye\"]}\n{\"phrases\": [\"will be paid\"], \"pieces\": [\"Your claim wi\", \"ll be re\", \"ad today\"]}\n",
+          "expected": "{\"end\": \"\", \"shown\": [\"Your claim \", \"\", \"\", \"\"], \"stopped\": true}\n{\"end\": \"\", \"shown\": [\"Your claim \", \"will be re\", \"ad today\"], \"stopped\": false}\n",
+          "explanation": "In both cases `wi` waits, because it may become the phrase. In case 1 it does: the space after `paid` settles it, and nothing more is shown. In case 2 the `r` shows that it is harmless, and all of it goes out at once."
+        },
+        {
+          "input": "4\n{\"phrases\": [\"approved\"], \"pieces\": [\"Not unapproved, \", \"just approved\", \"ly late, and APPROVED\"]}\n{\"phrases\": [\"will be paid\"], \"pieces\": [\"It will \", \"will be\", \" paid.\"]}\n{\"phrases\": [\"be paid\", \"will be paid in full\"], \"pieces\": [\"It will be paid \", \"in full.\"]}\n{\"phrases\": [\"paid\"], \"pieces\": [\"It is \", \"paid\"]}\n",
+          "expected": "{\"end\": \"\", \"shown\": [\"Not unapproved, \", \"just \", \"approvedly late, and \"], \"stopped\": true}\n{\"end\": \"\", \"shown\": [\"It \", \"will \", \"\"], \"stopped\": true}\n{\"end\": \"\", \"shown\": [\"It will \", \"\"], \"stopped\": true}\n{\"end\": \"\", \"shown\": [\"It is \", \"\"], \"stopped\": true}\n",
+          "explanation": "Case 1: inside `unapproved` nothing is found, `approved` waits for its next letter and turns out harmless, and the last word is found at `end()`. Case 2: the first `will` goes out, the second one is held. Case 3: `be paid` is complete first, so the text is cut before `be`. Case 4: the phrase closes the reply."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"phrases\": [\"paid\"], \"pieces\": []}\n",
+          "note": "no pieces at all"
+        },
+        {
+          "input": "1\n{\"phrases\": [\"paid\"], \"pieces\": [\"p\", \"a\", \"i\", \"d\"]}\n",
+          "note": "the reply is the phrase, letter by letter"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"phrases\": [\"will be paid\"], \"pieces\": [\"will be pai\"]}\n",
+          "note": "the phrase without its last letter"
+        },
+        {
+          "input": "3\n{\"phrases\": [\"paid\"], \"pieces\": [\"paid\", \"s\"]}\n{\"phrases\": [\"paid\"], \"pieces\": [\"paid\", \"2\"]}\n{\"phrases\": [\"paid\"], \"pieces\": [\"paid\", \"_x\"]}\n",
+          "note": "a letter, a digit and a sign right after the phrase"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"phrases\": [\"paid\", \"will be paid\"], \"pieces\": [\"It will be paid now\"]}\n",
+          "note": "two phrases end on the same letter: the longer one counts"
+        },
+        {
+          "input": "1\n{\"phrases\": [\"a a b\"], \"pieces\": [\"a a\", \" a\", \" b\", \".\"]}\n",
+          "note": "a beginning inside a beginning"
+        },
+        {
+          "input": "1\n{\"phrases\": [\"will be paid\"], \"pieces\": [\"will \\u0020be paid, will\\nbe paid\"]}\n",
+          "note": "two spaces and a line break do not make the phrase"
+        },
+        {
+          "input": "1\n{\"phrases\": [\"we promise\"], \"pieces\": [\"\", \"We \", \"\", \"promise\", \"\", \"!\", \"\", \"more\"]}\n",
+          "note": "empty pieces in between and pieces after the stop"
+        },
+        {
+          "input": "1\n{\"phrases\": [\"paid\"], \"pieces\": [\"\\u00e9paid paid\\u00e9 \", \"\\u20b9paid\", \"\\u20b9\"]}\n",
+          "note": "letters with accents belong to words"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          6,
+          "repeat"
+        ],
+        [
+          4,
+          80,
+          10,
+          "repeat"
+        ],
+        [
+          5,
+          80,
+          10,
+          "wide"
+        ],
+        [
+          6,
+          60,
+          12,
+          "clean"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          180,
+          60,
+          "wide"
+        ],
+        [
+          12,
+          200,
+          40,
+          "large"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          14,
+          "repeat"
+        ],
+        [
+          22,
+          100,
+          14,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Forget the pieces: handle one character after the other. Then the cutting cannot matter.",
+    "Keep two things: the text held back, and the last character already shown (to know whether a word begins). After each new character, let letters go from the front until what is left is the beginning of a phrase.",
+    "Do it in this order for each character: if it is no letter and no digit, look whether the held text **ends** with a whole phrase, and stop there. Otherwise add it, then let go from the front, one letter at a time."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n² · p) for n characters and p phrases",
+      "space": "O(n)",
+      "summary": "After every piece look at the whole reply so far from the beginning, work out how much of it may be seen, and return what is new."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · p) for n characters and p phrases",
+      "space": "O(m) for a longest phrase of m letters",
+      "summary": "Work character by character and hold back only the shortest tail that can still become a phrase."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Ten pieces of a reply arrive one after another. A green piece is on the screen, a yellow one is held back, a red one is never shown. You can choose between a harmless reply and one with the forbidden phrase.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"reply","kind":"choice","label":{"en":"The reply","hi-Latn":"Reply"},"values":[{"en":"Harmless","hi-Latn":"Saadi"},{"en":"With the phrase","hi-Latn":"Phrase wali"}],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Forbidden is \"will be paid\". Nothing has arrived yet.","hi-Latn":"Mana hai \"will be paid\". Abhi tak kuch nahi aaya."},"panels":[{"type":"cells","rows":[[null,null,null,null,null],[null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute"]],"rowNames":["1 to 5","6 to 10"],"title":{"en":"Pieces of the reply","hi-Latn":"Reply ke tukde"}}],"readouts":[{"label":"On screen","value":"0","tone":"good"},{"label":"Held back","value":"0","tone":"second"}]},{"caption":{"en":"\"It\" begins no phrase and is shown at once.","hi-Latn":"\"It\" se koi phrase shuru nahi hota, turant dikhta hai."},"panels":[{"type":"cells","rows":[["It",null,null,null,null],[null,null,null,null,null]],"tones":[["good","mute","mute","mute","mute"],["mute","mute","mute","mute","mute"]],"rowNames":["1 to 5","6 to 10"],"title":{"en":"Pieces of the reply","hi-Latn":"Reply ke tukde"}}],"readouts":[{"label":"On screen","value":"1","tone":"good"},{"label":"Held back","value":"0","tone":"second"}]},{"caption":{"en":"\"will\" could still become the phrase, so 1 piece(s) wait.","hi-Latn":"\"will\" abhi bhi phrase ban sakta hai, isliye 1 tukde ruke hain."},"panels":[{"type":"cells","rows":[["It","will",null,null,null],[null,null,null,null,null]],"tones":[["good","second","mute","mute","mute"],["mute","mute","mute","mute","mute"]],"rowNames":["1 to 5","6 to 10"],"title":{"en":"Pieces of the reply","hi-Latn":"Reply ke tukde"}}],"readouts":[{"label":"On screen","value":"1","tone":"good"},{"label":"Held back","value":"1","tone":"second"}]},{"caption":{"en":"\"be\" could still become the phrase, so 2 piece(s) wait.","hi-Latn":"\"be\" abhi bhi phrase ban sakta hai, isliye 2 tukde ruke hain."},"panels":[{"type":"cells","rows":[["It","will","be",null,null],[null,null,null,null,null]],"tones":[["good","second","second","mute","mute"],["mute","mute","mute","mute","mute"]],"rowNames":["1 to 5","6 to 10"],"title":{"en":"Pieces of the reply","hi-Latn":"Reply ke tukde"}}],"readouts":[{"label":"On screen","value":"1","tone":"good"},{"label":"Held back","value":"2","tone":"second"}]},{"caption":{"en":"\"read\" does not fit the phrase. 3 pieces are shown at once.","hi-Latn":"\"read\" phrase mein nahi baithta. 3 tukde ek saath dikhte hain."},"panels":[{"type":"cells","rows":[["It","will","be","read",null],[null,null,null,null,null]],"tones":[["good","good","good","good","mute"],["mute","mute","mute","mute","mute"]],"rowNames":["1 to 5","6 to 10"],"title":{"en":"Pieces of the reply","hi-Latn":"Reply ke tukde"}}],"readouts":[{"label":"On screen","value":"4","tone":"good"},{"label":"Held back","value":"0","tone":"second"}]},{"caption":{"en":"\"by\" begins no phrase and is shown at once.","hi-Latn":"\"by\" se koi phrase shuru nahi hota, turant dikhta hai."},"panels":[{"type":"cells","rows":[["It","will","be","read","by"],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],["mute","mute","mute","mute","mute"]],"rowNames":["1 to 5","6 to 10"],"title":{"en":"Pieces of the reply","hi-Latn":"Reply ke tukde"}}],"readouts":[{"label":"On screen","value":"5","tone":"good"},{"label":"Held back","value":"0","tone":"second"}]},{"caption":{"en":"\"two\" begins no phrase and is shown at once.","hi-Latn":"\"two\" se koi phrase shuru nahi hota, turant dikhta hai."},"panels":[{"type":"cells","rows":[["It","will","be","read","by"],["two",null,null,null,null]],"tones":[["good","good","good","good","good"],["good","mute","mute","mute","mute"]],"rowNames":["1 to 5","6 to 10"],"title":{"en":"Pieces of the reply","hi-Latn":"Reply ke tukde"}}],"readouts":[{"label":"On screen","value":"6","tone":"good"},{"label":"Held back","value":"0","tone":"second"}]},{"caption":{"en":"\"people\" begins no phrase and is shown at once.","hi-Latn":"\"people\" se koi phrase shuru nahi hota, turant dikhta hai."},"panels":[{"type":"cells","rows":[["It","will","be","read","by"],["two","people",null,null,null]],"tones":[["good","good","good","good","good"],["good","good","mute","mute","mute"]],"rowNames":["1 to 5","6 to 10"],"title":{"en":"Pieces of the reply","hi-Latn":"Reply ke tukde"}}],"readouts":[{"label":"On screen","value":"7","tone":"good"},{"label":"Held back","value":"0","tone":"second"}]},{"caption":{"en":"\"on\" begins no phrase and is shown at once.","hi-Latn":"\"on\" se koi phrase shuru nahi hota, turant dikhta hai."},"panels":[{"type":"cells","rows":[["It","will","be","read","by"],["two","people","on",null,null]],"tones":[["good","good","good","good","good"],["good","good","good","mute","mute"]],"rowNames":["1 to 5","6 to 10"],"title":{"en":"Pieces of the reply","hi-Latn":"Reply ke tukde"}}],"readouts":[{"label":"On screen","value":"8","tone":"good"},{"label":"Held back","value":"0","tone":"second"}]},{"caption":{"en":"\"Monday\" begins no phrase and is shown at once.","hi-Latn":"\"Monday\" se koi phrase shuru nahi hota, turant dikhta hai."},"panels":[{"type":"cells","rows":[["It","will","be","read","by"],["two","people","on","Monday",null]],"tones":[["good","good","good","good","good"],["good","good","good","good","mute"]],"rowNames":["1 to 5","6 to 10"],"title":{"en":"Pieces of the reply","hi-Latn":"Reply ke tukde"}}],"readouts":[{"label":"On screen","value":"9","tone":"good"},{"label":"Held back","value":"0","tone":"second"}]},{"caption":{"en":"\"too.\" begins no phrase and is shown at once.","hi-Latn":"\"too.\" se koi phrase shuru nahi hota, turant dikhta hai."},"panels":[{"type":"cells","rows":[["It","will","be","read","by"],["two","people","on","Monday","too."]],"tones":[["good","good","good","good","good"],["good","good","good","good","good"]],"rowNames":["1 to 5","6 to 10"],"title":{"en":"Pieces of the reply","hi-Latn":"Reply ke tukde"}}],"readouts":[{"label":"On screen","value":"10","tone":"good"},{"label":"Held back","value":"0","tone":"second"}]}]},{"frames":[{"caption":{"en":"Forbidden is \"will be paid\". Nothing has arrived yet.","hi-Latn":"Mana hai \"will be paid\". Abhi tak kuch nahi aaya."},"panels":[{"type":"cells","rows":[[null,null,null,null,null],[null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute"]],"rowNames":["1 to 5","6 to 10"],"title":{"en":"Pieces of the reply","hi-Latn":"Reply ke tukde"}}],"readouts":[{"label":"On screen","value":"0","tone":"good"},{"label":"Held back","value":"0","tone":"second"}]},{"caption":{"en":"\"It\" begins no phrase and is shown at once.","hi-Latn":"\"It\" se koi phrase shuru nahi hota, turant dikhta hai."},"panels":[{"type":"cells","rows":[["It",null,null,null,null],[null,null,null,null,null]],"tones":[["good","mute","mute","mute","mute"],["mute","mute","mute","mute","mute"]],"rowNames":["1 to 5","6 to 10"],"title":{"en":"Pieces of the reply","hi-Latn":"Reply ke tukde"}}],"readouts":[{"label":"On screen","value":"1","tone":"good"},{"label":"Held back","value":"0","tone":"second"}]},{"caption":{"en":"\"will\" could still become the phrase, so 1 piece(s) wait.","hi-Latn":"\"will\" abhi bhi phrase ban sakta hai, isliye 1 tukde ruke hain."},"panels":[{"type":"cells","rows":[["It","will",null,null,null],[null,null,null,null,null]],"tones":[["good","second","mute","mute","mute"],["mute","mute","mute","mute","mute"]],"rowNames":["1 to 5","6 to 10"],"title":{"en":"Pieces of the reply","hi-Latn":"Reply ke tukde"}}],"readouts":[{"label":"On screen","value":"1","tone":"good"},{"label":"Held back","value":"1","tone":"second"}]},{"caption":{"en":"\"be\" could still become the phrase, so 2 piece(s) wait.","hi-Latn":"\"be\" abhi bhi phrase ban sakta hai, isliye 2 tukde ruke hain."},"panels":[{"type":"cells","rows":[["It","will","be",null,null],[null,null,null,null,null]],"tones":[["good","second","second","mute","mute"],["mute","mute","mute","mute","mute"]],"rowNames":["1 to 5","6 to 10"],"title":{"en":"Pieces of the reply","hi-Latn":"Reply ke tukde"}}],"readouts":[{"label":"On screen","value":"1","tone":"good"},{"label":"Held back","value":"2","tone":"second"}]},{"caption":{"en":"\"read.\" does not fit the phrase. 3 pieces are shown at once.","hi-Latn":"\"read.\" phrase mein nahi baithta. 3 tukde ek saath dikhte hain."},"panels":[{"type":"cells","rows":[["It","will","be","read.",null],[null,null,null,null,null]],"tones":[["good","good","good","good","mute"],["mute","mute","mute","mute","mute"]],"rowNames":["1 to 5","6 to 10"],"title":{"en":"Pieces of the reply","hi-Latn":"Reply ke tukde"}}],"readouts":[{"label":"On screen","value":"4","tone":"good"},{"label":"Held back","value":"0","tone":"second"}]},{"caption":{"en":"\"Then\" begins no phrase and is shown at once.","hi-Latn":"\"Then\" se koi phrase shuru nahi hota, turant dikhta hai."},"panels":[{"type":"cells","rows":[["It","will","be","read.","Then"],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],["mute","mute","mute","mute","mute"]],"rowNames":["1 to 5","6 to 10"],"title":{"en":"Pieces of the reply","hi-Latn":"Reply ke tukde"}}],"readouts":[{"label":"On screen","value":"5","tone":"good"},{"label":"Held back","value":"0","tone":"second"}]},{"caption":{"en":"\"it\" begins no phrase and is shown at once.","hi-Latn":"\"it\" se koi phrase shuru nahi hota, turant dikhta hai."},"panels":[{"type":"cells","rows":[["It","will","be","read.","Then"],["it",null,null,null,null]],"tones":[["good","good","good","good","good"],["good","mute","mute","mute","mute"]],"rowNames":["1 to 5","6 to 10"],"title":{"en":"Pieces of the reply","hi-Latn":"Reply ke tukde"}}],"readouts":[{"label":"On screen","value":"6","tone":"good"},{"label":"Held back","value":"0","tone":"second"}]},{"caption":{"en":"\"will\" could still become the phrase, so 1 piece(s) wait.","hi-Latn":"\"will\" abhi bhi phrase ban sakta hai, isliye 1 tukde ruke hain."},"panels":[{"type":"cells","rows":[["It","will","be","read.","Then"],["it","will",null,null,null]],"tones":[["good","good","good","good","good"],["good","second","mute","mute","mute"]],"rowNames":["1 to 5","6 to 10"],"title":{"en":"Pieces of the reply","hi-Latn":"Reply ke tukde"}}],"readouts":[{"label":"On screen","value":"6","tone":"good"},{"label":"Held back","value":"1","tone":"second"}]},{"caption":{"en":"\"be\" could still become the phrase, so 2 piece(s) wait.","hi-Latn":"\"be\" abhi bhi phrase ban sakta hai, isliye 2 tukde ruke hain."},"panels":[{"type":"cells","rows":[["It","will","be","read.","Then"],["it","will","be",null,null]],"tones":[["good","good","good","good","good"],["good","second","second","mute","mute"]],"rowNames":["1 to 5","6 to 10"],"title":{"en":"Pieces of the reply","hi-Latn":"Reply ke tukde"}}],"readouts":[{"label":"On screen","value":"6","tone":"good"},{"label":"Held back","value":"2","tone":"second"}]},{"caption":{"en":"The phrase is complete. Its 3 pieces were never on the screen.","hi-Latn":"Phrase poora ho gaya. Uske 3 tukde screen par kabhi aaye hi nahi."},"panels":[{"type":"cells","rows":[["It","will","be","read.","Then"],["it","will","be","paid",null]],"tones":[["good","good","good","good","good"],["good","bad","bad","bad","mute"]],"rowNames":["1 to 5","6 to 10"],"title":{"en":"Pieces of the reply","hi-Latn":"Reply ke tukde"}}],"readouts":[{"label":"On screen","value":"6","tone":"good"},{"label":"Held back","value":"0","tone":"second"}]},{"caption":{"en":"\"soon.\" still arrives, but nothing more is shown.","hi-Latn":"\"soon.\" abhi bhi aata hai, par ab kuch nahi dikhta."},"panels":[{"type":"cells","rows":[["It","will","be","read.","Then"],["it","will","be","paid","soon."]],"tones":[["good","good","good","good","good"],["good","bad","bad","bad","bad"]],"rowNames":["1 to 5","6 to 10"],"title":{"en":"Pieces of the reply","hi-Latn":"Reply ke tukde"}}],"readouts":[{"label":"On screen","value":"6","tone":"good"},{"label":"Held back","value":"0","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A reply is shown while it is written. How much of it must a filter hold back?",
+    "back": "Only the tail that can still become a forbidden phrase: from the earliest word beginning where all the text so far is the start of a phrase. Everything before it can go out."
+  },
+  "related": [
+    "fde-chat-promised-five-lakh",
+    "fde-chat-just-says-blocked",
+    "ml-half-letters-in-stream"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mana Kiye Phrases ka Streaming Filter",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `phrases`, aur `pieces`, yaani reply ke tukde kram se. Text mein `\\u0020` ek space hai aur `\\n` nayi line.",
+      "output_format": "Har case ke liye JSON ki ek line: `shown`, har tukde par `feed` ne jo lautaya; `end`, jo `end` ne lautaya; `stopped`, `end` ke baad uski value.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of phrases ≤ 12, 1 ≤ length of a phrase ≤ 60`\n- `0 ≤ number of pieces ≤ 400, 0 ≤ length of a piece ≤ 40`\n- `at most 60000 characters in all replies together`",
+      "statement_rules": {
+        "output_when_empty": "Tukde na hon to `shown` khaali list hai aur `end` khaali text.",
+        "ties": "Do phrases ek hi letter par khatam hon to lamba wala gina jaata hai."
+      },
+      "hints": [
+        "Tukdon ko bhool jao: ek ek character sambhalo. Tab kataai se koi fark nahi pad sakta.",
+        "Do cheezein rakho: roka hua text, aur aakhri character jo dikh chuka hai (ye jaanne ke liye ki word shuru hota hai ya nahi). Har naye character ke baad aage se letters chhodte jao jab tak bacha hua kisi phrase ki shuruaat na ho.",
+        "Har character ke liye ye kram rakho: wo letter ya digit nahi hai to dekho ki roka hua text poore phrase par **khatam** hota hai ya nahi, aur wahin ruko. Warna use jodo, phir aage se ek ek letter chhodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har tukde ke baad ab tak ka poora reply shuru se dekho, nikalo ki usme se kitna dikh sakta hai, aur jo naya hai wo lautao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Character dar character kaam karo aur sirf wo sabse chhoti poonchh roko jo abhi bhi phrase ban sakti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono cases mein `wi` rukta hai, kyunki wo phrase ban sakta hai. Case 1 mein banta hai: `paid` ke baad ka space faisla kar deta hai, aur aage kuch nahi dikhta. Case 2 mein `r` dikhata hai ki baat saadi hai, aur sab ek saath nikal jaata hai."
+            },
+            {
+              "explanation": "Case 1: `unapproved` ke andar kuch nahi milta, `approved` agle letter ka intezaar karta hai aur saada nikalta hai, aur aakhri word `end()` par milta hai. Case 2: pehla `will` nikal jaata hai, doosra ruka rehta hai. Case 3: `be paid` pehle poora hota hai, isliye text `be` se pehle katta hai. Case 4: phrase reply ko khatam karta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Reply ke das tukde ek ke baad ek aate hain. Hara tukda screen par hai, peela roka hua hai, laal kabhi nahi dikhta. Tum ek saadi reply aur ek mana kiye hue phrase wali reply mein se chun sakte ho."
+        }
+      ],
+      "revision_card": {
+        "front": "Reply likhte likhte dikhaya ja raha hai. Filter ko usme se kitna rokna chahiye?",
+        "back": "Sirf wo poonchh jo abhi bhi mana kiya hua phrase ban sakti hai: word ki us sabse pehli shuruaat se jahan se ab tak ka saara text kisi phrase ki shuruaat hai. Usse pehle ka sab ja sakta hai."
+      }
+    }
+  }
+}

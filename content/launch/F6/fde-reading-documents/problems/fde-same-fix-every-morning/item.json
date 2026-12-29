@@ -1,0 +1,414 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-same-fix-every-morning",
+  "version": 1,
+  "title": "Learn Supplier Habits from Repeated Corrections",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "llm",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "human-feedback",
+      "votes-by-source"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, customer, rules and tests; the common practice of turning repeated corrections by people into rules for one source.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "Reading their documents",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `habits`, `proof` and `events`, in the order in which they happen. An event is `{\"show\": paper}` or `{\"fix\": {\"id\", \"field\", \"value\"}}`. A fix names a paper that was shown before and a field that it had then. A paper `id` always has the same supplier.",
+  "output_format": "For every case one line of JSON: a list with what each `show` returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of events ≤ 300, the events of all cases together ≤ 6000`\n- `1 ≤ proof ≤ 5`\n- `at most 6 fields in a paper, texts of 1 to 30 characters, compared as they are`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "events",
+      "type": "int",
+      "min": 0,
+      "max": 300
+    },
+    {
+      "name": "proof",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without events the output is an empty list; a paper without fields gives an empty dict.",
+    "ties": "Of two remembered values on equally many papers, the one with the latest fix that counts wins.",
+    "no_answer": "A field that the model has not read and nobody has fixed has the value None by the model."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-learns-from-the-screen.py"
+      },
+      "expect": "WA",
+      "why": "Ties the fix to what stood on the screen, so correcting a remembered value teaches something about a text that the supplier never writes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-field-is-a-habit.py"
+      },
+      "expect": "WA",
+      "why": "Remembers fixes of totals and dates too, and then changes honest numbers on other papers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-suppliers-write-alike.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the supplier, so what one of them means by a short form is forced on all the others."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-fix-is-a-vote.py"
+      },
+      "expect": "WA",
+      "why": "Counts a paper again each time it is corrected, so one undecided clerk with one paper can make a rule."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-fix-beats-the-most.py"
+      },
+      "expect": "WA",
+      "why": "Takes the newest proven value instead of the one on the most papers, so two slips on a busy day undo what ten papers have shown."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-field-is-a-habit.py"
+      },
+      "expect": "WA",
+      "why": "Remembers what was filled in for an unread field, so every later gap of the supplier is filled with the same guess."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"habits\": [\"origin\"], \"proof\": 2, \"events\": [{\"show\": {\"id\": \"P1\", \"supplier\": \"Luma\", \"fields\": {\"origin\": \"TPE\"}}}, {\"fix\": {\"id\": \"P1\", \"field\": \"origin\", \"value\": \"Taiwan\"}}, {\"show\": {\"id\": \"P2\", \"supplier\": \"Luma\", \"fields\": {\"origin\": \"TPE\"}}}, {\"fix\": {\"id\": \"P2\", \"field\": \"origin\", \"value\": \"Taiwan\"}}, {\"show\": {\"id\": \"P3\", \"supplier\": \"Luma\", \"fields\": {\"origin\": \"TPE\"}}}, {\"show\": {\"id\": \"P1\", \"supplier\": \"Luma\", \"fields\": {\"origin\": \"TPF\"}}}]}\n",
+          "expected": "[{\"origin\": {\"by\": \"model\", \"value\": \"TPE\"}}, {\"origin\": {\"by\": \"model\", \"value\": \"TPE\"}}, {\"origin\": {\"by\": \"habit\", \"value\": \"Taiwan\"}}, {\"origin\": {\"by\": \"person\", \"value\": \"Taiwan\"}}]\n",
+          "explanation": "One paper is no proof yet, two are. So `P3` comes with `Taiwan` at once. When `P1` is read again, and badly, Rehana's own fix for it still counts."
+        },
+        {
+          "input": "1\n{\"habits\": [\"origin\"], \"proof\": 1, \"events\": [{\"show\": {\"id\": \"A\", \"supplier\": \"Luma\", \"fields\": {\"origin\": \"TPE\", \"total\": \"1240\"}}}, {\"fix\": {\"id\": \"A\", \"field\": \"origin\", \"value\": \"TW\"}}, {\"fix\": {\"id\": \"A\", \"field\": \"total\", \"value\": \"1340\"}}, {\"show\": {\"id\": \"B\", \"supplier\": \"Luma\", \"fields\": {\"origin\": \"TPE\", \"total\": \"1240\"}}}, {\"fix\": {\"id\": \"B\", \"field\": \"origin\", \"value\": \"Taiwan\"}}, {\"show\": {\"id\": \"C\", \"supplier\": \"Luma\", \"fields\": {\"origin\": \"TPE\", \"total\": null}}}, {\"show\": {\"id\": \"D\", \"supplier\": \"Müller\", \"fields\": {\"origin\": \"TPE\"}}}]}\n",
+          "expected": "[{\"origin\": {\"by\": \"model\", \"value\": \"TPE\"}, \"total\": {\"by\": \"model\", \"value\": \"1240\"}}, {\"origin\": {\"by\": \"habit\", \"value\": \"TW\"}, \"total\": {\"by\": \"model\", \"value\": \"1240\"}}, {\"origin\": {\"by\": \"habit\", \"value\": \"Taiwan\"}, \"total\": {\"by\": \"model\", \"value\": null}}, {\"origin\": {\"by\": \"model\", \"value\": \"TPE\"}}]\n",
+          "explanation": "On paper `B` the screen showed `TW`, but the model had read `TPE`, so the fix is about `TPE`. Now `TW` and `Taiwan` have one paper each, and `Taiwan` was fixed last. The total is no habit, and Müller has no fixes."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"habits\": [], \"proof\": 1, \"events\": []}\n",
+          "note": "nothing happens"
+        },
+        {
+          "input": "1\n{\"habits\": [\"origin\"], \"proof\": 1, \"events\": [{\"show\": {\"id\": \"A\", \"supplier\": \"Luma\", \"fields\": {}}}]}\n",
+          "note": "a paper without fields"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"habits\": [\"unit\"], \"proof\": 3, \"events\": [{\"show\": {\"id\": \"A\", \"supplier\": \"L\", \"fields\": {\"unit\": \"C/T\"}}}, {\"fix\": {\"id\": \"A\", \"field\": \"unit\", \"value\": \"carton\"}}, {\"show\": {\"id\": \"B\", \"supplier\": \"L\", \"fields\": {\"unit\": \"C/T\"}}}, {\"fix\": {\"id\": \"B\", \"field\": \"unit\", \"value\": \"carton\"}}, {\"show\": {\"id\": \"C\", \"supplier\": \"L\", \"fields\": {\"unit\": \"C/T\"}}}]}\n{\"habits\": [\"unit\"], \"proof\": 2, \"events\": [{\"show\": {\"id\": \"A\", \"supplier\": \"L\", \"fields\": {\"unit\": \"C/T\"}}}, {\"fix\": {\"id\": \"A\", \"field\": \"unit\", \"value\": \"carton\"}}, {\"show\": {\"id\": \"B\", \"supplier\": \"L\", \"fields\": {\"unit\": \"C/T\"}}}, {\"fix\": {\"id\": \"B\", \"field\": \"unit\", \"value\": \"carton\"}}, {\"show\": {\"id\": \"C\", \"supplier\": \"L\", \"fields\": {\"unit\": \"C/T\"}}}]}\n",
+          "note": "one paper fewer than proof, and exactly proof"
+        },
+        {
+          "input": "1\n{\"habits\": [\"unit\"], \"proof\": 2, \"events\": [{\"show\": {\"id\": \"A\", \"supplier\": \"L\", \"fields\": {\"unit\": \"C/T\"}}}, {\"fix\": {\"id\": \"A\", \"field\": \"unit\", \"value\": \"carton\"}}, {\"fix\": {\"id\": \"A\", \"field\": \"unit\", \"value\": \"carton\"}}, {\"show\": {\"id\": \"B\", \"supplier\": \"L\", \"fields\": {\"unit\": \"C/T\"}}}]}\n",
+          "note": "one paper fixed twice is still one paper"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"habits\": [\"unit\"], \"proof\": 1, \"events\": [{\"show\": {\"id\": \"A\", \"supplier\": \"L\", \"fields\": {\"unit\": \"C/T\"}}}, {\"fix\": {\"id\": \"A\", \"field\": \"unit\", \"value\": \"carton\"}}, {\"show\": {\"id\": \"B\", \"supplier\": \"L\", \"fields\": {\"unit\": \"C/T\"}}}, {\"fix\": {\"id\": \"A\", \"field\": \"unit\", \"value\": \"C/T\"}}, {\"show\": {\"id\": \"B\", \"supplier\": \"L\", \"fields\": {\"unit\": \"C/T\"}}}, {\"show\": {\"id\": \"A\", \"supplier\": \"L\", \"fields\": {\"unit\": \"PCS\"}}}]}\n",
+          "note": "the only fix is taken back: the paper is changed to another value"
+        },
+        {
+          "input": "1\n{\"habits\": [\"unit\"], \"proof\": 1, \"events\": [{\"show\": {\"id\": \"A\", \"supplier\": \"L\", \"fields\": {\"unit\": \"C/T\"}}}, {\"show\": {\"id\": \"B\", \"supplier\": \"L\", \"fields\": {\"unit\": \"C/T\"}}}, {\"show\": {\"id\": \"C\", \"supplier\": \"L\", \"fields\": {\"unit\": \"C/T\"}}}, {\"fix\": {\"id\": \"A\", \"field\": \"unit\", \"value\": \"carton\"}}, {\"fix\": {\"id\": \"B\", \"field\": \"unit\", \"value\": \"carton\"}}, {\"fix\": {\"id\": \"C\", \"field\": \"unit\", \"value\": \"case\"}}, {\"show\": {\"id\": \"D\", \"supplier\": \"L\", \"fields\": {\"unit\": \"C/T\"}}}]}\n",
+          "note": "two papers against one that came later"
+        },
+        {
+          "input": "1\n{\"habits\": [\"origin\"], \"proof\": 1, \"events\": [{\"show\": {\"id\": \"A\", \"supplier\": \"L\", \"fields\": {\"origin\": null}}}, {\"fix\": {\"id\": \"A\", \"field\": \"origin\", \"value\": \"Taiwan\"}}, {\"show\": {\"id\": \"B\", \"supplier\": \"L\", \"fields\": {\"origin\": null}}}, {\"show\": {\"id\": \"A\", \"supplier\": \"L\", \"fields\": {\"origin\": null}}}]}\n",
+          "note": "an unread field that was filled in teaches nothing"
+        },
+        {
+          "input": "1\n{\"habits\": [\"origin\"], \"proof\": 1, \"events\": [{\"show\": {\"id\": \"A\", \"supplier\": \"L\", \"fields\": {\"origin\": \"TPF\"}}}, {\"show\": {\"id\": \"A\", \"supplier\": \"L\", \"fields\": {\"origin\": \"TPE\"}}}, {\"fix\": {\"id\": \"A\", \"field\": \"origin\", \"value\": \"Taiwan\"}}, {\"show\": {\"id\": \"B\", \"supplier\": \"L\", \"fields\": {\"origin\": \"TPF\"}}}, {\"show\": {\"id\": \"C\", \"supplier\": \"L\", \"fields\": {\"origin\": \"TPE\"}}}]}\n",
+          "note": "read again before the fix: the last reading counts"
+        },
+        {
+          "input": "1\n{\"habits\": [\"origin\"], \"proof\": 1, \"events\": [{\"show\": {\"id\": \"A\", \"supplier\": \"L\", \"fields\": {\"origin\": \"TPE\"}}}, {\"fix\": {\"id\": \"A\", \"field\": \"origin\", \"value\": \"ताइवान\"}}, {\"show\": {\"id\": \"A\", \"supplier\": \"L\", \"fields\": {\"origin\": \"TPF\"}}}, {\"show\": {\"id\": \"B\", \"supplier\": \"L\", \"fields\": {\"origin\": \"TPF\"}}}, {\"show\": {\"id\": \"C\", \"supplier\": \"L\", \"fields\": {\"origin\": \"TPE\"}}}]}\n",
+          "note": "read again after the fix: the fix stays with the old reading"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          20,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          20,
+          "one"
+        ],
+        [
+          4,
+          40,
+          25,
+          "fixes"
+        ],
+        [
+          5,
+          40,
+          25,
+          "gaps"
+        ],
+        [
+          6,
+          60,
+          30,
+          "again"
+        ],
+        [
+          7,
+          60,
+          30,
+          "one"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          300,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          300,
+          "one"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          60,
+          "one"
+        ],
+        [
+          22,
+          100,
+          60,
+          "again"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What must you keep of a paper that was shown, so that a later `fix` knows everything it needs? Think of the case where the screen showed a remembered value.",
+    "Store the fixes in one dict with (paper, field) as the key. Then \"only the latest counts\" and \"one paper is one vote\" come by themselves.",
+    "Do not store the remembered values at all: work them out when a paper is shown, from the fixes that count now. For the last rule you need to know which fix came later."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(e^2) per case",
+      "space": "O(e)",
+      "summary": "Keep only the log. For each paper that is shown, play the whole log again from its beginning and note who said what about which reading."
+    },
+    {
+      "name": "optimal",
+      "time": "O(f) per shown field and O(1) per fix, f fixes that count",
+      "space": "O(p + f)",
+      "summary": "Remember what the model read of each paper, keep one fix for each paper and field in the order of time, and count the matching fixes when a paper is shown."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "People correct what the model reads. What should the program remember from it?",
+    "back": "For the paper itself, always the latest fix. For other papers only what several papers of the same supplier agree on, only in fields where a supplier has habits, and tied to what the model read, not to what the screen showed."
+  },
+  "related": [
+    "fde-ninety-eight-percent-sure",
+    "fde-three-papers-three-weights",
+    "fde-one-name-for-each-city"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Baar Baar ke Sudhaar se Supplier ki Aadat Seekho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `habits`, `proof` aur `events`, jis kram mein wo hote hain. Event `{\"show\": paper}` ya `{\"fix\": {\"id\", \"field\", \"value\"}}` hai. Fix aise paper ka hota hai jo pehle dikhaya ja chuka hai aur aise field ka jo tab usme tha. Ek paper `id` ka supplier hamesha wahi hota hai.",
+      "output_format": "Har case ke liye JSON ki ek line: list jisme har `show` ka return kiya hua hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of events ≤ 300, the events of all cases together ≤ 6000`\n- `1 ≤ proof ≤ 5`\n- `at most 6 fields in a paper, texts of 1 to 30 characters, compared as they are`",
+      "statement_rules": {
+        "output_when_empty": "Events na hon to output khaali list hai; bina fields wale paper ka jawab khaali dict hai.",
+        "ties": "Barabar papers wali do yaad ki hui values mein se wo jeetti hai jiska gina jaane wala fix sabse naya hai.",
+        "no_answer": "Jo field model ne nahi padha aur kisi ne fix nahi kiya uski value None hai, model se."
+      },
+      "hints": [
+        "Dikhaye gaye paper ka kya rakhna hoga taaki baad ke `fix` ko sab kuch pata ho? Us case ko socho jab screen par yaad ki hui value thi.",
+        "Fixes ko ek dict mein rakho jiski key (paper, field) ho. Tab \"sirf sabse naya gina jaata hai\" aur \"ek paper ek vote\" apne aap ho jaata hai.",
+        "Yaad ki hui values ko alag se store mat karo: paper dikhate waqt unhe un fixes se nikalo jo abhi gine jaate hain. Aakhri rule ke liye pata hona chahiye ki kaunsa fix baad mein aaya."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sirf log rakho. Har dikhaye gaye paper ke liye poora log shuru se dobara chalao aur likho ki kis padhe hue text ke baare mein kisne kya kaha."
+        },
+        {
+          "name": "optimal",
+          "summary": "Yaad rakho ki model ne har paper mein kya padha, har paper aur field ka ek fix time ke kram mein rakho, aur paper dikhate waqt milte hue fixes gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek paper abhi saboot nahi hai, do hain. Isliye `P3` seedha `Taiwan` ke saath aata hai. `P1` dobara padha jaata hai, aur galat, par us par Rehana ka apna fix ab bhi chalta hai."
+            },
+            {
+              "explanation": "Paper `B` par screen ne `TW` dikhaya, par model ne `TPE` padha tha, isliye fix `TPE` ke baare mein hai. Ab `TW` aur `Taiwan` ke paas ek ek paper hai, aur `Taiwan` baad mein fix hua. Total koi habit nahi hai, aur Müller ke fixes nahi hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Log model ka padha hua sudhaarte hain. Program isse kya yaad rakhe?",
+        "back": "Usi paper ke liye hamesha sabse naya fix. Doosre papers ke liye sirf wo jis par usi supplier ke kai papers sahmat hain, sirf un fields mein jahan supplier ki aadat hoti hai, aur use model ke padhe hue se jodo, screen par dikhe hue se nahi."
+      }
+    }
+  }
+}

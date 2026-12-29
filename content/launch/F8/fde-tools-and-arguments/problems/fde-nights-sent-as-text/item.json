@@ -1,0 +1,376 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-nights-sent-as-text",
+  "version": 1,
+  "title": "Repair Tool Arguments of the Wrong Type",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "agents",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "safe-coercion",
+      "strict-parsing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hotel story, fields and tests; the common practice of converting a type only when nothing is lost or guessed.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "Tools and arguments",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `types` and `args`.",
+  "output_format": "For every case one line of JSON: the dict that you returned, with `changed` and `refused` sorted by the program.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of fields ≤ 20`\n- `0 ≤ length of a text ≤ 40, -10^9 ≤ a number ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When `args` is empty, all three parts are empty.",
+    "no_answer": "A value that cannot be put right goes to `refused`, never to `args`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-python-int.py"
+      },
+      "expect": "WA",
+      "why": "Lets Python's int() decide, so 1_000 and digits of other scripts pass, and 2.9 nights become 2."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-text-is-yes.py"
+      },
+      "expect": "WA",
+      "why": "Uses the truth of the text, so \"false\" for breakfast becomes a yes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-true-becomes-one.py"
+      },
+      "expect": "WA",
+      "why": "Takes a boolean for an integer because isinstance says so, and books true nights as 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-everything-to-text.py"
+      },
+      "expect": "WA",
+      "why": "Turns any value into a text, so a missing name is stored as the word None and true as True."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"types\": {\"nights\": \"integer\", \"room\": \"string\", \"breakfast\": \"boolean\"}, \"args\": {\"nights\": \"2\", \"room\": 204, \"breakfast\": true}}\n",
+          "expected": "{\"args\": {\"breakfast\": true, \"nights\": 2, \"room\": \"204\"}, \"changed\": [\"nights\", \"room\"], \"refused\": []}\n",
+          "explanation": "`\"2\"` can only mean 2, and room 204 is written `\"204\"`. `breakfast` was right already, so it is not in `changed`."
+        },
+        {
+          "input": "2\n{\"types\": {\"nights\": \"integer\", \"guests\": \"integer\", \"breakfast\": \"boolean\", \"guest_name\": \"string\"}, \"args\": {\"nights\": 2.9, \"guests\": true, \"breakfast\": \" False\", \"guest_name\": null}}\n{\"types\": {\"nights\": \"integer\", \"breakfast\": \"boolean\"}, \"args\": {\"nights\": 3.0, \"breakfast\": 1}}\n",
+          "expected": "{\"args\": {\"breakfast\": false}, \"changed\": [\"breakfast\"], \"refused\": [\"guest_name\", \"guests\", \"nights\"]}\n{\"args\": {\"nights\": 3}, \"changed\": [\"nights\"], \"refused\": [\"breakfast\"]}\n",
+          "explanation": "2.9 is not a whole number of nights, true is not a count, and a null is no name: these go back to the model. 3.0 loses nothing as 3. A 1 for breakfast could mean one breakfast, so it is refused."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"types\": {\"nights\": \"integer\"}, \"args\": {}}\n",
+          "note": "nothing sent"
+        },
+        {
+          "input": "1\n{\"types\": {\"nights\": \"integer\"}, \"args\": {\"nights\": 0}}\n",
+          "note": "already right"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n{\"types\": {\"n\": \"integer\"}, \"args\": {\"n\": \"0\"}}\n{\"types\": {\"n\": \"integer\"}, \"args\": {\"n\": \"-0\"}}\n{\"types\": {\"n\": \"integer\"}, \"args\": {\"n\": \"007\"}}\n{\"types\": {\"n\": \"integer\"}, \"args\": {\"n\": 0.0}}\n",
+          "note": "zero, minus zero and leading zeros"
+        },
+        {
+          "input": "3\n{\"types\": {\"n\": \"integer\"}, \"args\": {\"n\": \"-\"}}\n{\"types\": {\"n\": \"integer\"}, \"args\": {\"n\": \" \"}}\n{\"types\": {\"n\": \"boolean\"}, \"args\": {\"n\": \"\"}}\n",
+          "note": "only a sign, only a space, nothing"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n{\"types\": {\"n\": \"integer\"}, \"args\": {\"n\": \"1_000\"}}\n{\"types\": {\"n\": \"integer\"}, \"args\": {\"n\": \"+3\"}}\n{\"types\": {\"n\": \"integer\"}, \"args\": {\"n\": \"३\"}}\n{\"types\": {\"n\": \"integer\"}, \"args\": {\"n\": \"²\"}}\n{\"types\": {\"n\": \"integer\"}, \"args\": {\"n\": -2.5}}\n",
+          "note": "forms that Python's int accepts and a hotel should not"
+        },
+        {
+          "input": "2\n{\"types\": {\"a\": \"integer\", \"b\": \"string\"}, \"args\": {\"a\": false, \"b\": false}}\n{\"types\": {\"a\": \"integer\", \"b\": \"string\"}, \"args\": {\"a\": true, \"b\": true}}\n",
+          "note": "booleans never become a number or a text"
+        },
+        {
+          "input": "2\n{\"types\": {\"a\": \"string\", \"b\": \"string\", \"c\": \"string\"}, \"args\": {\"a\": 2.0, \"b\": 2.5, \"c\": [\"204\"]}}\n{\"types\": {\"a\": \"string\", \"b\": \"string\"}, \"args\": {\"a\": -7, \"b\": 0}}\n",
+          "note": "decimals and lists never become a text"
+        },
+        {
+          "input": "4\n{\"types\": {\"b\": \"boolean\"}, \"args\": {\"b\": \"yes\"}}\n{\"types\": {\"b\": \"boolean\"}, \"args\": {\"b\": \"tRuE\"}}\n{\"types\": {\"b\": \"boolean\"}, \"args\": {\"b\": \"0\"}}\n{\"types\": {\"b\": \"boolean\"}, \"args\": {\"b\": 0}}\n",
+          "note": "words for yes and no"
+        },
+        {
+          "input": "1\n{\"types\": {\"guest_name\": \"string\", \"note\": \"string\"}, \"args\": {\"guest_name\": \" Asha \", \"note\": \"\"}}\n",
+          "note": "a text that is right keeps its spaces"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "numbers"
+        ],
+        [
+          3,
+          40,
+          5,
+          "yesno"
+        ],
+        [
+          4,
+          60,
+          8,
+          "mix"
+        ],
+        [
+          5,
+          60,
+          8,
+          "numbers"
+        ],
+        [
+          6,
+          60,
+          8,
+          "yesno"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          15,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          15,
+          "numbers"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "numbers"
+        ],
+        [
+          22,
+          200,
+          12,
+          "yesno"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Try `int(2.9)`, `int(\"1_000\")`, `int(True)` and `bool(\"false\")` in Python. Which of them would you want on a guest's bill?",
+    "Ask for the exact type first, booleans before integers, because `True` is also an `int`.",
+    "For texts, take the spaces off and say what is allowed, character by character, before you convert. The digits are only `0` to `9`; `isdigit()` accepts many more."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total length) per case",
+      "space": "O(total length)",
+      "summary": "Work on the JSON text of each value: a repair is allowed when that text, without quotes and spaces, has exactly the wanted form."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total length) per case",
+      "space": "O(total length)",
+      "summary": "For each field look at the exact type of the value, keep it, convert it by one of the few allowed forms, or refuse it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When may your code put right a wrong type that the model sent?",
+    "back": "Only when the value has one possible meaning and nothing is lost: \"2\" to 2, 3.0 to 3, 204 to \"204\", \"false\" to false. Never round, never guess, and refuse the rest."
+  },
+  "related": [
+    "fde-room-booking-call-checks",
+    "fde-delux-room-refused-reply",
+    "py-shop-receipt-exact-json"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Galat Type ke Tool Arguments Theek Karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `types` aur `args`.",
+      "output_format": "Har case ke liye JSON ki ek line: wo dict jo tumne return kiya, jisme `changed` aur `refused` ko program sort karta hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of fields ≤ 20`\n- `0 ≤ length of a text ≤ 40, -10^9 ≤ a number ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Jab `args` khaali ho, teeno hisse khaali hote hain.",
+        "no_answer": "Jo value theek nahi ho sakti wo `refused` mein jaati hai, `args` mein kabhi nahi."
+      },
+      "hints": [
+        "Python mein `int(2.9)`, `int(\"1_000\")`, `int(True)` aur `bool(\"false\")` try karo. Inme se kya tum guest ke bill par chahoge?",
+        "Pehle exact type poocho, integer se pehle boolean, kyunki `True` bhi ek `int` hai.",
+        "Text ke liye pehle spaces hatao aur convert karne se pehle ek ek character dekho ki allowed hai ya nahi. Digits sirf `0` se `9` hain; `isdigit()` aur bhi bahut kuch maan leta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har value ke JSON text par kaam karo: repair tabhi allowed hai jab wo text, quotes aur spaces ke bina, theek waisa ho jaisa chahiye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har field ke liye value ka exact type dekho, use rakho, gine chune allowed forms mein se ek se convert karo, ya refuse karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`\"2\"` ka matlab sirf 2 ho sakta hai, aur room 204 ko `\"204\"` likhte hain. `breakfast` pehle se sahi tha, isliye wo `changed` mein nahi hai."
+            },
+            {
+              "explanation": "2.9 nights poora number nahi hai, true ginti nahi hai, aur null koi naam nahi hai: ye model ke paas wapas jaate hain. 3.0 ko 3 banane mein kuch nahi khota. Breakfast ka 1 \"ek breakfast\" bhi ho sakta hai, isliye refuse hota hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Model ka bheja galat type tumhara code khud kab theek kar sakta hai?",
+        "back": "Sirf jab value ka ek hi matlab ho aur kuch na khoye: \"2\" se 2, 3.0 se 3, 204 se \"204\", \"false\" se false. Kabhi round mat karo, kabhi andaaza mat lagao, aur baaki refuse karo."
+      }
+    }
+  }
+}

@@ -137,6 +137,25 @@ const BY_STAGE: readonly (readonly [RegExp, Look])[] = [
 ];
 export const webStageLook = (title: string): Look => BY_STAGE.find(([words]) => words.test(title))?.[1] ?? look("window", "teal");
 
+/** The stages of FDE Problems in order, F0 to F13: their order is the course's own. */
+const FDE_STAGES: readonly Look[] = [
+  look("chat", "orange"),
+  look("books", "gold"),
+  look("sql", "blue"),
+  look("route", "sky"),
+  look("loop", "green"),
+  look("server", "violet"),
+  look("sahayak", "teal"),
+  look("search", "gold"),
+  look("gear", "slate"),
+  look("gauge", "green"),
+  look("lock", "navy"),
+  look("fit", "red"),
+  look("target", "pink"),
+  look("bag", "orange"),
+];
+export const fdeStageLook = (id: string): Look => FDE_STAGES[Number(id.slice(1))] ?? look("bag", "orange");
+
 /** The colour the staff gave a card (console, Catalog), for one of their own. */
 const BY_TONE: Readonly<Record<CoverTone, Tone>> = { pen: "blue", teal: "teal", coin: "gold", ai: "violet" };
 

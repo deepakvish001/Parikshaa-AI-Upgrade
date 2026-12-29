@@ -481,12 +481,13 @@ export interface LevelCounts {
   readonly total: number;
 }
 
-/** Problems by subject: code but SQL, SQL, the rest (multiple choice, short and numeric answers, lesson quizzes), and the code problems of ML Problems and of Web Problems, which are never DSA's. */
-export const PROGRESS_SUBJECTS = ["dsa", "sql", "mcq", "ml", "web"] as const;
+/** Problems by subject: code but SQL, SQL, the rest (multiple choice, short and numeric answers, lesson quizzes), the code problems of ML Problems and of Web Problems, which are never DSA's, and every problem of FDE Problems, its choice questions too. */
+export const PROGRESS_SUBJECTS = ["dsa", "sql", "mcq", "ml", "web", "fde"] as const;
 export type ProgressSubject = (typeof PROGRESS_SUBJECTS)[number];
 export const subjectOf = (p: Pick<ProblemBrief, "slug" | "kind" | "languages">): ProgressSubject => {
-  if (p.kind !== "code") return "mcq";
   const family = familyOf(p.slug);
+  if (family === "fde") return family;
+  if (p.kind !== "code") return "mcq";
   return family === "dsa" && p.languages.includes("sql") ? "sql" : family;
 };
 

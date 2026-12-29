@@ -1,0 +1,224 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-agency-slide-joining-sources",
+  "version": 1,
+  "title": "Top 3 Sources per Gym plus All Others",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "reports",
+      "sql",
+      "aggregation",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "top-n-with-others"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "An AI coding assistant",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any other site or book.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "The report they argue about",
+      "position": 2
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "For each gym, list the top 3 sources of new members, and put all other joinings together in one last line.\n\nA marketing agency shows these numbers to the owner of a gym chain every quarter. The top 3 alone do not add up to the total, so the owner refuses the slide.\n\n**Table** `joinings`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `join_no` | INTEGER, primary key | One new member |\n| `gym` | TEXT, not null | |\n| `joined_on` | TEXT, not null | `'YYYY-MM-DD'`, always inside this quarter |\n| `source` | TEXT | \"How did you hear of us?\", as the front desk typed it. Often NULL or empty |\n| `fee_paise` | INTEGER, not null | Joining fee in paise |\n\n- Clean the source: remove the spaces at both ends and make it lower case. `' Friend'` and `'FRIEND'` are both `friend`. Change nothing else.\n- NULL, empty (after removing spaces) and the word `others` **never take one of the 3 places**.\n- Rank the other sources of a gym by number of joinings, highest first; then by higher total fee; then by name, A to Z.\n- Places 1, 2 and 3 get a line each. **Everything else in that gym**, from the 4th source on and all without a real source, goes in one line with place 4 and the source `all others`. If nothing is left, leave that line out.\n\n**Return `gym`, `place`, `source`** (cleaned), **`joinings`** (how many) **and `fee_paise`** (their total fee). A gym with fewer than 3 real sources has fewer lines. **Sort by `gym`, then `place`.**",
+  "schema_sql": "CREATE TABLE joinings (\n  join_no INTEGER PRIMARY KEY,\n  gym TEXT NOT NULL,\n  joined_on TEXT NOT NULL,\n  source TEXT,\n  fee_paise INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "two-gyms",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO joinings VALUES\n(1, 'Baner', '2026-04-03', 'instagram', 250000),\n(2, 'Baner', '2026-04-05', 'instagram', 250000),\n(3, 'Baner', '2026-04-09', 'instagram', 180000),\n(4, 'Baner', '2026-04-11', 'friend', 250000),\n(5, 'Baner', '2026-04-18', 'friend', 250000),\n(6, 'Baner', '2026-05-02', 'walk-in', 180000),\n(7, 'Baner', '2026-05-06', 'walk-in', 180000),\n(8, 'Baner', '2026-05-20', 'flyer', 90000),\n(9, 'Baner', '2026-06-01', 'radio', 120000),\n(10, 'Wakad', '2026-06-03', 'friend', 250000),\n(11, 'Wakad', '2026-06-04', 'flyer', 250000),\n(12, 'Wakad', '2026-06-08', 'friend', 90000),\n(13, 'Baner', '2026-06-10', 'instagram', 90000),\n(14, 'Baner', '2026-06-12', 'friend', 180000);",
+      "expected": "Baner\t1\tinstagram\t4\t770000\nBaner\t2\tfriend\t3\t680000\nBaner\t3\twalk-in\t2\t360000\nBaner\t4\tall others\t2\t210000\nWakad\t1\tfriend\t2\t340000\nWakad\t2\tflyer\t1\t250000\n",
+      "explanation": "Baner had 11 joinings: 4 + 3 + 2 in the 3 places, and flyer and radio with 1 each in the last line. The 4 lines add up to 11. Wakad has only 2 sources, so 2 lines and nothing left over."
+    },
+    {
+      "id": "typed-by-hand",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO joinings VALUES\n(1, 'Aundh', '2026-04-03', 'Friend', 250000),\n(2, 'Aundh', '2026-04-05', ' friend ', 250000),\n(3, 'Aundh', '2026-04-09', 'FRIEND', 180000),\n(4, 'Aundh', '2026-04-11', NULL, 250000),\n(5, 'Aundh', '2026-04-18', 'Others', 100000),\n(6, 'Aundh', '2026-05-02', 'others', 100000),\n(7, 'Aundh', '2026-05-06', 'flyer', 180000);",
+      "expected": "Aundh\t1\tfriend\t3\t680000\nAundh\t2\tflyer\t1\t180000\nAundh\t4\tall others\t3\t450000\n",
+      "explanation": "Three spellings of friend are one source with 3 joinings. The 2 rows with others and the NULL say nothing, so they wait in place 4, although together they are as many as friend. There is no 3rd real source, so there is no place 3."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "nobody-asked",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO joinings VALUES (1, 'Warje', '2026-04-01', NULL, 90000), (2, 'Warje', '2026-04-02', '', 90000), (3, 'Warje', '2026-04-03', '   ', 180000), (4, 'Pashan', '2026-04-03', 'radio', 180000);"
+    },
+    {
+      "id": "equal-counts",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO joinings VALUES (1, 'Baner', '2026-04-01', 'radio', 250000), (2, 'Baner', '2026-04-02', 'flyer', 90000), (3, 'Baner', '2026-04-03', 'bus back', 90000), (4, 'Baner', '2026-04-04', 'walk-in', 180000), (5, 'Baner', '2026-04-05', 'friend', 90000);"
+    },
+    {
+      "id": "everything-equal",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO joinings VALUES (1, 'Wakad', '2026-04-01', 'walk-in', 90000), (2, 'Wakad', '2026-04-02', 'Radio', 90000), (3, 'Wakad', '2026-04-03', 'friend', 90000), (4, 'Wakad', '2026-04-04', 'flyer', 90000);"
+    },
+    {
+      "id": "exactly-three",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO joinings VALUES (1, 'Aundh', '2026-04-01', 'friend', 90000), (2, 'Aundh', '2026-04-02', 'friend', 90000), (3, 'Aundh', '2026-04-03', 'flyer', 90000), (4, 'Aundh', '2026-04-04', 'radio', 180000), (5, 'Baner', '2026-04-04', 'radio', 0);"
+    },
+    {
+      "id": "same-source-many-ways",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO joinings VALUES (1, 'Aundh', '2026-04-01', 'Walk-in', 90000), (2, 'Aundh', '2026-04-01', 'walk-in ', 90000), (3, 'Aundh', '2026-04-01', 'WALK-IN', 90000), (4, 'Aundh', '2026-04-02', 'radio', 90000), (5, 'Aundh', '2026-04-02', 'radio', 90000), (6, 'Aundh', '2026-04-02', 'walk in', 90000), (7, 'Aundh', '2026-04-02', 'flyer', 90000);"
+    },
+    {
+      "id": "others-is-biggest",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO joinings VALUES (1, 'Kothrud', '2026-04-01', 'Others', 90000), (2, 'Kothrud', '2026-04-01', 'OTHERS ', 90000), (3, 'Kothrud', '2026-04-02', 'others', 90000), (4, 'Kothrud', '2026-04-02', 'radio', 90000), (5, 'Kothrud', '2026-04-03', 'flyer', 180000), (6, 'Kothrud', '2026-04-03', 'friend', 250000), (7, 'Kothrud', '2026-04-04', 'other gym', 100000);"
+    },
+    {
+      "id": "free-joinings",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO joinings VALUES (1, 'Baner', '2026-06-30', 'office tie-up', 0), (2, 'Baner', '2026-06-30', 'office tie-up', 0), (3, 'Baner', '2026-06-30', 'friend', 250000), (4, 'Baner', '2026-06-30', 'radio', 0), (5, 'Baner', '2026-06-30', 'flyer', 0);"
+    },
+    {
+      "id": "one-quarter",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 4 120"
+      }
+    },
+    {
+      "id": "whole-chain-quarter",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "6 10 4000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-union-the-rest.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-as-typed.sql"
+      },
+      "why": "Groups the source as it was typed, so one source is split into several small ones."
+    },
+    {
+      "src": {
+        "$file": "wrong-others-takes-a-place.sql"
+      },
+      "why": "Lets the word others and the empty source take one of the 3 places."
+    },
+    {
+      "src": {
+        "$file": "wrong-rank-with-ties.sql"
+      },
+      "why": "Uses RANK on the number of joinings alone, so equal sources share a place and one of them disappears."
+    },
+    {
+      "src": {
+        "$file": "wrong-tie-without-fee.sql"
+      },
+      "why": "Breaks a tie by name straight away and forgets the total fee."
+    }
+  ],
+  "starter": "-- gym, place, source, joinings, fee_paise: places 1 to 3, then the line for all others.\nSELECT gym, 1 AS place, source, COUNT(*) AS joinings, SUM(fee_paise) AS fee_paise\nFROM joinings\nGROUP BY gym, source\nORDER BY gym, joinings DESC;",
+  "hints": [
+    "The total of a gym's lines must be its number of joinings. So every row needs a line to go to: what decides whether a row gets its own place or goes to the last line?",
+    "Clean the source, group by gym and source, and rank the real sources with ROW_NUMBER. Give the sources that say nothing place 4 straight away.",
+    "Turn every place above 3 into 4 as well. Then group once more by gym and place and add up: the last line comes by itself, and only where something is left."
+  ],
+  "approaches": [
+    {
+      "name": "Rank, cap, group again",
+      "summary": "Rank the cleaned sources in each gym, turn every place above 3 into 4, and group by place."
+    },
+    {
+      "name": "Total minus the top 3",
+      "summary": "List the top 3 and add with UNION ALL one line per gym: its total minus the top 3."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "revision_card": {
+    "front": "Top N with an \"others\" line that always adds up: how?",
+    "back": "Rank the groups, cap the rank at N + 1 (blank and \"others\" get N + 1 directly), then group by the capped rank. The sum of the lines is always the full total."
+  },
+  "related": [
+    "fde-income-shares-for-owners",
+    "fde-campaign-new-or-old-members",
+    "sql-power-three-highest-readings"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har Gym ke Top 3 Sources aur Baaki Sab",
+      "stem": "Har gym ke liye naye members ke top 3 sources nikaalo, aur baaki saari joinings ko ek aakhri line me jodo.\n\nEk marketing agency har quarter gym chain ke owner ko ye numbers dikhati hai. Sirf top 3 ka jod total se nahi milta, isliye owner slide nahi maante.\n\n**Table** `joinings`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `join_no` | INTEGER, primary key | Ek naya member |\n| `gym` | TEXT, not null | |\n| `joined_on` | TEXT, not null | `'YYYY-MM-DD'`, hamesha isi quarter ke andar |\n| `source` | TEXT | \"Hamare baare me kahan se suna?\", jaisa front desk ne type kiya. Aksar NULL ya khaali |\n| `fee_paise` | INTEGER, not null | Joining fee, paise me |\n\n- Source saaf karo: dono kinaron ke spaces hatao aur lower case karo. `' Friend'` aur `'FRIEND'` dono `friend` hain. Aur kuch mat badlo.\n- NULL, khaali (spaces hatane ke baad) aur `others` shabd ko **3 places me se koi place kabhi nahi milti**.\n- Gym ke baaki sources ko joinings ki ginti se rank karo, sabse zyada pehle; phir zyada total fee; phir naam, A se Z.\n- Place 1, 2 aur 3 ko ek ek line milti hai. **Us gym ka baaki sab kuch**, 4th source se aage ke sab aur bina asli source wale, ek line me jaata hai jiski place 4 aur source `all others` hai. Kuch na bache to woh line mat do.\n\n**`gym`, `place`, `source`** (saaf kiya hua), **`joinings`** (kitni) **aur `fee_paise`** (unki total fee) **return karo**. Jis gym me 3 se kam asli sources hain, uski lines kam hongi. **`gym`, phir `place` se sort karo.**",
+      "hints": [
+        "Gym ki lines ka jod uski joinings ki ginti ke barabar hona chahiye. Yaani har row ko kisi line me jaana hai: kya cheez tay karti hai ki row ko apni place mile ya woh aakhri line me jaaye?",
+        "Source saaf karo, gym aur source par group karo, aur asli sources ko ROW_NUMBER se rank karo. Jo sources kuch nahi batate unhe seedha place 4 do.",
+        "3 se upar ki har place ko bhi 4 bana do. Phir gym aur place par ek baar aur group karke jodo: aakhri line apne aap aati hai, aur wahin jahan kuch bacha ho."
+      ],
+      "approaches": [
+        {
+          "name": "Rank, cap, group again",
+          "summary": "Har gym me saaf kiye sources ko rank karo, 3 se upar ki har place ko 4 bana do, aur place par group karo."
+        },
+        {
+          "name": "Total minus the top 3",
+          "summary": "Top 3 ki list banao aur UNION ALL se har gym ki ek line jodo: total me se top 3 ghata kar."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Top N ke saath \"others\" ki line jo hamesha total se mile: kaise?",
+        "back": "Groups ko rank karo, rank ko N + 1 par rok do (khaali aur \"others\" ko seedha N + 1), phir ruki hui rank par group karo. Lines ka jod hamesha poora total hota hai."
+      }
+    }
+  }
+}

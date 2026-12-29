@@ -1,0 +1,371 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-crane-bills-by-april-year",
+  "version": 1,
+  "title": "Group Bills by April-to-March Financial Quarter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "dates"
+    ],
+    "patterns": [
+      "financial-year",
+      "group-by-key"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, company, numbers and tests; the common practice of grouping bills by a financial year that begins in April.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Dates and time zones",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `bills`, the list.",
+  "output_format": "For every case one line of JSON: the list you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(bills) ≤ 200`\n- `1990-01-01 ≤ date ≤ 2099-12-31`\n- `-10^9 ≤ paise ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "paise",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "No bills give an empty list."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-march-opens-the-year.py"
+      },
+      "expect": "WA",
+      "why": "Lets the new financial year begin in March, so the bills of the last month are put a whole year ahead."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-second-year-without-its-zero.py"
+      },
+      "expect": "WA",
+      "why": "Writes the second year as a plain number, so 2008-09 becomes 2008-9."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-in-the-order-of-the-list.py"
+      },
+      "expect": "WA",
+      "why": "Prints the quarters in the order in which their first bills came, not from the earliest on."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"bills\": [{\"no\": \"PN-0410\", \"date\": \"2025-04-01\", \"paise\": 900000}, {\"no\": \"PN-0455\", \"date\": \"2025-06-30\", \"paise\": 100000}, {\"no\": \"DX-0091\", \"date\": \"2026-01-05\", \"paise\": 750000}]}\n",
+          "expected": "[{\"bills\": 2, \"paise\": 1000000, \"quarter\": \"Q1\", \"year\": \"2025-26\"}, {\"bills\": 1, \"paise\": 750000, \"quarter\": \"Q4\", \"year\": \"2025-26\"}]\n",
+          "explanation": "April and June are in the first quarter. The bill of 5 January 2026 is in the last quarter of the same financial year. Q2 and Q3 have no bills, so they are not shown."
+        },
+        {
+          "input": "2\n{\"bills\": [{\"no\": \"SG-0007\", \"date\": \"2009-04-01\", \"paise\": 5000}, {\"no\": \"SG-0006\", \"date\": \"2009-03-31\", \"paise\": 8000}, {\"no\": \"SG-0008\", \"date\": \"2009-03-02\", \"paise\": -3000}]}\n{\"bills\": []}\n",
+          "expected": "[{\"bills\": 2, \"paise\": 5000, \"quarter\": \"Q4\", \"year\": \"2008-09\"}, {\"bills\": 1, \"paise\": 5000, \"quarter\": \"Q1\", \"year\": \"2009-10\"}]\n[]\n",
+          "explanation": "31 March and 1 April are one day apart and in two financial years. The credit note of 3000 makes the sum of the March bills 5000."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"bills\": []}\n",
+          "note": "no bills"
+        },
+        {
+          "input": "1\n{\"bills\": [{\"no\": \"PN-0001\", \"date\": \"2027-02-14\", \"paise\": 1}]}\n",
+          "note": "one bill in February"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"bills\": [{\"no\": \"PN-1\", \"date\": \"2026-03-31\", \"paise\": 10}, {\"no\": \"PN-2\", \"date\": \"2026-04-01\", \"paise\": 20}]}\n",
+          "note": "the last and the first day of the financial year"
+        },
+        {
+          "input": "1\n{\"bills\": [{\"no\": \"a\", \"date\": \"2025-06-30\", \"paise\": 1}, {\"no\": \"b\", \"date\": \"2025-07-01\", \"paise\": 2}, {\"no\": \"c\", \"date\": \"2025-09-30\", \"paise\": 4}, {\"no\": \"d\", \"date\": \"2025-10-01\", \"paise\": 8}, {\"no\": \"e\", \"date\": \"2025-12-31\", \"paise\": 16}, {\"no\": \"f\", \"date\": \"2026-01-01\", \"paise\": 32}]}\n",
+          "note": "the first and the last day of every quarter"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"bills\": [{\"no\": \"PN-9\", \"date\": \"1999-12-31\", \"paise\": 700}, {\"no\": \"PN-10\", \"date\": \"2000-01-01\", \"paise\": 300}]}\n",
+          "note": "the year 1999-00"
+        },
+        {
+          "input": "1\n{\"bills\": [{\"no\": \"PN-9\", \"date\": \"2099-12-31\", \"paise\": 700}]}\n",
+          "note": "the end of the century: 2099-00"
+        },
+        {
+          "input": "1\n{\"bills\": [{\"no\": \"DX-1\", \"date\": \"2026-08-10\", \"paise\": 4000}, {\"no\": \"DX-2\", \"date\": \"2026-08-12\", \"paise\": -4000}]}\n",
+          "note": "a quarter whose sum is zero is still shown"
+        },
+        {
+          "input": "1\n{\"bills\": [{\"no\": \"a\", \"date\": \"2026-11-05\", \"paise\": 5}, {\"no\": \"b\", \"date\": \"2026-02-05\", \"paise\": 6}, {\"no\": \"c\", \"date\": \"2025-11-05\", \"paise\": 7}, {\"no\": \"d\", \"date\": \"2025-02-05\", \"paise\": 8}]}\n",
+          "note": "the list runs backwards over two years"
+        },
+        {
+          "input": "1\n{\"bills\": [{\"no\": \"a\", \"date\": \"2004-05-05\", \"paise\": 5}, {\"no\": \"b\", \"date\": \"2005-05-05\", \"paise\": 6}, {\"no\": \"c\", \"date\": \"2008-05-05\", \"paise\": 7}]}\n",
+          "note": "the same quarter in years with a leading zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "turn"
+        ],
+        [
+          3,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          4,
+          40,
+          6,
+          "wide"
+        ],
+        [
+          5,
+          60,
+          8,
+          "turn"
+        ],
+        [
+          6,
+          60,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          200,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          200,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          60,
+          "turn"
+        ],
+        [
+          22,
+          100,
+          60,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take three bills on paper: 31 March 2026, 1 April 2026 and 5 January 2027. Which year and quarter does each belong to?",
+    "For January, February and March the financial year began in the calendar year before.",
+    "Use the pair (first year, quarter number) as the key while you add. Sort those pairs at the end, and make the text `2025-26` only when you write the answer."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · y) per case, for y years between the first and the last bill",
+      "space": "O(n)",
+      "summary": "Walk through every quarter from the oldest possible one, by its first and last day, and pick out the bills that lie in it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n) per case",
+      "space": "O(n)",
+      "summary": "Turn every date into its first year and quarter number, add up in a dict under that pair, and read the pairs in sorted order."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "To which financial year and quarter does a bill of 31 March 2026 belong, when the year begins in April?",
+    "back": "To 2025-26, Q4. January, February and March belong to the financial year that began in the calendar year before."
+  },
+  "related": [
+    "fde-cranes-last-heard-from",
+    "fde-handover-dates-as-numbers",
+    "sql-canteen-monthly-sales"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bills ko April-March ke Financial Quarter mein Baanto",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `bills`, yaani list.",
+      "output_format": "Har case ke liye JSON ki ek line: jo list tumne return ki.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(bills) ≤ 200`\n- `1990-01-01 ≤ date ≤ 2099-12-31`\n- `-10^9 ≤ paise ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Koi bill na ho to khaali list."
+      },
+      "hints": [
+        "Kaagaz par teen bill lo: 31 March 2026, 1 April 2026 aur 5 January 2027. Har ek kis saal aur kis quarter ka hai?",
+        "January, February aur March ke liye financial year pichhle calendar year mein shuru hua tha.",
+        "Jodte waqt (pehla saal, quarter number) ko key banao. Ant mein in jodon ko sort karo, aur `2025-26` text sirf jawab likhte waqt banao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sabse purane mumkin quarter se har quarter par chalo, uske pehle aur aakhri din ke saath, aur us mein aane wale bills chuno."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har date ko uske pehle saal aur quarter number mein badlo, us jode ke neeche dict mein jodte jao, aur jodon ko sorted kram mein padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "April aur June pehle quarter mein hain. 5 January 2026 ka bill usi financial year ke aakhri quarter mein hai. Q2 aur Q3 mein koi bill nahi, isliye wo nahi dikhte."
+            },
+            {
+              "explanation": "31 March aur 1 April mein ek din ka farq hai, par financial year do hain. 3000 ka credit note March ke bills ka jod 5000 kar deta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Saal April se shuru ho to 31 March 2026 ka bill kis financial year aur quarter ka hai?",
+        "back": "2025-26 ka, Q4. January, February aur March us financial year ke hain jo pichhle calendar year mein shuru hua."
+      }
+    }
+  }
+}

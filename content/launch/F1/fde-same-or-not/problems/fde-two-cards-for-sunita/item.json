@@ -1,0 +1,383 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-two-cards-for-sunita",
+  "version": 1,
+  "title": "Merge Duplicate Cards Field by Field",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1220,
+  "tags": {
+    "topics": [
+      "data-cleaning"
+    ],
+    "patterns": [
+      "field-by-field-merge",
+      "latest-non-empty",
+      "provenance"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of choosing the surviving value field by field and noting where it came from.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Same record or not",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `copies`, the cards of one patient. In JSON, `None` is `null`.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of copies ≤ 12`\n- the ids of one case are all different\n- a text has at most 60 characters",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "copies",
+      "type": "int",
+      "min": 1,
+      "max": 12,
+      "note": "cards of one patient"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one card; a field that no card has is null.",
+    "ties": "The same date is settled by the order in copies, the first card wins."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-an-empty-text.py"
+      },
+      "expect": "WA",
+      "why": "Skips only null, so a newer card whose phone is an empty text wipes out the good one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-newest-consent-wins.py"
+      },
+      "expect": "WA",
+      "why": "Takes may_message from the newest card, so an older \"no messages\" is forgotten."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-of-equal-dates.py"
+      },
+      "expect": "WA",
+      "why": "Lets a later card in the list replace an earlier one with the same date."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-the-spaces.py"
+      },
+      "expect": "WA",
+      "why": "Measures the name with the spaces typed around it, so a short name with spaces beats the full one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"copies\": [{\"id\": \"shop-12\", \"updated\": \"2026-02-10\", \"name\": \"Sunita Devi\", \"phone\": \"9820012345\", \"email\": null, \"since\": \"2024-06-01\", \"may_message\": true}, {\"id\": \"camp-7\", \"updated\": \"2026-05-02\", \"name\": \"S. Devi\", \"phone\": \"9000011111\", \"email\": null, \"since\": \"2026-05-02\", \"may_message\": null}]}\n",
+          "expected": "{\"email\": null, \"from\": {\"email\": null, \"name\": \"shop-12\", \"phone\": \"camp-7\"}, \"may_message\": true, \"name\": \"Sunita Devi\", \"phone\": \"9000011111\", \"since\": \"2024-06-01\"}\n",
+          "explanation": "The camp card is newer, so its phone wins. The full name stands on the shop's card, and that card also knows the first visit. Nobody has an email."
+        },
+        {
+          "input": "2\n{\"copies\": [{\"id\": \"shop-3\", \"updated\": \"2026-01-05\", \"name\": \"Ravi Kale\", \"phone\": \"9820055555\", \"email\": \"ravi@mail.example\", \"since\": null, \"may_message\": false}, {\"id\": \"camp-9\", \"updated\": \"2026-04-20\", \"name\": \" R. Kale \", \"phone\": \"\", \"email\": \" \", \"since\": null, \"may_message\": true}]}\n{\"copies\": [{\"id\": \"camp-1\", \"updated\": \"2026-04-20\", \"name\": \"Lata\", \"phone\": \"9000000001\", \"email\": null, \"since\": \"2026-04-20\", \"may_message\": null}, {\"id\": \"camp-2\", \"updated\": \"2026-04-20\", \"name\": \"Lota\", \"phone\": \"9000000002\", \"email\": null, \"since\": \"2026-04-19\", \"may_message\": null}, {\"id\": \"shop-8\", \"updated\": null, \"name\": \"Lat\", \"phone\": \"9000000003\", \"email\": \"lata@mail.example\", \"since\": null, \"may_message\": null}]}\n",
+          "expected": "{\"email\": \"ravi@mail.example\", \"from\": {\"email\": \"shop-3\", \"name\": \"shop-3\", \"phone\": \"shop-3\"}, \"may_message\": false, \"name\": \"Ravi Kale\", \"phone\": \"9820055555\", \"since\": null}\n{\"email\": \"lata@mail.example\", \"from\": {\"email\": \"shop-8\", \"name\": \"camp-1\", \"phone\": \"camp-1\"}, \"may_message\": null, \"name\": \"Lata\", \"phone\": \"9000000001\", \"since\": \"2026-04-19\"}\n",
+          "explanation": "Case 1: the newer card has no real phone or email, and one \"no messages\" is enough. Case 2: the two camp cards have the same date, so the first gives name and phone; only the card without a date has an email."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"copies\": [{\"id\": \"shop-1\", \"updated\": \"2026-01-01\", \"name\": \"Asha\", \"phone\": \"9820012345\", \"email\": \"asha@mail.example\", \"since\": \"2025-01-01\", \"may_message\": true}]}\n",
+          "note": "one card, all there"
+        },
+        {
+          "input": "1\n{\"copies\": [{\"id\": \"camp-1\", \"updated\": null, \"name\": null, \"phone\": \"\", \"email\": \" \", \"since\": null, \"may_message\": null}]}\n",
+          "note": "one card with nothing on it"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"copies\": [{\"id\": \"a\", \"updated\": \"2026-03-31\", \"name\": \"Asha\", \"phone\": \"9820000001\", \"email\": null, \"since\": null, \"may_message\": null}, {\"id\": \"b\", \"updated\": \"2026-04-01\", \"name\": \"Usha\", \"phone\": \"9820000002\", \"email\": null, \"since\": null, \"may_message\": null}]}\n",
+          "note": "one day newer"
+        },
+        {
+          "input": "1\n{\"copies\": [{\"id\": \"a\", \"updated\": \"2026-04-01\", \"name\": \"Asha\", \"phone\": \"9820000001\", \"email\": null, \"since\": null, \"may_message\": null}, {\"id\": \"b\", \"updated\": \"2026-04-01\", \"name\": \"Usha\", \"phone\": \"9820000002\", \"email\": null, \"since\": null, \"may_message\": null}]}\n",
+          "note": "the same day"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"copies\": [{\"id\": \"a\", \"updated\": null, \"name\": \"Usha\", \"phone\": null, \"email\": \"u@mail.example\", \"since\": null, \"may_message\": null}, {\"id\": \"b\", \"updated\": null, \"name\": \"Asha\", \"phone\": \"9820000002\", \"email\": \"a@mail.example\", \"since\": null, \"may_message\": true}]}\n",
+          "note": "no card has a date"
+        },
+        {
+          "input": "1\n{\"copies\": [{\"id\": \"a\", \"updated\": \"2020-01-01\", \"name\": \"Usha\", \"phone\": null, \"email\": null, \"since\": null, \"may_message\": false}, {\"id\": \"b\", \"updated\": \"2026-01-01\", \"name\": \"Usha\", \"phone\": null, \"email\": null, \"since\": null, \"may_message\": true}, {\"id\": \"c\", \"updated\": \"2026-02-01\", \"name\": \"Usha\", \"phone\": null, \"email\": null, \"since\": null, \"may_message\": true}]}\n",
+          "note": "the oldest card said no"
+        },
+        {
+          "input": "1\n{\"copies\": [{\"id\": \"a\", \"updated\": \"2026-01-01\", \"name\": \"Usha Kale\", \"phone\": null, \"email\": null, \"since\": null, \"may_message\": null}, {\"id\": \"b\", \"updated\": \"2026-02-01\", \"name\": \" \\u0020 \\u0020Usha \\u0020 \\u0020 \\u0020\", \"phone\": null, \"email\": null, \"since\": null, \"may_message\": null}]}\n",
+          "note": "spaces around a short name"
+        },
+        {
+          "input": "1\n{\"copies\": [{\"id\": \"a\", \"updated\": \"2026-01-01\", \"name\": \"Usha Kale\", \"phone\": null, \"email\": null, \"since\": null, \"may_message\": null}, {\"id\": \"b\", \"updated\": \"2026-02-01\", \"name\": \"Asha Kale\", \"phone\": null, \"email\": null, \"since\": null, \"may_message\": null}]}\n",
+          "note": "names of one length: the newer card"
+        },
+        {
+          "input": "1\n{\"copies\": [{\"id\": \"a\", \"updated\": \"2026-03-01\", \"name\": \"U.\", \"phone\": \"9820000001\", \"email\": \"\", \"since\": \"2026-03-01\", \"may_message\": null}, {\"id\": \"b\", \"updated\": \"2025-01-01\", \"name\": \"Usha\", \"phone\": \"9820000002\", \"email\": \"u@mail.example\", \"since\": \"2025-01-01\", \"may_message\": null}, {\"id\": \"c\", \"updated\": null, \"name\": \"Usha Kale\", \"phone\": \"9820000003\", \"email\": \"k@mail.example\", \"since\": \"2023-01-01\", \"may_message\": null}]}\n",
+          "note": "three cards, and each gives one field"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          4,
+          "blank"
+        ],
+        [
+          4,
+          60,
+          4,
+          "equal"
+        ],
+        [
+          5,
+          60,
+          6,
+          "equal"
+        ],
+        [
+          6,
+          80,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          12,
+          "equal"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          5,
+          "blank"
+        ],
+        [
+          22,
+          200,
+          5,
+          "equal"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Sort nothing yet. For `phone` alone, which cards may take part at all?",
+    "Write one small helper that takes a field, throws out the cards with no value, and returns the winning card.",
+    "Dates written year-month-day compare rightly as text, so `updated or \"\"` puts cards without a date last, and `max` returns the first of equals."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c²) per case",
+      "space": "O(c)",
+      "summary": "For each field try every card and ask whether some other card beats it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(c) per case",
+      "space": "O(c)",
+      "summary": "One helper keeps the cards that have a value and takes the best of them, once for every field."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Two cards are one patient. Which card do you keep?",
+    "back": "None as a whole. Choose field by field: the latest real value, the fullest name, the earliest first visit, the strictest consent; and write down which card each value came from."
+  },
+  "related": [
+    "fde-camp-sheet-pasted-twice",
+    "fde-new-file-new-numbers",
+    "fde-two-patients-on-one-card"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Duplicate Cards ko Field by Field Jodo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `copies`, yaani ek patient ke cards. JSON mein `None` ko `null` likhte hain.",
+      "output_format": "Har case ke liye JSON ki ek line: wo dict jo tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of copies ≤ 12`\n- ek case ki saari ids alag hain\n- text mein zyada se zyada 60 characters hain",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek card hamesha hota hai; jo field kisi card mein nahi hai wo null hai.",
+        "ties": "Date same ho to copies ka kram faisla karta hai, pehla card jeetta hai."
+      },
+      "hints": [
+        "Abhi kuch sort mat karo. Sirf `phone` ke liye socho: kaunse cards hissa le sakte hain?",
+        "Ek chhota helper likho jo field leta hai, bina value wale cards hataata hai, aur jeetne wala card lautata hai.",
+        "Saal-mahina-din mein likhi dates text ki tarah bhi sahi milti hain, isliye `updated or \"\"` bina date wale cards ko sabse purana banata hai, aur barabar walon mein `max` pehla deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har field ke liye har card ko aazmao aur poochho ki koi doosra card use haraata hai ya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek helper un cards ko rakhta hai jinme value hai aur un mein se sabse achha leta hai, har field ke liye ek baar."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Camp ka card naya hai, isliye uska phone jeetta hai. Poora naam shop ke card par hai, aur pehli visit bhi wahi card jaanta hai. Email kisi ke paas nahi hai."
+            },
+            {
+              "explanation": "Case 1: naye card mein asli phone ya email nahi hai, aur ek \"message nahi\" kaafi hai. Case 2: dono camp cards ki date same hai, isliye pehla name aur phone deta hai; email sirf bina date wale card mein hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Do cards ek hi patient ke hain. Kaunsa card rakhoge?",
+        "back": "Poora koi bhi nahi. Field by field chuno: sabse nayi asli value, sabse poora naam, sabse pehli visit, sabse sakht consent; aur likho ki har value kis card se aayi."
+      }
+    }
+  }
+}

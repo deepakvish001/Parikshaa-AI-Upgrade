@@ -1,0 +1,412 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-counter-cannot-note-advance",
+  "version": 1,
+  "title": "Fix: Counter Waits a Minute to Save an Order",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1580,
+  "tags": {
+    "topics": [
+      "concurrency",
+      "performance"
+    ],
+    "patterns": [
+      "lock-not-held-during-io",
+      "optimistic-recheck"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, card printer, numbers and tests; the common slip of holding a lock while a slow call runs, and the common cure of checking again before the write.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "Slow and stuck",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `tries`; `rows`, a dict from order number to row; `make`, the orders for which `make_proof` is called one after the other; `takes`, the seconds of the first drawing, the second, … (after the last one it starts again); and `counter`, what others do, as `[second, order, change]`, where `change` holds the new fields, or is `null` for a cancelled order. What others do after the last drawing is left out.",
+  "output_format": "For every case one line of JSON: `said`, what you returned for each order; `rows`, the rows at the end; `drawings`, how many were made; `waited`, the seconds for which somebody waited. If a rule of the store is broken, the line is `stopped` with the reason.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ tries ≤ 5`\n- `1 ≤ number of rows ≤ 10, 1 ≤ length of make ≤ 10`\n- `0 ≤ number of things others do ≤ 60`\n- `1 ≤ takes ≤ 60`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "tries",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "rows",
+      "type": "int",
+      "min": 1,
+      "max": 10,
+      "note": "how many orders"
+    },
+    {
+      "name": "counter",
+      "type": "int",
+      "min": 0,
+      "max": 60,
+      "note": "how many things others do"
+    },
+    {
+      "name": "takes",
+      "type": "int",
+      "min": 1,
+      "max": 60,
+      "note": "seconds of one drawing"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "make names at least one order.",
+    "no_answer": "A cancelled order gives \"gone\"; if it is cancelled before the first read, nothing is drawn for it."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "The program as it was found: it holds the row for the whole minute in which the proof is drawn."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-writes-the-old-row-back.py"
+      },
+      "expect": "WA",
+      "why": "Lets the row go while it draws, but then writes the row it read a minute ago, and the advance noted meanwhile is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-looks-again.py"
+      },
+      "expect": "WA",
+      "why": "Writes into the fresh row without asking whether the words are still the same, so an old text goes to print."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-change-means-again.py"
+      },
+      "expect": "WA",
+      "why": "Compares the whole row, so an advance noted at the counter throws away a proof that is still right."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gone-only-at-the-start.py"
+      },
+      "expect": "WA",
+      "why": "Does not think of an order cancelled during the drawing, and writes the cancelled order back into the system."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"tries\": 2, \"rows\": {\"701\": {\"design\": \"K2\", \"words\": \"Asha weds Ravi\", \"advance\": 2000, \"proof\": \"\"}}, \"make\": [\"701\"], \"takes\": [40], \"counter\": []}\n",
+          "expected": "{\"drawings\": 1, \"rows\": {\"701\": {\"advance\": 2000, \"design\": \"K2\", \"proof\": \"K2: Asha weds Ravi\", \"words\": \"Asha weds Ravi\"}}, \"said\": [\"done\"], \"waited\": 0}\n",
+          "explanation": "Nobody touches the row in these 40 seconds, so one drawing is enough."
+        },
+        {
+          "input": "2\n{\"tries\": 2, \"rows\": {\"701\": {\"design\": \"K2\", \"words\": \"Asha weds Ravi\", \"advance\": 2000, \"proof\": \"\"}}, \"make\": [\"701\"], \"takes\": [40], \"counter\": [[10, \"701\", {\"advance\": 7000}]]}\n{\"tries\": 2, \"rows\": {\"702\": {\"design\": \"K1\", \"words\": \"Zoya weds Om\", \"advance\": 0, \"proof\": \"old\"}}, \"make\": [\"702\"], \"takes\": [30, 50], \"counter\": [[30, \"702\", {\"words\": \"Zoya weds Omkar\"}], [35, \"702\", {\"advance\": 500}]]}\n",
+          "expected": "{\"drawings\": 1, \"rows\": {\"701\": {\"advance\": 7000, \"design\": \"K2\", \"proof\": \"K2: Asha weds Ravi\", \"words\": \"Asha weds Ravi\"}}, \"said\": [\"done\"], \"waited\": 0}\n{\"drawings\": 2, \"rows\": {\"702\": {\"advance\": 500, \"design\": \"K1\", \"proof\": \"K1: Zoya weds Omkar\", \"words\": \"Zoya weds Omkar\"}}, \"said\": [\"done\"], \"waited\": 0}\n",
+          "explanation": "Case 1: the advance is noted at second 10 and is still there at the end. The words are the same, so the proof is right. The program as it is lets the counter wait 30 seconds. Case 2: the words change while the first proof is drawn. A second one is made, and the advance noted meanwhile stays."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"tries\": 1, \"rows\": {\"701\": {\"design\": \"K1\", \"words\": \"A weds B\", \"advance\": 0, \"proof\": \"\"}}, \"make\": [\"701\"], \"takes\": [1], \"counter\": []}\n",
+          "note": "one allowed drawing, and it is right"
+        },
+        {
+          "input": "1\n{\"tries\": 1, \"rows\": {\"701\": {\"design\": \"K1\", \"words\": \"A weds B\", \"advance\": 0, \"proof\": \"old\"}}, \"make\": [\"701\"], \"takes\": [5], \"counter\": [[3, \"701\", {\"words\": \"A weds C\"}]]}\n",
+          "note": "one allowed drawing, and it is out of date"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"tries\": 3, \"rows\": {\"701\": {\"design\": \"K1\", \"words\": \"A weds B\", \"advance\": 0, \"proof\": \"\"}}, \"make\": [\"701\"], \"takes\": [5], \"counter\": [[3, \"701\", {\"words\": \"A weds C\"}], [8, \"701\", {\"design\": \"K2\"}]]}\n",
+          "note": "the last allowed drawing is the right one"
+        },
+        {
+          "input": "1\n{\"tries\": 2, \"rows\": {\"701\": {\"design\": \"K1\", \"words\": \"A weds B\", \"advance\": 0, \"proof\": \"\"}}, \"make\": [\"701\"], \"takes\": [5], \"counter\": [[3, \"701\", {\"words\": \"A weds C\"}], [8, \"701\", {\"design\": \"K2\"}]]}\n",
+          "note": "one drawing too few"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"tries\": 3, \"rows\": {\"701\": {\"design\": \"K1\", \"words\": \"A weds B\", \"advance\": 0, \"proof\": \"\"}}, \"make\": [\"701\"], \"takes\": [5], \"counter\": [[2, \"701\", null]]}\n",
+          "note": "cancelled while the proof is drawn: the order must not come back"
+        },
+        {
+          "input": "1\n{\"tries\": 3, \"rows\": {\"701\": {\"design\": \"K1\", \"words\": \"A weds B\", \"advance\": 0, \"proof\": \"\"}, \"702\": {\"design\": \"K2\", \"words\": \"C weds D\", \"advance\": 0, \"proof\": \"\"}}, \"make\": [\"701\", \"702\"], \"takes\": [5], \"counter\": [[2, \"702\", null]]}\n",
+          "note": "cancelled before its turn: nothing is drawn"
+        },
+        {
+          "input": "1\n{\"tries\": 2, \"rows\": {\"701\": {\"design\": \"K1\", \"words\": \"A weds B\", \"advance\": 0, \"proof\": \"\"}}, \"make\": [\"701\"], \"takes\": [9], \"counter\": [[2, \"701\", {\"words\": \"A weds C\"}], [4, \"701\", {\"words\": \"A weds B\"}]]}\n",
+          "note": "the words change and change back: the proof is right"
+        },
+        {
+          "input": "1\n{\"tries\": 1, \"rows\": {\"701\": {\"design\": \"K1\", \"words\": \"A weds B\", \"advance\": 0, \"proof\": \"\"}}, \"make\": [\"701\"], \"takes\": [9], \"counter\": [[2, \"701\", {\"words\": \"A weds B\", \"advance\": 900}]]}\n",
+          "note": "a change of the same words to the same words"
+        },
+        {
+          "input": "1\n{\"tries\": 1, \"rows\": {\"701\": {\"design\": \"K1\", \"words\": \"A weds B\", \"advance\": 0, \"proof\": \"\"}}, \"make\": [\"701\", \"701\"], \"takes\": [4], \"counter\": [[4, \"701\", {\"words\": \"A weds C\"}], [6, \"701\", {\"advance\": 100}]]}\n",
+          "note": "the same order twice, its words changed in between"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          8,
+          "busy"
+        ],
+        [
+          4,
+          40,
+          8,
+          "money"
+        ],
+        [
+          5,
+          40,
+          8,
+          "cancel"
+        ],
+        [
+          6,
+          60,
+          12,
+          "slow"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          150,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          150,
+          60,
+          "busy"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          40,
+          "money"
+        ],
+        [
+          22,
+          150,
+          40,
+          "cancel"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Mark in the program where time passes. Who holds the row during that time?",
+    "Take what you need for the drawing out of the row and give the row back. After the drawing the row may be another one, so what must you do before you write?",
+    "Lock, read, unlock, draw, lock, read again. Compare only `design` and `words`. Put the proof into the row that you read just now, never into the one from before."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k * e) per case, for k drawings and e things that others do",
+      "space": "O(e)",
+      "summary": "No locks at all: work out from the list of the counter's changes how each row stands at the end of every drawing."
+    },
+    {
+      "name": "optimal",
+      "time": "O(tries) drawings per order",
+      "space": "O(1)",
+      "summary": "Hold the lock only to read and to write; draw without it, then compare the two fields the proof depends on and write into the row as it is now."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A slow call stands between reading a row and writing it. Where does the lock go?",
+    "back": "Around the read and around the write, never around the call. After the call read again: if what the result depends on is unchanged, put the result into the fresh row; if not, start over, a limited number of times."
+  },
+  "related": [
+    "fde-small-orders-behind-one-planner",
+    "py-same-berth-same-key",
+    "py-library-desk-positive-arguments"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Counter par Order Save hone mein Ek Minute",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `tries`; `rows`, order number se row tak ka dict; `make`, wo orders jinke liye `make_proof` ek ke baad ek bulaya jaata hai; `takes`, pehli drawing ke second, doosri ke, … (aakhri ke baad phir se shuru); aur `counter`, yaani baaki log kya karte hain, `[second, order, change]` ki tarah, jahan `change` mein naye fields hain, ya cancel hue order ke liye `null`. Aakhri drawing ke baad ke kaam chhod diye jaate hain.",
+      "output_format": "Har case ke liye JSON ki ek line: `said`, har order ke liye tumne kya return kiya; `rows`, ant mein rows; `drawings`, kitni bani; `waited`, kitne second koi ruka. Store ka koi niyam toote to line mein wajah ke saath `stopped` hota hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ tries ≤ 5`\n- `1 ≤ number of rows ≤ 10, 1 ≤ length of make ≤ 10`\n- `0 ≤ number of things others do ≤ 60`\n- `1 ≤ takes ≤ 60`",
+      "statement_rules": {
+        "output_when_empty": "make mein kam se kam ek order hota hai.",
+        "no_answer": "Cancel hue order ke liye \"gone\"; agar pehli baar padhne se pehle hi cancel ho to uske liye kuch nahi banta."
+      },
+      "hints": [
+        "Program mein nishaan lagao ki time kahan beetta hai. Us dauraan row kiske paas hai?",
+        "Drawing ke liye jo chahiye wo row se nikaalo aur row wapas de do. Drawing ke baad row badal chuki ho sakti hai, to likhne se pehle kya karna hoga?",
+        "Lock, read, unlock, draw, lock, phir read. Sirf `design` aur `words` milao. Proof us row mein rakho jo abhi abhi padhi, pehle wali mein kabhi nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Koi lock nahi: counter ke badlaavon ki list se nikaalo ki har drawing ke ant mein har row kaisi hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Lock sirf padhne aur likhne ke liye rakho; drawing uske bina karo, phir un do fields ko milao jin par proof tika hai aur abhi wali row mein likho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "In 40 seconds mein row ko koi nahi chhoota, isliye ek drawing kaafi hai."
+            },
+            {
+              "explanation": "Case 1: advance second 10 par likha jaata hai aur ant mein bhi wahin hai; proof sahi hai, kyunki shabd wahi hain. Program jaisa hai waise counter ko 30 second rukaata hai. Case 2: pehla proof bante waqt shabd badalte hain, isliye doosra banta hai, aur uske dauraan likha advance bana rehta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Row padhne aur likhne ke beech ek dheemi call hai. Lock kahan rahega?",
+        "back": "Read ke aas paas aur write ke aas paas, call ke aas paas kabhi nahi. Call ke baad phir padho: jis par result tika hai wo wahi ho to result taaza row mein rakho; nahi to phir se karo, ginti ki hadd mein."
+      }
+    }
+  }
+}

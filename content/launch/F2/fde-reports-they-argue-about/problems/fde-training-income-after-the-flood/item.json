@@ -1,0 +1,224 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-training-income-after-the-flood",
+  "version": 1,
+  "title": "Fix: Wrong Monthly Change After a Closed Month",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "reports",
+      "dates",
+      "sql"
+    ],
+    "patterns": [
+      "month-on-month",
+      "repair"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "An AI coding assistant",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any other site or book.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "The report they argue about",
+      "position": 4
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Repair the query that compares each gym's training income with the month before.\n\nA gym chain uses it for a slide. The Kothrud gym was under water for the whole of March and sold nothing. In April it earned ₹46,000. Yet the slide says **-8%** for April, and March is missing.\n\n**Table** `gyms`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `gym_code` | TEXT, primary key | |\n| `opens_on` | TEXT, not null | Opening day, `'YYYY-MM-DD'`. Can be in the past or still to come |\n\n**Table** `pt_receipts`: training receipts from 1 January to 30 June 2026\n\n| Column | Type | Meaning |\n|---|---|---|\n| `receipt_no` | INTEGER, primary key | |\n| `gym_code` | TEXT, not null | Always one of `gyms` |\n| `paid_on` | TEXT, not null | `'YYYY-MM-DD'`, never before the gym's opening day |\n| `amount_paise` | INTEGER, not null | Amount in paise. A refund is a negative amount |\n| `status` | TEXT, not null | `'P'` paid, `'X'` cancelled: does not count |\n\n- The report covers `2026-01` to `2026-06`, 6 months. Each gym has a line for **every** month from the month it opens, or from `2026-01` if it opened earlier. A gym that opens after June has no line.\n- `income_paise` is the sum of the paid receipts, refunds included. For a month without any it is 0, not NULL.\n- `previous_paise` is the income of the calendar month before, NULL on a gym's first line.\n- `change_pct` is `100 * (income - previous) / previous` in whole numbers, cut towards zero, as SQLite divides integers. If `previous_paise` is NULL, 0 or below 0: NULL.\n\nChange the query in the editor or write a new one.\n\n**Return `gym_code`, `month` (`'YYYY-MM'`), `income_paise`, `previous_paise`, `change_pct`. Sort by `gym_code`, then `month`.**",
+  "schema_sql": "CREATE TABLE gyms (\n  gym_code TEXT PRIMARY KEY,\n  opens_on TEXT NOT NULL\n);\nCREATE TABLE pt_receipts (\n  receipt_no INTEGER PRIMARY KEY,\n  gym_code TEXT NOT NULL,\n  paid_on TEXT NOT NULL,\n  amount_paise INTEGER NOT NULL,\n  status TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "the-slide",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO gyms VALUES ('BNR', '2024-08-01'), ('KTD', '2023-02-15');\nINSERT INTO pt_receipts VALUES\n(1, 'KTD', '2026-01-09', 4000000, 'P'),\n(2, 'KTD', '2026-02-04', 3000000, 'P'),\n(3, 'KTD', '2026-02-20', 2000000, 'P'),\n(4, 'KTD', '2026-04-11', 4600000, 'P'),\n(5, 'KTD', '2026-05-05', 6900000, 'P'),\n(6, 'KTD', '2026-06-17', 6000000, 'P'),\n(7, 'BNR', '2026-01-15', 1000000, 'P'),\n(8, 'BNR', '2026-02-15', 1100000, 'P'),\n(9, 'BNR', '2026-03-15', 1100000, 'P'),\n(10, 'BNR', '2026-04-15', 900000, 'P'),\n(11, 'BNR', '2026-05-15', 900000, 'P'),\n(12, 'BNR', '2026-06-15', 1200000, 'P');",
+      "expected": "BNR\t2026-01\t1000000\tNULL\tNULL\nBNR\t2026-02\t1100000\t1000000\t10\nBNR\t2026-03\t1100000\t1100000\t0\nBNR\t2026-04\t900000\t1100000\t-18\nBNR\t2026-05\t900000\t900000\t0\nBNR\t2026-06\t1200000\t900000\t33\nKTD\t2026-01\t4000000\tNULL\tNULL\nKTD\t2026-02\t5000000\t4000000\t25\nKTD\t2026-03\t0\t5000000\t-100\nKTD\t2026-04\t4600000\t0\tNULL\nKTD\t2026-05\t6900000\t4600000\t50\nKTD\t2026-06\t6000000\t6900000\t-13\n",
+      "explanation": "Kothrud (KTD) now has a line for March with 0. April compares itself with that 0, so it has no percentage. In May, 69,000 rupees against 46,000 is +50. BNR sold in every month: +10, 0, -18 (900000 against 1100000 is -18.18, cut to -18), 0 and +33."
+    },
+    {
+      "id": "new-gym",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO gyms VALUES ('WKD', '2026-04-10');\nINSERT INTO pt_receipts VALUES\n(1, 'WKD', '2026-04-20', 500000, 'P'),\n(2, 'WKD', '2026-05-02', 800000, 'X'),\n(3, 'WKD', '2026-05-30', 200000, 'P'),\n(4, 'WKD', '2026-06-08', 300000, 'P'),\n(5, 'WKD', '2026-06-09', -50000, 'P');",
+      "expected": "WKD\t2026-04\t500000\tNULL\tNULL\nWKD\t2026-05\t200000\t500000\t-60\nWKD\t2026-06\t250000\t200000\t25\n",
+      "explanation": "WKD opened in April, so April is its first line with a NULL before it. The cancelled receipt of May does not count: 200000 against 500000 is -60. June is 300000 - 50000 = 250000, which is +25."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "nobody-sold-in-march",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO gyms VALUES ('BNR', '2024-08-01'), ('KTD', '2023-02-15');\nINSERT INTO pt_receipts VALUES (1, 'BNR', '2026-02-28', 700000, 'P'), (2, 'BNR', '2026-04-01', 700000, 'P'), (3, 'KTD', '2026-01-01', 100000, 'P'), (4, 'KTD', '2026-06-30', 300000, 'P'), (5, 'KTD', '2026-05-31', 200000, 'P');"
+    },
+    {
+      "id": "only-cancelled",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO gyms VALUES ('KTD', '2023-02-15');\nINSERT INTO pt_receipts VALUES (1, 'KTD', '2026-01-10', 500000, 'P'), (2, 'KTD', '2026-02-10', 500000, 'P'), (3, 'KTD', '2026-03-10', 500000, 'X'), (4, 'KTD', '2026-03-11', 700000, 'X'), (5, 'KTD', '2026-04-10', 500000, 'P'), (6, 'KTD', '2026-05-10', 1000, 'P'), (7, 'KTD', '2026-06-10', 1000, 'P');"
+    },
+    {
+      "id": "month-of-refunds",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO gyms VALUES ('KTD', '2023-02-15');\nINSERT INTO pt_receipts VALUES (1, 'KTD', '2026-01-10', 500000, 'P'), (2, 'KTD', '2026-02-10', -200000, 'P'), (3, 'KTD', '2026-03-10', 300000, 'P'), (4, 'KTD', '2026-04-10', 300000, 'P'), (5, 'KTD', '2026-04-20', -300000, 'P'), (6, 'KTD', '2026-05-10', 100000, 'P'), (7, 'KTD', '2026-06-10', -100000, 'P');"
+    },
+    {
+      "id": "no-receipts",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO gyms VALUES ('BNR', '2025-12-31'), ('NEW', '2026-07-01'), ('WKD', '2026-06-30');"
+    },
+    {
+      "id": "opening-days",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO gyms VALUES ('AAA', '2026-01-31'), ('BBB', '2026-02-01'), ('CCC', '2026-05-31'), ('DDD', '2027-01-01');\nINSERT INTO pt_receipts VALUES (1, 'AAA', '2026-01-31', 100000, 'P'), (2, 'BBB', '2026-02-01', 100000, 'P'), (3, 'BBB', '2026-04-30', 100000, 'P'), (4, 'CCC', '2026-05-31', 300000, 'P'), (5, 'CCC', '2026-06-01', 100000, 'P');"
+    },
+    {
+      "id": "same-every-month",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO gyms VALUES ('KTD', '2023-02-15');\nINSERT INTO pt_receipts VALUES (1, 'KTD', '2026-01-10', 500000, 'P'), (2, 'KTD', '2026-02-10', 500000, 'P'), (3, 'KTD', '2026-03-10', 250000, 'P'), (4, 'KTD', '2026-03-10', 250000, 'P'), (5, 'KTD', '2026-04-10', 500000, 'P'), (6, 'KTD', '2026-05-10', 500000, 'P'), (7, 'KTD', '2026-06-10', 499999, 'P');"
+    },
+    {
+      "id": "shut-for-long",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO gyms VALUES ('KTD', '2023-02-15');\nINSERT INTO pt_receipts VALUES (1, 'KTD', '2026-01-10', 500000, 'P'), (2, 'KTD', '2026-06-10', 900000, 'P');"
+    },
+    {
+      "id": "six-gyms",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "8 6 60"
+      }
+    },
+    {
+      "id": "whole-chain",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "9 40 5000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-month-numbers.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-months-from-receipts.sql"
+      },
+      "why": "Takes the list of months from the receipts, so a month in which no gym sold anything is still missing."
+    },
+    {
+      "src": {
+        "$file": "wrong-cancelled-in-where.sql"
+      },
+      "why": "Filters the status after the LEFT JOIN, so a month with only cancelled receipts loses its line."
+    },
+    {
+      "src": {
+        "$file": "wrong-january-for-everyone.sql"
+      },
+      "why": "Starts every gym in January, although some open later."
+    },
+    {
+      "src": {
+        "$file": "wrong-negative-base.sql"
+      },
+      "why": "Checks only for 0. After a month of refunds the base is below 0 and the percentage has the wrong sign."
+    }
+  ],
+  "starter": "-- The query behind the slide today. Mend it.\nWITH monthly AS (\n  SELECT gym_code, substr(paid_on, 1, 7) AS month, SUM(amount_paise) AS income\n  FROM pt_receipts\n  WHERE status = 'P'\n  GROUP BY gym_code, substr(paid_on, 1, 7)\n),\npaired AS (\n  SELECT gym_code, month, income,\n         LAG(income) OVER (PARTITION BY gym_code ORDER BY month) AS previous\n  FROM monthly\n)\nSELECT gym_code, month, income AS income_paise, previous AS previous_paise,\n       100 * (income - previous) / previous AS change_pct\nFROM paired\nORDER BY gym_code, month;",
+  "hints": [
+    "April's line says -8%. Which 2 amounts does the slide divide to get that, and from which month is each of them?",
+    "`LAG` looks at the row before, not at the month before. The query is safe only if every gym has a row for every month, so build those rows first, before any receipt comes in.",
+    "Make the 6 months with a recursive CTE, join them to the gyms from the opening month on, and LEFT JOIN the receipts. Keep `status = 'P'` in the ON part, or months without a paid receipt disappear again."
+  ],
+  "approaches": [
+    {
+      "name": "Full calendar, then LAG",
+      "summary": "Build one row for each gym and month, LEFT JOIN the paid receipts, sum, and only then use LAG."
+    },
+    {
+      "name": "Join the month before",
+      "summary": "Number the months 1 to 6 and join the monthly sums twice: for the month itself and for the month number minus 1."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "revision_card": {
+    "front": "Month on month with a month that has no rows: what goes wrong with LAG?",
+    "back": "LAG takes the previous row, so it jumps over the missing month. Build gym x month rows first, LEFT JOIN the data (filters in ON), COALESCE to 0, then LAG. No percentage when the base is 0 or less."
+  },
+  "related": [
+    "fde-visits-tile-midweek",
+    "fde-owners-tile-against-bills",
+    "sql-weather-monsoon-table"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Band Month ke Baad Galat Monthly Change",
+      "stem": "Us query ko theek karo jo har gym ki training income ko pichhle month se compare karti hai.\n\nEk gym chain ki slide isi se banti hai. Kothrud ka gym poore March paani me dooba tha aur kuch nahi bika. April me ₹46,000 kamaye, phir bhi slide April ke liye **-8%** bolti hai, aur March hai hi nahi.\n\n**Table** `gyms`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `gym_code` | TEXT, primary key | |\n| `opens_on` | TEXT, not null | Khulne ka din, `'YYYY-MM-DD'`. Beeta hua bhi ho sakta hai aur aage ka bhi |\n\n**Table** `pt_receipts`: 1 January se 30 June 2026 tak ki training receipts\n\n| Column | Type | Matlab |\n|---|---|---|\n| `receipt_no` | INTEGER, primary key | |\n| `gym_code` | TEXT, not null | Hamesha `gyms` me se ek |\n| `paid_on` | TEXT, not null | `'YYYY-MM-DD'`, gym ke khulne ke din se pehle kabhi nahi |\n| `amount_paise` | INTEGER, not null | Amount paise me. Refund negative amount hai |\n| `status` | TEXT, not null | `'P'` paid, `'X'` cancelled: gina nahi jaata |\n\n- Report `2026-01` se `2026-06` tak hai, 6 months. Har gym ki **har** month ki line hai, jis month woh khula wahan se, ya `2026-01` se agar pehle khula tha. June ke baad khulne wale gym ki koi line nahi.\n- `income_paise` paid receipts ka jod hai, refunds ke saath. Ek bhi na ho to 0, NULL nahi.\n- `previous_paise` calendar ke pichhle month ki income hai, gym ki pehli line par NULL.\n- `change_pct` hai `100 * (income - previous) / previous`, poore numbers me, zero ki taraf kaata hua, jaise SQLite integers ko divide karta hai. `previous_paise` NULL, 0 ya 0 se neeche ho to NULL.\n\nEditor wali query badlo ya nayi likho.\n\n**`gym_code`, `month` (`'YYYY-MM'`), `income_paise`, `previous_paise`, `change_pct` return karo. `gym_code`, phir `month` se sort karo.**",
+      "hints": [
+        "April ki line -8% bolti hai. Yeh nikaalne ke liye slide kaun se 2 amounts divide kar rahi hai, aur dono kis month ke hain?",
+        "`LAG` pichhli row dekhta hai, pichhla month nahi. Query tabhi safe hai jab har gym ki har month ki row ho, isliye receipts laane se pehle woh rows banao.",
+        "Recursive CTE se 6 months banao, unhe gyms se opening month se aage join karo, aur receipts ko LEFT JOIN karo. `status = 'P'` ko ON wale hisse me rakho, warna bina paid receipt wale months phir gayab ho jaayenge."
+      ],
+      "approaches": [
+        {
+          "name": "Full calendar, then LAG",
+          "summary": "Har gym aur month ki ek row banao, paid receipts LEFT JOIN karo, jodo, aur tabhi LAG lagao."
+        },
+        {
+          "name": "Join the month before",
+          "summary": "Months ko 1 se 6 number do aur monthly sums ko do baar join karo: usi month ke liye aur month number minus 1 ke liye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Month on month me ek month ki rows hi nahi: LAG me kya galat hota hai?",
+        "back": "LAG pichhli row leta hai, isliye missing month ke upar se kood jaata hai. Pehle gym x month rows banao, data LEFT JOIN karo (filters ON me), COALESCE se 0, phir LAG. Base 0 ya kam ho to percentage nahi."
+      }
+    }
+  }
+}

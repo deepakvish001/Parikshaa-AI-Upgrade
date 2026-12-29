@@ -1,0 +1,375 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-white-fly-asked-again",
+  "version": 1,
+  "title": "Remove Duplicate Questions and Count Repeats",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 950,
+  "tags": {
+    "topics": [
+      "evals",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "normalise-then-key",
+      "first-seen-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, advice line, questions and tests; the common practice of removing doubled questions from a test set by a cleaned key.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f9",
+      "module": "A golden set",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: a list of questions, each with `id`, `district` and `text`.",
+  "output_format": "For every case one line of JSON: the list you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of questions in a case ≤ 1000, at most 20000 in all`\n- `0 ≤ length of text ≤ 80`\n- `every id is different within a case`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "questions",
+      "type": "int",
+      "min": 0,
+      "max": 1000,
+      "note": "in one case"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "For a case with no questions, or with no words in any of them, return an empty list.",
+    "ties": "Of equal questions, the one that comes first in the list gives the id.",
+    "case": "Capital and small letters count as equal in the text."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-the-marks.py"
+      },
+      "expect": "WA",
+      "why": "Deletes the marks instead of turning them into spaces, so \"2.5 ml\" and \"25 ml\" become one question about a dose."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-district.py"
+      },
+      "expect": "WA",
+      "why": "Compares the text alone and loses the same question from a district where the right advice is another one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-wordless.py"
+      },
+      "expect": "WA",
+      "why": "Keeps a message that has only question marks, and the helper is then marked on nothing."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n[{\"id\": \"Q1\", \"district\": \"Akola\", \"text\": \"White fly on cotton, what to do?\"}, {\"id\": \"Q2\", \"district\": \"Akola\", \"text\": \"When to sow gram\"}, {\"id\": \"Q3\", \"district\": \"Akola\", \"text\": \"white fly on cotton what to do\"}]\n",
+          "expected": "[{\"asked\": 2, \"id\": \"Q1\"}, {\"asked\": 1, \"id\": \"Q2\"}]\n",
+          "explanation": "Q1 and Q3 have the same words once capitals and marks are gone, so Q1 stays with a count of 2."
+        },
+        {
+          "input": "2\n[{\"id\": \"A7\", \"district\": \"Latur\", \"text\": \"Spray 2.5 ml?\"}, {\"id\": \"A8\", \"district\": \"Latur\", \"text\": \"spray 25 ml\"}, {\"id\": \"A9\", \"district\": \"Beed\", \"text\": \"spray 25 ml\"}]\n[{\"id\": \"B1\", \"district\": \"Beed\", \"text\": \"???\"}]\n",
+          "expected": "[{\"asked\": 1, \"id\": \"A7\"}, {\"asked\": 1, \"id\": \"A8\"}, {\"asked\": 1, \"id\": \"A9\"}]\n[]\n",
+          "explanation": "Case 1: the words of A7 are spray, 2, 5, ml and those of A8 are spray, 25, ml. A9 is from another district. Case 2: there are no words, so nothing stays."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[]\n",
+          "note": "no question at all"
+        },
+        {
+          "input": "1\n[{\"id\": \"Q1\", \"district\": \"Akola\", \"text\": \"Rain today?\"}]\n",
+          "note": "one question"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[{\"id\": \"Q1\", \"district\": \"Akola\", \"text\": \"leaf curl in chilli\"}, {\"id\": \"Q2\", \"district\": \"Akola\", \"text\": \"leaf curls in chilli\"}]\n",
+          "note": "one letter of difference keeps both"
+        },
+        {
+          "input": "1\n[{\"id\": \"Q1\", \"district\": \"Akola\", \"text\": \"onion after wheat\"}, {\"id\": \"Q2\", \"district\": \"Akola\", \"text\": \"wheat after onion\"}]\n",
+          "note": "the same words in another order are another question"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[{\"id\": \"Q1\", \"district\": \"Satara\", \"text\": \"1-2 kg urea\"}, {\"id\": \"Q2\", \"district\": \"Satara\", \"text\": \"12 kg urea\"}, {\"id\": \"Q3\", \"district\": \"Satara\", \"text\": \"1 2 KG urea.\"}]\n",
+          "note": "a mark between two numbers"
+        },
+        {
+          "input": "1\n[{\"id\": \"Q1\", \"district\": \"Satara\", \"text\": \"When to sow gram?\"}, {\"id\": \"Q2\", \"district\": \"Beed\", \"text\": \"When to sow gram?\"}, {\"id\": \"Q3\", \"district\": \"Satara\", \"text\": \"when to sow gram\"}, {\"id\": \"Q4\", \"district\": \"Latur\", \"text\": \"WHEN TO SOW GRAM\"}]\n",
+          "note": "three districts, one text"
+        },
+        {
+          "input": "1\n[{\"id\": \"Q1\", \"district\": \"Beed\", \"text\": \"\"}, {\"id\": \"Q2\", \"district\": \"Beed\", \"text\": \" \\u0020?? \"}, {\"id\": \"Q3\", \"district\": \"Beed\", \"text\": \"Pump on hire?\"}, {\"id\": \"Q4\", \"district\": \"Beed\", \"text\": \"...\"}]\n",
+          "note": "messages without words between real ones"
+        },
+        {
+          "input": "1\n[{\"id\": \"Q1\", \"district\": \"Beed\", \"text\": \"jalapeño \\u0020 seed \\u0020rate\"}, {\"id\": \"Q2\", \"district\": \"Beed\", \"text\": \"JALAPEÑO seed rate\"}, {\"id\": \"Q3\", \"district\": \"Beed\", \"text\": \"jalapeno seed rate\"}]\n",
+          "note": "many spaces, and a letter outside English"
+        },
+        {
+          "input": "1\n[{\"id\": \"Z9\", \"district\": \"Beed\", \"text\": \"stem borer/top borer\"}, {\"id\": \"A1\", \"district\": \"Beed\", \"text\": \"mandi rate\"}, {\"id\": \"A2\", \"district\": \"Beed\", \"text\": \"stem borer top borer\"}, {\"id\": \"A3\", \"district\": \"Beed\", \"text\": \"mandi: rate\"}, {\"id\": \"A4\", \"district\": \"Beed\", \"text\": \"Stem borer; top borer!\"}]\n",
+          "note": "a double that comes back after others"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          8,
+          "one"
+        ],
+        [
+          4,
+          40,
+          6,
+          "blank"
+        ],
+        [
+          5,
+          40,
+          6,
+          "dose"
+        ],
+        [
+          6,
+          40,
+          12,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          8,
+          1000,
+          "full"
+        ],
+        [
+          12,
+          25,
+          500,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          120,
+          "dose"
+        ],
+        [
+          22,
+          60,
+          120,
+          "blank"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take two texts that a person calls equal and write down what differs: capitals, marks, spaces. Remove exactly that.",
+    "Build one key for each question from the district and the words, and remember the keys you have seen in a dict.",
+    "A dict keeps the order in which its keys were put in. Let it hold, for each key, the answer record, and add one to `asked` when the key comes again."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2) per case",
+      "space": "O(n)",
+      "summary": "Compare every question with all the ones kept so far, word by word, and add it as new when none of them is equal."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "Make one key from the district and the cleaned words, and let a dict hold one record for each key in the order of arrival."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why remove doubled questions from a test set, and what is the risk?",
+    "back": "A question that comes forty times gives one answer forty votes. Clean the text into a key, but no more than needed: marks become spaces, and what changes the right answer, like the district, belongs to the key."
+  },
+  "related": [
+    "fde-calls-that-name-the-farmer",
+    "fde-mostly-pests-rarely-seeds"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dohraaye Sawaal Hatao aur Unki Ginti Rakho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: sawaalon ki list, har ek mein `id`, `district` aur `text`.",
+      "output_format": "Har case ke liye JSON ki ek line: wo list jo tumne lautayi.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of questions in a case ≤ 1000, at most 20000 in all`\n- `0 ≤ length of text ≤ 80`\n- `every id is different within a case`",
+      "statement_rules": {
+        "output_when_empty": "Agar case mein koi sawaal nahi, ya kisi mein bhi words nahi, to khaali list lautao.",
+        "ties": "Barabar sawaalon mein se jo list mein pehle hai, uski id aati hai.",
+        "case": "Text mein capital aur small letters barabar maane jaate hain."
+      },
+      "hints": [
+        "Do aise texts lo jinhe insaan ek hi kahega, aur likho kya alag hai: capitals, marks, spaces. Bas utna hi hatao.",
+        "Har sawaal ke district aur words se ek key banao, aur dekhi hui keys ek dict mein yaad rakho.",
+        "Dict apni keys ka kram yaad rakhta hai. Har key ke saath jawab wala record rakho, aur key dobara aaye to `asked` mein ek jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal ko ab tak rakhe hue sab sawaalon se word by word milao, aur koi barabar na mile to use naya maan kar jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "District aur saaf kiye words se ek key banao, aur dict mein har key ka ek record aane ke kram mein rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Capitals aur marks hatne par Q1 aur Q3 ke words ek hi hain, isliye Q1 rehta hai aur ginti 2 hai."
+            },
+            {
+              "explanation": "Case 1: A7 ke words hain spray, 2, 5, ml aur A8 ke hain spray, 25, ml. A9 doosre district ka hai. Case 2: koi word nahi hai, isliye kuch nahi bachta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Test set se double sawaal kyun hataate hain, aur khatra kya hai?",
+        "back": "Chaalis baar aaya sawaal ek hi jawab ko chaalis vote de deta hai. Text saaf karke key banao, par zaroorat se zyada nahi: marks space bante hain, aur jo cheez sahi jawab badalti hai, jaise district, wo key mein rehti hai."
+      }
+    }
+  }
+}

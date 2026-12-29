@@ -1,0 +1,685 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-id-card-sheet-with-wrong-rows",
+  "version": 1,
+  "title": "Import a CSV and Report Bad Rows",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "apis",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "row-errors",
+      "partial-success",
+      "background-job"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of an import that reports its bad rows is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "Long jobs and their status",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Which faults concern the whole sheet, and which only one row? The first kind can be answered at once, the second needs a job.",
+    "Give each row its number before you leave out the empty ones, and take its cells by the heading, never by their place.",
+    "`addOrder` can fail too. Catch that inside the loop, for one row, and treat its message like any other problem of the row."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "orders.js",
+        "content": {
+          "$file": "start/orders.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "csv.js",
+        "content": {
+          "$file": "start/csv.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "numbers-after-filter",
+      "why": "Leaves out the empty rows before numbering, so every number below one is too small.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/numbers-after-filter/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-photo-stops-all",
+      "why": "Catches a failed order outside the loop, so the first photo that was not uploaded ends the import.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/one-photo-stops-all/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "by-place",
+      "why": "Takes the first three cells of a row, whatever the heading says.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/by-place/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "first-problem-only",
+      "why": "Names one problem of a row and hides the rest until the next try.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/first-problem-only/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "good-and-bad",
+      "hidden": false,
+      "title": {
+        "en": "Two good rows and one with two faults",
+        "hg": "Do achhi rows aur ek me do galtiyan"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/imports",
+          "body": "photo,size,copies\nIMG_1.jpg,4x6,2\nIMG_2.jpg,5x9,0\nIMG_3.jpg,35x45mm,8",
+          "headers": {
+            "content-type": "text/csv"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/imports/1"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/book/write",
+          "json": {
+            "orders": 2
+          }
+        },
+        {
+          "do": "request",
+          "path": "/imports/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "done",
+            "rows": 3,
+            "taken": 2,
+            "refused": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/imports/1/refused.csv"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "is": "row,photo,size,copies,problem\n3,IMG_2.jpg,5x9,0,size 5x9 is not ours; copies must be 1 to 100"
+        },
+        {
+          "do": "request",
+          "path": "/book"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "photo": "IMG_1.jpg",
+              "size": "4x6",
+              "copies": 2
+            },
+            {
+              "photo": "IMG_3.jpg",
+              "size": "35x45mm",
+              "copies": 8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "how-far",
+      "hidden": false,
+      "title": {
+        "en": "Asked in the middle",
+        "hg": "Beech me poochha"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/imports",
+          "body": "photo,size,copies\na.jpg,4x6,1\n,4x6,1\nc.jpg,5x7,1\nd.jpg,5x7,ten",
+          "headers": {
+            "content-type": "text/csv"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/book/write",
+          "json": {
+            "orders": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/imports/1"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "working",
+            "rows": 4,
+            "taken": 1,
+            "refused": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/imports/1/refused.csv"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "is": "row,photo,size,copies,problem\n3,,4x6,1,photo is empty"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/book/write",
+          "json": {
+            "orders": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/imports/1"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "done",
+            "rows": 4,
+            "taken": 2,
+            "refused": 2
+          }
+        },
+        {
+          "do": "request",
+          "path": "/imports/2"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/imports/2/refused.csv"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        }
+      ]
+    },
+    {
+      "id": "not-a-sheet",
+      "hidden": false,
+      "title": {
+        "en": "A sheet without its columns",
+        "hg": "Sheet jisme columns hi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/imports",
+          "body": "photo,format,copies\na.jpg,4x6,1",
+          "headers": {
+            "content-type": "text/csv"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Columns missing",
+            "missing": [
+              "size"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/imports",
+          "body": "name,class\nAsha,9",
+          "headers": {
+            "content-type": "text/csv"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Columns missing",
+            "missing": [
+              "photo",
+              "size",
+              "copies"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/imports/1"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/imports",
+          "body": "photo,size,copies\na.jpg,4x6,1",
+          "headers": {
+            "content-type": "text/csv"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "working",
+            "rows": 1,
+            "taken": 0,
+            "refused": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "not-uploaded",
+      "hidden": false,
+      "title": {
+        "en": "A photo was not uploaded",
+        "hg": "Ek photo upload nahi hui thi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/imports",
+          "body": "photo,size,copies\na.jpg,4x6,1\nlost-12.jpg,4x6,3\nc.jpg,8x10,100",
+          "headers": {
+            "content-type": "text/csv"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/book/write",
+          "json": {
+            "orders": 3
+          }
+        },
+        {
+          "do": "request",
+          "path": "/imports/1"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "done",
+            "rows": 3,
+            "taken": 2,
+            "refused": 1
+          },
+          "say": {
+            "en": "One missing photo is one bad row. The rows after it still count.",
+            "hg": "Ek photo ka na hona ek kharab row hai. Uske baad ki rows phir bhi honi chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/imports/1/refused.csv"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "is": "row,photo,size,copies,problem\n3,lost-12.jpg,4x6,3,lost-12.jpg was not uploaded"
+        }
+      ]
+    },
+    {
+      "id": "as-excel-saves-it",
+      "hidden": true,
+      "title": {
+        "en": "Other order of columns, empty rows, a short row, marks of Excel",
+        "hg": "Columns doosre kram me, khaali rows, chhoti row, Excel ke nishaan"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/imports",
+          "body": "﻿roll,photo,size,name,copies\r\n1,\"Rao, Asha.jpg\",4x6,Asha,2\r\n\r\n2,b.jpg,5x7,Bala,101\r\n,,,,\r\n3,c.jpg,4x6\r\n4,\"lost, D.jpg\",5x7,Dev,1\r\n\r",
+          "headers": {
+            "content-type": "text/csv"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "working",
+            "rows": 4,
+            "taken": 0,
+            "refused": 0
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/book/write",
+          "json": {
+            "orders": 2
+          }
+        },
+        {
+          "do": "request",
+          "path": "/imports/1"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "done",
+            "rows": 4,
+            "taken": 1,
+            "refused": 3
+          }
+        },
+        {
+          "do": "request",
+          "path": "/imports/1/refused.csv"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "is": "row,photo,size,copies,problem\n4,b.jpg,5x7,101,copies must be 1 to 100\n6,c.jpg,4x6,,copies must be 1 to 100\n7,\"lost, D.jpg\",5x7,1,\"lost, D.jpg was not uploaded\""
+        },
+        {
+          "do": "request",
+          "path": "/book"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "photo": "Rao, Asha.jpg",
+              "size": "4x6",
+              "copies": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mended-and-sent-again",
+      "hidden": true,
+      "title": {
+        "en": "The sheet of bad rows, mended, comes back",
+        "hg": "Kharab rows ki sheet theek hokar wapas aati hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/imports",
+          "body": "photo,size,copies\na.jpg,4x6,1\nb.jpg,6x4,1\nc.jpg,4x6,1.5\nd.jpg,4x6,-1",
+          "headers": {
+            "content-type": "text/csv"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/book/write",
+          "json": {
+            "orders": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/imports/1/refused.csv"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "is": "row,photo,size,copies,problem\n3,b.jpg,6x4,1,size 6x4 is not ours\n4,c.jpg,4x6,1.5,copies must be 1 to 100\n5,d.jpg,4x6,-1,copies must be 1 to 100"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/imports",
+          "body": "row,photo,size,copies,problem\n3,b.jpg,4x6,1,size 6x4 is not ours\n4,c.jpg,4x6,15,copies must be 1 to 100",
+          "headers": {
+            "content-type": "text/csv"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/imports/2"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/book/write",
+          "json": {
+            "orders": 2
+          }
+        },
+        {
+          "do": "request",
+          "path": "/imports/2"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "state": "done",
+            "rows": 2,
+            "taken": 2,
+            "refused": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/imports/2/refused.csv"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "is": "row,photo,size,copies,problem"
+        },
+        {
+          "do": "request",
+          "path": "/imports/1"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "done",
+            "rows": 4,
+            "taken": 1,
+            "refused": 3
+          }
+        },
+        {
+          "do": "request",
+          "path": "/book"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "photo": "a.jpg",
+              "size": "4x6",
+              "copies": 1
+            },
+            {
+              "photo": "b.jpg",
+              "size": "4x6",
+              "copies": 1
+            },
+            {
+              "photo": "c.jpg",
+              "size": "4x6",
+              "copies": 15
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-school-asks-how-far",
+    "fde-forty-sheets-one-list"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "CSV Import Karo aur Kharab Rows Batao",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Kaunsi galti poori sheet ki hai, aur kaunsi sirf ek row ki? Pehli ka jawab turant ho sakta hai, doosri ko job chahiye.",
+        "Khaali rows hatane se pehle har row ko uska number do, aur cells heading se lo, jagah se kabhi nahi.",
+        "`addOrder` bhi fail ho sakta hai. Use loop ke andar pakdo, ek row ke liye, aur uske message ko row ki kisi bhi dikkat jaisa maano."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

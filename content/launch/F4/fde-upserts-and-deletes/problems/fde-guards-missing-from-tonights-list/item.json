@@ -1,0 +1,392 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-guards-missing-from-tonights-list",
+  "version": 1,
+  "title": "Hold Mass Deletes for Approval in a Nightly Sync",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1870,
+  "tags": {
+    "topics": [
+      "sync",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "delete-guard",
+      "human-approval",
+      "snapshot-diff"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, agency, numbers and tests; the common practice of holding deletes when a full list is suspiciously short until a person approves them.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Changed, new and gone",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `few`, `percent`, `workers` (the book at the beginning, nothing is held yet) and `nights`, a list in order, each with `list` and `approved`.",
+  "output_format": "For every case one line of JSON: `nights`, for each night the `removed` codes and what is `held` (the program sorts the codes), and `workers`, the book at the end.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ guards in the book at the beginning, guards in a list ≤ 400`\n- `1 ≤ number of nights ≤ 12`\n- `0 ≤ few ≤ 50, 0 ≤ percent ≤ 100, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "few",
+      "type": "int",
+      "min": 0,
+      "max": 50
+    },
+    {
+      "name": "percent",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty list means that every guard is missing; the same two rules decide.",
+    "ties": "Exactly `few` names, or exactly `percent` per cent, are still removed.",
+    "floating": "Compare whole numbers, missing × 100 with `percent` × guards. Do not round a share."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-yes-to-whoever-is-missing.py"
+      },
+      "expect": "WA",
+      "why": "Takes the approval as a yes to everybody who is missing tonight, also to names that nobody at the agency has seen."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-removes-who-came-back.py"
+      },
+      "expect": "WA",
+      "why": "Removes every name of the approved list, although some of these guards are in tonight's list again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-share-of-the-whole-list.py"
+      },
+      "expect": "WA",
+      "why": "Measures the missing guards against the whole agency, so a site that vanished completely is still a small share."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-moved-means-missing.py"
+      },
+      "expect": "WA",
+      "why": "Counts a guard who moved to another site as missing at the old one, and takes his pass away."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"few\": 1, \"percent\": 20, \"workers\": {\"G1\": \"Port\", \"G2\": \"Port\", \"G3\": \"Port\", \"G4\": \"Port\", \"G5\": \"Port\"}, \"nights\": [{\"list\": {\"G1\": \"Port\", \"G2\": \"Port\", \"G3\": \"Port\", \"G4\": \"Port\"}, \"approved\": []}, {\"list\": {\"G1\": \"Port\", \"G9\": \"Port\"}, \"approved\": []}]}\n",
+          "expected": "{\"nights\": [{\"held\": {}, \"removed\": [\"G5\"]}, {\"held\": {\"Port\": [\"G2\", \"G3\", \"G4\"]}, \"removed\": []}], \"workers\": {\"G1\": \"Port\", \"G2\": \"Port\", \"G3\": \"Port\", \"G4\": \"Port\", \"G9\": \"Port\"}}\n",
+          "explanation": "On night 1 one guard is missing, and `few` is 1: he is removed. On night 2 three of the four guards are missing. That is more than 1 and more than 20 per cent, so they are held. The new `G9` is written down all the same."
+        },
+        {
+          "input": "1\n{\"few\": 1, \"percent\": 20, \"workers\": {\"G1\": \"Port\", \"G2\": \"Port\", \"G3\": \"Port\", \"G4\": \"Port\", \"G5\": \"Port\", \"G6\": \"Port\", \"G7\": \"Mall\"}, \"nights\": [{\"list\": {\"G4\": \"Port\", \"G5\": \"Port\", \"G6\": \"Port\", \"G7\": \"Mall\"}, \"approved\": []}, {\"list\": {\"G1\": \"Port\", \"G4\": \"Mall\", \"G7\": \"Mall\"}, \"approved\": [\"Port\"]}]}\n",
+          "expected": "{\"nights\": [{\"held\": {\"Port\": [\"G1\", \"G2\", \"G3\"]}, \"removed\": []}, {\"held\": {\"Port\": [\"G5\", \"G6\"]}, \"removed\": [\"G2\", \"G3\"]}], \"workers\": {\"G1\": \"Port\", \"G4\": \"Mall\", \"G5\": \"Port\", \"G6\": \"Port\", \"G7\": \"Mall\"}}\n",
+          "explanation": "Night 1 holds three of the six at Port. On night 2 the agency has said yes to them: `G2` and `G3` are removed, but `G1` is back and stays. `G5` and `G6` are missing for the first time, two of six, so they are held. `G4` has only moved."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"few\": 0, \"percent\": 0, \"workers\": {}, \"nights\": [{\"list\": {}, \"approved\": []}]}\n",
+          "note": "an empty book and an empty list"
+        },
+        {
+          "input": "1\n{\"few\": 0, \"percent\": 0, \"workers\": {}, \"nights\": [{\"list\": {\"G1\": \"Port\", \"G2\": \"Mall\"}, \"approved\": [\"Port\"]}]}\n",
+          "note": "the first list ever"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"few\": 0, \"percent\": 20, \"workers\": {\"G1\": \"Port\", \"G2\": \"Port\", \"G3\": \"Port\", \"G4\": \"Port\", \"G5\": \"Port\", \"G6\": \"Port\", \"G7\": \"Port\", \"G8\": \"Port\", \"G9\": \"Port\", \"G10\": \"Port\"}, \"nights\": [{\"list\": {\"G3\": \"Port\", \"G4\": \"Port\", \"G5\": \"Port\", \"G6\": \"Port\", \"G7\": \"Port\", \"G8\": \"Port\", \"G9\": \"Port\", \"G10\": \"Port\"}, \"approved\": []}]}\n{\"few\": 0, \"percent\": 20, \"workers\": {\"G1\": \"Port\", \"G2\": \"Port\", \"G3\": \"Port\", \"G4\": \"Port\", \"G5\": \"Port\", \"G6\": \"Port\", \"G7\": \"Port\", \"G8\": \"Port\", \"G9\": \"Port\", \"G10\": \"Port\"}, \"nights\": [{\"list\": {\"G4\": \"Port\", \"G5\": \"Port\", \"G6\": \"Port\", \"G7\": \"Port\", \"G8\": \"Port\", \"G9\": \"Port\", \"G10\": \"Port\"}, \"approved\": []}]}\n",
+          "note": "exactly 20 per cent of ten is removed, one more is held"
+        },
+        {
+          "input": "1\n{\"few\": 2, \"percent\": 10, \"workers\": {\"G1\": \"Port\", \"G2\": \"Port\", \"G3\": \"Mall\"}, \"nights\": [{\"list\": {\"G3\": \"Mall\"}, \"approved\": []}]}\n",
+          "note": "a small site: both guards leave, and few allows it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"few\": 1, \"percent\": 10, \"workers\": {\"G1\": \"Port\", \"G2\": \"Port\", \"G3\": \"Port\", \"G4\": \"Mall\"}, \"nights\": [{\"list\": {}, \"approved\": []}, {\"list\": {\"G1\": \"Port\", \"G2\": \"Port\", \"G3\": \"Port\"}, \"approved\": [\"Port\"]}]}\n",
+          "note": "the list is empty: the large site is held, the small one is removed"
+        },
+        {
+          "input": "1\n{\"few\": 0, \"percent\": 10, \"workers\": {\"G1\": \"Port\", \"G2\": \"Port\", \"G3\": \"Port\"}, \"nights\": [{\"list\": {\"G1\": \"Port\"}, \"approved\": []}, {\"list\": {\"G1\": \"Port\"}, \"approved\": []}, {\"list\": {\"G1\": \"Port\"}, \"approved\": [\"Mall\"]}, {\"list\": {\"G1\": \"Port\"}, \"approved\": [\"Port\"]}]}\n",
+          "note": "held for three nights without a yes, then a yes"
+        },
+        {
+          "input": "1\n{\"few\": 0, \"percent\": 10, \"workers\": {\"G1\": \"Port\", \"G2\": \"Port\", \"G3\": \"Port\"}, \"nights\": [{\"list\": {\"G1\": \"Port\"}, \"approved\": [\"Port\"]}]}\n",
+          "note": "a yes for a site where nothing was held changes nothing"
+        },
+        {
+          "input": "1\n{\"few\": 1, \"percent\": 30, \"workers\": {\"G1\": \"Port\", \"G2\": \"Port\", \"G3\": \"Port\", \"G4\": \"Port\", \"G5\": \"Port\", \"G6\": \"Port\", \"G7\": \"Port\", \"G8\": \"Mall\", \"G9\": \"Mall\"}, \"nights\": [{\"list\": {\"G1\": \"Port\", \"G2\": \"Port\", \"G3\": \"Port\", \"G4\": \"Port\", \"G5\": \"Port\", \"G6\": \"Port\", \"G7\": \"Port\"}, \"approved\": []}]}\n",
+          "note": "one small site vanishes from a large agency"
+        },
+        {
+          "input": "1\n{\"few\": 0, \"percent\": 10, \"workers\": {\"G1\": \"Port\", \"G2\": \"Port\", \"G3\": \"Port\", \"G4\": \"Port\"}, \"nights\": [{\"list\": {\"G1\": \"Port\", \"G2\": \"Mall\", \"G3\": \"Mall\", \"G4\": \"बैंक\"}, \"approved\": []}]}\n",
+          "note": "half of the site moves away on one night: nobody is missing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          12,
+          "short"
+        ],
+        [
+          4,
+          40,
+          14,
+          "yes"
+        ],
+        [
+          5,
+          40,
+          12,
+          "moves"
+        ],
+        [
+          6,
+          60,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          6,
+          380,
+          "short"
+        ],
+        [
+          12,
+          6,
+          380,
+          "yes"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          30,
+          "yes"
+        ],
+        [
+          22,
+          60,
+          30,
+          "moves"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First collect the missing guards by site, and count the guards of each site, before you write anything of tonight into the book.",
+    "For an approved site split the missing ones in two: those who were in last night's held list, and the rest. Only the rest meets the limits.",
+    "Work with tonight's missing names throughout. A held guard who came back is not among them, so he can never be removed."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(sites · guards) per night",
+      "space": "O(guards)",
+      "summary": "Give each guard of the book his own verdict: count again how many of his site are missing besides those already approved, and decide for him alone."
+    },
+    {
+      "name": "optimal",
+      "time": "O(guards) per night",
+      "space": "O(guards)",
+      "summary": "Group tonight's missing names by site once, take out those that were approved by name, and judge the rest of each site against its own size."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Tonight's full list is much shorter than yesterday's. What do you do with the missing names?",
+    "back": "Remove none of them above a limit for each site: hold them and ask. A yes counts only for the names that the person saw, and only for those still missing."
+  },
+  "related": [
+    "fde-who-left-the-warehouse",
+    "fde-new-mall-and-its-guards",
+    "sql-warehouse-bin-history-ranges",
+    "py-hostel-laundry-missing-clothes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Nightly Sync mein Bahut Saare Deletes ko Approval tak Rokna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `few`, `percent`, `workers` (shuru ki book, abhi kuch held nahi) aur `nights`, kram se ek list, har ek mein `list` aur `approved`.",
+      "output_format": "Har case ke liye JSON ki ek line: `nights`, har raat ke `removed` codes aur jo `held` hai (codes ko program sort karta hai), aur `workers`, ant mein book.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ guards in the book at the beginning, guards in a list ≤ 400`\n- `1 ≤ number of nights ≤ 12`\n- `0 ≤ few ≤ 50, 0 ≤ percent ≤ 100, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Khaali list ka matlab har guard missing hai; faisla wahi do rules karte hain.",
+        "ties": "Theek `few` naam, ya theek `percent` per cent, ab bhi hataye jaate hain.",
+        "floating": "Poore numbers milao, missing × 100 ko `percent` × guards se. Hisse ko round mat karo."
+      },
+      "hints": [
+        "Aaj raat ka kuch bhi book mein likhne se pehle missing guards ko site ke hisaab se jama karo, aur har site ke guards gino.",
+        "Approved site ke missing guards ko do mein baanto: jo kal raat ki held list mein the, aur baaki. Limits sirf baaki par lagti hain.",
+        "Har jagah aaj raat ke missing naamon se kaam karo. Jo held guard wapas aa gaya wo unmein hai hi nahi, isliye wo kabhi nahi hatega."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Book ke har guard ka alag faisla karo: phir se gino ki uski site ke kitne aur guards missing hain jinhe haan nahi mili, aur sirf uske liye tay karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aaj ke missing naamon ko ek baar site ke hisaab se jama karo, jinhe naam se haan mili unhe alag karo, aur har site ke baaki naamon ko usi site ke size se milao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Raat 1 ko ek guard missing hai, aur `few` 1 hai: wo hataya jaata hai. Raat 2 ko chaar mein se teen guards missing hain. Ye 1 se zyada aur 20 per cent se zyada hai, isliye wo held hain. Naya `G9` phir bhi likha jaata hai."
+            },
+            {
+              "explanation": "Raat 1 Port ke chhe mein se teen ko rokti hai. Raat 2 tak agency unke liye haan keh chuki hai: `G2` aur `G3` hataye jaate hain, par `G1` wapas hai aur rehta hai. `G5` aur `G6` pehli baar missing hain, chhe mein se do, isliye wo held hain. `G4` sirf doosri jagah gaya hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Aaj ki poori list kal se bahut chhoti hai. Gayab naamon ka kya karoge?",
+        "back": "Har site ki limit se upar kisi ko mat hatao: roko aur poocho. Haan sirf un naamon ke liye hai jo us insaan ne dekhe, aur sirf unke liye jo ab bhi gayab hain."
+      }
+    }
+  }
+}

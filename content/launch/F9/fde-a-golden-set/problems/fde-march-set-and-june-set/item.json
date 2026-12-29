@@ -1,0 +1,378 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-march-set-and-june-set",
+  "version": 1,
+  "title": "Compare Test Runs Across Changed Test Sets",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "evals"
+    ],
+    "patterns": [
+      "replay-a-log",
+      "compare-versions"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, change log, numbers and tests; the common practice of versioned test sets and comparing two runs only on questions that did not change.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f9",
+      "module": "A golden set",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON with `log`, `old` and `new`.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ entries in log ≤ 3000, at most 20000 in all`\n- `1 ≤ v ≤ 50, and old's v ≤ new's v`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "entries",
+      "type": "int",
+      "min": 0,
+      "max": 3000,
+      "note": "in one log"
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "For a version without questions the list is [0, 0], and so are the fair lists when no question is fair.",
+    "no_answer": "The log is always in order: only a question outside the set is added, only one inside it is fixed or retired, and passed holds only ids of that run's version."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-id-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Calls a question fair because its id is in both versions, although the right answer was corrected in between."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-answer-counts.py"
+      },
+      "expect": "WA",
+      "why": "Compares the answers alone, so a question that was rewritten into a harder one still counts as the same."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-touched-is-changed.py"
+      },
+      "expect": "WA",
+      "why": "Drops every question that has an entry between the versions, even one that was changed and then put back as it was."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"log\": [{\"v\": 1, \"op\": \"add\", \"id\": \"G1\", \"text\": \"white fly on cotton\", \"answer\": \"yellow traps\"}, {\"v\": 1, \"op\": \"add\", \"id\": \"G2\", \"text\": \"when to sow gram\", \"answer\": \"in October\"}, {\"v\": 2, \"op\": \"add\", \"id\": \"G3\", \"text\": \"seed rate for onion\", \"answer\": \"8 kg an acre\"}, {\"v\": 2, \"op\": \"add\", \"id\": \"G4\", \"text\": \"salt in the soil\", \"answer\": \"send a soil sample\"}], \"old\": {\"v\": 1, \"passed\": [\"G1\", \"G2\"]}, \"new\": {\"v\": 2, \"passed\": [\"G1\", \"G2\"]}}\n",
+          "expected": "{\"fair_new\": [2, 2], \"fair_old\": [2, 2], \"new\": [2, 4], \"old\": [2, 2]}\n",
+          "explanation": "The score fell from 2 of 2 to 2 of 4, but G3 and G4 are new. On the fair questions G1 and G2 both runs are right, so nothing got worse."
+        },
+        {
+          "input": "1\n{\"log\": [{\"v\": 1, \"op\": \"add\", \"id\": \"G1\", \"text\": \"rain before harvest\", \"answer\": \"cut early\"}, {\"v\": 1, \"op\": \"add\", \"id\": \"G2\", \"text\": \"yellow leaves\", \"answer\": \"drain the field\"}, {\"v\": 2, \"op\": \"fix\", \"id\": \"G1\", \"answer\": \"wait\"}, {\"v\": 2, \"op\": \"fix\", \"id\": \"G2\", \"text\": \"yellow leaves in paddy\"}, {\"v\": 3, \"op\": \"fix\", \"id\": \"G1\", \"answer\": \"cut early\"}, {\"v\": 4, \"op\": \"retire\", \"id\": \"G1\"}], \"old\": {\"v\": 1, \"passed\": [\"G1\", \"G2\"]}, \"new\": {\"v\": 3, \"passed\": [\"G2\"]}}\n",
+          "expected": "{\"fair_new\": [0, 1], \"fair_old\": [1, 1], \"new\": [1, 2], \"old\": [2, 2]}\n",
+          "explanation": "In version 3 the answer of G1 is again what it was, so G1 is fair. The text of G2 has changed. The entry of version 4 came after both runs."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"log\": [], \"old\": {\"v\": 1, \"passed\": []}, \"new\": {\"v\": 1, \"passed\": []}}\n",
+          "note": "an empty log"
+        },
+        {
+          "input": "1\n{\"log\": [{\"v\": 1, \"op\": \"add\", \"id\": \"G1\", \"text\": \"a\", \"answer\": \"b\"}], \"old\": {\"v\": 1, \"passed\": []}, \"new\": {\"v\": 1, \"passed\": [\"G1\"]}}\n",
+          "note": "the same version twice"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"log\": [{\"v\": 2, \"op\": \"add\", \"id\": \"G1\", \"text\": \"a\", \"answer\": \"b\"}], \"old\": {\"v\": 1, \"passed\": []}, \"new\": {\"v\": 2, \"passed\": [\"G1\"]}}\n",
+          "note": "the old run is before the first question"
+        },
+        {
+          "input": "1\n{\"log\": [{\"v\": 1, \"op\": \"add\", \"id\": \"G1\", \"text\": \"a\", \"answer\": \"b\"}, {\"v\": 5, \"op\": \"fix\", \"id\": \"G1\", \"answer\": \"c\"}], \"old\": {\"v\": 3, \"passed\": [\"G1\"]}, \"new\": {\"v\": 4, \"passed\": []}}\n",
+          "note": "a version number with no entry of its own"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"log\": [{\"v\": 1, \"op\": \"add\", \"id\": \"G1\", \"text\": \"a\", \"answer\": \"b\"}, {\"v\": 2, \"op\": \"retire\", \"id\": \"G1\"}, {\"v\": 3, \"op\": \"add\", \"id\": \"G1\", \"text\": \"a\", \"answer\": \"b\"}], \"old\": {\"v\": 1, \"passed\": [\"G1\"]}, \"new\": {\"v\": 3, \"passed\": []}}\n",
+          "note": "retired and added again with the same words"
+        },
+        {
+          "input": "1\n{\"log\": [{\"v\": 1, \"op\": \"add\", \"id\": \"G1\", \"text\": \"a\", \"answer\": \"b\"}, {\"v\": 2, \"op\": \"retire\", \"id\": \"G1\"}, {\"v\": 2, \"op\": \"add\", \"id\": \"G1\", \"text\": \"a\", \"answer\": \"c\"}], \"old\": {\"v\": 1, \"passed\": [\"G1\"]}, \"new\": {\"v\": 2, \"passed\": [\"G1\"]}}\n",
+          "note": "retired and added again with another answer"
+        },
+        {
+          "input": "1\n{\"log\": [{\"v\": 1, \"op\": \"add\", \"id\": \"G1\", \"text\": \"a\", \"answer\": \"b\"}, {\"v\": 2, \"op\": \"fix\", \"id\": \"G1\", \"text\": \"a longer one\"}], \"old\": {\"v\": 1, \"passed\": [\"G1\"]}, \"new\": {\"v\": 2, \"passed\": []}}\n",
+          "note": "only the text changed"
+        },
+        {
+          "input": "1\n{\"log\": [{\"v\": 1, \"op\": \"add\", \"id\": \"G1\", \"text\": \"a\", \"answer\": \"b\"}, {\"v\": 2, \"op\": \"fix\", \"id\": \"G1\", \"answer\": \"b\"}], \"old\": {\"v\": 1, \"passed\": [\"G1\"]}, \"new\": {\"v\": 2, \"passed\": []}}\n",
+          "note": "a fix that writes the same answer again"
+        },
+        {
+          "input": "1\n{\"log\": [{\"v\": 1, \"op\": \"add\", \"id\": \"G1\", \"text\": \"a\", \"answer\": \"b\"}, {\"v\": 1, \"op\": \"add\", \"id\": \"G2\", \"text\": \"c\", \"answer\": \"d\"}, {\"v\": 2, \"op\": \"retire\", \"id\": \"G1\"}, {\"v\": 2, \"op\": \"retire\", \"id\": \"G2\"}], \"old\": {\"v\": 1, \"passed\": [\"G2\"]}, \"new\": {\"v\": 2, \"passed\": []}}\n",
+          "note": "everything was retired"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          14,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          20,
+          "mix"
+        ],
+        [
+          4,
+          40,
+          14,
+          "back"
+        ],
+        [
+          5,
+          40,
+          14,
+          "fix"
+        ],
+        [
+          6,
+          40,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          3,
+          3000,
+          "full"
+        ],
+        [
+          12,
+          60,
+          120,
+          "back"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          120,
+          50,
+          "back"
+        ],
+        [
+          22,
+          120,
+          50,
+          "fix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does the set look like on the day of the March run? Write down its questions with their answers before you think about scores.",
+    "Make a small function that plays the log up to a version and returns a dict from `id` to its text and answer. Call it twice.",
+    "Fair ids are those that both dicts have with equal values. Copy the record when you apply a fix, so that the two versions do not share it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n) per case",
+      "space": "O(n)",
+      "summary": "For each id read the whole log again for each of the two versions and work out whether the question is there and what it says."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "Play the log once for each version into a dict of records, then compare the two dicts record by record."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "The score fell after the test set was changed. What do you compare?",
+    "back": "Rebuild both versions of the set from its change log. Then compare the two runs only on questions with the same text and the same right answer in both versions."
+  },
+  "related": [
+    "fde-yellow-leaves-three-opinions",
+    "fde-questions-no-version-gets-right"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Badle Hue Test Set par Do Test Runs Compare Karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `log`, `old` aur `new`.",
+      "output_format": "Har case ke liye JSON ki ek line: wo dict jo tumne lautaya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ entries in log ≤ 3000, at most 20000 in all`\n- `1 ≤ v ≤ 50, and old's v ≤ new's v`",
+      "statement_rules": {
+        "output_when_empty": "Jis version mein koi sawaal nahi uski list [0, 0] hai, aur koi sawaal fair na ho to dono fair lists bhi aisi hi hain.",
+        "no_answer": "Log hamesha sahi hai: set ke baahar wala sawaal hi add hota hai, andar wala hi fix ya retire hota hai, aur passed mein sirf us run ke version ki ids hain."
+      },
+      "hints": [
+        "March wale run ke din set kaisa dikhta hai? Score ke baare mein sochne se pehle us din ke saare sawaal unke jawab ke saath likh lo.",
+        "Ek chhota function banao jo log ko ek version tak chalaye aur `id` se text aur answer ka dict lautaye. Use do baar call karo.",
+        "Fair ids wo hain jo dono dicts mein barabar value ke saath hain. Fix lagate waqt record ki copy banao, taaki dono versions ek hi record na baantein."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har id ke liye dono versions ke hisaab se poora log phir se padho aur dekho ki sawaal wahan hai ya nahi aur kya kehta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har version ke liye log ek baar chala kar records ka dict banao, phir dono dicts ko record by record milao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Score 2 mein se 2 se girkar 4 mein se 2 ho gaya, par G3 aur G4 naye hain. Fair sawaalon G1 aur G2 par dono runs sahi hain, yaani kuch kharaab nahi hua."
+            },
+            {
+              "explanation": "Version 3 mein G1 ka jawab phir wahi hai jo pehle tha, isliye G1 fair hai. G2 ka text badal gaya. Version 4 ki entry dono runs ke baad ki hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Test set badalne ke baad score gira. Kya milaoge?",
+        "back": "Change log se set ke dono versions phir banao. Phir dono runs ko sirf un sawaalon par milao jinka text aur sahi jawab dono versions mein ek hi hai."
+      }
+    }
+  }
+}

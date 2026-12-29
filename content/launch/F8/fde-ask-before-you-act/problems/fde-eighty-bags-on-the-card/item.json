@@ -1,0 +1,378 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-eighty-bags-on-the-card",
+  "version": 1,
+  "title": "Bind an Approval to One Exact Tool Call",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "agents",
+      "security"
+    ],
+    "patterns": [
+      "approval-binding",
+      "one-time-use"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a wholesale grocer, its approval cards and tests; the common practice of binding an approval to the exact arguments of one call.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "Ask before you act",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `cards` and `calls`. Numbers are whole. A value may hold lists and dicts inside each other. No argument is called `tool`.",
+  "output_format": "For every case one line of JSON: the list that you returned. The program sorts `fields`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of cards ≤ 20, 0 ≤ number of calls ≤ 40`\n- `0 ≤ number of arguments ≤ 8`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no calls, return an empty list.",
+    "no_answer": "A call without a yes, or with an unknown number, gets `no yes`.",
+    "case": "Capital letters count."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-python-equals.py"
+      },
+      "expect": "WA",
+      "why": "Compares with Python's own ==, for which 1 and True are the same value."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-null-is-missing.py"
+      },
+      "expect": "WA",
+      "why": "Reads both sides with get, so an argument that was added with the value null is not noticed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-changed-call-burns-it.py"
+      },
+      "expect": "WA",
+      "why": "Marks the yes as used before it looks at the arguments, so the right call that follows a wrong one is refused."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-what-was-shown.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the arguments that were on the card, so an extra argument slips through."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"cards\": {\"Y1\": {\"tool\": \"place_order\", \"args\": {\"mill\": \"Kisan Sugar\", \"item\": \"sugar\", \"bags\": 80}}, \"Y2\": {\"tool\": \"place_order\", \"args\": {\"mill\": \"Kisan Sugar\", \"item\": \"sugar\", \"bags\": 80}}}, \"calls\": [{\"yes\": \"Y1\", \"tool\": \"place_order\", \"args\": {\"bags\": 80, \"item\": \"sugar\", \"mill\": \"Kisan Sugar\"}}, {\"yes\": \"Y1\", \"tool\": \"place_order\", \"args\": {\"mill\": \"Kisan Sugar\", \"item\": \"sugar\", \"bags\": 80}}, {\"yes\": \"Y2\", \"tool\": \"place_order\", \"args\": {\"mill\": \"Kisan Sugar\", \"item\": \"sugar\", \"bags\": 800}}, {\"yes\": null, \"tool\": \"place_order\", \"args\": {\"mill\": \"Kisan Sugar\", \"item\": \"sugar\", \"bags\": 80}}]}\n",
+          "expected": "[{\"run\": true}, {\"run\": false, \"why\": \"used\"}, {\"fields\": [\"bags\"], \"run\": false, \"why\": \"changed\"}, {\"run\": false, \"why\": \"no yes\"}]\n",
+          "explanation": "The first call is the one on card Y1, only its arguments come in another order. It uses the yes, so the second call is stopped. 800 bags were not on card Y2. The last call never had a yes."
+        },
+        {
+          "input": "2\n{\"cards\": {\"Y7\": {\"tool\": \"place_order\", \"args\": {\"mill\": \"Shree Dal Mill\", \"bags\": 1, \"on_credit\": false}}}, \"calls\": [{\"yes\": \"Y7\", \"tool\": \"pay_advance\", \"args\": {\"mill\": \"Shree Dal Mill\", \"bags\": true, \"on_credit\": false, \"note\": null}}]}\n{\"cards\": {\"Y1\": {\"tool\": \"hold_stock\", \"args\": {\"bags\": 80}}}, \"calls\": [{\"yes\": \"Y1\", \"tool\": \"hold_stock\", \"args\": {\"bags\": \"80\"}}, {\"yes\": \"Y1\", \"tool\": \"hold_stock\", \"args\": {\"bags\": 80}}]}\n",
+          "expected": "[{\"fields\": [\"bags\", \"note\", \"tool\"], \"run\": false, \"why\": \"changed\"}]\n[{\"fields\": [\"bags\"], \"run\": false, \"why\": \"changed\"}, {\"run\": true}]\n",
+          "explanation": "Case 1: the tool is another one, `true` is not the number 1, and the card had no `note` at all. Case 2: the text `\"80\"` is a change, but it does not use up the yes, so the right call runs after it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"cards\": {}, \"calls\": []}\n",
+          "note": "nothing asked, nothing called"
+        },
+        {
+          "input": "1\n{\"cards\": {\"Y1\": {\"tool\": \"close_day\", \"args\": {}}}, \"calls\": [{\"yes\": \"Y1\", \"tool\": \"close_day\", \"args\": {}}]}\n",
+          "note": "a call without arguments"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"cards\": {\"Y1\": {\"tool\": \"hold_stock\", \"args\": {\"bags\": 5}}}, \"calls\": [{\"yes\": \"Y1\", \"tool\": \"hold_stock\", \"args\": {\"bags\": 5}}, {\"yes\": \"Y1\", \"tool\": \"hold_stock\", \"args\": {\"bags\": 5}}]}\n",
+          "note": "the same yes twice in a row"
+        },
+        {
+          "input": "1\n{\"cards\": {\"Y1\": {\"tool\": \"hold_stock\", \"args\": {\"bags\": 5}}}, \"calls\": [{\"yes\": \"Y1\", \"tool\": \"hold_stock\", \"args\": {\"bags\": 5}}, {\"yes\": \"Y1\", \"tool\": \"hold_stock\", \"args\": {\"bags\": 6}}]}\n",
+          "note": "a used yes with changed arguments is still \"used\""
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"cards\": {\"Y1\": {\"tool\": \"place_order\", \"args\": {\"bags\": 80, \"mill\": \"Kisan Sugar\"}}}, \"calls\": [{\"yes\": \"Y1\", \"tool\": \"place_order\", \"args\": {\"bags\": \"80\", \"mill\": \"Kisan Sugar \"}}]}\n",
+          "note": "a number against a text, and a space at the end"
+        },
+        {
+          "input": "1\n{\"cards\": {\"Y1\": {\"tool\": \"place_order\", \"args\": {\"lines\": [{\"item\": \"sugar\", \"free\": 0}]}}}, \"calls\": [{\"yes\": \"Y1\", \"tool\": \"place_order\", \"args\": {\"lines\": [{\"item\": \"sugar\", \"free\": false}]}}]}\n",
+          "note": "0 and false, deep inside a list"
+        },
+        {
+          "input": "1\n{\"cards\": {\"Y1\": {\"tool\": \"place_order\", \"args\": {\"lines\": [{\"item\": \"sugar\", \"bags\": 5}, {\"item\": \"rice\", \"bags\": 7}]}}}, \"calls\": [{\"yes\": \"Y1\", \"tool\": \"place_order\", \"args\": {\"lines\": [{\"item\": \"rice\", \"bags\": 7}, {\"item\": \"sugar\", \"bags\": 5}]}}, {\"yes\": \"Y1\", \"tool\": \"place_order\", \"args\": {\"lines\": [{\"bags\": 5, \"item\": \"sugar\"}, {\"bags\": 7, \"item\": \"rice\"}]}}]}\n",
+          "note": "the lines in another order are a change, the keys inside a line are not"
+        },
+        {
+          "input": "1\n{\"cards\": {\"Y1\": {\"tool\": \"place_order\", \"args\": {\"bags\": 5, \"note\": null}}}, \"calls\": [{\"yes\": \"Y1\", \"tool\": \"place_order\", \"args\": {\"bags\": 5}}]}\n",
+          "note": "a null that was on the card is now missing"
+        },
+        {
+          "input": "1\n{\"cards\": {\"Y1\": {\"tool\": \"hold_stock\", \"args\": {\"bags\": 5}}, \"Y2\": {\"tool\": \"hold_stock\", \"args\": {\"bags\": 5}}}, \"calls\": [{\"yes\": \"Y1\", \"tool\": \"hold_stock\", \"args\": {\"bags\": 5}}, {\"yes\": \"Y2\", \"tool\": \"hold_stock\", \"args\": {\"bags\": 5}}, {\"yes\": \"Y3\", \"tool\": \"hold_stock\", \"args\": {\"bags\": 5}}]}\n",
+          "note": "two cards that say the same, each good for one call"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "bent"
+        ],
+        [
+          4,
+          40,
+          8,
+          "bent"
+        ],
+        [
+          5,
+          50,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          50,
+          10,
+          "bent"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          40,
+          "bent"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "bent"
+        ],
+        [
+          22,
+          200,
+          12,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does Python say to `1 == True`? And to `args.get(\"note\")` when there is no note, and when it is null?",
+    "Go over the names in either of the two dicts: `set(card) | set(call)`. A name that one side does not have is different at once.",
+    "`json.dumps(value, sort_keys=True)` writes `1`, `true` and `\"1\"` in three different ways, at any depth, and forgets the order inside dicts."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * a) per case",
+      "space": "O(n)",
+      "summary": "Compare the two values by walking through both of them together, part by part, looking at the type first."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * a) per case",
+      "space": "O(n)",
+      "summary": "Write both sides in one fixed JSON form, compare the texts name by name, and keep the set of yeses already used."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A call carries a person's yes. What must you compare before you run it?",
+    "back": "The tool and every argument with what the person saw, by type and content, with no argument added or missing. Then mark the yes as used."
+  },
+  "related": [
+    "fde-fresh-quote-went-out",
+    "fde-last-nights-sugar-rate",
+    "fde-nights-sent-as-text"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Approval ko Ek Hi Exact Tool Call se Baandhna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `cards` aur `calls`. Numbers poore hain. Value ke andar lists aur dicts ek doosre mein ho sakti hain. Kisi argument ka naam `tool` nahi hai.",
+      "output_format": "Har case ke liye JSON ki ek line: wo list jo tumne return ki. `fields` ko program sort karta hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of cards ≤ 20, 0 ≤ number of calls ≤ 40`\n- `0 ≤ number of arguments ≤ 8`",
+      "statement_rules": {
+        "output_when_empty": "Koi call na ho to khaali list return karo.",
+        "no_answer": "Bina yes wali call, ya anjaan number wali call, ko `no yes` milta hai.",
+        "case": "Capital letters ginte hain."
+      },
+      "hints": [
+        "Python `1 == True` par kya kehta hai? Aur `args.get(\"note\")` kya deta hai jab note hai hi nahi, aur jab wo null hai?",
+        "Dono dicts ke saare naamon par jao: `set(card) | set(call)`. Jo naam ek taraf nahi hai wo turant alag hai.",
+        "`json.dumps(value, sort_keys=True)` `1`, `true` aur `\"1\"` ko teen alag tareeke se likhta hai, kisi bhi gehrai par, aur dict ke andar ka kram bhool jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dono values mein saath saath chalo, hissa hissa milao, aur pehle type dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono taraf ko ek hi pakki JSON form mein likho, naam ke hisaab se text milao, aur use ho chuke yes ka set rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli call card Y1 wali hi hai, bas arguments ka kram alag hai. Wo yes kharch kar deti hai, isliye doosri call ruk jaati hai. Card Y2 par 800 bags nahi the. Aakhri call ke paas yes tha hi nahi."
+            },
+            {
+              "explanation": "Case 1: tool doosra hai, `true` number 1 nahi hai, aur card par `note` tha hi nahi. Case 2: text `\"80\"` badlaav hai, par usse yes kharch nahi hota, isliye uske baad sahi call chalti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek call ke saath kisi insaan ka yes hai. Chalane se pehle kya milaoge?",
+        "back": "Tool aur har argument ko us se jo insaan ne dekha tha, type aur content dono, bina kisi extra ya missing argument ke. Phir yes ko used likho."
+      }
+    }
+  }
+}

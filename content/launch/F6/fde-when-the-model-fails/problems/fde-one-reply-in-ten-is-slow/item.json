@@ -1,0 +1,416 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-one-reply-in-ten-is-slow",
+  "version": 1,
+  "title": "Hedged Requests with a Budget for Extra Calls",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "llm",
+      "apis"
+    ],
+    "patterns": [
+      "hedged-request",
+      "first-good-wins",
+      "extra-call-budget"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own airline, times, limits and tests; the common practice of sending a second copy of a slow request within a small budget.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "When the model fails",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `after`, `share` and `questions` in order. A question has `deadline`, `writes` and `copies`: for the first and the second copy, `[ms, ok]`, how long it takes from its own start and whether it ends well. If both reply at the same time, copy 1 comes first. The text of a good reply is `from copy 1` or `from copy 2`.",
+  "output_format": "For every case one line of JSON: a list with, for each question, `text`; `at`, the time at which you returned; `starts`, the times at which you started copies; `cancelled`, the numbers of the running copies you cancelled.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of questions ≤ 60`\n- `0 ≤ after ≤ 20000`\n- `0 ≤ share ≤ 100`\n- `1 ≤ deadline ≤ 20000`\n- `0 ≤ ms ≤ 30000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "after",
+      "type": "int",
+      "min": 0,
+      "max": 20000,
+      "note": "milliseconds"
+    },
+    {
+      "name": "share",
+      "type": "int",
+      "min": 0,
+      "max": 100,
+      "note": "second copies for every 100 questions"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one question.",
+    "no_answer": "Return None when all copies have failed or the deadline has passed.",
+    "ties": "A reply exactly at `after` has come in time, so no second copy starts for it if it is good."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copies-a-claim.py"
+      },
+      "expect": "WA",
+      "why": "Sends a second copy of a call that writes, so one bag gets two claims."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-reply-decides.py"
+      },
+      "expect": "WA",
+      "why": "Gives up at the first failed reply although the other copy is still running and may bring the answer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-loser-keeps-running.py"
+      },
+      "expect": "WA",
+      "why": "Forgets to cancel the copy that lost, which goes on writing and is paid for in full."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-count-of-copies.py"
+      },
+      "expect": "WA",
+      "why": "Allows a second copy for every slow question, so on a slow evening the traffic doubles when it hurts most."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-waits-after-a-failure.py"
+      },
+      "expect": "WA",
+      "why": "Waits until the time for the second copy even when the first has failed already, and the passenger waits for nothing."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"after\": 1000, \"share\": 100, \"questions\": [{\"deadline\": 9000, \"writes\": false, \"copies\": [[700, true], [600, true]]}, {\"deadline\": 9000, \"writes\": false, \"copies\": [[9500, true], [600, false]]}, {\"deadline\": 500, \"writes\": false, \"copies\": [[700, true], [600, true]]}]}\n",
+          "expected": "[{\"at\": 700, \"cancelled\": [], \"starts\": [0], \"text\": \"from copy 1\"}, {\"at\": 9000, \"cancelled\": [1], \"starts\": [0, 1000], \"text\": null}, {\"at\": 500, \"cancelled\": [1], \"starts\": [0], \"text\": null}]\n",
+          "explanation": "Question 1 is quick and needs no second copy. In question 2 the second copy fails at 1600, and the first is still not ready at the deadline. In question 3 the deadline comes before 1000, so there is no second copy."
+        },
+        {
+          "input": "1\n{\"after\": 1000, \"share\": 50, \"questions\": [{\"deadline\": 9000, \"writes\": false, \"copies\": [[6000, true], [600, true]]}, {\"deadline\": 9000, \"writes\": false, \"copies\": [[6000, true], [600, true]]}, {\"deadline\": 9000, \"writes\": true, \"copies\": [[6000, true], [600, true]]}, {\"deadline\": 9000, \"writes\": false, \"copies\": [[200, false], [600, true]]}]}\n",
+          "expected": "[{\"at\": 6000, \"cancelled\": [], \"starts\": [0], \"text\": \"from copy 1\"}, {\"at\": 1600, \"cancelled\": [1], \"starts\": [0, 1000], \"text\": \"from copy 2\"}, {\"at\": 6000, \"cancelled\": [], \"starts\": [0], \"text\": \"from copy 1\"}, {\"at\": 800, \"cancelled\": [], \"starts\": [0, 200], \"text\": \"from copy 2\"}]\n",
+          "explanation": "With a `share` of 50, one second copy after 1 question would be too many, after 2 it is allowed. Question 3 writes, so it is never copied. In question 4 the first copy fails at 200, and the second starts at once."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"after\": 0, \"share\": 100, \"questions\": [{\"deadline\": 1, \"writes\": false, \"copies\": [[0, true], [0, true]]}]}\n",
+          "note": "an answer at once"
+        },
+        {
+          "input": "1\n{\"after\": 500, \"share\": 100, \"questions\": [{\"deadline\": 9000, \"writes\": true, \"copies\": [[100, false], [100, true]]}]}\n",
+          "note": "a call that writes fails, and that is the end"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"after\": 1000, \"share\": 100, \"questions\": [{\"deadline\": 9000, \"writes\": false, \"copies\": [[1000, true], [10, true]]}, {\"deadline\": 9000, \"writes\": false, \"copies\": [[1001, true], [10, true]]}, {\"deadline\": 9000, \"writes\": false, \"copies\": [[1000, false], [10, true]]}]}\n",
+          "note": "a reply exactly at after, and one later"
+        },
+        {
+          "input": "1\n{\"after\": 1000, \"share\": 100, \"questions\": [{\"deadline\": 1500, \"writes\": false, \"copies\": [[9000, true], [500, true]]}, {\"deadline\": 1500, \"writes\": false, \"copies\": [[9000, true], [501, true]]}, {\"deadline\": 1000, \"writes\": false, \"copies\": [[1000, true], [1, true]]}, {\"deadline\": 1000, \"writes\": false, \"copies\": [[1001, true], [1, true]]}]}\n",
+          "note": "a reply exactly at the deadline, and one later"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"after\": 1000, \"share\": 100, \"questions\": [{\"deadline\": 9000, \"writes\": false, \"copies\": [[1600, true], [600, true]]}, {\"deadline\": 9000, \"writes\": false, \"copies\": [[1600, false], [600, true]]}]}\n",
+          "note": "both reply at the same time: copy 1 wins and copy 2 is cancelled"
+        },
+        {
+          "input": "1\n{\"after\": 1000, \"share\": 100, \"questions\": [{\"deadline\": 9000, \"writes\": false, \"copies\": [[1200, false], [900, true]]}, {\"deadline\": 9000, \"writes\": false, \"copies\": [[2500, true], [300, false]]}]}\n",
+          "note": "the first fails while the second is running"
+        },
+        {
+          "input": "1\n{\"after\": 1000, \"share\": 100, \"questions\": [{\"deadline\": 9000, \"writes\": false, \"copies\": [[1200, false], [900, false]]}, {\"deadline\": 9000, \"writes\": false, \"copies\": [[100, false], [50, false]]}]}\n",
+          "note": "both fail"
+        },
+        {
+          "input": "1\n{\"after\": 5000, \"share\": 100, \"questions\": [{\"deadline\": 800, \"writes\": false, \"copies\": [[800, false], [0, true]]}, {\"deadline\": 801, \"writes\": false, \"copies\": [[800, false], [0, true]]}]}\n",
+          "note": "a failure exactly at the deadline starts nothing"
+        },
+        {
+          "input": "1\n{\"after\": 100, \"share\": 10, \"questions\": [{\"deadline\": 900, \"writes\": true, \"copies\": [[50, true], [1, true]]}, {\"deadline\": 900, \"writes\": false, \"copies\": [[300, true], [1, true]]}, {\"deadline\": 900, \"writes\": true, \"copies\": [[50, true], [1, true]]}, {\"deadline\": 900, \"writes\": false, \"copies\": [[50, true], [1, true]]}, {\"deadline\": 900, \"writes\": false, \"copies\": [[50, false], [1, true]]}, {\"deadline\": 900, \"writes\": false, \"copies\": [[50, true], [1, true]]}, {\"deadline\": 900, \"writes\": false, \"copies\": [[50, true], [1, true]]}, {\"deadline\": 900, \"writes\": false, \"copies\": [[50, true], [1, true]]}, {\"deadline\": 900, \"writes\": false, \"copies\": [[300, true], [1, true]]}, {\"deadline\": 900, \"writes\": false, \"copies\": [[300, true], [1, true]]}, {\"deadline\": 900, \"writes\": false, \"copies\": [[300, true], [1, true]]}]}\n",
+          "note": "a share of 10: the first second copy at question 10, and questions that write count as questions"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          30,
+          6,
+          "free"
+        ],
+        [
+          4,
+          30,
+          6,
+          "bad"
+        ],
+        [
+          5,
+          30,
+          12,
+          "mix"
+        ],
+        [
+          6,
+          40,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          100,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          100,
+          60,
+          "free"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          30,
+          "bad"
+        ],
+        [
+          22,
+          100,
+          30,
+          "free"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two counters live in the object, not in one question: how many questions there were, and how many second copies.",
+    "While a second copy may still start, wait only until the smaller of `after` and `deadline`. Afterwards wait until `deadline`. What are the two reasons for `wait` to come back?",
+    "Keep the set of running copies. A loop \"while something is running\" takes in rules 4, 5 and 6: a good reply returns, a bad one or the time `after` may start copy 2, and the deadline ends the loop."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) per question",
+      "space": "O(1)",
+      "summary": "Do not wait at all: from the two durations work out when copy 2 would start and when each copy would end, and pick the winner on paper."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per question",
+      "space": "O(1)",
+      "summary": "One loop over the running copies with a single waiting time that depends on whether a second copy may still start, and two counters for the budget."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Twelve questions as bars, each bar the time until its first reply. A slider sets how long we wait before a second copy goes out. A short wait makes the slow bars short but sends many copies, a long wait sends few and helps less.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"after","kind":"slider","label":{"en":"wait before copy 2 (ms)","hi-Latn":"copy 2 se pehle ms"},"values":["7000","3000","1500","1000","800","600","300","0"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"No second copies: 2 of 12 passengers wait about 6 seconds.","hi-Latn":"Doosri copy nahi: 12 mein se 2 passengers lagbhag 6 second rukte hain."},"panels":[{"type":"bars","names":["q1","q2","q3","q4","q5","q6","q7","q8","q9","q10","q11","q12"],"values":[620,710,5900,540,830,690,1200,760,6100,580,930,650],"range":[0,6500],"plain":true,"tones":["main","main","main","main","main","main","main","main","main","main","main","main"],"title":{"en":"ms until the first reply","hi-Latn":"pehli reply tak ms"}}],"readouts":[{"label":{"en":"Slowest","hi-Latn":"Sabse slow"},"value":"6100 ms","tone":"bad"},{"label":{"en":"Extra copies","hi-Latn":"Extra copies"},"value":"0 of 12"}]}]},{"frames":[{"caption":{"en":"Second copy after 3000 ms: 2 sent, 2 of them won. The slowest reply takes 3720 ms.","hi-Latn":"3000 ms ke baad doosri copy: 2 bheji, unme se 2 jeeti. Sabse slow reply 3720 ms leti hai."},"panels":[{"type":"bars","names":["q1","q2","q3","q4","q5","q6","q7","q8","q9","q10","q11","q12"],"values":[620,710,3720,540,830,690,1200,760,3590,580,930,650],"range":[0,6500],"plain":true,"tones":["main","main","good","main","main","main","main","main","good","main","main","main"],"title":{"en":"ms until the first reply","hi-Latn":"pehli reply tak ms"}}],"readouts":[{"label":{"en":"Slowest","hi-Latn":"Sabse slow"},"value":"3720 ms","tone":"bad"},{"label":{"en":"Extra copies","hi-Latn":"Extra copies"},"value":"2 of 12"}]}]},{"frames":[{"caption":{"en":"Second copy after 1500 ms: 2 sent, 2 of them won. The slowest reply takes 2220 ms.","hi-Latn":"1500 ms ke baad doosri copy: 2 bheji, unme se 2 jeeti. Sabse slow reply 2220 ms leti hai."},"panels":[{"type":"bars","names":["q1","q2","q3","q4","q5","q6","q7","q8","q9","q10","q11","q12"],"values":[620,710,2220,540,830,690,1200,760,2090,580,930,650],"range":[0,6500],"plain":true,"tones":["main","main","good","main","main","main","main","main","good","main","main","main"],"title":{"en":"ms until the first reply","hi-Latn":"pehli reply tak ms"}}],"readouts":[{"label":{"en":"Slowest","hi-Latn":"Sabse slow"},"value":"2220 ms","tone":"good"},{"label":{"en":"Extra copies","hi-Latn":"Extra copies"},"value":"2 of 12"}]}]},{"frames":[{"caption":{"en":"Second copy after 1000 ms: 3 sent, 2 of them won. The slowest reply takes 1720 ms.","hi-Latn":"1000 ms ke baad doosri copy: 3 bheji, unme se 2 jeeti. Sabse slow reply 1720 ms leti hai."},"panels":[{"type":"bars","names":["q1","q2","q3","q4","q5","q6","q7","q8","q9","q10","q11","q12"],"values":[620,710,1720,540,830,690,1200,760,1590,580,930,650],"range":[0,6500],"plain":true,"tones":["main","main","good","main","main","main","second","main","good","main","main","main"],"title":{"en":"ms until the first reply","hi-Latn":"pehli reply tak ms"}}],"readouts":[{"label":{"en":"Slowest","hi-Latn":"Sabse slow"},"value":"1720 ms","tone":"good"},{"label":{"en":"Extra copies","hi-Latn":"Extra copies"},"value":"3 of 12"}]}]},{"frames":[{"caption":{"en":"Second copy after 800 ms: 5 sent, 2 of them won. The slowest reply takes 1520 ms.","hi-Latn":"800 ms ke baad doosri copy: 5 bheji, unme se 2 jeeti. Sabse slow reply 1520 ms leti hai."},"panels":[{"type":"bars","names":["q1","q2","q3","q4","q5","q6","q7","q8","q9","q10","q11","q12"],"values":[620,710,1520,540,830,690,1200,760,1390,580,930,650],"range":[0,6500],"plain":true,"tones":["main","main","good","main","second","main","second","main","good","main","second","main"],"title":{"en":"ms until the first reply","hi-Latn":"pehli reply tak ms"}}],"readouts":[{"label":{"en":"Slowest","hi-Latn":"Sabse slow"},"value":"1520 ms","tone":"good"},{"label":{"en":"Extra copies","hi-Latn":"Extra copies"},"value":"5 of 12"}]}]},{"frames":[{"caption":{"en":"Second copy after 600 ms: 10 sent, 2 of them won. The slowest reply takes 1320 ms.","hi-Latn":"600 ms ke baad doosri copy: 10 bheji, unme se 2 jeeti. Sabse slow reply 1320 ms leti hai."},"panels":[{"type":"bars","names":["q1","q2","q3","q4","q5","q6","q7","q8","q9","q10","q11","q12"],"values":[620,710,1320,540,830,690,1200,760,1190,580,930,650],"range":[0,6500],"plain":true,"tones":["second","second","good","main","second","second","second","second","good","main","second","second"],"title":{"en":"ms until the first reply","hi-Latn":"pehli reply tak ms"}}],"readouts":[{"label":{"en":"Slowest","hi-Latn":"Sabse slow"},"value":"1320 ms","tone":"good"},{"label":{"en":"Extra copies","hi-Latn":"Extra copies"},"value":"10 of 12"}]}]},{"frames":[{"caption":{"en":"Second copy after 300 ms: 12 sent, 3 of them won. The slowest reply takes 1020 ms.","hi-Latn":"300 ms ke baad doosri copy: 12 bheji, unme se 3 jeeti. Sabse slow reply 1020 ms leti hai."},"panels":[{"type":"bars","names":["q1","q2","q3","q4","q5","q6","q7","q8","q9","q10","q11","q12"],"values":[620,710,1020,540,830,690,980,760,890,580,930,650],"range":[0,6500],"plain":true,"tones":["second","second","good","second","second","second","good","second","good","second","second","second"],"title":{"en":"ms until the first reply","hi-Latn":"pehli reply tak ms"}}],"readouts":[{"label":{"en":"Slowest","hi-Latn":"Sabse slow"},"value":"1020 ms","tone":"good"},{"label":{"en":"Extra copies","hi-Latn":"Extra copies"},"value":"12 of 12"}]}]},{"frames":[{"caption":{"en":"Second copy after 0 ms: 12 sent, 7 of them won. The slowest reply takes 750 ms.","hi-Latn":"0 ms ke baad doosri copy: 12 bheji, unme se 7 jeeti. Sabse slow reply 750 ms leti hai."},"panels":[{"type":"bars","names":["q1","q2","q3","q4","q5","q6","q7","q8","q9","q10","q11","q12"],"values":[620,640,720,540,610,690,680,750,590,580,710,650],"range":[0,6500],"plain":true,"tones":["second","good","good","second","good","second","good","good","good","second","good","second"],"title":{"en":"ms until the first reply","hi-Latn":"pehli reply tak ms"}}],"readouts":[{"label":{"en":"Slowest","hi-Latn":"Sabse slow"},"value":"750 ms","tone":"good"},{"label":{"en":"Extra copies","hi-Latn":"Extra copies"},"value":"12 of 12"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "When may a slow request get a second copy, and what must happen afterwards?",
+    "back": "Only if the call changes nothing, after a wait that most calls do not need, and within a small share of all calls. The first good reply wins, and the other copy is cancelled."
+  },
+  "related": [
+    "fde-nine-seconds-for-one-reply",
+    "fde-many-chats-one-flight",
+    "fde-second-model-on-holiday-night"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Slow Sawaal ki Doosri Copy, Extra Calls ke Budget mein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `after`, `share` aur `questions` kram se. Sawaal mein `deadline`, `writes` aur `copies` hain: pehli aur doosri copy ke liye `[ms, ok]`, yaani apni shuruaat se kitna time lagta hai aur wo theek khatam hoti hai ya nahi. Dono ek hi time par reply dein to copy 1 pehle aati hai. Achhi reply ka text `from copy 1` ya `from copy 2` hai.",
+      "output_format": "Har case ke liye JSON ki ek line: list jisme har sawaal ke liye `text`; `at`, jis time tumne return kiya; `starts`, jin times par tumne copies shuru ki; `cancelled`, un chalti copies ke numbers jo tumne cancel ki.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of questions ≤ 60`\n- `0 ≤ after ≤ 20000`\n- `0 ≤ share ≤ 100`\n- `1 ≤ deadline ≤ 20000`\n- `0 ≤ ms ≤ 30000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek sawaal hamesha hota hai.",
+        "no_answer": "Jab saari copies fail hon ya deadline nikal jaaye, None return karo.",
+        "ties": "Theek `after` par aayi reply time par hai, isliye wo achhi ho to doosri copy shuru nahi hoti."
+      },
+      "hints": [
+        "Do counters object mein rehte hain, ek sawaal mein nahi: kitne sawaal hue, aur kitni doosri copies.",
+        "Jab tak doosri copy shuru ho sakti hai, `after` aur `deadline` mein se chhote tak hi wait karo. Uske baad `deadline` tak. `wait` ke wapas aane ki do wajah kya hain?",
+        "Chalti copies ka set rakho. \"Jab tak kuch chal raha hai\" wala loop rules 4, 5 aur 6 sambhal leta hai: achhi reply return karti hai, kharab reply ya time `after` copy 2 shuru kar sakta hai, aur deadline loop khatam karti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bilkul wait mat karo: dono durations se nikalo ki copy 2 kab shuru hoti aur har copy kab khatam hoti, aur jeetne wale ko kaagaz par chuno."
+        },
+        {
+          "name": "optimal",
+          "summary": "Chalti copies par ek loop, jiska wait time is par tika hai ki doosri copy abhi shuru ho sakti hai ya nahi, aur budget ke liye do counters."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sawaal 1 jaldi hai, doosri copy nahi chahiye. Sawaal 2 mein doosri copy 1600 par fail hoti hai, aur pehli deadline tak bhi taiyaar nahi hai. Sawaal 3 mein deadline 1000 se pehle aati hai, isliye doosri copy nahi hoti."
+            },
+            {
+              "explanation": "`share` 50 hai: 1 sawaal par ek doosri copy zyada hoti, 2 par allowed hai. Sawaal 3 likhta hai, isliye uski copy kabhi nahi banti. Sawaal 4 mein pehli copy 200 par fail hoti hai, aur doosri turant shuru hoti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baarah sawaal bars ki tarah, har bar pehli reply tak ka time. Slider tay karta hai ki doosri copy bhejne se pehle kitna ruke. Chhota wait slow bars ko chhota karta hai par bahut copies bhejta hai, lamba wait kam bhejta hai aur kam madad karta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Slow request ko doosri copy kab mil sakti hai, aur uske baad kya hona chahiye?",
+        "back": "Sirf jab call kuch badalti na ho, itne wait ke baad jo zyadatar calls ko nahi lagta, aur saari calls ke chhote hisse ke andar. Pehli achhi reply jeetti hai, aur doosri copy cancel hoti hai."
+      }
+    }
+  }
+}

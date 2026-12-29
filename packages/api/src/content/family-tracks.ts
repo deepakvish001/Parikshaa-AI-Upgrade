@@ -1245,5 +1245,385 @@ export const FAMILY_TRACKS: Readonly<Record<OwnFamily, readonly FamilyTrack[]>> 
         }
       ]
     }
+  ],
+  "fde": [
+    {
+      "folder": "F0",
+      "slug": "fde-f0",
+      "prefix": "fde-",
+      "title": "What an FDE does",
+      "title_hg": "FDE ka kaam",
+      "chapters": [
+        {
+          "title": "The job, day by day",
+          "title_hg": "Kaam, din ba din"
+        },
+        {
+          "title": "The right first question",
+          "title_hg": "Sahi pehla sawaal"
+        }
+      ]
+    },
+    {
+      "folder": "F1",
+      "slug": "fde-f1",
+      "prefix": "fde-",
+      "title": "Messy customer data",
+      "title_hg": "Customer ka ganda data",
+      "chapters": [
+        {
+          "title": "Files as they come",
+          "title_hg": "Files jaisi aati hain"
+        },
+        {
+          "title": "Cleaning the fields",
+          "title_hg": "Fields saaf karna"
+        },
+        {
+          "title": "Dates and time zones",
+          "title_hg": "Dates aur time zones"
+        },
+        {
+          "title": "Same record or not",
+          "title_hg": "Wahi record hai ya nahi"
+        },
+        {
+          "title": "Telling them what is wrong",
+          "title_hg": "Kya galat hai, ye batana"
+        }
+      ]
+    },
+    {
+      "folder": "F2",
+      "slug": "fde-f2",
+      "prefix": "fde-",
+      "title": "SQL on a database you never saw",
+      "title_hg": "Anjaan database par SQL",
+      "chapters": [
+        {
+          "title": "An unknown schema",
+          "title_hg": "Anjaan schema"
+        },
+        {
+          "title": "Two systems, one truth",
+          "title_hg": "Do systems, ek sach"
+        },
+        {
+          "title": "Doubled and missing",
+          "title_hg": "Do baar aur gayab"
+        },
+        {
+          "title": "As it was on that day",
+          "title_hg": "Us din jaisa tha"
+        },
+        {
+          "title": "The report they argue about",
+          "title_hg": "Jis report par jhagda hai"
+        }
+      ]
+    },
+    {
+      "folder": "F3",
+      "slug": "fde-f3",
+      "prefix": "fde-",
+      "title": "Joining APIs",
+      "title_hg": "APIs jodna",
+      "chapters": [
+        {
+          "title": "Requests and answers",
+          "title_hg": "Request aur jawab"
+        },
+        {
+          "title": "Signing in to an API",
+          "title_hg": "API me login"
+        },
+        {
+          "title": "Pages and cursors",
+          "title_hg": "Pages aur cursors"
+        },
+        {
+          "title": "Retries that do no harm",
+          "title_hg": "Retry jo nuksaan na kare"
+        },
+        {
+          "title": "Living with rate limits",
+          "title_hg": "Rate limit ke saath jeena"
+        },
+        {
+          "title": "A contract that changes",
+          "title_hg": "Badalta contract"
+        }
+      ]
+    },
+    {
+      "folder": "F4",
+      "slug": "fde-f4",
+      "prefix": "fde-",
+      "title": "Moving data every day",
+      "title_hg": "Roz data le jaana",
+      "chapters": [
+        {
+          "title": "Only what changed",
+          "title_hg": "Sirf jo badla"
+        },
+        {
+          "title": "Changed, new and gone",
+          "title_hg": "Badla, naya aur gaya"
+        },
+        {
+          "title": "Running the past again",
+          "title_hg": "Purana data dobara chalana"
+        },
+        {
+          "title": "Columns that move",
+          "title_hg": "Badalte columns"
+        },
+        {
+          "title": "Late and out of order",
+          "title_hg": "Der se aur ulte kram me"
+        }
+      ]
+    },
+    {
+      "folder": "F5",
+      "slug": "fde-f5",
+      "prefix": "fde-",
+      "title": "Integration servers",
+      "title_hg": "Integration servers",
+      "chapters": [
+        {
+          "title": "Receiving a webhook",
+          "title_hg": "Webhook lena"
+        },
+        {
+          "title": "A webhook you can trust",
+          "title_hg": "Bharose wala webhook"
+        },
+        {
+          "title": "An adapter between two systems",
+          "title_hg": "Do systems ke beech adapter"
+        },
+        {
+          "title": "Long jobs and their status",
+          "title_hg": "Lambe kaam aur status"
+        },
+        {
+          "title": "A small tool for their team",
+          "title_hg": "Unki team ke liye chhota tool"
+        }
+      ]
+    },
+    {
+      "folder": "F6",
+      "slug": "fde-f6",
+      "prefix": "fde-",
+      "title": "LLM apps that hold",
+      "title_hg": "Mazboot LLM apps",
+      "chapters": [
+        {
+          "title": "Prompts as code",
+          "title_hg": "Prompt bhi code hai"
+        },
+        {
+          "title": "Answers a program can use",
+          "title_hg": "Jawab jo program padh sake"
+        },
+        {
+          "title": "Tokens and money",
+          "title_hg": "Tokens aur paisa"
+        },
+        {
+          "title": "When the model fails",
+          "title_hg": "Jab model fail ho"
+        },
+        {
+          "title": "Reading their documents",
+          "title_hg": "Unke documents padhna"
+        }
+      ]
+    },
+    {
+      "folder": "F7",
+      "slug": "fde-f7",
+      "prefix": "fde-",
+      "title": "Answers from their documents",
+      "title_hg": "Unke documents se jawab",
+      "chapters": [
+        {
+          "title": "Preparing the documents",
+          "title_hg": "Documents taiyaar karna"
+        },
+        {
+          "title": "Searching them",
+          "title_hg": "Unme search"
+        },
+        {
+          "title": "Answers with sources",
+          "title_hg": "Source ke saath jawab"
+        },
+        {
+          "title": "Who may see it, and is it fresh",
+          "title_hg": "Kaun dekhe, aur taaza hai ya nahi"
+        }
+      ]
+    },
+    {
+      "folder": "F8",
+      "slug": "fde-f8",
+      "prefix": "fde-",
+      "title": "Agents that do real work",
+      "title_hg": "Asli kaam karne wale agents",
+      "chapters": [
+        {
+          "title": "Tools and arguments",
+          "title_hg": "Tools aur arguments"
+        },
+        {
+          "title": "The loop and its state",
+          "title_hg": "Loop aur uski state"
+        },
+        {
+          "title": "Ask before you act",
+          "title_hg": "Karne se pehle poocho"
+        },
+        {
+          "title": "Undo and recover",
+          "title_hg": "Wapas lena aur sambhalna"
+        }
+      ]
+    },
+    {
+      "folder": "F9",
+      "slug": "fde-f9",
+      "prefix": "fde-",
+      "title": "Proving that it works",
+      "title_hg": "Saabit karna ki chalta hai",
+      "chapters": [
+        {
+          "title": "A golden set",
+          "title_hg": "Sawaalon ka pakka set"
+        },
+        {
+          "title": "Scoring the answers",
+          "title_hg": "Jawab ko number dena"
+        },
+        {
+          "title": "Guardrails",
+          "title_hg": "Guardrails"
+        },
+        {
+          "title": "May it go out",
+          "title_hg": "Kya ye bahar jaaye"
+        }
+      ]
+    },
+    {
+      "folder": "F10",
+      "slug": "fde-f10",
+      "prefix": "fde-",
+      "title": "Inside their walls",
+      "title_hg": "Unki deewaron ke andar",
+      "chapters": [
+        {
+          "title": "Settings and environments",
+          "title_hg": "Settings aur environments"
+        },
+        {
+          "title": "Tenants and roles",
+          "title_hg": "Tenants aur roles"
+        },
+        {
+          "title": "Private data and logs",
+          "title_hg": "Private data aur logs"
+        },
+        {
+          "title": "Release and roll back",
+          "title_hg": "Release aur wapas"
+        }
+      ]
+    },
+    {
+      "folder": "F11",
+      "slug": "fde-f11",
+      "prefix": "fde-",
+      "title": "Broken at the customer",
+      "title_hg": "Customer ke yahan toota",
+      "chapters": [
+        {
+          "title": "Reading their logs",
+          "title_hg": "Unke logs padhna"
+        },
+        {
+          "title": "The number is wrong",
+          "title_hg": "Number galat hai"
+        },
+        {
+          "title": "The integration is broken",
+          "title_hg": "Integration toot gaya"
+        },
+        {
+          "title": "Slow and stuck",
+          "title_hg": "Dheema aur atka hua"
+        },
+        {
+          "title": "Queries gone wrong",
+          "title_hg": "Queries jo bigad gayi"
+        }
+      ]
+    },
+    {
+      "folder": "F12",
+      "slug": "fde-f12",
+      "prefix": "fde-",
+      "title": "Cases and customers",
+      "title_hg": "Cases aur customers",
+      "chapters": [
+        {
+          "title": "Breaking it down",
+          "title_hg": "Kaam ko todna"
+        },
+        {
+          "title": "The first version",
+          "title_hg": "Pehla version"
+        },
+        {
+          "title": "Sizing it",
+          "title_hg": "Hisaab lagana"
+        },
+        {
+          "title": "Hard conversations",
+          "title_hg": "Mushkil baatein"
+        },
+        {
+          "title": "Launch and hand over",
+          "title_hg": "Launch aur hand over"
+        }
+      ]
+    },
+    {
+      "folder": "F13",
+      "slug": "fde-f13",
+      "prefix": "fde-",
+      "title": "The interview, end to end",
+      "title_hg": "Interview, shuru se ant tak",
+      "chapters": [
+        {
+          "title": "Coding rounds",
+          "title_hg": "Coding rounds"
+        },
+        {
+          "title": "Integration rounds",
+          "title_hg": "Integration rounds"
+        },
+        {
+          "title": "Decomposition rounds",
+          "title_hg": "Decomposition rounds"
+        },
+        {
+          "title": "The final project, in steps",
+          "title_hg": "Aakhri project, kadam me"
+        }
+      ]
+    }
   ]
 };

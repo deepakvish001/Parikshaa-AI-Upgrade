@@ -1,0 +1,417 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-slow-second-reader",
+  "version": 1,
+  "title": "Rerank Search Hits with Limited Scorer Calls",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "retrieval",
+      "llm",
+      "apis"
+    ],
+    "patterns": [
+      "reranking",
+      "batching",
+      "call-budget"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, scorer, limits and tests; the common practice of a second ranking by a slower model within a budget of calls.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Searching them",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `hits`, `k`, `limit`, `size`, `calls` (how many you may make), `busy` (the numbers of the calls, counted from 1, that return `None`) and `worth` (how the scorer judges: the points of a word; a text gets the points of every different word that it reads).",
+  "output_format": "For every case one line of JSON: `ids`, the list that you returned, and `calls`, how many calls you made.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of hits ≤ 50, each text has 1 to 200 words`\n- `1 ≤ limit ≤ 50`\n- `1 ≤ size ≤ 16`\n- `0 ≤ calls ≤ 100`\n- `1 ≤ k ≤ 50`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 50,
+      "note": "the most IDs to return"
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 50,
+      "note": "words that the scorer reads of a text"
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 16,
+      "note": "texts in one call"
+    },
+    {
+      "name": "calls",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without hits make no call and return an empty list; the same list comes out when every hit is judged with 0.",
+    "ties": "Equal scores keep the first search's order.",
+    "no_answer": "With no calls at all, nothing is judged and the first search's order is the answer."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sends-the-whole-text.py"
+      },
+      "expect": "WA",
+      "why": "Sends each circular as one text, and the scorer silently reads only its beginning."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-the-pieces.py"
+      },
+      "expect": "WA",
+      "why": "Adds the scores of the pieces, so a long circular that touches the matter on every page beats the short one that answers it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-busy-means-nothing-there.py"
+      },
+      "expect": "WA",
+      "why": "Takes None for a row of zeros and goes on, so circulars that nobody has read are thrown away."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-half-read-is-judged.py"
+      },
+      "expect": "WA",
+      "why": "Judges a circular by the pieces that were rated before the calls ran out, though the answer may stand in the piece that was not read."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-unread.py"
+      },
+      "expect": "WA",
+      "why": "Returns only the judged circulars, so everything behind the last call disappears from the screen."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"hits\": [{\"id\": \"PON/7\", \"text\": \"farm pond half of it\"}, {\"id\": \"CYC/2\", \"text\": \"cycle for girls\"}, {\"id\": \"PON/9\", \"text\": \"pond cost form\"}], \"k\": 5, \"limit\": 3, \"size\": 2, \"calls\": 4, \"busy\": [], \"worth\": {\"pond\": 5, \"cost\": 4}}\n{\"hits\": [{\"id\": \"PEN/1\", \"text\": \"old men\"}, {\"id\": \"PEN/2\", \"text\": \"widow pension\"}, {\"id\": \"PEN/3\", \"text\": \"pension for all\"}], \"k\": 1, \"limit\": 3, \"size\": 2, \"calls\": 1, \"busy\": [], \"worth\": {\"widow\": 7}}\n",
+          "expected": "{\"calls\": 2, \"ids\": [\"PON/9\", \"PON/7\"]}\n{\"calls\": 1, \"ids\": [\"PEN/2\"]}\n",
+          "explanation": "Case 1: PON/7 has two pieces, `farm pond half` (5) and `of it` (0), so 4 pieces go out in 2 calls. PON/9 gets 9, PON/7 gets 5, and CYC/2 is left out with 0. Case 2: the only call reads PEN/1 and PEN/2; PEN/3 would come next, but `k` is 1."
+        },
+        {
+          "input": "1\n{\"hits\": [{\"id\": \"PEN/14\", \"text\": \"forms are here the widow pension is paid\"}, {\"id\": \"PEN/20\", \"text\": \"widow pension amount\"}, {\"id\": \"GEN/1\", \"text\": \"pension list\"}], \"k\": 5, \"limit\": 3, \"size\": 2, \"calls\": 3, \"busy\": [2], \"worth\": {\"widow\": 5, \"pension\": 3, \"amount\": 4}}\n",
+          "expected": "{\"calls\": 3, \"ids\": [\"PEN/20\", \"PEN/14\", \"GEN/1\"]}\n",
+          "explanation": "PEN/14 has three pieces with 0, 8 and 0. Call 1 rates its first two. Call 2 is busy, so call 3 sends its last piece and PEN/20 again. PEN/20 gets 12 and PEN/14 gets 8. No call is left for GEN/1: it was not judged, so it stays, behind the others."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"hits\": [], \"k\": 1, \"limit\": 1, \"size\": 1, \"calls\": 1, \"busy\": [], \"worth\": {}}\n",
+          "note": "no hits: no call"
+        },
+        {
+          "input": "1\n{\"hits\": [{\"id\": \"A\", \"text\": \"x\"}, {\"id\": \"B\", \"text\": \"pension\"}], \"k\": 2, \"limit\": 1, \"size\": 1, \"calls\": 0, \"busy\": [], \"worth\": {\"pension\": 1}}\n",
+          "note": "no calls: the first order"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"hits\": [{\"id\": \"A\", \"text\": \"a b c\"}, {\"id\": \"B\", \"text\": \"a b c pension\"}], \"k\": 2, \"limit\": 3, \"size\": 3, \"calls\": 1, \"busy\": [], \"worth\": {\"pension\": 2, \"c\": 1}}\n",
+          "note": "a text of exactly the limit is one piece, one word more is two"
+        },
+        {
+          "input": "1\n{\"hits\": [{\"id\": \"A\", \"text\": \"a b c d\"}, {\"id\": \"B\", \"text\": \"b\"}], \"k\": 2, \"limit\": 1, \"size\": 2, \"calls\": 3, \"busy\": [], \"worth\": {\"d\": 2, \"b\": 3}}\n",
+          "note": "the calls are just enough for all pieces"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"hits\": [{\"id\": \"A\", \"text\": \"x\"}, {\"id\": \"B\", \"text\": \"pension\"}], \"k\": 2, \"limit\": 5, \"size\": 2, \"calls\": 3, \"busy\": [1, 2, 3], \"worth\": {\"pension\": 1}}\n",
+          "note": "every call is busy"
+        },
+        {
+          "input": "1\n{\"hits\": [{\"id\": \"A\", \"text\": \"x y\"}, {\"id\": \"B\", \"text\": \"a pension b\"}, {\"id\": \"C\", \"text\": \"pension\"}], \"k\": 5, \"limit\": 1, \"size\": 2, \"calls\": 2, \"busy\": [], \"worth\": {\"pension\": 4, \"x\": 1}}\n",
+          "note": "the calls end in the middle of a circular"
+        },
+        {
+          "input": "1\n{\"hits\": [{\"id\": \"A\", \"text\": \"x\"}, {\"id\": \"B\", \"text\": \"y z\"}], \"k\": 5, \"limit\": 2, \"size\": 5, \"calls\": 2, \"busy\": [], \"worth\": {\"pension\": 1}}\n",
+          "note": "all judged, all about something else"
+        },
+        {
+          "input": "1\n{\"hits\": [{\"id\": \"Z\", \"text\": \"pension x\"}, {\"id\": \"A\", \"text\": \"y pension\"}, {\"id\": \"M\", \"text\": \"pension pension\"}], \"k\": 3, \"limit\": 2, \"size\": 2, \"calls\": 2, \"busy\": [], \"worth\": {\"pension\": 3}}\n",
+          "note": "equal scores keep the first order"
+        },
+        {
+          "input": "1\n{\"hits\": [{\"id\": \"A\", \"text\": \"month a month b month c\"}, {\"id\": \"B\", \"text\": \"widow month\"}], \"k\": 3, \"limit\": 2, \"size\": 4, \"calls\": 2, \"busy\": [1], \"worth\": {\"month\": 2, \"widow\": 2}}\n",
+          "note": "a little on every page against one full answer"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          80,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          80,
+          6,
+          "busy"
+        ],
+        [
+          3,
+          80,
+          6,
+          "short"
+        ],
+        [
+          4,
+          80,
+          8,
+          "short"
+        ],
+        [
+          5,
+          80,
+          8,
+          "busy"
+        ],
+        [
+          6,
+          100,
+          9,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          10,
+          50,
+          "large"
+        ],
+        [
+          12,
+          10,
+          50,
+          "large"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          10,
+          "busy"
+        ],
+        [
+          22,
+          150,
+          10,
+          "short"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What is the difference between \"the scorer gave 0\" and \"the scorer never read it\"? Which of the two may disappear from the screen?",
+    "Build one flat list of `(hit number, piece)`. The calls only care about this line, not about where a hit ends.",
+    "Move a pointer forward only when the answer is not `None`. Afterwards collect for each hit its scores; compare how many it has with how many pieces it has."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(W) per case, with W words in all texts",
+      "space": "O(W)",
+      "summary": "Do not play the scorer: count how many calls succeed, which gives how many pieces from the front are rated, and score those by hand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(W + h log h) per case, with W words and h hits",
+      "space": "O(W)",
+      "summary": "One flat line of pieces, a pointer that moves only after a real answer, and the scores collected again for each hit."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A second, slower scorer orders the search results again. Which three things must your code never mix up?",
+    "back": "\"Read and worth nothing\", \"read only in part\" and \"not read at all\". Only the first may be dropped; the others keep the place that the first search gave them."
+  },
+  "related": [
+    "fde-two-searches-one-screen",
+    "fde-five-copies-of-one-order",
+    "fde-line-that-always-answers",
+    "ml-library-page-windows"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kam Scorer Calls mein Search Hits ko Rerank Karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `hits`, `k`, `limit`, `size`, `calls` (kitni calls kar sakte ho), `busy` (un calls ke number, 1 se gine, jo `None` deti hain) aur `worth` (scorer kaise jaanchta hai: word ke points; text ko har alag word ke points milte hain jo wo padhta hai).",
+      "output_format": "Har case ke liye JSON ki ek line: `ids`, jo list tumne return ki, aur `calls`, tumne kitni calls ki.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of hits ≤ 50, each text has 1 to 200 words`\n- `1 ≤ limit ≤ 50`\n- `1 ≤ size ≤ 16`\n- `0 ≤ calls ≤ 100`\n- `1 ≤ k ≤ 50`",
+      "statement_rules": {
+        "output_when_empty": "Hits na hon to koi call mat karo aur khaali list return karo; har hit 0 par judged ho to bhi yahi list aati hai.",
+        "ties": "Barabar scores pehli search ka kram rakhte hain.",
+        "no_answer": "Ek bhi call na ho to kuch judged nahi hota aur pehli search ka kram hi jawab hai."
+      },
+      "hints": [
+        "\"Scorer ne 0 diya\" aur \"scorer ne padha hi nahi\" mein kya fark hai? Dono mein se kaunsa screen se gayab ho sakta hai?",
+        "`(hit number, piece)` ki ek seedhi list banao. Calls ko sirf is line se matlab hai, isse nahi ki hit kahan khatam hota hai.",
+        "Pointer tabhi aage badhao jab jawab `None` na ho. Baad mein har hit ke scores ikattha karo; milao ki uske paas kitne scores hain aur kitne pieces."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Scorer ko mat chalao: gino ki kitni calls kaamyaab hoti hain, isse pata chalta hai ki aage se kitne pieces rate hue, aur unhe haath se score karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pieces ki ek seedhi line, ek pointer jo asli jawab ke baad hi badhta hai, aur har hit ke liye phir se ikattha kiye scores."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: PON/7 ke do pieces hain, `farm pond half` (5) aur `of it` (0), isliye 4 pieces 2 calls mein jaate hain. PON/9 ko 9, PON/7 ko 5 milta hai, aur CYC/2 0 par chhoot jaata hai. Case 2: akeli call PEN/1 aur PEN/2 padhti hai; aage PEN/3 aata, par `k` 1 hai."
+            },
+            {
+              "explanation": "PEN/14 ke teen pieces hain, 0, 8 aur 0 ke saath. Call 1 pehle do rate karti hai. Call 2 busy hai, isliye call 3 uska aakhri piece aur PEN/20 phir bhejti hai. PEN/20 ko 12 aur PEN/14 ko 8 milta hai. GEN/1 ke liye call nahi bachi: wo judged nahi hua, isliye rehta hai, baaki ke peeche."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek doosra, dheema scorer search results ko phir se kram mein lagata hai. Tumhara code kaunsi teen baatein kabhi na milaaye?",
+        "back": "\"Padha aur bekaar nikla\", \"aadha hi padha\" aur \"padha hi nahi\". Sirf pehla hataya ja sakta hai; baaki pehli search ki di hui jagah rakhte hain."
+      }
+    }
+  }
+}

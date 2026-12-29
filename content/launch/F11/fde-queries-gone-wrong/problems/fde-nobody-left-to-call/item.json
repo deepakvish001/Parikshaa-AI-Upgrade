@@ -1,0 +1,219 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-nobody-left-to-call",
+  "version": 1,
+  "title": "Fix: Never-Reminded Readers Missing from the Calling List",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "joins",
+      "dates"
+    ],
+    "patterns": [
+      "condition-in-on"
+    ],
+    "extra": [
+      "left-join",
+      "where",
+      "count",
+      "repair-a-query"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code",
+    "originality": "Written for Parikshaa: our own library network story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "Queries gone wrong",
+      "position": 4
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Repair the query that lists all overdue loans of a library, with the reminders sent for each.\n\nSadhana wants to phone those first who were never reminded. But on her list **every** loan has at least 1 reminder. M-88 got no reminder and his book is late, yet he is not on the list.\n\n**Table** `LOAN_TB`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `LN_NO` | INTEGER, primary key | Number of the loan |\n| `MEM_NO` | TEXT, not null | Reader |\n| `DUE_ON` | TEXT, not null | Day it is due, `YYYY-MM-DD`. If the reader renews, this day is moved, and `LN_NO` stays the same |\n| `RET_ON` | TEXT | Day it came back; NULL while it is out |\n\n**Table** `RMD_LOG`, one row for each reminder by SMS\n\n| Column | Type | Meaning |\n|---|---|---|\n| `RMD_NO` | INTEGER, primary key | |\n| `LN_NO` | INTEGER, not null | The loan |\n| `SENT_ON` | TEXT, not null | Day it was sent |\n| `RES_CD` | TEXT | `D` delivered, `F` failed; NULL if the SMS company has not answered yet |\n\n**Table** `RUN_DAY`, 1 row: `RUN_ON` (TEXT, not null), the day of the list.\n\nA reminder **counts** if it was delivered (`D`) and was sent **after** the present `DUE_ON`. An older one was about a day that has since been moved.\n\n**Return**, for **every** loan that is still out and has `DUE_ON` before `RUN_ON`:\n\n- `ln_no`, `mem_no`\n- `days_late`: days from `DUE_ON` to `RUN_ON`\n- `reminders`: how many count\n- `last_reminder`: the latest `SENT_ON` of those that count, or NULL\n\n**Sort by `days_late`, greatest first, then by `ln_no`.**",
+  "schema_sql": "CREATE TABLE LOAN_TB (\n  LN_NO INTEGER PRIMARY KEY,\n  MEM_NO TEXT NOT NULL,\n  DUE_ON TEXT NOT NULL,\n  RET_ON TEXT\n);\nCREATE TABLE RMD_LOG (\n  RMD_NO INTEGER PRIMARY KEY,\n  LN_NO INTEGER NOT NULL,\n  SENT_ON TEXT NOT NULL,\n  RES_CD TEXT\n);\nCREATE TABLE RUN_DAY (\n  RUN_ON TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO RUN_DAY VALUES ('2026-11-30');\nINSERT INTO LOAN_TB VALUES (501, 'M-88', '2026-10-26', NULL), (502, 'M-14', '2026-11-10', NULL), (503, 'M-61', '2026-11-16', NULL), (504, 'M-14', '2026-12-05', NULL);\nINSERT INTO RMD_LOG VALUES (1, 502, '2026-11-12', 'D'), (2, 502, '2026-11-19', 'F'), (3, 502, '2026-11-26', 'D'), (4, 503, '2026-11-02', 'D'), (5, 503, '2026-11-23', 'D');",
+      "explanation": "Loan 501 is 35 days late and nobody ever wrote to M-88: 0 and NULL. Loan 502 has 2 delivered reminders; the 1 of 19 November failed. Reminder 4 was for the old due day of loan 503, before the reader renewed it. Loan 504 is not due yet.",
+      "expected": "501\tM-88\t35\t0\tNULL\n502\tM-14\t20\t2\t2026-11-26\n503\tM-61\t14\t1\t2026-11-23\n"
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "only-failed-reminders",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO RUN_DAY VALUES ('2026-11-30');\nINSERT INTO LOAN_TB VALUES (1, 'M-1', '2026-11-01', NULL), (2, 'M-2', '2026-11-03', NULL), (3, 'M-3', '2026-11-05', NULL);\nINSERT INTO RMD_LOG VALUES (1, 1, '2026-11-08', 'F'), (2, 1, '2026-11-15', 'F'), (3, 2, '2026-11-10', 'D'), (4, 3, '2026-11-12', 'F');"
+    },
+    {
+      "id": "renewed-after-the-reminder",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO RUN_DAY VALUES ('2026-11-30');\nINSERT INTO LOAN_TB VALUES (1, 'M-1', '2026-11-20', NULL), (2, 'M-2', '2026-11-20', NULL);\nINSERT INTO RMD_LOG VALUES (1, 1, '2026-10-20', 'D'), (2, 1, '2026-11-20', 'D'), (3, 2, '2026-11-20', 'D'), (4, 2, '2026-11-21', 'D');"
+    },
+    {
+      "id": "no-answer-yet",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO RUN_DAY VALUES ('2026-11-30');\nINSERT INTO LOAN_TB VALUES (1, 'M-1', '2026-11-01', NULL), (2, 'M-2', '2026-11-02', NULL);\nINSERT INTO RMD_LOG VALUES (1, 1, '2026-11-29', NULL), (2, 2, '2026-11-09', 'D'), (3, 2, '2026-11-29', NULL);"
+    },
+    {
+      "id": "back-on-the-shelf",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO RUN_DAY VALUES ('2026-11-30');\nINSERT INTO LOAN_TB VALUES (1, 'M-1', '2026-11-01', '2026-11-12'), (2, 'M-1', '2026-11-01', '2026-10-28'), (3, 'M-2', '2026-11-02', NULL), (4, 'M-3', '2026-11-05', '2026-11-30');\nINSERT INTO RMD_LOG VALUES (1, 1, '2026-11-08', 'D'), (2, 4, '2026-11-08', 'D');"
+    },
+    {
+      "id": "due-on-the-day-itself",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO RUN_DAY VALUES ('2028-03-01');\nINSERT INTO LOAN_TB VALUES (1, 'M-1', '2028-03-01', NULL), (2, 'M-2', '2028-02-29', NULL), (3, 'M-3', '2028-02-28', NULL), (4, 'M-4', '2028-03-02', NULL);\nINSERT INTO RMD_LOG VALUES (1, 2, '2028-03-01', 'D');"
+    },
+    {
+      "id": "same-days-late",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO RUN_DAY VALUES ('2026-11-30');\nINSERT INTO LOAN_TB VALUES (9, 'M-1', '2026-11-10', NULL), (3, 'M-2', '2026-11-10', NULL), (20, 'M-3', '2026-11-10', NULL), (5, 'M-4', '2026-11-09', NULL);\nINSERT INTO RMD_LOG VALUES (1, 20, '2026-11-20', 'D');"
+    },
+    {
+      "id": "two-on-one-day",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO RUN_DAY VALUES ('2026-11-30');\nINSERT INTO LOAN_TB VALUES (1, 'M-1', '2026-11-10', NULL), (2, 'M-1', '2026-11-10', NULL);\nINSERT INTO RMD_LOG VALUES (1, 1, '2026-11-15', 'D'), (2, 1, '2026-11-15', 'D'), (3, 77, '2026-11-15', 'D');"
+    },
+    {
+      "id": "log-is-empty",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO RUN_DAY VALUES ('2026-11-30');\nINSERT INTO LOAN_TB VALUES (1, 'M-1', '2026-11-10', NULL), (2, 'M-2', '2025-11-30', NULL);"
+    },
+    {
+      "id": "small-desk",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "4 800 1200"
+      }
+    },
+    {
+      "id": "big-desk",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "19 5000 9000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-mark-the-good-reminders.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-or-no-reminder-at-all.sql"
+      },
+      "why": "Lets loans with no reminder through, but a loan whose reminders all failed has rows, none of them good, and it still disappears."
+    },
+    {
+      "src": {
+        "$file": "wrong-everything-moved-to-on.sql"
+      },
+      "why": "Moves the condition on the loan into ON as well. There it only blocks reminders, so books that came back are on the calling list."
+    },
+    {
+      "src": {
+        "$file": "wrong-no-answer-is-delivered.sql"
+      },
+      "why": "Counts a message as delivered if it did not fail. With no answer yet, nobody knows, and the reader looks reminded."
+    }
+  ],
+  "starter": "-- The calling list: overdue loans, and how often the reader was reminded.\nSELECT l.ln_no, l.mem_no,\n       CAST(julianday(d.run_on) - julianday(l.due_on) AS INTEGER) AS days_late,\n       COUNT(r.rmd_no) AS reminders,\n       MAX(r.sent_on) AS last_reminder\nFROM LOAN_TB l\nCROSS JOIN RUN_DAY d\nLEFT JOIN RMD_LOG r ON r.ln_no = l.ln_no\nWHERE l.ret_on IS NULL\n  AND l.due_on < d.run_on\n  AND r.res_cd = 'D'\n  AND r.sent_on > l.due_on\nGROUP BY l.ln_no, l.mem_no, l.due_on, d.run_on\nORDER BY days_late DESC, l.ln_no;",
+  "hints": [
+    "Follow loan 501 of the sample through the query. What does its row look like after the `LEFT JOIN`, and which line removes it?",
+    "After a `LEFT JOIN` a loan without a reminder has NULL in all columns of `r`. `r.res_cd = 'D'` is then not true. And what about a loan whose only reminder failed?",
+    "A condition that says which **reminders** may join belongs into `ON`. A condition that says which **loans** are on the list stays in `WHERE`. Sort the 4 conditions into these 2 places."
+  ],
+  "approaches": [
+    {
+      "name": "Conditions in their right place",
+      "summary": "What may join goes into `ON`, what may be listed stays in `WHERE`."
+    },
+    {
+      "name": "Join all, count only the good ones",
+      "summary": "Join every reminder, turn those that do not count into NULL, and let `COUNT` and `MAX` skip them."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "A LEFT JOIN is followed by WHERE r.status = 'D'. What goes wrong?",
+    "back": "Rows without a partner have NULL there and are removed, so it works like an inner join. Put the condition into ON."
+  },
+  "related": [
+    "fde-report-one-line-short",
+    "sql-courier-undelivered-parcels",
+    "sql-missed-follow-ups"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Calling List mein Bina Reminder wale Readers Nahi",
+      "stem": "Us query ko theek karo jo library ke saare overdue loans aur unke reminders ki list banati hai.\n\nSadhana pehle unhe phone karna chahti hai jinhe kabhi reminder nahi mila. Par uski list mein **har** loan ka kam se kam 1 reminder hai. M-88 ko koi reminder nahi mila aur uski book late hai, phir bhi woh list mein nahi hai.\n\n**Table** `LOAN_TB`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `LN_NO` | INTEGER, primary key | Loan ka number |\n| `MEM_NO` | TEXT, not null | Reader |\n| `DUE_ON` | TEXT, not null | Kis din wapas aani hai, `YYYY-MM-DD`. Reader renew kare to yeh din aage badh jaata hai, aur `LN_NO` wahi rehta hai |\n| `RET_ON` | TEXT | Kis din wapas aayi; jab tak bahar hai NULL |\n\n**Table** `RMD_LOG`, SMS se bheje gaye har reminder ki ek row\n\n| Column | Type | Matlab |\n|---|---|---|\n| `RMD_NO` | INTEGER, primary key | |\n| `LN_NO` | INTEGER, not null | Loan |\n| `SENT_ON` | TEXT, not null | Kis din bheja gaya |\n| `RES_CD` | TEXT | `D` pahunch gaya, `F` fail; SMS company ne abhi jawab nahi diya to NULL |\n\n**Table** `RUN_DAY`, 1 row: `RUN_ON` (TEXT, not null), list ka din.\n\nReminder tab **gina jaata hai** jab woh pahuncha ho (`D`) aur abhi wale `DUE_ON` ke **baad** bheja gaya ho. Usse purana reminder us din ka tha jo ab badal chuka hai.\n\n**Har** us loan ke liye jo ab bhi bahar hai aur jiska `DUE_ON`, `RUN_ON` se pehle hai, **return karo**:\n\n- `ln_no`, `mem_no`\n- `days_late`: `DUE_ON` se `RUN_ON` tak ke din\n- `reminders`: kitne gine jaate hain\n- `last_reminder`: gine jaane walon ka sabse baad ka `SENT_ON`, ya NULL\n\n**`days_late` se sort karo, sabse zyada pehle, phir `ln_no` se.**",
+      "hints": [
+        "Sample ke loan 501 ko query mein se guzaro. `LEFT JOIN` ke baad uski row kaisi dikhti hai, aur kaunsi line use hata deti hai?",
+        "`LEFT JOIN` ke baad bina reminder wale loan ke liye `r` ke saare columns mein NULL hota hai. Tab `r.res_cd = 'D'` true nahi hai. Aur us loan ka kya jiska akela reminder fail hua?",
+        "Jo condition batati hai ki kaunse **reminders** jud sakte hain, uski jagah `ON` hai. Jo batati hai ki list mein kaunse **loans** hain, woh `WHERE` mein rehti hai. 4 conditions ko in 2 jagahon mein baanto."
+      ],
+      "approaches": [
+        {
+          "name": "Conditions in their right place",
+          "summary": "Kya jud sakta hai woh `ON` mein, kya list mein aata hai woh `WHERE` mein."
+        },
+        {
+          "name": "Join all, count only the good ones",
+          "summary": "Har reminder ko jodo, jo nahi gine jaate unhe NULL bana do, aur `COUNT` aur `MAX` unhe chhod denge."
+        }
+      ],
+      "revision_card": {
+        "front": "LEFT JOIN ke baad WHERE r.status = 'D' likha hai. Kya bigadta hai?",
+        "back": "Bina partner wali rows mein wahan NULL hai aur woh hat jaati hain, yaani inner join jaisa. Condition ko ON mein daalo."
+      },
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,677 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-paid-while-we-updated",
+  "version": 1,
+  "title": "Fix: Paid Orders Missing After a Server Update",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "apis",
+      "debugging",
+      "state"
+    ],
+    "patterns": [
+      "state-lost-on-restart",
+      "number-from-a-kept-counter"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own report, app, files, checks and editorial; the common idea that memory does not outlive a program is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "The integration is broken",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "What did the server know a second before the update, and what a second after it? Make a list of everything the code remembers, and beside each line write where it is kept.",
+    "Two lines of that list live only as long as the program does. One belongs to the eleven buyers, the other to number 501.",
+    "The box that keeps the orders can keep more. Write at the moment when something changes, not when the program ends. And think of an order that was withdrawn, and of an event that comes a second time after the next update."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "checkout.js",
+        "content": {
+          "$file": "start/checkout.js"
+        }
+      },
+      {
+        "path": "box.js",
+        "content": {
+          "$file": "start/box.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "payment-page.js",
+        "content": {
+          "$file": "start/payment-page.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "checkout.js",
+      "content": {
+        "$file": "reference/checkout.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "number-after-the-last",
+      "why": "Takes the highest number in the list and adds one. When the newest order was withdrawn, its number is given a second time.",
+      "files": [
+        {
+          "path": "checkout.js",
+          "content": {
+            "$file": "wrong/number-after-the-last/checkout.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-people-paying",
+      "why": "Keeps the open payments in a file and still counts in memory. After an update the numbers begin at 501 again.",
+      "files": [
+        {
+          "path": "checkout.js",
+          "content": {
+            "$file": "wrong/only-the-people-paying/checkout.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "forgets-once-paid",
+      "why": "Throws the payment away once the order is made. When the page sends the event again, it hears `404`.",
+      "files": [
+        {
+          "path": "checkout.js",
+          "content": {
+            "$file": "wrong/forgets-once-paid/checkout.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "kept-only-at-the-start",
+      "why": "Writes the open payment down when it begins, and not that it was paid. After an update the same event makes a second order.",
+      "files": [
+        {
+          "path": "checkout.js",
+          "content": {
+            "$file": "wrong/kept-only-at-the-start/checkout.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "paid-during-the-update",
+      "hidden": false,
+      "title": {
+        "en": "The buyer pays while the server is restarted",
+        "hg": "Restart ke beech kharidaar paise deta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/checkout",
+          "json": {
+            "gift": "Chess board",
+            "to": "Farhan, Bhopal",
+            "price": 1450
+          },
+          "save": {
+            "s": "$.session"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/payments/events",
+          "json": {
+            "type": "paid",
+            "session": "{{s}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The buyer's money came, and the shop no longer knows this payment.",
+            "hg": "Kharidaar ka paisa aa gaya, aur shop is payment ko ab nahi jaanti."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "received": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "no": 501,
+              "gift": "Chess board",
+              "to": "Farhan, Bhopal",
+              "price": 1450
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "numbers-go-on",
+      "hidden": false,
+      "title": {
+        "en": "After the update the numbers go on",
+        "hg": "Update ke baad number aage chalte hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/checkout",
+          "json": {
+            "gift": "Brass lamp",
+            "to": "Mrs. Iyer, Thrissur",
+            "price": 2100
+          },
+          "save": {
+            "a": "$.session"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/payments/events",
+          "json": {
+            "type": "paid",
+            "session": "{{a}}"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/checkout",
+          "json": {
+            "gift": "Tea set",
+            "to": "Joseph, Goa",
+            "price": 1250
+          },
+          "save": {
+            "b": "$.session"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/payments/events",
+          "json": {
+            "type": "paid",
+            "session": "{{b}}"
+          }
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/checkout",
+          "json": {
+            "gift": "Kite",
+            "to": "Isha, Surat",
+            "price": 150
+          },
+          "save": {
+            "c": "$.session"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/payments/events",
+          "json": {
+            "type": "paid",
+            "session": "{{c}}"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].no",
+          "is": [
+            501,
+            502,
+            503
+          ],
+          "say": {
+            "en": "Two orders have the same number, or one is gone.",
+            "hg": "Do orders ka ek hi number hai, ya ek gayab hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[0].gift",
+          "is": "Brass lamp"
+        }
+      ]
+    },
+    {
+      "id": "a-quiet-day",
+      "hidden": false,
+      "title": {
+        "en": "A day without an update",
+        "hg": "Bina update ka din"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/checkout",
+          "json": {
+            "gift": "Kite"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/checkout",
+          "json": {
+            "gift": "Kite",
+            "to": "Isha, Surat",
+            "price": 150
+          },
+          "save": {
+            "a": "$.session"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.address",
+          "has": "150"
+        },
+        {
+          "do": "request",
+          "path": "/orders"
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/payments/events",
+          "json": {
+            "type": "paid",
+            "session": "{{a}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/payments/events",
+          "json": {
+            "type": "paid",
+            "session": "{{a}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/orders"
+        },
+        {
+          "expect": "json",
+          "count": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/payments/events",
+          "json": {
+            "type": "paid",
+            "session": "nobody"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such payment"
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/orders/501"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/orders/501"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/orders"
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "event-comes-again",
+      "hidden": true,
+      "title": {
+        "en": "The page sends the event again after the update",
+        "hg": "Update ke baad page wahi event phir bhejta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/checkout",
+          "json": {
+            "gift": "Silk stole",
+            "to": "Gurleen, Patiala",
+            "price": 899
+          },
+          "save": {
+            "a": "$.session"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/checkout",
+          "json": {
+            "gift": "Photo frame",
+            "to": "Bijoy, Imphal",
+            "price": 640
+          },
+          "save": {
+            "b": "$.session"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/payments/events",
+          "json": {
+            "type": "paid",
+            "session": "{{b}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/payments/events",
+          "json": {
+            "type": "paid",
+            "session": "{{b}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/payments/events",
+          "json": {
+            "type": "paid",
+            "session": "{{a}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/payments/events",
+          "json": {
+            "type": "paid",
+            "session": "{{a}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/orders"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "no": 501,
+              "gift": "Photo frame",
+              "to": "Bijoy, Imphal",
+              "price": 640
+            },
+            {
+              "no": 502,
+              "gift": "Silk stole",
+              "to": "Gurleen, Patiala",
+              "price": 899
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "withdrawn-number",
+      "hidden": true,
+      "title": {
+        "en": "A withdrawn order's number is not given again",
+        "hg": "Wapas liye order ka number dobara nahi milta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/checkout",
+          "json": {
+            "gift": "Kite",
+            "to": "Isha, Surat",
+            "price": 150
+          },
+          "save": {
+            "a": "$.session"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/payments/events",
+          "json": {
+            "type": "paid",
+            "session": "{{a}}"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/checkout",
+          "json": {
+            "gift": "Mug",
+            "to": "Noor, Srinagar",
+            "price": 220
+          },
+          "save": {
+            "b": "$.session"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/payments/events",
+          "json": {
+            "type": "paid",
+            "session": "{{b}}"
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/orders/502"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/checkout",
+          "json": {
+            "gift": "Lamp",
+            "to": "Tara, Ranchi",
+            "price": 980
+          },
+          "save": {
+            "c": "$.session"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/payments/events",
+          "json": {
+            "type": "paid",
+            "session": "{{c}}"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].no",
+          "is": [
+            501,
+            503
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-two-lamps-for-one-wedding",
+    "fde-payment-page-gives-up-on-us",
+    "web-one-advance-paid-twice"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Server Update ke Baad Paid Orders Gayab",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Update se ek second pehle server kya jaanta tha, aur ek second baad kya? Jo kuch code yaad rakhta hai uski list banao, aur har line ke saath likho ki wo kahan rakha hai.",
+        "Us list ki do lines tabhi tak zinda hain jab tak program chal raha hai. Ek un gyarah kharidaaron ki hai, doosri number 501 ki.",
+        "Jo box orders rakhta hai wo aur bhi rakh sakta hai. Jab kuch badle usi waqt likho, program band hone par nahi. Aur us order ko socho jo wapas liya gaya, aur us event ko jo agle update ke baad doosri baar aata hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

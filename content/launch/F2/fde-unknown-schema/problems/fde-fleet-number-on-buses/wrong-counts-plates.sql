@@ -1,0 +1,4 @@
+SELECT flt_no, COUNT(DISTINCT regn) AS buses
+FROM BUS_MST
+GROUP BY flt_no
+HAVING COUNT(DISTINCT regn) > 1 OR flt_no IS NULL;

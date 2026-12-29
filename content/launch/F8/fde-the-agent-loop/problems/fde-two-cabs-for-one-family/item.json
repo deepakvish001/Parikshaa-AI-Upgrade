@@ -1,0 +1,399 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-two-cabs-for-one-family",
+  "version": 1,
+  "title": "Resume Agent Steps from a Journal Without Double Booking",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "agents",
+      "llm"
+    ],
+    "patterns": [
+      "write-ahead-journal",
+      "idempotent-resume"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own cab and permit story, steps and tests; the common practice of a journal with idempotency keys and lookups when an agent resumes after a crash.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "The loop and its state",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `kinds` (the kind of each tool), `steps` and `crashes`. A crash is `{\"call\": n, \"when\": \"before\" or \"after\"}`: it comes in the `n`-th call of `desk.do`, counted over all starts.",
+  "output_format": "For every case one line of JSON: `returned`, your list; `booked`, the bookings in the suppliers' books, in order; `reads`, how many lookups reached a supplier; `starts`, how often your function was started. A lookup's `price` goes up by 1 with each lookup.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of steps ≤ 30`\n- `0 ≤ number of crashes ≤ 20`\n- `1 ≤ n ≤ 60`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without steps return an empty list.",
+    "no_answer": "A blind step that was begun stays unsure at every later start, even if the crash came before the supplier did it: you cannot know."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-the-same-args-the-same-ref.py"
+      },
+      "expect": "WA",
+      "why": "Makes the ref from the tool and its args, so the second cab for a big family is taken for a repeat and never booked."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-results-written.py"
+      },
+      "expect": "WA",
+      "why": "Writes nothing before the call, so after a crash a begun step looks like a new one and is booked again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-a-new-ref-for-each-try.py"
+      },
+      "expect": "WA",
+      "why": "Gives every try its own ref, so neither the supplier's key nor the lookup can recognise the first booking."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-begun-means-done.py"
+      },
+      "expect": "WA",
+      "why": "Takes every begun step as unsure, also those that could be repeated or looked up, so a person phones for nothing and cabs are missing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-again.py"
+      },
+      "expect": "WA",
+      "why": "Does finished lookups again after a restart, so the plan shows another price than the one the customer agreed to."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"kinds\": {\"book_cab\": \"key\", \"cab_price\": \"read\"}, \"steps\": [{\"tool\": \"cab_price\", \"args\": {\"day\": 1}}, {\"tool\": \"book_cab\", \"args\": {\"day\": 1}}], \"crashes\": [{\"call\": 2, \"when\": \"after\"}]}\n",
+          "expected": "{\"booked\": [{\"args\": {\"day\": 1}, \"tool\": \"book_cab\"}], \"reads\": 1, \"returned\": [{\"result\": {\"price\": 1001}}, {\"result\": {\"code\": \"C-1\"}}], \"starts\": 2}\n",
+          "explanation": "The cab is booked, then the program ends. At the second start the price comes from the journal. The cab is asked for again with the same `ref`, and the supplier returns the first booking."
+        },
+        {
+          "input": "2\n{\"kinds\": {\"book_camp\": \"find\", \"pay_permit\": \"blind\"}, \"steps\": [{\"tool\": \"pay_permit\", \"args\": {\"for\": \"Das\"}}, {\"tool\": \"book_camp\", \"args\": {\"day\": 2}}, {\"tool\": \"book_camp\", \"args\": {\"day\": 2}}], \"crashes\": [{\"call\": 1, \"when\": \"before\"}, {\"call\": 2, \"when\": \"after\"}]}\n{\"kinds\": {\"book_camp\": \"find\"}, \"steps\": [{\"tool\": \"book_camp\", \"args\": {\"day\": 2}}], \"crashes\": [{\"call\": 1, \"when\": \"before\"}]}\n",
+          "expected": "{\"booked\": [{\"args\": {\"day\": 2}, \"tool\": \"book_camp\"}, {\"args\": {\"day\": 2}, \"tool\": \"book_camp\"}], \"reads\": 0, \"returned\": [{\"unsure\": true}, {\"result\": {\"code\": \"C-1\"}}, {\"result\": {\"code\": \"C-2\"}}], \"starts\": 3}\n{\"booked\": [{\"args\": {\"day\": 2}, \"tool\": \"book_camp\"}], \"reads\": 0, \"returned\": [{\"result\": {\"code\": \"C-1\"}}], \"starts\": 2}\n",
+          "explanation": "Case 1: the permit was begun and nobody can tell, so it is `unsure` and the work goes on. The first camp is found by its `ref`; the second is a step of its own. Case 2: the lookup finds nothing, so the camp is booked now."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"kinds\": {}, \"steps\": [], \"crashes\": []}\n",
+          "note": "no steps"
+        },
+        {
+          "input": "1\n{\"kinds\": {\"pay_permit\": \"blind\"}, \"steps\": [{\"tool\": \"pay_permit\", \"args\": {}}], \"crashes\": []}\n",
+          "note": "one step and no crash"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"kinds\": {\"book_camp\": \"find\"}, \"steps\": [{\"tool\": \"book_camp\", \"args\": {}}], \"crashes\": [{\"call\": 1, \"when\": \"after\"}]}\n",
+          "note": "the crash comes in the very first call, after the booking"
+        },
+        {
+          "input": "1\n{\"kinds\": {\"book_cab\": \"key\"}, \"steps\": [{\"tool\": \"book_cab\", \"args\": {\"day\": 1}}, {\"tool\": \"book_cab\", \"args\": {\"day\": 2}}], \"crashes\": [{\"call\": 2, \"when\": \"before\"}]}\n",
+          "note": "the crash comes in the last call, before the booking"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"kinds\": {\"book_cab\": \"key\"}, \"steps\": [{\"tool\": \"book_cab\", \"args\": {\"day\": 1}}, {\"tool\": \"book_cab\", \"args\": {\"day\": 1}}], \"crashes\": []}\n",
+          "note": "two cabs with the same args, no crash"
+        },
+        {
+          "input": "1\n{\"kinds\": {\"book_cab\": \"key\"}, \"steps\": [{\"tool\": \"book_cab\", \"args\": {\"day\": 1}}], \"crashes\": [{\"call\": 1, \"when\": \"before\"}, {\"call\": 2, \"when\": \"after\"}, {\"call\": 3, \"when\": \"after\"}]}\n",
+          "note": "the same step crashes three times"
+        },
+        {
+          "input": "1\n{\"kinds\": {\"cab_price\": \"read\"}, \"steps\": [{\"tool\": \"cab_price\", \"args\": {\"day\": 1}}, {\"tool\": \"cab_price\", \"args\": {\"day\": 1}}], \"crashes\": [{\"call\": 2, \"when\": \"after\"}]}\n",
+          "note": "a lookup that crashed is done again, a finished one is not"
+        },
+        {
+          "input": "1\n{\"kinds\": {\"pay_permit\": \"blind\", \"book_cab\": \"key\"}, \"steps\": [{\"tool\": \"pay_permit\", \"args\": {\"for\": \"मेहता\"}}, {\"tool\": \"book_cab\", \"args\": {\"day\": 1}}], \"crashes\": [{\"call\": 1, \"when\": \"after\"}, {\"call\": 2, \"when\": \"after\"}]}\n",
+          "note": "a blind step stays unsure when a later step crashes"
+        },
+        {
+          "input": "1\n{\"kinds\": {\"book_camp\": \"find\"}, \"steps\": [{\"tool\": \"book_camp\", \"args\": {}}], \"crashes\": [{\"call\": 1, \"when\": \"before\"}, {\"call\": 2, \"when\": \"after\"}]}\n",
+          "note": "found nothing the first time, crashed again, then found"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          5,
+          "twins"
+        ],
+        [
+          4,
+          40,
+          5,
+          "find"
+        ],
+        [
+          5,
+          40,
+          5,
+          "blind"
+        ],
+        [
+          6,
+          60,
+          9,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          30,
+          "twins"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          8,
+          "twins"
+        ],
+        [
+          22,
+          200,
+          8,
+          "find"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "After a restart you must be able to tell three things apart: never begun, begun without a result, finished. What must be written, and when?",
+    "Write \"begun\" before `desk.do` and the result after it. For a step that was only begun, the kind decides what to do.",
+    "The `ref` must be the same after a restart and different for two steps with the same args. The place of the step in the list is both."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s · c) per case, for s steps and c crashes",
+      "space": "O(s)",
+      "summary": "Write the story from outside: count the supplier calls one by one, and for each step repeat only what its kind allows until no crash hits it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s + e) per start, for e entries in the journal",
+      "space": "O(s + e)",
+      "summary": "Write each step's beginning before the call and its result after it; on a restart the journal and the supplier's kind decide between keep, repeat, look up and ask a person."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Our agent and the supplier with the journal and the supplier's book below. The program ends before or after the supplier did the step; after the restart each kind of supplier is treated in its own way, and the book shows how many cabs there are.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"kind","kind":"choice","label":{"en":"Supplier","hi-Latn":"Supplier"},"values":["key","find","blind"],"start":0},{"id":"when","kind":"choice","label":{"en":"The program ends","hi-Latn":"Program khatam"},"values":[{"en":"after","hi-Latn":"baad"},{"en":"before","hi-Latn":"pehle"}],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Before the call the agent writes that the step has begun.","hi-Latn":"Call se pehle agent likhta hai ki step shuru hua."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent","tone":"main"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"mute"}],"edges":[]},{"type":"cells","rows":[["begun",null,null],[null,null,null]],"tones":[["main",null,null],[null,null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"0"},{"label":"step","value":"open"}]},{"caption":{"en":"It asks for a cab and sends its reference.","hi-Latn":"Wo cab maangta hai aur apna reference bhejta hai."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent","tone":"main"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"mute"}],"edges":[{"from":"agent","to":"cab","text":"book","tone":"main"}]},{"type":"cells","rows":[["begun",null,null],[null,null,null]],"tones":[["main",null,null],[null,null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"0"},{"label":"step","value":"open"}]},{"caption":{"en":"The cab is booked, but the program ends before the result arrives.","hi-Latn":"Cab book ho gayi, par result aane se pehle program khatam ho jaata hai."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent: down","tone":"bad"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"second"}],"edges":[{"from":"cab","to":"agent","text":"lost","tone":"bad"}]},{"type":"cells","rows":[["begun",null,null],["cab",null,null]],"tones":[["main",null,null],["good",null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"1"},{"label":"step","value":"open"}]},{"caption":{"en":"Restart. The journal says: begun, no result. From here both endings look the same.","hi-Latn":"Restart. Journal kehta hai: shuru hua, result nahi. Yahan se dono haalat ek jaisi dikhti hain."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent","tone":"main"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"second"}],"edges":[]},{"type":"cells","rows":[["begun",null,null],["cab",null,null]],"tones":[["main",null,null],["good",null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"1"},{"label":"step","value":"open"}]},{"caption":{"en":"The agent asks again with the same reference.","hi-Latn":"Agent usi reference ke saath phir maangta hai."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent","tone":"main"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"second"}],"edges":[{"from":"agent","to":"cab","text":"book","tone":"main"}]},{"type":"cells","rows":[["begun",null,null],["cab",null,null]],"tones":[["main",null,null],["good",null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"1"},{"label":"step","value":"open"}]},{"caption":{"en":"The office knows this reference, books nothing and sends the first result.","hi-Latn":"Office ye reference jaanta hai, kuch book nahi karta aur pehla result bhejta hai."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent","tone":"main"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"second"}],"edges":[{"from":"cab","to":"agent","text":"result","tone":"good"}]},{"type":"cells","rows":[["begun",null,null],["cab",null,null]],"tones":[["main",null,null],["good",null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"1"},{"label":"step","value":"open"}]},{"caption":{"en":"The result is written down. Cabs in the book: 1.","hi-Latn":"Result likh liya gaya. Book mein cabs: 1."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent","tone":"main"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"second"}],"edges":[]},{"type":"cells","rows":[["begun","result",null],["cab",null,null]],"tones":[["main","main",null],["good",null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"1"},{"label":"step","value":"finished"}]}]},{"frames":[{"caption":{"en":"Before the call the agent writes that the step has begun.","hi-Latn":"Call se pehle agent likhta hai ki step shuru hua."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent","tone":"main"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"mute"}],"edges":[]},{"type":"cells","rows":[["begun",null,null],[null,null,null]],"tones":[["main",null,null],[null,null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"0"},{"label":"step","value":"open"}]},{"caption":{"en":"It asks for a cab and sends its reference.","hi-Latn":"Wo cab maangta hai aur apna reference bhejta hai."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent","tone":"main"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"mute"}],"edges":[{"from":"agent","to":"cab","text":"book","tone":"main"}]},{"type":"cells","rows":[["begun",null,null],[null,null,null]],"tones":[["main",null,null],[null,null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"0"},{"label":"step","value":"open"}]},{"caption":{"en":"The program ends before the cab office did anything.","hi-Latn":"Cab office ke kuch karne se pehle hi program khatam ho jaata hai."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent: down","tone":"bad"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"mute"}],"edges":[{"from":"agent","to":"cab","text":"lost","tone":"bad"}]},{"type":"cells","rows":[["begun",null,null],[null,null,null]],"tones":[["main",null,null],[null,null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"0"},{"label":"step","value":"open"}]},{"caption":{"en":"Restart. The journal says: begun, no result. From here both endings look the same.","hi-Latn":"Restart. Journal kehta hai: shuru hua, result nahi. Yahan se dono haalat ek jaisi dikhti hain."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent","tone":"main"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"mute"}],"edges":[]},{"type":"cells","rows":[["begun",null,null],[null,null,null]],"tones":[["main",null,null],[null,null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"0"},{"label":"step","value":"open"}]},{"caption":{"en":"The agent asks again with the same reference.","hi-Latn":"Agent usi reference ke saath phir maangta hai."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent","tone":"main"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"mute"}],"edges":[{"from":"agent","to":"cab","text":"book","tone":"main"}]},{"type":"cells","rows":[["begun",null,null],[null,null,null]],"tones":[["main",null,null],[null,null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"0"},{"label":"step","value":"open"}]},{"caption":{"en":"The office has not seen this reference, so now it books the cab.","hi-Latn":"Office ne ye reference nahi dekha tha, isliye ab cab book karta hai."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent","tone":"main"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"second"}],"edges":[{"from":"cab","to":"agent","text":"result","tone":"good"}]},{"type":"cells","rows":[["begun",null,null],["cab",null,null]],"tones":[["main",null,null],["good",null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"1"},{"label":"step","value":"open"}]},{"caption":{"en":"The result is written down. Cabs in the book: 1.","hi-Latn":"Result likh liya gaya. Book mein cabs: 1."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent","tone":"main"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"second"}],"edges":[]},{"type":"cells","rows":[["begun","result",null],["cab",null,null]],"tones":[["main","main",null],["good",null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"1"},{"label":"step","value":"finished"}]}]},{"frames":[{"caption":{"en":"Before the call the agent writes that the step has begun.","hi-Latn":"Call se pehle agent likhta hai ki step shuru hua."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent","tone":"main"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"mute"}],"edges":[]},{"type":"cells","rows":[["begun",null,null],[null,null,null]],"tones":[["main",null,null],[null,null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"0"},{"label":"step","value":"open"}]},{"caption":{"en":"It asks for a cab and sends its reference.","hi-Latn":"Wo cab maangta hai aur apna reference bhejta hai."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent","tone":"main"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"mute"}],"edges":[{"from":"agent","to":"cab","text":"book","tone":"main"}]},{"type":"cells","rows":[["begun",null,null],[null,null,null]],"tones":[["main",null,null],[null,null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"0"},{"label":"step","value":"open"}]},{"caption":{"en":"The cab is booked, but the program ends before the result arrives.","hi-Latn":"Cab book ho gayi, par result aane se pehle program khatam ho jaata hai."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent: down","tone":"bad"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"second"}],"edges":[{"from":"cab","to":"agent","text":"lost","tone":"bad"}]},{"type":"cells","rows":[["begun",null,null],["cab",null,null]],"tones":[["main",null,null],["good",null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"1"},{"label":"step","value":"open"}]},{"caption":{"en":"Restart. The journal says: begun, no result. From here both endings look the same.","hi-Latn":"Restart. Journal kehta hai: shuru hua, result nahi. Yahan se dono haalat ek jaisi dikhti hain."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent","tone":"main"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"second"}],"edges":[]},{"type":"cells","rows":[["begun",null,null],["cab",null,null]],"tones":[["main",null,null],["good",null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"1"},{"label":"step","value":"open"}]},{"caption":{"en":"This office can look a reference up. The agent asks before it books.","hi-Latn":"Ye office reference dhoondh sakta hai. Agent book karne se pehle poochhta hai."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent","tone":"main"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"second"}],"edges":[{"from":"agent","to":"cab","text":"find","tone":"main"}]},{"type":"cells","rows":[["begun",null,null],["cab",null,null]],"tones":[["main",null,null],["good",null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"1"},{"label":"step","value":"open"}]},{"caption":{"en":"It finds the first booking and sends its result.","hi-Latn":"Use pehli booking milti hai aur wo uska result bhejta hai."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent","tone":"main"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"second"}],"edges":[{"from":"cab","to":"agent","text":"result","tone":"good"}]},{"type":"cells","rows":[["begun",null,null],["cab",null,null]],"tones":[["main",null,null],["good",null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"1"},{"label":"step","value":"open"}]},{"caption":{"en":"The result is written down. Cabs in the book: 1.","hi-Latn":"Result likh liya gaya. Book mein cabs: 1."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent","tone":"main"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"second"}],"edges":[]},{"type":"cells","rows":[["begun","result",null],["cab",null,null]],"tones":[["main","main",null],["good",null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"1"},{"label":"step","value":"finished"}]}]},{"frames":[{"caption":{"en":"Before the call the agent writes that the step has begun.","hi-Latn":"Call se pehle agent likhta hai ki step shuru hua."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent","tone":"main"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"mute"}],"edges":[]},{"type":"cells","rows":[["begun",null,null],[null,null,null]],"tones":[["main",null,null],[null,null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"0"},{"label":"step","value":"open"}]},{"caption":{"en":"It asks for a cab and sends its reference.","hi-Latn":"Wo cab maangta hai aur apna reference bhejta hai."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent","tone":"main"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"mute"}],"edges":[{"from":"agent","to":"cab","text":"book","tone":"main"}]},{"type":"cells","rows":[["begun",null,null],[null,null,null]],"tones":[["main",null,null],[null,null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"0"},{"label":"step","value":"open"}]},{"caption":{"en":"The program ends before the cab office did anything.","hi-Latn":"Cab office ke kuch karne se pehle hi program khatam ho jaata hai."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent: down","tone":"bad"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"mute"}],"edges":[{"from":"agent","to":"cab","text":"lost","tone":"bad"}]},{"type":"cells","rows":[["begun",null,null],[null,null,null]],"tones":[["main",null,null],[null,null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"0"},{"label":"step","value":"open"}]},{"caption":{"en":"Restart. The journal says: begun, no result. From here both endings look the same.","hi-Latn":"Restart. Journal kehta hai: shuru hua, result nahi. Yahan se dono haalat ek jaisi dikhti hain."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent","tone":"main"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"mute"}],"edges":[]},{"type":"cells","rows":[["begun",null,null],[null,null,null]],"tones":[["main",null,null],[null,null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"0"},{"label":"step","value":"open"}]},{"caption":{"en":"This office can look a reference up. The agent asks before it books.","hi-Latn":"Ye office reference dhoondh sakta hai. Agent book karne se pehle poochhta hai."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent","tone":"main"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"mute"}],"edges":[{"from":"agent","to":"cab","text":"find","tone":"main"}]},{"type":"cells","rows":[["begun",null,null],[null,null,null]],"tones":[["main",null,null],[null,null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"0"},{"label":"step","value":"open"}]},{"caption":{"en":"The agent asks again with the same reference.","hi-Latn":"Agent usi reference ke saath phir maangta hai."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent","tone":"main"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"mute"}],"edges":[{"from":"agent","to":"cab","text":"book","tone":"main"}]},{"type":"cells","rows":[["begun",null,null],[null,null,null]],"tones":[["main",null,null],[null,null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"0"},{"label":"step","value":"open"}]},{"caption":{"en":"The office has not seen this reference, so now it books the cab.","hi-Latn":"Office ne ye reference nahi dekha tha, isliye ab cab book karta hai."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent","tone":"main"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"second"}],"edges":[{"from":"cab","to":"agent","text":"result","tone":"good"}]},{"type":"cells","rows":[["begun",null,null],["cab",null,null]],"tones":[["main",null,null],["good",null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"1"},{"label":"step","value":"open"}]},{"caption":{"en":"The result is written down. Cabs in the book: 1.","hi-Latn":"Result likh liya gaya. Book mein cabs: 1."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent","tone":"main"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"second"}],"edges":[]},{"type":"cells","rows":[["begun","result",null],["cab",null,null]],"tones":[["main","main",null],["good",null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"1"},{"label":"step","value":"finished"}]}]},{"frames":[{"caption":{"en":"Before the call the agent writes that the step has begun.","hi-Latn":"Call se pehle agent likhta hai ki step shuru hua."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent","tone":"main"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"mute"}],"edges":[]},{"type":"cells","rows":[["begun",null,null],[null,null,null]],"tones":[["main",null,null],[null,null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"0"},{"label":"step","value":"open"}]},{"caption":{"en":"It asks for a cab and sends its reference.","hi-Latn":"Wo cab maangta hai aur apna reference bhejta hai."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent","tone":"main"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"mute"}],"edges":[{"from":"agent","to":"cab","text":"book","tone":"main"}]},{"type":"cells","rows":[["begun",null,null],[null,null,null]],"tones":[["main",null,null],[null,null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"0"},{"label":"step","value":"open"}]},{"caption":{"en":"The cab is booked, but the program ends before the result arrives.","hi-Latn":"Cab book ho gayi, par result aane se pehle program khatam ho jaata hai."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent: down","tone":"bad"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"second"}],"edges":[{"from":"cab","to":"agent","text":"lost","tone":"bad"}]},{"type":"cells","rows":[["begun",null,null],["cab",null,null]],"tones":[["main",null,null],["good",null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"1"},{"label":"step","value":"open"}]},{"caption":{"en":"Restart. The journal says: begun, no result. From here both endings look the same.","hi-Latn":"Restart. Journal kehta hai: shuru hua, result nahi. Yahan se dono haalat ek jaisi dikhti hain."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent","tone":"main"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"second"}],"edges":[]},{"type":"cells","rows":[["begun",null,null],["cab",null,null]],"tones":[["main",null,null],["good",null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"1"},{"label":"step","value":"open"}]},{"caption":{"en":"Nobody can tell, and a second try could book a second cab. A person phones. Cabs in the book: 1.","hi-Latn":"Koi bata nahi sakta, aur doosri koshish doosri cab book kar sakti hai. Insaan phone karta hai. Book mein cabs: 1."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent","tone":"main"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"second"}],"edges":[]},{"type":"cells","rows":[["begun","unsure",null],["cab",null,null]],"tones":[["main","main",null],["good",null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"1"},{"label":"step","value":"unsure"}]}]},{"frames":[{"caption":{"en":"Before the call the agent writes that the step has begun.","hi-Latn":"Call se pehle agent likhta hai ki step shuru hua."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent","tone":"main"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"mute"}],"edges":[]},{"type":"cells","rows":[["begun",null,null],[null,null,null]],"tones":[["main",null,null],[null,null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"0"},{"label":"step","value":"open"}]},{"caption":{"en":"It asks for a cab and sends its reference.","hi-Latn":"Wo cab maangta hai aur apna reference bhejta hai."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent","tone":"main"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"mute"}],"edges":[{"from":"agent","to":"cab","text":"book","tone":"main"}]},{"type":"cells","rows":[["begun",null,null],[null,null,null]],"tones":[["main",null,null],[null,null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"0"},{"label":"step","value":"open"}]},{"caption":{"en":"The program ends before the cab office did anything.","hi-Latn":"Cab office ke kuch karne se pehle hi program khatam ho jaata hai."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent: down","tone":"bad"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"mute"}],"edges":[{"from":"agent","to":"cab","text":"lost","tone":"bad"}]},{"type":"cells","rows":[["begun",null,null],[null,null,null]],"tones":[["main",null,null],[null,null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"0"},{"label":"step","value":"open"}]},{"caption":{"en":"Restart. The journal says: begun, no result. From here both endings look the same.","hi-Latn":"Restart. Journal kehta hai: shuru hua, result nahi. Yahan se dono haalat ek jaisi dikhti hain."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent","tone":"main"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"mute"}],"edges":[]},{"type":"cells","rows":[["begun",null,null],[null,null,null]],"tones":[["main",null,null],[null,null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"0"},{"label":"step","value":"open"}]},{"caption":{"en":"Nobody can tell, and a second try could book a second cab. A person phones. Cabs in the book: 0.","hi-Latn":"Koi bata nahi sakta, aur doosri koshish doosri cab book kar sakti hai. Insaan phone karta hai. Book mein cabs: 0."},"panels":[{"type":"net","nodes":[{"id":"agent","x":0.15,"y":0.5,"text":"agent","tone":"main"},{"id":"cab","x":0.85,"y":0.5,"text":"cab office","tone":"mute"}],"edges":[]},{"type":"cells","rows":[["begun","unsure",null],[null,null,null]],"tones":[["main","main",null],[null,null,null]],"rowNames":["journal","cab office"]}],"readouts":[{"label":"cabs booked","value":"0"},{"label":"step","value":"unsure"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "An agent restarts and finds a step that was begun and has no result. What decides what it does?",
+    "back": "What the supplier can do: repeat a read; repeat with the same key; look the reference up and book only if nothing is there; and if he can do none of these, ask a person."
+  },
+  "related": [
+    "fde-power-cut-on-night-four",
+    "fde-monday-trip-once-more",
+    "fde-charge-on-unknown-booking"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Journal se Agent Steps Resume Karna, Bina Double Booking",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `kinds` (har tool ki kind), `steps` aur `crashes`. Ek crash `{\"call\": n, \"when\": \"before\" or \"after\"}` hai: wo `desk.do` ki `n`-th call mein aata hai, saare starts milakar gini hui.",
+      "output_format": "Har case ke liye JSON ki ek line: `returned`, tumhari list; `booked`, suppliers ki books mein bookings, kram se; `reads`, kitne lookups supplier tak pahunche; `starts`, tumhara function kitni baar shuru hua. Lookup ka `price` har lookup ke saath 1 badhta hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of steps ≤ 30`\n- `0 ≤ number of crashes ≤ 20`\n- `1 ≤ n ≤ 60`",
+      "statement_rules": {
+        "output_when_empty": "Steps na hon to khaali list return karo.",
+        "no_answer": "Jo blind step shuru ho chuka hai wo har agle start par unsure rehta hai, chahe crash supplier ke karne se pehle aaya ho: tum jaan nahi sakte."
+      },
+      "hints": [
+        "Restart ke baad teen baatein alag pehchaan mein aani chahiye: shuru hi nahi hua, shuru hua par result nahi, poora hua. Kya likhna hoga, aur kab?",
+        "`desk.do` se pehle \"shuru hua\" likho aur uske baad result. Jo step sirf shuru hua tha, uske liye kind tay karti hai ki kya karna hai.",
+        "`ref` restart ke baad wahi rehna chahiye aur same args wale do steps ke liye alag. List mein step ki jagah dono kaam karti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bahar se poori kahani likho: supplier calls ek ek karke gino, aur har step ke liye sirf wahi dohrao jo uski kind allow karti hai, jab tak us par crash na aaye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har step ki shuruaat call se pehle aur result uske baad likho; restart par journal aur supplier ki kind tay karte hain: rakhna, dohrana, dhoondhna ya insaan se poochhna."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Cab book hoti hai, phir program khatam. Doosre start par price journal se aata hai. Cab usi `ref` ke saath phir maangi jaati hai, aur supplier pehli booking lautata hai."
+            },
+            {
+              "explanation": "Case 1: permit shuru hua tha aur koi bata nahi sakta, isliye wo `unsure` hai aur kaam aage badhta hai. Pehla camp apne `ref` se mil jaata hai; doosra apna alag step hai. Case 2: dhoondhne par kuch nahi milta, isliye camp ab book hota hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Humara agent aur supplier, aur neeche journal aur supplier ki book. Program supplier ke karne se pehle ya baad khatam hota hai; restart ke baad har kind ke supplier ke saath alag tarah se kaam hota hai, aur book dikhati hai ki kitni cabs hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Agent restart hota hai aur ek step milta hai jo shuru hua par result nahi hai. Kya tay karta hai ki wo kya kare?",
+        "back": "Supplier kya kar sakta hai: read ko dohrao; usi key ke saath dohrao; reference dhoondho aur na mile tabhi book karo; aur wo inme se kuch na kar sake to insaan se poocho."
+      }
+    }
+  }
+}

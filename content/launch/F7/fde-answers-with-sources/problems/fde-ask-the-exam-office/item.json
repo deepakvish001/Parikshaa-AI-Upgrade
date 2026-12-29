@@ -1,0 +1,407 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-ask-the-exam-office",
+  "version": 1,
+  "title": "Verify an LLM Answer with Retries and Fallback",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "llm",
+      "retrieval",
+      "apis"
+    ],
+    "patterns": [
+      "verified-answer",
+      "abstain",
+      "bounded-retry"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, passages, replies and tests; the common practice of checking an answer before it is shown and refusing when it cannot be proved.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Answers with sources",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `question`, `passages` (what the search finds), `floor`, `need`, `tries`, and `model`, the model's answers in order. After the last one the model repeats it.",
+  "output_format": "For every case one line of JSON: `result`, what you returned, and `asked`, one list for each call to the model: its `note`, then the ids of the passages you gave.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- The search finds `0` to `20` passages, all with different ids\n- `0 ≤ score, floor ≤ 100`\n- `1 ≤ need ≤ tries ≤ 8`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "floor",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "need",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "tries",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without good-enough passages, `asked` is an empty list.",
+    "ties": "A score equal to `floor` is good enough.",
+    "no_answer": "`None` from the model ends the work even after proved answers."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leans-on-what-it-never-saw.py"
+      },
+      "expect": "WA",
+      "why": "Looks the source up among all passages of the search, so an answer from a weak passage that the model was not given counts as proved."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-uses-up-every-try.py"
+      },
+      "expect": "WA",
+      "why": "Goes on asking although the calls left can no longer bring enough proved answers, and the university pays for nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-number-somewhere-on-the-page.py"
+      },
+      "expect": "WA",
+      "why": "Accepts a number that stands anywhere in the passage, so the date of another exam on the same page gets through."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-presses-until-it-says-something.py"
+      },
+      "expect": "WA",
+      "why": "Takes \"I do not know\" for a failed try and asks again, until the model invents something."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-enough-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Counts the proved answers and never compares them, so two different dates pass as two votes for the first."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"question\": \"When is the practical exam?\", \"floor\": 50, \"need\": 1, \"tries\": 3, \"passages\": [{\"id\": \"E-4\", \"score\": 81, \"text\": \"The practical exam is on 12 May, the viva on 14 May.\"}], \"model\": [{\"answer\": \"It is on 13 May.\", \"source\": \"E-4\", \"quote\": \"practical exam is on 12 May\"}, {\"answer\": \"It is on 12 May.\", \"source\": \"E-4\", \"quote\": \"practical exam is on 12 May\"}]}\n",
+          "expected": "{\"asked\": [[\"\", [\"E-4\"]], [\"number\", [\"E-4\"]]], \"result\": {\"answer\": \"It is on 12 May.\", \"source\": \"E-4\"}}\n",
+          "explanation": "The first answer says 13, but its quote has only 12. The second call carries the note `number`, and its answer is proved. One proof is enough."
+        },
+        {
+          "input": "3\n{\"question\": \"Is there a gym?\", \"floor\": 50, \"need\": 1, \"tries\": 3, \"passages\": [{\"id\": \"H-2\", \"score\": 31, \"text\": \"Gates close at 9 pm.\"}], \"model\": [{\"answer\": \"At 9 pm.\", \"source\": \"H-2\", \"quote\": \"close at 9 pm\"}]}\n{\"question\": \"What is the late fee?\", \"floor\": 50, \"need\": 2, \"tries\": 3, \"passages\": [{\"id\": \"E-1\", \"score\": 90, \"text\": \"The late fee is Rs 200.\"}, {\"id\": \"N-5\", \"score\": 40, \"text\": \"Late fee waived.\"}], \"model\": [{\"answer\": \"Rs 200\", \"source\": \"E-1\", \"quote\": \"fee is Rs 200\"}, {\"answer\": \"No fee\", \"source\": \"N-5\", \"quote\": \"Late fee waived\"}, {\"answer\": \"It is Rs 200.\", \"source\": \"E-1\", \"quote\": \"Rs 200\"}]}\n{\"question\": \"What is the late fee?\", \"floor\": 50, \"need\": 2, \"tries\": 3, \"passages\": [{\"id\": \"E-1\", \"score\": 90, \"text\": \"The late fee is Rs 200.\"}], \"model\": [{\"answer\": \"Rs 200\", \"source\": \"E-1\", \"quote\": \"fee was Rs 200\"}, {\"answer\": \"Rs 20\", \"source\": \"E-1\", \"quote\": \"fee is Rs 200\"}]}\n",
+          "expected": "{\"asked\": [], \"result\": {\"office\": \"nothing found\"}}\n{\"asked\": [[\"\", [\"E-1\"]], [\"\", [\"E-1\"]], [\"source\", [\"E-1\"]]], \"result\": {\"answer\": \"Rs 200\", \"source\": \"E-1\"}}\n{\"asked\": [[\"\", [\"E-1\"]], [\"quote\", [\"E-1\"]]], \"result\": {\"office\": \"not proved\"}}\n",
+          "explanation": "Case 1: the only passage is too weak. Case 2: `N-5` was never given to the model, so the second answer fails; the first and the third agree on 200. Case 3: after two failures one call is left, but two proofs are missing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"question\": \"Is there a gym?\", \"floor\": 50, \"need\": 1, \"tries\": 1, \"passages\": [{\"id\": \"H-1\", \"score\": 60, \"text\": \"Gates close at 9 pm.\"}], \"model\": [null]}\n",
+          "note": "one try, and the model does not know"
+        },
+        {
+          "input": "1\n{\"question\": \"Gate?\", \"floor\": 0, \"need\": 1, \"tries\": 1, \"passages\": [{\"id\": \"H-1\", \"score\": 0, \"text\": \"Gates close at 9 pm.\"}], \"model\": [{\"answer\": \"At 9 pm.\", \"source\": \"H-1\", \"quote\": \"close at 9 pm\"}]}\n",
+          "note": "one try, proved"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"question\": \"Gate?\", \"floor\": 60, \"need\": 1, \"tries\": 2, \"passages\": [{\"id\": \"H-1\", \"score\": 60, \"text\": \"Gates close at 9 pm.\"}, {\"id\": \"H-2\", \"score\": 59, \"text\": \"Gates close at 10 pm.\"}], \"model\": [{\"answer\": \"10 pm\", \"source\": \"H-2\", \"quote\": \"close at 10 pm\"}, {\"answer\": \"9 pm\", \"source\": \"H-1\", \"quote\": \"close at 9 pm\"}]}\n{\"question\": \"Gate?\", \"floor\": 61, \"need\": 1, \"tries\": 2, \"passages\": [{\"id\": \"H-1\", \"score\": 60, \"text\": \"Gates close at 9 pm.\"}], \"model\": [{\"answer\": \"9 pm\", \"source\": \"H-1\", \"quote\": \"close at 9 pm\"}]}\n",
+          "note": "a score equal to the floor is good enough, one less is not"
+        },
+        {
+          "input": "2\n{\"question\": \"Gate?\", \"floor\": 50, \"need\": 3, \"tries\": 3, \"passages\": [{\"id\": \"H-1\", \"score\": 60, \"text\": \"Gates close at 9 pm.\"}], \"model\": [{\"answer\": \"9 pm\", \"source\": \"H-1\", \"quote\": \"close at 9 pm\"}, {\"answer\": \"9 pm\", \"source\": \"H-1\", \"quote\": \"closes at 9 pm\"}]}\n{\"question\": \"Gate?\", \"floor\": 50, \"need\": 3, \"tries\": 3, \"passages\": [{\"id\": \"H-1\", \"score\": 60, \"text\": \"Gates close at 9 pm.\"}], \"model\": [{\"answer\": \"9 pm\", \"source\": \"H-1\", \"quote\": \"close at 9 pm\"}]}\n",
+          "note": "all tries are needed: a single failure ends it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"question\": \"Gate?\", \"floor\": 50, \"need\": 2, \"tries\": 5, \"passages\": [{\"id\": \"H-1\", \"score\": 60, \"text\": \"Gates close at 9 pm.\"}], \"model\": [{\"answer\": \"9 pm\", \"source\": \"H-7\", \"quote\": \"close at 9 pm\"}, {\"answer\": \"At 9.\", \"source\": \"H-1\", \"quote\": \"close at 9 pm\"}, {\"answer\": \"10 pm\", \"source\": \"H-1\", \"quote\": \"close at 9 pm\"}, {\"answer\": \"It closes at 9 pm.\", \"source\": \"H-1\", \"quote\": \"at 9 pm\"}]}\n",
+          "note": "the note belongs to the last answer only: it is empty again after a proved one"
+        },
+        {
+          "input": "1\n{\"question\": \"Fee?\", \"floor\": 50, \"need\": 2, \"tries\": 4, \"passages\": [{\"id\": \"E-1\", \"score\": 90, \"text\": \"The late fee is Rs 200.\"}, {\"id\": \"N-1\", \"score\": 70, \"text\": \"The late fee is Rs 500.\"}], \"model\": [{\"answer\": \"Rs 200\", \"source\": \"E-1\", \"quote\": \"late fee is Rs 200\"}, {\"answer\": \"Rs 500\", \"source\": \"N-1\", \"quote\": \"late fee is Rs 500\"}]}\n",
+          "note": "two proved answers from two pages name different numbers"
+        },
+        {
+          "input": "1\n{\"question\": \"Fee?\", \"floor\": 50, \"need\": 2, \"tries\": 4, \"passages\": [{\"id\": \"E-1\", \"score\": 90, \"text\": \"The late fee is Rs 200.\"}], \"model\": [{\"answer\": \"Rs 200\", \"source\": \"E-1\", \"quote\": \"late fee is Rs 200\"}, null]}\n",
+          "note": "the model gives up after one proved answer"
+        },
+        {
+          "input": "1\n{\"question\": \"Fee?\", \"floor\": 50, \"need\": 1, \"tries\": 4, \"passages\": [{\"id\": \"E-1\", \"score\": 90, \"text\": \"The late fee is Rs 1,200.\"}], \"model\": [{\"answer\": \"Rs 300\", \"source\": \"E-2\", \"quote\": \"no fee\"}, {\"answer\": \"Rs 300\", \"source\": \"E-1\", \"quote\": \"\"}, {\"answer\": \"There is a fee.\", \"source\": \"E-1\", \"quote\": \"The late fee\"}]}\n",
+          "note": "all faults at once: the first check names it; an empty quote proves nothing"
+        },
+        {
+          "input": "1\n{\"question\": \"Fee?\", \"floor\": 50, \"need\": 2, \"tries\": 2, \"passages\": [{\"id\": \"E-1\", \"score\": 90, \"text\": \"The late fee is Rs 1,200.\"}, {\"id\": \"N-1\", \"score\": 90, \"text\": \"Late fee: 1200 rupees.\"}], \"model\": [{\"answer\": \"You pay Rs 1,200.\", \"source\": \"N-1\", \"quote\": \"1200 rupees\"}, {\"answer\": \"Rs 1200\", \"source\": \"E-1\", \"quote\": \"fee is Rs 1200\"}]}\n",
+          "note": "the first proved answer is returned, not the last; its source may differ from the others'"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          3,
+          "faulty"
+        ],
+        [
+          4,
+          60,
+          3,
+          "votes"
+        ],
+        [
+          5,
+          100,
+          4,
+          "mix"
+        ],
+        [
+          6,
+          100,
+          4,
+          "votes"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          100,
+          20,
+          "big"
+        ],
+        [
+          12,
+          120,
+          20,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          4,
+          "faulty"
+        ],
+        [
+          22,
+          200,
+          4,
+          "votes"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which passages may the answer lean on: all that the search found, or those that the model saw?",
+    "Put the three checks into one small function that returns `\"source\"`, `\"quote\"`, `\"number\"` or `\"\"`. What it returns is also the next note.",
+    "Before each call compare two numbers: how many proved answers are still missing, and how many calls are left."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k · c) per case",
+      "space": "O(k · c)",
+      "summary": "Judge all the answers the model could give in advance, on paper, and then find the first place in that row where one of the endings comes true."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k · c) per case, k the calls and c the size of the texts",
+      "space": "O(c)",
+      "summary": "A loop that runs while enough calls are left: ask, judge the answer with one function, and leave at the first ending that is certain."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When does a helper over documents say \"ask the office\" instead of an answer?",
+    "back": "When no passage is good enough, the model says it does not know, the proof fails too often, or two proved answers differ. It stops as soon as one of these is certain."
+  },
+  "related": [
+    "fde-words-in-quote-marks",
+    "fde-late-fee-two-offices",
+    "fde-send-it-back-with-reasons"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "LLM ka Jawab Verify karo, Retries aur Fallback ke Saath",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `question`, `passages` (jo search ko milta hai), `floor`, `need`, `tries`, aur `model`, yaani model ke jawab kram se. Aakhri ke baad model usi ko dohraata hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `result`, jo tumne return kiya, aur `asked`, model ki har call ke liye ek list: uska `note`, phir diye hue passages ke ids.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- Search ko `0` se `20` passages milte hain, sabke ids alag\n- `0 ≤ score, floor ≤ 100`\n- `1 ≤ need ≤ tries ≤ 8`",
+      "statement_rules": {
+        "output_when_empty": "Kaafi achhe passages na hon to `asked` khaali list hai.",
+        "ties": "`floor` ke barabar score kaafi achha hai.",
+        "no_answer": "Model ka `None` kaam khatam kar deta hai, chahe pehle saabit jawab mil chuke hon."
+      },
+      "hints": [
+        "Jawab kin passages par tik sakta hai: jo search ko mile, ya jo model ne dekhe?",
+        "Teeno checks ek chhote function mein rakho jo `\"source\"`, `\"quote\"`, `\"number\"` ya `\"\"` lautaye. Jo wo lautata hai, wahi agla note bhi hai.",
+        "Har call se pehle do numbers milao: kitne saabit jawab abhi chahiye, aur kitni calls bachi hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Model ke saare mumkin jawab pehle hi kaagaz par jaancho, phir us kataar mein pehli jagah dhoondho jahan koi ant sach hota hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek loop jo tab tak chalta hai jab tak kaafi calls bachi hain: poochho, ek function se jawab jaancho, aur pehle pakke ant par nikal jao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla jawab 13 kehta hai, par uske quote mein sirf 12 hai. Doosri call `number` note le kar jaati hai, aur uska jawab saabit hai. Ek saboot kaafi hai."
+            },
+            {
+              "explanation": "Case 1: ek hi passage hai aur wo kamzor hai. Case 2: `N-5` model ko diya hi nahi gaya, isliye doosra jawab fail hai; pehla aur teesra 200 par sehmat hain. Case 3: do fail ke baad ek call bachi hai, par do saboot chahiye."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Documents wala helper jawab ki jagah \"office se poochho\" kab kehta hai?",
+        "back": "Jab koi passage kaafi achha na ho, model kahe ki pata nahi, saboot baar baar fail ho, ya do saabit jawab alag hon. Inme se ek pakka hote hi wo ruk jaata hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,400 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-forty-centres-forty-pots",
+  "version": 1,
+  "title": "Monthly Budget per Centre with Cost Holds",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "llm",
+      "apis"
+    ],
+    "patterns": [
+      "budget-hold",
+      "month-in-local-time"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, tuition company, centres, limits and tests; the common practice of holding the worst cost while a call runs.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "Tokens and money",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `limits`, `hold`, and `events` in order: `[\"start\", call, centre, at, worst]`, `[\"finish\", call, cost]`, `[\"top_up\", centre, at, amount]` or `[\"left\", centre, at]`.",
+  "output_format": "For every case one line of JSON: a list with what your `start` and `left` returned, in order.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of events ≤ 1000`\n- `0 ≤ limit ≤ 10^9, 1 ≤ hold ≤ 3600`\n- `1 ≤ worst, amount ≤ 10^9, 0 ≤ cost ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "hold",
+      "type": "int",
+      "min": 1,
+      "max": 3600,
+      "note": "seconds"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without `start` and `left` events the list is empty.",
+    "ties": "A `worst` that is exactly what is left may run. Exactly `hold` seconds after its start a hold counts no more.",
+    "no_answer": "A refused call holds nothing; asking for it again with the same name is refused again, even if there is money now."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-the-month-turns-in-london.py"
+      },
+      "expect": "WA",
+      "why": "Takes the month from the UTC text, so in India the new pot opens five and a half hours late."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-a-dead-server-holds-for-ever.py"
+      },
+      "expect": "WA",
+      "why": "Lets go of a hold only on `finish`, so a few crashed calls lock a centre's money until the month ends."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-late-cost-is-lost.py"
+      },
+      "expect": "WA",
+      "why": "Books the cost only while the hold is still there, so the call that took longest is never paid for."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asked-again-is-a-new-call.py"
+      },
+      "expect": "WA",
+      "why": "Decides anew when the same call asks again, so a repeated message can be refused although its call is running."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"limits\": {\"Kota\": 100}, \"hold\": 600, \"events\": [[\"start\", \"c1\", \"Kota\", \"2027-01-10T09:00:00Z\", 60], [\"start\", \"c2\", \"Kota\", \"2027-01-10T09:00:00Z\", 60], [\"left\", \"Kota\", \"2027-01-10T09:00:05Z\"], [\"finish\", \"c1\", 25], [\"start\", \"c3\", \"Kota\", \"2027-01-10T09:00:10Z\", 60], [\"left\", \"Kota\", \"2027-01-10T09:00:11Z\"]]}\n",
+          "expected": "[true, false, 40, true, 15]\n",
+          "explanation": "c1 holds 60, so c2 in the same second sees only 40 and is refused. c1 ends and really cost 25: 75 is left, c3 may hold 60, and 15 remains."
+        },
+        {
+          "input": "1\n{\"limits\": {\"Kota\": 100}, \"hold\": 60, \"events\": [[\"start\", \"c1\", \"Kota\", \"2027-01-31T18:29:30Z\", 80], [\"start\", \"c1\", \"Kota\", \"2027-01-31T18:29:50Z\", 80], [\"left\", \"Kota\", \"2027-01-31T18:29:59Z\"], [\"left\", \"Kota\", \"2027-01-31T18:30:00Z\"], [\"finish\", \"c1\", 90], [\"left\", \"Kota\", \"2027-01-31T18:30:00Z\"], [\"start\", \"c2\", \"Kota\", \"2027-02-01T09:00:00Z\", 100], [\"left\", \"Kota\", \"2027-02-01T09:01:00Z\"], [\"finish\", \"c2\", 30], [\"left\", \"Kota\", \"2027-02-01T09:02:00Z\"]]}\n",
+          "expected": "[true, true, 20, 100, 100, true, 100, 70]\n",
+          "explanation": "c1 asks twice and holds 80 once. At 18:30 UTC it is 1 February in India: a new pot of 100, which c1's cost of 90 does not touch. c2 holds 100 and is silent for 60 seconds, so the money is free again; its late cost of 30 is still booked."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"limits\": {}, \"hold\": 1, \"events\": []}\n",
+          "note": "nothing happens"
+        },
+        {
+          "input": "1\n{\"limits\": {}, \"hold\": 1, \"events\": [[\"left\", \"Agra\", \"2027-01-01T00:00:00Z\"], [\"start\", \"c1\", \"Agra\", \"2027-01-01T00:00:00Z\", 1]]}\n",
+          "note": "a centre nobody knows"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"limits\": {\"Kota\": 100}, \"hold\": 60, \"events\": [[\"start\", \"c1\", \"Kota\", \"2027-01-10T09:00:00Z\", 40], [\"start\", \"c2\", \"Kota\", \"2027-01-10T09:00:00Z\", 61], [\"start\", \"c3\", \"Kota\", \"2027-01-10T09:00:00Z\", 60], [\"left\", \"Kota\", \"2027-01-10T09:00:00Z\"]]}\n",
+          "note": "exactly what is left may run, one paisa more may not"
+        },
+        {
+          "input": "1\n{\"limits\": {\"Kota\": 100}, \"hold\": 60, \"events\": [[\"start\", \"c1\", \"Kota\", \"2027-01-10T09:00:00Z\", 40], [\"left\", \"Kota\", \"2027-01-10T09:00:59Z\"], [\"left\", \"Kota\", \"2027-01-10T09:01:00Z\"]]}\n",
+          "note": "one second before a hold ends, and the second when it ends"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"limits\": {\"Kota\": 10}, \"hold\": 60, \"events\": [[\"start\", \"c1\", \"Kota\", \"2027-01-10T09:00:00Z\", 40], [\"top_up\", \"Kota\", \"2027-01-10T09:00:01Z\", 100], [\"start\", \"c1\", \"Kota\", \"2027-01-10T09:00:02Z\", 40], [\"finish\", \"c1\", 40], [\"start\", \"c2\", \"Kota\", \"2027-01-10T09:00:03Z\", 40], [\"left\", \"Kota\", \"2027-01-10T09:00:04Z\"]]}\n",
+          "note": "a refused call asks again after money came: refused again, a new call runs"
+        },
+        {
+          "input": "1\n{\"limits\": {\"Kota\": 100}, \"hold\": 60, \"events\": [[\"start\", \"c1\", \"Kota\", \"2027-01-10T09:00:00Z\", 40], [\"finish\", \"c1\", 30], [\"finish\", \"c1\", 30], [\"finish\", \"c9\", 50], [\"left\", \"Kota\", \"2027-01-10T09:00:04Z\"], [\"start\", \"c1\", \"Kota\", \"2027-01-10T09:00:05Z\", 40], [\"left\", \"Kota\", \"2027-01-10T09:00:06Z\"]]}\n",
+          "note": "finish twice, and finish of a call nobody started"
+        },
+        {
+          "input": "1\n{\"limits\": {\"Kota\": 100}, \"hold\": 60, \"events\": [[\"start\", \"c1\", \"Kota\", \"2027-01-10T09:00:00Z\", 100], [\"finish\", \"c1\", 130], [\"left\", \"Kota\", \"2027-01-10T09:00:04Z\"], [\"start\", \"c2\", \"Kota\", \"2027-01-10T09:00:05Z\", 1], [\"top_up\", \"Kota\", \"2027-01-10T09:00:06Z\", 31], [\"start\", \"c3\", \"Kota\", \"2027-01-10T09:00:07Z\", 1]]}\n",
+          "note": "a call that costs more than its worst takes the pot below zero"
+        },
+        {
+          "input": "1\n{\"limits\": {\"Kota\": 100}, \"hold\": 3600, \"events\": [[\"top_up\", \"Kota\", \"2027-12-31T18:29:59Z\", 50], [\"left\", \"Kota\", \"2027-12-31T18:29:59Z\"], [\"start\", \"c1\", \"Kota\", \"2027-12-31T18:29:59Z\", 150], [\"left\", \"Kota\", \"2027-12-31T18:30:00Z\"], [\"start\", \"c2\", \"Kota\", \"2027-12-31T18:30:00Z\", 100]]}\n",
+          "note": "a top-up ends with its month, and New Year comes at 18:30 UTC"
+        },
+        {
+          "input": "1\n{\"limits\": {\"Kota\": 100, \"सीकर\": 100}, \"hold\": 60, \"events\": [[\"start\", \"c1\", \"Kota\", \"2027-01-10T09:00:00Z\", 100], [\"left\", \"सीकर\", \"2027-01-10T09:00:01Z\"], [\"start\", \"c2\", \"सीकर\", \"2027-01-10T09:00:01Z\", 100], [\"left\", \"Kota\", \"2027-01-10T09:01:00Z\"], [\"left\", \"सीकर\", \"2027-01-10T09:01:00Z\"]]}\n",
+          "note": "centres do not touch each other's money"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          12,
+          "midnight"
+        ],
+        [
+          4,
+          40,
+          14,
+          "midnight"
+        ],
+        [
+          5,
+          40,
+          16,
+          "busy"
+        ],
+        [
+          6,
+          60,
+          16,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          5,
+          1000,
+          "busy"
+        ],
+        [
+          12,
+          5,
+          1000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          16,
+          "midnight"
+        ],
+        [
+          22,
+          200,
+          18,
+          "busy"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one call write down everything that must still be known when `finish` comes an hour later. `finish` does not tell you the centre, nor the time.",
+    "Keep one record for each call, refused ones too, and give every pot the key centre and month. Work out the month from `at` plus 5 hours 30 minutes.",
+    "`left` can be one sum: limit, top-ups and spent of that pot, minus each hold of that pot that is not finished and not too old. A finish removes the hold, if it is still there, and always books the cost."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(e²) per case",
+      "space": "O(e)",
+      "summary": "Keep only the diary of all events and work out every answer by reading the diary again from its first line."
+    },
+    {
+      "name": "optimal",
+      "time": "O(h) per event",
+      "space": "O(e)",
+      "summary": "One record for each call and one pot for each centre and month, with its sum of booked money and its open holds; old holds drop out when the pot is read."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "One centre's pot over ten minutes as a time line of three calls, and below it a bar with spent, held and left money. A control sets how long a hold lasts.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"hold","kind":"slider","label":{"en":"A hold lasts (minutes)","hi-Latn":"Hold ke minute"},"values":["2","5","20"],"start":1}],"marks":[{"type":"rects","boxes":[[0,3.3,0.15,3.8]],"tone":"second","labels":["A"]},{"type":"segments","pairs":[[0,0,0,4]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[0,3.3,1.15,3.8]],"tone":"second","labels":["A"]},{"type":"rects","boxes":[[1,2.3,1.15,2.8]],"tone":"second","labels":["B"]},{"type":"segments","pairs":[[1,0,1,4]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[0,3.3,2.15,3.8]],"tone":"second","labels":["A"]},{"type":"rects","boxes":[[1,2.3,2.15,2.8]],"tone":"second","labels":["B"]},{"type":"rects","boxes":[[2,1.3,2.15,1.8]],"tone":"second","labels":["C"]},{"type":"segments","pairs":[[2,0,2,4]],"tone":"mute","dashed":true},{"type":"dots","points":[[3,3.55]],"tone":"good"},{"type":"rects","boxes":[[1,2.3,3.15,2.8]],"tone":"second","labels":["B"]},{"type":"rects","boxes":[[2,1.3,3.15,1.8]],"tone":"second","labels":["C"]},{"type":"segments","pairs":[[3,0,3,4]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[2,1.3,4.15,1.8]],"tone":"second","labels":["C"]},{"type":"segments","pairs":[[4,0,4,4]],"tone":"mute","dashed":true},{"type":"dots","points":[[5,1.55]],"tone":"good"},{"type":"segments","pairs":[[5,0,5,4]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[6,0,6,4]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[7,0.3,7.15,0.8]],"tone":"second","labels":["D"]},{"type":"segments","pairs":[[7,0,7,4]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[7,0.3,8.15,0.8]],"tone":"second","labels":["D"]},{"type":"segments","pairs":[[8,0,8,4]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[7,0.3,9.15,0.8]],"tone":"second","labels":["D"]},{"type":"dots","points":[[9,0.55]],"tone":"good"},{"type":"segments","pairs":[[9,0,9,4]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[10,0,10,4]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[0,3.3,3.15,3.8]],"tone":"second","labels":["A"]},{"type":"rects","boxes":[[1,2.3,4.15,2.8]],"tone":"second","labels":["B"]},{"type":"rects","boxes":[[1,2.3,5.15,2.8]],"tone":"second","labels":["B"]},{"type":"rects","boxes":[[2,1.3,5.15,1.8]],"tone":"second","labels":["C"]},{"type":"rects","boxes":[[1,2.3,6.15,2.8]],"tone":"second","labels":["B"]},{"type":"rects","boxes":[[1,2.3,7.15,2.8]],"tone":"second","labels":["B"]},{"type":"rects","boxes":[[1,2.3,8.15,2.8]],"tone":"second","labels":["B"]},{"type":"rects","boxes":[[1,2.3,9.15,2.8]],"tone":"second","labels":["B"]},{"type":"rects","boxes":[[1,2.3,10.15,2.8]],"tone":"second","labels":["B"]}],"scenes":[{"frames":[{"caption":{"en":"A asks for 40, and 100 is left: it runs and holds 40.","hi-Latn":"A 40 maangta hai, 100 bacha hai: wo chalta hai aur 40 hold karta hai."},"panels":[{"type":"plot","x":[0,10.5],"y":[0,4],"marks":[0,1],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y","title":{"en":"Holds of the calls","hi-Latn":"Calls ke holds"}},{"type":"bars","names":["spent","held","left"],"values":[0,40,60],"range":[0,100],"tones":["bad","second","good"],"title":{"en":"The pot of 100","hi-Latn":"100 ka pot"}}],"readouts":[{"label":{"en":"spent","hi-Latn":"kharch"},"value":"0","tone":"bad"},{"label":{"en":"held","hi-Latn":"hold"},"value":"40","tone":"second"},{"label":{"en":"left","hi-Latn":"bacha"},"value":"60","tone":"good"}]},{"caption":{"en":"B asks for 35, and 60 is left: it runs and holds 35.","hi-Latn":"B 35 maangta hai, 60 bacha hai: wo chalta hai aur 35 hold karta hai."},"panels":[{"type":"plot","x":[0,10.5],"y":[0,4],"marks":[2,3,4],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y","title":{"en":"Holds of the calls","hi-Latn":"Calls ke holds"}},{"type":"bars","names":["spent","held","left"],"values":[0,75,25],"range":[0,100],"tones":["bad","second","good"],"title":{"en":"The pot of 100","hi-Latn":"100 ka pot"}}],"readouts":[{"label":{"en":"spent","hi-Latn":"kharch"},"value":"0","tone":"bad"},{"label":{"en":"held","hi-Latn":"hold"},"value":"75","tone":"second"},{"label":{"en":"left","hi-Latn":"bacha"},"value":"25","tone":"good"}]},{"caption":{"en":"C asks for 25, and 65 is left: it runs and holds 25.","hi-Latn":"C 25 maangta hai, 65 bacha hai: wo chalta hai aur 25 hold karta hai."},"panels":[{"type":"plot","x":[0,10.5],"y":[0,4],"marks":[5,6,7,8],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y","title":{"en":"Holds of the calls","hi-Latn":"Calls ke holds"}},{"type":"bars","names":["spent","held","left"],"values":[0,60,40],"range":[0,100],"tones":["bad","second","good"],"title":{"en":"The pot of 100","hi-Latn":"100 ka pot"}}],"readouts":[{"label":{"en":"spent","hi-Latn":"kharch"},"value":"0","tone":"bad"},{"label":{"en":"held","hi-Latn":"hold"},"value":"60","tone":"second"},{"label":{"en":"left","hi-Latn":"bacha"},"value":"40","tone":"good"}]},{"caption":{"en":"B has held 35 for 2 minutes without an end: the money is free again.","hi-Latn":"B ne 35 ko 2 minute hold kiya aur khatam nahi hua: paisa phir se khula hai."},"panels":[{"type":"plot","x":[0,10.5],"y":[0,4],"marks":[5,9,10,11,12],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y","title":{"en":"Holds of the calls","hi-Latn":"Calls ke holds"}},{"type":"bars","names":["spent","held","left"],"values":[25,25,50],"range":[0,100],"tones":["bad","second","good"],"title":{"en":"The pot of 100","hi-Latn":"100 ka pot"}}],"readouts":[{"label":{"en":"spent","hi-Latn":"kharch"},"value":"25","tone":"bad"},{"label":{"en":"held","hi-Latn":"hold"},"value":"25","tone":"second"},{"label":{"en":"left","hi-Latn":"bacha"},"value":"50","tone":"good"}]},{"caption":{"en":"C has held 25 for 2 minutes without an end: the money is free again.","hi-Latn":"C ne 25 ko 2 minute hold kiya aur khatam nahi hua: paisa phir se khula hai."},"panels":[{"type":"plot","x":[0,10.5],"y":[0,4],"marks":[5,9,10,13,14],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y","title":{"en":"Holds of the calls","hi-Latn":"Calls ke holds"}},{"type":"bars","names":["spent","held","left"],"values":[25,0,75],"range":[0,100],"tones":["bad","second","good"],"title":{"en":"The pot of 100","hi-Latn":"100 ka pot"}}],"readouts":[{"label":{"en":"spent","hi-Latn":"kharch"},"value":"25","tone":"bad"},{"label":{"en":"held","hi-Latn":"hold"},"value":"0","tone":"second"},{"label":{"en":"left","hi-Latn":"bacha"},"value":"75","tone":"good"}]},{"caption":{"en":"C ends late: its hold was gone already, its real cost of 20 is still spent.","hi-Latn":"C der se khatam: hold pehle hi hat chuka tha, asli cost 20 phir bhi kharch hui."},"panels":[{"type":"plot","x":[0,10.5],"y":[0,4],"marks":[5,9,10,13,15,16],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y","title":{"en":"Holds of the calls","hi-Latn":"Calls ke holds"}},{"type":"bars","names":["spent","held","left"],"values":[45,0,55],"range":[0,100],"tones":["bad","second","good"],"title":{"en":"The pot of 100","hi-Latn":"100 ka pot"}}],"readouts":[{"label":{"en":"spent","hi-Latn":"kharch"},"value":"45","tone":"bad"},{"label":{"en":"held","hi-Latn":"hold"},"value":"0","tone":"second"},{"label":{"en":"left","hi-Latn":"bacha"},"value":"55","tone":"good"}]},{"caption":{"en":"Nothing starts and nothing ends in this minute.","hi-Latn":"Is minute mein na kuch shuru, na khatam."},"panels":[{"type":"plot","x":[0,10.5],"y":[0,4],"marks":[5,9,10,13,15,17],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y","title":{"en":"Holds of the calls","hi-Latn":"Calls ke holds"}},{"type":"bars","names":["spent","held","left"],"values":[45,0,55],"range":[0,100],"tones":["bad","second","good"],"title":{"en":"The pot of 100","hi-Latn":"100 ka pot"}}],"readouts":[{"label":{"en":"spent","hi-Latn":"kharch"},"value":"45","tone":"bad"},{"label":{"en":"held","hi-Latn":"hold"},"value":"0","tone":"second"},{"label":{"en":"left","hi-Latn":"bacha"},"value":"55","tone":"good"}]},{"caption":{"en":"D asks for 40, and 55 is left: it runs and holds 40.","hi-Latn":"D 40 maangta hai, 55 bacha hai: wo chalta hai aur 40 hold karta hai."},"panels":[{"type":"plot","x":[0,10.5],"y":[0,4],"marks":[5,9,10,13,15,18,19],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y","title":{"en":"Holds of the calls","hi-Latn":"Calls ke holds"}},{"type":"bars","names":["spent","held","left"],"values":[45,40,15],"range":[0,100],"tones":["bad","second","good"],"title":{"en":"The pot of 100","hi-Latn":"100 ka pot"}}],"readouts":[{"label":{"en":"spent","hi-Latn":"kharch"},"value":"45","tone":"bad"},{"label":{"en":"held","hi-Latn":"hold"},"value":"40","tone":"second"},{"label":{"en":"left","hi-Latn":"bacha"},"value":"15","tone":"good"}]},{"caption":{"en":"Nothing starts and nothing ends in this minute.","hi-Latn":"Is minute mein na kuch shuru, na khatam."},"panels":[{"type":"plot","x":[0,10.5],"y":[0,4],"marks":[5,9,10,13,15,20,21],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y","title":{"en":"Holds of the calls","hi-Latn":"Calls ke holds"}},{"type":"bars","names":["spent","held","left"],"values":[45,40,15],"range":[0,100],"tones":["bad","second","good"],"title":{"en":"The pot of 100","hi-Latn":"100 ka pot"}}],"readouts":[{"label":{"en":"spent","hi-Latn":"kharch"},"value":"45","tone":"bad"},{"label":{"en":"held","hi-Latn":"hold"},"value":"40","tone":"second"},{"label":{"en":"left","hi-Latn":"bacha"},"value":"15","tone":"good"}]},{"caption":{"en":"D ends late: its hold was gone already, its real cost of 30 is still spent.","hi-Latn":"D der se khatam: hold pehle hi hat chuka tha, asli cost 30 phir bhi kharch hui."},"panels":[{"type":"plot","x":[0,10.5],"y":[0,4],"marks":[5,9,10,13,15,22,23,24],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y","title":{"en":"Holds of the calls","hi-Latn":"Calls ke holds"}},{"type":"bars","names":["spent","held","left"],"values":[75,0,25],"range":[0,100],"tones":["bad","second","good"],"title":{"en":"The pot of 100","hi-Latn":"100 ka pot"}}],"readouts":[{"label":{"en":"spent","hi-Latn":"kharch"},"value":"75","tone":"bad"},{"label":{"en":"held","hi-Latn":"hold"},"value":"0","tone":"second"},{"label":{"en":"left","hi-Latn":"bacha"},"value":"25","tone":"good"}]},{"caption":{"en":"Nothing starts and nothing ends in this minute.","hi-Latn":"Is minute mein na kuch shuru, na khatam."},"panels":[{"type":"plot","x":[0,10.5],"y":[0,4],"marks":[5,9,10,13,15,22,23,25],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y","title":{"en":"Holds of the calls","hi-Latn":"Calls ke holds"}},{"type":"bars","names":["spent","held","left"],"values":[75,0,25],"range":[0,100],"tones":["bad","second","good"],"title":{"en":"The pot of 100","hi-Latn":"100 ka pot"}}],"readouts":[{"label":{"en":"spent","hi-Latn":"kharch"},"value":"75","tone":"bad"},{"label":{"en":"held","hi-Latn":"hold"},"value":"0","tone":"second"},{"label":{"en":"left","hi-Latn":"bacha"},"value":"25","tone":"good"}]}]},{"frames":[{"caption":{"en":"A asks for 40, and 100 is left: it runs and holds 40.","hi-Latn":"A 40 maangta hai, 100 bacha hai: wo chalta hai aur 40 hold karta hai."},"panels":[{"type":"plot","x":[0,10.5],"y":[0,4],"marks":[0,1],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y","title":{"en":"Holds of the calls","hi-Latn":"Calls ke holds"}},{"type":"bars","names":["spent","held","left"],"values":[0,40,60],"range":[0,100],"tones":["bad","second","good"],"title":{"en":"The pot of 100","hi-Latn":"100 ka pot"}}],"readouts":[{"label":{"en":"spent","hi-Latn":"kharch"},"value":"0","tone":"bad"},{"label":{"en":"held","hi-Latn":"hold"},"value":"40","tone":"second"},{"label":{"en":"left","hi-Latn":"bacha"},"value":"60","tone":"good"}]},{"caption":{"en":"B asks for 35, and 60 is left: it runs and holds 35.","hi-Latn":"B 35 maangta hai, 60 bacha hai: wo chalta hai aur 35 hold karta hai."},"panels":[{"type":"plot","x":[0,10.5],"y":[0,4],"marks":[2,3,4],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y","title":{"en":"Holds of the calls","hi-Latn":"Calls ke holds"}},{"type":"bars","names":["spent","held","left"],"values":[0,75,25],"range":[0,100],"tones":["bad","second","good"],"title":{"en":"The pot of 100","hi-Latn":"100 ka pot"}}],"readouts":[{"label":{"en":"spent","hi-Latn":"kharch"},"value":"0","tone":"bad"},{"label":{"en":"held","hi-Latn":"hold"},"value":"75","tone":"second"},{"label":{"en":"left","hi-Latn":"bacha"},"value":"25","tone":"good"}]},{"caption":{"en":"C asks for 25, and 25 is left: it runs and holds 25.","hi-Latn":"C 25 maangta hai, 25 bacha hai: wo chalta hai aur 25 hold karta hai."},"panels":[{"type":"plot","x":[0,10.5],"y":[0,4],"marks":[5,6,7,8],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y","title":{"en":"Holds of the calls","hi-Latn":"Calls ke holds"}},{"type":"bars","names":["spent","held","left"],"values":[0,100,0],"range":[0,100],"tones":["bad","second","good"],"title":{"en":"The pot of 100","hi-Latn":"100 ka pot"}}],"readouts":[{"label":{"en":"spent","hi-Latn":"kharch"},"value":"0","tone":"bad"},{"label":{"en":"held","hi-Latn":"hold"},"value":"100","tone":"second"},{"label":{"en":"left","hi-Latn":"bacha"},"value":"0","tone":"good"}]},{"caption":{"en":"A ends: its hold of 40 goes, its real cost of 25 is spent.","hi-Latn":"A khatam: 40 ka hold hata, asli cost 25 kharch hui."},"panels":[{"type":"plot","x":[0,10.5],"y":[0,4],"marks":[26,9,10,11,12],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y","title":{"en":"Holds of the calls","hi-Latn":"Calls ke holds"}},{"type":"bars","names":["spent","held","left"],"values":[25,60,15],"range":[0,100],"tones":["bad","second","good"],"title":{"en":"The pot of 100","hi-Latn":"100 ka pot"}}],"readouts":[{"label":{"en":"spent","hi-Latn":"kharch"},"value":"25","tone":"bad"},{"label":{"en":"held","hi-Latn":"hold"},"value":"60","tone":"second"},{"label":{"en":"left","hi-Latn":"bacha"},"value":"15","tone":"good"}]},{"caption":{"en":"Nothing starts and nothing ends in this minute.","hi-Latn":"Is minute mein na kuch shuru, na khatam."},"panels":[{"type":"plot","x":[0,10.5],"y":[0,4],"marks":[26,9,27,13,14],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y","title":{"en":"Holds of the calls","hi-Latn":"Calls ke holds"}},{"type":"bars","names":["spent","held","left"],"values":[25,60,15],"range":[0,100],"tones":["bad","second","good"],"title":{"en":"The pot of 100","hi-Latn":"100 ka pot"}}],"readouts":[{"label":{"en":"spent","hi-Latn":"kharch"},"value":"25","tone":"bad"},{"label":{"en":"held","hi-Latn":"hold"},"value":"60","tone":"second"},{"label":{"en":"left","hi-Latn":"bacha"},"value":"15","tone":"good"}]},{"caption":{"en":"C ends: its hold of 25 goes, its real cost of 20 is spent.","hi-Latn":"C khatam: 25 ka hold hata, asli cost 20 kharch hui."},"panels":[{"type":"plot","x":[0,10.5],"y":[0,4],"marks":[26,9,28,29,15,16],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y","title":{"en":"Holds of the calls","hi-Latn":"Calls ke holds"}},{"type":"bars","names":["spent","held","left"],"values":[45,35,20],"range":[0,100],"tones":["bad","second","good"],"title":{"en":"The pot of 100","hi-Latn":"100 ka pot"}}],"readouts":[{"label":{"en":"spent","hi-Latn":"kharch"},"value":"45","tone":"bad"},{"label":{"en":"held","hi-Latn":"hold"},"value":"35","tone":"second"},{"label":{"en":"left","hi-Latn":"bacha"},"value":"20","tone":"good"}]},{"caption":{"en":"B has held 35 for 5 minutes without an end: the money is free again.","hi-Latn":"B ne 35 ko 5 minute hold kiya aur khatam nahi hua: paisa phir se khula hai."},"panels":[{"type":"plot","x":[0,10.5],"y":[0,4],"marks":[26,9,30,29,15,17],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y","title":{"en":"Holds of the calls","hi-Latn":"Calls ke holds"}},{"type":"bars","names":["spent","held","left"],"values":[45,0,55],"range":[0,100],"tones":["bad","second","good"],"title":{"en":"The pot of 100","hi-Latn":"100 ka pot"}}],"readouts":[{"label":{"en":"spent","hi-Latn":"kharch"},"value":"45","tone":"bad"},{"label":{"en":"held","hi-Latn":"hold"},"value":"0","tone":"second"},{"label":{"en":"left","hi-Latn":"bacha"},"value":"55","tone":"good"}]},{"caption":{"en":"D asks for 40, and 55 is left: it runs and holds 40.","hi-Latn":"D 40 maangta hai, 55 bacha hai: wo chalta hai aur 40 hold karta hai."},"panels":[{"type":"plot","x":[0,10.5],"y":[0,4],"marks":[26,9,30,29,15,18,19],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y","title":{"en":"Holds of the calls","hi-Latn":"Calls ke holds"}},{"type":"bars","names":["spent","held","left"],"values":[45,40,15],"range":[0,100],"tones":["bad","second","good"],"title":{"en":"The pot of 100","hi-Latn":"100 ka pot"}}],"readouts":[{"label":{"en":"spent","hi-Latn":"kharch"},"value":"45","tone":"bad"},{"label":{"en":"held","hi-Latn":"hold"},"value":"40","tone":"second"},{"label":{"en":"left","hi-Latn":"bacha"},"value":"15","tone":"good"}]},{"caption":{"en":"Nothing starts and nothing ends in this minute.","hi-Latn":"Is minute mein na kuch shuru, na khatam."},"panels":[{"type":"plot","x":[0,10.5],"y":[0,4],"marks":[26,9,30,29,15,20,21],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y","title":{"en":"Holds of the calls","hi-Latn":"Calls ke holds"}},{"type":"bars","names":["spent","held","left"],"values":[45,40,15],"range":[0,100],"tones":["bad","second","good"],"title":{"en":"The pot of 100","hi-Latn":"100 ka pot"}}],"readouts":[{"label":{"en":"spent","hi-Latn":"kharch"},"value":"45","tone":"bad"},{"label":{"en":"held","hi-Latn":"hold"},"value":"40","tone":"second"},{"label":{"en":"left","hi-Latn":"bacha"},"value":"15","tone":"good"}]},{"caption":{"en":"D ends: its hold of 40 goes, its real cost of 30 is spent.","hi-Latn":"D khatam: 40 ka hold hata, asli cost 30 kharch hui."},"panels":[{"type":"plot","x":[0,10.5],"y":[0,4],"marks":[26,9,30,29,15,22,23,24],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y","title":{"en":"Holds of the calls","hi-Latn":"Calls ke holds"}},{"type":"bars","names":["spent","held","left"],"values":[75,0,25],"range":[0,100],"tones":["bad","second","good"],"title":{"en":"The pot of 100","hi-Latn":"100 ka pot"}}],"readouts":[{"label":{"en":"spent","hi-Latn":"kharch"},"value":"75","tone":"bad"},{"label":{"en":"held","hi-Latn":"hold"},"value":"0","tone":"second"},{"label":{"en":"left","hi-Latn":"bacha"},"value":"25","tone":"good"}]},{"caption":{"en":"Nothing starts and nothing ends in this minute.","hi-Latn":"Is minute mein na kuch shuru, na khatam."},"panels":[{"type":"plot","x":[0,10.5],"y":[0,4],"marks":[26,9,30,29,15,22,23,25],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y","title":{"en":"Holds of the calls","hi-Latn":"Calls ke holds"}},{"type":"bars","names":["spent","held","left"],"values":[75,0,25],"range":[0,100],"tones":["bad","second","good"],"title":{"en":"The pot of 100","hi-Latn":"100 ka pot"}}],"readouts":[{"label":{"en":"spent","hi-Latn":"kharch"},"value":"75","tone":"bad"},{"label":{"en":"held","hi-Latn":"hold"},"value":"0","tone":"second"},{"label":{"en":"left","hi-Latn":"bacha"},"value":"25","tone":"good"}]}]},{"frames":[{"caption":{"en":"A asks for 40, and 100 is left: it runs and holds 40.","hi-Latn":"A 40 maangta hai, 100 bacha hai: wo chalta hai aur 40 hold karta hai."},"panels":[{"type":"plot","x":[0,10.5],"y":[0,4],"marks":[0,1],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y","title":{"en":"Holds of the calls","hi-Latn":"Calls ke holds"}},{"type":"bars","names":["spent","held","left"],"values":[0,40,60],"range":[0,100],"tones":["bad","second","good"],"title":{"en":"The pot of 100","hi-Latn":"100 ka pot"}}],"readouts":[{"label":{"en":"spent","hi-Latn":"kharch"},"value":"0","tone":"bad"},{"label":{"en":"held","hi-Latn":"hold"},"value":"40","tone":"second"},{"label":{"en":"left","hi-Latn":"bacha"},"value":"60","tone":"good"}]},{"caption":{"en":"B asks for 35, and 60 is left: it runs and holds 35.","hi-Latn":"B 35 maangta hai, 60 bacha hai: wo chalta hai aur 35 hold karta hai."},"panels":[{"type":"plot","x":[0,10.5],"y":[0,4],"marks":[2,3,4],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y","title":{"en":"Holds of the calls","hi-Latn":"Calls ke holds"}},{"type":"bars","names":["spent","held","left"],"values":[0,75,25],"range":[0,100],"tones":["bad","second","good"],"title":{"en":"The pot of 100","hi-Latn":"100 ka pot"}}],"readouts":[{"label":{"en":"spent","hi-Latn":"kharch"},"value":"0","tone":"bad"},{"label":{"en":"held","hi-Latn":"hold"},"value":"75","tone":"second"},{"label":{"en":"left","hi-Latn":"bacha"},"value":"25","tone":"good"}]},{"caption":{"en":"C asks for 25, and 25 is left: it runs and holds 25.","hi-Latn":"C 25 maangta hai, 25 bacha hai: wo chalta hai aur 25 hold karta hai."},"panels":[{"type":"plot","x":[0,10.5],"y":[0,4],"marks":[5,6,7,8],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y","title":{"en":"Holds of the calls","hi-Latn":"Calls ke holds"}},{"type":"bars","names":["spent","held","left"],"values":[0,100,0],"range":[0,100],"tones":["bad","second","good"],"title":{"en":"The pot of 100","hi-Latn":"100 ka pot"}}],"readouts":[{"label":{"en":"spent","hi-Latn":"kharch"},"value":"0","tone":"bad"},{"label":{"en":"held","hi-Latn":"hold"},"value":"100","tone":"second"},{"label":{"en":"left","hi-Latn":"bacha"},"value":"0","tone":"good"}]},{"caption":{"en":"A ends: its hold of 40 goes, its real cost of 25 is spent.","hi-Latn":"A khatam: 40 ka hold hata, asli cost 25 kharch hui."},"panels":[{"type":"plot","x":[0,10.5],"y":[0,4],"marks":[26,9,10,11,12],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y","title":{"en":"Holds of the calls","hi-Latn":"Calls ke holds"}},{"type":"bars","names":["spent","held","left"],"values":[25,60,15],"range":[0,100],"tones":["bad","second","good"],"title":{"en":"The pot of 100","hi-Latn":"100 ka pot"}}],"readouts":[{"label":{"en":"spent","hi-Latn":"kharch"},"value":"25","tone":"bad"},{"label":{"en":"held","hi-Latn":"hold"},"value":"60","tone":"second"},{"label":{"en":"left","hi-Latn":"bacha"},"value":"15","tone":"good"}]},{"caption":{"en":"Nothing starts and nothing ends in this minute.","hi-Latn":"Is minute mein na kuch shuru, na khatam."},"panels":[{"type":"plot","x":[0,10.5],"y":[0,4],"marks":[26,9,27,13,14],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y","title":{"en":"Holds of the calls","hi-Latn":"Calls ke holds"}},{"type":"bars","names":["spent","held","left"],"values":[25,60,15],"range":[0,100],"tones":["bad","second","good"],"title":{"en":"The pot of 100","hi-Latn":"100 ka pot"}}],"readouts":[{"label":{"en":"spent","hi-Latn":"kharch"},"value":"25","tone":"bad"},{"label":{"en":"held","hi-Latn":"hold"},"value":"60","tone":"second"},{"label":{"en":"left","hi-Latn":"bacha"},"value":"15","tone":"good"}]},{"caption":{"en":"C ends: its hold of 25 goes, its real cost of 20 is spent.","hi-Latn":"C khatam: 25 ka hold hata, asli cost 20 kharch hui."},"panels":[{"type":"plot","x":[0,10.5],"y":[0,4],"marks":[26,9,28,29,15,16],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y","title":{"en":"Holds of the calls","hi-Latn":"Calls ke holds"}},{"type":"bars","names":["spent","held","left"],"values":[45,35,20],"range":[0,100],"tones":["bad","second","good"],"title":{"en":"The pot of 100","hi-Latn":"100 ka pot"}}],"readouts":[{"label":{"en":"spent","hi-Latn":"kharch"},"value":"45","tone":"bad"},{"label":{"en":"held","hi-Latn":"hold"},"value":"35","tone":"second"},{"label":{"en":"left","hi-Latn":"bacha"},"value":"20","tone":"good"}]},{"caption":{"en":"Nothing starts and nothing ends in this minute.","hi-Latn":"Is minute mein na kuch shuru, na khatam."},"panels":[{"type":"plot","x":[0,10.5],"y":[0,4],"marks":[26,9,30,29,15,17],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y","title":{"en":"Holds of the calls","hi-Latn":"Calls ke holds"}},{"type":"bars","names":["spent","held","left"],"values":[45,35,20],"range":[0,100],"tones":["bad","second","good"],"title":{"en":"The pot of 100","hi-Latn":"100 ka pot"}}],"readouts":[{"label":{"en":"spent","hi-Latn":"kharch"},"value":"45","tone":"bad"},{"label":{"en":"held","hi-Latn":"hold"},"value":"35","tone":"second"},{"label":{"en":"left","hi-Latn":"bacha"},"value":"20","tone":"good"}]},{"caption":{"en":"D asks for 40, but only 20 is left: refused.","hi-Latn":"D 40 maangta hai, par sirf 20 bacha hai: roka."},"panels":[{"type":"plot","x":[0,10.5],"y":[0,4],"marks":[26,9,31,29,15,19],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y","title":{"en":"Holds of the calls","hi-Latn":"Calls ke holds"}},{"type":"bars","names":["spent","held","left"],"values":[45,35,20],"range":[0,100],"tones":["bad","second","good"],"title":{"en":"The pot of 100","hi-Latn":"100 ka pot"}}],"readouts":[{"label":{"en":"spent","hi-Latn":"kharch"},"value":"45","tone":"bad"},{"label":{"en":"held","hi-Latn":"hold"},"value":"35","tone":"second"},{"label":{"en":"left","hi-Latn":"bacha"},"value":"20","tone":"good"}]},{"caption":{"en":"Nothing starts and nothing ends in this minute.","hi-Latn":"Is minute mein na kuch shuru, na khatam."},"panels":[{"type":"plot","x":[0,10.5],"y":[0,4],"marks":[26,9,32,29,15,21],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y","title":{"en":"Holds of the calls","hi-Latn":"Calls ke holds"}},{"type":"bars","names":["spent","held","left"],"values":[45,35,20],"range":[0,100],"tones":["bad","second","good"],"title":{"en":"The pot of 100","hi-Latn":"100 ka pot"}}],"readouts":[{"label":{"en":"spent","hi-Latn":"kharch"},"value":"45","tone":"bad"},{"label":{"en":"held","hi-Latn":"hold"},"value":"35","tone":"second"},{"label":{"en":"left","hi-Latn":"bacha"},"value":"20","tone":"good"}]},{"caption":{"en":"Nothing starts and nothing ends in this minute.","hi-Latn":"Is minute mein na kuch shuru, na khatam."},"panels":[{"type":"plot","x":[0,10.5],"y":[0,4],"marks":[26,9,33,29,15,24],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y","title":{"en":"Holds of the calls","hi-Latn":"Calls ke holds"}},{"type":"bars","names":["spent","held","left"],"values":[45,35,20],"range":[0,100],"tones":["bad","second","good"],"title":{"en":"The pot of 100","hi-Latn":"100 ka pot"}}],"readouts":[{"label":{"en":"spent","hi-Latn":"kharch"},"value":"45","tone":"bad"},{"label":{"en":"held","hi-Latn":"hold"},"value":"35","tone":"second"},{"label":{"en":"left","hi-Latn":"bacha"},"value":"20","tone":"good"}]},{"caption":{"en":"Nothing starts and nothing ends in this minute.","hi-Latn":"Is minute mein na kuch shuru, na khatam."},"panels":[{"type":"plot","x":[0,10.5],"y":[0,4],"marks":[26,9,34,29,15,25],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y","title":{"en":"Holds of the calls","hi-Latn":"Calls ke holds"}},{"type":"bars","names":["spent","held","left"],"values":[45,35,20],"range":[0,100],"tones":["bad","second","good"],"title":{"en":"The pot of 100","hi-Latn":"100 ka pot"}}],"readouts":[{"label":{"en":"spent","hi-Latn":"kharch"},"value":"45","tone":"bad"},{"label":{"en":"held","hi-Latn":"hold"},"value":"35","tone":"second"},{"label":{"en":"left","hi-Latn":"bacha"},"value":"20","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Many calls run at once on one budget. How do you keep it?",
+    "back": "Hold the worst cost at the start, replace it with the real cost at the end, let old holds go, answer a repeated start as the first time, and book everything into the month in which the call began."
+  },
+  "related": [
+    "fde-after-the-nine-lakh-night",
+    "web-clinic-two-counters-one-gate",
+    "fde-engine-hours-after-midnight"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har Centre ka Monthly Budget, Cost Hold ke Saath",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `limits`, `hold`, aur `events` kram se: `[\"start\", call, centre, at, worst]`, `[\"finish\", call, cost]`, `[\"top_up\", centre, at, amount]` ya `[\"left\", centre, at]`.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhare `start` aur `left` ne jo return kiya uski list, kram se.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of events ≤ 1000`\n- `0 ≤ limit ≤ 10^9, 1 ≤ hold ≤ 3600`\n- `1 ≤ worst, amount ≤ 10^9, 0 ≤ cost ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "`start` aur `left` events na hon to list khaali hai.",
+        "ties": "`worst` theek utna ho jitna bacha hai to call chal sakti hai. Start ke theek `hold` seconds baad hold nahi ginta.",
+        "no_answer": "Roki gayi call kuch hold nahi karti; usi naam se dobara poochne par phir se roki jaati hai, chahe ab paisa ho."
+      },
+      "hints": [
+        "Ek call ke liye wo sab likho jo ek ghante baad `finish` aane par bhi pata hona chahiye. `finish` na centre batata hai, na time.",
+        "Har call ka ek record rakho, roki gayi ka bhi, aur har pot ki key centre aur mahina ho. Mahina `at` mein 5 ghante 30 minute jodkar nikalo.",
+        "`left` ek hi jod ho sakta hai: us pot ki limit, top-ups aur kharch, minus us pot ka har hold jo khatam nahi hua aur zyada purana nahi hai. Finish hold ko hataata hai, agar wo abhi bhi ho, aur cost hamesha likhta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sirf saare events ki diary rakho aur har jawab diary ko pehli line se dobara padhkar nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har call ka ek record aur har centre aur mahine ka ek pot, jisme likha hua paisa aur khule holds hain; purane holds pot padhte waqt nikal jaate hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "c1 60 hold karta hai, isliye usi second mein c2 ko sirf 40 dikhta hai aur wo roka jaata hai. c1 khatam hota hai aur asal mein 25 ka tha: 75 bacha hai, c3 60 hold kar sakta hai, aur 15 bachta hai."
+            },
+            {
+              "explanation": "c1 do baar poochta hai aur 80 ek hi baar hold hota hai. 18:30 UTC par India mein 1 February hai: 100 ka naya pot, jise c1 ki 90 ki cost nahi chhuti. c2 100 hold karta hai aur 60 second chup rehta hai, isliye paisa phir khula hai; uski der se aayi 30 ki cost phir bhi likhi jaati hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek centre ka pot das minute tak: teen calls ki time line, aur neeche kharch, hold aur bache paise ki bars. Ek control batata hai ki hold kitni der tak rehta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek budget par kai calls ek saath chalti hain. Use kaise bachaoge?",
+        "back": "Shuru mein sabse bura kharcha hold karo, ant mein uski jagah asli cost likho, purane holds chhod do, dobara aaye start ko pehle wala jawab do, aur sab kuch us mahine mein likho jisme call shuru hui."
+      }
+    }
+  }
+}

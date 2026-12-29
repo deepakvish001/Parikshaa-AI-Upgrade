@@ -1,0 +1,38 @@
+import json
+
+
+class Desk:
+    """The suppliers, the model and the clock."""
+
+    def __init__(self, case):
+        self.steps = {s["name"]: s for s in case["steps"]}
+        self.clock, self.did, self.closed = case["start"], [], []
+
+    def do(self, step):
+        real = self.steps[step["name"]]
+        self.did.append(step["name"])
+        self.clock += real["seconds"]
+        return {"paise": real["paise"]}
+
+    def now(self):
+        return self.clock
+
+    def close(self):
+        self.closed.append(self.clock)
+
+
+def run_steps(steps, desk, budget, deadline, closing):
+    # TODO: do what fits and keep enough for the closing
+    return {"spent": 0, "left_out": []}
+
+
+def main():
+    for _ in range(int(input())):
+        case = json.loads(input())
+        desk = Desk(case)
+        seen = [{k: s[k] for k in ("name", "most_paise", "most_seconds")} for s in case["steps"]]
+        returned = run_steps(seen, desk, case["budget"], case["deadline"], case["closing"])
+        print(json.dumps({"did": desk.did, "closed": desk.closed, "returned": returned}, sort_keys=True))
+
+
+main()

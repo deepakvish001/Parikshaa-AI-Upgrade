@@ -1,0 +1,604 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-bills-ritu-can-send-again",
+  "version": 1,
+  "title": "Retry Page for Cards That Billing Refused",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "retry-one",
+      "post-redirect-get",
+      "in-flight"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, pages, data, files, checks and editorial; the common ideas of answering a form with a redirect and of one sending at a time are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "A small tool for their team",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "What does the server know about a card in the 60 ms while billing is working on it? The second click asks exactly then.",
+    "Look at the state of the card on the server, never at what the page showed. And remember, outside the route, which cards are on their way.",
+    "Keep a `Map` from id to the promise of the sending. If the id is in it, wait for that promise and send nothing. For the message, let the address carry the id alone and read the rest from the card."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "cards.js",
+        "content": {
+          "$file": "start/cards.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "cards.json",
+        "content": {
+          "$file": "start/cards.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "billing.js",
+        "content": {
+          "$file": "start/billing.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "billing.json",
+        "content": {
+          "$file": "start/billing.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "page.js",
+        "content": {
+          "$file": "start/page.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "public/style.css",
+        "content": {
+          "$file": "start/public/style.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "two-clicks-two-bills",
+      "why": "Does not remember that the card is on its way, so two clicks at one moment make two bills.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/two-clicks-two-bills/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "trusts-the-old-page",
+      "why": "Sends whatever card the button names, also one that has gone in the meantime.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/trusts-the-old-page/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gone-before-the-answer",
+      "why": "Takes the card off the list before billing has answered; a refused card is lost.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/gone-before-the-answer/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-reason-stays",
+      "why": "Counts the try but keeps the first reason, so the advice is about yesterday's trouble.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/old-reason-stays/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "the-list",
+      "hidden": false,
+      "title": {
+        "en": "Three failed cards, each with its advice",
+        "hg": "Teen failed cards, har ek ki salah ke saath"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/failed"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "tbody td:nth-child(1)"
+          },
+          "are": [
+            "JC-104",
+            "JC-107",
+            "JC-112"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "tbody td:nth-child(3)"
+          },
+          "are": [
+            "Rohit Malviya",
+            "Shree Travels & Tours",
+            "Nafisa Ansari"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "tbody td:nth-child(4)"
+          },
+          "are": [
+            "Billing was busy. Send it again.",
+            "The GST number is missing. Add it to the customer, then send again.",
+            "Please call support and say NEW_SERVICE."
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "tbody td:nth-child(5)"
+          },
+          "are": [
+            "1",
+            "3",
+            "2"
+          ]
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "button",
+            "name": "Retry JC-104"
+          },
+          "is": 1
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "button",
+            "name": "Retry JC-107"
+          },
+          "is": 1
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "button",
+            "name": "Retry JC-112"
+          },
+          "is": 1
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "button"
+          },
+          "is": 3
+        }
+      ]
+    },
+    {
+      "id": "retry-one",
+      "hidden": false,
+      "title": {
+        "en": "Retry JC-104: it goes. Retry JC-107: refused again",
+        "hg": "Retry JC-104: chala gaya. Retry JC-107: phir mana"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/failed"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Retry JC-104"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "[role=\"status\"]"
+          },
+          "is": "JC-104 has gone. The bill is B-104."
+        },
+        {
+          "expect": "address",
+          "is": "/failed?last=JC-104"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "tbody td:nth-child(1)"
+          },
+          "are": [
+            "JC-107",
+            "JC-112"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Retry JC-107"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "[role=\"status\"]"
+          },
+          "is": "JC-107 did not go. The GST number is missing. Add it to the customer, then send again."
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "tbody td:nth-child(5)"
+          },
+          "are": [
+            "4",
+            "2"
+          ]
+        },
+        {
+          "expect": "log",
+          "has": "billing got",
+          "times": 2
+        }
+      ]
+    },
+    {
+      "id": "two-clicks",
+      "hidden": false,
+      "title": {
+        "en": "Two clicks at one moment: billed once",
+        "hg": "Ek hi pal me do click: ek hi bill"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/failed/JC-112/retry"
+            },
+            {
+              "method": "POST",
+              "path": "/failed/JC-112/retry"
+            },
+            {
+              "method": "POST",
+              "path": "/failed/JC-112/retry"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/failed?last=JC-112"
+        },
+        {
+          "expect": "log",
+          "has": "billing got JC-112",
+          "times": 1
+        },
+        {
+          "expect": "file",
+          "path": "cards.json",
+          "at": "$[3]",
+          "has": {
+            "state": "sent",
+            "bill": "B-112",
+            "tries": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "gone-already",
+      "hidden": true,
+      "title": {
+        "en": "A card that has gone; no such card",
+        "hg": "Jo card ja chuka; jo card hai hi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/failed/JC-101/retry"
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/failed?last=JC-101"
+        },
+        {
+          "do": "request",
+          "path": "/failed?last=JC-101"
+        },
+        {
+          "expect": "body",
+          "has": "JC-101 has gone. The bill is B-101."
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/failed/JC-104/retry"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/failed/JC-104/retry"
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "log",
+          "has": "billing got",
+          "times": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/failed/JC-999/retry"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/failed?last=JC-999"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "lacks": "role=\"status\""
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    },
+    {
+      "id": "another-night",
+      "hidden": true,
+      "title": {
+        "en": "Another night: two cards at once, and a new reason",
+        "hg": "Doosri raat: do cards ek saath, aur naya reason"
+      },
+      "files": {
+        "cards.json": "[{\"id\":\"JC-880\",\"car\":\"UP 32 A 1\",\"customer\":\"Om <Motors>\",\"state\":\"failed\",\"reason\":\"WRONG_CITY\",\"tries\":7,\"bill\":null},{\"id\":\"JC-881\",\"car\":\"UP 32 A 2\",\"customer\":\"Kiran Bedi Rao\",\"state\":\"failed\",\"reason\":\"BUSY\",\"tries\":1,\"bill\":null}]",
+        "billing.json": "{\"JC-880\":\"NO_GST\"}"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/failed"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "tbody td:nth-child(3)"
+          },
+          "are": [
+            "Om <Motors>",
+            "Kiran Bedi Rao"
+          ]
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/failed/JC-880/retry"
+            },
+            {
+              "method": "POST",
+              "path": "/failed/JC-881/retry"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "do": "open",
+          "path": "/failed?last=JC-880"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "[role=\"status\"]"
+          },
+          "is": "JC-880 did not go. The GST number is missing. Add it to the customer, then send again."
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "tbody td:nth-child(1)"
+          },
+          "are": [
+            "JC-880"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "tbody td:nth-child(4)"
+          },
+          "are": [
+            "The GST number is missing. Add it to the customer, then send again."
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "tbody td:nth-child(5)"
+          },
+          "are": [
+            "8"
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/failed/JC-880/retry"
+        },
+        {
+          "expect": "log",
+          "has": "billing got JC-880",
+          "times": 2
+        }
+      ]
+    },
+    {
+      "id": "nothing-waiting",
+      "hidden": true,
+      "title": {
+        "en": "The last failed card goes: nothing is waiting",
+        "hg": "Aakhri failed card gaya: kuch baaki nahi"
+      },
+      "files": {
+        "cards.json": "[{\"id\":\"JC-5\",\"car\":\"UP 32 A 2\",\"customer\":\"Kiran Bedi Rao\",\"state\":\"failed\",\"reason\":\"BUSY\",\"tries\":1,\"bill\":null}]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/failed/JC-5/retry"
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "do": "request",
+          "path": "/failed?last=JC-5"
+        },
+        {
+          "expect": "body",
+          "has": "Nothing is waiting."
+        },
+        {
+          "expect": "body",
+          "has": "JC-5 has gone. The bill is B-5."
+        },
+        {
+          "expect": "body",
+          "lacks": "<tbody"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-cars-ready-on-the-lobby-screen",
+    "fde-support-asks-did-it-arrive",
+    "fde-bill-that-never-came-back"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Billing ne Mana Kiye Cards ke liye Retry Page",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Jab billing 60 ms tak card par kaam kar raha hai, tab server us card ke baare me kya jaanta hai? Doosra click theek usi waqt poochhta hai.",
+        "Card ka state server par dekho, page ne kya dikhaya tha wo kabhi nahi. Aur route ke bahar yaad rakho ki kaun se cards raaste me hain.",
+        "Id se bhejne wale promise tak ka ek `Map` rakho. Id usme ho to usi promise ka intezaar karo aur kuch mat bhejo. Message ke liye address me sirf id jaaye, baaki card se padho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

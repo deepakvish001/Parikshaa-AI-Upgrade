@@ -1,0 +1,380 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-when-the-last-train-has-gone",
+  "version": 1,
+  "title": "Next Maintenance Window Start Across Time Zones",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1420,
+  "tags": {
+    "topics": [
+      "releases",
+      "dates"
+    ],
+    "patterns": [
+      "time-zones",
+      "intervals",
+      "crossing-midnight"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, records, numbers and tests; the common practice of a maintenance window kept in the customer's local time.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f10",
+      "module": "Release and roll back",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `now`, `minutes` and `metro`.",
+  "output_format": "For every case one line of JSON: the UTC time that you returned, or `null` for `None`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- Every date lies in the years `2024` to `2030`.\n- `1 ≤ minutes ≤ 1440`\n- `-720 ≤ ahead ≤ 840`\n- At most one window a weekday, and `from` is never equal to `until`.\n- At most `10` dates in `no_work`.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "minutes",
+      "type": "int",
+      "min": 1,
+      "max": 1440
+    },
+    {
+      "name": "ahead",
+      "type": "int",
+      "min": -720,
+      "max": 840,
+      "note": "minutes ahead of UTC"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no nights there is no window, so the answer is null.",
+    "no_answer": "null when no window of the week is long enough for the update."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-weekday-by-utc.py"
+      },
+      "expect": "WA",
+      "why": "Turns the window into UTC but takes its weekday and its date from UTC too, so nights that begin after midnight belong to the wrong day."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-last-night.py"
+      },
+      "expect": "WA",
+      "why": "Begins with today's date, so at one in the morning it does not see the window that is open since yesterday and waits a whole day."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-start-fits.py"
+      },
+      "expect": "WA",
+      "why": "Checks only that the start lies inside the window, so a long update runs into the first train."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"now\": \"2026-12-29T14:00\", \"minutes\": 90, \"metro\": {\"ahead\": 330, \"nights\": {\"mon\": [\"23:50\", \"04:40\"], \"tue\": [\"23:50\", \"04:40\"], \"wed\": [\"23:50\", \"04:40\"]}, \"no_work\": []}}\n{\"now\": \"2026-12-29T18:40\", \"minutes\": 90, \"metro\": {\"ahead\": 330, \"nights\": {\"mon\": [\"23:50\", \"04:40\"], \"tue\": [\"23:50\", \"04:40\"], \"wed\": [\"23:50\", \"04:40\"]}, \"no_work\": [\"2026-12-29\"]}}\n",
+          "expected": "\"2026-12-29T18:20\"\n\"2026-12-30T18:20\"\n",
+          "explanation": "29 December 2026 is a Tuesday. In case 1 the metro's clock says 19:30, and its window begins at 23:50, which is 18:20 UTC. In case 2 the night of the 29th is blocked, so it is the next one."
+        },
+        {
+          "input": "3\n{\"now\": \"2026-12-29T20:00\", \"minutes\": 120, \"metro\": {\"ahead\": 330, \"nights\": {\"tue\": [\"23:50\", \"04:40\"], \"sat\": [\"00:30\", \"05:00\"]}, \"no_work\": [\"2026-12-30\"]}}\n{\"now\": \"2026-12-29T22:00\", \"minutes\": 120, \"metro\": {\"ahead\": 330, \"nights\": {\"tue\": [\"23:50\", \"04:40\"], \"sat\": [\"00:30\", \"05:00\"]}, \"no_work\": [\"2026-12-30\"]}}\n{\"now\": \"2026-12-29T22:00\", \"minutes\": 300, \"metro\": {\"ahead\": 330, \"nights\": {\"tue\": [\"23:50\", \"04:40\"], \"sat\": [\"00:30\", \"05:00\"]}, \"no_work\": []}}\n",
+          "expected": "\"2026-12-29T20:00\"\n\"2027-01-01T19:00\"\nnull\n",
+          "explanation": "Case 1: it is 01:30 on Wednesday there, inside the window of Tuesday, and only windows that begin on the 30th are blocked. Case 2: at 03:30 only 70 minutes are left, so it waits for Saturday 2 January, 00:30, which is still Friday in UTC. Case 3: no window has 300 minutes."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"now\": \"2026-01-01T00:00\", \"minutes\": 1, \"metro\": {\"ahead\": 0, \"nights\": {}, \"no_work\": []}}\n",
+          "note": "no nights at all"
+        },
+        {
+          "input": "1\n{\"now\": \"2026-01-01T00:00\", \"minutes\": 1, \"metro\": {\"ahead\": 0, \"nights\": {\"wed\": [\"01:00\", \"01:01\"]}, \"no_work\": []}}\n",
+          "note": "one night a week, one minute of work"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"now\": \"2026-06-10T21:40\", \"minutes\": 90, \"metro\": {\"ahead\": 330, \"nights\": {\"wed\": [\"23:50\", \"04:40\"], \"thu\": [\"23:50\", \"04:40\"]}, \"no_work\": []}}\n",
+          "note": "the update ends exactly at the end of the window"
+        },
+        {
+          "input": "1\n{\"now\": \"2026-06-10T21:41\", \"minutes\": 90, \"metro\": {\"ahead\": 330, \"nights\": {\"wed\": [\"23:50\", \"04:40\"], \"thu\": [\"23:50\", \"04:40\"]}, \"no_work\": []}}\n",
+          "note": "one minute later there is no room left tonight"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"now\": \"2026-03-01T02:00\", \"minutes\": 60, \"metro\": {\"ahead\": -420, \"nights\": {\"sat\": [\"23:30\", \"04:00\"], \"sun\": [\"22:00\", \"05:00\"]}, \"no_work\": []}}\n",
+          "note": "a clock behind UTC: there it is still yesterday"
+        },
+        {
+          "input": "1\n{\"now\": \"2026-08-31T12:00\", \"minutes\": 60, \"metro\": {\"ahead\": 330, \"nights\": {\"mon\": [\"23:50\", \"04:40\"]}, \"no_work\": [\"2026-08-31\", \"2026-09-07\", \"2026-09-14\", \"2026-09-21\", \"2026-09-28\", \"2026-10-05\", \"2026-10-12\", \"2026-10-19\", \"2026-10-26\", \"2026-11-02\"]}}\n",
+          "note": "ten blocked Mondays, the only night of the week"
+        },
+        {
+          "input": "1\n{\"now\": \"2026-05-04T00:00\", \"minutes\": 200, \"metro\": {\"ahead\": 0, \"nights\": {\"mon\": [\"22:00\", \"00:30\"], \"tue\": [\"00:30\", \"03:00\"], \"fri\": [\"01:00\", \"05:00\"]}, \"no_work\": []}}\n",
+          "note": "two windows that touch are not one long window"
+        },
+        {
+          "input": "1\n{\"now\": \"2028-02-29T20:00\", \"minutes\": 30, \"metro\": {\"ahead\": 345, \"nights\": {\"tue\": [\"23:55\", \"04:00\"], \"wed\": [\"23:55\", \"04:00\"]}, \"no_work\": [\"2028-03-01\"]}}\n",
+          "note": "the night over the end of February in a leap year"
+        },
+        {
+          "input": "2\n{\"now\": \"2026-05-04T21:00\", \"minutes\": 120, \"metro\": {\"ahead\": 0, \"nights\": {\"mon\": [\"20:00\", \"00:00\"]}, \"no_work\": []}}\n{\"now\": \"2026-05-04T21:00\", \"minutes\": 1440, \"metro\": {\"ahead\": 0, \"nights\": {\"mon\": [\"20:01\", \"20:00\"]}, \"no_work\": []}}\n",
+          "note": "a window that ends exactly at midnight, and a full day's window"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          0,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          5,
+          "few"
+        ],
+        [
+          4,
+          40,
+          4,
+          "past"
+        ],
+        [
+          5,
+          40,
+          6,
+          "far"
+        ],
+        [
+          6,
+          60,
+          5,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          10,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          10,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          6,
+          "past"
+        ],
+        [
+          22,
+          200,
+          3,
+          "far"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which clock decides the weekday and the `no_work` date: yours or the metro's? Change `now` into that clock first.",
+    "At one in the morning, which date's window are you standing in? Begin your search one day earlier than today.",
+    "For each date from yesterday on: skip it if it is blocked or has no window; build `from` and `until`; the start is the later of `from` and `now`. If it ends by `until`, change it back into UTC and return it. Ten blocked dates delay you by ten weeks at most."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(d²) for d days looked at",
+      "space": "O(d)",
+      "summary": "Write all windows of the next months as pairs of minutes, then try now and every beginning in order against every window."
+    },
+    {
+      "name": "optimal",
+      "time": "O(d) for d days looked at, about 80 at most",
+      "space": "O(1)",
+      "summary": "Work in the metro's clock, walk its dates from yesterday on, and take the first window in which the later of now and its beginning still leaves room."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "At 01:30 on the 30th by the customer's clock, which date's maintenance window may be open?",
+    "back": "The one that began on the 29th. Work in the customer's clock, name a window by the day it begins, and start the search with yesterday."
+  },
+  "related": [
+    "fde-ten-stations-before-the-rest",
+    "fde-letter-to-the-metro-office"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Alag Time Zone mein Agli Maintenance Window",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `now`, `minutes` aur `metro`.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhara return kiya hua UTC time, ya `None` ke liye `null`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- Har tareekh saal `2024` se `2030` ke beech hai.\n- `1 ≤ minutes ≤ 1440`\n- `-720 ≤ ahead ≤ 840`\n- Ek weekday ki zyada se zyada ek window, aur `from` kabhi `until` ke barabar nahi.\n- `no_work` mein zyada se zyada `10` tareekhein.",
+      "statement_rules": {
+        "output_when_empty": "Koi raat na ho to koi window nahi, isliye jawab null hai.",
+        "no_answer": "null, jab hafte ki koi window update ke liye kaafi lambi na ho."
+      },
+      "hints": [
+        "Weekday aur `no_work` ki tareekh kaunsi ghadi tay karti hai: tumhari ya metro ki? Pehle `now` ko us ghadi mein badlo.",
+        "Raat ke ek baje tum kis tareekh ki window mein khade ho? Khoj aaj se ek din pehle shuru karo.",
+        "Kal se har tareekh ke liye: blocked ho ya window na ho to chhodo; `from` aur `until` banao; start `from` aur `now` mein se baad wala hai. Agar wo `until` tak khatam hota hai, to use UTC mein badal kar return karo. Das blocked tareekhein tumhe zyada se zyada das hafte rokti hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Agle mahino ki saari windows minutes ke jodon mein likho, phir now aur har shuruaat ko kram se har window ke saath aazmao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Metro ki ghadi mein kaam karo, kal se uski tareekhon par chalo, aur wo pehli window lo jisme now aur shuruaat mein se baad wale pal ke baad jagah bachti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "29 December 2026 mangalvaar hai. Case 1 mein metro ki ghadi 19:30 dikhati hai, aur uski window 23:50 par shuru hoti hai, yaani 18:20 UTC. Case 2 mein 29 ki raat blocked hai, isliye agli raat."
+            },
+            {
+              "explanation": "Case 1: wahan budhvaar ka 01:30 baja hai, mangalvaar ki window ke andar, aur sirf 30 ko shuru hone wali windows blocked hain. Case 2: 03:30 par sirf 70 minute bache hain, isliye shanivaar 2 January 00:30 ka intezaar, jo UTC mein abhi shukravaar hai. Case 3: kisi window mein 300 minute nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Customer ki ghadi mein 30 tareekh ka 01:30 baja hai. Kis tareekh ki maintenance window khuli ho sakti hai?",
+        "back": "Jo 29 ko shuru hui. Customer ki ghadi mein kaam karo, window ko uske shuru hone wale din se pehchaano, aur khoj kal se shuru karo."
+      }
+    }
+  }
+}

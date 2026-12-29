@@ -1,3 +1,4 @@
+import { familyOf } from "@parikshaa/core/browser";
 import type { ProblemSummary } from "../practice/client.ts";
 import { tagWords } from "./tag-words.ts";
 
@@ -51,8 +52,8 @@ export interface AptSection {
  */
 const LESSON_COURSES: ReadonlySet<string> = new Set(["dsa", "sql", "cn", "os", "dbms", "lld", "ood", "hld"]);
 
-/** A choice or number question to practise here: never a lesson's quiz question. */
-export const isChoiceProblem = (p: ProblemSummary): boolean => (p.kind === "mcq" || p.kind === "numeric") && !LESSON_COURSES.has(p.tags[0] ?? "");
+/** A choice or number question to practise here: never a lesson's quiz question, nor one of FDE Problems, which has a page of its own. */
+export const isChoiceProblem = (p: ProblemSummary): boolean => (p.kind === "mcq" || p.kind === "numeric") && familyOf(p.slug) === "dsa" && !LESSON_COURSES.has(p.tags[0] ?? "");
 
 const slugify = (text: string) =>
   text

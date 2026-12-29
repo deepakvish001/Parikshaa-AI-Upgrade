@@ -1,0 +1,431 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-small-orders-behind-one-planner",
+  "version": 1,
+  "title": "Simulate a Job Queue with a Per-Customer Limit",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1520,
+  "tags": {
+    "topics": [
+      "queues",
+      "performance"
+    ],
+    "patterns": [
+      "per-tenant-concurrency-limit",
+      "event-simulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, card printer, numbers and tests; the common practice of a limit on the work one customer may have running, tried first on yesterday's queue.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "Slow and stuck",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one day as JSON: `computers`, `per`, and `files`, a list of `[who, at, takes]`, ordered by `at`.",
+  "output_format": "For every case one line of JSON: `as_it_was` and `with_the_rule`, the dicts returned by the two calls.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ per ≤ computers ≤ 16`\n- `0 ≤ number of files ≤ 3000`\n- `0 ≤ at ≤ 100000, 1 ≤ takes ≤ 5000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "computers",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "per",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "files",
+      "type": "int",
+      "min": 0,
+      "max": 3000,
+      "note": "how many files came"
+    },
+    {
+      "name": "at",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "seconds since opening"
+    },
+    {
+      "name": "takes",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "seconds"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without files starts is an empty list and longest an empty dict.",
+    "ties": "Of files with the same at the one that stands first in files came first."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-waits-behind-the-first.py"
+      },
+      "expect": "WA",
+      "why": "When the file at the front may not run, it waits for it, so the small orders still stand behind the planner."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-the-least-busy-customer.py"
+      },
+      "expect": "WA",
+      "why": "Prefers the customer with the fewest running files, although the agreed rule only limits and otherwise keeps the order."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-passed-files-lose-their-place.py"
+      },
+      "expect": "WA",
+      "why": "Puts a file that may not run now at the end of the queue, so when its customer may run again a younger file goes first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fills-idle-computers-anyway.py"
+      },
+      "expect": "WA",
+      "why": "Lets a customer pass the limit when a computer would stand idle; the next small order then finds all computers taken again."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"computers\": 2, \"per\": 1, \"files\": [[\"Rosewood\", 0, 10], [\"Gill\", 2, 10], [\"Rosewood\", 3, 4], [\"Zoya\", 4, 1]]}\n",
+          "expected": "{\"as_it_was\": {\"longest\": {\"Gill\": 0, \"Rosewood\": 7, \"Zoya\": 8}, \"starts\": [0, 2, 10, 12]}, \"with_the_rule\": {\"longest\": {\"Gill\": 0, \"Rosewood\": 7, \"Zoya\": 8}, \"starts\": [0, 2, 10, 12]}}\n",
+          "explanation": "Rosewood never has two files that could run together, so the rule changes nothing on this day. At 10 the first computer is free and takes the file that came at 3; at 12 the second one takes Zoya's."
+        },
+        {
+          "input": "2\n{\"computers\": 2, \"per\": 1, \"files\": [[\"Rosewood\", 0, 40], [\"Rosewood\", 0, 40], [\"Pillai\", 5, 1]]}\n{\"computers\": 3, \"per\": 2, \"files\": [[\"Rosewood\", 0, 10], [\"Rosewood\", 0, 10], [\"Rosewood\", 0, 4], [\"Gill\", 2, 6], [\"Zoya\", 3, 5], [\"Rosewood\", 9, 2]]}\n",
+          "expected": "{\"as_it_was\": {\"longest\": {\"Pillai\": 35, \"Rosewood\": 0}, \"starts\": [0, 0, 40]}, \"with_the_rule\": {\"longest\": {\"Pillai\": 0, \"Rosewood\": 40}, \"starts\": [0, 40, 5]}}\n{\"as_it_was\": {\"longest\": {\"Gill\": 2, \"Rosewood\": 1, \"Zoya\": 7}, \"starts\": [0, 0, 0, 4, 10, 10]}, \"with_the_rule\": {\"longest\": {\"Gill\": 0, \"Rosewood\": 10, \"Zoya\": 5}, \"starts\": [0, 0, 10, 2, 8, 10]}}\n",
+          "explanation": "Case 1: as it was, the planner has both computers until 40, and Mrs Pillai waits 35 seconds. With the rule her file starts when it comes. Case 2: with the rule the third computer stands idle until Gill's file comes at 2. It ends at 8, and Zoya's starts in that second."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"computers\": 4, \"per\": 2, \"files\": []}\n",
+          "note": "a day without files"
+        },
+        {
+          "input": "1\n{\"computers\": 1, \"per\": 1, \"files\": [[\"Pillai\", 7, 1]]}\n",
+          "note": "one file, one computer"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"computers\": 1, \"per\": 1, \"files\": [[\"Gill\", 0, 5], [\"Zoya\", 5, 1]]}\n",
+          "note": "a file comes in the very second in which a computer gets free"
+        },
+        {
+          "input": "1\n{\"computers\": 2, \"per\": 2, \"files\": [[\"Rosewood\", 0, 9], [\"Rosewood\", 0, 9], [\"Rosewood\", 1, 9], [\"Gill\", 1, 1]]}\n",
+          "note": "the limit is as large as the number of computers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"computers\": 4, \"per\": 1, \"files\": [[\"Rosewood\", 0, 3], [\"Rosewood\", 0, 3], [\"Rosewood\", 0, 3]]}\n",
+          "note": "only the planner has files, and computers stand idle"
+        },
+        {
+          "input": "1\n{\"computers\": 2, \"per\": 1, \"files\": [[\"Rosewood\", 0, 4], [\"Gill\", 0, 4], [\"Rosewood\", 1, 2], [\"Gill\", 1, 2], [\"Zoya\", 1, 2]]}\n",
+          "note": "two computers end in the same second, the older file goes first"
+        },
+        {
+          "input": "1\n{\"computers\": 2, \"per\": 1, \"files\": [[\"Rosewood\", 0, 3], [\"Rosewood\", 0, 3], [\"Gill\", 1, 2], [\"Zoya\", 1, 2]]}\n",
+          "note": "a passed file is still first when its customer may run again"
+        },
+        {
+          "input": "1\n{\"computers\": 2, \"per\": 1, \"files\": [[\"Om\", 4, 1], [\"Om\", 4, 1], [\"Bora\", 4, 1], [\"Om\", 4, 1], [\"Bora\", 4, 1]]}\n",
+          "note": "many files in one second"
+        },
+        {
+          "input": "1\n{\"computers\": 2, \"per\": 1, \"files\": [[\"Om\", 0, 1], [\"Om\", 100000, 5000], [\"Om\", 100000, 1]]}\n",
+          "note": "a long quiet time between two files"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "planner"
+        ],
+        [
+          2,
+          40,
+          9,
+          "planner"
+        ],
+        [
+          3,
+          40,
+          9,
+          "rush"
+        ],
+        [
+          4,
+          40,
+          9,
+          "ties"
+        ],
+        [
+          5,
+          40,
+          12,
+          "ties"
+        ],
+        [
+          6,
+          40,
+          14,
+          "planner"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          60,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          12,
+          1,
+          3000,
+          "planner"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          24,
+          "ties"
+        ],
+        [
+          22,
+          100,
+          30,
+          "rush"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Nothing can change between two moments: when does a computer become free, and when does a file come?",
+    "At each such moment first free all computers that are done, then add what has come, then hand out files until no computer is free or nobody may run.",
+    "Go through the waiting files from the front and take the first whose customer has fewer than `per` running. Do not stop at a file that may not run: look at the next one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * (n + m)) per call, for m computers",
+      "space": "O(n)",
+      "summary": "Place the files one by one in time: at each moment of a sorted set of moments, look at all files and all running work anew."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * (c + log m)) per call, for c customers with waiting files",
+      "space": "O(n)",
+      "summary": "Jump from moment to moment with a heap of end times, keep one queue for each customer, and take the oldest front among customers below the limit."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Three computers as rows on a time line. The planner's long files and other people's short files fill the rows as boxes, step by step. A slider sets how many computers one customer may keep busy, and two numbers show the longest waits.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"per","kind":"slider","label":{"en":"Limit for one customer","hi-Latn":"Ek customer ki limit"},"values":["3","2","1"],"start":0}],"marks":[{"type":"rects","boxes":[[0,2.1,12,2.9]],"tone":"second"},{"type":"segments","pairs":[[0,0,0,3]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[0,2.1,12,2.9],[0,1.1,10,1.9]],"tone":"second"},{"type":"rects","boxes":[[0,2.1,12,2.9],[0,1.1,10,1.9],[0,0.1,14,0.9]],"tone":"second"},{"type":"rects","boxes":[[0,2.1,12,2.9],[0,1.1,10,1.9],[0,0.1,14,0.9],[10,1.1,19,1.9]],"tone":"second"},{"type":"segments","pairs":[[10,0,10,3]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[12,2.1,14,2.9]],"tone":"good"},{"type":"segments","pairs":[[12,0,12,3]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[12,2.1,14,2.9],[14,2.1,17,2.9]],"tone":"good"},{"type":"segments","pairs":[[14,0,14,3]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[0,2.1,12,2.9],[0,1.1,10,1.9],[0,0.1,14,0.9],[10,1.1,19,1.9],[14,0.1,22,0.9]],"tone":"second"},{"type":"rects","boxes":[[12,2.1,14,2.9],[14,2.1,17,2.9],[17,2.1,19,2.9]],"tone":"good"},{"type":"segments","pairs":[[17,0,17,3]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[12,2.1,14,2.9],[14,2.1,17,2.9],[17,2.1,19,2.9],[19,2.1,22,2.9]],"tone":"good"},{"type":"segments","pairs":[[19,0,19,3]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[1,0.1,3,0.9]],"tone":"good"},{"type":"segments","pairs":[[1,0,1,3]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[1,0.1,3,0.9],[3,0.1,6,0.9]],"tone":"good"},{"type":"segments","pairs":[[3,0,3,3]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[1,0.1,3,0.9],[3,0.1,6,0.9],[6,0.1,8,0.9]],"tone":"good"},{"type":"segments","pairs":[[6,0,6,3]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[1,0.1,3,0.9],[3,0.1,6,0.9],[6,0.1,8,0.9],[9,0.1,12,0.9]],"tone":"good"},{"type":"segments","pairs":[[9,0,9,3]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[0,2.1,12,2.9],[0,1.1,10,1.9],[10,1.1,24,1.9]],"tone":"second"},{"type":"rects","boxes":[[0,2.1,12,2.9],[0,1.1,10,1.9],[10,1.1,24,1.9],[12,2.1,21,2.9]],"tone":"second"},{"type":"rects","boxes":[[0,2.1,12,2.9],[0,1.1,10,1.9],[10,1.1,24,1.9],[12,2.1,21,2.9],[21,2.1,29,2.9]],"tone":"second"},{"type":"segments","pairs":[[21,0,21,3]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[1,1.1,3,1.9]],"tone":"good"},{"type":"rects","boxes":[[1,1.1,3,1.9],[2,0.1,5,0.9]],"tone":"good"},{"type":"segments","pairs":[[2,0,2,3]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[1,1.1,3,1.9],[2,0.1,5,0.9],[5,1.1,7,1.9]],"tone":"good"},{"type":"segments","pairs":[[5,0,5,3]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[1,1.1,3,1.9],[2,0.1,5,0.9],[5,1.1,7,1.9],[9,1.1,12,1.9]],"tone":"good"},{"type":"rects","boxes":[[0,2.1,12,2.9],[12,2.1,22,2.9]],"tone":"second"},{"type":"rects","boxes":[[0,2.1,12,2.9],[12,2.1,22,2.9],[22,2.1,36,2.9]],"tone":"second"},{"type":"segments","pairs":[[22,0,22,3]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[0,2.1,12,2.9],[12,2.1,22,2.9],[22,2.1,36,2.9],[36,2.1,45,2.9]],"tone":"second"},{"type":"segments","pairs":[[36,0,36,3]],"tone":"mute","dashed":true},{"type":"rects","boxes":[[0,2.1,12,2.9],[12,2.1,22,2.9],[22,2.1,36,2.9],[36,2.1,45,2.9],[45,2.1,53,2.9]],"tone":"second"},{"type":"segments","pairs":[[45,0,45,3]],"tone":"mute","dashed":true}],"scenes":[{"frames":[{"caption":{"en":"Second 0: a file of the planner starts on computer 1. It came at 0 and waited 0.","hi-Latn":"Second 0: planner ki file computer 1 par shuru hoti hai. Wo 0 par aayi thi aur 0 ruki."},"panels":[{"type":"plot","x":[0,54],"y":[0,3],"marks":[0,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"computers","hi-Latn":"computers"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"planner waits","hi-Latn":"planner ka wait"},"value":"0","tone":"second"},{"label":{"en":"others wait","hi-Latn":"baakiyon ka wait"},"value":"0","tone":"good"}]},{"caption":{"en":"Second 0: a file of the planner starts on computer 2. It came at 0 and waited 0.","hi-Latn":"Second 0: planner ki file computer 2 par shuru hoti hai. Wo 0 par aayi thi aur 0 ruki."},"panels":[{"type":"plot","x":[0,54],"y":[0,3],"marks":[2,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"computers","hi-Latn":"computers"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"planner waits","hi-Latn":"planner ka wait"},"value":"0","tone":"second"},{"label":{"en":"others wait","hi-Latn":"baakiyon ka wait"},"value":"0","tone":"good"}]},{"caption":{"en":"Second 0: a file of the planner starts on computer 3. It came at 0 and waited 0.","hi-Latn":"Second 0: planner ki file computer 3 par shuru hoti hai. Wo 0 par aayi thi aur 0 ruki."},"panels":[{"type":"plot","x":[0,54],"y":[0,3],"marks":[3,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"computers","hi-Latn":"computers"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"planner waits","hi-Latn":"planner ka wait"},"value":"0","tone":"second"},{"label":{"en":"others wait","hi-Latn":"baakiyon ka wait"},"value":"0","tone":"good"}]},{"caption":{"en":"Second 10: a file of the planner starts on computer 2. It came at 0 and waited 10.","hi-Latn":"Second 10: planner ki file computer 2 par shuru hoti hai. Wo 0 par aayi thi aur 10 ruki."},"panels":[{"type":"plot","x":[0,54],"y":[0,3],"marks":[4,5],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"computers","hi-Latn":"computers"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"planner waits","hi-Latn":"planner ka wait"},"value":"10","tone":"second"},{"label":{"en":"others wait","hi-Latn":"baakiyon ka wait"},"value":"0","tone":"good"}]},{"caption":{"en":"Second 12: a file of Gill starts on computer 1. It came at 1 and waited 11.","hi-Latn":"Second 12: Gill ki file computer 1 par shuru hoti hai. Wo 1 par aayi thi aur 11 ruki."},"panels":[{"type":"plot","x":[0,54],"y":[0,3],"marks":[4,6,7],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"computers","hi-Latn":"computers"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"planner waits","hi-Latn":"planner ka wait"},"value":"10","tone":"second"},{"label":{"en":"others wait","hi-Latn":"baakiyon ka wait"},"value":"11","tone":"good"}]},{"caption":{"en":"Second 14: a file of Zoya starts on computer 1. It came at 2 and waited 12.","hi-Latn":"Second 14: Zoya ki file computer 1 par shuru hoti hai. Wo 2 par aayi thi aur 12 ruki."},"panels":[{"type":"plot","x":[0,54],"y":[0,3],"marks":[4,8,9],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"computers","hi-Latn":"computers"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"planner waits","hi-Latn":"planner ka wait"},"value":"10","tone":"second"},{"label":{"en":"others wait","hi-Latn":"baakiyon ka wait"},"value":"12","tone":"good"}]},{"caption":{"en":"Second 14: a file of the planner starts on computer 3. It came at 3 and waited 11.","hi-Latn":"Second 14: planner ki file computer 3 par shuru hoti hai. Wo 3 par aayi thi aur 11 ruki."},"panels":[{"type":"plot","x":[0,54],"y":[0,3],"marks":[10,8,9],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"computers","hi-Latn":"computers"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"planner waits","hi-Latn":"planner ka wait"},"value":"11","tone":"second"},{"label":{"en":"others wait","hi-Latn":"baakiyon ka wait"},"value":"12","tone":"good"}]},{"caption":{"en":"Second 17: a file of Om starts on computer 1. It came at 5 and waited 12.","hi-Latn":"Second 17: Om ki file computer 1 par shuru hoti hai. Wo 5 par aayi thi aur 12 ruki."},"panels":[{"type":"plot","x":[0,54],"y":[0,3],"marks":[10,11,12],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"computers","hi-Latn":"computers"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"planner waits","hi-Latn":"planner ka wait"},"value":"11","tone":"second"},{"label":{"en":"others wait","hi-Latn":"baakiyon ka wait"},"value":"12","tone":"good"}]},{"caption":{"en":"Second 19: a file of Bora starts on computer 1. It came at 9 and waited 10.","hi-Latn":"Second 19: Bora ki file computer 1 par shuru hoti hai. Wo 9 par aayi thi aur 10 ruki."},"panels":[{"type":"plot","x":[0,54],"y":[0,3],"marks":[10,13,14],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"computers","hi-Latn":"computers"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"planner waits","hi-Latn":"planner ka wait"},"value":"11","tone":"second"},{"label":{"en":"others wait","hi-Latn":"baakiyon ka wait"},"value":"12","tone":"good"}]}]},{"frames":[{"caption":{"en":"Second 0: a file of the planner starts on computer 1. It came at 0 and waited 0.","hi-Latn":"Second 0: planner ki file computer 1 par shuru hoti hai. Wo 0 par aayi thi aur 0 ruki."},"panels":[{"type":"plot","x":[0,54],"y":[0,3],"marks":[0,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"computers","hi-Latn":"computers"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"planner waits","hi-Latn":"planner ka wait"},"value":"0","tone":"second"},{"label":{"en":"others wait","hi-Latn":"baakiyon ka wait"},"value":"0","tone":"good"}]},{"caption":{"en":"Second 0: a file of the planner starts on computer 2. It came at 0 and waited 0.","hi-Latn":"Second 0: planner ki file computer 2 par shuru hoti hai. Wo 0 par aayi thi aur 0 ruki."},"panels":[{"type":"plot","x":[0,54],"y":[0,3],"marks":[2,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"computers","hi-Latn":"computers"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"planner waits","hi-Latn":"planner ka wait"},"value":"0","tone":"second"},{"label":{"en":"others wait","hi-Latn":"baakiyon ka wait"},"value":"0","tone":"good"}]},{"caption":{"en":"Second 1: a file of Gill starts on computer 3. It came at 1 and waited 0.","hi-Latn":"Second 1: Gill ki file computer 3 par shuru hoti hai. Wo 1 par aayi thi aur 0 ruki."},"panels":[{"type":"plot","x":[0,54],"y":[0,3],"marks":[2,15,16],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"computers","hi-Latn":"computers"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"planner waits","hi-Latn":"planner ka wait"},"value":"0","tone":"second"},{"label":{"en":"others wait","hi-Latn":"baakiyon ka wait"},"value":"0","tone":"good"}]},{"caption":{"en":"Second 3: a file of Zoya starts on computer 3. It came at 2 and waited 1.","hi-Latn":"Second 3: Zoya ki file computer 3 par shuru hoti hai. Wo 2 par aayi thi aur 1 ruki."},"panels":[{"type":"plot","x":[0,54],"y":[0,3],"marks":[2,17,18],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"computers","hi-Latn":"computers"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"planner waits","hi-Latn":"planner ka wait"},"value":"0","tone":"second"},{"label":{"en":"others wait","hi-Latn":"baakiyon ka wait"},"value":"1","tone":"good"}]},{"caption":{"en":"Second 6: a file of Om starts on computer 3. It came at 5 and waited 1.","hi-Latn":"Second 6: Om ki file computer 3 par shuru hoti hai. Wo 5 par aayi thi aur 1 ruki."},"panels":[{"type":"plot","x":[0,54],"y":[0,3],"marks":[2,19,20],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"computers","hi-Latn":"computers"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"planner waits","hi-Latn":"planner ka wait"},"value":"0","tone":"second"},{"label":{"en":"others wait","hi-Latn":"baakiyon ka wait"},"value":"1","tone":"good"}]},{"caption":{"en":"Second 9: a file of Bora starts on computer 3. It came at 9 and waited 0.","hi-Latn":"Second 9: Bora ki file computer 3 par shuru hoti hai. Wo 9 par aayi thi aur 0 ruki."},"panels":[{"type":"plot","x":[0,54],"y":[0,3],"marks":[2,21,22],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"computers","hi-Latn":"computers"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"planner waits","hi-Latn":"planner ka wait"},"value":"0","tone":"second"},{"label":{"en":"others wait","hi-Latn":"baakiyon ka wait"},"value":"1","tone":"good"}]},{"caption":{"en":"Second 10: a file of the planner starts on computer 2. It came at 0 and waited 10.","hi-Latn":"Second 10: planner ki file computer 2 par shuru hoti hai. Wo 0 par aayi thi aur 10 ruki."},"panels":[{"type":"plot","x":[0,54],"y":[0,3],"marks":[23,21,5],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"computers","hi-Latn":"computers"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"planner waits","hi-Latn":"planner ka wait"},"value":"10","tone":"second"},{"label":{"en":"others wait","hi-Latn":"baakiyon ka wait"},"value":"1","tone":"good"}]},{"caption":{"en":"Second 12: a file of the planner starts on computer 1. It came at 0 and waited 12.","hi-Latn":"Second 12: planner ki file computer 1 par shuru hoti hai. Wo 0 par aayi thi aur 12 ruki."},"panels":[{"type":"plot","x":[0,54],"y":[0,3],"marks":[24,21,7],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"computers","hi-Latn":"computers"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"planner waits","hi-Latn":"planner ka wait"},"value":"12","tone":"second"},{"label":{"en":"others wait","hi-Latn":"baakiyon ka wait"},"value":"1","tone":"good"}]},{"caption":{"en":"Second 21: a file of the planner starts on computer 1. It came at 3 and waited 18.","hi-Latn":"Second 21: planner ki file computer 1 par shuru hoti hai. Wo 3 par aayi thi aur 18 ruki."},"panels":[{"type":"plot","x":[0,54],"y":[0,3],"marks":[25,21,26],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"computers","hi-Latn":"computers"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"planner waits","hi-Latn":"planner ka wait"},"value":"18","tone":"second"},{"label":{"en":"others wait","hi-Latn":"baakiyon ka wait"},"value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"Second 0: a file of the planner starts on computer 1. It came at 0 and waited 0.","hi-Latn":"Second 0: planner ki file computer 1 par shuru hoti hai. Wo 0 par aayi thi aur 0 ruki."},"panels":[{"type":"plot","x":[0,54],"y":[0,3],"marks":[0,1],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"computers","hi-Latn":"computers"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"planner waits","hi-Latn":"planner ka wait"},"value":"0","tone":"second"},{"label":{"en":"others wait","hi-Latn":"baakiyon ka wait"},"value":"0","tone":"good"}]},{"caption":{"en":"Second 1: a file of Gill starts on computer 2. It came at 1 and waited 0.","hi-Latn":"Second 1: Gill ki file computer 2 par shuru hoti hai. Wo 1 par aayi thi aur 0 ruki."},"panels":[{"type":"plot","x":[0,54],"y":[0,3],"marks":[0,27,16],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"computers","hi-Latn":"computers"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"planner waits","hi-Latn":"planner ka wait"},"value":"0","tone":"second"},{"label":{"en":"others wait","hi-Latn":"baakiyon ka wait"},"value":"0","tone":"good"}]},{"caption":{"en":"Second 2: a file of Zoya starts on computer 3. It came at 2 and waited 0.","hi-Latn":"Second 2: Zoya ki file computer 3 par shuru hoti hai. Wo 2 par aayi thi aur 0 ruki."},"panels":[{"type":"plot","x":[0,54],"y":[0,3],"marks":[0,28,29],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"computers","hi-Latn":"computers"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"planner waits","hi-Latn":"planner ka wait"},"value":"0","tone":"second"},{"label":{"en":"others wait","hi-Latn":"baakiyon ka wait"},"value":"0","tone":"good"}]},{"caption":{"en":"Second 5: a file of Om starts on computer 2. It came at 5 and waited 0.","hi-Latn":"Second 5: Om ki file computer 2 par shuru hoti hai. Wo 5 par aayi thi aur 0 ruki."},"panels":[{"type":"plot","x":[0,54],"y":[0,3],"marks":[0,30,31],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"computers","hi-Latn":"computers"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"planner waits","hi-Latn":"planner ka wait"},"value":"0","tone":"second"},{"label":{"en":"others wait","hi-Latn":"baakiyon ka wait"},"value":"0","tone":"good"}]},{"caption":{"en":"Second 9: a file of Bora starts on computer 2. It came at 9 and waited 0.","hi-Latn":"Second 9: Bora ki file computer 2 par shuru hoti hai. Wo 9 par aayi thi aur 0 ruki."},"panels":[{"type":"plot","x":[0,54],"y":[0,3],"marks":[0,32,22],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"computers","hi-Latn":"computers"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"planner waits","hi-Latn":"planner ka wait"},"value":"0","tone":"second"},{"label":{"en":"others wait","hi-Latn":"baakiyon ka wait"},"value":"0","tone":"good"}]},{"caption":{"en":"Second 12: a file of the planner starts on computer 1. It came at 0 and waited 12.","hi-Latn":"Second 12: planner ki file computer 1 par shuru hoti hai. Wo 0 par aayi thi aur 12 ruki."},"panels":[{"type":"plot","x":[0,54],"y":[0,3],"marks":[33,32,7],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"computers","hi-Latn":"computers"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"planner waits","hi-Latn":"planner ka wait"},"value":"12","tone":"second"},{"label":{"en":"others wait","hi-Latn":"baakiyon ka wait"},"value":"0","tone":"good"}]},{"caption":{"en":"Second 22: a file of the planner starts on computer 1. It came at 0 and waited 22.","hi-Latn":"Second 22: planner ki file computer 1 par shuru hoti hai. Wo 0 par aayi thi aur 22 ruki."},"panels":[{"type":"plot","x":[0,54],"y":[0,3],"marks":[34,32,35],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"computers","hi-Latn":"computers"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"planner waits","hi-Latn":"planner ka wait"},"value":"22","tone":"second"},{"label":{"en":"others wait","hi-Latn":"baakiyon ka wait"},"value":"0","tone":"good"}]},{"caption":{"en":"Second 36: a file of the planner starts on computer 1. It came at 0 and waited 36.","hi-Latn":"Second 36: planner ki file computer 1 par shuru hoti hai. Wo 0 par aayi thi aur 36 ruki."},"panels":[{"type":"plot","x":[0,54],"y":[0,3],"marks":[36,32,37],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"computers","hi-Latn":"computers"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"planner waits","hi-Latn":"planner ka wait"},"value":"36","tone":"second"},{"label":{"en":"others wait","hi-Latn":"baakiyon ka wait"},"value":"0","tone":"good"}]},{"caption":{"en":"Second 45: a file of the planner starts on computer 1. It came at 3 and waited 42.","hi-Latn":"Second 45: planner ki file computer 1 par shuru hoti hai. Wo 3 par aayi thi aur 42 ruki."},"panels":[{"type":"plot","x":[0,54],"y":[0,3],"marks":[38,32,39],"xLabel":{"en":"second","hi-Latn":"second"},"yLabel":{"en":"computers","hi-Latn":"computers"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"planner waits","hi-Latn":"planner ka wait"},"value":"42","tone":"second"},{"label":{"en":"others wait","hi-Latn":"baakiyon ka wait"},"value":"0","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "One slow customer fills every worker of a shared queue. What helps without a new machine?",
+    "back": "A limit on how many workers one customer may keep busy. Others pass the files that may not run, and everybody else keeps the order. Try the rule on yesterday's queue before you switch it on."
+  },
+  "related": [
+    "fde-nothing-printed-since-four",
+    "fde-website-failed-order-came",
+    "web-jobs-waiting-for-a-bench"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har Customer ki Limit wali Job Queue Chalao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek din JSON mein hai: `computers`, `per`, aur `files`, `[who, at, takes]` ki list, `at` ke kram mein.",
+      "output_format": "Har case ke liye JSON ki ek line: `as_it_was` aur `with_the_rule`, yaani dono calls ke return kiye hue dicts.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ per ≤ computers ≤ 16`\n- `0 ≤ number of files ≤ 3000`\n- `0 ≤ at ≤ 100000, 1 ≤ takes ≤ 5000`",
+      "statement_rules": {
+        "output_when_empty": "Files na hon to starts khaali list aur longest khaali dict hai.",
+        "ties": "Ek hi at wali files mein jo files mein pehle hai wo pehle aayi."
+      },
+      "hints": [
+        "Do mauko ke beech kuch nahi badalta: computer kab khaali hota hai, aur file kab aati hai?",
+        "Aise har mauke par pehle wo saare computers khaali karo jo ho gaye, phir jo aaya wo jodo, phir files baanto jab tak koi computer khaali na bache ya koi chal na sake.",
+        "Ruki files par aage se chalo aur pehli wo lo jiske customer ki `per` se kam chal rahi hain. Jo file nahi chal sakti us par mat ruko: agli dekho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Files ko time mein ek ek karke rakho: sorted mauko mein se har ek par saari files aur saara chalta kaam naye sire se dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Khatam hone ke times ke heap se mauke dar mauke aage badho, har customer ki apni queue rakho, aur limit se neeche wale customers mein sabse purani aage wali file lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Rosewood ki do files kabhi ek saath chal hi nahi sakti thi, isliye is din niyam se kuch nahi badalta. 10 par pehla computer khaali hota hai aur 3 par aayi file leta hai; 12 par doosra computer Zoya ki file leta hai."
+            },
+            {
+              "explanation": "Case 1: jaisa tha, usme dono computers 40 tak planner ke paas hain, aur Mrs Pillai 35 second rukti hain. Niyam ke saath unki file aate hi shuru hoti hai. Case 2: niyam ke saath teesra computer khaali rehta hai jab tak 2 par Gill ki file nahi aati. Wo 8 par khatam hoti hai, aur Zoya ki usi second mein shuru."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen computers ek time line par rows ki tarah. Planner ki lambi files aur baaki logon ki chhoti files boxes ban kar rows bharti hain, kadam dar kadam. Ek slider tay karta hai ki ek customer kitne computers busy rakh sakta hai, aur do numbers sabse lambe intezaar dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek dheema customer shared queue ke saare workers bhar deta hai. Nayi machine ke bina kya madad karta hai?",
+        "back": "Ek customer kitne workers busy rakh sakta hai, us par limit. Jo files nahi chal sakti unse baaki aage nikalte hain, aur baaki sab mein kram wahi rehta hai. Niyam chalu karne se pehle use kal ki queue par aazmao."
+      }
+    }
+  }
+}

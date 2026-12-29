@@ -1,0 +1,213 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-fleet-number-on-buses",
+  "version": 1,
+  "title": "Find Duplicate and Missing Fleet Numbers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "aggregation"
+    ],
+    "patterns": [
+      "group-by-having"
+    ],
+    "extra": [
+      "keys",
+      "duplicates",
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own bus depot story, tables, datasets, queries and editorial; the common practice of profiling an unknown table.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "An unknown schema",
+      "position": 2
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Find every reason why the fleet number cannot be the key of the bus table.\n\nYou will join a bus depot's tables on it. The office says \"one number, one bus\", but the table does not promise it.\n\n**Table** `BUS_MST` (the buses)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `SRNO` | INTEGER, primary key | Serial number given by the program |\n| `FLT_NO` | TEXT | Fleet number, such as `B-104`; NULL if nobody filled it |\n| `REGN` | TEXT, not null | Registration plate |\n\n`FLT_NO` can be a key only if every row has a value and no value is on 2 rows.\n\n**Return** rows of `flt_no` and `buses`:\n\n- Each fleet number that is on 2 or more rows, with the number of its rows, even when their `REGN` is the same too.\n- If some rows have no fleet number: one row with `flt_no` NULL and the number of those rows, **even if there is only 1**.\n\nCompare fleet numbers exactly as they are stored: `B-104` and `b-104` are different values, and empty text is a value like any other.\n\nIf the column can be a key, the result has no rows. Any order of rows is fine.",
+  "schema_sql": "CREATE TABLE BUS_MST (\n  SRNO INTEGER PRIMARY KEY,\n  FLT_NO TEXT,\n  REGN TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO BUS_MST VALUES (1, 'B-101', 'CT-07-4410'), (2, 'B-102', 'CT-07-4411'), (3, 'B-104', 'CT-07-4502'), (4, 'B-103', 'CT-07-4413'), (5, 'B-104', 'CT-07-9120');",
+      "explanation": "`B-104` is on rows 3 and 5, with 2 different plates: a new bus was given the number of an old one. All other numbers are on 1 row, and no row is without a number.",
+      "expected": "B-104\t2\n"
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO BUS_MST VALUES (1, 'B-201', 'CT-07-5001'), (2, NULL, 'CT-07-5002'), (3, 'B-202', 'CT-07-5003');",
+      "explanation": "No number is repeated, but bus 2 has none. 1 such row is enough: `FLT_NO` cannot be the key, so the NULL row is returned with 1.",
+      "expected": "NULL\t1\n"
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "it-is-a-key",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO BUS_MST VALUES (1, 'B-101', 'CT-07-4410'), (2, 'B-102', 'CT-07-4411'), (3, 'B-103', 'CT-07-4412');"
+    },
+    {
+      "id": "four-of-one",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO BUS_MST VALUES (1, 'B-7', 'CT-07-0001'), (2, 'B-7', 'CT-07-0002'), (3, 'B-7', 'CT-07-0003'), (4, 'B-7', 'CT-07-0004'), (5, 'B-9', 'CT-07-0005'), (6, 'B-9', 'CT-07-0006'), (7, 'B-9', 'CT-07-0007');"
+    },
+    {
+      "id": "nobody-filled-it",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO BUS_MST VALUES (1, NULL, 'CT-07-0001'), (2, NULL, 'CT-07-0002'), (3, NULL, 'CT-07-0003');"
+    },
+    {
+      "id": "entered-twice",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO BUS_MST VALUES (1, 'B-31', 'CT-07-3131'), (2, 'B-31', 'CT-07-3131'), (3, 'B-32', 'CT-07-3232');"
+    },
+    {
+      "id": "small-and-capital",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO BUS_MST VALUES (1, 'B-104', 'CT-07-0001'), (2, 'b-104', 'CT-07-0002'), (3, 'B104', 'CT-07-0003'), (4, '', 'CT-07-0004'), (5, '', 'CT-07-0005');"
+    },
+    {
+      "id": "one-bus",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO BUS_MST VALUES (9, NULL, 'CT-07-0009');"
+    },
+    {
+      "id": "depot",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 600 12 4"
+      }
+    },
+    {
+      "id": "city",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "23 6000 6 1"
+      }
+    }
+  ],
+  "order_matters": false,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-two-reasons.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-only-repeats.sql"
+      },
+      "why": "Looks only for repeats, so a single bus with no fleet number is not reported."
+    },
+    {
+      "src": {
+        "$file": "wrong-pairs-not-rows.sql"
+      },
+      "why": "A self join counts pairs of rows: 3 buses with one number make 3 pairs and are reported as 4."
+    },
+    {
+      "src": {
+        "$file": "wrong-counts-plates.sql"
+      },
+      "why": "Counts different plates, so one bus entered twice is missed although the number is on 2 rows."
+    }
+  ],
+  "starter": "-- flt_no, buses: every reason why FLT_NO is not a key.\nSELECT flt_no, COUNT(*) AS buses\nFROM BUS_MST\nGROUP BY flt_no;",
+  "hints": [
+    "Put the rows with the same fleet number together and count each group. Which groups break the promise of a key?",
+    "`GROUP BY flt_no` puts all the NULLs in 1 group of their own, so you can look at that group as well.",
+    "Filter groups with `HAVING`, not `WHERE`. A group is a reason if it has more than 1 row, or if its `flt_no` is NULL."
+  ],
+  "approaches": [
+    {
+      "name": "Group and keep the bad groups",
+      "summary": "Group by the fleet number and keep, with `HAVING`, the groups that repeat or that are NULL."
+    },
+    {
+      "name": "One query for each reason",
+      "summary": "Find the repeats and the missing numbers in 2 queries, and put them together with `UNION ALL`."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "How do you test whether a column is really a key?",
+    "back": "GROUP BY it. Any group with more than 1 row, or a NULL group of any size, says no. No rows back: it is a key today."
+  },
+  "related": [
+    "fde-trips-without-a-bus",
+    "fde-waybills-and-cash-receipts",
+    "sql-library-distinct-borrowers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Duplicate aur Missing Fleet Numbers Dhoondho",
+      "stem": "Har woh wajah dhoondho jisse fleet number bus table ki key nahi ban sakta.\n\nTumhe ek bus depot ki tables isi par join karni hain. Office kehta hai \"ek number, ek bus\", par table iska vaada nahi karti.\n\n**Table** `BUS_MST` (buses)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `SRNO` | INTEGER, primary key | Program ka diya serial number |\n| `FLT_NO` | TEXT | Fleet number, jaise `B-104`; kisi ne nahi bhara to NULL |\n| `REGN` | TEXT, not null | Registration plate |\n\n`FLT_NO` tabhi key ho sakta hai jab har row mein value ho aur koi value 2 rows par na ho.\n\n`flt_no` aur `buses` ki rows **return karo**:\n\n- Har fleet number jo 2 ya zyada rows par hai, uski rows ki ginti ke saath, chahe unka `REGN` bhi same ho.\n- Agar kuch rows mein fleet number nahi hai: ek row jisme `flt_no` NULL ho aur aisi rows ki ginti ho, **chahe woh sirf 1 ho**.\n\nFleet numbers ko bilkul waise compare karo jaise woh stored hain: `B-104` aur `b-104` alag values hain, aur khaali text bhi baaki values jaisi ek value hai.\n\nColumn key ban sakta ho to result mein koi row nahi hogi. Rows ka order kuch bhi ho sakta hai.",
+      "hints": [
+        "Same fleet number wali rows ko saath rakho aur har group gino. Kaun se groups key ka vaada todte hain?",
+        "`GROUP BY flt_no` saare NULL ko apne 1 group mein rakhta hai, isliye tum us group ko bhi dekh sakte ho.",
+        "Groups ko `HAVING` se filter karo, `WHERE` se nahi. Group tab wajah hai jab usme 1 se zyada row ho, ya uska `flt_no` NULL ho."
+      ],
+      "approaches": [
+        {
+          "name": "Group and keep the bad groups",
+          "summary": "Fleet number se group karo aur `HAVING` se woh groups rakho jo repeat hain ya NULL hain."
+        },
+        {
+          "name": "One query for each reason",
+          "summary": "Repeat aur missing numbers ko 2 queries mein dhoondho, aur `UNION ALL` se jod do."
+        }
+      ],
+      "revision_card": {
+        "front": "Kaise jaanchoge ki column sach mein key hai?",
+        "back": "Us par GROUP BY karo. 1 se zyada row wala koi bhi group, ya kisi bhi size ka NULL group, matlab nahi. Koi row na aaye to aaj woh key hai."
+      },
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

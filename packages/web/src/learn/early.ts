@@ -209,6 +209,7 @@ export function earlyReads(site: string, pathname: string, search: string, signe
       return [index, ...((config?.["features"] as Record<string, unknown> | undefined)?.["stageTests"] === false ? [] : [`/stage-tests?${lang}`]), ...shell];
     case "ml":
     case "web":
+    case "fde":
       return [`/problems?family=${head}&${lang}`, ...shell, ...(signedIn ? ["/lists"] : [])];
     case "practice":
     case "sql":

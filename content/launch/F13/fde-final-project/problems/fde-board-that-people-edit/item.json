@@ -1,0 +1,405 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-board-that-people-edit",
+  "version": 1,
+  "title": "Bike Stands Project 3: Sync a Shared Board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "apis",
+      "sync"
+    ],
+    "patterns": [
+      "three-way-merge",
+      "optimistic-locking",
+      "safe-deletes"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own customer, board, rules and tests; comparing with what was last sent and writing with a version number are common practice.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f13",
+      "module": "The final project, in steps",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `export` (the text of the sheet), `master`, `sent`, `cards` (the board before the job) and `trouble`. `trouble` has, for a stand, what happens to its next writes, in order: `\"ok\"`; `\"lost\"`, not saved and no answer; `\"late\"`, saved but no answer; or a dict, a change that a person makes to the card just before the write arrives (nothing happens when there is no card).",
+  "output_format": "For every case one line of JSON: your five results, `cards` (the board after the job) and `writes`, the number of calls of `board.write`. The program sorts the lists.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ stands of a case ≤ 65`\n- `at most 10 entries in the trouble of a stand`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With nothing to change there are no writes, and all the lists are empty.",
+    "no_answer": "A stand whose 4 writes all went without a 200 is in `failed`, even if one of them was saved.",
+    "ties": "Exactly one in five gone is still allowed; one more is not."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-change-new-version.py"
+      },
+      "expect": "WA",
+      "why": "After a 409 it takes the new version and sends the old change again, and so wipes out what a person just wrote."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bad-row-is-gone.py"
+      },
+      "expect": "WA",
+      "why": "Takes every stand without a good row as gone, so a typing mistake in the sheet closes a stand."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sheet-wins.py"
+      },
+      "expect": "WA",
+      "why": "When a person and the sheet both changed a field it lets the sheet win and tells nobody."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-clash.py"
+      },
+      "expect": "WA",
+      "why": "Notes the whole row as sent although a field in dispute was not written; tomorrow the job takes the card's value for a person's change and says nothing."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}], \"sent\": {\"S-007\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 20, \"allowed\": 30, \"open\": true}}, \"cards\": {\"S-007\": {\"place\": \"Lake Gate, north side\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 20, \"allowed\": 30, \"open\": true, \"version\": 3}}, \"trouble\": {\"S-007\": [\"late\"]}}\n",
+          "expected": "{\"cards\": {\"S-007\": {\"allowed\": 30, \"cycles\": 24, \"open\": true, \"permit\": \"CP-114\", \"place\": \"Lake Gate, north side\", \"valid_till\": \"2027-03-31\", \"version\": 4}}, \"clash\": {}, \"closed\": [], \"failed\": [], \"held\": [], \"sent\": {\"S-007\": {\"allowed\": 30, \"cycles\": 24, \"open\": true, \"permit\": \"CP-114\", \"place\": \"Lake Gate\", \"valid_till\": \"2027-03-31\"}}, \"writes\": 1}\n",
+          "explanation": "The card still shows the 20 that was last sent, so 24 is written. The place was changed by a person and the row still has what was sent, so it stays. The write was saved without an answer; reading again shows that nothing is left to do."
+        },
+        {
+          "input": "2\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\\n8;Old Market;CP-120;31/03/2027;12\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}, {\"id\": \"M2\", \"place\": \"Old Market\", \"permit\": \"CP-120\", \"allowed\": 20}], \"sent\": {\"S-007\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 20, \"allowed\": 30, \"open\": true}}, \"cards\": {\"S-007\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 20, \"allowed\": 30, \"open\": true, \"version\": 3}}, \"trouble\": {\"S-007\": [{\"cycles\": 18}]}}\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}, {\"id\": \"M2\", \"place\": \"Old Market\", \"permit\": \"CP-120\", \"allowed\": 20}], \"sent\": {\"S-007\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 24, \"allowed\": 30, \"open\": true}, \"S-008\": {\"place\": \"Old Market\", \"permit\": \"CP-120\", \"valid_till\": \"2027-03-31\", \"cycles\": 12, \"allowed\": 20, \"open\": true}}, \"cards\": {\"S-007\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 24, \"allowed\": 30, \"open\": true, \"version\": 3}, \"S-008\": {\"place\": \"Old Market\", \"permit\": \"CP-120\", \"valid_till\": \"2027-03-31\", \"cycles\": 12, \"allowed\": 20, \"open\": true, \"version\": 1}}, \"trouble\": {}}\n",
+          "expected": "{\"cards\": {\"S-007\": {\"allowed\": 30, \"cycles\": 18, \"open\": true, \"permit\": \"CP-114\", \"place\": \"Lake Gate\", \"valid_till\": \"2027-03-31\", \"version\": 4}, \"S-008\": {\"allowed\": 20, \"cycles\": 12, \"open\": true, \"permit\": \"CP-120\", \"place\": \"Old Market\", \"valid_till\": \"2027-03-31\", \"version\": 1}}, \"clash\": {\"S-007\": [\"cycles\"]}, \"closed\": [], \"failed\": [], \"held\": [], \"sent\": {\"S-007\": {\"allowed\": 30, \"cycles\": 20, \"open\": true, \"permit\": \"CP-114\", \"place\": \"Lake Gate\", \"valid_till\": \"2027-03-31\"}, \"S-008\": {\"allowed\": 20, \"cycles\": 12, \"open\": true, \"permit\": \"CP-120\", \"place\": \"Old Market\", \"valid_till\": \"2027-03-31\"}}, \"writes\": 2}\n{\"cards\": {\"S-007\": {\"allowed\": 30, \"cycles\": 24, \"open\": true, \"permit\": \"CP-114\", \"place\": \"Lake Gate\", \"valid_till\": \"2027-03-31\", \"version\": 3}, \"S-008\": {\"allowed\": 20, \"cycles\": 12, \"open\": true, \"permit\": \"CP-120\", \"place\": \"Old Market\", \"valid_till\": \"2027-03-31\", \"version\": 1}}, \"clash\": {}, \"closed\": [], \"failed\": [], \"held\": [\"S-008\"], \"sent\": {\"S-007\": {\"allowed\": 30, \"cycles\": 24, \"open\": true, \"permit\": \"CP-114\", \"place\": \"Lake Gate\", \"valid_till\": \"2027-03-31\"}, \"S-008\": {\"allowed\": 20, \"cycles\": 12, \"open\": true, \"permit\": \"CP-120\", \"place\": \"Old Market\", \"valid_till\": \"2027-03-31\"}}, \"writes\": 0}\n",
+          "explanation": "Case 1: a person sets 18 just before the write arrives, so it gets 409. Now sent 20, row 24 and card 18 all differ: a clash, and tomorrow's `sent` keeps 20. Stand 8 has no card and gets one: two writes in all. Case 2: stand 8 is gone, but that is one of two, more than one in five, so it is held and nothing is closed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}], \"sent\": {}, \"cards\": {}, \"trouble\": {}}\n",
+          "note": "a new board gets its first card"
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}], \"sent\": {\"S-007\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 24, \"allowed\": 30, \"open\": true}}, \"cards\": {\"S-007\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 24, \"allowed\": 30, \"open\": true, \"version\": 5}}, \"trouble\": {}}\n",
+          "note": "a quiet night writes nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n1;Lake Gate;CP-114;31/03/2027;10\\n2;Old Market;CP-120;31/03/2027;10\\n3;Law College;CP-131;31/03/2027;10\\n4;Fort Road;CP-140;31/03/2027;10\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}, {\"id\": \"M2\", \"place\": \"Old Market\", \"permit\": \"CP-120\", \"allowed\": 20}, {\"id\": \"M3\", \"place\": \"Law College\", \"permit\": \"CP-131\", \"allowed\": 25}, {\"id\": \"M4\", \"place\": \"Fort Road\", \"permit\": \"CP-140\", \"allowed\": 18}, {\"id\": \"M5\", \"place\": \"Rose Park\", \"permit\": \"CP-150\", \"allowed\": 22}], \"sent\": {\"S-001\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 30, \"open\": true}, \"S-002\": {\"place\": \"Old Market\", \"permit\": \"CP-120\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 20, \"open\": true}, \"S-003\": {\"place\": \"Law College\", \"permit\": \"CP-131\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 25, \"open\": true}, \"S-004\": {\"place\": \"Fort Road\", \"permit\": \"CP-140\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 18, \"open\": true}, \"S-005\": {\"place\": \"Rose Park\", \"permit\": \"CP-150\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 22, \"open\": true}}, \"cards\": {\"S-001\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 30, \"open\": true, \"version\": 1}, \"S-002\": {\"place\": \"Old Market\", \"permit\": \"CP-120\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 20, \"open\": true, \"version\": 1}, \"S-003\": {\"place\": \"Law College\", \"permit\": \"CP-131\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 25, \"open\": true, \"version\": 1}, \"S-004\": {\"place\": \"Fort Road\", \"permit\": \"CP-140\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 18, \"open\": true, \"version\": 1}, \"S-005\": {\"place\": \"Rose Park\", \"permit\": \"CP-150\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 22, \"open\": true, \"version\": 1}}, \"trouble\": {}}\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n1;Lake Gate;CP-114;31/03/2027;10\\n2;Old Market;CP-120;31/03/2027;10\\n3;Law College;CP-131;31/03/2027;10\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}, {\"id\": \"M2\", \"place\": \"Old Market\", \"permit\": \"CP-120\", \"allowed\": 20}, {\"id\": \"M3\", \"place\": \"Law College\", \"permit\": \"CP-131\", \"allowed\": 25}, {\"id\": \"M4\", \"place\": \"Fort Road\", \"permit\": \"CP-140\", \"allowed\": 18}, {\"id\": \"M5\", \"place\": \"Rose Park\", \"permit\": \"CP-150\", \"allowed\": 22}], \"sent\": {\"S-001\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 30, \"open\": true}, \"S-002\": {\"place\": \"Old Market\", \"permit\": \"CP-120\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 20, \"open\": true}, \"S-003\": {\"place\": \"Law College\", \"permit\": \"CP-131\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 25, \"open\": true}, \"S-004\": {\"place\": \"Fort Road\", \"permit\": \"CP-140\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 18, \"open\": true}}, \"cards\": {\"S-001\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 30, \"open\": true, \"version\": 1}, \"S-002\": {\"place\": \"Old Market\", \"permit\": \"CP-120\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 20, \"open\": true, \"version\": 1}, \"S-003\": {\"place\": \"Law College\", \"permit\": \"CP-131\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 25, \"open\": true, \"version\": 1}, \"S-004\": {\"place\": \"Fort Road\", \"permit\": \"CP-140\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 18, \"open\": true, \"version\": 1}, \"S-005\": {\"place\": \"Rose Park\", \"permit\": \"CP-150\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 22, \"open\": true, \"version\": 1}}, \"trouble\": {}}\n",
+          "note": "one of five is gone and may be closed; one of four may not"
+        },
+        {
+          "input": "3\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}], \"sent\": {\"S-007\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 20, \"allowed\": 30, \"open\": true}}, \"cards\": {\"S-007\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 20, \"allowed\": 30, \"open\": true, \"version\": 3}}, \"trouble\": {\"S-007\": [\"lost\", \"lost\", \"lost\"]}}\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}], \"sent\": {\"S-007\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 20, \"allowed\": 30, \"open\": true}}, \"cards\": {\"S-007\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 20, \"allowed\": 30, \"open\": true, \"version\": 3}}, \"trouble\": {\"S-007\": [\"lost\", \"lost\", \"lost\", \"lost\"]}}\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}], \"sent\": {\"S-007\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 20, \"allowed\": 30, \"open\": true}}, \"cards\": {\"S-007\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 20, \"allowed\": 30, \"open\": true, \"version\": 3}}, \"trouble\": {\"S-007\": [\"lost\", \"lost\", \"lost\", \"late\"]}}\n",
+          "note": "the fourth write works, or it does not"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n1;Lake Gate;CP-114;31/03/2027;10\\n2;Old Market;CP-120;31/03/2027;10\\n3;Law College;CP-131;31/03/2027;10\\n4;Fort Road;CP-140;31/03/2027;10\\n5;Rose Park;CP-150;31/03/2027;many\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}, {\"id\": \"M2\", \"place\": \"Old Market\", \"permit\": \"CP-120\", \"allowed\": 20}, {\"id\": \"M3\", \"place\": \"Law College\", \"permit\": \"CP-131\", \"allowed\": 25}, {\"id\": \"M4\", \"place\": \"Fort Road\", \"permit\": \"CP-140\", \"allowed\": 18}, {\"id\": \"M5\", \"place\": \"Rose Park\", \"permit\": \"CP-150\", \"allowed\": 22}], \"sent\": {\"S-001\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 30, \"open\": true}, \"S-002\": {\"place\": \"Old Market\", \"permit\": \"CP-120\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 20, \"open\": true}, \"S-003\": {\"place\": \"Law College\", \"permit\": \"CP-131\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 25, \"open\": true}, \"S-004\": {\"place\": \"Fort Road\", \"permit\": \"CP-140\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 18, \"open\": true}, \"S-005\": {\"place\": \"Rose Park\", \"permit\": \"CP-150\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 22, \"open\": true}}, \"cards\": {\"S-001\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 30, \"open\": true, \"version\": 1}, \"S-002\": {\"place\": \"Old Market\", \"permit\": \"CP-120\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 20, \"open\": true, \"version\": 1}, \"S-003\": {\"place\": \"Law College\", \"permit\": \"CP-131\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 25, \"open\": true, \"version\": 1}, \"S-004\": {\"place\": \"Fort Road\", \"permit\": \"CP-140\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 18, \"open\": true, \"version\": 1}, \"S-005\": {\"place\": \"Rose Park\", \"permit\": \"CP-150\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 22, \"open\": true, \"version\": 1}}, \"trouble\": {}}\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n1;Lake Gate;CP-114;31/03/2027;10\\n2;Old Market;CP-120;31/03/2027;10\\n3;Law College;CP-131;31/03/2027;10\\n4;Fort Road;CP-140;31/03/2027;10\\ngate;Rose Park;;;4\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}, {\"id\": \"M2\", \"place\": \"Old Market\", \"permit\": \"CP-120\", \"allowed\": 20}, {\"id\": \"M3\", \"place\": \"Law College\", \"permit\": \"CP-131\", \"allowed\": 25}, {\"id\": \"M4\", \"place\": \"Fort Road\", \"permit\": \"CP-140\", \"allowed\": 18}, {\"id\": \"M5\", \"place\": \"Rose Park\", \"permit\": \"CP-150\", \"allowed\": 22}], \"sent\": {\"S-001\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 30, \"open\": true}, \"S-002\": {\"place\": \"Old Market\", \"permit\": \"CP-120\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 20, \"open\": true}, \"S-003\": {\"place\": \"Law College\", \"permit\": \"CP-131\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 25, \"open\": true}, \"S-004\": {\"place\": \"Fort Road\", \"permit\": \"CP-140\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 18, \"open\": true}, \"S-005\": {\"place\": \"Rose Park\", \"permit\": \"CP-150\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 22, \"open\": true}}, \"cards\": {\"S-001\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 30, \"open\": true, \"version\": 1}, \"S-002\": {\"place\": \"Old Market\", \"permit\": \"CP-120\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 20, \"open\": true, \"version\": 1}, \"S-003\": {\"place\": \"Law College\", \"permit\": \"CP-131\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 25, \"open\": true, \"version\": 1}, \"S-004\": {\"place\": \"Fort Road\", \"permit\": \"CP-140\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 18, \"open\": true, \"version\": 1}, \"S-005\": {\"place\": \"Rose Park\", \"permit\": \"CP-150\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 22, \"open\": true, \"version\": 1}}, \"trouble\": {}}\n",
+          "note": "a stand on a bad row is not gone, and an unreadable stand holds everything"
+        },
+        {
+          "input": "2\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}], \"sent\": {}, \"cards\": {\"S-007\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 20, \"allowed\": 30, \"open\": false, \"version\": 2}}, \"trouble\": {}}\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}], \"sent\": {\"S-007\": {\"place\": \"Lake Gate\", \"cycles\": 20}}, \"cards\": {\"S-007\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 20, \"allowed\": 28, \"open\": true, \"version\": 2}}, \"trouble\": {}}\n",
+          "note": "a card that this job never sent: every difference is a clash"
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}], \"sent\": {\"S-007\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 20, \"allowed\": 30, \"open\": true}}, \"cards\": {\"S-007\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 24, \"allowed\": 30, \"open\": true, \"version\": 4}}, \"trouble\": {}}\n",
+          "note": "a person and the sheet come to the same value"
+        },
+        {
+          "input": "4\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n1;Lake Gate;CP-114;31/03/2027;10\\n2;Old Market;CP-120;31/03/2027;10\\n3;Law College;CP-131;31/03/2027;10\\n4;Fort Road;CP-140;31/03/2027;10\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}, {\"id\": \"M2\", \"place\": \"Old Market\", \"permit\": \"CP-120\", \"allowed\": 20}, {\"id\": \"M3\", \"place\": \"Law College\", \"permit\": \"CP-131\", \"allowed\": 25}, {\"id\": \"M4\", \"place\": \"Fort Road\", \"permit\": \"CP-140\", \"allowed\": 18}, {\"id\": \"M5\", \"place\": \"Rose Park\", \"permit\": \"CP-150\", \"allowed\": 22}], \"sent\": {\"S-001\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 30, \"open\": true}, \"S-002\": {\"place\": \"Old Market\", \"permit\": \"CP-120\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 20, \"open\": true}, \"S-003\": {\"place\": \"Law College\", \"permit\": \"CP-131\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 25, \"open\": true}, \"S-004\": {\"place\": \"Fort Road\", \"permit\": \"CP-140\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 18, \"open\": true}, \"S-005\": {\"place\": \"Rose Park\", \"permit\": \"CP-150\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 22, \"open\": true}}, \"cards\": {\"S-001\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 30, \"open\": true, \"version\": 1}, \"S-002\": {\"place\": \"Old Market\", \"permit\": \"CP-120\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 20, \"open\": true, \"version\": 1}, \"S-003\": {\"place\": \"Law College\", \"permit\": \"CP-131\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 25, \"open\": true, \"version\": 1}, \"S-004\": {\"place\": \"Fort Road\", \"permit\": \"CP-140\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 18, \"open\": true, \"version\": 1}}, \"trouble\": {}}\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n1;Lake Gate;CP-114;31/03/2027;10\\n2;Old Market;CP-120;31/03/2027;10\\n3;Law College;CP-131;31/03/2027;10\\n4;Fort Road;CP-140;31/03/2027;10\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}, {\"id\": \"M2\", \"place\": \"Old Market\", \"permit\": \"CP-120\", \"allowed\": 20}, {\"id\": \"M3\", \"place\": \"Law College\", \"permit\": \"CP-131\", \"allowed\": 25}, {\"id\": \"M4\", \"place\": \"Fort Road\", \"permit\": \"CP-140\", \"allowed\": 18}, {\"id\": \"M5\", \"place\": \"Rose Park\", \"permit\": \"CP-150\", \"allowed\": 22}], \"sent\": {\"S-001\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 30, \"open\": true}, \"S-002\": {\"place\": \"Old Market\", \"permit\": \"CP-120\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 20, \"open\": true}, \"S-003\": {\"place\": \"Law College\", \"permit\": \"CP-131\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 25, \"open\": true}, \"S-004\": {\"place\": \"Fort Road\", \"permit\": \"CP-140\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 18, \"open\": true}, \"S-005\": {\"place\": \"Rose Park\", \"permit\": \"CP-150\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 22, \"open\": true}}, \"cards\": {\"S-001\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 30, \"open\": true, \"version\": 1}, \"S-002\": {\"place\": \"Old Market\", \"permit\": \"CP-120\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 20, \"open\": true, \"version\": 1}, \"S-003\": {\"place\": \"Law College\", \"permit\": \"CP-131\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 25, \"open\": true, \"version\": 1}, \"S-004\": {\"place\": \"Fort Road\", \"permit\": \"CP-140\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 18, \"open\": true, \"version\": 1}, \"S-005\": {\"place\": \"Rose Park\", \"permit\": \"CP-150\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 22, \"open\": false, \"version\": 6}}, \"trouble\": {}}\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n1;Lake Gate;CP-114;31/03/2027;10\\n2;Old Market;CP-120;31/03/2027;10\\n3;Law College;CP-131;31/03/2027;10\\n4;Fort Road;CP-140;31/03/2027;10\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}, {\"id\": \"M2\", \"place\": \"Old Market\", \"permit\": \"CP-120\", \"allowed\": 20}, {\"id\": \"M3\", \"place\": \"Law College\", \"permit\": \"CP-131\", \"allowed\": 25}, {\"id\": \"M4\", \"place\": \"Fort Road\", \"permit\": \"CP-140\", \"allowed\": 18}, {\"id\": \"M5\", \"place\": \"Rose Park\", \"permit\": \"CP-150\", \"allowed\": 22}], \"sent\": {\"S-001\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 30, \"open\": true}, \"S-002\": {\"place\": \"Old Market\", \"permit\": \"CP-120\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 20, \"open\": true}, \"S-003\": {\"place\": \"Law College\", \"permit\": \"CP-131\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 25, \"open\": true}, \"S-004\": {\"place\": \"Fort Road\", \"permit\": \"CP-140\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 18, \"open\": true}, \"S-005\": {\"place\": \"Rose Park\", \"permit\": \"CP-150\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 22, \"open\": true}}, \"cards\": {\"S-001\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 30, \"open\": true, \"version\": 1}, \"S-002\": {\"place\": \"Old Market\", \"permit\": \"CP-120\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 20, \"open\": true, \"version\": 1}, \"S-003\": {\"place\": \"Law College\", \"permit\": \"CP-131\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 25, \"open\": true, \"version\": 1}, \"S-004\": {\"place\": \"Fort Road\", \"permit\": \"CP-140\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 18, \"open\": true, \"version\": 1}, \"S-005\": {\"place\": \"Rose Park\", \"permit\": \"CP-150\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 22, \"open\": true, \"version\": 1}}, \"trouble\": {\"S-005\": [{\"cycles\": 3}, \"lost\", \"late\"]}}\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n1;Lake Gate;CP-114;31/03/2027;10\\n2;Old Market;CP-120;31/03/2027;10\\n3;Law College;CP-131;31/03/2027;10\\n4;Fort Road;CP-140;31/03/2027;10\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}, {\"id\": \"M2\", \"place\": \"Old Market\", \"permit\": \"CP-120\", \"allowed\": 20}, {\"id\": \"M3\", \"place\": \"Law College\", \"permit\": \"CP-131\", \"allowed\": 25}, {\"id\": \"M4\", \"place\": \"Fort Road\", \"permit\": \"CP-140\", \"allowed\": 18}, {\"id\": \"M5\", \"place\": \"Rose Park\", \"permit\": \"CP-150\", \"allowed\": 22}], \"sent\": {\"S-001\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 30, \"open\": true}, \"S-002\": {\"place\": \"Old Market\", \"permit\": \"CP-120\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 20, \"open\": true}, \"S-003\": {\"place\": \"Law College\", \"permit\": \"CP-131\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 25, \"open\": true}, \"S-004\": {\"place\": \"Fort Road\", \"permit\": \"CP-140\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 18, \"open\": true}, \"S-005\": {\"place\": \"Rose Park\", \"permit\": \"CP-150\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 22, \"open\": true}}, \"cards\": {\"S-001\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 30, \"open\": true, \"version\": 1}, \"S-002\": {\"place\": \"Old Market\", \"permit\": \"CP-120\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 20, \"open\": true, \"version\": 1}, \"S-003\": {\"place\": \"Law College\", \"permit\": \"CP-131\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 25, \"open\": true, \"version\": 1}, \"S-004\": {\"place\": \"Fort Road\", \"permit\": \"CP-140\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 18, \"open\": true, \"version\": 1}, \"S-005\": {\"place\": \"Rose Park\", \"permit\": \"CP-150\", \"valid_till\": \"2027-03-31\", \"cycles\": 10, \"allowed\": 22, \"open\": true, \"version\": 1}}, \"trouble\": {\"S-005\": [\"lost\", \"lost\", \"lost\", \"lost\"]}}\n",
+          "note": "closing: the card is missing, closed already, or changed while we write"
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\\n9;Tram Park;;;5\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}], \"sent\": {\"S-007\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 24, \"allowed\": 30, \"open\": true}, \"S-009\": {\"place\": \"Tram Station\", \"permit\": \"CP-160\", \"valid_till\": \"2027-03-31\", \"cycles\": 5, \"allowed\": 12, \"open\": true}}, \"cards\": {\"S-007\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 24, \"allowed\": 30, \"open\": true, \"version\": 1}, \"S-009\": {\"place\": \"Tram Station\", \"permit\": \"CP-160\", \"valid_till\": \"2027-03-31\", \"cycles\": 6, \"allowed\": 12, \"open\": true, \"version\": 1}}, \"trouble\": {}}\n",
+          "note": "a stand in the sheet that found no record is left alone"
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}], \"sent\": {\"S-007\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 24, \"allowed\": 30, \"open\": true}}, \"cards\": {}, \"trouble\": {\"S-007\": [\"late\"]}}\n",
+          "note": "somebody deleted the card, and a write creates it only once"
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;30/06/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}], \"sent\": {\"S-007\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 20, \"allowed\": 30, \"open\": true}}, \"cards\": {\"S-007\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 22, \"allowed\": 30, \"open\": true, \"version\": 3}}, \"trouble\": {}}\n",
+          "note": "one field to write and one in dispute in the same card"
+        },
+        {
+          "input": "1\n{\"export\": \"\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}, {\"id\": \"M2\", \"place\": \"Old Market\", \"permit\": \"CP-120\", \"allowed\": 20}], \"sent\": {\"S-007\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 24, \"allowed\": 30, \"open\": true}, \"S-008\": {\"place\": \"Old Market\", \"permit\": \"CP-120\", \"valid_till\": \"2027-03-31\", \"cycles\": 4, \"allowed\": 20, \"open\": true}}, \"cards\": {\"S-007\": {\"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"valid_till\": \"2027-03-31\", \"cycles\": 24, \"allowed\": 30, \"open\": true, \"version\": 1}, \"S-008\": {\"place\": \"Old Market\", \"permit\": \"CP-120\", \"valid_till\": \"2027-03-31\", \"cycles\": 4, \"allowed\": 20, \"open\": true, \"version\": 1}}, \"trouble\": {}}\n",
+          "note": "a new, empty sheet closes nothing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "calm"
+        ],
+        [
+          2,
+          40,
+          5,
+          "stormy"
+        ],
+        [
+          3,
+          40,
+          9,
+          "gone"
+        ],
+        [
+          4,
+          40,
+          6,
+          "short"
+        ],
+        [
+          5,
+          40,
+          6,
+          "dirty"
+        ],
+        [
+          6,
+          60,
+          5,
+          "stormy"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          14,
+          60,
+          "calm"
+        ],
+        [
+          12,
+          12,
+          60,
+          "gone"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          120,
+          5,
+          "stormy"
+        ],
+        [
+          22,
+          60,
+          12,
+          "gone"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one field there are three values: last sent, in the row, on the card. Write down every way in which they can be equal or different.",
+    "Put \"what would I change on this card, and what is in dispute\" into a small function of the card. Then the loop of 4 writes is the same for rows and for stands that are gone.",
+    "After no answer you need no special code: the fresh card tells you. If your write was saved, there is nothing left to change, and the stand is done."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s · f)",
+      "space": "O(s · f)",
+      "summary": "Go through each stand by hand with a counter of writes, and sort every field into agreed, to send or in dispute after each fresh read."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s · f)",
+      "space": "O(s · f)",
+      "summary": "One loop reads, plans and writes at most 4 times; the plan compares last sent, row and card field by field, and closing is only another plan."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of four stands: what was last sent, what the sheet says today, and what the card shows. Step by step the job decides for each stand, and a person changes one card at the wrong moment.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Three values for each stand: last sent, in the sheet today, on the card now.","hi-Latn":"Har stand ki teen values: pichhli baar bheji, aaj sheet mein, abhi card par."},"panels":[{"type":"cells","rows":[["S-02","9","9","9",""],["S-05","14","17","14",""],["S-11","20","20","16",""],["S-13","8","12","8",""]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"colNames":["stand","sent","sheet","card","result"],"title":{"en":"Cycles of each stand","hi-Latn":"Har stand ki cycles"}}],"readouts":[{"label":{"en":"Writes","hi-Latn":"Writes"},"value":"0","tone":"main"},{"label":{"en":"In dispute","hi-Latn":"Jhagde mein"},"value":"0","tone":"bad"}]},{"caption":{"en":"S-02: sheet and card both say 9. Nothing to write.","hi-Latn":"S-02: sheet aur card dono 9 kehte hain. Likhne ko kuch nahi."},"panels":[{"type":"cells","rows":[["S-02","9","9","9","quiet"],["S-05","14","17","14",""],["S-11","20","20","16",""],["S-13","8","12","8",""]],"tones":[[null,"mute","good","good","good"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"colNames":["stand","sent","sheet","card","result"],"title":{"en":"Cycles of each stand","hi-Latn":"Har stand ki cycles"}}],"readouts":[{"label":{"en":"Writes","hi-Latn":"Writes"},"value":"0","tone":"main"},{"label":{"en":"In dispute","hi-Latn":"Jhagde mein"},"value":"0","tone":"bad"}]},{"caption":{"en":"S-05: the card still shows the 14 that was sent. Only the sheet has moved, to 17.","hi-Latn":"S-05: card par ab bhi 14 hai jo bheja tha. Sirf sheet badli hai, 17 par."},"panels":[{"type":"cells","rows":[["S-02","9","9","9","quiet"],["S-05","14","17","14",""],["S-11","20","20","16",""],["S-13","8","12","8",""]],"tones":[[null,null,null,null,null],[null,"second","main","second",null],[null,null,null,null,null],[null,null,null,null,null]],"colNames":["stand","sent","sheet","card","result"],"title":{"en":"Cycles of each stand","hi-Latn":"Har stand ki cycles"}}],"readouts":[{"label":{"en":"Writes","hi-Latn":"Writes"},"value":"0","tone":"main"},{"label":{"en":"In dispute","hi-Latn":"Jhagde mein"},"value":"0","tone":"bad"}]},{"caption":{"en":"The write of 17 is saved, but no answer comes back. The job cannot know that.","hi-Latn":"17 ka write save ho gaya, par jawab nahi aata. Job ko ye pata nahi ho sakta."},"panels":[{"type":"cells","rows":[["S-02","9","9","9","quiet"],["S-05","14","17","17","no reply"],["S-11","20","20","16",""],["S-13","8","12","8",""]],"tones":[[null,null,null,null,null],[null,"second","main","bad","bad"],[null,null,null,null,null],[null,null,null,null,null]],"colNames":["stand","sent","sheet","card","result"],"title":{"en":"Cycles of each stand","hi-Latn":"Har stand ki cycles"}}],"readouts":[{"label":{"en":"Writes","hi-Latn":"Writes"},"value":"1","tone":"main"},{"label":{"en":"In dispute","hi-Latn":"Jhagde mein"},"value":"0","tone":"bad"}]},{"caption":{"en":"So it reads again: the card says 17. Nothing is left to do, and no second write is made.","hi-Latn":"Isliye wo dobara padhta hai: card 17 kehta hai. Karne ko kuch nahi bacha, aur doosra write nahi hota."},"panels":[{"type":"cells","rows":[["S-02","9","9","9","quiet"],["S-05","14","17","17","written"],["S-11","20","20","16",""],["S-13","8","12","8",""]],"tones":[[null,null,null,null,null],[null,"second","good","good","good"],[null,null,null,null,null],[null,null,null,null,null]],"colNames":["stand","sent","sheet","card","result"],"title":{"en":"Cycles of each stand","hi-Latn":"Har stand ki cycles"}}],"readouts":[{"label":{"en":"Writes","hi-Latn":"Writes"},"value":"1","tone":"main"},{"label":{"en":"In dispute","hi-Latn":"Jhagde mein"},"value":"0","tone":"bad"}]},{"caption":{"en":"S-11: the sheet still has the 20 that was sent. The card says 16, so a person changed it. It stays 16.","hi-Latn":"S-11: sheet mein ab bhi 20 hai jo bheja tha. Card 16 kehta hai, yaani kisi insaan ne badla. 16 hi rehta hai."},"panels":[{"type":"cells","rows":[["S-02","9","9","9","quiet"],["S-05","14","17","17","written"],["S-11","20","20","16","kept"],["S-13","8","12","8",""]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,"second","second","main","good"],[null,null,null,null,null]],"colNames":["stand","sent","sheet","card","result"],"title":{"en":"Cycles of each stand","hi-Latn":"Har stand ki cycles"}}],"readouts":[{"label":{"en":"Writes","hi-Latn":"Writes"},"value":"1","tone":"main"},{"label":{"en":"In dispute","hi-Latn":"Jhagde mein"},"value":"0","tone":"bad"}]},{"caption":{"en":"S-13: the card still shows the 8 that was sent, the sheet says 12. The job wants to write 12.","hi-Latn":"S-13: card par ab bhi 8 hai jo bheja tha, sheet 12 kehti hai. Job 12 likhna chahta hai."},"panels":[{"type":"cells","rows":[["S-02","9","9","9","quiet"],["S-05","14","17","17","written"],["S-11","20","20","16","kept"],["S-13","8","12","8",""]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,"second","main","second",null]],"colNames":["stand","sent","sheet","card","result"],"title":{"en":"Cycles of each stand","hi-Latn":"Har stand ki cycles"}}],"readouts":[{"label":{"en":"Writes","hi-Latn":"Writes"},"value":"1","tone":"main"},{"label":{"en":"In dispute","hi-Latn":"Jhagde mein"},"value":"0","tone":"bad"}]},{"caption":{"en":"Just before the write arrives a person sets 10. The board says 409: the version is not the one we read.","hi-Latn":"Write pahunchne se theek pehle koi 10 kar deta hai. Board 409 kehta hai: version wo nahi jo humne padha tha."},"panels":[{"type":"cells","rows":[["S-02","9","9","9","quiet"],["S-05","14","17","17","written"],["S-11","20","20","16","kept"],["S-13","8","12","10","409"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,"second","main","bad","bad"]],"colNames":["stand","sent","sheet","card","result"],"title":{"en":"Cycles of each stand","hi-Latn":"Har stand ki cycles"}}],"readouts":[{"label":{"en":"Writes","hi-Latn":"Writes"},"value":"2","tone":"main"},{"label":{"en":"In dispute","hi-Latn":"Jhagde mein"},"value":"0","tone":"bad"}]},{"caption":{"en":"A fresh read: sent 8, sheet 12, card 10. All three differ, so Meenal must decide. The card keeps 10.","hi-Latn":"Taaza read: bheja 8, sheet 12, card 10. Teeno alag hain, isliye Meenal tay karegi. Card par 10 rehta hai."},"panels":[{"type":"cells","rows":[["S-02","9","9","9","quiet"],["S-05","14","17","17","written"],["S-11","20","20","16","kept"],["S-13","8","12","10","clash"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,"bad","bad","bad","bad"]],"colNames":["stand","sent","sheet","card","result"],"title":{"en":"Cycles of each stand","hi-Latn":"Har stand ki cycles"}}],"readouts":[{"label":{"en":"Writes","hi-Latn":"Writes"},"value":"2","tone":"main"},{"label":{"en":"In dispute","hi-Latn":"Jhagde mein"},"value":"1","tone":"bad"}]},{"caption":{"en":"For tomorrow the job notes 17 for S-05. For S-13 it keeps 8, so the clash is seen again.","hi-Latn":"Kal ke liye job S-05 par 17 likh leta hai. S-13 ke liye 8 hi rakhta hai, taaki clash phir dikhe."},"panels":[{"type":"cells","rows":[["S-02","9","9","9","quiet"],["S-05","17","17","17","written"],["S-11","20","20","16","kept"],["S-13","8","12","10","clash"]],"tones":[[null,null,null,null,null],[null,"good","good","good","good"],[null,null,null,null,null],[null,null,null,null,null]],"colNames":["stand","sent","sheet","card","result"],"title":{"en":"Cycles of each stand","hi-Latn":"Har stand ki cycles"}}],"readouts":[{"label":{"en":"Writes","hi-Latn":"Writes"},"value":"2","tone":"main"},{"label":{"en":"In dispute","hi-Latn":"Jhagde mein"},"value":"1","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Your job and people both write to the same card. What must the job remember, and what must it do after a timeout?",
+    "back": "It must remember what it last sent: only so can it tell a person's change from its own old value. After a timeout it reads again and decides again, because the write may have been saved."
+  },
+  "related": [
+    "fde-stands-and-the-permit-register",
+    "fde-questions-about-stand-seven",
+    "fde-no-cycle-moves-without-a-yes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bike Stands Project 3: Shared Board ko Sync Karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `export` (sheet ka text), `master`, `sent`, `cards` (job se pehle ka board) aur `trouble`. `trouble` mein stand ke liye hai ki uske agle writes ke saath kram se kya hota hai: `\"ok\"`; `\"lost\"`, save nahi hua aur jawab nahi aaya; `\"late\"`, save hua par jawab nahi aaya; ya ek dict, yaani wo badlaav jo koi insaan write pahunchne se theek pehle card mein karta hai (card na ho to kuch nahi hota).",
+      "output_format": "Har case ke liye JSON ki ek line: tumhare paanch results, `cards` (job ke baad ka board) aur `writes`, yaani `board.write` kitni baar call hua. Lists ko program sort karta hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ stands of a case ≤ 65`\n- `at most 10 entries in the trouble of a stand`",
+      "statement_rules": {
+        "output_when_empty": "Badalne ko kuch na ho to koi write nahi hota, aur saari lists khaali hain.",
+        "no_answer": "Jis stand ke 4 writes bina 200 ke gaye wo `failed` mein hai, chahe unmein se koi save ho gaya ho.",
+        "ties": "Theek paanch mein se ek gaya ho to chalega; ek aur zyada ho to nahi."
+      },
+      "hints": [
+        "Ek field ke liye teen values hain: pichhli baar bheji, row mein, card par. Likho ki ye kis kis tarah barabar ya alag ho sakti hain.",
+        "\"Is card par main kya badlunga, aur jhagda kismein hai\" ko card ke ek chhote function mein rakho. Phir 4 writes ka loop rows aur gaye hue stands ke liye ek hi hai.",
+        "Jawab na aane par alag code nahi chahiye: taaza card khud bata deta hai. Tumhara write save ho gaya ho to badalne ko kuch bacha nahi, aur stand ho gaya."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har stand par writes ki ginti ke saath haath se chalo, aur har taaze read ke baad har field ko mila hua, bhejna hai ya jhagda mein baanto."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek loop padhta hai, plan banata hai aur zyada se zyada 4 baar likhta hai; plan pichhla bheja, row aur card field dar field milata hai, aur band karna bas ek aur plan hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Card par ab bhi 20 hai jo pichhli baar bheja tha, isliye 24 likha jaata hai. Place kisi insaan ne badla hai aur row mein wahi hai jo bheja tha, isliye wo rehta hai. Write bina jawab ke save ho gaya; dobara padhne par karne ko kuch nahi bacha."
+            },
+            {
+              "explanation": "Case 1: write pahunchne se theek pehle koi 18 kar deta hai, isliye 409 aata hai. Ab bheja 20, row 24 aur card 18 teeno alag hain: clash, aur kal ke `sent` mein 20 rehta hai. Stand 8 ka card nahi tha, ab banta hai: kul do writes. Case 2: stand 8 chala gaya, par ye do mein se ek hai, paanch mein se ek se zyada, isliye use hold kiya jaata hai aur kuch band nahi hota."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar stands ka table: pichhli baar kya bheja, aaj sheet kya kehti hai, aur card par kya hai. Job har stand ka faisla ek ek karke karta hai, aur ek insaan galat waqt par ek card badal deta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Tumhara job aur log dono ek hi card par likhte hain. Job ko kya yaad rakhna chahiye, aur timeout ke baad kya karna chahiye?",
+        "back": "Ye ki usne pichhli baar kya bheja: tabhi wo insaan ka badlaav aur apni purani value mein fark kar sakta hai. Timeout ke baad wo dobara padhta hai aur dobara tay karta hai, kyunki write save ho chuka ho sakta hai."
+      }
+    }
+  }
+}

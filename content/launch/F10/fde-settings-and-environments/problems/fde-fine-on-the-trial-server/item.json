@@ -1,0 +1,367 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-fine-on-the-trial-server",
+  "version": 1,
+  "title": "Compare Trial and Live Settings by Path",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "settings",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "nested-diff",
+      "dotted-path"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, hospital, settings and tests; the common practice of comparing the settings of a staging and a production server.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f10",
+      "module": "Settings and environments",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of hospitals. Each of the next `t` lines is one hospital as JSON: `trial`, `live`, `may_differ` and `must_differ`.",
+  "output_format": "For every hospital one line of JSON: your list. The program sorts it by path, so your order does not matter.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- at most 40 settings on a server, at most 4 names in a path\n- names hold no `.`, and no section is empty\n- at most 10 paths in each of the two lists; numbers are whole numbers",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When there is nothing to report, return the empty list `[]`.",
+    "multiple_answers": "Each path is reported at most once; the order does not matter."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-equals-true.py"
+      },
+      "expect": "WA",
+      "why": "Compares with ==, and in Python 1 equals True, so a switch written as 1 on one server passes unseen."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lab-covers-label.py"
+      },
+      "expect": "WA",
+      "why": "Takes the entry for the start of a text and not of a path, so lab also silences label.size."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-expected-so-never-missing.py"
+      },
+      "expect": "WA",
+      "why": "Skips every covered path at once, so an account that is altogether absent on the live server is not reported."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"trial\": {\"lab\": {\"host\": \"10.2.0.9\", \"wait_seconds\": 30}, \"wards\": [\"ICU\", \"OPD\"]}, \"live\": {\"lab\": {\"host\": \"10.2.0.4\", \"wait_seconds\": 3}, \"wards\": [\"ICU\", \"OPD\"], \"backup\": true}, \"may_differ\": [\"lab.host\"], \"must_differ\": []}\n",
+          "expected": "[{\"at\": \"backup\", \"what\": \"only_live\"}, {\"at\": \"lab.wait_seconds\", \"what\": \"differs\"}]\n",
+          "explanation": "The two lab hosts may differ. The wait of 30 against 3 seconds may not, and it explains the missing reports. Only the live server has `backup`."
+        },
+        {
+          "input": "2\n{\"trial\": {\"sms\": {\"account\": \"tvl-main\", \"on\": 1}, \"label\": {\"size\": 4}}, \"live\": {\"sms\": {\"account\": \"tvl-main\", \"on\": true}, \"label\": {\"size\": 6}}, \"may_differ\": [\"la\"], \"must_differ\": [\"sms.account\"]}\n{\"trial\": {\"mail\": null, \"db\": {\"name\": \"try\"}}, \"live\": {\"mail\": {\"host\": \"10.2.0.7\"}}, \"may_differ\": [\"db\", \"mail\"], \"must_differ\": []}\n",
+          "expected": "[{\"at\": \"label.size\", \"what\": \"differs\"}, {\"at\": \"sms.account\", \"what\": \"same\"}, {\"at\": \"sms.on\", \"what\": \"differs\"}]\n[{\"at\": \"db.name\", \"what\": \"only_trial\"}, {\"at\": \"mail\", \"what\": \"only_trial\"}, {\"at\": \"mail.host\", \"what\": \"only_live\"}]\n",
+          "explanation": "First hospital: both servers send from one account, which must not be. `1` is not `true`, and `la` does not cover `label.size`. Second: `mail` is a setting on one side and a section on the other, so each side has a path that the other lacks; the lists do not hide that."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"trial\": {}, \"live\": {}, \"may_differ\": [], \"must_differ\": [\"db\"]}\n",
+          "note": "two empty servers"
+        },
+        {
+          "input": "1\n{\"trial\": {\"port\": 80}, \"live\": {\"port\": 80}, \"may_differ\": [], \"must_differ\": []}\n",
+          "note": "one setting, the same on both"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"trial\": {\"db\": {\"name\": \"a\", \"names\": \"a\"}, \"db2\": {\"name\": \"a\"}}, \"live\": {\"db\": {\"name\": \"b\", \"names\": \"b\"}, \"db2\": {\"name\": \"b\"}}, \"may_differ\": [\"db.name\"], \"must_differ\": []}\n",
+          "note": "an entry covers its own path and what is below, not its neighbour"
+        },
+        {
+          "input": "1\n{\"trial\": {\"db\": \"a\"}, \"live\": {\"db\": \"b\"}, \"may_differ\": [\"db.name\", \"d\"], \"must_differ\": []}\n",
+          "note": "an entry longer than the path covers nothing"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"trial\": {\"sms\": {\"account\": \"x\", \"sender\": \"HOSP\"}}, \"live\": {\"sms\": {\"account\": \"y\", \"sender\": \"HOSP\"}}, \"may_differ\": [\"sms\"], \"must_differ\": [\"sms\"]}\n",
+          "note": "covered by both lists: different is fine, same is not"
+        },
+        {
+          "input": "1\n{\"trial\": {\"a\": 1, \"b\": 0, \"c\": \"5\", \"d\": null, \"e\": \"\", \"f\": [1, 2]}, \"live\": {\"a\": true, \"b\": false, \"c\": 5, \"d\": \"null\", \"e\": null, \"f\": [2, 1]}, \"may_differ\": [], \"must_differ\": []}\n",
+          "note": "types that look alike"
+        },
+        {
+          "input": "1\n{\"trial\": {\"sms\": {\"account\": \"x\"}}, \"live\": {\"screen\": 1}, \"may_differ\": [\"screen\"], \"must_differ\": [\"sms\"]}\n",
+          "note": "a setting that must differ is missing on the live server"
+        },
+        {
+          "input": "1\n{\"trial\": {\"wards\": [1, \"ICU\"], \"none\": []}, \"live\": {\"wards\": [true, \"ICU\"], \"none\": []}, \"may_differ\": [], \"must_differ\": [\"none\"]}\n",
+          "note": "one and true inside lists"
+        },
+        {
+          "input": "1\n{\"trial\": {\"lab\": {\"hosur\": {\"xray\": {\"host\": \"प\"}}}}, \"live\": {\"lab\": {\"hosur\": {\"xray\": {\"host\": \"फ\"}}}}, \"may_differ\": [\"lab.hosur.xr\"], \"must_differ\": []}\n",
+          "note": "four names deep"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          4,
+          "types"
+        ],
+        [
+          4,
+          40,
+          4,
+          "lists"
+        ],
+        [
+          5,
+          60,
+          6,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          6,
+          "lists"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          8,
+          "lists"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          7,
+          "types"
+        ],
+        [
+          22,
+          200,
+          7,
+          "lists"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Comparing dicts inside dicts is awkward. What would both servers look like as one flat dict from path to value?",
+    "Flatten both, then go over the paths of either side. A section on one side and a plain value on the other needs no rule of its own then.",
+    "An entry covers a path when `path == entry` or `path.startswith(entry + \".\")`. For equal values, compare `json.dumps` of both: it tells `1` from `true`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s * l) per hospital, s settings and l entries of the lists",
+      "space": "O(s)",
+      "summary": "Walk both trees together, section by section, carrying the names on the way and the marks of the entries that were passed."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s * l) per hospital, s settings and l entries of the lists",
+      "space": "O(s)",
+      "summary": "Turn each server into a flat dict from path to value, then judge every path that at least one side has."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Which three things must a comparison of trial and live settings report?",
+    "back": "What one side lacks, what differs without permission, and what is the same although it must differ, such as an account that reaches real people."
+  },
+  "related": [
+    "fde-env-file-typed-by-hand",
+    "fde-old-names-on-nine-servers",
+    "fde-ward-screen-too-slow"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Trial aur Live Settings ko Path se Milao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, hospitals ki ginti. Agli `t` lines mein har ek hospital JSON mein hai: `trial`, `live`, `may_differ` aur `must_differ`.",
+      "output_format": "Har hospital ke liye JSON ki ek line: tumhari list. Program use path se sort kar deta hai, isliye tumhara order matter nahi karta.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- ek server par zyada se zyada 40 settings, ek path mein zyada se zyada 4 naam\n- naamon mein `.` nahi hota, aur koi section khaali nahi hai\n- dono lists mein zyada se zyada 10 paths; numbers poore numbers hain",
+      "statement_rules": {
+        "output_when_empty": "Batane ko kuch na ho to khaali list `[]` return karo.",
+        "multiple_answers": "Har path zyada se zyada ek baar aata hai; order matter nahi karta."
+      },
+      "hints": [
+        "Dict ke andar dict compare karna mushkil hai. Dono servers path se value ke ek seedhe dict mein kaise dikhenge?",
+        "Dono ko flat karo, phir dono taraf ke saare paths par chalo. Tab ek taraf section aur doosri taraf seedhi value ho, to alag rule nahi chahiye.",
+        "Entry path ko tab cover karti hai jab `path == entry` ho ya `path.startswith(entry + \".\")`. Values ke liye dono ka `json.dumps` milao: wo `1` aur `true` ko alag rakhta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dono trees par saath saath chalo, section dar section, raaste ke naam aur beech mein mili entries ke nishaan saath lekar."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har server ko path se value ka seedha dict banao, phir har us path ko dekho jo kam se kam ek taraf hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono lab hosts alag ho sakte hain. 30 aur 3 second ka wait nahi, aur wahi missing reports ki wajah hai. `backup` sirf live server par hai."
+            },
+            {
+              "explanation": "Pehla hospital: dono servers ek hi account se bhejte hain, jo nahi hona chahiye. `1` `true` nahi hai, aur `la` `label.size` ko cover nahi karta. Doosra: `mail` ek taraf setting hai aur doosri taraf section, isliye har taraf ek aisa path hai jo doosri taraf nahi; lists ise nahi chhupati."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Trial aur live settings ke comparison ko kaunsi teen baatein batani chahiye?",
+        "back": "Ek taraf kya missing hai, kya bina ijaazat alag hai, aur kya same hai jabki alag hona chahiye, jaise wo account jo asli logon tak pahunchta hai."
+      }
+    }
+  }
+}

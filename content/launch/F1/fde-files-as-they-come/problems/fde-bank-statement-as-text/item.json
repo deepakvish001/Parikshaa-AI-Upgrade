@@ -1,0 +1,395 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-bank-statement-as-text",
+  "version": 1,
+  "title": "Parse a Multi-Line Bank Statement with Page Breaks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "data-cleaning"
+    ],
+    "patterns": [
+      "multi-line-records",
+      "page-breaks",
+      "start-of-record"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, statement, numbers and tests; the common trouble of printed reports whose entries run over lines and pages.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Files as they come",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of statements. Each of the next `t` lines is one statement as JSON: `text`, its whole content. A line of the statement ends with `\\n`.",
+  "output_format": "For every statement one line of JSON: the list you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of text ≤ 8000`\n- A date is always `dd/mm/yyyy`. An amount has digits and commas, a dot, two digits, spaces, and `CR` or `DR`, and a space stands before it.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "min": 0,
+      "max": 8000,
+      "note": "the whole statement"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A statement without an entry gives an empty list."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-date-begins-an-entry.py"
+      },
+      "expect": "WA",
+      "why": "Opens a new entry at every line that starts with a date, also when the date is a word of the particulars."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-page-lines-join-the-text.py"
+      },
+      "expect": "WA",
+      "why": "Does not know the page lines, so they stand in the middle of somebody's particulars."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-a-page-ends-the-entry.py"
+      },
+      "expect": "WA",
+      "why": "Closes the open entry at a page line, so the rest of its particulars on the next page is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-past-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Skips the end line but goes on, so the bank's polite words are added to the last entry."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"text\": \"Account 4471, Dairy Cooperative\\nDate        Particulars              Amount\\n02/11/2026  MILK SALE CITY DEPOT     18,400.00 CR\\n            UTR 88123\\n03/11/2026  FEED BILL                 7,250.50 DR\\n\"}\n",
+          "expected": "[{\"amount\": \"18,400.00 CR\", \"date\": \"02/11/2026\", \"text\": \"MILK SALE CITY DEPOT UTR 88123\"}, {\"amount\": \"7,250.50 DR\", \"date\": \"03/11/2026\", \"text\": \"FEED BILL\"}]\n",
+          "explanation": "Two lines have a date and an amount, so there are two entries. `UTR 88123` has neither and belongs to the entry above it."
+        },
+        {
+          "input": "1\n{\"text\": \"02/11/2026  MILK SALE   18,400.00 CR\\nBILLS OF\\nPage 1 of 2\\n\\nDate   Particulars   Amount\\n28/10/2026 AND LATER\\nFEE 20.00 DR\\n03/11/2026  500.00  DR\\n*** END OF STATEMENT ***\\nPlease keep this paper.\"}\n",
+          "expected": "[{\"amount\": \"18,400.00 CR\", \"date\": \"02/11/2026\", \"text\": \"MILK SALE BILLS OF 28/10/2026 AND LATER FEE 20.00 DR\"}, {\"amount\": \"500.00 DR\", \"date\": \"03/11/2026\", \"text\": \"\"}]\n",
+          "explanation": "The first entry goes on behind the page break. One of its lines starts with a date and one ends with an amount, but none has both. The second entry has no particulars, and the last line comes after the end."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"text\": \"\"}\n",
+          "note": "an empty file"
+        },
+        {
+          "input": "1\n{\"text\": \"02/11/2026 CASH 1.00 CR\"}\n",
+          "note": "one entry"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"text\": \"02/11/2026 CASH 1.00 CR\\nPage 10 of 12\\nPage 3 of register\\nPage 3\\n\"}\n",
+          "note": "a page line exactly in form, and two that only look like it"
+        },
+        {
+          "input": "1\n{\"text\": \"Account 4471\\n***\\n02/11/2026 CASH 1.00 CR\"}\n",
+          "note": "the end line comes before any entry"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"text\": \"From 01/11/2026\\n01/11/2026 OPENING\\nBROUGHT FORWARD 900.00 CR\\n02/11/2026 CASH 1.00 CR\\nBY HAND\"}\n",
+          "note": "lines before the first entry, one with a date and one with an amount"
+        },
+        {
+          "input": "1\n{\"text\": \"02/11/2026   1.00 CR\\n\\n   PAID   BY HAND  \\n\"}\n",
+          "note": "a first line without particulars, which come below it"
+        },
+        {
+          "input": "1\n{\"text\": \"02/11/2026 REFUND 20.00 DR 05/11/2026 1,00,000.00 DR\\n01/11/2026\"}\n",
+          "note": "particulars that hold an amount and a date themselves"
+        },
+        {
+          "input": "1\n{\"text\": \"02/11/2026 CASH 1.00 CR\\nPage 1 of 3\\nDate Particulars Amount\\nA\\nPage 2 of 3\\nDate Particulars Amount\\nB\"}\n",
+          "note": "two page breaks inside one entry"
+        },
+        {
+          "input": "1\n{\"text\": \"02/11/2026 CASH 1.00 CR\\n  *** END\\n03/11/2026 CASH 2.00 CR\\nBY HAND\"}\n",
+          "note": "an entry after the end line does not count"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          3,
+          "pages"
+        ],
+        [
+          4,
+          40,
+          4,
+          "sly"
+        ],
+        [
+          5,
+          40,
+          3,
+          "tail"
+        ],
+        [
+          6,
+          60,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          45,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          40,
+          "pages"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          20,
+          "sly"
+        ],
+        [
+          22,
+          200,
+          20,
+          "pages"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take the lines of the example one by one and ask of each: does it begin an entry, go on with one, or belong to none?",
+    "Bring every line to one form first: words with one space between them. Then the tests are short.",
+    "Ask in this order: the end line, lines that belong to nobody, a line that begins an entry, and last everything else, which is added to the last entry if there is one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Throw out the lines that belong to nobody, find the places of all lines that begin an entry, and join everything from one such place to the next."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "One walk over the tidied lines that stops at the end line, skips page lines, opens an entry when date and amount are both there, and adds everything else to the last entry."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The lines of a printed statement on the left. A marker goes down line by line and shows whether a line begins an entry, goes on with one, or belongs to none; the entries grow on the right.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Line 1 belongs to the page, to no entry. No entry is open yet.","hi-Latn":"Line 1 page ki hai, kisi entry ki nahi. Abhi koi entry khuli nahi."},"panels":[{"type":"cells","rows":[["Date","Particul.","Amount"],["04/11","RENT","900 DR"],["","SHOP 2",""],["Page 1","of 2",""],["Date","Particul.","Amount"],["01/11","TO",""],["30/11","",""],["06/11","CASH","50 CR"],["","BY HAND",""],["***","END",""]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["line 1","line 2","line 3","line 4","line 5","line 6","line 7","line 8","line 9","line 10"],"title":{"en":"Lines","hi-Latn":"Lines"}},{"type":"cells","rows":[["","",""],["","",""],["","",""],["","",""],["","",""],["","",""]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["date","text","amount"],"title":{"en":"Entries","hi-Latn":"Entries"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"1"},{"label":{"en":"Entries","hi-Latn":"Entries"},"value":"0","tone":"good"}]},{"caption":{"en":"Line 2 has a date and an amount: entry 1 begins.","hi-Latn":"Line 2 mein date aur amount dono hain: entry 1 shuru hoti hai."},"panels":[{"type":"cells","rows":[["Date","Particul.","Amount"],["04/11","RENT","900 DR"],["","SHOP 2",""],["Page 1","of 2",""],["Date","Particul.","Amount"],["01/11","TO",""],["30/11","",""],["06/11","CASH","50 CR"],["","BY HAND",""],["***","END",""]],"tones":[["mute","mute","mute"],["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["line 1","line 2","line 3","line 4","line 5","line 6","line 7","line 8","line 9","line 10"],"title":{"en":"Lines","hi-Latn":"Lines"}},{"type":"cells","rows":[["04/11","RENT","900 DR"],["","",""],["","",""],["","",""],["","",""],["","",""]],"tones":[["good","good","good"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["date","text","amount"],"title":{"en":"Entries","hi-Latn":"Entries"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"2"},{"label":{"en":"Entries","hi-Latn":"Entries"},"value":"1","tone":"good"}]},{"caption":{"en":"Line 3 goes on with entry 1. It has neither date nor amount.","hi-Latn":"Line 3 entry 1 ko aage badhati hai. Na date hai na amount."},"panels":[{"type":"cells","rows":[["Date","Particul.","Amount"],["04/11","RENT","900 DR"],["","SHOP 2",""],["Page 1","of 2",""],["Date","Particul.","Amount"],["01/11","TO",""],["30/11","",""],["06/11","CASH","50 CR"],["","BY HAND",""],["***","END",""]],"tones":[["mute","mute","mute"],["good","good","good"],["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["line 1","line 2","line 3","line 4","line 5","line 6","line 7","line 8","line 9","line 10"],"title":{"en":"Lines","hi-Latn":"Lines"}},{"type":"cells","rows":[["04/11","RENT","900 DR"],["","SHOP 2",""],["","",""],["","",""],["","",""],["","",""]],"tones":[["good","good","good"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["date","text","amount"],"title":{"en":"Entries","hi-Latn":"Entries"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"3"},{"label":{"en":"Entries","hi-Latn":"Entries"},"value":"1","tone":"good"}]},{"caption":{"en":"Line 4 belongs to the page, to no entry. Entry 1 stays open.","hi-Latn":"Line 4 page ki hai, kisi entry ki nahi. Entry 1 khuli rehti hai."},"panels":[{"type":"cells","rows":[["Date","Particul.","Amount"],["04/11","RENT","900 DR"],["","SHOP 2",""],["Page 1","of 2",""],["Date","Particul.","Amount"],["01/11","TO",""],["30/11","",""],["06/11","CASH","50 CR"],["","BY HAND",""],["***","END",""]],"tones":[["mute","mute","mute"],["good","good","good"],["second","second","second"],["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["line 1","line 2","line 3","line 4","line 5","line 6","line 7","line 8","line 9","line 10"],"title":{"en":"Lines","hi-Latn":"Lines"}},{"type":"cells","rows":[["04/11","RENT","900 DR"],["","SHOP 2",""],["","",""],["","",""],["","",""],["","",""]],"tones":[["good","good","good"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["date","text","amount"],"title":{"en":"Entries","hi-Latn":"Entries"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"4"},{"label":{"en":"Entries","hi-Latn":"Entries"},"value":"1","tone":"good"}]},{"caption":{"en":"Line 5 belongs to the page, to no entry. Entry 1 stays open.","hi-Latn":"Line 5 page ki hai, kisi entry ki nahi. Entry 1 khuli rehti hai."},"panels":[{"type":"cells","rows":[["Date","Particul.","Amount"],["04/11","RENT","900 DR"],["","SHOP 2",""],["Page 1","of 2",""],["Date","Particul.","Amount"],["01/11","TO",""],["30/11","",""],["06/11","CASH","50 CR"],["","BY HAND",""],["***","END",""]],"tones":[["mute","mute","mute"],["good","good","good"],["second","second","second"],["mute","mute","mute"],["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["line 1","line 2","line 3","line 4","line 5","line 6","line 7","line 8","line 9","line 10"],"title":{"en":"Lines","hi-Latn":"Lines"}},{"type":"cells","rows":[["04/11","RENT","900 DR"],["","SHOP 2",""],["","",""],["","",""],["","",""],["","",""]],"tones":[["good","good","good"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["date","text","amount"],"title":{"en":"Entries","hi-Latn":"Entries"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"5"},{"label":{"en":"Entries","hi-Latn":"Entries"},"value":"1","tone":"good"}]},{"caption":{"en":"Line 6 goes on with entry 1. It starts with a date but has no amount.","hi-Latn":"Line 6 entry 1 ko aage badhati hai. Date se shuru hoti hai par amount nahi hai."},"panels":[{"type":"cells","rows":[["Date","Particul.","Amount"],["04/11","RENT","900 DR"],["","SHOP 2",""],["Page 1","of 2",""],["Date","Particul.","Amount"],["01/11","TO",""],["30/11","",""],["06/11","CASH","50 CR"],["","BY HAND",""],["***","END",""]],"tones":[["mute","mute","mute"],["good","good","good"],["second","second","second"],["mute","mute","mute"],["mute","mute","mute"],["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["line 1","line 2","line 3","line 4","line 5","line 6","line 7","line 8","line 9","line 10"],"title":{"en":"Lines","hi-Latn":"Lines"}},{"type":"cells","rows":[["04/11","RENT","900 DR"],["","SHOP 2",""],["","01/11 TO",""],["","",""],["","",""],["","",""]],"tones":[["good","good","good"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["date","text","amount"],"title":{"en":"Entries","hi-Latn":"Entries"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"6"},{"label":{"en":"Entries","hi-Latn":"Entries"},"value":"1","tone":"good"}]},{"caption":{"en":"Line 7 goes on with entry 1. It starts with a date but has no amount.","hi-Latn":"Line 7 entry 1 ko aage badhati hai. Date se shuru hoti hai par amount nahi hai."},"panels":[{"type":"cells","rows":[["Date","Particul.","Amount"],["04/11","RENT","900 DR"],["","SHOP 2",""],["Page 1","of 2",""],["Date","Particul.","Amount"],["01/11","TO",""],["30/11","",""],["06/11","CASH","50 CR"],["","BY HAND",""],["***","END",""]],"tones":[["mute","mute","mute"],["good","good","good"],["second","second","second"],["mute","mute","mute"],["mute","mute","mute"],["second","second","second"],["main","main","main"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["line 1","line 2","line 3","line 4","line 5","line 6","line 7","line 8","line 9","line 10"],"title":{"en":"Lines","hi-Latn":"Lines"}},{"type":"cells","rows":[["04/11","RENT","900 DR"],["","SHOP 2",""],["","01/11 TO",""],["","30/11",""],["","",""],["","",""]],"tones":[["good","good","good"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["date","text","amount"],"title":{"en":"Entries","hi-Latn":"Entries"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"7"},{"label":{"en":"Entries","hi-Latn":"Entries"},"value":"1","tone":"good"}]},{"caption":{"en":"Line 8 has a date and an amount: entry 2 begins.","hi-Latn":"Line 8 mein date aur amount dono hain: entry 2 shuru hoti hai."},"panels":[{"type":"cells","rows":[["Date","Particul.","Amount"],["04/11","RENT","900 DR"],["","SHOP 2",""],["Page 1","of 2",""],["Date","Particul.","Amount"],["01/11","TO",""],["30/11","",""],["06/11","CASH","50 CR"],["","BY HAND",""],["***","END",""]],"tones":[["mute","mute","mute"],["good","good","good"],["second","second","second"],["mute","mute","mute"],["mute","mute","mute"],["second","second","second"],["second","second","second"],["main","main","main"],[null,null,null],[null,null,null]],"rowNames":["line 1","line 2","line 3","line 4","line 5","line 6","line 7","line 8","line 9","line 10"],"title":{"en":"Lines","hi-Latn":"Lines"}},{"type":"cells","rows":[["04/11","RENT","900 DR"],["","SHOP 2",""],["","01/11 TO",""],["","30/11",""],["06/11","CASH","50 CR"],["","",""]],"tones":[["good","good","good"],[null,null,null],[null,null,null],[null,null,null],["good","good","good"],[null,null,null]],"colNames":["date","text","amount"],"title":{"en":"Entries","hi-Latn":"Entries"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"8"},{"label":{"en":"Entries","hi-Latn":"Entries"},"value":"2","tone":"good"}]},{"caption":{"en":"Line 9 goes on with entry 2. It has neither date nor amount.","hi-Latn":"Line 9 entry 2 ko aage badhati hai. Na date hai na amount."},"panels":[{"type":"cells","rows":[["Date","Particul.","Amount"],["04/11","RENT","900 DR"],["","SHOP 2",""],["Page 1","of 2",""],["Date","Particul.","Amount"],["01/11","TO",""],["30/11","",""],["06/11","CASH","50 CR"],["","BY HAND",""],["***","END",""]],"tones":[["mute","mute","mute"],["good","good","good"],["second","second","second"],["mute","mute","mute"],["mute","mute","mute"],["second","second","second"],["second","second","second"],["good","good","good"],["main","main","main"],[null,null,null]],"rowNames":["line 1","line 2","line 3","line 4","line 5","line 6","line 7","line 8","line 9","line 10"],"title":{"en":"Lines","hi-Latn":"Lines"}},{"type":"cells","rows":[["04/11","RENT","900 DR"],["","SHOP 2",""],["","01/11 TO",""],["","30/11",""],["06/11","CASH","50 CR"],["","BY HAND",""]],"tones":[["good","good","good"],[null,null,null],[null,null,null],[null,null,null],["good","good","good"],[null,null,null]],"colNames":["date","text","amount"],"title":{"en":"Entries","hi-Latn":"Entries"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"9"},{"label":{"en":"Entries","hi-Latn":"Entries"},"value":"2","tone":"good"}]},{"caption":{"en":"Line 10 ends the statement. Nothing below it is read.","hi-Latn":"Line 10 statement khatam karti hai. Iske neeche kuch nahi padha jaata."},"panels":[{"type":"cells","rows":[["Date","Particul.","Amount"],["04/11","RENT","900 DR"],["","SHOP 2",""],["Page 1","of 2",""],["Date","Particul.","Amount"],["01/11","TO",""],["30/11","",""],["06/11","CASH","50 CR"],["","BY HAND",""],["***","END",""]],"tones":[["mute","mute","mute"],["good","good","good"],["second","second","second"],["mute","mute","mute"],["mute","mute","mute"],["second","second","second"],["second","second","second"],["good","good","good"],["second","second","second"],["main","main","main"]],"rowNames":["line 1","line 2","line 3","line 4","line 5","line 6","line 7","line 8","line 9","line 10"],"title":{"en":"Lines","hi-Latn":"Lines"}},{"type":"cells","rows":[["04/11","RENT","900 DR"],["","SHOP 2",""],["","01/11 TO",""],["","30/11",""],["06/11","CASH","50 CR"],["","BY HAND",""]],"tones":[["good","good","good"],[null,null,null],[null,null,null],[null,null,null],["good","good","good"],[null,null,null]],"colNames":["date","text","amount"],"title":{"en":"Entries","hi-Latn":"Entries"}}],"readouts":[{"label":{"en":"Line","hi-Latn":"Line"},"value":"10"},{"label":{"en":"Entries","hi-Latn":"Entries"},"value":"2","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Entries of a printed report run over lines and pages. How do you put them together?",
+    "back": "Decide what surely begins an entry (here a date and an amount on one line). Skip page lines without closing anything, stop at the end line, and add every other line to the open entry."
+  },
+  "related": [
+    "fde-bank-answers-the-payouts",
+    "fde-milk-tester-prints-slips",
+    "py-bank-note-rupee-amounts"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Page Breaks wala Multi-Line Bank Statement Padho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, statements ki ginti. Agli `t` lines mein har ek statement JSON mein hai: `text`, uska poora content. Statement ki line `\\n` par khatam hoti hai.",
+      "output_format": "Har statement ke liye JSON ki ek line: tumhari return ki hui list.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of text ≤ 8000`\n- Date hamesha `dd/mm/yyyy` hoti hai. Amount mein digits aur commas, ek dot, do digits, spaces, aur `CR` ya `DR` hote hain, aur usse pehle ek space hota hai.",
+      "statement_rules": {
+        "output_when_empty": "Jis statement mein koi entry nahi, uske liye khaali list do."
+      },
+      "hints": [
+        "Example ki lines ek ek karke lo aur har ek se poocho: ye entry shuru karti hai, kisi ko aage badhati hai, ya kisi ki nahi hai?",
+        "Pehle har line ko ek jaisa roop do: shabd aur unke beech ek space. Phir tests chhote ho jaate hain.",
+        "Is kram mein poocho: ant wali line, wo lines jo kisi ki nahi, entry shuru karne wali line, aur aakhir mein baaki sab, jo pichhli entry mein judta hai agar koi ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Jo lines kisi ki nahi unhe hatao, entry shuru karne wali saari lines ki jagah dhoondho, aur ek jagah se agli tak sab kuch jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saaf ki hui lines par ek chakkar jo ant wali line par rukta hai, page ki lines chhodta hai, date aur amount dono hon to entry kholta hai, aur baaki sab pichhli entry mein jodta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do lines mein date aur amount dono hain, isliye do entries hain. `UTR 88123` mein dono mein se kuch nahi, isliye wo upar wali entry ka hai."
+            },
+            {
+              "explanation": "Pehli entry page break ke baad bhi chalti hai. Uski ek line date se shuru hoti hai aur ek amount par khatam, par dono kisi mein nahi. Doosri entry mein particulars nahi hain, aur aakhri line ant ke baad aati hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayin taraf chhape hue statement ki lines. Ek nishaan line dar line neeche jaata hai aur dikhata hai ki line entry shuru karti hai, kisi ko aage badhati hai, ya kisi ki nahi; daayin taraf entries badhti hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Chhapi hui report ki entries lines aur pages par phaili hain. Unhe kaise jodoge?",
+        "back": "Tay karo ki entry pakka kis se shuru hoti hai (yahan ek hi line par date aur amount). Page ki lines bina kuch band kiye chhodo, ant wali line par ruko, aur baaki har line khuli entry mein jodo."
+      }
+    }
+  }
+}

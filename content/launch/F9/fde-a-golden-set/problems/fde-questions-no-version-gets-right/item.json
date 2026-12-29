@@ -1,0 +1,406 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-questions-no-version-gets-right",
+  "version": 1,
+  "title": "Score Core and Hard Test Questions Separately",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "evals"
+    ],
+    "patterns": [
+      "streak-counting",
+      "state-per-item"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the common practice of reporting hard cases apart from the core of a test set.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f9",
+      "module": "A golden set",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON with `out_after`, `back_after` and `runs`.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of runs ≤ 60`\n- `0 ≤ questions in a run ≤ 200, at most 60000 results in all`\n- `1 ≤ out_after, back_after ≤ 5`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "runs",
+      "type": "int",
+      "min": 1,
+      "max": 60,
+      "note": "in one case"
+    },
+    {
+      "name": "out_after",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "back_after",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A run that asked nothing in a group gives [0, 0] for it; hard is an empty list when no question is hard."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-moves-then-counts.py"
+      },
+      "expect": "WA",
+      "why": "Moves the question first and counts it in its new group, so the core score rises in the run in which the helper got worse."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gap-breaks-the-row.py"
+      },
+      "expect": "WA",
+      "why": "Starts the row again when a run did not ask the question, so a question that is asked every second time never moves."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-all-fails.py"
+      },
+      "expect": "WA",
+      "why": "Adds up fails without setting the count back on a pass, so a good old question ends in the hard group by bad luck."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"out_after\": 2, \"back_after\": 1, \"runs\": [{\"G1\": true, \"G2\": false, \"G3\": true}, {\"G1\": false, \"G2\": true}, {\"G1\": true, \"G2\": true, \"G3\": false}]}\n",
+          "expected": "{\"hard\": [], \"runs\": [{\"core\": [2, 3], \"hard\": [0, 0]}, {\"core\": [1, 2], \"hard\": [0, 0]}, {\"core\": [2, 3], \"hard\": [0, 0]}]}\n",
+          "explanation": "Every question fails once, but none twice in a row, so all of them stay in core. Run 2 asked only two questions."
+        },
+        {
+          "input": "2\n{\"out_after\": 2, \"back_after\": 1, \"runs\": [{\"G1\": true, \"G2\": false}, {\"G1\": true, \"G2\": false}, {\"G1\": false, \"G2\": false}, {\"G1\": true, \"G2\": true}]}\n{\"out_after\": 2, \"back_after\": 2, \"runs\": [{\"G1\": false, \"G2\": false}, {\"G2\": true}, {\"G1\": false, \"G2\": false}, {\"G1\": true, \"G2\": true}]}\n",
+          "expected": "{\"hard\": [], \"runs\": [{\"core\": [1, 2], \"hard\": [0, 0]}, {\"core\": [1, 2], \"hard\": [0, 0]}, {\"core\": [0, 1], \"hard\": [0, 1]}, {\"core\": [1, 1], \"hard\": [1, 1]}]}\n{\"hard\": [\"G1\"], \"runs\": [{\"core\": [0, 2], \"hard\": [0, 0]}, {\"core\": [1, 1], \"hard\": [0, 0]}, {\"core\": [0, 2], \"hard\": [0, 0]}, {\"core\": [1, 1], \"hard\": [1, 1]}]}\n",
+          "explanation": "Case 1: G2 fails for the second time in run 2 and still counts in core there. In runs 3 and 4 it is hard, and its pass brings it back. Case 2: run 2 did not ask G1, so its two fails stand in a row and it is hard after run 3. One pass is not enough to bring it back."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"out_after\": 1, \"back_after\": 1, \"runs\": [{\"G1\": false}]}\n",
+          "note": "one run, one question"
+        },
+        {
+          "input": "1\n{\"out_after\": 1, \"back_after\": 1, \"runs\": [{}]}\n",
+          "note": "a run that asked nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"out_after\": 3, \"back_after\": 1, \"runs\": [{\"G1\": false}, {\"G1\": false}, {\"G1\": true}, {\"G1\": false}, {\"G1\": false}]}\n",
+          "note": "one fail short of moving"
+        },
+        {
+          "input": "1\n{\"out_after\": 3, \"back_after\": 1, \"runs\": [{\"G1\": false}, {\"G1\": false}, {\"G1\": false}]}\n",
+          "note": "exactly enough fails in the last run"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"out_after\": 1, \"back_after\": 1, \"runs\": [{\"G1\": false}, {\"G1\": true}, {\"G1\": false}, {\"G1\": true}, {\"G1\": true}]}\n",
+          "note": "one fail moves it out and one pass brings it back"
+        },
+        {
+          "input": "1\n{\"out_after\": 1, \"back_after\": 2, \"runs\": [{\"G1\": false}, {\"G1\": true}, {\"G1\": false}, {\"G1\": true}, {\"G1\": true}, {\"G1\": true}]}\n",
+          "note": "in hard a fail breaks the row of passes"
+        },
+        {
+          "input": "1\n{\"out_after\": 2, \"back_after\": 1, \"runs\": [{\"G1\": true}, {\"G2\": false}, {\"G1\": true}, {\"G2\": false}, {\"G1\": true, \"G2\": false}]}\n",
+          "note": "a question that first comes late and is asked every second time"
+        },
+        {
+          "input": "1\n{\"out_after\": 1, \"back_after\": 5, \"runs\": [{\"G10\": false, \"G9\": false, \"G2\": false, \"G1\": true}]}\n",
+          "note": "many hard ids in the order of text, not of numbers"
+        },
+        {
+          "input": "1\n{\"out_after\": 2, \"back_after\": 1, \"runs\": [{\"G1\": false}, {\"G1\": false}, {\"G1\": true}, {\"G1\": false}, {\"G1\": true}, {\"G1\": false}, {\"G1\": false}, {\"G1\": false}]}\n",
+          "note": "back in core it needs the full row of fails again"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          10,
+          "gaps"
+        ],
+        [
+          4,
+          40,
+          6,
+          10,
+          "short"
+        ],
+        [
+          5,
+          40,
+          4,
+          16,
+          "long"
+        ],
+        [
+          6,
+          40,
+          10,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          5,
+          200,
+          60,
+          "full"
+        ],
+        [
+          12,
+          60,
+          30,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          10,
+          40,
+          "gaps"
+        ],
+        [
+          22,
+          150,
+          10,
+          40,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Follow one question through all runs on paper. Which two things must you know about it before the next run?",
+    "Keep for each id its group and how many times in a row it had the result that would move it. In each run count first, change after.",
+    "In core a fail makes the row one longer and a pass sets it to 0; in hard it is the other way round. After a move the row starts again at 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r^2 * q) per case",
+      "space": "O(r * q)",
+      "summary": "For every question and every run, replay its whole past from the start to learn its group before that run."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total results) per case",
+      "space": "O(q)",
+      "summary": "Keep a group and a row length for each question; in every run count it under its present group first and move it afterwards."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table with six questions as rows and eight test runs as columns. Run by run a column is filled with ok or no, and a question that fails several times in a row changes to the hard group from the next run on.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"out","kind":"slider","label":{"en":"Fails in a row to move","hi-Latn":"Lagataar kitne fail"},"values":["1","2","3","4"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Run 1: core 5 of 6, hard 0 of 0. After it, soil salt: hard from now on.","hi-Latn":"Run 1: core 6 mein se 5, hard 0 mein se 0. Iske baad soil salt: ab se hard."},"panels":[{"type":"cells","rows":[["ok",null,null,null,null,null,null,null],["ok",null,null,null,null,null,null,null],["ok",null,null,null,null,null,null,null],["no",null,null,null,null,null,null,null],["ok",null,null,null,null,null,null,null],["ok",null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null,null],["good",null,null,null,null,null,null,null],["good",null,null,null,null,null,null,null],["bad",null,null,null,null,null,null,null],["good",null,null,null,null,null,null,null],["good",null,null,null,null,null,null,null]],"rowNames":["sowing","rain","leaf spot","soil salt","borer","price"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Results of each run, *: in hard","hi-Latn":"Har run ke results, *: hard mein"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.8333,null,null,null,null,null,null,null],"range":[0,1],"shown":["0.83","","","","","","",""],"tones":["main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Core score of each run","hi-Latn":"Har run ka core score"}}],"readouts":[{"label":{"en":"core","hi-Latn":"core"},"value":"5 / 6","tone":"main"},{"label":{"en":"hard","hi-Latn":"hard"},"value":"0 / 0","tone":"second"}]},{"caption":{"en":"Run 2: core 2 of 4, hard 0 of 1. After it, leaf spot and borer: hard from now on.","hi-Latn":"Run 2: core 4 mein se 2, hard 1 mein se 0. Iske baad leaf spot aur borer: ab se hard."},"panels":[{"type":"cells","rows":[["ok","ok",null,null,null,null,null,null],["ok","ok",null,null,null,null,null,null],["ok","no",null,null,null,null,null,null],["no","no*",null,null,null,null,null,null],["ok","no",null,null,null,null,null,null],["ok","-",null,null,null,null,null,null]],"tones":[["good","good",null,null,null,null,null,null],["good","good",null,null,null,null,null,null],["good","bad",null,null,null,null,null,null],["bad","second",null,null,null,null,null,null],["good","bad",null,null,null,null,null,null],["good","mute",null,null,null,null,null,null]],"rowNames":["sowing","rain","leaf spot","soil salt","borer","price"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Results of each run, *: in hard","hi-Latn":"Har run ke results, *: hard mein"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.8333,0.5,null,null,null,null,null,null],"range":[0,1],"shown":["0.83","0.50","","","","","",""],"tones":["mute","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Core score of each run","hi-Latn":"Har run ka core score"}}],"readouts":[{"label":{"en":"core","hi-Latn":"core"},"value":"2 / 4","tone":"main"},{"label":{"en":"hard","hi-Latn":"hard"},"value":"0 / 1","tone":"second"}]},{"caption":{"en":"Run 3: core 2 of 3, hard 1 of 3. After it, rain: hard from now on.","hi-Latn":"Run 3: core 3 mein se 2, hard 3 mein se 1. Iske baad rain: ab se hard."},"panels":[{"type":"cells","rows":[["ok","ok","ok",null,null,null,null,null],["ok","ok","no",null,null,null,null,null],["ok","no","ok*",null,null,null,null,null],["no","no*","no*",null,null,null,null,null],["ok","no","no*",null,null,null,null,null],["ok","-","ok",null,null,null,null,null]],"tones":[["good","good","good",null,null,null,null,null],["good","good","bad",null,null,null,null,null],["good","bad","second",null,null,null,null,null],["bad","second","second",null,null,null,null,null],["good","bad","second",null,null,null,null,null],["good","mute","good",null,null,null,null,null]],"rowNames":["sowing","rain","leaf spot","soil salt","borer","price"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Results of each run, *: in hard","hi-Latn":"Har run ke results, *: hard mein"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.8333,0.5,0.6667,null,null,null,null,null],"range":[0,1],"shown":["0.83","0.50","0.67","","","","",""],"tones":["mute","mute","main","mute","mute","mute","mute","mute"],"title":{"en":"Core score of each run","hi-Latn":"Har run ka core score"}}],"readouts":[{"label":{"en":"core","hi-Latn":"core"},"value":"2 / 3","tone":"main"},{"label":{"en":"hard","hi-Latn":"hard"},"value":"1 / 3","tone":"second"}]},{"caption":{"en":"Run 4: core 1 of 1, hard 1 of 4.","hi-Latn":"Run 4: core 1 mein se 1, hard 4 mein se 1."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok",null,null,null,null],["ok","ok","no","ok*",null,null,null,null],["ok","no","ok*","no*",null,null,null,null],["no","no*","no*","no*",null,null,null,null],["ok","no","no*","no*",null,null,null,null],["ok","-","ok","-",null,null,null,null]],"tones":[["good","good","good","good",null,null,null,null],["good","good","bad","second",null,null,null,null],["good","bad","second","second",null,null,null,null],["bad","second","second","second",null,null,null,null],["good","bad","second","second",null,null,null,null],["good","mute","good","mute",null,null,null,null]],"rowNames":["sowing","rain","leaf spot","soil salt","borer","price"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Results of each run, *: in hard","hi-Latn":"Har run ke results, *: hard mein"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.8333,0.5,0.6667,1,null,null,null,null],"range":[0,1],"shown":["0.83","0.50","0.67","1.00","","","",""],"tones":["mute","mute","mute","main","mute","mute","mute","mute"],"title":{"en":"Core score of each run","hi-Latn":"Har run ka core score"}}],"readouts":[{"label":{"en":"core","hi-Latn":"core"},"value":"1 / 1","tone":"main"},{"label":{"en":"hard","hi-Latn":"hard"},"value":"1 / 4","tone":"second"}]},{"caption":{"en":"Run 5: core 2 of 2, hard 2 of 4. After it, rain: core again.","hi-Latn":"Run 5: core 2 mein se 2, hard 4 mein se 2. Iske baad rain: phir core."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok",null,null,null],["ok","ok","no","ok*","ok*",null,null,null],["ok","no","ok*","no*","no*",null,null,null],["no","no*","no*","no*","no*",null,null,null],["ok","no","no*","no*","ok*",null,null,null],["ok","-","ok","-","ok",null,null,null]],"tones":[["good","good","good","good","good",null,null,null],["good","good","bad","second","second",null,null,null],["good","bad","second","second","second",null,null,null],["bad","second","second","second","second",null,null,null],["good","bad","second","second","second",null,null,null],["good","mute","good","mute","good",null,null,null]],"rowNames":["sowing","rain","leaf spot","soil salt","borer","price"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Results of each run, *: in hard","hi-Latn":"Har run ke results, *: hard mein"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.8333,0.5,0.6667,1,1,null,null,null],"range":[0,1],"shown":["0.83","0.50","0.67","1.00","1.00","","",""],"tones":["mute","mute","mute","mute","main","mute","mute","mute"],"title":{"en":"Core score of each run","hi-Latn":"Har run ka core score"}}],"readouts":[{"label":{"en":"core","hi-Latn":"core"},"value":"2 / 2","tone":"main"},{"label":{"en":"hard","hi-Latn":"hard"},"value":"2 / 4","tone":"second"}]},{"caption":{"en":"Run 6: core 3 of 3, hard 2 of 3. After it, borer: core again.","hi-Latn":"Run 6: core 3 mein se 3, hard 3 mein se 2. Iske baad borer: phir core."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok","ok",null,null],["ok","ok","no","ok*","ok*","ok",null,null],["ok","no","ok*","no*","no*","no*",null,null],["no","no*","no*","no*","no*","ok*",null,null],["ok","no","no*","no*","ok*","ok*",null,null],["ok","-","ok","-","ok","ok",null,null]],"tones":[["good","good","good","good","good","good",null,null],["good","good","bad","second","second","good",null,null],["good","bad","second","second","second","second",null,null],["bad","second","second","second","second","second",null,null],["good","bad","second","second","second","second",null,null],["good","mute","good","mute","good","good",null,null]],"rowNames":["sowing","rain","leaf spot","soil salt","borer","price"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Results of each run, *: in hard","hi-Latn":"Har run ke results, *: hard mein"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.8333,0.5,0.6667,1,1,1,null,null],"range":[0,1],"shown":["0.83","0.50","0.67","1.00","1.00","1.00","",""],"tones":["mute","mute","mute","mute","mute","main","mute","mute"],"title":{"en":"Core score of each run","hi-Latn":"Har run ka core score"}}],"readouts":[{"label":{"en":"core","hi-Latn":"core"},"value":"3 / 3","tone":"main"},{"label":{"en":"hard","hi-Latn":"hard"},"value":"2 / 3","tone":"second"}]},{"caption":{"en":"Run 7: core 4 of 4, hard 1 of 2.","hi-Latn":"Run 7: core 4 mein se 4, hard 2 mein se 1."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok","ok","ok",null],["ok","ok","no","ok*","ok*","ok","ok",null],["ok","no","ok*","no*","no*","no*","ok*",null],["no","no*","no*","no*","no*","ok*","no*",null],["ok","no","no*","no*","ok*","ok*","ok",null],["ok","-","ok","-","ok","ok","ok",null]],"tones":[["good","good","good","good","good","good","good",null],["good","good","bad","second","second","good","good",null],["good","bad","second","second","second","second","second",null],["bad","second","second","second","second","second","second",null],["good","bad","second","second","second","second","good",null],["good","mute","good","mute","good","good","good",null]],"rowNames":["sowing","rain","leaf spot","soil salt","borer","price"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Results of each run, *: in hard","hi-Latn":"Har run ke results, *: hard mein"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.8333,0.5,0.6667,1,1,1,1,null],"range":[0,1],"shown":["0.83","0.50","0.67","1.00","1.00","1.00","1.00",""],"tones":["mute","mute","mute","mute","mute","mute","main","mute"],"title":{"en":"Core score of each run","hi-Latn":"Har run ka core score"}}],"readouts":[{"label":{"en":"core","hi-Latn":"core"},"value":"4 / 4","tone":"main"},{"label":{"en":"hard","hi-Latn":"hard"},"value":"1 / 2","tone":"second"}]},{"caption":{"en":"Run 8: core 3 of 4, hard 1 of 2. After it, price: hard from now on. After it, leaf spot: core again.","hi-Latn":"Run 8: core 4 mein se 3, hard 2 mein se 1. Iske baad price: ab se hard. Iske baad leaf spot: phir core."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok","ok","ok","ok"],["ok","ok","no","ok*","ok*","ok","ok","ok"],["ok","no","ok*","no*","no*","no*","ok*","ok*"],["no","no*","no*","no*","no*","ok*","no*","no*"],["ok","no","no*","no*","ok*","ok*","ok","ok"],["ok","-","ok","-","ok","ok","ok","no"]],"tones":[["good","good","good","good","good","good","good","good"],["good","good","bad","second","second","good","good","good"],["good","bad","second","second","second","second","second","second"],["bad","second","second","second","second","second","second","second"],["good","bad","second","second","second","second","good","good"],["good","mute","good","mute","good","good","good","bad"]],"rowNames":["sowing","rain","leaf spot","soil salt","borer","price"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Results of each run, *: in hard","hi-Latn":"Har run ke results, *: hard mein"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.8333,0.5,0.6667,1,1,1,1,0.75],"range":[0,1],"shown":["0.83","0.50","0.67","1.00","1.00","1.00","1.00","0.75"],"tones":["mute","mute","mute","mute","mute","mute","mute","main"],"title":{"en":"Core score of each run","hi-Latn":"Har run ka core score"}}],"readouts":[{"label":{"en":"core","hi-Latn":"core"},"value":"3 / 4","tone":"main"},{"label":{"en":"hard","hi-Latn":"hard"},"value":"1 / 2","tone":"second"}]}]},{"frames":[{"caption":{"en":"Run 1: core 5 of 6, hard 0 of 0.","hi-Latn":"Run 1: core 6 mein se 5, hard 0 mein se 0."},"panels":[{"type":"cells","rows":[["ok",null,null,null,null,null,null,null],["ok",null,null,null,null,null,null,null],["ok",null,null,null,null,null,null,null],["no",null,null,null,null,null,null,null],["ok",null,null,null,null,null,null,null],["ok",null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null,null],["good",null,null,null,null,null,null,null],["good",null,null,null,null,null,null,null],["bad",null,null,null,null,null,null,null],["good",null,null,null,null,null,null,null],["good",null,null,null,null,null,null,null]],"rowNames":["sowing","rain","leaf spot","soil salt","borer","price"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Results of each run, *: in hard","hi-Latn":"Har run ke results, *: hard mein"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.8333,null,null,null,null,null,null,null],"range":[0,1],"shown":["0.83","","","","","","",""],"tones":["main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Core score of each run","hi-Latn":"Har run ka core score"}}],"readouts":[{"label":{"en":"core","hi-Latn":"core"},"value":"5 / 6","tone":"main"},{"label":{"en":"hard","hi-Latn":"hard"},"value":"0 / 0","tone":"second"}]},{"caption":{"en":"Run 2: core 2 of 5, hard 0 of 0. After it, soil salt: hard from now on.","hi-Latn":"Run 2: core 5 mein se 2, hard 0 mein se 0. Iske baad soil salt: ab se hard."},"panels":[{"type":"cells","rows":[["ok","ok",null,null,null,null,null,null],["ok","ok",null,null,null,null,null,null],["ok","no",null,null,null,null,null,null],["no","no",null,null,null,null,null,null],["ok","no",null,null,null,null,null,null],["ok","-",null,null,null,null,null,null]],"tones":[["good","good",null,null,null,null,null,null],["good","good",null,null,null,null,null,null],["good","bad",null,null,null,null,null,null],["bad","bad",null,null,null,null,null,null],["good","bad",null,null,null,null,null,null],["good","mute",null,null,null,null,null,null]],"rowNames":["sowing","rain","leaf spot","soil salt","borer","price"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Results of each run, *: in hard","hi-Latn":"Har run ke results, *: hard mein"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.8333,0.4,null,null,null,null,null,null],"range":[0,1],"shown":["0.83","0.40","","","","","",""],"tones":["mute","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Core score of each run","hi-Latn":"Har run ka core score"}}],"readouts":[{"label":{"en":"core","hi-Latn":"core"},"value":"2 / 5","tone":"main"},{"label":{"en":"hard","hi-Latn":"hard"},"value":"0 / 0","tone":"second"}]},{"caption":{"en":"Run 3: core 3 of 5, hard 0 of 1. After it, borer: hard from now on.","hi-Latn":"Run 3: core 5 mein se 3, hard 1 mein se 0. Iske baad borer: ab se hard."},"panels":[{"type":"cells","rows":[["ok","ok","ok",null,null,null,null,null],["ok","ok","no",null,null,null,null,null],["ok","no","ok",null,null,null,null,null],["no","no","no*",null,null,null,null,null],["ok","no","no",null,null,null,null,null],["ok","-","ok",null,null,null,null,null]],"tones":[["good","good","good",null,null,null,null,null],["good","good","bad",null,null,null,null,null],["good","bad","good",null,null,null,null,null],["bad","bad","second",null,null,null,null,null],["good","bad","bad",null,null,null,null,null],["good","mute","good",null,null,null,null,null]],"rowNames":["sowing","rain","leaf spot","soil salt","borer","price"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Results of each run, *: in hard","hi-Latn":"Har run ke results, *: hard mein"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.8333,0.4,0.6,null,null,null,null,null],"range":[0,1],"shown":["0.83","0.40","0.60","","","","",""],"tones":["mute","mute","main","mute","mute","mute","mute","mute"],"title":{"en":"Core score of each run","hi-Latn":"Har run ka core score"}}],"readouts":[{"label":{"en":"core","hi-Latn":"core"},"value":"3 / 5","tone":"main"},{"label":{"en":"hard","hi-Latn":"hard"},"value":"0 / 1","tone":"second"}]},{"caption":{"en":"Run 4: core 2 of 3, hard 0 of 2.","hi-Latn":"Run 4: core 3 mein se 2, hard 2 mein se 0."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok",null,null,null,null],["ok","ok","no","ok",null,null,null,null],["ok","no","ok","no",null,null,null,null],["no","no","no*","no*",null,null,null,null],["ok","no","no","no*",null,null,null,null],["ok","-","ok","-",null,null,null,null]],"tones":[["good","good","good","good",null,null,null,null],["good","good","bad","good",null,null,null,null],["good","bad","good","bad",null,null,null,null],["bad","bad","second","second",null,null,null,null],["good","bad","bad","second",null,null,null,null],["good","mute","good","mute",null,null,null,null]],"rowNames":["sowing","rain","leaf spot","soil salt","borer","price"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Results of each run, *: in hard","hi-Latn":"Har run ke results, *: hard mein"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.8333,0.4,0.6,0.6667,null,null,null,null],"range":[0,1],"shown":["0.83","0.40","0.60","0.67","","","",""],"tones":["mute","mute","mute","main","mute","mute","mute","mute"],"title":{"en":"Core score of each run","hi-Latn":"Har run ka core score"}}],"readouts":[{"label":{"en":"core","hi-Latn":"core"},"value":"2 / 3","tone":"main"},{"label":{"en":"hard","hi-Latn":"hard"},"value":"0 / 2","tone":"second"}]},{"caption":{"en":"Run 5: core 3 of 4, hard 1 of 2. After it, leaf spot: hard from now on.","hi-Latn":"Run 5: core 4 mein se 3, hard 2 mein se 1. Iske baad leaf spot: ab se hard."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok",null,null,null],["ok","ok","no","ok","ok",null,null,null],["ok","no","ok","no","no",null,null,null],["no","no","no*","no*","no*",null,null,null],["ok","no","no","no*","ok*",null,null,null],["ok","-","ok","-","ok",null,null,null]],"tones":[["good","good","good","good","good",null,null,null],["good","good","bad","good","good",null,null,null],["good","bad","good","bad","bad",null,null,null],["bad","bad","second","second","second",null,null,null],["good","bad","bad","second","second",null,null,null],["good","mute","good","mute","good",null,null,null]],"rowNames":["sowing","rain","leaf spot","soil salt","borer","price"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Results of each run, *: in hard","hi-Latn":"Har run ke results, *: hard mein"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.8333,0.4,0.6,0.6667,0.75,null,null,null],"range":[0,1],"shown":["0.83","0.40","0.60","0.67","0.75","","",""],"tones":["mute","mute","mute","mute","main","mute","mute","mute"],"title":{"en":"Core score of each run","hi-Latn":"Har run ka core score"}}],"readouts":[{"label":{"en":"core","hi-Latn":"core"},"value":"3 / 4","tone":"main"},{"label":{"en":"hard","hi-Latn":"hard"},"value":"1 / 2","tone":"second"}]},{"caption":{"en":"Run 6: core 3 of 3, hard 2 of 3. After it, borer: core again.","hi-Latn":"Run 6: core 3 mein se 3, hard 3 mein se 2. Iske baad borer: phir core."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok","ok",null,null],["ok","ok","no","ok","ok","ok",null,null],["ok","no","ok","no","no","no*",null,null],["no","no","no*","no*","no*","ok*",null,null],["ok","no","no","no*","ok*","ok*",null,null],["ok","-","ok","-","ok","ok",null,null]],"tones":[["good","good","good","good","good","good",null,null],["good","good","bad","good","good","good",null,null],["good","bad","good","bad","bad","second",null,null],["bad","bad","second","second","second","second",null,null],["good","bad","bad","second","second","second",null,null],["good","mute","good","mute","good","good",null,null]],"rowNames":["sowing","rain","leaf spot","soil salt","borer","price"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Results of each run, *: in hard","hi-Latn":"Har run ke results, *: hard mein"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.8333,0.4,0.6,0.6667,0.75,1,null,null],"range":[0,1],"shown":["0.83","0.40","0.60","0.67","0.75","1.00","",""],"tones":["mute","mute","mute","mute","mute","main","mute","mute"],"title":{"en":"Core score of each run","hi-Latn":"Har run ka core score"}}],"readouts":[{"label":{"en":"core","hi-Latn":"core"},"value":"3 / 3","tone":"main"},{"label":{"en":"hard","hi-Latn":"hard"},"value":"2 / 3","tone":"second"}]},{"caption":{"en":"Run 7: core 4 of 4, hard 1 of 2.","hi-Latn":"Run 7: core 4 mein se 4, hard 2 mein se 1."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok","ok","ok",null],["ok","ok","no","ok","ok","ok","ok",null],["ok","no","ok","no","no","no*","ok*",null],["no","no","no*","no*","no*","ok*","no*",null],["ok","no","no","no*","ok*","ok*","ok",null],["ok","-","ok","-","ok","ok","ok",null]],"tones":[["good","good","good","good","good","good","good",null],["good","good","bad","good","good","good","good",null],["good","bad","good","bad","bad","second","second",null],["bad","bad","second","second","second","second","second",null],["good","bad","bad","second","second","second","good",null],["good","mute","good","mute","good","good","good",null]],"rowNames":["sowing","rain","leaf spot","soil salt","borer","price"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Results of each run, *: in hard","hi-Latn":"Har run ke results, *: hard mein"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.8333,0.4,0.6,0.6667,0.75,1,1,null],"range":[0,1],"shown":["0.83","0.40","0.60","0.67","0.75","1.00","1.00",""],"tones":["mute","mute","mute","mute","mute","mute","main","mute"],"title":{"en":"Core score of each run","hi-Latn":"Har run ka core score"}}],"readouts":[{"label":{"en":"core","hi-Latn":"core"},"value":"4 / 4","tone":"main"},{"label":{"en":"hard","hi-Latn":"hard"},"value":"1 / 2","tone":"second"}]},{"caption":{"en":"Run 8: core 3 of 4, hard 1 of 2. After it, leaf spot: core again.","hi-Latn":"Run 8: core 4 mein se 3, hard 2 mein se 1. Iske baad leaf spot: phir core."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok","ok","ok","ok"],["ok","ok","no","ok","ok","ok","ok","ok"],["ok","no","ok","no","no","no*","ok*","ok*"],["no","no","no*","no*","no*","ok*","no*","no*"],["ok","no","no","no*","ok*","ok*","ok","ok"],["ok","-","ok","-","ok","ok","ok","no"]],"tones":[["good","good","good","good","good","good","good","good"],["good","good","bad","good","good","good","good","good"],["good","bad","good","bad","bad","second","second","second"],["bad","bad","second","second","second","second","second","second"],["good","bad","bad","second","second","second","good","good"],["good","mute","good","mute","good","good","good","bad"]],"rowNames":["sowing","rain","leaf spot","soil salt","borer","price"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Results of each run, *: in hard","hi-Latn":"Har run ke results, *: hard mein"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.8333,0.4,0.6,0.6667,0.75,1,1,0.75],"range":[0,1],"shown":["0.83","0.40","0.60","0.67","0.75","1.00","1.00","0.75"],"tones":["mute","mute","mute","mute","mute","mute","mute","main"],"title":{"en":"Core score of each run","hi-Latn":"Har run ka core score"}}],"readouts":[{"label":{"en":"core","hi-Latn":"core"},"value":"3 / 4","tone":"main"},{"label":{"en":"hard","hi-Latn":"hard"},"value":"1 / 2","tone":"second"}]}]},{"frames":[{"caption":{"en":"Run 1: core 5 of 6, hard 0 of 0.","hi-Latn":"Run 1: core 6 mein se 5, hard 0 mein se 0."},"panels":[{"type":"cells","rows":[["ok",null,null,null,null,null,null,null],["ok",null,null,null,null,null,null,null],["ok",null,null,null,null,null,null,null],["no",null,null,null,null,null,null,null],["ok",null,null,null,null,null,null,null],["ok",null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null,null],["good",null,null,null,null,null,null,null],["good",null,null,null,null,null,null,null],["bad",null,null,null,null,null,null,null],["good",null,null,null,null,null,null,null],["good",null,null,null,null,null,null,null]],"rowNames":["sowing","rain","leaf spot","soil salt","borer","price"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Results of each run, *: in hard","hi-Latn":"Har run ke results, *: hard mein"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.8333,null,null,null,null,null,null,null],"range":[0,1],"shown":["0.83","","","","","","",""],"tones":["main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Core score of each run","hi-Latn":"Har run ka core score"}}],"readouts":[{"label":{"en":"core","hi-Latn":"core"},"value":"5 / 6","tone":"main"},{"label":{"en":"hard","hi-Latn":"hard"},"value":"0 / 0","tone":"second"}]},{"caption":{"en":"Run 2: core 2 of 5, hard 0 of 0.","hi-Latn":"Run 2: core 5 mein se 2, hard 0 mein se 0."},"panels":[{"type":"cells","rows":[["ok","ok",null,null,null,null,null,null],["ok","ok",null,null,null,null,null,null],["ok","no",null,null,null,null,null,null],["no","no",null,null,null,null,null,null],["ok","no",null,null,null,null,null,null],["ok","-",null,null,null,null,null,null]],"tones":[["good","good",null,null,null,null,null,null],["good","good",null,null,null,null,null,null],["good","bad",null,null,null,null,null,null],["bad","bad",null,null,null,null,null,null],["good","bad",null,null,null,null,null,null],["good","mute",null,null,null,null,null,null]],"rowNames":["sowing","rain","leaf spot","soil salt","borer","price"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Results of each run, *: in hard","hi-Latn":"Har run ke results, *: hard mein"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.8333,0.4,null,null,null,null,null,null],"range":[0,1],"shown":["0.83","0.40","","","","","",""],"tones":["mute","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Core score of each run","hi-Latn":"Har run ka core score"}}],"readouts":[{"label":{"en":"core","hi-Latn":"core"},"value":"2 / 5","tone":"main"},{"label":{"en":"hard","hi-Latn":"hard"},"value":"0 / 0","tone":"second"}]},{"caption":{"en":"Run 3: core 3 of 6, hard 0 of 0. After it, soil salt: hard from now on.","hi-Latn":"Run 3: core 6 mein se 3, hard 0 mein se 0. Iske baad soil salt: ab se hard."},"panels":[{"type":"cells","rows":[["ok","ok","ok",null,null,null,null,null],["ok","ok","no",null,null,null,null,null],["ok","no","ok",null,null,null,null,null],["no","no","no",null,null,null,null,null],["ok","no","no",null,null,null,null,null],["ok","-","ok",null,null,null,null,null]],"tones":[["good","good","good",null,null,null,null,null],["good","good","bad",null,null,null,null,null],["good","bad","good",null,null,null,null,null],["bad","bad","bad",null,null,null,null,null],["good","bad","bad",null,null,null,null,null],["good","mute","good",null,null,null,null,null]],"rowNames":["sowing","rain","leaf spot","soil salt","borer","price"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Results of each run, *: in hard","hi-Latn":"Har run ke results, *: hard mein"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.8333,0.4,0.5,null,null,null,null,null],"range":[0,1],"shown":["0.83","0.40","0.50","","","","",""],"tones":["mute","mute","main","mute","mute","mute","mute","mute"],"title":{"en":"Core score of each run","hi-Latn":"Har run ka core score"}}],"readouts":[{"label":{"en":"core","hi-Latn":"core"},"value":"3 / 6","tone":"main"},{"label":{"en":"hard","hi-Latn":"hard"},"value":"0 / 0","tone":"second"}]},{"caption":{"en":"Run 4: core 2 of 4, hard 0 of 1. After it, borer: hard from now on.","hi-Latn":"Run 4: core 4 mein se 2, hard 1 mein se 0. Iske baad borer: ab se hard."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok",null,null,null,null],["ok","ok","no","ok",null,null,null,null],["ok","no","ok","no",null,null,null,null],["no","no","no","no*",null,null,null,null],["ok","no","no","no",null,null,null,null],["ok","-","ok","-",null,null,null,null]],"tones":[["good","good","good","good",null,null,null,null],["good","good","bad","good",null,null,null,null],["good","bad","good","bad",null,null,null,null],["bad","bad","bad","second",null,null,null,null],["good","bad","bad","bad",null,null,null,null],["good","mute","good","mute",null,null,null,null]],"rowNames":["sowing","rain","leaf spot","soil salt","borer","price"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Results of each run, *: in hard","hi-Latn":"Har run ke results, *: hard mein"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.8333,0.4,0.5,0.5,null,null,null,null],"range":[0,1],"shown":["0.83","0.40","0.50","0.50","","","",""],"tones":["mute","mute","mute","main","mute","mute","mute","mute"],"title":{"en":"Core score of each run","hi-Latn":"Har run ka core score"}}],"readouts":[{"label":{"en":"core","hi-Latn":"core"},"value":"2 / 4","tone":"main"},{"label":{"en":"hard","hi-Latn":"hard"},"value":"0 / 1","tone":"second"}]},{"caption":{"en":"Run 5: core 3 of 4, hard 1 of 2.","hi-Latn":"Run 5: core 4 mein se 3, hard 2 mein se 1."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok",null,null,null],["ok","ok","no","ok","ok",null,null,null],["ok","no","ok","no","no",null,null,null],["no","no","no","no*","no*",null,null,null],["ok","no","no","no","ok*",null,null,null],["ok","-","ok","-","ok",null,null,null]],"tones":[["good","good","good","good","good",null,null,null],["good","good","bad","good","good",null,null,null],["good","bad","good","bad","bad",null,null,null],["bad","bad","bad","second","second",null,null,null],["good","bad","bad","bad","second",null,null,null],["good","mute","good","mute","good",null,null,null]],"rowNames":["sowing","rain","leaf spot","soil salt","borer","price"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Results of each run, *: in hard","hi-Latn":"Har run ke results, *: hard mein"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.8333,0.4,0.5,0.5,0.75,null,null,null],"range":[0,1],"shown":["0.83","0.40","0.50","0.50","0.75","","",""],"tones":["mute","mute","mute","mute","main","mute","mute","mute"],"title":{"en":"Core score of each run","hi-Latn":"Har run ka core score"}}],"readouts":[{"label":{"en":"core","hi-Latn":"core"},"value":"3 / 4","tone":"main"},{"label":{"en":"hard","hi-Latn":"hard"},"value":"1 / 2","tone":"second"}]},{"caption":{"en":"Run 6: core 3 of 4, hard 2 of 2. After it, leaf spot: hard from now on. After it, borer: core again.","hi-Latn":"Run 6: core 4 mein se 3, hard 2 mein se 2. Iske baad leaf spot: ab se hard. Iske baad borer: phir core."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok","ok",null,null],["ok","ok","no","ok","ok","ok",null,null],["ok","no","ok","no","no","no",null,null],["no","no","no","no*","no*","ok*",null,null],["ok","no","no","no","ok*","ok*",null,null],["ok","-","ok","-","ok","ok",null,null]],"tones":[["good","good","good","good","good","good",null,null],["good","good","bad","good","good","good",null,null],["good","bad","good","bad","bad","bad",null,null],["bad","bad","bad","second","second","second",null,null],["good","bad","bad","bad","second","second",null,null],["good","mute","good","mute","good","good",null,null]],"rowNames":["sowing","rain","leaf spot","soil salt","borer","price"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Results of each run, *: in hard","hi-Latn":"Har run ke results, *: hard mein"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.8333,0.4,0.5,0.5,0.75,0.75,null,null],"range":[0,1],"shown":["0.83","0.40","0.50","0.50","0.75","0.75","",""],"tones":["mute","mute","mute","mute","mute","main","mute","mute"],"title":{"en":"Core score of each run","hi-Latn":"Har run ka core score"}}],"readouts":[{"label":{"en":"core","hi-Latn":"core"},"value":"3 / 4","tone":"main"},{"label":{"en":"hard","hi-Latn":"hard"},"value":"2 / 2","tone":"second"}]},{"caption":{"en":"Run 7: core 4 of 4, hard 1 of 2.","hi-Latn":"Run 7: core 4 mein se 4, hard 2 mein se 1."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok","ok","ok",null],["ok","ok","no","ok","ok","ok","ok",null],["ok","no","ok","no","no","no","ok*",null],["no","no","no","no*","no*","ok*","no*",null],["ok","no","no","no","ok*","ok*","ok",null],["ok","-","ok","-","ok","ok","ok",null]],"tones":[["good","good","good","good","good","good","good",null],["good","good","bad","good","good","good","good",null],["good","bad","good","bad","bad","bad","second",null],["bad","bad","bad","second","second","second","second",null],["good","bad","bad","bad","second","second","good",null],["good","mute","good","mute","good","good","good",null]],"rowNames":["sowing","rain","leaf spot","soil salt","borer","price"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Results of each run, *: in hard","hi-Latn":"Har run ke results, *: hard mein"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.8333,0.4,0.5,0.5,0.75,0.75,1,null],"range":[0,1],"shown":["0.83","0.40","0.50","0.50","0.75","0.75","1.00",""],"tones":["mute","mute","mute","mute","mute","mute","main","mute"],"title":{"en":"Core score of each run","hi-Latn":"Har run ka core score"}}],"readouts":[{"label":{"en":"core","hi-Latn":"core"},"value":"4 / 4","tone":"main"},{"label":{"en":"hard","hi-Latn":"hard"},"value":"1 / 2","tone":"second"}]},{"caption":{"en":"Run 8: core 3 of 4, hard 1 of 2. After it, leaf spot: core again.","hi-Latn":"Run 8: core 4 mein se 3, hard 2 mein se 1. Iske baad leaf spot: phir core."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok","ok","ok","ok"],["ok","ok","no","ok","ok","ok","ok","ok"],["ok","no","ok","no","no","no","ok*","ok*"],["no","no","no","no*","no*","ok*","no*","no*"],["ok","no","no","no","ok*","ok*","ok","ok"],["ok","-","ok","-","ok","ok","ok","no"]],"tones":[["good","good","good","good","good","good","good","good"],["good","good","bad","good","good","good","good","good"],["good","bad","good","bad","bad","bad","second","second"],["bad","bad","bad","second","second","second","second","second"],["good","bad","bad","bad","second","second","good","good"],["good","mute","good","mute","good","good","good","bad"]],"rowNames":["sowing","rain","leaf spot","soil salt","borer","price"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Results of each run, *: in hard","hi-Latn":"Har run ke results, *: hard mein"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.8333,0.4,0.5,0.5,0.75,0.75,1,0.75],"range":[0,1],"shown":["0.83","0.40","0.50","0.50","0.75","0.75","1.00","0.75"],"tones":["mute","mute","mute","mute","mute","mute","mute","main"],"title":{"en":"Core score of each run","hi-Latn":"Har run ka core score"}}],"readouts":[{"label":{"en":"core","hi-Latn":"core"},"value":"3 / 4","tone":"main"},{"label":{"en":"hard","hi-Latn":"hard"},"value":"1 / 2","tone":"second"}]}]},{"frames":[{"caption":{"en":"Run 1: core 5 of 6, hard 0 of 0.","hi-Latn":"Run 1: core 6 mein se 5, hard 0 mein se 0."},"panels":[{"type":"cells","rows":[["ok",null,null,null,null,null,null,null],["ok",null,null,null,null,null,null,null],["ok",null,null,null,null,null,null,null],["no",null,null,null,null,null,null,null],["ok",null,null,null,null,null,null,null],["ok",null,null,null,null,null,null,null]],"tones":[["good",null,null,null,null,null,null,null],["good",null,null,null,null,null,null,null],["good",null,null,null,null,null,null,null],["bad",null,null,null,null,null,null,null],["good",null,null,null,null,null,null,null],["good",null,null,null,null,null,null,null]],"rowNames":["sowing","rain","leaf spot","soil salt","borer","price"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Results of each run, *: in hard","hi-Latn":"Har run ke results, *: hard mein"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.8333,null,null,null,null,null,null,null],"range":[0,1],"shown":["0.83","","","","","","",""],"tones":["main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Core score of each run","hi-Latn":"Har run ka core score"}}],"readouts":[{"label":{"en":"core","hi-Latn":"core"},"value":"5 / 6","tone":"main"},{"label":{"en":"hard","hi-Latn":"hard"},"value":"0 / 0","tone":"second"}]},{"caption":{"en":"Run 2: core 2 of 5, hard 0 of 0.","hi-Latn":"Run 2: core 5 mein se 2, hard 0 mein se 0."},"panels":[{"type":"cells","rows":[["ok","ok",null,null,null,null,null,null],["ok","ok",null,null,null,null,null,null],["ok","no",null,null,null,null,null,null],["no","no",null,null,null,null,null,null],["ok","no",null,null,null,null,null,null],["ok","-",null,null,null,null,null,null]],"tones":[["good","good",null,null,null,null,null,null],["good","good",null,null,null,null,null,null],["good","bad",null,null,null,null,null,null],["bad","bad",null,null,null,null,null,null],["good","bad",null,null,null,null,null,null],["good","mute",null,null,null,null,null,null]],"rowNames":["sowing","rain","leaf spot","soil salt","borer","price"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Results of each run, *: in hard","hi-Latn":"Har run ke results, *: hard mein"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.8333,0.4,null,null,null,null,null,null],"range":[0,1],"shown":["0.83","0.40","","","","","",""],"tones":["mute","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Core score of each run","hi-Latn":"Har run ka core score"}}],"readouts":[{"label":{"en":"core","hi-Latn":"core"},"value":"2 / 5","tone":"main"},{"label":{"en":"hard","hi-Latn":"hard"},"value":"0 / 0","tone":"second"}]},{"caption":{"en":"Run 3: core 3 of 6, hard 0 of 0.","hi-Latn":"Run 3: core 6 mein se 3, hard 0 mein se 0."},"panels":[{"type":"cells","rows":[["ok","ok","ok",null,null,null,null,null],["ok","ok","no",null,null,null,null,null],["ok","no","ok",null,null,null,null,null],["no","no","no",null,null,null,null,null],["ok","no","no",null,null,null,null,null],["ok","-","ok",null,null,null,null,null]],"tones":[["good","good","good",null,null,null,null,null],["good","good","bad",null,null,null,null,null],["good","bad","good",null,null,null,null,null],["bad","bad","bad",null,null,null,null,null],["good","bad","bad",null,null,null,null,null],["good","mute","good",null,null,null,null,null]],"rowNames":["sowing","rain","leaf spot","soil salt","borer","price"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Results of each run, *: in hard","hi-Latn":"Har run ke results, *: hard mein"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.8333,0.4,0.5,null,null,null,null,null],"range":[0,1],"shown":["0.83","0.40","0.50","","","","",""],"tones":["mute","mute","main","mute","mute","mute","mute","mute"],"title":{"en":"Core score of each run","hi-Latn":"Har run ka core score"}}],"readouts":[{"label":{"en":"core","hi-Latn":"core"},"value":"3 / 6","tone":"main"},{"label":{"en":"hard","hi-Latn":"hard"},"value":"0 / 0","tone":"second"}]},{"caption":{"en":"Run 4: core 2 of 5, hard 0 of 0. After it, soil salt: hard from now on.","hi-Latn":"Run 4: core 5 mein se 2, hard 0 mein se 0. Iske baad soil salt: ab se hard."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok",null,null,null,null],["ok","ok","no","ok",null,null,null,null],["ok","no","ok","no",null,null,null,null],["no","no","no","no",null,null,null,null],["ok","no","no","no",null,null,null,null],["ok","-","ok","-",null,null,null,null]],"tones":[["good","good","good","good",null,null,null,null],["good","good","bad","good",null,null,null,null],["good","bad","good","bad",null,null,null,null],["bad","bad","bad","bad",null,null,null,null],["good","bad","bad","bad",null,null,null,null],["good","mute","good","mute",null,null,null,null]],"rowNames":["sowing","rain","leaf spot","soil salt","borer","price"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Results of each run, *: in hard","hi-Latn":"Har run ke results, *: hard mein"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.8333,0.4,0.5,0.4,null,null,null,null],"range":[0,1],"shown":["0.83","0.40","0.50","0.40","","","",""],"tones":["mute","mute","mute","main","mute","mute","mute","mute"],"title":{"en":"Core score of each run","hi-Latn":"Har run ka core score"}}],"readouts":[{"label":{"en":"core","hi-Latn":"core"},"value":"2 / 5","tone":"main"},{"label":{"en":"hard","hi-Latn":"hard"},"value":"0 / 0","tone":"second"}]},{"caption":{"en":"Run 5: core 4 of 5, hard 0 of 1.","hi-Latn":"Run 5: core 5 mein se 4, hard 1 mein se 0."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok",null,null,null],["ok","ok","no","ok","ok",null,null,null],["ok","no","ok","no","no",null,null,null],["no","no","no","no","no*",null,null,null],["ok","no","no","no","ok",null,null,null],["ok","-","ok","-","ok",null,null,null]],"tones":[["good","good","good","good","good",null,null,null],["good","good","bad","good","good",null,null,null],["good","bad","good","bad","bad",null,null,null],["bad","bad","bad","bad","second",null,null,null],["good","bad","bad","bad","good",null,null,null],["good","mute","good","mute","good",null,null,null]],"rowNames":["sowing","rain","leaf spot","soil salt","borer","price"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Results of each run, *: in hard","hi-Latn":"Har run ke results, *: hard mein"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.8333,0.4,0.5,0.4,0.8,null,null,null],"range":[0,1],"shown":["0.83","0.40","0.50","0.40","0.80","","",""],"tones":["mute","mute","mute","mute","main","mute","mute","mute"],"title":{"en":"Core score of each run","hi-Latn":"Har run ka core score"}}],"readouts":[{"label":{"en":"core","hi-Latn":"core"},"value":"4 / 5","tone":"main"},{"label":{"en":"hard","hi-Latn":"hard"},"value":"0 / 1","tone":"second"}]},{"caption":{"en":"Run 6: core 4 of 5, hard 1 of 1.","hi-Latn":"Run 6: core 5 mein se 4, hard 1 mein se 1."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok","ok",null,null],["ok","ok","no","ok","ok","ok",null,null],["ok","no","ok","no","no","no",null,null],["no","no","no","no","no*","ok*",null,null],["ok","no","no","no","ok","ok",null,null],["ok","-","ok","-","ok","ok",null,null]],"tones":[["good","good","good","good","good","good",null,null],["good","good","bad","good","good","good",null,null],["good","bad","good","bad","bad","bad",null,null],["bad","bad","bad","bad","second","second",null,null],["good","bad","bad","bad","good","good",null,null],["good","mute","good","mute","good","good",null,null]],"rowNames":["sowing","rain","leaf spot","soil salt","borer","price"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Results of each run, *: in hard","hi-Latn":"Har run ke results, *: hard mein"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.8333,0.4,0.5,0.4,0.8,0.8,null,null],"range":[0,1],"shown":["0.83","0.40","0.50","0.40","0.80","0.80","",""],"tones":["mute","mute","mute","mute","mute","main","mute","mute"],"title":{"en":"Core score of each run","hi-Latn":"Har run ka core score"}}],"readouts":[{"label":{"en":"core","hi-Latn":"core"},"value":"4 / 5","tone":"main"},{"label":{"en":"hard","hi-Latn":"hard"},"value":"1 / 1","tone":"second"}]},{"caption":{"en":"Run 7: core 5 of 5, hard 0 of 1.","hi-Latn":"Run 7: core 5 mein se 5, hard 1 mein se 0."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok","ok","ok",null],["ok","ok","no","ok","ok","ok","ok",null],["ok","no","ok","no","no","no","ok",null],["no","no","no","no","no*","ok*","no*",null],["ok","no","no","no","ok","ok","ok",null],["ok","-","ok","-","ok","ok","ok",null]],"tones":[["good","good","good","good","good","good","good",null],["good","good","bad","good","good","good","good",null],["good","bad","good","bad","bad","bad","good",null],["bad","bad","bad","bad","second","second","second",null],["good","bad","bad","bad","good","good","good",null],["good","mute","good","mute","good","good","good",null]],"rowNames":["sowing","rain","leaf spot","soil salt","borer","price"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Results of each run, *: in hard","hi-Latn":"Har run ke results, *: hard mein"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.8333,0.4,0.5,0.4,0.8,0.8,1,null],"range":[0,1],"shown":["0.83","0.40","0.50","0.40","0.80","0.80","1.00",""],"tones":["mute","mute","mute","mute","mute","mute","main","mute"],"title":{"en":"Core score of each run","hi-Latn":"Har run ka core score"}}],"readouts":[{"label":{"en":"core","hi-Latn":"core"},"value":"5 / 5","tone":"main"},{"label":{"en":"hard","hi-Latn":"hard"},"value":"0 / 1","tone":"second"}]},{"caption":{"en":"Run 8: core 4 of 5, hard 0 of 1.","hi-Latn":"Run 8: core 5 mein se 4, hard 1 mein se 0."},"panels":[{"type":"cells","rows":[["ok","ok","ok","ok","ok","ok","ok","ok"],["ok","ok","no","ok","ok","ok","ok","ok"],["ok","no","ok","no","no","no","ok","ok"],["no","no","no","no","no*","ok*","no*","no*"],["ok","no","no","no","ok","ok","ok","ok"],["ok","-","ok","-","ok","ok","ok","no"]],"tones":[["good","good","good","good","good","good","good","good"],["good","good","bad","good","good","good","good","good"],["good","bad","good","bad","bad","bad","good","good"],["bad","bad","bad","bad","second","second","second","second"],["good","bad","bad","bad","good","good","good","good"],["good","mute","good","mute","good","good","good","bad"]],"rowNames":["sowing","rain","leaf spot","soil salt","borer","price"],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"Results of each run, *: in hard","hi-Latn":"Har run ke results, *: hard mein"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.8333,0.4,0.5,0.4,0.8,0.8,1,0.8],"range":[0,1],"shown":["0.83","0.40","0.50","0.40","0.80","0.80","1.00","0.80"],"tones":["mute","mute","mute","mute","mute","mute","mute","main"],"title":{"en":"Core score of each run","hi-Latn":"Har run ka core score"}}],"readouts":[{"label":{"en":"core","hi-Latn":"core"},"value":"4 / 5","tone":"main"},{"label":{"en":"hard","hi-Latn":"hard"},"value":"0 / 1","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why count hard cases apart, and when may a question change its group?",
+    "back": "Hard cases hide the movement of the rest, but throwing them out hides a weakness. Show two scores. A run is counted with the groups from before it; questions move only after it."
+  },
+  "related": [
+    "fde-march-set-and-june-set",
+    "ml-may-this-version-go-out"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Core aur Hard Test Sawaalon ka Alag Score",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `out_after`, `back_after` aur `runs`.",
+      "output_format": "Har case ke liye JSON ki ek line: wo dict jo tumne lautaya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of runs ≤ 60`\n- `0 ≤ questions in a run ≤ 200, at most 60000 results in all`\n- `1 ≤ out_after, back_after ≤ 5`",
+      "statement_rules": {
+        "output_when_empty": "Jis run ne kisi group ka kuch nahi poocha uske liye [0, 0] hai; koi sawaal hard na ho to hard khaali list hai."
+      },
+      "hints": [
+        "Ek sawaal ko kaagaz par saare runs se guzaaro. Agle run se pehle uske baare mein kaunsi do baatein pata honi chahiye?",
+        "Har id ke liye uska group rakho, aur ye ki use hataane wala result lagataar kitni baar aaya. Har run mein pehle gino, phir badlo.",
+        "Core mein fail silsile ko ek badhata hai aur pass use 0 karta hai; hard mein iska ulta. Group badalne ke baad silsila phir 0 se shuru hota hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal aur har run ke liye uska poora purana haal shuru se chalao, taaki pata chale us run se pehle wo kis group mein tha."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har sawaal ka group aur silsile ki lambai rakho; har run mein pehle use uske abhi ke group mein gino aur baad mein hatao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Har sawaal ek baar fail hota hai, par lagataar do baar koi nahi, isliye sab core mein rehte hain. Run 2 ne sirf do sawaal pooche."
+            },
+            {
+              "explanation": "Case 1: G2 run 2 mein doosri baar fail hota hai aur wahan ab bhi core mein gina jaata hai. Run 3 aur 4 mein wo hard hai, aur uska pass use wapas laata hai. Case 2: run 2 ne G1 nahi poocha, isliye uske do fail lagataar hain aur run 3 ke baad wo hard hai. Wapas aane ke liye ek pass kaafi nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek table jismein chhe sawaal rows hain aur aath test runs columns. Ek ek run ka column ok ya no se bharta hai, aur jo sawaal kai baar lagataar fail hota hai wo agle run se hard group mein chala jaata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Hard cases ko alag kyun ginte hain, aur sawaal group kab badal sakta hai?",
+        "back": "Hard cases baaki sawaalon ka badlaav chhupa dete hain, par unhe phenkna kamzori chhupata hai. Do score dikhao. Run ko usse pehle ke groups se gino; sawaal uske baad hi hatta hai."
+      }
+    }
+  }
+}

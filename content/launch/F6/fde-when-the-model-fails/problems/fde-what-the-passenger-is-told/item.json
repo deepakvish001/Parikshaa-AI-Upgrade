@@ -1,0 +1,374 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-what-the-passenger-is-told",
+  "version": 1,
+  "title": "Build an Honest Status Note from Events",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "llm",
+      "logs"
+    ],
+    "patterns": [
+      "strongest-state-wins",
+      "group-in-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own airline chat, event list, sentences and tests; the common practice of telling users only what the log proves.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "When the model fails",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `now` and `events`.",
+  "output_format": "For every case one line of JSON: the list of lines that you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of events ≤ 40`\n- `0 ≤ saved_at ≤ now ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "minutes"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no events, return only `I could not answer your question.`",
+    "ties": "The last answer event counts. Of several `ok` tries of an action, the first gives the reference."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-try-decides.py"
+      },
+      "expect": "WA",
+      "why": "Believes the last try alone, so a failure after a timeout is told as \"Not done\" although the first try may have worked."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-reply-means-failed.py"
+      },
+      "expect": "WA",
+      "why": "Tells the passenger that nothing was done when nobody knows, so she asks again and the bag is sent twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-hours-ago.py"
+      },
+      "expect": "WA",
+      "why": "Adds the \"s\" by the number of minutes, so 60 to 119 minutes become \"1 hours\"."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"now\": 500, \"events\": [{\"kind\": \"answer\", \"from\": \"saved\", \"saved_at\": 475}, {\"kind\": \"action\", \"name\": \"open a claim\", \"result\": \"ok\", \"ref\": \"H-204\"}, {\"kind\": \"action\", \"name\": \"send the bag to your hotel\", \"result\": \"no_reply\"}]}\n{\"now\": 90, \"events\": [{\"kind\": \"action\", \"name\": \"call you at 9:00\", \"result\": \"failed\"}]}\n",
+          "expected": "[\"This answer was saved 25 minutes ago. It may have changed.\", \"Done: open a claim. Reference H-204.\", \"Not sure: send the bag to your hotel. A person will check.\"]\n[\"I could not answer your question.\", \"Not done: call you at 9:00. Please call the bag desk.\"]\n",
+          "explanation": "In case 1 the answer is 25 minutes old, the claim has a reference, and nobody knows about the hotel. In case 2 there was no answer at all, and the one try has failed."
+        },
+        {
+          "input": "1\n{\"now\": 1000, \"events\": [{\"kind\": \"answer\", \"from\": \"rules\"}, {\"kind\": \"action\", \"name\": \"send the bag to your hotel\", \"result\": \"no_reply\"}, {\"kind\": \"answer\", \"from\": \"saved\", \"saved_at\": 910}, {\"kind\": \"action\", \"name\": \"send the bag to your hotel\", \"result\": \"failed\"}]}\n",
+          "expected": "[\"This answer was saved 1 hour ago. It may have changed.\", \"Not sure: send the bag to your hotel. A person will check.\"]\n",
+          "explanation": "Only the last answer counts: 90 minutes is 1 full hour. The second try failed, but the first got no reply and may have worked, so the honest word is still \"Not sure\"."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"now\": 0, \"events\": []}\n",
+          "note": "nothing happened"
+        },
+        {
+          "input": "1\n{\"now\": 5, \"events\": [{\"kind\": \"answer\", \"from\": \"model\"}]}\n",
+          "note": "a model's answer needs no line"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n{\"now\": 60, \"events\": [{\"kind\": \"answer\", \"from\": \"saved\", \"saved_at\": 60}]}\n{\"now\": 60, \"events\": [{\"kind\": \"answer\", \"from\": \"saved\", \"saved_at\": 59}]}\n{\"now\": 60, \"events\": [{\"kind\": \"answer\", \"from\": \"saved\", \"saved_at\": 1}]}\n",
+          "note": "0, 1, 59 minutes"
+        },
+        {
+          "input": "3\n{\"now\": 120, \"events\": [{\"kind\": \"answer\", \"from\": \"saved\", \"saved_at\": 60}]}\n{\"now\": 120, \"events\": [{\"kind\": \"answer\", \"from\": \"saved\", \"saved_at\": 1}]}\n{\"now\": 120, \"events\": [{\"kind\": \"answer\", \"from\": \"saved\", \"saved_at\": 0}]}\n",
+          "note": "60, 119, 120 minutes"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"now\": 9, \"events\": [{\"kind\": \"answer\", \"from\": \"model\"}, {\"kind\": \"action\", \"name\": \"open a claim\", \"result\": \"ok\", \"ref\": \"H-1\"}, {\"kind\": \"action\", \"name\": \"open a claim\", \"result\": \"failed\"}]}\n",
+          "note": "ok, then a second try that failed because it was done already"
+        },
+        {
+          "input": "1\n{\"now\": 9, \"events\": [{\"kind\": \"answer\", \"from\": \"model\"}, {\"kind\": \"action\", \"name\": \"open a claim\", \"result\": \"ok\"}, {\"kind\": \"action\", \"name\": \"open a claim\", \"result\": \"ok\", \"ref\": \"H-2\"}]}\n",
+          "note": "two ok tries, the first without a reference"
+        },
+        {
+          "input": "1\n{\"now\": 9, \"events\": [{\"kind\": \"action\", \"name\": \"b\", \"result\": \"failed\"}, {\"kind\": \"action\", \"name\": \"a\", \"result\": \"ok\", \"ref\": \"H-3\"}, {\"kind\": \"action\", \"name\": \"b\", \"result\": \"ok\", \"ref\": \"H-4\"}, {\"kind\": \"answer\", \"from\": \"rules\"}]}\n",
+          "note": "the order is that of the first try"
+        },
+        {
+          "input": "1\n{\"now\": 900, \"events\": [{\"kind\": \"answer\", \"from\": \"saved\", \"saved_at\": 3}, {\"kind\": \"answer\", \"from\": \"model\"}]}\n",
+          "note": "a model's answer after a saved one"
+        },
+        {
+          "input": "1\n{\"now\": 9, \"events\": [{\"kind\": \"answer\", \"from\": \"rules\"}, {\"kind\": \"action\", \"name\": \"book a taxi for the bag\", \"result\": \"failed\"}, {\"kind\": \"action\", \"name\": \"book a taxi for the bag\", \"result\": \"no_reply\"}]}\n",
+          "note": "failed first, then no reply"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "ages"
+        ],
+        [
+          4,
+          40,
+          6,
+          "unsure"
+        ],
+        [
+          5,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          40,
+          "unsure"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "unsure"
+        ],
+        [
+          22,
+          200,
+          5,
+          "ages"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which is true after the results `no_reply` and then `failed`: the bag was not sent, or nobody knows?",
+    "Collect the tries by action name in a dict of lists. A dict keeps the order in which its keys came in.",
+    "Ask three questions about a list of tries, the strongest first: is one `ok`? is one `no_reply`? Otherwise all have failed."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · a) per case",
+      "space": "O(n)",
+      "summary": "Read the events once for every line of the note: once for the answer and once more for each action name."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "One pass keeps the last answer and collects the tries of each action; then the strongest result of each action writes its line."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An action timed out, and the second try failed. What may the user be told?",
+    "back": "\"Not sure\", never \"not done\": the first try may have worked. One `ok` proves it is done; only when every try failed is it surely not done."
+  },
+  "related": [
+    "fde-when-no-model-answers",
+    "fde-saved-answer-other-bag",
+    "fde-delux-room-refused-reply"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Events se Sachcha Status Note Banao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `now` aur `events`.",
+      "output_format": "Har case ke liye JSON ki ek line: lines ki wo list jo tumne return ki.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of events ≤ 40`\n- `0 ≤ saved_at ≤ now ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Koi event na ho to sirf `I could not answer your question.` return karo.",
+        "ties": "Aakhri answer event gina jaata hai. Ek action ki kai `ok` tries hon to pehli wali reference deti hai."
+      },
+      "hints": [
+        "`no_reply` aur phir `failed` ke baad sach kya hai: bag nahi gaya, ya kisi ko nahi pata?",
+        "Tries ko action ke naam se lists ki dict mein jodo. Dict apni keys ka kram yaad rakhti hai.",
+        "Tries ki list se teen sawaal poochho, sabse mazboot pehle: koi `ok` hai? koi `no_reply` hai? Warna sab fail hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Note ki har line ke liye events ek baar padho: ek baar jawab ke liye aur har action ke naam ke liye ek baar aur."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek hi baar mein aakhri jawab yaad rakho aur har action ki tries jodo; phir har action ka sabse mazboot result uski line likhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein jawab 25 minute purana hai, claim ka reference hai, aur hotel wali baat kisi ko nahi pata. Case 2 mein koi jawab nahi mila, aur ek hi try fail hui."
+            },
+            {
+              "explanation": "Sirf aakhri jawab gina jaata hai: 90 minute matlab 1 poora ghanta. Doosri try fail hui, par pehli ka reply nahi aaya tha aur wo chal gayi ho sakti hai, isliye sachcha shabd ab bhi \"Not sure\" hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek action time out hua aur doosri try fail hui. User ko kya bata sakte ho?",
+        "back": "\"Pakka nahi\", kabhi \"nahi hua\" nahi: pehli try chal gayi ho sakti hai. Ek `ok` se saabit hai ki hua; jab har try fail ho tabhi pakka nahi hua."
+      }
+    }
+  }
+}

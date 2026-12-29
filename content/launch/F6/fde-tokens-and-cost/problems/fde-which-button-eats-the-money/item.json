@@ -1,0 +1,377 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-which-button-eats-the-money",
+  "version": 1,
+  "title": "Charge Nested Call Costs to the Pressed Button",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "llm",
+      "reports"
+    ],
+    "patterns": [
+      "parent-chain",
+      "cost-attribution"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, tuition company, buttons and tests; the common practice of charging inner calls to the request that caused them.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "Tokens and money",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: the list `calls`.",
+  "output_format": "For every case one line of JSON: the list that you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of calls ≤ 3000`\n- `0 ≤ cost ≤ 10^7`\n- `every id is different, and no call is above itself`\n- `a chain of parents may be as long as the log`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "calls",
+      "type": "int",
+      "min": 0,
+      "max": 3000,
+      "note": "calls of one case"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "No calls give an empty list, `[]`.",
+    "ties": "Buttons with equal cost stand in the order of their names.",
+    "no_answer": "Calls whose button cannot be found are together under `unknown`; a pupil's call without a button is still a press."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-inner-name.py"
+      },
+      "expect": "WA",
+      "why": "Uses a call's own name whenever it has one, so the safety check shows up as a button again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-one-step-up.py"
+      },
+      "expect": "WA",
+      "why": "Asks only the direct parent, so a call started by an inner call loses its button."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-unknown-in-the-ranking.py"
+      },
+      "expect": "WA",
+      "why": "Sorts `unknown` among the buttons by its cost, so it can stand first in a list meant for choosing a button."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"calls\": [{\"id\": 3, \"parent\": 1, \"cost\": 40}, {\"id\": 1, \"button\": \"photo\", \"cost\": 90}, {\"id\": 2, \"button\": \"hint\", \"cost\": 60}, {\"id\": 4, \"button\": \"hint\", \"cost\": 45}, {\"id\": 5, \"parent\": 4, \"cost\": 20}]}\n",
+          "expected": "[{\"button\": \"photo\", \"cost\": 130, \"per_press\": 130, \"presses\": 1}, {\"button\": \"hint\", \"cost\": 125, \"per_press\": 63, \"presses\": 2}]\n",
+          "explanation": "Call 3 was started by call 1, so `photo` costs 90 + 40. `hint` was pressed twice: 60 + 45 + 20 is 125, and half of it is 62.5, which goes up to 63."
+        },
+        {
+          "input": "1\n{\"calls\": [{\"id\": 7, \"parent\": 6, \"button\": \"second-try\", \"cost\": 30}, {\"id\": 6, \"parent\": 5, \"button\": \"safety-check\", \"cost\": 10}, {\"id\": 5, \"button\": \"check-my-answer\", \"cost\": 20}, {\"id\": 8, \"parent\": 99, \"button\": \"hint\", \"cost\": 500}, {\"id\": 9, \"cost\": 1}]}\n",
+          "expected": "[{\"button\": \"check-my-answer\", \"cost\": 60, \"per_press\": 60, \"presses\": 1}, {\"button\": \"unknown\", \"cost\": 501, \"per_press\": 501, \"presses\": 1}]\n",
+          "explanation": "7 leads to 6 and 6 to 5, a press of `check-my-answer`. The parent of 8 is not in the log, and 9 is a press without a name: both are unknown, and only 9 is a press."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"calls\": []}\n",
+          "note": "an empty log"
+        },
+        {
+          "input": "1\n{\"calls\": [{\"id\": 1, \"button\": \"photo\", \"parent\": null, \"cost\": 0}]}\n",
+          "note": "one press"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"calls\": [{\"id\": 1, \"button\": \"hint\", \"cost\": 1}, {\"id\": 2, \"button\": \"hint\", \"cost\": 0}]}\n{\"calls\": [{\"id\": 1, \"button\": \"hint\", \"cost\": 1}, {\"id\": 2, \"button\": \"hint\", \"cost\": 0}, {\"id\": 3, \"button\": \"hint\", \"cost\": 0}]}\n",
+          "note": "a half goes up, less than a half does not"
+        },
+        {
+          "input": "1\n{\"calls\": [{\"id\": 4, \"parent\": 3, \"button\": \"photo\", \"cost\": 70}]}\n",
+          "note": "only a lost inner call: a cost without a press"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"calls\": [{\"id\": 1, \"button\": \"photo\", \"cost\": 50}, {\"id\": 2, \"button\": \"hint\", \"cost\": 50}, {\"id\": 3, \"button\": \"check-my-answer\", \"cost\": 50}]}\n",
+          "note": "equal costs stand by name"
+        },
+        {
+          "input": "1\n{\"calls\": [{\"id\": 1, \"button\": \"photo\", \"cost\": 10}, {\"id\": 2, \"button\": \"hint\", \"parent\": 1, \"cost\": 90}, {\"id\": 3, \"button\": \"hint\", \"cost\": 20}]}\n",
+          "note": "an inner call named like another button"
+        },
+        {
+          "input": "1\n{\"calls\": [{\"id\": 2, \"parent\": 1, \"button\": \"photo\", \"cost\": 5}, {\"id\": 1, \"button\": \"\", \"cost\": 5}, {\"id\": 3, \"button\": null, \"cost\": 7}]}\n",
+          "note": "an empty name and a None name on presses, with calls below them"
+        },
+        {
+          "input": "1\n{\"calls\": [{\"id\": 5, \"parent\": 4, \"cost\": 1}, {\"id\": 4, \"parent\": 3, \"cost\": 2}, {\"id\": 3, \"parent\": 2, \"cost\": 4}, {\"id\": 2, \"parent\": 1, \"cost\": 8}, {\"id\": 1, \"button\": \"photo\", \"cost\": 16}]}\n",
+          "note": "four steps up, the parents after the children"
+        },
+        {
+          "input": "1\n{\"calls\": [{\"id\": 1, \"button\": \"note-to-parents\", \"cost\": 0}, {\"id\": 8, \"parent\": 7, \"cost\": 900}, {\"id\": 9, \"parent\": 8, \"cost\": 900}]}\n",
+          "note": "unknown costs the most and still comes last, and below a lost call everything is lost"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          10,
+          "lost"
+        ],
+        [
+          4,
+          40,
+          12,
+          "lost"
+        ],
+        [
+          5,
+          40,
+          10,
+          "deep"
+        ],
+        [
+          6,
+          60,
+          14,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          5,
+          3000,
+          "mix"
+        ],
+        [
+          12,
+          5,
+          3000,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "lost"
+        ],
+        [
+          22,
+          200,
+          12,
+          "deep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take the last inner call of sample 1 and walk up by hand. Where does the walk stop, and what do you read there?",
+    "Put all calls into a dict by `id` first, because a parent may come later in the log.",
+    "Many calls share the same way up. Keep the button of every call you passed, and walk with a loop, not with a function that calls itself 3000 times."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²) per case",
+      "space": "O(n)",
+      "summary": "Go down instead of up: start at each press and each lost call, and collect everything below it round by round."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n) per case",
+      "space": "O(n)",
+      "summary": "Index the calls by ID, walk up from each call until a known button is met, and note that button for the whole path."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A press starts a call, that call starts others. Whose money is it?",
+    "back": "The button at the very top. Follow `parent` up to the call without one and read the name only there. If the way up ends outside the log, say unknown."
+  },
+  "related": [
+    "fde-what-one-doubt-cost",
+    "fde-first-week-of-the-doubt-helper",
+    "fde-average-bill-head-office-doubts"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Andar ki Calls ka Kharcha Dabaye Gaye Button par Daalo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `calls` ki list.",
+      "output_format": "Har case ke liye JSON ki ek line: jo list tumne return ki.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of calls ≤ 3000`\n- `0 ≤ cost ≤ 10^7`\n- `every id is different, and no call is above itself`\n- `a chain of parents may be as long as the log`",
+      "statement_rules": {
+        "output_when_empty": "Koi call na ho to khaali list, `[]`.",
+        "ties": "Barabar cost wale buttons apne naam ke kram mein aate hain.",
+        "no_answer": "Jin calls ka button nahi milta wo saath mein `unknown` mein jaati hain; bina button wali bachche ki call bhi ek press hai."
+      },
+      "hints": [
+        "Sample 1 ki aakhri andar wali call lo aur haath se upar chalo. Kahan rukte ho, aur wahan kya padhte ho?",
+        "Pehle saari calls ko `id` se ek dict mein daalo, kyunki parent log mein baad mein aa sakta hai.",
+        "Kai calls ka upar ka raasta ek hi hota hai. Raaste ki har call ka button yaad rakho, aur loop se chalo, aise function se nahi jo khud ko 3000 baar bulaye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Upar ki jagah neeche jao: har press aur har khoyi hui call se shuru karo aur uske neeche ka sab kuch round by round jama karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Calls ko ID se dict mein rakho, har call se upar chalo jab tak pata button na mile, aur poore raaste ke liye wo button likh lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Call 3 ko call 1 ne shuru kiya, isliye `photo` ka kharcha 90 + 40 hai. `hint` do baar dabaya gaya: 60 + 45 + 20 yaani 125, aur uska aadha 62.5 hai, jo 63 ho jaata hai."
+            },
+            {
+              "explanation": "7 se 6 aur 6 se 5 tak jaate hain, jo `check-my-answer` ka press hai. 8 ka parent log mein nahi hai, aur 9 bina naam ka press hai: dono unknown hain, aur press sirf 9 hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek press se call shuru hoti hai, wo call aur calls shuru karti hai. Paisa kiska hai?",
+        "back": "Sabse upar wale button ka. `parent` ke saath us call tak jao jiska parent nahi hai, aur naam sirf wahin padho. Raasta log ke bahar khatam ho to unknown kaho."
+      }
+    }
+  }
+}

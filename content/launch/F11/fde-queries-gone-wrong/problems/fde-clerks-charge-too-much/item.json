@@ -1,0 +1,225 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-clerks-charge-too-much",
+  "version": 1,
+  "title": "Fix: Calculated Late Fines Are Too Low",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "arithmetic",
+      "dates"
+    ],
+    "patterns": [
+      "round-up"
+    ],
+    "extra": [
+      "integer-division",
+      "money",
+      "cap",
+      "repair-a-query"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code",
+    "originality": "Written for Parikshaa: our own library network story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "Queries gone wrong",
+      "position": 6
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Repair the query that works out the late fines of each library branch, so that it follows the notice.\n\nBy head office's query, every branch took **more** in fines than it should. Meenakshi, who runs a branch, says her clerks read the fine off the notice on the wall:\n\n> For each week that a book is late, **or part of a week**: general readers 5 rupees, students 2 rupees. The fine is never more than the price of the book.\n\nSo 1 to 7 days are 1 week, 8 to 14 days are 2 weeks, and so on.\n\n**Table** `RTN_BK`, one row for each book that came back\n\n| Column | Type | Meaning |\n|---|---|---|\n| `RTN_NO` | INTEGER, primary key | |\n| `BR_CD` | TEXT, not null | Branch |\n| `CAT_CD` | TEXT, not null | Kind of reader; always one of `RATE_MST` |\n| `DUE_ON` | TEXT, not null | Day it was due, `YYYY-MM-DD` |\n| `RET_ON` | TEXT, not null | Day it came back; it can be before `DUE_ON` |\n| `PRICE_PS` | INTEGER | Price of the book in paise; NULL if nobody knows it, and then the fine has **no** upper limit |\n\n**Table** `RATE_MST`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `CAT_CD` | TEXT, primary key | `GEN` general, `STU` student, and others |\n| `WEEK_PS` | INTEGER, not null | Fine for 1 week, in paise; it can be 0 |\n\n**Return `br_cd`, `late_books`** (how many) **and `fine_ps`** (the sum of their fines, in paise) for each branch that took back at least 1 late book (`RET_ON` after `DUE_ON`). **Sort by `br_cd`.**",
+  "schema_sql": "CREATE TABLE RTN_BK (\n  RTN_NO INTEGER PRIMARY KEY,\n  BR_CD TEXT NOT NULL,\n  CAT_CD TEXT NOT NULL,\n  DUE_ON TEXT NOT NULL,\n  RET_ON TEXT NOT NULL,\n  PRICE_PS INTEGER\n);\nCREATE TABLE RATE_MST (\n  CAT_CD TEXT PRIMARY KEY,\n  WEEK_PS INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO RATE_MST VALUES ('GEN', 500), ('STU', 200);\nINSERT INTO RTN_BK VALUES (1, 'CIVIL', 'GEN', '2026-11-02', '2026-11-06', 25000), (2, 'CIVIL', 'STU', '2026-11-02', '2026-11-15', 18000), (3, 'CIVIL', 'GEN', '2026-11-10', '2026-11-10', 30000), (4, 'RIVER', 'GEN', '2026-11-05', '2026-11-11', 9000), (5, 'RIVER', 'GEN', '2026-05-01', '2026-11-11', 4000);",
+      "explanation": "Book 1 is 4 days late: 1 week, 500. Book 2 is 13 days late: 2 weeks at 200, so 400. Book 3 came back on its day. Book 4 is 6 days late: 500. Book 5 is 194 days late, 28 weeks, which would be 14000, but the book cost 4000. The old query says 200 for CIVIL and 4000 for RIVER.",
+      "expected": "CIVIL\t2\t900\nRIVER\t2\t4500\n"
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "whole-weeks",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO RATE_MST VALUES ('GEN', 500);\nINSERT INTO RTN_BK VALUES (1, 'HILL', 'GEN', '2026-11-02', '2026-11-09', 25000), (2, 'HILL', 'GEN', '2026-11-02', '2026-11-16', 25000), (3, 'PARK', 'GEN', '2026-11-02', '2026-11-10', 25000), (4, 'PARK', 'GEN', '2026-11-02', '2026-11-23', 25000);"
+    },
+    {
+      "id": "one-day-late",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO RATE_MST VALUES ('GEN', 500), ('STU', 200);\nINSERT INTO RTN_BK VALUES (1, 'HILL', 'GEN', '2026-11-02', '2026-11-03', 25000), (2, 'HILL', 'STU', '2026-11-02', '2026-11-05', 25000), (3, 'PARK', 'STU', '2026-11-02', '2026-11-12', 25000);"
+    },
+    {
+      "id": "no-price-in-the-books",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO RATE_MST VALUES ('GEN', 500), ('STU', 200);\nINSERT INTO RTN_BK VALUES (1, 'HILL', 'GEN', '2026-11-02', '2026-11-05', NULL), (2, 'HILL', 'GEN', '2025-11-02', '2026-11-05', NULL), (3, 'PARK', 'STU', '2026-11-02', '2026-11-07', NULL), (4, 'PARK', 'STU', '2026-11-02', '2026-11-07', 150);"
+    },
+    {
+      "id": "early-and-on-time",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO RATE_MST VALUES ('GEN', 500);\nINSERT INTO RTN_BK VALUES (1, 'HILL', 'GEN', '2026-11-20', '2026-11-02', 25000), (2, 'HILL', 'GEN', '2026-11-20', '2026-11-20', 25000), (3, 'PARK', 'GEN', '2026-11-20', '2026-11-19', 25000), (4, 'PARK', 'GEN', '2026-11-20', '2026-11-22', 25000);"
+    },
+    {
+      "id": "limit-exactly-reached",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO RATE_MST VALUES ('GEN', 500);\nINSERT INTO RTN_BK VALUES (1, 'HILL', 'GEN', '2026-10-01', '2026-10-15', 1000), (2, 'HILL', 'GEN', '2026-10-01', '2026-10-16', 1000), (3, 'PARK', 'GEN', '2026-10-01', '2026-10-08', 1000), (4, 'PARK', 'GEN', '2026-10-01', '2026-10-09', 999), (5, 'PARK', 'GEN', '2026-10-01', '2026-10-09', 0);"
+    },
+    {
+      "id": "free-readers",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO RATE_MST VALUES ('SEN', 0), ('GEN', 500);\nINSERT INTO RTN_BK VALUES (1, 'HILL', 'SEN', '2026-10-01', '2026-10-15', 9000), (2, 'HILL', 'SEN', '2026-10-01', '2026-11-16', NULL), (3, 'PARK', 'GEN', '2026-10-01', '2026-10-04', 9000);"
+    },
+    {
+      "id": "leap-day-and-new-year",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO RATE_MST VALUES ('GEN', 500);\nINSERT INTO RTN_BK VALUES (1, 'HILL', 'GEN', '2028-02-23', '2028-03-01', 25000), (2, 'HILL', 'GEN', '2028-02-22', '2028-03-01', 25000), (3, 'PARK', 'GEN', '2026-12-28', '2027-01-04', 25000), (4, 'PARK', 'GEN', '2026-12-28', '2027-01-05', 25000);"
+    },
+    {
+      "id": "same-return-twice",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO RATE_MST VALUES ('GEN', 500);\nINSERT INTO RTN_BK VALUES (1, 'HILL', 'GEN', '2026-11-02', '2026-11-04', 25000), (2, 'HILL', 'GEN', '2026-11-02', '2026-11-04', 25000), (3, 'HILL', 'GEN', '2026-11-02', '2026-11-04', 25000);"
+    },
+    {
+      "id": "same-fines-in-three-branches",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO RATE_MST VALUES ('GEN', 500), ('STU', 250);\nINSERT INTO RTN_BK VALUES (1, 'RIVER', 'GEN', '2026-11-02', '2026-11-04', 25000), (2, 'HILL', 'STU', '2026-11-02', '2026-11-12', 25000), (3, 'CIVIL', 'GEN', '2026-11-02', '2026-11-30', 500);"
+    },
+    {
+      "id": "one-term",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7 1500"
+      }
+    },
+    {
+      "id": "one-year",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "23 9000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-add-a-week-for-a-rest.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-always-one-week-more.sql"
+      },
+      "why": "Adds 1 week every time. A book that is exactly 7, 14 or 21 days late pays for a week it was not late."
+    },
+    {
+      "src": {
+        "$file": "wrong-nearest-week.sql"
+      },
+      "why": "Divides with a point and rounds to the nearest week. 1 to 3 days late becomes 0 weeks, and the notice says a part counts as a whole."
+    },
+    {
+      "src": {
+        "$file": "wrong-unknown-price-is-lost.sql"
+      },
+      "why": "Writes the limit shorter, as MIN of 2 values. In SQLite that is NULL if one of them is NULL, so a book without a price pays nothing."
+    }
+  ],
+  "starter": "-- Head office: what each branch should have taken in fines.\nWITH late AS (\n  SELECT b.br_cd, b.price_ps, m.week_ps,\n         CAST(julianday(b.ret_on) - julianday(b.due_on) AS INTEGER) AS days\n  FROM RTN_BK b\n  JOIN RATE_MST m ON m.cat_cd = b.cat_cd\n  WHERE b.ret_on > b.due_on\n),\nfined AS (\n  SELECT br_cd, price_ps, days / 7 * week_ps AS fine_ps\n  FROM late\n)\nSELECT br_cd, COUNT(*) AS late_books,\n       SUM(CASE WHEN fine_ps > price_ps THEN price_ps ELSE fine_ps END) AS fine_ps\nFROM fined\nGROUP BY br_cd\nORDER BY br_cd;",
+  "hints": [
+    "Work out book 1 of the sample by hand, as the clerk does, and then as the query does. At which step do the 2 numbers part?",
+    "In SQLite, a whole number divided by a whole number drops the rest: `4 / 7` is 0 and `13 / 7` is 1. The notice asks for 1 and 2. What about `7 / 7`, which is already right?",
+    "Round up: a started week must reach the next whole one, and a full week must stay. `(days + 6) / 7` does both. Try it with 1, 7 and 8."
+  ],
+  "approaches": [
+    {
+      "name": "Round up with + 6",
+      "summary": "Add 6 days before the whole-number division; only a full week stays where it is."
+    },
+    {
+      "name": "Add 1 for a rest",
+      "summary": "Take the full weeks and add 1 if `days % 7` leaves something."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "What is 4 / 7 in SQLite when both are whole numbers, and how do you round up?",
+    "back": "0: the rest is dropped. To round up, (a + b - 1) / b, here (days + 6) / 7."
+  },
+  "related": [
+    "fde-fines-less-than-cash-box",
+    "sql-factory-late-penalty",
+    "fde-training-income-after-the-flood"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Late Fine ka Hisaab Kam Aata Hai",
+      "stem": "Us query ko theek karo jo har library branch ke late fines nikaalti hai, taaki woh notice ke hisaab se chale.\n\nHead office ki query ke hisaab se har branch ne **zyada** fine liya. Ek branch chalane wali Meenakshi kehti hai ki uske clerks deewar ke notice se fine padhte hain:\n\n> Book jitne hafte late hai, **ya hafte ka koi hissa bhi**, har ek ke liye: general readers 5 rupaye, students 2 rupaye. Fine kabhi book ki keemat se zyada nahi hoga.\n\nYaani 1 se 7 din 1 hafta, 8 se 14 din 2 hafte, aur aage bhi aise hi.\n\n**Table** `RTN_BK`, wapas aayi har book ki ek row\n\n| Column | Type | Matlab |\n|---|---|---|\n| `RTN_NO` | INTEGER, primary key | |\n| `BR_CD` | TEXT, not null | Branch |\n| `CAT_CD` | TEXT, not null | Reader ki kism; hamesha `RATE_MST` mein se ek |\n| `DUE_ON` | TEXT, not null | Kis din wapas aani thi, `YYYY-MM-DD` |\n| `RET_ON` | TEXT, not null | Kis din wapas aayi; `DUE_ON` se pehle bhi ho sakta hai |\n| `PRICE_PS` | INTEGER | Book ki keemat paise mein; kisi ko nahi pata to NULL, aur tab fine ki **koi** upar ki limit nahi hai |\n\n**Table** `RATE_MST`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `CAT_CD` | TEXT, primary key | `GEN` general, `STU` student, aur bhi |\n| `WEEK_PS` | INTEGER, not null | 1 hafte ka fine, paise mein; 0 bhi ho sakta hai |\n\nJis branch mein kam se kam 1 late book wapas aayi (`RET_ON`, `DUE_ON` ke baad), uske liye **`br_cd`, `late_books`** (kitni) **aur `fine_ps`** (unke fines ka jod, paise mein) **return karo**. **`br_cd` se sort karo.**",
+      "hints": [
+        "Sample ki book 1 ka fine haath se nikalo, jaise clerk karta hai, aur phir jaise query karti hai. Kis step par 2 numbers alag hote hain?",
+        "SQLite mein whole number ko whole number se divide karo to baaki hissa gir jaata hai: `4 / 7` 0 hai aur `13 / 7` 1 hai. Notice 1 aur 2 maangta hai. Aur `7 / 7` ka kya, jo pehle se sahi hai?",
+        "Upar round karo: shuru hua hafta agle poore hafte tak pahunche, aur poora hafta wahi rahe. `(days + 6) / 7` dono karta hai. 1, 7 aur 8 ke saath try karo."
+      ],
+      "approaches": [
+        {
+          "name": "Round up with + 6",
+          "summary": "Whole-number division se pehle 6 din jodo; sirf poora hafta apni jagah rehta hai."
+        },
+        {
+          "name": "Add 1 for a rest",
+          "summary": "Poore hafte lo aur `days % 7` mein kuch bache to 1 jodo."
+        }
+      ],
+      "revision_card": {
+        "front": "SQLite mein dono whole numbers hon to 4 / 7 kya hai, aur upar round kaise karte hain?",
+        "back": "0: baaki hissa gir jaata hai. Upar round karne ke liye (a + b - 1) / b, yahan (days + 6) / 7."
+      },
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

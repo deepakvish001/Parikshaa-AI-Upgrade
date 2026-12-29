@@ -1,0 +1,384 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-bundles-on-a-usb-stick",
+  "version": 1,
+  "title": "Verify Offline Bundles and Plan the Upgrade Path",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1830,
+  "tags": {
+    "topics": [
+      "releases",
+      "security"
+    ],
+    "patterns": [
+      "checksums",
+      "path-safety",
+      "shortest-chain"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, records, numbers and tests; the common practice of offline update bundles with a manifest and checksums.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f10",
+      "module": "Release and roll back",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `runs` and `bundles`.",
+  "output_format": "For every case one line of JSON: the dict that you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ bundles ≤ 12`, all names different\n- At most `6` files in a manifest and on the stick, and no path twice in a manifest.\n- Every version has three whole numbers from `0` to `99`.\n- In a manifest that fits `phone`, `to` is always newer than `from`.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "bundles",
+      "type": "int",
+      "min": 0,
+      "max": 12
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty stick gives no bad bundle, nothing to install, and the version that runs.",
+    "no_answer": "When no good bundle starts at the running version, install is empty.",
+    "ties": "Newest version first, then fewest bundles, then the list of names that comes first in alphabetical order."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-longest-step-first.py"
+      },
+      "expect": "WA",
+      "why": "Always takes the bundle that jumps furthest from here, and so ends in a version from which no bundle goes on."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sum-of-its-own-copy.py"
+      },
+      "expect": "FAIL",
+      "why": "Reads the manifest and writes it out again before taking the sum, so the spaces and the order of the office's text are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-characters-for-bytes.py"
+      },
+      "expect": "WA",
+      "why": "Compares the number of characters with the number of bytes, so every file in Hindi or with a ₹ counts as changed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-checks-only-the-list.py"
+      },
+      "expect": "WA",
+      "why": "Walks through the manifest only, so a file that nobody packed travels into the control room unseen."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"runs\": \"5.1.0\", \"bundles\": [{\"name\": \"may\", \"manifest\": \"{\\\"from\\\": \\\"5.2.0\\\", \\\"to\\\": \\\"5.3.0\\\", \\\"files\\\": [{\\\"path\\\": \\\"app.txt\\\", \\\"bytes\\\": 8, \\\"sha256\\\": \\\"47d69a9b130a18f9a9f86abb90f93f211636e707eea71cad9f7cec3971b0e3f6\\\"}]}\", \"phone\": \"96318597857e\", \"files\": {\"app.txt\": \"fares v\"}}, {\"name\": \"april\", \"manifest\": \"{\\\"from\\\": \\\"5.1.0\\\", \\\"to\\\": \\\"5.2.0\\\", \\\"files\\\": [{\\\"path\\\": \\\"app.txt\\\", \\\"bytes\\\": 8, \\\"sha256\\\": \\\"0ebb2337b541e1bbb3d13eb582ef42aabf372b897bd6fcd13b0f3b9b9f435bab\\\"}]}\", \"phone\": \"f87c4f2cd486\", \"files\": {\"app.txt\": \"fares v2\"}}]}\n",
+          "expected": "{\"bad\": {\"may\": \"changed\"}, \"install\": [\"april\"], \"version\": \"5.2.0\"}\n",
+          "explanation": "The file in `may` lost its last letter: 7 bytes instead of 8. `april` is whole and starts at `5.1.0`."
+        },
+        {
+          "input": "2\n{\"runs\": \"5.1.0\", \"bundles\": [{\"name\": \"jump\", \"manifest\": \"{\\\"from\\\": \\\"5.1.0\\\", \\\"to\\\": \\\"5.3.0\\\", \\\"files\\\": [{\\\"path\\\": \\\"app.txt\\\", \\\"bytes\\\": 2, \\\"sha256\\\": \\\"e0d2747b9ab7abb6eb65e0373fa1b428a28bd6d8a2380106dcc080f58005ee14\\\"}]}\", \"phone\": \"478d35e2dd99\", \"files\": {\"app.txt\": \"v3\"}}, {\"name\": \"one\", \"manifest\": \"{\\\"from\\\": \\\"5.1.0\\\", \\\"to\\\": \\\"5.2.0\\\", \\\"files\\\": [{\\\"path\\\": \\\"app.txt\\\", \\\"bytes\\\": 2, \\\"sha256\\\": \\\"fb04dcb6970e4c3d1873de51fd5a50d7bb46b3383113602665c350ec40b5f990\\\"}]}\", \"phone\": \"b7b974f5fcac\", \"files\": {\"app.txt\": \"v2\"}}, {\"name\": \"two\", \"manifest\": \"{\\\"from\\\": \\\"5.2.0\\\", \\\"to\\\": \\\"5.4.0\\\", \\\"files\\\": [{\\\"path\\\": \\\"app.txt\\\", \\\"bytes\\\": 2, \\\"sha256\\\": \\\"8e38a1ea5c681c8e9a08f1af465f1f07d33d931de8f71af45ecbe957751c9a86\\\"}]}\", \"phone\": \"e6e93fe62dc4\", \"files\": {\"app.txt\": \"v4\"}}]}\n{\"runs\": \"5.1.0\", \"bundles\": [{\"name\": \"jump\", \"manifest\": \"{\\\"from\\\": \\\"5.1.0\\\", \\\"to\\\": \\\"5.3.0\\\", \\\"files\\\": [{\\\"path\\\": \\\"app.txt\\\", \\\"bytes\\\": 2, \\\"sha256\\\": \\\"e0d2747b9ab7abb6eb65e0373fa1b428a28bd6d8a2380106dcc080f58005ee14\\\"}]}\", \"phone\": \"478d35e2dd99\", \"files\": {\"app.txt\": \"v3\"}}, {\"name\": \"one\", \"manifest\": \"{\\\"from\\\": \\\"5.1.0\\\", \\\"to\\\": \\\"5.2.0\\\", \\\"files\\\": [{\\\"path\\\": \\\"app.txt\\\", \\\"bytes\\\": 2, \\\"sha256\\\": \\\"fb04dcb6970e4c3d1873de51fd5a50d7bb46b3383113602665c350ec40b5f990\\\"}]}\", \"phone\": \"b7b974f5fcac\", \"files\": {\"app.txt\": \"v2\", \"game.exe\": \"hi\"}}, {\"name\": \"two\", \"manifest\": \"{\\\"from\\\": \\\"5.2.0\\\", \\\"to\\\": \\\"5.4.0\\\", \\\"files\\\": [{\\\"path\\\": \\\"app.txt\\\", \\\"bytes\\\": 2, \\\"sha256\\\": \\\"8e38a1ea5c681c8e9a08f1af465f1f07d33d931de8f71af45ecbe957751c9a86\\\"}]}\", \"phone\": \"e6e93fe62dc4\", \"files\": {\"app.txt\": \"v4\"}}]}\n",
+          "expected": "{\"bad\": {}, \"install\": [\"one\", \"two\"], \"version\": \"5.4.0\"}\n{\"bad\": {\"one\": \"extra\"}, \"install\": [\"jump\"], \"version\": \"5.3.0\"}\n",
+          "explanation": "Case 1: `jump` gets to `5.3.0` in one step, but nothing goes on from there; `one` and `two` reach `5.4.0`. Case 2: nobody packed `game.exe`, so `one` is out, and `two` cannot start."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"runs\": \"1.0.0\", \"bundles\": []}\n",
+          "note": "an empty stick"
+        },
+        {
+          "input": "1\n{\"runs\": \"1.0.0\", \"bundles\": [{\"name\": \"a\", \"manifest\": \"{\\\"from\\\": \\\"1.1.0\\\", \\\"to\\\": \\\"1.2.0\\\", \\\"files\\\": []}\", \"phone\": \"7fcf0d44fa83\", \"files\": {}}]}\n",
+          "note": "a bundle without files, for another version"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"runs\": \"1.0.0\", \"bundles\": [{\"name\": \"a\", \"manifest\": \"{\\\"from\\\": \\\"1.0.0\\\", \\\"to\\\": \\\"1.1.0\\\", \\\"files\\\": [{\\\"path\\\": \\\"x\\\", \\\"bytes\\\": 4, \\\"sha256\\\": \\\"b3a1984ba0b1d8ad7f9dc881dfd9c9dc78c76c647a7692fbbfd6fcdcb9d9a121\\\"}, {\\\"path\\\": \\\"y\\\", \\\"bytes\\\": 0, \\\"sha256\\\": \\\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\\\"}]}\", \"phone\": \"5dbe1fe2ba7b\", \"files\": {\"x\": \"coim\", \"y\": \"\"}}, {\"name\": \"b\", \"manifest\": \"{\\\"from\\\": \\\"1.0.0\\\", \\\"to\\\": \\\"1.0.1\\\", \\\"files\\\": [{\\\"path\\\": \\\"y\\\", \\\"bytes\\\": 0, \\\"sha256\\\": \\\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\\\"}]}\", \"phone\": \"5e817f9a3474\", \"files\": {\"y\": \"\"}}]}\n",
+          "note": "one character changed, the length is the same; and an empty file that is right"
+        },
+        {
+          "input": "1\n{\"runs\": \"1.0.0\", \"bundles\": [{\"name\": \"c\", \"manifest\": \"{\\\"from\\\": \\\"1.0.0\\\", \\\"to\\\": \\\"1.1.0\\\", \\\"files\\\": [{\\\"path\\\": \\\"x\\\", \\\"bytes\\\": 1, \\\"sha256\\\": \\\"6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b\\\"}]}\", \"phone\": \"ee04a2fbb9ee\", \"files\": {\"x\": \"1\"}}, {\"name\": \"a\", \"manifest\": \"{\\\"from\\\": \\\"1.1.0\\\", \\\"to\\\": \\\"1.3.0\\\", \\\"files\\\": [{\\\"path\\\": \\\"x\\\", \\\"bytes\\\": 1, \\\"sha256\\\": \\\"d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35\\\"}]}\", \"phone\": \"6c4cf1672abc\", \"files\": {\"x\": \"2\"}}, {\"name\": \"b\", \"manifest\": \"{\\\"from\\\": \\\"1.0.0\\\", \\\"to\\\": \\\"1.2.0\\\", \\\"files\\\": [{\\\"path\\\": \\\"x\\\", \\\"bytes\\\": 1, \\\"sha256\\\": \\\"4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce\\\"}]}\", \"phone\": \"586974a8d2f4\", \"files\": {\"x\": \"3\"}}, {\"name\": \"d\", \"manifest\": \"{\\\"from\\\": \\\"1.2.0\\\", \\\"to\\\": \\\"1.3.0\\\", \\\"files\\\": [{\\\"path\\\": \\\"x\\\", \\\"bytes\\\": 1, \\\"sha256\\\": \\\"4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a\\\"}]}\", \"phone\": \"67562294c32e\", \"files\": {\"x\": \"4\"}}]}\n",
+          "note": "two ways with the same end and the same number of bundles: the names decide"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"runs\": \"2.0.0\", \"bundles\": [{\"name\": \"a\", \"manifest\": \"{\\\"from\\\": \\\"2.0.0\\\", \\\"to\\\": \\\"2.1.0\\\", \\\"files\\\": [{\\\"path\\\": \\\"x\\\", \\\"bytes\\\": 1, \\\"sha256\\\": \\\"6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb78\", \"phone\": \"3ebcc90d7268\", \"files\": {\"x\": \"1\"}}, {\"name\": \"b\", \"manifest\": \"{\\\"from\\\": \\\"2.0.0\\\", \\\"to\\\": \\\"2.0.5\\\", \\\"files\\\": [{\\\"path\\\": \\\"x\\\", \\\"bytes\\\": 1, \\\"sha256\\\": \\\"6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b\\\"}]}\", \"phone\": \"ee7e8b33d6aa\", \"files\": {\"x\": \"1\"}}]}\n",
+          "note": "the manifest was cut off while copying: it is not even JSON any more"
+        },
+        {
+          "input": "1\n{\"runs\": \"2.9.0\", \"bundles\": [{\"name\": \"a\", \"manifest\": \"{\\\"from\\\": \\\"2.9.0\\\", \\\"to\\\": \\\"2.10.0\\\", \\\"files\\\": [{\\\"path\\\": \\\"voice/hi.txt\\\", \\\"bytes\\\": 31, \\\"sha256\\\": \\\"1f85dbdb784ff8c7198d017c199b4dafdf8b4e95c4c6245664020d878cc94492\\\"}, {\\\"path\\\": \\\"price.txt\\\", \\\"bytes\\\": 5, \\\"sha256\\\": \\\"b066006c58e1ac5db58b0f7eb1055a582fc9a156c4a22201719a410a28a60ac8\\\"}]}\", \"phone\": \"22f33d54f521\", \"files\": {\"voice/hi.txt\": \"अगला स्टेशन\", \"price.txt\": \"₹20\"}}]}\n",
+          "note": "text outside English: bytes are not characters"
+        },
+        {
+          "input": "1\n{\"runs\": \"2.0.0\", \"bundles\": [{\"name\": \"a\", \"manifest\": \"{\\\"from\\\": \\\"2.0.0\\\", \\\"to\\\": \\\"2.1.0\\\", \\\"files\\\": [{\\\"path\\\": \\\"../boot.cfg\\\", \\\"bytes\\\": 1, \\\"sha256\\\": \\\"2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881\\\"}]}\", \"phone\": \"34a566b68e56\", \"files\": {\"../boot.cfg\": \"x\"}}, {\"name\": \"b\", \"manifest\": \"{\\\"from\\\": \\\"2.0.0\\\", \\\"to\\\": \\\"2.2.0\\\", \\\"files\\\": [{\\\"path\\\": \\\"/etc/clock\\\", \\\"bytes\\\": 1, \\\"sha256\\\": \\\"2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881\\\"}]}\", \"phone\": \"2b5f829474a9\", \"files\": {\"/etc/clock\": \"x\"}}, {\"name\": \"c\", \"manifest\": \"{\\\"from\\\": \\\"2.0.0\\\", \\\"to\\\": \\\"2.3.0\\\", \\\"files\\\": [{\\\"path\\\": \\\"app/../../key.cfg\\\", \\\"bytes\\\": 1, \\\"sha256\\\": \\\"2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881\\\"}]}\", \"phone\": \"7098982bd04f\", \"files\": {}}, {\"name\": \"d\", \"manifest\": \"{\\\"from\\\": \\\"2.0.0\\\", \\\"to\\\": \\\"2.0.4\\\", \\\"files\\\": [{\\\"path\\\": \\\"app/v1..v2.txt\\\", \\\"bytes\\\": 1, \\\"sha256\\\": \\\"2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881\\\"}, {\\\"path\\\": \\\".hidden\\\", \\\"bytes\\\": 1, \\\"sha256\\\": \\\"a1fce4363854ff888cff4b8e7875d600c2682390412a8cf79b37d0b11148b0fa\\\"}]}\", \"phone\": \"6f02fc518920\", \"files\": {\"app/v1..v2.txt\": \"x\", \".hidden\": \"y\"}}]}\n",
+          "note": "paths that leave the folder, and dots that do not"
+        },
+        {
+          "input": "1\n{\"runs\": \"2.0.0\", \"bundles\": [{\"name\": \"a\", \"manifest\": \"{\\\"from\\\": \\\"2.0.0\\\", \\\"to\\\": \\\"2.1.0\\\", \\\"files\\\": [{\\\"path\\\": \\\"x\\\", \\\"bytes\\\": 1, \\\"sha256\\\": \\\"6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b\\\"}, {\\\"path\\\": \\\"y\\\", \\\"bytes\\\": 1, \\\"sha256\\\": \\\"d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35\\\"}]}\", \"phone\": \"827f014f6357\", \"files\": {\"x\": \"9\", \"z\": \"3\"}}, {\"name\": \"b\", \"manifest\": \"{\\\"from\\\": \\\"2.0.0\\\", \\\"to\\\": \\\"2.1.0\\\", \\\"files\\\": [{\\\"path\\\": \\\"x\\\", \\\"bytes\\\": 1, \\\"sha256\\\": \\\"6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b\\\"}]}\", \"phone\": \"3ebcc90d7268\", \"files\": {\"x\": \"9\", \"z\": \"3\"}}, {\"name\": \"c\", \"manifest\": \"{\\\"from\\\": \\\"2.0.0\\\", \\\"to\\\": \\\"2.1.0\\\", \\\"files\\\": [{\\\"path\\\": \\\"../x\\\", \\\"bytes\\\": 1, \\\"sha256\\\": \\\"6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b\\\"}]}\", \"phone\": \"000000000000\", \"files\": {\"../x\": \"1\"}}]}\n",
+          "note": "several things are wrong with one bundle: the first in the order is told"
+        },
+        {
+          "input": "1\n{\"runs\": \"5.9.0\", \"bundles\": [{\"name\": \"a\", \"manifest\": \"{\\n\\t\\\"from\\\": \\\"5.9.0\\\",\\n\\t\\\"to\\\": \\\"5.10.0\\\",\\n\\t\\\"files\\\": [\\n\\t\\t{\\n\\t\\t\\t\\\"path\\\": \\\"x\\\",\\n\\t\\t\\t\\\"bytes\\\": 1,\\n\\t\\t\\t\\\"sha256\\\": \\\"6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b\\\"\\n\\t\\t}\\n\\t]\\n}\\n\", \"phone\": \"2eb003f814e6\", \"files\": {\"x\": \"1\"}}, {\"name\": \"b\", \"manifest\": \"{\\\"files\\\":[{\\\"bytes\\\":1,\\\"path\\\":\\\"x\\\",\\\"sha256\\\":\\\"d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35\\\"}],\\\"from\\\":\\\"5.10.0\\\",\\\"to\\\":\\\"5.10.2\\\"}\", \"phone\": \"eecfb0d4834f\", \"files\": {\"x\": \"2\"}}, {\"name\": \"c\", \"manifest\": \"{\\\"from\\\": \\\"5.9.0\\\", \\\"to\\\": \\\"5.9.9\\\", \\\"files\\\": [{\\\"path\\\": \\\"x\\\", \\\"bytes\\\": 2, \\\"sha256\\\": \\\"4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce\\\"}]}\", \"phone\": \"10c6a5b71059\", \"files\": {\"x\": \"3\"}}]}\n",
+          "note": "the manifest is laid out by hand; the sum was made of exactly that text"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "way"
+        ],
+        [
+          4,
+          40,
+          6,
+          "tie"
+        ],
+        [
+          5,
+          60,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          10,
+          "way"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          70,
+          12,
+          "big"
+        ],
+        [
+          12,
+          100,
+          12,
+          "tie"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          8,
+          "way"
+        ],
+        [
+          22,
+          100,
+          8,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two separate jobs: a function that gives a bundle's reason or nothing, and then the choice among the good ones.",
+    "`hashlib.sha256(text.encode(\"utf-8\")).hexdigest()` needs the manifest exactly as it lies there. Check it before you call `json.loads`.",
+    "The best way from a version is the best over all good bundles that start there: this bundle, then the best way from where it ends. Compare by end version, number of bundles, names."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s + p) for s bytes on the stick and p possible chains",
+      "space": "O(p)",
+      "summary": "Check the bundles one test after the other, then write down every chain of good bundles that exists and sort them all."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s + b²) for s bytes on the stick and b bundles",
+      "space": "O(b²)",
+      "summary": "Give every bundle its first reason, then work out the best way from each version once, from the newest version back to the running one."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Which checks does an update from a USB stick need before anything is copied?",
+    "back": "The manifest against a sum that came by another way, every path inside the folder, no file missing, none extra, each file's size and sum; and an unbroken way from the version that runs."
+  },
+  "related": [
+    "fde-which-program-goes-first",
+    "fde-plan-from-the-depot-engineer"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Offline Bundles Jaancho aur Upgrade Path Banao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `runs` aur `bundles`.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhara return kiya hua dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ bundles ≤ 12`, saare naam alag\n- Manifest mein aur stick par zyada se zyada `6` files, aur manifest mein koi path do baar nahi.\n- Har version mein `0` se `99` tak ke teen poore number hain.\n- Jo manifest `phone` se milta hai, usme `to` hamesha `from` se naya hai.",
+      "statement_rules": {
+        "output_when_empty": "Khaali stick par koi kharaab bundle nahi, install karne ko kuch nahi, aur version wahi jo chal raha hai.",
+        "no_answer": "Jab koi achha bundle chalte version se shuru nahi hota, to install khaali hai.",
+        "ties": "Sabse naya version pehle, phir sabse kam bundles, phir naamon ki wo list jo alphabetical kram mein pehle aati hai."
+      },
+      "hints": [
+        "Do alag kaam hain: ek function jo bundle ka reason de ya kuch nahi, aur phir achhe walon mein se chunna.",
+        "`hashlib.sha256(text.encode(\"utf-8\")).hexdigest()` ko manifest theek waisa chahiye jaisa wo pada hai. `json.loads` bulane se pehle ise jaancho.",
+        "Kisi version se sabse achha raasta un saare achhe bundles mein se sabse achha hai jo wahan se shuru hote hain: ye bundle, phir jahan wo khatam ho wahan se sabse achha raasta. Ant ke version, bundles ki ginti aur naamon se milao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bundles par ek ke baad ek test lagao, phir achhe bundles ki har mumkin chain likho aur sabko sort karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har bundle ko uska pehla reason do, phir har version se sabse achha raasta ek hi baar nikalo, sabse naye version se chalte version tak peechhe aate hue."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`may` ki file ka aakhri akshar kho gaya: 8 ki jagah 7 bytes. `april` poora hai aur `5.1.0` se shuru hota hai."
+            },
+            {
+              "explanation": "Case 1: `jump` ek hi step mein `5.3.0` tak jaata hai, par wahan se aage kuch nahi; `one` aur `two` `5.4.0` tak pahunchte hain. Case 2: `game.exe` kisi ne pack nahi ki, isliye `one` bahar, aur `two` shuru nahi ho sakta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "USB stick se aaye update ko kuch bhi copy karne se pehle kaunse checks chahiye?",
+        "back": "Manifest ko us sum se milao jo doosre raaste se aaya, har path folder ke andar, koi file kam nahi, koi zyada nahi, har file ka size aur sum; aur chalte version se bina toota raasta."
+      }
+    }
+  }
+}

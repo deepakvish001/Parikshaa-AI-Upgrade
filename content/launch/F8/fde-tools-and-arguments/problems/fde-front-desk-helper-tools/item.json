@@ -1,0 +1,367 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-front-desk-helper-tools",
+  "version": 1,
+  "title": "Run the Tool Calls a Model Asks For",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 850,
+  "tags": {
+    "topics": [
+      "agents",
+      "llm"
+    ],
+    "patterns": [
+      "dispatch-table",
+      "lookup-by-name"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hotel group, tools, calls and tests; the common practice of a table from a tool's name to its function.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "Tools and arguments",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `rooms` (room to its status), `bills` (bill to the paise still due), `tools` and `calls`. A tool's `does` tells the program which function to build:\n\n- `status` gives the status of `args[\"room\"]`, or null if there is no such room;\n- `sentence` gives the same as a sentence;\n- `to_clean` gives the list of dirty rooms;\n- `due` gives the paise due on `args[\"bill\"]`, or 0.",
+  "output_format": "For every case one line of JSON: the list that you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of tools ≤ 12`\n- `0 ≤ number of calls ≤ 30`\n- `0 ≤ number of rooms, number of bills ≤ 20`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When there are no calls, return an empty list.",
+    "ties": "Of two tools with the same name, the later one counts."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-name-wins.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the first tool of a name, so a hotel can never replace one of the common tools."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-answers-lost.py"
+      },
+      "expect": "WA",
+      "why": "Sends only results that are true in Python, so a bill with 0 paise due gets no answer at all."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-args-always-there.py"
+      },
+      "expect": "RE",
+      "why": "Expects \"args\" in every call, but a model leaves it out when a tool needs nothing."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"rooms\": {\"204\": \"clean\", \"310\": \"dirty\"}, \"bills\": {\"B7\": 45000}, \"tools\": [{\"name\": \"room_status\", \"does\": \"status\"}, {\"name\": \"bill_due\", \"does\": \"due\"}], \"calls\": [{\"id\": \"c1\", \"tool\": \"bill_due\", \"args\": {\"bill\": \"B7\"}}, {\"id\": \"c2\", \"tool\": \"room_status\", \"args\": {\"room\": \"310\"}}]}\n",
+          "expected": "[{\"id\": \"c1\", \"result\": 45000}, {\"id\": \"c2\", \"result\": \"dirty\"}]\n",
+          "explanation": "The first call wants `bill_due`, the second `room_status`. The answers keep the order of the calls and their IDs."
+        },
+        {
+          "input": "2\n{\"rooms\": {\"101\": \"in use\"}, \"bills\": {\"B1\": 0}, \"tools\": [{\"name\": \"room_status\", \"does\": \"status\"}, {\"name\": \"rooms_to_clean\", \"does\": \"to_clean\"}, {\"name\": \"bill_due\", \"does\": \"due\"}, {\"name\": \"room_status\", \"does\": \"sentence\"}], \"calls\": [{\"id\": \"c1\", \"tool\": \"rooms_to_clean\"}, {\"id\": \"c2\", \"tool\": \"bill_due\", \"args\": {\"bill\": \"B1\"}}, {\"id\": \"c3\", \"tool\": \"room_status\", \"args\": {\"room\": \"101\"}}]}\n{\"rooms\": {}, \"bills\": {}, \"tools\": [{\"name\": \"bill_due\", \"does\": \"due\"}], \"calls\": []}\n",
+          "expected": "[{\"id\": \"c1\", \"result\": []}, {\"id\": \"c2\", \"result\": 0}, {\"id\": \"c3\", \"result\": \"Room 101 is in use.\"}]\n[]\n",
+          "explanation": "No room is dirty and nothing is due: the empty list and 0 are still sent. The hotel has its own `room_status` at the end of the list, so that one runs. The second case has no calls."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rooms\": {\"1\": \"clean\"}, \"bills\": {}, \"tools\": [{\"name\": \"room_status\", \"does\": \"status\"}], \"calls\": [{\"id\": \"a\", \"tool\": \"room_status\", \"args\": {\"room\": \"1\"}}]}\n",
+          "note": "one tool, one call"
+        },
+        {
+          "input": "1\n{\"rooms\": {}, \"bills\": {}, \"tools\": [{\"name\": \"room_status\", \"does\": \"status\"}], \"calls\": []}\n",
+          "note": "no calls and an empty hotel"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rooms\": {\"12\": \"dirty\"}, \"bills\": {}, \"tools\": [{\"name\": \"x\", \"does\": \"status\"}, {\"name\": \"x\", \"does\": \"due\"}, {\"name\": \"x\", \"does\": \"to_clean\"}], \"calls\": [{\"id\": \"a\", \"tool\": \"x\", \"args\": {\"room\": \"12\"}}]}\n",
+          "note": "the same name three times: the last one runs"
+        },
+        {
+          "input": "1\n{\"rooms\": {\"12\": \"dirty\"}, \"bills\": {\"B3\": 700}, \"tools\": [{\"name\": \"bill_due\", \"does\": \"due\"}, {\"name\": \"room_status\", \"does\": \"sentence\"}, {\"name\": \"bill_due\", \"does\": \"to_clean\"}], \"calls\": [{\"id\": \"a\", \"tool\": \"bill_due\", \"args\": {\"bill\": \"B3\"}}, {\"id\": \"b\", \"tool\": \"room_status\", \"args\": {\"room\": \"12\"}}]}\n",
+          "note": "the replaced tool stands between others"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rooms\": {\"204\": \"clean\"}, \"bills\": {}, \"tools\": [{\"name\": \"room_status\", \"does\": \"status\"}], \"calls\": [{\"id\": \"c1\", \"tool\": \"room_status\", \"args\": {\"room\": \"999\"}}, {\"id\": \"c2\", \"tool\": \"room_status\", \"args\": {\"room\": \"204\"}}]}\n",
+          "note": "a room that the hotel does not have gives null"
+        },
+        {
+          "input": "1\n{\"rooms\": {\"204\": \"dirty\", \"110\": \"dirty\"}, \"bills\": {}, \"tools\": [{\"name\": \"rooms_to_clean\", \"does\": \"to_clean\"}], \"calls\": [{\"id\": \"c1\", \"tool\": \"rooms_to_clean\", \"args\": null}]}\n",
+          "note": "args is null"
+        },
+        {
+          "input": "1\n{\"rooms\": {}, \"bills\": {\"B1\": 5}, \"tools\": [{\"name\": \"bill_due\", \"does\": \"due\"}], \"calls\": [{\"id\": \"c1\", \"tool\": \"bill_due\", \"args\": {\"bill\": \"B1\"}}, {\"id\": \"c2\", \"tool\": \"bill_due\", \"args\": {\"bill\": \"B1\"}}]}\n",
+          "note": "the same call twice gets two answers"
+        },
+        {
+          "input": "1\n{\"rooms\": {}, \"bills\": {}, \"tools\": [{\"name\": \"bill_due\", \"does\": \"due\"}, {\"name\": \"rooms_to_clean\", \"does\": \"to_clean\"}, {\"name\": \"room_status\", \"does\": \"status\"}], \"calls\": [{\"id\": \"c1\", \"tool\": \"bill_due\", \"args\": {\"bill\": \"B1\"}}, {\"id\": \"c2\", \"tool\": \"rooms_to_clean\"}, {\"id\": \"c3\", \"tool\": \"room_status\", \"args\": {\"room\": \"1\"}}]}\n",
+          "note": "only empty answers"
+        },
+        {
+          "input": "1\n{\"rooms\": {\"204\": \"साफ़\"}, \"bills\": {}, \"tools\": [{\"name\": \"room_status\", \"does\": \"status\"}], \"calls\": [{\"id\": \"z9\", \"tool\": \"room_status\", \"args\": {\"room\": \"204\"}}, {\"id\": \"a1\", \"tool\": \"room_status\", \"args\": {\"room\": \"205\"}}]}\n",
+          "note": "IDs are not in order and a status is not in English"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "own"
+        ],
+        [
+          3,
+          40,
+          5,
+          "noargs"
+        ],
+        [
+          4,
+          40,
+          6,
+          "empty"
+        ],
+        [
+          5,
+          60,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          8,
+          "own"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          30,
+          "own"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "noargs"
+        ],
+        [
+          22,
+          200,
+          12,
+          "empty"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For a call you know a name and want a function. Which Python type goes from a name to a value?",
+    "Build a dict once from `tools`, going through the list from start to end. What happens to a name that is set twice?",
+    "Then go through the calls. `call.get(\"args\") or {}` covers a missing `args` and a `None` in one step."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c · n) per case",
+      "space": "O(c)",
+      "summary": "For each call, walk through the list of tools from the end and take the first one with the right name."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + c) per case",
+      "space": "O(n)",
+      "summary": "Build one dict from name to function, where a later tool overwrites an earlier one, and look each call up in it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does your code run the tool that a model named in its reply?",
+    "back": "Keep a table from name to function. Look the name up, run the function with the given arguments, and send the result back with the call's own id, even when it is empty."
+  },
+  "related": [
+    "fde-minibar-tool-nobody-built",
+    "fde-each-hotel-own-tools",
+    "py-railway-yard-desk-json"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Model ki Maangi Tool Calls Chalao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `rooms` (room aur uska status), `bills` (bill aur uske baaki paise), `tools` aur `calls`. Tool ka `does` program ko batata hai ki kaunsa function banana hai:\n\n- `status` deta hai `args[\"room\"]` ka status, ya null agar aisa room nahi hai;\n- `sentence` wahi baat ek sentence mein deta hai;\n- `to_clean` gande rooms ki list deta hai;\n- `due` deta hai `args[\"bill\"]` par baaki paise, ya 0.",
+      "output_format": "Har case ke liye JSON ki ek line: wo list jo tumne return ki.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of tools ≤ 12`\n- `0 ≤ number of calls ≤ 30`\n- `0 ≤ number of rooms, number of bills ≤ 20`",
+      "statement_rules": {
+        "output_when_empty": "Jab koi call na ho, khaali list return karo.",
+        "ties": "Ek hi naam ke do tools mein se baad wala maana jaata hai."
+      },
+      "hints": [
+        "Call mein tumhe naam pata hai aur function chahiye. Python ka kaunsa type naam se value tak le jaata hai?",
+        "`tools` ko shuru se ant tak dekhte hue ek baar dict banao. Jo naam do baar set ho, uska kya hota hai?",
+        "Phir calls par chalo. `call.get(\"args\") or {}` gayab `args` aur `None` dono ko ek hi step mein sambhal leta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har call ke liye tools ki list ant se dekho aur sahi naam wala pehla tool le lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Naam se function tak ek dict banao, jisme baad wala tool pehle wale ko hata deta hai, aur har call ko usme dekho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli call `bill_due` maangti hai, doosri `room_status`. Jawab calls ke kram mein hain aur unke IDs saath hain."
+            },
+            {
+              "explanation": "Koi room ganda nahi hai aur kuch baaki nahi hai: khaali list aur 0 phir bhi bheje jaate hain. Hotel ka apna `room_status` list ke ant mein hai, isliye wahi chalta hai. Doosre case mein koi call nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Model ne jawab mein jis tool ka naam likha, tumhara code use kaise chalata hai?",
+        "back": "Naam se function tak ek table rakho. Naam dekho, function ko diye gaye arguments ke saath chalao, aur result call ke apne id ke saath bhejo, chahe wo khaali ho."
+      }
+    }
+  }
+}

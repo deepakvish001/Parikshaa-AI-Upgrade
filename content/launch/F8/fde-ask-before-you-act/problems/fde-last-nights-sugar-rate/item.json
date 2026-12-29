@@ -1,0 +1,403 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-last-nights-sugar-rate",
+  "version": 1,
+  "title": "Place an Order Only While the Approval Is Valid",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "agents",
+      "llm"
+    ],
+    "patterns": [
+      "approval-expiry",
+      "check-before-write"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a wholesale grocer, its clock, rates and tests; the common practice of approvals that end after a time and are checked again just before the write.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "Ask before you act",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `tries`; `look`, the seconds that one question to the mill takes; `rates`, a list of `[from, rate]`, where a rate holds from that second on; and `answers`, one for each ask. Harish presses `after` seconds after he is asked, and his message arrives `late` seconds after that.",
+  "output_format": "For every case one line of JSON: `end`, the text that you returned; `asked`, the rates that Harish was shown, in order; `placed`, a list of `[time, rate]` for the orders sent.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ tries ≤ 10, tries ≤ number of answers ≤ 10`\n- `1 ≤ number of rates ≤ 20, 1 ≤ rate ≤ 100000`\n- `0 ≤ look ≤ 600, 0 ≤ after, late, good_for ≤ 50000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "tries",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "look",
+      "type": "int",
+      "min": 0,
+      "max": 600,
+      "note": "seconds"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Harish is always asked at least once.",
+    "no_answer": "When the last of the `tries` yeses is too old or too low, return `gave up`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-from-the-message.py"
+      },
+      "expect": "WA",
+      "why": "Counts the time from when the message arrived, so a yes that was hours on its way looks fresh."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-clock-before-the-mill.py"
+      },
+      "expect": "WA",
+      "why": "Looks at the clock before the second question to the mill, and the yes ends while the mill is answering."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-same-rate.py"
+      },
+      "expect": "WA",
+      "why": "Wants exactly the rate that he saw, so it troubles him again when sugar has become cheaper."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-orders-at-the-old-rate.py"
+      },
+      "expect": "WA",
+      "why": "Sends the order with the rate from the card although the mill has a lower one now."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"tries\": 2, \"look\": 5, \"rates\": [[0, 4180], [400, 4310]], \"answers\": [{\"after\": 60, \"late\": 600, \"yes\": true, \"good_for\": 300}, {\"after\": 30, \"late\": 0, \"yes\": true, \"good_for\": 300}]}\n",
+          "expected": "{\"asked\": [4180, 4310], \"end\": \"placed\", \"placed\": [[705, 4310]]}\n",
+          "explanation": "He is asked at second 5 and presses at 65, so the yes is good until 365. The message comes at 665, and the mill says 4310 at 670: too late and too dear. He is asked with 4310 and presses at 700, and at 705 everything fits."
+        },
+        {
+          "input": "2\n{\"tries\": 1, \"look\": 5, \"rates\": [[0, 4180], [50, 4150]], \"answers\": [{\"after\": 100, \"late\": 20, \"yes\": true, \"good_for\": 24}]}\n{\"tries\": 2, \"look\": 10, \"rates\": [[0, 4200], [30, 4100]], \"answers\": [{\"after\": 20, \"late\": 5, \"yes\": true, \"good_for\": 15}, {\"after\": 0, \"late\": 0, \"yes\": false, \"good_for\": 0}]}\n",
+          "expected": "{\"asked\": [4180], \"end\": \"gave up\", \"placed\": []}\n{\"asked\": [4200], \"end\": \"placed\", \"placed\": [[45, 4100]]}\n",
+          "explanation": "Case 1: pressed at 105, good until 129. The message comes at 125, but after the question to the mill it is 130. Case 2: pressed at 30, good until 45. The new rate is known at 45, the last good second, and it is lower than what he saw, so the order goes out at 4100."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"tries\": 1, \"look\": 0, \"rates\": [[0, 4180]], \"answers\": [{\"after\": 0, \"late\": 0, \"yes\": false, \"good_for\": 100}]}\n",
+          "note": "a no at once"
+        },
+        {
+          "input": "1\n{\"tries\": 1, \"look\": 0, \"rates\": [[0, 4180]], \"answers\": [{\"after\": 0, \"late\": 0, \"yes\": true, \"good_for\": 0}]}\n",
+          "note": "a yes at once, good for zero seconds"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"tries\": 1, \"look\": 7, \"rates\": [[0, 4180]], \"answers\": [{\"after\": 50, \"late\": 13, \"yes\": true, \"good_for\": 20}]}\n",
+          "note": "the last good second"
+        },
+        {
+          "input": "1\n{\"tries\": 1, \"look\": 7, \"rates\": [[0, 4180]], \"answers\": [{\"after\": 50, \"late\": 14, \"yes\": true, \"good_for\": 20}]}\n",
+          "note": "one second too late"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"tries\": 2, \"look\": 10, \"rates\": [[0, 4180], [65, 4181]], \"answers\": [{\"after\": 45, \"late\": 0, \"yes\": true, \"good_for\": 3600}, {\"after\": 5, \"late\": 0, \"yes\": true, \"good_for\": 3600}]}\n",
+          "note": "the rate rises by one paisa while the mill is asked"
+        },
+        {
+          "input": "1\n{\"tries\": 2, \"look\": 1, \"rates\": [[0, 4180], [100, 4000]], \"answers\": [{\"after\": 10, \"late\": 500, \"yes\": true, \"good_for\": 60}, {\"after\": 10, \"late\": 0, \"yes\": true, \"good_for\": 60}]}\n",
+          "note": "the rate falls, but the yes is too old: ask with the lower rate"
+        },
+        {
+          "input": "1\n{\"tries\": 3, \"look\": 5, \"rates\": [[0, 4180], [100, 4400]], \"answers\": [{\"after\": 200, \"late\": 0, \"yes\": true, \"good_for\": 900}, {\"after\": 20, \"late\": 0, \"yes\": false, \"good_for\": 0}, {\"after\": 0, \"late\": 0, \"yes\": true, \"good_for\": 900}]}\n",
+          "note": "yes, then the dearer rate gets a no"
+        },
+        {
+          "input": "1\n{\"tries\": 3, \"look\": 0, \"rates\": [[0, 100], [10, 110], [20, 120], [30, 130]], \"answers\": [{\"after\": 10, \"late\": 0, \"yes\": true, \"good_for\": 900}, {\"after\": 10, \"late\": 0, \"yes\": true, \"good_for\": 900}, {\"after\": 10, \"late\": 0, \"yes\": true, \"good_for\": 900}]}\n",
+          "note": "the rate goes up in every round"
+        },
+        {
+          "input": "1\n{\"tries\": 1, \"look\": 2, \"rates\": [[0, 4180]], \"answers\": [{\"after\": 40000, \"late\": 3, \"yes\": true, \"good_for\": 5}]}\n",
+          "note": "he took long to press, but the time counts from the press"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          3,
+          "edge"
+        ],
+        [
+          4,
+          40,
+          4,
+          "steady"
+        ],
+        [
+          5,
+          50,
+          4,
+          "edge"
+        ],
+        [
+          6,
+          50,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          10,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          10,
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          4,
+          "edge"
+        ],
+        [
+          22,
+          200,
+          6,
+          "steady"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the clock beside each step of sample 1. Which of the times is compared with `at + good_for`?",
+    "The clock is read at the last possible moment: after the second question to the mill, because that question takes time too.",
+    "One loop of `tries` rounds: ask, stop at a no, get the new rate, check the rate and the clock, place or carry the new rate into the next round."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k * r) per case",
+      "space": "O(k)",
+      "summary": "Work out the whole evening from the case as a table of times first, then read off the first round in which both conditions hold."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k) calls per case",
+      "space": "O(1)",
+      "summary": "One loop that asks, looks at the rate again, and compares rate and clock with the yes directly before the order."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A time line of one evening: the mill's rate as steps, the moment Harish presses yes, the band of time in which it is good, and the moment when the order wants to go out. A longer life of the yes changes the ending.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"good","kind":"slider","label":{"en":"Minutes a yes is good","hi-Latn":"Yes ke minutes"},"values":["3","5","8","15"],"start":2}],"marks":[{"type":"line","points":[[0,40],[14,40],[14,42],[30,42],[30,41],[44,41]],"tone":"mute"},{"type":"dots","points":[[2,40]],"tone":"main","big":true},{"type":"rects","boxes":[[6,39.2,9,40]],"tone":"good"},{"type":"dots","points":[[6,40]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[14,42]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[14,42]],"tone":"main","big":true},{"type":"rects","boxes":[[17,39.2,20,42]],"tone":"good"},{"type":"dots","points":[[17,42]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[24,42]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[24,42]],"tone":"main","big":true},{"type":"rects","boxes":[[27,39.2,30,42]],"tone":"good"},{"type":"dots","points":[[27,42]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[31,41]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[6,39.2,11,40]],"tone":"good"},{"type":"rects","boxes":[[17,39.2,22,42]],"tone":"good"},{"type":"rects","boxes":[[27,39.2,32,42]],"tone":"good"},{"type":"dots","points":[[31,41]],"tone":"good","big":true},{"type":"rects","boxes":[[6,39.2,14,40]],"tone":"good"},{"type":"rects","boxes":[[17,39.2,25,42]],"tone":"good"},{"type":"dots","points":[[24,42]],"tone":"good","big":true},{"type":"rects","boxes":[[6,39.2,21,40]],"tone":"good"},{"type":"rects","boxes":[[17,39.2,32,42]],"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"Minute 2: ask 1. Harish is shown 40 rupees.","hi-Latn":"Minute 2: sawaal 1. Harish ko 40 rupees dikhaya jaata hai."},"panels":[{"type":"plot","x":[0,44],"y":[39,43.5],"marks":[0,1],"xLabel":{"en":"minutes","hi-Latn":"minute"},"yLabel":{"en":"rate in rupees","hi-Latn":"rate rupees mein"}}],"readouts":[{"label":{"en":"minute","hi-Latn":"minute"},"value":"2"},{"label":{"en":"rate he saw","hi-Latn":"jo rate dekha"},"value":"40"},{"label":{"en":"rate now","hi-Latn":"abhi ka rate"},"value":"40"}]},{"caption":{"en":"Minute 6: he presses yes. It is good until minute 9, up to 40 rupees.","hi-Latn":"Minute 6: wo yes dabata hai. Ye minute 9 tak chalta hai, 40 rupees tak."},"panels":[{"type":"plot","x":[0,44],"y":[39,43.5],"marks":[0,2,3],"xLabel":{"en":"minutes","hi-Latn":"minute"},"yLabel":{"en":"rate in rupees","hi-Latn":"rate rupees mein"}}],"readouts":[{"label":{"en":"minute","hi-Latn":"minute"},"value":"6"},{"label":{"en":"rate he saw","hi-Latn":"jo rate dekha"},"value":"40"},{"label":{"en":"rate now","hi-Latn":"abhi ka rate"},"value":"40"}]},{"caption":{"en":"Minute 14: the mill says 42. The yes does not help: too late and too dear. Ask again.","hi-Latn":"Minute 14: mill 42 kehti hai. Yes kaam nahi aata: late bhi aur mehnga bhi. Dobara poochho."},"panels":[{"type":"plot","x":[0,44],"y":[39,43.5],"marks":[0,2,3,4],"xLabel":{"en":"minutes","hi-Latn":"minute"},"yLabel":{"en":"rate in rupees","hi-Latn":"rate rupees mein"}}],"readouts":[{"label":{"en":"minute","hi-Latn":"minute"},"value":"14"},{"label":{"en":"rate he saw","hi-Latn":"jo rate dekha"},"value":"40"},{"label":{"en":"rate now","hi-Latn":"abhi ka rate"},"value":"42"}]},{"caption":{"en":"Minute 14: ask 2. Harish is shown 42 rupees.","hi-Latn":"Minute 14: sawaal 2. Harish ko 42 rupees dikhaya jaata hai."},"panels":[{"type":"plot","x":[0,44],"y":[39,43.5],"marks":[0,5],"xLabel":{"en":"minutes","hi-Latn":"minute"},"yLabel":{"en":"rate in rupees","hi-Latn":"rate rupees mein"}}],"readouts":[{"label":{"en":"minute","hi-Latn":"minute"},"value":"14"},{"label":{"en":"rate he saw","hi-Latn":"jo rate dekha"},"value":"42"},{"label":{"en":"rate now","hi-Latn":"abhi ka rate"},"value":"42"}]},{"caption":{"en":"Minute 17: he presses yes. It is good until minute 20, up to 42 rupees.","hi-Latn":"Minute 17: wo yes dabata hai. Ye minute 20 tak chalta hai, 42 rupees tak."},"panels":[{"type":"plot","x":[0,44],"y":[39,43.5],"marks":[0,6,7],"xLabel":{"en":"minutes","hi-Latn":"minute"},"yLabel":{"en":"rate in rupees","hi-Latn":"rate rupees mein"}}],"readouts":[{"label":{"en":"minute","hi-Latn":"minute"},"value":"17"},{"label":{"en":"rate he saw","hi-Latn":"jo rate dekha"},"value":"42"},{"label":{"en":"rate now","hi-Latn":"abhi ka rate"},"value":"42"}]},{"caption":{"en":"Minute 24: the mill says 42. The yes does not help: too late. Ask again.","hi-Latn":"Minute 24: mill 42 kehti hai. Yes kaam nahi aata: late. Dobara poochho."},"panels":[{"type":"plot","x":[0,44],"y":[39,43.5],"marks":[0,6,7,8],"xLabel":{"en":"minutes","hi-Latn":"minute"},"yLabel":{"en":"rate in rupees","hi-Latn":"rate rupees mein"}}],"readouts":[{"label":{"en":"minute","hi-Latn":"minute"},"value":"24"},{"label":{"en":"rate he saw","hi-Latn":"jo rate dekha"},"value":"42"},{"label":{"en":"rate now","hi-Latn":"abhi ka rate"},"value":"42"}]},{"caption":{"en":"Minute 24: ask 3. Harish is shown 42 rupees.","hi-Latn":"Minute 24: sawaal 3. Harish ko 42 rupees dikhaya jaata hai."},"panels":[{"type":"plot","x":[0,44],"y":[39,43.5],"marks":[0,9],"xLabel":{"en":"minutes","hi-Latn":"minute"},"yLabel":{"en":"rate in rupees","hi-Latn":"rate rupees mein"}}],"readouts":[{"label":{"en":"minute","hi-Latn":"minute"},"value":"24"},{"label":{"en":"rate he saw","hi-Latn":"jo rate dekha"},"value":"42"},{"label":{"en":"rate now","hi-Latn":"abhi ka rate"},"value":"42"}]},{"caption":{"en":"Minute 27: he presses yes. It is good until minute 30, up to 42 rupees.","hi-Latn":"Minute 27: wo yes dabata hai. Ye minute 30 tak chalta hai, 42 rupees tak."},"panels":[{"type":"plot","x":[0,44],"y":[39,43.5],"marks":[0,10,11],"xLabel":{"en":"minutes","hi-Latn":"minute"},"yLabel":{"en":"rate in rupees","hi-Latn":"rate rupees mein"}}],"readouts":[{"label":{"en":"minute","hi-Latn":"minute"},"value":"27"},{"label":{"en":"rate he saw","hi-Latn":"jo rate dekha"},"value":"42"},{"label":{"en":"rate now","hi-Latn":"abhi ka rate"},"value":"42"}]},{"caption":{"en":"Minute 31: the third yes does not help either. The agent gives up and orders nothing.","hi-Latn":"Minute 31: teesra yes bhi kaam nahi aata. Agent haar maan leta hai aur kuch order nahi karta."},"panels":[{"type":"plot","x":[0,44],"y":[39,43.5],"marks":[0,10,11,12],"xLabel":{"en":"minutes","hi-Latn":"minute"},"yLabel":{"en":"rate in rupees","hi-Latn":"rate rupees mein"}}],"readouts":[{"label":{"en":"minute","hi-Latn":"minute"},"value":"31"},{"label":{"en":"rate he saw","hi-Latn":"jo rate dekha"},"value":"42"},{"label":{"en":"rate now","hi-Latn":"abhi ka rate"},"value":"41"}]}]},{"frames":[{"caption":{"en":"Minute 2: ask 1. Harish is shown 40 rupees.","hi-Latn":"Minute 2: sawaal 1. Harish ko 40 rupees dikhaya jaata hai."},"panels":[{"type":"plot","x":[0,44],"y":[39,43.5],"marks":[0,1],"xLabel":{"en":"minutes","hi-Latn":"minute"},"yLabel":{"en":"rate in rupees","hi-Latn":"rate rupees mein"}}],"readouts":[{"label":{"en":"minute","hi-Latn":"minute"},"value":"2"},{"label":{"en":"rate he saw","hi-Latn":"jo rate dekha"},"value":"40"},{"label":{"en":"rate now","hi-Latn":"abhi ka rate"},"value":"40"}]},{"caption":{"en":"Minute 6: he presses yes. It is good until minute 11, up to 40 rupees.","hi-Latn":"Minute 6: wo yes dabata hai. Ye minute 11 tak chalta hai, 40 rupees tak."},"panels":[{"type":"plot","x":[0,44],"y":[39,43.5],"marks":[0,13,3],"xLabel":{"en":"minutes","hi-Latn":"minute"},"yLabel":{"en":"rate in rupees","hi-Latn":"rate rupees mein"}}],"readouts":[{"label":{"en":"minute","hi-Latn":"minute"},"value":"6"},{"label":{"en":"rate he saw","hi-Latn":"jo rate dekha"},"value":"40"},{"label":{"en":"rate now","hi-Latn":"abhi ka rate"},"value":"40"}]},{"caption":{"en":"Minute 14: the mill says 42. The yes does not help: too late and too dear. Ask again.","hi-Latn":"Minute 14: mill 42 kehti hai. Yes kaam nahi aata: late bhi aur mehnga bhi. Dobara poochho."},"panels":[{"type":"plot","x":[0,44],"y":[39,43.5],"marks":[0,13,3,4],"xLabel":{"en":"minutes","hi-Latn":"minute"},"yLabel":{"en":"rate in rupees","hi-Latn":"rate rupees mein"}}],"readouts":[{"label":{"en":"minute","hi-Latn":"minute"},"value":"14"},{"label":{"en":"rate he saw","hi-Latn":"jo rate dekha"},"value":"40"},{"label":{"en":"rate now","hi-Latn":"abhi ka rate"},"value":"42"}]},{"caption":{"en":"Minute 14: ask 2. Harish is shown 42 rupees.","hi-Latn":"Minute 14: sawaal 2. Harish ko 42 rupees dikhaya jaata hai."},"panels":[{"type":"plot","x":[0,44],"y":[39,43.5],"marks":[0,5],"xLabel":{"en":"minutes","hi-Latn":"minute"},"yLabel":{"en":"rate in rupees","hi-Latn":"rate rupees mein"}}],"readouts":[{"label":{"en":"minute","hi-Latn":"minute"},"value":"14"},{"label":{"en":"rate he saw","hi-Latn":"jo rate dekha"},"value":"42"},{"label":{"en":"rate now","hi-Latn":"abhi ka rate"},"value":"42"}]},{"caption":{"en":"Minute 17: he presses yes. It is good until minute 22, up to 42 rupees.","hi-Latn":"Minute 17: wo yes dabata hai. Ye minute 22 tak chalta hai, 42 rupees tak."},"panels":[{"type":"plot","x":[0,44],"y":[39,43.5],"marks":[0,14,7],"xLabel":{"en":"minutes","hi-Latn":"minute"},"yLabel":{"en":"rate in rupees","hi-Latn":"rate rupees mein"}}],"readouts":[{"label":{"en":"minute","hi-Latn":"minute"},"value":"17"},{"label":{"en":"rate he saw","hi-Latn":"jo rate dekha"},"value":"42"},{"label":{"en":"rate now","hi-Latn":"abhi ka rate"},"value":"42"}]},{"caption":{"en":"Minute 24: the mill says 42. The yes does not help: too late. Ask again.","hi-Latn":"Minute 24: mill 42 kehti hai. Yes kaam nahi aata: late. Dobara poochho."},"panels":[{"type":"plot","x":[0,44],"y":[39,43.5],"marks":[0,14,7,8],"xLabel":{"en":"minutes","hi-Latn":"minute"},"yLabel":{"en":"rate in rupees","hi-Latn":"rate rupees mein"}}],"readouts":[{"label":{"en":"minute","hi-Latn":"minute"},"value":"24"},{"label":{"en":"rate he saw","hi-Latn":"jo rate dekha"},"value":"42"},{"label":{"en":"rate now","hi-Latn":"abhi ka rate"},"value":"42"}]},{"caption":{"en":"Minute 24: ask 3. Harish is shown 42 rupees.","hi-Latn":"Minute 24: sawaal 3. Harish ko 42 rupees dikhaya jaata hai."},"panels":[{"type":"plot","x":[0,44],"y":[39,43.5],"marks":[0,9],"xLabel":{"en":"minutes","hi-Latn":"minute"},"yLabel":{"en":"rate in rupees","hi-Latn":"rate rupees mein"}}],"readouts":[{"label":{"en":"minute","hi-Latn":"minute"},"value":"24"},{"label":{"en":"rate he saw","hi-Latn":"jo rate dekha"},"value":"42"},{"label":{"en":"rate now","hi-Latn":"abhi ka rate"},"value":"42"}]},{"caption":{"en":"Minute 27: he presses yes. It is good until minute 32, up to 42 rupees.","hi-Latn":"Minute 27: wo yes dabata hai. Ye minute 32 tak chalta hai, 42 rupees tak."},"panels":[{"type":"plot","x":[0,44],"y":[39,43.5],"marks":[0,15,11],"xLabel":{"en":"minutes","hi-Latn":"minute"},"yLabel":{"en":"rate in rupees","hi-Latn":"rate rupees mein"}}],"readouts":[{"label":{"en":"minute","hi-Latn":"minute"},"value":"27"},{"label":{"en":"rate he saw","hi-Latn":"jo rate dekha"},"value":"42"},{"label":{"en":"rate now","hi-Latn":"abhi ka rate"},"value":"42"}]},{"caption":{"en":"Minute 31: the mill says 41. In time and not dearer: the order goes out at 41.","hi-Latn":"Minute 31: mill 41 kehti hai. Time par hai aur mehnga nahi: order 41 par jaata hai."},"panels":[{"type":"plot","x":[0,44],"y":[39,43.5],"marks":[0,15,11,16],"xLabel":{"en":"minutes","hi-Latn":"minute"},"yLabel":{"en":"rate in rupees","hi-Latn":"rate rupees mein"}}],"readouts":[{"label":{"en":"minute","hi-Latn":"minute"},"value":"31"},{"label":{"en":"rate he saw","hi-Latn":"jo rate dekha"},"value":"42"},{"label":{"en":"rate now","hi-Latn":"abhi ka rate"},"value":"41"}]}]},{"frames":[{"caption":{"en":"Minute 2: ask 1. Harish is shown 40 rupees.","hi-Latn":"Minute 2: sawaal 1. Harish ko 40 rupees dikhaya jaata hai."},"panels":[{"type":"plot","x":[0,44],"y":[39,43.5],"marks":[0,1],"xLabel":{"en":"minutes","hi-Latn":"minute"},"yLabel":{"en":"rate in rupees","hi-Latn":"rate rupees mein"}}],"readouts":[{"label":{"en":"minute","hi-Latn":"minute"},"value":"2"},{"label":{"en":"rate he saw","hi-Latn":"jo rate dekha"},"value":"40"},{"label":{"en":"rate now","hi-Latn":"abhi ka rate"},"value":"40"}]},{"caption":{"en":"Minute 6: he presses yes. It is good until minute 14, up to 40 rupees.","hi-Latn":"Minute 6: wo yes dabata hai. Ye minute 14 tak chalta hai, 40 rupees tak."},"panels":[{"type":"plot","x":[0,44],"y":[39,43.5],"marks":[0,17,3],"xLabel":{"en":"minutes","hi-Latn":"minute"},"yLabel":{"en":"rate in rupees","hi-Latn":"rate rupees mein"}}],"readouts":[{"label":{"en":"minute","hi-Latn":"minute"},"value":"6"},{"label":{"en":"rate he saw","hi-Latn":"jo rate dekha"},"value":"40"},{"label":{"en":"rate now","hi-Latn":"abhi ka rate"},"value":"40"}]},{"caption":{"en":"Minute 14: the mill says 42. The yes does not help: too dear. Ask again.","hi-Latn":"Minute 14: mill 42 kehti hai. Yes kaam nahi aata: mehnga. Dobara poochho."},"panels":[{"type":"plot","x":[0,44],"y":[39,43.5],"marks":[0,17,3,4],"xLabel":{"en":"minutes","hi-Latn":"minute"},"yLabel":{"en":"rate in rupees","hi-Latn":"rate rupees mein"}}],"readouts":[{"label":{"en":"minute","hi-Latn":"minute"},"value":"14"},{"label":{"en":"rate he saw","hi-Latn":"jo rate dekha"},"value":"40"},{"label":{"en":"rate now","hi-Latn":"abhi ka rate"},"value":"42"}]},{"caption":{"en":"Minute 14: ask 2. Harish is shown 42 rupees.","hi-Latn":"Minute 14: sawaal 2. Harish ko 42 rupees dikhaya jaata hai."},"panels":[{"type":"plot","x":[0,44],"y":[39,43.5],"marks":[0,5],"xLabel":{"en":"minutes","hi-Latn":"minute"},"yLabel":{"en":"rate in rupees","hi-Latn":"rate rupees mein"}}],"readouts":[{"label":{"en":"minute","hi-Latn":"minute"},"value":"14"},{"label":{"en":"rate he saw","hi-Latn":"jo rate dekha"},"value":"42"},{"label":{"en":"rate now","hi-Latn":"abhi ka rate"},"value":"42"}]},{"caption":{"en":"Minute 17: he presses yes. It is good until minute 25, up to 42 rupees.","hi-Latn":"Minute 17: wo yes dabata hai. Ye minute 25 tak chalta hai, 42 rupees tak."},"panels":[{"type":"plot","x":[0,44],"y":[39,43.5],"marks":[0,18,7],"xLabel":{"en":"minutes","hi-Latn":"minute"},"yLabel":{"en":"rate in rupees","hi-Latn":"rate rupees mein"}}],"readouts":[{"label":{"en":"minute","hi-Latn":"minute"},"value":"17"},{"label":{"en":"rate he saw","hi-Latn":"jo rate dekha"},"value":"42"},{"label":{"en":"rate now","hi-Latn":"abhi ka rate"},"value":"42"}]},{"caption":{"en":"Minute 24: the mill says 42. In time and not dearer: the order goes out at 42.","hi-Latn":"Minute 24: mill 42 kehti hai. Time par hai aur mehnga nahi: order 42 par jaata hai."},"panels":[{"type":"plot","x":[0,44],"y":[39,43.5],"marks":[0,18,7,19],"xLabel":{"en":"minutes","hi-Latn":"minute"},"yLabel":{"en":"rate in rupees","hi-Latn":"rate rupees mein"}}],"readouts":[{"label":{"en":"minute","hi-Latn":"minute"},"value":"24"},{"label":{"en":"rate he saw","hi-Latn":"jo rate dekha"},"value":"42"},{"label":{"en":"rate now","hi-Latn":"abhi ka rate"},"value":"42"}]}]},{"frames":[{"caption":{"en":"Minute 2: ask 1. Harish is shown 40 rupees.","hi-Latn":"Minute 2: sawaal 1. Harish ko 40 rupees dikhaya jaata hai."},"panels":[{"type":"plot","x":[0,44],"y":[39,43.5],"marks":[0,1],"xLabel":{"en":"minutes","hi-Latn":"minute"},"yLabel":{"en":"rate in rupees","hi-Latn":"rate rupees mein"}}],"readouts":[{"label":{"en":"minute","hi-Latn":"minute"},"value":"2"},{"label":{"en":"rate he saw","hi-Latn":"jo rate dekha"},"value":"40"},{"label":{"en":"rate now","hi-Latn":"abhi ka rate"},"value":"40"}]},{"caption":{"en":"Minute 6: he presses yes. It is good until minute 21, up to 40 rupees.","hi-Latn":"Minute 6: wo yes dabata hai. Ye minute 21 tak chalta hai, 40 rupees tak."},"panels":[{"type":"plot","x":[0,44],"y":[39,43.5],"marks":[0,20,3],"xLabel":{"en":"minutes","hi-Latn":"minute"},"yLabel":{"en":"rate in rupees","hi-Latn":"rate rupees mein"}}],"readouts":[{"label":{"en":"minute","hi-Latn":"minute"},"value":"6"},{"label":{"en":"rate he saw","hi-Latn":"jo rate dekha"},"value":"40"},{"label":{"en":"rate now","hi-Latn":"abhi ka rate"},"value":"40"}]},{"caption":{"en":"Minute 14: the mill says 42. The yes does not help: too dear. Ask again.","hi-Latn":"Minute 14: mill 42 kehti hai. Yes kaam nahi aata: mehnga. Dobara poochho."},"panels":[{"type":"plot","x":[0,44],"y":[39,43.5],"marks":[0,20,3,4],"xLabel":{"en":"minutes","hi-Latn":"minute"},"yLabel":{"en":"rate in rupees","hi-Latn":"rate rupees mein"}}],"readouts":[{"label":{"en":"minute","hi-Latn":"minute"},"value":"14"},{"label":{"en":"rate he saw","hi-Latn":"jo rate dekha"},"value":"40"},{"label":{"en":"rate now","hi-Latn":"abhi ka rate"},"value":"42"}]},{"caption":{"en":"Minute 14: ask 2. Harish is shown 42 rupees.","hi-Latn":"Minute 14: sawaal 2. Harish ko 42 rupees dikhaya jaata hai."},"panels":[{"type":"plot","x":[0,44],"y":[39,43.5],"marks":[0,5],"xLabel":{"en":"minutes","hi-Latn":"minute"},"yLabel":{"en":"rate in rupees","hi-Latn":"rate rupees mein"}}],"readouts":[{"label":{"en":"minute","hi-Latn":"minute"},"value":"14"},{"label":{"en":"rate he saw","hi-Latn":"jo rate dekha"},"value":"42"},{"label":{"en":"rate now","hi-Latn":"abhi ka rate"},"value":"42"}]},{"caption":{"en":"Minute 17: he presses yes. It is good until minute 32, up to 42 rupees.","hi-Latn":"Minute 17: wo yes dabata hai. Ye minute 32 tak chalta hai, 42 rupees tak."},"panels":[{"type":"plot","x":[0,44],"y":[39,43.5],"marks":[0,21,7],"xLabel":{"en":"minutes","hi-Latn":"minute"},"yLabel":{"en":"rate in rupees","hi-Latn":"rate rupees mein"}}],"readouts":[{"label":{"en":"minute","hi-Latn":"minute"},"value":"17"},{"label":{"en":"rate he saw","hi-Latn":"jo rate dekha"},"value":"42"},{"label":{"en":"rate now","hi-Latn":"abhi ka rate"},"value":"42"}]},{"caption":{"en":"Minute 24: the mill says 42. In time and not dearer: the order goes out at 42.","hi-Latn":"Minute 24: mill 42 kehti hai. Time par hai aur mehnga nahi: order 42 par jaata hai."},"panels":[{"type":"plot","x":[0,44],"y":[39,43.5],"marks":[0,21,7,19],"xLabel":{"en":"minutes","hi-Latn":"minute"},"yLabel":{"en":"rate in rupees","hi-Latn":"rate rupees mein"}}],"readouts":[{"label":{"en":"minute","hi-Latn":"minute"},"value":"24"},{"label":{"en":"rate he saw","hi-Latn":"jo rate dekha"},"value":"42"},{"label":{"en":"rate now","hi-Latn":"abhi ka rate"},"value":"42"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "From which moment does an approval's time count, and when do you check it?",
+    "back": "From the moment the person pressed yes, not from when the message arrived. Check it directly before the write, after every other slow step."
+  },
+  "related": [
+    "fde-eighty-bags-on-the-card",
+    "fde-festival-rates-went-up",
+    "ml-desk-loop-knows-when-to-stop"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Order Tabhi Karo Jab Approval Abhi Valid Ho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `tries`; `look`, yaani mill se ek sawaal mein kitne second lagte hain; `rates`, `[from, rate]` ki list, jisme rate us second se lagu hota hai; aur `answers`, har sawaal ke liye ek. Harish poochhe jaane ke `after` second baad dabata hai, aur uska message uske `late` second baad pahunchta hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `end`, wo text jo tumne return kiya; `asked`, wo rates jo Harish ko dikhaye gaye, kram se; `placed`, bheje gaye orders ke liye `[time, rate]` ki list.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ tries ≤ 10, tries ≤ number of answers ≤ 10`\n- `1 ≤ number of rates ≤ 20, 1 ≤ rate ≤ 100000`\n- `0 ≤ look ≤ 600, 0 ≤ after, late, good_for ≤ 50000`",
+      "statement_rules": {
+        "output_when_empty": "Harish se kam se kam ek baar hamesha poochha jaata hai.",
+        "no_answer": "Jab `tries` mein se aakhri yes bhi purana ho ya uska rate kam ho, `gave up` return karo."
+      },
+      "hints": [
+        "Sample 1 ke har step ke saath ghadi ka time likho. `at + good_for` se kaunsa time milaya jaata hai?",
+        "Ghadi aakhri mumkin pal par dekhi jaati hai: mill se doosre sawaal ke baad, kyunki us sawaal mein bhi time lagta hai.",
+        "`tries` chakkar ka ek loop: poochho, no par ruko, naya rate lo, rate aur ghadi jaancho, order karo ya naya rate agle chakkar mein le jao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle case se poori shaam ki time table bana lo, phir wo pehla chakkar padho jisme dono shartein sahi hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek loop jo poochhta hai, rate dobara dekhta hai, aur order se theek pehle rate aur ghadi ko yes se milata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Second 5 par poochha gaya aur 65 par usne dabaya, isliye yes 365 tak chalta hai. Message 665 par aata hai, aur 670 par mill 4310 kehti hai: late bhi aur mehnga bhi. 4310 ke saath poochha jaata hai, wo 700 par dabata hai, aur 705 par sab theek hai."
+            },
+            {
+              "explanation": "Case 1: 105 par dabaya, 129 tak chalta hai. Message 125 par aata hai, par mill se poochhne ke baad 130 ho jaata hai. Case 2: 30 par dabaya, 45 tak chalta hai. Naya rate 45 par pata chalta hai, jo aakhri sahi second hai, aur wo us se kam hai jo usne dekha, isliye order 4100 par jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek shaam ki time line: mill ka rate seedhiyon ki tarah, wo pal jab Harish yes dabata hai, wo patti jisme yes chalta hai, aur wo pal jab order jaana chahta hai. Yes zyada der chale to ant badal jaata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Approval ka time kis pal se ginte hain, aur use kab jaanchte hain?",
+        "back": "Us pal se jab insaan ne yes dabaya, message pahunchne se nahi. Use write se theek pehle jaancho, har doosre slow kaam ke baad."
+      }
+    }
+  }
+}

@@ -1,0 +1,383 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-old-bills-worked-out-again",
+  "version": 1,
+  "title": "Recalculate Old Bills After a Backdated Tariff",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "data-sync",
+      "dates"
+    ],
+    "patterns": [
+      "as-of-lookup",
+      "effective-date",
+      "slab-rates"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, tariff orders, amounts and tests; the common practice of first proving that a rerun gives the old results.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Running the past again",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `orders` and `bills`. The orders stand in no special order.",
+  "output_format": "For every case one line: the list you returned, as JSON.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ orders ≤ 12, 0 ≤ bills ≤ 40`\n- `1 ≤ slabs of an order ≤ 5, upto grows from slab to slab`\n- `0 ≤ units ≤ 20000, 0 ≤ price ≤ 2000, 0 ≤ fixed ≤ 100000`\n- `read_on ≤ printed_on`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "units",
+      "type": "int",
+      "min": 0,
+      "max": 20000
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 0,
+      "max": 2000,
+      "note": "paise for one unit"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no bills the list is empty.",
+    "ties": "Two orders never have the same from and the same signed day.",
+    "no_answer": "When no order counted at the time of printing, due is \"check\", even if a later order would count now."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-the-day-it-was-printed.py"
+      },
+      "expect": "WA",
+      "why": "Picks the order by the day of printing, so a March reading that was printed in April gets April's prices."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-knows-the-future.py"
+      },
+      "expect": "WA",
+      "why": "Checks the old bill with all orders, also those signed later, so exactly the bills that need a correction are sent back as wrong."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-of-the-same-day.py"
+      },
+      "expect": "WA",
+      "why": "When two orders hold from the same day it takes the one that stands first in the list, not the one signed last."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"orders\": [{\"signed\": \"2024-03-20\", \"from\": \"2024-04-01\", \"fixed\": 5000, \"slabs\": [[50, 300], [null, 500]]}, {\"signed\": \"2025-03-18\", \"from\": \"2025-04-01\", \"fixed\": 6000, \"slabs\": [[50, 320], [null, 540]]}], \"bills\": [{\"id\": \"C1\", \"read_on\": \"2025-03-28\", \"printed_on\": \"2025-03-30\", \"units\": 70, \"amount\": 30000}, {\"id\": \"C2\", \"read_on\": \"2025-04-28\", \"printed_on\": \"2025-04-30\", \"units\": 70, \"amount\": 30000}]}\n",
+          "expected": "[{\"due\": 0, \"id\": \"C1\"}, {\"due\": \"check\", \"id\": \"C2\"}]\n",
+          "explanation": "C1 was read in March: 5000 + 50 × 300 + 20 × 500 = 30000, as printed, and no later order changes it. C2 was read in April: 6000 + 16000 + 10800 = 32800 was right then too, but 30000 was printed, so somebody must look at it."
+        },
+        {
+          "input": "1\n{\"orders\": [{\"signed\": \"2025-03-18\", \"from\": \"2025-04-01\", \"fixed\": 6000, \"slabs\": [[null, 500]]}, {\"signed\": \"2025-06-10\", \"from\": \"2025-04-01\", \"fixed\": 6000, \"slabs\": [[100, 450], [null, 700]]}, {\"signed\": \"2024-03-20\", \"from\": \"2024-04-01\", \"fixed\": 5000, \"slabs\": [[null, 400]]}], \"bills\": [{\"id\": \"C3\", \"read_on\": \"2025-03-31\", \"printed_on\": \"2025-04-02\", \"units\": 10, \"amount\": 9000}, {\"id\": \"C4\", \"read_on\": \"2025-04-30\", \"printed_on\": \"2025-05-02\", \"units\": 100, \"amount\": 56000}, {\"id\": \"C5\", \"read_on\": \"2025-05-31\", \"printed_on\": \"2025-06-02\", \"units\": 200, \"amount\": 106000}]}\n",
+          "expected": "[{\"due\": 0, \"id\": \"C3\"}, {\"due\": -5000, \"id\": \"C4\"}, {\"due\": 15000, \"id\": \"C5\"}]\n",
+          "explanation": "C3 was read on 31 March, so the order of 2024 counts. For C4 and C5 the order known then gives the printed amounts. The order signed in June holds from the same day and was signed later: now 51000 and 121000."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"orders\": [{\"signed\": \"2025-01-01\", \"from\": \"2025-01-01\", \"fixed\": 0, \"slabs\": [[null, 0]]}], \"bills\": []}\n",
+          "note": "no bills"
+        },
+        {
+          "input": "1\n{\"orders\": [{\"signed\": \"2025-01-01\", \"from\": \"2025-01-01\", \"fixed\": 700, \"slabs\": [[50, 300], [null, 500]]}], \"bills\": [{\"id\": \"C1\", \"read_on\": \"2025-01-01\", \"printed_on\": \"2025-01-01\", \"units\": 0, \"amount\": 700}]}\n",
+          "note": "no units: only the fixed part"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"orders\": [{\"signed\": \"2025-01-05\", \"from\": \"2025-02-01\", \"fixed\": 100, \"slabs\": [[null, 10]]}, {\"signed\": \"2025-02-03\", \"from\": \"2025-02-01\", \"fixed\": 200, \"slabs\": [[null, 10]]}], \"bills\": [{\"id\": \"C1\", \"read_on\": \"2025-02-01\", \"printed_on\": \"2025-02-03\", \"units\": 5, \"amount\": 250}, {\"id\": \"C2\", \"read_on\": \"2025-02-01\", \"printed_on\": \"2025-02-02\", \"units\": 5, \"amount\": 150}]}\n",
+          "note": "read on the first day of an order, printed on the day another was signed"
+        },
+        {
+          "input": "1\n{\"orders\": [{\"signed\": \"2025-01-01\", \"from\": \"2025-01-01\", \"fixed\": 0, \"slabs\": [[50, 1], [100, 10], [null, 100]]}], \"bills\": [{\"id\": \"C1\", \"read_on\": \"2025-01-31\", \"printed_on\": \"2025-02-01\", \"units\": 50, \"amount\": 50}, {\"id\": \"C2\", \"read_on\": \"2025-01-31\", \"printed_on\": \"2025-02-01\", \"units\": 51, \"amount\": 60}, {\"id\": \"C3\", \"read_on\": \"2025-01-31\", \"printed_on\": \"2025-02-01\", \"units\": 101, \"amount\": 650}]}\n",
+          "note": "units exactly at the end of a slab, and one more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"orders\": [{\"signed\": \"2025-01-01\", \"from\": \"2025-02-01\", \"fixed\": 100, \"slabs\": [[null, 10]]}], \"bills\": [{\"id\": \"C1\", \"read_on\": \"2025-01-31\", \"printed_on\": \"2025-02-05\", \"units\": 5, \"amount\": 150}]}\n",
+          "note": "read before every order"
+        },
+        {
+          "input": "1\n{\"orders\": [{\"signed\": \"2025-03-01\", \"from\": \"2025-01-01\", \"fixed\": 100, \"slabs\": [[null, 10]]}], \"bills\": [{\"id\": \"C1\", \"read_on\": \"2025-01-31\", \"printed_on\": \"2025-02-05\", \"units\": 5, \"amount\": 150}]}\n",
+          "note": "an order was only signed after the bill: nothing to prove it with"
+        },
+        {
+          "input": "1\n{\"orders\": [{\"signed\": \"2025-01-01\", \"from\": \"2025-02-01\", \"fixed\": 100, \"slabs\": [[null, 10]]}, {\"signed\": \"2025-06-01\", \"from\": \"2025-01-01\", \"fixed\": 900, \"slabs\": [[null, 90]]}], \"bills\": [{\"id\": \"C1\", \"read_on\": \"2025-02-28\", \"printed_on\": \"2025-03-01\", \"units\": 5, \"amount\": 150}]}\n",
+          "note": "signed last but holding from an earlier day: the later from still wins"
+        },
+        {
+          "input": "1\n{\"orders\": [{\"signed\": \"2024-01-01\", \"from\": \"2024-01-01\", \"fixed\": 100, \"slabs\": [[null, 10]]}, {\"signed\": \"2025-01-10\", \"from\": \"2025-02-01\", \"fixed\": 500, \"slabs\": [[null, 20]]}], \"bills\": [{\"id\": \"C1\", \"read_on\": \"2025-01-31\", \"printed_on\": \"2025-02-10\", \"units\": 5, \"amount\": 150}]}\n",
+          "note": "an order signed before the printing that holds only later"
+        },
+        {
+          "input": "1\n{\"orders\": [{\"signed\": \"2024-01-01\", \"from\": \"2024-01-01\", \"fixed\": 100, \"slabs\": [[null, 10]]}], \"bills\": [{\"id\": \"C1\", \"read_on\": \"2025-01-31\", \"printed_on\": \"2025-02-10\", \"units\": 5, \"amount\": 151}]}\n",
+          "note": "one paisa away from the old amount"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "late"
+        ],
+        [
+          4,
+          40,
+          8,
+          "late"
+        ],
+        [
+          5,
+          60,
+          8,
+          "same"
+        ],
+        [
+          6,
+          40,
+          12,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          40,
+          "late"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          120,
+          14,
+          "same"
+        ],
+        [
+          22,
+          120,
+          14,
+          "late"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A bill has two dates and an order has two dates. Which date of the bill is compared with `from`, and which with `signed`?",
+    "Write one function that prices some units with one order, and one that picks the order for a list of orders and a day. The two amounts differ only in the list you hand over.",
+    "To pick, take the largest pair `(from, signed)` among the orders whose `from` is not after `read_on`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(o·u) per bill, o orders and u units",
+      "space": "O(o)",
+      "summary": "Sort the orders, let each later one take over while it may, and add up the bill one unit after another."
+    },
+    {
+      "name": "optimal",
+      "time": "O(o + s) per bill, s slabs",
+      "space": "O(o)",
+      "summary": "Pick the order by the largest (from, signed), price the units slab by slab, once with the orders known then and once with all."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A rerun of old bills needs two dates for each rule. Which, and what for?",
+    "back": "From when it holds (compared with the day the thing happened) and when it became known (to repeat what the system could know then)."
+  },
+  "related": [
+    "fde-rebuild-the-boards-tables",
+    "sql-telecom-plan-on-report-date",
+    "py-postage-price-on-any-day"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pichhli Date se Lage Tariff ke Baad Purane Bills Nikaalna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `orders` aur `bills`. Orders kisi khaas kram mein nahi hain.",
+      "output_format": "Har case ke liye ek line: tumhari return ki hui list, JSON mein.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ orders ≤ 12, 0 ≤ bills ≤ 40`\n- `1 ≤ slabs of an order ≤ 5, upto grows from slab to slab`\n- `0 ≤ units ≤ 20000, 0 ≤ price ≤ 2000, 0 ≤ fixed ≤ 100000`\n- `read_on ≤ printed_on`",
+      "statement_rules": {
+        "output_when_empty": "Bills na hon to list khaali hai.",
+        "ties": "Do orders ka from aur signed dono ek jaise kabhi nahi hote.",
+        "no_answer": "Chhapte waqt koi order na lagta ho to due \"check\" hai, chahe baad ka order ab lagta ho."
+      },
+      "hints": [
+        "Bill mein do dates hain aur order mein bhi do. Bill ki kaunsi date `from` se milti hai, aur kaunsi `signed` se?",
+        "Ek function likho jo kuch units ka daam ek order se nikaale, aur ek jo orders ki list aur ek din ke liye order chune. Dono amounts mein farq sirf us list ka hai jo tum dete ho.",
+        "Chunne ke liye, jin orders ka `from` `read_on` ke baad nahi hai unmein sabse bada pair `(from, signed)` lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Orders ko sort karo, har baad wala jahan tak chale jagah leta jaaye, aur bill ko ek ek unit jodkar nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sabse bade (from, signed) se order chuno, units ka daam slab by slab nikaalo, ek baar tab ke orders se aur ek baar saare orders se."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "C1 March mein padha gaya: 5000 + 50 × 300 + 20 × 500 = 30000, jaisa chhapa tha, aur baad ka koi order use nahi badalta. C2 April mein padha gaya: tab bhi 6000 + 16000 + 10800 = 32800 sahi tha, par 30000 chhapa, isliye kisi ko dekhna hoga."
+            },
+            {
+              "explanation": "C3 31 March ko padha gaya, isliye 2024 ka order lagta hai. C4 aur C5 ke liye tab ka order chhape hue amounts deta hai. June mein signed order usi din se lagta hai aur baad mein sign hua: ab 51000 aur 121000."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Purane bills dobara nikaalne ke liye har niyam ki do dates chahiye. Kaunsi, aur kisliye?",
+        "back": "Kab se lagta hai (us din se milao jab baat hui) aur kab pata chala (taaki wahi dohra sako jo system ko tab pata tha)."
+      }
+    }
+  }
+}

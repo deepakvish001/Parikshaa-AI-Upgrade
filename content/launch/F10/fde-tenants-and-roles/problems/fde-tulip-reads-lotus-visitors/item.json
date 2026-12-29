@@ -1,0 +1,566 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-tulip-reads-lotus-visitors",
+  "version": 1,
+  "title": "Fix: Societies See Each Other's Visits",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "security",
+      "apis",
+      "express"
+    ],
+    "patterns": [
+      "tenant-in-every-query",
+      "one-door-to-the-table"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own customer story, API, files, checks and editorial; the common rule that every query carries the tenant is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f10",
+      "module": "Tenants and roles",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Read each `find(…)` and ask: would this line give the same answer if the two other societies did not exist?",
+    "Five places ask the table something. If each has to remember the society, one of them will forget it. Let one small function of your own know it.",
+    "That function takes the request and a test. It gives `find` a test that first compares the society and then, in brackets, asks yours. For the new visit, name each field you take from the body."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "visits.js",
+        "content": {
+          "$file": "start/visits.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "register.js",
+        "content": {
+          "$file": "start/register.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "sign-in.js",
+        "content": {
+          "$file": "start/sign-in.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "visits.json",
+        "content": {
+          "$file": "start/visits.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "visits.js",
+      "content": {
+        "$file": "reference/visits.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "or-opens-the-door",
+      "why": "Adds the society with `&&` in front of an `||` without brackets, so a matching vehicle of any society is found.",
+      "files": [
+        {
+          "path": "visits.js",
+          "content": {
+            "$file": "wrong/or-opens-the-door/visits.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "believes-the-body",
+      "why": "Spreads the body last, so a request can write into the register of another society.",
+      "files": [
+        {
+          "path": "visits.js",
+          "content": {
+            "$file": "wrong/believes-the-body/visits.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-row-of-slips",
+      "why": "Counts the visits of all societies for the slip number, so the slips jump and tell how busy the others are.",
+      "files": [
+        {
+          "path": "visits.js",
+          "content": {
+            "$file": "wrong/one-row-of-slips/visits.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "flat-of-everyone",
+      "why": "Forgets the route of one flat: every society has an A-101.",
+      "files": [
+        {
+          "path": "visits.js",
+          "content": {
+            "$file": "wrong/flat-of-everyone/visits.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "own-list",
+      "hidden": false,
+      "title": {
+        "en": "Each society sees its own visits",
+        "hg": "Har society apne visits dekhti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/visits",
+          "headers": {
+            "x-person": "meena"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            4,
+            3,
+            1
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/visits",
+          "headers": {
+            "x-person": "farida"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            5,
+            2
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/visits",
+          "headers": {
+            "x-person": "joseph"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "search-pawar",
+      "hidden": false,
+      "title": {
+        "en": "The search for \"Pawar\"",
+        "hg": "\"Pawar\" ki search"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/visits?q=pawar",
+          "headers": {
+            "x-person": "meena"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[*].visitor",
+          "is": [
+            "Ramesh Pawar"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[*].society",
+          "is": [
+            "tulip"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/visits?q=PAWAR",
+          "headers": {
+            "x-person": "farida"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            2
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/visits?q=zubin",
+          "headers": {
+            "x-person": "meena"
+          }
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "inside-and-flat",
+      "hidden": false,
+      "title": {
+        "en": "Who is inside, and one flat",
+        "hg": "Kaun andar hai, aur ek flat"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/visits/inside",
+          "headers": {
+            "x-person": "meena"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "inside": 2
+          }
+        },
+        {
+          "do": "request",
+          "path": "/visits/inside",
+          "headers": {
+            "x-person": "farida"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "inside": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/flats/A-101/visits",
+          "headers": {
+            "x-person": "meena"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            4,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "new-visit",
+      "hidden": false,
+      "title": {
+        "en": "A new visit, with the society's own slip",
+        "hg": "Naya visit, society ki apni slip ke saath"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/visits",
+          "headers": {
+            "x-person": "farida"
+          },
+          "json": {
+            "visitor": "Asif Shaikh",
+            "flat": "B-110"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 7,
+            "society": "lotus",
+            "slip": 3,
+            "visitor": "Asif Shaikh",
+            "flat": "B-110",
+            "vehicle": "",
+            "outAt": null
+          }
+        },
+        {
+          "do": "request",
+          "path": "/visits",
+          "headers": {
+            "x-person": "farida"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            7,
+            5,
+            2
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/visits",
+          "headers": {
+            "x-person": "meena"
+          }
+        },
+        {
+          "expect": "json",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "search-a-vehicle",
+      "hidden": true,
+      "title": {
+        "en": "The search for a vehicle number",
+        "hg": "Vehicle number ki search"
+      },
+      "files": {
+        "visits.json": "[\n  {\"id\": 1, \"society\": \"lotus\", \"slip\": 1, \"visitor\": \"Anil Kulkarni\", \"flat\": \"D-5\", \"vehicle\": \"KA03 1188\", \"outAt\": null},\n  {\"id\": 2, \"society\": \"lotus\", \"slip\": 2, \"visitor\": \"Milk van\", \"flat\": \"D-6\", \"vehicle\": \"MH43 1188\", \"outAt\": null},\n  {\"id\": 3, \"society\": \"jasmine\", \"slip\": 1, \"visitor\": \"Neha Kulkarni\", \"flat\": \"D-5\", \"vehicle\": \"MH43 6001\", \"outAt\": null},\n  {\"id\": 4, \"society\": \"lotus\", \"slip\": 3, \"visitor\": \"Tara Bai\", \"flat\": \"D-5\", \"vehicle\": \"\", \"outAt\": \"2026-12-29T09:10:00+05:30\"},\n  {\"id\": 5, \"society\": \"tulip\", \"slip\": 1, \"visitor\": \"Plumber\", \"flat\": \"D-5\", \"vehicle\": \"MH43 1188\", \"outAt\": null}\n]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/visits?q=1188",
+          "headers": {
+            "x-person": "farida"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            2,
+            1
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/visits?q=1188",
+          "headers": {
+            "x-person": "joseph"
+          }
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/visits?q=mh43",
+          "headers": {
+            "x-person": "meena"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            5
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/flats/D-5/visits",
+          "headers": {
+            "x-person": "joseph"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "another-name-in-the-request",
+      "hidden": true,
+      "title": {
+        "en": "The request names another society",
+        "hg": "Request doosri society ka naam likhti hai"
+      },
+      "files": {
+        "visits.json": "[\n  {\"id\": 1, \"society\": \"lotus\", \"slip\": 1, \"visitor\": \"Anil Kulkarni\", \"flat\": \"D-5\", \"vehicle\": \"KA03 1188\", \"outAt\": null},\n  {\"id\": 2, \"society\": \"lotus\", \"slip\": 2, \"visitor\": \"Milk van\", \"flat\": \"D-6\", \"vehicle\": \"MH43 1188\", \"outAt\": null},\n  {\"id\": 3, \"society\": \"jasmine\", \"slip\": 1, \"visitor\": \"Neha Kulkarni\", \"flat\": \"D-5\", \"vehicle\": \"MH43 6001\", \"outAt\": null},\n  {\"id\": 4, \"society\": \"lotus\", \"slip\": 3, \"visitor\": \"Tara Bai\", \"flat\": \"D-5\", \"vehicle\": \"\", \"outAt\": \"2026-12-29T09:10:00+05:30\"},\n  {\"id\": 5, \"society\": \"tulip\", \"slip\": 1, \"visitor\": \"Plumber\", \"flat\": \"D-5\", \"vehicle\": \"MH43 1188\", \"outAt\": null}\n]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/visits?society=lotus",
+          "headers": {
+            "x-person": "harish"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[*].society",
+          "is": [
+            "tulip"
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/visits?society=lotus",
+          "headers": {
+            "x-person": "harish"
+          },
+          "json": {
+            "visitor": "Courier",
+            "flat": "D-9",
+            "vehicle": "MH01 2200",
+            "society": "lotus"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 6,
+            "society": "tulip",
+            "slip": 2,
+            "visitor": "Courier",
+            "flat": "D-9",
+            "vehicle": "MH01 2200",
+            "outAt": null
+          }
+        },
+        {
+          "do": "request",
+          "path": "/visits",
+          "headers": {
+            "x-person": "farida"
+          }
+        },
+        {
+          "expect": "json",
+          "count": 3
+        },
+        {
+          "do": "request",
+          "path": "/visits/inside",
+          "headers": {
+            "x-person": "farida"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "inside": 2
+          }
+        },
+        {
+          "do": "request",
+          "path": "/visits/inside",
+          "headers": {
+            "x-person": "joseph"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "inside": 1
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-incident-from-next-door",
+    "fde-november-register-for-the-police",
+    "web-parcels-at-the-gate"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Societies Ek Doosre ke Visits Dekh Leti Hain",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Har `find(…)` padho aur poocho: agar baaki do societies hoti hi nahi, to kya ye line yahi jawab deti?",
+        "Table se paanch jagah kuch poocha jaata hai. Agar har jagah ko society yaad rakhni pade to koi ek bhool jaayegi. Apna ek chhota function banao jo use jaanta ho.",
+        "Wo function request aur ek test leta hai. `find` ko aisa test deta hai jo pehle society milata hai aur phir, brackets me, aapka test poochta hai. Naye visit ke liye body se liye har field ka naam likho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

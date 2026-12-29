@@ -1,0 +1,225 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-report-one-line-short",
+  "version": 1,
+  "title": "Fix: Overdue Report Sometimes Has a Line Missing",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "aggregation",
+      "joins"
+    ],
+    "patterns": [
+      "full-grid"
+    ],
+    "extra": [
+      "cross-join",
+      "left-join",
+      "zero-counts",
+      "repair-a-query"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code",
+    "originality": "Written for Parikshaa: our own library network story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "Queries gone wrong",
+      "position": 5
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Repair the query that counts a library's overdue books for each branch and each band of days late.\n\nImran pastes the result into the chairman's sheet, which expects the same lines every week. Sometimes a line is missing, and the numbers after it land on the wrong branch.\n\n**Table** `BR_MST`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `BR_CD` | TEXT, primary key | Branch |\n| `OPEN_FL` | TEXT, not null | `Y` open, `N` closed for good |\n\n**Table** `BAND_MST`, the bands. They follow each other without a gap, and there can be more or fewer than 4\n\n| Column | Type | Meaning |\n|---|---|---|\n| `BAND_NO` | INTEGER, primary key | |\n| `FROM_DAY` | INTEGER, not null | First day of the band; it is 1 in band 1 |\n| `TO_DAY` | INTEGER | Last day of the band, included; NULL in the last band, which has no end |\n\n**Table** `ISSUE_REG`, one row for each book that was lent\n\n| Column | Type | Meaning |\n|---|---|---|\n| `ISS_NO` | INTEGER, primary key | |\n| `BR_CD` | TEXT, not null | Branch; a few old codes are not in `BR_MST` |\n| `DUE_ON` | TEXT, not null | Day it is due, `YYYY-MM-DD` |\n| `RET_ON` | TEXT | Day it came back; NULL while it is out |\n\n**Table** `RUN_DAY`, 1 row: `RUN_ON` (TEXT, not null), the day of the list.\n\nA book that is out is late by the days from `DUE_ON` to `RUN_ON`. It belongs to the band that holds this number; with 0 days or fewer it is not late.\n\n**Return `br_cd`, `band_no` and `books`** (late books of that branch in that band) with exactly 1 row for **every open branch and every band**, and 0 where there is no book. **Sort by `br_cd`, then `band_no`.**",
+  "schema_sql": "CREATE TABLE BR_MST (\n  BR_CD TEXT PRIMARY KEY,\n  OPEN_FL TEXT NOT NULL\n);\nCREATE TABLE BAND_MST (\n  BAND_NO INTEGER PRIMARY KEY,\n  FROM_DAY INTEGER NOT NULL,\n  TO_DAY INTEGER\n);\nCREATE TABLE ISSUE_REG (\n  ISS_NO INTEGER PRIMARY KEY,\n  BR_CD TEXT NOT NULL,\n  DUE_ON TEXT NOT NULL,\n  RET_ON TEXT\n);\nCREATE TABLE RUN_DAY (\n  RUN_ON TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO RUN_DAY VALUES ('2026-11-30');\nINSERT INTO BR_MST VALUES ('RAMPUR', 'Y'), ('SALKIA', 'Y');\nINSERT INTO BAND_MST VALUES (1, 1, 7), (2, 8, 30), (3, 31, 90), (4, 91, NULL);\nINSERT INTO ISSUE_REG VALUES (1, 'RAMPUR', '2026-11-28', NULL), (2, 'RAMPUR', '2026-11-25', NULL), (3, 'RAMPUR', '2026-10-10', NULL), (4, 'SALKIA', '2026-11-12', NULL), (5, 'SALKIA', '2026-06-01', NULL), (6, 'SALKIA', '2026-12-04', NULL), (7, 'SALKIA', '2026-11-15', '2026-11-20');",
+      "explanation": "2 branches and 4 bands make 8 lines. RAMPUR has no book in bands 2 and 4, SALKIA none in 1 and 3, and those lines say 0. Book 6 is not late yet, and book 7 is back. The old query returns only 4 lines.",
+      "expected": "RAMPUR\t1\t2\nRAMPUR\t2\t0\nRAMPUR\t3\t1\nRAMPUR\t4\t0\nSALKIA\t1\t0\nSALKIA\t2\t1\nSALKIA\t3\t0\nSALKIA\t4\t1\n"
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "a-branch-with-no-late-book",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO RUN_DAY VALUES ('2026-11-30');\nINSERT INTO BR_MST VALUES ('HILL', 'Y'), ('PARK', 'Y'), ('LAKE', 'Y');\nINSERT INTO BAND_MST VALUES (1, 1, 7), (2, 8, NULL);\nINSERT INTO ISSUE_REG VALUES (1, 'PARK', '2026-11-29', NULL), (2, 'LAKE', '2026-11-20', '2026-11-25');"
+    },
+    {
+      "id": "all-came-back",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO RUN_DAY VALUES ('2026-11-30');\nINSERT INTO BR_MST VALUES ('HILL', 'Y'), ('PARK', 'Y');\nINSERT INTO BAND_MST VALUES (1, 1, 7), (2, 8, 30), (3, 31, NULL);\nINSERT INTO ISSUE_REG VALUES (1, 'HILL', '2026-11-27', '2026-11-29'), (2, 'HILL', '2026-11-26', '2026-11-29'), (3, 'HILL', '2026-11-10', NULL), (4, 'HILL', '2026-11-11', '2026-11-12'), (5, 'PARK', '2026-10-01', '2026-10-20'), (6, 'PARK', '2026-11-29', NULL);"
+    },
+    {
+      "id": "closed-branch",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO RUN_DAY VALUES ('2026-11-30');\nINSERT INTO BR_MST VALUES ('HILL', 'Y'), ('OLDFORT', 'N'), ('ZOO', 'N');\nINSERT INTO BAND_MST VALUES (1, 1, 7), (2, 8, NULL);\nINSERT INTO ISSUE_REG VALUES (1, 'HILL', '2026-11-27', NULL), (2, 'OLDFORT', '2024-05-01', NULL), (3, 'OLDFORT', '2026-11-28', NULL);"
+    },
+    {
+      "id": "edges-of-the-bands",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO RUN_DAY VALUES ('2028-03-01');\nINSERT INTO BR_MST VALUES ('HILL', 'Y');\nINSERT INTO BAND_MST VALUES (1, 1, 7), (2, 8, 30), (3, 31, 90), (4, 91, NULL);\nINSERT INTO ISSUE_REG VALUES (1, 'HILL', '2028-03-01', NULL), (2, 'HILL', '2028-02-29', NULL), (3, 'HILL', '2028-02-23', NULL), (4, 'HILL', '2028-02-22', NULL), (5, 'HILL', '2028-01-31', NULL), (6, 'HILL', '2028-01-30', NULL), (7, 'HILL', '2027-12-02', NULL), (8, 'HILL', '2027-12-01', NULL);"
+    },
+    {
+      "id": "nothing-is-out",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO RUN_DAY VALUES ('2026-11-30');\nINSERT INTO BR_MST VALUES ('HILL', 'Y'), ('PARK', 'Y');\nINSERT INTO BAND_MST VALUES (1, 1, 7), (2, 8, 30), (3, 31, NULL);"
+    },
+    {
+      "id": "last-band-has-no-end",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO RUN_DAY VALUES ('2026-11-30');\nINSERT INTO BR_MST VALUES ('HILL', 'Y');\nINSERT INTO BAND_MST VALUES (1, 1, 30), (2, 31, NULL);\nINSERT INTO ISSUE_REG VALUES (1, 'HILL', '2016-11-30', NULL), (2, 'HILL', '2026-01-01', NULL), (3, 'HILL', '2026-01-01', '2026-11-30');"
+    },
+    {
+      "id": "same-due-day",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO RUN_DAY VALUES ('2026-11-30');\nINSERT INTO BR_MST VALUES ('HILL', 'Y'), ('PARK', 'Y');\nINSERT INTO BAND_MST VALUES (1, 1, 7), (2, 8, NULL);\nINSERT INTO ISSUE_REG VALUES (1, 'HILL', '2026-11-25', NULL), (2, 'HILL', '2026-11-25', NULL), (3, 'HILL', '2026-11-25', NULL), (4, 'PARK', '2026-11-25', NULL);"
+    },
+    {
+      "id": "book-of-no-branch",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO RUN_DAY VALUES ('2026-11-30');\nINSERT INTO BR_MST VALUES ('HILL', 'Y');\nINSERT INTO BAND_MST VALUES (1, 1, 7), (2, 8, NULL);\nINSERT INTO ISSUE_REG VALUES (1, 'VAN', '2026-11-25', NULL), (2, 'HILL', '2026-11-01', NULL);"
+    },
+    {
+      "id": "same-counts-everywhere",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO RUN_DAY VALUES ('2026-11-30');\nINSERT INTO BR_MST VALUES ('RIVER', 'Y'), ('HILL', 'Y'), ('CIVIL', 'Y');\nINSERT INTO BAND_MST VALUES (3, 31, NULL), (1, 1, 7), (2, 8, 30);\nINSERT INTO ISSUE_REG VALUES (1, 'RIVER', '2026-11-20', NULL), (2, 'HILL', '2026-11-20', NULL), (3, 'CIVIL', '2026-11-20', NULL), (4, 'CIVIL', '2026-01-20', NULL), (5, 'RIVER', '2026-01-20', NULL), (6, 'HILL', '2026-01-20', NULL);"
+    },
+    {
+      "id": "fourteen-branches",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "2 14 1500"
+      }
+    },
+    {
+      "id": "forty-branches",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "11 40 8000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-grid-then-join-the-books.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-branches-from-the-books.sql"
+      },
+      "why": "Takes the branches from the books that are out. A branch where every book came back has none, and all its lines are missing."
+    },
+    {
+      "src": {
+        "$file": "wrong-returned-in-where.sql"
+      },
+      "why": "Checks RET_ON after the LEFT JOIN. A band whose books have all come back has partners, all of them removed, and the line is gone again."
+    },
+    {
+      "src": {
+        "$file": "wrong-closed-branches-too.sql"
+      },
+      "why": "Builds the grid from all branches. Closed ones come in with their zeros, and the sheet has too many lines this time."
+    }
+  ],
+  "starter": "-- Overdue books for the chairman's sheet: branch, band, books.\nWITH late AS (\n  SELECT i.iss_no, i.br_cd,\n         CAST(julianday(d.run_on) - julianday(i.due_on) AS INTEGER) AS days\n  FROM ISSUE_REG i\n  CROSS JOIN RUN_DAY d\n  WHERE i.ret_on IS NULL\n)\nSELECT b.br_cd, k.band_no, COUNT(*) AS books\nFROM BR_MST b\nJOIN late l ON l.br_cd = b.br_cd\nJOIN BAND_MST k ON l.days >= k.from_day AND (k.to_day IS NULL OR l.days <= k.to_day)\nWHERE b.open_fl = 'Y'\nGROUP BY b.br_cd, k.band_no\nORDER BY b.br_cd, k.band_no;",
+  "hints": [
+    "Count the lines that the sample should give: 2 branches, 4 bands. Which 4 does the old query leave out, and what do they have in common?",
+    "A group exists only if a row falls into it. A line with 0 books needs rows that do not come from the books. Which 2 tables together know every line of the sheet?",
+    "Build all lines first: `BR_MST CROSS JOIN BAND_MST`. Then `LEFT JOIN` the counts and write `COALESCE(books, 0)`. If you join the books themselves, count `iss_no`, not `*`."
+  ],
+  "approaches": [
+    {
+      "name": "Count, then lay it on the grid",
+      "summary": "Count the books per branch and band, make all lines with `CROSS JOIN`, and fill the gaps with 0."
+    },
+    {
+      "name": "Grid first, then the books",
+      "summary": "`LEFT JOIN` the late books to the grid and count `iss_no`, which is NULL where nothing joined."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "A report must show a line with 0. Why does GROUP BY not give it?",
+    "back": "Groups come only from rows that exist. Make all lines first (CROSS JOIN of the lists), LEFT JOIN the counts, COALESCE to 0."
+  },
+  "related": [
+    "fde-nobody-left-to-call",
+    "sql-canteen-price-bands",
+    "sql-opd-day-sheet"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Overdue Report mein Kabhi Ek Line Kam",
+      "stem": "Us query ko theek karo jo har branch aur late dinon ke har band ke liye library ki overdue books ginti hai.\n\nImran result ko chairman ki sheet mein paste karta hai, jise har hafte wahi lines chahiye. Kabhi ek line kam hoti hai, aur uske baad ke numbers galat branch par chale jaate hain.\n\n**Table** `BR_MST`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `BR_CD` | TEXT, primary key | Branch |\n| `OPEN_FL` | TEXT, not null | `Y` khuli, `N` hamesha ke liye band |\n\n**Table** `BAND_MST`, dinon ke bands. Woh bina gap ke ek ke baad ek aate hain, aur 4 se zyada ya kam bhi ho sakte hain\n\n| Column | Type | Matlab |\n|---|---|---|\n| `BAND_NO` | INTEGER, primary key | |\n| `FROM_DAY` | INTEGER, not null | Band ka pehla din; band 1 mein yeh 1 hai |\n| `TO_DAY` | INTEGER | Band ka aakhri din, woh bhi shaamil; aakhri band ka ant nahi hai, usme NULL |\n\n**Table** `ISSUE_REG`, di gayi har book ki ek row\n\n| Column | Type | Matlab |\n|---|---|---|\n| `ISS_NO` | INTEGER, primary key | |\n| `BR_CD` | TEXT, not null | Branch; kuch purane codes `BR_MST` mein nahi hain |\n| `DUE_ON` | TEXT, not null | Kis din wapas aani hai, `YYYY-MM-DD` |\n| `RET_ON` | TEXT | Kis din wapas aayi; jab tak bahar hai NULL |\n\n**Table** `RUN_DAY`, 1 row: `RUN_ON` (TEXT, not null), list ka din.\n\nJo book bahar hai woh `DUE_ON` se `RUN_ON` tak jitne din hain utni late hai. Woh us band ki hai jisme yeh number aata hai; 0 ya kam din ho to late nahi hai.\n\n**`br_cd`, `band_no` aur `books`** (us branch ki us band mein late books) **return karo**, **har khuli branch aur har band** ke liye theek 1 row, aur jahan koi book nahi wahan 0. **`br_cd` se sort karo, phir `band_no` se.**",
+      "hints": [
+        "Gino ki sample mein kitni lines aani chahiye: 2 branches, 4 bands. Purani query kaunsi 4 chhod deti hai, aur unme kya common hai?",
+        "Group tabhi banta hai jab usme koi row aaye. 0 books wali line ko aisi rows chahiye jo books se nahi aati. Kaunsi 2 tables milkar sheet ki har line jaanti hain?",
+        "Pehle saari lines banao: `BR_MST CROSS JOIN BAND_MST`. Phir counts ko `LEFT JOIN` karo aur `COALESCE(books, 0)` likho. Agar books ko hi jodte ho to `iss_no` gino, `*` nahi."
+      ],
+      "approaches": [
+        {
+          "name": "Count, then lay it on the grid",
+          "summary": "Branch aur band ke hisaab se books gino, `CROSS JOIN` se saari lines banao, aur khaali jagah 0 se bharo."
+        },
+        {
+          "name": "Grid first, then the books",
+          "summary": "Late books ko grid par `LEFT JOIN` karo aur `iss_no` gino, jo wahan NULL hai jahan kuch nahi juda."
+        }
+      ],
+      "revision_card": {
+        "front": "Report mein 0 wali line chahiye. GROUP BY use kyun nahi deta?",
+        "back": "Groups sirf maujood rows se bante hain. Pehle saari lines banao (lists ka CROSS JOIN), counts ko LEFT JOIN karo, COALESCE se 0."
+      },
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,427 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-rows-kept-aside-come-back",
+  "version": 1,
+  "title": "Quarantine Bad Rows and Apply Late Fixes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1880,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "validation"
+    ],
+    "patterns": [
+      "quarantine",
+      "retry",
+      "stale-write-guard"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, results, numbers and tests; the common practice of a quarantine whose mended rows are checked again and never overwrite newer data.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Telling them what is wrong",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: a list of steps. A step is a file with `file` and `rows`, or it has `fixes`.",
+  "output_format": "For every case one line of JSON: `steps`, what your method returned for each step, and `report`, what `report()` returned at the end.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ steps ≤ 40`\n- `0 ≤ rows of a file, fixes of a step ≤ 100`\n- `1 ≤ file ≤ 1000, 2 ≤ row ≤ 5000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "steps",
+      "type": "int",
+      "min": 1,
+      "max": 40,
+      "note": "steps of one case"
+    },
+    {
+      "name": "rows",
+      "type": "int",
+      "min": 0,
+      "max": 100,
+      "note": "rows of a file, or fixes of a step"
+    },
+    {
+      "name": "file",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "row",
+      "type": "int",
+      "min": 2,
+      "max": 5000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A step with nothing in it returns an empty list; `children` and `waiting` may be empty dicts.",
+    "no_answer": "A fix with an unknown name changes nothing."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-late-mend-wins.py"
+      },
+      "expect": "WA",
+      "why": "Loads a mended row without asking which file the record came from, so when the ID itself was mended an old row overwrites a newer record."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-half-a-mend.py"
+      },
+      "expect": "WA",
+      "why": "Checks a mended copy and throws it away when it is still bad, so the school must send the first cell again with the second."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-a-good-row-replaces.py"
+      },
+      "expect": "WA",
+      "why": "Lets an old row wait on when the newer file brought the child in a bad row, so the older of the two can still be loaded."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-file-may-overwrite.py"
+      },
+      "expect": "WA",
+      "why": "Compares only with later files, so a row whose ID is mended to that of another child of its own file wipes that child's record."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mended-row-is-newest.py"
+      },
+      "expect": "WA",
+      "why": "Stamps a mended row with the number of the newest file seen, so a row of a file in between cannot be loaded any more."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n[{\"file\": 1, \"rows\": [{\"row\": 2, \"cells\": {\"id\": \"S1\", \"class\": \"6\", \"age\": \"11\"}}, {\"row\": 3, \"cells\": {\"id\": \"S2\", \"class\": \"VI\", \"age\": \"11\"}}, {\"row\": 4, \"cells\": {\"id\": \"S3\", \"class\": \"V\", \"age\": \"10\"}}]}, {\"fixes\": [{\"hold\": \"1-3\", \"cells\": {\"class\": \"6\"}}, {\"hold\": \"1-9\", \"cells\": {\"class\": \"6\"}}]}, {\"file\": 2, \"rows\": [{\"row\": 2, \"cells\": {\"id\": \"S3\", \"class\": \"6\", \"age\": \"11\"}}]}, {\"fixes\": [{\"hold\": \"1-4\", \"cells\": {\"class\": \"5\"}}, {\"hold\": \"1-3\", \"cells\": {\"class\": \"6\"}}]}]\n",
+          "expected": "{\"report\": {\"children\": {\"S1\": {\"age\": \"11\", \"class\": \"6\", \"id\": \"S1\"}, \"S2\": {\"age\": \"11\", \"class\": \"6\", \"id\": \"S2\"}, \"S3\": {\"age\": \"11\", \"class\": \"6\", \"id\": \"S3\"}}, \"waiting\": {}}, \"steps\": [[\"1-3\", \"1-4\"], [[\"1-3\", \"loaded\", []], [\"1-9\", \"unknown\", []]], [], [[\"1-4\", \"replaced\", []], [\"1-3\", \"done\", []]]]}\n",
+          "explanation": "Row `1-3` is mended and loaded, and `1-9` never existed. Then file 2 brings `S3` in class 6, so the waiting row `1-4` is replaced, and its late mend to class 5 changes nothing. The second mend for `1-3` is `done`."
+        },
+        {
+          "input": "1\n[{\"file\": 3, \"rows\": [{\"row\": 5, \"cells\": {\"id\": null, \"class\": \"7\", \"age\": null}}, {\"row\": 6, \"cells\": {\"id\": \"S8\", \"class\": \"0\", \"age\": \"9\"}}]}, {\"fixes\": [{\"hold\": \"3-5\", \"cells\": {\"age\": \"12\"}}]}, {\"file\": 4, \"rows\": [{\"row\": 2, \"cells\": {\"id\": \"S5\", \"class\": \"8\", \"age\": \"13\"}}, {\"row\": 3, \"cells\": {\"id\": \"S8\", \"class\": null, \"age\": \"9\"}}]}, {\"fixes\": [{\"hold\": \"3-5\", \"cells\": {\"id\": \"S5\"}}, {\"hold\": \"3-6\", \"cells\": {\"class\": \"4\"}}]}]\n",
+          "expected": "{\"report\": {\"children\": {\"S5\": {\"age\": \"13\", \"class\": \"8\", \"id\": \"S5\"}}, \"waiting\": {\"4-3\": [\"class not 1 to 12\"]}}, \"steps\": [[\"3-5\", \"3-6\"], [[\"3-5\", \"waiting\", [\"no id\"]]], [\"4-3\"], [[\"3-5\", \"replaced\", []], [\"3-6\", \"replaced\", []]]]}\n",
+          "explanation": "Row `3-5` keeps its mended age and waits for an ID. When the ID comes the row is good, but the record of `S5` is from file 4, which is later. File 4 also brought `S8`, in a bad row, so `3-6` was replaced and only `4-3` waits."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[{\"file\": 1, \"rows\": []}]\n",
+          "note": "an empty file"
+        },
+        {
+          "input": "1\n[{\"fixes\": [{\"hold\": \"1-2\", \"cells\": {\"class\": \"4\"}}]}, {\"fixes\": []}]\n",
+          "note": "fixes before any file"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[{\"file\": 1, \"rows\": [{\"row\": 2, \"cells\": {\"id\": \"S1\", \"class\": \"6\", \"age\": \"11\"}}, {\"row\": 3, \"cells\": {\"id\": \"\", \"class\": \"9\", \"age\": \"14\"}}]}, {\"fixes\": [{\"hold\": \"1-3\", \"cells\": {\"id\": \"S1\"}}]}]\n",
+          "note": "the record comes from the same file as the mended row"
+        },
+        {
+          "input": "1\n[{\"file\": 1, \"rows\": [{\"row\": 2, \"cells\": {\"id\": \"S1\", \"class\": \"6\", \"age\": \"11\"}}]}, {\"file\": 2, \"rows\": [{\"row\": 2, \"cells\": {\"id\": \"S1\", \"class\": \"VII\", \"age\": \"12\"}}]}, {\"fixes\": [{\"hold\": \"2-2\", \"cells\": {\"class\": \"7\"}}]}]\n",
+          "note": "the record comes from the file just before"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[{\"file\": 1, \"rows\": [{\"row\": 2, \"cells\": {\"id\": \"S1\", \"class\": \"VI\", \"age\": null}}]}, {\"fixes\": [{\"hold\": \"1-2\", \"cells\": {\"class\": \"6\"}}, {\"hold\": \"1-2\", \"cells\": {\"age\": \"11\"}}]}]\n",
+          "note": "two cells mended in two fixes"
+        },
+        {
+          "input": "1\n[{\"file\": 1, \"rows\": [{\"row\": 2, \"cells\": {\"id\": \"S1\", \"class\": \"6\", \"age\": \"\"}}]}, {\"fixes\": [{\"hold\": \"1-2\", \"cells\": {\"class\": null, \"age\": \"11\"}}, {\"hold\": \"1-2\", \"cells\": {}}]}]\n",
+          "note": "a mend that makes a good cell bad"
+        },
+        {
+          "input": "1\n[{\"file\": 1, \"rows\": [{\"row\": 2, \"cells\": {\"id\": \"S1\", \"class\": \"VI\", \"age\": \"11\"}}]}, {\"file\": 2, \"rows\": [{\"row\": 7, \"cells\": {\"id\": \"S1\", \"class\": \"VII\", \"age\": \"12\"}}]}, {\"fixes\": [{\"hold\": \"1-2\", \"cells\": {\"class\": \"6\"}}]}, {\"fixes\": [{\"hold\": \"2-7\", \"cells\": {\"class\": \"7\"}}]}]\n",
+          "note": "the newer file brings the child in a bad row"
+        },
+        {
+          "input": "1\n[{\"file\": 1, \"rows\": [{\"row\": 2, \"cells\": {\"id\": null, \"class\": \"6\", \"age\": \"11\"}}]}, {\"file\": 2, \"rows\": [{\"row\": 2, \"cells\": {\"id\": null, \"class\": \"7\", \"age\": \"12\"}}]}, {\"file\": 3, \"rows\": [{\"row\": 2, \"cells\": {\"id\": null, \"class\": \"8\", \"age\": \"13\"}}]}, {\"fixes\": [{\"hold\": \"1-2\", \"cells\": {\"id\": \"S1\"}}, {\"hold\": \"2-2\", \"cells\": {\"id\": \"S1\"}}]}]\n",
+          "note": "a mended row counts as coming from its own file"
+        },
+        {
+          "input": "1\n[{\"file\": 1, \"rows\": [{\"row\": 2, \"cells\": {\"id\": \"\", \"class\": \"VI\", \"age\": \"11\"}}]}, {\"fixes\": [{\"hold\": \"1-2\", \"cells\": {\"id\": \"S4\"}}]}, {\"file\": 5, \"rows\": [{\"row\": 2, \"cells\": {\"id\": \"S4\", \"class\": \"IX\", \"age\": \"11\"}}]}, {\"fixes\": [{\"hold\": \"1-2\", \"cells\": {\"class\": \"6\"}}]}]\n",
+          "note": "the ID was mended while another cell is still bad, then a newer file comes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          6,
+          "small"
+        ],
+        [
+          2,
+          30,
+          8,
+          "small"
+        ],
+        [
+          3,
+          30,
+          8,
+          "ids"
+        ],
+        [
+          4,
+          40,
+          10,
+          "small"
+        ],
+        [
+          5,
+          40,
+          10,
+          "ids"
+        ],
+        [
+          6,
+          40,
+          14,
+          "ids"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          4,
+          40,
+          "wide"
+        ],
+        [
+          12,
+          4,
+          40,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          80,
+          20,
+          "ids"
+        ],
+        [
+          22,
+          80,
+          20,
+          "small"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What must the desk remember about a row kept aside after it stops waiting? The same fix may come twice.",
+    "A record needs one more thing beside its cells: the number of the file it came from.",
+    "Ask in this order: is the name known, is it still waiting, is it good with the new cells, is something newer there. Change the row's cells before the third question."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(e²) for e rows and fixes in all",
+      "space": "O(e)",
+      "summary": "Keep two plain diaries, one of all rows ever kept aside and one of all loads with their file number, and search them from the start for every question."
+    },
+    {
+      "name": "optimal",
+      "time": "O(w) for a file with w rows waiting, O(1) for a fix",
+      "space": "O(r) for r rows kept aside and records",
+      "summary": "One dict holds every row ever kept aside with its state, another holds each child's record with its file number; a fix goes through four questions in order, and only the last one may write."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two tables side by side, the rows that wait and the records that are loaded. Files and mended cells come in one after another; rows move from the left table to the right one, or leave because something newer came.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Nothing has come yet. Both tables are empty.","hi-Latn":"Abhi kuch nahi aaya. Dono tables khaali hain."},"panels":[{"type":"cells","rows":[["none","","",""]],"tones":[[null,null,null,null]],"colNames":["row","id","class","age"],"title":{"en":"Kept aside","hi-Latn":"Alag rakhi"}},{"type":"cells","rows":[["none","",""]],"tones":[[null,null,null]],"colNames":["child","from","class"],"title":{"en":"Loaded","hi-Latn":"Load ho chuke"}}],"readouts":[{"label":{"en":"Waiting","hi-Latn":"Wait mein"},"value":"0","tone":"second"},{"label":{"en":"Loaded","hi-Latn":"Load"},"value":"0","tone":"good"}]},{"caption":{"en":"File 1: row 2 is good, so child S1 is loaded.","hi-Latn":"File 1: row 2 sahi hai, isliye bachcha S1 load hota hai."},"panels":[{"type":"cells","rows":[["none","","",""]],"tones":[[null,null,null,null]],"colNames":["row","id","class","age"],"title":{"en":"Kept aside","hi-Latn":"Alag rakhi"}},{"type":"cells","rows":[["S1","file 1","class 6"]],"tones":[["good","good","good"]],"colNames":["child","from","class"],"title":{"en":"Loaded","hi-Latn":"Load ho chuke"}}],"readouts":[{"label":{"en":"Waiting","hi-Latn":"Wait mein"},"value":"0","tone":"second"},{"label":{"en":"Loaded","hi-Latn":"Load"},"value":"1","tone":"good"}]},{"caption":{"en":"File 1: row 3 is bad and is kept aside as 1-3.","hi-Latn":"File 1: row 3 bad hai aur 1-3 naam se alag rakhi jaati hai."},"panels":[{"type":"cells","rows":[["1-3","S2","VI","-"]],"tones":[["bad","bad","bad","bad"]],"colNames":["row","id","class","age"],"title":{"en":"Kept aside","hi-Latn":"Alag rakhi"}},{"type":"cells","rows":[["S1","file 1","class 6"]],"tones":[[null,null,null]],"colNames":["child","from","class"],"title":{"en":"Loaded","hi-Latn":"Load ho chuke"}}],"readouts":[{"label":{"en":"Waiting","hi-Latn":"Wait mein"},"value":"1","tone":"second"},{"label":{"en":"Loaded","hi-Latn":"Load"},"value":"1","tone":"good"}]},{"caption":{"en":"File 1: row 4 is bad and is kept aside as 1-4.","hi-Latn":"File 1: row 4 bad hai aur 1-4 naam se alag rakhi jaati hai."},"panels":[{"type":"cells","rows":[["1-3","S2","VI","-"],["1-4","-","7","12"]],"tones":[[null,null,null,null],["bad","bad","bad","bad"]],"colNames":["row","id","class","age"],"title":{"en":"Kept aside","hi-Latn":"Alag rakhi"}},{"type":"cells","rows":[["S1","file 1","class 6"]],"tones":[[null,null,null]],"colNames":["child","from","class"],"title":{"en":"Loaded","hi-Latn":"Load ho chuke"}}],"readouts":[{"label":{"en":"Waiting","hi-Latn":"Wait mein"},"value":"2","tone":"second"},{"label":{"en":"Loaded","hi-Latn":"Load"},"value":"1","tone":"good"}]},{"caption":{"en":"File 1: row 5 is bad and is kept aside as 1-5.","hi-Latn":"File 1: row 5 bad hai aur 1-5 naam se alag rakhi jaati hai."},"panels":[{"type":"cells","rows":[["1-3","S2","VI","-"],["1-4","-","7","12"],["1-5","S4","V","10"]],"tones":[[null,null,null,null],[null,null,null,null],["bad","bad","bad","bad"]],"colNames":["row","id","class","age"],"title":{"en":"Kept aside","hi-Latn":"Alag rakhi"}},{"type":"cells","rows":[["S1","file 1","class 6"]],"tones":[[null,null,null]],"colNames":["child","from","class"],"title":{"en":"Loaded","hi-Latn":"Load ho chuke"}}],"readouts":[{"label":{"en":"Waiting","hi-Latn":"Wait mein"},"value":"3","tone":"second"},{"label":{"en":"Loaded","hi-Latn":"Load"},"value":"1","tone":"good"}]},{"caption":{"en":"A mend for 1-3 brings class 6. The age is still missing: it waits, and class 6 is kept.","hi-Latn":"1-3 ke liye class 6 aayi. Age abhi nahi hai: wo wait karti hai, aur class 6 rakhi jaati hai."},"panels":[{"type":"cells","rows":[["1-3","S2","6","-"],["1-4","-","7","12"],["1-5","S4","V","10"]],"tones":[["main","main","main","main"],[null,null,null,null],[null,null,null,null]],"colNames":["row","id","class","age"],"title":{"en":"Kept aside","hi-Latn":"Alag rakhi"}},{"type":"cells","rows":[["S1","file 1","class 6"]],"tones":[[null,null,null]],"colNames":["child","from","class"],"title":{"en":"Loaded","hi-Latn":"Load ho chuke"}}],"readouts":[{"label":{"en":"Waiting","hi-Latn":"Wait mein"},"value":"3","tone":"second"},{"label":{"en":"Loaded","hi-Latn":"Load"},"value":"1","tone":"good"}]},{"caption":{"en":"The next mend brings the age. Now 1-3 is good and becomes the record of S2.","hi-Latn":"Agla sudhaar age laata hai. Ab 1-3 sahi hai aur S2 ka record banti hai."},"panels":[{"type":"cells","rows":[["1-4","-","7","12"],["1-5","S4","V","10"]],"tones":[[null,null,null,null],[null,null,null,null]],"colNames":["row","id","class","age"],"title":{"en":"Kept aside","hi-Latn":"Alag rakhi"}},{"type":"cells","rows":[["S1","file 1","class 6"],["S2","file 1","class 6"]],"tones":[[null,null,null],["good","good","good"]],"colNames":["child","from","class"],"title":{"en":"Loaded","hi-Latn":"Load ho chuke"}}],"readouts":[{"label":{"en":"Waiting","hi-Latn":"Wait mein"},"value":"2","tone":"second"},{"label":{"en":"Loaded","hi-Latn":"Load"},"value":"2","tone":"good"}]},{"caption":{"en":"File 2 brings S4 in a good row: it is loaded. The old row 1-5 of S4 is still on the left.","hi-Latn":"File 2 S4 ko sahi row mein laati hai: wo load hoti hai. S4 ki purani row 1-5 abhi baayin taraf hai."},"panels":[{"type":"cells","rows":[["1-4","-","7","12"],["1-5","S4","V","10"]],"tones":[[null,null,null,null],["main","main","main","main"]],"colNames":["row","id","class","age"],"title":{"en":"Kept aside","hi-Latn":"Alag rakhi"}},{"type":"cells","rows":[["S1","file 1","class 6"],["S2","file 1","class 6"],["S4","file 2","class 6"]],"tones":[[null,null,null],[null,null,null],["main","main","main"]],"colNames":["child","from","class"],"title":{"en":"Loaded","hi-Latn":"Load ho chuke"}}],"readouts":[{"label":{"en":"Waiting","hi-Latn":"Wait mein"},"value":"2","tone":"second"},{"label":{"en":"Loaded","hi-Latn":"Load"},"value":"3","tone":"good"}]},{"caption":{"en":"Row 1-5 is older than file 2, so it leaves. A late mend for it must change nothing.","hi-Latn":"Row 1-5 file 2 se purani hai, isliye hat jaati hai. Uska der se aaya sudhaar kuch nahi badlega."},"panels":[{"type":"cells","rows":[["1-4","-","7","12"]],"tones":[[null,null,null,null]],"colNames":["row","id","class","age"],"title":{"en":"Kept aside","hi-Latn":"Alag rakhi"}},{"type":"cells","rows":[["S1","file 1","class 6"],["S2","file 1","class 6"],["S4","file 2","class 6"]],"tones":[[null,null,null],[null,null,null],["good","good","good"]],"colNames":["child","from","class"],"title":{"en":"Loaded","hi-Latn":"Load ho chuke"}}],"readouts":[{"label":{"en":"Waiting","hi-Latn":"Wait mein"},"value":"1","tone":"second"},{"label":{"en":"Loaded","hi-Latn":"Load"},"value":"3","tone":"good"}]},{"caption":{"en":"File 2 also brings S3. Nobody can see yet that 1-4, which has no ID, is the same child.","hi-Latn":"File 2 S3 ko bhi laati hai. Abhi kisi ko nahi dikhta ki bina ID wali 1-4 wahi bachcha hai."},"panels":[{"type":"cells","rows":[["1-4","-","7","12"]],"tones":[["main","main","main","main"]],"colNames":["row","id","class","age"],"title":{"en":"Kept aside","hi-Latn":"Alag rakhi"}},{"type":"cells","rows":[["S1","file 1","class 6"],["S2","file 1","class 6"],["S4","file 2","class 6"],["S3","file 2","class 8"]],"tones":[[null,null,null],[null,null,null],[null,null,null],["main","main","main"]],"colNames":["child","from","class"],"title":{"en":"Loaded","hi-Latn":"Load ho chuke"}}],"readouts":[{"label":{"en":"Waiting","hi-Latn":"Wait mein"},"value":"1","tone":"second"},{"label":{"en":"Loaded","hi-Latn":"Load"},"value":"4","tone":"good"}]},{"caption":{"en":"A mend gives 1-4 its ID: S3. The row is good now, but it is from file 1, and the record is from file 2.","hi-Latn":"Sudhaar 1-4 ko ID deta hai: S3. Row ab sahi hai, par wo file 1 ki hai, aur record file 2 ka."},"panels":[{"type":"cells","rows":[["1-4","S3","7","12"]],"tones":[["main","main","main","main"]],"colNames":["row","id","class","age"],"title":{"en":"Kept aside","hi-Latn":"Alag rakhi"}},{"type":"cells","rows":[["S1","file 1","class 6"],["S2","file 1","class 6"],["S4","file 2","class 6"],["S3","file 2","class 8"]],"tones":[[null,null,null],[null,null,null],[null,null,null],["main","main","main"]],"colNames":["child","from","class"],"title":{"en":"Loaded","hi-Latn":"Load ho chuke"}}],"readouts":[{"label":{"en":"Waiting","hi-Latn":"Wait mein"},"value":"1","tone":"second"},{"label":{"en":"Loaded","hi-Latn":"Load"},"value":"4","tone":"good"}]},{"caption":{"en":"The newer record stays with class 8, and 1-4 stops waiting.","hi-Latn":"Naya record class 8 ke saath rehta hai, aur 1-4 wait karna band karti hai."},"panels":[{"type":"cells","rows":[["none","","",""]],"tones":[[null,null,null,null]],"colNames":["row","id","class","age"],"title":{"en":"Kept aside","hi-Latn":"Alag rakhi"}},{"type":"cells","rows":[["S1","file 1","class 6"],["S2","file 1","class 6"],["S4","file 2","class 6"],["S3","file 2","class 8"]],"tones":[[null,null,null],[null,null,null],[null,null,null],["good","good","good"]],"colNames":["child","from","class"],"title":{"en":"Loaded","hi-Latn":"Load ho chuke"}}],"readouts":[{"label":{"en":"Waiting","hi-Latn":"Wait mein"},"value":"0","tone":"second"},{"label":{"en":"Loaded","hi-Latn":"Load"},"value":"4","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A row from quarantine has been mended. Which questions come before it is loaded?",
+    "back": "Is it known and still waiting? Is the whole row good now, by today's check? Has a newer file already brought the same record? Only after three good answers does it go in."
+  },
+  "related": [
+    "fde-sheet-returned-five-times",
+    "fde-half-a-file-went-in",
+    "fde-children-of-no-section",
+    "java-bad-entries-skip-not-stop"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bad Rows Alag Rakho, Late Fixes Lagao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: steps ki list. Step ya to file hai, `file` aur `rows` ke saath, ya usmein `fixes` hain.",
+      "output_format": "Har case ke liye JSON ki ek line: `steps`, har step par tumhare method ne jo return kiya, aur `report`, jo ant mein `report()` ne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ steps ≤ 40`\n- `0 ≤ rows of a file, fixes of a step ≤ 100`\n- `1 ≤ file ≤ 1000, 2 ≤ row ≤ 5000`",
+      "statement_rules": {
+        "output_when_empty": "Jis step mein kuch nahi, wo khaali list lautata hai; `children` aur `waiting` khaali dict ho sakte hain.",
+        "no_answer": "Anjaan naam wala fix kuch nahi badalta."
+      },
+      "hints": [
+        "Alag rakhi row wait karna band kar de, tab bhi desk ko uske baare mein kya yaad rakhna hai? Wahi fix do baar aa sakta hai.",
+        "Record ko cells ke saath ek aur cheez chahiye: wo kis file se aaya.",
+        "Is kram mein poocho: naam pata hai, abhi wait kar rahi hai, naye cells ke saath sahi hai, kya kuch naya hai. Teesre sawaal se pehle row ke cells badlo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Do seedhi diary rakho, ek mein ab tak alag rakhi saari rows aur ek mein saare loads file number ke saath, aur har sawaal ke liye unhe shuru se dhoondo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek dict mein ab tak alag rakhi har row apni state ke saath hai, doosre mein har bachche ka record file number ke saath; fix kram se chaar sawaalon se guzarta hai, aur sirf aakhri likh sakta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Row `1-3` theek hokar load hoti hai, aur `1-9` kabhi thi hi nahi. Phir file 2 `S3` ko class 6 mein laati hai, isliye wait karti row `1-4` replaced ho jaati hai, aur class 5 wala der se aaya sudhaar kuch nahi badalta. `1-3` ka doosra sudhaar `done` hai."
+            },
+            {
+              "explanation": "Row `3-5` theek ki hui age rakhti hai aur ID ka wait karti hai. ID aane par row sahi hai, par `S5` ka record file 4 ka hai, jo baad ki hai. File 4 `S8` ko bhi laayi, bad row mein, isliye `3-6` replaced hui aur sirf `4-3` wait karti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do tables saath saath, wait karti rows aur load ho chuke records. Files aur theek kiye cells ek ke baad ek aate hain; rows baayin table se daayin mein jaati hain, ya hat jaati hain kyunki kuch naya aa gaya."
+        }
+      ],
+      "revision_card": {
+        "front": "Quarantine ki ek row theek ho gayi. Load karne se pehle kaunse sawaal aate hain?",
+        "back": "Kya wo pata hai aur abhi wait kar rahi hai? Kya poori row aaj ke check se sahi hai? Kya koi nayi file wahi record laa chuki hai? Teeno jawab theek hon, tabhi wo andar jaati hai."
+      }
+    }
+  }
+}

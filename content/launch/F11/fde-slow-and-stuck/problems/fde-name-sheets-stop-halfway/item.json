@@ -1,0 +1,405 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-name-sheets-stop-halfway",
+  "version": 1,
+  "title": "Fix: Name Sheet Program Killed on Big Files",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "performance"
+    ],
+    "patterns": [
+      "streaming",
+      "bounded-buffer"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, card printer, numbers and tests; the common practice of reading a long file in parts and letting go of what is finished.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "Slow and stuck",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one night as JSON: `page`, and `parts`, the list of the file's parts; each part is a list of `[order, name]`. The given program reads it for you.",
+  "output_format": "For every case one line of JSON: `printed`, the sheets as `[order, names]`, and `said`, the dict that you returned. Or `stopped` with the reason.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ page ≤ 100`\n- `0 ≤ number of parts ≤ 400`\n- `1 ≤ rows of a part ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "page",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "parts",
+      "type": "int",
+      "min": 0,
+      "max": 400,
+      "note": "how many parts"
+    },
+    {
+      "name": "rows",
+      "type": "int",
+      "min": 1,
+      "max": 100,
+      "note": "rows of one part"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "For an empty file no sheet is printed, and sheets and blank are 0.",
+    "ties": "Sheets come out in the order of the file."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "The program as it was found: it reads the whole file into memory before it prints the first sheet."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-a-whole-order.py"
+      },
+      "expect": "WA",
+      "why": "Prints when the order changes and only then cuts it into sheets, so one wedding with 9,000 guests fills the memory again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ends-the-sheet-with-the-part.py"
+      },
+      "expect": "WA",
+      "why": "Prints what is left after each part, so an order that goes on in the next part gets a half empty sheet in the middle."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-short-part-means-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Takes a part that is shorter than the one before for the end of the file, and the rest of the guests get no sticker."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-blank-rows-take-a-place.py"
+      },
+      "expect": "WA",
+      "why": "Counts a blank row as a place on the sheet, so a sheet with a blank row comes out one name short."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"page\": 2, \"parts\": [[[\"W-1\", \"Asha\"], [\"W-1\", \"Imran\"], [\"W-2\", \"Zoya\"]], [[\"W-3\", \"Om\"], [\"W-3\", \"Kavita\"]]]}\n",
+          "expected": "{\"printed\": [[\"W-1\", [\"Asha\", \"Imran\"]], [\"W-2\", [\"Zoya\"]], [\"W-3\", [\"Om\", \"Kavita\"]]], \"said\": {\"blank\": 0, \"sheets\": 3}}\n",
+          "explanation": "W-1 and W-3 fill one sheet each. The sheet of W-2 has one name, because orders never share a sheet. `room` is 2 + 3 = 5 and the file has five names, so even reading all of it would do here."
+        },
+        {
+          "input": "1\n{\"page\": 3, \"parts\": [[[\"W-1\", \"Asha\"], [\"W-1\", \"Imran\"]], [[\"W-1\", \"\"]], [[\"W-1\", \"Zoya\"], [\"W-1\", \"Om\"]], [[\"W-1\", \"Joseph\"], [\"W-2\", \"Renu\"]]]}\n",
+          "expected": "{\"printed\": [[\"W-1\", [\"Asha\", \"Imran\", \"Zoya\"]], [\"W-1\", [\"Om\", \"Joseph\"]], [\"W-2\", [\"Renu\"]]], \"said\": {\"blank\": 1, \"sheets\": 3}}\n",
+          "explanation": "`room` is 3 + 2 = 5. The program as it is has 6 names in memory after the last part and is stopped. The first sheet can go out as soon as Zoya is read; the blank row takes no place on it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"page\": 5, \"parts\": []}\n",
+          "note": "an empty file"
+        },
+        {
+          "input": "1\n{\"page\": 5, \"parts\": [[[\"W-1\", \"Asha\"]]]}\n",
+          "note": "one name"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"page\": 2, \"parts\": [[[\"W-1\", \"Asha\"], [\"W-1\", \"Om\"], [\"W-1\", \"Zoya\"]], [[\"W-1\", \"Imran\"]], [[\"W-2\", \"Joseph\"]]]}\n",
+          "note": "an order that ends exactly with a full sheet gets no empty one"
+        },
+        {
+          "input": "1\n{\"page\": 1, \"parts\": [[[\"W-1\", \"Asha\"]], [[\"W-1\", \"Om\"]], [[\"W-2\", \"Zoya\"]], [[\"W-2\", \"Imran\"]]]}\n",
+          "note": "one name on a sheet"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"page\": 2, \"parts\": [[[\"W-1\", \"\"], [\"W-1\", \" \"]], [[\"W-2\", \"\"]]]}\n",
+          "note": "only blank rows, no sheet"
+        },
+        {
+          "input": "1\n{\"page\": 3, \"parts\": [[[\"W-1\", \"Asha\"], [\"W-2\", \" \"]], [[\"W-2\", \"\"], [\"W-3\", \"Om\"]]]}\n",
+          "note": "an order of blank rows between two others"
+        },
+        {
+          "input": "1\n{\"page\": 2, \"parts\": [[[\"W-1\", \"Asha\"], [\"W-1\", \"Om\"], [\"W-1\", \"Zoya\"]], [[\"W-1\", \"Imran\"]], [[\"W-1\", \"Joseph\"], [\"W-1\", \"Kavita\"]]]}\n",
+          "note": "a short part in the middle is not the end"
+        },
+        {
+          "input": "1\n{\"page\": 2, \"parts\": [[[\"W-1\", \"Asha\"]], [[\"W-1\", \"\"]], [[\"W-1\", \"Zoya\"]]]}\n",
+          "note": "a part of blank rows is not the end"
+        },
+        {
+          "input": "1\n{\"page\": 2, \"parts\": [[[\"W-1\", \"A\"], [\"W-1\", \"B\"]], [[\"W-1\", \"C\"], [\"W-1\", \"D\"]], [[\"W-1\", \"E\"], [\"W-1\", \"F\"]], [[\"W-1\", \"G\"], [\"W-1\", \"H\"]], [[\"W-1\", \"I\"]]]}\n",
+          "note": "one very large wedding"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          12,
+          "blank"
+        ],
+        [
+          4,
+          40,
+          15,
+          "exact"
+        ],
+        [
+          5,
+          40,
+          14,
+          "one"
+        ],
+        [
+          6,
+          60,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2,
+          14000,
+          "big"
+        ],
+        [
+          12,
+          200,
+          60,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          60,
+          "one"
+        ],
+        [
+          22,
+          200,
+          60,
+          "blank"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "While you read, at which two moments do you know for certain that a sheet is finished?",
+    "Keep only one small list: the names of the order you are in that are not printed yet. Every finished sheet leaves it at once.",
+    "Print when the list reaches `page` names and when a row of another order comes. After the last part, one sheet may still be waiting."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "Put the whole file together, group it by order, and cut each group into pages. The sheets are right; only the memory is not."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per night, for n rows",
+      "space": "O(page + part), however long the file is",
+      "summary": "Keep one list of unprinted names of the present order, and print it when it is full, when the order changes, and at the end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A job dies on a big day and works on a small one. How do you keep its memory the same size?",
+    "back": "Read the file in parts and let go of each result as soon as nothing later can change it. Only what is unfinished stays in memory. An empty answer is the end of the file, a short one is not."
+  },
+  "related": [
+    "fde-morning-list-slower-each-week",
+    "py-canteen-trays-from-one-pass-orders",
+    "py-film-reel-exact-cuts"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Badi File par Naam ki Sheets Ruk Jaati Hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek raat JSON mein hai: `page`, aur `parts`, file ke hisson ki list; har hissa `[order, name]` ki list hai. Diya gaya program ise khud padhta hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `printed`, yaani sheets `[order, names]` ki tarah, aur `said`, wo dict jo tumne return kiya. Ya wajah ke saath `stopped`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ page ≤ 100`\n- `0 ≤ number of parts ≤ 400`\n- `1 ≤ rows of a part ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Khaali file mein koi sheet nahi chhapti, aur sheets aur blank 0 hain.",
+        "ties": "Sheets file ke kram mein nikalti hain."
+      },
+      "hints": [
+        "Padhte padhte kaun se do mauke hain jab tumhe pakka pata hota hai ki ek sheet poori ho gayi?",
+        "Sirf ek chhoti list rakho: abhi wale order ke wo naam jo chhape nahi. Har poori sheet turant usse nikal jaati hai.",
+        "Tab chhaapo jab list mein `page` naam ho jaayein, aur jab doosre order ki row aaye. Aakhri hisse ke baad ek sheet ab bhi ruki ho sakti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poori file jodo, order ke hisaab se group karo, aur har group ko pages mein kaato. Sheets sahi hain; bas memory sahi nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Abhi wale order ke bina chhape naamon ki ek list rakho, aur use tab chhaapo jab wo bhar jaaye, jab order badle, aur ant mein."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "W-1 aur W-3 ek ek sheet bharte hain. W-2 ki sheet mein ek naam hai, kyunki orders kabhi ek sheet nahi baantte. `room` 2 + 3 = 5 hai aur file mein paanch naam hain, isliye yahan poori file padh lena bhi chal jaata."
+            },
+            {
+              "explanation": "`room` 3 + 2 = 5 hai. Program jaisa hai waise aakhri hisse ke baad uski memory mein 6 naam hain aur wo roka jaata hai. Pehli sheet Zoya padhte hi ja sakti hai; blank row us par jagah nahi leti."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek job bade din mar jaati hai aur chhote din chalti hai. Uski memory ek jaisi kaise rakhte ho?",
+        "back": "File hisson mein padho aur har result ko tab chhod do jab aage ki koi cheez use badal nahi sakti. Memory mein sirf adhoora kaam rehta hai. Khaali jawab file ka ant hai, chhota jawab nahi."
+      }
+    }
+  }
+}

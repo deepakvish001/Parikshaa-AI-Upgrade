@@ -1,0 +1,416 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-forty-messages-one-customer",
+  "version": 1,
+  "title": "Bootstrap Test That Resamples Whole Customers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "evals"
+    ],
+    "patterns": [
+      "bootstrap",
+      "clustered-samples"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common method of drawing a test set again and again from itself, by customer.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f9",
+      "module": "May it go out",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `messages`, `rounds`, `sure`, and `seed`, from which the program makes the numbers of `draw`.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of messages ≤ 400`\n- `1 ≤ rounds ≤ 1000`\n- `1 ≤ sure ≤ 100`\n- `1 ≤ seed ≤ 10^9`\n- `rounds · customers ≤ 200000 in one case`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "messages",
+      "type": "int",
+      "min": 0,
+      "max": 400,
+      "note": "number of messages"
+    },
+    {
+      "name": "rounds",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "sure",
+      "type": "int",
+      "min": 1,
+      "max": 100,
+      "note": "percent"
+    },
+    {
+      "name": "seed",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without messages the gain is 0, no round is won and real is false; draw is never called.",
+    "ties": "A round with a sum of exactly 0 is not won."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-draws-single-messages.py"
+      },
+      "expect": "WA",
+      "why": "Draws messages instead of customers, so 40 messages of one angry customer look like 40 separate proofs."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leaves-out-those-without-change.py"
+      },
+      "expect": "WA",
+      "why": "Drops the customers with a gain of 0, so each round is shorter and the test set seems surer than it is."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-a-draw-counts-as-won.py"
+      },
+      "expect": "WA",
+      "why": "Counts a round in which both versions are equal as won by the new one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-customers-by-the-alphabet.py"
+      },
+      "expect": "WA",
+      "why": "Puts the customers into alphabetical order, so the same seed picks other people and nobody can repeat the result."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"messages\": [{\"customer\": \"C-1\", \"old_ok\": false, \"new_ok\": true}, {\"customer\": \"C-2\", \"old_ok\": false, \"new_ok\": true}, {\"customer\": \"C-3\", \"old_ok\": true, \"new_ok\": false}], \"rounds\": 4, \"sure\": 90, \"seed\": 2}\n",
+          "expected": "{\"gain\": 1, \"real\": false, \"won\": 3}\n",
+          "explanation": "The gains are 1, 1 and -1. The draws are 2, 0, 1, then 0, 0, 2, then 0, 0, 1, then 2, 1, 2, with the sums 1, 1, 3 and -1. 3 of 4 rounds are won, 75 percent, and 90 are asked."
+        },
+        {
+          "input": "2\n{\"messages\": [{\"customer\": \"C-9\", \"old_ok\": false, \"new_ok\": true}, {\"customer\": \"C-9\", \"old_ok\": false, \"new_ok\": true}, {\"customer\": \"C-9\", \"old_ok\": false, \"new_ok\": true}, {\"customer\": \"C-4\", \"old_ok\": true, \"new_ok\": true}, {\"customer\": \"C-6\", \"old_ok\": true, \"new_ok\": false}], \"rounds\": 5, \"sure\": 60, \"seed\": 2}\n{\"messages\": [], \"rounds\": 10, \"sure\": 1, \"seed\": 7}\n",
+          "expected": "{\"gain\": 2, \"real\": true, \"won\": 3}\n{\"gain\": 0, \"real\": false, \"won\": 0}\n",
+          "explanation": "Case 1: three customers with the gains 3, 0 and -1. The sums of the five rounds are 2, 5, 6, -2 and 0. The last one is not won, so it is 3 of 5, exactly 60 percent. Case 2: there is nobody to draw."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"messages\": [{\"customer\": \"C-1\", \"old_ok\": false, \"new_ok\": true}], \"rounds\": 1, \"sure\": 100, \"seed\": 1}\n",
+          "note": "one customer who gained"
+        },
+        {
+          "input": "1\n{\"messages\": [{\"customer\": \"C-1\", \"old_ok\": true, \"new_ok\": true}], \"rounds\": 3, \"sure\": 1, \"seed\": 1}\n",
+          "note": "one customer, nothing changed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"messages\": [{\"customer\": \"C-1\", \"old_ok\": false, \"new_ok\": true}, {\"customer\": \"C-2\", \"old_ok\": false, \"new_ok\": true}, {\"customer\": \"C-3\", \"old_ok\": true, \"new_ok\": false}], \"rounds\": 4, \"sure\": 75, \"seed\": 2}\n{\"messages\": [{\"customer\": \"C-1\", \"old_ok\": false, \"new_ok\": true}, {\"customer\": \"C-2\", \"old_ok\": false, \"new_ok\": true}, {\"customer\": \"C-3\", \"old_ok\": true, \"new_ok\": false}], \"rounds\": 4, \"sure\": 76, \"seed\": 2}\n",
+          "note": "exactly sure percent of the rounds, and one percent more asked"
+        },
+        {
+          "input": "1\n{\"messages\": [{\"customer\": \"C-1\", \"old_ok\": false, \"new_ok\": true}, {\"customer\": \"C-2\", \"old_ok\": false, \"new_ok\": true}, {\"customer\": \"C-3\", \"old_ok\": false, \"new_ok\": true}], \"rounds\": 50, \"sure\": 100, \"seed\": 4711}\n",
+          "note": "every round must be won"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"messages\": [{\"customer\": \"C-5\", \"old_ok\": false, \"new_ok\": true}, {\"customer\": \"C-5\", \"old_ok\": false, \"new_ok\": true}, {\"customer\": \"C-5\", \"old_ok\": false, \"new_ok\": true}, {\"customer\": \"C-5\", \"old_ok\": false, \"new_ok\": true}, {\"customer\": \"C-5\", \"old_ok\": false, \"new_ok\": true}, {\"customer\": \"C-5\", \"old_ok\": false, \"new_ok\": true}, {\"customer\": \"C-1\", \"old_ok\": true, \"new_ok\": false}, {\"customer\": \"C-2\", \"old_ok\": true, \"new_ok\": false}, {\"customer\": \"C-3\", \"old_ok\": true, \"new_ok\": true}, {\"customer\": \"C-4\", \"old_ok\": true, \"new_ok\": true}], \"rounds\": 40, \"sure\": 95, \"seed\": 90210}\n",
+          "note": "one loud customer against many quiet ones"
+        },
+        {
+          "input": "1\n{\"messages\": [{\"customer\": \"C-2\", \"old_ok\": false, \"new_ok\": true}, {\"customer\": \"C-1\", \"old_ok\": true, \"new_ok\": false}], \"rounds\": 20, \"sure\": 25, \"seed\": 12}\n",
+          "note": "gains and losses that cancel out"
+        },
+        {
+          "input": "1\n{\"messages\": [{\"customer\": \"C-2\", \"old_ok\": false, \"new_ok\": true}, {\"customer\": \"C-1\", \"old_ok\": true, \"new_ok\": false}, {\"customer\": \"C-1\", \"old_ok\": false, \"new_ok\": true}, {\"customer\": \"C-3\", \"old_ok\": false, \"new_ok\": true}], \"rounds\": 20, \"sure\": 95, \"seed\": 33}\n",
+          "note": "a customer whose own messages cancel out stays in the hat"
+        },
+        {
+          "input": "1\n{\"messages\": [{\"customer\": \"C-8\", \"old_ok\": false, \"new_ok\": true}, {\"customer\": \"C-3\", \"old_ok\": true, \"new_ok\": false}, {\"customer\": \"C-8\", \"old_ok\": false, \"new_ok\": true}, {\"customer\": \"C-1\", \"old_ok\": false, \"new_ok\": false}, {\"customer\": \"C-3\", \"old_ok\": false, \"new_ok\": true}, {\"customer\": \"C-3\", \"old_ok\": true, \"new_ok\": false}], \"rounds\": 20, \"sure\": 70, \"seed\": 555}\n",
+          "note": "the messages of a customer are not side by side"
+        },
+        {
+          "input": "1\n{\"messages\": [{\"customer\": \"C-8\", \"old_ok\": true, \"new_ok\": false}, {\"customer\": \"C-3\", \"old_ok\": true, \"new_ok\": false}, {\"customer\": \"C-1\", \"old_ok\": false, \"new_ok\": true}], \"rounds\": 20, \"sure\": 90, \"seed\": 8}\n",
+          "note": "the old version is better"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          10,
+          "loud"
+        ],
+        [
+          3,
+          60,
+          10,
+          "calm"
+        ],
+        [
+          4,
+          40,
+          20,
+          "loud"
+        ],
+        [
+          5,
+          40,
+          20,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          14,
+          "calm"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          10,
+          400,
+          "big"
+        ],
+        [
+          12,
+          100,
+          60,
+          "loud"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          40,
+          "loud"
+        ],
+        [
+          22,
+          100,
+          40,
+          "calm"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What is the unit that you draw: a message or a customer? How long is the list you draw from?",
+    "First make one number out of each customer: the gain. Keep them in a list in the order of first appearance.",
+    "Then a round is a sum of `len(gains)` picks `gains[draw(len(gains))]`. A customer whose gain is 0 must stay in the list. Compare `won * 100` with `sure * rounds`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r · c · m) per case",
+      "space": "O(m)",
+      "summary": "Really build the new test set in each round: copy all messages of every drawn customer, and score both versions on it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m + r · c) per case",
+      "space": "O(c)",
+      "summary": "Press each customer into one gain, then every round only adds up as many drawn gains as there are customers."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Seven customers in a hat. Each step draws seven of them again and marks the sum. Choose whether the gain comes from many customers or from one.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"from","kind":"choice","label":{"en":"Gain from","hi-Latn":"Gain kis se"},"values":[{"en":"many customers","hi-Latn":"kai customers"},{"en":"one customer","hi-Latn":"ek customer"}],"start":0}],"marks":[{"type":"segments","pairs":[[0.5,0,0.5,17]],"tone":"mute","dashed":true},{"type":"dots","points":[[3,1]],"tone":"good"},{"type":"dots","points":[[3,1],[2,1]],"tone":"good"},{"type":"dots","points":[[3,1],[2,1],[3,2]],"tone":"good"},{"type":"dots","points":[[3,1],[2,1],[3,2],[6,1]],"tone":"good"},{"type":"dots","points":[[3,1],[2,1],[3,2],[6,1],[5,1]],"tone":"good"},{"type":"dots","points":[[3,1],[2,1],[3,2],[6,1],[5,1],[1,1]],"tone":"good"},{"type":"dots","points":[[3,1],[2,1],[3,2],[6,1],[5,1],[1,1],[4,1]],"tone":"good"},{"type":"dots","points":[[3,1],[2,1],[3,2],[6,1],[5,1],[1,1],[4,1],[5,2]],"tone":"good"},{"type":"dots","points":[[3,1],[2,1],[3,2],[6,1],[5,1],[1,1],[4,1],[5,2],[6,2],[5,3],[6,3],[1,2]],"tone":"good"},{"type":"dots","points":[[3,1],[2,1],[3,2],[6,1],[5,1],[1,1],[4,1],[5,2],[6,2],[5,3],[6,3],[1,2],[5,4],[2,2],[6,4],[3,3],[5,5],[3,4],[3,5],[5,6]],"tone":"good"},{"type":"dots","points":[[3,1],[2,1],[3,2],[6,1],[5,1],[1,1],[4,1],[5,2],[6,2],[5,3],[6,3],[1,2],[5,4],[2,2],[6,4],[3,3],[5,5],[3,4],[3,5],[5,6],[1,3],[5,7],[7,1],[5,8],[6,5],[3,6],[5,9],[5,10],[4,2],[4,3],[3,7],[1,4],[5,11],[6,6],[4,4],[6,7],[3,8],[4,5],[4,6]],"tone":"good"},{"type":"dots","points":[[0,1]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[3,1],[2,1],[3,2],[6,1],[5,1],[1,1],[4,1],[5,2],[6,2],[5,3],[6,3],[1,2],[5,4],[2,2],[6,4],[3,3],[5,5],[3,4],[3,5],[5,6],[1,3],[5,7],[7,1],[5,8],[6,5],[3,6],[5,9],[5,10],[4,2],[4,3],[3,7],[1,4],[5,11],[6,6],[4,4],[6,7],[3,8],[4,5],[4,6],[2,3],[4,7],[4,8],[5,12],[2,4],[3,9],[3,10],[3,11],[4,9],[7,2],[4,10],[5,13],[7,3],[5,14],[4,11],[3,12],[3,13],[4,12]],"tone":"good"},{"type":"dots","points":[[0,1],[-2,1],[-1,1]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[-2,1]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[-2,1],[-1,1]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[4,1]],"tone":"good"},{"type":"dots","points":[[4,1],[4,2]],"tone":"good"},{"type":"dots","points":[[-2,1],[-1,1],[-1,2]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[-2,1],[-1,1],[-1,2],[-3,1]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[-2,1],[-1,1],[-1,2],[-3,1],[-1,3]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[4,1],[4,2],[3,1]],"tone":"good"},{"type":"dots","points":[[4,1],[4,2],[3,1],[20,1],[4,3]],"tone":"good"},{"type":"dots","points":[[-2,1],[-1,1],[-1,2],[-3,1],[-1,3],[-3,2],[-3,3]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[4,1],[4,2],[3,1],[20,1],[4,3],[17,1],[2,1],[5,1],[9,1],[4,4]],"tone":"good"},{"type":"dots","points":[[-2,1],[-1,1],[-1,2],[-3,1],[-1,3],[-3,2],[-3,3],[-2,2],[-3,4],[-1,4]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[4,1],[4,2],[3,1],[20,1],[4,3],[17,1],[2,1],[5,1],[9,1],[4,4],[2,2],[10,1],[3,2],[10,2],[2,3],[4,5],[6,1],[11,1],[6,2],[3,3],[4,6],[5,2],[10,3],[1,1]],"tone":"good"},{"type":"dots","points":[[-2,1],[-1,1],[-1,2],[-3,1],[-1,3],[-3,2],[-3,3],[-2,2],[-3,4],[-1,4],[-2,3],[-5,1],[-2,4],[-3,5],[-2,5],[-1,5]],"tone":"bad","shape":"cross"},{"type":"dots","points":[[4,1],[4,2],[3,1],[20,1],[4,3],[17,1],[2,1],[5,1],[9,1],[4,4],[2,2],[10,1],[3,2],[10,2],[2,3],[4,5],[6,1],[11,1],[6,2],[3,3],[4,6],[5,2],[10,3],[1,1],[10,4],[11,2],[12,1],[5,3],[4,7],[10,5],[11,3],[3,4],[3,5],[10,6],[5,4],[2,4],[10,7]],"tone":"good"},{"type":"dots","points":[[-2,1],[-1,1],[-1,2],[-3,1],[-1,3],[-3,2],[-3,3],[-2,2],[-3,4],[-1,4],[-2,3],[-5,1],[-2,4],[-3,5],[-2,5],[-1,5],[-1,6],[-2,6],[-1,7],[-3,6],[-1,8],[-4,1],[-2,7]],"tone":"bad","shape":"cross"}],"scenes":[{"frames":[{"caption":{"en":"Round 1: the seven drawn have a sum of 3, so it is won. Won so far: 1 of 1.","hi-Latn":"Round 1: chune hue saat ka jod 3 hai, isliye jeeta. Ab tak jeete: 1 mein se 1."},"panels":[{"type":"cells","rows":[["3","7","5","7","2","2","5"],["+1","-1","+1","-1","+1","+1","+1"]],"tones":[[null,null,null,null,null,null,null],["good","bad","good","bad","good","good","good"]],"rowNames":["who","gain"],"title":{"en":"Drawn in this round","hi-Latn":"Is round mein chune gaye"}},{"type":"plot","x":[-6,21],"y":[0,17],"marks":[0,1],"xLabel":{"en":"sum of the round","hi-Latn":"round ka jod"},"yLabel":{"en":"rounds","hi-Latn":"rounds"},"title":{"en":"Sums so far, right of the line: won","hi-Latn":"Ab tak ke jod, line ke daayein: jeete"}}],"readouts":[{"label":{"en":"won","hi-Latn":"won"},"value":"1 of 1","tone":"good"}]},{"caption":{"en":"Round 2: the seven drawn have a sum of 2, so it is won. Won so far: 2 of 2.","hi-Latn":"Round 2: chune hue saat ka jod 2 hai, isliye jeeta. Ab tak jeete: 2 mein se 2."},"panels":[{"type":"cells","rows":[["7","2","2","6","3","2","7"],["-1","+1","+1","0","+1","+1","-1"]],"tones":[[null,null,null,null,null,null,null],["bad","good","good","mute","good","good","bad"]],"rowNames":["who","gain"],"title":{"en":"Drawn in this round","hi-Latn":"Is round mein chune gaye"}},{"type":"plot","x":[-6,21],"y":[0,17],"marks":[0,2],"xLabel":{"en":"sum of the round","hi-Latn":"round ka jod"},"yLabel":{"en":"rounds","hi-Latn":"rounds"},"title":{"en":"Sums so far, right of the line: won","hi-Latn":"Ab tak ke jod, line ke daayein: jeete"}}],"readouts":[{"label":{"en":"won","hi-Latn":"won"},"value":"2 of 2","tone":"good"}]},{"caption":{"en":"Round 3: the seven drawn have a sum of 3, so it is won. Won so far: 3 of 3.","hi-Latn":"Round 3: chune hue saat ka jod 3 hai, isliye jeeta. Ab tak jeete: 3 mein se 3."},"panels":[{"type":"cells","rows":[["5","7","7","2","5","1","2"],["+1","-1","-1","+1","+1","+1","+1"]],"tones":[[null,null,null,null,null,null,null],["good","bad","bad","good","good","good","good"]],"rowNames":["who","gain"],"title":{"en":"Drawn in this round","hi-Latn":"Is round mein chune gaye"}},{"type":"plot","x":[-6,21],"y":[0,17],"marks":[0,3],"xLabel":{"en":"sum of the round","hi-Latn":"round ka jod"},"yLabel":{"en":"rounds","hi-Latn":"rounds"},"title":{"en":"Sums so far, right of the line: won","hi-Latn":"Ab tak ke jod, line ke daayein: jeete"}}],"readouts":[{"label":{"en":"won","hi-Latn":"won"},"value":"3 of 3","tone":"good"}]},{"caption":{"en":"Round 4: the seven drawn have a sum of 6, so it is won. Won so far: 4 of 4.","hi-Latn":"Round 4: chune hue saat ka jod 6 hai, isliye jeeta. Ab tak jeete: 4 mein se 4."},"panels":[{"type":"cells","rows":[["6","3","1","2","3","5","3"],["0","+1","+1","+1","+1","+1","+1"]],"tones":[[null,null,null,null,null,null,null],["mute","good","good","good","good","good","good"]],"rowNames":["who","gain"],"title":{"en":"Drawn in this round","hi-Latn":"Is round mein chune gaye"}},{"type":"plot","x":[-6,21],"y":[0,17],"marks":[0,4],"xLabel":{"en":"sum of the round","hi-Latn":"round ka jod"},"yLabel":{"en":"rounds","hi-Latn":"rounds"},"title":{"en":"Sums so far, right of the line: won","hi-Latn":"Ab tak ke jod, line ke daayein: jeete"}}],"readouts":[{"label":{"en":"won","hi-Latn":"won"},"value":"4 of 4","tone":"good"}]},{"caption":{"en":"Round 5: the seven drawn have a sum of 5, so it is won. Won so far: 5 of 5.","hi-Latn":"Round 5: chune hue saat ka jod 5 hai, isliye jeeta. Ab tak jeete: 5 mein se 5."},"panels":[{"type":"cells","rows":[["3","5","2","3","3","3","7"],["+1","+1","+1","+1","+1","+1","-1"]],"tones":[[null,null,null,null,null,null,null],["good","good","good","good","good","good","bad"]],"rowNames":["who","gain"],"title":{"en":"Drawn in this round","hi-Latn":"Is round mein chune gaye"}},{"type":"plot","x":[-6,21],"y":[0,17],"marks":[0,5],"xLabel":{"en":"sum of the round","hi-Latn":"round ka jod"},"yLabel":{"en":"rounds","hi-Latn":"rounds"},"title":{"en":"Sums so far, right of the line: won","hi-Latn":"Ab tak ke jod, line ke daayein: jeete"}}],"readouts":[{"label":{"en":"won","hi-Latn":"won"},"value":"5 of 5","tone":"good"}]},{"caption":{"en":"Round 6: the seven drawn have a sum of 1, so it is won. Won so far: 6 of 6.","hi-Latn":"Round 6: chune hue saat ka jod 1 hai, isliye jeeta. Ab tak jeete: 6 mein se 6."},"panels":[{"type":"cells","rows":[["7","6","6","7","3","5","3"],["-1","0","0","-1","+1","+1","+1"]],"tones":[[null,null,null,null,null,null,null],["bad","mute","mute","bad","good","good","good"]],"rowNames":["who","gain"],"title":{"en":"Drawn in this round","hi-Latn":"Is round mein chune gaye"}},{"type":"plot","x":[-6,21],"y":[0,17],"marks":[0,6],"xLabel":{"en":"sum of the round","hi-Latn":"round ka jod"},"yLabel":{"en":"rounds","hi-Latn":"rounds"},"title":{"en":"Sums so far, right of the line: won","hi-Latn":"Ab tak ke jod, line ke daayein: jeete"}}],"readouts":[{"label":{"en":"won","hi-Latn":"won"},"value":"6 of 6","tone":"good"}]},{"caption":{"en":"Round 7: the seven drawn have a sum of 4, so it is won. Won so far: 7 of 7.","hi-Latn":"Round 7: chune hue saat ka jod 4 hai, isliye jeeta. Ab tak jeete: 7 mein se 7."},"panels":[{"type":"cells","rows":[["6","4","4","4","7","4","4"],["0","+1","+1","+1","-1","+1","+1"]],"tones":[[null,null,null,null,null,null,null],["mute","good","good","good","bad","good","good"]],"rowNames":["who","gain"],"title":{"en":"Drawn in this round","hi-Latn":"Is round mein chune gaye"}},{"type":"plot","x":[-6,21],"y":[0,17],"marks":[0,7],"xLabel":{"en":"sum of the round","hi-Latn":"round ka jod"},"yLabel":{"en":"rounds","hi-Latn":"rounds"},"title":{"en":"Sums so far, right of the line: won","hi-Latn":"Ab tak ke jod, line ke daayein: jeete"}}],"readouts":[{"label":{"en":"won","hi-Latn":"won"},"value":"7 of 7","tone":"good"}]},{"caption":{"en":"Round 8: the seven drawn have a sum of 5, so it is won. Won so far: 8 of 8.","hi-Latn":"Round 8: chune hue saat ka jod 5 hai, isliye jeeta. Ab tak jeete: 8 mein se 8."},"panels":[{"type":"cells","rows":[["4","5","5","1","5","7","3"],["+1","+1","+1","+1","+1","-1","+1"]],"tones":[[null,null,null,null,null,null,null],["good","good","good","good","good","bad","good"]],"rowNames":["who","gain"],"title":{"en":"Drawn in this round","hi-Latn":"Is round mein chune gaye"}},{"type":"plot","x":[-6,21],"y":[0,17],"marks":[0,8],"xLabel":{"en":"sum of the round","hi-Latn":"round ka jod"},"yLabel":{"en":"rounds","hi-Latn":"rounds"},"title":{"en":"Sums so far, right of the line: won","hi-Latn":"Ab tak ke jod, line ke daayein: jeete"}}],"readouts":[{"label":{"en":"won","hi-Latn":"won"},"value":"8 of 8","tone":"good"}]},{"caption":{"en":"Round 12: the seven drawn have a sum of 1, so it is won. Won so far: 12 of 12.","hi-Latn":"Round 12: chune hue saat ka jod 1 hai, isliye jeeta. Ab tak jeete: 12 mein se 12."},"panels":[{"type":"cells","rows":[["6","1","4","7","7","2","6"],["0","+1","+1","-1","-1","+1","0"]],"tones":[[null,null,null,null,null,null,null],["mute","good","good","bad","bad","good","mute"]],"rowNames":["who","gain"],"title":{"en":"Drawn in this round","hi-Latn":"Is round mein chune gaye"}},{"type":"plot","x":[-6,21],"y":[0,17],"marks":[0,9],"xLabel":{"en":"sum of the round","hi-Latn":"round ka jod"},"yLabel":{"en":"rounds","hi-Latn":"rounds"},"title":{"en":"Sums so far, right of the line: won","hi-Latn":"Ab tak ke jod, line ke daayein: jeete"}}],"readouts":[{"label":{"en":"won","hi-Latn":"won"},"value":"12 of 12","tone":"good"}]},{"caption":{"en":"Round 20: the seven drawn have a sum of 5, so it is won. Won so far: 20 of 20.","hi-Latn":"Round 20: chune hue saat ka jod 5 hai, isliye jeeta. Ab tak jeete: 20 mein se 20."},"panels":[{"type":"cells","rows":[["2","2","3","6","3","6","1"],["+1","+1","+1","0","+1","0","+1"]],"tones":[[null,null,null,null,null,null,null],["good","good","good","mute","good","mute","good"]],"rowNames":["who","gain"],"title":{"en":"Drawn in this round","hi-Latn":"Is round mein chune gaye"}},{"type":"plot","x":[-6,21],"y":[0,17],"marks":[0,10],"xLabel":{"en":"sum of the round","hi-Latn":"round ka jod"},"yLabel":{"en":"rounds","hi-Latn":"rounds"},"title":{"en":"Sums so far, right of the line: won","hi-Latn":"Ab tak ke jod, line ke daayein: jeete"}}],"readouts":[{"label":{"en":"won","hi-Latn":"won"},"value":"20 of 20","tone":"good"}]},{"caption":{"en":"Round 40: the seven drawn have a sum of 4, so it is won. Won so far: 39 of 40.","hi-Latn":"Round 40: chune hue saat ka jod 4 hai, isliye jeeta. Ab tak jeete: 40 mein se 39."},"panels":[{"type":"cells","rows":[["2","2","6","7","4","2","4"],["+1","+1","0","-1","+1","+1","+1"]],"tones":[[null,null,null,null,null,null,null],["good","good","mute","bad","good","good","good"]],"rowNames":["who","gain"],"title":{"en":"Drawn in this round","hi-Latn":"Is round mein chune gaye"}},{"type":"plot","x":[-6,21],"y":[0,17],"marks":[0,11,12],"xLabel":{"en":"sum of the round","hi-Latn":"round ka jod"},"yLabel":{"en":"rounds","hi-Latn":"rounds"},"title":{"en":"Sums so far, right of the line: won","hi-Latn":"Ab tak ke jod, line ke daayein: jeete"}}],"readouts":[{"label":{"en":"won","hi-Latn":"won"},"value":"39 of 40","tone":"good"}]},{"caption":{"en":"Round 60: the seven drawn have a sum of 4, so it is won. Won so far: 57 of 60.","hi-Latn":"Round 60: chune hue saat ka jod 4 hai, isliye jeeta. Ab tak jeete: 60 mein se 57."},"panels":[{"type":"cells","rows":[["2","7","3","2","6","4","5"],["+1","-1","+1","+1","0","+1","+1"]],"tones":[[null,null,null,null,null,null,null],["good","bad","good","good","mute","good","good"]],"rowNames":["who","gain"],"title":{"en":"Drawn in this round","hi-Latn":"Is round mein chune gaye"}},{"type":"plot","x":[-6,21],"y":[0,17],"marks":[0,13,14],"xLabel":{"en":"sum of the round","hi-Latn":"round ka jod"},"yLabel":{"en":"rounds","hi-Latn":"rounds"},"title":{"en":"Sums so far, right of the line: won","hi-Latn":"Ab tak ke jod, line ke daayein: jeete"}}],"readouts":[{"label":{"en":"won","hi-Latn":"won"},"value":"57 of 60","tone":"good"}]}]},{"frames":[{"caption":{"en":"Round 1: the seven drawn have a sum of -2, so it is not won. Won so far: 0 of 1.","hi-Latn":"Round 1: chune hue saat ka jod -2 hai, isliye nahi jeeta. Ab tak jeete: 1 mein se 0."},"panels":[{"type":"cells","rows":[["3","7","5","7","2","2","5"],["0","0","-1","0","0","0","-1"]],"tones":[[null,null,null,null,null,null,null],["mute","mute","bad","mute","mute","mute","bad"]],"rowNames":["who","gain"],"title":{"en":"Drawn in this round","hi-Latn":"Is round mein chune gaye"}},{"type":"plot","x":[-6,21],"y":[0,17],"marks":[0,15],"xLabel":{"en":"sum of the round","hi-Latn":"round ka jod"},"yLabel":{"en":"rounds","hi-Latn":"rounds"},"title":{"en":"Sums so far, right of the line: won","hi-Latn":"Ab tak ke jod, line ke daayein: jeete"}}],"readouts":[{"label":{"en":"won","hi-Latn":"won"},"value":"0 of 1","tone":"bad"}]},{"caption":{"en":"Round 2: the seven drawn have a sum of -1, so it is not won. Won so far: 0 of 2.","hi-Latn":"Round 2: chune hue saat ka jod -1 hai, isliye nahi jeeta. Ab tak jeete: 2 mein se 0."},"panels":[{"type":"cells","rows":[["7","2","2","6","3","2","7"],["0","0","0","-1","0","0","0"]],"tones":[[null,null,null,null,null,null,null],["mute","mute","mute","bad","mute","mute","mute"]],"rowNames":["who","gain"],"title":{"en":"Drawn in this round","hi-Latn":"Is round mein chune gaye"}},{"type":"plot","x":[-6,21],"y":[0,17],"marks":[0,16],"xLabel":{"en":"sum of the round","hi-Latn":"round ka jod"},"yLabel":{"en":"rounds","hi-Latn":"rounds"},"title":{"en":"Sums so far, right of the line: won","hi-Latn":"Ab tak ke jod, line ke daayein: jeete"}}],"readouts":[{"label":{"en":"won","hi-Latn":"won"},"value":"0 of 2","tone":"bad"}]},{"caption":{"en":"Round 3: the seven drawn have a sum of 4, so it is won. Won so far: 1 of 3.","hi-Latn":"Round 3: chune hue saat ka jod 4 hai, isliye jeeta. Ab tak jeete: 3 mein se 1."},"panels":[{"type":"cells","rows":[["5","7","7","2","5","1","2"],["-1","0","0","0","-1","+6","0"]],"tones":[[null,null,null,null,null,null,null],["bad","mute","mute","mute","bad","good","mute"]],"rowNames":["who","gain"],"title":{"en":"Drawn in this round","hi-Latn":"Is round mein chune gaye"}},{"type":"plot","x":[-6,21],"y":[0,17],"marks":[0,17,16],"xLabel":{"en":"sum of the round","hi-Latn":"round ka jod"},"yLabel":{"en":"rounds","hi-Latn":"rounds"},"title":{"en":"Sums so far, right of the line: won","hi-Latn":"Ab tak ke jod, line ke daayein: jeete"}}],"readouts":[{"label":{"en":"won","hi-Latn":"won"},"value":"1 of 3","tone":"bad"}]},{"caption":{"en":"Round 4: the seven drawn have a sum of 4, so it is won. Won so far: 2 of 4.","hi-Latn":"Round 4: chune hue saat ka jod 4 hai, isliye jeeta. Ab tak jeete: 4 mein se 2."},"panels":[{"type":"cells","rows":[["6","3","1","2","3","5","3"],["-1","0","+6","0","0","-1","0"]],"tones":[[null,null,null,null,null,null,null],["bad","mute","good","mute","mute","bad","mute"]],"rowNames":["who","gain"],"title":{"en":"Drawn in this round","hi-Latn":"Is round mein chune gaye"}},{"type":"plot","x":[-6,21],"y":[0,17],"marks":[0,18,16],"xLabel":{"en":"sum of the round","hi-Latn":"round ka jod"},"yLabel":{"en":"rounds","hi-Latn":"rounds"},"title":{"en":"Sums so far, right of the line: won","hi-Latn":"Ab tak ke jod, line ke daayein: jeete"}}],"readouts":[{"label":{"en":"won","hi-Latn":"won"},"value":"2 of 4","tone":"bad"}]},{"caption":{"en":"Round 5: the seven drawn have a sum of -1, so it is not won. Won so far: 2 of 5.","hi-Latn":"Round 5: chune hue saat ka jod -1 hai, isliye nahi jeeta. Ab tak jeete: 5 mein se 2."},"panels":[{"type":"cells","rows":[["3","5","2","3","3","3","7"],["0","-1","0","0","0","0","0"]],"tones":[[null,null,null,null,null,null,null],["mute","bad","mute","mute","mute","mute","mute"]],"rowNames":["who","gain"],"title":{"en":"Drawn in this round","hi-Latn":"Is round mein chune gaye"}},{"type":"plot","x":[-6,21],"y":[0,17],"marks":[0,18,19],"xLabel":{"en":"sum of the round","hi-Latn":"round ka jod"},"yLabel":{"en":"rounds","hi-Latn":"rounds"},"title":{"en":"Sums so far, right of the line: won","hi-Latn":"Ab tak ke jod, line ke daayein: jeete"}}],"readouts":[{"label":{"en":"won","hi-Latn":"won"},"value":"2 of 5","tone":"bad"}]},{"caption":{"en":"Round 6: the seven drawn have a sum of -3, so it is not won. Won so far: 2 of 6.","hi-Latn":"Round 6: chune hue saat ka jod -3 hai, isliye nahi jeeta. Ab tak jeete: 6 mein se 2."},"panels":[{"type":"cells","rows":[["7","6","6","7","3","5","3"],["0","-1","-1","0","0","-1","0"]],"tones":[[null,null,null,null,null,null,null],["mute","bad","bad","mute","mute","bad","mute"]],"rowNames":["who","gain"],"title":{"en":"Drawn in this round","hi-Latn":"Is round mein chune gaye"}},{"type":"plot","x":[-6,21],"y":[0,17],"marks":[0,18,20],"xLabel":{"en":"sum of the round","hi-Latn":"round ka jod"},"yLabel":{"en":"rounds","hi-Latn":"rounds"},"title":{"en":"Sums so far, right of the line: won","hi-Latn":"Ab tak ke jod, line ke daayein: jeete"}}],"readouts":[{"label":{"en":"won","hi-Latn":"won"},"value":"2 of 6","tone":"bad"}]},{"caption":{"en":"Round 7: the seven drawn have a sum of -1, so it is not won. Won so far: 2 of 7.","hi-Latn":"Round 7: chune hue saat ka jod -1 hai, isliye nahi jeeta. Ab tak jeete: 7 mein se 2."},"panels":[{"type":"cells","rows":[["6","4","4","4","7","4","4"],["-1","0","0","0","0","0","0"]],"tones":[[null,null,null,null,null,null,null],["bad","mute","mute","mute","mute","mute","mute"]],"rowNames":["who","gain"],"title":{"en":"Drawn in this round","hi-Latn":"Is round mein chune gaye"}},{"type":"plot","x":[-6,21],"y":[0,17],"marks":[0,18,21],"xLabel":{"en":"sum of the round","hi-Latn":"round ka jod"},"yLabel":{"en":"rounds","hi-Latn":"rounds"},"title":{"en":"Sums so far, right of the line: won","hi-Latn":"Ab tak ke jod, line ke daayein: jeete"}}],"readouts":[{"label":{"en":"won","hi-Latn":"won"},"value":"2 of 7","tone":"bad"}]},{"caption":{"en":"Round 8: the seven drawn have a sum of 3, so it is won. Won so far: 3 of 8.","hi-Latn":"Round 8: chune hue saat ka jod 3 hai, isliye jeeta. Ab tak jeete: 8 mein se 3."},"panels":[{"type":"cells","rows":[["4","5","5","1","5","7","3"],["0","-1","-1","+6","-1","0","0"]],"tones":[[null,null,null,null,null,null,null],["mute","bad","bad","good","bad","mute","mute"]],"rowNames":["who","gain"],"title":{"en":"Drawn in this round","hi-Latn":"Is round mein chune gaye"}},{"type":"plot","x":[-6,21],"y":[0,17],"marks":[0,22,21],"xLabel":{"en":"sum of the round","hi-Latn":"round ka jod"},"yLabel":{"en":"rounds","hi-Latn":"rounds"},"title":{"en":"Sums so far, right of the line: won","hi-Latn":"Ab tak ke jod, line ke daayein: jeete"}}],"readouts":[{"label":{"en":"won","hi-Latn":"won"},"value":"3 of 8","tone":"bad"}]},{"caption":{"en":"Round 12: the seven drawn have a sum of 4, so it is won. Won so far: 5 of 12.","hi-Latn":"Round 12: chune hue saat ka jod 4 hai, isliye jeeta. Ab tak jeete: 12 mein se 5."},"panels":[{"type":"cells","rows":[["6","1","4","7","7","2","6"],["-1","+6","0","0","0","0","-1"]],"tones":[[null,null,null,null,null,null,null],["bad","good","mute","mute","mute","mute","bad"]],"rowNames":["who","gain"],"title":{"en":"Drawn in this round","hi-Latn":"Is round mein chune gaye"}},{"type":"plot","x":[-6,21],"y":[0,17],"marks":[0,23,24],"xLabel":{"en":"sum of the round","hi-Latn":"round ka jod"},"yLabel":{"en":"rounds","hi-Latn":"rounds"},"title":{"en":"Sums so far, right of the line: won","hi-Latn":"Ab tak ke jod, line ke daayein: jeete"}}],"readouts":[{"label":{"en":"won","hi-Latn":"won"},"value":"5 of 12","tone":"bad"}]},{"caption":{"en":"Round 20: the seven drawn have a sum of 4, so it is won. Won so far: 10 of 20.","hi-Latn":"Round 20: chune hue saat ka jod 4 hai, isliye jeeta. Ab tak jeete: 20 mein se 10."},"panels":[{"type":"cells","rows":[["2","2","3","6","3","6","1"],["0","0","0","-1","0","-1","+6"]],"tones":[[null,null,null,null,null,null,null],["mute","mute","mute","bad","mute","bad","good"]],"rowNames":["who","gain"],"title":{"en":"Drawn in this round","hi-Latn":"Is round mein chune gaye"}},{"type":"plot","x":[-6,21],"y":[0,17],"marks":[0,25,26],"xLabel":{"en":"sum of the round","hi-Latn":"round ka jod"},"yLabel":{"en":"rounds","hi-Latn":"rounds"},"title":{"en":"Sums so far, right of the line: won","hi-Latn":"Ab tak ke jod, line ke daayein: jeete"}}],"readouts":[{"label":{"en":"won","hi-Latn":"won"},"value":"10 of 20","tone":"bad"}]},{"caption":{"en":"Round 40: the seven drawn have a sum of -1, so it is not won. Won so far: 24 of 40.","hi-Latn":"Round 40: chune hue saat ka jod -1 hai, isliye nahi jeeta. Ab tak jeete: 40 mein se 24."},"panels":[{"type":"cells","rows":[["2","2","6","7","4","2","4"],["0","0","-1","0","0","0","0"]],"tones":[[null,null,null,null,null,null,null],["mute","mute","bad","mute","mute","mute","mute"]],"rowNames":["who","gain"],"title":{"en":"Drawn in this round","hi-Latn":"Is round mein chune gaye"}},{"type":"plot","x":[-6,21],"y":[0,17],"marks":[0,27,28],"xLabel":{"en":"sum of the round","hi-Latn":"round ka jod"},"yLabel":{"en":"rounds","hi-Latn":"rounds"},"title":{"en":"Sums so far, right of the line: won","hi-Latn":"Ab tak ke jod, line ke daayein: jeete"}}],"readouts":[{"label":{"en":"won","hi-Latn":"won"},"value":"24 of 40","tone":"bad"}]},{"caption":{"en":"Round 60: the seven drawn have a sum of -2, so it is not won. Won so far: 37 of 60.","hi-Latn":"Round 60: chune hue saat ka jod -2 hai, isliye nahi jeeta. Ab tak jeete: 60 mein se 37."},"panels":[{"type":"cells","rows":[["2","7","3","2","6","4","5"],["0","0","0","0","-1","0","-1"]],"tones":[[null,null,null,null,null,null,null],["mute","mute","mute","mute","bad","mute","bad"]],"rowNames":["who","gain"],"title":{"en":"Drawn in this round","hi-Latn":"Is round mein chune gaye"}},{"type":"plot","x":[-6,21],"y":[0,17],"marks":[0,29,30],"xLabel":{"en":"sum of the round","hi-Latn":"round ka jod"},"yLabel":{"en":"rounds","hi-Latn":"rounds"},"title":{"en":"Sums so far, right of the line: won","hi-Latn":"Ab tak ke jod, line ke daayein: jeete"}}],"readouts":[{"label":{"en":"won","hi-Latn":"won"},"value":"37 of 60","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "The new version has 11 more right. How do you find out whether that is luck?",
+    "back": "Draw the test set again from itself many times, whole customers with putting back, and count how often the new version still wins. A gain that rests on one customer does not survive this."
+  },
+  "related": [
+    "fde-two-sheets-same-complaints",
+    "fde-three-out-of-three-unsafe",
+    "ml-is-that-win-only-luck",
+    "ml-shuffle-the-riders-test"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Poore Customers ko Resample karne wala Bootstrap Test",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `messages`, `rounds`, `sure`, aur `seed`, jisse program `draw` ke numbers banata hai.",
+      "output_format": "Har case ke liye JSON ki ek line: jo dict tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of messages ≤ 400`\n- `1 ≤ rounds ≤ 1000`\n- `1 ≤ sure ≤ 100`\n- `1 ≤ seed ≤ 10^9`\n- `rounds · customers ≤ 200000 in one case`",
+      "statement_rules": {
+        "output_when_empty": "Messages na hon to gain 0 hai, koi round nahi jeeta jaata aur real false hai; draw kabhi call nahi hota.",
+        "ties": "Jis round ka jod theek 0 ho wo jeeta hua nahi hai."
+      },
+      "hints": [
+        "Tum kya chun rahe ho: message ya customer? Jis list se chunte ho wo kitni lambi hai?",
+        "Pehle har customer se ek number banao: gain. Unhe pehli baar aane ke order mein list mein rakho.",
+        "Phir ek round `len(gains)` baar `gains[draw(len(gains))]` ka jod hai. Jis customer ka gain 0 hai use list mein rehna hai. `won * 100` ko `sure * rounds` se compare karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har round mein sach mein naya test set banao: har chune gaye customer ke saare messages copy karo, aur us par dono versions ko score karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har customer ko ek gain mein badlo, phir har round bas utne chune hue gain jodta hai jitne customers hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Gains 1, 1 aur -1 hain. Draws hain 2, 0, 1, phir 0, 0, 2, phir 0, 0, 1, phir 2, 1, 2, aur jod 1, 1, 3 aur -1. 4 mein se 3 rounds jeete, 75 percent, aur 90 maange gaye."
+            },
+            {
+              "explanation": "Case 1: teen customers, gains 3, 0 aur -1. Paanch rounds ke jod 2, 5, 6, -2 aur 0 hain. Aakhri jeeta hua nahi hai, isliye 5 mein se 3, theek 60 percent. Case 2: chunne ke liye koi nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek dabbe mein saat customers. Har step phir se saat chunta hai aur jod par nishaan lagata hai. Chuno ki gain kai customers se aata hai ya ek se."
+        }
+      ],
+      "revision_card": {
+        "front": "Naye version ke 11 zyada sahi hain. Kaise pata chale ki ye kismat hai?",
+        "back": "Test set ko usi mein se kai baar phir chuno, poore customers, wapas daalte hue, aur gino ki naya version kitni baar phir bhi jeetta hai. Jo gain ek customer par tika hai wo isme nahi bachta."
+      }
+    }
+  }
+}

@@ -1,0 +1,627 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-parcels-meera-never-sent",
+  "version": 1,
+  "title": "Fix: One Shop Sees Another Shop's Parcels",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "apis",
+      "security",
+      "debugging"
+    ],
+    "patterns": [
+      "token-per-customer",
+      "shared-state-between-customers"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own report, app, files, checks and editorial; the common practice of keeping a login token for each account is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "The integration is broken",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Start the server, send a parcel for one shop, then ask for the list of another. Whose list is it? Do the same two steps in the other order.",
+    "The courier does not know our shops; it knows only what our call carries. Where does our server keep that, and how many of them does it keep?",
+    "One token for each shop, and each shop renews only its own. Check two things more: how often every account logs in, and what happens to a shop's choice while another shop's login is still under way."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "courier-client.js",
+        "content": {
+          "$file": "start/courier-client.js"
+        }
+      },
+      {
+        "path": "shops.json",
+        "content": {
+          "$file": "start/shops.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "courier.js",
+        "content": {
+          "$file": "start/courier.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "courier-client.js",
+      "content": {
+        "$file": "reference/courier-client.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "a-login-each-time",
+      "why": "Logs in before every call. The parcels are right, and the courier will soon shut the accounts for too many logins.",
+      "files": [
+        {
+          "path": "courier-client.js",
+          "content": {
+            "$file": "wrong/a-login-each-time/courier-client.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-last-shop",
+      "why": "Keeps one token and remembers whose it is. As soon as two shops take turns, every call is a new login.",
+      "files": [
+        {
+          "path": "courier-client.js",
+          "content": {
+            "$file": "wrong/only-the-last-shop/courier-client.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "throws-all-away",
+      "why": "When one shop's token is used up, throws away the tokens of all shops.",
+      "files": [
+        {
+          "path": "courier-client.js",
+          "content": {
+            "$file": "wrong/throws-all-away/courier-client.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shop-in-a-variable",
+      "why": "Keeps a token for each shop, but writes the shop of the moment into a variable that all requests share.",
+      "files": [
+        {
+          "path": "courier-client.js",
+          "content": {
+            "$file": "wrong/shop-in-a-variable/courier-client.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "each-its-own-list",
+      "hidden": false,
+      "title": {
+        "en": "Three shops, three lists",
+        "hg": "Teen shops, teen lists"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shops/tohfa/parcels",
+          "json": {
+            "to": "Rohan, Nashik"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.parcel",
+          "is": "P-1"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shops/kolam/parcels",
+          "json": {
+            "to": "Lalitha, Madurai"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.parcel",
+          "is": "P-2"
+        },
+        {
+          "do": "request",
+          "path": "/shops/kolam/parcels"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "parcel": "P-2",
+              "to": "Lalitha, Madurai"
+            }
+          ],
+          "say": {
+            "en": "Kolam Crafts sees a parcel of another shop, or misses its own.",
+            "hg": "Kolam Crafts ko kisi aur shop ka parcel dikh raha hai, ya apna nahi dikh raha."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/shops/tohfa/parcels"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "parcel": "P-1",
+              "to": "Rohan, Nashik"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/shops/diya/parcels"
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "a-login-is-kept",
+      "hidden": false,
+      "title": {
+        "en": "One login serves many calls",
+        "hg": "Ek login bahut si calls ke liye"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shops/kolam/parcels",
+          "json": {
+            "to": "Lalitha, Madurai"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shops/kolam/parcels",
+          "json": {
+            "to": "Arun, Salem"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/shops/kolam/parcels"
+        },
+        {
+          "expect": "json",
+          "count": 2
+        },
+        {
+          "do": "request",
+          "path": "/courier/logins"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "kolam-crafts": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "used-up",
+      "hidden": false,
+      "title": {
+        "en": "The courier says 401: log in again, once",
+        "hg": "Courier 401 kehta hai: ek baar phir login"
+      },
+      "env": {
+        "COURIER_CALLS": "2"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shops/diya/parcels",
+          "json": {
+            "to": "One"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shops/diya/parcels",
+          "json": {
+            "to": "Two"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shops/diya/parcels",
+          "json": {
+            "to": "Three"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/shops/diya/parcels"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].to",
+          "is": [
+            "One",
+            "Two",
+            "Three"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/courier/logins"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "diya-daughters": 2
+          }
+        },
+        {
+          "do": "request",
+          "path": "/shops/surya/parcels"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such shop"
+          }
+        }
+      ]
+    },
+    {
+      "id": "taking-turns",
+      "hidden": true,
+      "title": {
+        "en": "Two shops take turns all morning",
+        "hg": "Do shops subah bhar baari-baari"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shops/kolam/parcels",
+          "json": {
+            "to": "K1"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shops/tohfa/parcels",
+          "json": {
+            "to": "T1"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shops/kolam/parcels",
+          "json": {
+            "to": "K2"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shops/tohfa/parcels",
+          "json": {
+            "to": "T2"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/shops/kolam/parcels"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].to",
+          "is": [
+            "K1",
+            "K2"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/shops/tohfa/parcels"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].to",
+          "is": [
+            "T1",
+            "T2"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/courier/logins"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "kolam-crafts": 1,
+            "tohfa-ghar": 1
+          },
+          "say": {
+            "en": "The courier still accepted the tokens, and yet we logged in again.",
+            "hg": "Courier tokens ko abhi maan raha tha, phir bhi humne dobara login kiya."
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-runs-out",
+      "hidden": true,
+      "title": {
+        "en": "One shop's token runs out, the other's does not",
+        "hg": "Ek shop ka token khatam, doosri ka nahi"
+      },
+      "env": {
+        "COURIER_CALLS": "3"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shops/diya/parcels",
+          "json": {
+            "to": "D1"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shops/kolam/parcels",
+          "json": {
+            "to": "K1"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shops/kolam/parcels",
+          "json": {
+            "to": "K2"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shops/kolam/parcels",
+          "json": {
+            "to": "K3"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shops/kolam/parcels",
+          "json": {
+            "to": "K4"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/shops/diya/parcels",
+          "json": {
+            "to": "D2"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/shops/diya/parcels"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].to",
+          "is": [
+            "D1",
+            "D2"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/courier/logins"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "diya-daughters": 1,
+            "kolam-crafts": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "at-the-same-moment",
+      "hidden": true,
+      "title": {
+        "en": "Three shops at the same moment",
+        "hg": "Teen shops ek hi pal me"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/shops/kolam/parcels",
+              "json": {
+                "to": "K1"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/shops/tohfa/parcels",
+              "json": {
+                "to": "T1"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/shops/diya/parcels",
+              "json": {
+                "to": "D1"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "path": "/shops/kolam/parcels"
+            },
+            {
+              "path": "/shops/tohfa/parcels"
+            },
+            {
+              "path": "/shops/diya/parcels"
+            }
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[0].to",
+          "is": "K1",
+          "of": 0
+        },
+        {
+          "expect": "json",
+          "at": "$[0].to",
+          "is": "T1",
+          "of": 1
+        },
+        {
+          "expect": "json",
+          "at": "$[0].to",
+          "is": "D1",
+          "of": 2
+        },
+        {
+          "expect": "json",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-jaipur-parcels-on-surats-bill",
+    "fde-paid-while-we-updated",
+    "fde-payment-in-another-societys-name"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fix: Ek Shop ko Doosri Shop ke Parcels Dikhte Hain",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Server chalu karo, ek shop ka parcel bhejo, phir doosri shop ki list maango. Wo kiski list hai? Yahi do kadam ulte kram me karo.",
+        "Courier hamari shops ko nahi jaanta; wo bas wahi jaanta hai jo hamari call ke saath jaata hai. Hamara server use kahan rakhta hai, aur kitne rakhta hai?",
+        "Har shop ka apna token, aur har shop sirf apna naya karaye. Do baatein aur dekho: har account kitni baar login karta hai, aur jab ek shop ka login chal raha ho tab doosri shop ke chunaav ka kya hota hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

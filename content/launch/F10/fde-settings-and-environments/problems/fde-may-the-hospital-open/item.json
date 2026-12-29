@@ -1,0 +1,383 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-may-the-hospital-open",
+  "version": 1,
+  "title": "Go-Live Checklist with Needs, Waivers and Dates",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1580,
+  "tags": {
+    "topics": [
+      "settings",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "go-live-checklist",
+      "dependency-graph",
+      "latest-record-wins"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, hospital, checks, dates and tests; the common practice of a check list with dependencies and time-limited exceptions before going live.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f10",
+      "module": "Settings and environments",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of openings. Each of the next `t` lines is one opening as JSON: `checks`, `results`, `waivers` and `day`.",
+  "output_format": "For every opening one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- at most 15 checks with different names, at most 40 results and 15 waivers\n- `needs` names only checks of the list, some of them further down, and never leads in a circle\n- `0 ≤ fresh_days ≤ 60`; no result is later than `day`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "fresh_days",
+      "type": "int",
+      "min": 0,
+      "max": 60
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without any check the answer is `{\"first\": [], \"go\": true, \"states\": {}}`.",
+    "ties": "Two results of one day: the one further down the list counts. In `first`, equal numbers keep the order of `checks`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-passed-once-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Lets any pass stand for good, so the failure of yesterday is hidden behind the pass of three weeks ago."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-waiver-for-anything.py"
+      },
+      "expect": "WA",
+      "why": "Accepts a waiver for a check that may not be waived, such as the backup."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pass-beats-waiting.py"
+      },
+      "expect": "WA",
+      "why": "Calls a check passed by its own result although what it stands on has failed since."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-only-the-next.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the checks that need this one directly, so the one at the bottom of a long chain comes too late in the list."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"checks\": [{\"name\": \"database\", \"needs\": [], \"fresh_days\": 7, \"may_waive\": false}, {\"name\": \"sign_in\", \"needs\": [\"database\"], \"fresh_days\": 7, \"may_waive\": false}, {\"name\": \"sms\", \"needs\": [], \"fresh_days\": 30, \"may_waive\": true}], \"results\": [{\"check\": \"database\", \"day\": \"2026-06-01\", \"passed\": true}], \"waivers\": [{\"check\": \"sms\", \"until\": \"2026-06-30\"}], \"day\": \"2026-06-08\"}\n",
+          "expected": "{\"first\": [\"sign_in\"], \"go\": false, \"states\": {\"database\": \"passed\", \"sign_in\": \"not_done\", \"sms\": \"waived\"}}\n",
+          "explanation": "The database was checked 7 days before, which is just fresh enough. Text messages may wait until the end of the month. Nobody has tried to sign in."
+        },
+        {
+          "input": "1\n{\"checks\": [{\"name\": \"printers\", \"needs\": [], \"fresh_days\": 30, \"may_waive\": true}, {\"name\": \"bills\", \"needs\": [\"sign_in\"], \"fresh_days\": 30, \"may_waive\": true}, {\"name\": \"sign_in\", \"needs\": [\"database\"], \"fresh_days\": 14, \"may_waive\": false}, {\"name\": \"database\", \"needs\": [], \"fresh_days\": 14, \"may_waive\": false}, {\"name\": \"backup\", \"needs\": [\"printers\"], \"fresh_days\": 7, \"may_waive\": false}], \"results\": [{\"check\": \"database\", \"day\": \"2026-06-07\", \"passed\": false}, {\"check\": \"database\", \"day\": \"2026-05-26\", \"passed\": true}, {\"check\": \"sign_in\", \"day\": \"2026-06-05\", \"passed\": true}, {\"check\": \"bills\", \"day\": \"2026-06-05\", \"passed\": true}, {\"check\": \"backup\", \"day\": \"2026-06-06\", \"passed\": true}], \"waivers\": [{\"check\": \"printers\", \"until\": \"2026-06-05\"}, {\"check\": \"database\", \"until\": \"2026-06-30\"}], \"day\": \"2026-06-08\"}\n",
+          "expected": "{\"first\": [\"database\", \"printers\"], \"go\": false, \"states\": {\"backup\": \"waiting\", \"bills\": \"waiting\", \"database\": \"failed\", \"printers\": \"not_done\", \"sign_in\": \"waiting\"}}\n",
+          "explanation": "The database failed on the 7th, and it may not be waived. So `sign_in` waits, and `bills` waits for `sign_in`: the database holds up two. The waiver for the printers ran out on the 5th, and they hold up one, the backup."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"checks\": [], \"results\": [], \"waivers\": [], \"day\": \"2026-06-08\"}\n",
+          "note": "an empty list"
+        },
+        {
+          "input": "1\n{\"checks\": [{\"name\": \"power\", \"needs\": [], \"fresh_days\": 0, \"may_waive\": false}], \"results\": [{\"check\": \"power\", \"day\": \"2026-06-08\", \"passed\": true}], \"waivers\": [], \"day\": \"2026-06-08\"}\n",
+          "note": "one check, passed on the day itself"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"checks\": [{\"name\": \"power\", \"needs\": [], \"fresh_days\": 7, \"may_waive\": false}], \"results\": [{\"check\": \"power\", \"day\": \"2028-02-26\", \"passed\": true}], \"waivers\": [], \"day\": \"2028-03-04\"}\n{\"checks\": [{\"name\": \"power\", \"needs\": [], \"fresh_days\": 7, \"may_waive\": false}], \"results\": [{\"check\": \"power\", \"day\": \"2028-02-25\", \"passed\": true}], \"waivers\": [], \"day\": \"2028-03-04\"}\n",
+          "note": "just fresh and one day too old, over the end of a leap February"
+        },
+        {
+          "input": "2\n{\"checks\": [{\"name\": \"sms\", \"needs\": [], \"fresh_days\": 7, \"may_waive\": true}], \"results\": [], \"waivers\": [{\"check\": \"sms\", \"until\": \"2026-06-08\"}], \"day\": \"2026-06-08\"}\n{\"checks\": [{\"name\": \"sms\", \"needs\": [], \"fresh_days\": 7, \"may_waive\": true}], \"results\": [], \"waivers\": [{\"check\": \"sms\", \"until\": \"2026-06-07\"}], \"day\": \"2026-06-08\"}\n",
+          "note": "a waiver that ends on the day, and one that ended the day before"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"checks\": [{\"name\": \"backup\", \"needs\": [], \"fresh_days\": 7, \"may_waive\": false}], \"results\": [{\"check\": \"backup\", \"day\": \"2026-06-05\", \"passed\": true}, {\"check\": \"backup\", \"day\": \"2026-06-05\", \"passed\": false}], \"waivers\": [], \"day\": \"2026-06-08\"}\n{\"checks\": [{\"name\": \"backup\", \"needs\": [], \"fresh_days\": 7, \"may_waive\": false}], \"results\": [{\"check\": \"backup\", \"day\": \"2026-06-05\", \"passed\": false}, {\"check\": \"backup\", \"day\": \"2026-06-05\", \"passed\": true}], \"waivers\": [], \"day\": \"2026-06-08\"}\n",
+          "note": "two results of one day: the lower one counts"
+        },
+        {
+          "input": "1\n{\"checks\": [{\"name\": \"bills\", \"needs\": [\"printers\"], \"fresh_days\": 7, \"may_waive\": false}, {\"name\": \"printers\", \"needs\": [], \"fresh_days\": 7, \"may_waive\": true}], \"results\": [{\"check\": \"printers\", \"day\": \"2026-06-07\", \"passed\": false}, {\"check\": \"bills\", \"day\": \"2026-06-07\", \"passed\": true}], \"waivers\": [{\"check\": \"printers\", \"until\": \"2026-07-01\"}], \"day\": \"2026-06-08\"}\n",
+          "note": "a waived check settles what needs it"
+        },
+        {
+          "input": "1\n{\"checks\": [{\"name\": \"bills\", \"needs\": [\"database\"], \"fresh_days\": 7, \"may_waive\": true}, {\"name\": \"database\", \"needs\": [], \"fresh_days\": 7, \"may_waive\": false}], \"results\": [], \"waivers\": [{\"check\": \"bills\", \"until\": \"2026-07-01\"}], \"day\": \"2026-06-08\"}\n",
+          "note": "a waiver does not help a check that is waiting"
+        },
+        {
+          "input": "1\n{\"checks\": [{\"name\": \"doors\", \"needs\": [], \"fresh_days\": 7, \"may_waive\": false}, {\"name\": \"training\", \"needs\": [], \"fresh_days\": 7, \"may_waive\": false}], \"results\": [{\"check\": \"doors\", \"day\": \"2026-04-01\", \"passed\": false}, {\"check\": \"training\", \"day\": \"2026-04-01\", \"passed\": true}], \"waivers\": [], \"day\": \"2026-06-08\"}\n",
+          "note": "an old pass and an old failure"
+        },
+        {
+          "input": "1\n{\"checks\": [{\"name\": \"power\", \"needs\": [], \"fresh_days\": 7, \"may_waive\": false}, {\"name\": \"network\", \"needs\": [], \"fresh_days\": 7, \"may_waive\": false}, {\"name\": \"lab_link\", \"needs\": [\"network\"], \"fresh_days\": 7, \"may_waive\": false}, {\"name\": \"sign_in\", \"needs\": [\"network\"], \"fresh_days\": 7, \"may_waive\": false}, {\"name\": \"helpdesk\", \"needs\": [\"lab_link\", \"sign_in\"], \"fresh_days\": 7, \"may_waive\": false}, {\"name\": \"sms\", \"needs\": [\"power\"], \"fresh_days\": 7, \"may_waive\": false}, {\"name\": \"doors\", \"needs\": [\"power\"], \"fresh_days\": 7, \"may_waive\": false}, {\"name\": \"pharmacy\", \"needs\": [\"power\"], \"fresh_days\": 7, \"may_waive\": false}], \"results\": [], \"waivers\": [], \"day\": \"2026-06-08\"}\n",
+          "note": "two ways to the same check count once"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "again"
+        ],
+        [
+          4,
+          40,
+          6,
+          "waive"
+        ],
+        [
+          5,
+          40,
+          6,
+          "chain"
+        ],
+        [
+          6,
+          60,
+          6,
+          "good"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          15,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          15,
+          "good"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "chain"
+        ],
+        [
+          22,
+          200,
+          12,
+          "again"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Settle first what each check would be on its own, without looking at `needs`. Which results still matter for that?",
+    "A check may need one that stands further down. A function that gives the state of one check can ask itself about the needed ones.",
+    "For the order of `first`, collect for every check all that it needs, directly and further on. A check then holds up as many others as there are collections with its name in them."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c^3 + r) per opening, c checks and r results",
+      "space": "O(c^2)",
+      "summary": "Give each check its state on its own, then mark waiting checks in rounds until nothing changes, and grow the table of who needs whom in the same way."
+    },
+    {
+      "name": "optimal",
+      "time": "O(c * e + r + w) per opening, e the entries in all needs",
+      "space": "O(c^2)",
+      "summary": "Keep the latest result of each check, ask for states through needs with a memory, and count who is held up from the sets of all needed checks."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A check list says \"done\" everywhere. Which four questions do you still ask before going live?",
+    "back": "Is that the latest result? Is it fresh enough? Did what it stands on pass too? Does each exception still hold, and was it allowed at all?"
+  },
+  "related": [
+    "fde-new-bill-from-the-first",
+    "fde-install-stopped-at-two",
+    "fde-fine-on-the-trial-server"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Needs, Waivers aur Dates wali Go-Live Checklist",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, openings ki ginti. Agli `t` lines mein har ek opening JSON mein hai: `checks`, `results`, `waivers` aur `day`.",
+      "output_format": "Har opening ke liye JSON ki ek line: tumhara return kiya hua dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- zyada se zyada 15 checks, sabke naam alag, zyada se zyada 40 results aur 15 waivers\n- `needs` mein sirf list ke checks ke naam hain, kuch list mein neeche wale bhi, aur wo kabhi gol chakkar mein nahi jaate\n- `0 ≤ fresh_days ≤ 60`; koi result `day` ke baad ka nahi hai",
+      "statement_rules": {
+        "output_when_empty": "Koi check na ho to jawab `{\"first\": [], \"go\": true, \"states\": {}}` hai.",
+        "ties": "Ek din ke do results: list mein neeche wala ginta hai. `first` mein barabar ginti par `checks` ka order rehta hai."
+      },
+      "hints": [
+        "Pehle tay karo ki `needs` dekhe bina har check akele kya hota. Uske liye kaunse results abhi bhi matlab rakhte hain?",
+        "Check ko aise check ki zaroorat ho sakti hai jo list mein neeche hai. Jo function ek check ki state deta hai, wo zaroori checks ke liye khud se pooch sakta hai.",
+        "`first` ke order ke liye har check ke liye wo sab jodo jiski use zaroorat hai, seedhe aur aage tak. Phir ek check utne doosron ko rokta hai jitne collections mein uska naam hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har check ko akele ki state do, phir baar baar chalkar waiting checks mark karo jab tak kuch na badle, aur kise kiski zaroorat hai wo table bhi aise hi badhao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har check ka sabse naya result rakho, needs ke through state poocho aur yaad rakho, aur zaroori checks ke sets se gino ki kaun kitnon ko rokta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Database 7 din pehle check hua, jo theek utna hi taaza hai. Text messages mahine ke ant tak ruk sakte hain. Sign in kisi ne try nahi kiya."
+            },
+            {
+              "explanation": "Database 7 tareekh ko fail hua, aur use waive nahi kar sakte. Isliye `sign_in` ruka hai, aur `bills` `sign_in` ke liye ruka hai: database do ko rokta hai. Printers ka waiver 5 ko khatam ho gaya, aur wo ek ko rokte hain, backup ko."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Check list mein har jagah \"done\" likha hai. Live jaane se pehle tum phir bhi kaunse chaar sawaal poochoge?",
+        "back": "Kya ye sabse naya result hai? Kya wo abhi taaza hai? Jis par wo tika hai kya wo bhi paas hua? Har exception abhi bhi lagta hai, aur kya uski ijaazat thi bhi?"
+      }
+    }
+  }
+}
