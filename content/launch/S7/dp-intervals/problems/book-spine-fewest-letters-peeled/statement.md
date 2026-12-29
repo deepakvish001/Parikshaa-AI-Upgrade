@@ -1,7 +1,9 @@
-A bookbinder pastes a row of gold letters on the spine of a book. The string `s` gives them from top to bottom. The owner wants the row to read the same from top to bottom and from bottom to top.
+Find the fewest letters to remove from a string so that it reads the same both ways.
 
-The binder cannot add or move letters. He can only **peel some letters off**, and the other letters stay in their order.
+The string `s` gives the letters on the spine of a book from top to bottom. The row must read the same from top to bottom and from bottom to top.
 
-**Find the smallest number of letters he has to peel off.**
+You cannot add or move letters. You can only **peel some letters off**, and the other letters stay in their order.
+
+**Return the smallest number of letters you have to peel off.**
 
 Write the function `fewestPeeled(s)` (in Python and C: `fewest_peeled`) that returns this number.
