@@ -1,0 +1,412 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-retry-with-backoff",
+  "version": 1,
+  "title": "Send the Milk Reading Again, Patiently",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "system-design",
+      "retry",
+      "failure"
+    ],
+    "patterns": [
+      "exponential-backoff",
+      "jitter"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of a retry with exponential backoff, a cap and jitter.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h7",
+      "module": "Retry and circuit breaker in code",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `base cap limit`. The third line has the jitter numbers; they go on from reading to reading, and after the last number the first comes again. Every other line is a reading: its name, then for each call its status and its time in milliseconds, as `busy:20`. When a reading needs more calls than are written, the last one repeats.",
+  "output_format": "For each reading a line: its name, the status you returned, the word `calls`, the time at which each call began, the word `end` and the time at which `deliver` returned. The clock starts at 0, and each reading starts when the one before is over.",
+  "constraints": "- `3 ≤ q ≤ 1002`\n- `1 ≤ base ≤ 1000`, `base ≤ cap ≤ 60000`, `1 ≤ limit ≤ 12`\n- `0 ≤ j ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 3,
+      "max": 1002,
+      "note": "lines after the first"
+    },
+    {
+      "name": "base",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "cap",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "j",
+      "type": "int",
+      "min": 0,
+      "max": 100,
+      "note": "each jitter number"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one reading."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tries-every-error-again.py"
+      },
+      "expect": "WA",
+      "why": "Tries again after every status that is not ok, so a reading with a mistake is sent until the calls are used up."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-caps-after-the-jitter.py"
+      },
+      "expect": "WA",
+      "why": "Applies the cap to the wait after the jitter, so late retries of all booths wait exactly the cap and come back together."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-waits-after-the-last-call.py"
+      },
+      "expect": "WA",
+      "why": "Waits after each failed call, also after the last one, when there is nothing left to wait for."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-limit-counts-retries-only.py"
+      },
+      "expect": "WA",
+      "why": "Reads the limit as the number of retries, so it makes one call more than allowed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n100 500 4\n50 20 100\ncan1 busy:10 lost:200 ok:10\ncan2 ok:15\n",
+          "expected": "can1 ok calls 0 60 300 end 310\ncan2 ok calls 310 end 325\n",
+          "explanation": "The first call ends at 10. The first wait is 50% of 100, so call 2 begins at 60 and ends at 260. The second wait is 20% of 200, so call 3 begins at 300. `can2` needs 1 call and takes no jitter number."
+        },
+        {
+          "input": "5\n100 250 4\n90 33\ncan1 wrong:5\ncan2 busy:10\ncan3 lost:50 barred:10\n",
+          "expected": "can1 wrong calls 0 end 5\ncan2 busy calls 5 105 181 416 end 426\ncan3 barred calls 426 509 end 519\n",
+          "explanation": "`can1` is not tried again. `can2` waits 90, then 66, then 225: the third `full` would be 400, but `cap` makes it 250. After 4 calls it stops without a wait. `can3` stops at `barred`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n10 10 1\n100\ncan1 busy:3\n",
+          "note": "only 1 call is allowed, and it fails: no wait, no jitter number"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n10 1000 3\n100 50\ncan1 busy:1 busy:1 ok:1\ncan2 lost:1 lost:1 lost:1 ok:1\n",
+          "note": "the last allowed call is the one that succeeds"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n3 7 5\n33 50 99 0\ncan1 busy:1\ncan2 lost:0\ncan3 busy:2 ok:2\n",
+          "note": "rounding down, and waits of 0"
+        },
+        {
+          "input": "7\n50 400 6\n100\ncan1 ok:1\ncan2 wrong:1\ncan3 barred:1\ncan4 busy:1 wrong:1\ncan5 lost:1 barred:1\n",
+          "note": "each status that ends the work at once"
+        },
+        {
+          "input": "4\n200 200 6\n10 100 55\ncan1 busy:20\ncan2 lost:20 busy:20 lost:20 ok:20\n",
+          "note": "base and cap are equal: every wait has the same full size"
+        },
+        {
+          "input": "3\n125 1000 8\n100\ncan1 busy:0\n",
+          "note": "the cap is reached exactly by doubling, and then again"
+        },
+        {
+          "input": "6\n100 60000 3\n1 2 3 4 5\ncan1 busy:0\ncan2 ok:0\ncan3 lost:0 ok:0\ncan4 busy:0\n",
+          "note": "jitter numbers go on from one reading to the next"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          10,
+          100,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          100,
+          350,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          6,
+          7,
+          60,
+          6,
+          "down"
+        ],
+        [
+          4,
+          8,
+          1000,
+          9000,
+          3,
+          "stop"
+        ],
+        [
+          5,
+          10,
+          33,
+          1000,
+          8,
+          "down"
+        ],
+        [
+          6,
+          10,
+          5,
+          5,
+          2,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          1000,
+          250,
+          60000,
+          12,
+          "down"
+        ],
+        [
+          8,
+          1000,
+          1000,
+          20000,
+          9,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          300,
+          100,
+          700,
+          10,
+          "down"
+        ],
+        [
+          10,
+          300,
+          90,
+          60000,
+          7,
+          "stop"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the times of `can1` in sample 1 on paper. After which calls is there a wait, and after which is there none?",
+    "Two different things end the work: a status that no second try can change, and the number of calls.",
+    "Loop over the retries. In each turn first decide whether to stop; only then take a jitter number, wait and call again."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(limit) per reading",
+      "space": "O(limit)",
+      "summary": "Work out the whole timetable without calling anything: find which call must be the last one, then add up the times and the waits before it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(limit) per reading",
+      "space": "O(1)",
+      "summary": "One loop over the retries. It stops for a final status or when the calls are used up, and otherwise waits a jittered part of a doubled, capped time."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How long do you wait before retry number `k`?",
+    "back": "Double a base time for each retry, cut it at a cap, then take a random part of it (jitter). Retry only errors that can pass by themselves."
+  },
+  "related": [
+    "hld-deadline-passed-down",
+    "hld-breaker-for-sms-gateway"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Doodh ki reading dobara bhejo, aaram se",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `base cap limit` hai. Teesri line me jitter numbers hain; wo ek reading se agli reading tak chalte rehte hain, aur aakhri number ke baad pehla phir aata hai. Baaki har line ek reading hai: uska naam, phir har call ka status aur uska samay milliseconds me, jaise `busy:20`. Jab kisi reading ko likhi hui calls se zyada chahiye, to aakhri wali dohrayi jaati hai.",
+      "output_format": "Har reading ke liye ek line: uska naam, tumhara lautaya status, shabd `calls`, har call shuru hone ka samay, shabd `end` aur wo samay jab `deliver` lauta. Ghadi 0 se shuru hoti hai, aur har reading tab shuru hoti hai jab pichhli khatam ho.",
+      "constraints": "- `3 ≤ q ≤ 1002`\n- `1 ≤ base ≤ 1000`, `base ≤ cap ≤ 60000`, `1 ≤ limit ≤ 12`\n- `0 ≤ j ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek reading hamesha hoti hai."
+      },
+      "hints": [
+        "Sample 1 ke `can1` ke samay kaagaz par likho. Kin calls ke baad intezaar hai, aur kinke baad nahi?",
+        "Kaam alag alag wajah se khatam hota hai: aisa status jise dobara koshish badal nahi sakti, ya calls ki ginti poori.",
+        "Retries par loop chalao. Har baar pehle tay karo ki rukna hai ya nahi; uske baad hi jitter number lo, ruko aur phir call karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bina kuch call kiye poora timetable nikaalo: pata karo kaunsi call aakhri hogi, phir usse pehle ke samay aur intezaar jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Retries par ek loop. Wo final status par ya calls poori hone par rukta hai, warna doubled aur capped samay ke jitter wale hisse jitna intezaar karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli call 10 par khatam hoti hai. Pehla intezaar 100 ka 50% hai, isliye call 2, 60 par shuru aur 260 par khatam. Agla intezaar 200 ka 20% hai, isliye call 3, 300 par shuru. `can2` ko 1 call chahiye aur wo koi jitter number nahi leta."
+            },
+            {
+              "explanation": "`can1` par dobara koshish nahi hoti. `can2` 90, phir 66, phir 225 intezaar karta hai: teesra `full` 400 hota, par `cap` use 250 kar deta hai. 4 calls ke baad wo bina intezaar ke ruk jaata hai. `can3` `barred` par rukta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Retry number `k` se pehle kitna rukte hain?",
+        "back": "Har retry par base samay double karo, use cap par kaato, phir uska random hissa lo (jitter). Sirf un errors par retry karo jo apne aap theek ho sakte hain."
+      }
+    }
+  }
+}

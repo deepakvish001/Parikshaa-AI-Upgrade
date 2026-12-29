@@ -1,0 +1,53 @@
+def handle(server, left):
+    # TODO: stop when the time is not enough, and pass on only what is left
+    for kind, what in server.steps:
+        if kind == "work":
+            server.work(what)
+        else:
+            server.call(what, left)
+    return True
+
+
+# ---- The program around your function. ----
+class World:
+    def __init__(self, hop):
+        self.hop, self.time, self.servers, self.seen = hop, 0, {}, []
+
+
+class Server:
+    def __init__(self, world, clock, lag, steps):
+        self._world, self._clock, self._lag = world, clock, lag
+        self.hop, self.steps = world.hop, steps
+
+    def now(self):
+        return self._world.time + self._clock
+
+    def work(self, need):
+        self._world.time += need + self._lag
+
+    def call(self, name, given):
+        world = self._world
+        world.time += world.hop
+        world.seen.append(f"{name}:{given}")
+        answer = handle(world.servers[name], given)
+        world.time += world.hop
+        return answer
+
+
+def main():
+    q = int(input())
+    world = World(int(input()))
+    for _ in range(q - 1):
+        kind, *words = input().split()
+        if kind == "server":
+            name, clock, lag, *steps = words
+            pairs = [("work", int(s)) if s.isdigit() else ("call", s) for s in steps]
+            world.servers[name] = Server(world, int(clock), int(lag), pairs)
+        else:
+            left, name = int(words[0]), words[1]
+            begin, world.seen = world.time, [f"{name}:{left}"]
+            answer = handle(world.servers[name], left)
+            print("ok" if answer else "late", world.time - begin, *world.seen)
+
+
+main()

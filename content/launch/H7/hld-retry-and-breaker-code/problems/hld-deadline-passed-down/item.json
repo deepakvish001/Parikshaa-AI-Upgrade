@@ -1,0 +1,427 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-deadline-passed-down",
+  "version": 1,
+  "title": "Each Tiffin Service Gets What Is Left",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "system-design",
+      "deadline",
+      "failure"
+    ],
+    "patterns": [
+      "deadline-propagation",
+      "time-budget"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of passing a deadline down through calls.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h7",
+      "module": "Retry and circuit breaker in code",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `hop`. A line `server <name> <clock> <lag> <steps>` describes a server: its clock is `clock` ms ahead of the true time, and each of its works takes `lag` ms longer than planned. A step that is a number is work with that `need`; a name is a call to a server from an earlier line. A line `ask <left> <name>` is a request from a phone to a server.",
+  "output_format": "For each `ask` a line: `ok` or `late`, the milliseconds until the server named in the line returned, then every server that was reached (the named one too), in order, with the time it was given, as `menu:100`. The program prints this. Requests come one after another.",
+  "constraints": "- `3 ≤ q ≤ 300`, at most 12 servers\n- `1 ≤ hop ≤ 50`, `0 ≤ clock ≤ 10^6`, `0 ≤ lag ≤ 100`\n- `1 ≤ left ≤ 2000`, `1 ≤ need ≤ 500`, 1 to 6 steps at each server",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 3,
+      "max": 300,
+      "note": "lines after the first"
+    },
+    {
+      "name": "hop",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "clock",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "lag",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "left",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "need",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one server and one ask after it."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gives-each-call-the-same.py"
+      },
+      "expect": "WA",
+      "why": "Gives every called server the time that was there at the start, so the second one works for an answer nobody waits for."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-way-back.py"
+      },
+      "expect": "WA",
+      "why": "Takes only the way there off the time, so an answer that is ready in time still comes home too late."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-believes-the-plan.py"
+      },
+      "expect": "WA",
+      "why": "Counts the planned length of its own work and not the time that really passed, so a slow server goes on when the time is gone."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-goes-on-after-a-false.py"
+      },
+      "expect": "WA",
+      "why": "Does not look at what the call returned and goes on with the next steps, though the request is already lost."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\n5\nserver menu 900 0 20\nserver wallet 40 0 30\nserver order 0 0 10 menu 10 wallet\nask 120 order\nask 60 order\n",
+          "expected": "ok 90 order:120 menu:100 wallet:60\nlate 50 order:60 menu:40\n",
+          "explanation": "In the first request 110 ms are left after the first work, and 10 ms go for the way, so `menu` gets 100. Before `wallet` 70 are left, so it gets 60. In the second request only 10 are left there: `given` would be 0, so there is no call."
+        },
+        {
+          "input": "6\n2\nserver rider 500 15 10 10\nserver order 7 0 5 rider 5\nask 50 order\nask 80 order\nask 34 order\n",
+          "expected": "late 59 order:50 rider:41\nok 64 order:80 rider:71\nlate 34 order:34 rider:25\n",
+          "explanation": "Each work of `rider` is planned for 10 ms and takes 25. With 41 it may begin both works, but ends after 50, so it returns `False`. With 25 the first work uses up everything, and the second does not begin."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1\nserver menu 0 0 5\nask 4 menu\n",
+          "note": "one server, one work that does not fit"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n3\nserver price 10 0 1\nserver order 99 0 4 price\nask 11 order\nask 10 order\nask 1 price\nask 4 order\n",
+          "note": "work that fits exactly, a call that gets exactly 1, and one less"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n4\nserver rider 1000000 0 10\nserver wallet 0 0 10\nserver order 500000 0 rider wallet rider\nask 60 order\nask 50 order\n",
+          "note": "clocks far apart must not matter"
+        },
+        {
+          "input": "6\n1\nserver maps 5 0 50\nserver rider 6 0 2 maps 3\nserver order 7 0 rider 4 rider\nask 40 order\nask 200 order\n",
+          "note": "a refused request deep down ends every server above it at once"
+        },
+        {
+          "input": "5\n2\nserver kitchen 0 30 10\nserver order 0 0 kitchen\nask 20 order\nask 44 order\n",
+          "note": "the last step is slow: all was begun in time, but the answer is late"
+        },
+        {
+          "input": "6\n5\nserver offers 3 40 10\nserver wallet 8 0 20\nserver order 1 0 5 offers wallet 5\nask 100 order\nask 105 order\n",
+          "note": "the called server is slow and eats the time of the next one"
+        },
+        {
+          "input": "4\n1\nserver stock 77 0 7\nserver order 0 1 stock 3 stock 3 stock\nask 45 order\n",
+          "note": "the same server is called again and gets less each time"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          8,
+          2,
+          5,
+          80,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          10,
+          1,
+          0,
+          60,
+          "deep"
+        ],
+        [
+          3,
+          4,
+          10,
+          3,
+          20,
+          150,
+          "mix"
+        ],
+        [
+          4,
+          5,
+          12,
+          5,
+          10,
+          200,
+          "wide"
+        ],
+        [
+          5,
+          6,
+          12,
+          1,
+          8,
+          150,
+          "deep"
+        ],
+        [
+          6,
+          5,
+          12,
+          2,
+          30,
+          250,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          12,
+          280,
+          1,
+          20,
+          2000,
+          "wide"
+        ],
+        [
+          8,
+          12,
+          280,
+          10,
+          100,
+          2000,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          6,
+          200,
+          1,
+          25,
+          300,
+          "deep"
+        ],
+        [
+          10,
+          7,
+          200,
+          4,
+          0,
+          400,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In sample 1, write next to each step how much of the 120 ms is left before it. Where do the lost milliseconds go?",
+    "`need` is only a plan. What really happened is told by a clock: read it once at the start and again before each step.",
+    "The answer must also travel back. Take both ways off before you tell the next server how much time it has."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(steps reached) per request",
+      "space": "O(servers)",
+      "summary": "Look at everything from outside with one true clock: turn each budget into a fixed moment by which the answer must be there, and walk the calls with a stack of your own."
+    },
+    {
+      "name": "optimal",
+      "time": "O(steps) per server reached",
+      "space": "O(1) per server reached",
+      "summary": "Read the own clock once at the start. Before each step take the time that has passed off `left`, and give a called server that rest without the way there and back."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a service pass on when it calls another with a deadline?",
+    "back": "The time that is left now, without the way there and back. Never the time it got itself, and never a clock time when clocks do not agree."
+  },
+  "related": [
+    "hld-retry-with-backoff",
+    "hld-breaker-for-sms-gateway"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har tiffin service ko bacha hua samay do",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `hop` hai. Line `server <name> <clock> <lag> <steps>` ek server batati hai: uski ghadi sahi samay se `clock` ms aage hai, aur uska har kaam plan se `lag` ms zyada leta hai. Step agar number hai, to wo work hai aur wahi number uska `need` hai. Step agar naam hai, to wo us server ko call hai jo upar kisi line me aa chuka hai. Line `ask <left> <name>` phone se ek server ko request hai.",
+      "output_format": "Har `ask` ke liye ek line: `ok` ya `late`, line me likhe server ke lautne tak kitne milliseconds lage, phir har server jis tak request pahunchi (line wala bhi), usi kram me, aur saath me use mila samay, jaise `menu:100`. Ye program print karta hai. Requests ek ke baad ek aati hain.",
+      "constraints": "- `3 ≤ q ≤ 300`, zyada se zyada 12 servers\n- `1 ≤ hop ≤ 50`, `0 ≤ clock ≤ 10^6`, `0 ≤ lag ≤ 100`\n- `1 ≤ left ≤ 2000`, `1 ≤ need ≤ 500`, har server par 1 se 6 steps",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek server aur uske baad ek ask hamesha hota hai."
+      },
+      "hints": [
+        "Sample 1 me har step ke saamne likho ki usse pehle 120 ms me se kitna bacha hai. Kam hue milliseconds kahan gaye?",
+        "`need` sirf plan hai. Sach me kya hua, ye ghadi batati hai: use shuru me ek baar padho aur har step se pehle phir.",
+        "Jawab ko wapas bhi aana hai. Agle server ko samay batane se pehle dono taraf ka raasta ghatao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sab kuch bahar se ek sahi ghadi se dekho: har budget ko ek tay pal me badlo jab tak jawab aana chahiye, aur calls par apne stack se chalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Shuru me apni ghadi ek baar padho. Har step se pehle beeta hua samay `left` se ghatao, aur jis server ko call karo use aane jaane ka raasta ghatakar wahi bacha hua do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli request me pehle work ke baad 110 ms bachte hain, aur 10 ms raaste ke, isliye `menu` ko 100 milte hain. `wallet` se pehle 70 bachte hain, isliye use 60. Agli request me wahan sirf 10 bachte hain: `given` 0 hota, isliye call nahi hoti."
+            },
+            {
+              "explanation": "`rider` ke har work ka plan 10 ms hai aur lagte 25 hain. 41 ms mile to wo dono works shuru kar sakta hai, par unme 50 ms lag jaate hain, isliye `False` lautata hai. 25 ms mile to pehla work hi saara samay kha jaata hai, aur agla shuru nahi hota."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Deadline ke saath doosri service ko call karte samay kya aage bheja jaata hai?",
+        "back": "Abhi bacha hua samay, aane jaane ka raasta ghatakar. Apna mila hua poora samay kabhi nahi, aur ghadiyan na milti hon to ghadi ka samay bhi nahi."
+      }
+    }
+  }
+}

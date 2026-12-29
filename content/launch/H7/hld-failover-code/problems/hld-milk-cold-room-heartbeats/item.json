@@ -1,0 +1,442 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-milk-cold-room-heartbeats",
+  "version": 1,
+  "title": "Which Milk Cold Room Has Gone Silent",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "system-design",
+      "health-checks",
+      "failure"
+    ],
+    "patterns": [
+      "heartbeat",
+      "state-machine"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of a failure detector fed by heartbeats.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h7",
+      "module": "Failover and degradation in code",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `suspect down back`, the third the names of the rooms. Every other line is `beat <now> <room> <sent>` or `ask <now> <room>`.",
+  "output_format": "For each `ask`, a line with the room and its state.",
+  "constraints": "- `3 ≤ q ≤ 3002`, 1 to 20 rooms\n- `1 ≤ suspect < down ≤ 1000`, `1 ≤ back ≤ 10`\n- `0 ≤ sent ≤ now ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 3,
+      "max": 3002,
+      "note": "lines after the first"
+    },
+    {
+      "name": "suspect",
+      "type": "int",
+      "min": 1,
+      "max": 999
+    },
+    {
+      "name": "down",
+      "type": "int",
+      "min": 2,
+      "max": 1000
+    },
+    {
+      "name": "back",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "sent",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there is no `ask`, nothing is printed.",
+    "ties": "Lines with the same time happen in the order given, but a room whose silence reaches `down` in that second is down before any of them."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-arrival-time.py"
+      },
+      "expect": "WA",
+      "why": "Measures the silence from the time of arrival, so an old heartbeat that was stuck in the network makes a dead room look alive."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-one-wins.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the `sent` of the heartbeat that arrived last, so one that comes out of order moves the clock of a healthy room back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-down-only-when-asked.py"
+      },
+      "expect": "WA",
+      "why": "Notices that a room is down only when somebody asks, so a late heartbeat wipes out a fall that has already happened."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-back-after-first-beat.py"
+      },
+      "expect": "WA",
+      "why": "Takes a room back after a single heartbeat, so a room with a loose wire jumps between down and up."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-copies.py"
+      },
+      "expect": "WA",
+      "why": "Counts every arrival, so two copies of one heartbeat pass for two signs of life."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "12\n5 10 2\nrampur\nbeat 4 rampur 4\nbeat 6 rampur 2\nask 8 rampur\nask 9 rampur\nbeat 15 rampur 13\nask 15 rampur\nbeat 16 rampur 15\nbeat 17 rampur 16\nbeat 18 rampur 17\nask 18 rampur\n",
+          "expected": "rampur up\nrampur suspected\nrampur down\nrampur up\n",
+          "explanation": "The heartbeat sent at 2 is older than the one sent at 4, so the silence at 9 is 5. The room goes down at 14; the ones sent at 13 and 15 arrive later, but only 15, 16 and 17 count, and at 17, 2 of them are enough."
+        },
+        {
+          "input": "13\n3 6 2\nkheda pali\nask 5 pali\nbeat 7 kheda 5\nask 7 kheda\nbeat 9 kheda 8\nbeat 9 kheda 8\nask 9 kheda\nbeat 13 kheda 9\nask 13 kheda\nbeat 14 kheda 12\nask 14 kheda\nask 14 pali\n",
+          "expected": "pali suspected\nkheda down\nkheda down\nkheda down\nkheda up\npali down\n",
+          "explanation": "`kheda` went down at 6, so the heartbeat that arrives at 7 is too late. The copy of 8 counts once. At 13, 2 have counted, 8 and 9, but 9 is already 4 seconds old; at 14 the newest is 12, which is 2 seconds old."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 2 1\na\nask 0 a\n",
+          "note": "one room, one question"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n4 9 1\na\nask 3 a\nask 4 a\nask 8 a\nask 9 a\n",
+          "note": "one second before and exactly at each limit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n2 5 1\na\nbeat 5 a 4\nask 5 a\nbeat 6 a 5\n",
+          "note": "a heartbeat that arrives in the very second of the fall"
+        },
+        {
+          "input": "7\n2 5 1\na\nbeat 6 a 5\nask 6 a\nbeat 6 a 6\nask 6 a\nask 8 a\n",
+          "note": "sent in the second of the fall does not count, one later does"
+        },
+        {
+          "input": "7\n3 8 1\na\nbeat 6 a 6\nbeat 7 a 1\nask 8 a\nask 9 a\nask 14 a\n",
+          "note": "out of order while the room is well"
+        },
+        {
+          "input": "5\n3 8 2\na\nbeat 10 a 7\nask 10 a\nask 11 a\n",
+          "note": "nobody asks during the fall, a late heartbeat comes, then a question"
+        },
+        {
+          "input": "10\n3 6 2\na\nbeat 20 a 8\nbeat 20 a 9\nask 20 a\nbeat 21 a 7\nask 21 a\nbeat 21 a 19\nask 21 a\nask 22 a\n",
+          "note": "enough heartbeats, but all of them old; then an old one, then a new one"
+        },
+        {
+          "input": "13\n2 4 2\na\nbeat 5 a 5\nbeat 6 a 6\nask 6 a\nask 9 a\nask 10 a\nbeat 11 a 5\nbeat 11 a 11\nask 11 a\nbeat 12 a 12\nask 12 a\nask 16 a\n",
+          "note": "down, back and down again: the count starts from nothing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          1,
+          3,
+          6,
+          2,
+          "late"
+        ],
+        [
+          2,
+          60,
+          2,
+          3,
+          7,
+          2,
+          "late"
+        ],
+        [
+          3,
+          60,
+          2,
+          2,
+          5,
+          1,
+          "calm"
+        ],
+        [
+          4,
+          80,
+          3,
+          4,
+          9,
+          3,
+          "late"
+        ],
+        [
+          5,
+          80,
+          1,
+          2,
+          4,
+          3,
+          "late"
+        ],
+        [
+          6,
+          80,
+          2,
+          5,
+          8,
+          2,
+          "calm"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          3000,
+          20,
+          10,
+          30,
+          4,
+          "late"
+        ],
+        [
+          8,
+          3000,
+          8,
+          4,
+          12,
+          10,
+          "calm"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          2000,
+          3,
+          3,
+          8,
+          2,
+          "late"
+        ],
+        [
+          10,
+          2000,
+          2,
+          2,
+          6,
+          4,
+          "late"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the largest `sent` beside each line of sample 1. Which lines change it, and which do not?",
+    "Nobody calls you at the second a room goes down. Which methods must first look whether that second has already passed?",
+    "The second of going down is the largest `sent` plus `down`, not the time of the next call. Keep it, and gather the later `sent` values in a set."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per question",
+      "space": "O(q)",
+      "summary": "Keep every heartbeat of a room and work through the whole list again for each question. Right, but each answer costs more as the list grows."
+    },
+    {
+      "name": "optimal",
+      "time": "O(back) per call at most",
+      "space": "O(rooms × back)",
+      "summary": "One number and one small set a room. Both methods first settle whether the second of going down has passed, then do their own work."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A heartbeat arrives late. Which time tells how long the sender has been silent?",
+    "back": "The time it was sent, and only if it is newer than all heard so far. The arrival time speaks of the network, not of the sender."
+  },
+  "related": [
+    "hld-bus-board-falls-back",
+    "hld-ration-shops-second-region"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Doodh ka kaunsa cold room chup hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `suspect down back` hai, teesri me rooms ke naam hain. Baaki har line `beat <now> <room> <sent>` ya `ask <now> <room>` hai.",
+      "output_format": "Har `ask` ke liye ek line: room aur uski state.",
+      "constraints": "- `3 ≤ q ≤ 3002`, 1 se 20 rooms\n- `1 ≤ suspect < down ≤ 1000`, `1 ≤ back ≤ 10`\n- `0 ≤ sent ≤ now ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi `ask` nahi hai to kuch print nahi hota.",
+        "ties": "Ek hi samay ki lines usi order me chalti hain jisme di gayi hain, par jis room ki chuppi usi second `down` tak pahunchti hai wo un sabse pehle down hota hai."
+      },
+      "hints": [
+        "Sample 1 ki har line ke saath sabse bada `sent` likho. Kaunsi lines use badalti hain aur kaunsi nahi?",
+        "Jis second room down hota hai, us second tumhe koi call nahi karta. Kaunse methods ko pehle dekhna hoga ki wo second beet chuka hai ya nahi?",
+        "Down hone ka second sabse bada `sent` plus `down` hai, agli call ka samay nahi. Use rakho, aur baad ke `sent` ek set me jama karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Room ki har heartbeat rakho aur har sawaal par poori list phir se dekho. Sahi hai, par list badhne ke saath har jawab mehnga hota jaata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har room ke liye ek number aur ek chhota set. Dono methods pehle tay karte hain ki down hone ka second beet gaya ya nahi, phir apna kaam karte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "2 par bheji heartbeat 4 wali se purani hai, isliye 9 par chuppi 5 hai. Room 14 par down hota hai. `sent` 13 wali baad me pahunchti hai aur gini nahi jaati, kyunki 13, 14 se bada nahi. `sent` 15 aur 16 wali gini jaati hain, aur second 17 par wo 2 kaafi hain."
+            },
+            {
+              "explanation": "`kheda` 6 par down hua, isliye 7 par pahunchi heartbeat bahut der se aayi. `sent` 8 wali 2 baar aati hai, par ek hi baar gini jaati hai. 13 par 2 gini ja chuki hain, 8 aur 9, par 9 ab 4 seconds purani hai; 14 par sabse nayi 12 hai, jo 2 seconds purani hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Heartbeat der se pahunchi. Bhejne wala kitni der se chup hai, ye kaunsa samay batata hai?",
+        "back": "Bhejne ka samay, aur wo bhi tabhi jab wo ab tak ki sabse nayi heartbeat ho. Pahunchne ka samay network ki baat karta hai, bhejne wale ki nahi."
+      }
+    }
+  }
+}

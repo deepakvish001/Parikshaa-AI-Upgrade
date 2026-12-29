@@ -1,0 +1,382 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-wedding-card-short-code",
+  "version": 1,
+  "title": "Short Codes for Wedding Card Links",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "system-design",
+      "short-codes",
+      "encoding"
+    ],
+    "patterns": [
+      "base-conversion",
+      "canonical-form"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of writing a number in a large base with look-alike letters left out.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h6",
+      "module": "Unique ids in code",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `width`. Every other line is `code <n>`, a card to print, or `read <text>`, a code that a guest typed. The word `read` alone means the empty text.",
+  "output_format": "For `code`, the code. For `read`, the number, or `bad` when `decode` returned `None`.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ width ≤ 10`\n- `0 ≤ n ≤ 10^18`\n- `0 ≤ length of text ≤ 20`, no spaces inside",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "width",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "n",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000000000000
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "min": 0,
+      "max": 20,
+      "note": "letters, digits and signs, no space"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line after the width.",
+    "case": "Small and capital letters are different characters.",
+    "no_answer": "A text that is no code gives bad."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-two-codes-for-one-card.py"
+      },
+      "expect": "WA",
+      "why": "Accepts extra `2`s in front, so one invitation has many codes, and a block or a count kept by code misses the others."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-unknown-letter-counts-as-minus-one.py"
+      },
+      "expect": "WA",
+      "why": "Looks letters up with `find`, which gives -1 for a stranger, so a mistyped code opens the card of another family."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-short-code-is-filled-up.py"
+      },
+      "expect": "WA",
+      "why": "Fills a short text up in front instead of refusing it, so a code with a forgotten letter leads to a wrong card."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\n3\ncode 0\ncode 57\ncode 1000\nread 2KZ\nread 2kZ\nread 2KO\nread KZ\nread 22KZ\n",
+          "expected": "222\n232\n2KZ\n1000\n2425\nbad\nbad\nbad\n",
+          "explanation": "1000 is 17 * 57 + 31, and 17 is `K`, 31 is `Z`. One `2` in front makes 3 characters. A small `k` is worth 42, so `2kZ` is 42 * 57 + 31. `O` is outside the alphabet, `KZ` is too short, and `22KZ` is longer than 3 and starts with `2`."
+        },
+        {
+          "input": "9\n1\ncode 0\ncode 56\ncode 57\nread 2\nread 32\nread 22\nread z1\nread\n",
+          "expected": "2\nz\n32\n0\n57\nbad\nbad\nbad\n",
+          "explanation": "With `width` 1 the number 0 is still one character. `22` would be a second code for 0, `z1` holds a digit that is left out, and the last text is empty."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1\ncode 7\n",
+          "note": "one card"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n2\ncode 3248\ncode 3249\nread zz\nread 322\nread 222\n",
+          "note": "the largest number that fits the width, and the next one"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n4\nread 0AAA\nread A1AA\nread AAIA\nread AAAO\nread lAAA\nread AAAA\n",
+          "note": "all five characters that are left out"
+        },
+        {
+          "input": "12\n1\ncode 15\ncode 16\ncode 20\ncode 21\ncode 42\ncode 43\nread H\nread J\nread N\nread P\nread m\n",
+          "note": "the letters next to the gaps in the alphabet"
+        },
+        {
+          "input": "5\n6\ncode 0\nread 222222\nread 22222\nread 2222222\n",
+          "note": "the zero of a wide code, and codes one shorter and one longer"
+        },
+        {
+          "input": "6\n2\nread -23\nread 0zz\nread #2\nread 3zz\nread z.\n",
+          "note": "a stranger at the front of a long text"
+        },
+        {
+          "input": "6\n10\ncode 1000000000000000000\ncode 999999999999999999\nread zzzzzzzzzzzzzzzzzzzz\nread 3222222222\nread 32222222222\n",
+          "note": "large numbers, and a text far beyond them"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          1,
+          "typos"
+        ],
+        [
+          2,
+          30,
+          2,
+          "plain"
+        ],
+        [
+          3,
+          40,
+          3,
+          "typos"
+        ],
+        [
+          4,
+          60,
+          1,
+          "plain"
+        ],
+        [
+          5,
+          60,
+          4,
+          "typos"
+        ],
+        [
+          6,
+          60,
+          2,
+          "typos"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2000,
+          7,
+          "typos"
+        ],
+        [
+          8,
+          2000,
+          10,
+          "plain"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          3,
+          "plain"
+        ],
+        [
+          10,
+          1500,
+          5,
+          "typos"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "How do you get the last digit of a number in base 10, and how the rest? Do the same with 57.",
+    "The remainders come out from the lowest place to the highest, but the code is read the other way. What does 0 give?",
+    "In `decode`, check the length, the first character and every character before you count. Then take the sum so far, times 57, plus the worth of the next character."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(places) powers of 57",
+      "space": "O(places)",
+      "summary": "Fill each place from the highest power of 57 down. To read, add up the powers and accept only if writing the sum gives the same text."
+    },
+    {
+      "name": "optimal",
+      "time": "O(length of the code)",
+      "space": "O(length of the code)",
+      "summary": "Divide by 57 again and again to write. To read, first refuse everything `encode` could not have written, then multiply and add."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A short code's reader gets a text that `encode` never writes, but which adds up to a real number. What should it do?",
+    "back": "Refuse it. Every number should have exactly one code, or the same card can be reached, blocked and counted under several names."
+  },
+  "related": [
+    "hld-parcel-id-from-bits",
+    "hld-darshan-token-blocks",
+    "hld-milk-slip-shard-ids"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shaadi card ke link ka chhota code",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `width` hai. Baaki har line `code <n>` hai, yaani ek card chhaapna hai, ya `read <text>`, yaani mehmaan ka type kiya hua code. Akela `read` ka matlab khaali text hai.",
+      "output_format": "`code` ke liye code. `read` ke liye number, ya `bad` jab `decode` ne `None` lautaya.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ width ≤ 10`\n- `0 ≤ n ≤ 10^18`\n- `0 ≤ length of text ≤ 20`, beech me koi space nahi",
+      "statement_rules": {
+        "output_when_empty": "Width ke baad kam se kam ek line hamesha hoti hai.",
+        "case": "Chhote aur bade letters alag characters hain.",
+        "no_answer": "Jo text code nahi hai uska jawab bad hai."
+      },
+      "hints": [
+        "Base 10 me number ka aakhri digit kaise nikalta hai, aur baaki hissa kaise? 57 ke saath wahi karo.",
+        "Remainders sabse chhoti jagah se badi jagah ki taraf nikalte hain, par code ulta padha jaata hai. 0 se kya milta hai?",
+        "`decode` me ginne se pehle length, pehla character aur har character jaancho. Phir ab tak ka jod guna 57, plus agle character ki keemat."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "57 ki sabse badi power se neeche tak har jagah bharo. Padhne ke liye powers jodo aur tabhi maano jab us jod ko likhne par wahi text aaye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Likhne ke liye baar baar 57 se bhaag do. Padhne ke liye pehle wo sab mana karo jo `encode` likh hi nahi sakta, phir guna karke jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "1000 yaani 17 * 57 + 31, aur 17 `K` hai, 31 `Z` hai. Aage ek `2` lagakar 3 characters hote hain. Chhote `k` ki keemat 42 hai, isliye `2kZ` yaani 42 * 57 + 31. `O` alphabet ke bahar hai, `KZ` chhota hai, aur `22KZ` 3 se lamba hai aur `2` se shuru hota hai."
+            },
+            {
+              "explanation": "`width` 1 par bhi number 0 ka ek character hota hai. `22` ko maan lete to 0 ke 2 code ho jaate, `z1` me aisa digit hai jo alphabet me nahi, aur aakhri text khaali hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Chhota code padhne wale ko aisa text milta hai jo `encode` kabhi nahi likhta, par jiska jod ek asli number hai. Wo kya kare?",
+        "back": "Mana kare. Har number ka theek ek code hona chahiye, warna wahi card kai naamon se khulega, band hoga aur gina jaayega."
+      }
+    }
+  }
+}

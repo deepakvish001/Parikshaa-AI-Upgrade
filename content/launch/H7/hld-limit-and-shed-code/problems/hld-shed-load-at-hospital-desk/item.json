@@ -1,0 +1,416 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-shed-load-at-hospital-desk",
+  "version": 1,
+  "title": "Whom a Full Hospital Queue Drops",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "system-design",
+      "load-shedding",
+      "queues"
+    ],
+    "patterns": [
+      "load-shedding",
+      "priority-queue"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of shedding the least important load first.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h7",
+      "module": "Rate limits and shedding in code",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `size patience`. Every other line is `add <now> <name> <level>` or `take <now>`.",
+  "output_format": "For each `add`, a line `kept all`, or `dropped` and the name. For each `take`, a line `doing` and the name, or `idle`.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ size ≤ 500`, `1 ≤ patience ≤ 1000`\n- `1 ≤ level ≤ 5`, `0 ≤ now ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "patience",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "level",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line after the settings; `take` on an empty queue prints `idle`.",
+    "ties": "Among equal levels the last arrival is dropped first and the first arrival is done first."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-drops-newcomer.py"
+      },
+      "expect": "WA",
+      "why": "Turns away whoever comes when the queue is full, so an ambulance is refused while old reports wait inside."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-newcomer-always-gets-in.py"
+      },
+      "expect": "WA",
+      "why": "Makes room before it looks at the newcomer, so a more important request is thrown out for a less important one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-the-oldest-equal.py"
+      },
+      "expect": "WA",
+      "why": "Among equals it drops the one that has waited longest, so all the waiting of that person was for nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-ones-keep-their-place.py"
+      },
+      "expect": "WA",
+      "why": "Removes the old requests only when the server takes one, so people who left long ago fill the queue and living requests are dropped."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-come-first-served.py"
+      },
+      "expect": "WA",
+      "why": "Uses the levels only for dropping and serves by arrival, so the ambulance waits behind every report."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\n2 10\nadd 0 report 5\nadd 1 bill 3\nadd 2 ambulance 1\nadd 3 visit 3\ntake 4\ntake 5\ntake 6\n",
+          "expected": "kept all\nkept all\ndropped report\ndropped visit\ndoing ambulance\ndoing bill\nidle\n",
+          "explanation": "At 2 the queue is full, and `report` is the least important of the 3. At 3 `bill` and `visit` are equal; `visit` arrived last, so the newcomer itself is dropped."
+        },
+        {
+          "input": "8\n2 5\nadd 0 a 1\nadd 2 b 4\nadd 5 c 4\nadd 6 d 5\ntake 7\ntake 8\ntake 8\n",
+          "expected": "kept all\nkept all\ndropped c\nkept all\ndoing b\ndoing d\nidle\n",
+          "explanation": "At 5 `a` has waited exactly 5 and is still there, so the queue is full; `b` and `c` are equal and `c` came last. At 6 `a` has left, so there is a place for `d`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1\ntake 0\n",
+          "note": "the server is free and nobody is there"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n1 4\nadd 0 a 2\ntake 4\nadd 5 b 2\nadd 9 c 2\nadd 10 d 2\ntake 14\n",
+          "note": "exactly at the end of the patience, and one second later"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n1 100\nadd 0 a 3\nadd 0 b 4\nadd 0 c 3\nadd 0 d 2\ntake 0\ntake 0\n",
+          "note": "a queue with one place"
+        },
+        {
+          "input": "9\n3 100\nadd 0 a 2\nadd 0 b 2\nadd 0 c 2\nadd 0 d 2\ntake 1\nadd 1 e 2\nadd 1 f 2\ntake 2\n",
+          "note": "all equal: first in is done first, last in is dropped first"
+        },
+        {
+          "input": "7\n2 50\nadd 0 a 1\nadd 1 b 2\nadd 2 c 5\nadd 3 d 1\ntake 4\ntake 4\n",
+          "note": "a less important newcomer must not push anybody out"
+        },
+        {
+          "input": "9\n3 5\nadd 0 a 1\nadd 1 b 1\nadd 2 c 2\nadd 7 d 5\nadd 7 e 5\nadd 7 f 5\ntake 7\ntake 7\n",
+          "note": "old ones of an important level leave too, and make room for a report"
+        },
+        {
+          "input": "6\n2 3\nadd 0 a 1\nadd 1 b 5\ntake 9\nadd 9 c 5\ntake 9\n",
+          "note": "everybody has left"
+        },
+        {
+          "input": "9\n5 100\nadd 0 a 5\nadd 1 b 4\nadd 2 c 3\nadd 3 d 2\nadd 4 e 1\ntake 5\ntake 5\ntake 5\n",
+          "note": "important first, although it came last"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          2,
+          6,
+          "burst"
+        ],
+        [
+          2,
+          40,
+          3,
+          5,
+          "old"
+        ],
+        [
+          3,
+          40,
+          1,
+          4,
+          "burst"
+        ],
+        [
+          4,
+          60,
+          4,
+          10,
+          "burst"
+        ],
+        [
+          5,
+          60,
+          3,
+          8,
+          "old"
+        ],
+        [
+          6,
+          60,
+          5,
+          30,
+          "calm"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2000,
+          500,
+          1000,
+          "burst"
+        ],
+        [
+          8,
+          2000,
+          60,
+          200,
+          "burst"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          10,
+          12,
+          "old"
+        ],
+        [
+          10,
+          1500,
+          25,
+          40,
+          "burst"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The next one to do and the next one to drop sit at opposite ends of the same order. What is that order?",
+    "There are only 5 levels. If each level has a line of its own, where in that line are the oldest, the next to do and the next to drop?",
+    "Clear the old ones from the front of each line first. Put the newcomer in, and only if there are now more than `size`, drop from the back of the least important line that has anybody."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(size log size) per call",
+      "space": "O(size)",
+      "summary": "Keep one plain list, throw out the old ones, and sort the whole list by level and arrival at each call. The first is done next, the last is dropped."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per call, spread over all calls, for the 5 levels",
+      "space": "O(size)",
+      "summary": "A line of its own for each level. Old requests and the next to do are at the front, the next to drop is at the back, so nothing is ever sorted or searched."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A queue is full. Which request should be dropped?",
+    "back": "First forget those that nobody waits for any more. Then compare all, the newcomer included, and drop the least important; among equals the last to arrive, because it has waited least."
+  },
+  "related": [
+    "hld-tiffin-route-limit-adapts",
+    "hld-bucket-for-exam-results"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Hospital ki queue full ho to kaun drop ho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `size patience` hai. Baaki har line `add <now> <name> <level>` ya `take <now>` hai.",
+      "output_format": "Har `add` ke liye ek line `kept all`, ya `dropped` aur naam. Har `take` ke liye ek line `doing` aur naam, ya `idle`.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ size ≤ 500`, `1 ≤ patience ≤ 1000`\n- `1 ≤ level ≤ 5`, `0 ≤ now ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Settings ke baad kam se kam ek line hamesha hoti hai; khaali queue par `take` `idle` print karta hai.",
+        "ties": "Level barabar ho to sabse baad me aayi pehle drop hoti hai, aur sabse pehle aayi ka kaam pehle hota hai."
+      },
+      "hints": [
+        "Agli karne wali aur agli chhodne wali request ek hi kram ke aamne-saamne ke siron par hain. Wo kram kya hai?",
+        "Levels sirf 5 hain. Har level ki apni line ho, to us line me sabse purani, agli karne wali aur agli chhodne wali kahan hain?",
+        "Pehle har line ke aage se purani requests hataao. Nayi request ko andar rakho, aur `size` se zyada ho jaayein tabhi sabse kam zaroori line, jisme koi ho, uske peeche se ek chhodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek saadi list rakho, purani hataao, aur har call par poori list ko level aur aane ke kram se sort karo. Pehli agli hoti hai, aakhri chhooti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har level ki apni line. Purani requests aur agli karne wali aage hain, agli chhodne wali peeche, isliye kuch bhi sort ya dhoondhna nahi padta."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "2 par queue bhari hai, aur 3 me se `report` sabse kam zaroori hai. 3 par `bill` aur `visit` barabar hain; `visit` baad me aayi, isliye nayi request khud drop hoti hai."
+            },
+            {
+              "explanation": "5 par `a` ne theek 5 intezaar kiya hai aur abhi hai, isliye queue bhari hai; `b` aur `c` barabar hain aur `c` baad me aayi. 6 par `a` jaa chuki hai, isliye `d` ke liye jagah hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Queue bhari hai. Kaunsi request chhodni chahiye?",
+        "back": "Pehle unhe hataao jinka ab koi intezaar nahi kar raha. Phir sabko dekho, nayi ko bhi, aur sabse kam zaroori chhodo; barabar walon me sabse baad me aayi, kyunki usne sabse kam intezaar kiya hai."
+      }
+    }
+  }
+}

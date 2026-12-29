@@ -1,0 +1,385 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-wedding-menu-edited-offline",
+  "version": 1,
+  "title": "One Wedding Menu, Edited on Many Phones",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "system-design",
+      "version-vectors",
+      "conflicts"
+    ],
+    "patterns": [
+      "version-vector",
+      "conflict-detection"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of version vectors that find writes made at the same time.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h6",
+      "module": "Quorum pieces in code",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `p`. Every other line is `edit <phone> <dish>`, `send <phone> <message>` or `get <phone> <message>`. A `send` copies what the phone holds at that moment into a message with that name. A `get` gives that copy to a phone; a message can be given to several phones, and more than once.",
+  "output_format": "After each `edit` and each `get`, one line: the phone's number and all versions it holds, each as the dish and its counts. The program sorts them by `counts`. A phone with no version prints `nothing`.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- `2 ≤ p ≤ 8`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 2,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there is no edit and no get, nothing is printed.",
+    "ties": "The order of the list from held does not matter; the program sorts it by counts, place 0 first."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-larger-sum-wins.py"
+      },
+      "expect": "WA",
+      "why": "Compares the sums of the counts, so of two edits made at the same time the one with fewer edits behind it is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-message-wins.py"
+      },
+      "expect": "WA",
+      "why": "Lets what arrives replace what is held unless it is older, so an edit made here at the same time disappears."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-edit-knows-one-version.py"
+      },
+      "expect": "WA",
+      "why": "Builds the new counts from one held version only, so the other versions the person saw come back with the next message."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-late-copies-come-back.py"
+      },
+      "expect": "WA",
+      "why": "Drops held versions that the message covers but not the other way round, so a late message brings an old dish back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-dish-is-one-version.py"
+      },
+      "expect": "WA",
+      "why": "Takes two versions with the same dish for one, so the counts of the second are lost and later edits are judged wrongly."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10\n2\nedit 0 paneer\nsend 0 m1\nget 1 m1\nedit 1 rajma\nedit 0 dosa\nsend 1 m2\nget 0 m2\nedit 0 kofta\nget 0 m1\n",
+          "expected": "0 paneer 1,0\n1 paneer 1,0\n1 rajma 1,1\n0 dosa 2,0\n0 rajma 1,1 | dosa 2,0\n0 kofta 3,1\n0 kofta 3,1\n",
+          "explanation": "`rajma` and `dosa` were both chosen by people who had seen `paneer`, but not each other. So phone 0 keeps both. The edit to `kofta` saw both and replaces both. The late message `m1` is older and changes nothing."
+        },
+        {
+          "input": "12\n3\nedit 0 pulao\nedit 1 pulao\nsend 0 a\nsend 1 b\nget 2 a\nget 2 b\nget 2 a\nedit 1 biryani\nsend 1 c\nget 2 c\nget 0 c\n",
+          "expected": "0 pulao 1,0,0\n1 pulao 0,1,0\n2 pulao 1,0,0\n2 pulao 0,1,0 | pulao 1,0,0\n2 pulao 0,1,0 | pulao 1,0,0\n1 biryani 0,2,0\n2 biryani 0,2,0 | pulao 1,0,0\n0 biryani 0,2,0 | pulao 1,0,0\n",
+          "explanation": "2 people chose `pulao` without knowing it, so phone 2 holds 2 versions. Getting `a` again adds nothing. `biryani` is newer than the `pulao` of phone 1 only, so the other `pulao` stays."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2\nedit 1 dosa\n",
+          "note": "one edit"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n2\nsend 0 m1\nget 1 m1\nedit 1 dosa\nget 1 m1\nget 0 m1\n",
+          "note": "an empty message, to a phone that has nothing and to one that has a dish"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\n2\nedit 0 paneer\nedit 0 dosa\nedit 0 kofta\nedit 1 rajma\nsend 1 m1\nget 0 m1\nsend 0 m2\nget 1 m2\n",
+          "note": "many edits here against 1 edit there"
+        },
+        {
+          "input": "13\n3\nedit 0 paneer\nedit 1 dosa\nedit 2 kofta\nsend 0 a\nsend 1 b\nsend 2 c\nget 1 a\nget 1 c\nedit 1 pulao\nsend 1 d\nget 0 d\nget 2 d\n",
+          "note": "three edits at the same time, then one person settles it"
+        },
+        {
+          "input": "9\n2\nedit 0 paneer\nsend 0 a\nget 1 a\nsend 1 b\nedit 0 dosa\nget 0 b\nget 0 a\nedit 0 kofta\n",
+          "note": "a message of a phone's own older state comes back to it"
+        },
+        {
+          "input": "13\n3\nedit 0 paneer\nedit 1 dosa\nsend 0 a\nsend 1 b\nget 2 a\nget 2 b\nsend 2 c\nedit 0 rajma\nget 0 c\nsend 0 d\nget 1 d\nedit 1 kofta\n",
+          "note": "the message holds 2 versions; one is older than what is held here, the other is not"
+        },
+        {
+          "input": "11\n2\nedit 0 paneer\nedit 1 dosa\nsend 0 a\nsend 1 b\nget 0 b\nedit 0 pulao\nget 0 b\nget 0 a\nsend 0 c\nget 1 c\n",
+          "note": "after settling, a late copy of each side changes nothing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          25,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          3,
+          "late"
+        ],
+        [
+          3,
+          40,
+          3,
+          "same"
+        ],
+        [
+          4,
+          50,
+          4,
+          "busy"
+        ],
+        [
+          5,
+          50,
+          4,
+          "late"
+        ],
+        [
+          6,
+          60,
+          5,
+          "calm"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2000,
+          8,
+          "mix"
+        ],
+        [
+          8,
+          2000,
+          8,
+          "late"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          5,
+          "same"
+        ],
+        [
+          10,
+          1500,
+          6,
+          "busy"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write a small function that takes two lists of counts and says whether the first is older. Try it on `[1, 0]` and `[0, 1]`.",
+    "Neither a sum of the counts nor the first place that differs can tell you who knew of whom. All places must be looked at.",
+    "For `receive`, make one list of both sides without repeats. Then keep each version for which no other one in the list is newer."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per message, with the full history in each version",
+      "space": "O(q²)",
+      "summary": "Give every edit a number and let each version carry the set of all edits it knows of. A version is older when its own edit is in another one's set."
+    },
+    {
+      "name": "optimal",
+      "time": "O(p³) per message at most",
+      "space": "O(p²) per phone",
+      "summary": "A list of p counts says everything about what a version knows. Compare place by place, and keep what nothing else covers."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do two version vectors tell whether two writes happened at the same time?",
+    "back": "Compare every place. If one vector is nowhere larger and somewhere smaller, it is older and can go. If each is larger somewhere, neither knew of the other: keep both values."
+  },
+  "related": [
+    "hld-book-shelf-on-many-nodes",
+    "hld-mend-old-medicine-prices",
+    "hld-water-pumps-pick-a-leader"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek shaadi ka menu, kai phones par badla",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `p` hai. Baaki har line `edit <phone> <dish>`, `send <phone> <message>` ya `get <phone> <message>` hai. `send` us waqt phone ke paas jo versions hain, unki copy us naam ke message me rakhta hai. `get` wahi copy kisi phone ko deta hai; ek message kai phones ko, aur ek se zyada baar bhi diya ja sakta hai.",
+      "output_format": "Har `edit` aur har `get` ke baad ek line: phone ka number aur uske paas ke saare versions, har ek dish aur uske counts ke saath. Program unhe `counts` se sort karta hai. Jis phone ke paas koi version nahi, wo `nothing` print karta hai.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- `2 ≤ p ≤ 8`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi edit aur koi get na ho, to kuch print nahi hota.",
+        "ties": "held ki list ka kram maayne nahi rakhta; program use counts se sort karta hai, jagah 0 pehle."
+      },
+      "hints": [
+        "Ek chhota function likho jo counts ki do lists le aur bataye ki pehli purani hai ya nahi. Use `[1, 0]` aur `[0, 1]` par chala kar dekho.",
+        "Na counts ka jod aur na pehli alag jagah bata sakti hai ki kise kiska pata tha. Saari jagah dekhni hoti hain.",
+        "`receive` ke liye dono taraf ki ek list banao, bina dohraav ke. Phir har wo version rakho jisse naya list me koi doosra nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har edit ko number do aur har version ke saath un saare edits ka set rakho jinhe wo jaanta hai. Version purana hai jab uska apna edit kisi doosre ke set me ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "p counts ki list bata deti hai ki version kya jaanta hai. Jagah jagah milao, aur wo rakho jise koi doosra nahi dhakta."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`rajma` aur `dosa` chunne waalon ne `paneer` dekha tha, par ek doosre ki dish nahi. Isliye phone 0 dono rakhta hai. `kofta` wale edit ne dono dekhe aur dono ki jagah leta hai. Der se aaya `m1` purana hai aur kuch nahi badalta."
+            },
+            {
+              "explanation": "2 logon ne ek doosre ko bataye bina `pulao` chuna, isliye phone 2 ke paas 2 versions hain. `a` phir milne se kuch nahi judta. `biryani` sirf phone 1 ke `pulao` se naya hai, isliye doosra `pulao` rehta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Do version vectors kaise batate hain ki do writes ek hi samay par hue?",
+        "back": "Har jagah milao. Ek vector kahin bada nahi aur kahin chhota hai, to wo purana hai aur ja sakta hai. Dono kahin na kahin bade hain, to kisi ko doosre ka pata nahi tha: dono values rakho."
+      }
+    }
+  }
+}
