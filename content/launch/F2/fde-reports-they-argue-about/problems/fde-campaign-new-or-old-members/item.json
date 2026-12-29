@@ -1,0 +1,226 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-campaign-new-or-old-members",
+  "version": 1,
+  "title": "The agency counts new members, the owner knows their faces",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "reports",
+      "sql",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "cohorts",
+      "retention"
+    ],
+    "extra": [
+      "fde"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "An AI coding assistant",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any other site or book.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "The report they argue about",
+      "position": 6
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A gym's marketing agency wants a bonus. \"Our May offer brought 60 new members\", it says, because 60 new member numbers were made in May. The owner stands at the front desk every evening and says: \"Half of them were here last winter!\" Both are right: the software gives a **new number** to anyone who comes back after a break.\n\nYou agree on a table by the month in which a person paid **for the first time ever**. It shows how many people started in each month, and how many of them were still paying 1, 2 and 3 months later.\n\n**Table** `fee_receipts`: everything paid since the gym opened, up to and including **30 June 2026**\n\n| Column | Type | Meaning |\n|---|---|---|\n| `receipt_no` | INTEGER, primary key | |\n| `member_no` | INTEGER, not null | A person who comes back gets a new one |\n| `phone` | TEXT | Mobile number as typed. Can be NULL or empty |\n| `paid_on` | TEXT, not null | `'YYYY-MM-DD'` |\n| `paise` | INTEGER, not null | Amount in paise. 0 is a free pass |\n\n**Rules**\n\n- A person is a **phone number**: remove spaces and hyphens, then take the last 10 characters. So `'+91 98220 10001'` and `'098220-10001'` are the same person.\n- Receipts with a NULL or empty `phone` are left out. The front desk is calling them.\n- A free pass is not a payment. It starts nobody and keeps nobody.\n- The **first month** of a person is the month of the earliest payment.\n\n**Task:** one row for each first month that has people:\n\n- `first_month` (`'YYYY-MM'`)\n- `customers`: people whose first month it is\n- `after_1`, `after_2`, `after_3`: how many of them made at least one payment in the 1st, 2nd and 3rd calendar month after it. If that month comes after June 2026, nobody can know yet: NULL, not 0.\n\nSort by `first_month`.",
+  "schema_sql": "CREATE TABLE fee_receipts (\n  receipt_no INTEGER PRIMARY KEY,\n  member_no INTEGER NOT NULL,\n  phone TEXT,\n  paid_on TEXT NOT NULL,\n  paise INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "quiet-spring",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO fee_receipts VALUES\n(1, 501, '9820011223', '2026-01-05', 150000),\n(2, 502, '98200-44556', '2026-01-12', 150000),\n(3, 501, '9820011223', '2026-02-04', 150000),\n(4, 503, '+91 98200 77889', '2026-03-03', 180000),\n(5, 501, '9820011223', '2026-03-06', 150000),\n(6, 502, '98200-44556', '2026-03-12', 150000),\n(7, 504, '9820099001', '2026-03-20', 180000),\n(8, 503, '+91 98200 77889', '2026-04-03', 180000),\n(9, 501, '9820011223', '2026-04-05', 150000),\n(10, 503, '+91 98200 77889', '2026-06-03', 180000);",
+      "expected": "2026-01\t2\t1\t2\t1\n2026-03\t2\t1\t0\t1\n",
+      "explanation": "501 and 502 first paid in January. In February only 501 paid, in March both, in April only 501: 1, 2, 1. 503 and 504 first paid in March. 503 paid again in April and June, and nobody in May: 1, 0, 1."
+    },
+    {
+      "id": "the-may-offer",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO fee_receipts VALUES\n(1, 601, '+91 98220 10001', '2026-02-10', 150000),\n(2, 746, '98220 10003', '2026-04-28', 0),\n(3, 744, '098220-10001', '2026-05-08', 99000),\n(4, 745, '9822010002', '2026-05-09', 99000),\n(5, 746, '98220 10003', '2026-05-28', 180000),\n(6, 747, NULL, '2026-05-30', 99000),\n(7, 745, '9822010002', '2026-06-09', 180000);",
+      "expected": "2026-02\t1\t0\t0\t1\n2026-05\t2\t1\tNULL\tNULL\n",
+      "explanation": "In May 4 new numbers paid. 744 has the phone of 601, who first paid in February: so that person belongs to February and paid again 3 months later. 746 had a free pass in April, so the first payment is in May. 747 has no phone. May has 2 people, not 4. July and August are still to come: NULL."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "no-phones",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO fee_receipts VALUES (1, 1, NULL, '2026-04-01', 150000), (2, 2, '', '2026-04-02', 150000), (3, 3, '9820000001', '2026-04-03', 0), (4, 4, '9820000004', '2026-04-04', 100), (5, 4, NULL, '2026-05-04', 150000);"
+    },
+    {
+      "id": "only-free-passes",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO fee_receipts VALUES (1, 1, '9820000001', '2026-04-01', 0), (2, 2, '9820000002', '2026-05-01', 0);"
+    },
+    {
+      "id": "twice-in-a-month",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO fee_receipts VALUES (1, 1, '9820000001', '2026-02-01', 90000), (2, 1, '9820000001', '2026-02-20', 90000), (3, 1, '9820000001', '2026-03-01', 90000), (4, 1, '98200 00001', '2026-03-02', 90000), (5, 1, '9820000001', '2026-03-31', 90000), (6, 2, '9820000002', '2026-02-28', 90000);"
+    },
+    {
+      "id": "over-new-year",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO fee_receipts VALUES (1, 1, '9820000001', '2025-11-30', 90000), (2, 1, '9820000001', '2025-12-31', 90000), (3, 1, '9820000001', '2026-01-01', 90000), (4, 2, '9820000002', '2025-11-01', 90000), (5, 2, '9820000002', '2026-02-28', 90000), (6, 3, '9820000003', '2025-12-15', 90000), (7, 3, '9820000003', '2026-03-15', 0), (8, 4, '9820000004', '2024-11-05', 90000), (9, 4, '9820000004', '2025-12-05', 90000);"
+    },
+    {
+      "id": "last-months",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO fee_receipts VALUES (1, 1, '9820000001', '2026-03-31', 90000), (2, 1, '9820000001', '2026-06-30', 90000), (3, 2, '9820000002', '2026-04-30', 90000), (4, 3, '9820000003', '2026-05-31', 90000), (5, 4, '9820000004', '2026-06-01', 90000);"
+    },
+    {
+      "id": "came-back-later",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO fee_receipts VALUES (1, 10, '9820000001', '2025-09-10', 90000), (2, 77, '0 98200 00001', '2026-03-10', 90000), (3, 78, '91-98200-00001', '2026-04-10', 90000), (4, 79, '9820000002', '2026-03-12', 90000), (5, 80, '+91 9820000002', '2026-05-12', 90000);"
+    },
+    {
+      "id": "all-in-one-month",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO fee_receipts VALUES (1, 1, '9820000001', '2026-02-10', 90000), (2, 2, '9820000002', '2026-02-10', 90000), (3, 3, '9820000003', '2026-02-10', 90000), (4, 1, '9820000001', '2026-04-10', 90000), (5, 2, '9820000002', '2026-05-10', 90000), (6, 3, '9820000003', '2026-05-10', 90000);"
+    },
+    {
+      "id": "one-gym",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "31 40 150"
+      }
+    },
+    {
+      "id": "years-of-receipts",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "32 900 5000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-one-row-per-person.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-member-number.sql"
+      },
+      "why": "Takes the member number for the person, so everyone who comes back looks new."
+    },
+    {
+      "src": {
+        "$file": "wrong-free-pass-starts.sql"
+      },
+      "why": "Lets a free pass of 0 paise start a person or keep them."
+    },
+    {
+      "src": {
+        "$file": "wrong-receipts-counted.sql"
+      },
+      "why": "Counts receipts and not people, so 2 payments in one month count twice."
+    },
+    {
+      "src": {
+        "$file": "wrong-zero-for-the-future.sql"
+      },
+      "why": "Prints 0 for months that have not happened yet, as if everybody had left."
+    }
+  ],
+  "starter": "-- first_month, customers, after_1, after_2, after_3: one row per first month.\nSELECT substr(paid_on, 1, 7) AS first_month, COUNT(DISTINCT member_no) AS customers,\n       0 AS after_1, 0 AS after_2, 0 AS after_3\nFROM fee_receipts\nGROUP BY first_month\nORDER BY first_month;",
+  "hints": [
+    "Who is \"one person\" in this table? Look at what stays the same when somebody leaves in winter and comes back in May.",
+    "First make a clean list of payments with the cleaned phone and the month. Then take the earliest month of each phone; every later question is about the distance in months from it.",
+    "Turn a month into a number, year times 12 plus month, so that December to January is 1 step. Group by the first month, count distinct people at distance 1, 2 and 3, and use CASE to leave a cell NULL if its month is after June 2026."
+  ],
+  "approaches": [
+    {
+      "name": "Month numbers and distance",
+      "summary": "Number the months, join each person's payments to the first one, and count distinct people by distance."
+    },
+    {
+      "name": "One line per person",
+      "summary": "Make one row per person with 3 EXISTS flags for the 3 later months, then add the flags up by first month."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "revision_card": {
+    "front": "Cohorts by first month at a real customer: 3 things to settle first?",
+    "back": "Who is one person (cleaned phone, not the account number), what counts as the start (a real payment, not a free pass), and which cells have not happened yet (NULL, not 0)."
+  },
+  "related": [
+    "fde-three-counts-of-active-members",
+    "fde-trial-bookings-to-joinings",
+    "sql-payments-cohort-retention-triangle"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Agency naye members ginti hai, owner chehre pehchaanti hain",
+      "stem": "Ek gym ki marketing agency bonus maang rahi hai. Woh kehti hai, \"Hamare May offer se 60 naye members aaye\", kyunki May me 60 naye member numbers bane. Owner roz shaam front desk par khadi hoti hain aur kehti hain: \"Inme se aadhe pichhli sardi me yahin the!\" Dono sahi hain: jo break ke baad lautta hai, software use **naya number** deta hai.\n\nTum log ek table par raazi hote ho, us month ke hisaab se jisme insaan ne **zindagi me pehli baar** pay kiya. Usme dikhega ki har month me kitne log shuru hue, aur unme se kitne 1, 2 aur 3 month baad bhi pay kar rahe the.\n\n**Table** `fee_receipts`: gym khulne se **30 June 2026** tak (woh din bhi) ki saari payments\n\n| Column | Type | Matlab |\n|---|---|---|\n| `receipt_no` | INTEGER, primary key | |\n| `member_no` | INTEGER, not null | Lautne wale ko naya milta hai |\n| `phone` | TEXT | Mobile number, jaisa type hua. NULL ya khaali ho sakta hai |\n| `paid_on` | TEXT, not null | `'YYYY-MM-DD'` |\n| `paise` | INTEGER, not null | Amount paise me. 0 matlab free pass |\n\n**Rules**\n\n- Ek insaan matlab ek **phone number**: spaces aur hyphens hatao, phir aakhri 10 characters lo. Yaani `'+91 98220 10001'` aur `'098220-10001'` ek hi insaan hai.\n- Jin receipts me `phone` NULL ya khaali hai unhe chhod do. Front desk unhe phone kar raha hai.\n- Free pass payment nahi hai. Usse na koi shuru hota hai, na koi bana rehta hai.\n- Insaan ka **pehla month** uski sabse pehli payment ka month hai.\n\n**Task:** har pehle month ki ek row, jisme log hain:\n\n- `first_month` (`'YYYY-MM'`)\n- `customers`: jin logon ka yeh pehla month hai\n- `after_1`, `after_2`, `after_3`: unme se kitnon ne uske baad ke 1st, 2nd aur 3rd calendar month me kam se kam ek payment ki. Agar woh month June 2026 ke baad aata hai to abhi koi nahi jaan sakta: NULL, 0 nahi.\n\n`first_month` se sort karo.",
+      "hints": [
+        "Is table me \"ek insaan\" kaun hai? Dekho ki jab koi sardi me chhod kar May me lautta hai to kya cheez wahi rehti hai.",
+        "Pehle payments ki saaf list banao, saaf kiye phone aur month ke saath. Phir har phone ka sabse pehla month lo; aage ka har sawaal usse kitne month door ka hai.",
+        "Month ko number me badlo, year times 12 plus month, taaki December se January 1 kadam ho. Pehle month par group karo, 1, 2 aur 3 ki doori par distinct log gino, aur CASE se woh cell NULL chhodo jiska month June 2026 ke baad hai."
+      ],
+      "approaches": [
+        {
+          "name": "Month numbers and distance",
+          "summary": "Months ko number do, har insaan ki payments ko uski pehli payment se join karo, aur doori ke hisaab se distinct log gino."
+        },
+        {
+          "name": "One line per person",
+          "summary": "Har insaan ki ek row banao jisme aage ke 3 months ke liye 3 EXISTS flags hon, phir first month ke hisaab se flags jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Asli customer ke yahan first month wale cohorts: pehle kaun si 3 baatein tay karein?",
+        "back": "Ek insaan kaun hai (saaf kiya phone, account number nahi), shuruaat kya hai (asli payment, free pass nahi), aur kaun se cells abhi aaye hi nahi (NULL, 0 nahi)."
+      }
+    }
+  }
+}

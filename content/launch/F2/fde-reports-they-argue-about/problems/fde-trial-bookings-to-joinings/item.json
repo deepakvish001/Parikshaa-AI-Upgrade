@@ -1,0 +1,237 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "fde-trial-bookings-to-joinings",
+  "version": 1,
+  "title": "The agency sold 140 trials, the gyms saw 60 people",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "reports",
+      "sql"
+    ],
+    "patterns": [
+      "funnel",
+      "event-order"
+    ],
+    "extra": [
+      "fde"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "An AI coding assistant",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any other site or book.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f2",
+      "module": "The report they argue about",
+      "position": 7
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A marketing agency is paid by a gym chain for people who come to a free trial. Its report says 140 trials booked. The gyms counted about 60 people. Both read the same log. But people book, do not turn up, book again, cancel and book once more. Some click on 2 campaigns. Some were members already.\n\nYou sat with both sides for an afternoon. This is what they agreed on.\n\n**Table** `campaigns`: `code` (TEXT, primary key), `label` (TEXT)\n\n**Table** `lead_log`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `event_id` | INTEGER, primary key | |\n| `lead_id` | INTEGER, not null | One person |\n| `step` | TEXT, not null | `'CLICK'`, `'BOOK'`, `'CANCEL'`, `'CAME'` or `'JOIN'` |\n| `campaign` | TEXT | On a `'CLICK'` the campaign's `code`, always one of `campaigns`. NULL on every other step |\n| `logged_at` | TEXT, not null | `'YYYY-MM-DD HH:MM'` |\n\nThe order of a person's events is `logged_at`, then `event_id`. \"Before\" and \"after\" below mean this order. Any step can appear any number of times.\n\n**The agreed rules**\n\n1. A person belongs to the campaign of their **first** click, for ever. Whoever never clicked is a walk-in and is left out.\n2. Only events **after the first click** count. What happened before it is ignored.\n3. **Booked**: the person has at least one `'BOOK'`, even if it was cancelled later.\n4. **Came**: the person has a `'CAME'` that stands on a live booking. Look at the person's `'BOOK'` and `'CANCEL'` events between the first click and this `'CAME'`: there is at least one, and the **last** of them is a `'BOOK'`. A booking stays live after a day on which the person did not turn up.\n5. **Joined**: the person has a `'JOIN'` after a `'CAME'` that counts under rule 4, at most 30 days after the first click. Exactly 30 days, to the minute, still counts.\n\n**Task:** one row for **every** campaign, with `code`, `leads` (people who belong to it), `booked`, `came` and `joined`. All are counts of people, 0 if there are none. Sort by `code`.",
+  "schema_sql": "CREATE TABLE campaigns (\n  code TEXT PRIMARY KEY,\n  label TEXT NOT NULL\n);\nCREATE TABLE lead_log (\n  event_id INTEGER PRIMARY KEY,\n  lead_id INTEGER NOT NULL,\n  step TEXT NOT NULL,\n  campaign TEXT,\n  logged_at TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "booked-three-times",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO campaigns VALUES ('NY50', 'New year, half price'), ('REEL', 'Trainer reels'), ('YOGA', 'Morning yoga');\nINSERT INTO lead_log VALUES\n(1, 71, 'CLICK', 'NY50', '2026-01-02 09:00'),\n(2, 71, 'BOOK', NULL, '2026-01-02 09:05'),\n(3, 72, 'CLICK', 'NY50', '2026-01-02 10:00'),\n(4, 72, 'BOOK', NULL, '2026-01-02 10:10'),\n(5, 72, 'BOOK', NULL, '2026-01-04 18:00'),\n(6, 71, 'CAME', NULL, '2026-01-05 07:00'),\n(7, 71, 'JOIN', NULL, '2026-01-05 08:15'),\n(8, 72, 'BOOK', NULL, '2026-01-07 11:00'),\n(9, 72, 'CAME', NULL, '2026-01-08 07:00'),\n(10, 73, 'CLICK', 'REEL', '2026-01-08 21:00'),\n(11, 73, 'CLICK', 'REEL', '2026-01-09 21:30'),\n(12, 74, 'CLICK', 'REEL', '2026-01-10 12:00'),\n(13, 74, 'BOOK', NULL, '2026-01-10 12:02');",
+      "expected": "NY50\t2\t2\t2\t1\nREEL\t2\t1\t0\t0\nYOGA\t0\t0\t0\t0\n",
+      "explanation": "Person 72 booked 3 times and came once: 1 person in `booked` and 1 in `came`. Person 71 went all the way. 73 clicked twice on REEL and is 1 lead; 74 booked but did not come. YOGA has nobody and still gets its row."
+    },
+    {
+      "id": "the-long-afternoon",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO campaigns VALUES ('NY50', 'New year, half price'), ('REEL', 'Trainer reels'), ('YOGA', 'Morning yoga');\nINSERT INTO lead_log VALUES\n(1, 80, 'CLICK', 'YOGA', '2026-01-03 08:00'),\n(2, 80, 'BOOK', NULL, '2026-01-03 08:04'),\n(3, 80, 'CANCEL', NULL, '2026-01-04 20:00'),\n(4, 80, 'CAME', NULL, '2026-01-05 06:30'),\n(5, 80, 'JOIN', NULL, '2026-01-05 07:30'),\n(6, 81, 'JOIN', NULL, '2025-11-20 18:00'),\n(7, 81, 'CLICK', 'REEL', '2026-01-06 13:00'),\n(8, 81, 'CLICK', 'YOGA', '2026-01-07 13:00'),\n(9, 81, 'BOOK', NULL, '2026-01-07 13:05'),\n(10, 81, 'CAME', NULL, '2026-01-09 06:30'),\n(11, 82, 'BOOK', NULL, '2026-01-09 10:00'),\n(12, 82, 'CAME', NULL, '2026-01-10 06:30');",
+      "expected": "NY50\t0\t0\t0\t0\nREEL\t1\t1\t1\t0\nYOGA\t1\t1\t0\t0\n",
+      "explanation": "80 cancelled and then turned up without a new booking, so 80 is in `booked` only, and the joining does not count either. 81 belongs to REEL, the first click; the joining in November was before it. 82 never clicked: a walk-in."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "no-log-yet",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO campaigns VALUES ('NY50', 'New year, half price'), ('REEL', 'Trainer reels'), ('YOGA', 'Morning yoga');"
+    },
+    {
+      "id": "no-first-click",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO campaigns VALUES ('NY50', 'New year, half price'), ('REEL', 'Trainer reels'), ('YOGA', 'Morning yoga');\nINSERT INTO lead_log VALUES (1, 1, 'BOOK', NULL, '2026-01-01 08:00'), (2, 1, 'CAME', NULL, '2026-01-02 08:00'), (3, 1, 'CLICK', 'NY50', '2026-01-03 08:00'), (4, 1, 'JOIN', NULL, '2026-01-04 08:00'), (5, 2, 'JOIN', NULL, '2026-01-04 08:00'), (6, 3, 'CLICK', 'YOGA', '2026-01-04 08:00'), (7, 3, 'CAME', NULL, '2026-01-05 08:00');"
+    },
+    {
+      "id": "same-minute",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO campaigns VALUES ('NY50', 'New year, half price'), ('REEL', 'Trainer reels'), ('YOGA', 'Morning yoga');\nINSERT INTO lead_log VALUES (1, 1, 'CLICK', 'NY50', '2026-01-05 10:00'), (2, 1, 'BOOK', NULL, '2026-01-05 10:00'), (3, 1, 'CAME', NULL, '2026-01-05 10:00'), (4, 1, 'JOIN', NULL, '2026-01-05 10:00'), (5, 2, 'BOOK', NULL, '2026-01-05 10:00'), (6, 2, 'CLICK', 'REEL', '2026-01-05 10:00'), (7, 2, 'CLICK', 'YOGA', '2026-01-05 10:00'), (8, 3, 'CLICK', 'YOGA', '2026-01-05 10:00'), (9, 3, 'CANCEL', NULL, '2026-01-06 10:00'), (10, 3, 'BOOK', NULL, '2026-01-06 10:00'), (11, 3, 'CAME', NULL, '2026-01-06 10:00');"
+    },
+    {
+      "id": "log-written-late",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO campaigns VALUES ('NY50', 'New year, half price'), ('REEL', 'Trainer reels'), ('YOGA', 'Morning yoga');\nINSERT INTO lead_log VALUES (1, 1, 'JOIN', NULL, '2026-01-09 09:00'), (2, 1, 'CAME', NULL, '2026-01-08 09:00'), (3, 1, 'BOOK', NULL, '2026-01-07 09:00'), (4, 1, 'CLICK', 'REEL', '2026-01-06 09:00'), (5, 1, 'CLICK', 'NY50', '2026-01-05 09:00');"
+    },
+    {
+      "id": "thirty-days",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO campaigns VALUES ('NY50', 'New year, half price'), ('REEL', 'Trainer reels'), ('YOGA', 'Morning yoga');\nINSERT INTO lead_log VALUES (1, 1, 'CLICK', 'NY50', '2026-01-31 18:30'), (2, 1, 'BOOK', NULL, '2026-02-01 08:00'), (3, 1, 'CAME', NULL, '2026-02-02 08:00'), (4, 1, 'JOIN', NULL, '2026-03-02 18:30'), (5, 2, 'CLICK', 'REEL', '2026-01-31 18:30'), (6, 2, 'BOOK', NULL, '2026-02-01 08:00'), (7, 2, 'CAME', NULL, '2026-02-02 08:00'), (8, 2, 'JOIN', NULL, '2026-03-02 18:31'), (9, 3, 'CLICK', 'YOGA', '2026-01-01 08:00'), (10, 3, 'BOOK', NULL, '2026-02-20 08:00'), (11, 3, 'CAME', NULL, '2026-02-21 08:00'), (12, 3, 'JOIN', NULL, '2026-02-21 09:00');"
+    },
+    {
+      "id": "joined-first",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO campaigns VALUES ('NY50', 'New year, half price'), ('REEL', 'Trainer reels'), ('YOGA', 'Morning yoga');\nINSERT INTO lead_log VALUES (1, 1, 'CLICK', 'NY50', '2026-01-05 10:00'), (2, 1, 'JOIN', NULL, '2026-01-05 11:00'), (3, 1, 'BOOK', NULL, '2026-01-06 10:00'), (4, 1, 'CAME', NULL, '2026-01-07 10:00'), (5, 2, 'CLICK', 'NY50', '2026-01-05 10:00'), (6, 2, 'BOOK', NULL, '2026-01-05 10:05'), (7, 2, 'JOIN', NULL, '2026-01-06 10:00'), (8, 2, 'CAME', NULL, '2026-01-07 10:00'), (9, 2, 'JOIN', NULL, '2026-01-08 10:00');"
+    },
+    {
+      "id": "book-cancel-book",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO campaigns VALUES ('NY50', 'New year, half price'), ('REEL', 'Trainer reels'), ('YOGA', 'Morning yoga');\nINSERT INTO lead_log VALUES (1, 1, 'CLICK', 'YOGA', '2026-01-05 10:00'), (2, 1, 'BOOK', NULL, '2026-01-05 10:05'), (3, 1, 'CANCEL', NULL, '2026-01-06 10:00'), (4, 1, 'BOOK', NULL, '2026-01-07 10:00'), (5, 1, 'CAME', NULL, '2026-01-09 10:00'), (6, 1, 'CANCEL', NULL, '2026-01-09 11:00'), (7, 1, 'JOIN', NULL, '2026-01-09 12:00'), (8, 2, 'CLICK', 'YOGA', '2026-01-05 10:00'), (9, 2, 'BOOK', NULL, '2026-01-05 10:05'), (10, 2, 'BOOK', NULL, '2026-01-05 10:06'), (11, 2, 'CANCEL', NULL, '2026-01-06 10:00'), (12, 2, 'CAME', NULL, '2026-01-07 10:00'), (13, 2, 'BOOK', NULL, '2026-01-08 10:00');"
+    },
+    {
+      "id": "came-many-times",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO campaigns VALUES ('NY50', 'New year, half price'), ('REEL', 'Trainer reels'), ('YOGA', 'Morning yoga');\nINSERT INTO lead_log VALUES (1, 1, 'CLICK', 'REEL', '2026-01-05 10:00'), (2, 1, 'CLICK', 'REEL', '2026-01-05 10:00'), (3, 1, 'BOOK', NULL, '2026-01-05 10:05'), (4, 1, 'BOOK', NULL, '2026-01-05 10:05'), (5, 1, 'CAME', NULL, '2026-01-06 10:00'), (6, 1, 'CAME', NULL, '2026-01-07 10:00'), (7, 1, 'JOIN', NULL, '2026-01-07 11:00'), (8, 1, 'JOIN', NULL, '2026-01-07 11:00');"
+    },
+    {
+      "id": "two-weeks",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "41 40 4"
+      }
+    },
+    {
+      "id": "whole-season",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "42 900 12"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-no-window.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-cancel-ignored.sql"
+      },
+      "why": "Accepts any earlier booking, although the last thing the person did was to cancel it."
+    },
+    {
+      "src": {
+        "$file": "wrong-last-click-campaign.sql"
+      },
+      "why": "Gives the person to the campaign of the last click and starts the clock there."
+    },
+    {
+      "src": {
+        "$file": "wrong-steps-on-their-own.sql"
+      },
+      "why": "Checks that each step exists somewhere after the click, without asking in which order."
+    },
+    {
+      "src": {
+        "$file": "wrong-join-before-the-visit.sql"
+      },
+      "why": "Counts a joining that happened before the person came to the trial."
+    },
+    {
+      "src": {
+        "$file": "wrong-thirty-days-by-date.sql"
+      },
+      "why": "Compares with the bare date 30 days later, so a joining on the last day is lost."
+    }
+  ],
+  "starter": "-- code, leads, booked, came, joined: people, one row for every campaign.\nSELECT campaign AS code, COUNT(*) AS leads, 0 AS booked, 0 AS came, 0 AS joined\nFROM lead_log\nWHERE step = 'CLICK'\nGROUP BY campaign\nORDER BY campaign;",
+  "hints": [
+    "The agency counts rows and the gyms count people. If you had exactly 1 row for each person, with the 3 answers yes or no, what would the last step be?",
+    "Fix the first click of each person and throw away everything up to it. Then number the remaining events of a person 1, 2, 3 in the agreed order, so that \"after\" becomes a comparison of 2 numbers.",
+    "For each 'CAME', a running MAX over the person's events gives the position of the last 'BOOK' and of the last 'CANCEL' so far. The booking is live if the first number is larger. The earliest such 'CAME' is the point after which a 'JOIN' may count."
+  ],
+  "approaches": [
+    {
+      "name": "Positions and running MAX",
+      "summary": "Number each person's events after the first click, carry the last booking and the last cancellation along with window functions, and make one row per person."
+    },
+    {
+      "name": "Subqueries only",
+      "summary": "Find the first click with NOT EXISTS, and for each visit pick the last booking or cancellation before it with ORDER BY and LIMIT 1."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "revision_card": {
+    "front": "A funnel where people book, cancel and book again: how do you count it?",
+    "back": "One row per person. Fix the first click, number the events after it, carry the last BOOK and last CANCEL position with a running MAX: a visit counts if BOOK > CANCEL. The next step must come after the first visit that counts."
+  },
+  "related": [
+    "fde-campaign-new-or-old-members",
+    "fde-agency-slide-joining-sources",
+    "sql-learning-app-onboarding-funnel-dropoff"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Agency ne 140 trials beche, gyms ko 60 log dikhe",
+      "stem": "Ek gym chain apni marketing agency ko un logon ke paise deti hai jo free trial par aate hain. Agency ki report kehti hai 140 trials book hue. Gyms ne lagbhag 60 log gine. Dono ne ek hi log padha hai. Par log book karte hain, aate nahi, phir book karte hain, cancel karte hain aur ek baar aur book karte hain. Kuch log 2 campaigns par click karte hain. Kuch pehle se member the.\n\nTum ek dopahar dono ke saath baithe. In baaton par sab raazi hue.\n\n**Table** `campaigns`: `code` (TEXT, primary key), `label` (TEXT)\n\n**Table** `lead_log`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `event_id` | INTEGER, primary key | |\n| `lead_id` | INTEGER, not null | Ek insaan |\n| `step` | TEXT, not null | `'CLICK'`, `'BOOK'`, `'CANCEL'`, `'CAME'` ya `'JOIN'` |\n| `campaign` | TEXT | `'CLICK'` par campaign ka `code`, hamesha `campaigns` me se ek. Baaki har step par NULL |\n| `logged_at` | TEXT, not null | `'YYYY-MM-DD HH:MM'` |\n\nEk insaan ke events ka order `logged_at`, phir `event_id` hai. Neeche \"pehle\" aur \"baad\" ka matlab yahi order hai. Koi bhi step kitni bhi baar aa sakta hai.\n\n**Tay hue rules**\n\n1. Insaan hamesha ke liye apne **pehle** click ke campaign ka hai. Jisne kabhi click nahi kiya woh walk-in hai aur chhod diya jaata hai.\n2. Sirf **pehle click ke baad** ke events ginte hain. Usse pehle jo hua use ignore karo.\n3. **Booked**: insaan ka kam se kam ek `'BOOK'` hai, chahe baad me cancel hua ho.\n4. **Came**: insaan ka ek aisa `'CAME'` hai jo chaalu booking par khada hai. Pehle click aur is `'CAME'` ke beech us insaan ke `'BOOK'` aur `'CANCEL'` events dekho: kam se kam ek hai, aur unme **aakhri** `'BOOK'` hai. Jis din insaan nahi aaya, uske baad bhi booking chaalu rehti hai.\n5. **Joined**: insaan ka `'JOIN'` aise `'CAME'` ke baad hai jo rule 4 me ginta hai, aur pehle click se zyada se zyada 30 din baad. Theek 30 din, minute tak, abhi ginta hai.\n\n**Task:** **har** campaign ki ek row: `code`, `leads` (jo log uske hain), `booked`, `came` aur `joined`. Sab logon ki ginti hai, koi na ho to 0. `code` se sort karo.",
+      "hints": [
+        "Agency rows ginti hai aur gyms log ginte hain. Agar har insaan ki theek 1 row hoti, jisme 3 jawab haan ya na hote, to aakhri kadam kya hota?",
+        "Har insaan ka pehla click pakka karo aur us tak ka sab kuch hata do. Phir bache hue events ko tay hue order me 1, 2, 3 number do, taaki \"baad me\" bas 2 numbers ki tulna ban jaaye.",
+        "Har 'CAME' ke liye, insaan ke events par running MAX batata hai ki ab tak ka aakhri 'BOOK' aur aakhri 'CANCEL' kis position par tha. Pehla number bada ho to booking chaalu hai. Aisa sabse pehla 'CAME' woh point hai jiske baad ka 'JOIN' gin sakte ho."
+      ],
+      "approaches": [
+        {
+          "name": "Positions and running MAX",
+          "summary": "Pehle click ke baad har insaan ke events ko number do, window functions se aakhri booking aur aakhri cancellation saath le chalo, aur har insaan ki ek row banao."
+        },
+        {
+          "name": "Subqueries only",
+          "summary": "Pehla click NOT EXISTS se nikaalo, aur har visit ke liye usse pehle ki aakhri booking ya cancellation ORDER BY aur LIMIT 1 se uthao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Funnel jisme log book, cancel aur phir book karte hain: kaise gino?",
+        "back": "Har insaan ki ek row. Pehla click pakka karo, uske baad ke events ko number do, running MAX se aakhri BOOK aur aakhri CANCEL ki position saath rakho: BOOK > CANCEL ho to visit ginta hai. Agla step pehli ginti wali visit ke baad hona chahiye."
+      }
+    }
+  }
+}
