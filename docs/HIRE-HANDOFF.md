@@ -326,6 +326,8 @@ har kadam: code + tests → `WIP(H2d)` commit → push → `[x]`; aadha ho to `[
 
 **H3 ✅ (session 6, 29 Dec):** `hire-screening-store.ts`, `hire-screen.ts`, `hire-screen-routes.ts`; B21, B22. Baaki sirf P16 ka naap (owner).
 
+**Lanes (29 Dec, owner: "sabki haa hai, multiple session and lanes"):** baaki sab kaam 7 lanes me: [hire/lanes/README.md](hire/lanes/README.md). Jodna, poora check aur PR sirf coordinator session karta hai.
+
 **H7 backend ✅ (session 6, 29 Dec):** migration `0132`, `hire-operator-store.ts`, `hire-operator.ts`, `hire-operator-routes.ts` (+test); B40–B42. Env: `OPERATOR_ALLOW_CIDRS` (khaali = kahin se bhi). Console ke operator page H8 me.
 
 **H5b ✅ (session 6, 29 Dec):** migration `0131`, `hire-checks.ts` (apna 5 s loop, purposes `CHECK_PURPOSES`), `ProxyService.checkAsSystem`, `ResultsService.similarAttempts`, `hire-overall.ts`, `hire-insight.ts` + routes (compare, report, final-check), `hire-report-store.ts`; B37–B39. Notice ab `hire-2`. Baaki: H9 ka AI interview page `signals` bheje; identity queue ka page H8.
