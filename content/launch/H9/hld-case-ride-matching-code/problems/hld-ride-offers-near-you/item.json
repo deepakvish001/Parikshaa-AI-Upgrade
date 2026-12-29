@@ -38,9 +38,9 @@
   "statement": {
     "$file": "statement.md"
   },
-  "input_format": "The first line is `q`, the number of lines after it. The second line is `reach wait fresh`. Every other line is one call: `at <now> <driver> <x> <y>`, `ask <now> <ride> <x> <y>`, `yes <now> <driver> <ride>`, `no <now> <driver> <ride>` or `done <now> <driver>`. The program calls `tick` by itself for every second from 0 to the time of the last line.",
-  "output_format": "For each offer that was made or tried, `<now> <ride> offered <driver>` or `<now> <ride> nobody`. For each `yes`, `<now> <ride> taken <driver>` or `<now> <ride> late <driver>`.",
-  "constraints": "- `2 ≤ q ≤ 20001`\n- `1 ≤ reach ≤ 5000`, `1 ≤ wait ≤ 100`, `1 ≤ fresh ≤ 10000`\n- `0 ≤ now ≤ 10000`, `0 ≤ x, y ≤ 10^6`\n- `1 ≤ driver ≤ 5000`",
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `reach wait fresh`. Every other line is one call: `at <now> <driver> <x> <y>`, `ask <now> <ride> <x> <y>`, `yes <now> <driver> <ride>`, `no <now> <driver> <ride>` or `done <now> <driver>`. The program calls `tick` by itself for every second from 0 to the time of the last line.\n\nEach ride is asked only once, and `yes` and `no` name only rides that were asked before. The driver in a `yes`, `no` or `done` may be one who never sent a place: then `yes` returns `False`, and `no` and `done` change nothing.",
+  "output_format": "For each pair in a returned list, one line: `<now> <ride> offered <driver>`, or `<now> <ride> nobody` when the driver is `None`. For each `yes`, `<now> <ride> taken <driver>` or `<now> <ride> late <driver>`.",
+  "constraints": "- `2 ≤ q ≤ 20001`\n- `1 ≤ reach ≤ 5000`, `1 ≤ wait ≤ 100`, `1 ≤ fresh ≤ 10000`\n- `0 ≤ now ≤ 10000`, `0 ≤ x, y ≤ 10^6`\n- `1 ≤ driver ≤ 5000`, `1 ≤ ride ≤ 5000`\n- Count, for each ride, the `at` lines of the whole input whose place is at most `reach` metres from its pickup. Over all rides together that is at most `100000`, so there are never more offers than that.",
   "constraints_structured": [
     {
       "name": "q",
@@ -90,10 +90,16 @@
       "type": "int",
       "min": 1,
       "max": 5000
+    },
+    {
+      "name": "ride",
+      "type": "int",
+      "min": 1,
+      "max": 5000
     }
   ],
   "statement_rules": {
-    "output_when_empty": "If no ride is ever asked, nothing is printed.",
+    "output_when_empty": "If the input has no `ask` line at all, nothing is printed.",
     "ties": "Several lines may have the same time; they happen in the order given. Of two equally near drivers the smaller number is taken."
   },
   "languages": [
@@ -444,12 +450,12 @@
       "statement": {
         "$file": "statement.hg.md"
       },
-      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `reach wait fresh` hai. Baaki har line ek call hai: `at <now> <driver> <x> <y>`, `ask <now> <ride> <x> <y>`, `yes <now> <driver> <ride>`, `no <now> <driver> <ride>` ya `done <now> <driver>`. Program 0 se aakhri line ke samay tak har second ke liye `tick` khud call karta hai.",
-      "output_format": "Har bane ya try kiye gaye offer ke liye `<now> <ride> offered <driver>` ya `<now> <ride> nobody`. Har `yes` ke liye `<now> <ride> taken <driver>` ya `<now> <ride> late <driver>`.",
-      "constraints": "- `2 ≤ q ≤ 20001`\n- `1 ≤ reach ≤ 5000`, `1 ≤ wait ≤ 100`, `1 ≤ fresh ≤ 10000`\n- `0 ≤ now ≤ 10000`, `0 ≤ x, y ≤ 10^6`\n- `1 ≤ driver ≤ 5000`",
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `reach wait fresh` hai. Baaki har line ek call hai: `at <now> <driver> <x> <y>`, `ask <now> <ride> <x> <y>`, `yes <now> <driver> <ride>`, `no <now> <driver> <ride>` ya `done <now> <driver>`. Program 0 se aakhri line ke samay tak har second ke liye `tick` khud call karta hai.\n\nHar ride sirf ek baar maangi jaati hai, aur `yes` aur `no` me wahi ride aati hai jo pehle maangi ja chuki hai. `yes`, `no` ya `done` ka driver aisa bhi ho sakta hai jisne kabhi jagah nahi bheji: tab `yes` `False` lautata hai, aur `no` aur `done` kuch nahi badalte.",
+      "output_format": "Lautayi gayi list ke har pair ke liye ek line: `<now> <ride> offered <driver>`, ya driver `None` ho to `<now> <ride> nobody`. Har `yes` ke liye `<now> <ride> taken <driver>` ya `<now> <ride> late <driver>`.",
+      "constraints": "- `2 ≤ q ≤ 20001`\n- `1 ≤ reach ≤ 5000`, `1 ≤ wait ≤ 100`, `1 ≤ fresh ≤ 10000`\n- `0 ≤ now ≤ 10000`, `0 ≤ x, y ≤ 10^6`\n- `1 ≤ driver ≤ 5000`, `1 ≤ ride ≤ 5000`\n- Har ride ke liye poore input ki wo `at` lines gino jinki jagah uske pickup se zyada se zyada `reach` metre door hai. Saari rides ko milakar ye ginti zyada se zyada `100000` hai, isliye offers bhi kabhi isse zyada nahi hote.",
       "statement_rules": {
-        "output_when_empty": "Agar koi ride kabhi nahi maangi gayi, to kuch print nahi hota.",
-        "ties": "Kai lines ka samay ek ho sakta hai; wo diye hue kram me hoti hain. Do barabar paas ke drivers me se chhota number liya jaata hai."
+        "output_when_empty": "Agar input me ek bhi `ask` line nahi hai, to kuch print nahi hota.",
+        "ties": "Kai lines ka samay ek ho sakta hai; wo diye hue kram me hi chalti hain. Barabar doori wale do drivers me se chhote number wala liya jaata hai."
       },
       "hints": [
         "Ek ride ke band hone tak uski kaunsi teen cheezein yaad rakhni hain? Ek driver ki kaunsi do?",

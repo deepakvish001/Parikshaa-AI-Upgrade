@@ -18,6 +18,6 @@ The program makes `Matcher(reach, wait, fresh)`. Places are `x, y` in metres, `n
 
 If two are equally near, take the smaller number. If there is no such driver, the ride is closed and is never offered again.
 
-`ask`, `no` and `tick` return a list of the offers they made, in order: pairs `(ride, driver)`, with `None` as the driver when nobody was found. An empty list means that nothing was tried.
+`ask`, `no` and `tick` return a list of the offers they made, in order: pairs `(ride, driver)`, with `None` as the driver when nobody was found. An empty list means that there was no offer to make.
 
-There can be 5,000 drivers and thousands of searches, so a search must not look at every driver.
+There can be 5,000 drivers and thousands of searches, so a search should look only at drivers near the pickup.

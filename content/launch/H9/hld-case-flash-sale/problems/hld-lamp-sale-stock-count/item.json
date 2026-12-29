@@ -42,10 +42,10 @@
   },
   "stem": "Each time a lamp is held, the count of free lamps goes down by 1. Where should this count live, and who may reach it, so that both promises hold?",
   "options": [
-    "In one database row, behind a gate that lets a few hundred people through each second",
+    "In one database row, behind a gate that lets 200 people through each second",
     "In one database row, which every press reaches and lowers in one step if it is above 0",
     "In 125 database rows of 480 lamps each, behind a gate that lets 20,000 people through each second",
-    "In one counter of the memory store, behind a gate that lets a few hundred people through each second"
+    "In one counter of the memory store, behind a gate that lets 200 people through each second"
   ],
   "correct": 0,
   "explanation": "Take the two promises one at a time.\n\n**Never one lamp too many.** The count must survive a crash. The database does not lose what it confirmed. The memory store can: when its standby takes over, up to 1 second of holds is forgotten, and the count goes up again. A gate makes this loss smaller, but does not end it.\n\n**An answer within 2 seconds.** No use of the database can serve 50,000 presses a second: one row takes 400, and all rows together take 6,000. Splitting the count helps with the first limit, not with the second.\n\nSo most presses must never reach the count. The page servers can answer 80,000 requests a second without the database, so they tell the crowd \"you are in the line\". A gate lets in only as many as one row can take. Letting in 20,000 a second would bury the database again. This is also fair to the stock: there are 60,000 lamps, so most of the crowd could not buy anyway.",
@@ -64,7 +64,7 @@
     }
   ],
   "time_target_sec": 150,
-  "solver": "import json\ncrowd, row, database, memory, behind = 50_000, 400, 6_000, 100_000, 1\ndesigns = {\n    \"In one database row, behind a gate that lets a few hundred people through each second\": (300, row, 0),\n    \"In one database row, which every press reaches and lowers in one step if it is above 0\": (crowd, row, 0),\n    \"In 125 database rows of 480 lamps each, behind a gate that lets 20,000 people through each second\": (20_000, min(125 * row, database), 0),\n    \"In one counter of the memory store, behind a gate that lets a few hundred people through each second\": (300, memory, behind),\n}\ngood = [name for name, (load, room, lost) in designs.items() if load <= room and lost == 0]\nassert len(good) == 1\nprint(json.dumps({\"answer\": good[0]}))\n",
+  "solver": "import json\ncrowd, row, database, memory, behind = 50_000, 400, 6_000, 100_000, 1\ndesigns = {\n    \"In one database row, behind a gate that lets 200 people through each second\": (200, row, 0),\n    \"In one database row, which every press reaches and lowers in one step if it is above 0\": (crowd, row, 0),\n    \"In 125 database rows of 480 lamps each, behind a gate that lets 20,000 people through each second\": (20_000, min(125 * row, database), 0),\n    \"In one counter of the memory store, behind a gate that lets 200 people through each second\": (200, memory, behind),\n}\ngood = [name for name, (load, room, lost) in designs.items() if load <= room and lost == 0]\nassert len(good) == 1\nprint(json.dumps({\"answer\": good[0]}))\n",
   "revision_card": {
     "front": "A huge crowd and little stock: where is the stock counted?",
     "back": "In a store that loses nothing, behind a gate that lets through only what it can take."
@@ -79,10 +79,10 @@
         "text": "Ek cooperative apni site par 60,000 solar lamp aadhe daam par bechti hai. Sale 12:00 par khulti hai.\n\n- **Bheed:** pehle minute me har second 50,000 log Buy dabaate hain. Ek aadmi ko ek lamp.\n- **Hold:** paise dene se pehle lamp buyer ke liye hold hota hai. 3 minute me paise na aaye, ya buyer pehle hi chhod de, to wo phir bikne lagta hai.\n- **Page servers:** kul milakar ek second me 80,000 requests ka jawab de sakte hain, agar unhe database tak na jaana pade.\n- **Database:** kul 6,000 badlaav ek second me. Ek hi row ke badlaav ek doosre ka intezaar karte hain, isliye ek row ek second me zyada se zyada 400 badlaav leti hai. Jo badlaav database ne confirm kar diya, wo kabhi nahi khota.\n- **Memory store:** ek counter par 100,000 badlaav ek second me. Iska standby 1 second tak peeche hota hai aur main ke marne par kaam sambhaalta hai. Pichhli paanch me se do sales me aisa hua.\n- **Payment partner:** ek second me 210 payment tries.\n- **Vaade:** lamp number 60,001 kabhi nahi bikta. Buy dabane wale har aadmi ko 2 seconds me jawab milta hai, chahe wo \"tum line me ho\" hi ho."
       },
       "options": [
-        "Ek database row me, ek gate ke peeche jo har second kuch sau logon ko aage jaane deta hai",
+        "Ek database row me, ek gate ke peeche jo har second 200 logon ko aage jaane deta hai",
         "Ek database row me, jis tak har press pahunchta hai aur use ek kadam me ghatata hai agar wo 0 se upar ho",
         "125 database rows me, har ek me 480 lamp, ek gate ke peeche jo har second 20,000 logon ko aage jaane deta hai",
-        "Memory store ke ek counter me, ek gate ke peeche jo har second kuch sau logon ko aage jaane deta hai"
+        "Memory store ke ek counter me, ek gate ke peeche jo har second 200 logon ko aage jaane deta hai"
       ],
       "explanation": "Dono vaade ek ek karke dekho.\n\n**Ek bhi lamp zyada nahi.** Ginti crash ke baad bhi bachni chahiye. Database confirm ki hui cheez nahi khota. Memory store kho sakta hai: standby ke aate hi 1 second tak ke holds kho jaate hain, aur ginti phir badh jaati hai. Gate se ye nuksaan chhota hota hai, khatam nahi.\n\n**2 seconds me jawab.** Database ka koi bhi istemaal ek second me 50,000 press nahi sambhaal sakta: ek row 400 leti hai, aur saari rows milakar 6,000. Ginti baantne se pehli seema me madad milti hai, doosri me nahi.\n\nIsliye zyada tar press ginti tak pahunchne hi nahi chahiye. Page servers database ke bina ek second me 80,000 requests ka jawab de sakte hain, isliye wo bheed ko \"tum line me ho\" bata dete hain. Gate utne hi log bhejta hai jitne ek row le sake. Ek second me 20,000 bhejne se database phir dab jaata. Stock ke hisaab se bhi ye theek hai: lamp 60,000 hain, isliye zyada tar bheed waise bhi nahi khareed sakti.",
       "distractors": [
