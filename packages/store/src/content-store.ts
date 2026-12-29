@@ -257,6 +257,12 @@ export interface ContentItem {
   readonly updatedAt: string;
 }
 
+/** A kept item as publishing reads it (`ContentStore.itemsLive`). */
+export interface LiveItem extends ContentItem {
+  /** SHA-256 of the stored test set its live problem's row names; null when it has none (inline, a lesson, not live yet). */
+  readonly liveTests: string | null;
+}
+
 /** A published item's place in the tracks, and what it was written to the site as. */
 export interface PlacedItem {
   readonly namespace: ContentNamespace;
@@ -542,6 +548,9 @@ const toItem = (r: ItemRow): ContentItem => ({
  */
 const TAKEABLE = `((status = 'pending' AND (not_before IS NULL OR not_before <= $2)) OR (status = 'checking' AND claimed_at < $3))`;
 
+/** How many of an upload's items one INSERT writes. */
+const ITEMS_A_QUERY = 25;
+
 export class ContentStore {
   readonly #sql: SqlExecutor;
   readonly #newId: () => string;
@@ -599,15 +608,13 @@ export class ContentStore {
           gates,
         ],
       );
-      for (const [position, item] of draft.items.entries()) {
-        const final = item.status !== "pending";
-        await tx.query(
-          `INSERT INTO content_upload_items (org_id, upload_id, position, namespace, slug, type, version, hash, title, item, status, problems, warnings, checked_at, languages, media)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)`,
-          [
-            orgId,
-            id,
-            position,
+      // Several rows a query, each one's values as its own parameters: a round trip an item is most of a stage's intake.
+      for (let from = 0; from < draft.items.length; from += ITEMS_A_QUERY) {
+        const some = draft.items.slice(from, from + ITEMS_A_QUERY);
+        const values = some.map((item, i) => {
+          const final = item.status !== "pending";
+          return [
+            from + i,
             item.namespace,
             item.slug,
             item.type,
@@ -621,7 +628,14 @@ export class ContentStore {
             final ? at : null,
             [...(item.languages ?? [])],
             json(final ? {} : (item.media ?? {})),
-          ],
+          ];
+        });
+        let n = 2;
+        const rows = values.map((row) => `($1, $2, ${row.map(() => `$${++n}`).join(", ")})`);
+        await tx.query(
+          `INSERT INTO content_upload_items (org_id, upload_id, position, namespace, slug, type, version, hash, title, item, status, problems, warnings, checked_at, languages, media)
+           VALUES ${rows.join(", ")}`,
+          [orgId, id, ...values.flat()],
         );
       }
       // The picture files its waiting items name (plan P18): the worker phase encodes them.
@@ -893,7 +907,10 @@ export class ContentStore {
    * An item's report, from the worker that claimed it. One that passed is
    * kept as a draft by the version rule, decided here again against what is
    * kept now (another upload may have changed it since this one came in).
-   * The upload is done when this was its last item.
+   * The upload is done when this was its last item: looked at once the report
+   * is committed, so of two workers reporting its last two items at once, the
+   * later to commit sees both (and only the last ones hold the upload's row,
+   * not every item in its turn).
    */
   async finishItem(
     orgId: OrgId,
@@ -901,7 +918,7 @@ export class ContentStore {
     result: { readonly problems: readonly GateProblem[]; readonly warnings: readonly string[]; readonly draft: ContentDraft | null },
     at: Date = new Date(),
   ): Promise<FinishOutcome> {
-    return this.#sql.transaction(async (tx) => {
+    const outcome = await this.#sql.transaction(async (tx): Promise<FinishOutcome> => {
       const mine = await tx.query<{ position: number; warnings: unknown }>(
         `SELECT position, warnings FROM content_upload_items WHERE org_id = $1 AND upload_id = $2 AND position = $3 AND status = 'checking' AND claimed_at = $4 FOR UPDATE`,
         [orgId, claim.uploadId, claim.position, claim.claimedAt],
@@ -926,9 +943,15 @@ export class ContentStore {
           WHERE org_id = $1 AND upload_id = $2 AND position = $3`,
         [orgId, claim.uploadId, claim.position, status, json(problems), json(warnings), at],
       );
-      await this.#settle(tx, orgId, [claim.uploadId], at);
       return status;
     }, staff(orgId));
+    if (outcome !== "lost") {
+      await this.#sql.transaction(async (tx) => {
+        const waiting = await tx.query(`SELECT 1 FROM content_upload_items WHERE org_id = $1 AND upload_id = $2 AND status IN ('pending', 'checking') LIMIT 1`, [orgId, claim.uploadId]);
+        if (waiting.length === 0) await this.#settle(tx, orgId, [claim.uploadId], at);
+      }, staff(orgId));
+    }
+    return outcome;
   }
 
   /**
@@ -1173,6 +1196,25 @@ export class ContentStore {
     return this.#sql.transaction(async (tx) => {
       const rows = await tx.query<ItemRow>(`SELECT ${ITEM_COLUMNS} FROM content_items WHERE org_id = $1 AND namespace = $2 AND slug = $3`, [orgId, namespace, slug]);
       return rows[0] === undefined ? null : toItem(rows[0]);
+    }, staff(orgId));
+  }
+
+  /**
+   * The items kept under these keys, by `namespace:slug`, each with the stored test set its live problem's row names
+   * now (`liveTests`): what publishing reads, in one query.
+   */
+  async itemsLive(orgId: OrgId, keys: readonly { readonly namespace: ContentNamespace; readonly slug: string }[]): Promise<ReadonlyMap<string, LiveItem>> {
+    if (keys.length === 0) return new Map();
+    return this.#sql.transaction(async (tx) => {
+      const of = (namespace: ContentNamespace) => keys.filter((k) => k.namespace === namespace).map((k) => k.slug);
+      const rows = await tx.query<ItemRow & { live_tests: string | null }>(
+        `SELECT ${ITEM_COLUMNS},
+                (SELECT p.question->'storedTests'->>'sha256' FROM practice_problems p WHERE p.org_id = content_items.org_id AND p.id = content_items.problem_id) AS live_tests
+           FROM content_items
+          WHERE org_id = $1 AND ((namespace = 'problem' AND slug = ANY($2)) OR (namespace = 'lesson' AND slug = ANY($3)))`,
+        [orgId, of("problem"), of("lesson")],
+      );
+      return new Map(rows.map((r) => [`${r.namespace}:${r.slug}`, { ...toItem(r), liveTests: r.live_tests }]));
     }, staff(orgId));
   }
 

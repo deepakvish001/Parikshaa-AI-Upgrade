@@ -20,6 +20,7 @@ import {
   type GateProblem,
   type IntakeCaps,
   type LessonTextOverlay,
+  type LiveItem,
   type ModuleTextOverlay,
   type PracticeStore,
   type PrepStore,
@@ -52,7 +53,7 @@ import { notEditable } from "./content-manager.js";
 import { MEDIA_PIPELINE, MediaRefused, type MediaEncoder } from "./content-media-encode.js";
 import { inspectPicture } from "./content-media-inspect.js";
 import { bundleMediaProblems, chapterMediaProblems, collectMedia, libraryProblems, REPO_IMPORT_MAX_PICTURE_BYTES, type LibraryPicture } from "./content-media-refs.js";
-import { NOT_CHECKED, runGates, type Built, type GateOutcome, type Run } from "./content-gates.js";
+import { defaultSet, NOT_CHECKED, plannedTests, runGates, type Built, type GateOutcome, type Run } from "./content-gates.js";
 import { ContentLaneBusy, JudgeBusy } from "./judge-queue.js";
 import {
   childSlug,
@@ -81,9 +82,9 @@ import { publishRefusal, type PublishRefusalCode } from "./content-publish-rules
 import { saveStageTests, type StageTestsWritten } from "./content-stage-tests.js";
 import { buildItemVisuals, currentVisuals, isTraced, withVisuals, type VisualBuild } from "./content-visuals.js";
 import { CURRICULA } from "./content/curricula.js";
-import { ruleGates, shingles, TextIndex } from "./content-rules.js";
+import { ruleGates, shingles, TextIndex, webCheck } from "./content-rules.js";
 import { duplicateProblems, inLanguage, languageDocs, LEARN_TYPES, textKept, type LanguageDoc } from "./content-text.js";
-import type { HandsOn, ManifestTrack, Placement } from "./content/types.js";
+import type { DsaItem, HandsOn, ManifestTrack, Placement, SqlItem, WebItem } from "./content/types.js";
 import { PracticeError } from "./practice.js";
 import { canonicalTests, TestSets, TestsUnavailable } from "./test-sets.js";
 
@@ -376,6 +377,14 @@ const NO_RUNNER: Run = async () => {
   throw new RunnerUnavailable("No runner is configured");
 };
 
+/** The runner took nothing of another item while this one waited for its turn on it: not asked again for this one. */
+class RunnerAway extends RunnerUnavailable {
+  constructor() {
+    super("the runner took nothing of the item before it, so it was not asked for this one");
+    this.name = "RunnerAway";
+  }
+}
+
 class ClaimLost extends Error {
   constructor() {
     super("Another worker has this item now");
@@ -405,12 +414,16 @@ const isObject = (value: unknown): value is Record<string, unknown> => typeof va
  */
 export const GATES_REUSED = "gates reused:";
 
+/** How the warning starts that a words-only item gets when a dry run of its own words was drawn again, on the runner. */
+export const DRY_RUNS_REDRAWN = "dry runs drawn again:";
+
 /** The warnings of content-gates.ts `runGates` that are not one of `NOT_CHECKED`'s strings, by their shape. */
 const GATE_WARNING_SHAPES: readonly RegExp[] = [
   /^no validator: the test inputs were not checked against the constraints$/,
   /^the reference \([\w+#-]+\) takes \d+ ms on its slowest test, over [\d.]+% of its time limit$/,
   /^dataset .+ \(empty\) gives rows$/,
   /^only \d+ different expected outputs across the datasets$/,
+  /^wrong: no wrong answer fails a hidden check: /,
   /^not checked yet: variant sets 2 to \d+; only the first set \(the default\) went through the gates$/,
 ];
 const NOT_CHECKED_TEXTS: ReadonlySet<unknown> = new Set(Object.values(NOT_CHECKED).filter((v) => typeof v === "string"));
@@ -431,12 +444,45 @@ function handsOnTestsSha(task: Record<string, unknown>): string | null {
 }
 
 /**
- * What of an item the runner's gates read (content-gates.ts), and nothing else: two versions with the same are
- * checked the same, whatever their text (STAGING-FINISH §4 lane 2A, §7 item 26: writers send new editorials and
- * lessons; the code and the tests stay). A DSA problem's test plan (its literal tests, explanations too), generators,
- * validator, every solution, starters, checker, limits, variants and `expected_from`; an SQL problem's schema,
- * datasets, queries and starter; an MCQ's solver and what its check reads besides (its stem, explanation, options,
- * key, answer); a lesson's code blocks, in order, and its hands-on tasks, each one's tests by their SHA-256 as its
+/**
+ * A problem's words, which neither the runner's gates nor what they make read: what a writer changes in a new version
+ * (docs/learn/PROOF-BUILD.md P4). A visible test's explanation is one too (`withoutWords`).
+ */
+const WORDS: readonly string[] = [
+  "version", "title", "statement", "stem", "input_format", "output_format", "constraints", "statement_rules", "hints", "approaches", "editorial",
+  "editorial_length", "revision_card", "translations", "seo", "glossary", "check", "doubts", "follow_ups", "facts", "video_url",
+];
+
+/**
+ * Where a problem stands and what it shows, which its tests are not made from either: publishing writes them from the
+ * new version. Its pictures and dry runs are looked at by themselves (`#encode`, `#traced`: a dry run whose own words
+ * changed is drawn again).
+ */
+const STANDING: readonly string[] = ["tags", "authoring", "origin", "placement", "related", "difficulty", "level", "rating", "tier", "reserved", "media", "visuals"];
+
+const PROBLEM_TYPES: readonly ContentType[] = ["dsa-problem", "sql-problem", "web-problem"];
+
+/**
+ * A problem without its words (`WORDS`, `STANDING`): every other field, known here or not, so one the schema gains
+ * later sends an item the full way until it is named above. Of a test plan, a visible test's explanation is words;
+ * its input and expected output are not, nor is anything of a hidden group.
+ */
+function withoutWords(item: Record<string, unknown>): Record<string, unknown> {
+  const rest = Object.fromEntries(Object.entries(item).filter(([k]) => !WORDS.includes(k) && !STANDING.includes(k)));
+  if (!Array.isArray(rest.test_plan)) return rest;
+  const plan = (rest.test_plan as unknown[]).map((g) => {
+    if (!isObject(g) || g.hidden !== false || !Array.isArray(g.tests)) return g;
+    return { ...g, tests: (g.tests as unknown[]).map((t) => (isObject(t) ? Object.fromEntries(Object.entries(t).filter(([k]) => k !== "explanation")) : t)) };
+  });
+  return { ...rest, test_plan: plan };
+}
+
+/**
+ * What of an item its gates' results stand on: two versions with the same are checked the same, whatever their words
+ * (STAGING-FINISH §4 lane 2A, §7 item 26: writers send new editorials and lessons; the code and the tests stay). A
+ * problem's (DSA, SQL, web) is all of it but its words (`withoutWords`). Of the others, what the runner's gates read
+ * (content-gates.ts), and nothing else: an MCQ's solver and what its check reads besides (its stem, explanation,
+ * options, key, answer); a lesson's code blocks, in order, and its hands-on tasks, each one's tests by their SHA-256 as its
  * problem keeps them, so a task whose set a draft keeps in storage (`storeHandsOn`) is the same as it came; a design
  * case's estimates. A field the item lacks is null. Every string's `{{name}}` is filled from the variants' first set
  * before the gates read it, so the variants are in it too. Its text (statement, editorial, sections' text, hints,
@@ -445,9 +491,7 @@ function handsOnTestsSha(task: Record<string, unknown>): string | null {
 export function gateInputs(type: ContentType, item: unknown): unknown {
   const it = isObject(item) ? item : {};
   const pick = (keys: readonly string[]) => Object.fromEntries(keys.map((k) => [k, it[k] ?? null]));
-  if (type === "dsa-problem") return pick(["test_plan", "generators", "validator", "solutions", "starters", "checker", "limits", "variants", "expected_from"]);
-  if (type === "sql-problem") return pick(["schema_sql", "datasets", "reference", "alternatives", "wrong", "starter", "order_matters", "variants"]);
-  if (type === "web-problem") return pick(["setup", "reference", "wrong", "checks"]);
+  if (PROBLEM_TYPES.includes(type)) return withoutWords(it);
   if (type === "mcq") return pick(["kind", "solver", "variants", "stem", "explanation", "options", "correct", "answer", "tolerance"]);
   if (type === "system-design") return pick(["mode", "estimates"]);
   if (type === "lesson") {
@@ -471,6 +515,58 @@ function keptBuilt(type: ContentType, built: unknown): Built | null {
   return built as Built;
 }
 
+/**
+ * A kept problem's built as a new version of other words has it: the same tests, stored set and outputs, each visible
+ * test with the new version's explanation. A stored set stays the same object: its reference's samples, which the page
+ * shows, take the explanations, and the judge reads none. Null when the built is not what this version's own plan
+ * would give (another count, id or visible input): then its gates run.
+ */
+export function builtInWords(type: ContentType, item: unknown, built: Built): Built | null {
+  if (!PROBLEM_TYPES.includes(type)) return built;
+  /** Each test the item names, in order: its input when the item gives it, its explanation when it has one. */
+  let planned: { readonly id: string; readonly hidden: boolean; readonly input?: string; readonly explanation?: string }[];
+  if (type === "dsa-problem") {
+    const { tests, asks } = plannedTests(defaultSet(item as DsaItem));
+    const made = new Set(asks.map((a) => a.id));
+    planned = tests.map((t) => ({ id: t.id, hidden: t.hidden, ...(made.has(t.id) ? {} : { input: t.input }), ...(t.explanation === undefined ? {} : { explanation: t.explanation }) }));
+  } else if (type === "sql-problem") planned = (item as SqlItem).datasets.map((d) => ({ id: d.id, hidden: d.hidden }));
+  else planned = (item as WebItem).checks.map((c) => ({ id: c.id, hidden: c.hidden, input: JSON.stringify(webCheck(c)) }));
+
+  const { tests, storedTests } = built;
+  if ((tests === undefined) === (storedTests === undefined)) return null;
+  if (storedTests !== undefined && (storedTests.count !== planned.length || storedTests.hidden !== planned.filter((t) => t.hidden).length || !Array.isArray(storedTests.samples))) return null;
+  const expected = storedTests === undefined ? planned : planned.filter((t) => !t.hidden);
+  const kept: readonly { readonly id: string; readonly hidden: boolean; readonly input: string; readonly explanation?: string }[] = tests ?? storedTests!.samples;
+  if (kept.length !== expected.length || !kept.every((t, i) => t.id === expected[i]!.id && t.hidden === expected[i]!.hidden && (expected[i]!.input === undefined || expected[i]!.input === t.input))) return null;
+  if (kept.every((t, i) => t.explanation === expected[i]!.explanation)) return built;
+  const say = <T extends { readonly explanation?: string }>(t: T, i: number): T => {
+    const { explanation: _, ...rest } = t;
+    const now = expected[i]!.explanation;
+    return (now === undefined ? rest : { ...rest, explanation: now }) as T;
+  };
+  return tests !== undefined ? { ...built, tests: tests.map(say) } : { ...built, storedTests: { ...storedTests!, samples: storedTests!.samples.map(say) } };
+}
+
+type PublishRefused = PublishResult["refused"][number];
+
+/** An item ready to be written to the site: its row's texts, and what its `built` becomes once live (undefined: as it is). */
+interface PublishReady {
+  readonly kept: LiveItem;
+  readonly projection: Exclude<Projection, { kind: "none" }>;
+  readonly texts: RowTexts | null;
+  readonly plain: { readonly projection: Projection; readonly texts: RowTexts | null } | null;
+  readonly built: Built | undefined;
+}
+
+/** Every one's result, once all have ended: when some threw, the first of those is thrown then, no write still under way. */
+async function settled<T>(work: readonly Promise<T>[]): Promise<T[]> {
+  const ended = await Promise.allSettled(work);
+  return ended.map((e) => {
+    if (e.status === "rejected") throw e.reason;
+    return e.value;
+  });
+}
+
 export class ContentUploads {
   readonly #store: ContentStore;
   readonly #practice: PracticeStore;
@@ -482,6 +578,9 @@ export class ContentUploads {
   readonly #staleMs: number;
   readonly #touchMs: number;
   readonly #inFlight: number;
+  readonly #lanes: number;
+  /** Per organisation: how many items are on the runner, and those that wait for their turn (`#turn`). */
+  readonly #turns = new Map<OrgId, { busy: number; readonly waiting: (() => void)[] }>();
   readonly #limits: { readonly waiting: number; readonly uploadsPerHour: number; readonly repoPictureBytes: number };
   readonly #sleep: (ms: number) => Promise<void>;
   readonly #onError: (error: unknown) => void;
@@ -507,6 +606,12 @@ export class ContentUploads {
     staleMs?: number;
     /** Items checked at once per organisation (the content lane's concurrency). */
     inFlight?: number;
+    /**
+     * Items looked at together, `inFlight` when less: of these at most `inFlight` are on the runner at a time, the
+     * others being words-only ones, which need none, or waiting for their turn (the repository's import). As many are
+     * published at once: read together, and those whose row is on the site already written together.
+     */
+    lanes?: number;
     /** The intake caps (`INTAKE_LIMITS`), and the picture bytes one repository import keeps (`REPO_IMPORT_MAX_PICTURE_BYTES`). */
     limits?: { readonly waiting?: number; readonly uploadsPerHour?: number; readonly repoPictureBytes?: number };
     /** How the worker waits between tries (tests pass one that moves their clock). */
@@ -526,6 +631,7 @@ export class ContentUploads {
     this.#staleMs = options.staleMs ?? STALE_MS;
     this.#touchMs = Math.max(1, Math.floor(this.#staleMs / 5));
     this.#inFlight = Math.max(1, Math.floor(options.inFlight ?? IN_FLIGHT));
+    this.#lanes = Math.max(this.#inFlight, Math.floor(options.lanes ?? 0));
     this.#limits = {
       waiting: options.limits?.waiting ?? INTAKE_LIMITS.waiting,
       uploadsPerHour: options.limits?.uploadsPerHour ?? INTAKE_LIMITS.uploadsPerHour,
@@ -870,7 +976,9 @@ export class ContentUploads {
     });
 
     // Gate 11: text against the rest of the bundle and what the site has, in each language (L14).
-    const index = new TextIndex();
+    const asked = new Set<string>();
+    for (const d of drafts) if (d.status === "pending") for (const doc of d.docs ?? []) for (const s of doc.shingles) asked.add(s);
+    const index = new TextIndex(asked);
     if (manifest !== null) await this.#indexSite(actor.orgId, index);
     for (const [i, d] of drafts.entries()) {
       if (d.docs === undefined || d.status !== "pending") continue;
@@ -1023,7 +1131,7 @@ export class ContentUploads {
   // --- the worker ---------------------------------------------------------------------------------
 
   /**
-   * Start working through the organisation's waiting items: up to `inFlight`
+   * Start working through the organisation's waiting items: up to `lanes`
    * loops in this process, each taking one item at a time. A kick while they
    * run only tops them up.
    */
@@ -1034,7 +1142,7 @@ export class ContentUploads {
       this.#working.set(orgId, loops);
     }
     const mine = loops;
-    while (mine.size < this.#inFlight) {
+    while (mine.size < this.#lanes) {
       const loop: Promise<void> = this.#loop(orgId)
         .catch((error: unknown) => this.#onError(error))
         .finally(() => {
@@ -1127,8 +1235,7 @@ export class ContentUploads {
       // Said, so a server's log shows why its items wait, with what the runner answered.
       if (outcome.kind === "deferred") this.#log(outcome.why);
       if (outcome.kind !== "released") continue;
-      // The loop stops: the next look, upload or sweep wakes the worker again.
-      this.#released.set(orgId, this.releases(orgId) + 1);
+      // The loop stops: the next look, upload or sweep wakes the worker again. (`#check` counted it: `releases`.)
       this.#onError(new RunnerUnavailable(outcome.why));
       return;
     }
@@ -1157,6 +1264,30 @@ export class ContentUploads {
       }
     }
     return { taken: false, tries, last };
+  }
+
+  /**
+   * An item's turn on the runner, one of `inFlight`: given at once while one is free, else when another item is done
+   * with its own. Null when the runner took nothing of an item meanwhile: this one would only find it away again.
+   */
+  async #turn(orgId: OrgId): Promise<(() => void) | null> {
+    let turns = this.#turns.get(orgId);
+    if (turns === undefined) this.#turns.set(orgId, (turns = { busy: 0, waiting: [] }));
+    const t = turns;
+    const done = () => {
+      const next = t.waiting.shift();
+      if (next === undefined) t.busy--;
+      else next(); // The turn goes on to it.
+    };
+    if (t.busy < this.#inFlight) {
+      t.busy++;
+      return done;
+    }
+    const before = this.releases(orgId);
+    await new Promise<void>((given) => t.waiting.push(given));
+    if (this.releases(orgId) === before) return done;
+    done();
+    return null;
   }
 
   async #check(orgId: OrgId, claimed: ClaimedItem): Promise<CheckOutcome> {
@@ -1195,10 +1326,14 @@ export class ContentUploads {
     // refused as it is is not sent again: it would be refused again.
     const outer = this.#run;
     let timeouts = 0;
+    // The item's turn on the runner, taken at its first request and kept until its gates are done.
+    let turn: Promise<(() => void) | null> | null = null;
     const run: Run | null =
       outer === null
         ? null
         : async (request) => {
+            if ((await (turn ??= this.#turn(orgId))) === null) throw new RunnerAway();
+            await touch();
             for (let attempt = 1; ; attempt++) {
               try {
                 return await outer(request);
@@ -1217,22 +1352,32 @@ export class ContentUploads {
     /** The check program, once this item's request found the runner down or failing at every try; null when not sent. */
     let probe: ProbeOutcome | null = null;
     try {
-      gates = (await this.#reused(orgId, claim)) ?? (await runGates(type, claim.item, run, { mode: claim.gates, heartbeat: touch }));
+      const reused = await this.#reused(orgId, claim);
+      gates = reused ?? (await runGates(type, claim.item, run, { mode: claim.gates, heartbeat: touch }));
       // Its traced dry runs, as the visuals command builds them, so an item uploaded from the console gets its player
       // as the repository's import does (lane 3A).
       if (gates.problems.length === 0) gates = await this.#traced(claim.item, gates, run);
+      if (reused !== null && turn !== null) gates.warnings.push(`${DRY_RUNS_REDRAWN} their own words changed (a caption, an alt text), so the runner traced them once more; its tests and outputs are the version before's`);
       // Its pictures, encoded and put in the library (plan P18), so a draft names each by its hash.
       if (gates.problems.length === 0) gates = await this.#encode(orgId, claim, gates, touch);
     } catch (error) {
       failure = error;
       // The item's fault or the runner's, asked while the claim is still kept fresh (the check may wait in a lane).
-      if (untaken(failure) && mayBeTheItem(failure) && !lost) probe = await this.#probe(() => !lost, touch);
+      if (untaken(failure) && !(failure instanceof RunnerAway) && mayBeTheItem(failure) && !lost) probe = await this.#probe(() => !lost, touch);
     } finally {
       // No heartbeat from here on: one landing while the item is put back would move its claim, and keep it.
       clearInterval(timer);
+      // Put back uncounted when the runner took nothing: said before the turn goes on, so the items waiting for one go back too.
+      const away = !lost && untaken(failure) && !(failure instanceof RunnerAway) && (probe === null || !probe.taken);
+      if (away) this.#released.set(orgId, this.releases(orgId) + 1);
+      if (turn !== null) void (turn as Promise<(() => void) | null>).then((done) => done?.());
     }
     await (touching as Promise<void> | null)?.catch(() => undefined);
     if (lost || failure instanceof ClaimLost) return { kind: "lost" };
+    if (failure instanceof RunnerAway) {
+      await this.#store.releaseItem(orgId, claim);
+      return { kind: "released", why: `${claim.slug} (upload ${claim.uploadId}): ${failure.message}` };
+    }
     if (untaken(failure)) {
       const item = `${claim.slug} (upload ${claim.uploadId})`;
       const tried = `The runner did not take ${item} after ${RETRY.attempts} tries (last: ${failure.message})`;
@@ -1306,9 +1451,9 @@ export class ContentUploads {
    * slug, in place of running them again, when they stand for this one too. That is when the kept version is of the
    * same type, its runner gates were at least the ones this upload asks for (a repository import's produce-only gates
    * do not stand for a console upload's every gate), what it keeps of them is whole (a problem's tests, inline or in
-   * storage this server reads), and the runner's gates read the same of both (`gateInputs`: references, generators,
-   * tests, starters, limits; not the editorial, a lesson's text, the statement or the translations). The item gets
-   * the kept built as its own, and the warnings its gates gave (`gateWarning`: not its intake's, which read its text,
+   * storage this server reads), and the two are the same without their words (`gateInputs`: references, generators,
+   * tests, starters, limits; not the editorial, a lesson's text, the statement or the translations), both sides by the
+   * same code. The item gets the kept built as its own, its samples explained in its own words (`builtInWords`), and the warnings its gates gave (`gateWarning`: not its intake's, which read its text,
    * nor the projection's), and goes on as one the runner checked: the projection, its texts in other languages
    * and storage are checked as before, and the version rule decides again as it is kept. The runner gets nothing,
    * so a writer's new editorial goes live in minutes, not after the gates of every item it is in run again. Null:
@@ -1318,9 +1463,11 @@ export class ContentUploads {
     const type = claim.type as ContentType;
     const kept = await this.#store.keptGates(orgId, claim.namespace, claim.slug);
     if (kept === null || kept.type !== type || (claim.gates === "full" && kept.gates !== "full")) return null;
-    const built = keptBuilt(type, kept.built);
-    if (built === null || (built.storedTests !== undefined && !this.#tests.stored)) return null;
+    const before = keptBuilt(type, kept.built);
+    if (before === null || (before.storedTests !== undefined && !this.#tests.stored)) return null;
     if (gateInputsHash(type, kept.item) !== gateInputsHash(type, claim.item)) return null;
+    const built = builtInWords(type, claim.item, before);
+    if (built === null) return null;
     const mode = kept.gates === "produce" ? "produce only" : "every gate";
     // What its gates warned of stands for this version too (the same programs, tests and limits), as gated afresh;
     // a kept version that passed on its own kept version's gates keeps theirs, so they carry on down the versions.
@@ -1346,7 +1493,7 @@ export class ContentUploads {
     try {
       build = await buildItemVisuals(item, run ?? NO_RUNNER, { built: gates.built, knownFailures: true });
     } catch (error) {
-      if (error instanceof ClaimLost) throw error;
+      if (error instanceof ClaimLost || error instanceof RunnerAway) throw error;
       const kept = currentVisuals(item, gates.built);
       return {
         ...gates,
@@ -1486,112 +1633,130 @@ export class ContentUploads {
       only === undefined
         ? upload.items.filter((i) => i.status === "passed")
         : only.map((k) => upload.items.find((i) => i.namespace === k.namespace && i.slug === k.slug) ?? { ...k, status: "missing" as const, version: 0, hash: "" });
-    const published: { namespace: ContentNamespace; slug: string; version: number }[] = [];
-    const refused: { namespace: ContentNamespace; slug: string; message: string; code?: PublishRefusalCode }[] = [];
     const site = new SiteWriter(actor.orgId, this.#practice, this.#prep, this.#store, this.#log);
-    for (const want of wanted) {
-      const refuse = (message: string, code?: PublishRefusalCode) => refused.push({ namespace: want.namespace, slug: want.slug, message, ...(code === undefined ? {} : { code }) });
-      if (want.status !== "passed") {
-        refuse(want.status === "missing" ? "This upload has no such item" : `Only an item that passed its checks can be published; this one is ${want.status}`);
-        continue;
-      }
-      const kept = await this.#store.item(actor.orgId, want.namespace, want.slug);
-      if (kept === null || kept.version !== want.version || kept.hash !== want.hash) {
-        refuse("A later upload has changed this item since; publish it from that upload");
-        continue;
-      }
-      if (kept.state === "published") {
-        refuse(`Version ${kept.version} is published already`);
-        continue;
-      }
-      const draft = kept.built as Built;
-      const first = project(kept.type, kept.item, draft);
-      if (first.kind === "none") {
-        refuse(first.reason);
-        continue;
-      }
-      // What Learn cannot show yet, premium problems, a lesson's tier against its place (plan D30).
-      const rule = publishRefusal(kept.type, kept.item, { manifest: upload.manifest });
-      if (rule !== null) {
-        refuse(rule.message, rule.code);
-        continue;
-      }
-      // A draft an earlier worker kept with its tests inline: over 64 KiB, they go to storage now, and the item keeps their reference.
-      let built: Built;
-      try {
-        built = await this.#slim(actor.orgId, draft);
-      } catch (error) {
-        if (!(error instanceof TestsUnavailable)) throw error;
-        refuse(`Its tests could not be kept in storage just now (${error.message}); publish it again in a while`);
-        continue;
-      }
-      // Stored tests go live only when this server can read them as the reference says (storage configured, the object
-      // there, its bytes the SHA-256's): else every submission would get 503. One fetch, checked, through the cache.
-      if (built.storedTests !== undefined) {
-        try {
-          await this.#tests.load(actor.orgId, built.storedTests);
-        } catch (error) {
-          if (!(error instanceof TestsUnavailable)) throw error;
-          refuse(`Its tests cannot be read from storage (${error.message}); publish it again once storage answers, or upload a new version if the object is gone`);
-          continue;
-        }
-      }
-      const projected = built === draft ? first : project(kept.type, kept.item, built);
-      if (projected.kind === "none") {
-        refuse(projected.reason);
-        continue;
-      }
-      // A lesson's hands-on sets over 64 KiB go to storage now, and are read back, as a problem's above.
-      let projection: Exclude<Projection, { kind: "none" }> = projected;
-      if (projected.kind === "lesson") {
-        try {
-          projection = await this.#keepHandsOn(actor.orgId, projected);
-        } catch (error) {
-          if (!(error instanceof TestsUnavailable)) throw error;
-          refuse(`Its hands-on tasks' tests could not be kept in storage just now (${error.message}); publish it again in a while`);
-          continue;
-        }
-        const unread = await this.#unreadable(actor.orgId, projection);
-        if (unread !== null) {
-          refuse(`Its hands-on tasks' tests cannot be read from storage (${unread}); publish it again once storage answers, or upload a new version if the object is gone`);
-          continue;
-        }
-      }
-      // Its texts in its other languages, from the same item and tests (plan H3). The gates check them as the site's
-      // overlays do; a draft an earlier server checked did not, so they are checked again before any row is written.
-      const unfit = overlayProblems(kept.type, kept.item, built);
-      if (unfit.length > 0) {
-        refuse(`Its texts in other languages do not fit the site (${unfit.map((p) => p.message).join("; ")}); upload a new version`);
-        continue;
-      }
-      // Its pictures, as their uses will be written (plan P20b): each still in the library and not taken down since its
-      // check, else nothing of it is written (a use refused after the row is would leave the version live, each such
-      // picture as its alt text).
-      const unusable = await this.#unusablePictures(actor.orgId, projection.media);
-      if (unusable !== null) {
-        refuse(`Its pictures cannot be shown (${unusable}); upload a new version without that picture, or with another one`);
-        continue;
-      }
-      const texts: RowTexts | null = overlaysOf(kept.type, kept.item, built);
-      // With dry runs to draw, the row is written first with each as text (no marker), and the markers go in with
-      // their rows after, in one write (SiteWriter): a text never marks a dry run that has no row.
-      const plain = projection.visuals.length === 0 ? null : { projection: project(kept.type, kept.item, built, "before-3a"), texts: overlaysOf(kept.type, kept.item, built, "before-3a") };
-      try {
-        const where = await site.write(projection, kept, upload.manifest, texts, plain);
-        const key = { namespace: kept.namespace, slug: kept.slug, version: kept.version, hash: kept.hash };
-        // The published version's built is its tests' reference from now on: the bytes stay in storage alone.
-        if (await this.#store.markPublished(actor.orgId, key, where, { id: actor.id, name: actor.name }, this.#at(), built === draft ? undefined : built)) {
-          published.push({ namespace: kept.namespace, slug: kept.slug, version: kept.version });
-        } else refuse("A later upload changed this item while it was being published; publish it again from that upload");
-      } catch (error) {
-        if (error instanceof PracticeError) refuse(error.message);
-        else throw error;
-      }
+    const results: ({ readonly refused: PublishResult["refused"][number] } | { readonly published: PublishResult["published"][number] })[] = [];
+    // One named twice is published once, then refused: one at a time then.
+    const atOnce = new Set(wanted.map((w) => `${w.namespace}:${w.slug}`)).size === wanted.length ? this.#lanes : 1;
+    for (let at = 0; at < wanted.length; at += atOnce) {
+      const some = wanted.slice(at, at + atOnce);
+      const keptNow = await this.#store.itemsLive(actor.orgId, some.filter((w) => w.status === "passed"));
+      const ready = await settled(some.map((want) => this.#ready(actor.orgId, want, keptNow.get(`${want.namespace}:${want.slug}`) ?? null, upload.manifest)));
+      const write = async (r: PublishReady | PublishRefused) => ("message" in r ? { refused: r } : this.#putLive(actor, site, r, upload.manifest));
+      // A problem on the site already is a row of its own: those are written together. The rest (a new problem takes the
+      // next position, a lesson its quiz's and tasks' rows) one after another, in the upload's order.
+      const own = (r: PublishReady | PublishRefused) => "kept" in r && r.projection.kind === "problem" && r.kept.problemId !== null;
+      const together = await settled(ready.map(async (r) => (own(r) ? write(r) : null)));
+      for (const [i, r] of ready.entries()) results.push(together[i] ?? (await write(r)));
     }
-    await site.saveTracks();
+    const published = results.flatMap((r) => ("published" in r ? [r.published] : []));
+    const refused = results.flatMap((r) => ("refused" in r ? [r.refused] : []));
+    await site.saveTracks(wanted);
     // Only an upload that put something live has a word on its tests, and none over a newer upload's.
     const stageTests = published.length === 0 ? null : await saveStageTests(this.#store.stageTests, actor.orgId, upload.manifest, new Date(upload.createdAt));
     return { published, refused, ...(stageTests === null ? {} : { stageTests }) };
+  }
+
+  /** An item of an upload read for publishing: what is to be written for it, or why it is refused. Writes no row. */
+  async #ready(
+    orgId: OrgId,
+    want: { readonly namespace: ContentNamespace; readonly slug: string; readonly status: string; readonly version: number; readonly hash: string },
+    kept: LiveItem | null,
+    manifest: unknown,
+  ): Promise<PublishReady | PublishRefused> {
+    const refuse = (message: string, code?: PublishRefusalCode): PublishRefused => ({ namespace: want.namespace, slug: want.slug, message, ...(code === undefined ? {} : { code }) });
+    if (want.status !== "passed") {
+      return refuse(want.status === "missing" ? "This upload has no such item" : `Only an item that passed its checks can be published; this one is ${want.status}`);
+    }
+    if (kept === null || kept.version !== want.version || kept.hash !== want.hash) {
+      return refuse("A later upload has changed this item since; publish it from that upload");
+    }
+    if (kept.state === "published") {
+      return refuse(`Version ${kept.version} is published already`);
+    }
+    const draft = kept.built as Built;
+    const first = project(kept.type, kept.item, draft);
+    if (first.kind === "none") {
+      return refuse(first.reason);
+    }
+    // What Learn cannot show yet, premium problems, a lesson's tier against its place (plan D30).
+    const rule = publishRefusal(kept.type, kept.item, { manifest });
+    if (rule !== null) {
+      return refuse(rule.message, rule.code);
+    }
+    // A draft an earlier worker kept with its tests inline: over 64 KiB, they go to storage now, and the item keeps their reference.
+    let built: Built;
+    try {
+      built = await this.#slim(orgId, draft);
+    } catch (error) {
+      if (!(error instanceof TestsUnavailable)) throw error;
+      return refuse(`Its tests could not be kept in storage just now (${error.message}); publish it again in a while`);
+    }
+    // Stored tests go live only when this server can read them as the reference says (storage configured, the object
+    // there, its bytes the SHA-256's): else every submission would get 503. One fetch, checked, through the cache.
+    // One the live row names already was read so when it went live, and an object never changes: that it is there still
+    // is enough, asked without fetching it (a stage of new words would else fetch every set of the site).
+    if (built.storedTests !== undefined && !(built.storedTests.sha256 === kept.liveTests && (await this.#tests.there(orgId, built.storedTests)))) {
+      try {
+        await this.#tests.load(orgId, built.storedTests);
+      } catch (error) {
+        if (!(error instanceof TestsUnavailable)) throw error;
+        return refuse(`Its tests cannot be read from storage (${error.message}); publish it again once storage answers, or upload a new version if the object is gone`);
+      }
+    }
+    const projected = built === draft ? first : project(kept.type, kept.item, built);
+    if (projected.kind === "none") {
+      return refuse(projected.reason);
+    }
+    // A lesson's hands-on sets over 64 KiB go to storage now, and are read back, as a problem's above.
+    let projection: Exclude<Projection, { kind: "none" }> = projected;
+    if (projected.kind === "lesson") {
+      try {
+        projection = await this.#keepHandsOn(orgId, projected);
+      } catch (error) {
+        if (!(error instanceof TestsUnavailable)) throw error;
+        return refuse(`Its hands-on tasks' tests could not be kept in storage just now (${error.message}); publish it again in a while`);
+      }
+      const unread = await this.#unreadable(orgId, projection);
+      if (unread !== null) {
+        return refuse(`Its hands-on tasks' tests cannot be read from storage (${unread}); publish it again once storage answers, or upload a new version if the object is gone`);
+      }
+    }
+    // Its texts in its other languages, from the same item and tests (plan H3). The gates check them as the site's
+    // overlays do; a draft an earlier server checked did not, so they are checked again before any row is written.
+    const unfit = overlayProblems(kept.type, kept.item, built);
+    if (unfit.length > 0) {
+      return refuse(`Its texts in other languages do not fit the site (${unfit.map((p) => p.message).join("; ")}); upload a new version`);
+    }
+    // Its pictures, as their uses will be written (plan P20b): each still in the library and not taken down since its
+    // check, else nothing of it is written (a use refused after the row is would leave the version live, each such
+    // picture as its alt text).
+    const unusable = await this.#unusablePictures(orgId, projection.media);
+    if (unusable !== null) {
+      return refuse(`Its pictures cannot be shown (${unusable}); upload a new version without that picture, or with another one`);
+    }
+    const texts: RowTexts | null = overlaysOf(kept.type, kept.item, built);
+    // With dry runs to draw, the row is written first with each as text (no marker), and the markers go in with
+    // their rows after, in one write (SiteWriter): a text never marks a dry run that has no row.
+    const plain = projection.visuals.length === 0 ? null : { projection: project(kept.type, kept.item, built, "before-3a"), texts: overlaysOf(kept.type, kept.item, built, "before-3a") };
+    return { kept, projection, texts, plain, built: built === draft ? undefined : built };
+  }
+
+  /** Write a ready item to the site and mark it published, or say why not. */
+  async #putLive(actor: ContentActor, site: SiteWriter, ready: PublishReady, manifest: unknown): Promise<{ readonly published: PublishResult["published"][number] } | { readonly refused: PublishRefused }> {
+    const { kept } = ready;
+    const refuse = (message: string) => ({ refused: { namespace: kept.namespace, slug: kept.slug, message } });
+    try {
+      const where = await site.write(ready.projection, kept, manifest, ready.texts, ready.plain);
+      const key = { namespace: kept.namespace, slug: kept.slug, version: kept.version, hash: kept.hash };
+      // The published version's built is its tests' reference from now on: the bytes stay in storage alone.
+      if (await this.#store.markPublished(actor.orgId, key, where, { id: actor.id, name: actor.name }, this.#at(), ready.built)) {
+        return { published: { namespace: kept.namespace, slug: kept.slug, version: kept.version } };
+      }
+      return refuse("A later upload changed this item while it was being published; publish it again from that upload");
+    } catch (error) {
+      if (error instanceof PracticeError) return refuse(error.message);
+      throw error;
+    }
   }
 
   /**
@@ -1737,7 +1902,7 @@ class SiteWriter {
   readonly #prep: PrepStore;
   readonly #content: ContentStore;
   readonly #log: (line: string) => void;
-  #problems: Map<string, { id: string; position: number }> | null = null;
+  #problems: Promise<Map<string, { id: string; position: number }>> | null = null;
   #next = 0;
   #tracks: Map<
     string,
@@ -1757,6 +1922,8 @@ class SiteWriter {
     }
   > | null = null;
   readonly #touched = new Set<string>();
+  /** Where each item written goes, by its key: done once all are, as problems are written together (`saveTracks`). */
+  readonly #places: { readonly key: string; readonly placement: readonly Placement[]; readonly manifest: unknown; readonly entries: readonly Entry[] }[] = [];
   /** Per curriculum track: a module's title in a manifest, to its place in the curriculum. */
   readonly #ranks = new Map<string, Map<string, number>>();
   /** Each track's module titles as the site had them before this publish (a new track: none). */
@@ -1771,13 +1938,12 @@ class SiteWriter {
   }
 
   async #problemsBySlug() {
-    if (this.#problems === null) {
-      // Keys only: the full rows carry every question with its tests (statement timeout on staging, 2 Dec 2026).
-      const all = await this.#practice.problemKeys(practiceStaff(this.#orgId));
-      this.#problems = new Map(all.map((p) => [p.slug, { id: p.id, position: p.position }]));
-      this.#next = Math.max(-1, ...all.map((p) => p.position)) + 1;
-    }
-    return this.#problems;
+    // Once, however many ask together. Keys only: the full rows carry every question with its tests (statement timeout
+    // on staging, 2 Dec 2026).
+    return (this.#problems ??= this.#practice.problemKeys(practiceStaff(this.#orgId)).then((all) => {
+      this.#next = all.reduce((most, p) => Math.max(most, p.position), -1) + 1;
+      return new Map(all.map((p) => [p.slug, { id: p.id, position: p.position }]));
+    }));
   }
 
   /**
@@ -1860,7 +2026,7 @@ class SiteWriter {
       const problemId = await this.#problem({ ...projection.problem, editorial: shown.editorial }, kept.problemId, textLanguage, (first.texts?.main ?? {}) as Translations<ProblemTextOverlay>, (kept.item as { reserved?: unknown }).reserved === true);
       await this.#content.setSeo(this.#orgId, { namespace: "problem", id: problemId, seo });
       await this.#embeds(kept, { namespace: "problem", id: problemId }, projection.visuals, projection.media.uses, plain === null ? null : { text: projection.problem.editorial, translations: texts?.main ?? {} });
-      await this.#place(placement, manifest, [{ problemId }]);
+      this.#places.push({ key: `problem:${kept.slug}`, placement, manifest, entries: [{ problemId }] });
       return { problemId };
     }
     const l = projection.lesson;
@@ -1884,7 +2050,7 @@ class SiteWriter {
       if (pictured) await this.#embeds({ ...kept, slug: p.slug }, { namespace: "problem", id: children[p.slug]! }, null, projection.media.children[p.slug] ?? [], null);
     }
     await this.#prep.setLessonQuiz(this.#orgId, lesson!.id, projection.quiz.map((q) => children[q.slug]!));
-    await this.#place(placement, manifest, [{ lessonId: lesson!.id }, ...projection.handsOn.map((h) => ({ problemId: children[h.slug]! }))]);
+    this.#places.push({ key: `lesson:${kept.slug}`, placement, manifest, entries: [{ lessonId: lesson!.id }, ...projection.handsOn.map((h) => ({ problemId: children[h.slug]! }))] });
     return { lessonId: lesson!.id, children };
   }
 
@@ -2063,7 +2229,10 @@ class SiteWriter {
     return (track, module, entry) => keys.get(entryKey(entry))?.get(`${track}\u0000${module}`);
   }
 
-  async saveTracks() {
+  /** Put what was written in its tracks, in the order of `items` (the upload's), and save each track touched. */
+  async saveTracks(items: readonly { readonly namespace: ContentNamespace; readonly slug: string }[]) {
+    const order = new Map<string, number>(items.map((i, at) => [`${i.namespace}:${i.slug}`, at]));
+    for (const p of [...this.#places].sort((a, b) => order.get(a.key)! - order.get(b.key)!)) await this.#place(p.placement, p.manifest, p.entries);
     if (this.#touched.size === 0) return;
     const placeOf = await this.#order();
     for (const slug of this.#touched) {

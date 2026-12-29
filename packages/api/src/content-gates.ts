@@ -209,16 +209,29 @@ function wrongMatches(expect: string, r: RunResult): boolean {
 
 // --- DSA ---------------------------------------------------------------------------------------
 
-async function dsa(original: DsaItem, runner: Runner, out: GateOutcome, mode: GateMode) {
-  const item = defaultSet(original);
-  const problem = (gate: string, message: string) => out.problems.push({ gate, message });
-  if (original.expected_from === "cpp") out.warnings.push(NOT_CHECKED.expectedFrom);
-  const unordered = item.checker?.kind === "unordered";
-  const gens = new Map((item.generators ?? []).map((g) => [g.name, g]));
+/** A test as the item's plan gives it: its input empty when a generator makes it (`PlannedAsk`). */
+export interface PlannedTest {
+  readonly id: string;
+  readonly group: string;
+  readonly hidden: boolean;
+  readonly brute: boolean;
+  input: string;
+  readonly given?: string;
+  readonly explanation?: string;
+}
 
-  // The tests: literal ones as given, generated ones from their generator.
-  const tests: { id: string; group: string; hidden: boolean; brute: boolean; input: string; given?: string; explanation?: string }[] = [];
-  const asks: { gen: string; id: string; input: string; at: number }[] = [];
+/** A test a generator makes: which, with what input, and its place among the tests. */
+export interface PlannedAsk {
+  readonly gen: string;
+  readonly id: string;
+  readonly input: string;
+  readonly at: number;
+}
+
+/** A DSA problem's tests, in order, as its plan names them: literal ones as given, generated ones to ask for. `item` is the default set's. */
+export function plannedTests(item: Pick<DsaItem, "test_plan">): { readonly tests: PlannedTest[]; readonly asks: PlannedAsk[] } {
+  const tests: PlannedTest[] = [];
+  const asks: PlannedAsk[] = [];
   // A group may come in parts (one held to the brute force, one too large for it): numbered on from part to part, as an
   // id is unique in a problem.
   const numbered = new Map<string, number>();
@@ -240,6 +253,16 @@ async function dsa(original: DsaItem, runner: Runner, out: GateOutcome, mode: Ga
       }
     }
   }
+  return { tests, asks };
+}
+
+async function dsa(original: DsaItem, runner: Runner, out: GateOutcome, mode: GateMode) {
+  const item = defaultSet(original);
+  const problem = (gate: string, message: string) => out.problems.push({ gate, message });
+  if (original.expected_from === "cpp") out.warnings.push(NOT_CHECKED.expectedFrom);
+  const unordered = item.checker?.kind === "unordered";
+  const gens = new Map((item.generators ?? []).map((g) => [g.name, g]));
+  const { tests, asks } = plannedTests(item);
   for (const [name, gen] of gens) {
     const mine = asks.filter((a) => a.gen === name);
     const made = await runner.produce("python", gen.src, mine);

@@ -6,7 +6,7 @@ import { BundleRefused, filesBundle, shownName, unsafeNameChar, type Bundle } fr
 import { NOT_CHECKED } from "./content-gates.js";
 import { CONTENT_LANE_DEFAULTS, judgeSettingsFromEnv, wholeNumberSetting } from "./judge-queue.js";
 import type { StageTestsWritten } from "./content-stage-tests.js";
-import { GATES_REUSED, type ContentActor, type ContentUploads, type PublishResult, type ReuseWritten } from "./content-uploads.js";
+import { DRY_RUNS_REDRAWN, GATES_REUSED, type ContentActor, type ContentUploads, type PublishResult, type ReuseWritten } from "./content-uploads.js";
 
 /**
  * Content that lives in the repository (content/launch/S0, S1, …: one stage
@@ -111,9 +111,11 @@ export interface ImportedItem {
   readonly live: boolean;
   /**
    * Passed without the runner: the version kept before passed the runner's gates with the same programs and tests,
-   * and only its text changed (the text-only path, content-uploads.ts `gateInputs`).
+   * and only its words changed (the text-only path, content-uploads.ts `gateInputs`). "words only" in the report.
    */
   readonly textOnly: boolean;
+  /** A words-only one whose dry run's own words changed too: the runner traced that again, and nothing else. */
+  readonly redrawn: boolean;
   readonly problems: readonly GateProblem[];
   /** Why publishing refused it, when it did. */
   readonly refused: string | null;
@@ -336,6 +338,7 @@ export async function importStages(o: ImportOptions): Promise<ImportReport> {
         status: i.status,
         live: i.current !== null && i.current.publishedVersion === i.version && i.current.publishedHash === i.hash,
         textOnly: i.status === "passed" && i.warnings.some((w) => w.startsWith(GATES_REUSED)),
+        redrawn: i.status === "passed" && i.warnings.some((w) => w.startsWith(DRY_RUNS_REDRAWN)),
         problems: i.problems,
         refused: refusals.get(keyOf(i)) ?? null,
       }),
@@ -500,8 +503,8 @@ export function formatReport(report: ImportReport): string {
     lines.push("", `== ${s.folder}${s.bundleId === null ? "" : ` (${s.bundleId}, upload ${s.uploadId})`}`);
     for (const p of s.problems) lines.push(`ERROR ${p}`);
     for (const i of s.items) {
-      const word = i.status === "passed" ? "PASS" : i.status === "skipped" ? "SKIP" : i.status === "failed" ? "FAIL" : "WAIT";
-      const note = i.status === "skipped" ? " (this version and content are kept already)" : i.textOnly ? " (text only: the version before's runner gates stand, the runner ran nothing)" : "";
+      const word = i.status === "passed" ? (i.textOnly ? "PASS (words only)" : "PASS") : i.status === "skipped" ? "SKIP" : i.status === "failed" ? "FAIL" : "WAIT";
+      const note = i.status === "skipped" ? " (this version and content are kept already)" : i.redrawn ? " (its dry run's words too: drawn again on the runner)" : "";
       lines.push(`${word} ${i.type} ${i.slug} v${i.version}${note}${i.live ? ", live" : ""}`);
       for (const p of i.problems) lines.push(`  ${p.gate}: ${p.message}`);
       if (i.refused !== null) lines.push(`  publish refused: ${i.refused}`);
@@ -517,7 +520,7 @@ export function formatReport(report: ImportReport): string {
     }
     const count = (status: string) => s.items.filter((i) => i.status === status).length;
     const textOnly = s.items.filter((i) => i.textOnly).length;
-    lines.push(`${s.folder}: ${s.items.length} items: ${count("passed")} passed${textOnly === 0 ? "" : ` (${textOnly} text only)`}, ${count("skipped")} skipped (same version), ${count("failed")} failed; ${s.published} live`);
+    lines.push(`${s.folder}: ${s.items.length} items: ${count("passed")} passed${textOnly === 0 ? "" : ` (${textOnly} words only)`}, ${count("skipped")} skipped (same version), ${count("failed")} failed; ${s.published} live`);
   }
   lines.push("", report.ok ? "OK: nothing failed" : "FAILED: see the FAIL and ERROR lines above");
   return lines.join("\n");
