@@ -1,0 +1,375 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-feed-rates-from-nine-mills",
+  "version": 1,
+  "title": "Feed rates from nine mills",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "data-cleaning"
+    ],
+    "patterns": [
+      "delimiter-detection",
+      "consistent-columns"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rate lists, numbers and tests; the common practice of finding a file's separator by the number of cells it gives.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Files as they come",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of lists. Each of the next `t` lines is one list as JSON: `text`, the content of the file, with `\\n` at the end of a line.",
+  "output_format": "For every list one line of JSON: `separator` as a word (`comma`, `semicolon`, `tab`, `bar`) or `null`, and `rows`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of text ≤ 5000`\n- A line that is not blank holds at least one letter or digit.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "min": 0,
+      "max": 5000,
+      "note": "the whole file"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A file without lines gives `None` and an empty list.",
+    "ties": "Of separators with the same number of cells, the first in the order comma, semicolon, tab, bar.",
+    "no_answer": "If no separator fits, `None` and an empty list."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-the-most-frequent-one.py"
+      },
+      "expect": "WA",
+      "why": "Takes the character that is in the file most often, and the commas in names and amounts win."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-only-the-first-line.py"
+      },
+      "expect": "WA",
+      "why": "Decides by the first line alone, and there a comma in the title looks like a separator."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-that-fits.py"
+      },
+      "expect": "WA",
+      "why": "Stops at the first separator that fits, although another one cuts the lines into more cells."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"text\": \"Item;Pack;Rate\\nCalf feed;50 kg;1250\\n\\nCotton cake;40 kg;1900\\n\"}\n",
+          "expected": "{\"rows\": [[\"Item\", \"Pack\", \"Rate\"], [\"Calf feed\", \"50 kg\", \"1250\"], [\"Cotton cake\", \"40 kg\", \"1900\"]], \"separator\": \"semicolon\"}\n",
+          "explanation": "The semicolon gives 3 cells on each of the three lines. No other character cuts any line."
+        },
+        {
+          "input": "3\n{\"text\": \"Feed, soft | 50 kg | 1,250 | new\\nCake, dry | 40 kg | 1,900 |\"}\n{\"text\": \"Bran, fine;900\\nHusk, dry;700\"}\n{\"text\": \"Rates of the week\\nBran;900\"}\n",
+          "expected": "{\"rows\": [[\"Feed, soft\", \"50 kg\", \"1,250\", \"new\"], [\"Cake, dry\", \"40 kg\", \"1,900\", \"\"]], \"separator\": \"bar\"}\n{\"rows\": [[\"Bran\", \"fine;900\"], [\"Husk\", \"dry;700\"]], \"separator\": \"comma\"}\n{\"rows\": [], \"separator\": null}\n",
+          "explanation": "List 1: the comma gives 3 cells on both lines and the bar gives 4, so the bar is taken. The last cell of the second line is empty. List 2: comma and semicolon both give 2 cells, and the comma comes first. List 3: the title line has 1 cell with every separator."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"text\": \"\"}\n",
+          "note": "an empty file"
+        },
+        {
+          "input": "1\n{\"text\": \"Bran\\t900\"}\n",
+          "note": "one line with one separator"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"text\": \"Bran 900\"}\n",
+          "note": "one line without any separator"
+        },
+        {
+          "input": "1\n{\"text\": \"\\n   \\n\"}\n",
+          "note": "only blank lines"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"text\": \"Item|Rate|\\nBran|900|\\nHusk||new\"}\n",
+          "note": "empty cells at the end count"
+        },
+        {
+          "input": "1\n{\"text\": \"Mill 4, Rampur\\nItem;Rate\\nBran;900\"}\n",
+          "note": "a title line above the table: nothing fits"
+        },
+        {
+          "input": "1\n{\"text\": \"Bran, fine|50 kg|900\\nHusk, dry|40 kg|700\"}\n",
+          "note": "commas in every line, but the bar gives more cells"
+        },
+        {
+          "input": "1\n{\"text\": \"Item\\tRate\\t\\nBran, fine, white\\t1,250\\t\\nCake\\t2,10,000\\tnew\"}\n",
+          "note": "more commas in the file than tabs, and an empty cell at a line's end"
+        },
+        {
+          "input": "1\n{\"text\": \"a|b;c\\nd|e;f\"}\n",
+          "note": "two separators give the same number of cells: the order decides"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          4,
+          "rivals"
+        ],
+        [
+          4,
+          40,
+          3,
+          "broken"
+        ],
+        [
+          5,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          4,
+          "rivals"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          50,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          50,
+          "rivals"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          20,
+          "rivals"
+        ],
+        [
+          22,
+          200,
+          20,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In the list above, how many cells does a comma give on each of the three lines? And a semicolon?",
+    "For one separator, collect the numbers of cells of all lines in a set. What must that set look like?",
+    "Go through the four in their order and keep the best so far. Change it only when the new one gives strictly more cells."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) per list",
+      "space": "O(n)",
+      "summary": "Count each of the four characters on every line, throw out those whose counts differ or are 0, and sort the rest by count and by order."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per list",
+      "space": "O(n)",
+      "summary": "Try the four separators in order, keep one only if all lines give the same number of cells, and change the best only for strictly more cells."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does a program find the separator of a file that nobody described?",
+    "back": "Try each candidate on every line. The right one gives the same number of cells everywhere, at least 2; of several, take the one with the most cells. If none fits, ask a person."
+  },
+  "related": [
+    "fde-every-centre-names-columns",
+    "fde-helpline-notes-in-the-register",
+    "py-fair-stall-register"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Nau mills ke daane ke rate",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, lists ki ginti. Agli `t` lines mein har ek list JSON mein hai: `text`, file ka content, jisme line `\\n` par khatam hoti hai.",
+      "output_format": "Har list ke liye JSON ki ek line: `separator` shabd mein (`comma`, `semicolon`, `tab`, `bar`) ya `null`, aur `rows`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of text ≤ 5000`\n- Jo line khaali nahi hai usme kam se kam ek letter ya digit hota hai.",
+      "statement_rules": {
+        "output_when_empty": "Bina lines wali file `None` aur khaali list deti hai.",
+        "ties": "Barabar cells dene wale separators mein se wo jo comma, semicolon, tab, bar ke kram mein pehle ho.",
+        "no_answer": "Koi separator fit na ho to `None` aur khaali list."
+      },
+      "hints": [
+        "Upar ki list ko dekho: comma uski teeno lines mein se har ek par kitne cells deta hai? Aur semicolon kitne deta hai?",
+        "Ek separator ke liye saari lines ke cells ki ginti ek set mein jodo. Wo set kaisa hona chahiye?",
+        "Chaaron ko unke kram mein dekho aur ab tak ka best rakho. Use tabhi badlo jab naya sach mein zyada cells de."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har line par chaaron characters gino, jinki ginti alag ho ya 0 ho unhe hatao, aur baaki ko ginti aur kram se sort karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Chaaron separators ko kram se aazmao, tabhi rakho jab saari lines barabar cells dein, aur best ko sirf sach mein zyada cells par badlo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Semicolon teeno lines par 3 cells deta hai. Koi aur character kisi line ko nahi kaatta."
+            },
+            {
+              "explanation": "List 1: comma dono lines par 3 cells deta hai aur bar 4, isliye bar liya jaata hai. Doosri line ka aakhri cell khaali hai. List 2: comma aur semicolon dono 2 cells dete hain, aur comma pehle aata hai. List 3: title ki line har separator se 1 cell deti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Jis file ke baare mein kisi ne kuch nahi bataya, uska separator program kaise dhoondhta hai?",
+        "back": "Har candidate ko har line par aazmao. Sahi wala har jagah barabar cells deta hai, kam se kam 2; kai hon to sabse zyada cells wala lo. Koi fit na ho to insaan se poocho."
+      }
+    }
+  }
+}

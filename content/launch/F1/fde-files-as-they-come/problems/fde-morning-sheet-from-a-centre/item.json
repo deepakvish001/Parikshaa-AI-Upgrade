@@ -1,0 +1,381 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-morning-sheet-from-a-centre",
+  "version": 1,
+  "title": "The morning sheet from a village",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "data-cleaning"
+    ],
+    "patterns": [
+      "find-the-header",
+      "skip-blank-rows",
+      "stop-at-total"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, sheet, numbers and tests; the common practice of finding the table inside a sheet made for people.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Files as they come",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of sheets. Each of the next `t` lines is one sheet as JSON: `text`, its whole content. A line of the sheet ends with `\\n`.",
+  "output_format": "For every sheet one line of JSON: the list you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of text ≤ 5000`\n- The names in a header are different and not empty.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "min": 0,
+      "max": 5000,
+      "note": "the whole sheet"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "No header, or no row under it, gives an empty list."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-header-is-always-third.py"
+      },
+      "expect": "WA",
+      "why": "Takes the third line as the header, as in the first sheet it saw; another centre writes two title lines more."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-empty-lines-are-blank.py"
+      },
+      "expect": "WA",
+      "why": "Skips an empty line but not a row of commas, which a spreadsheet writes for an empty row."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-total-anywhere-in-the-line.py"
+      },
+      "expect": "WA",
+      "why": "Stops at any line that has the word Total in it, also in a member's note."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-stop-at-total.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the total line but reads on, so the signature below becomes a member."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"text\": \"Rampur Milk Centre\\nMorning 12 Nov 2026\\nMember,Name,Litres\\n104,Asha,6.5\\n\\n117,Bhola Yadav,4\\nTotal,,10.5\\n\"}\n",
+          "expected": "[{\"Litres\": \"6.5\", \"Member\": \"104\", \"Name\": \"Asha\"}, {\"Litres\": \"4\", \"Member\": \"117\", \"Name\": \"Bhola Yadav\"}]\n",
+          "explanation": "The header is on line 3. The empty line is skipped, and the table ends at `Total`."
+        },
+        {
+          "input": "2\n{\"text\": \"Member, Name, Litres, Note\\n104, Asha, 6.5, Total 2 cans\\n,,,\\n120, Meena\\nTotal,,6.5\\nChecked by: Suresh\"}\n{\"text\": \"Sorry, no milk today\"}\n",
+          "expected": "[{\"Litres\": \"6.5\", \"Member\": \"104\", \"Name\": \"Asha\", \"Note\": \"Total 2 cans\"}, {\"Litres\": \"\", \"Member\": \"120\", \"Name\": \"Meena\", \"Note\": \"\"}]\n[]\n",
+          "explanation": "Sheet 1: the header is the first line. The word Total in a note ends nothing. The row of commas is empty, and Meena's row is short, so two cells are `\"\"`. Sheet 2 has no header."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"text\": \"\"}\n",
+          "note": "an empty file"
+        },
+        {
+          "input": "1\n{\"text\": \"Member,Name\"}\n",
+          "note": "a header and nothing else"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"text\": \"Centre\\n\\nMember,Name\\nTotal,0\\n\"}\n",
+          "note": "the total comes right after the header"
+        },
+        {
+          "input": "1\n{\"text\": \"Member,Name\\n1,Asha\\n2,Bhola\"}\n",
+          "note": "no total line: the table goes to the end of the file"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"text\": \"Member list\\nMembers, all\\nMember,Name\\n7,Asha\\nTotal,1\"}\n",
+          "note": "a title that only begins like the header"
+        },
+        {
+          "input": "1\n{\"text\": \"Total, 3 sheets\\nMember,Name\\n7,Asha\\nTotal,1\\n8,Late\"}\n",
+          "note": "a Total line above the header does not count"
+        },
+        {
+          "input": "1\n{\"text\": \"Member,Name,Litres\\n,Guest,2\\n,,\\n , , \\nTotal,,2\"}\n",
+          "note": "a row without a member number is still a row"
+        },
+        {
+          "input": "1\n{\"text\": \"Village 9\\nMember,Name,Litres,Fat\\n5,Totaram\\n6,Asha,3,4.0\\nTotal,,3\"}\n",
+          "note": "rows with two of four cells, and a member called Totaram"
+        },
+        {
+          "input": "1\n{\"text\": \"A\\nB\\nC\\nD\\nE\\nMember,Name\\n5,Asha\\nTotal,1\\nMember,Name\\n6,Bhola\"}\n",
+          "note": "five title lines above the header, and a second header below the total"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          4,
+          "third"
+        ],
+        [
+          4,
+          40,
+          5,
+          "commas"
+        ],
+        [
+          5,
+          40,
+          5,
+          "words"
+        ],
+        [
+          6,
+          60,
+          4,
+          "none"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          60,
+          "commas"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          25,
+          "words"
+        ],
+        [
+          22,
+          200,
+          25,
+          "commas"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What do you know before you have seen the header, and what after it?",
+    "Keep the header in a variable that is `None` at first. While it is `None`, look only for the line that starts with `Member`.",
+    "After the header, ask in this order: is the first cell `Total`? Are all cells empty? If neither, it is a row."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) per sheet",
+      "space": "O(n)",
+      "summary": "Turn the whole sheet into a table of cells, look up the places of the header and of the total in it, and keep the rows between them that have something in them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per sheet",
+      "space": "O(n)",
+      "summary": "One walk over the lines that first waits for the header, then collects rows and stops at the total."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you find the table in a sheet that was made for people?",
+    "back": "Look for the header by its content and not by its line number, skip rows whose cells are all empty, and stop at the total line."
+  },
+  "related": [
+    "fde-milk-tester-prints-slips",
+    "fde-every-centre-names-columns",
+    "pd-total-typed-ration-weights"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gaon se aayi subah ki sheet",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, sheets ki ginti. Agli `t` lines mein har ek sheet JSON mein hai: `text`, uska poora content. Sheet ki line `\\n` par khatam hoti hai.",
+      "output_format": "Har sheet ke liye JSON ki ek line: tumhari return ki hui list.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of text ≤ 5000`\n- Header ke naam alag alag hote hain aur khaali nahi hote.",
+      "statement_rules": {
+        "output_when_empty": "Header na ho, ya uske neeche koi row na ho, to khaali list do."
+      },
+      "hints": [
+        "Header dekhne se pehle tumhe kya pata hai, aur uske baad kya?",
+        "Header ko ek variable mein rakho jo pehle `None` ho. Jab tak wo `None` hai, sirf `Member` se shuru hone wali line dhoondho.",
+        "Header ke baad isi kram mein poocho: pehla cell `Total` hai? Saare cells khaali hain? Dono nahi, to wo row hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poori sheet ko cells ki table bana do, usme header aur total ki jagah dhoondho, aur unke beech ki wo rows rakho jinme kuch likha hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Lines par ek chakkar jo pehle header ka intezaar karta hai, phir rows jodta hai aur total par ruk jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Header line 3 par hai. Khaali line chhoot jaati hai, aur table `Total` par khatam hoti hai."
+            },
+            {
+              "explanation": "Sheet 1: header pehli hi line hai. Note mein likha Total kuch khatam nahi karta. Commas wali row khaali hai, aur Meena ki row chhoti hai, isliye do cells `\"\"` hain. Sheet 2 mein header nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Logon ke liye bani sheet mein table kaise dhoondhte hain?",
+        "back": "Header ko uske content se dhoondho, line number se nahi; jin rows ke saare cells khaali hain unhe chhodo; aur total wali line par ruk jao."
+      }
+    }
+  }
+}

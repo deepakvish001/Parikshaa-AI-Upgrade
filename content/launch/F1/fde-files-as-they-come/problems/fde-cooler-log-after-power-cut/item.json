@@ -1,0 +1,382 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-cooler-log-after-power-cut",
+  "version": 1,
+  "title": "The cooler log after a power cut",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "logs"
+    ],
+    "patterns": [
+      "json-lines",
+      "recover-broken-lines",
+      "raw-decode"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, log, numbers and tests; the common practice of reading JSON lines and saving what is whole on a broken line.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Files as they come",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of logs. Each of the next `t` lines is one log as JSON: `text`, its whole content, in which a line ends with `\\n`. A `\"` of the log is written as `\\\"` there.",
+  "output_format": "For every log one line of JSON: `records` and `damaged`, as you returned them.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of text ≤ 5000`\n- `length of one line ≤ 400`\n- An object inside a record never has the key `id`. All numbers are whole.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "min": 0,
+      "max": 5000,
+      "note": "the whole log"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty log gives two empty lists."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-the-whole-line.py"
+      },
+      "expect": "WA",
+      "why": "Skips a line that json.loads refuses, and with it the whole record that stands behind the broken piece."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-inner-objects-become-records.py"
+      },
+      "expect": "WA",
+      "why": "Takes every whole object it finds, so the temperatures inside a cut record are reported as a record."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-expects-id-first.py"
+      },
+      "expect": "WA",
+      "why": "After a break it looks for the text that most records begin with, but some coolers write id later."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-only-written-lines.py"
+      },
+      "expect": "WA",
+      "why": "Throws the blank lines away before it counts, so the numbers of the damaged lines are not those of the file."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"text\": \"{\\\"id\\\": 71, \\\"litres\\\": 640, \\\"temp\\\": {\\\"top\\\": 4}}\\n{\\\"id\\\": 72, \\\"litres\\\": 6\\n{\\\"id\\\": 73, \\\"litres\\\": 655}\\n\"}\n",
+          "expected": "{\"damaged\": [2], \"records\": [{\"id\": 71, \"litres\": 640, \"temp\": {\"top\": 4}}, {\"id\": 73, \"litres\": 655}]}\n",
+          "explanation": "Line 2 stops in the middle and nothing whole stands on it. The objects on lines 1 and 3 are whole."
+        },
+        {
+          "input": "1\n{\"text\": \"{\\\"id\\\": 72, \\\"lit{\\\"litres\\\": 655, \\\"id\\\": 73}\\n\\n{\\\"id\\\": 74}{\\\"id\\\": 75}\\n{\\\"id\\\": 76, \\\"temp\\\": {\\\"top\\\": 5}, \\\"li\"}\n",
+          "expected": "{\"damaged\": [1, 4], \"records\": [{\"id\": 73, \"litres\": 655}, {\"id\": 74}, {\"id\": 75}]}\n",
+          "explanation": "On line 1 a whole record stands behind the piece, with `id` as its second key. Line 2 is blank, line 3 holds two whole records. On line 4 only `{\"top\": 5}` is whole, and it has no `id`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"text\": \"\"}\n",
+          "note": "an empty log"
+        },
+        {
+          "input": "1\n{\"text\": \"{\"}\n",
+          "note": "one opening bracket"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"text\": \"{\\\"id\\\": 1, \\\"temp\\\": {\\\"top\\\": 4}\"}\n",
+          "note": "the cut takes only the last bracket"
+        },
+        {
+          "input": "1\n{\"text\": \"{{\\\"id\\\": 1}\"}\n",
+          "note": "a record behind a piece of one character"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"text\": \"null\\n72\\n{}\\n{\\\"litres\\\": 5}\\n\\\"id\\\"\\n{\\\"id\\\": null}\"}\n",
+          "note": "whole JSON that is no object, and an object without id"
+        },
+        {
+          "input": "1\n{\"text\": \"es\\\": 640}{\\\"id\\\": 2}\\n{\\\"id\\\": 3} \\n\"}\n",
+          "note": "the end of a record whose beginning is lost, then a whole one"
+        },
+        {
+          "input": "1\n{\"text\": \"{\\\"id\\\": 1, \\\"note\\\": \\\"{\\\\\\\"id\\\\\\\": 9} and }\\\"}\\n{\\\"note\\\": \\\"{open\\\", \\\"id\\\": 2}\"}\n",
+          "note": "brackets and a whole record inside a text"
+        },
+        {
+          "input": "1\n{\"text\": \"{\\\"id\\\": 1, \\\"te{\\\"id\\\": 2, \\\"litres\\\": {\\\"id\\\": 3, \\\"litres\\\": 5}\"}\n",
+          "note": "two pieces before the whole record"
+        },
+        {
+          "input": "1\n{\"text\": \"\\n\\n{\\\"id\\\": 1}{\\\"id\\\": 1}\\n{\\\"id\\\": 1},\"}\n",
+          "note": "the same record twice, on one line and with a comma behind it"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          4,
+          "cut"
+        ],
+        [
+          4,
+          40,
+          4,
+          "glued"
+        ],
+        [
+          5,
+          40,
+          4,
+          "clean"
+        ],
+        [
+          6,
+          60,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          25,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          14,
+          "glued"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          14,
+          "cut"
+        ],
+        [
+          22,
+          200,
+          12,
+          "glued"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`json.loads` wants the whole string to be one value. Which method of `json` reads one value from a given place and tells you where it ended?",
+    "`json.JSONDecoder().raw_decode(line, i)` returns the object and the place behind it, or raises an error. Try it only where a `{` stands.",
+    "Keep a place `i` in the line. After a whole object jump to its end; otherwise go one character on and note that the line is damaged."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(b² · l) per line with b brackets and length l",
+      "space": "O(l)",
+      "summary": "From every opening bracket try all closing ones, the nearest first, and see with json.loads whether the piece between them is a whole object."
+    },
+    {
+      "name": "optimal",
+      "time": "O(b · l) per line with b brackets and length l",
+      "space": "O(l)",
+      "summary": "Walk along the line with raw_decode: a whole object is taken in one jump, anything else moves the place by one and marks the line."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A line of a JSON lines file does not parse. What can still be on it?",
+    "back": "Whole records, behind or before a broken piece. Read from each opening bracket with raw_decode, jump over what is whole, check that it is a record, and note the line number."
+  },
+  "related": [
+    "fde-helpline-notes-in-the-register",
+    "fde-feed-order-for-the-sheet",
+    "py-railway-yard-desk-json"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bijli jaane ke baad cooler ka log",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, logs ki ginti. Agli `t` lines mein har ek log JSON mein hai: `text`, uska poora content, jisme line `\\n` par khatam hoti hai. Log ka `\"` wahan `\\\"` likha jaata hai.",
+      "output_format": "Har log ke liye JSON ki ek line: `records` aur `damaged`, jaise tumne return kiye.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of text ≤ 5000`\n- `length of one line ≤ 400`\n- Record ke andar ke object mein key `id` kabhi nahi hoti. Saare numbers poore hain.",
+      "statement_rules": {
+        "output_when_empty": "Khaali log do khaali lists deta hai."
+      },
+      "hints": [
+        "`json.loads` chahta hai ki poori string ek hi value ho. `json` ka kaunsa method di hui jagah se ek value padhta hai aur batata hai ki wo kahan khatam hui?",
+        "`json.JSONDecoder().raw_decode(line, i)` object aur uske peeche ki jagah lautata hai, ya error deta hai. Use sirf wahan aazmao jahan `{` ho.",
+        "Line mein ek jagah `i` rakho. Poore object ke baad uske ant par kood jao; warna ek character aage badho aur note karo ki line damaged hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har kholne wale bracket se saare band karne wale aazmao, sabse paas wala pehle, aur json.loads se dekho ki beech ka tukda poora object hai ya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "raw_decode ke saath line par chalo: poora object ek chhalaang mein liya jaata hai, baaki kuch bhi jagah ko ek badhata hai aur line par nishaan lagata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Line 2 beech mein ruk jaati hai aur us par kuch poora nahi hai. Lines 1 aur 3 ke objects poore hain."
+            },
+            {
+              "explanation": "Line 1 par tukde ke peeche ek poora record hai, jisme `id` doosri key hai. Line 2 khaali hai, line 3 par do poore records hain. Line 4 par sirf `{\"top\": 5}` poora hai, aur usme `id` nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "JSON lines file ki ek line parse nahi hoti. Us par phir bhi kya ho sakta hai?",
+        "back": "Poore records, toote tukde ke peeche ya pehle. Har kholne wale bracket se raw_decode se padho, jo poora hai uske paar kood jao, dekho ki wo record hai, aur line number note karo."
+      }
+    }
+  }
+}

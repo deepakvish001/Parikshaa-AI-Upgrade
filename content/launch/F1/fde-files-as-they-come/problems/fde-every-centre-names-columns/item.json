@@ -1,0 +1,396 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-every-centre-names-columns",
+  "version": 1,
+  "title": "Every centre names its columns",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "data-cleaning"
+    ],
+    "patterns": [
+      "header-aliases",
+      "normalise-names",
+      "refuse-to-guess"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, tables, numbers and tests; the common practice of matching a customer's headers with a list of known names.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Files as they come",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of tables. Each of the next `t` lines is one table as JSON: `names`, `header` and `rows`.",
+  "output_format": "For every table one line of JSON: the dict you returned, with `missing` and `twice` in alphabetical order (the program sorts them).",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of our fields ≤ 8`, `1 ≤ header cells ≤ 12`, `0 ≤ rows ≤ 30`\n- Header cells and names use only plain English letters, digits, signs and spaces.\n- After tidying, no name belongs to two fields.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "fields",
+      "type": "int",
+      "min": 1,
+      "max": 8,
+      "note": "our fields"
+    },
+    {
+      "name": "columns",
+      "type": "int",
+      "min": 1,
+      "max": 12,
+      "note": "header cells"
+    },
+    {
+      "name": "rows",
+      "type": "int",
+      "min": 0,
+      "max": 30
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A table without rows gives an empty `rows`, and the other three lists as usual.",
+    "no_answer": "With a field missing or found twice, `rows` is empty."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-case-and-ends.py"
+      },
+      "expect": "WA",
+      "why": "Compares after small letters and trimmed ends only, so an underline, a full stop or a double space makes the name unknown."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-one-wins.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the first of two columns that match the same field, and silently pays by the wrong one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-begins-like-it-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Takes a header that begins with a known name for that field, so Fat kg is read as Fat."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-own-list-not-tidied.py"
+      },
+      "expect": "WA",
+      "why": "Tidies the header of the table but not the office's own list, which people typed too."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"names\": {\"member\": [\"code\"], \"litres\": [\"qty\"]}, \"header\": [\"QTY\", \"Village\", \" Member \"], \"rows\": [[\"41\", \"Rampur\", \"104\"], [\"38\", \"Rampur\", \"117\"]]}\n",
+          "expected": "{\"missing\": [], \"rows\": [{\"litres\": \"41\", \"member\": \"104\"}, {\"litres\": \"38\", \"member\": \"117\"}], \"twice\": [], \"unknown\": [\"Village\"]}\n",
+          "explanation": "`QTY` is a known name for `litres`, and ` Member ` is our own name of the field. `Village` fits nothing and is reported."
+        },
+        {
+          "input": "2\n{\"names\": {\"member\": [\"Member No.\"], \"fat\": [\"Fat %\"]}, \"header\": [\"MEMBER_NO\", \"Fat kg\", \"fat\"], \"rows\": [[\"104\", \"1.2\", \"4.1\"]]}\n{\"names\": {\"member\": [\"Member No.\", \"code\"], \"fat\": [\"Fat %\"]}, \"header\": [\"Code\", \"member-no\", \"Fat kg\", \"-\"], \"rows\": [[\"104\", \"9\", \"1.2\", \"\"]]}\n",
+          "expected": "{\"missing\": [], \"rows\": [{\"fat\": \"4.1\", \"member\": \"104\"}], \"twice\": [], \"unknown\": [\"Fat kg\"]}\n{\"missing\": [\"fat\"], \"rows\": [], \"twice\": [\"member\"], \"unknown\": [\"Fat kg\"]}\n",
+          "explanation": "Table 1: `MEMBER_NO` and `Member No.` are both `member no`, and `Fat kg` is another thing than `fat`. Table 2: two columns fit `member` and none fits `fat`, so no row is read. The cell `-` has nothing left after tidying."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"names\": {\"member\": []}, \"header\": [\"member\"], \"rows\": []}\n",
+          "note": "one field, one column, no row"
+        },
+        {
+          "input": "1\n{\"names\": {\"member\": []}, \"header\": [\"name\"], \"rows\": [[\"Asha\"]]}\n",
+          "note": "one field that is not there"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"names\": {\"member\": [\"code\"]}, \"header\": [\"--\", \"CODE\", \" \"], \"rows\": [[\"x\", \"5\", \"\"]]}\n",
+          "note": "a header cell of signs only"
+        },
+        {
+          "input": "1\n{\"names\": {\"litres\": [\"qty\", \"Qty (L)\"]}, \"header\": [\"Litres\", \"QTY\", \"qty_l\"], \"rows\": [[\"1\", \"2\", \"3\"]]}\n",
+          "note": "three columns for one field"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"names\": {\"amount\": [\"To pay (Rs)\"]}, \"header\": [\"to pay rs\"], \"rows\": [[\"1,250\"], [\"\"]]}\n",
+          "note": "a name in the office's list with signs in it"
+        },
+        {
+          "input": "2\n{\"names\": {\"member\": [\"Mem. ID\"]}, \"header\": [\"Mem.ID\"], \"rows\": [[\"5\"]]}\n{\"names\": {\"member\": [\"Mem. ID\"]}, \"header\": [\"memid\"], \"rows\": [[\"5\"]]}\n",
+          "note": "signs without a space between the words: Mem.ID is two words, memid is one"
+        },
+        {
+          "input": "1\n{\"names\": {\"member\": []}, \"header\": [\"Sign\", \"Member\", \"Sign\"], \"rows\": [[\"a\", \"5\", \"b\"]]}\n",
+          "note": "two columns with the same unknown name stay both in the report"
+        },
+        {
+          "input": "1\n{\"names\": {\"member\": [], \"fat\": [], \"days\": [\"No. of days\"]}, \"header\": [\"Fat\", \"FAT\", \"NO OF DAYS\"], \"rows\": [[\"4\", \"5\", \"30\"]]}\n",
+          "note": "a missing field and a double one in the same table"
+        },
+        {
+          "input": "1\n{\"names\": {\"fat\": [\"avg fat\"], \"name\": []}, \"header\": [\"Name of village\", \"fat\", \"Name\", \"Fat avg\"], \"rows\": [[\"Rampur\", \"4.0\", \"Asha\", \"x\"]]}\n",
+          "note": "longer names that hold a known one inside"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          3,
+          "good"
+        ],
+        [
+          3,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          40,
+          2,
+          "missing"
+        ],
+        [
+          5,
+          40,
+          2,
+          "twice"
+        ],
+        [
+          6,
+          60,
+          4,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          30,
+          "good"
+        ],
+        [
+          12,
+          200,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          5,
+          "twice"
+        ],
+        [
+          22,
+          200,
+          5,
+          "good"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write one small function that tidies a name, and use it for every name you compare.",
+    "Turn `names` around: a dict from each tidy name to our field. Then every header cell is one lookup.",
+    "For every field collect the list of its column numbers. An empty list is missing, a list longer than 1 is twice."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(f · c · a) per table",
+      "space": "O(r · f)",
+      "summary": "For every field go over all header cells and compare each with all of its names, with a pattern that cuts out the words."
+    },
+    {
+      "name": "optimal",
+      "time": "O(a + c + r · f) per table",
+      "space": "O(a + r · f)",
+      "summary": "Build one dict from every tidy name to its field, look each header cell up in it, and read the rows only when every field has exactly one column."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Many senders, one table, many headers. How do you match them?",
+    "back": "Tidy both sides the same way, look the tidy name up in a list of known names, demand equality, and stop with a report when a field is missing or found twice."
+  },
+  "related": [
+    "fde-morning-sheet-from-a-centre",
+    "fde-feed-rates-from-nine-mills",
+    "pd-bag-counts-after-code-rename"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har centre ke apne column naam",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, tables ki ginti. Agli `t` lines mein har ek table JSON mein hai: `names`, `header` aur `rows`.",
+      "output_format": "Har table ke liye JSON ki ek line: tumhara return kiya hua dict, jisme `missing` aur `twice` alphabet ke kram mein hain (program unhe sort karta hai).",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of our fields ≤ 8`, `1 ≤ header cells ≤ 12`, `0 ≤ rows ≤ 30`\n- Header ke cells aur naamon mein sirf saade English letters, digits, signs aur spaces hain.\n- Saaf karne ke baad koi naam do fields ka nahi hota.",
+      "statement_rules": {
+        "output_when_empty": "Bina rows wali table ke liye `rows` khaali hai, aur baaki teen lists hamesha jaisi.",
+        "no_answer": "Koi field na mile ya do baar mile, to `rows` khaali hai."
+      },
+      "hints": [
+        "Naam saaf karne ka ek chhota function likho, aur jo bhi naam milao uske liye wahi chalao.",
+        "`names` ko ulta karo: har saaf naam se hamare field ka dict. Phir header ka har cell ek lookup hai.",
+        "Har field ke liye uske column numbers ki list jodo. Khaali list matlab missing, 1 se lambi list matlab twice."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har field ke liye header ke saare cells dekho aur har ek ko uske saare naamon se milao, words nikaalne wale pattern se."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har saaf naam se uske field ka ek dict banao, header ke har cell ko usme dhoondho, aur rows tabhi padho jab har field ka theek ek column ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`QTY` `litres` ka jaana hua naam hai, aur ` Member ` field ka hamara apna naam hai. `Village` kisi se nahi milta, isliye bataya jaata hai."
+            },
+            {
+              "explanation": "Table 1: `MEMBER_NO` aur `Member No.` dono `member no` hain, aur `Fat kg` `fat` se alag cheez hai. Table 2: `member` se do columns milte hain aur `fat` se koi nahi, isliye koi row nahi padhi jaati. Cell `-` mein saaf karne ke baad kuch nahi bachta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Bhejne wale kai, table ek, headers kai. Kaise milaoge?",
+        "back": "Dono taraf ko ek hi tarah saaf karo, saaf naam ko jaane hue naamon ki list mein dhoondho, barabar hona zaroori rakho, aur field na mile ya do baar mile to report dekar ruk jao."
+      }
+    }
+  }
+}

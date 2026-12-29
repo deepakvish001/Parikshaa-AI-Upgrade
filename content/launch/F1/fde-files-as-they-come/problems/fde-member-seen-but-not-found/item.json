@@ -1,0 +1,389 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-member-seen-but-not-found",
+  "version": 1,
+  "title": "On the screen, but not found",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "debugging"
+    ],
+    "patterns": [
+      "byte-order-mark",
+      "invisible-characters",
+      "normalise-spaces"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, list, numbers and tests; the common trouble with a byte order mark and odd spaces in files saved by other programs.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Files as they come",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of lists. Each of the next `t` lines is one list as JSON: `text`, the content of the file with `\\n` at the end of a line, and `typed`, the codes that the clerk looks up. In JSON the odd characters are written as `\\ufeff`, `\\u200b`, `\\u00a0`, `\\u202f`, `\\t` and `\\u200d`.",
+  "output_format": "For every list one line of JSON: `members`, the dict you returned; `found`, the name for each typed code, or `null`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of text ≤ 5000`\n- `0 ≤ number of typed codes ≤ 20`\n- Every line on which something is to be seen has a comma, and something to see before it.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "min": 0,
+      "max": 5000,
+      "note": "the whole list"
+    },
+    {
+      "name": "typed",
+      "type": "int",
+      "min": 0,
+      "max": 20,
+      "note": "how many codes the clerk looks up"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A file on which nothing is to be seen gives an empty dict."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-at-the-start-of-the-file.py"
+      },
+      "expect": "WA",
+      "why": "Takes the mark away only at the start of the file, so the first member of the second village stays lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-spaces-first.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the spaces before it takes the invisible characters out, so a space behind such a character stays."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-throws-the-joiner-away.py"
+      },
+      "expect": "WA",
+      "why": "Deletes every invisible character it can think of, also the joiner that belongs to a Hindi name."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-code-only-at-the-ends.py"
+      },
+      "expect": "WA",
+      "why": "Trims the ends of the code but leaves an odd space in its middle, which looks right and never matches."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"text\": \"\\ufeffV7 001,Asha\\nV7 002,Bhola  Yadav\\n\", \"typed\": [\"V7 001\", \"V7 002\", \"V7 003\"]}\n",
+          "expected": "{\"found\": [\"Asha\", \"Bhola Yadav\", null], \"members\": {\"V7 001\": \"Asha\", \"V7 002\": \"Bhola Yadav\"}}\n",
+          "explanation": "The file begins with `\\ufeff`, which no screen shows. Without it the first code is `V7 001`. `V7 003` is really not in the list."
+        },
+        {
+          "input": "1\n{\"text\": \"V7\\u00a0014, Meena\\u202fDevi\\n\\ufeff V8 001,\\tYadav, Suresh\\n\\u200b\\n\", \"typed\": [\"V7 014\", \"V8 001\"]}\n",
+          "expected": "{\"found\": [\"Meena Devi\", \"Yadav, Suresh\"], \"members\": {\"V7 014\": \"Meena Devi\", \"V8 001\": \"Yadav, Suresh\"}}\n",
+          "explanation": "An odd space stands inside the first code. The second village's list brought its own `\\ufeff`, with a space behind it. The last line shows nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"text\": \"\", \"typed\": [\"V1 001\"]}\n",
+          "note": "an empty file"
+        },
+        {
+          "input": "1\n{\"text\": \"\\ufeff\", \"typed\": []}\n",
+          "note": "a file that holds only the mark"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"text\": \"V1 001,\\nV1 002, \\u200b \", \"typed\": [\"V1 001\", \"V1 002\"]}\n",
+          "note": "a name that is empty"
+        },
+        {
+          "input": "1\n{\"text\": \"V1 001,Asha\\ufeff\", \"typed\": [\"V1 001\"]}\n",
+          "note": "the mark at the end of the last name"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"text\": \"V1 001,\\u0915\\u094d\\u200d\\u0937\\u092e\\u093e\\n\", \"typed\": [\"V1 001\"]}\n",
+          "note": "a joiner that belongs to the name"
+        },
+        {
+          "input": "1\n{\"text\": \"\\ufeff \\ufeffV1 001,Asha\\n\\ufeff\\u200b V2 001 ,Bhola\", \"typed\": [\"V1 001\", \"V2 001\"]}\n",
+          "note": "two marks and spaces between them"
+        },
+        {
+          "input": "1\n{\"text\": \"V1\\u200b 001,As\\u200bha\", \"typed\": [\"V1 001\"]}\n",
+          "note": "a character without room in the middle of a code and of a name"
+        },
+        {
+          "input": "1\n{\"text\": \"V1 001,Asha\\nV1\\u202f001,Asha Devi\", \"typed\": [\"V1 001\"]}\n",
+          "note": "the same code twice, once clean and once not"
+        },
+        {
+          "input": "1\n{\"text\": \"\\u00a0\\n\\ufeff\\n\\t\\nV1 001,Asha\\n \\u200b \", \"typed\": [\"V1 001\"]}\n",
+          "note": "lines that only look empty"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          4,
+          "clean"
+        ],
+        [
+          3,
+          40,
+          5,
+          "joined"
+        ],
+        [
+          4,
+          40,
+          5,
+          "dirty"
+        ],
+        [
+          5,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          6,
+          "joined"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          40,
+          "joined"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          25,
+          "dirty"
+        ],
+        [
+          22,
+          200,
+          25,
+          "joined"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at sample 1 as it stands in the input, not as a screen would show it. What is the first character of the first code?",
+    "Print `repr(code)` for the codes that are not found. `strip()` knows some of the odd characters and not others.",
+    "Take the two characters without room out of the whole line first. Only then make the spaces right, in the code as well as in the name."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) per list",
+      "space": "O(n)",
+      "summary": "Go through every line letter by letter and build what a person sees: drop the two characters without room, turn odd spaces into spaces, and write a space only between two visible letters."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per list",
+      "space": "O(n)",
+      "summary": "Remove the two characters without room from the text, then cut each line at its first comma and make the spaces of both parts right with split and join."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A code is on the screen, but the lookup says it is not there. What do you check first?",
+    "back": "Print its repr. Remove the byte order mark and the zero width space everywhere, turn odd spaces into plain ones, and leave the joiners inside names alone."
+  },
+  "related": [
+    "fde-morning-sheet-from-a-centre",
+    "fde-every-centre-names-columns",
+    "py-railway-yard-desk-json"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Screen par hai, par milta nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, lists ki ginti. Agli `t` lines mein har ek list JSON mein hai: `text`, file ka content jisme line `\\n` par khatam hoti hai, aur `typed`, wo codes jo clerk dhoondhta hai. JSON mein ajeeb characters `\\ufeff`, `\\u200b`, `\\u00a0`, `\\u202f`, `\\t` aur `\\u200d` likhe jaate hain.",
+      "output_format": "Har list ke liye JSON ki ek line: `members`, tumhara return kiya hua dict; `found`, har type kiye code ka naam, ya `null`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of text ≤ 5000`\n- `0 ≤ number of typed codes ≤ 20`\n- Jis line par kuch dikhta hai usme comma hota hai, aur uske pehle kuch dikhne wala.",
+      "statement_rules": {
+        "output_when_empty": "Jis file mein kuch dikhta hi nahi, uske liye khaali dict do."
+      },
+      "hints": [
+        "Sample 1 ko waisa dekho jaisa wo input mein hai, waisa nahi jaisa screen dikhati. Pehle code ka pehla character kya hai?",
+        "Jo codes nahi milte unke liye `repr(code)` print karo. `strip()` kuch ajeeb characters ko jaanta hai, kuch ko nahi.",
+        "Bina jagah wale do characters pehle poori line se nikaalo. Uske baad hi spaces theek karo, code mein bhi aur naam mein bhi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har line ko letter dar letter padho aur wahi banao jo insaan dekhta hai: bina jagah wale do characters chhodo, ajeeb spaces ko space banao, aur space sirf do dikhne wale letters ke beech likho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Text se bina jagah wale do characters hatao, phir har line ko pehle comma par kaato aur dono hisson ke spaces split aur join se theek karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "File `\\ufeff` se shuru hoti hai, jo koi screen nahi dikhati. Uske bina pehla code `V7 001` hai. `V7 003` sach mein list mein nahi hai."
+            },
+            {
+              "explanation": "Pehle code ke andar ek ajeeb space hai. Doosre gaon ki list apna `\\ufeff` saath laayi, aur uske peeche ek space hai. Aakhri line par kuch nahi dikhta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Code screen par hai, par lookup kehta hai ki nahi hai. Sabse pehle kya dekhoge?",
+        "back": "Uska repr print karo. Byte order mark aur zero width space har jagah se hatao, ajeeb spaces ko saada space banao, aur naam ke andar ke joiners ko mat chhedo."
+      }
+    }
+  }
+}

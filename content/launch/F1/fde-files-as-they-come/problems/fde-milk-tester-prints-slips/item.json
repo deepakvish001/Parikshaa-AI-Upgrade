@@ -1,0 +1,371 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-milk-tester-prints-slips",
+  "version": 1,
+  "title": "The milk tester's slips",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 900,
+  "tags": {
+    "topics": [
+      "data-cleaning"
+    ],
+    "patterns": [
+      "key-value-text",
+      "blocks-by-blank-line"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, file, numbers and tests; the common practice of reading a key and value text export block by block.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Files as they come",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of files. Each of the next `t` lines is one file as JSON: `text`, its whole content. A line of the file ends with `\\n`.",
+  "output_format": "For every file one line of JSON: the list you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of text ≤ 4000`\n- The key before a first colon always has at least one letter.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "min": 0,
+      "max": 4000,
+      "note": "the whole file"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A file without any slip gives an empty list."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-at-every-colon.py"
+      },
+      "expect": "WA",
+      "why": "Cuts at every colon and keeps the second piece, so the time 06:42 becomes 06."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-last-slip.py"
+      },
+      "expect": "WA",
+      "why": "Saves a slip only at a blank line, so the last one is lost when the file ends without one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-blank-means-empty.py"
+      },
+      "expect": "WA",
+      "why": "Does not see a line with only spaces as blank, so two slips become one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"text\": \"MILK TEST\\nSample: 12\\nFat: 4.1\\n\\nMILK TEST\\nSample: 13\\nFat: 3.8\\n\\n\"}\n",
+          "expected": "[{\"Fat\": \"4.1\", \"Sample\": \"12\"}, {\"Fat\": \"3.8\", \"Sample\": \"13\"}]\n",
+          "explanation": "Two blocks, two slips. The heading `MILK TEST` has no colon and is left out."
+        },
+        {
+          "input": "2\n{\"text\": \"Sample: 12\\nTime: 06:42\\n   \\n\\nSample: 13\\nRemark: can no: 7\"}\n{\"text\": \"MILK TEST\\n\\n\"}\n",
+          "expected": "[{\"Sample\": \"12\", \"Time\": \"06:42\"}, {\"Remark\": \"can no: 7\", \"Sample\": \"13\"}]\n[]\n",
+          "explanation": "File 1: the time and the remark keep their own colons, the line of spaces is blank, and the last slip ends with the file. File 2 has a heading and no key."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"text\": \"\"}\n",
+          "note": "an empty file"
+        },
+        {
+          "input": "1\n{\"text\": \"Sample: 1\"}\n",
+          "note": "one line, no line end"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"text\": \"Remark:\\nCan: ::\\n\"}\n",
+          "note": "a value that is empty, and a value that is only colons"
+        },
+        {
+          "input": "1\n{\"text\": \"\\n  \\n\\n\"}\n",
+          "note": "only blank lines"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"text\": \"\\n\\nSample: 4\\nFat: 5.0\\n\"}\n",
+          "note": "blank lines at the start"
+        },
+        {
+          "input": "1\n{\"text\": \"Sample: 4\\nFat: 5.0\\nFat: 5.2\\n\\nSample: 5\\nFat: 3.1\\n\"}\n",
+          "note": "the same key twice in one slip, and again in the next"
+        },
+        {
+          "input": "1\n{\"text\": \"Sample: 4\\nTESTED AGAIN\\nFat: 5.0\\n\\nCENTRE CLOSED\\n\\nSample: 5\\n\"}\n",
+          "note": "a heading between two keys and a block of headings only"
+        },
+        {
+          "input": "1\n{\"text\": \"  Water added : 0.0  \\n Time :  18:05:30 \\n\"}\n",
+          "note": "spaces around the key and before the colon"
+        },
+        {
+          "input": "1\n{\"text\": \"Sample: 1\\n \\n\\n  \\nSample: 2\"}\n",
+          "note": "three blank lines, some with spaces"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          4,
+          "colons"
+        ],
+        [
+          4,
+          40,
+          4,
+          "open"
+        ],
+        [
+          5,
+          40,
+          4,
+          "blanks"
+        ],
+        [
+          6,
+          60,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          18,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          18,
+          "colons"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "open"
+        ],
+        [
+          22,
+          200,
+          12,
+          "blanks"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Go through the lines one by one. What do you have to remember while you are inside a slip?",
+    "Keep one open dict. A blank line closes it, a line with a colon adds to it.",
+    "`split(\":\", 1)` cuts only at the first colon. After the last line, look once more whether a slip is still open."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) per file",
+      "space": "O(n)",
+      "summary": "First group the lines into blocks between blank ones, then turn each block into a dict, and at the end drop the empty dicts."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per file",
+      "space": "O(n)",
+      "summary": "One walk over the lines with one open dict; a blank line or the end of the file closes it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What must you take care of in a \"key: value\" text export?",
+    "back": "Cut only at the first colon, let any blank line (also one with spaces) close a record, and save the last record when the file ends."
+  },
+  "related": [
+    "fde-morning-sheet-from-a-centre",
+    "fde-bank-statement-as-text",
+    "py-railway-yard-desk-json"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Milk tester ki parchiyan",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, files ki ginti. Agli `t` lines mein har ek file JSON mein hai: `text`, uska poora content. File ki line `\\n` par khatam hoti hai.",
+      "output_format": "Har file ke liye JSON ki ek line: tumhari return ki hui list.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of text ≤ 4000`\n- Pehle colon se pehle ki key mein kam se kam ek letter hota hai.",
+      "statement_rules": {
+        "output_when_empty": "Jis file mein koi parchi nahi, uske liye khaali list do."
+      },
+      "hints": [
+        "Lines ko ek ek karke dekho. Parchi ke andar rehte hue kya yaad rakhna padta hai?",
+        "Ek khula dict rakho. Khaali line use band karti hai, colon wali line usme jodti hai.",
+        "`split(\":\", 1)` sirf pehle colon par kaatta hai. Aakhri line ke baad ek baar phir dekho ki koi parchi khuli to nahi reh gayi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle lines ko khaali lines ke beech ke blocks mein baanto, phir har block ka dict banao, aur ant mein khaali dicts hata do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Lines par ek hi chakkar, ek khule dict ke saath; khaali line ya file ka ant use band karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do blocks, do parchiyan. Heading `MILK TEST` mein colon nahi hai, isliye wo chhoot jaati hai."
+            },
+            {
+              "explanation": "File 1: time aur remark ke apne colon bane rehte hain, spaces wali line khaali hai, aur aakhri parchi file ke saath khatam hoti hai. File 2 mein heading hai par koi key nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "\"key: value\" wale text export mein kin baaton ka dhyaan rakhna hai?",
+        "back": "Sirf pehle colon par kaato, har khaali line (spaces wali bhi) record band kare, aur file khatam hone par aakhri record bhi save karo."
+      }
+    }
+  }
+}
