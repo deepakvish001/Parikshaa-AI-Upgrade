@@ -1,0 +1,206 @@
+import { PGlite } from "@electric-sql/pglite";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import type { OrgId } from "@parikshaa/core";
+import { learnScoped } from "./learn-catalog-store.js";
+import { LEARN_PROJECTS_DATA, LearnProjectsStore, PROJECT_SUBMISSIONS, type ProjectDraft, type ProjectRun, type ProjectRunRefusal } from "./learn-projects-store.js";
+import { migrate } from "./migrate.js";
+import { practiceLearner, practiceStaff } from "./practice-store.js";
+import { pgliteExecutor, type SqlExecutor } from "./sql.js";
+
+/** Projects' rows (0155), as `parikshaa_app`: the clock, what is sent, and who may read what. */
+const A = "org-a" as OrgId;
+const B = "org-b" as OrgId;
+const at = (minute: number, second = 0) => new Date(Date.UTC(2026, 11, 29, 10, minute, second));
+const DAY = { from: at(-300), most: 3 };
+const draft = (more: Partial<ProjectDraft> = {}): ProjectDraft => ({
+  id: "prj-seat-hold", version: 1, title: "Seat Hold", summary: "Hold a seat.", textLanguage: "en", texts: { "hi-Latn": { title: "Seat Hold", summary: "Seat roko." } },
+  kind: "build", difficulty: "medium", minutes: 45, topics: ["state"], languages: ["node", "python"], item: { secret: "a hidden check" }, ...more,
+});
+const START = { projectId: "prj-seat-hold", version: 1, language: "node", minutes: 45, files: { "seats.js": "start" } };
+let db: PGlite;
+let sql: SqlExecutor;
+let store: LearnProjectsStore;
+
+beforeAll(async () => {
+  db = new PGlite();
+  sql = pgliteExecutor(db);
+  await migrate(sql);
+  await sql.exec(`
+    INSERT INTO organisations (id, name) VALUES ('org-a', 'A'), ('org-b', 'B');
+    INSERT INTO learners (org_id, id, email, name, password_hash) VALUES ('org-a', 'l-1', 'one@example.com', 'One', 'x'), ('org-a', 'l-2', 'two@example.com', 'Two', 'x'), ('org-b', 'l-3', 'three@example.com', 'Three', 'x');`);
+  await db.exec(`SET ROLE parikshaa_app`);
+  store = new LearnProjectsStore(sql);
+  await store.save(A, draft());
+}, 60_000);
+afterAll(() => db.close());
+beforeEach(async () => {
+  for (const id of ["l-1", "l-2"]) await learnScoped(sql, practiceStaff(A), (tx) => LEARN_PROJECTS_DATA.erase(tx, A, id));
+});
+
+const done = <T extends object>(got: T): Exclude<T, { readonly refused: ProjectRunRefusal }> => {
+  expect(got).not.toHaveProperty("refused");
+  return got as Exclude<T, { readonly refused: ProjectRunRefusal }>;
+};
+const start = async (who = "l-1", when = at(0)): Promise<ProjectRun> => done(await store.start(A, who, START, when, DAY)).run;
+const one = async (id: string, now: Date) => (await store.runs(A, "l-1", now, { id }))[0]!;
+
+describe("what is published", () => {
+  it("keeps every version, and a project off the list stays off when a new one comes", async () => {
+    await store.save(A, draft({ id: "prj-other", item: { v: 1 } }));
+    expect((await store.projects(A)).map((p) => p.id)).toEqual(["prj-seat-hold", "prj-other"]);
+    expect(await store.publish(A, "prj-other", false)).toBe(true);
+    expect(await store.publish(A, "prj-none", false)).toBe(false);
+    await store.save(A, draft({ id: "prj-other", version: 2, title: "Other", item: { v: 2 } }));
+    expect((await store.projects(A)).map((p) => p.id)).toEqual(["prj-seat-hold"]);
+    expect((await store.projects(A, { all: true }))[1]).toMatchObject({ title: "Other", version: 2, published: false });
+    expect([await store.item(A, "prj-other", 1), await store.item(A, "prj-other", 2), await store.item(B, "prj-other", 1)]).toEqual([{ v: 1 }, { v: 2 }, null]);
+    expect(await store.projects(B, { all: true })).toEqual([]);
+  });
+
+  it("tells a learner's own scope nothing of the checks, nor of another's run, and lets it write nothing", async () => {
+    const run = await start();
+    done(await store.submit(A, "l-1", run.id, { files: { "seats.js": "a" }, saves: 0 }, at(1)));
+    await store.say(A, "l-1", run.id, 0, { answer: "mine" }, at(2));
+    const count = (who: string, table: string) => learnScoped(sql, practiceLearner(A, who), async (tx) => (await tx.query(`SELECT 1 FROM ${table}`)).length);
+    expect(await count("l-1", "learn_project_versions")).toBe(0);
+    expect(await count("l-1", "learn_projects")).toBe(1);
+    for (const table of ["learn_project_runs", "learn_project_submissions", "learn_project_steps", "learn_project_words"]) {
+      expect([table, (await count("l-1", table)) > 0, await count("l-2", table)]).toEqual([table, true, 0]);
+    }
+    const write = (text: string) => learnScoped(sql, practiceLearner(A, "l-1"), (tx) => tx.query(text));
+    expect(await write(`UPDATE learn_project_runs SET ends_at = ends_at + interval '1 day' RETURNING id`)).toEqual([]);
+    expect(await write(`UPDATE learn_project_submissions SET points = 100, status = 'judged' RETURNING id`)).toEqual([]);
+    await expect(write(`INSERT INTO learn_project_steps (org_id, run_id, learner_id, at, kind) VALUES ('org-a', '${run.id}', 'l-1', now(), 'x')`)).rejects.toThrow(/row-level security/);
+    await expect(learnScoped(sql, practiceStaff(A), (tx) => tx.query(`DELETE FROM learn_project_steps`))).rejects.toThrow(/permission denied/);
+  });
+});
+
+describe("a run's clock", () => {
+  it("is one for a learner, however often it is started, and three runs a day", async () => {
+    const both = await Promise.all([store.start(A, "l-1", START, at(0), DAY), store.start(A, "l-1", START, at(0), DAY)]);
+    expect(both.map((r) => done(r).fresh).sort()).toEqual([false, true]);
+    const [first] = await store.runs(A, "l-1", at(1));
+    expect(first).toMatchObject({ endsAt: at(45).toISOString(), finishedAt: null, files: { "seats.js": "start" }, saves: 0 });
+    for (const minute of [2, 4]) {
+      await store.end(A, "l-1", (await store.runs(A, "l-1", at(minute)))[0]!.id, at(minute));
+      expect(done(await store.start(A, "l-1", START, at(minute + 1), DAY)).fresh).toBe(true);
+    }
+    expect(await store.started(A, "l-1", DAY.from)).toBe(3);
+    await store.end(A, "l-1", (await store.runs(A, "l-1", at(6)))[0]!.id, at(6));
+    expect(await store.start(A, "l-1", START, at(7), DAY)).toEqual({ refused: "too_many" });
+    expect(done(await store.start(A, "l-2", START, at(7), DAY)).fresh).toBe(true);
+  });
+
+  it("is lengthened three times and no more, and not once it has run out", async () => {
+    const run = await start();
+    for (const n of [1, 2, 3]) expect(done(await store.extend(A, "l-1", run.id, 15, 3, at(1)))).toMatchObject({ extended: n, endsAt: at(45 + 15 * n).toISOString() });
+    expect(await store.extend(A, "l-1", run.id, 15, 3, at(1))).toEqual({ refused: "no_more_time" });
+    const other = await start("l-2");
+    expect(await store.extend(A, "l-2", other.id, 15, 3, at(45))).toEqual({ refused: "no_more_time" });
+    expect(await store.extend(A, "l-2", run.id, 15, 3, at(1))).toEqual({ refused: "not_found" });
+  });
+
+  it("sends what the learner had when it runs out, at that moment, and only what is new", async () => {
+    const run = await start();
+    done(await store.saveFiles(A, "l-1", run.id, { files: { "seats.js": "half" }, saves: 0 }, at(44)));
+    expect(await one(run.id, at(50))).toMatchObject({ finishedAt: at(45).toISOString(), closedAt: null });
+    const [sent, ...more] = await store.submissions(A, "l-1", run.id);
+    expect([sent, more]).toMatchObject([{ sentBy: "clock", late: false, createdAt: at(45).toISOString(), points: null }, []]);
+    // What is saved after it is not what was sent.
+    done(await store.saveFiles(A, "l-1", run.id, { files: { "seats.js": "whole" }, saves: 1 }, at(51)));
+    const take = (minute: number) => store.claim(A, at(minute), at(minute - 2), run.id);
+    expect(await take(51)).toMatchObject([{ id: sent!.id, files: { "seats.js": "half" }, learnerId: "l-1", run: { id: run.id } }]);
+    // It is one server's for two minutes, unless that lets go of it.
+    expect(await take(52)).toEqual([]);
+    expect(await take(54)).toHaveLength(1);
+    await store.letGo(A, sent!.id, at(50));
+    expect(await store.claim(A, at(54), at(52))).toHaveLength(1);
+
+    const untouched = await start("l-2");
+    expect(await store.stopClocks(A, at(46))).toBe(1);
+    expect((await store.runs(A, "l-2", at(46)))[0]).toMatchObject({ id: untouched.id, finishedAt: at(45).toISOString() });
+    expect(await store.submissions(A, "l-2")).toEqual([]);
+  });
+
+  it("goes on without one until the learner ends it or starts again", async () => {
+    const run = await start();
+    const late = done(await store.submit(A, "l-1", run.id, { files: { "seats.js": "late" }, saves: 0 }, at(45)));
+    expect(late).toMatchObject({ late: true, sentBy: "learner" });
+    const next = await start("l-1", at(50));
+    expect(await one(run.id, at(50))).toMatchObject({ closedAt: at(50).toISOString() });
+    expect(await store.saveFiles(A, "l-1", run.id, { files: {}, saves: 1 }, at(51))).toEqual({ refused: "over" });
+    done(await store.saveFiles(A, "l-1", next.id, { files: { "seats.js": "last" }, saves: 0 }, at(51)));
+    expect(done(await store.end(A, "l-1", next.id, at(52)))).toMatchObject({ finishedAt: at(52).toISOString(), closedAt: at(52).toISOString() });
+    expect(await store.submissions(A, "l-1", next.id)).toMatchObject([{ sentBy: "learner", late: false }]);
+    expect(done(await store.end(A, "l-1", next.id, at(59))).finishedAt).toBe(at(52).toISOString());
+  });
+});
+
+describe("what is saved and sent", () => {
+  it("refuses a page that has not seen the last save", async () => {
+    const run = await start();
+    const save = (files: Record<string, string>, saves: number) => store.saveFiles(A, "l-1", run.id, { files, saves }, at(1));
+    expect(done(await save({ "seats.js": "one" }, 0)).saves).toBe(1);
+    expect(done(await save({ "seats.js": "one" }, 1)).saves).toBe(1); // The same again is no new save.
+    expect(await save({ "seats.js": "two" }, 0)).toEqual({ refused: "stale" });
+    expect(await store.submit(A, "l-1", run.id, { files: { "seats.js": "two" }, saves: 0 }, at(1))).toEqual({ refused: "stale" });
+    expect((await one(run.id, at(1))).files).toEqual({ "seats.js": "one" });
+  });
+
+  it("has one with the judge at a time, judged once, and holds a run to its number", async () => {
+    const run = await start();
+    const send = (text: string, saves: number) => store.submit(A, "l-1", run.id, { files: { "seats.js": text }, saves }, at(1));
+    const first = done(await send("a", 0));
+    expect(done(await send("a", 1)).id).toBe(first.id);
+    expect(await send("b", 1)).toEqual({ refused: "waiting" });
+    await store.judged(A, first.id, { points: 55, checks: [{ id: "x", status: "passed", said: "{}" }] });
+    await store.judged(A, first.id, { points: 0, checks: [] });
+    expect(await store.submissions(A, "l-1", run.id)).toMatchObject([{ points: 55, checks: [{ id: "x" }], files: {} }]);
+    expect((await store.submissions(A, "l-1"))[0]!.checks).toEqual([]);
+    await learnScoped(sql, practiceStaff(A), (tx) =>
+      tx.query(`INSERT INTO learn_project_submissions (org_id, id, run_id, learner_id, created_at, sent_by, files, status, points) SELECT 'org-a', 'many-' || n, $1, 'l-1', now(), 'learner', '{}', 'judged', 0 FROM generate_series(2, ${PROJECT_SUBMISSIONS}) n`, [run.id]),
+    );
+    expect(await send("b", 1)).toEqual({ refused: "too_many" });
+    expect(await store.use(A)).toEqual([{ id: "prj-seat-hold", learners: 1, runs: 1, solved: 0 }]);
+  });
+
+  it("marks what comes after our answer was opened, in every later run too", async () => {
+    const run = await start();
+    await store.reference(A, "l-2", run.id, at(1));
+    expect((await one(run.id, at(1))).referenceAt).toBeNull();
+    await store.reference(A, "l-1", run.id, at(2));
+    await store.reference(A, "l-1", run.id, at(3));
+    expect((await one(run.id, at(3))).referenceAt).toBe(at(2).toISOString());
+    await store.end(A, "l-1", run.id, at(4));
+    const next = await start("l-1", at(5));
+    expect(done(await store.submit(A, "l-1", next.id, { files: { "seats.js": "a" }, saves: 0 }, at(6))).afterReference).toBe(true);
+    const other = await start("l-2", at(5));
+    expect(done(await store.submit(A, "l-2", other.id, { files: { "seats.js": "a" }, saves: 0 }, at(6))).afterReference).toBe(false);
+    expect(await store.steps(A, "l-1", run.id)).toEqual({ start: 1, reference: 1, end: 1 });
+  });
+
+  it("keeps the learner's words, whose mark goes when they change", async () => {
+    const run = await start();
+    expect(await store.say(A, "l-1", run.id, 0, { mark: 1 }, at(1))).toBe(false);
+    expect(await store.say(A, "l-2", run.id, 0, { answer: "not mine" }, at(1))).toBe(false);
+    await store.say(A, "l-1", run.id, 0, { answer: "one" }, at(1));
+    expect(await store.say(A, "l-1", run.id, 0, { mark: 1 }, at(2))).toBe(true);
+    await store.say(A, "l-1", run.id, 0, { answer: "one" }, at(3));
+    expect(await store.words(A, "l-1", run.id)).toEqual([{ question: 0, answer: "one", mark: 1 }]);
+    await store.say(A, "l-1", run.id, 0, { answer: "two" }, at(4));
+    expect(await store.words(A, "l-1", run.id)).toEqual([{ question: 0, answer: "two", mark: null }]);
+  });
+});
+
+it("a learner's rows go with the account and are in the download, theirs alone", async () => {
+  const mine = await start();
+  done(await store.submit(A, "l-1", mine.id, { files: { "seats.js": "mine" }, saves: 0 }, at(1)));
+  await store.say(A, "l-1", mine.id, 0, { answer: "my words" }, at(1));
+  await start("l-2");
+  await learnScoped(sql, practiceStaff(A), async (tx) => {
+    expect(await LEARN_PROJECTS_DATA.read(tx, A, "l-1")).toMatchObject([{ project: "Seat Hold", files: { "seats.js": "mine" }, submissions: [{ points: null }], steps: [{ kind: "start" }, { kind: "submit" }], explained: [{ question: 1, answer: "my words" }] }]);
+    await LEARN_PROJECTS_DATA.erase(tx, A, "l-1");
+    expect(await LEARN_PROJECTS_DATA.read(tx, A, "l-1")).toBeNull();
+    expect(await LEARN_PROJECTS_DATA.read(tx, A, "l-2")).not.toBeNull();
+  });
+});

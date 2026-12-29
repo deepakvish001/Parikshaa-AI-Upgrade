@@ -61,6 +61,7 @@ export * from "./learn-account.js";
 // ---- Lane F ----
 export * from "./learn-contests.js";
 export * from "./learn-stage-tests.js";
+export * from "./learn-projects.js";
 // ---- Lane G ----
 export * from "./learn-practice-tools.js";
 // ---- Lane H ----

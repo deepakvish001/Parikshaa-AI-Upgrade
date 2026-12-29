@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { EMPTY_PROBLEM_EXTRAS, isPlanTrack, isTextLanguage, type OrgId, type TextLanguage } from "@parikshaa/core";
+import { EMPTY_PROBLEM_EXTRAS, isPlanTrack, isTextLanguage, projectLanguagesOf, TEXT_LANGUAGES, type OrgId, type TextLanguage } from "@parikshaa/core";
 import { RunnerTimedOut, RunnerUnavailable, type RunRequest } from "@parikshaa/runner";
 import {
   ContentChanged,
@@ -84,7 +84,7 @@ import { buildItemVisuals, currentVisuals, isTraced, withVisuals, type VisualBui
 import { CURRICULA } from "./content/curricula.js";
 import { isProject2 } from "./content/schema-file.js";
 import { ruleGates, shingles, TextIndex, webCheck } from "./content-rules.js";
-import { duplicateProblems, inLanguage, languageDocs, LEARN_TYPES, textKept, type LanguageDoc } from "./content-text.js";
+import { duplicateProblems, inLanguage, languageDocs, LEARN_TYPES, localizeItem, textKept, type LanguageDoc } from "./content-text.js";
 import type { DsaItem, HandsOn, ManifestTrack, Placement, SqlItem, WebItem } from "./content/types.js";
 import { PracticeError } from "./practice.js";
 import { canonicalTests, TestSets, TestsUnavailable } from "./test-sets.js";
@@ -2028,6 +2028,30 @@ class SiteWriter {
     const seo = pageSeo(kept.type, kept.item);
     // What the row gets first: with dry runs to draw, the text without their markers (`plain`), else the text itself.
     const first = plain === null ? { projection, texts } : plain;
+    if (projection.kind === "project") {
+      const { project } = projection;
+      const texts = Object.fromEntries(
+        TEXT_LANGUAGES.flatMap((lang) => {
+          const own = lang === textLanguage ? null : localizeItem("project", project, lang);
+          return own === null ? [] : [[lang, { title: own.title, summary: own.summary }]];
+        }),
+      );
+      await this.#content.projects.save(this.#orgId, {
+        id: project.slug,
+        version: kept.version,
+        title: project.title,
+        summary: project.summary,
+        textLanguage,
+        texts,
+        kind: project.kind,
+        difficulty: project.difficulty,
+        minutes: project.minutes,
+        topics: project.tags.topics,
+        languages: projectLanguagesOf(project),
+        item: project,
+      });
+      return {};
+    }
     if (projection.kind === "problem") {
       const shown = first.projection.kind === "problem" ? first.projection.problem : projection.problem;
       const problemId = await this.#problem({ ...projection.problem, editorial: shown.editorial }, kept.problemId, textLanguage, (first.texts?.main ?? {}) as Translations<ProblemTextOverlay>, (kept.item as { reserved?: unknown }).reserved === true);

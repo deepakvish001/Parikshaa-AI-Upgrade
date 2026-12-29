@@ -57,6 +57,7 @@ export type * from "./learn-account.js";
 // ---- Lane F ----
 export type * from "./learn-contests.js";
 export type * from "./learn-stage-tests.js";
+export type * from "./learn-projects.js";
 // ---- Lane G ----
 export type * from "./learn-practice-tools.js";
 // ---- Lane H ----

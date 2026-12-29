@@ -122,7 +122,7 @@ describe("a project on the web judge", () => {
     for (const real of [{ groups: item.groups.slice(1) }, { wrong: [] }, { languages: { node: item.languages.node } }, { env: { A: "b" } }, { runs: "program" }]) expect(hash(real)).not.toBe(own);
   });
 
-  it("stays a draft until Learn has its page", () => {
-    expect(project("project", item, {})).toEqual({ kind: "none", reason: expect.stringContaining("no project page") });
+  it("is published whole, to tables of its own", () => {
+    expect(project("project", item, {})).toEqual({ kind: "project", project: item, visuals: [], media: { uses: [], children: {} } });
   });
 });
