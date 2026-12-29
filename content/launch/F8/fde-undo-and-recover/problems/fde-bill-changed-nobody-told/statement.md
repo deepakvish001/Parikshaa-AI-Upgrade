@@ -9,7 +9,7 @@ A furniture rental's agent runs on a machine that stops now and then. One custom
 - The bill of order `R-88`, a whole number of rupees, stands under the key `bill:R-88`. All other keys are yours.
 - `sms.send(key, phone, text)` returns `True`, or `False` if the line is busy; then nothing was sent. If the SMS company knows `key` already, it sends nothing and says `True`.
 
-A change is `{"id": "C-1", "order": "R-88", "add": 300, "what": "late fee", "phone": "ends 41"}`; `add` may be negative.
+A change is `{"id": "C-1", "order": "R-88", "add": 300, "what": "late fee", "phone": "ends 41"}`; `add` may be negative. No two changes have the same `id`.
 
 **When everything has run:**
 

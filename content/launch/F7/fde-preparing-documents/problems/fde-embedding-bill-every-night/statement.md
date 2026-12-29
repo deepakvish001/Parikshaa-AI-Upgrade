@@ -18,6 +18,6 @@ A pump maker embeds all 41,000 manual parts again every night, though few have c
 **After the run:**
 
 1. The index has every part of tonight's open manuals, with its page, its mark and its text's vector.
-2. A part with unchanged text is not embedded again. If its page has changed, use `set_page`; if nothing has, write nothing.
+2. A part with unchanged text is not embedded again; a new part always is, even if another part has the same text. If its page has changed, use `set_page`; if nothing has, write nothing.
 3. A text that several parts need is sent **once**. All calls but the last are full.
 4. A part is deleted if its manual was opened and no longer has it, or if its manual is not in `tonight`. Parts of a manual that **could not be opened** stay as they are.

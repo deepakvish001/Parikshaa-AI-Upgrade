@@ -9,7 +9,7 @@ Ek furniture rental ka agent aisi machine par chalta hai jo kabhi kabhi ruk jaat
 - Order `R-88` ka bill, poore rupees mein, `bill:R-88` key ke neeche hai. Baaki saari keys tumhari hain.
 - `sms.send(key, phone, text)` `True` lautata hai, ya `False` agar line busy hai; tab kuch nahi gaya. Agar SMS company `key` ko pehle se jaanti hai, to wo kuch nahi bhejti aur `True` kehti hai.
 
-Ek change `{"id": "C-1", "order": "R-88", "add": 300, "what": "late fee", "phone": "ends 41"}` hai; `add` negative ho sakta hai.
+Ek change `{"id": "C-1", "order": "R-88", "add": 300, "what": "late fee", "phone": "ends 41"}` hai; `add` negative ho sakta hai. Kisi do changes ki `id` ek jaisi nahi hoti.
 
 **Jab sab chal chuka ho:**
 

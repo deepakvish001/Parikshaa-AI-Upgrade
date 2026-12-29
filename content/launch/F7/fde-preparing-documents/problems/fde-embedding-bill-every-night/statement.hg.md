@@ -18,6 +18,6 @@ Ek pump company har raat saare 41,000 manual parts phir se embed karti hai, jabk
 **Run ke baad:**
 
 1. Index mein aaj khule manuals ka har part hai, apne page, apne mark aur apne text ke vector ke saath.
-2. Jis part ka text nahi badla wo phir se embed nahi hota. Page badla ho to `set_page` lo; kuch na badla ho to kuch mat likho.
+2. Jis part ka text nahi badla wo phir se embed nahi hota; naya part hamesha hota hai, chahe kisi aur part ka text wahi ho. Page badla ho to `set_page` lo; kuch na badla ho to kuch mat likho.
 3. Jo text kai parts ko chahiye wo **ek baar** bheja jaata hai. Aakhri ke alawa saari calls bhari hui hain.
 4. Part tab delete hota hai jab uska manual khula aur usme part ab nahi hai, ya jab uska manual `tonight` mein nahi hai. Jo manual **khul nahi paaya** uske parts jaise hain waise rehte hain.
