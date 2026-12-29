@@ -1,3 +1,4 @@
+import type { RoomApi } from "@parikshaa/brand/live-room";
 import type { Announcement as LearnAnnouncement, AnnouncementDraft, Exam, ExamProblem, LearnConfig, Question, TimelineOp } from "@parikshaa/core/browser";
 
 export interface ExamSummary {
@@ -2040,6 +2041,18 @@ export class ConsoleClient {
   /** The candidate did not come; said once its time has begun. */
   interviewNoShow(id: string): Promise<Interview> {
     return this.#request(`/interviews/${encodeURIComponent(id)}/no-show`, { method: "POST" });
+  }
+
+  /** The call of an applicant's interview, for its panel (row 106): what the room's component speaks to. */
+  interviewCall(id: string): RoomApi {
+    const at = `/hire/interviews/${encodeURIComponent(id)}`;
+    const post = (body: object) => ({ method: "POST", body: JSON.stringify(body) });
+    return {
+      view: () => this.#request(`${at}/video`),
+      pass: () => this.#request(`${at}/video/pass`, { method: "POST" }),
+      outside: (outside) => this.#request(`${at}/video/outside`, post({ outside })),
+      record: (on) => this.#request(`${at}/recording`, { method: on ? "POST" : "DELETE" }),
+    };
   }
 
   // --- AI interviews ------------------------------------------------------------
