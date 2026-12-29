@@ -105,17 +105,32 @@ export class HireQuestionStore {
   }
 
   /** The applicant answers, once and in time. False if it is not there, not theirs, answered already, or its day is over. */
-  async answer(orgId: OrgId, candidateId: string, applicationId: string, questionId: string, answer: string, now: Date): Promise<boolean> {
+  async answer(orgId: OrgId, candidateId: string, applicationId: string, questionId: string, answer: string, now: Date, outbox: (askedBy: string) => readonly OutboxDraft[]): Promise<boolean> {
     return hireScoped(this.#sql, hireStaff(orgId), async (tx) => {
       const [a] = await tx.query<{ round_id: string | null }>(`SELECT round_id FROM hire_applications WHERE org_id = $1 AND id = $2 AND candidate_id = $3 AND erased_at IS NULL FOR UPDATE`, [orgId, applicationId, candidateId]);
       if (a === undefined) return false;
-      const rows = await tx.query(
-        `UPDATE hire_questions SET answer = $4, answered_at = $5 WHERE org_id = $1 AND application_id = $2 AND id = $3 AND answer IS NULL AND answer_by > $5 RETURNING id`,
+      const rows = await tx.query<{ asked_by: string }>(
+        `UPDATE hire_questions SET answer = $4, answered_at = $5 WHERE org_id = $1 AND application_id = $2 AND id = $3 AND answer IS NULL AND answer_by > $5 RETURNING asked_by`,
         [orgId, applicationId, questionId, this.#seal.text(answer, aad(orgId, applicationId, questionId, "answer")), now],
       );
-      if (rows.length === 0) return false;
+      const asked = rows[0];
+      if (asked === undefined) return false;
       await this.#event(tx, orgId, applicationId, "question_answered", a.round_id, "candidate", now);
+      await enqueue(tx, orgId, outbox(asked.asked_by), this.#newId);
       return true;
+    });
+  }
+
+  /** What a mail to whoever asked needs, as things are when it is sent: never the words. Null if it is gone, as when the application was erased. */
+  async forMail(orgId: OrgId, applicationId: string, questionId: string): Promise<{ readonly answered: boolean; readonly active: boolean; readonly jobId: string; readonly jobTitle: string } | null> {
+    return hireScoped(this.#sql, hireStaff(orgId), async (tx) => {
+      const [r] = await tx.query<{ answered: boolean; active: boolean; job_id: string; title: string }>(
+        `SELECT q.answer IS NOT NULL AS answered, a.status = 'active' AS active, a.job_id, j.title
+           FROM hire_questions q JOIN hire_applications a ON a.org_id = q.org_id AND a.id = q.application_id JOIN hire_jobs j ON j.org_id = a.org_id AND j.id = a.job_id
+          WHERE q.org_id = $1 AND q.application_id = $2 AND q.id = $3 AND a.erased_at IS NULL`,
+        [orgId, applicationId, questionId],
+      );
+      return r === undefined ? null : { answered: r.answered, active: r.active, jobId: r.job_id, jobTitle: r.title };
     });
   }
 

@@ -76,7 +76,7 @@ function Answer({ a, q }: { readonly a: MyApplication; readonly q: Question }) {
           </Button>
         }
       >
-        <p className="hj-asked">{q.question}</p>
+        <p className="hj-question">{q.question}</p>
         <Area
           label="Your answer"
           hint={`In your own words, in any language. ${a.company.name}'s hiring team reads it. You cannot change it after you send it.`}

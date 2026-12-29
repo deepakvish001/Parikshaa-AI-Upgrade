@@ -392,6 +392,8 @@ describe("a hiring manager's interviews", () => {
     ["GET", `/hire/interviews/${b.interviewId}/log`],
     ["POST", `/hire/interviews/${b.interviewId}/run`, { input: "" }],
     ["POST", `/hire/interviews/${b.interviewId}/messages`, { text: "Hello" }],
+    ["PUT", `/hire/interviews/${b.interviewId}/problems/2`, { problem: "Another", tests: [] }],
+    ["DELETE", `/hire/interviews/${b.interviewId}/problems/2`],
   ];
 
   it("never reach an applicant of a job they do not manage, by any way in, and change nothing", async () => {
@@ -463,6 +465,8 @@ describe("a hiring manager's interviews", () => {
     expect((await panel(own, "GET", "log", undefined, "manager")).json().entries).toHaveLength(1);
     expect((await panel(own, "POST", "messages", { text: "Well done" }, "manager")).statusCode).toBe(200);
     expect((await panel(own, "POST", "run", { input: "" }, "manager")).statusCode).toBe(200);
+    expect((await panel(own, "PUT", "problems/2", { problem: "Now with two lists", tests: [] }, "manager")).json().problems).toHaveLength(2);
+    expect((await panel(own, "DELETE", "problems/2", undefined, "manager")).json().problems).toHaveLength(1);
     expect((await as("manager", "GET", `/hire/interviews/${own.interviewId}/video`)).statusCode).toBe(200);
     expect((await as("manager", "PUT", `/interviews/${own.interviewId}`, { notes: "Clear thinking" })).json().notes).toBe("Clear thinking");
     const scored = await as("manager", "POST", `/interviews/${own.interviewId}/scorecard`, { criteria: [{ name: "Go", score: 4 }], recommendation: "yes", summary: "Good" });

@@ -374,6 +374,7 @@ describe("deploy-web.yml: Learn v2 on staging (the launch preview)", () => {
       ROBOTS: "${{ (github.event_name != 'workflow_dispatch' || inputs.target != 'production') && 'noindex' || '' }}",
       // The site at the address itself (vercel-output.ts `rootSite`): demo on staging, and production's only when its variable says so.
       ROOT_SITE: ROOT_SITE_FOR,
+      LIVEKIT_URL: "${{ secrets.LIVEKIT_URL }}",
     });
     expect(build?.run).toContain("npm run vercel-output -w @parikshaa/api");
     const answers = deploy.steps.find((s) => s.name === "It answers");
@@ -388,16 +389,26 @@ describe("deploy-api.yml: the machine is told its commit", () => {
 
   it("passes the deployed commit to setup-server.sh, which /api/health then reports", () => {
     expect(update?.env?.["SHA"]).toBe("${{ github.sha }}");
-    expect(told({})).toEqual([0, "sudo GIT_SHA='abc123' ./scripts/setup-server.sh </dev/null"]);
+    expect(told({})).toEqual([0, "sudo GIT_SHA='abc123' SETTINGS_FILE=\"$given\" ./scripts/setup-server.sh </dev/null"]);
   });
+
+  /** Hiring's settings, as GitHub gives them to the step: empty where the environment has no such secret. */
+  const SECRETS = ["HIRE_GRIEVANCE_NAME", "HIRE_GRIEVANCE_EMAIL", "LIVEKIT_URL", "LIVEKIT_API_KEY", "LIVEKIT_API_SECRET", "LIVE_RECORDING_S3_ENDPOINT", "LIVE_RECORDING_S3_REGION", "LIVE_RECORDING_S3_BUCKET", "LIVE_RECORDING_S3_ACCESS_KEY", "LIVE_RECORDING_S3_SECRET"];
+  const NONE = Object.fromEntries([...SECRETS, "HIRE_LEARN_SITE"].map((name) => [name, ""]));
 
   /** The step run with an ssh that reads what it is sent, as the real one does (else the sender may be cut off: 141), and prints the last line it was given. */
   const told = (env: Record<string, string>): readonly [number | null, string] => {
+    const { status, last } = sent(env);
+    return [status, last];
+  };
+  /** The same, with all of the command line and what came over SSH's input. */
+  const sent = (env: Record<string, string>) => {
     const home = mkdtempSync(join(tmpdir(), "deploy-api-"));
     try {
-      writeFileSync(join(home, "ssh"), `#!/bin/sh\ncat >/dev/null\nfor last; do :; done\nprintf '%s' "$last" | tail -n 1\n`, { mode: 0o755 });
-      const ran = spawnSync("bash", ["-c", update!.run!], { encoding: "utf8", env: { PATH: `${home}:${process.env["PATH"]}`, HOME: home, VM_SSH_KEY: "k", VM_KNOWN_HOSTS: "h", FETCH_TOKEN: "t", VM_USER: "ubuntu", VM_HOST: "vm.test", SHA: "abc123", ROOT_SITE: "", ROBOTS: "", ...env } });
-      return [ran.status, ran.stdout.trim()];
+      writeFileSync(join(home, "ssh"), `#!/bin/sh\ncat >"${home}/input"\nprintf '%s\\n' "$@" >"${home}/line"\nfor last; do :; done\nprintf '%s' "$last" | tail -n 1\n`, { mode: 0o755 });
+      const ran = spawnSync("bash", ["-c", update!.run!], { encoding: "utf8", env: { PATH: `${home}:${process.env["PATH"]}`, HOME: home, VM_SSH_KEY: "k", VM_KNOWN_HOSTS: "h", FETCH_TOKEN: "t", VM_USER: "ubuntu", VM_HOST: "vm.test", SHA: "abc123", ROOT_SITE: "", ROBOTS: "", ...NONE, ...env } });
+      const read = (name: string) => (existsSync(join(home, name)) ? readFileSync(join(home, name), "utf8") : "");
+      return { status: ran.status, last: ran.stdout.trim(), input: read("input"), line: read("line") };
     } finally {
       rmSync(home, { recursive: true, force: true });
     }
@@ -406,9 +417,22 @@ describe("deploy-api.yml: the machine is told its commit", () => {
   it("tells staging's machine its root site and to stay out of search engines, and production's only a root site its variable names", () => {
     expect(update?.env).toMatchObject({ ROOT_SITE: ROOT_SITE_FOR, ROBOTS: "${{ (github.event_name != 'workflow_dispatch' || inputs.target != 'production') && 'noindex' || '' }}" });
     expect(update?.run).not.toContain("${{");
-    expect(told({ ROOT_SITE: "demo", ROBOTS: "noindex" })).toEqual([0, "sudo GIT_SHA='abc123' ROOT_SITE='demo' ROBOTS=noindex ./scripts/setup-server.sh </dev/null"]);
-    expect(told({ ROOT_SITE: "learn" })).toEqual([0, "sudo GIT_SHA='abc123' ROOT_SITE='learn' ./scripts/setup-server.sh </dev/null"]);
+    expect(told({ ROOT_SITE: "demo", ROBOTS: "noindex" })).toEqual([0, "sudo GIT_SHA='abc123' ROOT_SITE='demo' ROBOTS=noindex SETTINGS_FILE=\"$given\" ./scripts/setup-server.sh </dev/null"]);
+    expect(told({ ROOT_SITE: "learn" })).toEqual([0, "sudo GIT_SHA='abc123' ROOT_SITE='learn' SETTINGS_FILE=\"$given\" ./scripts/setup-server.sh </dev/null"]);
     for (const ROOT_SITE of ["demo'; id; '", "-x", "Demo", "a b", "demo\nid"]) expect(told({ ROOT_SITE }), ROOT_SITE).toEqual([1, "::error::ROOT_SITE must be a practice site's name, such as demo."]);
+  });
+
+  it("hands hiring's settings over SSH's input and never on the command line, those that are set alone", () => {
+    for (const name of SECRETS) expect(update?.env?.[name], name).toBe(`\${{ secrets.${name} }}`);
+    expect(update?.env?.["HIRE_LEARN_SITE"]).toBe(ROOT_SITE_FOR.replace("ROOT_SITE", "HIRE_LEARN_SITE"));
+    expect(sent({}).input).toBe("t\n");
+    const all = Object.fromEntries(SECRETS.map((name, i) => [name, `it's $a value=${i}`]));
+    const given = sent({ ...all, HIRE_LEARN_SITE: "demo" });
+    expect(given.status).toBe(0);
+    expect(given.input).toBe(`t\n${SECRETS.map((name) => `${name}=${all[name]}\n`).join("")}HIRE_LEARN_SITE=demo\n`);
+    expect(given.line).not.toMatch(/value=|HIRE_|LIVE/);
+    // A second line would be read as a setting of its own.
+    expect(told({ LIVEKIT_API_KEY: "key\nROBOTS=" })).toEqual([1, "::error::LIVEKIT_API_KEY has a line break in it."]);
   });
 });
 

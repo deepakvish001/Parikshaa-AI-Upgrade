@@ -1,5 +1,5 @@
 import { orgId as toOrgId, type OrgId } from "@parikshaa/core";
-import type { HireApplicationStore, HireOfferStore, IdentityStore, JobMorning, Organisation, OutboxItem, PanelMorning } from "@parikshaa/store";
+import type { HireApplicationStore, HireOfferStore, HireQuestionStore, IdentityStore, JobMorning, Organisation, OutboxItem, PanelMorning } from "@parikshaa/store";
 import type { ItemOutcome, Mailer } from "./delivery.js";
 import { dayInIndia } from "./hire-offers.js";
 import { Forbidden } from "./service.js";
@@ -9,7 +9,8 @@ import { can, type Actor } from "./staff-auth.js";
  * Mail to the hiring team (docs/HIRE-V2.md §10 P13, P17; H4c): at once when
  * a candidate answers an offer or has a question before joining, the day
  * after someone was to join, and each morning at nine what their jobs have
- * waiting. The morning mail is one a person may turn off; it is not sent
+ * waiting; and whoever asked an applicant a question, once there is something
+ * to read. The morning mail is one a person may turn off; it is not sent
  * when there is nothing in it. No mail says what is paid.
  */
 
@@ -33,8 +34,12 @@ function jobLine(j: JobMorning): string {
   return `• ${j.title}: ${parts.join(", ")}`;
 }
 
+/** A mail, with the page of the console it is about; or why there is none to send. */
+type Written = { readonly subject: string; readonly lines: readonly string[]; readonly page?: string } | { readonly skip: string };
+
 export interface HireStaffMailOptions {
   readonly store: HireOfferStore;
+  readonly questions: Pick<HireQuestionStore, "forMail">;
   readonly identity: IdentityStore;
   /** Whose application a candidate wrote about. */
   readonly applications: Pick<HireApplicationStore, "mailFacts">;
@@ -110,14 +115,29 @@ export class HireStaffMail {
     const to = (await this.#o.identity.listUsers(org.id)).find((u) => u.id === item.subject["to"] && !u.disabled);
     if (to === undefined) return { skip: "They are not on the staff any more" };
     if (this.#o.mailer === null) return { skip: "This server does not send email" };
-    const written = item.purpose === "staff_morning" ? await this.#morning(org, to.id, String(item.subject["day"])) : item.purpose === "staff_candidate_wrote" ? await this.#wrote(org, item) : await this.#offer(org, item);
+    const written: Written =
+      item.purpose === "staff_morning" ? await this.#morning(org, to.id, String(item.subject["day"])) : item.purpose === "staff_question" ? await this.#question(org, item) : item.purpose === "staff_candidate_wrote" ? await this.#wrote(org, item) : await this.#offer(org, item);
     if ("skip" in written) return written;
-    const lines = [`Hello ${to.name},`, "", ...written.lines, "", `Open it in the console: ${this.#o.consoleUrl}`];
+    const lines = [`Hello ${to.name},`, "", ...written.lines, "", `Open it in the console: ${this.#o.consoleUrl}${written.page ?? ""}`];
     await this.#o.mailer.send({ to: to.email, subject: written.subject, text: lines.join("\n"), html: lines.map((l) => (l === "" ? "" : `<p>${escape(l)}</p>`)).join("") });
     return "sent";
   }
 
-  async #morning(org: Organisation, userId: string, day: string): Promise<{ readonly subject: string; readonly lines: readonly string[] } | { readonly skip: string }> {
+  /** The same words whether they answered or the day went by: what there is, and about whom, is read signed in. */
+  async #question(org: Organisation, item: OutboxItem): Promise<Written> {
+    const applicationId = String(item.subject["applicationId"] ?? "");
+    const q = await this.#o.questions.forMail(org.id, applicationId, String(item.subject["questionId"] ?? ""));
+    if (q === null) return { skip: "The question is gone" };
+    if (item.subject["over"] === true && q.answered) return { skip: "They answered, and that was said" };
+    if (!q.answered && !q.active) return { skip: "The application is not going any more" };
+    return {
+      subject: `Something to read: ${q.jobTitle}`,
+      lines: [`The question you asked an applicant for ${q.jobTitle} is closed. There is something for you to read with their application.`],
+      page: `?${new URLSearchParams({ hire: q.jobId, application: applicationId, page: "case" })}`,
+    };
+  }
+
+  async #morning(org: Organisation, userId: string, day: string): Promise<Written> {
     if (day !== dayInIndia(this.#now())) return { skip: "That morning has passed" };
     if (!(await this.#o.store.wantsMorning(org.id)).has(userId)) return { skip: "They turned the morning mail off" };
     const { jobs, panels } = await this.#o.store.morning(org.id, new Date(this.#now()));
@@ -137,13 +157,13 @@ export class HireStaffMail {
   }
 
   /** Without the words: they are the candidate's, and are read signed in. */
-  async #wrote(org: Organisation, item: OutboxItem): Promise<{ readonly subject: string; readonly lines: readonly string[] } | { readonly skip: string }> {
+  async #wrote(org: Organisation, item: OutboxItem): Promise<Written> {
     const facts = await this.#o.applications.mailFacts(org.id, String(item.subject["applicationId"] ?? ""));
     if (facts === null || facts.status === "withdrawn") return { skip: "The application is gone" };
     return { subject: `${facts.name} wrote to you: ${facts.job.title}`, lines: [`${facts.name}, who applied for ${facts.job.title}, wrote to you. Read it, and answer, under Messages on their application.`] };
   }
 
-  async #offer(org: Organisation, item: OutboxItem): Promise<{ readonly subject: string; readonly lines: readonly string[] } | { readonly skip: string }> {
+  async #offer(org: Organisation, item: OutboxItem): Promise<Written> {
     const of = await this.#o.store.latest(org.id, String(item.subject["applicationId"] ?? ""));
     if (of === null || of.offer.id !== item.subject["offerId"]) return { skip: "The offer is gone" };
     const { name, offer } = of;
