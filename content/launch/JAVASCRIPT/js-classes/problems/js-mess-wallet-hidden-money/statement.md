@@ -1,6 +1,4 @@
-Students pay at the school mess with a wallet object. Some of them know how to write properties on an object, so **the money must be out of their reach**.
-
-**Write the class `MessWallet`.** A new wallet has no money.
+**Write the class `MessWallet`**, whose money nobody outside can read or change by writing properties. A new wallet has no money.
 
 - `add(x)`: if `x` is positive, adds it and returns `true`; otherwise returns `false`.
 - `pay(x)`: if `x` is positive and the wallet has at least `x`, removes it and returns `true`; otherwise returns `false`.
