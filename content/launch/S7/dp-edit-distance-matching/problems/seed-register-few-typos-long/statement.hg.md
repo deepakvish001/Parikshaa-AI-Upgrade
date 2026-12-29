@@ -1,5 +1,8 @@
-Ek seed bank ke paas ek bahut lambe farm register ki do typed copies `a` aur `b` hain. Copies me typing ki galtiyan ho sakti hain: badla hua letter, extra letter, ya gayab letter. Clerk haath se tabhi theek karega jab unke beech zyada se zyada `k` aisi galtiyan hon.
+`a` ko `b` banane ke sabse kam ek-letter edits batao, bas tab jab wo `k` se zyada na hon.
 
-**`a` ko `b` banane ke liye kam se kam ek-letter badlav, jodna aur hatana batao. Agar ye ginti `k` se zyada hai, to `-1` batao.**
+- `a` aur `b` ek bahut lambe register ki do typed copies hain.
+- Edit matlab badla hua letter, extra letter, ya gayab letter.
+
+**Sabse kam badlav, jodna aur hatana lautao. Ye ginti `k` se zyada ho to `-1`.**
 
 Function `fixesWithin(a, b, k)` likho (Python aur C me: `fixes_within`).

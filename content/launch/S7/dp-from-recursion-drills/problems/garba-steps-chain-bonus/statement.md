@@ -1,7 +1,11 @@
-At a Navratri contest each dancer's routine is a string of steps, one lowercase letter per step. The routines of Kiran and Dev are `a` and `b`.
+Find the highest score from matching steps of two routines `a` and `b`.
 
-The judge picks **matched pairs**: a step of Kiran and the same letter step of Dev. The pairs must keep the order in both routines, and no step is used twice. Steps may be left out.
+- A routine is a string of steps, one lowercase letter per step.
+- A **matched pair** is a step of `a` and the same letter step of `b`.
+- Pairs keep the order in both routines, no step is used twice, and steps may be left out.
+- Each pair scores `1` point.
+- A pair scores `k` **extra** points when the pair chosen just before it used the step right before it **in both routines**.
 
-Each pair scores `1` point. A pair scores `k` **extra** points when the pair chosen just before it used the step right before it **in both routines**.
+**Return the highest total score.**
 
-**Find the highest total score.** Write the function `bestScore(a, b, k)` (in Python and C: `best_score`).
+Write the function `bestScore(a, b, k)` (in Python and C: `best_score`).

@@ -1,7 +1,9 @@
-A sweet stall at the fair has two trays of boxes. The boxes of a tray stand in a line, and only the **front** box can be taken. Each box has a base price.
+Sell all boxes from two trays in the order that earns the most.
 
-The stall sells one box at a time, from either tray, until both are empty. The crowd grows, so the `t`-th box sold earns `t` times its base price.
+- Each tray is a line of boxes, and only the **front** box can be taken. Each box has a base price.
+- One box is sold at a time, from either tray, until both are empty.
+- The `t`-th box sold earns `t` times its base price.
 
-**Find the most money the stall can earn.**
+**Return the most money the stall can earn.**
 
-Write the function `bestEarning(a, b)` (in Python and C: `best_earning`) that returns this amount. `a` and `b` are the base prices of the two trays, front first.
+Write the function `bestEarning(a, b)` (in Python and C: `best_earning`). `a` and `b` are the base prices of the two trays, front first.

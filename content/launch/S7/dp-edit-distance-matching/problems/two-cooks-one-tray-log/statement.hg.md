@@ -1,5 +1,9 @@
-Do cooks ek hi counter par dishes bhejte hain. Pehla cook dishes `a` kram se bhejta hai, aur doosra `b` kram se. Har letter ek dish hai. Counter wala ladka aane wali saari dishes ka log `c` likhta hai, par kabhi-kabhi galat letter likh deta hai.
+Log `c` ke kam se kam kitne letters galat hain, ye batao.
 
-Asli aane ka kram `a` ka kram aur `b` ka kram dono rakhta hai, chahe wo kaise bhi mile hon. **`c` ke kam se kam kitne letters galat honge, batao.**
+- Pehla cook dishes `a` kram se bhejta hai, doosra `b` kram se. Har letter ek dish hai.
+- Log `c` me aane wali saari dishes hain, par kuch letters galat ho sakte hain.
+- Asli aane ka kram `a` aur `b` dono ka kram rakhta hai, chahe kaise bhi mile hon.
+
+**Sabse kam galat letters ki ginti lautao.**
 
 Function `fewestWrong(a, b, c)` likho (Python aur C me: `fewest_wrong`).
