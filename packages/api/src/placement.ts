@@ -479,7 +479,7 @@ export class PlacementService {
     this.#require(actor);
     const listed = (await this.#exams.listExams(actor)).filter((e) => e.attempts.graded > 0);
     const recent = listed.sort((a, b) => (b.window?.opensAt ?? b.createdAt).localeCompare(a.window?.opensAt ?? a.createdAt)).slice(0, options.exams ?? 6);
-    const [students, bank] = await Promise.all([this.#placement.students(actor.orgId), this.#bank === null ? [] : this.#bank.list(staffScope(actor.orgId))]);
+    const [students, bank] = await Promise.all([this.#placement.students(actor.orgId), this.#bank === null ? [] : this.#bank.every(staffScope(actor.orgId))]);
     const student = new Map(students.map((s) => [s.ref, s]));
     const filed = new Map(bank.map((e) => [e.id, e.topic.trim()]));
     // Per student and topic: marks earned and marks possible.

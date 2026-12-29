@@ -411,6 +411,16 @@ export class ExamService {
     return (await this.#store.spendSince(scope, monthStart(this.#now()))) < cap;
   }
 
+  /** Whether the organisation may spend on the model this month: for saying no before queuing work that would be refused. */
+  withinSpend(orgId: OrgId): Promise<boolean> {
+    return this.#withinBudget(staffScope(orgId));
+  }
+
+  /** Whether there is a runner to run code on. */
+  get runsCode(): boolean {
+    return this.#runner !== null;
+  }
+
   /**
    * A model call staff asked for outside any attempt — drafting a test from a
    * job description. Refused once the month's
@@ -420,7 +430,7 @@ export class ExamService {
   async authoring<T>(
     actor: Actor,
     run: (client: Anthropic, model: string) => Promise<{ readonly result: T; readonly usage: ReportedUsage }>,
-    options: { readonly permission?: Permission; readonly route?: "author" | "grade" | "assess" } = {},
+    options: { readonly permission?: Permission; readonly route?: "author" | "grade" | "assess" | "drafts" } = {},
   ): Promise<T> {
     const scope = this.#require(actor, options.permission ?? "exam:write");
     if (!(await this.#withinBudget(scope))) throw new SpendCapReached();
@@ -919,8 +929,14 @@ export class ExamService {
       await this.#meter?.refund(actor.orgId, id);
       throw error;
     }
+    await this.#countSeen(scope, exam, id);
     await this.#audit(actor, "attempt.started", id, { examId });
     return id;
+  }
+
+  /** One more person was given these bank questions (H6). A count for authors: a start never fails for it. */
+  async #countSeen(scope: Scope, exam: Exam, attemptId: AttemptId): Promise<void> {
+    await this.#store.countSeen(scope, exam.id, resolvePaper(exam, attemptId)).catch(() => undefined);
   }
 
   /**
@@ -986,6 +1002,7 @@ export class ExamService {
         });
     }
     if (!started) return;
+    await this.#countSeen(scope, exam, attemptId);
     if (extra != null) await this.#store.append(scope, attemptId, { type: "time_extended", attemptId, extraMs: extra.extraMs, reason: extra.reason, decidedBy: extra.decidedBy });
     // The audit log is append-only and outlives an erasure, so it names the
     // invitation and the attempt, never the candidate.

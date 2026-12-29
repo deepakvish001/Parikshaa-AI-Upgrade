@@ -1,6 +1,7 @@
 import type { PushSender } from "../push.js";
 import { OperatorService, Operators } from "../operator.js";
 import { LibraryService } from "../library.js";
+import { QuestionDrafts } from "../question-drafts.js";
 import { Candidates } from "../candidates.js";
 import { HireService } from "../hire.js";
 import { HireApplications, type HireContact } from "../hire-apply.js";
@@ -67,7 +68,7 @@ import {
   ReviewStore,
   DepartmentStore,
   ReportStore,
-  LibraryStore,
+  LibraryStore, QuestionDraftStore,
   ContentStore,
   ContentMediaStore,
   staffScope,
@@ -214,6 +215,8 @@ export interface Wiring {
   /** Hire's readings and its sweep: a test runs their loops itself. */
   readonly hireScreening: HireScreening;
   readonly hireTests: HireTests;
+  /** Drafts for the bank: a test runs their loop itself. */
+  readonly questionDrafts: QuestionDrafts;
   readonly hireInterviews: HireInterviews;
   readonly hireOffers: HireOffers;
   readonly hireChecks: HireChecks;
@@ -578,6 +581,7 @@ export async function wire(
     outbox: new OutboxStore(sql),
     ...(options.now === undefined ? {} : { now: options.now }),
   });
+  const questionDrafts = new QuestionDrafts({ store: new QuestionDraftStore(sql), bank: new QuestionBank(sql), library: new LibraryStore(sql), identity, exams: service, outbox: new OutboxStore(sql), ...(options.now === undefined ? {} : { now: options.now }) });
   const hireTests: HireTests = new HireTests({
     settled: async (orgId, id) => {
       await hireIntegrity.heard(orgId, id);
@@ -759,6 +763,8 @@ export async function wire(
     onboarding,
     operator,
     library: new LibraryService({ library: new LibraryStore(sql), operator, exams: service }),
+    libraryStore: new LibraryStore(sql),
+    questionDrafts,
     hire,
     candidates,
     hirePrivacy,
@@ -850,6 +856,7 @@ export async function wire(
     results,
     rechecks,
     hireScreening,
+    questionDrafts,
     hireTests,
     hireInterviews,
     hireOperator,

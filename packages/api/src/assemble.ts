@@ -5,7 +5,7 @@ import type { CodeRunner } from "@parikshaa/runner";
 import type { JudgeOptions } from "./judge-queue.js";
 import { attemptId, examId, orgId, type OrgId } from "@parikshaa/core";
 import { BillingStore, DataKeys, IdentityStore, ProctorStore, InvigilationStore, InvitationStore, LedgerStore, OutboxStore, PracticeStore, PrepCampusStore, ClassStore, PrepCommunityStore, PrepEngageStore, PrepPlusStore, PrepStore, LearnSettingsStore, LearnAnnouncementStore, LearnCatalogStore, LearnSearchStore, LearnCountsStore, PrivacyStore, QuestionBank, QuestionMedia, ReportStore, FeedbackStore, LabStore, RecheckStore, MarkingStore, PlacementStore, SeatStore, ShortlistStore, InterviewStore, AiInterviewStore,
-  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, staffScope, LibraryStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, HireScreeningStore, HireTestStore, HireInterviewStore, HireOfferStore, HireIntegrityStore, HireReportStore, HireOperatorStore, ContentStore, ContentMediaStore, type BlobStore, type SqlExecutor } from "@parikshaa/store";
+  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, staffScope, LibraryStore, QuestionDraftStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, HireScreeningStore, HireTestStore, HireInterviewStore, HireOfferStore, HireIntegrityStore, HireReportStore, HireOperatorStore, ContentStore, ContentMediaStore, type BlobStore, type SqlExecutor } from "@parikshaa/store";
 import { MediaEncoder } from "./content-media-encode.js";
 import { ContentUploads } from "./content-uploads.js";
 import { TestSets } from "./test-sets.js";
@@ -76,6 +76,7 @@ import { StaffSecrets } from "./staff-secrets.js";
 import { StaffSecurity } from "./staff-security.js";
 import { OperatorService, Operators } from "./operator.js";
 import { LibraryService } from "./library.js";
+import { QuestionDrafts } from "./question-drafts.js";
 import { Candidates } from "./candidates.js";
 import { HireService } from "./hire.js";
 import { HireApplications, type HireContact } from "./hire-apply.js";
@@ -196,6 +197,7 @@ export function assemble(o: AssembleOptions): {
   sweepMedia: () => Promise<number>;
   /** The Parikshaa Library, to file its built-in questions at boot. */
   library: LibraryService;
+  questionDrafts: QuestionDrafts;
   /** Candidates' accounts for Hire, for the hourly sweep (F4). */
   candidates: Candidates;
   /** Hire's own sweep: applications past their time, lapsed invitations, stale jobs (S9). */
@@ -353,7 +355,9 @@ export function assemble(o: AssembleOptions): {
     networks: o.operatorNetworks,
     now: () => Date.now(),
   });
-  const library = new LibraryService({ library: new LibraryStore(o.sql), operator, exams: service });
+  const libraryStore = new LibraryStore(o.sql);
+  const library = new LibraryService({ library: libraryStore, operator, exams: service });
+  const questionDrafts = new QuestionDrafts({ store: new QuestionDraftStore(o.sql), bank, library: libraryStore, identity, exams: service, outbox: new OutboxStore(o.sql) });
   const hireStore = new HireStore(o.sql);
   const hire = new HireService({ store: hireStore, identity, recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail) });
   const candidateStore = new CandidateStore(o.sql, keys.records("candidates"), { blobs: o.blobs ?? null });
@@ -615,6 +619,8 @@ export function assemble(o: AssembleOptions): {
     onboarding,
     operator,
     library,
+    libraryStore,
+    questionDrafts,
     candidates,
     hire,
     hireApplications,
@@ -702,5 +708,5 @@ export function assemble(o: AssembleOptions): {
     return deleted;
   };
 
-  return { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, candidates, hirePrivacy, hireScreening, hireTests, hireInterviews, hireChecks, hireOffers, hireStaffMail, hireOperator, contentUploads, contests, learnLanes };
+  return { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, questionDrafts, candidates, hirePrivacy, hireScreening, hireTests, hireInterviews, hireChecks, hireOffers, hireStaffMail, hireOperator, contentUploads, contests, learnLanes };
 }

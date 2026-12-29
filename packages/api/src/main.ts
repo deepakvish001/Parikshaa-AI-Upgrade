@@ -139,7 +139,7 @@ async function main(): Promise<void> {
   const learnMediaPurge = mediaPurgeFromEnv(process.env);
   if (learnMediaPurge === null) process.stderr.write("No CDN purge (VERCEL_PURGE_TOKEN, VERCEL_PROJECT_ID): Learn's pictures are not kept by the CDN\n");
 
-  const { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, candidates, hirePrivacy, hireScreening, hireTests, hireInterviews, hireChecks, hireOffers, hireStaffMail, hireOperator, contentUploads, contests, learnLanes } = assemble({
+  const { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, questionDrafts, candidates, hirePrivacy, hireScreening, hireTests, hireInterviews, hireChecks, hireOffers, hireStaffMail, hireOperator, contentUploads, contests, learnLanes } = assemble({
     blobs,
     testBlobs,
     requireTestStorage,
@@ -229,6 +229,7 @@ async function main(): Promise<void> {
   let delivering: ReturnType<typeof setInterval> | undefined;
   let screening: ReturnType<typeof setInterval> | undefined;
   let checks: ReturnType<typeof setInterval> | undefined;
+  let drafting: ReturnType<typeof setInterval> | undefined;
   if (process.env["DELIVERY_WORKER"] !== "off") {
     let busy = false;
     delivering = setInterval(() => {
@@ -259,6 +260,16 @@ async function main(): Promise<void> {
         .tick()
         .catch((error: unknown) => app.log.error({ err: { type: error instanceof Error ? error.name : typeof error } }, "hire checks tick failed"))
         .finally(() => (checking = false));
+    }, 5_000);
+    // Questions drafted for a bank (H6): a minute or more each, so apart from everything a candidate waits for.
+    let writing = false;
+    drafting = setInterval(() => {
+      if (writing) return;
+      writing = true;
+      questionDrafts
+        .tick()
+        .catch((error: unknown) => app.log.error({ err: { type: error instanceof Error ? error.name : typeof error } }, "question drafts tick failed"))
+        .finally(() => (writing = false));
     }, 5_000);
   }
 
@@ -374,6 +385,7 @@ async function main(): Promise<void> {
     process.once(signal, () => {
       clearInterval(delivering);
       clearInterval(screening);
+      clearInterval(drafting);
       clearInterval(checks);
       clearInterval(expiring);
       clearInterval(retaining);

@@ -247,7 +247,7 @@ export class Onboarding {
       if ((existing.archivedAt ?? null) !== null) await this.#o.exams.archiveExam(actor, id, false);
       return { examId: id };
     }
-    const filed = await this.#o.bank.add(staffScope(actor.orgId), SAMPLE_QUESTIONS);
+    const filed = await this.#o.bank.add(staffScope(actor.orgId), SAMPLE_QUESTIONS, { source: "starter" });
     const exam: Exam = {
       id,
       title: "Sample: campus aptitude round",
@@ -278,7 +278,7 @@ export class Onboarding {
     if (!can(actor, "exam:write")) throw new Forbidden("exam:write");
     const scope = staffScope(actor.orgId);
     if ((await this.#o.bank.list(scope, { tag: STARTER_TAG })).length > 0) return { added: 0 };
-    const filed = await this.#o.bank.add(scope, STARTER_QUESTIONS);
+    const filed = await this.#o.bank.add(scope, STARTER_QUESTIONS, { source: "starter" });
     await this.#o.exams.recordAudit(actor, "starter.loaded", "bank", { questions: filed.length });
     return { added: filed.length };
   }
