@@ -1,6 +1,6 @@
-Ek sorting office mein `n` parcels hain, har ek `struct Parcel { char town[12]; int priority; int id; }`, aur `m` beat towns ka register. Capital aur small letters ka kahin farak nahi: `Pune` aur `pUNE` ek hi town hai.
+Aise comparators likho jo case ignore karke parcels aur town names sort karein, aur town ki position dhoondho.
 
-Program na parcels hilata hai na names. Wo **pointers ke arrays** sort karta hai: `struct Parcel *view[]` aur `const char *beat[]`.
+`n` parcels hain, har ek `struct Parcel { char town[12]; int priority; int id; }`, aur `m` beat towns. Capital aur small letters ka kahin farak nahi: `Pune` aur `pUNE` ek hi town hai. Program na parcels hilata hai na names; wo **pointers ke arrays** sort karta hai: `struct Parcel *view[]` aur `const char *beat[]`.
 
 **Ye chaar functions likho.**
 - `int cmpText(const char *a, const char *b)`: `strcmp` jaisa compare, par case ignore karke.

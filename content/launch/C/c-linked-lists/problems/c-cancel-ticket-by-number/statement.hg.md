@@ -1,8 +1,6 @@
-Bus conductor booked seats ko booking ke order mein ek linked list mein rakhta hai. Double entry ki wajah se ek hi seat number ek se zyada baar ho sakta hai.
+Booked seats ki linked list se nodes hataane wale **do functions likho**. Ek hi seat number ek se zyada baar ho sakta hai. Dono baad mein list ka pehla node return karte hain.
 
 `struct Ticket { int seat; struct Ticket *next; };`
-
-**Do functions likho.** Dono baad mein list ka pehla node return karte hain.
 
 - `cancel_number(head, seat)` `seat` wale **har** node ko hata deta hai.
 - `cancel_place(head, k)` sirf jagah `k` wala node hatata hai, 1 se ginkar. Aisi jagah na ho to kuch nahi badalta.
