@@ -225,6 +225,18 @@ export function NotYet() {
   );
 }
 
+/** A row of tabs wider than a phone: whichever is on stands in view. */
+export function useShown<E extends HTMLElement>(on: string): Ref<E> {
+  const row = useRef<E>(null);
+  useEffect(() => {
+    const tab = row.current?.querySelector('[aria-current="page"], [aria-pressed="true"]');
+    if (row.current === null || tab == null) return;
+    const [r, t] = [row.current.getBoundingClientRect(), tab.getBoundingClientRect()];
+    if (t.left < r.left || t.right > r.right) row.current.scrollLeft += t.left - r.left - (r.width - t.width) / 2;
+  }, [on]);
+  return row;
+}
+
 // --- the page ------------------------------------------------------------------------------------
 
 /** A page's title, a line under it, and what is done from it. The title takes the focus when the page opens. */

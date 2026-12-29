@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
+import { Download } from "lucide-react";
 import { Bars, Nums } from "./decide-kit.tsx";
 import type { JobReport, JobSummary, RejectReason } from "./hire-api.ts";
-import { Box, count, daysSince, Head, None, Pick, plural, Read, useHire } from "./hire-kit.tsx";
+import { Box, Btn, count, daysSince, Head, None, Pick, plural, Read, useHire } from "./hire-kit.tsx";
 import type { HireRoute } from "./hire-nav.ts";
 import { DECLINE_REASON } from "./offer-words.ts";
 import { JOB_STATUS, REJECT_REASON, sourceName } from "./hire-words.ts";
@@ -28,6 +29,7 @@ export default function HireReports({ at }: { at: Extract<HireRoute, { page: "re
                     onPick={(id) => id !== "" && go({ page: "report", jobId: id })}
                   />
                 )}
+                {job === undefined ? null : <Export job={job} />}
               </Head>
               {jobId === undefined ? (
                 <section className="hr-box">
@@ -48,6 +50,44 @@ export default function HireReports({ at }: { at: Extract<HireRoute, { page: "re
 const busiest = (jobs: readonly JobSummary[]) => [...jobs].sort((a, b) => Number(b.status === "open") - Number(a.status === "open") || b.applicants - a.applicants)[0];
 const standing = (j: JobSummary) => (j.status === "open" && j.publishedAt !== null ? (daysSince(j.publishedAt) === 0 ? "opened today" : `open ${plural(daysSince(j.publishedAt), "day")}`) : JOB_STATUS[j.status][0].toLowerCase());
 const days = (n: number | null) => (n === null ? "Not yet" : n < 1 ? "Under a day" : plural(Math.round(n), "day"));
+
+/** The report's figures as a sheet: rounds, where people came from, why they stopped. A cell never starts a formula. */
+export function sheetOf(r: JobReport): string {
+  const cell = (v: string | number | null) => {
+    const text = v === null ? "" : typeof v === "string" && /^[=+\-@\t\r]/.test(v) ? `'${v}` : String(v);
+    return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  };
+  const rows: (string | number | null)[][] = [
+    ["Round", "Reached", "Moved on", "Waiting", "Stopped here", "Usual days in it"],
+    ["Applied", r.applied],
+    ...r.rounds.map((x) => [x.title, x.reached, x.passed, x.waiting, x.rejected, x.medianDays]),
+    [],
+    ["Where people come from", "Applied", "Offered", "Hired"],
+    ...r.sources.map((s) => [sourceName(s.source, s.tag), s.applied, s.offered, s.hired]),
+    [],
+    ["Why people stopped", "People"],
+    ...(Object.entries(r.rejectReasons) as [RejectReason, number][]).map(([why, n]) => [REJECT_REASON[why], n]),
+  ];
+  return rows.map((row) => row.map(cell).join(",")).join("\r\n");
+}
+function Export({ job }: { job: JobSummary }) {
+  const { api } = useHire();
+  const report = useQuery({ queryKey: ["hire", "report", job.id], queryFn: () => api.report(job.id) });
+  const save = () => {
+    // The mark at its start lets Excel read names in any script.
+    const url = URL.createObjectURL(new Blob(["\uFEFF", sheetOf(report.data!)], { type: "text/csv" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${job.title.replace(/[^\p{L}\p{N}]+/gu, "-")}-report.csv`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  return (
+    <Btn icon={Download} disabled={report.data === undefined || report.data.applied === 0} onClick={save}>
+      Export
+    </Btn>
+  );
+}
 
 function Report({ jobId }: { jobId: string }) {
   const { api } = useHire();

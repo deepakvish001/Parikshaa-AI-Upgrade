@@ -1,13 +1,17 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { compared, INTEGRITY, REPORT } from "./decide-fixtures.ts";
 import type { Integrity } from "./hire-api.ts";
 import { application, openHiring, pipelineOf, refusal, row, ROWS, summary, violations } from "./hire-fixtures.tsx";
+import { sheetOf } from "./HireReports.tsx";
 
 /** Compare, reports, integrity and settings (lane L2), each at its address against a stub of the server. */
 
-afterEach(() => window.history.replaceState(null, "", "/"));
+afterEach(() => {
+  vi.restoreAllMocks();
+  window.history.replaceState(null, "", "/");
+});
 const VIEWER = { permissions: ["hire:review"] };
 const cells = (tr: HTMLElement) => within(tr).getAllByRole("cell").map((c) => c.textContent);
 
@@ -66,6 +70,23 @@ describe("reports", () => {
     expect(calls.map((c) => c.key)).toContain("GET /hire/jobs/old/report");
   });
 
+  it("gives the figures as a sheet, in which no cell starts a formula", async () => {
+    const [first, ...rest] = REPORT.rounds;
+    const lines = sheetOf({ ...REPORT, rounds: [{ ...first!, title: '=HYPERLINK("x")' }, ...rest] }).split("\r\n");
+    expect(lines[1]).toBe("Applied,65");
+    expect(lines[2]).toMatch(/^"'=HYPERLINK\(""x""\)",65,35,5,25,/);
+    expect(lines).toContain("Why people stopped,People");
+    const saved = vi.fn();
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      saved(this.download);
+    });
+    URL.createObjectURL = () => "blob:x";
+    openHiring("?hire=reports", { "GET /hire/jobs": jobs, "GET /hire/jobs/job-be/report": REPORT });
+    await waitFor(() => expect(screen.getByRole("button", { name: "Export" })).toBeEnabled());
+    await userEvent.click(screen.getByRole("button", { name: "Export" }));
+    expect(saved).toHaveBeenCalledWith("Backend-engineer-report.csv");
+  });
+
   it("has nothing to show before the first job", async () => {
     openHiring("?hire=reports", { "GET /hire/jobs": { jobs: [] } });
     expect(await screen.findByText("A report starts with the first job.")).toBeInTheDocument();
@@ -90,7 +111,7 @@ describe("integrity", () => {
     // What is certain already is not confirmed again.
     expect(within(line(INTEGRITY.reasons[0]!.detail)).queryByRole("button")).toBeNull();
     expect(screen.getByText("Signs are reasons to look, never a finding.")).toBeInTheDocument();
-    expect(screen.getByText("Photo and ID match").closest("li")).toHaveTextContent("Not yet");
+    expect(screen.getByText("Photo and ID match").closest("li")).toHaveTextContent("Not run");
     expect(await violations()).toEqual([]);
   });
 

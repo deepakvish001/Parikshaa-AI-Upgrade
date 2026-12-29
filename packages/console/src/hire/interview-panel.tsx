@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CalendarClock, CalendarPlus, Plus, Video, X } from "lucide-react";
 import type { Interview, InterviewScorecard, Recommendation } from "../api.ts";
 import type { PanelProps } from "./applicant-tabs.ts";
-import { MAX_NOTE } from "./decide-kit.tsx";
+import { Choose, MAX_NOTE, RECOMMENDED } from "./decide-kit.tsx";
 import { FinalCheckPanel } from "./final-check.tsx";
 import type { Application, InterviewHow, Round } from "./hire-api.ts";
 import { Ask, Box, Btn, Check, Field, Foot, hasProblem, IconBtn, None, Note, plural, Read, Tag, useAct, useHire, wordsOf, Area } from "./hire-kit.tsx";
@@ -24,7 +24,6 @@ interface LiveDetail {
   readonly minutes?: number;
   readonly noShow?: boolean;
 }
-export const RECOMMENDED: Readonly<Record<Recommendation, string>> = { strong_yes: "Strong yes", yes: "Yes", no: "No", strong_no: "Strong no" };
 const SAME = [
   ["yes", "Same person"],
   ["no", "Not the same"],
@@ -316,21 +315,6 @@ function Score({ interview: i }: { interview: Interview }) {
   );
 }
 
-function Choose<T extends string | number>({ label, hint, options, value, onPick, says }: { label: string; hint?: string; options: readonly (readonly [T, string])[]; value: T | undefined; onPick: (value: T) => void; says?: (value: T) => string }) {
-  return (
-    <fieldset className="hd-choose">
-      <legend>{label}</legend>
-      <div className="hr-pills">
-        {options.map(([v, text]) => (
-          <button key={v} type="button" className="hr-pill" aria-pressed={value === v} aria-label={says === undefined ? undefined : `${label}: ${says(v)}`} onClick={() => onPick(v)}>
-            {text}
-          </button>
-        ))}
-      </div>
-      {hint === undefined ? null : <p className="hr-hint">{hint}</p>}
-    </fieldset>
-  );
-}
 
 const SAID = { yes: ["Same person", "ok"], no: ["Not the same person", "bad"], unsure: ["Not sure it is the same person", "warn"] } as const;
 

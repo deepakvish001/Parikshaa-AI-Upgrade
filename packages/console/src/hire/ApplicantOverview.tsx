@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { CircleCheck, CircleDashed, Eye } from "lucide-react";
 import { hasTab, type PanelProps } from "./applicant-tabs.ts";
 import type { Application, Round, RoundResult } from "./hire-api.ts";
-import { Bar, Box, BtnTo, day, Loading, None, Note, plural, Tag, Trouble, useHire } from "./hire-kit.tsx";
+import { Bar, Box, BtnTo, count, day, Loading, None, Note, plural, Tag, Trouble, useHire } from "./hire-kit.tsx";
 import type { ApplicantTab } from "./hire-nav.ts";
 import { CHECK_STATE, CHECKS, integrityTag, ROUND_STATUS, SKILL_LEVEL } from "./hire-words.ts";
 import { HAS_MARKS, weightOf } from "./job-draft.ts";
@@ -16,7 +16,12 @@ export default function ApplicantOverview({ a, job }: PanelProps) {
         <Why a={a} rounds={job.rounds} />
         <Integrity a={a} />
       </div>
-      {a.contact === null ? <Note>Your role sees names, rounds and marks. What the candidate wrote, and how to reach them, is for those who decide.</Note> : <About a={a} job={job} />}
+      {a.contact === null ? <Note>Your role sees names, rounds and marks. What the candidate wrote, and how to reach them, is for those who decide.</Note> : (
+        <>
+          <About a={a} job={job} />
+          <Learn a={a} />
+        </>
+      )}
     </>
   );
 }
@@ -157,7 +162,7 @@ function Integrity({ a }: { a: Application }) {
         <Checks checks={later} />
       ) : (
         <details className="hr-later">
-          <summary>{plural(later.length, "check")} still to come, with the test and the interviews</summary>
+          <summary>{plural(later.length, "check")} did not run, or are still to come</summary>
           <Checks checks={later} />
         </details>
       )}
@@ -245,3 +250,45 @@ function About({ a, job }: PanelProps) {
   );
 }
 const answer = (v: string | number | null | undefined): string => (v === null || v === undefined || v === "" ? "Not answered" : v === "yes" ? "Yes" : v === "no" ? "No" : String(v));
+
+/** Their record in Learn, while they share it. Read as it stands: the day they stop, there is nothing here, and nothing said of it. */
+function Learn({ a }: { a: Application }) {
+  const { api, can } = useHire();
+  const allowed = can("hire:decide");
+  const read = useQuery({ queryKey: ["hire", "learn-record", a.id], queryFn: () => api.learnRecord(a.id), enabled: allowed });
+  if (read.data?.shared !== true) return null;
+  const { solved, contests, proof, projects } = read.data.record;
+  const lines: readonly (readonly [string, string, string])[] = [
+    ["Problems solved", `${solved.easy} easy, ${solved.medium} medium, ${solved.hard} hard`, count(solved.total)],
+    ...(contests === null ? [] : [["Contests", `${contests.title}, ${plural(contests.taken, "contest")} taken`, count(contests.rating)] as const]),
+    ...(proof === null ? [] : [["Pramaan Score", `${plural(proof.verified, "skill")} proved`, count(proof.score)] as const]),
+  ];
+  return (
+    <Box title="Their record in Parikshaa Learn" sub="They chose to share it with this application, and may stop at any time. It counts for nothing in the marks">
+      <ul className="hr-lines">
+        {lines.map(([what, more, n]) => (
+          <li key={what}>
+            <div className="hr-grow">
+              <b>{what}</b>
+              <p>{more}</p>
+            </div>
+            <b className="num">{n}</b>
+          </li>
+        ))}
+        {projects.map((p, i) => (
+          <li key={i}>
+            <div className="hr-grow">
+              <b>{p.title}</b>
+              <p>{p.what}</p>
+            </div>
+            {p.url === null ? null : (
+              <a href={p.url} target="_blank" rel="noopener noreferrer nofollow ugc">
+                See it<span className="visually-hidden">: {p.title} (opens in a new tab)</span>
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </Box>
+  );
+}
