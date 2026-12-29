@@ -1,6 +1,6 @@
-Ek lohar apne har order ko aane ke kram me register me likhta hai, ek line me ek. Line `i` me us customer ka number `c[i]` hai jisne wo order diya.
+Ek register me `n` lines hain; line `i` me customer number `c[i]` likha hai.
 
-Uska shagird ek hi tarah ke sawal poochta rehta hai: do customer numbers `x` aur `y` diye hain, to **`x` ki ek line aur uske baad `y` ki ek line** kitne tareekon se chuni ja sakti hai? Yaani aise jode `i < j` gino jinme `c[i] = x` aur `c[j] = y` ho.
+Har `q` sawaalon me se har ek do customer numbers `x` aur `y` deta hai: **`x` ki ek line aur uske baad `y` ki ek line** kitne tareekon se chuni ja sakti hai? Yaani aise jode `i < j` gino jinme `c[i] = x` aur `c[j] = y` ho.
 
 Dono numbers barabar bhi ho sakte hain, aur kisi customer ki ek bhi line na ho, ye bhi ho sakta hai.
 
