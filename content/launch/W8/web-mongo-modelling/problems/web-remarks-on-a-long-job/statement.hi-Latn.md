@@ -1,7 +1,5 @@
 **`remarks.js` dobara likho** taaki job ka board ab tak ke saare remarks load na kare; `server.js` aur `db.js` taiyaar hain. `jobs` ka document **aakhri teen** remarks rakhta hai, naya pehle, aur kul kitne hain:
 
-`jobs` ke document me **aakhri teen** remarks hote hain, sabse naya pehle, aur kul ginti:
-
 ```json
 {"_id": "J-214", "gadget": "Bajaj mixer", "remarkCount": 2,
  "lastRemarks": [{"by": "Dinesh", "text": "Short near the power chip"},

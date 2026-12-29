@@ -6,7 +6,7 @@
 
 Niyam:
 
-- Har `<img>` ka `alt` ho. `alt` na likhna aur khaali `alt` ek baat nahi.
+- Har `<img>` ka `alt` ho. `alt` na likhna aur use khaali rakhna ek baat nahi.
 - Shabd `alt` me likho, `title` ya `aria-label` me nahi.
 - Baaki text aur links mat badlo.
 

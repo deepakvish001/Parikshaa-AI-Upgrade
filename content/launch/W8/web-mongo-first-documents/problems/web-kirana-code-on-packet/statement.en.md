@@ -1,4 +1,4 @@
-**Finish `code.js`** for the collection `products`. The code on a packet is the `_id`; no two documents can have the same one. A code is **text**: `"0081"` and `"81"` differ.
+**Finish `code.js`** for the collection `products`. The code on a packet is the `_id`; no two documents can have the same `_id`. A code is **text**: `"0081"` and `"81"` differ.
 
 A document: `{ _id: "0081", name: "Parle-G 100 g", price: 10 }`, the price a number of rupees.
 

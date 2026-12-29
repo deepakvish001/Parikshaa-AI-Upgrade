@@ -4,8 +4,6 @@
 { "_id": "0417", "name": "Toor dal 1 kg", "category": "dal", "cost": 15000, "margin": 10, "mrp": 18500, "price": 15800 }
 ```
 
-`server.js` ise `POST /rates` par `{"category": "dal"}` ke saath bulata hai.
-
 Is category ke har us item ke liye jisme `cost` hai:
 
 - Naya `price` hai `cost` aur uska `margin` percent, poore paisa tak **upar round** kiya hua, par `mrp` se zyada kabhi nahi.

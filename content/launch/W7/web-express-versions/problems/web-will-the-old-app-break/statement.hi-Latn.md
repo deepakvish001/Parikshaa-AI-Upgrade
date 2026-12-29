@@ -22,6 +22,6 @@
 
 Baaki sab theek hai. Order kuch bhi ho, par koi jagah do baar nahi.
 
-**`answers.js`**: do jawab `api.json` se match nahi karte; `api.json` waisi rahegi. `GET /self-check` tumhare `faults` se dikhata hai kahan.
+**`answers.js`**: do jawab `api.json` se match nahi karte; wo file waisi hi rahegi. `GET /self-check` tumhare `faults` se dikhata hai kahan.
 
 `server.js` taiyaar hai aur `process.env.PORT` par sunta hai. Tum `express` aur Node ke apne modules use kar sakte ho.

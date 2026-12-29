@@ -1,6 +1,6 @@
 **Finish `book` in `app/actions.ts`** so that a booking for a blood donation camp shows up after saving. The form on `/slots/new` works and `addBooking` keeps the booking, but people stay on the form and no page shows the new booking. All pages are ready; the home page and the list are drawn once, when the site is built.
 
-After a booking is kept:
+Finish `book` in `app/actions.ts`. After a booking is kept:
 
 - the browser goes to the list, `/slots`, without loading a page anew;
 - the list there has the new booking as its last line;

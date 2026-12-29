@@ -14,4 +14,4 @@ Page par `#sugar`, `#tea` (Tea leaves), `#soap`, phir `#paid` (Paid now), aur `#
 - Uska `aria-invalid` `true`; baaki sab `false`.
 - `#total` `Check the marked amount`, `#balance` khaali.
 
-**Example.** Sugar `45`, tea `12.5`, soap `30.75`: total `₹88.25`. `100` diye: `₹11.75 to give back`.
+**Example.** Sugar `45`, tea `12.5`, soap `30.75`: total `₹88.25`. `100` diye: `#balance` me `₹11.75 to give back`.

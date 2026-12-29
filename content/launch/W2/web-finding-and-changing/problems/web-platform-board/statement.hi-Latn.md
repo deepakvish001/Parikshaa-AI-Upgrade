@@ -7,7 +7,7 @@ Board par `id` wale chaar elements: `#number`, `#train-name`, `#time`, `#platfor
 - `#number` me `train.number`. Ye likha hua hai; isi tarah karo.
 - `#train-name` me `train.name`.
 - `#time` me `train.time`.
-- `#platform` me `train.platform`. Platform pata na ho to `""`, aur `#platform` khaali ho. Board khud `--` banata hai.
+- `#platform` me `train.platform`. Platform pata na ho to `train.platform` `""` hota hai, aur `#platform` khaali ho. Board khud `--` banata hai.
 
 Aur kuch nahi badalta. Station ki ghadi wahi.
 

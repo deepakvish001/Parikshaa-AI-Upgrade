@@ -5,7 +5,7 @@ Page par number fields `#bill` (Bill in rupees), `#friends`, aur lines `#share`,
 **Dono me 1 ya zyada poora number ho:**
 
 - Har dost bill ko doston se divide karke, agle poore rupaye tak **round up** karke deta hai. `#share` `Each pays ₹34` (tumhare number se).
-- Aaya paisa bill se zyada ho sakta hai. Tab `#extra` `₹2 goes to the tip jar`. Theek bill jitna ho to `Nothing is left over`.
+- Aaya paisa bill se zyada ho sakta hai. Tab `#extra` `₹2 goes to the tip jar`. Theek bill jitna ho to `#extra` `Nothing is left over`.
 
 **Warna** (field khaali, `0`, negative, ya `2.5` jaisa):
 

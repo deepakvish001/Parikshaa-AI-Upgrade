@@ -17,4 +17,4 @@ Gehra box `What is heard` screen reader ka chhota model hai. Wo sirf un regions 
 - Ek region bole to doosra khaali.
 - Wahi galti do baar ho to do baar sunai de. To lagataar har inkaar ginti badhaye, wajah jo bhi ho: `Try 1`, `Try 2`. Booking ke baad phir `1` se.
 
-**Example.** Khaali field, `Book a cylinder` par do click: `Try 1: …`, phir `Try 2: …`. `482913` book karo: `#problem` khaali, `#done` bolta hai.
+**Example.** Khaali field, `Book a cylinder` par do click: `#problem` me `Try 1: …`, phir `Try 2: …`. `482913` book karo: `#problem` khaali, `#done` bolta hai.

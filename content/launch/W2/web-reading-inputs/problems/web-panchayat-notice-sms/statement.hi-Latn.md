@@ -5,7 +5,7 @@ Page par box `#notice`, line `#left`, button `#send` aur teen `.template` button
 **`#left`**
 
 - 160 tak: `160 left`, `12 left`, `0 left`.
-- 160 se upar: `3 too many`. Sirf tab class `over` (laal).
+- 160 se upar: `3 too many`. Sirf tab `#left` par class `over` (laal).
 - Har character ginta hai, spaces bhi.
 
 **Send button**

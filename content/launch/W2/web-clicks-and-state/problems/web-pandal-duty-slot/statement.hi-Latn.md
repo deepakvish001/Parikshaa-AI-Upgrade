@@ -1,6 +1,6 @@
 **`script.js` likho** taaki header, duty card aur badge hamesha ek baat kahein. Asha **ek** duty le sakti hai.
 
-Har card button `.slot` hai, `data-place`, `data-time`, `data-needs` ke saath. `data-needs` yaani kitne log aur chahiye (Asha ke bina).
+Har card button `.slot` hai, `data-place`, `data-time`, `data-needs` ke saath. Aakhri wala batata hai ki kitne log aur chahiye (Asha ke bina).
 
 **Click**
 
