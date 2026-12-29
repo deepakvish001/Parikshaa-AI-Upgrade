@@ -21,7 +21,7 @@ import { ContestError } from "./contest-errors.js";
 import type { SessionLock } from "./contest-lock.js";
 import { aiRuleOf, HireRefused, levelOf } from "./hire.js";
 import { NOTICES_WITH_PHOTOS } from "./hire-apply.js";
-import { levelPolicy, testNoticeOf } from "./hire-proctoring.js";
+import { inSafeBrowser, levelPolicy, NOT_WITH_SAFE_BROWSER, testNoticeOf } from "./hire-proctoring.js";
 import { MAX_BULK, MIN_REASON, type BulkOutcome } from "./hire-pipeline.js";
 import type { Briefing, InvitationService, RedeemOptions, RoundAsks } from "./invitation-service.js";
 import type { ResultsService } from "./results.js";
@@ -62,6 +62,8 @@ export interface HireTestsOptions {
   readonly noticeFrom: (orgId: OrgId) => Promise<PrivacySettings | null>;
   /** One device at a time for a stricter test: the contest's lock, once it is built. */
   readonly lock: () => Pick<SessionLock, "claim"> | null;
+  /** Whether an exam opens only in Safe Exam Browser (safe-browser.ts). */
+  readonly safeBrowser: (orgId: OrgId, examId: string) => Promise<boolean>;
   /** Told of each application whose test is over, or marked: its integrity is read again (H5a). */
   readonly settled?: (orgId: OrgId, applicationId: string) => Promise<void>;
   readonly now?: () => number;
@@ -199,6 +201,10 @@ export class HireTests {
   async #asks(orgId: OrgId, round: Round): Promise<RoundAsks> {
     const level = levelOf(round);
     if (level !== null && (await this.#o.noticeFrom(orgId)) === null) throw new HireRefused("unavailable", "Set your privacy notice first: a watched test tells each candidate who answers for their photos", ["privacy_notice_missing"]);
+    const asked = levelPolicy(level);
+    if (asked !== null && inSafeBrowser(asked) === null && (await this.#o.safeBrowser(orgId, HireTests.#exam(round)))) {
+      throw new HireRefused("conflict", `"${round.title}" cannot be sent as it is. ${NOT_WITH_SAFE_BROWSER}. Set how the round is watched to Secure, or let the test open in any browser.`, ["level_and_safe_browser"]);
+    }
     return { level, aiRule: aiRuleOf(round.config) };
   }
 
@@ -314,9 +320,12 @@ export class HireTests {
    * notice they applied under said so and they did not ask for people instead (B37); this notice then says it again.
    */
   async #terms(orgId: OrgId, test: OpenTest): Promise<Pick<RedeemOptions, "rules" | "notice">> {
-    const asked = levelPolicy(test.level);
+    let asked = levelPolicy(test.level);
     const aiRule = aiRuleNamed(test.aiRule);
     if (asked === null) return aiRule === null ? {} : { rules: { level: null, aiRule, aiPhotos: false } };
+    // Neither is sent, nor turned on, beside the other: this is for the two at the same moment.
+    if (await this.#o.safeBrowser(orgId, await this.#o.invitations.examOf(orgId, test.invitationId))) asked = inSafeBrowser(asked);
+    if (asked === null) throw new HireRefused("conflict", "This test cannot open as the company has set it up. Write to them: they can put it right in a minute, and give you more time.", ["level_and_safe_browser"]);
     const settings = await this.#o.noticeFrom(orgId);
     if (settings === null) throw new HireRefused("unavailable", "This company has no privacy notice yet: your test waits for it", ["privacy_notice_missing"]);
     const aiPhotos = asked.policy.identity && !test.aiOptOut && test.noticeVersion !== null && NOTICES_WITH_PHOTOS.has(test.noticeVersion);

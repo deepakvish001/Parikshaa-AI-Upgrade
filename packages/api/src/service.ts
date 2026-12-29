@@ -166,7 +166,7 @@ export interface ServiceOptions {
   /** Which exams this member of staff sees, and each exam's department (CL6). */
   readonly departments?: (actor: Actor) => Promise<{ readonly visible: (examId: string) => boolean; readonly of: (examId: string) => string | null }>;
   /** Whether a paper is with its reviewer or approved, and so locked against change (CL60). */
-  readonly locked?: (orgId: OrgId, examId: string) => Promise<string | null>;
+  readonly locked?: (orgId: OrgId, examId: string, next?: Exam) => Promise<string | null>;
   /**
    * A proctored contest's (docs/learn/CONTEST.md §5.4, §5.5; contest-wiring.ts examContestOptions). The judge's queue,
    * whose contest lane takes a contest's programs in turns by attempt. Absent with a runner: a queue of its own on it,
@@ -297,7 +297,7 @@ export class ExamService {
   readonly #submits = new Map<string, number>();
 
   readonly #meter: Meter | null;
-  readonly #locked: ((orgId: OrgId, examId: string) => Promise<string | null>) | null;
+  readonly #locked: ((orgId: OrgId, examId: string, next?: Exam) => Promise<string | null>) | null;
   readonly #departments: ServiceOptions["departments"] | null;
   readonly #judge: JudgeQueue | null;
   #tests: TestSets | null;
@@ -556,7 +556,7 @@ export class ExamService {
     if (!validation.ok) {
       throw new ExamInvalidError(validation.problems);
     }
-    const locked = this.#locked === null ? null : await this.#locked(actor.orgId, exam.id);
+    const locked = this.#locked === null ? null : await this.#locked(actor.orgId, exam.id, exam);
     if (locked !== null) throw new AttemptError("invalid_state", locked);
     await this.#store.createExam(scope, exam);
     await this.#audit(actor, "exam.saved", exam.id, { title: exam.title, questions: exam.questions.length });

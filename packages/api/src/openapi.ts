@@ -175,7 +175,7 @@ export async function specDocument(): Promise<Record<string, unknown>> {
       candidates: new Candidates({ store: new CandidateStore(unusable), keys: new DataKeys(Buffer.alloc(32)), mailer: null, eraseApplications: async () => undefined }), accounts: new CandidateStore(unusable),
       applications: { orgOf: () => Promise.reject(new Error("not here")), one: () => Promise.reject(new Error("not here")), shareLearn: null },
     }),
-    hireTests: new HireTests({ store: new HireTestStore(unusable), jobs: new HireStore(unusable), invitations, invitationStore, results, billing: new BillingStore(unusable), identity, recordAudit: async () => undefined, eraseAttempt: async () => "erased", noticeFrom: async () => null, lock: () => null }),
+    hireTests: new HireTests({ store: new HireTestStore(unusable), jobs: new HireStore(unusable), invitations, invitationStore, results, billing: new BillingStore(unusable), identity, recordAudit: async () => undefined, eraseAttempt: async () => "erased", safeBrowser: async () => false, noticeFrom: async () => null, lock: () => null }),
     hireOperator: new HireOperator({
       store: new HireOperatorStore(unusable), identity, jobs: new HireStore(unusable), accounts: new CandidateStore(unusable), exams: service, reporters: new DataKeys(Buffer.alloc(32)).blind("hire-report"),
       operator: new OperatorService({ identity, billing: new BillingStore(unusable), reports: new ReportStore(unusable), exams: service, operators: new Operators([]), now: () => 0 }),

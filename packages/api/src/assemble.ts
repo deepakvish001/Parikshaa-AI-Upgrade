@@ -251,7 +251,7 @@ export function assemble(o: AssembleOptions): {
     store,
     identity,
     client: o.client,
-    locked: (org, exam) => examReviews?.locked(org, exam) ?? Promise.resolve(null),
+    locked: async (org, exam, next) => (await examReviews?.locked(org, exam)) ?? (next === undefined ? null : safeBrowser.refuses(org, next)),
     ...(o.runner === undefined ? {} : { runner: o.runner }),
     meter: { consume: (org, attempt) => billing!.consume(org, attempt), refund: (org, attempt) => billing!.refund(org, attempt) },
     ...examContestOptions(contestStoreSet, o.judge),
@@ -489,6 +489,7 @@ export function assemble(o: AssembleOptions): {
       return org === null ? null : testPrivacy(org, { privacy: new PrivacyStore(o.sql), retention: hirePrivacyStore, grievance: o.hireGrievance ?? null });
     },
     lock: () => contests.lock ?? null,
+    safeBrowser: (orgId, examId) => safeBrowser.required(orgId, examId),
     settled: async (orgId, id) => {
       await hireIntegrity.heard(orgId, id);
       await hireChecks.ask(orgId, id);
