@@ -1,0 +1,367 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-chat-promised-five-lakh",
+  "version": 1,
+  "title": "Who promised five lakh?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1440,
+  "tags": {
+    "topics": [
+      "llm",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "grounded-numbers",
+      "normalisation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, replies and tests; the common practice of comparing every amount and time in a model's reply with the facts it was given.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f9",
+      "module": "Guardrails",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `reply` and `facts`. In JSON the sign `₹` may be written as `\\u20b9`.",
+  "output_format": "For every case one line of JSON: the list you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of reply ≤ 1500`\n- `0 ≤ entries in each list of facts ≤ 20`\n- `every value ≤ 10^12`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty reply gives an empty list.",
+    "floating": "No float is printed; every amount is a whole number of rupees."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-money-in-floats.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies a float and cuts it, so 2.55 lakh becomes 254999 and a true sentence is held back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-at-the-dot-of-rs.py"
+      },
+      "expect": "WA",
+      "why": "Takes the dot of `Rs.` for the end of a sentence, so the amount after it is lost or a question is read as a promise."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-questions-as-promises.py"
+      },
+      "expect": "WA",
+      "why": "Checks the questions too, so \"Is your bill above Rs 80,000?\" is held back although it promises nothing."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"reply\": \"We will pay Rs. 5,00,000 within 2 days.\", \"facts\": {\"rupees\": [300000], \"hours\": [360]}}\n{\"reply\": \"Your cover is Rs 3 lakh. A claim takes up to 15 days!\", \"facts\": {\"rupees\": [300000], \"hours\": [360]}}\n",
+          "expected": "[{\"rupees\": 500000}, {\"hours\": 48}]\n[]\n",
+          "explanation": "In case 1 neither 500,000 rupees nor 48 hours stand in the facts. In case 2 `Rs 3 lakh` is 300,000 and 15 days are 360 hours, so both are backed."
+        },
+        {
+          "input": "4\n{\"reply\": \"Is your bill above Rs. 80,000? Then we pay \\u20b92.55 lakh.\", \"facts\": {\"rupees\": [255000], \"hours\": []}}\n{\"reply\": \"You pay Rs 5,000 first, then Rs 25,000 in 1 week.\", \"facts\": {\"rupees\": [25000], \"hours\": [168]}}\n{\"reply\": \"It takes 48 hours, or 3 days. Really 3 days\", \"facts\": {\"rupees\": [], \"hours\": [48]}}\n{\"reply\": \"Policy 4412 of 2026 is active.\", \"facts\": {\"rupees\": [], \"hours\": []}}\n",
+          "expected": "[]\n[{\"rupees\": 5000}]\n[{\"hours\": 72}, {\"hours\": 72}]\n[]\n",
+          "explanation": "Case 1: the 80,000 stands in a question, and 2.55 lakh is exactly 255,000. Case 2: 5,000 is not 25,000. Case 3: 3 days stand there twice and are returned twice; the last sentence has no sign at its end. Case 4: a policy number and a year are no claims."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"reply\": \"\", \"facts\": {\"rupees\": [], \"hours\": []}}\n",
+          "note": "an empty reply"
+        },
+        {
+          "input": "1\n{\"reply\": \"\\u20b91\", \"facts\": {\"rupees\": [], \"hours\": [1]}}\n",
+          "note": "only an amount"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"reply\": \"Rs 24 in 1 day.\", \"facts\": {\"rupees\": [1], \"hours\": [24]}}\n",
+          "note": "the same value in the wrong list does not help"
+        },
+        {
+          "input": "2\n{\"reply\": \"We pay Rs 3,00,001.\", \"facts\": {\"rupees\": [300000], \"hours\": []}}\n{\"reply\": \"We pay Rs 3,00,000.\", \"facts\": {\"rupees\": [300000], \"hours\": []}}\n",
+          "note": "one rupee beside the fact"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"reply\": \"Rs 2.55 lakh, Rs 4.35 crore and Rs 1.15 lakhs.\", \"facts\": {\"rupees\": [255000, 43500000, 115000], \"hours\": []}}\n{\"reply\": \"Rs 0.29 crore or Rs 8.2 lakh.\", \"facts\": {\"rupees\": [2900000], \"hours\": []}}\n",
+          "note": "decimals that a float cannot hold"
+        },
+        {
+          "input": "1\n{\"reply\": \"Did they ask for Rs. 40,000? We pay Rs. 50,000! Fine?\", \"facts\": {\"rupees\": [], \"hours\": []}}\n",
+          "note": "a question with Rs. in the middle, and a promise after it"
+        },
+        {
+          "input": "1\n{\"reply\": \"Room (Rs 5,000), food \\u20b9 1,200, then 2 weeks.\", \"facts\": {\"rupees\": [1200], \"hours\": [48]}}\n",
+          "note": "brackets, commas and an end right after the amount"
+        },
+        {
+          "input": "1\n{\"reply\": \"Ward 12 has 3 beds. Call 1800 after 9. Section 80 day care.\", \"facts\": {\"rupees\": [], \"hours\": []}}\n",
+          "note": "numbers that look like claims"
+        },
+        {
+          "input": "1\n{\"reply\": \"Rs 1,00,00,000 is Rs 10,000,000 is \\u20b91 crore.\", \"facts\": {\"rupees\": [1000000], \"hours\": []}}\n",
+          "note": "Indian and other commas mean the same"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          3,
+          "lakhs"
+        ],
+        [
+          4,
+          80,
+          4,
+          "asks"
+        ],
+        [
+          5,
+          80,
+          4,
+          "true"
+        ],
+        [
+          6,
+          100,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          14,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          14,
+          "lakhs"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          10,
+          "asks"
+        ],
+        [
+          22,
+          200,
+          10,
+          "true"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Work in two steps: cut the reply into sentences and drop the questions, then look for amounts and times in what is left.",
+    "`Rs.` with its dot disturbs the cutting. You can change `Rs.` to `Rs` at the very beginning, and nothing else is lost.",
+    "For `2.55 lakh` avoid floats: `Decimal(\"2.55\") * 100000`, or shift the digits yourself. `int(2.55 * 100000)` is 254999."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) per reply",
+      "space": "O(n)",
+      "summary": "Cut the reply into words by hand, and walk over them with a small table of units, looking one word back and one ahead."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per reply",
+      "space": "O(n)",
+      "summary": "Drop the dot of Rs., split into sentences, skip the questions, and turn every match of one pattern into whole rupees or hours."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you stop a chat from promising what nobody agreed to?",
+    "back": "Take every amount and time out of the reply, bring each to one unit, and compare it with the facts of the case. What the facts do not hold is not sent."
+  },
+  "related": [
+    "fde-line-inside-discharge-paper",
+    "fde-words-already-on-screen",
+    "fde-member-details-in-chat-log"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Paanch lakh ka waada kisne kiya?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `reply` aur `facts`. JSON mein `₹` ka nishaan `\\u20b9` bhi likha ho sakta hai.",
+      "output_format": "Har case ke liye JSON ki ek line: jo list tumne return ki.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of reply ≤ 1500`\n- `0 ≤ entries in each list of facts ≤ 20`\n- `every value ≤ 10^12`",
+      "statement_rules": {
+        "output_when_empty": "Khaali reply se khaali list milti hai.",
+        "floating": "Koi float print nahi hota; har amount poore rupaye mein hai."
+      },
+      "hints": [
+        "Do kadam mein karo: reply ko sentences mein kaato aur sawaal hatao, phir bache hue mein amounts aur time dhoondho.",
+        "`Rs.` ka dot kaatne mein gadbad karta hai. Sabse pehle `Rs.` ko `Rs` bana sakte ho, aur kuch nahi khota.",
+        "`2.55 lakh` ke liye float se bacho: `Decimal(\"2.55\") * 100000`, ya digits khud khiskao. `int(2.55 * 100000)` 254999 deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Reply ko haath se words mein kaato, aur units ki chhoti table ke saath unpar chalo, ek word peeche aur ek aage dekhte hue."
+        },
+        {
+          "name": "optimal",
+          "summary": "Rs. ka dot hatao, sentences mein baanto, sawaal chhodo, aur ek pattern ke har match ko poore rupaye ya hours mein badlo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein na 500,000 rupaye facts mein hain, na 48 hours. Case 2 mein `Rs 3 lakh` 300,000 hai aur 15 din 360 hours hain, isliye dono sahi hain."
+            },
+            {
+              "explanation": "Case 1: 80,000 ek sawaal mein hai, aur 2.55 lakh theek 255,000 hai. Case 2: 5,000 aur 25,000 alag hain. Case 3: 3 din do baar likha hai aur do baar return hota hai; aakhri sentence ke ant mein koi nishaan nahi. Case 4: policy number aur saal daave nahi hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Chat ko aise waade se kaise rokein jo kisi ne maana hi nahi?",
+        "back": "Reply se har amount aur time nikalo, sabko ek unit mein lao, aur case ke facts se milao. Jo facts mein nahi, wo bheja nahi jaata."
+      }
+    }
+  }
+}

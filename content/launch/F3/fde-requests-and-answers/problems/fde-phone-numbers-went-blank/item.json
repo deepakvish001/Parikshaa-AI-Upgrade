@@ -1,0 +1,381 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-phone-numbers-went-blank",
+  "version": 1,
+  "title": "Phone numbers went blank",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "apis",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "missing-null-empty",
+      "partial-update"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, records and tests; the common rules of a partial update with missing, null and empty fields.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Requests and answers",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one buyer as JSON with `ours` and `update`. JSON's `null` and `false` reach you as `None` and `False`.",
+  "output_format": "For every case one line of JSON with `ask`, `changed` and `record`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of fields in ours or update ≤ 20`\n- `ours` never holds `null`, an empty text or a text of spaces\n- a field always has the same kind of value: a text, a whole number, `true` or `false`, or a list of texts",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty update changes nothing, and both lists of names are empty.",
+    "ties": "The names may come in any order; the program sorts them."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-is-blank.py"
+      },
+      "expect": "WA",
+      "why": "Treats every value that counts as false in Python as a blank box, so a budget of 0 never arrives."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-spaces-are-a-value.py"
+      },
+      "expect": "WA",
+      "why": "Compares only with the empty text, so a box with two spaces in it wipes the phone number."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-value-is-a-change.py"
+      },
+      "expect": "WA",
+      "why": "Reports every field that was sent as changed, also when the value is the one we already have."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"ours\": {\"name\": \"Asha\", \"phone\": \"98200\", \"email\": \"asha@x.example\", \"city\": \"Pune\"}, \"update\": {\"phone\": \"\", \"email\": null, \"city\": \"Nashik\"}}\n",
+          "expected": "{\"ask\": [\"phone\"], \"changed\": [\"city\", \"email\"], \"record\": {\"city\": \"Nashik\", \"name\": \"Asha\", \"phone\": \"98200\"}}\n",
+          "explanation": "The name was not sent and stays. The blank phone stays too, but somebody will ask. The email was erased on purpose, and the city is new."
+        },
+        {
+          "input": "2\n{\"ours\": {\"budget\": 9000000, \"loan\": true, \"projects\": [\"GRN\"], \"city\": \"Pune\"}, \"update\": {\"budget\": 0, \"loan\": false, \"projects\": [], \"city\": \"Pune\"}}\n{\"ours\": {\"phone\": \"98200\"}, \"update\": {\"phone\": \" \", \"email\": \" \", \"agent\": null}}\n",
+          "expected": "{\"ask\": [], \"changed\": [\"budget\", \"loan\", \"projects\"], \"record\": {\"budget\": 0, \"city\": \"Pune\", \"loan\": false, \"projects\": []}}\n{\"ask\": [\"phone\"], \"changed\": [], \"record\": {\"phone\": \"98200\"}}\n",
+          "explanation": "Case 1: `0`, `false` and `[]` are answers and are written; the same city is no change. Case 2: spaces are blank, and there is nothing to ask or erase about fields that we never had."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"ours\": {}, \"update\": {}}\n",
+          "note": "nothing on both sides"
+        },
+        {
+          "input": "1\n{\"ours\": {\"phone\": \"98200\"}, \"update\": {}}\n",
+          "note": "an empty update"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"ours\": {}, \"update\": {\"budget\": 0}}\n",
+          "note": "a new field"
+        },
+        {
+          "input": "1\n{\"ours\": {\"phone\": \"98200\", \"budget\": 1}, \"update\": {\"phone\": null, \"budget\": null}}\n",
+          "note": "everything is erased"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"ours\": {\"phone\": \"98200\"}, \"update\": {\"phone\": \" \"}}\n",
+          "note": "one space is blank"
+        },
+        {
+          "input": "1\n{\"ours\": {\"city\": \"Pune\"}, \"update\": {\"phone\": null}}\n",
+          "note": "null for a field that we do not have"
+        },
+        {
+          "input": "1\n{\"ours\": {\"budget\": 0, \"loan\": false, \"projects\": [], \"city\": \"Pune\"}, \"update\": {\"budget\": 0, \"loan\": false, \"projects\": [], \"city\": \"Pune\"}}\n",
+          "note": "the same values again are no change"
+        },
+        {
+          "input": "1\n{\"ours\": {\"city\": \"Pune\"}, \"update\": {\"city\": \" Pune \"}}\n",
+          "note": "a text keeps the spaces around its words"
+        },
+        {
+          "input": "1\n{\"ours\": {\"projects\": [\"GRN\", \"SKY\"], \"name\": \"\\u0906\\u0936\\u093e\"}, \"update\": {\"projects\": [\"SKY\", \"GRN\"], \"name\": \"\"}}\n",
+          "note": "a list in another order is another value"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "zero"
+        ],
+        [
+          4,
+          40,
+          6,
+          "blank"
+        ],
+        [
+          5,
+          60,
+          12,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          12,
+          "blank"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          8,
+          "zero"
+        ],
+        [
+          22,
+          200,
+          8,
+          "blank"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write one line for each: no key, `None`, `\"\"`, `0`, `False`, `[]`. Which of them does `if not value` treat alike?",
+    "Loop over `update`, not over your record. A field that is not there then needs no code at all.",
+    "Ask in this order: is it `None`; is it a text that is empty after `strip()`; else write it. Compare with the old value before you add a name to `changed`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((o + u)²)",
+      "space": "O(o + u)",
+      "summary": "Take every field name of both sides, work out its value after the update, and compare it with the value before."
+    },
+    {
+      "name": "optimal",
+      "time": "O(o + u)",
+      "space": "O(o)",
+      "summary": "Copy our record and walk once through the update, with one branch for each kind of nothing."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table with five fields of one buyer: our record, the builder's update, and the record after it. The steps go down the fields, and each kind of nothing leads to a different result.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"update","kind":"choice","label":{"en":"Update","hi-Latn":"Update"},"values":["First night","All blank","All null"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Our record and tonight's update. Nothing is written yet.","hi-Latn":"Hamara record aur aaj raat ka update. Abhi kuch likha nahi gaya."},"panels":[{"type":"cells","rows":[["\"98200\"","\"  \"",null],["\"asha@x\"","null",null],["\"Pune\"","(not sent)",null],["9000000","0",null],["\"Ravi\"","\"Meena\"",null]],"tones":[["mute","mute",null],["mute","mute",null],["mute","mute",null],["mute","mute",null],["mute","mute",null]],"rowNames":["phone","email","city","budget","agent"],"colNames":["ours","update","after"],"title":{"en":"One buyer","hi-Latn":"Ek buyer"}}],"readouts":[{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"0","tone":"good"},{"label":"Ask","value":"0","tone":"third"}]},{"caption":{"en":"phone is a blank text: ours stays, and a person will ask.","hi-Latn":"phone khaali text hai: hamara rehta hai, aur koi pooch lega."},"panels":[{"type":"cells","rows":[["\"98200\"","\"  \"","\"98200\" ?"],["\"asha@x\"","null",null],["\"Pune\"","(not sent)",null],["9000000","0",null],["\"Ravi\"","\"Meena\"",null]],"tones":[["main","second","third"],["mute","mute",null],["mute","mute",null],["mute","mute",null],["mute","mute",null]],"rowNames":["phone","email","city","budget","agent"],"colNames":["ours","update","after"],"title":{"en":"One buyer","hi-Latn":"Ek buyer"}}],"readouts":[{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"0","tone":"good"},{"label":"Ask","value":"1","tone":"third"}]},{"caption":{"en":"email is null: the builder erased it, so it leaves our record.","hi-Latn":"email null hai: builder ne mitaya, isliye hamare record se nikalta hai."},"panels":[{"type":"cells","rows":[["\"98200\"","\"  \"","\"98200\" ?"],["\"asha@x\"","null","(gone)"],["\"Pune\"","(not sent)",null],["9000000","0",null],["\"Ravi\"","\"Meena\"",null]],"tones":[["mute","mute","third"],["main","second","bad"],["mute","mute",null],["mute","mute",null],["mute","mute",null]],"rowNames":["phone","email","city","budget","agent"],"colNames":["ours","update","after"],"title":{"en":"One buyer","hi-Latn":"Ek buyer"}}],"readouts":[{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"1","tone":"good"},{"label":"Ask","value":"1","tone":"third"}]},{"caption":{"en":"city is not in the update: ours stays.","hi-Latn":"city update mein nahi hai: hamara rehta hai."},"panels":[{"type":"cells","rows":[["\"98200\"","\"  \"","\"98200\" ?"],["\"asha@x\"","null","(gone)"],["\"Pune\"","(not sent)","\"Pune\""],["9000000","0",null],["\"Ravi\"","\"Meena\"",null]],"tones":[["mute","mute","third"],["mute","mute","bad"],["main","second","mute"],["mute","mute",null],["mute","mute",null]],"rowNames":["phone","email","city","budget","agent"],"colNames":["ours","update","after"],"title":{"en":"One buyer","hi-Latn":"Ek buyer"}}],"readouts":[{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"1","tone":"good"},{"label":"Ask","value":"1","tone":"third"}]},{"caption":{"en":"budget is a real value, 0: it is written.","hi-Latn":"budget asli value hai, 0: likh di jaati hai."},"panels":[{"type":"cells","rows":[["\"98200\"","\"  \"","\"98200\" ?"],["\"asha@x\"","null","(gone)"],["\"Pune\"","(not sent)","\"Pune\""],["9000000","0","0"],["\"Ravi\"","\"Meena\"",null]],"tones":[["mute","mute","third"],["mute","mute","bad"],["mute","mute","mute"],["main","second","good"],["mute","mute",null]],"rowNames":["phone","email","city","budget","agent"],"colNames":["ours","update","after"],"title":{"en":"One buyer","hi-Latn":"Ek buyer"}}],"readouts":[{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"2","tone":"good"},{"label":"Ask","value":"1","tone":"third"}]},{"caption":{"en":"agent is a real value, \"Meena\": it is written.","hi-Latn":"agent asli value hai, \"Meena\": likh di jaati hai."},"panels":[{"type":"cells","rows":[["\"98200\"","\"  \"","\"98200\" ?"],["\"asha@x\"","null","(gone)"],["\"Pune\"","(not sent)","\"Pune\""],["9000000","0","0"],["\"Ravi\"","\"Meena\"","\"Meena\""]],"tones":[["mute","mute","third"],["mute","mute","bad"],["mute","mute","mute"],["mute","mute","good"],["main","second","good"]],"rowNames":["phone","email","city","budget","agent"],"colNames":["ours","update","after"],"title":{"en":"One buyer","hi-Latn":"Ek buyer"}}],"readouts":[{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"3","tone":"good"},{"label":"Ask","value":"1","tone":"third"}]},{"caption":{"en":"Done: 3 changed, 1 to ask about.","hi-Latn":"Ho gaya: 3 badle, 1 ke baare mein poochna hai."},"panels":[{"type":"cells","rows":[["\"98200\"","\"  \"","\"98200\" ?"],["\"asha@x\"","null","(gone)"],["\"Pune\"","(not sent)","\"Pune\""],["9000000","0","0"],["\"Ravi\"","\"Meena\"","\"Meena\""]],"tones":[["mute","mute","third"],["mute","mute","bad"],["mute","mute","mute"],["mute","mute","good"],["mute","mute","good"]],"rowNames":["phone","email","city","budget","agent"],"colNames":["ours","update","after"],"title":{"en":"One buyer","hi-Latn":"Ek buyer"}}],"readouts":[{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"3","tone":"good"},{"label":"Ask","value":"1","tone":"third"}]}]},{"frames":[{"caption":{"en":"Our record and tonight's update. Nothing is written yet.","hi-Latn":"Hamara record aur aaj raat ka update. Abhi kuch likha nahi gaya."},"panels":[{"type":"cells","rows":[["\"98200\"","\"\"",null],["\"asha@x\"","\" \"",null],["\"Pune\"","\"\"",null],["9000000","(not sent)",null],["\"Ravi\"","\"  \"",null]],"tones":[["mute","mute",null],["mute","mute",null],["mute","mute",null],["mute","mute",null],["mute","mute",null]],"rowNames":["phone","email","city","budget","agent"],"colNames":["ours","update","after"],"title":{"en":"One buyer","hi-Latn":"Ek buyer"}}],"readouts":[{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"0","tone":"good"},{"label":"Ask","value":"0","tone":"third"}]},{"caption":{"en":"phone is a blank text: ours stays, and a person will ask.","hi-Latn":"phone khaali text hai: hamara rehta hai, aur koi pooch lega."},"panels":[{"type":"cells","rows":[["\"98200\"","\"\"","\"98200\" ?"],["\"asha@x\"","\" \"",null],["\"Pune\"","\"\"",null],["9000000","(not sent)",null],["\"Ravi\"","\"  \"",null]],"tones":[["main","second","third"],["mute","mute",null],["mute","mute",null],["mute","mute",null],["mute","mute",null]],"rowNames":["phone","email","city","budget","agent"],"colNames":["ours","update","after"],"title":{"en":"One buyer","hi-Latn":"Ek buyer"}}],"readouts":[{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"0","tone":"good"},{"label":"Ask","value":"1","tone":"third"}]},{"caption":{"en":"email is a blank text: ours stays, and a person will ask.","hi-Latn":"email khaali text hai: hamara rehta hai, aur koi pooch lega."},"panels":[{"type":"cells","rows":[["\"98200\"","\"\"","\"98200\" ?"],["\"asha@x\"","\" \"","\"asha@x\" ?"],["\"Pune\"","\"\"",null],["9000000","(not sent)",null],["\"Ravi\"","\"  \"",null]],"tones":[["mute","mute","third"],["main","second","third"],["mute","mute",null],["mute","mute",null],["mute","mute",null]],"rowNames":["phone","email","city","budget","agent"],"colNames":["ours","update","after"],"title":{"en":"One buyer","hi-Latn":"Ek buyer"}}],"readouts":[{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"0","tone":"good"},{"label":"Ask","value":"2","tone":"third"}]},{"caption":{"en":"city is a blank text: ours stays, and a person will ask.","hi-Latn":"city khaali text hai: hamara rehta hai, aur koi pooch lega."},"panels":[{"type":"cells","rows":[["\"98200\"","\"\"","\"98200\" ?"],["\"asha@x\"","\" \"","\"asha@x\" ?"],["\"Pune\"","\"\"","\"Pune\" ?"],["9000000","(not sent)",null],["\"Ravi\"","\"  \"",null]],"tones":[["mute","mute","third"],["mute","mute","third"],["main","second","third"],["mute","mute",null],["mute","mute",null]],"rowNames":["phone","email","city","budget","agent"],"colNames":["ours","update","after"],"title":{"en":"One buyer","hi-Latn":"Ek buyer"}}],"readouts":[{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"0","tone":"good"},{"label":"Ask","value":"3","tone":"third"}]},{"caption":{"en":"budget is not in the update: ours stays.","hi-Latn":"budget update mein nahi hai: hamara rehta hai."},"panels":[{"type":"cells","rows":[["\"98200\"","\"\"","\"98200\" ?"],["\"asha@x\"","\" \"","\"asha@x\" ?"],["\"Pune\"","\"\"","\"Pune\" ?"],["9000000","(not sent)","9000000"],["\"Ravi\"","\"  \"",null]],"tones":[["mute","mute","third"],["mute","mute","third"],["mute","mute","third"],["main","second","mute"],["mute","mute",null]],"rowNames":["phone","email","city","budget","agent"],"colNames":["ours","update","after"],"title":{"en":"One buyer","hi-Latn":"Ek buyer"}}],"readouts":[{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"0","tone":"good"},{"label":"Ask","value":"3","tone":"third"}]},{"caption":{"en":"agent is a blank text: ours stays, and a person will ask.","hi-Latn":"agent khaali text hai: hamara rehta hai, aur koi pooch lega."},"panels":[{"type":"cells","rows":[["\"98200\"","\"\"","\"98200\" ?"],["\"asha@x\"","\" \"","\"asha@x\" ?"],["\"Pune\"","\"\"","\"Pune\" ?"],["9000000","(not sent)","9000000"],["\"Ravi\"","\"  \"","\"Ravi\" ?"]],"tones":[["mute","mute","third"],["mute","mute","third"],["mute","mute","third"],["mute","mute","mute"],["main","second","third"]],"rowNames":["phone","email","city","budget","agent"],"colNames":["ours","update","after"],"title":{"en":"One buyer","hi-Latn":"Ek buyer"}}],"readouts":[{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"0","tone":"good"},{"label":"Ask","value":"4","tone":"third"}]},{"caption":{"en":"Done: 0 changed, 4 to ask about.","hi-Latn":"Ho gaya: 0 badle, 4 ke baare mein poochna hai."},"panels":[{"type":"cells","rows":[["\"98200\"","\"\"","\"98200\" ?"],["\"asha@x\"","\" \"","\"asha@x\" ?"],["\"Pune\"","\"\"","\"Pune\" ?"],["9000000","(not sent)","9000000"],["\"Ravi\"","\"  \"","\"Ravi\" ?"]],"tones":[["mute","mute","third"],["mute","mute","third"],["mute","mute","third"],["mute","mute","mute"],["mute","mute","third"]],"rowNames":["phone","email","city","budget","agent"],"colNames":["ours","update","after"],"title":{"en":"One buyer","hi-Latn":"Ek buyer"}}],"readouts":[{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"0","tone":"good"},{"label":"Ask","value":"4","tone":"third"}]}]},{"frames":[{"caption":{"en":"Our record and tonight's update. Nothing is written yet.","hi-Latn":"Hamara record aur aaj raat ka update. Abhi kuch likha nahi gaya."},"panels":[{"type":"cells","rows":[["\"98200\"","null",null],["\"asha@x\"","(not sent)",null],["\"Pune\"","null",null],["9000000","null",null],["\"Ravi\"","null",null]],"tones":[["mute","mute",null],["mute","mute",null],["mute","mute",null],["mute","mute",null],["mute","mute",null]],"rowNames":["phone","email","city","budget","agent"],"colNames":["ours","update","after"],"title":{"en":"One buyer","hi-Latn":"Ek buyer"}}],"readouts":[{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"0","tone":"good"},{"label":"Ask","value":"0","tone":"third"}]},{"caption":{"en":"phone is null: the builder erased it, so it leaves our record.","hi-Latn":"phone null hai: builder ne mitaya, isliye hamare record se nikalta hai."},"panels":[{"type":"cells","rows":[["\"98200\"","null","(gone)"],["\"asha@x\"","(not sent)",null],["\"Pune\"","null",null],["9000000","null",null],["\"Ravi\"","null",null]],"tones":[["main","second","bad"],["mute","mute",null],["mute","mute",null],["mute","mute",null],["mute","mute",null]],"rowNames":["phone","email","city","budget","agent"],"colNames":["ours","update","after"],"title":{"en":"One buyer","hi-Latn":"Ek buyer"}}],"readouts":[{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"1","tone":"good"},{"label":"Ask","value":"0","tone":"third"}]},{"caption":{"en":"email is not in the update: ours stays.","hi-Latn":"email update mein nahi hai: hamara rehta hai."},"panels":[{"type":"cells","rows":[["\"98200\"","null","(gone)"],["\"asha@x\"","(not sent)","\"asha@x\""],["\"Pune\"","null",null],["9000000","null",null],["\"Ravi\"","null",null]],"tones":[["mute","mute","bad"],["main","second","mute"],["mute","mute",null],["mute","mute",null],["mute","mute",null]],"rowNames":["phone","email","city","budget","agent"],"colNames":["ours","update","after"],"title":{"en":"One buyer","hi-Latn":"Ek buyer"}}],"readouts":[{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"1","tone":"good"},{"label":"Ask","value":"0","tone":"third"}]},{"caption":{"en":"city is null: the builder erased it, so it leaves our record.","hi-Latn":"city null hai: builder ne mitaya, isliye hamare record se nikalta hai."},"panels":[{"type":"cells","rows":[["\"98200\"","null","(gone)"],["\"asha@x\"","(not sent)","\"asha@x\""],["\"Pune\"","null","(gone)"],["9000000","null",null],["\"Ravi\"","null",null]],"tones":[["mute","mute","bad"],["mute","mute","mute"],["main","second","bad"],["mute","mute",null],["mute","mute",null]],"rowNames":["phone","email","city","budget","agent"],"colNames":["ours","update","after"],"title":{"en":"One buyer","hi-Latn":"Ek buyer"}}],"readouts":[{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"2","tone":"good"},{"label":"Ask","value":"0","tone":"third"}]},{"caption":{"en":"budget is null: the builder erased it, so it leaves our record.","hi-Latn":"budget null hai: builder ne mitaya, isliye hamare record se nikalta hai."},"panels":[{"type":"cells","rows":[["\"98200\"","null","(gone)"],["\"asha@x\"","(not sent)","\"asha@x\""],["\"Pune\"","null","(gone)"],["9000000","null","(gone)"],["\"Ravi\"","null",null]],"tones":[["mute","mute","bad"],["mute","mute","mute"],["mute","mute","bad"],["main","second","bad"],["mute","mute",null]],"rowNames":["phone","email","city","budget","agent"],"colNames":["ours","update","after"],"title":{"en":"One buyer","hi-Latn":"Ek buyer"}}],"readouts":[{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"3","tone":"good"},{"label":"Ask","value":"0","tone":"third"}]},{"caption":{"en":"agent is null: the builder erased it, so it leaves our record.","hi-Latn":"agent null hai: builder ne mitaya, isliye hamare record se nikalta hai."},"panels":[{"type":"cells","rows":[["\"98200\"","null","(gone)"],["\"asha@x\"","(not sent)","\"asha@x\""],["\"Pune\"","null","(gone)"],["9000000","null","(gone)"],["\"Ravi\"","null","(gone)"]],"tones":[["mute","mute","bad"],["mute","mute","mute"],["mute","mute","bad"],["mute","mute","bad"],["main","second","bad"]],"rowNames":["phone","email","city","budget","agent"],"colNames":["ours","update","after"],"title":{"en":"One buyer","hi-Latn":"Ek buyer"}}],"readouts":[{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"4","tone":"good"},{"label":"Ask","value":"0","tone":"third"}]},{"caption":{"en":"Done: 4 changed, 0 to ask about.","hi-Latn":"Ho gaya: 4 badle, 0 ke baare mein poochna hai."},"panels":[{"type":"cells","rows":[["\"98200\"","null","(gone)"],["\"asha@x\"","(not sent)","\"asha@x\""],["\"Pune\"","null","(gone)"],["9000000","null","(gone)"],["\"Ravi\"","null","(gone)"]],"tones":[["mute","mute","bad"],["mute","mute","mute"],["mute","mute","bad"],["mute","mute","bad"],["mute","mute","bad"]],"rowNames":["phone","email","city","budget","agent"],"colNames":["ours","update","after"],"title":{"en":"One buyer","hi-Latn":"Ek buyer"}}],"readouts":[{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"4","tone":"good"},{"label":"Ask","value":"0","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In an update, what is the difference between a missing field, null, and an empty text?",
+    "back": "Missing: nothing was said, so keep yours. Null: erased on purpose, so remove it. Empty text: somebody left a box blank, so agree with the customer what it means. And 0, false and [] are real values."
+  },
+  "related": [
+    "fde-new-price-was-it-saved",
+    "fde-flat-from-builder-to-portal",
+    "py-school-office-fill-blanks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Phone number khaali ho gaye",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek line ek buyer hai, JSON mein: `ours` aur `update`. JSON ke `null` aur `false` tumhe `None` aur `False` ban kar milte hain.",
+      "output_format": "Har case ke liye JSON ki ek line: `ask`, `changed` aur `record`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of fields in ours or update ≤ 20`\n- `ours` mein `null`, khaali text ya sirf spaces wala text kabhi nahi hota\n- ek field ki value hamesha ek hi tarah ki hoti hai: text, poora number, `true` ya `false`, ya texts ki list",
+      "statement_rules": {
+        "output_when_empty": "Khaali update kuch nahi badalta, aur naamon ki dono list khaali rehti hain.",
+        "ties": "Naam kisi bhi kram mein ho sakte hain; program unhe sort karta hai."
+      },
+      "hints": [
+        "Har ek ke liye ek line likho: key hi nahi, `None`, `\"\"`, `0`, `False`, `[]`. `if not value` inmein se kin ko ek jaisa maanta hai?",
+        "Loop `update` par chalao, apne record par nahi. Tab jo field hai hi nahi uske liye koi code nahi chahiye.",
+        "Is kram se poocho: kya ye `None` hai; kya ye aisa text hai jo `strip()` ke baad khaali hai; warna likh do. `changed` mein naam daalne se pehle purani value se milao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dono taraf ke har field ka naam lo, update ke baad uski value nikalo, aur pehle wali value se milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Hamare record ki copy banao aur update par ek baar chalo, har tarah ke \"kuch nahi\" ke liye ek raasta."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Naam bheja nahi gaya, to rehta hai. Khaali phone bhi rehta hai, par koi pooch lega. Email jaan boojh kar mitaya gaya, aur city nayi hai."
+            },
+            {
+              "explanation": "Case 1: `0`, `false` aur `[]` jawab hain, isliye likhe jaate hain; wahi city badlaav nahi hai. Case 2: spaces khaali hi hain, aur jo field hamare paas tha hi nahi uska na kuch poochna hai na mitaana."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek table jismein ek buyer ke paanch fields hain: hamara record, builder ka update, aur uske baad ka record. Kadam ek ek field neeche jaate hain, aur har tarah ka \"kuch nahi\" alag nateeja deta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Update mein gaayab field, null aur khaali text mein kya farak hai?",
+        "back": "Gaayab: kuch kaha hi nahi, apna rakho. Null: jaan boojh kar mitaya, hata do. Khaali text: kisi ne box khaali chhoda, customer se tay karo iska matlab. Aur 0, false, [] asli values hain."
+      }
+    }
+  }
+}

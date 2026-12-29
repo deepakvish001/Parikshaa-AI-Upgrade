@@ -1,0 +1,376 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-log-lines-for-the-auditor",
+  "version": 1,
+  "title": "Log lines for the auditor",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "logs",
+      "security"
+    ],
+    "patterns": [
+      "redaction",
+      "walk-nested-json"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, requests and tests; the common practice of masking secrets and personal data before a request is logged.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Requests and answers",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one request as JSON.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of headers ≤ 20`\n- the URL has at most one `?` and no `#`; names in it are never encoded\n- the body has at most `4000` characters and is at most `20` levels deep; its numbers are whole, and digits are `0-9`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty body text becomes `<0 bytes>`; a body of None stays None.",
+    "case": "Names of headers, of URL pieces and of body fields match in any case, and are written as they came."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-level-only.py"
+      },
+      "expect": "WA",
+      "why": "Masks the fields of the outer object only, and the buyer's phone number stands one level deeper."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-spelling-only.py"
+      },
+      "expect": "WA",
+      "why": "Compares header names as they are usually written, so the gateway that writes AUTHORIZATION logs the key."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-remarks.py"
+      },
+      "expect": "WA",
+      "why": "Trusts the names of the fields, but staff write phone numbers into remarks as well."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hides-that-nothing-was-sent.py"
+      },
+      "expect": "WA",
+      "why": "Masks an empty field too, so support sees *** where the portal had in fact sent null."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"method\": \"POST\", \"url\": \"https://sales.builder.example/enquiries?project=GRN&phone=9820011111\", \"headers\": [[\"Authorization\", \"Bearer drawer-7\"], [\"X-Request-Id\", \"pune-71\"]], \"body\": \"{\\\"name\\\": \\\"Asha\\\", \\\"phone\\\": \\\"9820011111\\\", \\\"unit\\\": \\\"A-704\\\"}\"}\n",
+          "expected": "{\"body\": {\"name\": \"***\", \"phone\": \"***\", \"unit\": \"A-704\"}, \"headers\": [[\"Authorization\", \"Bearer ***\"], [\"X-Request-Id\", \"pune-71\"]], \"method\": \"POST\", \"url\": \"https://sales.builder.example/enquiries?project=GRN&phone=***\"}\n",
+          "explanation": "Support still sees which project, which flat, which request, and that a Bearer key was sent. The buyer cannot be seen."
+        },
+        {
+          "input": "2\n{\"method\": \"PATCH\", \"url\": \"https://sales.builder.example/enquiries/77?q=a+b&Key=drawer-7\", \"headers\": [[\"x-api-key\", \"drawer-7\"]], \"body\": \"{\\\"project_name\\\": \\\"Sky\\\", \\\"visits\\\": [{\\\"Phone\\\": 9820011111, \\\"email\\\": null, \\\"remark\\\": \\\"call 9820022222\\\"}]}\"}\n{\"method\": \"POST\", \"url\": \"https://sales.builder.example/enquiries\", \"headers\": [[\"AUTHORIZATION\", \"drawer-7\"]], \"body\": \"phone=9820011111\"}\n",
+          "expected": "{\"body\": {\"project_name\": \"Sky\", \"visits\": [{\"Phone\": \"***\", \"email\": null, \"remark\": \"call ***\"}]}, \"headers\": [[\"x-api-key\", \"***\"]], \"method\": \"PATCH\", \"url\": \"https://sales.builder.example/enquiries/77?q=a+b&Key=***\"}\n{\"body\": \"<16 bytes>\", \"headers\": [[\"AUTHORIZATION\", \"***\"]], \"method\": \"POST\", \"url\": \"https://sales.builder.example/enquiries\"}\n",
+          "explanation": "Case 1: the visit lies inside a list, its `email` was really null, and the remark hides a number. Case 2: the body is no JSON, so only its size is told, and the header had one word."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"method\": \"GET\", \"url\": \"https://sales.builder.example/flats\", \"headers\": [], \"body\": null}\n",
+          "note": "nothing to hide"
+        },
+        {
+          "input": "2\n{\"method\": \"POST\", \"url\": \"https://sales.builder.example/flats\", \"headers\": [], \"body\": \"\"}\n{\"method\": \"POST\", \"url\": \"https://sales.builder.example/flats\", \"headers\": [], \"body\": \"{}\"}\n",
+          "note": "an empty body and an empty object"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"method\": \"POST\", \"url\": \"https://sales.builder.example/flats\", \"headers\": [], \"body\": \"[\\\"982001111\\\", \\\"9820011111\\\", \\\"98200111112\\\", \\\"a9820011111b982001111\\\"]\"}\n",
+          "note": "9, 10 and 11 digits"
+        },
+        {
+          "input": "1\n{\"method\": \"POST\", \"url\": \"https://sales.builder.example/flats?monkey=1&keys=2&key=3\", \"headers\": [[\"X-Api-Key-Age\", \"4\"]], \"body\": \"{\\\"username\\\": \\\"ravi\\\", \\\"tokens\\\": 12, \\\"PAN\\\": \\\"x\\\"}\"}\n",
+          "note": "a private name that only stands inside another"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"method\": \"GET\", \"url\": \"https://sales.builder.example/flats?phone&&token=&email=a=b&q=%20%2B\", \"headers\": [], \"body\": null}\n",
+          "note": "pieces of a URL that are not name=value"
+        },
+        {
+          "input": "1\n{\"method\": \"GET\", \"url\": \"https://sales.builder.example/flats?\", \"headers\": [], \"body\": null}\n",
+          "note": "a question mark with nothing behind it"
+        },
+        {
+          "input": "1\n{\"method\": \"POST\", \"url\": \"https://sales.builder.example/flats\", \"headers\": [], \"body\": \"{\\\"phone\\\": [\\\"98200\\\", null], \\\"name\\\": {\\\"first\\\": \\\"Asha\\\"}, \\\"token\\\": false, \\\"key\\\": 0, \\\"pan\\\": \\\"\\\"}\"}\n",
+          "note": "private fields that hold a list, an object, false and 0"
+        },
+        {
+          "input": "4\n{\"method\": \"POST\", \"url\": \"https://sales.builder.example/flats\", \"headers\": [], \"body\": \"9820011111\"}\n{\"method\": \"POST\", \"url\": \"https://sales.builder.example/flats\", \"headers\": [], \"body\": \"\\\"9820011111\\\"\"}\n{\"method\": \"POST\", \"url\": \"https://sales.builder.example/flats\", \"headers\": [], \"body\": \"null\"}\n{\"method\": \"POST\", \"url\": \"https://sales.builder.example/flats\", \"headers\": [], \"body\": \"\\u0906\\u0936\\u093e\"}\n",
+          "note": "valid JSON that is neither an object nor a list"
+        },
+        {
+          "input": "1\n{\"method\": \"GET\", \"url\": \"https://sales.builder.example/flats\", \"headers\": [[\"COOKIE\", \"desk=a1; visit=2\"], [\"cookie\", \"lang=hi\"], [\"authorization\", \"Desk id=4, sign=ab\"], [\"X-API-KEY\", \"\"], [\"Accept\", \"application/json\"]], \"body\": null}\n",
+          "note": "headers in every style, one of them twice"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          3,
+          "deep"
+        ],
+        [
+          4,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          5,
+          60,
+          4,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          1,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          6,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          4,
+          "deep"
+        ],
+        [
+          22,
+          200,
+          5,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Four places can hold a buyer's phone number in a request. Find them all in the statement.",
+    "For the body write a helper that takes any value: a dict, a list, a text, or something else. It calls itself for what is inside.",
+    "Split the URL once at `?`, the rest at `&`, and each piece once at `=`. `re.sub(r\"[0-9]{10,}\", \"***\", text)` cleans a remark."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Walk through the opened body with your own stack of places to visit instead of a helper that calls itself, and clean texts sign by sign."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Three small parts: headers by name, URL pieces by name, and a helper that calls itself for the body."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "You log a request for support. Where can a secret or a person's data hide in it?",
+    "back": "In headers (key, cookie, in any case), in the URL's query, in body fields at any depth, and in free text like remarks. Mask the value and keep the name, so the line stays useful."
+  },
+  "related": [
+    "fde-headers-from-two-gateways",
+    "fde-brochure-that-moved-again",
+    "py-school-notice-hide-phones"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Auditor ke liye log lines",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek line ek request hai, JSON mein.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhara return kiya hua dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of headers ≤ 20`\n- URL mein zyada se zyada ek `?` hai aur `#` nahi; usmein naam kabhi encoded nahi hote\n- body mein zyada se zyada `4000` characters aur `20` levels ki gehrai; numbers poore hain, aur digits `0-9` hain",
+      "statement_rules": {
+        "output_when_empty": "Khaali body text `<0 bytes>` ban jaata hai; None body None hi rehti hai.",
+        "case": "Headers, URL ke tukdon aur body ke fields ke naam kisi bhi case mein milte hain, aur jaise aaye waise hi likhe jaate hain."
+      },
+      "hints": [
+        "Request mein buyer ka phone number chaar jagah ho sakta hai. Statement mein chaaron dhoondo.",
+        "Body ke liye ek helper likho jo koi bhi value le: dict, list, text, ya kuch aur. Andar ki cheezon ke liye wo khud ko bulata hai.",
+        "URL ko `?` par ek baar todo, baaki ko `&` par, aur har tukde ko `=` par ek baar. `re.sub(r\"[0-9]{10,}\", \"***\", text)` remark ko saaf karta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Khuli hui body par khud ko bulane wale helper ki jagah apne stack ke saath chalo, aur texts ko ek ek nishaan karke saaf karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Teen chhote hisse: headers naam se, URL ke tukde naam se, aur body ke liye ek helper jo khud ko bulata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Support ab bhi dekh sakta hai kaunsa project, kaunsa flat, kaunsi request, aur ye ki Bearer key bheji gayi. Buyer nahi dikhta."
+            },
+            {
+              "explanation": "Case 1: visit ek list ke andar hai, uska `email` sach mein null tha, aur remark mein number chhupa hai. Case 2: body JSON nahi hai, isliye sirf uska size bataya jaata hai, aur header mein ek hi shabd tha."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Tum support ke liye request log kar rahe ho. Secret ya kisi ka data usmein kahan chhupa ho sakta hai?",
+        "back": "Headers mein (key, cookie, kisi bhi case mein), URL ki query mein, body ke fields mein har gehrai par, aur remarks jaise khule text mein. Value chhupao aur naam rakho, taaki line kaam ki rahe."
+      }
+    }
+  }
+}

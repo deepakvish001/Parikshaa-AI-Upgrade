@@ -1,0 +1,391 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-address-in-one-line",
+  "version": 1,
+  "title": "An address in one line",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "data-cleaning"
+    ],
+    "patterns": [
+      "address-splitting",
+      "cross-check"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, addresses, code book and tests; the common practice of finding the postal code first and checking the city against it.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Cleaning the fields",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `book`, and `lines`, the addresses. A PIN with a space in it never stands right after another number.",
+  "output_format": "For every address one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of places in the book ≤ 50`\n- `1 ≤ number of lines ≤ 50`\n- `0 ≤ letters in a line ≤ 160`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "places",
+      "type": "int",
+      "min": 1,
+      "max": 50,
+      "note": "places in the book"
+    },
+    {
+      "name": "lines",
+      "type": "int",
+      "min": 1,
+      "max": 50,
+      "note": "addresses in one case"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty line gives an empty street, None for city, state and pin, and agrees is False.",
+    "no_answer": "Without a known PIN the city and the state are None and stay in the street if they were typed.",
+    "case": "City, state and the word PIN count in capital and small letters."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-six-digits.py"
+      },
+      "expect": "WA",
+      "why": "Takes the first group of six digits, so the plot number becomes the PIN."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-six-digits-of-a-mobile.py"
+      },
+      "expect": "WA",
+      "why": "Does not ask what stands beside the six digits, so a part of a mobile number becomes the PIN."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-pin.py"
+      },
+      "expect": "WA",
+      "why": "Says that the city agrees whenever the book knows the PIN, so the parcel for Kota still goes to Jaipur."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-the-city-out-of-the-street.py"
+      },
+      "expect": "WA",
+      "why": "Removes the city's name wherever it stands, so Jaipur Road becomes Road."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"book\": {\"302\": {\"city\": \"Jaipur\", \"state\": \"Rajasthan\"}, \"324\": {\"city\": \"Kota\", \"state\": \"Rajasthan\"}}, \"lines\": [\"12, M.G. Road, Jaipur - 302 001, Rajasthan\", \"Shop 4,Nr. Bus Stand,  KOTA, PIN: 324005\"]}\n",
+          "expected": "{\"agrees\": true, \"city\": \"Jaipur\", \"pin\": \"302001\", \"state\": \"Rajasthan\", \"street\": \"12, M.G. Road\"}\n{\"agrees\": true, \"city\": \"Kota\", \"pin\": \"324005\", \"state\": \"Rajasthan\", \"street\": \"Shop 4, Nr. Bus Stand\"}\n",
+          "explanation": "In the first line the parts are `12`, `M.G. Road`, `Jaipur` and `Rajasthan`. The second line names no state, but the book gives it."
+        },
+        {
+          "input": "1\n{\"book\": {\"302\": {\"city\": \"Jaipur\", \"state\": \"Rajasthan\"}}, \"lines\": [\"Plot 110045, Jaipur Road, Kota 302005 Rajasthan\", \"7, Lal Gali, Jaipur, Ph 9829012345\", \"Jaipur House, Jaipur, 302001, Ph 9829012345\", \"9, Park St., Pune 411001\"]}\n",
+          "expected": "{\"agrees\": false, \"city\": \"Jaipur\", \"pin\": \"302005\", \"state\": \"Rajasthan\", \"street\": \"Plot 110045, Jaipur Road, Kota\"}\n{\"agrees\": false, \"city\": null, \"pin\": null, \"state\": null, \"street\": \"7, Lal Gali, Jaipur, Ph 9829012345\"}\n{\"agrees\": true, \"city\": \"Jaipur\", \"pin\": \"302001\", \"state\": \"Rajasthan\", \"street\": \"Jaipur House, Ph 9829012345\"}\n{\"agrees\": false, \"city\": null, \"pin\": \"411001\", \"state\": null, \"street\": \"9, Park St, Pune\"}\n",
+          "explanation": "The first parcel's PIN is in Jaipur, but no part is exactly `Jaipur`: `Kota` stays in the street and `agrees` is `false`. Ten digits of a mobile number hold no PIN. `411` is not in this book."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"book\": {\"302\": {\"city\": \"Jaipur\", \"state\": \"Rajasthan\"}}, \"lines\": [\"\"]}\n",
+          "note": "an empty line"
+        },
+        {
+          "input": "1\n{\"book\": {\"302\": {\"city\": \"Jaipur\", \"state\": \"Rajasthan\"}}, \"lines\": [\"302001\"]}\n",
+          "note": "nothing but a PIN"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"book\": {\"302\": {\"city\": \"Jaipur\", \"state\": \"Rajasthan\"}}, \"lines\": [\"Jaipur 30200\", \"Jaipur 302001\", \"Jaipur 3020011\", \"Jaipur 030200\", \"Jaipur 302  001\"]}\n",
+          "note": "five, six and seven digits, and a zero in front"
+        },
+        {
+          "input": "1\n{\"book\": {\"160\": {\"city\": \"Chandigarh\", \"state\": \"Chandigarh\"}}, \"lines\": [\"Sector 9, Chandigarh 160009\", \"Sector 9, Chandigarh, chandigarh 160009\", \"Chandigarh, Sector 9, Chandigarh, Chandigarh, 160009\"]}\n",
+          "note": "a city and a state with one name, typed once and twice"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"book\": {\"110\": {\"city\": \"New Delhi\", \"state\": \"Delhi\"}, \"302\": {\"city\": \"Jaipur\", \"state\": \"Rajasthan\"}}, \"lines\": [\"Plot 110045, Jaipur, 302001\", \"110045 302001 Jaipur\", \"Meter 302110, New Delhi, 110 001\"]}\n",
+          "note": "two groups of six digits: the last is the PIN"
+        },
+        {
+          "input": "1\n{\"book\": {\"302\": {\"city\": \"Jaipur\", \"state\": \"Rajasthan\"}, \"982\": {\"city\": \"Kota\", \"state\": \"Rajasthan\"}}, \"lines\": [\"Ph 9829012345, Jaipur 302001\", \"Jaipur 302001, 9829012345\", \"Jaipur, 98290 12345\", \"Jaipur 302001 Ph. 9829012345.\"]}\n",
+          "note": "mobile numbers before and after the PIN"
+        },
+        {
+          "input": "1\n{\"book\": {\"302\": {\"city\": \"Jaipur\", \"state\": \"Rajasthan\"}}, \"lines\": [\"Jaipur PINCODE:302001\", \"Jaipur, pin   code - 302 001\", \"Spin 302001, Jaipur\", \"Pin House, Jaipur pin.302001\", \"Jaipur zip 302001\"]}\n",
+          "note": "the word PIN in many forms, and words that only hold it"
+        },
+        {
+          "input": "1\n{\"book\": {\"302\": {\"city\": \"Jaipur\", \"state\": \"Rajasthan\"}, \"324\": {\"city\": \"Kota\", \"state\": \"Rajasthan\"}}, \"lines\": [\"5, Kota House, Kota, 302001, Rajasthan\", \"5, Jaipur Road, Kota, 324001, Rajasthan\", \"5, Old Jaipur, 302001\"]}\n",
+          "note": "the PIN and the typed city disagree"
+        },
+        {
+          "input": "1\n{\"book\": {\"302\": {\"city\": \"Jaipur\", \"state\": \"Rajasthan\"}, \"605\": {\"city\": \"Puducherry\", \"state\": \"Puducherry\"}}, \"lines\": [\" , ,12 ,,  Rue   François , - , PUDUCHERRY-605 001.\", \"गली 4, Jaipur 302001\", \"..., Jaipur\"]}\n",
+          "note": "spaces, empty parts and other scripts"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          20,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          20,
+          5,
+          "clash"
+        ],
+        [
+          4,
+          20,
+          5,
+          "digits"
+        ],
+        [
+          5,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          6,
+          30,
+          6,
+          "digits"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          100,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          100,
+          40,
+          "digits"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          20,
+          "clash"
+        ],
+        [
+          22,
+          100,
+          20,
+          "digits"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Mark in the first example every group of six digits. Then add a mobile number at the end of the line and look again.",
+    "Work from the surest thing to the least sure: the PIN has a shape, the book turns it into a city, and only then do you look for that city.",
+    "A pattern can say \"no digit before\" and \"no digit after\" without taking those letters. Keep the last match and cut the line there."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c · d) per line, c letters and d digits in it",
+      "space": "O(c)",
+      "summary": "Read the line from its end letter by letter until six digits stand alone, peel the PIN word off by hand, and search the parts backwards."
+    },
+    {
+      "name": "optimal",
+      "time": "O(c) per line, c letters",
+      "space": "O(c)",
+      "summary": "Find the last lone group of six digits with one pattern, let the book name the city, and compare that name with the typed parts."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "You cut a one-line address into boxes. Which part do you look for first, and what do you do with the city?",
+    "back": "The PIN, because it has a fixed shape. It gives the expected city from a list. Then compare that with the city that was typed, and flag the row if they differ."
+  },
+  "related": [
+    "fde-one-name-for-each-city",
+    "fde-two-numbers-in-one-cell",
+    "web-meet-office-addresses"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek line mein poora address",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `book`, aur `lines`, yaani addresses. Jis PIN ke beech space ho, wo kabhi kisi doosre number ke theek baad nahi aata.",
+      "output_format": "Har address ke liye JSON ki ek line: wo dict jo tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of places in the book ≤ 50`\n- `1 ≤ number of lines ≤ 50`\n- `0 ≤ letters in a line ≤ 160`",
+      "statement_rules": {
+        "output_when_empty": "Khaali line ka street khaali text hai, city, state aur pin None hain, aur agrees False hai.",
+        "no_answer": "Pata PIN na ho to city aur state None hain, aur type kiye gaye hon to street mein hi rehte hain.",
+        "case": "City, state aur word PIN bade aur chhote dono letters mein maane jaate hain."
+      },
+      "hints": [
+        "Pehle example mein chhe digits ka har group nishaan karo. Phir line ke ant mein ek mobile number jodo aur dobara dekho.",
+        "Sabse pakki cheez se kam pakki ki taraf jao: PIN ka ek roop hota hai, book use city mein badalti hai, aur uske baad hi us city ko dhoondo.",
+        "Pattern keh sakta hai \"pehle digit nahi\" aur \"baad mein digit nahi\", un letters ko liye bina. Aakhri match rakho aur line wahan kaato."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Line ko ant se letter by letter padho jab tak chhe akele digits na milein, PIN word ko haath se hatao, aur parts ko ulta dhoondo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek pattern se chhe akele digits ka aakhri group dhoondo, book se city ka naam lo, aur us naam ko type kiye parts se milao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli line ke parts hain `12`, `M.G. Road`, `Jaipur` aur `Rajasthan`. Doosri line mein state nahi likha, par book use deti hai."
+            },
+            {
+              "explanation": "Pehle parcel ka PIN Jaipur ka hai, par koi part theek `Jaipur` nahi hai: `Kota` street mein rehta hai aur `agrees` `false` hai. Mobile number ke das digits mein koi PIN nahi hota. `411` is book mein nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek line ke address ko khaanon mein baant-na hai. Pehle kaunsa hissa dhoondoge, aur city ka kya karoge?",
+        "back": "PIN, kyunki uska roop tay hai. List se wo city batata hai jo honi chahiye. Phir use type ki hui city se milao, aur alag ho to row par nishaan lagao."
+      }
+    }
+  }
+}

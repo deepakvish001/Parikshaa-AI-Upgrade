@@ -1,0 +1,375 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-three-quotes-three-units",
+  "version": 1,
+  "title": "Three quotes, three units",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "data-cleaning"
+    ],
+    "patterns": [
+      "unit-conversion",
+      "integer-arithmetic"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, suppliers, prices and tests; the common practice of bringing amounts to the smallest whole unit before comparing them.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Cleaning the fields",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one purchase as JSON: `quotes`, the quotes in the order in which they came.",
+  "output_format": "For every purchase one line of JSON: the dict you returned, with `supplier` and `paise_per_kg`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of quotes ≤ 100`\n- `1 g ≤ pack ≤ 1000 kg`\n- `1 paisa ≤ price ≤ 10^6 rupees`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "quotes",
+      "type": "int",
+      "min": 1,
+      "max": 100,
+      "note": "quotes in one purchase"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one quote.",
+    "ties": "Of exactly equal costs per kilogram, the first quote in the list wins.",
+    "floating": "No fractions in the answer; round to the nearest paisa, half a paisa up."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-unit-ends-in-g.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the end of the unit, so a kilogram is taken for a gram and big packs look very costly."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-a-paisa.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies a float by 100 and cuts the rest, so Rs 1.15 becomes 114 paise."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rounds-before-it-compares.py"
+      },
+      "expect": "WA",
+      "why": "Compares costs that are already rounded, so a quote that is cheaper by less than a paisa loses to an earlier one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"quotes\": [{\"supplier\": \"Asha Traders\", \"pack\": \"500 g\", \"price\": \"₹62.50\"}, {\"supplier\": \"City Pharma\", \"pack\": \"1.5Kgs\", \"price\": \"Rs 190\"}, {\"supplier\": \"Nila Supplies\", \"pack\": \"250gm\", \"price\": \"3100 paise\"}]}\n",
+          "expected": "{\"paise_per_kg\": 12400, \"supplier\": \"Nila Supplies\"}\n",
+          "explanation": "Per kilogram Asha asks 12500 paise. City asks 19000 paise for 1500 g, which is a little under 12667 paise. Nila asks 12400 paise and is the cheapest."
+        },
+        {
+          "input": "2\n{\"quotes\": [{\"supplier\": \"Metro Wholesale\", \"pack\": \"0.75 KG\", \"price\": \"rs 1.15\"}, {\"supplier\": \"Patel Agency\", \"pack\": \"750 grams\", \"price\": \"115 PAISE\"}]}\n{\"quotes\": [{\"supplier\": \"Gupta & Sons\", \"pack\": \"997 g\", \"price\": \"1000 paise\"}, {\"supplier\": \"Asha Traders\", \"pack\": \"998 g\", \"price\": \"₹10.01\"}]}\n",
+          "expected": "{\"paise_per_kg\": 153, \"supplier\": \"Metro Wholesale\"}\n{\"paise_per_kg\": 1003, \"supplier\": \"Asha Traders\"}\n",
+          "explanation": "The first two quotes are exactly equal, 115 paise for 750 g, so the first wins; 153.33 is rounded to 153. In the second purchase both round to 1003, but Asha's exact cost is a tiny bit lower."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"quotes\": [{\"supplier\": \"Asha Traders\", \"pack\": \"1 kg\", \"price\": \"Rs 1\"}]}\n",
+          "note": "one quote"
+        },
+        {
+          "input": "1\n{\"quotes\": [{\"supplier\": \"Asha Traders\", \"pack\": \"1g\", \"price\": \"1 paise\"}]}\n",
+          "note": "the smallest pack and price"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"quotes\": [{\"supplier\": \"Asha Traders\", \"pack\": \"2 kg\", \"price\": \"25 paise\"}]}\n{\"quotes\": [{\"supplier\": \"Asha Traders\", \"pack\": \"2001 g\", \"price\": \"25 paise\"}]}\n",
+          "note": "half a paisa goes up, a little less goes down"
+        },
+        {
+          "input": "2\n{\"quotes\": [{\"supplier\": \"Asha Traders\", \"pack\": \"1000 kg\", \"price\": \"₹1000000\"}, {\"supplier\": \"City Pharma\", \"pack\": \"999.999 kg\", \"price\": \"₹1000000\"}]}\n{\"quotes\": [{\"supplier\": \"Asha Traders\", \"pack\": \"1 g\", \"price\": \"₹999999.99\"}]}\n",
+          "note": "the largest pack and the largest price"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"quotes\": [{\"supplier\": \"Asha Traders\", \"pack\": \"500 g\", \"price\": \"₹62.50\"}, {\"supplier\": \"City Pharma\", \"pack\": \"5 KGS\", \"price\": \"Rs 600\"}]}\n",
+          "note": "the kilogram pack is the cheapest"
+        },
+        {
+          "input": "1\n{\"quotes\": [{\"supplier\": \"Asha Traders\", \"pack\": \"100 g\", \"price\": \"Rs 12.5\"}, {\"supplier\": \"City Pharma\", \"pack\": \"0.1 kg\", \"price\": \"Rs 12.05\"}, {\"supplier\": \"Patel Agency\", \"pack\": \"0.100 Kg\", \"price\": \"₹12.50\"}]}\n",
+          "note": "one digit after the dot means ten paise"
+        },
+        {
+          "input": "3\n{\"quotes\": [{\"supplier\": \"Asha Traders\", \"pack\": \"100 g\", \"price\": \"Rs 0.29\"}, {\"supplier\": \"City Pharma\", \"pack\": \"100 g\", \"price\": \"28 paise\"}]}\n{\"quotes\": [{\"supplier\": \"Asha Traders\", \"pack\": \"100 gms\", \"price\": \"Rs 4.35\"}]}\n{\"quotes\": [{\"supplier\": \"Asha Traders\", \"pack\": \"1 kg\", \"price\": \"₹1.15\"}]}\n",
+          "note": "prices that a float cuts by one paisa"
+        },
+        {
+          "input": "1\n{\"quotes\": [{\"supplier\": \"Patel Agency\", \"pack\": \"2kg\", \"price\": \"₹250\"}, {\"supplier\": \"Asha Traders\", \"pack\": \"500 GRAMS\", \"price\": \"Rs62.5\"}, {\"supplier\": \"City Pharma\", \"pack\": \"0.25 Kg\", \"price\": \"3125 Paise\"}, {\"supplier\": \"Nila Supplies\", \"pack\": \"1000 gram\", \"price\": \"₹ 125.00\"}, {\"supplier\": \"Metro Wholesale\", \"pack\": \"4 kgs\", \"price\": \"RS 500\"}]}\n",
+          "note": "the same cost in five writings: the first wins"
+        },
+        {
+          "input": "1\n{\"quotes\": [{\"supplier\": \"Asha Traders\", \"pack\": \"1000 g\", \"price\": \"1000 paise\"}, {\"supplier\": \"City Pharma\", \"pack\": \"2001 g\", \"price\": \"2000 paise\"}, {\"supplier\": \"Nila Supplies\", \"pack\": \"3 kg\", \"price\": \"Rs 30\"}]}\n",
+          "note": "cheaper by less than a paisa, and later in the list"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "close"
+        ],
+        [
+          4,
+          40,
+          6,
+          "equal"
+        ],
+        [
+          5,
+          40,
+          6,
+          "paise"
+        ],
+        [
+          6,
+          60,
+          8,
+          "close"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          40,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          30,
+          "close"
+        ],
+        [
+          22,
+          200,
+          30,
+          "equal"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Bring every pack to grams and every price to paise. Which of the two is a whole number at the end?",
+    "`Kgs` ends with letters that also stand in `gms`. Compare the whole unit, not its last letter.",
+    "Cost per kilogram is `paise * 1000 / grams`. To compare two of them without a fraction, multiply crosswise: `p1 * g2 < p2 * g1`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per purchase",
+      "space": "O(q)",
+      "summary": "Keep every cost as an exact fraction made from the decimal text, sort by cost and place, and round the first."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q) per purchase",
+      "space": "O(1)",
+      "summary": "Turn the decimal text into whole grams and whole paise, compare by cross multiplication, and round once at the end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Suppliers quote in grams, kilograms, rupees and paise. How do you compare them without a rounding mistake?",
+    "back": "Turn the text into whole grams and whole paise, compare crosswise (`p1 * g2 < p2 * g1`), and round only the one number that you show."
+  },
+  "related": [
+    "fde-dash-nil-or-zero",
+    "fde-ledger-page-that-disagrees",
+    "pd-money-column-with-mixed-entries"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Teen quotes, teen units",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek line ek khareed hai, JSON mein: `quotes`, yaani quotes usi kram mein jaise aaye the.",
+      "output_format": "Har khareed ke liye JSON ki ek line: tumhara return kiya hua dict, `supplier` aur `paise_per_kg` ke saath.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of quotes ≤ 100`\n- `1 g ≤ pack ≤ 1000 kg`\n- `1 paisa ≤ price ≤ 10^6 rupees`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek quote hamesha hota hai.",
+        "ties": "Per kilogram daam bilkul barabar ho, to list ka pehla quote jeet-ta hai.",
+        "floating": "Jawab mein fraction nahi; sabse paas ke paisa tak round karo, aadha paisa upar."
+      },
+      "hints": [
+        "Har pack ko grams mein aur har price ko paise mein lao. Dono mein se aakhir mein poora number kaunsa hota hai?",
+        "`Kgs` ke ant ke letters `gms` mein bhi hain. Poora unit milao, sirf aakhri letter nahi.",
+        "Per kilogram daam `paise * 1000 / grams` hai. Do daam bina fraction ke milane ke liye tirchha guna karo: `p1 * g2 < p2 * g1`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har daam ko decimal text se bane exact fraction mein rakho, daam aur jagah se sort karo, aur pehle wale ko round karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Decimal text ko poore grams aur poore paise mein badlo, tirchhe guna se milao, aur ant mein ek hi baar round karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Per kilogram Asha 12500 paise maangti hai. City 1500 g ke 19000 paise maangta hai, yaani 12667 paise se zara kam. Nila 12400 paise maangti hai aur sabse sasti hai."
+            },
+            {
+              "explanation": "Pehle do quotes bilkul barabar hain, 750 g ke 115 paise, isliye pehla jeet-ta hai; 153.33 round hokar 153 hota hai. Doosri khareed mein dono 1003 par round hote hain, par Asha ka exact daam zara sa kam hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Suppliers grams, kilograms, rupees aur paise mein daam dete hain. Rounding ki galti ke bina kaise milaoge?",
+        "back": "Text ko poore grams aur poore paise mein badlo, tirchhe guna se milao (`p1 * g2 < p2 * g1`), aur sirf wahi ek number round karo jo dikhana hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,375 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-dash-nil-or-zero",
+  "version": 1,
+  "title": "Dash, nil or zero",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "data-cleaning"
+    ],
+    "patterns": [
+      "missing-values",
+      "rules-by-column"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, columns, rules and tests; the common practice of deciding column by column which marks mean a missing value.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Cleaning the fields",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one row as JSON: `kinds`, the kind of each column, and `row`, the row as it was typed. A row may also have columns that `kinds` does not name.",
+  "output_format": "For every row one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of columns in kinds ≤ 30`\n- `0 ≤ number of columns in row ≤ 40`\n- `0 ≤ letters in a text value ≤ 40`\n- `0 ≤ a number in a value ≤ 10^6, a whole number`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "columns",
+      "type": "int",
+      "min": 1,
+      "max": 30,
+      "note": "columns in kinds"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A row with no columns gives None for every column of kinds.",
+    "no_answer": "Use None for a missing value; never leave a column of kinds out.",
+    "case": "Marks such as NA and nil count in capital and small letters."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-stock-is-missing.py"
+      },
+      "expect": "WA",
+      "why": "Takes the number 0 for missing in every column, so an empty shelf looks like a shelf nobody counted."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-none-is-always-missing.py"
+      },
+      "expect": "WA",
+      "why": "Treats none and nil as missing in every column and so loses the patient's answer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-columns-typed.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the columns that the row does not have, so rows have different columns."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"kinds\": {\"name\": \"text\", \"doctor\": \"text\", \"stock\": \"count\", \"mrp\": \"amount\"}, \"row\": {\"name\": \" Meena Joshi \", \"doctor\": \"NA\", \"stock\": 12, \"mrp\": 0}}\n{\"kinds\": {\"street\": \"text\", \"strips\": \"count\", \"bill\": \"amount\"}, \"row\": {\"street\": \"-\", \"strips\": \"Nil\", \"bill\": \"45.50\"}}\n",
+          "expected": "{\"doctor\": null, \"mrp\": null, \"name\": \"Meena Joshi\", \"stock\": 12}\n{\"bill\": \"45.50\", \"street\": null, \"strips\": 0}\n",
+          "explanation": "Nobody sells at a price of zero, so `mrp` is missing. In the second row `Nil` stands in a `count` column: somebody counted and found no strips."
+        },
+        {
+          "input": "1\n{\"kinds\": {\"allergy\": \"answer\", \"illness\": \"answer\", \"stock\": \"count\", \"doctor\": \"text\"}, \"row\": {\"allergy\": \"NONE\", \"illness\": \"--\", \"stock\": 0, \"old_page\": 14}}\n",
+          "expected": "{\"allergy\": \"none\", \"doctor\": null, \"illness\": null, \"stock\": 0}\n",
+          "explanation": "`NONE` is the patient's answer, `--` is not. A stock of `0` was counted. `doctor` is not in the row, so it is missing, and `old_page` is not in `kinds`, so it goes."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"kinds\": {\"name\": \"text\"}, \"row\": {}}\n",
+          "note": "a row without a single column"
+        },
+        {
+          "input": "1\n{\"kinds\": {\"name\": \"text\"}, \"row\": {\"name\": \"Ravi\"}}\n",
+          "note": "one real value"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n{\"kinds\": {\"a\": \"text\", \"b\": \"text\", \"c\": \"text\", \"d\": \"text\"}, \"row\": {\"a\": 0, \"b\": \"0\", \"c\": \"0.0\", \"d\": \"0.00\"}}\n{\"kinds\": {\"a\": \"count\", \"b\": \"count\", \"c\": \"count\", \"d\": \"count\"}, \"row\": {\"a\": 0, \"b\": \"0\", \"c\": \"0.0\", \"d\": \"0.00\"}}\n{\"kinds\": {\"a\": \"amount\", \"b\": \"amount\", \"c\": \"amount\", \"d\": \"amount\"}, \"row\": {\"a\": 0, \"b\": \"0\", \"c\": \"0.0\", \"d\": \"0.00\"}}\n{\"kinds\": {\"a\": \"answer\", \"b\": \"answer\", \"c\": \"answer\", \"d\": \"answer\"}, \"row\": {\"a\": 0, \"b\": \"0\", \"c\": \"0.0\", \"d\": \"0.00\"}}\n",
+          "note": "zero in every writing, in all four kinds"
+        },
+        {
+          "input": "1\n{\"kinds\": {\"a\": \"amount\", \"b\": \"amount\", \"c\": \"amount\"}, \"row\": {\"a\": \"0.01\", \"b\": 1, \"c\": \" 0 \"}}\n",
+          "note": "the smallest real price beside zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"kinds\": {\"a\": \"text\", \"b\": \"count\", \"c\": \"amount\", \"d\": \"answer\"}, \"row\": {\"a\": \"nil\", \"b\": \"nil\", \"c\": \"nil\", \"d\": \"nil\"}}\n{\"kinds\": {\"a\": \"text\", \"b\": \"count\", \"c\": \"amount\", \"d\": \"answer\"}, \"row\": {\"a\": \"None\", \"b\": \" NONE\", \"c\": \"none \", \"d\": \"None\"}}\n",
+          "note": "nil and none in all four kinds"
+        },
+        {
+          "input": "1\n{\"kinds\": {\"a\": \"answer\", \"b\": \"answer\", \"c\": \"answer\", \"d\": \"answer\", \"e\": \"answer\", \"f\": \"answer\"}, \"row\": {\"a\": \"-\", \"b\": \" -- \", \"c\": \"N/A\", \"d\": \"Null\", \"e\": \"   \", \"f\": null}}\n",
+          "note": "marks that are always missing, in an answer column"
+        },
+        {
+          "input": "1\n{\"kinds\": {\"a\": \"text\", \"b\": \"text\", \"c\": \"answer\", \"d\": \"text\", \"e\": \"text\"}, \"row\": {\"a\": \"Nadeem\", \"b\": \"Nilima\", \"c\": \"None known\", \"d\": \"---\", \"e\": \"n.a\"}}\n",
+          "note": "names and words that only begin like a mark"
+        },
+        {
+          "input": "1\n{\"kinds\": {\"stock\": \"count\"}, \"row\": {\"page\": 3, \"stock\": \"NIL\", \"ink\": \"blue\"}}\n",
+          "note": "columns that kinds does not know go away"
+        },
+        {
+          "input": "1\n{\"kinds\": {\"name\": \"text\", \"allergy\": \"answer\"}, \"row\": {\"name\": \"  José Fernandes \", \"allergy\": \"  nil  \"}}\n",
+          "note": "a name in another script, and its spaces"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "words"
+        ],
+        [
+          4,
+          40,
+          6,
+          "zeros"
+        ],
+        [
+          5,
+          60,
+          9,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          9,
+          "words"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          25,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          25,
+          "words"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "zeros"
+        ],
+        [
+          22,
+          200,
+          12,
+          "words"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take the word `nil` through all four kinds of column. What should come out each time?",
+    "Go over the columns of `kinds`, not over those of the row. Then a column that is not there needs no extra step.",
+    "Keep two values: the value you may return, and its small text without outer spaces, used only for comparing with the marks."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c) per row",
+      "space": "O(c)",
+      "summary": "Write a table that says, for every kind and every mark, what comes out, then look each cell up in it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(c) per row",
+      "space": "O(c)",
+      "summary": "For each column of kinds make one comparable form of the value, test the marks that are always missing, then the ones that depend on the kind."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A register has dashes, `NA`, `none` and zeros. What must you ask before turning them into empty fields?",
+    "back": "What each mark means in each column. A counted zero and \"no allergies\" are facts, a price of zero is a gap. The rule belongs to the column, not to the whole file."
+  },
+  "related": [
+    "fde-home-delivery-column",
+    "fde-item-codes-cut-short",
+    "pd-money-column-with-mixed-entries"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dash, nil ya zero",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek line ek row hai, JSON mein: `kinds`, har column ka kind, aur `row`, row jaisi type hui thi. Row mein aise columns bhi ho sakte hain jinka naam `kinds` mein nahi hai.",
+      "output_format": "Har row ke liye JSON ki ek line: wo dict jo tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of columns in kinds ≤ 30`\n- `0 ≤ number of columns in row ≤ 40`\n- `0 ≤ letters in a text value ≤ 40`\n- `0 ≤ a number in a value ≤ 10^6, a whole number`",
+      "statement_rules": {
+        "output_when_empty": "Bina columns wali row mein kinds ke har column ke liye None aata hai.",
+        "no_answer": "Missing value ke liye None rakho; kinds ka koi column mat chhodo.",
+        "case": "NA aur nil jaise nishaan bade aur chhote dono letters mein maane jaate hain."
+      },
+      "hints": [
+        "`nil` word ko chaaron kinds ke column se guzaaro. Har baar kya nikalna chahiye?",
+        "`kinds` ke columns par loop chalao, row ke columns par nahi. Phir jo column hai hi nahi uske liye alag kadam nahi chahiye.",
+        "Do cheezein rakho: wo value jo shaayad return hogi, aur uska chhota text bina bahari spaces ke, jo sirf nishaanon se milane ke liye hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek table banao jo har kind aur har nishaan ke liye bataye ki kya niklega, phir har cell ko usme dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Kinds ke har column ke liye value ka ek milane layak roop banao, pehle hamesha missing wale nishaan dekho, phir wo jo kind par nirbhar hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Zero daam par koi nahi bechta, isliye `mrp` missing hai. Doosri row mein `Nil` ek `count` column mein hai: kisi ne gina aur ek bhi strip nahi mili."
+            },
+            {
+              "explanation": "`NONE` patient ka jawab hai, `--` nahi. Stock `0` gina hua hai. `doctor` row mein nahi hai, isliye missing hai, aur `old_page` `kinds` mein nahi hai, isliye hat jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Register mein dash, `NA`, `none` aur zero hain. Inhe khaali field banane se pehle kya poochna chahiye?",
+        "back": "Har column mein har nishaan ka matlab kya hai. Gina hua zero aur \"koi allergy nahi\" fact hain, zero daam ek kami hai. Rule column ka hota hai, poori file ka nahi."
+      }
+    }
+  }
+}

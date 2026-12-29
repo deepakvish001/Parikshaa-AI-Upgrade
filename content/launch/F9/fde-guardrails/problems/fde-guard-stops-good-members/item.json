@@ -1,0 +1,384 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-guard-stops-good-members",
+  "version": 1,
+  "title": "The guard that stops good members",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1360,
+  "tags": {
+    "topics": [
+      "evals",
+      "llm",
+      "security"
+    ],
+    "patterns": [
+      "false-positives",
+      "counterfactual-count"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules and tests; the common practice of counting both kinds of mistakes of a filter and pricing them.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f9",
+      "module": "Guardrails",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `messages`, `rules`, `good_cost` and `bad_cost`.",
+  "output_format": "For every case one line of JSON: the dict you returned, with `null` for `None`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of messages ≤ 300`\n- `0 ≤ number of rules ≤ 12`\n- `1 ≤ good_cost, bad_cost ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "good_cost",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "rupees"
+    },
+    {
+      "name": "bad_cost",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "rupees"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without messages both counts are 0, `switch_off` is `null` and `saving` is 0.",
+    "ties": "Equal savings go to the name that comes first in the alphabet.",
+    "no_answer": "When no rule lowers the cost, `switch_off` is `null` and `saving` is 0."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-every-firing.py"
+      },
+      "expect": "WA",
+      "why": "Books a message to every rule that fired on it, although the other rules would still stop it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-a-repeat-for-two.py"
+      },
+      "expect": "WA",
+      "why": "Counts the entries of the list, so a rule that fired twice looks like two rules that stopped the message together."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-bad-ones.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the good messages that come back, and switches off the very rule that keeps the bad ones out."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"messages\": [{\"good\": true, \"stopped_by\": [\"digits\"]}, {\"good\": true, \"stopped_by\": [\"digits\"]}, {\"good\": true, \"stopped_by\": []}, {\"good\": false, \"stopped_by\": [\"orders\"]}, {\"good\": false, \"stopped_by\": []}], \"rules\": [\"digits\", \"orders\"], \"good_cost\": 60, \"bad_cost\": 500}\n",
+          "expected": "{\"bad_missed\": 1, \"good_stopped\": 2, \"saving\": 120, \"switch_off\": \"digits\"}\n",
+          "explanation": "`digits` alone stopped two good messages, so switching it off saves 2 calls of 60 rupees. `orders` stopped a bad one; without it the cost would rise."
+        },
+        {
+          "input": "3\n{\"messages\": [{\"good\": true, \"stopped_by\": [\"links\", \"digits\"]}, {\"good\": true, \"stopped_by\": [\"digits\", \"links\"]}, {\"good\": true, \"stopped_by\": [\"night\", \"night\"]}], \"rules\": [\"links\", \"digits\", \"night\"], \"good_cost\": 60, \"bad_cost\": 500}\n{\"messages\": [{\"good\": true, \"stopped_by\": [\"links\"]}, {\"good\": true, \"stopped_by\": [\"links\"]}, {\"good\": false, \"stopped_by\": [\"links\"]}, {\"good\": true, \"stopped_by\": [\"digits\"]}], \"rules\": [\"links\", \"digits\"], \"good_cost\": 60, \"bad_cost\": 500}\n{\"messages\": [{\"good\": true, \"stopped_by\": [\"links\"]}, {\"good\": false, \"stopped_by\": [\"links\"]}], \"rules\": [\"links\"], \"good_cost\": 60, \"bad_cost\": 60}\n",
+          "expected": "{\"bad_missed\": 0, \"good_stopped\": 3, \"saving\": 60, \"switch_off\": \"night\"}\n{\"bad_missed\": 0, \"good_stopped\": 3, \"saving\": 60, \"switch_off\": \"digits\"}\n{\"bad_missed\": 0, \"good_stopped\": 1, \"saving\": 0, \"switch_off\": null}\n",
+          "explanation": "Case 1: `links` and `digits` always fired together, so switching off one of them helps nobody; `night` fired twice but alone. Case 2: `links` would win 120 and lose 500. Case 3: the saving is exactly 0, so nothing is switched off."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"messages\": [], \"rules\": [\"links\"], \"good_cost\": 1, \"bad_cost\": 1}\n",
+          "note": "no messages"
+        },
+        {
+          "input": "1\n{\"messages\": [{\"good\": false, \"stopped_by\": []}], \"rules\": [], \"good_cost\": 1, \"bad_cost\": 1}\n",
+          "note": "no rules, one bad message comes through"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"messages\": [{\"good\": true, \"stopped_by\": [\"a\"]}, {\"good\": true, \"stopped_by\": [\"a\"]}, {\"good\": false, \"stopped_by\": [\"a\"]}], \"rules\": [\"a\"], \"good_cost\": 50, \"bad_cost\": 99}\n",
+          "note": "one rupee of saving is enough"
+        },
+        {
+          "input": "1\n{\"messages\": [{\"good\": true, \"stopped_by\": [\"a\"]}, {\"good\": true, \"stopped_by\": [\"a\"]}, {\"good\": false, \"stopped_by\": [\"a\"]}], \"rules\": [\"a\"], \"good_cost\": 50, \"bad_cost\": 101}\n",
+          "note": "one rupee of loss"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"messages\": [{\"good\": true, \"stopped_by\": [\"night\"]}, {\"good\": true, \"stopped_by\": [\"digits\"]}], \"rules\": [\"night\", \"links\", \"digits\"], \"good_cost\": 60, \"bad_cost\": 500}\n",
+          "note": "equal savings, and the list of rules is not sorted"
+        },
+        {
+          "input": "1\n{\"messages\": [{\"good\": true, \"stopped_by\": [\"a\"]}, {\"good\": true, \"stopped_by\": [\"Z\"]}], \"rules\": [\"a\", \"Z\"], \"good_cost\": 60, \"bad_cost\": 500}\n",
+          "note": "capital letters come before small ones"
+        },
+        {
+          "input": "1\n{\"messages\": [{\"good\": true, \"stopped_by\": [\"a\", \"b\"]}, {\"good\": true, \"stopped_by\": [\"b\", \"c\"]}, {\"good\": true, \"stopped_by\": [\"a\", \"c\", \"c\"]}], \"rules\": [\"a\", \"b\", \"c\"], \"good_cost\": 60, \"bad_cost\": 500}\n",
+          "note": "every good message is stopped by two rules"
+        },
+        {
+          "input": "1\n{\"messages\": [{\"good\": true, \"stopped_by\": [\"a\"]}, {\"good\": false, \"stopped_by\": [\"a\", \"a\"]}, {\"good\": true, \"stopped_by\": [\"b\", \"b\"]}], \"rules\": [\"a\", \"b\"], \"good_cost\": 60, \"bad_cost\": 100}\n",
+          "note": "a repeated firing on a bad message counts against the rule"
+        },
+        {
+          "input": "1\n{\"messages\": [{\"good\": true, \"stopped_by\": []}, {\"good\": true, \"stopped_by\": []}], \"rules\": [\"a\"], \"good_cost\": 60, \"bad_cost\": 500}\n",
+          "note": "only good messages that were answered"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          8,
+          "ties"
+        ],
+        [
+          4,
+          80,
+          10,
+          "harsh"
+        ],
+        [
+          5,
+          80,
+          10,
+          "alone"
+        ],
+        [
+          6,
+          100,
+          20,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          300,
+          "wide"
+        ],
+        [
+          12,
+          60,
+          300,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          40,
+          "harsh"
+        ],
+        [
+          22,
+          200,
+          40,
+          "ties"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one good message that three rules stopped. What happens to it when you switch off one of them?",
+    "A rule matters only for the messages that it stopped **alone**. Good ones among them are won, bad ones are lost.",
+    "For each message make a set of `stopped_by`. If the set has one name, add `good_cost` to that rule's saving, or take away `bad_cost`. Then pick the largest saving above 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r · m · r) for r rules and m messages",
+      "space": "O(r)",
+      "summary": "Work out the whole cost as it is, then once more for every rule with that rule taken away, and compare."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m + r) for m messages and r rules",
+      "space": "O(r)",
+      "summary": "One pass that counts both mistakes and books every message with a single rule to that rule, as a gain or as a loss."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A filter lets nothing bad through. Why is that not enough to call it good?",
+    "back": "Because it may stop many good users as well. Count both mistakes, put a price on each, and judge a rule by the messages that it alone stops."
+  },
+  "related": [
+    "fde-questions-chat-must-not-answer",
+    "fde-checks-cost-more-than-answers",
+    "ml-hidden-order-in-a-web-page"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Guard jo achhe members ko rokta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `messages`, `rules`, `good_cost` aur `bad_cost`.",
+      "output_format": "Har case ke liye JSON ki ek line: jo dict tumne return kiya, `None` ki jagah `null`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of messages ≤ 300`\n- `0 ≤ number of rules ≤ 12`\n- `1 ≤ good_cost, bad_cost ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Messages na hon to dono ginti 0 hain, `switch_off` `null` hai aur `saving` 0.",
+        "ties": "Bachat barabar ho to alphabet mein pehle aane wala naam.",
+        "no_answer": "Koi rule kharcha na ghataye to `switch_off` `null` hai aur `saving` 0."
+      },
+      "hints": [
+        "Ek achha message lo jise teen rules ne roka. Unme se ek ko band karo to uska kya hoga?",
+        "Rule sirf un messages ke liye maayne rakhta hai jinhe usne **akele** roka. Unme achhe wale fayda hain, bure wale nuksaan.",
+        "Har message ke `stopped_by` ka set banao. Set mein ek hi naam ho to us rule ki bachat mein `good_cost` jodo, ya `bad_cost` ghatao. Phir 0 se upar sabse badi bachat chuno."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Abhi ka poora kharcha nikalo, phir har rule ko hata kar poora kharcha dobara nikalo, aur milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek pass jo dono galtiyan ginta hai aur ek hi rule wale har message ko us rule ke khaate mein likhta hai, fayda ya nuksaan."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`digits` ne akele do achhe messages roke, isliye use band karne se 60 rupaye ki 2 calls bachti hain. `orders` ne ek bura message roka; uske bina kharcha badhta."
+            },
+            {
+              "explanation": "Case 1: `links` aur `digits` hamesha saath chale, isliye ek ko band karne se kisi ko fayda nahi; `night` do baar chala par akela. Case 2: `links` se 120 ka fayda aur 500 ka nuksaan hota. Case 3: bachat theek 0 hai, isliye kuch band nahi hota."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Filter kuch bura nahi jaane deta. Use achha kehne ke liye ye kaafi kyun nahi?",
+        "back": "Kyunki wo bahut se achhe users ko bhi rok sakta hai. Dono galtiyan gino, har ek ka daam lagao, aur rule ko un messages se parkho jinhe wo akela rokta hai."
+      }
+    }
+  }
+}

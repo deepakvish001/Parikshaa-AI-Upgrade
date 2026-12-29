@@ -1,0 +1,399 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-ledger-page-that-disagrees",
+  "version": 1,
+  "title": "The ledger page that disagrees",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "data-cleaning"
+    ],
+    "patterns": [
+      "money-parsing",
+      "running-check"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, ledger pages, writings of money and tests; the common practice of checking each line of a ledger against the balance printed above it.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Cleaning the fields",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one page as JSON: `opening`, and `rows`, each with `amount` and `balance`. All money is text.",
+  "output_format": "For every page one line of JSON: the dict you returned, with `moved` and `wrong`, the row numbers from small to large.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of rows ≤ 200`\n- `every amount and balance is below 10^9 rupees, plus or minus`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "rows",
+      "type": "int",
+      "min": 0,
+      "max": 200,
+      "note": "rows on one page"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A page with no rows gives moved 0 and an empty list.",
+    "floating": "No fractions in the answer; all money is in whole paise.",
+    "case": "Rs, Cr and Dr count in capital and small letters."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-slash-dash-is-minus.py"
+      },
+      "expect": "WA",
+      "why": "Sees the - of /- and takes the whole amount for minus."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-minus-twice-is-plus.py"
+      },
+      "expect": "WA",
+      "why": "Turns the sign once for every mark, so (450.00) Cr becomes plus 450."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-own-running-total.py"
+      },
+      "expect": "WA",
+      "why": "Goes on with its own total after a mistake, so one wrong row marks all the rows below it too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-five-means-five-paise.py"
+      },
+      "expect": "WA",
+      "why": "Reads the digits after the dot as a number of paise, so 300.5 becomes 300 rupees 5 paise."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"opening\": \"₹1,200.00 Dr\", \"rows\": [{\"amount\": \"Rs.1,25,000.50\", \"balance\": \"126,200.50\"}, {\"amount\": \"(200.50)\", \"balance\": \"1,26,000 Dr\"}, {\"amount\": \"26,000 Cr\", \"balance\": \"₹ 1,00,100.00\"}]}\n",
+          "expected": "{\"moved\": 9880000, \"wrong\": [3]}\n",
+          "explanation": "1200 plus 125000.50 is 126200.50, then minus 200.50 is 126000. Minus 26000 leaves 100000, but the page says 100100, so row 3 is wrong. All amounts together are 98800 rupees."
+        },
+        {
+          "input": "2\n{\"opening\": \"-\", \"rows\": [{\"amount\": \"Rs. 1,250/-\", \"balance\": \"1,250/-\"}, {\"amount\": \"(450.00) Cr\", \"balance\": \"850.00\"}, {\"amount\": \"300.5\", \"balance\": \"1,150.50 Dr\"}, {\"amount\": \"-₹2,000\", \"balance\": \"(849.5)\"}]}\n{\"opening\": \"75 Cr\", \"rows\": []}\n",
+          "expected": "{\"moved\": -89950, \"wrong\": [2]}\n{\"moved\": 0, \"wrong\": []}\n",
+          "explanation": "Row 2 should be 800, so it is wrong. Row 3 starts from the printed 850 and is right again: 850 plus 300.50 is 1150.50. In row 4 the balance goes below zero to minus 849.50."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"opening\": \"0\", \"rows\": []}\n",
+          "note": "a page with no rows"
+        },
+        {
+          "input": "1\n{\"opening\": \"-\", \"rows\": [{\"amount\": \"-\", \"balance\": \"-\"}]}\n",
+          "note": "one row that moves nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"opening\": \"10\", \"rows\": [{\"amount\": \"0.01\", \"balance\": \"10.02\"}, {\"amount\": \"0.01\", \"balance\": \"10.03\"}, {\"amount\": \"0.01\", \"balance\": \"10.03\"}]}\n",
+          "note": "one paisa too much, exact, one paisa too little"
+        },
+        {
+          "input": "1\n{\"opening\": \"99,99,99,999.99\", \"rows\": [{\"amount\": \"(999,999,999.99)\", \"balance\": \"0\"}, {\"amount\": \"Rs.99,99,99,999.99 Cr\", \"balance\": \"-999999999.99\"}]}\n",
+          "note": "the largest amounts, in both kinds of commas"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"opening\": \"2,700\", \"rows\": [{\"amount\": \"-450\", \"balance\": \"2,250\"}, {\"amount\": \"₹-450.00\", \"balance\": \"1,800\"}, {\"amount\": \"(450)\", \"balance\": \"1,350\"}, {\"amount\": \"450 CR\", \"balance\": \"900\"}, {\"amount\": \"Rs (450.0) cr\", \"balance\": \"450\"}, {\"amount\": \"(-450)\", \"balance\": \"0.00\"}]}\n",
+          "note": "minus in every way of writing it, always 450"
+        },
+        {
+          "input": "1\n{\"opening\": \"Rs.500/-\", \"rows\": [{\"amount\": \"₹1,250/-\", \"balance\": \"1,750 /-\"}, {\"amount\": \"(250/-)\", \"balance\": \"1,500/- Dr\"}, {\"amount\": \"2,000/- Cr\", \"balance\": \"500/- Cr\"}]}\n",
+          "note": "the ending /- with and without other signs"
+        },
+        {
+          "input": "1\n{\"opening\": \"0.5\", \"rows\": [{\"amount\": \"0.05\", \"balance\": \"0.55\"}, {\"amount\": \"300.5\", \"balance\": \"301.05\"}, {\"amount\": \"0.9\", \"balance\": \"301.95\"}]}\n",
+          "note": "one and two digits after the dot"
+        },
+        {
+          "input": "1\n{\"opening\": \"100\", \"rows\": [{\"amount\": \"100\", \"balance\": \"200\"}, {\"amount\": \"100\", \"balance\": \"400\"}, {\"amount\": \"100\", \"balance\": \"500\"}, {\"amount\": \"100\", \"balance\": \"600\"}, {\"amount\": \"(100)\", \"balance\": \"500\"}]}\n",
+          "note": "one mistake in the middle, and the rows below it are right"
+        },
+        {
+          "input": "1\n{\"opening\": \"100\", \"rows\": [{\"amount\": \"300 Cr\", \"balance\": \"200\"}, {\"amount\": \"50 Dr\", \"balance\": \"250 Dr\"}, {\"amount\": \"250 Cr\", \"balance\": \"- Rs. 0\"}]}\n",
+          "note": "a balance that lost its minus sign"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "slash"
+        ],
+        [
+          4,
+          40,
+          6,
+          "marks"
+        ],
+        [
+          5,
+          40,
+          6,
+          "slips"
+        ],
+        [
+          6,
+          60,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          100,
+          100,
+          "mix"
+        ],
+        [
+          12,
+          100,
+          100,
+          "slips"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          40,
+          "marks"
+        ],
+        [
+          22,
+          100,
+          40,
+          "slash"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two signs on the page contain a character that means something else: look at `Rs.` and at `/-`.",
+    "Split the reading in two questions: is it minus, yes or no, and which digits stand before and after the dot?",
+    "Write one function from text to paise and use it for all three kinds of cells. Then every row needs only the printed balance of the row above."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r · c) per page, r rows of c letters",
+      "space": "O(r)",
+      "summary": "Take each cell apart letter by letter with exact decimals, write all balances in one list, and compare every neighbouring pair."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r · c) per page, r rows of c letters",
+      "space": "O(1) besides the answer",
+      "summary": "One reader turns any cell into signed paise, and one walk compares each printed balance with the one above it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small ledger page with five rows. Step by step each printed balance is compared with the balance above it plus the amount. A second choice compares with an own running total instead, and then every row after the first mistake looks wrong.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"start","kind":"choice","label":{"en":"Start each row from","hi-Latn":"Har row kahan se shuru"},"values":[{"en":"printed balance","hi-Latn":"chhapa balance"},{"en":"own total","hi-Latn":"apna total"}],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The page opens at 500. Each row must be the balance to start from, plus its amount.","hi-Latn":"Panna 500 se khulta hai. Har row, shuru wale balance aur uske amount ka jod honi chahiye."},"panels":[{"type":"cells","rows":[["1","200","700",""],["2","(50)","650",""],["3","1,250/-","1900",""],["4","300 Cr","1690",""],["5","100 Dr","1790",""]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["row","amount","printed","worked out"]}],"readouts":[{"label":{"en":"next row starts from","hi-Latn":"agli row yahan se"},"value":"500","tone":"second"},{"label":{"en":"rows marked","hi-Latn":"nishaan wali rows"},"value":"-","tone":"mute"}]},{"caption":{"en":"Row 1: 500 + 200 = 700. The page says 700: right.","hi-Latn":"Row 1: 500 + 200 = 700. Panna 700 kehta hai: sahi."},"panels":[{"type":"cells","rows":[["1","200","700","700"],["2","(50)","650",""],["3","1,250/-","1900",""],["4","300 Cr","1690",""],["5","100 Dr","1790",""]],"tones":[[null,"main","good","good"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["row","amount","printed","worked out"]}],"readouts":[{"label":{"en":"next row starts from","hi-Latn":"agli row yahan se"},"value":"700","tone":"second"},{"label":{"en":"rows marked","hi-Latn":"nishaan wali rows"},"value":"-","tone":"mute"}]},{"caption":{"en":"Row 2: 700 - 50 = 650. The page says 650: right.","hi-Latn":"Row 2: 700 - 50 = 650. Panna 650 kehta hai: sahi."},"panels":[{"type":"cells","rows":[["1","200","700","700"],["2","(50)","650","650"],["3","1,250/-","1900",""],["4","300 Cr","1690",""],["5","100 Dr","1790",""]],"tones":[[null,null,"good","good"],[null,"main","good","good"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["row","amount","printed","worked out"]}],"readouts":[{"label":{"en":"next row starts from","hi-Latn":"agli row yahan se"},"value":"650","tone":"second"},{"label":{"en":"rows marked","hi-Latn":"nishaan wali rows"},"value":"-","tone":"mute"}]},{"caption":{"en":"Row 3: 650 + 1250 = 1900. The page says 1900: right.","hi-Latn":"Row 3: 650 + 1250 = 1900. Panna 1900 kehta hai: sahi."},"panels":[{"type":"cells","rows":[["1","200","700","700"],["2","(50)","650","650"],["3","1,250/-","1900","1900"],["4","300 Cr","1690",""],["5","100 Dr","1790",""]],"tones":[[null,null,"good","good"],[null,null,"good","good"],[null,"main","good","good"],[null,null,null,null],[null,null,null,null]],"colNames":["row","amount","printed","worked out"]}],"readouts":[{"label":{"en":"next row starts from","hi-Latn":"agli row yahan se"},"value":"1900","tone":"second"},{"label":{"en":"rows marked","hi-Latn":"nishaan wali rows"},"value":"-","tone":"mute"}]},{"caption":{"en":"Row 4: 1900 - 300 = 1600. The page says 1690: marked as wrong.","hi-Latn":"Row 4: 1900 - 300 = 1600. Panna 1690 kehta hai: galat ka nishaan."},"panels":[{"type":"cells","rows":[["1","200","700","700"],["2","(50)","650","650"],["3","1,250/-","1900","1900"],["4","300 Cr","1690","1600"],["5","100 Dr","1790",""]],"tones":[[null,null,"good","good"],[null,null,"good","good"],[null,null,"good","good"],[null,"main","bad","bad"],[null,null,null,null]],"colNames":["row","amount","printed","worked out"]}],"readouts":[{"label":{"en":"next row starts from","hi-Latn":"agli row yahan se"},"value":"1690","tone":"second"},{"label":{"en":"rows marked","hi-Latn":"nishaan wali rows"},"value":"4","tone":"bad"}]},{"caption":{"en":"Row 5: 1690 + 100 = 1790. The page says 1790: right.","hi-Latn":"Row 5: 1690 + 100 = 1790. Panna 1790 kehta hai: sahi."},"panels":[{"type":"cells","rows":[["1","200","700","700"],["2","(50)","650","650"],["3","1,250/-","1900","1900"],["4","300 Cr","1690","1600"],["5","100 Dr","1790","1790"]],"tones":[[null,null,"good","good"],[null,null,"good","good"],[null,null,"good","good"],[null,null,"bad","bad"],[null,"main","good","good"]],"colNames":["row","amount","printed","worked out"]}],"readouts":[{"label":{"en":"next row starts from","hi-Latn":"agli row yahan se"},"value":"1790","tone":"second"},{"label":{"en":"rows marked","hi-Latn":"nishaan wali rows"},"value":"4","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The page opens at 500. Each row must be the balance to start from, plus its amount.","hi-Latn":"Panna 500 se khulta hai. Har row, shuru wale balance aur uske amount ka jod honi chahiye."},"panels":[{"type":"cells","rows":[["1","200","700",""],["2","(50)","650",""],["3","1,250/-","1900",""],["4","300 Cr","1690",""],["5","100 Dr","1790",""]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["row","amount","printed","worked out"]}],"readouts":[{"label":{"en":"next row starts from","hi-Latn":"agli row yahan se"},"value":"500","tone":"second"},{"label":{"en":"rows marked","hi-Latn":"nishaan wali rows"},"value":"-","tone":"mute"}]},{"caption":{"en":"Row 1: 500 + 200 = 700. The page says 700: right.","hi-Latn":"Row 1: 500 + 200 = 700. Panna 700 kehta hai: sahi."},"panels":[{"type":"cells","rows":[["1","200","700","700"],["2","(50)","650",""],["3","1,250/-","1900",""],["4","300 Cr","1690",""],["5","100 Dr","1790",""]],"tones":[[null,"main","good","good"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["row","amount","printed","worked out"]}],"readouts":[{"label":{"en":"next row starts from","hi-Latn":"agli row yahan se"},"value":"700","tone":"second"},{"label":{"en":"rows marked","hi-Latn":"nishaan wali rows"},"value":"-","tone":"mute"}]},{"caption":{"en":"Row 2: 700 - 50 = 650. The page says 650: right.","hi-Latn":"Row 2: 700 - 50 = 650. Panna 650 kehta hai: sahi."},"panels":[{"type":"cells","rows":[["1","200","700","700"],["2","(50)","650","650"],["3","1,250/-","1900",""],["4","300 Cr","1690",""],["5","100 Dr","1790",""]],"tones":[[null,null,"good","good"],[null,"main","good","good"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["row","amount","printed","worked out"]}],"readouts":[{"label":{"en":"next row starts from","hi-Latn":"agli row yahan se"},"value":"650","tone":"second"},{"label":{"en":"rows marked","hi-Latn":"nishaan wali rows"},"value":"-","tone":"mute"}]},{"caption":{"en":"Row 3: 650 + 1250 = 1900. The page says 1900: right.","hi-Latn":"Row 3: 650 + 1250 = 1900. Panna 1900 kehta hai: sahi."},"panels":[{"type":"cells","rows":[["1","200","700","700"],["2","(50)","650","650"],["3","1,250/-","1900","1900"],["4","300 Cr","1690",""],["5","100 Dr","1790",""]],"tones":[[null,null,"good","good"],[null,null,"good","good"],[null,"main","good","good"],[null,null,null,null],[null,null,null,null]],"colNames":["row","amount","printed","worked out"]}],"readouts":[{"label":{"en":"next row starts from","hi-Latn":"agli row yahan se"},"value":"1900","tone":"second"},{"label":{"en":"rows marked","hi-Latn":"nishaan wali rows"},"value":"-","tone":"mute"}]},{"caption":{"en":"Row 4: 1900 - 300 = 1600. The page says 1690: marked as wrong.","hi-Latn":"Row 4: 1900 - 300 = 1600. Panna 1690 kehta hai: galat ka nishaan."},"panels":[{"type":"cells","rows":[["1","200","700","700"],["2","(50)","650","650"],["3","1,250/-","1900","1900"],["4","300 Cr","1690","1600"],["5","100 Dr","1790",""]],"tones":[[null,null,"good","good"],[null,null,"good","good"],[null,null,"good","good"],[null,"main","bad","bad"],[null,null,null,null]],"colNames":["row","amount","printed","worked out"]}],"readouts":[{"label":{"en":"next row starts from","hi-Latn":"agli row yahan se"},"value":"1600","tone":"second"},{"label":{"en":"rows marked","hi-Latn":"nishaan wali rows"},"value":"4","tone":"bad"}]},{"caption":{"en":"Row 5: 1600 + 100 = 1700. The page says 1790: marked as wrong.","hi-Latn":"Row 5: 1600 + 100 = 1700. Panna 1790 kehta hai: galat ka nishaan."},"panels":[{"type":"cells","rows":[["1","200","700","700"],["2","(50)","650","650"],["3","1,250/-","1900","1900"],["4","300 Cr","1690","1600"],["5","100 Dr","1790","1700"]],"tones":[[null,null,"good","good"],[null,null,"good","good"],[null,null,"good","good"],[null,null,"bad","bad"],[null,"main","bad","bad"]],"colNames":["row","amount","printed","worked out"]}],"readouts":[{"label":{"en":"next row starts from","hi-Latn":"agli row yahan se"},"value":"1700","tone":"second"},{"label":{"en":"rows marked","hi-Latn":"nishaan wali rows"},"value":"4, 5","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "You check a typed ledger. Why do you compare a row with the balance printed above it and not with your own running total?",
+    "back": "Because then one mistake marks one row. With your own total every row after the first mistake looks wrong, and the accountant cannot see where to look."
+  },
+  "related": [
+    "fde-three-quotes-three-units",
+    "fde-dash-nil-or-zero",
+    "pd-money-column-with-mixed-entries",
+    "web-prize-money-ledger"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ledger ka panna jo mel nahi khaata",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek line ek panna hai, JSON mein: `opening`, aur `rows`, har row mein `amount` aur `balance`. Saara paisa text hai.",
+      "output_format": "Har panne ke liye JSON ki ek line: tumhara return kiya hua dict, `moved` aur `wrong` ke saath, row numbers chhote se bade.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of rows ≤ 200`\n- `every amount and balance is below 10^9 rupees, plus or minus`",
+      "statement_rules": {
+        "output_when_empty": "Bina rows wale panne ka moved 0 hai aur list khaali.",
+        "floating": "Jawab mein fraction nahi; saara paisa poore paise mein hai.",
+        "case": "Rs, Cr aur Dr bade aur chhote dono letters mein maane jaate hain."
+      },
+      "hints": [
+        "Panne ke do nishaanon mein aisa character hai jiska doosra matlab bhi hai: `Rs.` aur `/-` ko dekho.",
+        "Padhne ko do sawaalon mein baanto: minus hai ya nahi, aur dot ke pehle aur baad kaunse digits hain?",
+        "Text se paise tak ka ek function likho aur teeno tarah ke cells par chalao. Phir har row ko sirf upar wali row ka chhapa hua balance chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har cell ko exact decimals ke saath letter by letter todo, saare balances ek list mein likho, aur har paas wale jode ko milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek function kisi bhi cell ko sign ke saath paise mein badalta hai, aur ek chakkar har chhape balance ko upar wale se milata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "1200 plus 125000.50 hota hai 126200.50, phir minus 200.50 hota hai 126000. Minus 26000 se 100000 bachta hai, par panna 100100 kehta hai, isliye row 3 galat hai. Saare amounts ka jod 98800 rupees hai."
+            },
+            {
+              "explanation": "Row 2 mein 800 hona chahiye, isliye wo galat hai. Row 3 chhape hue 850 se shuru hoti hai aur phir sahi hai: 850 plus 300.50 hota hai 1150.50. Row 4 mein balance zero se neeche minus 849.50 tak jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Paanch rows ka chhota ledger panna. Ek-ek step mein har chhapa balance upar wale balance aur amount ke jod se milaya jaata hai. Doosra option apne chalte total se milata hai, aur tab pehli galti ke baad ki har row galat dikhti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Tum ek type kiya hua ledger jaanch rahe ho. Row ko upar chhape balance se kyun milate ho, apne chalte total se kyun nahi?",
+        "back": "Kyunki tab ek galti ek hi row par nishaan lagati hai. Apne total se pehli galti ke baad ki har row galat dikhti hai, aur accountant ko pata nahi chalta ki kahan dekhna hai."
+      }
+    }
+  }
+}

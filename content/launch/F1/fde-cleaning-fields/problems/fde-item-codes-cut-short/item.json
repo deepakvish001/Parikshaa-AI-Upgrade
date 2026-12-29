@@ -1,0 +1,380 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-item-codes-cut-short",
+  "version": 1,
+  "title": "Item codes cut short",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 950,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "debugging"
+    ],
+    "patterns": [
+      "zero-padding",
+      "strip-characters-bug"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, broken program, codes and tests; the common trouble of a spreadsheet that reads codes as numbers.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Cleaning the fields",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one list as JSON: `width`, the number of digits in a code, and `cells`, the cells of the code column.",
+  "output_format": "For every list one line of JSON: `codes`, the repaired codes in the same order, all as text.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of cells ≤ 200`\n- `3 ≤ width ≤ 12`\n- `0 ≤ a number in a cell < 10^12, whole or ending in .0`\n- `1 ≤ letters in a text cell without outer spaces ≤ 20: A to Z, 0 to 9, - and .`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "width",
+      "type": "int",
+      "min": 3,
+      "max": 12
+    },
+    {
+      "name": "cells",
+      "type": "int",
+      "min": 0,
+      "max": 200,
+      "note": "cells in one list"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A list with no cells gives an empty list.",
+    "no_answer": "There is always an answer; a code that is not all digits stays as it is."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-the-glove-size.py"
+      },
+      "expect": "WA",
+      "why": "Drops .0 from every code that ends with it, so the glove size GL-7.0 becomes GL-7."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-goes-through-a-number.py"
+      },
+      "expect": "WA",
+      "why": "Turns the code into a number and back, so a longer code that begins with zeros loses them again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-last-digits.py"
+      },
+      "expect": "WA",
+      "why": "Cuts a code that is longer than the width, so two different items can get the same code."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"width\": 6, \"cells\": [417, \"1200.0\", \"OT-9\", \" 000305 \", 88.0]}\n",
+          "expected": "{\"codes\": [\"000417\", \"001200\", \"OT-9\", \"000305\", \"000088\"]}\n",
+          "explanation": "`1200.0` loses only the `.0` and gets two zeros in front. `OT-9` is not all digits, so it stays."
+        },
+        {
+          "input": "2\n{\"width\": 4, \"cells\": [\"GL-7.0\", \"0012345\", 0]}\n{\"width\": 3, \"cells\": [\"100\", 100.0, 5]}\n",
+          "expected": "{\"codes\": [\"GL-7.0\", \"0012345\", \"0000\"]}\n{\"codes\": [\"100\", \"100\", \"005\"]}\n",
+          "explanation": "`GL-7.0` is a glove size, not a number with `.0`. `0012345` already has more than 4 digits, so nothing is added or cut."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"width\": 6, \"cells\": []}\n",
+          "note": "an empty list"
+        },
+        {
+          "input": "1\n{\"width\": 3, \"cells\": [0]}\n",
+          "note": "the smallest code"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"width\": 4, \"cells\": [\"123\", \"1234\", \"12345\"]}\n",
+          "note": "one digit short, exact, one digit more"
+        },
+        {
+          "input": "1\n{\"width\": 12, \"cells\": [7, 99999999999, \"123456789012\"]}\n",
+          "note": "the longest width"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"width\": 6, \"cells\": [10.0, 100.0, \"1000.0\", 200000.0, \"0.0\"]}\n",
+          "note": "round numbers, whose own zeros must stay"
+        },
+        {
+          "input": "1\n{\"width\": 6, \"cells\": [\"12.5\", \"10.00\", \"7.05\", \"S1.0\", \"0.05\"]}\n",
+          "note": "codes with a dot in the middle or a different ending"
+        },
+        {
+          "input": "1\n{\"width\": 4, \"cells\": [\"000012\", \"00000\", \"000012.0\"]}\n",
+          "note": "long codes that begin with zeros"
+        },
+        {
+          "input": "1\n{\"width\": 5, \"cells\": [\"  42 \", \" 42.0\", \" OT-10 \", \"GL-10.0  \"]}\n",
+          "note": "spaces around numbers and around other codes"
+        },
+        {
+          "input": "1\n{\"width\": 5, \"cells\": [\"A12\", \"12A\", \"1-2\", \"0-0\", \"B0\"]}\n",
+          "note": "letters and digits mixed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          8,
+          "zeros"
+        ],
+        [
+          4,
+          40,
+          8,
+          "long"
+        ],
+        [
+          5,
+          60,
+          12,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          12,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          100,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          100,
+          "zeros"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          50,
+          "long"
+        ],
+        [
+          22,
+          200,
+          50,
+          "zeros"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Run the intern's code on `1200.0` by hand, one step at a time. After which step is it wrong?",
+    "`rstrip` does not remove the ending `.0`. It removes every `.` and every `0` it finds at the end, one by one.",
+    "Check that the text ends with `.0` and that all before it is digits, and cut two letters. Then pad only when all that is left is digits."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) per list",
+      "space": "O(n)",
+      "summary": "Match the whole cell against one pattern, digits with an optional .0, and add zeros one by one while the code is short."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per list",
+      "space": "O(1)",
+      "summary": "Cut the exact ending .0 only after digits, and pad only a code that is all digits."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does `\"1200.0\".rstrip(\".0\")` give, and why?",
+    "back": "`\"12\"`. The argument of `rstrip` is a set of characters, not an ending. To cut an exact ending, check `endswith` and slice, or use `removesuffix`."
+  },
+  "related": [
+    "fde-home-delivery-column",
+    "fde-card-typed-one-digit-off",
+    "py-house-code-from-marks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhote ho gaye item codes",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek line ek list hai, JSON mein: `width`, code mein kitne digits hote hain, aur `cells`, code wale column ke cells.",
+      "output_format": "Har list ke liye JSON ki ek line: `codes`, yaani theek kiye hue codes usi kram mein, sab text.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of cells ≤ 200`\n- `3 ≤ width ≤ 12`\n- `0 ≤ a number in a cell < 10^12, whole or ending in .0`\n- `1 ≤ letters in a text cell without outer spaces ≤ 20: A to Z, 0 to 9, - and .`",
+      "statement_rules": {
+        "output_when_empty": "Bina cells wali list ka jawab khaali list hai.",
+        "no_answer": "Jawab hamesha hota hai; jo code poora digits ka nahi hai, wo waisa hi rehta hai."
+      },
+      "hints": [
+        "Intern ka code `1200.0` par haath se chalao, ek-ek step. Kis step ke baad wo galat hota hai?",
+        "`rstrip` aakhri `.0` ko nahi hatata. Wo ant mein milne wala har `.` aur har `0` ek-ek karke hatata hai.",
+        "Dekho ki text `.0` par khatam hota hai aur uske pehle sab digits hain, phir do letters kaato. Zeros tabhi lagao jab bacha hua sab digits ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poore cell ko ek pattern se milao, digits aur shaayad .0, aur jab tak code chhota hai ek-ek zero jodte jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aakhri .0 sirf digits ke baad kaato, aur zeros sirf us code mein lagao jo poora digits ka ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`1200.0` se sirf `.0` hatta hai aur aage do zeros lagte hain. `OT-9` poora digits ka nahi hai, isliye waisa hi rehta hai."
+            },
+            {
+              "explanation": "`GL-7.0` glove ka size hai, `.0` wala number nahi. `0012345` mein pehle se 4 se zyada digits hain, isliye na kuch judta hai na kat-ta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`\"1200.0\".rstrip(\".0\")` kya deta hai, aur kyun?",
+        "back": "`\"12\"`. `rstrip` ka argument characters ka set hai, koi ant nahi. Theek wahi ant kaatna ho to `endswith` dekh kar slice karo, ya `removesuffix` lo."
+      }
+    }
+  }
+}

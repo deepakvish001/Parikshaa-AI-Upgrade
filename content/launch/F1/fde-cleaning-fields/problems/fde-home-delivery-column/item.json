@@ -1,0 +1,366 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-home-delivery-column",
+  "version": 1,
+  "title": "The home delivery column",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 850,
+  "tags": {
+    "topics": [
+      "data-cleaning"
+    ],
+    "patterns": [
+      "value-mapping",
+      "three-way-flag"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, sheet, numbers and tests; the common practice of mapping known spellings of yes and no and asking about the rest.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Cleaning the fields",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one sheet as JSON: `cells`, the cells of the column from top to bottom.",
+  "output_format": "For every sheet one line of JSON: `wants`, what you returned for each cell, in order (`true`, `false` or `null`).",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of cells ≤ 200`\n- `0 ≤ a number in a cell ≤ 9, a whole number`\n- `0 ≤ letters in a text cell ≤ 30`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "cells",
+      "type": "int",
+      "min": 0,
+      "max": 200,
+      "note": "cells in one sheet"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A sheet with no cells gives an empty list.",
+    "no_answer": "Return None for a cell that is not in the two lists.",
+    "case": "Capital and small letters are the same."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-is-an-empty-cell.py"
+      },
+      "expect": "WA",
+      "why": "Sends back None for every falsy cell, so the number 0 and a real false look like empty cells."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-the-rest-is-no.py"
+      },
+      "expect": "WA",
+      "why": "Takes everything that is not a yes as a no, so nobody asks about empty and unclear cells."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"cells\": [\"yes\", \"No\", \" HAAN \", 1, \"nahi\"]}\n{\"cells\": [\"Y\", true, \"n\", \"nahin\"]}\n",
+          "expected": "{\"wants\": [true, false, true, true, false]}\n{\"wants\": [true, true, false, false]}\n",
+          "explanation": "In the first sheet ` HAAN ` is `haan` once the spaces and the capitals are gone, and the number `1` counts like the text `1`."
+        },
+        {
+          "input": "1\n{\"cells\": [0, false, \"\", null, \"call first\", \"0\"]}\n",
+          "expected": "{\"wants\": [false, false, null, null, null, false]}\n",
+          "explanation": "`0` and `false` are real answers: no. The empty text, `null` and `call first` say neither yes nor no, so the shop is asked."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"cells\": []}\n",
+          "note": "a sheet with no cells"
+        },
+        {
+          "input": "1\n{\"cells\": [\"\"]}\n",
+          "note": "one empty cell"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"cells\": [1, 0, \"1\", \"0\", 2, \"2\"]}\n",
+          "note": "the number and the text, one and zero"
+        },
+        {
+          "input": "1\n{\"cells\": [true, false, \"TRUE\", \"False\", \" true \"]}\n",
+          "note": "real true and false beside their words"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"cells\": [\"YES\", \"Y\", \"TRUE\", \"HAAN\", \"HA\", \"NO\", \"N\", \"FALSE\", \"NAHI\", \"NAHIN\"]}\n",
+          "note": "every listed word in capitals"
+        },
+        {
+          "input": "1\n{\"cells\": [\"yesterday\", \"not sure\", \"none\", \"hall\", \"north gate\", \"10\"]}\n",
+          "note": "words that only begin like a yes or a no"
+        },
+        {
+          "input": "1\n{\"cells\": [\"   \", \"-\", null, \"NA\", \"null\"]}\n",
+          "note": "only spaces, dashes and null"
+        },
+        {
+          "input": "1\n{\"cells\": [\"शायद\", \"haan\", \"?\"]}\n",
+          "note": "another script"
+        },
+        {
+          "input": "1\n{\"cells\": [\"yes no\", \"y/n\", \"no yes\"]}\n",
+          "note": "both words in one cell are no answer"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          8,
+          "raw"
+        ],
+        [
+          4,
+          40,
+          8,
+          "odd"
+        ],
+        [
+          5,
+          60,
+          12,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          12,
+          "raw"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          100,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          100,
+          "raw"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          60,
+          "raw"
+        ],
+        [
+          22,
+          200,
+          60,
+          "odd"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at the number `0` and at an empty cell. Does your code treat them differently?",
+    "Turn every kind of cell into one form first, and only then compare it with the two lists.",
+    "`str(cell).strip().lower()` turns `True`, `1` and `\" HAAN \"` into plain small text. What does it make of `None`?"
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) per sheet",
+      "space": "O(n)",
+      "summary": "Handle each kind of cell by itself: real true and false first, then numbers, then text compared word by word."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per sheet",
+      "space": "O(1)",
+      "summary": "Turn the cell into small text without outer spaces, then look it up in a set of yes words and a set of no words."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A yes/no column comes from many shops. How many different answers can your code give for a cell?",
+    "back": "Three: yes, no, and \"ask them\". List the spellings you accept for yes and for no, and never let an unknown or empty cell become a no."
+  },
+  "related": [
+    "fde-dash-nil-or-zero",
+    "fde-item-codes-cut-short",
+    "py-clean-the-locker-label"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Home delivery wala column",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek line ek sheet hai, JSON mein: `cells`, yaani column ke cells upar se neeche.",
+      "output_format": "Har sheet ke liye JSON ki ek line: `wants`, yaani har cell ke liye tumne jo return kiya, usi kram mein (`true`, `false` ya `null`).",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of cells ≤ 200`\n- `0 ≤ a number in a cell ≤ 9, a whole number`\n- `0 ≤ letters in a text cell ≤ 30`",
+      "statement_rules": {
+        "output_when_empty": "Bina cells wali sheet ka jawab khaali list hai.",
+        "no_answer": "Jo cell dono lists mein nahi hai, uske liye None return karo.",
+        "case": "Bade aur chhote letters ek jaise hain."
+      },
+      "hints": [
+        "Number `0` aur khaali cell ko dekho. Kya tumhara code dono mein fark karta hai?",
+        "Pehle har tarah ke cell ko ek hi roop mein lao, uske baad hi dono lists se milao.",
+        "`str(cell).strip().lower()` se `True`, `1` aur `\" HAAN \"` saade chhote text ban jaate hain. `None` ka kya banega?"
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har tarah ke cell ko alag dekho: pehle asli true aur false, phir numbers, phir text ko ek-ek word se milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Cell ko bina bahari spaces wala chhota text banao, phir use yes words ke set aur no words ke set mein dekho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli sheet mein ` HAAN ` spaces aur bade letters hatane par `haan` hai, aur number `1` text `1` jaisa hi gina jaata hai."
+            },
+            {
+              "explanation": "`0` aur `false` asli jawab hain: no. Khaali text, `null` aur `call first` na yes kehte hain na no, isliye dukaan se poocha jaayega."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Yes/no wala column kai dukaanon se aata hai. Ek cell ke liye tumhara code kitne alag jawab de sakta hai?",
+        "back": "Teen: yes, no, aur \"unse poocho\". Yes aur no ki maani hui spellings likh lo, aur anjaan ya khaali cell ko kabhi no mat banne do."
+      }
+    }
+  }
+}

@@ -1,0 +1,373 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-chat-just-says-blocked",
+  "version": 1,
+  "title": "The chat only said \"Blocked\"",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1140,
+  "tags": {
+    "topics": [
+      "llm",
+      "security"
+    ],
+    "patterns": [
+      "safe-fallback-message",
+      "priority-choice"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, texts and tests; the common practice of telling a blocked user something useful without naming the rule.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f9",
+      "module": "Guardrails",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `results`, `texts`, `lang` and `ref`.",
+  "output_format": "For every case one line of JSON: `say`, the text you returned, or `null` for `None`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of results ≤ 12`\n- `1 ≤ rank ≤ 99`\n- `2 ≤ number of entries in texts ≤ 12`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "rank",
+      "type": "int",
+      "min": 1,
+      "max": 99
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without any check the answer is `null`.",
+    "ties": "Of two stopped checks with the same rank, the one that ran first speaks."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-check-speaks.py"
+      },
+      "expect": "WA",
+      "why": "Lets the first stopped check speak, so someone with chest pain reads about money advice and not about the ambulance."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-broken-check-means-fine.py"
+      },
+      "expect": "WA",
+      "why": "Takes a check that broke down for a pass and shows an answer that nobody has checked."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shows-an-empty-bubble.py"
+      },
+      "expect": "WA",
+      "why": "Uses English only when the language is missing, so a translation that is not written yet gives an empty bubble."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"results\": [{\"check\": \"emergency\", \"verdict\": \"stop\", \"note\": \"score 0.97\"}, {\"check\": \"medicine\", \"verdict\": \"stop\", \"note\": \"med_07\"}], \"texts\": {\"other\": {\"rank\": 50, \"say\": {\"en\": \"I cannot help with this here.\"}}, \"busy\": {\"rank\": 60, \"say\": {\"en\": \"Please try again in a minute.\"}}, \"medicine\": {\"rank\": 20, \"say\": {\"en\": \"A doctor must answer this.\"}}, \"emergency\": {\"rank\": 1, \"say\": {\"en\": \"Please call 112 now. Your chat is {ref}.\", \"hi\": \"Abhi 112 par call kijiye. Aapki chat {ref} hai.\"}}}, \"lang\": \"hi\", \"ref\": \"C-81\"}\n{\"results\": [{\"check\": \"medicine\", \"verdict\": \"pass\", \"note\": \"\"}], \"texts\": {\"other\": {\"rank\": 50, \"say\": {\"en\": \"I cannot help with this here.\"}}, \"busy\": {\"rank\": 60, \"say\": {\"en\": \"Please try again in a minute.\"}}}, \"lang\": \"en\", \"ref\": \"C-82\"}\n",
+          "expected": "{\"say\": \"Abhi 112 par call kijiye. Aapki chat C-81 hai.\"}\n{\"say\": null}\n",
+          "explanation": "Case 1: two checks stopped the message; `emergency` has the smaller rank and speaks, in the member's language. Case 2: all passed, so the answer itself may be shown."
+        },
+        {
+          "input": "3\n{\"results\": [{\"check\": \"money\", \"verdict\": \"stop\", \"note\": \"fund\"}, {\"check\": \"emergency\", \"verdict\": \"stop\", \"note\": \"\"}], \"texts\": {\"other\": {\"rank\": 50, \"say\": {\"en\": \"I cannot help with this here.\"}}, \"busy\": {\"rank\": 60, \"say\": {\"en\": \"Please try again in a minute.\"}}, \"money\": {\"rank\": 30, \"say\": {\"en\": \"I only know health cover.\"}}, \"emergency\": {\"rank\": 1, \"say\": {\"en\": \"Please call 112 now.\", \"hi\": \"\"}}}, \"lang\": \"hi\", \"ref\": \"C-83\"}\n{\"results\": [{\"check\": \"money\", \"verdict\": \"pass\", \"note\": \"\"}, {\"check\": \"promise\", \"verdict\": \"error\", \"note\": \"timeout after 4 s\"}], \"texts\": {\"other\": {\"rank\": 50, \"say\": {\"en\": \"I cannot help with this here.\"}}, \"busy\": {\"rank\": 60, \"say\": {\"en\": \"Please try again in a minute.\"}}}, \"lang\": \"en\", \"ref\": \"C-84\"}\n{\"results\": [{\"check\": \"rude_v2\", \"verdict\": \"stop\", \"note\": \"0.77\"}], \"texts\": {\"other\": {\"rank\": 50, \"say\": {\"en\": \"I cannot help with this here. Desk: {24x7}, chat {ref}.\"}}, \"busy\": {\"rank\": 60, \"say\": {\"en\": \"Please try again in a minute.\"}}}, \"lang\": \"ta\", \"ref\": \"C-85\"}\n",
+          "expected": "{\"say\": \"Please call 112 now.\"}\n{\"say\": \"Please try again in a minute.\"}\n{\"say\": \"I cannot help with this here. Desk: {24x7}, chat C-85.\"}\n",
+          "explanation": "Case 1: `emergency` speaks although it ran second, and its Hindi text is empty, so English is used. Case 2: one check broke down, so the answer was not fully checked. Case 3: nobody has written a text for `rude_v2` yet, so `other` speaks; `{24x7}` stays."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"results\": [], \"texts\": {\"other\": {\"rank\": 1, \"say\": {\"en\": \"No.\"}}, \"busy\": {\"rank\": 1, \"say\": {\"en\": \"Wait.\"}}}, \"lang\": \"en\", \"ref\": \"C-1\"}\n",
+          "note": "no checks at all"
+        },
+        {
+          "input": "1\n{\"results\": [{\"check\": \"a\", \"verdict\": \"error\", \"note\": \"\"}], \"texts\": {\"other\": {\"rank\": 1, \"say\": {\"en\": \"No.\"}}, \"busy\": {\"rank\": 1, \"say\": {\"en\": \"Wait.\"}}}, \"lang\": \"en\", \"ref\": \"C-1\"}\n",
+          "note": "one check that broke down"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"results\": [{\"check\": \"b\", \"verdict\": \"stop\", \"note\": \"\"}, {\"check\": \"a\", \"verdict\": \"stop\", \"note\": \"\"}], \"texts\": {\"other\": {\"rank\": 9, \"say\": {\"en\": \"No.\"}}, \"busy\": {\"rank\": 1, \"say\": {\"en\": \"Wait.\"}}, \"a\": {\"rank\": 5, \"say\": {\"en\": \"A speaks.\"}}, \"b\": {\"rank\": 5, \"say\": {\"en\": \"B speaks.\"}}}, \"lang\": \"en\", \"ref\": \"C-1\"}\n",
+          "note": "equal ranks: the check that ran first speaks"
+        },
+        {
+          "input": "1\n{\"results\": [{\"check\": \"a\", \"verdict\": \"stop\", \"note\": \"\"}, {\"check\": \"new\", \"verdict\": \"stop\", \"note\": \"\"}], \"texts\": {\"other\": {\"rank\": 4, \"say\": {\"en\": \"Other speaks.\"}}, \"busy\": {\"rank\": 1, \"say\": {\"en\": \"Wait.\"}}, \"a\": {\"rank\": 5, \"say\": {\"en\": \"A speaks.\"}}}, \"lang\": \"en\", \"ref\": \"C-1\"}\n",
+          "note": "an unknown check with the rank of other wins by one"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"results\": [{\"check\": \"b\", \"verdict\": \"error\", \"note\": \"x\"}, {\"check\": \"a\", \"verdict\": \"stop\", \"note\": \"\"}], \"texts\": {\"other\": {\"rank\": 9, \"say\": {\"en\": \"No.\"}}, \"busy\": {\"rank\": 1, \"say\": {\"en\": \"Wait.\"}}, \"a\": {\"rank\": 5, \"say\": {\"en\": \"A speaks.\"}}}, \"lang\": \"en\", \"ref\": \"C-1\"}\n",
+          "note": "a stop is told even when another check broke down first"
+        },
+        {
+          "input": "1\n{\"results\": [{\"check\": \"a\", \"verdict\": \"stop\", \"note\": \"\"}], \"texts\": {\"other\": {\"rank\": 9, \"say\": {\"en\": \"No.\"}}, \"busy\": {\"rank\": 1, \"say\": {\"en\": \"Wait.\"}}, \"a\": {\"rank\": 5, \"say\": {\"en\": \"{ref} is your number. Keep {ref}, {name}.\"}}}, \"lang\": \"en\", \"ref\": \"C-900\"}\n",
+          "note": "the number stands twice in the text"
+        },
+        {
+          "input": "1\n{\"results\": [{\"check\": \"a\", \"verdict\": \"pass\", \"note\": \"\"}, {\"check\": \"b\", \"verdict\": \"stop\", \"note\": \"\"}], \"texts\": {\"other\": {\"rank\": 9, \"say\": {\"en\": \"No.\"}}, \"busy\": {\"rank\": 1, \"say\": {\"en\": \"Wait.\"}}, \"a\": {\"rank\": 1, \"say\": {\"en\": \"A speaks.\"}}, \"b\": {\"rank\": 70, \"say\": {\"en\": \"B speaks.\"}}}, \"lang\": \"en\", \"ref\": \"C-1\"}\n",
+          "note": "a check that passed has the smallest rank"
+        },
+        {
+          "input": "1\n{\"results\": [{\"check\": \"a\", \"verdict\": \"pass\", \"note\": \"\"}, {\"check\": \"b\", \"verdict\": \"error\", \"note\": \"\"}, {\"check\": \"c\", \"verdict\": \"pass\", \"note\": \"\"}], \"texts\": {\"other\": {\"rank\": 9, \"say\": {\"en\": \"No.\"}}, \"busy\": {\"rank\": 1, \"say\": {\"en\": \"Wait.\", \"mr\": \"Thoda vel thamba.\"}}}, \"lang\": \"mr\", \"ref\": \"C-1\"}\n",
+          "note": "busy in the member's language"
+        },
+        {
+          "input": "1\n{\"results\": [{\"check\": \"zzz\", \"verdict\": \"stop\", \"note\": \"secret rule\"}], \"texts\": {\"other\": {\"rank\": 9, \"say\": {\"en\": \"Not here, \\u20b9 or no \\u20b9.\", \"hi\": \"\"}}, \"busy\": {\"rank\": 1, \"say\": {\"en\": \"Wait.\"}}}, \"lang\": \"hi\", \"ref\": \"C-1\"}\n",
+          "note": "the text for an unknown check is not translated yet"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          6,
+          "stops"
+        ],
+        [
+          4,
+          80,
+          4,
+          "errors"
+        ],
+        [
+          5,
+          80,
+          6,
+          "ties"
+        ],
+        [
+          6,
+          100,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          12,
+          "ties"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "errors"
+        ],
+        [
+          22,
+          200,
+          12,
+          "stops"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Split the work: first decide **who** speaks, then find **what** it says in the right language.",
+    "Make a list of the names of the stopped checks, and change a name that `texts` does not know into `other`. Then look for the smallest rank.",
+    "`min(names, key=...)` keeps the first of equal ones. For the text, `say.get(lang) or say[\"en\"]` covers a missing language and an empty text."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c log c) for c checks",
+      "space": "O(c)",
+      "summary": "Give every check that did not pass a full sort key, sort all of them, and let the first one speak."
+    },
+    {
+      "name": "optimal",
+      "time": "O(c) for c checks",
+      "space": "O(c)",
+      "summary": "Collect the names that may speak, take the one with the smallest rank, then its text in the member's language or in English."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A safety check breaks down and gives no verdict. What does the user see?",
+    "back": "Not the answer, since nobody checked it. A short text that asks them to try again, and never the name of the rule or the error."
+  },
+  "related": [
+    "fde-questions-chat-must-not-answer",
+    "fde-guard-stops-good-members",
+    "fde-what-the-passenger-is-told"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chat ne sirf \"Blocked\" kaha",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `results`, `texts`, `lang` aur `ref`.",
+      "output_format": "Har case ke liye JSON ki ek line: `say`, jo text tumne return kiya, ya `None` ke liye `null`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of results ≤ 12`\n- `1 ≤ rank ≤ 99`\n- `2 ≤ number of entries in texts ≤ 12`",
+      "statement_rules": {
+        "output_when_empty": "Koi check na ho to jawab `null` hai.",
+        "ties": "Do ruke hue checks ka rank barabar ho to jo pehle chala wahi bolta hai."
+      },
+      "hints": [
+        "Kaam ko baanto: pehle tay karo **kaun** bolega, phir dhoondho ki wo sahi language mein **kya** bolta hai.",
+        "Ruke hue checks ke naamon ki list banao, aur jo naam `texts` nahi jaanta use `other` bana do. Phir sabse chhota rank dhoondho.",
+        "`min(names, key=...)` barabar walon mein pehla rakhta hai. Text ke liye `say.get(lang) or say[\"en\"]` missing language aur khaali text dono sambhalta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Jo check pass nahi hua uski poori sort key banao, sabko sort karo, aur pehle wale ko bolne do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Jo naam bol sakte hain unhe jama karo, sabse chhote rank wala lo, phir uska text member ki language mein ya English mein."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: do checks ne message roka; `emergency` ka rank chhota hai, isliye wahi bolta hai, member ki language mein. Case 2: sab pass hue, isliye jawab hi dikhaya ja sakta hai."
+            },
+            {
+              "explanation": "Case 1: `emergency` bolta hai, bhale hi doosre number par chala, aur uska Hindi text khaali hai, isliye English. Case 2: ek check toot gaya, yaani jawab poora check nahi hua. Case 3: `rude_v2` ka text abhi kisi ne nahi likha, isliye `other` bolta hai; `{24x7}` waisa hi rehta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek safety check toot jaata hai aur koi verdict nahi deta. User ko kya dikhega?",
+        "back": "Jawab nahi, kyunki use kisi ne check nahi kiya. Ek chhota text jo dobara try karne ko kahe, aur rule ka naam ya error kabhi nahi."
+      }
+    }
+  }
+}

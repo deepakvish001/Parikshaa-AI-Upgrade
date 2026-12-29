@@ -1,0 +1,405 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-card-typed-one-digit-off",
+  "version": 1,
+  "title": "A card typed one digit off",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "data-cleaning"
+    ],
+    "patterns": [
+      "check-digit",
+      "near-match"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, card scheme, weights, numbers and tests; the common idea of a check digit from a weighted sum with a remainder by eleven.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Cleaning the fields",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `known`, the main list, and `typed`, the numbers as they were typed.",
+  "output_format": "For every typed number one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of cards in known ≤ 100, all different`\n- `0 ≤ number of typed cards ≤ 30`\n- `0 ≤ letters in a typed card ≤ 20: English letters, digits, spaces and hyphens`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "known",
+      "type": "int",
+      "min": 0,
+      "max": 100,
+      "note": "cards in the main list"
+    },
+    {
+      "name": "typed",
+      "type": "int",
+      "min": 0,
+      "max": 30,
+      "note": "typed cards in one case"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A case with no typed cards prints nothing.",
+    "ties": "Two or more fitting cards in the list are not decided; the status is ask.",
+    "no_answer": "The status ask has the card None."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-new-cards.py"
+      },
+      "expect": "WA",
+      "why": "Uses only the list and never the check mark, so a good card that is not in the list is reported as a slip."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-the-first-near-card.py"
+      },
+      "expect": "WA",
+      "why": "Repairs the slip with the first card that is near, although another card is just as near."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-swapped-neighbours.py"
+      },
+      "expect": "WA",
+      "why": "Looks only for one changed digit, but two swapped neighbours are the other common slip."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ten-is-never-x.py"
+      },
+      "expect": "WA",
+      "why": "Compares the remainder 10 as a number, so every card that ends with X looks mistyped."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"known\": [\"31045869\", \"40719263\", \"70001233\"], \"typed\": [\"3104 5869\", \"40719563\", \"7000123\"]}\n",
+          "expected": "{\"card\": \"31045869\", \"status\": \"known\"}\n{\"card\": \"40719263\", \"status\": \"typo\"}\n{\"card\": null, \"status\": \"ask\"}\n",
+          "explanation": "The space in the first number does not count. `40719563` has the wrong mark, and only `40719263` is one digit away. The last one is too short."
+        },
+        {
+          "input": "1\n{\"known\": [\"31045869\", \"31045680\", \"2210470X\"], \"typed\": [\"31054869\", \"31045689\", \"2210-470x\", \"00523011\", \"99999990\"]}\n",
+          "expected": "{\"card\": \"31045869\", \"status\": \"typo\"}\n{\"card\": null, \"status\": \"ask\"}\n{\"card\": \"2210470X\", \"status\": \"known\"}\n{\"card\": \"00523011\", \"status\": \"new\"}\n{\"card\": null, \"status\": \"ask\"}\n",
+          "explanation": "In `31054869` the neighbours `5` and `4` changed places. From `31045689` two cards of the list are one slip away, so a person must ask. The mark `x` stands for the remainder 10. `00523011` has the right mark, so it was typed well: a new card. Nothing in the list is near `99999990`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"known\": [], \"typed\": []}\n{\"known\": [], \"typed\": [\"00000000\"]}\n",
+          "note": "nothing typed, and an empty list"
+        },
+        {
+          "input": "1\n{\"known\": [\"31045869\"], \"typed\": [\"\"]}\n",
+          "note": "an empty cell"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"known\": [\"31045869\"], \"typed\": [\"3104586\", \"31045869\", \"310458690\", \"3 1 0 4 5 8 6 9\", \"- -\"]}\n",
+          "note": "seven, eight and nine signs"
+        },
+        {
+          "input": "1\n{\"known\": [\"40719263\"], \"typed\": [\"40719264\", \"40719254\", \"41719254\"]}\n",
+          "note": "one, two and three places away"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"known\": [\"2210470X\"], \"typed\": [\"221047X0\", \"X2104700\", \"2210470x\", \"221O470X\", \"2210470Y\", \"22104700\"]}\n",
+          "note": "an X in the wrong place, and letters"
+        },
+        {
+          "input": "1\n{\"known\": [\"31045869\", \"40719263\"], \"typed\": [\"13045869\", \"31045896\", \"04719263\", \"40719236\"]}\n",
+          "note": "swapped neighbours at both ends"
+        },
+        {
+          "input": "1\n{\"known\": [\"31045869\"], \"typed\": [\"01345869\", \"31845069\", \"31065849\"]}\n",
+          "note": "two places away that are swapped but not neighbours"
+        },
+        {
+          "input": "1\n{\"known\": [\"31045680\", \"31045698\", \"21045689\", \"40719263\", \"40919260\"], \"typed\": [\"31045689\", \"40719260\", \"40719263\"]}\n",
+          "note": "a slip with two and with three possible cards"
+        },
+        {
+          "input": "1\n{\"known\": [\"40719263\"], \"typed\": [\"50120340\", \"50120341\", \"11111112\", \"00000057\"]}\n",
+          "note": "a new card that has nothing near it, and a slip of a new card"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "twins"
+        ],
+        [
+          4,
+          40,
+          6,
+          "crosses"
+        ],
+        [
+          5,
+          60,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          8,
+          "twins"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          100,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          100,
+          30,
+          "crosses"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          20,
+          "twins"
+        ],
+        [
+          22,
+          100,
+          20,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "When the check mark is right but the card is not in the list, what does the mark tell you about the typing?",
+    "Write two small helpers: one works out the check mark, the other says whether two cards are one slip apart.",
+    "Two cards are one slip apart if they differ in one place, or in exactly two places that stand side by side and hold each other's signs. Collect all such cards, then look at how many there are."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) variants per typed card, about 90 of them",
+      "space": "O(k), k known cards",
+      "summary": "Write down every card that one slip could have come from, by changing each place to every sign and swapping each pair, and see which are in the list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k) per typed card, k known cards",
+      "space": "O(k)",
+      "summary": "Let the check mark decide first whether there was a slip at all, and only after a slip compare with the list."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Seven digits stand above their weights 2 to 8. Step by step each product joins the sum, and at the end the remainder by 11 is compared with the check mark. You choose a right card, a card with one wrong digit, or one with two neighbours swapped.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"card","kind":"choice","label":{"en":"How it was typed","hi-Latn":"Kaise type hua"},"values":[{"en":"typed right","hi-Latn":"sahi type hua"},{"en":"one digit wrong","hi-Latn":"ek digit galat"},{"en":"two swapped","hi-Latn":"do badal gaye"}],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The card 40719263. Its last sign is the check mark 3.","hi-Latn":"Card 40719263. Iska aakhri sign check mark 3 hai."},"panels":[{"type":"cells","rows":[["4","0","7","1","9","2","6","3"],["2","3","4","5","6","7","8",""],["","","","","","","",""]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["card","weight","product"],"colNames":["d1","d2","d3","d4","d5","d6","d7","mark"]}],"readouts":[{"label":"sum","value":"0"},{"label":{"en":"remainder","hi-Latn":"remainder"},"value":"0","tone":"second"}]},{"caption":{"en":"Digit 4 times weight 2 is 8. The sum is now 8.","hi-Latn":"Digit 4 guna weight 2 hota hai 8. Jod ab 8 hai."},"panels":[{"type":"cells","rows":[["4","0","7","1","9","2","6","3"],["2","3","4","5","6","7","8",""],["8","","","","","","",""]],"tones":[["main",null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null]],"rowNames":["card","weight","product"],"colNames":["d1","d2","d3","d4","d5","d6","d7","mark"]}],"readouts":[{"label":"sum","value":"8"},{"label":{"en":"remainder","hi-Latn":"remainder"},"value":"8","tone":"second"}]},{"caption":{"en":"Digit 0 times weight 3 is 0. The sum is now 8.","hi-Latn":"Digit 0 guna weight 3 hota hai 0. Jod ab 8 hai."},"panels":[{"type":"cells","rows":[["4","0","7","1","9","2","6","3"],["2","3","4","5","6","7","8",""],["8","0","","","","","",""]],"tones":[[null,"main",null,null,null,null,null,null],[null,"main",null,null,null,null,null,null],[null,"main",null,null,null,null,null,null]],"rowNames":["card","weight","product"],"colNames":["d1","d2","d3","d4","d5","d6","d7","mark"]}],"readouts":[{"label":"sum","value":"8"},{"label":{"en":"remainder","hi-Latn":"remainder"},"value":"8","tone":"second"}]},{"caption":{"en":"Digit 7 times weight 4 is 28. The sum is now 36.","hi-Latn":"Digit 7 guna weight 4 hota hai 28. Jod ab 36 hai."},"panels":[{"type":"cells","rows":[["4","0","7","1","9","2","6","3"],["2","3","4","5","6","7","8",""],["8","0","28","","","","",""]],"tones":[[null,null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null,null]],"rowNames":["card","weight","product"],"colNames":["d1","d2","d3","d4","d5","d6","d7","mark"]}],"readouts":[{"label":"sum","value":"36"},{"label":{"en":"remainder","hi-Latn":"remainder"},"value":"3","tone":"second"}]},{"caption":{"en":"Digit 1 times weight 5 is 5. The sum is now 41.","hi-Latn":"Digit 1 guna weight 5 hota hai 5. Jod ab 41 hai."},"panels":[{"type":"cells","rows":[["4","0","7","1","9","2","6","3"],["2","3","4","5","6","7","8",""],["8","0","28","5","","","",""]],"tones":[[null,null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null,null]],"rowNames":["card","weight","product"],"colNames":["d1","d2","d3","d4","d5","d6","d7","mark"]}],"readouts":[{"label":"sum","value":"41"},{"label":{"en":"remainder","hi-Latn":"remainder"},"value":"8","tone":"second"}]},{"caption":{"en":"Digit 9 times weight 6 is 54. The sum is now 95.","hi-Latn":"Digit 9 guna weight 6 hota hai 54. Jod ab 95 hai."},"panels":[{"type":"cells","rows":[["4","0","7","1","9","2","6","3"],["2","3","4","5","6","7","8",""],["8","0","28","5","54","","",""]],"tones":[[null,null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null,null]],"rowNames":["card","weight","product"],"colNames":["d1","d2","d3","d4","d5","d6","d7","mark"]}],"readouts":[{"label":"sum","value":"95"},{"label":{"en":"remainder","hi-Latn":"remainder"},"value":"7","tone":"second"}]},{"caption":{"en":"Digit 2 times weight 7 is 14. The sum is now 109.","hi-Latn":"Digit 2 guna weight 7 hota hai 14. Jod ab 109 hai."},"panels":[{"type":"cells","rows":[["4","0","7","1","9","2","6","3"],["2","3","4","5","6","7","8",""],["8","0","28","5","54","14","",""]],"tones":[[null,null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null,null]],"rowNames":["card","weight","product"],"colNames":["d1","d2","d3","d4","d5","d6","d7","mark"]}],"readouts":[{"label":"sum","value":"109"},{"label":{"en":"remainder","hi-Latn":"remainder"},"value":"10","tone":"second"}]},{"caption":{"en":"Digit 6 times weight 8 is 48. The sum is now 157.","hi-Latn":"Digit 6 guna weight 8 hota hai 48. Jod ab 157 hai."},"panels":[{"type":"cells","rows":[["4","0","7","1","9","2","6","3"],["2","3","4","5","6","7","8",""],["8","0","28","5","54","14","48",""]],"tones":[[null,null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main",null]],"rowNames":["card","weight","product"],"colNames":["d1","d2","d3","d4","d5","d6","d7","mark"]}],"readouts":[{"label":"sum","value":"157"},{"label":{"en":"remainder","hi-Latn":"remainder"},"value":"3","tone":"second"}]},{"caption":{"en":"157 leaves the remainder 3. The mark on the card is 3: it fits.","hi-Latn":"157 ka remainder 3 hai. Card par mark 3 hai: sahi baithta hai."},"panels":[{"type":"cells","rows":[["4","0","7","1","9","2","6","3"],["2","3","4","5","6","7","8",""],["8","0","28","5","54","14","48","3"]],"tones":[[null,null,null,null,null,null,null,"good"],[null,null,null,null,null,null,null,"good"],[null,null,null,null,null,null,null,"good"]],"rowNames":["card","weight","product"],"colNames":["d1","d2","d3","d4","d5","d6","d7","mark"]}],"readouts":[{"label":"sum","value":"157"},{"label":{"en":"remainder","hi-Latn":"remainder"},"value":"3","tone":"second"}]}]},{"frames":[{"caption":{"en":"The card 40719563. Its last sign is the check mark 3.","hi-Latn":"Card 40719563. Iska aakhri sign check mark 3 hai."},"panels":[{"type":"cells","rows":[["4","0","7","1","9","5","6","3"],["2","3","4","5","6","7","8",""],["","","","","","","",""]],"tones":[[null,null,null,null,null,"bad",null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["card","weight","product"],"colNames":["d1","d2","d3","d4","d5","d6","d7","mark"]}],"readouts":[{"label":"sum","value":"0"},{"label":{"en":"remainder","hi-Latn":"remainder"},"value":"0","tone":"second"}]},{"caption":{"en":"Digit 4 times weight 2 is 8. The sum is now 8.","hi-Latn":"Digit 4 guna weight 2 hota hai 8. Jod ab 8 hai."},"panels":[{"type":"cells","rows":[["4","0","7","1","9","5","6","3"],["2","3","4","5","6","7","8",""],["8","","","","","","",""]],"tones":[["main",null,null,null,null,"bad",null,null],["main",null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null]],"rowNames":["card","weight","product"],"colNames":["d1","d2","d3","d4","d5","d6","d7","mark"]}],"readouts":[{"label":"sum","value":"8"},{"label":{"en":"remainder","hi-Latn":"remainder"},"value":"8","tone":"second"}]},{"caption":{"en":"Digit 0 times weight 3 is 0. The sum is now 8.","hi-Latn":"Digit 0 guna weight 3 hota hai 0. Jod ab 8 hai."},"panels":[{"type":"cells","rows":[["4","0","7","1","9","5","6","3"],["2","3","4","5","6","7","8",""],["8","0","","","","","",""]],"tones":[[null,"main",null,null,null,"bad",null,null],[null,"main",null,null,null,null,null,null],[null,"main",null,null,null,null,null,null]],"rowNames":["card","weight","product"],"colNames":["d1","d2","d3","d4","d5","d6","d7","mark"]}],"readouts":[{"label":"sum","value":"8"},{"label":{"en":"remainder","hi-Latn":"remainder"},"value":"8","tone":"second"}]},{"caption":{"en":"Digit 7 times weight 4 is 28. The sum is now 36.","hi-Latn":"Digit 7 guna weight 4 hota hai 28. Jod ab 36 hai."},"panels":[{"type":"cells","rows":[["4","0","7","1","9","5","6","3"],["2","3","4","5","6","7","8",""],["8","0","28","","","","",""]],"tones":[[null,null,"main",null,null,"bad",null,null],[null,null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null,null]],"rowNames":["card","weight","product"],"colNames":["d1","d2","d3","d4","d5","d6","d7","mark"]}],"readouts":[{"label":"sum","value":"36"},{"label":{"en":"remainder","hi-Latn":"remainder"},"value":"3","tone":"second"}]},{"caption":{"en":"Digit 1 times weight 5 is 5. The sum is now 41.","hi-Latn":"Digit 1 guna weight 5 hota hai 5. Jod ab 41 hai."},"panels":[{"type":"cells","rows":[["4","0","7","1","9","5","6","3"],["2","3","4","5","6","7","8",""],["8","0","28","5","","","",""]],"tones":[[null,null,null,"main",null,"bad",null,null],[null,null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null,null]],"rowNames":["card","weight","product"],"colNames":["d1","d2","d3","d4","d5","d6","d7","mark"]}],"readouts":[{"label":"sum","value":"41"},{"label":{"en":"remainder","hi-Latn":"remainder"},"value":"8","tone":"second"}]},{"caption":{"en":"Digit 9 times weight 6 is 54. The sum is now 95.","hi-Latn":"Digit 9 guna weight 6 hota hai 54. Jod ab 95 hai."},"panels":[{"type":"cells","rows":[["4","0","7","1","9","5","6","3"],["2","3","4","5","6","7","8",""],["8","0","28","5","54","","",""]],"tones":[[null,null,null,null,"main","bad",null,null],[null,null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null,null]],"rowNames":["card","weight","product"],"colNames":["d1","d2","d3","d4","d5","d6","d7","mark"]}],"readouts":[{"label":"sum","value":"95"},{"label":{"en":"remainder","hi-Latn":"remainder"},"value":"7","tone":"second"}]},{"caption":{"en":"Digit 5 times weight 7 is 35. The sum is now 130.","hi-Latn":"Digit 5 guna weight 7 hota hai 35. Jod ab 130 hai."},"panels":[{"type":"cells","rows":[["4","0","7","1","9","5","6","3"],["2","3","4","5","6","7","8",""],["8","0","28","5","54","35","",""]],"tones":[[null,null,null,null,null,"bad",null,null],[null,null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null,null]],"rowNames":["card","weight","product"],"colNames":["d1","d2","d3","d4","d5","d6","d7","mark"]}],"readouts":[{"label":"sum","value":"130"},{"label":{"en":"remainder","hi-Latn":"remainder"},"value":"9","tone":"second"}]},{"caption":{"en":"Digit 6 times weight 8 is 48. The sum is now 178.","hi-Latn":"Digit 6 guna weight 8 hota hai 48. Jod ab 178 hai."},"panels":[{"type":"cells","rows":[["4","0","7","1","9","5","6","3"],["2","3","4","5","6","7","8",""],["8","0","28","5","54","35","48",""]],"tones":[[null,null,null,null,null,"bad","main",null],[null,null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main",null]],"rowNames":["card","weight","product"],"colNames":["d1","d2","d3","d4","d5","d6","d7","mark"]}],"readouts":[{"label":"sum","value":"178"},{"label":{"en":"remainder","hi-Latn":"remainder"},"value":"2","tone":"second"}]},{"caption":{"en":"178 leaves the remainder 2. The mark on the card is 3: somebody made a slip.","hi-Latn":"178 ka remainder 2 hai. Card par mark 3 hai: kisi se galti hui."},"panels":[{"type":"cells","rows":[["4","0","7","1","9","5","6","3"],["2","3","4","5","6","7","8",""],["8","0","28","5","54","35","48","2"]],"tones":[[null,null,null,null,null,"bad",null,"bad"],[null,null,null,null,null,null,null,"bad"],[null,null,null,null,null,null,null,"bad"]],"rowNames":["card","weight","product"],"colNames":["d1","d2","d3","d4","d5","d6","d7","mark"]}],"readouts":[{"label":"sum","value":"178"},{"label":{"en":"remainder","hi-Latn":"remainder"},"value":"2","tone":"second"}]}]},{"frames":[{"caption":{"en":"The card 40179263. Its last sign is the check mark 3.","hi-Latn":"Card 40179263. Iska aakhri sign check mark 3 hai."},"panels":[{"type":"cells","rows":[["4","0","1","7","9","2","6","3"],["2","3","4","5","6","7","8",""],["","","","","","","",""]],"tones":[[null,null,"bad","bad",null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["card","weight","product"],"colNames":["d1","d2","d3","d4","d5","d6","d7","mark"]}],"readouts":[{"label":"sum","value":"0"},{"label":{"en":"remainder","hi-Latn":"remainder"},"value":"0","tone":"second"}]},{"caption":{"en":"Digit 4 times weight 2 is 8. The sum is now 8.","hi-Latn":"Digit 4 guna weight 2 hota hai 8. Jod ab 8 hai."},"panels":[{"type":"cells","rows":[["4","0","1","7","9","2","6","3"],["2","3","4","5","6","7","8",""],["8","","","","","","",""]],"tones":[["main",null,"bad","bad",null,null,null,null],["main",null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null]],"rowNames":["card","weight","product"],"colNames":["d1","d2","d3","d4","d5","d6","d7","mark"]}],"readouts":[{"label":"sum","value":"8"},{"label":{"en":"remainder","hi-Latn":"remainder"},"value":"8","tone":"second"}]},{"caption":{"en":"Digit 0 times weight 3 is 0. The sum is now 8.","hi-Latn":"Digit 0 guna weight 3 hota hai 0. Jod ab 8 hai."},"panels":[{"type":"cells","rows":[["4","0","1","7","9","2","6","3"],["2","3","4","5","6","7","8",""],["8","0","","","","","",""]],"tones":[[null,"main","bad","bad",null,null,null,null],[null,"main",null,null,null,null,null,null],[null,"main",null,null,null,null,null,null]],"rowNames":["card","weight","product"],"colNames":["d1","d2","d3","d4","d5","d6","d7","mark"]}],"readouts":[{"label":"sum","value":"8"},{"label":{"en":"remainder","hi-Latn":"remainder"},"value":"8","tone":"second"}]},{"caption":{"en":"Digit 1 times weight 4 is 4. The sum is now 12.","hi-Latn":"Digit 1 guna weight 4 hota hai 4. Jod ab 12 hai."},"panels":[{"type":"cells","rows":[["4","0","1","7","9","2","6","3"],["2","3","4","5","6","7","8",""],["8","0","4","","","","",""]],"tones":[[null,null,"bad","bad",null,null,null,null],[null,null,"main",null,null,null,null,null],[null,null,"main",null,null,null,null,null]],"rowNames":["card","weight","product"],"colNames":["d1","d2","d3","d4","d5","d6","d7","mark"]}],"readouts":[{"label":"sum","value":"12"},{"label":{"en":"remainder","hi-Latn":"remainder"},"value":"1","tone":"second"}]},{"caption":{"en":"Digit 7 times weight 5 is 35. The sum is now 47.","hi-Latn":"Digit 7 guna weight 5 hota hai 35. Jod ab 47 hai."},"panels":[{"type":"cells","rows":[["4","0","1","7","9","2","6","3"],["2","3","4","5","6","7","8",""],["8","0","4","35","","","",""]],"tones":[[null,null,"bad","bad",null,null,null,null],[null,null,null,"main",null,null,null,null],[null,null,null,"main",null,null,null,null]],"rowNames":["card","weight","product"],"colNames":["d1","d2","d3","d4","d5","d6","d7","mark"]}],"readouts":[{"label":"sum","value":"47"},{"label":{"en":"remainder","hi-Latn":"remainder"},"value":"3","tone":"second"}]},{"caption":{"en":"Digit 9 times weight 6 is 54. The sum is now 101.","hi-Latn":"Digit 9 guna weight 6 hota hai 54. Jod ab 101 hai."},"panels":[{"type":"cells","rows":[["4","0","1","7","9","2","6","3"],["2","3","4","5","6","7","8",""],["8","0","4","35","54","","",""]],"tones":[[null,null,"bad","bad","main",null,null,null],[null,null,null,null,"main",null,null,null],[null,null,null,null,"main",null,null,null]],"rowNames":["card","weight","product"],"colNames":["d1","d2","d3","d4","d5","d6","d7","mark"]}],"readouts":[{"label":"sum","value":"101"},{"label":{"en":"remainder","hi-Latn":"remainder"},"value":"2","tone":"second"}]},{"caption":{"en":"Digit 2 times weight 7 is 14. The sum is now 115.","hi-Latn":"Digit 2 guna weight 7 hota hai 14. Jod ab 115 hai."},"panels":[{"type":"cells","rows":[["4","0","1","7","9","2","6","3"],["2","3","4","5","6","7","8",""],["8","0","4","35","54","14","",""]],"tones":[[null,null,"bad","bad",null,"main",null,null],[null,null,null,null,null,"main",null,null],[null,null,null,null,null,"main",null,null]],"rowNames":["card","weight","product"],"colNames":["d1","d2","d3","d4","d5","d6","d7","mark"]}],"readouts":[{"label":"sum","value":"115"},{"label":{"en":"remainder","hi-Latn":"remainder"},"value":"5","tone":"second"}]},{"caption":{"en":"Digit 6 times weight 8 is 48. The sum is now 163.","hi-Latn":"Digit 6 guna weight 8 hota hai 48. Jod ab 163 hai."},"panels":[{"type":"cells","rows":[["4","0","1","7","9","2","6","3"],["2","3","4","5","6","7","8",""],["8","0","4","35","54","14","48",""]],"tones":[[null,null,"bad","bad",null,null,"main",null],[null,null,null,null,null,null,"main",null],[null,null,null,null,null,null,"main",null]],"rowNames":["card","weight","product"],"colNames":["d1","d2","d3","d4","d5","d6","d7","mark"]}],"readouts":[{"label":"sum","value":"163"},{"label":{"en":"remainder","hi-Latn":"remainder"},"value":"9","tone":"second"}]},{"caption":{"en":"163 leaves the remainder 9. The mark on the card is 3: somebody made a slip.","hi-Latn":"163 ka remainder 9 hai. Card par mark 3 hai: kisi se galti hui."},"panels":[{"type":"cells","rows":[["4","0","1","7","9","2","6","3"],["2","3","4","5","6","7","8",""],["8","0","4","35","54","14","48","9"]],"tones":[[null,null,"bad","bad",null,null,null,"bad"],[null,null,null,null,null,null,null,"bad"],[null,null,null,null,null,null,null,"bad"]],"rowNames":["card","weight","product"],"colNames":["d1","d2","d3","d4","d5","d6","d7","mark"]}],"readouts":[{"label":"sum","value":"163"},{"label":{"en":"remainder","hi-Latn":"remainder"},"value":"9","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What can a check digit tell you that the list of known IDs cannot?",
+    "back": "Whether the ID was typed well. A right check digit on an unknown ID means \"new\", not \"slip\". It does not tell which digit is wrong; for the repair you need the list."
+  },
+  "related": [
+    "fde-item-codes-cut-short",
+    "fde-two-numbers-in-one-cell",
+    "web-kirana-code-on-packet"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Card ka ek digit galat type hua",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `known`, yaani main list, aur `typed`, numbers jaise type hue the.",
+      "output_format": "Har type kiye number ke liye JSON ki ek line: wo dict jo tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of cards in known ≤ 100, all different`\n- `0 ≤ number of typed cards ≤ 30`\n- `0 ≤ letters in a typed card ≤ 20: English letters, digits, spaces and hyphens`",
+      "statement_rules": {
+        "output_when_empty": "Jis case mein koi card type nahi hua, uske liye kuch print nahi hota.",
+        "ties": "List mein do ya zyada cards fit hon to faisla nahi hota; status ask hai.",
+        "no_answer": "Status ask ke saath card None hota hai."
+      },
+      "hints": [
+        "Check mark sahi ho par card list mein na ho, to mark typing ke baare mein kya batata hai?",
+        "Do chhote helpers likho: ek check mark nikale, doosra bataye ki do cards mein ek hi galti ka fark hai ya nahi.",
+        "Do cards mein ek galti ka fark hai agar wo ek jagah alag hain, ya theek do paas-paas ki jagahon par, jahan ek doosre ke signs hain. Aise saare cards jama karo, phir dekho kitne hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har wo card likho jisse ek galti ho sakti thi, har jagah har sign rakh kar aur har jode ko badal kar, aur dekho kaunse list mein hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehle check mark se tay karo ki galti hui bhi ya nahi, aur galti hone par hi list se milao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle number ka space nahi gina jaata. `40719563` ka mark galat hai, aur sirf `40719263` ek digit door hai. Aakhri wala chhota hai."
+            },
+            {
+              "explanation": "`31054869` mein padosi `5` aur `4` ki jagah badal gayi. `31045689` se list ke do cards ek galti door hain, isliye kisi insaan ko poochna hoga. Mark `x` remainder 10 ke liye hai. `00523011` ka mark sahi hai, yaani theek type hua: naya card. `99999990` ke paas list mein kuch nahi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Saat digits apne weights 2 se 8 ke upar khade hain. Ek-ek step mein har product jod mein judta hai, aur ant mein 11 ka remainder check mark se milaya jaata hai. Tum sahi card, ek galat digit wala card, ya do padosi badle hue card chun sakte ho."
+        }
+      ],
+      "revision_card": {
+        "front": "Check digit tumhe kya bata sakta hai jo jaane hue IDs ki list nahi bata sakti?",
+        "back": "Ye ki ID theek type hui ya nahi. Anjaan ID par sahi check digit ka matlab \"naya\" hai, \"galti\" nahi. Kaunsa digit galat hai, ye wo nahi batata; theek karne ke liye list chahiye."
+      }
+    }
+  }
+}

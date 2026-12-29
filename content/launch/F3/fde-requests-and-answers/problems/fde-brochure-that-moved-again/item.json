@@ -1,0 +1,396 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-brochure-that-moved-again",
+  "version": 1,
+  "title": "The brochure that moved again",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "apis",
+      "security"
+    ],
+    "patterns": [
+      "redirects-with-a-limit",
+      "credentials-stay-home"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, addresses and tests; the common rules for following redirects by hand.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Requests and answers",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `url`, `limit`, and `pages`, a dict from address to its answer with `status` and perhaps `location`. An address that is not in `pages` answers `404`.",
+  "output_format": "For every case one line of JSON: `result`, `status` and `url` as you returned them, and `calls`, the calls in order as `[address, sent]`, where `sent` is true if the key went along.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ limit ≤ 30`\n- `0 ≤ number of pages ≤ 40`\n- addresses are in small letters, begin with `http://` or `https://`, and have no `#`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 0,
+      "max": 30
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no pages the first call answers 404, and the result is done.",
+    "ties": "When the next address was called before and the limit is used up as well, the result is loop."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-the-key-along.py"
+      },
+      "expect": "WA",
+      "why": "Sends the key to every address of the walk, so the hired file server gets it too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-at-the-host-only.py"
+      },
+      "expect": "WA",
+      "why": "Compares the hosts and not the scheme, so the key travels in the open to an http address of the same host."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-calls-not-redirects.py"
+      },
+      "expect": "WA",
+      "why": "Counts the first call as a redirect, so a brochure that is exactly limit steps away is given up."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-from-the-first.py"
+      },
+      "expect": "WA",
+      "why": "Works out a relative location from the first address and not from the last one, and lands on a page that does not exist."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"url\": \"https://sales.builder.example/b/green.pdf\", \"limit\": 5, \"pages\": {\"https://sales.builder.example/b/green.pdf\": {\"status\": 301, \"location\": \"/files/green.pdf\"}, \"https://sales.builder.example/files/green.pdf\": {\"status\": 200}}}\n",
+          "expected": "{\"calls\": [[\"https://sales.builder.example/b/green.pdf\", true], [\"https://sales.builder.example/files/green.pdf\", true]], \"result\": \"done\", \"status\": 200, \"url\": \"https://sales.builder.example/files/green.pdf\"}\n",
+          "explanation": "The location begins with `/`, so it is a path on the same host. The host is the first one, so the key goes along."
+        },
+        {
+          "input": "2\n{\"url\": \"https://sales.builder.example/b/sky.pdf\", \"limit\": 2, \"pages\": {\"https://sales.builder.example/b/sky.pdf\": {\"status\": 302, \"location\": \"https://files.example/2026/sky.pdf\"}, \"https://files.example/2026/sky.pdf\": {\"status\": 302, \"location\": \"sky-v2.pdf\"}, \"https://files.example/2026/sky-v2.pdf\": {\"status\": 200}}}\n{\"url\": \"https://sales.builder.example/a\", \"limit\": 9, \"pages\": {\"https://sales.builder.example/a\": {\"status\": 307, \"location\": \"/b\"}, \"https://sales.builder.example/b\": {\"status\": 307, \"location\": \"/a\"}}}\n",
+          "expected": "{\"calls\": [[\"https://sales.builder.example/b/sky.pdf\", true], [\"https://files.example/2026/sky.pdf\", false], [\"https://files.example/2026/sky-v2.pdf\", false]], \"result\": \"done\", \"status\": 200, \"url\": \"https://files.example/2026/sky-v2.pdf\"}\n{\"calls\": [[\"https://sales.builder.example/a\", true], [\"https://sales.builder.example/b\", true]], \"result\": \"loop\", \"status\": 307, \"url\": \"https://sales.builder.example/b\"}\n",
+          "explanation": "Case 1: two redirects are allowed, and `sky-v2.pdf` stands beside the file on the hired server, which gets no key. Case 2: `/b` points back to `/a`, which was called already."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"url\": \"https://sales.builder.example/a\", \"limit\": 0, \"pages\": {\"https://sales.builder.example/a\": {\"status\": 200}}}\n",
+          "note": "nothing moved"
+        },
+        {
+          "input": "1\n{\"url\": \"https://sales.builder.example/a\", \"limit\": 3, \"pages\": {}}\n",
+          "note": "no such address"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"url\": \"https://sales.builder.example/a\", \"limit\": 0, \"pages\": {\"https://sales.builder.example/a\": {\"status\": 302, \"location\": \"/b\"}}}\n",
+          "note": "limit 0 and one redirect"
+        },
+        {
+          "input": "2\n{\"url\": \"https://sales.builder.example/a\", \"limit\": 0, \"pages\": {\"https://sales.builder.example/a\": {\"status\": 302, \"location\": \"/a\"}}}\n{\"url\": \"https://sales.builder.example/a\", \"limit\": 5, \"pages\": {\"https://sales.builder.example/a\": {\"status\": 302, \"location\": \"a\"}}}\n",
+          "note": "an address that points to itself, with limit 0 and 5"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"url\": \"https://sales.builder.example/a\", \"limit\": 5, \"pages\": {\"https://sales.builder.example/a\": {\"status\": 301, \"location\": \"http://sales.builder.example/a\"}, \"http://sales.builder.example/a\": {\"status\": 200}}}\n{\"url\": \"https://sales.builder.example/a\", \"limit\": 5, \"pages\": {\"https://sales.builder.example/a\": {\"status\": 301, \"location\": \"https://sales.builder.example:8443/a\"}, \"https://sales.builder.example:8443/a\": {\"status\": 200}}}\n",
+          "note": "the same host without https, and with another port"
+        },
+        {
+          "input": "1\n{\"url\": \"https://sales.builder.example/a\", \"limit\": 5, \"pages\": {\"https://sales.builder.example/a\": {\"status\": 303, \"location\": \"//files.example/a\"}, \"https://files.example/a\": {\"status\": 308, \"location\": \"https://sales.builder.example/c\"}, \"https://sales.builder.example/c\": {\"status\": 200}}}\n",
+          "note": "away and back home"
+        },
+        {
+          "input": "2\n{\"url\": \"https://sales.builder.example/a\", \"limit\": 5, \"pages\": {\"https://sales.builder.example/a\": {\"status\": 302}}}\n{\"url\": \"https://sales.builder.example/a\", \"limit\": 0, \"pages\": {\"https://sales.builder.example/a\": {\"status\": 302, \"location\": \"\"}}}\n",
+          "note": "a redirect with no place to go"
+        },
+        {
+          "input": "2\n{\"url\": \"https://sales.builder.example/a\", \"limit\": 5, \"pages\": {\"https://sales.builder.example/a\": {\"status\": 304, \"location\": \"/b\"}}}\n{\"url\": \"https://sales.builder.example/a\", \"limit\": 5, \"pages\": {\"https://sales.builder.example/a\": {\"status\": 300, \"location\": \"/b\"}}}\n",
+          "note": "304 and 300 are ends, even with a location"
+        },
+        {
+          "input": "1\n{\"url\": \"https://sales.builder.example/b/x/green.pdf\", \"limit\": 3, \"pages\": {\"https://sales.builder.example/b/x/green.pdf\": {\"status\": 301, \"location\": \"https://files.example/2026/june/g.pdf\"}, \"https://files.example/2026/june/g.pdf\": {\"status\": 301, \"location\": \"../g.pdf\"}, \"https://files.example/2026/g.pdf\": {\"status\": 302, \"location\": \"?v=2\"}, \"https://files.example/2026/g.pdf?v=2\": {\"status\": 200}}}\n",
+          "note": "relative to the last address, up one folder, then a query"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          5,
+          "loop"
+        ],
+        [
+          4,
+          40,
+          5,
+          "home"
+        ],
+        [
+          5,
+          60,
+          6,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          2,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          30,
+          "home"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          8,
+          "mix"
+        ],
+        [
+          22,
+          200,
+          12,
+          "loop"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Walk through sample 2 on paper. After each call write down: address, was the key sent, how many redirects so far.",
+    "Keep a list of the addresses called. It answers both questions: \"have I been here?\" and \"how many redirects have I followed?\"",
+    "`urljoin(last, location)` handles every form of a location. Compare `urlsplit(x)[:2]`, the scheme and the host, with that of the first address before each call."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(p²)",
+      "space": "O(p)",
+      "summary": "First write down the whole chain of addresses without any limit, then find where it must be cut, and only then list the calls."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r) calls for r redirects",
+      "space": "O(r)",
+      "summary": "One loop with the list of called addresses; each round decides about the key, calls, and applies the rules in order."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Addresses as circles, joined by the redirects between them. A walk goes from one to the next; the picture shows at each call whether the key was sent, and where the walk stops for different limits.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"walk","kind":"choice","label":{"en":"The walk","hi-Latn":"Safar"},"values":["It arrives","It turns back"],"start":0},{"id":"limit","kind":"slider","label":{"en":"Limit","hi-Latn":"Limit"},"values":["1","2","3","4"],"start":3}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Call 1, sales /a: the first host, so the key goes along.","hi-Latn":"Call 1, sales /a: pehla host hai, isliye key saath jaati hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.25,"text":"sales /a","tone":"main"},{"id":"B","x":0.36,"y":0.25,"text":"sales /b","tone":"mute"},{"id":"C","x":0.62,"y":0.75,"text":"files /c","tone":"mute"},{"id":"D","x":0.88,"y":0.75,"text":"files /d","tone":"mute"},{"id":"E","x":0.88,"y":0.25,"text":"sales /e","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"mute"},{"from":"B","to":"C","text":"302","tone":"mute"},{"from":"C","to":"D","text":"302","tone":"mute"},{"from":"D","to":"E","text":"302","tone":"mute"}],"title":{"en":"files: a hired server","hi-Latn":"files: kiraye ka server"}}],"readouts":[{"label":"Redirects followed","value":"0 of 1","tone":"main"},{"label":"Key sent","value":"yes","tone":"good"}]},{"caption":{"en":"Call 2, sales /b: the first host, so the key goes along.","hi-Latn":"Call 2, sales /b: pehla host hai, isliye key saath jaati hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.25,"text":"sales /a","tone":"good"},{"id":"B","x":0.36,"y":0.25,"text":"sales /b","tone":"main"},{"id":"C","x":0.62,"y":0.75,"text":"files /c","tone":"mute"},{"id":"D","x":0.88,"y":0.75,"text":"files /d","tone":"mute"},{"id":"E","x":0.88,"y":0.25,"text":"sales /e","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"main"},{"from":"B","to":"C","text":"302","tone":"mute"},{"from":"C","to":"D","text":"302","tone":"mute"},{"from":"D","to":"E","text":"302","tone":"mute"}],"title":{"en":"files: a hired server","hi-Latn":"files: kiraye ka server"}}],"readouts":[{"label":"Redirects followed","value":"1 of 1","tone":"main"},{"label":"Key sent","value":"yes","tone":"good"}]},{"caption":{"en":"Another redirect, but 1 were followed already: too many.","hi-Latn":"Ek aur redirect, par 1 pehle hi follow ho chuke hain: too many."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.25,"text":"sales /a","tone":"good"},{"id":"B","x":0.36,"y":0.25,"text":"sales /b","tone":"bad"},{"id":"C","x":0.62,"y":0.75,"text":"files /c","tone":"mute"},{"id":"D","x":0.88,"y":0.75,"text":"files /d","tone":"mute"},{"id":"E","x":0.88,"y":0.25,"text":"sales /e","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"main"},{"from":"B","to":"C","text":"302","tone":"mute"},{"from":"C","to":"D","text":"302","tone":"mute"},{"from":"D","to":"E","text":"302","tone":"mute"}],"title":{"en":"files: a hired server","hi-Latn":"files: kiraye ka server"}}],"readouts":[{"label":"Result","value":"too many","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Call 1, sales /a: the first host, so the key goes along.","hi-Latn":"Call 1, sales /a: pehla host hai, isliye key saath jaati hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.25,"text":"sales /a","tone":"main"},{"id":"B","x":0.36,"y":0.25,"text":"sales /b","tone":"mute"},{"id":"C","x":0.62,"y":0.75,"text":"files /c","tone":"mute"},{"id":"D","x":0.88,"y":0.75,"text":"files /d","tone":"mute"},{"id":"E","x":0.88,"y":0.25,"text":"sales /e","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"mute"},{"from":"B","to":"C","text":"302","tone":"mute"},{"from":"C","to":"D","text":"302","tone":"mute"},{"from":"D","to":"E","text":"302","tone":"mute"}],"title":{"en":"files: a hired server","hi-Latn":"files: kiraye ka server"}}],"readouts":[{"label":"Redirects followed","value":"0 of 2","tone":"main"},{"label":"Key sent","value":"yes","tone":"good"}]},{"caption":{"en":"Call 2, sales /b: the first host, so the key goes along.","hi-Latn":"Call 2, sales /b: pehla host hai, isliye key saath jaati hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.25,"text":"sales /a","tone":"good"},{"id":"B","x":0.36,"y":0.25,"text":"sales /b","tone":"main"},{"id":"C","x":0.62,"y":0.75,"text":"files /c","tone":"mute"},{"id":"D","x":0.88,"y":0.75,"text":"files /d","tone":"mute"},{"id":"E","x":0.88,"y":0.25,"text":"sales /e","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"main"},{"from":"B","to":"C","text":"302","tone":"mute"},{"from":"C","to":"D","text":"302","tone":"mute"},{"from":"D","to":"E","text":"302","tone":"mute"}],"title":{"en":"files: a hired server","hi-Latn":"files: kiraye ka server"}}],"readouts":[{"label":"Redirects followed","value":"1 of 2","tone":"main"},{"label":"Key sent","value":"yes","tone":"good"}]},{"caption":{"en":"Call 3, files /c: another host, so no key is sent.","hi-Latn":"Call 3, files /c: doosra host hai, isliye key nahi bheji."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.25,"text":"sales /a","tone":"good"},{"id":"B","x":0.36,"y":0.25,"text":"sales /b","tone":"good"},{"id":"C","x":0.62,"y":0.75,"text":"files /c","tone":"main"},{"id":"D","x":0.88,"y":0.75,"text":"files /d","tone":"mute"},{"id":"E","x":0.88,"y":0.25,"text":"sales /e","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"main"},{"from":"B","to":"C","text":"302","tone":"main"},{"from":"C","to":"D","text":"302","tone":"mute"},{"from":"D","to":"E","text":"302","tone":"mute"}],"title":{"en":"files: a hired server","hi-Latn":"files: kiraye ka server"}}],"readouts":[{"label":"Redirects followed","value":"2 of 2","tone":"main"},{"label":"Key sent","value":"no","tone":"second"}]},{"caption":{"en":"Another redirect, but 2 were followed already: too many.","hi-Latn":"Ek aur redirect, par 2 pehle hi follow ho chuke hain: too many."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.25,"text":"sales /a","tone":"good"},{"id":"B","x":0.36,"y":0.25,"text":"sales /b","tone":"good"},{"id":"C","x":0.62,"y":0.75,"text":"files /c","tone":"bad"},{"id":"D","x":0.88,"y":0.75,"text":"files /d","tone":"mute"},{"id":"E","x":0.88,"y":0.25,"text":"sales /e","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"main"},{"from":"B","to":"C","text":"302","tone":"main"},{"from":"C","to":"D","text":"302","tone":"mute"},{"from":"D","to":"E","text":"302","tone":"mute"}],"title":{"en":"files: a hired server","hi-Latn":"files: kiraye ka server"}}],"readouts":[{"label":"Result","value":"too many","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Call 1, sales /a: the first host, so the key goes along.","hi-Latn":"Call 1, sales /a: pehla host hai, isliye key saath jaati hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.25,"text":"sales /a","tone":"main"},{"id":"B","x":0.36,"y":0.25,"text":"sales /b","tone":"mute"},{"id":"C","x":0.62,"y":0.75,"text":"files /c","tone":"mute"},{"id":"D","x":0.88,"y":0.75,"text":"files /d","tone":"mute"},{"id":"E","x":0.88,"y":0.25,"text":"sales /e","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"mute"},{"from":"B","to":"C","text":"302","tone":"mute"},{"from":"C","to":"D","text":"302","tone":"mute"},{"from":"D","to":"E","text":"302","tone":"mute"}],"title":{"en":"files: a hired server","hi-Latn":"files: kiraye ka server"}}],"readouts":[{"label":"Redirects followed","value":"0 of 3","tone":"main"},{"label":"Key sent","value":"yes","tone":"good"}]},{"caption":{"en":"Call 2, sales /b: the first host, so the key goes along.","hi-Latn":"Call 2, sales /b: pehla host hai, isliye key saath jaati hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.25,"text":"sales /a","tone":"good"},{"id":"B","x":0.36,"y":0.25,"text":"sales /b","tone":"main"},{"id":"C","x":0.62,"y":0.75,"text":"files /c","tone":"mute"},{"id":"D","x":0.88,"y":0.75,"text":"files /d","tone":"mute"},{"id":"E","x":0.88,"y":0.25,"text":"sales /e","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"main"},{"from":"B","to":"C","text":"302","tone":"mute"},{"from":"C","to":"D","text":"302","tone":"mute"},{"from":"D","to":"E","text":"302","tone":"mute"}],"title":{"en":"files: a hired server","hi-Latn":"files: kiraye ka server"}}],"readouts":[{"label":"Redirects followed","value":"1 of 3","tone":"main"},{"label":"Key sent","value":"yes","tone":"good"}]},{"caption":{"en":"Call 3, files /c: another host, so no key is sent.","hi-Latn":"Call 3, files /c: doosra host hai, isliye key nahi bheji."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.25,"text":"sales /a","tone":"good"},{"id":"B","x":0.36,"y":0.25,"text":"sales /b","tone":"good"},{"id":"C","x":0.62,"y":0.75,"text":"files /c","tone":"main"},{"id":"D","x":0.88,"y":0.75,"text":"files /d","tone":"mute"},{"id":"E","x":0.88,"y":0.25,"text":"sales /e","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"main"},{"from":"B","to":"C","text":"302","tone":"main"},{"from":"C","to":"D","text":"302","tone":"mute"},{"from":"D","to":"E","text":"302","tone":"mute"}],"title":{"en":"files: a hired server","hi-Latn":"files: kiraye ka server"}}],"readouts":[{"label":"Redirects followed","value":"2 of 3","tone":"main"},{"label":"Key sent","value":"no","tone":"second"}]},{"caption":{"en":"Call 4, files /d: another host, so no key is sent.","hi-Latn":"Call 4, files /d: doosra host hai, isliye key nahi bheji."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.25,"text":"sales /a","tone":"good"},{"id":"B","x":0.36,"y":0.25,"text":"sales /b","tone":"good"},{"id":"C","x":0.62,"y":0.75,"text":"files /c","tone":"second"},{"id":"D","x":0.88,"y":0.75,"text":"files /d","tone":"main"},{"id":"E","x":0.88,"y":0.25,"text":"sales /e","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"main"},{"from":"B","to":"C","text":"302","tone":"main"},{"from":"C","to":"D","text":"302","tone":"main"},{"from":"D","to":"E","text":"302","tone":"mute"}],"title":{"en":"files: a hired server","hi-Latn":"files: kiraye ka server"}}],"readouts":[{"label":"Redirects followed","value":"3 of 3","tone":"main"},{"label":"Key sent","value":"no","tone":"second"}]},{"caption":{"en":"Another redirect, but 3 were followed already: too many.","hi-Latn":"Ek aur redirect, par 3 pehle hi follow ho chuke hain: too many."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.25,"text":"sales /a","tone":"good"},{"id":"B","x":0.36,"y":0.25,"text":"sales /b","tone":"good"},{"id":"C","x":0.62,"y":0.75,"text":"files /c","tone":"second"},{"id":"D","x":0.88,"y":0.75,"text":"files /d","tone":"bad"},{"id":"E","x":0.88,"y":0.25,"text":"sales /e","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"main"},{"from":"B","to":"C","text":"302","tone":"main"},{"from":"C","to":"D","text":"302","tone":"main"},{"from":"D","to":"E","text":"302","tone":"mute"}],"title":{"en":"files: a hired server","hi-Latn":"files: kiraye ka server"}}],"readouts":[{"label":"Result","value":"too many","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Call 1, sales /a: the first host, so the key goes along.","hi-Latn":"Call 1, sales /a: pehla host hai, isliye key saath jaati hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.25,"text":"sales /a","tone":"main"},{"id":"B","x":0.36,"y":0.25,"text":"sales /b","tone":"mute"},{"id":"C","x":0.62,"y":0.75,"text":"files /c","tone":"mute"},{"id":"D","x":0.88,"y":0.75,"text":"files /d","tone":"mute"},{"id":"E","x":0.88,"y":0.25,"text":"sales /e","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"mute"},{"from":"B","to":"C","text":"302","tone":"mute"},{"from":"C","to":"D","text":"302","tone":"mute"},{"from":"D","to":"E","text":"302","tone":"mute"}],"title":{"en":"files: a hired server","hi-Latn":"files: kiraye ka server"}}],"readouts":[{"label":"Redirects followed","value":"0 of 4","tone":"main"},{"label":"Key sent","value":"yes","tone":"good"}]},{"caption":{"en":"Call 2, sales /b: the first host, so the key goes along.","hi-Latn":"Call 2, sales /b: pehla host hai, isliye key saath jaati hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.25,"text":"sales /a","tone":"good"},{"id":"B","x":0.36,"y":0.25,"text":"sales /b","tone":"main"},{"id":"C","x":0.62,"y":0.75,"text":"files /c","tone":"mute"},{"id":"D","x":0.88,"y":0.75,"text":"files /d","tone":"mute"},{"id":"E","x":0.88,"y":0.25,"text":"sales /e","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"main"},{"from":"B","to":"C","text":"302","tone":"mute"},{"from":"C","to":"D","text":"302","tone":"mute"},{"from":"D","to":"E","text":"302","tone":"mute"}],"title":{"en":"files: a hired server","hi-Latn":"files: kiraye ka server"}}],"readouts":[{"label":"Redirects followed","value":"1 of 4","tone":"main"},{"label":"Key sent","value":"yes","tone":"good"}]},{"caption":{"en":"Call 3, files /c: another host, so no key is sent.","hi-Latn":"Call 3, files /c: doosra host hai, isliye key nahi bheji."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.25,"text":"sales /a","tone":"good"},{"id":"B","x":0.36,"y":0.25,"text":"sales /b","tone":"good"},{"id":"C","x":0.62,"y":0.75,"text":"files /c","tone":"main"},{"id":"D","x":0.88,"y":0.75,"text":"files /d","tone":"mute"},{"id":"E","x":0.88,"y":0.25,"text":"sales /e","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"main"},{"from":"B","to":"C","text":"302","tone":"main"},{"from":"C","to":"D","text":"302","tone":"mute"},{"from":"D","to":"E","text":"302","tone":"mute"}],"title":{"en":"files: a hired server","hi-Latn":"files: kiraye ka server"}}],"readouts":[{"label":"Redirects followed","value":"2 of 4","tone":"main"},{"label":"Key sent","value":"no","tone":"second"}]},{"caption":{"en":"Call 4, files /d: another host, so no key is sent.","hi-Latn":"Call 4, files /d: doosra host hai, isliye key nahi bheji."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.25,"text":"sales /a","tone":"good"},{"id":"B","x":0.36,"y":0.25,"text":"sales /b","tone":"good"},{"id":"C","x":0.62,"y":0.75,"text":"files /c","tone":"second"},{"id":"D","x":0.88,"y":0.75,"text":"files /d","tone":"main"},{"id":"E","x":0.88,"y":0.25,"text":"sales /e","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"main"},{"from":"B","to":"C","text":"302","tone":"main"},{"from":"C","to":"D","text":"302","tone":"main"},{"from":"D","to":"E","text":"302","tone":"mute"}],"title":{"en":"files: a hired server","hi-Latn":"files: kiraye ka server"}}],"readouts":[{"label":"Redirects followed","value":"3 of 4","tone":"main"},{"label":"Key sent","value":"no","tone":"second"}]},{"caption":{"en":"Call 5, sales /e: the first host, so the key goes along.","hi-Latn":"Call 5, sales /e: pehla host hai, isliye key saath jaati hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.25,"text":"sales /a","tone":"good"},{"id":"B","x":0.36,"y":0.25,"text":"sales /b","tone":"good"},{"id":"C","x":0.62,"y":0.75,"text":"files /c","tone":"second"},{"id":"D","x":0.88,"y":0.75,"text":"files /d","tone":"second"},{"id":"E","x":0.88,"y":0.25,"text":"sales /e","tone":"main"}],"edges":[{"from":"A","to":"B","text":"302","tone":"main"},{"from":"B","to":"C","text":"302","tone":"main"},{"from":"C","to":"D","text":"302","tone":"main"},{"from":"D","to":"E","text":"302","tone":"main"}],"title":{"en":"files: a hired server","hi-Latn":"files: kiraye ka server"}}],"readouts":[{"label":"Redirects followed","value":"4 of 4","tone":"main"},{"label":"Key sent","value":"yes","tone":"good"}]},{"caption":{"en":"The answer is 200: done after 4 redirects.","hi-Latn":"Jawab 200 hai: 4 redirects ke baad done."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.25,"text":"sales /a","tone":"good"},{"id":"B","x":0.36,"y":0.25,"text":"sales /b","tone":"good"},{"id":"C","x":0.62,"y":0.75,"text":"files /c","tone":"second"},{"id":"D","x":0.88,"y":0.75,"text":"files /d","tone":"second"},{"id":"E","x":0.88,"y":0.25,"text":"sales /e","tone":"good"}],"edges":[{"from":"A","to":"B","text":"302","tone":"main"},{"from":"B","to":"C","text":"302","tone":"main"},{"from":"C","to":"D","text":"302","tone":"main"},{"from":"D","to":"E","text":"302","tone":"main"}],"title":{"en":"files: a hired server","hi-Latn":"files: kiraye ka server"}}],"readouts":[{"label":"Result","value":"done","tone":"good"}]}]},{"frames":[{"caption":{"en":"Call 1, sales /a: the first host, so the key goes along.","hi-Latn":"Call 1, sales /a: pehla host hai, isliye key saath jaati hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.25,"text":"sales /a","tone":"main"},{"id":"B","x":0.36,"y":0.25,"text":"sales /b","tone":"mute"},{"id":"C","x":0.62,"y":0.75,"text":"files /c","tone":"mute"},{"id":"D","x":0.88,"y":0.75,"text":"files /d","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"mute"},{"from":"B","to":"C","text":"302","tone":"mute"},{"from":"C","to":"D","text":"302","tone":"mute"},{"from":"D","to":"B","text":"302","tone":"mute"}],"title":{"en":"files: a hired server","hi-Latn":"files: kiraye ka server"}}],"readouts":[{"label":"Redirects followed","value":"0 of 1","tone":"main"},{"label":"Key sent","value":"yes","tone":"good"}]},{"caption":{"en":"Call 2, sales /b: the first host, so the key goes along.","hi-Latn":"Call 2, sales /b: pehla host hai, isliye key saath jaati hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.25,"text":"sales /a","tone":"good"},{"id":"B","x":0.36,"y":0.25,"text":"sales /b","tone":"main"},{"id":"C","x":0.62,"y":0.75,"text":"files /c","tone":"mute"},{"id":"D","x":0.88,"y":0.75,"text":"files /d","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"main"},{"from":"B","to":"C","text":"302","tone":"mute"},{"from":"C","to":"D","text":"302","tone":"mute"},{"from":"D","to":"B","text":"302","tone":"mute"}],"title":{"en":"files: a hired server","hi-Latn":"files: kiraye ka server"}}],"readouts":[{"label":"Redirects followed","value":"1 of 1","tone":"main"},{"label":"Key sent","value":"yes","tone":"good"}]},{"caption":{"en":"Another redirect, but 1 were followed already: too many.","hi-Latn":"Ek aur redirect, par 1 pehle hi follow ho chuke hain: too many."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.25,"text":"sales /a","tone":"good"},{"id":"B","x":0.36,"y":0.25,"text":"sales /b","tone":"bad"},{"id":"C","x":0.62,"y":0.75,"text":"files /c","tone":"mute"},{"id":"D","x":0.88,"y":0.75,"text":"files /d","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"main"},{"from":"B","to":"C","text":"302","tone":"mute"},{"from":"C","to":"D","text":"302","tone":"mute"},{"from":"D","to":"B","text":"302","tone":"mute"}],"title":{"en":"files: a hired server","hi-Latn":"files: kiraye ka server"}}],"readouts":[{"label":"Result","value":"too many","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Call 1, sales /a: the first host, so the key goes along.","hi-Latn":"Call 1, sales /a: pehla host hai, isliye key saath jaati hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.25,"text":"sales /a","tone":"main"},{"id":"B","x":0.36,"y":0.25,"text":"sales /b","tone":"mute"},{"id":"C","x":0.62,"y":0.75,"text":"files /c","tone":"mute"},{"id":"D","x":0.88,"y":0.75,"text":"files /d","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"mute"},{"from":"B","to":"C","text":"302","tone":"mute"},{"from":"C","to":"D","text":"302","tone":"mute"},{"from":"D","to":"B","text":"302","tone":"mute"}],"title":{"en":"files: a hired server","hi-Latn":"files: kiraye ka server"}}],"readouts":[{"label":"Redirects followed","value":"0 of 2","tone":"main"},{"label":"Key sent","value":"yes","tone":"good"}]},{"caption":{"en":"Call 2, sales /b: the first host, so the key goes along.","hi-Latn":"Call 2, sales /b: pehla host hai, isliye key saath jaati hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.25,"text":"sales /a","tone":"good"},{"id":"B","x":0.36,"y":0.25,"text":"sales /b","tone":"main"},{"id":"C","x":0.62,"y":0.75,"text":"files /c","tone":"mute"},{"id":"D","x":0.88,"y":0.75,"text":"files /d","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"main"},{"from":"B","to":"C","text":"302","tone":"mute"},{"from":"C","to":"D","text":"302","tone":"mute"},{"from":"D","to":"B","text":"302","tone":"mute"}],"title":{"en":"files: a hired server","hi-Latn":"files: kiraye ka server"}}],"readouts":[{"label":"Redirects followed","value":"1 of 2","tone":"main"},{"label":"Key sent","value":"yes","tone":"good"}]},{"caption":{"en":"Call 3, files /c: another host, so no key is sent.","hi-Latn":"Call 3, files /c: doosra host hai, isliye key nahi bheji."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.25,"text":"sales /a","tone":"good"},{"id":"B","x":0.36,"y":0.25,"text":"sales /b","tone":"good"},{"id":"C","x":0.62,"y":0.75,"text":"files /c","tone":"main"},{"id":"D","x":0.88,"y":0.75,"text":"files /d","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"main"},{"from":"B","to":"C","text":"302","tone":"main"},{"from":"C","to":"D","text":"302","tone":"mute"},{"from":"D","to":"B","text":"302","tone":"mute"}],"title":{"en":"files: a hired server","hi-Latn":"files: kiraye ka server"}}],"readouts":[{"label":"Redirects followed","value":"2 of 2","tone":"main"},{"label":"Key sent","value":"no","tone":"second"}]},{"caption":{"en":"Another redirect, but 2 were followed already: too many.","hi-Latn":"Ek aur redirect, par 2 pehle hi follow ho chuke hain: too many."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.25,"text":"sales /a","tone":"good"},{"id":"B","x":0.36,"y":0.25,"text":"sales /b","tone":"good"},{"id":"C","x":0.62,"y":0.75,"text":"files /c","tone":"bad"},{"id":"D","x":0.88,"y":0.75,"text":"files /d","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"main"},{"from":"B","to":"C","text":"302","tone":"main"},{"from":"C","to":"D","text":"302","tone":"mute"},{"from":"D","to":"B","text":"302","tone":"mute"}],"title":{"en":"files: a hired server","hi-Latn":"files: kiraye ka server"}}],"readouts":[{"label":"Result","value":"too many","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Call 1, sales /a: the first host, so the key goes along.","hi-Latn":"Call 1, sales /a: pehla host hai, isliye key saath jaati hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.25,"text":"sales /a","tone":"main"},{"id":"B","x":0.36,"y":0.25,"text":"sales /b","tone":"mute"},{"id":"C","x":0.62,"y":0.75,"text":"files /c","tone":"mute"},{"id":"D","x":0.88,"y":0.75,"text":"files /d","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"mute"},{"from":"B","to":"C","text":"302","tone":"mute"},{"from":"C","to":"D","text":"302","tone":"mute"},{"from":"D","to":"B","text":"302","tone":"mute"}],"title":{"en":"files: a hired server","hi-Latn":"files: kiraye ka server"}}],"readouts":[{"label":"Redirects followed","value":"0 of 3","tone":"main"},{"label":"Key sent","value":"yes","tone":"good"}]},{"caption":{"en":"Call 2, sales /b: the first host, so the key goes along.","hi-Latn":"Call 2, sales /b: pehla host hai, isliye key saath jaati hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.25,"text":"sales /a","tone":"good"},{"id":"B","x":0.36,"y":0.25,"text":"sales /b","tone":"main"},{"id":"C","x":0.62,"y":0.75,"text":"files /c","tone":"mute"},{"id":"D","x":0.88,"y":0.75,"text":"files /d","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"main"},{"from":"B","to":"C","text":"302","tone":"mute"},{"from":"C","to":"D","text":"302","tone":"mute"},{"from":"D","to":"B","text":"302","tone":"mute"}],"title":{"en":"files: a hired server","hi-Latn":"files: kiraye ka server"}}],"readouts":[{"label":"Redirects followed","value":"1 of 3","tone":"main"},{"label":"Key sent","value":"yes","tone":"good"}]},{"caption":{"en":"Call 3, files /c: another host, so no key is sent.","hi-Latn":"Call 3, files /c: doosra host hai, isliye key nahi bheji."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.25,"text":"sales /a","tone":"good"},{"id":"B","x":0.36,"y":0.25,"text":"sales /b","tone":"good"},{"id":"C","x":0.62,"y":0.75,"text":"files /c","tone":"main"},{"id":"D","x":0.88,"y":0.75,"text":"files /d","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"main"},{"from":"B","to":"C","text":"302","tone":"main"},{"from":"C","to":"D","text":"302","tone":"mute"},{"from":"D","to":"B","text":"302","tone":"mute"}],"title":{"en":"files: a hired server","hi-Latn":"files: kiraye ka server"}}],"readouts":[{"label":"Redirects followed","value":"2 of 3","tone":"main"},{"label":"Key sent","value":"no","tone":"second"}]},{"caption":{"en":"Call 4, files /d: another host, so no key is sent.","hi-Latn":"Call 4, files /d: doosra host hai, isliye key nahi bheji."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.25,"text":"sales /a","tone":"good"},{"id":"B","x":0.36,"y":0.25,"text":"sales /b","tone":"good"},{"id":"C","x":0.62,"y":0.75,"text":"files /c","tone":"second"},{"id":"D","x":0.88,"y":0.75,"text":"files /d","tone":"main"}],"edges":[{"from":"A","to":"B","text":"302","tone":"main"},{"from":"B","to":"C","text":"302","tone":"main"},{"from":"C","to":"D","text":"302","tone":"main"},{"from":"D","to":"B","text":"302","tone":"mute"}],"title":{"en":"files: a hired server","hi-Latn":"files: kiraye ka server"}}],"readouts":[{"label":"Redirects followed","value":"3 of 3","tone":"main"},{"label":"Key sent","value":"no","tone":"second"}]},{"caption":{"en":"It points to sales /b, which was called before: loop.","hi-Latn":"Ye sales /b par bhejta hai, jo pehle call ho chuka hai: loop."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.25,"text":"sales /a","tone":"good"},{"id":"B","x":0.36,"y":0.25,"text":"sales /b","tone":"good"},{"id":"C","x":0.62,"y":0.75,"text":"files /c","tone":"second"},{"id":"D","x":0.88,"y":0.75,"text":"files /d","tone":"bad"}],"edges":[{"from":"A","to":"B","text":"302","tone":"main"},{"from":"B","to":"C","text":"302","tone":"main"},{"from":"C","to":"D","text":"302","tone":"main"},{"from":"D","to":"B","text":"302","tone":"mute"}],"title":{"en":"files: a hired server","hi-Latn":"files: kiraye ka server"}}],"readouts":[{"label":"Result","value":"loop","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Call 1, sales /a: the first host, so the key goes along.","hi-Latn":"Call 1, sales /a: pehla host hai, isliye key saath jaati hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.25,"text":"sales /a","tone":"main"},{"id":"B","x":0.36,"y":0.25,"text":"sales /b","tone":"mute"},{"id":"C","x":0.62,"y":0.75,"text":"files /c","tone":"mute"},{"id":"D","x":0.88,"y":0.75,"text":"files /d","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"mute"},{"from":"B","to":"C","text":"302","tone":"mute"},{"from":"C","to":"D","text":"302","tone":"mute"},{"from":"D","to":"B","text":"302","tone":"mute"}],"title":{"en":"files: a hired server","hi-Latn":"files: kiraye ka server"}}],"readouts":[{"label":"Redirects followed","value":"0 of 4","tone":"main"},{"label":"Key sent","value":"yes","tone":"good"}]},{"caption":{"en":"Call 2, sales /b: the first host, so the key goes along.","hi-Latn":"Call 2, sales /b: pehla host hai, isliye key saath jaati hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.25,"text":"sales /a","tone":"good"},{"id":"B","x":0.36,"y":0.25,"text":"sales /b","tone":"main"},{"id":"C","x":0.62,"y":0.75,"text":"files /c","tone":"mute"},{"id":"D","x":0.88,"y":0.75,"text":"files /d","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"main"},{"from":"B","to":"C","text":"302","tone":"mute"},{"from":"C","to":"D","text":"302","tone":"mute"},{"from":"D","to":"B","text":"302","tone":"mute"}],"title":{"en":"files: a hired server","hi-Latn":"files: kiraye ka server"}}],"readouts":[{"label":"Redirects followed","value":"1 of 4","tone":"main"},{"label":"Key sent","value":"yes","tone":"good"}]},{"caption":{"en":"Call 3, files /c: another host, so no key is sent.","hi-Latn":"Call 3, files /c: doosra host hai, isliye key nahi bheji."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.25,"text":"sales /a","tone":"good"},{"id":"B","x":0.36,"y":0.25,"text":"sales /b","tone":"good"},{"id":"C","x":0.62,"y":0.75,"text":"files /c","tone":"main"},{"id":"D","x":0.88,"y":0.75,"text":"files /d","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"main"},{"from":"B","to":"C","text":"302","tone":"main"},{"from":"C","to":"D","text":"302","tone":"mute"},{"from":"D","to":"B","text":"302","tone":"mute"}],"title":{"en":"files: a hired server","hi-Latn":"files: kiraye ka server"}}],"readouts":[{"label":"Redirects followed","value":"2 of 4","tone":"main"},{"label":"Key sent","value":"no","tone":"second"}]},{"caption":{"en":"Call 4, files /d: another host, so no key is sent.","hi-Latn":"Call 4, files /d: doosra host hai, isliye key nahi bheji."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.25,"text":"sales /a","tone":"good"},{"id":"B","x":0.36,"y":0.25,"text":"sales /b","tone":"good"},{"id":"C","x":0.62,"y":0.75,"text":"files /c","tone":"second"},{"id":"D","x":0.88,"y":0.75,"text":"files /d","tone":"main"}],"edges":[{"from":"A","to":"B","text":"302","tone":"main"},{"from":"B","to":"C","text":"302","tone":"main"},{"from":"C","to":"D","text":"302","tone":"main"},{"from":"D","to":"B","text":"302","tone":"mute"}],"title":{"en":"files: a hired server","hi-Latn":"files: kiraye ka server"}}],"readouts":[{"label":"Redirects followed","value":"3 of 4","tone":"main"},{"label":"Key sent","value":"no","tone":"second"}]},{"caption":{"en":"It points to sales /b, which was called before: loop.","hi-Latn":"Ye sales /b par bhejta hai, jo pehle call ho chuka hai: loop."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.25,"text":"sales /a","tone":"good"},{"id":"B","x":0.36,"y":0.25,"text":"sales /b","tone":"good"},{"id":"C","x":0.62,"y":0.75,"text":"files /c","tone":"second"},{"id":"D","x":0.88,"y":0.75,"text":"files /d","tone":"bad"}],"edges":[{"from":"A","to":"B","text":"302","tone":"main"},{"from":"B","to":"C","text":"302","tone":"main"},{"from":"C","to":"D","text":"302","tone":"main"},{"from":"D","to":"B","text":"302","tone":"mute"}],"title":{"en":"files: a hired server","hi-Latn":"files: kiraye ka server"}}],"readouts":[{"label":"Result","value":"loop","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "You follow redirects by hand. What do you check before each new call?",
+    "back": "That there is a location, the full address worked out from the last one, that you were not there before, that the limit is not used up, and whether this host may see your key."
+  },
+  "related": [
+    "fde-search-link-for-flats",
+    "fde-headers-from-two-gateways",
+    "fde-courier-says-wait"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Brochure phir kahin aur chala gaya",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `url`, `limit` aur `pages`, yaani address se uske jawab ka dict, jismein `status` hai aur shayad `location`. Jo address `pages` mein nahi wo `404` deta hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `result`, `status` aur `url` jaise tumne return kiye, aur `calls`, yaani saari calls kram se, `[address, sent]` ke roop mein; key saath gayi to `sent` true hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ limit ≤ 30`\n- `0 ≤ number of pages ≤ 40`\n- address chhote letters mein hain, `http://` ya `https://` se shuru hote hain, aur unmein `#` nahi hota",
+      "statement_rules": {
+        "output_when_empty": "Koi page na ho to pehli call 404 deti hai, aur result done hai.",
+        "ties": "Agla address pehle call ho chuka ho aur limit bhi khatam ho, to result loop hai."
+      },
+      "hints": [
+        "Sample 2 ko kaagaz par chalao. Har call ke baad likho: address, key bheji ya nahi, ab tak kitne redirects.",
+        "Call kiye hue addresses ki list rakho. Wo dono sawaalon ka jawab deti hai: \"kya main yahan aa chuka hoon?\" aur \"kitne redirects follow kiye?\"",
+        "`urljoin(last, location)` location ka har roop sambhaal leta hai. Har call se pehle `urlsplit(x)[:2]`, yaani scheme aur host, ko pehle address wale se milao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle bina limit ke addresses ki poori chain likho, phir dekho kahan kaatna hai, aur uske baad calls ki list banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek loop, call kiye addresses ki list ke saath; har round key ka faisla karta hai, call karta hai, aur niyam kram se lagata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Location `/` se shuru hoti hai, yaani usi host ka path hai. Host pehla wala hi hai, isliye key saath jaati hai."
+            },
+            {
+              "explanation": "Case 1: do redirects allowed hain, aur `sky-v2.pdf` kiraye ke server par usi file ke paas hai, jise key nahi milti. Case 2: `/b` wapas `/a` par bhejta hai, jo pehle call ho chuka hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Addresses gol hain aur unke beech ke redirects teer hain. Safar ek se doosre tak jaata hai; tasveer har call par dikhati hai ki key bheji gayi ya nahi, aur alag limit par safar kahan rukta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Tum redirects khud follow kar rahe ho. Har nayi call se pehle kya dekhoge?",
+        "back": "Location hai ya nahi, pichhle address se nikla poora address, wahan pehle gaye the ya nahi, limit bachi hai ya nahi, aur ye host tumhari key dekh sakta hai ya nahi."
+      }
+    }
+  }
+}

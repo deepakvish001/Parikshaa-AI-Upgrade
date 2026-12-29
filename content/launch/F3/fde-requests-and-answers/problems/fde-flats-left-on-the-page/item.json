@@ -1,0 +1,372 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-flats-left-on-the-page",
+  "version": 1,
+  "title": "Flats left on the page",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 900,
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "status-before-body"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of deciding by the HTTP status before opening the body.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Requests and answers",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one project as JSON: `old`, the number on its page at the start (or `null`), and `answers`, one for each hour in order. An answer has `status` and `body`, a text.",
+  "output_format": "For every case one line of JSON: `shown`, the list of what the page shows after each hour. No number is `null`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of answers ≤ 48`\n- `0 ≤ old, available ≤ 5000`\n- `200 ≤ status ≤ 599`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "old",
+      "type": "int",
+      "min": 0,
+      "max": 5000,
+      "note": "or null"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one answer.",
+    "no_answer": "When the builder's system cannot answer, the page keeps what it shows, even if that is no number."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-opens-the-body-first.py"
+      },
+      "expect": "WA",
+      "why": "Takes any number called available that it finds in the body, so the 0 of an error answer reaches the page."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-a-removed-project.py"
+      },
+      "expect": "WA",
+      "why": "Treats 404 like a system under repair, so a project that was taken down still shows flats."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-success-will-do.py"
+      },
+      "expect": "WA",
+      "why": "Reads a number from every status below 300, though a 202 only says that the question was taken."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"old\": 14, \"answers\": [{\"status\": 200, \"body\": \"{\\\"available\\\": 12}\"}, {\"status\": 503, \"body\": \"Service down\"}, {\"status\": 200, \"body\": \"{\\\"available\\\": 11}\"}]}\n",
+          "expected": "{\"shown\": [12, 12, 11]}\n",
+          "explanation": "The second hour has no answer about flats, only a 503. The page keeps 12 until the third hour brings 11."
+        },
+        {
+          "input": "2\n{\"old\": null, \"answers\": [{\"status\": 200, \"body\": \"{\\\"available\\\": 7}\"}, {\"status\": 503, \"body\": \"{\\\"available\\\": 0, \\\"message\\\": \\\"under repair\\\"}\"}]}\n{\"old\": 3, \"answers\": [{\"status\": 404, \"body\": \"{\\\"error\\\": \\\"no such project\\\"}\"}, {\"status\": 500, \"body\": \"\"}]}\n",
+          "expected": "{\"shown\": [7, 7]}\n{\"shown\": [null, null]}\n",
+          "explanation": "Case 1: the `0` stands in the answer of a system under repair, so it is not a count, and 7 stays. Case 2: 404 takes the number away, and the 500 after it changes nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"old\": null, \"answers\": [{\"status\": 200, \"body\": \"{\\\"available\\\": 1}\"}]}\n",
+          "note": "one good answer"
+        },
+        {
+          "input": "1\n{\"old\": null, \"answers\": [{\"status\": 500, \"body\": \"\"}]}\n",
+          "note": "one failure before any number is known"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"old\": 1, \"answers\": [{\"status\": 200, \"body\": \"{\\\"available\\\": 0}\"}, {\"status\": 599, \"body\": \"\"}]}\n",
+          "note": "really sold out: 0 with a 200 is a number"
+        },
+        {
+          "input": "1\n{\"old\": 0, \"answers\": [{\"status\": 200, \"body\": \"{\\\"available\\\": 5000}\"}]}\n",
+          "note": "the largest count"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"old\": 9, \"answers\": [{\"status\": 202, \"body\": \"{\\\"available\\\": 0}\"}]}\n",
+          "note": "202 is not an answer about flats, whatever its body says"
+        },
+        {
+          "input": "1\n{\"old\": 9, \"answers\": [{\"status\": 404, \"body\": \"{\\\"available\\\": 4}\"}]}\n",
+          "note": "a 404 whose body has a number"
+        },
+        {
+          "input": "1\n{\"old\": 9, \"answers\": [{\"status\": 502, \"body\": \"<html><h1>Busy</h1></html>\"}, {\"status\": 504, \"body\": \"{\"}]}\n",
+          "note": "a web page and half a JSON text"
+        },
+        {
+          "input": "1\n{\"old\": 9, \"answers\": [{\"status\": 404, \"body\": \"\"}, {\"status\": 200, \"body\": \"{\\\"available\\\": 6}\"}, {\"status\": 503, \"body\": \"{\\\"available\\\": 0, \\\"message\\\": \\\"under repair\\\"}\"}]}\n",
+          "note": "a removed project comes back"
+        },
+        {
+          "input": "1\n{\"old\": 250, \"answers\": [{\"status\": 401, \"body\": \"{\\\"available\\\": 0, \\\"message\\\": \\\"under repair\\\"}\"}, {\"status\": 429, \"body\": \"{\\\"available\\\": 0, \\\"message\\\": \\\"under repair\\\"}\"}]}\n",
+          "note": "a refusal with a number in it"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "repair"
+        ],
+        [
+          4,
+          40,
+          6,
+          "removed"
+        ],
+        [
+          5,
+          60,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          48,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          48,
+          "repair"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "repair"
+        ],
+        [
+          22,
+          200,
+          12,
+          "removed"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In case 1 of sample 2, look at the body of the second answer. Who wrote that `0`, and was it a count of flats?",
+    "Decide by `status` first. Only one status lets you open the body at all.",
+    "Three branches in this order: `200` reads the JSON, `404` gives `None`, and everything else gives `old` back."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(h²) per project",
+      "space": "O(h)",
+      "summary": "For every hour look back for the last answer that said something certain, a 200 or a 404, and take the page from that one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per answer",
+      "space": "O(1)",
+      "summary": "Look at the status, and open the body only when the status is 200."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An answer has status 503 and a body with `\"available\": 0`. What do you do with the 0?",
+    "back": "Nothing. The status says whether the body is an answer to your question. Read the status first, and open the body only when the status promises what you asked for."
+  },
+  "related": [
+    "fde-new-price-was-it-saved",
+    "fde-enquiries-that-never-arrived",
+    "web-help-desk-reference"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Page par kitne flat bache hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek line ek project hai, JSON mein: `old`, yaani shuru mein page ka number (ya `null`), aur `answers`, har ghante ka ek jawab, kram se. Jawab mein `status` aur `body` hain, body ek text hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `shown`, yaani har ghante ke baad page par kya dikhta hai, uski list. Number na ho to `null`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of answers ≤ 48`\n- `0 ≤ old, available ≤ 5000`\n- `200 ≤ status ≤ 599`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek jawab hamesha hota hai.",
+        "no_answer": "Builder ka system jawab na de paaye to page wahi dikhata rahta hai jo dikha raha hai, chahe koi number na ho."
+      },
+      "hints": [
+        "Sample 2 ke case 1 mein doosre jawab ki body dekho. Wo `0` kisne likha, aur kya wo flats ki ginti thi?",
+        "Pehle `status` se faisla karo. Sirf ek hi status par body kholni hai.",
+        "Teen raaste, isi kram mein: `200` par JSON padho, `404` par `None`, aur baaki sab par `old` wapas."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har ghante ke liye peeche jaakar wo aakhri jawab dhoondo jisne kuch pakka kaha, yaani 200 ya 404, aur page ka number usi se lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Status dekho, aur body tabhi kholo jab status 200 ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosre ghante mein flats ka koi jawab nahi aaya, sirf 503. Page 12 hi rakhta hai, jab tak teesra ghanta 11 nahi laata."
+            },
+            {
+              "explanation": "Case 1: `0` marammat wale system ke jawab mein likha hai, isliye wo ginti nahi hai, aur 7 rahta hai. Case 2: 404 number hata deta hai, aur uske baad ka 500 kuch nahi badalta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek jawab ka status 503 hai aur body mein `\"available\": 0` hai. Us 0 ka kya karoge?",
+        "back": "Kuch nahi. Status batata hai ki body tumhare sawaal ka jawab hai ya nahi. Pehle status padho, aur body tabhi kholo jab status wahi de raha ho jo tumne maanga tha."
+      }
+    }
+  }
+}
