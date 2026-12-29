@@ -1,13 +1,9 @@
-Ratnagiri ke Govt. Higher Secondary School ke peeche purani deewar ke saath `n` eent ke pillars ki ek row khadi hai. Pillars ek doosre ko chhoote hain, har ek 1 unit chauda hai, aur pillar `i` ki height `h[i]` units hai (height `0` matlab bas zameen).
-
-Monsoon me baarish pillars ke beech har gaddha bhar deti hai. Kisi pillar ke upar paani tabhi rukta hai jab uske **left me kahin aur right me kahin ek lamba pillar** ho: pillar `i` ke upar paani ka level hai
+Width 1 ke `n` pillars ek row me saate hue khade hain, aur pillar `i` ki height `h[i]` hai (`0` matlab sirf zameen). Baarish se gaddhe bharte hain. Pillar `i` ke upar paani hai
 
 `min(tallest pillar on the left, tallest pillar on the right) - h[i]`,
 
-dono taraf pillar `i` ko bhi ginte hue, to level kabhi negative nahi hota. Dono siron par paani beh jaata hai.
+yaani left aur right ke sabse unche pillars me se chhota, minus `h[i]`, pillar `i` ko dono taraf ginte hue, isliye kabhi negative nahi. Siron ka paani beh jaata hai. Jaise `3 0 2 0 4 1` me `3 + 1 + 3 = 7` units rukte hain.
 
-Jaise, row `3 0 2 0 4 1` `3 + 1 + 3 = 7` units rokti hai: dono `0` ke upar paani `3` tak (left wall) chadhta hai, aur `2` ke upar 1 unit.
+**Har row ke liye ruke paani ke kul units print karo.**
 
-**Har row ke liye ruke hue paani ke kul units print karo.**
-
-Ek function `trappedWater(h)` likho (Python aur C me: `trapped_water`). Paani ko **stack se flat layers me** bharo: har pillar se left aur right scan karna `10^5` pillars ke liye bahut slow hai. Kul `2^31` paar kar sakta hai: 64-bit number lo.
+`trappedWater(h)` function likho (Python aur C me: `trapped_water`). Paani **stack se flat layers me** bharo: har pillar se left right scan karna `10^5` pillars par bahut slow hai. Total `2^31` paar kar sakta hai: 64-bit number use karo.
