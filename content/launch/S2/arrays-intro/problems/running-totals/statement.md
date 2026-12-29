@@ -1,6 +1,6 @@
 **For each day, print the sum of the profits from day 1 up to and including that day.**
 
-Profits of day 1, day 2, and so on up to day `n`, in rupees, can be positive, **zero or negative**.
+Profits of `n` days, in rupees, can be positive, **zero or negative**.
 
 Store them in an array and write `runningTotals(a)`, which returns a new array `r` of size `n` where `r[i] = a[0] + a[1] + ... + a[i]`.
 
