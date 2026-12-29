@@ -1,0 +1,397 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-minute-free-day-full",
+  "version": 1,
+  "title": "Room in the minute, none in the day",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "fixed-window",
+      "two-limits",
+      "time-zones"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, asks, numbers and tests; the common practice of holding two limits at once, with the day of the service's own time zone.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Living with rate limits",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `per_minute`, `per_day` and `asks`, a list of `[now, n]`. The program makes one `Gate` for each case and asks it in this order.",
+  "output_format": "For every case one line: a JSON list with the gate's answers in order.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ len(asks) ≤ 300`\n- `1 ≤ per_minute, per_day ≤ 1000000`\n- `0 ≤ now ≤ 2000000000`, never going down\n- `1 ≤ n ≤ min(per_minute, per_day)`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "per_minute",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "per_day",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 2000000000,
+      "note": "UTC, seconds"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one ask.",
+    "ties": "Asks with the same `now` are handled in the order in which they come.",
+    "no_answer": "No call is larger than a whole minute or a whole day, so every refused call would fit at some later time."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-day-begins-in-utc.py"
+      },
+      "expect": "WA",
+      "why": "Starts the day at midnight UTC, which is 05:30 in India: between midnight and 05:30 it refuses calls for which there is room, and after 05:30 it lets through what the service refuses."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-before-both-agree.py"
+      },
+      "expect": "WA",
+      "why": "Counts the texts in the day before the minute is asked, so calls that were never made use up the day."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-minute-asked-first.py"
+      },
+      "expect": "WA",
+      "why": "Asks the minute first, so when both are full it promises room in some seconds and the control room calls again and again until midnight."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-full-only-when-nothing-is-left.py"
+      },
+      "expect": "WA",
+      "why": "Refuses only when a limit is used up already, so a call of 40 texts goes out with room for 3 and comes back refused."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"per_minute\": 5, \"per_day\": 100, \"asks\": [[36000, 4], [36010, 3], [36020, 1], [36060, 3]]}\n",
+          "expected": "[{\"go\": true}, {\"full\": \"minute\", \"go\": false, \"wait\": 50}, {\"go\": true}, {\"go\": true}]\n",
+          "explanation": "After 4 texts the minute has room for 1, so a call with 3 is refused and counts nothing. One text still fits. At 36060 a new minute begins."
+        },
+        {
+          "input": "2\n{\"per_minute\": 10, \"per_day\": 12, \"asks\": [[66000, 10], [66010, 3], [66599, 2], [66600, 9], [86400, 4]]}\n{\"per_minute\": 6, \"per_day\": 7, \"asks\": [[0, 6], [3, 2], [30, 1], [60, 1]]}\n",
+          "expected": "[{\"go\": true}, {\"full\": \"day\", \"go\": false, \"wait\": 590}, {\"go\": true}, {\"go\": true}, {\"full\": \"day\", \"go\": false, \"wait\": 66600}]\n[{\"go\": true}, {\"full\": \"day\", \"go\": false, \"wait\": 66597}, {\"full\": \"minute\", \"go\": false, \"wait\": 30}, {\"go\": true}]\n",
+          "explanation": "Case 1: second 66600 is 18:30 in UTC and midnight in India, so 9 more texts fit there. At 86400, midnight in UTC, India's day goes on and has room for only 3. Case 2: at second 3 both limits are too full, and the day is named."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"per_minute\": 1, \"per_day\": 1, \"asks\": [[0, 1]]}\n",
+          "note": "one text, one place"
+        },
+        {
+          "input": "1\n{\"per_minute\": 1, \"per_day\": 1, \"asks\": [[0, 1], [0, 1]]}\n",
+          "note": "the only place of the day is taken"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"per_minute\": 4, \"per_day\": 4, \"asks\": [[66599, 4], [66599, 1], [66600, 4], [66600, 1]]}\n",
+          "note": "the last second of India's day and the first of the next"
+        },
+        {
+          "input": "2\n{\"per_minute\": 8, \"per_day\": 20, \"asks\": [[120, 5], [130, 3], [140, 1]]}\n{\"per_minute\": 8, \"per_day\": 20, \"asks\": [[120, 5], [130, 4], [140, 3]]}\n",
+          "note": "exactly full, and one text too many"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"per_minute\": 5, \"per_day\": 11, \"asks\": [[600, 5], [601, 5], [602, 5], [660, 5], [661, 1], [720, 1]]}\n",
+          "note": "refused calls must not eat the day"
+        },
+        {
+          "input": "1\n{\"per_minute\": 10, \"per_day\": 12, \"asks\": [[600, 9], [660, 9], [661, 3], [662, 1]]}\n",
+          "note": "refused by the day must not eat the minute"
+        },
+        {
+          "input": "1\n{\"per_minute\": 3, \"per_day\": 3, \"asks\": [[1000, 3], [1001, 1], [173800, 3], [173801, 1]]}\n",
+          "note": "two days of silence"
+        },
+        {
+          "input": "1\n{\"per_minute\": 100, \"per_day\": 100, \"asks\": [[86390, 60], [86400, 60], [86401, 40], [153000, 100]]}\n",
+          "note": "the end of a UTC day changes nothing"
+        },
+        {
+          "input": "1\n{\"per_minute\": 1000, \"per_day\": 20, \"asks\": [[5, 15], [6, 6], [7, 5], [8, 1]]}\n",
+          "note": "a day can be smaller than a minute"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          10,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          20,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          20,
+          "minute"
+        ],
+        [
+          4,
+          60,
+          30,
+          "minute"
+        ],
+        [
+          5,
+          60,
+          20,
+          "midnight"
+        ],
+        [
+          6,
+          60,
+          30,
+          "midnight"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          150,
+          300,
+          "midnight"
+        ],
+        [
+          12,
+          150,
+          300,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          60,
+          "midnight"
+        ],
+        [
+          22,
+          200,
+          60,
+          "minute"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "At 00:00 UTC, what time is it in India? How many seconds of India's day have passed?",
+    "Keep four things: which minute you are in, which day, and how many texts each of them has taken.",
+    "Ask both limits first, and change the counts only after both have said yes."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(a²) per case, a asks",
+      "space": "O(a)",
+      "summary": "Keep every accepted call with its time in India, add up those of the same minute and the same day for each ask, and walk forward second by second to the end."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per ask",
+      "space": "O(1)",
+      "summary": "Two counters, each with the number of its window; both are asked before either is changed, and the day is cut in India's time."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A call must pass a limit for the minute and one for the day. In which order do you ask and count?",
+    "back": "Ask both first, count in both only when both say yes. And cut the day by the service's time zone: midnight in India is 18:30 UTC."
+  },
+  "related": [
+    "fde-ward-office-texts-refused",
+    "fde-when-are-all-voters-told",
+    "fde-courier-says-wait"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Minute mein jagah, din mein nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `per_minute`, `per_day` aur `asks`, yaani `[now, n]` ki list. Program har case ke liye ek `Gate` banata hai aur isi kram se poochta hai.",
+      "output_format": "Har case ke liye ek line: gate ke jawab kram se, ek JSON list mein.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ len(asks) ≤ 300`\n- `1 ≤ per_minute, per_day ≤ 1000000`\n- `0 ≤ now ≤ 2000000000`, kabhi kam nahi hota\n- `1 ≤ n ≤ min(per_minute, per_day)`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek ask hamesha hota hai.",
+        "ties": "Same `now` wale asks usi kram se dekhe jaate hain jisme aate hain.",
+        "no_answer": "Koi call poore minute ya poore din se badi nahi hoti, isliye har refuse hui call baad mein kabhi aa sakti hai."
+      },
+      "hints": [
+        "Jab UTC mein 00:00 baje hain, India mein kitne baje hain? India ke din ke kitne second beet chuke hain?",
+        "Chaar cheezein rakho: kaunsa minute chal raha hai, kaunsa din, aur dono ne kitne texts liye.",
+        "Pehle dono limits se poocho, aur ginti tabhi badlo jab dono haan kahein."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har accept hui call ko India ke time ke saath rakho, har ask par usi minute aur usi din wali jodo, aur ant tak second by second aage chalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do counter, har ek apne window ke number ke saath; badalne se pehle dono se poocha jaata hai, aur din India ke time se kaata jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "4 texts ke baad minute mein 1 ki jagah hai, isliye 3 wali call refuse hoti hai aur kuch nahi gina jaata. Ek text phir bhi aa jaata hai. 36060 par naya minute shuru hota hai."
+            },
+            {
+              "explanation": "Case 1: second 66600 UTC mein 18:30 hai aur India mein aadhi raat, isliye wahan 9 aur texts aa jaate hain. 86400 par, UTC ki aadhi raat ko, India ka din chalta rehta hai aur usme sirf 3 ki jagah hai. Case 2: second 3 par dono limits mein jagah kam hai, aur naam din ka aata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek call ko minute ki aur din ki, dono limits se nikalna hai. Kis kram mein poochoge aur ginoge?",
+        "back": "Pehle dono se poocho, dono haan kahein tabhi dono mein gino. Aur din ko service ke time zone se kaato: India ki aadhi raat 18:30 UTC hai."
+      }
+    }
+  }
+}

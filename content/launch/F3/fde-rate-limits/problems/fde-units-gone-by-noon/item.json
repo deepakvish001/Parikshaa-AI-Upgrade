@@ -1,0 +1,390 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-units-gone-by-noon",
+  "version": 1,
+  "title": "Only 40 texts, and still refused",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "apis",
+      "planning"
+    ],
+    "patterns": [
+      "weighted-cost",
+      "fixed-window"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, price list, messages and tests; the common practice of counting a limit in units and long texts in parts.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Living with rate limits",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `per_minute` and `jobs`. In the JSON, characters that are not plain are written as `\\u` codes; `json.loads` turns them back.",
+  "output_format": "For every case one line: the list you returned as JSON, where `None` becomes `null`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(jobs) ≤ 60`\n- `1 ≤ per_minute ≤ 1000`\n- `1 ≤ len(text) ≤ 1000`\n- `1 ≤ seconds ≤ 600`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "per_minute",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "units"
+    },
+    {
+      "name": "seconds",
+      "type": "int",
+      "min": 1,
+      "max": 600,
+      "note": "length of a voice call"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without jobs the answer is an empty list.",
+    "no_answer": "A job that costs more than a whole minute gets `None` as its minute."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-part-holds-160.py"
+      },
+      "expect": "WA",
+      "why": "Cuts a long text into parts as large as a single text, so a notice of 310 characters is priced at 2 units and not at 3."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-the-rupee-sign-is-free.py"
+      },
+      "expect": "WA",
+      "why": "Prices every text as a plain one, so the Hindi notices and those with a rupee sign cost more than the plan says."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-too-dear-job-closes-the-minute.py"
+      },
+      "expect": "WA",
+      "why": "Moves to the next minute before it sees that the job can never go, and so throws away the units that were left."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-full-half-minutes.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the full half minutes of a voice call, though the service charges for every one that has begun."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"per_minute\": 7, \"jobs\": [{\"kind\": \"text\", \"text\": \"Your booth has moved to the school.\"}, {\"kind\": \"voice\", \"seconds\": 30}, {\"kind\": \"status\"}, {\"kind\": \"text\", \"text\": \"Bring your voter card.\"}]}\n",
+          "expected": "[[1, 1], [5, 1], [1, 1], [1, 2]]\n",
+          "explanation": "1 + 5 + 1 = 7 units fill minute 1 exactly. The last text needs one more unit, so it goes in minute 2."
+        },
+        {
+          "input": "1\n{\"per_minute\": 8, \"jobs\": [{\"kind\": \"text\", \"text\": \"Flood relief of \\u20b95000 is paid at the ward office from 10 to 4. Bring your card.\"}, {\"kind\": \"voice\", \"seconds\": 61}, {\"kind\": \"voice\", \"seconds\": 25}, {\"kind\": \"status\"}]}\n",
+          "expected": "[[2, 1], [15, null], [5, 1], [1, 1]]\n",
+          "explanation": "The first text has 80 characters, and the rupee sign makes it a text with parts of 67: 2 units. The call of 61 seconds costs 15, more than a whole minute has, so it never goes. The other two still fit into minute 1: 2 + 5 + 1 = 8."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"per_minute\": 1, \"jobs\": []}\n",
+          "note": "no jobs"
+        },
+        {
+          "input": "1\n{\"per_minute\": 1, \"jobs\": [{\"kind\": \"status\"}]}\n",
+          "note": "one status question"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"per_minute\": 10, \"jobs\": [{\"kind\": \"voice\", \"seconds\": 30}, {\"kind\": \"voice\", \"seconds\": 31}, {\"kind\": \"voice\", \"seconds\": 1}]}\n",
+          "note": "30 and 31 seconds"
+        },
+        {
+          "input": "1\n{\"per_minute\": 100, \"jobs\": [{\"kind\": \"text\", \"text\": \"Water is rising. Leave the low ground now and go to the school in ward\"}, {\"kind\": \"text\", \"text\": \"Water is rising. Leave the low ground now and go to the school in ward.\"}, {\"kind\": \"text\", \"text\": \"Water is rising. Leave the low ground now and go to the school in ward 14. Take water, medicine and your cards with you. Do not cross the bridge. Call for help.\"}]}\n",
+          "note": "a plain text of 70, 71, and 160 characters is one part"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"per_minute\": 100, \"jobs\": [{\"kind\": \"text\", \"text\": \"Water is rising. Leave the low ground now and go to the school in ward 14. Take water, medicine and your cards with you. Do not cross the bridge. Call for help.!\"}]}\n",
+          "note": "161 plain characters are two parts"
+        },
+        {
+          "input": "1\n{\"per_minute\": 100, \"jobs\": [{\"kind\": \"text\", \"text\": \"\\u092c\\u093e\\u0922\\u093c \\u092c\\u093e\\u0922\\u093c \\u092c\\u093e\\u0922\\u093c \\u092c\\u093e\\u0922\\u093c \\u092c\\u093e\\u0922\\u093c \\u092c\\u093e\\u0922\\u093c \\u092c\\u093e\\u0922\\u093c \\u092c\\u093e\\u0922\\u093c \\u092c\\u093e\\u0922\\u093c \\u092c\\u093e\\u0922\\u093c \\u092c\\u093e\\u0922\\u093c \\u092c\\u093e\\u0922\\u093c \\u092c\\u093e\\u0922\\u093c \\u092c\\u093e\\u0922\\u093c\"}, {\"kind\": \"text\", \"text\": \"\\u092c\\u093e\\u0922\\u093c \\u092c\\u093e\\u0922\\u093c \\u092c\\u093e\\u0922\\u093c \\u092c\\u093e\\u0922\\u093c \\u092c\\u093e\\u0922\\u093c \\u092c\\u093e\\u0922\\u093c \\u092c\\u093e\\u0922\\u093c \\u092c\\u093e\\u0922\\u093c \\u092c\\u093e\\u0922\\u093c \\u092c\\u093e\\u0922\\u093c \\u092c\\u093e\\u0922\\u093c \\u092c\\u093e\\u0922\\u093c \\u092c\\u093e\\u0922\\u093c \\u092c\\u093e\\u0922\\u093c \\u0964\"}]}\n",
+          "note": "a text in Hindi of 70 and of 71 characters"
+        },
+        {
+          "input": "1\n{\"per_minute\": 4, \"jobs\": [{\"kind\": \"voice\", \"seconds\": 5}, {\"kind\": \"status\"}]}\n",
+          "note": "the first job can never go"
+        },
+        {
+          "input": "1\n{\"per_minute\": 5, \"jobs\": [{\"kind\": \"status\"}, {\"kind\": \"voice\", \"seconds\": 600}, {\"kind\": \"status\"}, {\"kind\": \"voice\", \"seconds\": 2}, {\"kind\": \"status\"}]}\n",
+          "note": "too dear in the middle of a minute"
+        },
+        {
+          "input": "1\n{\"per_minute\": 6, \"jobs\": [{\"kind\": \"status\"}, {\"kind\": \"status\"}, {\"kind\": \"voice\", \"seconds\": 9}, {\"kind\": \"status\"}, {\"kind\": \"status\"}]}\n",
+          "note": "a small job may not go back into an earlier minute"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          14,
+          "mix"
+        ],
+        [
+          4,
+          40,
+          8,
+          "edge"
+        ],
+        [
+          5,
+          40,
+          14,
+          "edge"
+        ],
+        [
+          6,
+          60,
+          14,
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          60,
+          "wide"
+        ],
+        [
+          12,
+          40,
+          60,
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          80,
+          30,
+          "edge"
+        ],
+        [
+          22,
+          80,
+          30,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the price of one job as its own small function, and try it on a text of 160 and one of 161 characters.",
+    "A long text is cut into smaller parts than the size that fits into one, because each part also says where it belongs. How many parts of 153 does it need?",
+    "For the plan keep two numbers: the current minute and the units used in it. First deal with the job that can never go."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total length) per case",
+      "space": "O(jobs)",
+      "summary": "Really cut every text into its parts and every call into its half minutes, count them, and keep a list of the units in each minute."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total length) per case",
+      "space": "O(1) besides the answer",
+      "summary": "One function that prices a job with rounding up, and one walk that keeps the current minute and its used units."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A limit is told in units. Which questions do you ask before you plan the sending?",
+    "back": "What each kind of call costs, how a cost is rounded, and what makes one dearer: the length, a character that is not plain, a half minute begun. Then plan with the price of each job and not with the number of jobs."
+  },
+  "related": [
+    "fde-minute-free-day-full",
+    "fde-when-are-all-voters-told",
+    "fde-ward-office-texts-refused"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sirf 40 texts, phir bhi refuse",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `per_minute` aur `jobs`. JSON mein jo characters plain nahi, wo `\\u` codes mein likhe hain; `json.loads` unhe wapas badal deta hai.",
+      "output_format": "Har case ke liye ek line: tumhari return ki hui list JSON mein, jisme `None` ka `null` ban jaata hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(jobs) ≤ 60`\n- `1 ≤ per_minute ≤ 1000`\n- `1 ≤ len(text) ≤ 1000`\n- `1 ≤ seconds ≤ 600`",
+      "statement_rules": {
+        "output_when_empty": "Jobs na hon to jawab khaali list hai.",
+        "no_answer": "Jo job poore minute se mehenga hai, uska minute `None` hai."
+      },
+      "hints": [
+        "Ek job ki keemat ka apna chhota function likho, aur use 160 aur 161 characters ke text par chalao.",
+        "Lamba text us size se chhote parts mein katta hai jo akele mein aata hai, kyunki har part apni jagah bhi batata hai. 153 ke kitne parts lagenge?",
+        "Plan ke liye do number rakho: chalu minute aur usme lage units. Pehle us job ko dekho jo kabhi nahi ja sakta."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har text ko sach mein parts mein kaato aur har call ko aadhe minute mein, unhe gino, aur har minute ke units ki list rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek function jo upar round karke job ki keemat nikalta hai, aur ek baar chalna jisme chalu minute aur uske lage units rakhe hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "1 + 5 + 1 = 7 units se minute 1 theek bhar jaata hai. Aakhri text ko ek aur unit chahiye, isliye wo minute 2 mein jaata hai."
+            },
+            {
+              "explanation": "Pehle text mein 80 characters hain, aur rupee ke sign se uske parts 67 ke ho jaate hain: 2 units. 61 second ki call 15 units ki hai, poore minute se zyada, isliye wo kabhi nahi jaati. Baaki dono minute 1 mein aa jaate hain: 2 + 5 + 1 = 8."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Limit units mein batayi gayi hai. Bhejne ka plan banane se pehle kaunse sawaal poochoge?",
+        "back": "Har tarah ki call kitne ki hai, keemat kaise round hoti hai, aur kis cheez se badhti hai: lambai, koi character jo plain nahi, shuru hua aadha minute. Phir jobs ki ginti se nahi, har job ki keemat se plan karo."
+      }
+    }
+  }
+}

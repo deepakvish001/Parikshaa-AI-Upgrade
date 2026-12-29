@@ -1,0 +1,412 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-caller-waits-while-notices-go",
+  "version": 1,
+  "title": "Someone is waiting on the phone",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "priority-queue",
+      "reserved-capacity",
+      "aging"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, jobs, numbers and tests; the common practice of a reserve and of aging in a line with two kinds of work.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Living with rate limits",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `limit`, `kept`, `late`, `patience` and `jobs` in the order in which they are added. In a job, `at` is the second in which it is added. The program runs the clock from second 0 until every text is out.",
+  "output_format": "For every case one line: a JSON list of `[second, id]`, one for each text, in the order in which they went out.",
+  "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ limit ≤ 100`\n- `0 ≤ kept ≤ limit`\n- `0 ≤ late ≤ 60`\n- `1 ≤ patience ≤ 600`\n- `1 ≤ len(jobs) ≤ 100`\n- `0 ≤ at ≤ 600`, never going down",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 100,
+      "note": "texts in a minute"
+    },
+    {
+      "name": "kept",
+      "type": "int",
+      "min": 0,
+      "max": 100,
+      "note": "places kept for callers"
+    },
+    {
+      "name": "late",
+      "type": "int",
+      "min": 0,
+      "max": 60,
+      "note": "seconds at the end of a minute"
+    },
+    {
+      "name": "patience",
+      "type": "int",
+      "min": 1,
+      "max": 600,
+      "note": "seconds"
+    },
+    {
+      "name": "at",
+      "type": "int",
+      "min": 0,
+      "max": 600,
+      "note": "second"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "In a second in which nothing may go, `send` returns an empty list.",
+    "ties": "Jobs that joined the front line in the same second go in the order in which they were added."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-callers-before-old-notices.py"
+      },
+      "expect": "WA",
+      "why": "Lets every caller pass a notice that has waited out its patience, so on a busy evening the notice still never goes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-place-too-few.py"
+      },
+      "expect": "WA",
+      "why": "Lets a notice go when exactly the kept places are free, so one place fewer is left for callers than was agreed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-places-kept-to-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the callers' places until the minute is over, so they are lost in every minute in which nobody rings."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-a-quota-for-notices.py"
+      },
+      "expect": "WA",
+      "why": "Gives the notices a number of texts for each minute instead of looking at what is free, so after a few callers the kept places are gone all the same."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"limit\": 4, \"kept\": 1, \"late\": 10, \"patience\": 300, \"jobs\": [{\"at\": 0, \"id\": \"N1\", \"kind\": \"notice\"}, {\"at\": 0, \"id\": \"N2\", \"kind\": \"notice\"}, {\"at\": 0, \"id\": \"N3\", \"kind\": \"notice\"}, {\"at\": 5, \"id\": \"C1\", \"kind\": \"caller\"}]}\n",
+          "expected": "[[0, \"N1\"], [0, \"N2\"], [0, \"N3\"], [5, \"C1\"]]\n",
+          "explanation": "Before the three notices 4, 3 and 2 places are free, each time more than 1. The last place is still there when the caller rings at second 5."
+        },
+        {
+          "input": "2\n{\"limit\": 3, \"kept\": 1, \"late\": 10, \"patience\": 200, \"jobs\": [{\"at\": 0, \"id\": \"N1\", \"kind\": \"notice\"}, {\"at\": 0, \"id\": \"N2\", \"kind\": \"notice\"}, {\"at\": 0, \"id\": \"N3\", \"kind\": \"notice\"}, {\"at\": 60, \"id\": \"C1\", \"kind\": \"caller\"}, {\"at\": 70, \"id\": \"N4\", \"kind\": \"notice\"}, {\"at\": 70, \"id\": \"N5\", \"kind\": \"notice\"}]}\n{\"limit\": 1, \"kept\": 1, \"late\": 0, \"patience\": 100, \"jobs\": [{\"at\": 0, \"id\": \"N1\", \"kind\": \"notice\"}, {\"at\": 0, \"id\": \"C1\", \"kind\": \"caller\"}, {\"at\": 90, \"id\": \"C2\", \"kind\": \"caller\"}, {\"at\": 110, \"id\": \"C3\", \"kind\": \"caller\"}]}\n",
+          "expected": "[[0, \"N1\"], [0, \"N2\"], [50, \"N3\"], [60, \"C1\"], [70, \"N4\"], [110, \"N5\"]]\n[[0, \"C1\"], [90, \"C2\"], [120, \"N1\"], [180, \"C3\"]]\n",
+          "explanation": "Case 1: `N3` finds 1 free place, which is kept until second 50. In the next minute `C1` and `N4` leave 1 place, so `N5` goes only at 110. Case 2: with `kept` 1 of 1 a notice can go only by its patience. `N1` joins the front line at 100, before `C3` at 110, so the place of the minute from 120 is its own."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"limit\": 1, \"kept\": 1, \"late\": 0, \"patience\": 1, \"jobs\": [{\"at\": 0, \"id\": \"C1\", \"kind\": \"caller\"}]}\n",
+          "note": "one caller"
+        },
+        {
+          "input": "1\n{\"limit\": 1, \"kept\": 1, \"late\": 0, \"patience\": 7, \"jobs\": [{\"at\": 3, \"id\": \"N1\", \"kind\": \"notice\"}]}\n",
+          "note": "one notice that may only go by its patience"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"limit\": 2, \"kept\": 2, \"late\": 5, \"patience\": 600, \"jobs\": [{\"at\": 54, \"id\": \"N1\", \"kind\": \"notice\"}, {\"at\": 54, \"id\": \"N2\", \"kind\": \"notice\"}, {\"at\": 54, \"id\": \"N3\", \"kind\": \"notice\"}]}\n",
+          "note": "the last late second begins exactly at 60 - late"
+        },
+        {
+          "input": "1\n{\"limit\": 1, \"kept\": 1, \"late\": 0, \"patience\": 30, \"jobs\": [{\"at\": 0, \"id\": \"C1\", \"kind\": \"caller\"}, {\"at\": 40, \"id\": \"N1\", \"kind\": \"notice\"}, {\"at\": 70, \"id\": \"C2\", \"kind\": \"caller\"}, {\"at\": 70, \"id\": \"C3\", \"kind\": \"caller\"}]}\n",
+          "note": "a notice and a caller join the front line in the same second"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"limit\": 5, \"kept\": 2, \"late\": 0, \"patience\": 600, \"jobs\": [{\"at\": 1, \"id\": \"C1\", \"kind\": \"caller\"}, {\"at\": 2, \"id\": \"C2\", \"kind\": \"caller\"}, {\"at\": 3, \"id\": \"N1\", \"kind\": \"notice\"}, {\"at\": 3, \"id\": \"N2\", \"kind\": \"notice\"}, {\"at\": 3, \"id\": \"N3\", \"kind\": \"notice\"}, {\"at\": 9, \"id\": \"C3\", \"kind\": \"caller\"}, {\"at\": 9, \"id\": \"C4\", \"kind\": \"caller\"}]}\n",
+          "note": "callers have used the places that notices counted on"
+        },
+        {
+          "input": "1\n{\"limit\": 2, \"kept\": 0, \"late\": 0, \"patience\": 600, \"jobs\": [{\"at\": 0, \"id\": \"N1\", \"kind\": \"notice\"}, {\"at\": 0, \"id\": \"N2\", \"kind\": \"notice\"}, {\"at\": 0, \"id\": \"N3\", \"kind\": \"notice\"}, {\"at\": 1, \"id\": \"C1\", \"kind\": \"caller\"}]}\n",
+          "note": "nothing is kept: notices use the whole minute"
+        },
+        {
+          "input": "1\n{\"limit\": 1, \"kept\": 0, \"late\": 60, \"patience\": 60, \"jobs\": [{\"at\": 0, \"id\": \"C1\", \"kind\": \"caller\"}, {\"at\": 0, \"id\": \"C2\", \"kind\": \"caller\"}, {\"at\": 0, \"id\": \"N1\", \"kind\": \"notice\"}, {\"at\": 0, \"id\": \"C3\", \"kind\": \"caller\"}, {\"at\": 61, \"id\": \"C4\", \"kind\": \"caller\"}, {\"at\": 61, \"id\": \"C5\", \"kind\": \"caller\"}]}\n",
+          "note": "callers without end, and one old notice between them"
+        },
+        {
+          "input": "1\n{\"limit\": 2, \"kept\": 2, \"late\": 0, \"patience\": 10, \"jobs\": [{\"at\": 0, \"id\": \"N1\", \"kind\": \"notice\"}, {\"at\": 5, \"id\": \"N2\", \"kind\": \"notice\"}, {\"at\": 6, \"id\": \"N3\", \"kind\": \"notice\"}]}\n",
+          "note": "an old notice may use a kept place, a young one may not"
+        },
+        {
+          "input": "1\n{\"limit\": 2, \"kept\": 0, \"late\": 0, \"patience\": 600, \"jobs\": [{\"at\": 61, \"id\": \"C1\", \"kind\": \"caller\"}, {\"at\": 61, \"id\": \"C2\", \"kind\": \"caller\"}, {\"at\": 61, \"id\": \"C3\", \"kind\": \"caller\"}, {\"at\": 61, \"id\": \"N1\", \"kind\": \"notice\"}]}\n",
+          "note": "free places do not carry over into the next minute"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          16,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          16,
+          "kept"
+        ],
+        [
+          4,
+          40,
+          16,
+          "old"
+        ],
+        [
+          5,
+          40,
+          24,
+          "old"
+        ],
+        [
+          6,
+          40,
+          24,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          80,
+          100,
+          "mix"
+        ],
+        [
+          12,
+          80,
+          100,
+          "old"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          30,
+          "kept"
+        ],
+        [
+          22,
+          60,
+          30,
+          "old"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For which jobs can you say, already when they are added, in which second they join the front line?",
+    "Both kinds of jobs come in the order of time, so two plain queues are enough. In each step only the first caller and the first notice matter.",
+    "Work in a loop: is there a free place? If the front line has somebody, take the one who joined first. If not, may the first notice go now? If neither, stop for this second."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(seconds · jobs log jobs) per case",
+      "space": "O(jobs)",
+      "summary": "In every second look at all jobs that are not out yet, sort them anew by when they joined the front line, and choose one text at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per second and per text",
+      "space": "O(jobs)",
+      "summary": "Two queues, callers and notices; the first notice counts as a member of the front line as soon as its patience is over."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A person waits on the phone while 80,000 notices use the same limit. Why is \"people first\" not enough?",
+    "back": "The limit may be used up before the person comes. Keep a few places free, give them back near the end of the minute so that they are not wasted, and let old notices grow into the front line so that none waits for ever."
+  },
+  "related": [
+    "fde-four-offices-share-one-account",
+    "fde-minute-free-day-full",
+    "fde-same-phone-rings-again"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Koi phone par ruka hua hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `limit`, `kept`, `late`, `patience` aur `jobs`, usi kram mein jisme wo add hote hain. Job mein `at` wo second hai jisme wo add hota hai. Program ghadi ko second 0 se tab tak chalata hai jab tak saare texts na chale jaayein.",
+      "output_format": "Har case ke liye ek line: `[second, id]` ki JSON list, har text ke liye ek, usi kram mein jisme wo gaye.",
+      "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ limit ≤ 100`\n- `0 ≤ kept ≤ limit`\n- `0 ≤ late ≤ 60`\n- `1 ≤ patience ≤ 600`\n- `1 ≤ len(jobs) ≤ 100`\n- `0 ≤ at ≤ 600`, kabhi kam nahi hota",
+      "statement_rules": {
+        "output_when_empty": "Jis second mein kuch nahi ja sakta, `send` khaali list return karta hai.",
+        "ties": "Jo jobs ek hi second mein aage ki line mein lage, wo usi kram se jaate hain jisme add hue."
+      },
+      "hints": [
+        "Kin jobs ke liye tum add hote waqt hi bata sakte ho ki wo aage ki line mein kis second lagenge?",
+        "Dono tarah ke jobs time ke kram mein aate hain, isliye do seedhi queues kaafi hain. Har step mein sirf pehla caller aur pehla notice maayne rakhte hain.",
+        "Loop mein kaam karo: khaali jagah hai? Aage ki line mein koi hai to jo pehle laga use lo. Nahi, to kya pehla notice abhi ja sakta hai? Dono nahi, to is second ke liye ruko."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har second un saare jobs ko dekho jo abhi nahi gaye, unhe aage ki line mein lagne ke time se phir sort karo, aur ek ek text chuno."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do queues, callers aur notices; pehle notice ka patience khatam hote hi wo aage ki line ka maana jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teen notices se pehle 4, 3 aur 2 jagah khaali hain, har baar 1 se zyada. Aakhri jagah tab bhi hai jab second 5 par caller phone karta hai."
+            },
+            {
+              "explanation": "Case 1: `N3` ko 1 khaali jagah milti hai, jo second 50 tak rakhi hui hai. Agle minute mein `C1` aur `N4` ke baad 1 jagah bachti hai, isliye `N5` 110 par hi jaata hai. Case 2: 1 mein se `kept` 1 hai, to notice sirf patience se ja sakta hai. `N1` 100 par aage ki line mein lagta hai, 110 wale `C3` se pehle, isliye 120 se shuru minute ki jagah uski hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek insaan phone par ruka hai aur 80,000 notices usi limit se jaate hain. \"Log pehle\" kaafi kyun nahi hai?",
+        "back": "Insaan ke aane se pehle hi limit khatam ho sakti hai. Kuch jagah khaali rakho, minute ke ant ke paas unhe wapas do taaki bekaar na jaayein, aur purane notices ko aage ki line mein aane do taaki koi hamesha na ruke."
+      }
+    }
+  }
+}

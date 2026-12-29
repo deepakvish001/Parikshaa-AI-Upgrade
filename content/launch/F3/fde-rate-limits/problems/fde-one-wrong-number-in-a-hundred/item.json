@@ -1,0 +1,374 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-one-wrong-number-in-a-hundred",
+  "version": 1,
+  "title": "One wrong number in a hundred",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "apis",
+      "retries"
+    ],
+    "patterns": [
+      "bulk-calls",
+      "halving"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the common practice of halving a refused bulk call to find its bad entries.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Living with rate limits",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `size`, `numbers`, and `wrong`, those of the numbers that are wrong. Your function does not get `wrong`; only the client knows it.",
+  "output_format": "For every case one line of JSON: `wrong`, the numbers you returned, sorted by the program; `told`, how many people got the text exactly once; `told_again`, how many got it more than once; `not_told`, how many with a right number did not get it.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ size ≤ 500`\n- `0 ≤ len(numbers) ≤ 1000`, all different texts of 10 digits",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 500,
+      "note": "numbers in one bulk call"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty list needs no call; return an empty list. A call with an empty batch, or with more than `size` numbers, ends the program.",
+    "multiple_answers": "The wrong numbers may be returned in any order, each once."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-by-one-after-a-refusal.py"
+      },
+      "expect": "RE",
+      "why": "Sends every number of a refused batch alone, so one old number costs a hundred calls and the limit is gone."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-one-can-be-wrong.py"
+      },
+      "expect": "WA",
+      "why": "Believes that a refused batch holds one wrong number, so when the first half is refused the second is sent only once and never looked at again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gives-up-the-whole-batch.py"
+      },
+      "expect": "WA",
+      "why": "Reports the whole refused batch as wrong, so a hundred people downstream hear nothing because of one old number."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"size\": 2, \"numbers\": [\"9000000001\", \"9000000002\", \"9000000003\", \"9000000004\"], \"wrong\": [\"9000000003\"]}\n",
+          "expected": "{\"not_told\": 0, \"told\": 3, \"told_again\": 0, \"wrong\": [\"9000000003\"]}\n",
+          "explanation": "The first pair is accepted. The second is refused, so its two numbers go alone; one of them is wrong. That makes 4 calls, and `2 + 2 * 1 * 1 = 4` are allowed."
+        },
+        {
+          "input": "2\n{\"size\": 8, \"numbers\": [\"9000000001\", \"9000000002\", \"9000000003\", \"9000000004\", \"9000000005\", \"9000000006\", \"9000000007\", \"9000000008\", \"9000000009\"], \"wrong\": [\"9000000002\"]}\n{\"size\": 4, \"numbers\": [\"9000000001\", \"9000000002\", \"9000000003\", \"9000000004\"], \"wrong\": [\"9000000004\", \"9000000001\"]}\n",
+          "expected": "{\"not_told\": 0, \"told\": 8, \"told_again\": 0, \"wrong\": [\"9000000002\"]}\n{\"not_told\": 0, \"told\": 2, \"told_again\": 0, \"wrong\": [\"9000000001\", \"9000000004\"]}\n",
+          "explanation": "Case 1: `2 + 2 * 1 * 3 = 8` calls are allowed; sending the 8 numbers of the refused batch one by one would need 10 in all. Case 2: both halves hold a wrong number, and the two right ones are still told once."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"size\": 100, \"numbers\": [], \"wrong\": []}\n",
+          "note": "nobody on the list"
+        },
+        {
+          "input": "1\n{\"size\": 100, \"numbers\": [\"9000000001\"], \"wrong\": [\"9000000001\"]}\n",
+          "note": "one number, and it is wrong"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"size\": 3, \"numbers\": [\"9000000001\", \"9000000002\", \"9000000003\"], \"wrong\": []}\n{\"size\": 3, \"numbers\": [\"9000000001\", \"9000000002\", \"9000000003\", \"9000000004\"], \"wrong\": []}\n",
+          "note": "one bulk call exactly full, and one number more"
+        },
+        {
+          "input": "1\n{\"size\": 1, \"numbers\": [\"9000000001\", \"9000000002\", \"9000000003\"], \"wrong\": [\"9000000002\"]}\n",
+          "note": "a call can carry only one number"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"size\": 4, \"numbers\": [\"9000000001\", \"9000000002\", \"9000000003\", \"9000000004\", \"9000000005\"], \"wrong\": [\"9000000001\", \"9000000002\", \"9000000003\", \"9000000004\", \"9000000005\"]}\n",
+          "note": "every number is wrong"
+        },
+        {
+          "input": "1\n{\"size\": 8, \"numbers\": [\"9000000001\", \"9000000002\", \"9000000003\", \"9000000004\", \"9000000005\", \"9000000006\", \"9000000007\", \"9000000008\"], \"wrong\": [\"9000000004\", \"9000000005\"]}\n",
+          "note": "two wrong ones side by side"
+        },
+        {
+          "input": "1\n{\"size\": 5, \"numbers\": [\"9000000001\", \"9000000002\", \"9000000003\", \"9000000004\", \"9000000005\", \"9000000006\", \"9000000007\", \"9000000008\"], \"wrong\": [\"9000000008\"]}\n",
+          "note": "the last number of a short last batch"
+        },
+        {
+          "input": "1\n{\"size\": 7, \"numbers\": [\"9000000001\", \"9000000002\", \"9000000003\", \"9000000004\", \"9000000005\", \"9000000006\", \"9000000007\"], \"wrong\": [\"9000000007\", \"9000000001\"]}\n",
+          "note": "the first and the last number of one batch"
+        },
+        {
+          "input": "1\n{\"size\": 8, \"numbers\": [\"9000000001\", \"9000000002\", \"9000000003\", \"9000000004\", \"9000000005\", \"9000000006\", \"9000000007\", \"9000000008\"], \"wrong\": [\"9000000001\", \"9000000003\"]}\n",
+          "note": "two wrong in the first half"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          12,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          20,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          30,
+          "few"
+        ],
+        [
+          4,
+          60,
+          30,
+          "pair"
+        ],
+        [
+          5,
+          60,
+          40,
+          "pair"
+        ],
+        [
+          6,
+          60,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          1000,
+          "few"
+        ],
+        [
+          12,
+          40,
+          1000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          40,
+          1000,
+          "pair"
+        ],
+        [
+          22,
+          150,
+          60,
+          "pair"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "When a call with one single number is refused, what do you know for certain?",
+    "A refused batch has sent nothing, so it can be sent again in smaller batches. Which cut throws away the most people at once?",
+    "Cut a refused batch into two halves and treat each half like a new batch. Halves that are accepted are done for good."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "Look into the client's own list of wrong numbers and say what a perfect delivery would print. No real script can do that, but it shows the right answer."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n / size + w · log(size)) calls",
+      "space": "O(n)",
+      "summary": "Send full batches, and halve each refused one until the wrong numbers stand alone."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A bulk call of 100 is refused as a whole and does not name the bad entry. What is cheaper than 100 single calls?",
+    "back": "Halving: send each half again. One bad entry costs about 14 calls instead of 100. It works only because a refused call has done nothing; first make sure of that in the service's manual."
+  },
+  "related": [
+    "fde-units-gone-by-noon",
+    "fde-when-are-all-voters-told",
+    "fde-courier-says-wait"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sau mein ek galat number",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `size`, `numbers`, aur `wrong`, yaani unme se jo numbers galat hain. Tumhare function ko `wrong` nahi milta; sirf client ko pata hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `wrong`, tumhare return kiye numbers, jinhe program sort karta hai; `told`, kitno ko text theek ek baar mila; `told_again`, kitno ko ek se zyada baar mila; `not_told`, sahi number wale kitno ko nahi mila.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ size ≤ 500`\n- `0 ≤ len(numbers) ≤ 1000`, sab alag, har ek 10 digits ka text",
+      "statement_rules": {
+        "output_when_empty": "Khaali list ke liye koi call nahi chahiye; khaali list return karo. Khaali batch wali ya `size` se zyada numbers wali call program ko rok deti hai.",
+        "multiple_answers": "Galat numbers kisi bhi kram mein return kar sakte ho, har ek ek baar."
+      },
+      "hints": [
+        "Sirf ek number wali call refuse ho to tumhe pakka kya pata chalta hai?",
+        "Refuse hue batch ne kuch nahi bheja, isliye use chhote batches mein phir bhej sakte ho. Kaunsa kaatna ek baar mein sabse zyada logon ko nipta deta hai?",
+        "Refuse hue batch ko do aadhe mein kaato aur har aadhe ko naye batch ki tarah dekho. Jo aadha accept ho gaya wo hamesha ke liye ho gaya."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Client ki galat numbers wali list mein hi dekh lo aur likho ki perfect delivery kya print karegi. Asli script ye nahi kar sakti, par sahi jawab isse pata chalta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Poore batches bhejo, aur har refuse hue batch ko aadha karte jao jab tak galat number akela na reh jaaye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla joda accept hota hai. Doosra refuse hota hai, isliye uske do numbers akele jaate hain; unme se ek galat hai. Kul 4 calls, aur `2 + 2 * 1 * 1 = 4` allowed hain."
+            },
+            {
+              "explanation": "Case 1: `2 + 2 * 1 * 3 = 8` calls allowed hain; refuse hue batch ke 8 numbers ek ek karke bhejne par kul 10 lagti. Case 2: dono aadhe mein ek galat number hai, aur do sahi walon ko phir bhi ek baar text milta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "100 ki bulk call poori refuse hoti hai aur galat entry ka naam nahi batati. 100 akeli calls se sasta kya hai?",
+        "back": "Aadha karna: har aadhe ko phir bhejo. Ek galat entry par 100 ki jagah karib 14 calls lagti hain. Ye tabhi chalta hai jab refuse hui call ne kuch na kiya ho; pehle service ke manual mein ye pakka karo."
+      }
+    }
+  }
+}

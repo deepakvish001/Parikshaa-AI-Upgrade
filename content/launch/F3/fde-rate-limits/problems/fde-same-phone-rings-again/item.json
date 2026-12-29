@@ -1,0 +1,411 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-same-phone-rings-again",
+  "version": 1,
+  "title": "The same phone rings again",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "sliding-log",
+      "queue"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, calls, numbers and tests; the common practice of a log of recent calls for each receiver.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "Living with rate limits",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `most`, `span` and `events` in the order in which they happen. An event is `{\"at\": now, \"phone\": ...}` for an ask, and `{\"at\": now, \"phone\": ..., \"dropped\": at}` for a report of the network.",
+  "output_format": "For every case one line: a JSON list with what `ask` returned, in order. The reports give no output.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ len(events) ≤ 500`\n- `1 ≤ most ≤ 20`\n- `1 ≤ span ≤ 86400`\n- `0 ≤ at ≤ 1000000`, never going down\n- `0 ≤ dropped ≤ at`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "most",
+      "type": "int",
+      "min": 1,
+      "max": 20,
+      "note": "calls to one phone"
+    },
+    {
+      "name": "span",
+      "type": "int",
+      "min": 1,
+      "max": 86400,
+      "note": "seconds"
+    },
+    {
+      "name": "at",
+      "type": "int",
+      "min": 0,
+      "max": 1000000,
+      "note": "seconds"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one event. A case without an ask prints an empty list.",
+    "ties": "Events of the same second are handled in the order of the list."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-notes-the-refused-ask.py"
+      },
+      "expect": "WA",
+      "why": "Notes every ask, also a refused one, so three offices that keep asking lock the phone for the whole flood."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-one-second-too-long.py"
+      },
+      "expect": "WA",
+      "why": "Lets a call that is exactly span seconds old still count, so each answer is one second too long."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-latest-call.py"
+      },
+      "expect": "WA",
+      "why": "Takes away the latest call of the phone when any call was dropped, so the wait is worked out from the wrong call."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-count-after-the-span.py"
+      },
+      "expect": "WA",
+      "why": "Keeps one count that starts anew every span seconds, so the phone rings twice as often around such a moment."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"most\": 2, \"span\": 600, \"events\": [{\"at\": 100, \"phone\": \"9812300001\"}, {\"at\": 160, \"phone\": \"9812300001\"}, {\"at\": 300, \"phone\": \"9812300001\"}, {\"at\": 300, \"phone\": \"9812300002\"}]}\n",
+          "expected": "[0, 0, 400, 0]\n",
+          "explanation": "The first phone was called at 100 and at 160. At 300 it is full; the call of second 100 stops counting at 700, 400 seconds later. The other phone is free."
+        },
+        {
+          "input": "2\n{\"most\": 2, \"span\": 60, \"events\": [{\"at\": 50, \"phone\": \"9812300001\"}, {\"at\": 58, \"phone\": \"9812300001\"}, {\"at\": 62, \"phone\": \"9812300001\"}, {\"at\": 63, \"phone\": \"9812300001\", \"dropped\": 50}, {\"at\": 64, \"phone\": \"9812300001\"}, {\"at\": 65, \"phone\": \"9812300001\"}]}\n{\"most\": 1, \"span\": 10, \"events\": [{\"at\": 0, \"phone\": \"9812300007\"}, {\"at\": 9, \"phone\": \"9812300007\"}, {\"at\": 10, \"phone\": \"9812300007\"}]}\n",
+          "expected": "[0, 0, 48, 0, 53]\n[0, 1, 0]\n",
+          "explanation": "Case 1: at 62 the phone is full until 110. Then the call of second 50 turns out never to have rung, so 64 is allowed. At 65 the oldest call is that of 58, which counts until 118. Case 2: after exactly 10 seconds the first call no longer counts."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"most\": 1, \"span\": 1, \"events\": [{\"at\": 0, \"phone\": \"9812300001\"}]}\n",
+          "note": "one ask"
+        },
+        {
+          "input": "1\n{\"most\": 1, \"span\": 5, \"events\": [{\"at\": 9, \"phone\": \"9812300001\", \"dropped\": 9}]}\n",
+          "note": "only a report about a call nobody made"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"most\": 1, \"span\": 600, \"events\": [{\"at\": 30, \"phone\": \"9812300001\"}, {\"at\": 629, \"phone\": \"9812300001\"}, {\"at\": 630, \"phone\": \"9812300001\"}]}\n",
+          "note": "one second before and at the end of the span"
+        },
+        {
+          "input": "1\n{\"most\": 3, \"span\": 100, \"events\": [{\"at\": 1, \"phone\": \"9812300001\"}, {\"at\": 2, \"phone\": \"9812300001\"}, {\"at\": 3, \"phone\": \"9812300001\"}, {\"at\": 4, \"phone\": \"9812300001\"}]}\n",
+          "note": "the last free place, and one more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"most\": 1, \"span\": 50, \"events\": [{\"at\": 0, \"phone\": \"9812300001\"}, {\"at\": 10, \"phone\": \"9812300001\"}, {\"at\": 20, \"phone\": \"9812300001\"}, {\"at\": 49, \"phone\": \"9812300001\"}, {\"at\": 50, \"phone\": \"9812300001\"}]}\n",
+          "note": "refused asks do not make the wait longer"
+        },
+        {
+          "input": "1\n{\"most\": 2, \"span\": 30, \"events\": [{\"at\": 5, \"phone\": \"9812300001\"}, {\"at\": 5, \"phone\": \"9812300001\"}, {\"at\": 6, \"phone\": \"9812300001\"}, {\"at\": 7, \"phone\": \"9812300001\", \"dropped\": 5}, {\"at\": 8, \"phone\": \"9812300001\"}, {\"at\": 9, \"phone\": \"9812300001\"}]}\n",
+          "note": "two calls in one second, one of them dropped"
+        },
+        {
+          "input": "1\n{\"most\": 1, \"span\": 30, \"events\": [{\"at\": 5, \"phone\": \"9812300001\"}, {\"at\": 6, \"phone\": \"9812300002\", \"dropped\": 5}, {\"at\": 7, \"phone\": \"9812300001\"}, {\"at\": 7, \"phone\": \"9812300002\"}]}\n",
+          "note": "the report names another phone"
+        },
+        {
+          "input": "1\n{\"most\": 1, \"span\": 10, \"events\": [{\"at\": 0, \"phone\": \"9812300001\"}, {\"at\": 20, \"phone\": \"9812300001\"}, {\"at\": 21, \"phone\": \"9812300001\", \"dropped\": 0}, {\"at\": 22, \"phone\": \"9812300001\"}]}\n",
+          "note": "the report comes when the call is long out of the span"
+        },
+        {
+          "input": "1\n{\"most\": 2, \"span\": 100, \"events\": [{\"at\": 10, \"phone\": \"9812300001\"}, {\"at\": 90, \"phone\": \"9812300001\"}, {\"at\": 95, \"phone\": \"9812300001\", \"dropped\": 10}, {\"at\": 96, \"phone\": \"9812300001\"}, {\"at\": 97, \"phone\": \"9812300001\"}, {\"at\": 190, \"phone\": \"9812300001\"}]}\n",
+          "note": "the older of two calls was dropped"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          10,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          20,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          30,
+          "mix"
+        ],
+        [
+          4,
+          60,
+          20,
+          "drops"
+        ],
+        [
+          5,
+          60,
+          30,
+          "drops"
+        ],
+        [
+          6,
+          80,
+          40,
+          "drops"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          500,
+          "long"
+        ],
+        [
+          12,
+          60,
+          500,
+          "drops"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          60,
+          "mix"
+        ],
+        [
+          22,
+          150,
+          60,
+          "drops"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One number per phone is not enough: which calls must you still know at second `now`?",
+    "Keep for every phone the seconds of its calls. Before you answer, throw away those that are `span` seconds old or older.",
+    "If the phone is full, the oldest call that still counts is the first to leave. That second minus `now` is the wait."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(e²) per case, e events",
+      "space": "O(e)",
+      "summary": "Keep the whole history of all phones, count again for each ask, and try the seconds after now one by one until the gate would say yes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(most) per event",
+      "space": "O(phones · most)",
+      "summary": "One short list of recent calls for each phone; old ones are thrown away at each ask, and the oldest that is left tells the wait."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "One phone's calls on a time line of minutes. At each ask a band covers the last ten minutes; calls that fall out of the band stop counting, and the ask is allowed or refused.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"most","kind":"slider","label":{"en":"calls in 10 minutes","hi-Latn":"10 minute mein calls"},"values":["2","3","4"],"start":1}],"marks":[{"type":"rects","boxes":[[-9,0.2,1,1.8]],"tone":"second"},{"type":"dots","points":[[1,1]],"tone":"good","shape":"square","big":true},{"type":"rects","boxes":[[-7,0.2,3,1.8]],"tone":"second"},{"type":"dots","points":[[1,1]],"tone":"main","big":true},{"type":"dots","points":[[3,1]],"tone":"good","shape":"square","big":true},{"type":"rects","boxes":[[-6,0.2,4,1.8]],"tone":"second"},{"type":"dots","points":[[1,1],[3,1]],"tone":"main","big":true},{"type":"dots","points":[[4,0.5]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[-4,0.2,6,1.8]],"tone":"second"},{"type":"dots","points":[[4,0.5]],"tone":"mute","shape":"cross"},{"type":"dots","points":[[6,0.5]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[-1,0.2,9,1.8]],"tone":"second"},{"type":"dots","points":[[4,0.5],[6,0.5]],"tone":"mute","shape":"cross"},{"type":"dots","points":[[9,0.5]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[1,0.2,11,1.8]],"tone":"second"},{"type":"dots","points":[[1,1]],"tone":"mute"},{"type":"dots","points":[[3,1]],"tone":"main","big":true},{"type":"dots","points":[[4,0.5],[6,0.5],[9,0.5]],"tone":"mute","shape":"cross"},{"type":"dots","points":[[11,1]],"tone":"good","shape":"square","big":true},{"type":"rects","boxes":[[2,0.2,12,1.8]],"tone":"second"},{"type":"dots","points":[[3,1],[11,1]],"tone":"main","big":true},{"type":"dots","points":[[12,0.5]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[3,0.2,13,1.8]],"tone":"second"},{"type":"dots","points":[[1,1],[3,1]],"tone":"mute"},{"type":"dots","points":[[11,1]],"tone":"main","big":true},{"type":"dots","points":[[4,0.5],[6,0.5],[9,0.5],[12,0.5]],"tone":"mute","shape":"cross"},{"type":"dots","points":[[13,1]],"tone":"good","shape":"square","big":true},{"type":"rects","boxes":[[5,0.2,15,1.8]],"tone":"second"},{"type":"dots","points":[[11,1],[13,1]],"tone":"main","big":true},{"type":"dots","points":[[15,0.5]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[11,0.2,21,1.8]],"tone":"second"},{"type":"dots","points":[[1,1],[3,1],[11,1]],"tone":"mute"},{"type":"dots","points":[[13,1]],"tone":"main","big":true},{"type":"dots","points":[[4,0.5],[6,0.5],[9,0.5],[12,0.5],[15,0.5]],"tone":"mute","shape":"cross"},{"type":"dots","points":[[21,1]],"tone":"good","shape":"square","big":true},{"type":"rects","boxes":[[12,0.2,22,1.8]],"tone":"second"},{"type":"dots","points":[[13,1],[21,1]],"tone":"main","big":true},{"type":"dots","points":[[22,0.5]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[14,0.2,24,1.8]],"tone":"second"},{"type":"dots","points":[[1,1],[3,1],[11,1],[13,1]],"tone":"mute"},{"type":"dots","points":[[21,1]],"tone":"main","big":true},{"type":"dots","points":[[4,0.5],[6,0.5],[9,0.5],[12,0.5],[15,0.5],[22,0.5]],"tone":"mute","shape":"cross"},{"type":"dots","points":[[24,1]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[4,1]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[1,1],[3,1],[4,1]],"tone":"main","big":true},{"type":"dots","points":[[6,0.5]],"tone":"mute","shape":"cross"},{"type":"dots","points":[[3,1],[4,1]],"tone":"main","big":true},{"type":"dots","points":[[6,0.5],[9,0.5]],"tone":"mute","shape":"cross"},{"type":"dots","points":[[3,1],[4,1],[11,1]],"tone":"main","big":true},{"type":"dots","points":[[4,1],[11,1]],"tone":"main","big":true},{"type":"dots","points":[[6,0.5],[9,0.5],[12,0.5]],"tone":"mute","shape":"cross"},{"type":"dots","points":[[1,1],[3,1],[4,1]],"tone":"mute"},{"type":"dots","points":[[15,1]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[1,1],[3,1],[4,1],[11,1]],"tone":"mute"},{"type":"dots","points":[[13,1],[15,1]],"tone":"main","big":true},{"type":"dots","points":[[13,1],[15,1],[21,1]],"tone":"main","big":true},{"type":"dots","points":[[1,1],[3,1],[4,1],[11,1],[13,1]],"tone":"mute"},{"type":"dots","points":[[15,1],[21,1]],"tone":"main","big":true},{"type":"dots","points":[[6,0.5],[9,0.5],[12,0.5],[22,0.5]],"tone":"mute","shape":"cross"},{"type":"dots","points":[[6,1]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[1,1],[3,1],[4,1],[6,1]],"tone":"main","big":true},{"type":"dots","points":[[3,1],[4,1],[6,1]],"tone":"main","big":true},{"type":"dots","points":[[9,0.5]],"tone":"mute","shape":"cross"},{"type":"dots","points":[[3,1],[4,1],[6,1],[11,1]],"tone":"main","big":true},{"type":"dots","points":[[4,1],[6,1],[11,1]],"tone":"main","big":true},{"type":"dots","points":[[9,0.5],[12,0.5]],"tone":"mute","shape":"cross"},{"type":"dots","points":[[6,1],[11,1],[13,1]],"tone":"main","big":true},{"type":"dots","points":[[1,1],[3,1],[4,1],[6,1],[11,1]],"tone":"mute"},{"type":"dots","points":[[22,1]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[1,1],[3,1],[4,1],[6,1],[11,1],[13,1]],"tone":"mute"},{"type":"dots","points":[[15,1],[21,1],[22,1]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Minute 1: 0 of 2 calls count in the last 10 minutes. There is room, so the phone rings.","hi-Latn":"Minute 1: pichhle 10 minute mein 2 mein se 0 calls ginti mein hain. Jagah hai, phone bajta hai."},"panels":[{"type":"plot","x":[-9,25],"y":[0,2],"marks":[0,1],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"counted","hi-Latn":"ginti mein"},"value":"0"},{"label":{"en":"wait","hi-Latn":"wait"},"value":"0","tone":"good"}]},{"caption":{"en":"Minute 3: 1 of 2 calls count in the last 10 minutes. There is room, so the phone rings.","hi-Latn":"Minute 3: pichhle 10 minute mein 2 mein se 1 calls ginti mein hain. Jagah hai, phone bajta hai."},"panels":[{"type":"plot","x":[-9,25],"y":[0,2],"marks":[2,3,4],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"counted","hi-Latn":"ginti mein"},"value":"1"},{"label":{"en":"wait","hi-Latn":"wait"},"value":"0","tone":"good"}]},{"caption":{"en":"Minute 4: 2 of 2 calls count. The oldest, of minute 1, leaves in 7 minutes, so wait that long.","hi-Latn":"Minute 4: 2 mein se 2 calls ginti mein hain. Sabse purani, minute 1 ki, 7 minute mein niklegi; utna ruko."},"panels":[{"type":"plot","x":[-9,25],"y":[0,2],"marks":[5,6,7],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"counted","hi-Latn":"ginti mein"},"value":"2"},{"label":{"en":"wait","hi-Latn":"wait"},"value":"7","tone":"bad"}]},{"caption":{"en":"Minute 6: 2 of 2 calls count. The oldest, of minute 1, leaves in 5 minutes, so wait that long.","hi-Latn":"Minute 6: 2 mein se 2 calls ginti mein hain. Sabse purani, minute 1 ki, 5 minute mein niklegi; utna ruko."},"panels":[{"type":"plot","x":[-9,25],"y":[0,2],"marks":[8,6,9,10],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"counted","hi-Latn":"ginti mein"},"value":"2"},{"label":{"en":"wait","hi-Latn":"wait"},"value":"5","tone":"bad"}]},{"caption":{"en":"Minute 9: 2 of 2 calls count. The oldest, of minute 1, leaves in 2 minutes, so wait that long.","hi-Latn":"Minute 9: 2 mein se 2 calls ginti mein hain. Sabse purani, minute 1 ki, 2 minute mein niklegi; utna ruko."},"panels":[{"type":"plot","x":[-9,25],"y":[0,2],"marks":[11,6,12,13],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"counted","hi-Latn":"ginti mein"},"value":"2"},{"label":{"en":"wait","hi-Latn":"wait"},"value":"2","tone":"bad"}]},{"caption":{"en":"Minute 11: 1 of 2 calls count in the last 10 minutes. There is room, so the phone rings.","hi-Latn":"Minute 11: pichhle 10 minute mein 2 mein se 1 calls ginti mein hain. Jagah hai, phone bajta hai."},"panels":[{"type":"plot","x":[-9,25],"y":[0,2],"marks":[14,15,16,17,18],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"counted","hi-Latn":"ginti mein"},"value":"1"},{"label":{"en":"wait","hi-Latn":"wait"},"value":"0","tone":"good"}]},{"caption":{"en":"Minute 12: 2 of 2 calls count. The oldest, of minute 3, leaves in 1 minutes, so wait that long.","hi-Latn":"Minute 12: 2 mein se 2 calls ginti mein hain. Sabse purani, minute 3 ki, 1 minute mein niklegi; utna ruko."},"panels":[{"type":"plot","x":[-9,25],"y":[0,2],"marks":[19,15,20,17,21],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"counted","hi-Latn":"ginti mein"},"value":"2"},{"label":{"en":"wait","hi-Latn":"wait"},"value":"1","tone":"bad"}]},{"caption":{"en":"Minute 13: 1 of 2 calls count in the last 10 minutes. There is room, so the phone rings.","hi-Latn":"Minute 13: pichhle 10 minute mein 2 mein se 1 calls ginti mein hain. Jagah hai, phone bajta hai."},"panels":[{"type":"plot","x":[-9,25],"y":[0,2],"marks":[22,23,24,25,26],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"counted","hi-Latn":"ginti mein"},"value":"1"},{"label":{"en":"wait","hi-Latn":"wait"},"value":"0","tone":"good"}]},{"caption":{"en":"Minute 15: 2 of 2 calls count. The oldest, of minute 11, leaves in 6 minutes, so wait that long.","hi-Latn":"Minute 15: 2 mein se 2 calls ginti mein hain. Sabse purani, minute 11 ki, 6 minute mein niklegi; utna ruko."},"panels":[{"type":"plot","x":[-9,25],"y":[0,2],"marks":[27,23,28,25,29],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"counted","hi-Latn":"ginti mein"},"value":"2"},{"label":{"en":"wait","hi-Latn":"wait"},"value":"6","tone":"bad"}]},{"caption":{"en":"Minute 21: 1 of 2 calls count in the last 10 minutes. There is room, so the phone rings.","hi-Latn":"Minute 21: pichhle 10 minute mein 2 mein se 1 calls ginti mein hain. Jagah hai, phone bajta hai."},"panels":[{"type":"plot","x":[-9,25],"y":[0,2],"marks":[30,31,32,33,34],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"counted","hi-Latn":"ginti mein"},"value":"1"},{"label":{"en":"wait","hi-Latn":"wait"},"value":"0","tone":"good"}]},{"caption":{"en":"Minute 22: 2 of 2 calls count. The oldest, of minute 13, leaves in 1 minutes, so wait that long.","hi-Latn":"Minute 22: 2 mein se 2 calls ginti mein hain. Sabse purani, minute 13 ki, 1 minute mein niklegi; utna ruko."},"panels":[{"type":"plot","x":[-9,25],"y":[0,2],"marks":[35,31,36,33,37],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"counted","hi-Latn":"ginti mein"},"value":"2"},{"label":{"en":"wait","hi-Latn":"wait"},"value":"1","tone":"bad"}]},{"caption":{"en":"Minute 24: 1 of 2 calls count in the last 10 minutes. There is room, so the phone rings.","hi-Latn":"Minute 24: pichhle 10 minute mein 2 mein se 1 calls ginti mein hain. Jagah hai, phone bajta hai."},"panels":[{"type":"plot","x":[-9,25],"y":[0,2],"marks":[38,39,40,41,42],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"counted","hi-Latn":"ginti mein"},"value":"1"},{"label":{"en":"wait","hi-Latn":"wait"},"value":"0","tone":"good"}]}]},{"frames":[{"caption":{"en":"Minute 1: 0 of 3 calls count in the last 10 minutes. There is room, so the phone rings.","hi-Latn":"Minute 1: pichhle 10 minute mein 3 mein se 0 calls ginti mein hain. Jagah hai, phone bajta hai."},"panels":[{"type":"plot","x":[-9,25],"y":[0,2],"marks":[0,1],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"counted","hi-Latn":"ginti mein"},"value":"0"},{"label":{"en":"wait","hi-Latn":"wait"},"value":"0","tone":"good"}]},{"caption":{"en":"Minute 3: 1 of 3 calls count in the last 10 minutes. There is room, so the phone rings.","hi-Latn":"Minute 3: pichhle 10 minute mein 3 mein se 1 calls ginti mein hain. Jagah hai, phone bajta hai."},"panels":[{"type":"plot","x":[-9,25],"y":[0,2],"marks":[2,3,4],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"counted","hi-Latn":"ginti mein"},"value":"1"},{"label":{"en":"wait","hi-Latn":"wait"},"value":"0","tone":"good"}]},{"caption":{"en":"Minute 4: 2 of 3 calls count in the last 10 minutes. There is room, so the phone rings.","hi-Latn":"Minute 4: pichhle 10 minute mein 3 mein se 2 calls ginti mein hain. Jagah hai, phone bajta hai."},"panels":[{"type":"plot","x":[-9,25],"y":[0,2],"marks":[5,6,43],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"counted","hi-Latn":"ginti mein"},"value":"2"},{"label":{"en":"wait","hi-Latn":"wait"},"value":"0","tone":"good"}]},{"caption":{"en":"Minute 6: 3 of 3 calls count. The oldest, of minute 1, leaves in 5 minutes, so wait that long.","hi-Latn":"Minute 6: 3 mein se 3 calls ginti mein hain. Sabse purani, minute 1 ki, 5 minute mein niklegi; utna ruko."},"panels":[{"type":"plot","x":[-9,25],"y":[0,2],"marks":[8,44,10],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"counted","hi-Latn":"ginti mein"},"value":"3"},{"label":{"en":"wait","hi-Latn":"wait"},"value":"5","tone":"bad"}]},{"caption":{"en":"Minute 9: 3 of 3 calls count. The oldest, of minute 1, leaves in 2 minutes, so wait that long.","hi-Latn":"Minute 9: 3 mein se 3 calls ginti mein hain. Sabse purani, minute 1 ki, 2 minute mein niklegi; utna ruko."},"panels":[{"type":"plot","x":[-9,25],"y":[0,2],"marks":[11,44,45,13],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"counted","hi-Latn":"ginti mein"},"value":"3"},{"label":{"en":"wait","hi-Latn":"wait"},"value":"2","tone":"bad"}]},{"caption":{"en":"Minute 11: 2 of 3 calls count in the last 10 minutes. There is room, so the phone rings.","hi-Latn":"Minute 11: pichhle 10 minute mein 3 mein se 2 calls ginti mein hain. Jagah hai, phone bajta hai."},"panels":[{"type":"plot","x":[-9,25],"y":[0,2],"marks":[14,15,46,47,18],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"counted","hi-Latn":"ginti mein"},"value":"2"},{"label":{"en":"wait","hi-Latn":"wait"},"value":"0","tone":"good"}]},{"caption":{"en":"Minute 12: 3 of 3 calls count. The oldest, of minute 3, leaves in 1 minutes, so wait that long.","hi-Latn":"Minute 12: 3 mein se 3 calls ginti mein hain. Sabse purani, minute 3 ki, 1 minute mein niklegi; utna ruko."},"panels":[{"type":"plot","x":[-9,25],"y":[0,2],"marks":[19,15,48,47,21],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"counted","hi-Latn":"ginti mein"},"value":"3"},{"label":{"en":"wait","hi-Latn":"wait"},"value":"1","tone":"bad"}]},{"caption":{"en":"Minute 13: 2 of 3 calls count in the last 10 minutes. There is room, so the phone rings.","hi-Latn":"Minute 13: pichhle 10 minute mein 3 mein se 2 calls ginti mein hain. Jagah hai, phone bajta hai."},"panels":[{"type":"plot","x":[-9,25],"y":[0,2],"marks":[22,23,49,50,26],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"counted","hi-Latn":"ginti mein"},"value":"2"},{"label":{"en":"wait","hi-Latn":"wait"},"value":"0","tone":"good"}]},{"caption":{"en":"Minute 15: 2 of 3 calls count in the last 10 minutes. There is room, so the phone rings.","hi-Latn":"Minute 15: pichhle 10 minute mein 3 mein se 2 calls ginti mein hain. Jagah hai, phone bajta hai."},"panels":[{"type":"plot","x":[-9,25],"y":[0,2],"marks":[27,51,28,50,52],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"counted","hi-Latn":"ginti mein"},"value":"2"},{"label":{"en":"wait","hi-Latn":"wait"},"value":"0","tone":"good"}]},{"caption":{"en":"Minute 21: 2 of 3 calls count in the last 10 minutes. There is room, so the phone rings.","hi-Latn":"Minute 21: pichhle 10 minute mein 3 mein se 2 calls ginti mein hain. Jagah hai, phone bajta hai."},"panels":[{"type":"plot","x":[-9,25],"y":[0,2],"marks":[30,53,54,50,34],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"counted","hi-Latn":"ginti mein"},"value":"2"},{"label":{"en":"wait","hi-Latn":"wait"},"value":"0","tone":"good"}]},{"caption":{"en":"Minute 22: 3 of 3 calls count. The oldest, of minute 13, leaves in 1 minutes, so wait that long.","hi-Latn":"Minute 22: 3 mein se 3 calls ginti mein hain. Sabse purani, minute 13 ki, 1 minute mein niklegi; utna ruko."},"panels":[{"type":"plot","x":[-9,25],"y":[0,2],"marks":[35,53,55,50,37],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"counted","hi-Latn":"ginti mein"},"value":"3"},{"label":{"en":"wait","hi-Latn":"wait"},"value":"1","tone":"bad"}]},{"caption":{"en":"Minute 24: 2 of 3 calls count in the last 10 minutes. There is room, so the phone rings.","hi-Latn":"Minute 24: pichhle 10 minute mein 3 mein se 2 calls ginti mein hain. Jagah hai, phone bajta hai."},"panels":[{"type":"plot","x":[-9,25],"y":[0,2],"marks":[38,56,57,58,42],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"counted","hi-Latn":"ginti mein"},"value":"2"},{"label":{"en":"wait","hi-Latn":"wait"},"value":"0","tone":"good"}]}]},{"frames":[{"caption":{"en":"Minute 1: 0 of 4 calls count in the last 10 minutes. There is room, so the phone rings.","hi-Latn":"Minute 1: pichhle 10 minute mein 4 mein se 0 calls ginti mein hain. Jagah hai, phone bajta hai."},"panels":[{"type":"plot","x":[-9,25],"y":[0,2],"marks":[0,1],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"counted","hi-Latn":"ginti mein"},"value":"0"},{"label":{"en":"wait","hi-Latn":"wait"},"value":"0","tone":"good"}]},{"caption":{"en":"Minute 3: 1 of 4 calls count in the last 10 minutes. There is room, so the phone rings.","hi-Latn":"Minute 3: pichhle 10 minute mein 4 mein se 1 calls ginti mein hain. Jagah hai, phone bajta hai."},"panels":[{"type":"plot","x":[-9,25],"y":[0,2],"marks":[2,3,4],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"counted","hi-Latn":"ginti mein"},"value":"1"},{"label":{"en":"wait","hi-Latn":"wait"},"value":"0","tone":"good"}]},{"caption":{"en":"Minute 4: 2 of 4 calls count in the last 10 minutes. There is room, so the phone rings.","hi-Latn":"Minute 4: pichhle 10 minute mein 4 mein se 2 calls ginti mein hain. Jagah hai, phone bajta hai."},"panels":[{"type":"plot","x":[-9,25],"y":[0,2],"marks":[5,6,43],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"counted","hi-Latn":"ginti mein"},"value":"2"},{"label":{"en":"wait","hi-Latn":"wait"},"value":"0","tone":"good"}]},{"caption":{"en":"Minute 6: 3 of 4 calls count in the last 10 minutes. There is room, so the phone rings.","hi-Latn":"Minute 6: pichhle 10 minute mein 4 mein se 3 calls ginti mein hain. Jagah hai, phone bajta hai."},"panels":[{"type":"plot","x":[-9,25],"y":[0,2],"marks":[8,44,59],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"counted","hi-Latn":"ginti mein"},"value":"3"},{"label":{"en":"wait","hi-Latn":"wait"},"value":"0","tone":"good"}]},{"caption":{"en":"Minute 9: 4 of 4 calls count. The oldest, of minute 1, leaves in 2 minutes, so wait that long.","hi-Latn":"Minute 9: 4 mein se 4 calls ginti mein hain. Sabse purani, minute 1 ki, 2 minute mein niklegi; utna ruko."},"panels":[{"type":"plot","x":[-9,25],"y":[0,2],"marks":[11,60,13],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"counted","hi-Latn":"ginti mein"},"value":"4"},{"label":{"en":"wait","hi-Latn":"wait"},"value":"2","tone":"bad"}]},{"caption":{"en":"Minute 11: 3 of 4 calls count in the last 10 minutes. There is room, so the phone rings.","hi-Latn":"Minute 11: pichhle 10 minute mein 4 mein se 3 calls ginti mein hain. Jagah hai, phone bajta hai."},"panels":[{"type":"plot","x":[-9,25],"y":[0,2],"marks":[14,15,61,62,18],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"counted","hi-Latn":"ginti mein"},"value":"3"},{"label":{"en":"wait","hi-Latn":"wait"},"value":"0","tone":"good"}]},{"caption":{"en":"Minute 12: 4 of 4 calls count. The oldest, of minute 3, leaves in 1 minutes, so wait that long.","hi-Latn":"Minute 12: 4 mein se 4 calls ginti mein hain. Sabse purani, minute 3 ki, 1 minute mein niklegi; utna ruko."},"panels":[{"type":"plot","x":[-9,25],"y":[0,2],"marks":[19,15,63,62,21],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"counted","hi-Latn":"ginti mein"},"value":"4"},{"label":{"en":"wait","hi-Latn":"wait"},"value":"1","tone":"bad"}]},{"caption":{"en":"Minute 13: 3 of 4 calls count in the last 10 minutes. There is room, so the phone rings.","hi-Latn":"Minute 13: pichhle 10 minute mein 4 mein se 3 calls ginti mein hain. Jagah hai, phone bajta hai."},"panels":[{"type":"plot","x":[-9,25],"y":[0,2],"marks":[22,23,64,65,26],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"counted","hi-Latn":"ginti mein"},"value":"3"},{"label":{"en":"wait","hi-Latn":"wait"},"value":"0","tone":"good"}]},{"caption":{"en":"Minute 15: 3 of 4 calls count in the last 10 minutes. There is room, so the phone rings.","hi-Latn":"Minute 15: pichhle 10 minute mein 4 mein se 3 calls ginti mein hain. Jagah hai, phone bajta hai."},"panels":[{"type":"plot","x":[-9,25],"y":[0,2],"marks":[27,51,66,65,52],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"counted","hi-Latn":"ginti mein"},"value":"3"},{"label":{"en":"wait","hi-Latn":"wait"},"value":"0","tone":"good"}]},{"caption":{"en":"Minute 21: 2 of 4 calls count in the last 10 minutes. There is room, so the phone rings.","hi-Latn":"Minute 21: pichhle 10 minute mein 4 mein se 2 calls ginti mein hain. Jagah hai, phone bajta hai."},"panels":[{"type":"plot","x":[-9,25],"y":[0,2],"marks":[30,67,54,65,34],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"counted","hi-Latn":"ginti mein"},"value":"2"},{"label":{"en":"wait","hi-Latn":"wait"},"value":"0","tone":"good"}]},{"caption":{"en":"Minute 22: 3 of 4 calls count in the last 10 minutes. There is room, so the phone rings.","hi-Latn":"Minute 22: pichhle 10 minute mein 4 mein se 3 calls ginti mein hain. Jagah hai, phone bajta hai."},"panels":[{"type":"plot","x":[-9,25],"y":[0,2],"marks":[35,67,55,65,68],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"counted","hi-Latn":"ginti mein"},"value":"3"},{"label":{"en":"wait","hi-Latn":"wait"},"value":"0","tone":"good"}]},{"caption":{"en":"Minute 24: 3 of 4 calls count in the last 10 minutes. There is room, so the phone rings.","hi-Latn":"Minute 24: pichhle 10 minute mein 4 mein se 3 calls ginti mein hain. Jagah hai, phone bajta hai."},"panels":[{"type":"plot","x":[-9,25],"y":[0,2],"marks":[38,69,70,65,42],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"counted","hi-Latn":"ginti mein"},"value":"3"},{"label":{"en":"wait","hi-Latn":"wait"},"value":"0","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "At most 3 calls to one phone in any 600 seconds. What must you remember for each phone?",
+    "back": "The seconds of its last calls, 3 at most. Those that are 600 seconds old are thrown away. If 3 are left, the oldest one plus 600 is the next free second. One count that is set to 0 now and then is not enough."
+  },
+  "related": [
+    "fde-ward-office-texts-refused",
+    "fde-minute-free-day-full",
+    "fde-roll-call-stops-midway"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wahi phone phir bajta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `most`, `span` aur `events`, usi kram mein jisme wo hote hain. Ask ka event `{\"at\": now, \"phone\": ...}` hai, aur network ki report ka `{\"at\": now, \"phone\": ..., \"dropped\": at}`.",
+      "output_format": "Har case ke liye ek line: JSON list jisme `ask` ke jawab kram se hain. Reports ka koi output nahi hota.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ len(events) ≤ 500`\n- `1 ≤ most ≤ 20`\n- `1 ≤ span ≤ 86400`\n- `0 ≤ at ≤ 1000000`, kabhi kam nahi hota\n- `0 ≤ dropped ≤ at`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek event hamesha hota hai. Jis case mein ask nahi, wahan khaali list print hoti hai.",
+        "ties": "Same second ke events list ke kram se dekhe jaate hain."
+      },
+      "hints": [
+        "Har phone ke liye ek number kaafi nahi: second `now` par kaunsi calls abhi bhi yaad honi chahiye?",
+        "Har phone ke liye uski calls ke seconds rakho. Jawab dene se pehle wo hatao jo `span` second ya usse zyada purani hain.",
+        "Phone bhara ho to ginti mein bachi sabse purani call sabse pehle niklegi. Us second mein se `now` ghatao, wahi wait hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare phones ki poori history rakho, har ask par phir se gino, aur now ke baad ke seconds ek ek karke dekho jab tak gate haan na kahe."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har phone ke liye haal ki calls ki ek chhoti list; har ask par purani hatti hain, aur bachi hui sabse purani wait batati hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle phone par 100 aur 160 par call hui. 300 par wo bhara hai; second 100 wali call 700 par ginti se nikalti hai, 400 second baad. Doosra phone khaali hai."
+            },
+            {
+              "explanation": "Case 1: 62 par phone 110 tak bhara hai. Phir pata chalta hai ki second 50 wali call baji hi nahi, isliye 64 par call ho jaati hai. 65 par sabse purani call 58 wali hai, jo 118 tak ginti mein hai. Case 2: theek 10 second baad pehli call ginti mein nahi rehti."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek phone ki calls minutes ki time line par. Har ask par ek patti pichhle das minute dhakti hai; jo calls patti se nikal jaati hain wo ginti mein nahi rehti, aur ask ko haan ya na milti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Kinhi 600 seconds mein ek phone par zyada se zyada 3 calls. Har phone ke liye kya yaad rakhna hai?",
+        "back": "Uski aakhri calls ke seconds, zyada se zyada 3. Jo 600 second purani hain wo hatti hain. 3 bachi hon to sabse purani plus 600 agla khaali second hai. Kabhi kabhi 0 hone wali ek ginti kaafi nahi."
+      }
+    }
+  }
+}
