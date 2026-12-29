@@ -1,7 +1,10 @@
-Baldev has `n` pipes lying end to end along his field, with lengths `len[i]`. He wants one single pipe.
+Join `n` pipes into one with the least total work.
 
-In one step he joins **two pipes that are next to each other**. The new pipe takes their place, and its length is the sum of the two. The work of this step is the length of the **longer** of the two pipes (either one, if they are equal).
+- The pipes lie end to end, with lengths `len[i]`.
+- In one step, join **two pipes next to each other**. The new pipe takes their place, and its length is their sum.
+- The work of the step is the length of the **longer** of the two (either one, if equal).
+- The order of the pipes cannot be changed.
 
-**Find the least total work needed to join all the pipes into one.** The order of the pipes cannot be changed.
+**Return the least total work.**
 
 Write the function `leastLabour(n, len)` (in Python and C: `least_labour`).
