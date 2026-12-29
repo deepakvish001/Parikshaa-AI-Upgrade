@@ -1,8 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMedia } from "@parikshaa/brand/kit";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { MyApplication } from "./client.ts";
 import { useHire } from "./context.tsx";
+import { useFocusAfter } from "./focus.ts";
 import { Icon } from "./icons.tsx";
 import { JobText } from "./JobText.tsx";
 import { Ask, Box, Button, ButtonLink, Lines, Link, Loading, Mono, Nothing, NotLoaded, Note, Refused } from "./kit.tsx";
@@ -40,6 +41,8 @@ export default function HireApplication({ id }: { readonly id: string }) {
 
 function Application({ a }: { readonly a: MyApplication }) {
   const s = standingOf(a);
+  const title = useRef<HTMLHeadingElement>(null);
+  useFocusAfter(a.status, title);
   return (
     <div className="hj-pg">
       <div className={`hj-tint hj-now-card hj-t${s.tint}`}>
@@ -49,7 +52,9 @@ function Application({ a }: { readonly a: MyApplication }) {
             <p className="hj-sub">
               {a.job.title} at {a.company.name}
             </p>
-            <h1>{s.title}</h1>
+            <h1 ref={title} tabIndex={-1}>
+              {s.title}
+            </h1>
             <p className="hj-sub">{s.says}</p>
           </div>
           {s.next === null ? null : (
