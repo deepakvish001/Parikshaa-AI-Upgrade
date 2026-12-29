@@ -1,0 +1,761 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-two-crates-of-yearbooks",
+  "version": 1,
+  "title": "Two crates of the same yearbook",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "idempotency",
+      "one-at-a-time"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of a repeated order that gets the job it has already is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "Long jobs and their status",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "By which fields do you know an order again when it comes a second time? Which fields only tell whether it has changed?",
+    "Take the newest job with the same studio and the same order number. No job, or a failed one: start anew. Else compare the details.",
+    "Two equal orders at one moment both find an empty book. Let looking and adding for one order begin only when those for the order before are over; do not make the printing wait."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "jobs.js",
+        "content": {
+          "$file": "start/jobs.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "looks-then-adds",
+      "why": "Reads the book, then writes, with nothing between two orders of one moment: both are printed.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/looks-then-adds/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "number-alone",
+      "why": "Knows an order by its number alone, so a second studio with the same number is never printed.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/number-alone/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "failed-for-ever",
+      "why": "Gives back the failed job, so an order that failed once can never be printed.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/failed-for-ever/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "first-job-found",
+      "why": "Looks at the oldest job of an order. After a failed one it never sees that a new one is printing.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/first-job-found/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "sent-again",
+      "hidden": false,
+      "title": {
+        "en": "The app sends an order again",
+        "hg": "App order dobara bhejta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/yearbooks",
+          "json": {
+            "studio": "Tarang",
+            "orderNo": "112",
+            "copies": 300,
+            "pages": 48
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/jobs/1"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "working"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/yearbooks",
+          "json": {
+            "studio": "Tarang",
+            "orderNo": "112",
+            "copies": 300,
+            "pages": 48
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/jobs/1"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "working"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/end",
+          "json": {
+            "id": 1,
+            "state": "done"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/yearbooks",
+          "json": {
+            "studio": "Tarang",
+            "orderNo": "112",
+            "copies": 300,
+            "pages": 48
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/jobs/1"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "done"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/machine"
+        },
+        {
+          "expect": "json",
+          "is": [
+            "Tarang 112: 300 x 48"
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "other-details",
+      "hidden": false,
+      "title": {
+        "en": "The same number with other details",
+        "hg": "Number wahi, details alag"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/yearbooks",
+          "json": {
+            "studio": "Tarang",
+            "orderNo": "112",
+            "copies": 300,
+            "pages": 48
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/yearbooks",
+          "json": {
+            "studio": "Tarang",
+            "orderNo": "112",
+            "copies": 320,
+            "pages": 48
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Order 112 came before with other details",
+            "job": "/jobs/1"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/yearbooks",
+          "json": {
+            "studio": "Tarang",
+            "orderNo": "112",
+            "copies": 300,
+            "pages": 52
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Order 112 came before with other details",
+            "job": "/jobs/1"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/machine"
+        },
+        {
+          "expect": "json",
+          "is": [
+            "Tarang 112: 300 x 48"
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "two-studios",
+      "hidden": false,
+      "title": {
+        "en": "Two studios with an order 112",
+        "hg": "Do studios, dono ka order 112"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/yearbooks",
+          "json": {
+            "studio": "Tarang",
+            "orderNo": "112",
+            "copies": 300,
+            "pages": 48
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/yearbooks",
+          "json": {
+            "studio": "Lens & Light",
+            "orderNo": "112",
+            "copies": 40,
+            "pages": 24
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/jobs/2"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "state": "working"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/yearbooks",
+          "json": {
+            "studio": "Tarang",
+            "orderNo": "112",
+            "copies": 300,
+            "pages": 48
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/jobs/1"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "working"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/machine"
+        },
+        {
+          "expect": "json",
+          "is": [
+            "Tarang 112: 300 x 48",
+            "Lens & Light 112: 40 x 24"
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "one-moment",
+      "hidden": false,
+      "title": {
+        "en": "Twice at one moment",
+        "hg": "Ek pal me do baar"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/yearbooks",
+              "json": {
+                "studio": "Tarang",
+                "orderNo": "112",
+                "copies": 300,
+                "pages": 48
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/yearbooks",
+              "json": {
+                "studio": "Tarang",
+                "orderNo": "112",
+                "copies": 300,
+                "pages": 48
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 202,
+          "times": 1,
+          "say": {
+            "en": "Two equal orders came together. Only one of them is new.",
+            "hg": "Do ek jaise order saath aaye. Unme se naya ek hi hai."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "times": 1
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/jobs/1"
+        },
+        {
+          "do": "request",
+          "path": "/machine"
+        },
+        {
+          "expect": "json",
+          "is": [
+            "Tarang 112: 300 x 48"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/jobs/2"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        }
+      ]
+    },
+    {
+      "id": "failed-before",
+      "hidden": true,
+      "title": {
+        "en": "The job failed, and the order comes again and again",
+        "hg": "Job fail hua, aur order baar-baar aata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/yearbooks",
+          "json": {
+            "studio": "Shutter",
+            "orderNo": "7",
+            "copies": 50,
+            "pages": 20
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/end",
+          "json": {
+            "id": 1,
+            "state": "failed"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "failed"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/yearbooks",
+          "json": {
+            "studio": "Shutter",
+            "orderNo": "7",
+            "copies": 50,
+            "pages": 24
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/jobs/2"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "state": "working"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/yearbooks",
+          "json": {
+            "studio": "Shutter",
+            "orderNo": "7",
+            "copies": 50,
+            "pages": 24
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/jobs/2"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "state": "working"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/yearbooks",
+          "json": {
+            "studio": "Shutter",
+            "orderNo": "7",
+            "copies": 50,
+            "pages": 20
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Order 7 came before with other details",
+            "job": "/jobs/2"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/end",
+          "json": {
+            "id": 2,
+            "state": "done"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/yearbooks",
+          "json": {
+            "studio": "Shutter",
+            "orderNo": "7",
+            "copies": 50,
+            "pages": 24
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/jobs/2"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "state": "done"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/machine"
+        },
+        {
+          "expect": "json",
+          "is": [
+            "Shutter 7: 50 x 20",
+            "Shutter 7: 50 x 24"
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "a-busy-morning",
+      "hidden": true,
+      "title": {
+        "en": "Six orders at one moment, three of them new",
+        "hg": "Ek pal me chhe order, teen naye"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/yearbooks",
+              "json": {
+                "studio": "Foto 1",
+                "orderNo": "12",
+                "copies": 10,
+                "pages": 8
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/yearbooks",
+              "json": {
+                "studio": "Foto 11",
+                "orderNo": "2",
+                "copies": 10,
+                "pages": 8
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/yearbooks",
+              "json": {
+                "studio": "Foto 1",
+                "orderNo": "12",
+                "copies": 10,
+                "pages": 8
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/yearbooks",
+              "json": {
+                "studio": "Foto 11",
+                "orderNo": "2",
+                "copies": 10,
+                "pages": 8
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/yearbooks",
+              "json": {
+                "studio": "Foto 1",
+                "orderNo": "12",
+                "copies": 10,
+                "pages": 8
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/yearbooks",
+              "json": {
+                "studio": "Foto",
+                "orderNo": "112",
+                "copies": 10,
+                "pages": 8
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 202,
+          "times": 3
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "times": 3
+        },
+        {
+          "do": "request",
+          "path": "/machine"
+        },
+        {
+          "expect": "json",
+          "is": [
+            "Foto 1 12: 10 x 8",
+            "Foto 11 2: 10 x 8",
+            "Foto 112: 10 x 8"
+          ],
+          "anyOrder": true
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-big-album-times-out",
+    "fde-voucher-refused-at-food-court",
+    "web-lost-and-found-desk"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek hi yearbook ke do crate",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Order doosri baar aaye to use kin fields se pehchaante ho? Aur kaunse fields sirf batate hain ki wo badla hai?",
+        "Usi studio aur usi order number ka sabse naya job lo. Job nahi hai, ya fail hai: naya shuru karo. Warna details milao.",
+        "Ek pal me aaye do ek jaise order dono ko book khaali milti hai. Ek order ka dekhna aur jodna tabhi shuru ho jab pichhle ka ho chuka ho; chhapai ko intezaar mat karwao."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

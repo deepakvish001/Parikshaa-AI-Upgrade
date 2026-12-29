@@ -1,0 +1,906 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-wrong-date-on-six-hundred",
+  "version": 1,
+  "title": "Six hundred prints with the wrong date",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "cooperative-cancel",
+      "job-states"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of a long job that is asked to stop and looks between its steps is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "Long jobs and their status",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The route cannot stop the loop. What can it leave behind, and at which place does the loop look at it?",
+    "Between pressing Stop and the last print lies some time. In it the job is neither working nor cancelled; that is what `stopping` is for.",
+    "Leave the loop over the photos, not the whole function. Then compare how many came out with how many were ordered: that decides between `done` and `cancelled`."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "machine.js",
+        "content": {
+          "$file": "start/machine.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "cancelled-too-soon",
+      "why": "Says cancelled while a print is still in the machine, so the number on the bill changes afterwards.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/cancelled-too-soon/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "machine-stands-still",
+      "why": "Leaves work() with a return, so no later job ever starts.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/machine-stands-still/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-printed-yet-cancelled",
+      "why": "Calls a job cancelled although its last print is out, too.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/all-printed-yet-cancelled/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "waiting-ones-start",
+      "why": "Only marks a waiting job as stopping: it stays in no man's land and is never cancelled.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/waiting-ones-start/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "stop-it",
+      "hidden": false,
+      "title": {
+        "en": "Stop, while a print is in the machine",
+        "hg": "Stop, jab ek print machine ke andar hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "1.jpg",
+              "2.jpg",
+              "3.jpg",
+              "4.jpg"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "working",
+            "printed": 1,
+            "total": 4
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs/1/cancel"
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "stopping",
+            "printed": 1,
+            "total": 4
+          },
+          "say": {
+            "en": "A print is still in the machine. The job is not over yet.",
+            "hg": "Ek print abhi machine ke andar hai. Job abhi khatam nahi hua."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 5
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "cancelled",
+            "printed": 2,
+            "total": 4
+          }
+        },
+        {
+          "do": "request",
+          "path": "/machine"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "out": [
+              "1.jpg",
+              "2.jpg"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "never-started",
+      "hidden": false,
+      "title": {
+        "en": "A job that has not begun",
+        "hg": "Job jo shuru nahi hua"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "a.jpg",
+              "b.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "c.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs/2/cancel"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "state": "cancelled",
+            "printed": 0,
+            "total": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 5
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "done",
+            "printed": 2,
+            "total": 2
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "state": "cancelled",
+            "printed": 0,
+            "total": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/machine"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "out": [
+              "a.jpg",
+              "b.jpg"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "next-please",
+      "hidden": false,
+      "title": {
+        "en": "The next job gets the machine",
+        "hg": "Agle job ko machine milti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "a.jpg",
+              "b.jpg",
+              "c.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "d.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs/1/cancel"
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "cancelled",
+            "printed": 1,
+            "total": 3
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "state": "working",
+            "printed": 0,
+            "total": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "state": "done",
+            "printed": 1,
+            "total": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/machine"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "out": [
+              "a.jpg",
+              "d.jpg"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "too-late",
+      "hidden": false,
+      "title": {
+        "en": "Too late, and nobody's job",
+        "hg": "Der ho gayi, aur kisi ka nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "a.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs/1/cancel"
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Already printed"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "done",
+            "printed": 1,
+            "total": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs/5/cancel"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such job"
+          }
+        }
+      ]
+    },
+    {
+      "id": "during-the-last-print",
+      "hidden": true,
+      "title": {
+        "en": "Stop during the last print of the order",
+        "hg": "Order ke aakhri print ke dauraan Stop"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "a.jpg",
+              "b.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "c.jpg",
+              "d.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs/1/cancel"
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "stopping",
+            "printed": 1,
+            "total": 2
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "done",
+            "printed": 2,
+            "total": 2
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs/1/cancel"
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 2
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "state": "done",
+            "printed": 2,
+            "total": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "pressed-three-times",
+      "hidden": true,
+      "title": {
+        "en": "An excited customer presses again and again",
+        "hg": "Ghabraya customer baar-baar dabata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "a.jpg",
+              "b.jpg",
+              "c.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "d.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "e.jpg",
+              "f.jpg"
+            ]
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/jobs/1/cancel"
+            },
+            {
+              "method": "POST",
+              "path": "/jobs/1/cancel"
+            },
+            {
+              "method": "POST",
+              "path": "/jobs/1/cancel"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "stopping",
+            "printed": 0,
+            "total": 3
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs/2/cancel"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs/2/cancel"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "state": "cancelled",
+            "printed": 0,
+            "total": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs/1/cancel"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "cancelled",
+            "printed": 1,
+            "total": 3
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/3"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "state": "working",
+            "printed": 1,
+            "total": 2
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs/3/cancel"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/3"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "state": "done",
+            "printed": 2,
+            "total": 2
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "g.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/4"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 4,
+            "state": "done",
+            "printed": 1,
+            "total": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/machine"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "out": [
+              "a.jpg",
+              "e.jpg",
+              "f.jpg",
+              "g.jpg"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-school-asks-how-far",
+    "fde-big-album-times-out"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhe sau prints par galat tareekh",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Route loop ko rok nahi sakta. Wo kya chhod sakta hai, aur loop use kis jagah dekhe?",
+        "Stop dabane aur aakhri print ke beech kuch samay hai. Tab job na working hai, na cancelled; `stopping` isi ke liye hai.",
+        "Photos ke loop se niklo, poore function se nahi. Phir milao ki kitne nikle aur kitne order hue: `done` ya `cancelled`, ye wahi tay karta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

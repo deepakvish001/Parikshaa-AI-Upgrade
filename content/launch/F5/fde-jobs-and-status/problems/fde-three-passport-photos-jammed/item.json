@@ -1,0 +1,953 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-three-passport-photos-jammed",
+  "version": 1,
+  "title": "Three of 240 passport photos jammed",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "state-per-part",
+      "retry-only-failed",
+      "passing-or-lasting-error"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of a job of many parts whose failed parts alone are tried again is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "Long jobs and their status",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The starter has one number for 240 photos. What would it have to keep for each photo, so that it can say which ones are missing?",
+    "Put the `catch` inside the loop and note the fault with the photo: message, `passing`, how many tries. The rest can be read from these notes.",
+    "The first round and the retry are the same loop over other photos. See to it that the job is `working` before the first print of the retry begins."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "machine.js",
+        "content": {
+          "$file": "start/machine.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "all-again",
+      "why": "Prints the whole order again, the good photos too.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/all-again/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "damaged-ones-too",
+      "why": "Tries a damaged file again, though it can never work.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/damaged-ones-too/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-end",
+      "why": "Does not count the tries of a photo over all rounds, so it can be tried for ever.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/no-end/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-rounds-at-once",
+      "why": "Does not ask whether the job is still working: a second press prints the failed photos once more.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/two-rounds-at-once/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "goes-on",
+      "hidden": false,
+      "title": {
+        "en": "One jam, and the others still come out",
+        "hg": "Ek jam, aur baaki phir bhi nikalte hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "P1.jpg",
+              "P2.jpg",
+              "P3.jpg",
+              "P4.jpg"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 2,
+            "jam": [
+              "P2.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "working",
+            "printed": 1,
+            "total": 4,
+            "failed": [
+              {
+                "photo": "P2.jpg",
+                "error": "Paper jam",
+                "tries": 1
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 2
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "partly",
+            "printed": 3,
+            "total": 4,
+            "failed": [
+              {
+                "photo": "P2.jpg",
+                "error": "Paper jam",
+                "tries": 1
+              }
+            ]
+          },
+          "say": {
+            "en": "One jam is the matter of one photo. The ones after it are still to be printed.",
+            "hg": "Ek jam ek photo ki baat hai. Uske baad wali phir bhi chhapni hain."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/machine"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "taken": [
+              "P1.jpg",
+              "P2.jpg",
+              "P3.jpg",
+              "P4.jpg"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-failed",
+      "hidden": false,
+      "title": {
+        "en": "Retry prints only what jammed",
+        "hg": "Retry sirf wahi chhaapta hai jo atka tha"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "P1.jpg",
+              "P2.jpg",
+              "P3.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 3,
+            "jam": [
+              "P2.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs/1/retry"
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "working",
+            "printed": 2,
+            "total": 3,
+            "failed": [
+              {
+                "photo": "P2.jpg",
+                "error": "Paper jam",
+                "tries": 1
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 3
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "done",
+            "printed": 3,
+            "total": 3,
+            "failed": []
+          }
+        },
+        {
+          "do": "request",
+          "path": "/machine"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "taken": [
+              "P1.jpg",
+              "P2.jpg",
+              "P3.jpg",
+              "P2.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs/1/retry"
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Nothing to print again"
+          }
+        }
+      ]
+    },
+    {
+      "id": "damaged",
+      "hidden": false,
+      "title": {
+        "en": "A damaged file is not tried again",
+        "hg": "Kharab file dobara nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "P1.jpg",
+              "P2.jpg",
+              "P3.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 3,
+            "damaged": [
+              "P1.jpg"
+            ],
+            "jam": [
+              "P3.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "partly",
+            "printed": 1,
+            "total": 3,
+            "failed": [
+              {
+                "photo": "P1.jpg",
+                "error": "File is damaged",
+                "tries": 1
+              },
+              {
+                "photo": "P3.jpg",
+                "error": "Paper jam",
+                "tries": 1
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs/1/retry"
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 5
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "partly",
+            "printed": 2,
+            "total": 3,
+            "failed": [
+              {
+                "photo": "P1.jpg",
+                "error": "File is damaged",
+                "tries": 1
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs/1/retry"
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Nothing to print again"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/machine"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "taken": [
+              "P1.jpg",
+              "P2.jpg",
+              "P3.jpg",
+              "P3.jpg"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "three-tries",
+      "hidden": true,
+      "title": {
+        "en": "The same photo jams again and again",
+        "hg": "Ek hi photo baar-baar atakti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "X.jpg",
+              "Y.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 2,
+            "jam": [
+              "X.jpg",
+              "Y.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs/1/retry"
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 2,
+            "jam": [
+              "X.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "partly",
+            "printed": 1,
+            "total": 2,
+            "failed": [
+              {
+                "photo": "X.jpg",
+                "error": "Paper jam",
+                "tries": 2
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs/1/retry"
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 1,
+            "jam": [
+              "X.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "partly",
+            "printed": 1,
+            "total": 2,
+            "failed": [
+              {
+                "photo": "X.jpg",
+                "error": "Paper jam",
+                "tries": 3
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs/1/retry"
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Nothing to print again"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/machine"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "taken": [
+              "X.jpg",
+              "Y.jpg",
+              "X.jpg",
+              "Y.jpg",
+              "X.jpg"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-people-press",
+      "hidden": true,
+      "title": {
+        "en": "Two people press Retry together",
+        "hg": "Do log saath me Retry dabate hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "A.jpg",
+              "B.jpg",
+              "C.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs/1/retry"
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Still printing"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 3,
+            "jam": [
+              "A.jpg",
+              "C.jpg"
+            ]
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/jobs/1/retry"
+            },
+            {
+              "method": "POST",
+              "path": "/jobs/1/retry"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 202,
+          "times": 1
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "times": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 9
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "done",
+            "printed": 3,
+            "total": 3,
+            "failed": []
+          }
+        },
+        {
+          "do": "request",
+          "path": "/machine"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "taken": [
+              "A.jpg",
+              "B.jpg",
+              "C.jpg",
+              "A.jpg",
+              "C.jpg"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "from-jam-to-damage",
+      "hidden": true,
+      "title": {
+        "en": "The second try finds another fault, and an unknown job",
+        "hg": "Doosri koshish me dikkat doosri, aur ek anjaan job"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "K.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "L.jpg",
+              "M.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 3,
+            "jam": [
+              "K.jpg",
+              "M.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs/1/retry"
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 1,
+            "damaged": [
+              "K.jpg"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "partly",
+            "printed": 0,
+            "total": 1,
+            "failed": [
+              {
+                "photo": "K.jpg",
+                "error": "File is damaged",
+                "tries": 2
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs/1/retry"
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Nothing to print again"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "state": "partly",
+            "printed": 1,
+            "total": 2,
+            "failed": [
+              {
+                "photo": "M.jpg",
+                "error": "Paper jam",
+                "tries": 1
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs/2/retry"
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/machine/print",
+          "json": {
+            "count": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "state": "done",
+            "printed": 2,
+            "total": 2,
+            "failed": []
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs/3/retry"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such job"
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-id-card-sheet-with-wrong-rows",
+    "fde-wrong-date-on-six-hundred",
+    "fde-school-asks-how-far"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "240 passport photos me se teen atak gayi",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Starter ke paas 240 photos ke liye ek number hai. Har photo ke liye use kya rakhna hoga, taaki wo bata sake kaunsi baaki hain?",
+        "`catch` ko loop ke andar rakho aur dikkat photo ke saath likho: message, `passing`, kitni koshish. Baaki sab in notes se padha jaa sakta hai.",
+        "Pehla daur aur retry ek hi loop hain, bas photos alag. Dhyan rakho ki retry ka pehla print shuru hone se pehle job `working` ho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

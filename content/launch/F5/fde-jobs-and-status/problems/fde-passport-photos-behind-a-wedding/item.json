@@ -1,0 +1,1356 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-passport-photos-behind-a-wedding",
+  "version": 1,
+  "title": "Four passport photos behind a wedding",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "bounded-concurrency",
+      "fair-turns",
+      "say-no-when-full"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common ideas of a limit on work at one time and of fair turns between jobs are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "Long jobs and their status",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Who can know how many photos are at the printers: one job, or something that sees all the jobs?",
+    "Write one function that hands out photos while a printer is free. Call it when a job arrives and whenever a print has ended, well or badly.",
+    "Keep two numbers for each job: how many photos were sent, and how many of them are inside now. Among the jobs that still have something to send, take the smallest number inside, the older one if equal."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "env": {
+      "PRINTERS": "3",
+      "MOST_JOBS": "4"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "printers.js",
+        "content": {
+          "$file": "start/printers.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "limit-for-each-job",
+      "why": "Counts only the job's own photos, so two jobs together choke the printers.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/limit-for-each-job/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "oldest-first",
+      "why": "Keeps the limit, but gives every free printer to the oldest job: the small order waits behind the wedding.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/oldest-first/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "jam-keeps-the-printer",
+      "why": "Gives a printer back only after a good print, so each jam takes one away for ever.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/jam-keeps-the-printer/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "full-for-ever",
+      "why": "Counts the finished jobs too, so the lab is full for ever after a few orders.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/full-for-ever/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "three-at-once",
+      "hidden": false,
+      "title": {
+        "en": "A wedding alone uses all three printers",
+        "hg": "Akeli shaadi teeno printers use karti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "w1",
+              "w2",
+              "w3",
+              "w4",
+              "w5"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/jobs/1"
+        },
+        {
+          "do": "request",
+          "path": "/printers"
+        },
+        {
+          "expect": "json",
+          "at": "$.choked",
+          "is": false,
+          "say": {
+            "en": "More photos went in than there are printers.",
+            "hg": "Jitne printers hain usse zyada photos andar gayi."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.inside",
+          "is": [
+            "w1",
+            "w2",
+            "w3"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printers/out",
+          "json": {
+            "photo": "w2"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.inside",
+          "is": [
+            "w1",
+            "w3",
+            "w4"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "working",
+            "printed": 1,
+            "failed": 0,
+            "total": 5
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printers/out",
+          "json": {
+            "photo": "w1"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.inside",
+          "is": [
+            "w3",
+            "w4",
+            "w5"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printers/out",
+          "json": {
+            "photo": "w3"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.inside",
+          "is": [
+            "w4",
+            "w5"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printers/out",
+          "json": {
+            "photo": "w5"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.inside",
+          "is": [
+            "w4"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printers/out",
+          "json": {
+            "photo": "w4"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.inside",
+          "is": [],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "done",
+            "printed": 5,
+            "failed": 0,
+            "total": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "passport-photos",
+      "hidden": false,
+      "title": {
+        "en": "Four passport photos come after a wedding",
+        "hg": "Shaadi ke baad chaar passport photos aate hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "w1",
+              "w2",
+              "w3",
+              "w4",
+              "w5",
+              "w6",
+              "w7",
+              "w8",
+              "w9"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "p1",
+              "p2",
+              "p3",
+              "p4"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "state": "waiting",
+            "printed": 0,
+            "failed": 0,
+            "total": 4
+          }
+        },
+        {
+          "do": "request",
+          "path": "/printers"
+        },
+        {
+          "expect": "json",
+          "at": "$.choked",
+          "is": false
+        },
+        {
+          "expect": "json",
+          "at": "$.inside",
+          "is": [
+            "w1",
+            "w2",
+            "w3"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printers/out",
+          "json": {
+            "photo": "w1"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.inside",
+          "is": [
+            "w2",
+            "w3",
+            "p1"
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "The passport job has nothing at the printers, so the free one is its.",
+            "hg": "Passport wale job ka printers par kuch nahi, isliye khaali printer uska hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "state": "working",
+            "printed": 0,
+            "failed": 0,
+            "total": 4
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printers/out",
+          "json": {
+            "photo": "w2"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.inside",
+          "is": [
+            "w3",
+            "p1",
+            "w4"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printers/out",
+          "json": {
+            "photo": "w3"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.inside",
+          "is": [
+            "p1",
+            "w4",
+            "w5"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printers/out",
+          "json": {
+            "photo": "p1"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.inside",
+          "is": [
+            "w4",
+            "w5",
+            "p2"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printers/out",
+          "json": {
+            "photo": "w5"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.inside",
+          "is": [
+            "w4",
+            "p2",
+            "w6"
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "paper-jams",
+      "hidden": false,
+      "title": {
+        "en": "Prints that jam",
+        "hg": "Atakne wale prints"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "w1",
+              "w2",
+              "w3",
+              "w4",
+              "w5",
+              "w6"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printers/out",
+          "json": {
+            "photo": "w1",
+            "jam": true
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.inside",
+          "is": [
+            "w2",
+            "w3",
+            "w4"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printers/out",
+          "json": {
+            "photo": "w2",
+            "jam": true
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.inside",
+          "is": [
+            "w3",
+            "w4",
+            "w5"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printers/out",
+          "json": {
+            "photo": "w3",
+            "jam": true
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.inside",
+          "is": [
+            "w4",
+            "w5",
+            "w6"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "working",
+            "printed": 0,
+            "failed": 3,
+            "total": 6
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printers/out",
+          "json": {
+            "photo": "w4"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.inside",
+          "is": [
+            "w5",
+            "w6"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printers/out",
+          "json": {
+            "photo": "w6"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.inside",
+          "is": [
+            "w5"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printers/out",
+          "json": {
+            "photo": "w5",
+            "jam": true
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.inside",
+          "is": [],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "done",
+            "printed": 2,
+            "failed": 4,
+            "total": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "full",
+      "hidden": false,
+      "title": {
+        "en": "The lab is full, and then it is not",
+        "hg": "Lab bhari hai, phir nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "a1"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "b1"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "c1"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "d1",
+              "d2"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "e1"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 503
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "60"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The lab is full"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/jobs/5"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/printers"
+        },
+        {
+          "expect": "json",
+          "at": "$.choked",
+          "is": false
+        },
+        {
+          "expect": "json",
+          "at": "$.inside",
+          "is": [
+            "a1",
+            "b1",
+            "c1"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printers/out",
+          "json": {
+            "photo": "b1"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.inside",
+          "is": [
+            "a1",
+            "c1",
+            "d1"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "e1"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/jobs/5"
+        },
+        {
+          "expect": "json",
+          "at": "$.state",
+          "is": "waiting"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "f1"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 503
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "60"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The lab is full"
+          }
+        }
+      ]
+    },
+    {
+      "id": "four-jobs-two-printers",
+      "hidden": true,
+      "title": {
+        "en": "Two printers, and three jobs that take turns",
+        "hg": "Do printers, aur teen job jo baari-baari chalte hain"
+      },
+      "env": {
+        "PRINTERS": "2"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "x1",
+              "x2",
+              "x3",
+              "x4"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "y1",
+              "y2"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "z1",
+              "z2",
+              "z3"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/printers"
+        },
+        {
+          "expect": "json",
+          "at": "$.choked",
+          "is": false
+        },
+        {
+          "expect": "json",
+          "at": "$.inside",
+          "is": [
+            "x1",
+            "x2"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printers/out",
+          "json": {
+            "photo": "x2"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.inside",
+          "is": [
+            "x1",
+            "y1"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printers/out",
+          "json": {
+            "photo": "x1"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.inside",
+          "is": [
+            "y1",
+            "x3"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printers/out",
+          "json": {
+            "photo": "y1",
+            "jam": true
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.inside",
+          "is": [
+            "x3",
+            "y2"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printers/out",
+          "json": {
+            "photo": "y2"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.inside",
+          "is": [
+            "x3",
+            "z1"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/jobs/2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "state": "done",
+            "printed": 1,
+            "failed": 1,
+            "total": 2
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printers/out",
+          "json": {
+            "photo": "x3"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.inside",
+          "is": [
+            "z1",
+            "x4"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printers/out",
+          "json": {
+            "photo": "x4"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.inside",
+          "is": [
+            "z1",
+            "z2"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/jobs/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "state": "done",
+            "printed": 4,
+            "failed": 0,
+            "total": 4
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printers/out",
+          "json": {
+            "photo": "z1"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.inside",
+          "is": [
+            "z2",
+            "z3"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printers/out",
+          "json": {
+            "photo": "z3"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.inside",
+          "is": [
+            "z2"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printers/out",
+          "json": {
+            "photo": "z2"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.inside",
+          "is": [],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/jobs/3"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "state": "done",
+            "printed": 3,
+            "failed": 0,
+            "total": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-whole-day",
+      "hidden": true,
+      "title": {
+        "en": "Orders come and go all day",
+        "hg": "Orders din bhar aate-jaate hain"
+      },
+      "env": {
+        "MOST_JOBS": "2"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "a1"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printers/out",
+          "json": {
+            "photo": "a1"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.inside",
+          "is": [],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "b1"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printers/out",
+          "json": {
+            "photo": "b1",
+            "jam": true
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.inside",
+          "is": [],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/jobs/2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "state": "done",
+            "printed": 0,
+            "failed": 1,
+            "total": 1
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "c1",
+              "c2"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/jobs/3"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "d1"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/printers"
+        },
+        {
+          "expect": "json",
+          "at": "$.choked",
+          "is": false
+        },
+        {
+          "expect": "json",
+          "at": "$.inside",
+          "is": [
+            "c1",
+            "c2",
+            "d1"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "e1"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 503
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "60"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The lab is full"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printers/out",
+          "json": {
+            "photo": "d1"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.inside",
+          "is": [
+            "c1",
+            "c2"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/jobs",
+          "json": {
+            "photos": [
+              "e1",
+              "e2"
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/jobs/5"
+        },
+        {
+          "do": "request",
+          "path": "/printers"
+        },
+        {
+          "expect": "json",
+          "at": "$.choked",
+          "is": false
+        },
+        {
+          "expect": "json",
+          "at": "$.inside",
+          "is": [
+            "c1",
+            "c2",
+            "e1"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/printers/out",
+          "json": {
+            "photo": "c2"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.inside",
+          "is": [
+            "c1",
+            "e1",
+            "e2"
+          ],
+          "anyOrder": true
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-three-passport-photos-jammed",
+    "fde-wrong-date-on-six-hundred",
+    "fde-label-printer-out-of-paper"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shaadi ke peeche khade chaar passport photos",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Printers par kitni photos hain, ye kaun jaan sakta hai: ek job, ya koi jo saare jobs dekhta ho?",
+        "Ek function likho jo printer khaali rehne tak photos baante. Use job aane par bulao, aur har print khatam hone par, achha ho ya bura.",
+        "Har job ke liye do number rakho: kitni photos bheji, aur unme se kitni abhi andar hain. Jinke paas bhejne ko kuch hai unme se wo lo jiske sabse kam andar hain, barabar ho to purana."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
