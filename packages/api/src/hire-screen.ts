@@ -206,6 +206,8 @@ export interface HireScreeningOptions {
   readonly identity: IdentityStore;
   readonly exams: ExamService;
   readonly outbox: OutboxStore;
+  /** Told of each application read: its integrity is read again (H5a). */
+  readonly settled?: (orgId: OrgId, applicationId: string) => Promise<void>;
   readonly now?: () => number;
 }
 
@@ -330,6 +332,7 @@ export class HireScreening {
     const result: ScreeningResult = { ...settled, signs: resumeSigns(text, [...job.skillsMust, ...job.skillsNice]) };
     const score = screenScore(result.skills, result.experienceFit, result.answered);
     const kept = await this.#o.store.save(orgId, applicationId, { model, status: "done", reason: null, score, recommendation: recommend(score, job.screenThreshold), result }, by, new Date(this.#now()));
+    if (kept) await this.#o.settled?.(orgId, applicationId);
     return kept ? "sent" : { skip: "The application has ended" };
   }
 }

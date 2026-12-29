@@ -62,14 +62,16 @@ async function job(rounds: object[], over: object = {}) {
 const AI = { kind: "ai_interview", title: "Chat round", config: { questions: 2, minutes: 20, daysToComplete: 2 } };
 const LIVE = { kind: "interview", title: "Tech talk", config: { minutes: 60, criteria: ["Go", "Design"] } };
 
+/** Each person has a phone and a resume of their own: two who share one are a sign (H5a). */
 async function candidate(email: string): Promise<string> {
+  const phone = `98${[...email].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 100_000_000, 7).toString().padStart(8, "0")}`;
   await call(null, "POST", "/candidate/code", { email });
   const code = /^(\d{6}) is/.exec(sent.filter((m) => m.to === email && /^\d{6} is/.test(m.subject)).at(-1)!.subject)![1]!;
   const token = (await call(null, "POST", "/candidate/verify", { email, code, keep: true })).json().token as string;
-  await call(token, "PUT", "/candidate/profile", { name: "Asha Rao", phone: "9876543210", details: {} });
+  await call(token, "PUT", "/candidate/profile", { name: "Asha Rao", phone, details: {} });
   const docx = zipSync({
     "[Content_Types].xml": strToU8('<Types><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'),
-    "word/document.xml": strToU8("<w:document><w:body><w:p><w:r><w:t>Asha Rao, asha@example.com. Built a ledger in Go.</w:t></w:r></w:p></w:body></w:document>"),
+    "word/document.xml": strToU8(`<w:document><w:body><w:p><w:r><w:t>Asha Rao, asha@example.com. Built a ledger in Go. ${email.split("@")[0]}</w:t></w:r></w:p></w:body></w:document>`),
   });
   await call(token, "PUT", "/candidate/resume", { name: "cv.docx", file: Buffer.from(docx).toString("base64") });
   return token;
@@ -151,7 +153,7 @@ describe("a job's AI interview", () => {
     // The model was told neither who they are nor where a tag ends.
     const told = model.script.interviewPrompts.join("\n");
     expect(told).toContain("Built a ledger in Go");
-    expect(told).not.toMatch(/Asha|asha@example|9876543210/);
+    expect(told).not.toMatch(/Asha|asha@example|98\d{8}/);
     expect(told.match(/<\/job>/g)).toHaveLength(model.script.interviewPrompts.length);
     expect(model.script.interviewPrompts.at(-1)!.match(/<\/answer>/g)).toHaveLength(4);
 

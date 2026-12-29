@@ -53,6 +53,8 @@ export interface HireTestsOptions {
   readonly recordAudit: (actor: Actor, action: string, target: string, detail?: Record<string, unknown>) => Promise<void>;
   /** For the applicant's attempt once their application is erased (S3). */
   readonly eraseAttempt: (orgId: OrgId, attemptId: AttemptId) => Promise<"erased" | "open">;
+  /** Told of each application whose test is over, or marked: its integrity is read again (H5a). */
+  readonly settled?: (orgId: OrgId, applicationId: string) => Promise<void>;
   readonly now?: () => number;
 }
 
@@ -330,7 +332,7 @@ export class HireTests {
       return;
     }
     const graded = r.state === "graded" && r.percent !== null;
-    await this.#o.store.settle(
+    const applications = await this.#o.store.settle(
       orgId,
       invitation.id,
       attemptId,
@@ -347,6 +349,7 @@ export class HireTests {
       },
       now,
     );
+    for (const id of applications) await this.#o.settled?.(orgId, id);
   }
 
   /** Mark tests nobody opened in time. Run every few minutes. */

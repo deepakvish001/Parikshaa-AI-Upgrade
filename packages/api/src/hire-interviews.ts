@@ -63,6 +63,8 @@ export interface HireInterviewsOptions {
   readonly calendar: Pick<InterviewStore, "busy" | "get">;
   readonly identity: IdentityStore;
   readonly recordAudit: (actor: Actor, action: string, target: string, detail?: Record<string, unknown>) => Promise<void>;
+  /** Told of each application whose interview is over or scored: its integrity is read again (H5a). */
+  readonly settled?: (orgId: OrgId, applicationId: string) => Promise<void>;
   readonly now?: () => number;
 }
 
@@ -552,7 +554,7 @@ export class HireInterviews {
     const card = i.scorecard ?? i.assessment;
     // 0 is a criterion the interview gave no evidence on.
     const rating = card === null || card === undefined ? null : mean(card.criteria.map((c) => c.score).filter((s) => s > 0));
-    await this.#o.store.settle(
+    const application = await this.#o.store.settle(
       orgId,
       { aiInterviewId: id },
       {
@@ -564,6 +566,7 @@ export class HireInterviews {
       },
       now,
     );
+    if (application !== null) await this.#o.settled?.(orgId, application);
   };
 
   /** Told of every interview with people. */
@@ -586,7 +589,7 @@ export class HireInterviews {
     } else {
       const rating = mean(i.scorecard?.criteria.map((c) => c.score) ?? []);
       const samePerson = i.scorecard?.samePerson ?? null;
-      await this.#o.store.settle(
+      const application = await this.#o.store.settle(
         orgId,
         on,
         {
@@ -599,6 +602,7 @@ export class HireInterviews {
         },
         now,
       );
+      if (application !== null) await this.#o.settled?.(orgId, application);
     }
   };
 

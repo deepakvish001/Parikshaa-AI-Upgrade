@@ -53,14 +53,16 @@ async function job(over: object = {}, examId: string | null = "java") {
   return (await call(staff["owner"]!, "POST", `/hire/jobs/${made.json().id}/publish`)).json() as { id: string; publicCode: string; rounds: { id: string }[] };
 }
 
+/** Each person has a phone and a resume of their own: two who share one are a sign (H5a). */
 async function candidate(email: string): Promise<string> {
+  const phone = `98${[...email].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 100_000_000, 7).toString().padStart(8, "0")}`;
   await call(null, "POST", "/candidate/code", { email });
   const code = /^(\d{6}) is/.exec(sent.filter((m) => m.to === email && /^\d{6} is/.test(m.subject)).at(-1)!.subject)![1]!;
   const token = (await call(null, "POST", "/candidate/verify", { email, code, keep: true })).json().token as string;
-  await call(token, "PUT", "/candidate/profile", { name: "Asha Rao", phone: "9876543210", details: {} });
+  await call(token, "PUT", "/candidate/profile", { name: "Asha Rao", phone, details: {} });
   const docx = zipSync({
     "[Content_Types].xml": strToU8('<Types><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'),
-    "word/document.xml": strToU8("<w:document><w:body><w:p><w:r><w:t>Go and SQL</w:t></w:r></w:p></w:body></w:document>"),
+    "word/document.xml": strToU8(`<w:document><w:body><w:p><w:r><w:t>Go and SQL ${email.split("@")[0]}</w:t></w:r></w:p></w:body></w:document>`),
   });
   await call(token, "PUT", "/candidate/resume", { name: "cv.docx", file: Buffer.from(docx).toString("base64") });
   return token;

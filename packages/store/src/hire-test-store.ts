@@ -173,9 +173,9 @@ export class HireTestStore {
   /**
    * Bring every round that stands on an attempt up to date with it. A round a
    * person has decided keeps the decision and takes the marks. Told twice, it
-   * changes nothing the second time.
+   * changes nothing the second time. Returns the applications they are of.
    */
-  async settle(orgId: OrgId, invitationId: string, attemptId: string, o: TestOutcome, now: Date): Promise<number> {
+  async settle(orgId: OrgId, invitationId: string, attemptId: string, o: TestOutcome, now: Date): Promise<readonly string[]> {
     return hireScoped(this.#sql, hireStaff(orgId), async (tx) => {
       const before = await tx.query<{ application_id: string; round_id: string; status: RoundResultStatus; candidate_id: string | null }>(
         `SELECT x.application_id, x.round_id, x.status, a.candidate_id FROM hire_round_results x
@@ -196,7 +196,7 @@ export class HireTestStore {
         );
         if (o.status === "done" && !decided && r.status !== "done") await this.#event(tx, orgId, r.application_id, r.candidate_id, "test_done", "candidate", r.round_id, now);
       }
-      return before.length;
+      return before.map((r) => r.application_id);
     });
   }
 

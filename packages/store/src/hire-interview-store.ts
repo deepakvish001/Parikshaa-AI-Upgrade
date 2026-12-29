@@ -279,7 +279,7 @@ export class HireInterviewStore {
           `INSERT INTO hire_integrity AS i (org_id, application_id, computed_at, level, reasons) VALUES ($1, $2, $3, 'high', $4)
            ON CONFLICT (org_id, application_id) DO UPDATE SET level = 'high', computed_at = $3, reasons = i.reasons || $4::jsonb, verdict = NULL, reviewed_by = NULL, reviewed_at = NULL
             WHERE NOT i.reasons @> '[{"code": "not_same_person"}]'`,
-          [orgId, r.application_id, now, JSON.stringify([{ code: "not_same_person", severity: "high", detail: "An interviewer said this is not the person who sat the test" }])],
+          [orgId, r.application_id, now, JSON.stringify([{ code: "not_same_person", severity: "high", source: "person", detail: "An interviewer said this is not the person who sat the test" }])],
         );
       }
       return r.application_id;

@@ -5,7 +5,7 @@ import type { CodeRunner } from "@parikshaa/runner";
 import type { JudgeOptions } from "./judge-queue.js";
 import { attemptId, examId, orgId, type OrgId } from "@parikshaa/core";
 import { BillingStore, DataKeys, IdentityStore, ProctorStore, InvigilationStore, InvitationStore, LedgerStore, OutboxStore, PracticeStore, PrepCampusStore, ClassStore, PrepCommunityStore, PrepEngageStore, PrepPlusStore, PrepStore, LearnSettingsStore, LearnAnnouncementStore, LearnCatalogStore, LearnSearchStore, LearnCountsStore, PrivacyStore, QuestionBank, QuestionMedia, ReportStore, FeedbackStore, LabStore, RecheckStore, MarkingStore, PlacementStore, SeatStore, ShortlistStore, InterviewStore, AiInterviewStore,
-  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, staffScope, LibraryStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, HireScreeningStore, HireTestStore, HireInterviewStore, HireOfferStore, ContentStore, ContentMediaStore, type BlobStore, type SqlExecutor } from "@parikshaa/store";
+  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, staffScope, LibraryStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, HireScreeningStore, HireTestStore, HireInterviewStore, HireOfferStore, HireIntegrityStore, ContentStore, ContentMediaStore, type BlobStore, type SqlExecutor } from "@parikshaa/store";
 import { MediaEncoder } from "./content-media-encode.js";
 import { ContentUploads } from "./content-uploads.js";
 import { TestSets } from "./test-sets.js";
@@ -87,6 +87,7 @@ import { HireScreening } from "./hire-screen.js";
 import { HireTests } from "./hire-tests.js";
 import { HireInterviews } from "./hire-interviews.js";
 import { HireOffers } from "./hire-offers.js";
+import { HireIntegrity } from "./hire-integrity.js";
 import { HireStaffMail, STAFF_PURPOSE } from "./hire-staff-mail.js";
 import type { InterviewListener } from "./interviews.js";
 import type { AiInterviewListener } from "./ai-interview.js";
@@ -362,7 +363,7 @@ export function assemble(o: AssembleOptions): {
   const candidates = new Candidates({ store: candidateStore, keys, mailer: o.mailer ?? null, eraseApplications: (account) => hirePrivacy.eraseCandidate(account) });
   const hireInvitations = new HireInvitations({ jobs: hireStore, store: hirePrivacyStore, identity, keys, recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail) });
   const hireApplicationStore = new HireApplicationStore(o.sql, keys.records("hire"), { blobs: o.blobs ?? null });
-  const hireApplications = new HireApplications({
+  const hireApplications = new HireApplications({ settled: (orgId, id) => hireIntegrity.heard(orgId, id), 
     jobs: hireStore,
     applications: hireApplicationStore,
     accounts: candidateStore,
@@ -375,7 +376,7 @@ export function assemble(o: AssembleOptions): {
   });
   const hirePipelineStore = new HirePipelineStore(o.sql, keys.records("hire"), { blobs: o.blobs ?? null });
   const hireScreeningStore = new HireScreeningStore(o.sql, keys.records("hire"));
-  const hireScreening = new HireScreening({ store: hireScreeningStore, applications: hireApplicationStore, jobs: hireStore, identity, exams: service, outbox: new OutboxStore(o.sql) });
+  const hireScreening = new HireScreening({ settled: (orgId, id) => hireIntegrity.heard(orgId, id), store: hireScreeningStore, applications: hireApplicationStore, jobs: hireStore, identity, exams: service, outbox: new OutboxStore(o.sql) });
   const hirePipeline = new HirePipeline({
     jobs: hireStore,
     pipeline: hirePipelineStore,
@@ -441,7 +442,7 @@ export function assemble(o: AssembleOptions): {
   const recheckStore = new RecheckStore(o.sql);
   const rechecks = new RecheckService({ store, rechecks: recheckStore, invitations: invitationStore, identity, exams: service, secret: o.secret, publicUrl: o.publicUrl });
   const results = new ResultsService({ store, invitations: invitationStore, exams: service, proctor: proctorStore, identity, mailer: o.mailer ?? null, whatsapp: (o.whatsapp ?? null) !== null, releases: recheckStore });
-  const hireTests: HireTests = new HireTests({
+  const hireTests: HireTests = new HireTests({ settled: (orgId, id) => hireIntegrity.heard(orgId, id), 
     store: new HireTestStore(o.sql, keys.records("hire")),
     jobs: hireStore,
     invitations,
@@ -453,7 +454,7 @@ export function assemble(o: AssembleOptions): {
     eraseAttempt: (orgId, attemptId) => privacy.eraseForHire(orgId, attemptId),
   });
   attemptListeners.push(hireTests.listener);
-  const hireInterviews: HireInterviews = new HireInterviews({
+  const hireInterviews: HireInterviews = new HireInterviews({ settled: (orgId, id) => hireIntegrity.heard(orgId, id), 
     store: new HireInterviewStore(o.sql, keys.records("hire")),
     jobs: hireStore,
     ai: aiInterviews,
@@ -464,6 +465,16 @@ export function assemble(o: AssembleOptions): {
   });
   interviewListeners.push(hireInterviews.onLive);
   aiInterviewListeners.push(hireInterviews.onAi);
+  const hireIntegrity: HireIntegrity = new HireIntegrity({
+    store: new HireIntegrityStore(o.sql, keys.records("hire")),
+    jobs: hireStore,
+    pipeline: hirePipelineStore,
+    results,
+    proctor: proctorStore,
+    identity,
+    recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
+    warn: (line) => app.log.warn(line),
+  });
   const hireOfferStore = new HireOfferStore(o.sql, keys.records("hire"));
   const hireOffers = new HireOffers({
     store: hireOfferStore,
@@ -585,6 +596,7 @@ export function assemble(o: AssembleOptions): {
     hireTests,
     hireInterviews,
     hireOffers: { offers: hireOffers, mornings: hireStaffMail },
+    hireIntegrity,
     hsts: o.publicUrl.startsWith("https://"),
     identity,
     bank,

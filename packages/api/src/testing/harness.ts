@@ -12,6 +12,7 @@ import { HireScreening } from "../hire-screen.js";
 import { HireTests } from "../hire-tests.js";
 import { HireInterviews } from "../hire-interviews.js";
 import { HireOffers } from "../hire-offers.js";
+import { HireIntegrity } from "../hire-integrity.js";
 import { HireStaffMail, STAFF_PURPOSE } from "../hire-staff-mail.js";
 import type { InterviewListener } from "../interviews.js";
 import type { AiInterviewListener } from "../ai-interview.js";
@@ -29,7 +30,7 @@ import {
   HirePrivacyStore,
   HireScreeningStore,
   HireTestStore,
-  HireInterviewStore, HireOfferStore,
+  HireInterviewStore, HireOfferStore, HireIntegrityStore,
   OutboxStore,
   HireStore,
   InvigilationStore,
@@ -559,7 +560,7 @@ export async function wire(
     ...(options.now === undefined ? {} : { now: options.now }),
   });
   const hireScreeningStore = new HireScreeningStore(sql, new DataKeys(DATA_KEY).records("hire"));
-  const hireScreening = new HireScreening({
+  const hireScreening = new HireScreening({ settled: (orgId, id) => hireIntegrity.heard(orgId, id), 
     store: hireScreeningStore,
     applications: hireApplicationStore,
     jobs: hireStore,
@@ -568,7 +569,7 @@ export async function wire(
     outbox: new OutboxStore(sql),
     ...(options.now === undefined ? {} : { now: options.now }),
   });
-  const hireTests: HireTests = new HireTests({
+  const hireTests: HireTests = new HireTests({ settled: (orgId, id) => hireIntegrity.heard(orgId, id), 
     store: new HireTestStore(sql, new DataKeys(DATA_KEY).records("hire")),
     jobs: hireStore,
     invitations,
@@ -581,7 +582,7 @@ export async function wire(
     ...(options.now === undefined ? {} : { now: options.now }),
   });
   attemptListeners.push(hireTests.listener);
-  const hireInterviews: HireInterviews = new HireInterviews({
+  const hireInterviews: HireInterviews = new HireInterviews({ settled: (orgId, id) => hireIntegrity.heard(orgId, id), 
     store: new HireInterviewStore(sql, new DataKeys(DATA_KEY).records("hire")),
     jobs: hireStore,
     ai: aiInterviews,
@@ -607,6 +608,16 @@ export async function wire(
     ...(options.now === undefined ? {} : { now: () => new Date(options.now!()) }),
   });
   const hirePipelineStore = new HirePipelineStore(sql, new DataKeys(DATA_KEY).records("hire"), { blobs: options.blobs ?? null });
+  const hireIntegrity: HireIntegrity = new HireIntegrity({
+    store: new HireIntegrityStore(sql, new DataKeys(DATA_KEY).records("hire")),
+    jobs: hireStore,
+    pipeline: hirePipelineStore,
+    results,
+    proctor: new ProctorStore(sql, new DataKeys(DATA_KEY), { blobs: options.blobs ?? null }),
+    identity,
+    recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
+    ...(options.now === undefined ? {} : { now: options.now }),
+  });
   const hireOfferStore = new HireOfferStore(sql, new DataKeys(DATA_KEY).records("hire"));
   const hireOffers = new HireOffers({
     store: hireOfferStore,
@@ -727,6 +738,7 @@ export async function wire(
     hireTests,
     hireInterviews,
     hireOffers: { offers: hireOffers, mornings: hireStaffMail },
+    hireIntegrity,
     hireInvitations: new HireInvitations({
       jobs: hireStore,
       store: hirePrivacyStore,
@@ -743,7 +755,7 @@ export async function wire(
       recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
       ...(options.now === undefined ? {} : { now: options.now }),
     }),
-    hireApplications: new HireApplications({
+    hireApplications: new HireApplications({ settled: (orgId, id) => hireIntegrity.heard(orgId, id), 
       jobs: hireStore,
       applications: hireApplicationStore,
       accounts: candidateStore,

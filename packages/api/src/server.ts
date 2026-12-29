@@ -21,6 +21,8 @@ import { registerHireInterviewRoutes } from "./hire-interview-routes.js";
 import type { HireInterviews } from "./hire-interviews.js";
 import { registerHireOfferRoutes } from "./hire-offer-routes.js";
 import type { HireOffers } from "./hire-offers.js";
+import { registerHireIntegrityRoutes } from "./hire-integrity-routes.js";
+import type { HireIntegrity } from "./hire-integrity.js";
 import type { HireStaffMail } from "./hire-staff-mail.js";
 import { registerHireScreenRoutes } from "./hire-screen-routes.js";
 import { registerHirePipelineRoutes } from "./hire-pipeline-routes.js";
@@ -340,6 +342,8 @@ export interface ServerOptions {
   readonly hireTests?: HireTests;
   /** Hire's interview rounds (H4b). Needs `hireApplications` and `candidates`. */
   readonly hireInterviews?: HireInterviews;
+  /** Whether an applicant is who they say (H5a). */
+  readonly hireIntegrity?: HireIntegrity;
   /** Offers and joining, and the hiring team's mails (H4c). Need `hireApplications` and `candidates`. */
   readonly hireOffers?: { readonly offers: HireOffers; readonly mornings: HireStaffMail };
   /**
@@ -1726,6 +1730,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
     if (options.candidates !== undefined) registerCandidateRoutes(routes, { candidates: options.candidates, bearer, throttle });
     if (options.hire !== undefined) registerHireRoutes(routes, { hire: options.hire, staff });
     if (options.hirePipeline !== undefined) registerHirePipelineRoutes(routes, { pipeline: options.hirePipeline, staff });
+    if (options.hireIntegrity !== undefined) registerHireIntegrityRoutes(routes, { integrity: options.hireIntegrity, staff });
     if (options.hireScreening !== undefined) registerHireScreenRoutes(routes, { screening: options.hireScreening, staff });
     if (options.hireInvitations !== undefined && options.hirePrivacy !== undefined) {
       registerHirePeopleRoutes(routes, { invitations: options.hireInvitations, privacy: options.hirePrivacy, candidates: options.candidates, bearer, staff });

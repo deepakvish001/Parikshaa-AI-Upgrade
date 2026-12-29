@@ -627,6 +627,14 @@ item there is ADOPTED unless listed under "Not adopted / changed" below. Builder
   joining frees the opening. The team hears at once of an answer, or of a question before joining, and the day after someone was to join. The
   morning mail goes at nine, India time (until noon if the server was down), only when something waits, names no applicant, and each person
   can turn theirs off. "Close and tell the rest" leaves those with an offer standing.
+- B34 (H5a, S14, P2) A sign says where it comes from: the record, a person, a pattern or the AI. Only the first two can be `high`: the same
+  identity photo, phone or resume under another address; photos a person rejected; an interviewer's "not the same person". `clear` needs a
+  test watched by identity photos, snapshots and browser events, and someone who has matched the face: a person's review, the AI's
+  comparison, or an interviewer in a final check. Otherwise it stays `not_checked`, which is no fault of the candidate's.
+- B35 (H5a, P9, F5) One person applying to several jobs of a company is one person (the same `ref`): never a duplicate. Two addresses with one
+  phone or one resume within 180 days are a sign on both, read when the second applies.
+- B36 (H5a, F18) A sign a person confirms counts as `high`; a verdict of `genuine` lets the application move on. Reading again keeps both, but a
+  verdict is dropped when something certain comes up that its giver had not seen. Notes are sealed; audits carry codes only.
 - Migration numbers moved on: H2b took 0072, so H4b's `no_show` and H5b's room signals take the next free numbers.
 
 ### After the owner's mock (29 Dec 2026, binding for the slices below)

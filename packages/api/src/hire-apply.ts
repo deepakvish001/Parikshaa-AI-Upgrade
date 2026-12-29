@@ -165,6 +165,8 @@ export interface HireApplicationsOptions {
   readonly grievance: HireContact | null;
   /** Jobs may have applications read by the AI as they arrive (P16: off until its readings have been measured). */
   readonly autoScreen?: boolean;
+  /** Told of each application made: whether it shares a phone or a resume with another is looked at (H5a, P9). */
+  readonly settled?: (orgId: OrgId, applicationId: string) => Promise<void>;
   readonly now?: () => number;
   readonly newId?: () => string;
 }
@@ -434,6 +436,7 @@ export class HireApplications {
     switch (made.outcome) {
       case "created":
         await this.#o.accounts.link(account.id, org.id, made.id, now);
+        await this.#o.settled?.(org.id, made.id);
         return { id: made.id, status: made.status };
       case "duplicate":
         // A link lost after an earlier application was made is put back here.
