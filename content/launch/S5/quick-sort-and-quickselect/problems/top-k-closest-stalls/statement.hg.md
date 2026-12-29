@@ -2,4 +2,4 @@ Highway par ghar position `h` par hai, aur `n` stalls positions `p[0]`, `p[1]`, 
 
 Positions 32-bit `int` me aati hain, par distance `3 · 10^9` tak ho sakti hai: 64-bit numbers use karo (C++ aur C me `long long`, Java me `long`).
 
-`closestK(pos, h, k)` function likho (Python aur C me: `closest_k`; C me `n` bhi leta hai aur array `res` me likhta hai). Saare `n` stalls sort mat karo: random pivot wale **quickselect** se `k` sabse paas wale dhoondo, phir sirf unhe sort karo. Input pehle se distance order me, ya sab ek jagah ho sakta hai.
+`closestK(pos, h, k)` function likho (Python aur C me: `closest_k`; C me `n` bhi leta hai aur array `res` me likhta hai). Saare `n` stalls sort mat karo: random pivot wale **quickselect** se `k` sabse paas wale dhoondo, phir sirf un `k` ko sort karo. Input pehle se distance order me, ya sab ek jagah ho sakta hai.
