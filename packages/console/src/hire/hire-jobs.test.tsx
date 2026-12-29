@@ -243,6 +243,9 @@ describe("settings", () => {
     await waitFor(() => expect(screen.getByRole("switch", { name: "Morning mail" })).not.toBeChecked());
     await user.clear(screen.getByLabelText("Days"));
     await user.type(screen.getByLabelText("Days"), "5{Enter}");
+    // Shorter erases old applications: it is asked first.
+    expect(calls.some((c) => c.key === "PUT /hire/settings")).toBe(false);
+    await user.click(screen.getByRole("button", { name: "Shorten it" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Keep them between 30 and 3650 days");
     expect(calls.at(-1)?.body).toEqual({ keepDays: 5 });
     expect(await violations(container)).toEqual([]);

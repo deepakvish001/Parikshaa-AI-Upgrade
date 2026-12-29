@@ -23,6 +23,13 @@ const SCREENS: { readonly [P in HirePage]?: Screen<P> } = {
   applicant: lazy(() => import("./HireApplicant.tsx")),
   settings: lazy(() => import("./HireSettings.tsx")),
   // --- lane L2 ---
+  compare: lazy(() => import("./HireCompare.tsx")),
+  report: lazy(() => import("./HireReports.tsx")),
+  reports: lazy(() => import("./HireReports.tsx")),
+  case: lazy(() => import("./HireCase.tsx")),
+  integrity: lazy(() => import("./HireIntegrity.tsx")),
+  interviews: lazy(() => import("./HireInterviews.tsx")),
+  offers: lazy(() => import("./HireOffers.tsx")),
 };
 /** The row over every page: Hiring's own menu, in the mock's order. */
 const PLACES: readonly (readonly [TopPage, string])[] = [
