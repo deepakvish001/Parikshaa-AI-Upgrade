@@ -1,4 +1,4 @@
-District office members ka poora register maang raha hai, aur register har saal badhta hai. Aaj `sendMembers` pehle saari rows jama karta hai, tab jawab deta hai. **`members.js` me `sendMembers(res)` dobara likho** taaki rows padhte-padhte hi bahar jaati rahein.
+**`members.js` me `sendMembers(res)` dobara likho** taaki members register ki rows padhte-padhte hi bahar jaati rahein. Aaj wo pehle saari rows jama karta hai, tab jawab deta hai, aur register har saal badhta hai.
 
 Read-only `server.js` `process.env.PORT` par sunta hai aur `GET /members` ke liye aapka function bulata hai.
 

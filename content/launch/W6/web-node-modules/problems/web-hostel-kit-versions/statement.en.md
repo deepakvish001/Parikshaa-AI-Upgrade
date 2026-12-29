@@ -1,4 +1,4 @@
-Tenzin's office computer is to be set up again, and Tenzin asks which version of each package it will get. **Finish `kit.js`**, which reads three files and says so:
+**Finish `kit.js`**: it prints, for each package of an office computer, which version `npm ci` and `npm update` would install. It reads three files:
 
 - `package.json`: the packages the kit asks for, each with a **range** of versions it accepts. Those under `dependencies` are needed to run the kit, those under `devDependencies` only while working on it.
 - `package-lock.json`: the versions chosen last time. `npm ci` installs exactly these. The one for `@sarayu/room-map` is `packages["node_modules/@sarayu/room-map"].version`; longer paths are packages inside packages and not asked for here.

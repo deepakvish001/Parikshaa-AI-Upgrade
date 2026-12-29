@@ -1,4 +1,4 @@
-Raju ka program un meals ka fine ginta hai jo book hue par khaye nahi gaye. Uski do files purani hain. Nayi `package.json` kehti hai `"type": "module"`, isliye Node ab har `.js` file ko module ki tarah padhta hai, aur purane words use rok dete hain. **`mess/fines.js` aur `mess/rules.js` ko modules bana do.** Baaki sab taiyaar hai.
+**`mess/fines.js` aur `mess/rules.js` ko modules me badlo.** Ye us program ke hisse hain jo book karke na khaaye gaye khaane ka fine ginta hai. Naya `package.json` `"type": "module"` kehta hai, isliye Node ab har `.js` file ko module ki tarah padhta hai, aur purane words par ruk jaata hai. Baaki sab taiyaar hai.
 
 ```
 node desk.js 2026-11-02 2026-11-03:lunch 2026-11-08

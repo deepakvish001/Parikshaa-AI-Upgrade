@@ -1,4 +1,4 @@
-The office printer serves the whole hostel and is often busy. Tenzin wants the program to ring it again by itself. **Write `tryAgain` in `retry.js`.** The other files are ready.
+**Write `tryAgain` in `retry.js`** so that a program rings a busy office printer again by itself. The other files are ready.
 
 ```
 node print.js notice.txt

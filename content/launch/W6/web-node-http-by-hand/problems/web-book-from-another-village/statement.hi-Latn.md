@@ -1,4 +1,4 @@
-Ek reader ko aisi kitaab chahiye jo hamari library me nahi hai. **`server.js` poora karo** taaki hamara server teen gaon ki libraries se pooche aur ek jawab de. Wo `process.env.PORT` par sunta hai.
+**`server.js` poora karo** taaki hamara server teen gaon ke library servers se ek kitaab ke baare me pooche aur ek joda hua jawab de. Wo `process.env.PORT` par sunta hai.
 
 `villages.js` (read-only) ka `villages` aisa hai: `[{"name": "Devgaon", "url": "http://127.0.0.1:40123"}, …]`. Har `url` par ek server `GET /books?title=…` ka jawab deta hai. Usse `fetch` se poocho.
 

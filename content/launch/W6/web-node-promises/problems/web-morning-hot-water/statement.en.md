@@ -1,4 +1,4 @@
-Four geysers heat the morning water of Sarayu hostel, and one hot geyser is enough. The program tries them one after another. **Write `firstReady(names, ms)` in `water.js`:** start all geysers at the same time, take the first one that is ready, and stop the rest.
+**Write `firstReady(names, ms)` in `water.js`:** start all water geysers at the same time, take the first one that is ready, and stop the rest.
 
 `heat(name, { signal })` starts a geyser. Its promise gives the name when the water is hot, and rejects when the geyser is broken or was stopped. You stop it with an `AbortController`:
 

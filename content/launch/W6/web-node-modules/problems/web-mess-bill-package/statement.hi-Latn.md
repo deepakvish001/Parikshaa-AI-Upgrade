@@ -1,4 +1,4 @@
-Raju ka mess bill ka hisaab chalta hai, aur ab reception ko bhi chahiye. Isliye ye folder ek **package** banega: code, aur saath me ek card, `package.json`, jo batata hai ki uska naam kya hai aur doosre kya use kar sakte hain. Code taiyaar hai. **`package.json` likho.**
+**`package.json` likho** taaki mess bill program ka folder ek **package** ban jaaye: code aur uske saath ek card, `package.json`, jo batata hai ki uska naam kya hai aur doosre kya use kar sakte hain. Code taiyaar hai.
 
 Card me `exports` ho to package khud ko apne hi naam se import kar sakta hai. Read-only `reception.js` yahi karta hai:
 

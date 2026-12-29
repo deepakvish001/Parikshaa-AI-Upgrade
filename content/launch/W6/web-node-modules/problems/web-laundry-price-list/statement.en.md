@@ -1,4 +1,4 @@
-Salma's laundry program is one file, `desk.js`. Every month the prices change, and Salma has to look for them in the middle of the code. **Split the program into three files.** What it prints stays the same:
+**Split the one-file laundry program `desk.js` into three files**, so that the monthly prices sit in their own file. What it prints stays the same:
 
 ```
 node desk.js shirt:3 towel:2

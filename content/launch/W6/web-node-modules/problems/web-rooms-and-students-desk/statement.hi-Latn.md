@@ -1,4 +1,4 @@
-Sarayu ke office me do desk hain: ek kamron ka, ek students ka. Dono ko ek doosre ki zaroorat hai, aur jab se Meera Nair ne unki files jodi hain, program ek bhi order lene se pehle ruk jaata hai:
+**`rooms.js` aur `students.js` ko theek karo.** Hostel office me do desk hain, ek rooms ka aur ek students ka. Dono ko ek doosre ki zarurat hai, aur jab se dono files jodi gayi hain, program ek bhi order lene se pehle ruk jaata hai:
 
 ```
 ReferenceError: Cannot access 'beds' before initialization
