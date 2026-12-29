@@ -1,0 +1,109 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-recipe-votes-write-path",
+  "version": 1,
+  "title": "Where a recipe's vote is written",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-cache-patterns",
+  "tags": {
+    "topics": [
+      "system-design",
+      "caching",
+      "databases"
+    ],
+    "patterns": [
+      "write-back",
+      "write-through",
+      "write-around"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h4",
+      "module": "Ways to use a cache",
+      "position": 3
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-home-recipe-site",
+    "title": "The home cooks' recipe site",
+    "text": "In the evening the site's database is too busy. Its work at the peak:\n\n```text\ndata             reads      one read   changes\nrecipe text      2000/s     20 ms      3 edits a day\nvote counts      2000/s     1 ms       300 votes/s\nsaved lists      50/s       20 ms      10 a minute\neditors' report  1/hour     6000 ms    every hour\n```\n\n- 8 app servers share the visitors evenly. A cache can sit in each server's memory, or be shared, 1 ms away. Either has room for 10,000 recipes.\n- The cache only keeps what the servers put in; it cannot reach the database. Nothing expires unless a time is set.\n- At the peak, 9 of 10 recipe opens go to 5,000 **favourites**, all about equally. Regulars open each one many times a day.\n- From 2 to 4 pm the regulars are away. New visitors open 30,000 other recipes, once each.\n- After an edit, every reader must get the new text within 5 seconds.\n- A crash may lose at most the last 60 seconds of votes.\n- The database can take 100 vote updates a second. One update can add many votes to a recipe. Peak votes go to about 500 recipes."
+  },
+  "stem": "The vote counts now move to the shared cache too. Which way of saving votes keeps within the database's limit at the peak **and** within the loss allowed in a crash of the cache?",
+  "options": [
+    "Write-through: save each vote in the cache and the database together",
+    "Write-around: save each vote in the database only and skip the cache",
+    "Write-back: count in the cache, save the totals once every night",
+    "Write-back: count in the cache, save the totals every 30 seconds"
+  ],
+  "correct": 3,
+  "explanation": "**The limit.** At the peak 300 votes come in a second, and the database can take 100 updates. Any way that sends each vote on its own is out: write-through and write-around both do.\n\nWrite-back gathers votes first. In 30 seconds 300 × 30 = 9,000 votes come, but for only about 500 recipes. One update for each recipe is 500 updates in 30 seconds, about 17 a second.\n\n**The loss.** What is only in the cache dies with it. Saving every 30 seconds risks about 30 seconds of votes, inside the 60 allowed. Saving every night risks most of a day.\n\nSo write-back trades a little safety for far fewer writes, and the time between saves sets how much. For money, where nothing may be lost, the same trade would be wrong.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "loses nothing, but sends 300 updates a second to a database that can take 100"
+    },
+    {
+      "option": 1,
+      "mistake": "still one update for each vote, 300 a second against a limit of 100"
+    },
+    {
+      "option": 2,
+      "mistake": "almost no load, but a crash in the evening loses many hours of votes, not 60 seconds"
+    }
+  ],
+  "time_target_sec": 120,
+  "solver": "import json\nvotes, limit, hot, loss = 300, 100, 500, 60\nways = {\n    \"Write-through: save each vote in the cache and the database together\": (votes, 0),\n    \"Write-back: count in the cache, save the totals every 30 seconds\": (min(votes, hot / 30), 30),\n    \"Write-around: save each vote in the database only and skip the cache\": (votes, 0),\n    \"Write-back: count in the cache, save the totals once every night\": (hot / 86400, 86400),\n}\ngood = [w for w, (rate, lost) in ways.items() if rate <= limit and lost <= loss]\nassert len(good) == 1\nprint(json.dumps({\"answer\": good[0]}))\n",
+  "revision_card": {
+    "front": "When does write-back suit a counter?",
+    "back": "When writes are too many for the database and losing the votes since the last save is allowed."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Recipe ka vote kahan likha jaaye",
+      "stem": "Ab vote counts bhi shared cache me ja rahe hain. Votes save karne ka kaunsa tareeka peak par database ki limit me rehta hai **aur** cache crash hone par ijaazat se zyada votes nahi khota?",
+      "passage": {
+        "id": "hld-home-recipe-site",
+        "title": "Ghar ke khaane ki recipe site",
+        "text": "Shaam ko site ka database bahut busy ho jaata hai. Peak par uska kaam (\"one read\" = ek read ka time, \"changes\" = badlaav):\n\n```text\ndata             reads      one read   changes\nrecipe text      2000/s     20 ms      3 edits a day\nvote counts      2000/s     1 ms       300 votes/s\nsaved lists      50/s       20 ms      10 a minute\neditors' report  1/hour     6000 ms    every hour\n```\n\n- 8 app servers visitors ko barabar baant lete hain. Cache har server ki memory me ho sakta hai, ya shared, 1 ms door. Dono me 10,000 recipes ki jagah hai.\n- Cache me wahi rehta hai jo servers daalte hain. Wo database tak nahi pahunch sakta. Jab tak team time set na kare, kuch expire nahi hota.\n- Peak par 10 me se 9 recipe opens 5,000 **favourites** ke hote hain, sab lagbhag barabar. Regulars har favourite ko din me kai baar kholte hain.\n- 2 se 4 pm tak regulars nahi aate. Us waqt naye visitors 30,000 doosri recipes kholte hain, har ek bas ek baar.\n- Edit ke baad har reader ko 5 seconds ke andar naya text milna chahiye.\n- Crash me zyada se zyada aakhri 60 seconds ke votes kho sakte hain.\n- Database ek second me 100 vote updates le sakta hai. Ek update ek recipe me kai votes jod sakta hai. Peak par votes lagbhag 500 recipes par aate hain."
+      },
+      "options": [
+        "Write-through: har vote cache aur database dono me saath save karo",
+        "Write-around: har vote sirf database me save karo, cache ko chhod do",
+        "Write-back: cache me gino, totals har raat ek baar save karo",
+        "Write-back: cache me gino, totals har 30 seconds me save karo"
+      ],
+      "explanation": "**Limit.** Peak par ek second me 300 votes aate hain, aur database 100 updates le sakta hai. Jo tareeka har vote alag se bhejta hai wo bahar: write-through aur write-around dono yahi karte hain.\n\nWrite-back pehle votes jama karta hai. 30 seconds me 300 × 30 = 9,000 votes aate hain, par sirf lagbhag 500 recipes ke liye. Har recipe ka ek update, yaani 30 seconds me 500 updates, second me lagbhag 17.\n\n**Nuksaan.** Jo sirf cache me hai wo cache ke saath chala jaata hai. Har 30 seconds me save karne par lagbhag 30 seconds ke votes khatre me hain, jo 60 ki ijaazat ke andar hai. Har raat save karne par lagbhag poore din ke votes khatre me hain.\n\nYaani write-back thodi suraksha dekar writes bahut kam kar deta hai, aur kitna khatra hai ye do saves ke beech ka time tay karta hai. Paise ke hisaab me, jahan kuch bhi khona mana hai, yahi sauda galat hota.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "kuch nahi khota, par second me 300 updates us database ko bhejta hai jo 100 le sakta hai"
+        },
+        {
+          "option": 1,
+          "mistake": "ab bhi har vote ka ek update hai, second me 300, jabki limit 100 hai"
+        },
+        {
+          "option": 2,
+          "mistake": "load na ke barabar, par shaam ko crash hua to 60 seconds ke nahi, kai ghante ke votes jaate hain"
+        }
+      ],
+      "revision_card": {
+        "front": "Counter ke liye write-back kab theek hai?",
+        "back": "Jab writes database ke liye bahut zyada hon aur pichhle save ke baad ke votes khone ki ijaazat ho."
+      }
+    }
+  }
+}

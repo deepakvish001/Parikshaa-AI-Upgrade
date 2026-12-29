@@ -1,0 +1,108 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-parcel-home-screen-calls",
+  "version": 1,
+  "title": "Twenty-one calls for one screen",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-api-contracts",
+  "tags": {
+    "topics": [
+      "system-design",
+      "api-design",
+      "mobile-networks"
+    ],
+    "patterns": [
+      "round-trips",
+      "payload-size"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h2",
+      "module": "API contracts",
+      "position": 5
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-dori-parcel-api",
+    "title": "Dori Parcel's order API",
+    "text": "Dori Parcel carries parcels for 900 shops. Shops use its phone app, often on a slow network. The app has five endpoints:\n\n```text\n1  POST  /orders               book a parcel\n2  GET   /orders               the shop's orders, 20 a page\n3  GET   /orders/{id}          a full order, with photo\n4  ?     /orders/{id}/address  give a new address\n5  POST  /labels               a PDF of labels for many orders\n```\n\nRules of the API:\n\n- `GET` only reads. `POST` makes a new thing. `PUT` replaces the thing at that path.\n- `200`: the work is done. `201`: a new thing is made and ready. `400`: the request is badly written. `409`: the request is well written, but the order's present state does not allow it.\n- An address can change only until the rider picks the parcel up.\n- The list shows the newest order first. A newer order always has a higher id. Booking time is kept only to the minute, and a busy shop books several orders in the same minute.\n- On the phone network, a call and its answer take 600 ms, plus 1 second for every 50 KB of answer. A call on which no data moves for 60 seconds is cut."
+  },
+  "stem": "The app's home screen shows the customer name and status of the 20 newest orders. Today endpoint 2 returns only ids, so the app then calls endpoint 3 for each order, one after another. A full order is 100 KB. The names and statuses of all 20 orders, with ids, are 5 KB. Which change brings the screen up within 1 second?",
+  "options": [
+    "Endpoint 2 returns the full order in place of each id",
+    "Endpoint 3 returns only name and status; the app still calls it 20 times in turn",
+    "Endpoint 2 returns the name and status with each id",
+    "Endpoint 3 returns only name and status; the app sends its 20 calls all together"
+  ],
+  "correct": 2,
+  "explanation": "Time has two parts: 600 ms for each wait on the network, and 1 second for every 50 KB.\n\n- **Name and status in the list:** one wait and 5 KB. 0.6 + 5 / 50 = 0.6 + 0.1 = **0.7 seconds**.\n- **Full orders in the list:** one wait, but 2,000 KB. 0.6 + 40 = 40.6 seconds.\n- **Small calls in turn:** 21 waits. 21 × 0.6 = 12.6 seconds, before any data.\n- **Small calls together:** first the ids, then the 20 calls. Two waits are already 1.2 seconds.\n\nBoth ends fail: many small calls pay for the waits, and one huge answer pays for the data. The answer that fits is one call that carries what the screen shows and no more. The photo stays in endpoint 3, for the moment the shop opens an order.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "a single call, but 20 × 100 KB = 2,000 KB, which takes 40 seconds at 50 KB a second"
+    },
+    {
+      "option": 1,
+      "mistake": "little data, but 21 calls in turn take 21 × 600 ms = 12.6 seconds"
+    },
+    {
+      "option": 3,
+      "mistake": "the 20 calls must still wait for the ids, so there are two waits of 600 ms: 1.2 seconds"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json\ndef seconds(waits, kb):\n    return waits * 0.6 + kb / 50\nways = {\n    \"Endpoint 2 returns the name and status with each id\": seconds(1, 5),\n    \"Endpoint 2 returns the full order in place of each id\": seconds(1, 20 * 100),\n    \"in turn\": seconds(21, 5),\n    \"together\": seconds(2, 5),\n}\ngood = [w for w, s in ways.items() if s <= 1]\nassert len(good) == 1\nprint(json.dumps({\"answer\": good[0]}))\n",
+  "revision_card": {
+    "front": "How much should one call to a phone screen carry?",
+    "back": "All that the screen shows, and nothing it does not: few waits and little data."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek screen ke liye ikkees calls",
+      "stem": "App ki home screen 20 sabse naye orders ke customer ka naam aur status dikhati hai. Aaj endpoint 2 sirf ids deta hai, isliye app phir har order ke liye endpoint 3 ko call karta hai, ek ke baad ek. Poora order 100 KB ka hai. Saare 20 orders ke naam aur status, ids ke saath, 5 KB ke hain. Kis badlaav se screen 1 second ke andar aa jaayegi?",
+      "passage": {
+        "id": "hld-dori-parcel-api",
+        "title": "Dori Parcel ki order API",
+        "text": "Dori Parcel 900 dukaanon ke parcel pahunchata hai. Dukaanein uska phone app chalati hain, aksar slow network par. App ke paas paanch endpoints hain:\n\n```text\n1  POST  /orders               book a parcel\n2  GET   /orders               the shop's orders, 20 a page\n3  GET   /orders/{id}          a full order, with photo\n4  ?     /orders/{id}/address  give a new address\n5  POST  /labels               a PDF of labels for many orders\n```\n\nAPI ke niyam:\n\n- `GET` sirf padhta hai. `POST` nayi cheez banata hai. `PUT` us path par rakhi cheez ko badal kar nayi rakh deta hai.\n- `200`: kaam ho gaya. `201`: nayi cheez ban gayi aur taiyaar hai. `400`: request galat likhi hai. `409`: request sahi likhi hai, par order ki abhi ki haalat iski ijaazat nahi deti.\n- Address sirf tab tak badal sakta hai jab tak rider parcel utha na le.\n- List me sabse naya order upar hota hai. Naye order ki id hamesha badi hoti hai. Booking ka time sirf minute tak rakha jaata hai, aur busy dukaan ek hi minute me kai orders book karti hai.\n- Phone network par ek call aur uska jawab 600 ms leta hai, aur jawab ke har 50 KB par 1 second aur. Jis call par 60 seconds tak koi data na chale, wo kat jaati hai."
+      },
+      "options": [
+        "Endpoint 2 har id ki jagah poora order de",
+        "Endpoint 3 sirf naam aur status de; app use ab bhi ek ke baad ek 20 baar call kare",
+        "Endpoint 2 har id ke saath naam aur status de",
+        "Endpoint 3 sirf naam aur status de; app apni 20 calls ek saath bheje"
+      ],
+      "explanation": "Time ke do hisse hain: network par har intezaar ke 600 ms, aur har 50 KB par 1 second.\n\n- **List me naam aur status:** ek intezaar aur 5 KB. 0.6 + 5 / 50 = 0.6 + 0.1 = **0.7 seconds**.\n- **List me poore orders:** ek intezaar, par 2,000 KB. 0.6 + 40 = 40.6 seconds.\n- **Chhoti calls ek ke baad ek:** 21 intezaar. 21 × 0.6 = 12.6 seconds, data se pehle hi.\n- **Chhoti calls ek saath:** pehle ids, phir 20 calls. Do intezaar hi 1.2 seconds ke hain.\n\nDono chhor fail hote hain: bahut saari chhoti calls intezaar me marti hain, aur ek bahut bada jawab data me. Sahi jawab hai ek call jo utna hi laaye jitna screen dikhati hai. Photo endpoint 3 me hi rahe, us waqt ke liye jab dukaan koi order khole.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "call ek hi hai, par 20 × 100 KB = 2,000 KB, jo 50 KB har second par 40 seconds leta hai"
+        },
+        {
+          "option": 1,
+          "mistake": "data kam hai, par 21 calls ek ke baad ek 21 × 600 ms = 12.6 seconds leti hain"
+        },
+        {
+          "option": 3,
+          "mistake": "20 calls ko phir bhi ids ka intezaar karna padta hai, isliye 600 ms ke do intezaar hain: 1.2 seconds"
+        }
+      ],
+      "revision_card": {
+        "front": "Phone screen ki ek call kitna laaye?",
+        "back": "Jitna screen dikhati hai utna poora, aur usse zyada kuch nahi: kam intezaar, kam data."
+      }
+    }
+  }
+}

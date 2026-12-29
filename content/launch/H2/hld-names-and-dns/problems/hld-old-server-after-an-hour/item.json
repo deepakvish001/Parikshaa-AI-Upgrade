@@ -1,0 +1,108 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-old-server-after-an-hour",
+  "version": 1,
+  "title": "Old server for one, new for another",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sd-hld",
+  "topic": "hld-names-and-dns",
+  "tags": {
+    "topics": [
+      "system-design",
+      "dns",
+      "caching"
+    ],
+    "patterns": [
+      "dns",
+      "ttl"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h2",
+      "module": "Names and DNS",
+      "position": 2
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-museum-ticket-move",
+    "title": "The museum's ticket site moves",
+    "text": "A state museum sells tickets at `tickets.museum.example`. On Sunday the site moves from an old server to a new one.\n\n```text\nrecord   tickets.museum.example, type A\nold      203.0.113.10\nnew      198.51.100.20\nTTL      14400 s (4 hours)\nchange   Sunday 09:00\n```\n\n- All pages, such as `/book` and `/school`, are under this name. A browser asks a **resolver** for the address of the name in the link, connects to that address, and then asks the server there for the page.\n- The resolver asks the museum's **authority**, the DNS server that holds the record, and gets what the record holds at that moment. It keeps the answer for the TTL that came with it. After that, the next visitor's question makes it ask again.\n- Every resolver obeys the TTL. Phones and browsers keep no DNS answer.\n- The new server opens at 09:00, not before. The old one stays on for a week.\n\n**Later plan:** two regions, North and South, and a TTL of 300 s. The authority gives the region nearer to the resolver that asks. It checks each region every 30 s and stops giving out a region after 3 failed checks in a row."
+  },
+  "stem": "The address was changed at 09:00 on Sunday, with the TTL still at 4 hours. At 10:00 a visitor using resolver P is sent to the old server, and a visitor using resolver Q is sent to the new one. When had each resolver **last** asked the authority, as things stood at 09:30?",
+  "options": [
+    "P at 05:40, Q at 08:40",
+    "P at 09:10, Q at 08:10",
+    "P at 08:40, Q at 05:40",
+    "P at 08:40, Q at 08:40"
+  ],
+  "correct": 2,
+  "explanation": "Add 4 hours to each time. That is how long the resolver uses the answer it got.\n\n- **P asked at 08:40**, before the change, and got the old address. It keeps it until 12:40, so at 10:00 it still gives the old one.\n- **Q asked at 05:40** and also got the old address, but that ran out at 09:40. The visitor at 10:00 makes Q ask again, and the record now holds the new address.\n\nSo the resolver that asked **earlier** changes over sooner. The tempting answer turns this round.\n\nNothing is broken here. The authority has given the new address since 09:00, but it cannot call back answers it gave before. The last old answer can live until just before 13:00.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "P's answer runs out at 09:40, so at 10:00 P asks again and gets the new address; Q is the one that keeps the old"
+    },
+    {
+      "option": 1,
+      "mistake": "at 09:10 the record already held the new address, so P would send its visitor to the new server"
+    },
+    {
+      "option": 3,
+      "mistake": "both would keep the old address until 12:40, so both visitors would reach the old server"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\nCHANGE, TTL, NOW = 9 * 60, 240, 10 * 60\ndef sent(asked):\n    t = asked\n    if NOW >= asked + TTL:\n        t = NOW\n    return \"new\" if t >= CHANGE else \"old\"\ndef clock(m):\n    return \"%02d:%02d\" % divmod(m, 60)\npairs = [(520, 340), (340, 520), (550, 490), (520, 520)]\ngood = [p for p in pairs if (sent(p[0]), sent(p[1])) == (\"old\", \"new\")]\nassert len(good) == 1\nprint(json.dumps({\"answer\": \"P at %s, Q at %s\" % (clock(good[0][0]), clock(good[0][1]))}))\n",
+  "revision_card": {
+    "front": "How long can an old DNS address live after a change?",
+    "back": "Up to one full TTL, in a resolver that asked just before the change."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek ko purana server, doosre ko naya",
+      "stem": "Sunday 09:00 par address badla gaya, aur TTL abhi bhi 4 ghante tha. 10:00 par resolver P wala visitor purane server par pahunchta hai, aur resolver Q wala visitor naye par. 09:30 tak ki baat karein, to dono resolvers ne authority se **aakhri baar** kab poocha tha?",
+      "passage": {
+        "id": "hld-museum-ticket-move",
+        "title": "Museum ki ticket site ka shift",
+        "text": "Ek state museum `tickets.museum.example` par tickets bechta hai. Sunday ko site purane server se naye server par jaati hai.\n\n```text\nrecord   tickets.museum.example, type A\nold      203.0.113.10\nnew      198.51.100.20\nTTL      14400 s (4 hours)\nchange   Sunday 09:00\n```\n\n- Saare pages, jaise `/book` aur `/school`, isi naam ke neeche hain. Browser link wale naam ka address ek **resolver** se poochta hai, us address se judta hai, aur phir wahan ke server se page maangta hai.\n- Resolver museum ki **authority** se poochta hai, yaani us DNS server se jiske paas record hai. Us pal record me jo hai, wahi jawab milta hai. Resolver use utni der rakhta hai jitna TTL jawab ke saath aaya. Uske baad agle visitor ke sawaal par wo dobara poochta hai.\n- Har resolver TTL maanta hai. Phone aur browser DNS ka koi jawab apne paas nahi rakhte.\n- Naya server 09:00 par khulta hai, usse pehle nahi. Purana ek hafte tak chalta rahega.\n\n**Aage ka plan:** do regions, North aur South, aur TTL 300 s. Jo resolver poochta hai, authority use uske zyada paas wala region deti hai. Wo har region ko har 30 s me check karti hai aur lagataar 3 checks fail hone par us region ka address dena band kar deti hai."
+      },
+      "options": [
+        "P ne 05:40 par, Q ne 08:40 par",
+        "P ne 09:10 par, Q ne 08:10 par",
+        "P ne 08:40 par, Q ne 05:40 par",
+        "P ne 08:40 par, Q ne 08:40 par"
+      ],
+      "explanation": "Har time me 4 ghante jodo. Resolver apna jawab itni hi der chalata hai.\n\n- **P ne 08:40 par poocha**, badlav se pehle, aur purana address mila. Wo use 12:40 tak rakhta hai, isliye 10:00 par bhi purana hi deta hai.\n- **Q ne 05:40 par poocha** aur use bhi purana address mila, par wo 09:40 par khatam ho gaya. 10:00 wale visitor ki wajah se Q dobara poochta hai, aur ab record me naya address hai.\n\nYaani jis resolver ne **pehle** poocha tha, wo jaldi naye par aata hai. Lubhane wala jawab isi ko ulta kar deta hai.\n\nYahan kuch toota nahi hai. Authority 09:00 se naya address de rahi hai, par jo jawab pehle de chuki, unhe wapas nahi bula sakti. Aakhri purana jawab 13:00 se theek pehle tak chal sakta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "P ka jawab 09:40 par khatam hota hai, isliye 10:00 par P dobara pooch kar naya address paata hai; purana to Q ke paas rehta hai"
+        },
+        {
+          "option": 1,
+          "mistake": "09:10 par record me naya address aa chuka tha, isliye P apne visitor ko naye server par bhejta"
+        },
+        {
+          "option": 3,
+          "mistake": "dono purana address 12:40 tak rakhte, isliye dono visitors purane server par pahunchte"
+        }
+      ],
+      "revision_card": {
+        "front": "Badlav ke baad purana DNS address kitni der chal sakta hai?",
+        "back": "Poore ek TTL tak, us resolver me jisne badlav se theek pehle poocha tha."
+      }
+    }
+  }
+}

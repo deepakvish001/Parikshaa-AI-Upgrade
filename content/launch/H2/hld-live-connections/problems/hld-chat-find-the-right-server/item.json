@@ -1,0 +1,107 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-chat-find-the-right-server",
+  "version": 1,
+  "title": "Meena's phone is on another server",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-live-connections",
+  "tags": {
+    "topics": [
+      "system-design",
+      "real-time-updates",
+      "message-routing"
+    ],
+    "patterns": [
+      "connection-registry",
+      "websocket"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h2",
+      "module": "Polling, long polling, streams and sockets",
+      "position": 4
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-doctor-chat",
+    "title": "The doctor chat",
+    "text": "The hospitals' product now has a chat between doctors and patients.\n\n- **40 chat servers** hold 300,000 open WebSocket lines at the peak. A line lives on one server, and only that server can write to it.\n- The load balancer puts each new line on whichever server has the fewest lines at that moment.\n- One person may be connected from up to 3 devices, and each device has a line of its own. Every device must get every message.\n- A phone that changes networks connects again, often on another server.\n- At the peak, people send 5,000 messages a second in all. Besides its own lines, a server can handle at most 2,000 messages a second coming from other servers.\n- All servers share one fast key-value store, with plenty of room for the load of this chat.\n- A server can accept at most **125 new lines a second**. Attempts above that time out, and the client has to try again.\n- **Promise:** after a line breaks, a user is connected again within 2 minutes."
+  },
+  "stem": "A doctor's message for Meena arrives at server 7. Her phone is connected to server 31 and her laptop to server 12. How should server 7 get such messages to the right lines, also at the peak?",
+  "options": [
+    "Keep a row per user in the shared store with the newest server, and send only to that server",
+    "Send each message to all 40 servers, and let those without a line of Meena's drop it",
+    "Work out the server from Meena's user id with a hash, and send only to that server",
+    "Keep a row per open line in the shared store, and send only to the servers listed for Meena"
+  ],
+  "correct": 3,
+  "explanation": "Only the server that holds a line can write to it, so server 7 must learn **where Meena's lines are**.\n\n- When a line opens, its server writes a row: user, device, server. When it closes, the row goes.\n- For a message, server 7 reads Meena's rows, finds 31 and 12, and sends the message to those two.\n\nEven at the peak that is at most 3 sends for each person, not 40. Sending to all looks simple, but every server would then take in about 5,000 messages a second.\n\nA row can be old: the phone may have moved, or a server may have died before it removed its rows. So rows get an expiry time that the server keeps renewing, and messages are saved, so that a device can fetch on connecting what it missed.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "one of her two devices would never get the message, because the newer line overwrites the older one"
+    },
+    {
+      "option": 1,
+      "mistake": "each server would get nearly all 5,000 messages a second from the others, and it can handle 2,000"
+    },
+    {
+      "option": 2,
+      "mistake": "lines are placed by the fewest lines, not by the hash, so the result names a server that need not hold her line"
+    }
+  ],
+  "time_target_sec": 150,
+  "revision_card": {
+    "front": "Lines live on many servers: how does a message find its user?",
+    "back": "A shared table with a row for each open line (user, device, server); send only to the servers it names."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Meena ka phone kisi aur server par",
+      "stem": "Meena ke liye doctor ka message server 7 par aata hai. Uska phone server 31 se juda hai aur laptop server 12 se. Server 7 aise messages sahi lines tak kaise pahunchaye, peak par bhi?",
+      "passage": {
+        "id": "hld-doctor-chat",
+        "title": "Doctor chat",
+        "text": "Hospitals ke product me ab doctors aur mareezon ke beech chat bhi hai.\n\n- **40 chat servers** peak par 300,000 khuli WebSocket lines rakhte hain. Ek line ek hi server par rehti hai, aur sirf wahi server us par likh sakta hai.\n- Load balancer har nayi line us server par daalta hai jis par us waqt sabse kam lines hon.\n- Ek insaan 3 devices tak se juda ho sakta hai, aur har device ki apni line hoti hai. Har device ko har message milna chahiye.\n- Network badalne wala phone phir se judta hai, aksar kisi aur server par.\n- Peak par log kul 5,000 messages per second bhejte hain. Apni lines ke alawa ek server doosre servers se aane wale zyada se zyada 2,000 messages per second sambhal sakta hai.\n- Saare servers ek tez key-value store saajha karte hain, jisme is chat ke load ke liye kaafi jagah hai.\n- Ek server zyada se zyada **125 nayi lines per second** le sakta hai. Usse upar ki koshishein time out hoti hain, aur client ko phir koshish karni padti hai.\n- **Vaada:** line tootne ke baad user 2 minute ke andar phir juda ho."
+      },
+      "options": [
+        "Shared store me har user ki ek row me sabse naya server rakho, aur sirf us server ko bhejo",
+        "Har message saare 40 servers ko bhejo, aur jinke paas Meena ki line nahi wo use chhod dein",
+        "Meena ki user id ke hash se server nikalo, aur sirf us server ko bhejo",
+        "Shared store me har khuli line ki ek row rakho, aur sirf Meena ke naam likhe servers ko bhejo"
+      ],
+      "explanation": "Line par sirf wahi server likh sakta hai jiske paas wo hai, isliye server 7 ko pata chalna chahiye ki **Meena ki lines kahan hain**.\n\n- Line khulne par uska server ek row likhta hai: user, device, server. Band hone par row hat jaati hai.\n- Message aane par server 7 Meena ki rows padhta hai, 31 aur 12 paata hai, aur message un dono ko bhejta hai.\n\nPeak par bhi har insaan ke liye zyada se zyada 3 baar bhejna hai, 40 baar nahi. Sabko bhejna aasan lagta hai, par tab har server ko kareeb 5,000 messages per second lene padenge.\n\nRow purani ho sakti hai: phone kahin aur chala gaya, ya server apni rows hatane se pehle hi mar gaya. Isliye rows ka ek expiry time hota hai jise server badhata rehta hai, aur messages save hote hain, taaki device judne par chhoota hua le sake.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "uske do devices me se ek ko message kabhi nahi milega, kyunki nayi line purani wali ko mita deti hai"
+        },
+        {
+          "option": 1,
+          "mistake": "har server ko doosron se lagbhag saare 5,000 messages per second milenge, aur wo 2,000 hi sambhal sakta hai"
+        },
+        {
+          "option": 2,
+          "mistake": "lines sabse kam lines wale server par jaati hain, hash se nahi, isliye hash jo server bataye us par uski line ho ye zaroori nahi"
+        }
+      ],
+      "revision_card": {
+        "front": "Lines kai servers par hain: message user tak kaise pahunche?",
+        "back": "Ek shared table me har khuli line ki row (user, device, server); sirf usme likhe servers ko bhejo."
+      }
+    }
+  }
+}

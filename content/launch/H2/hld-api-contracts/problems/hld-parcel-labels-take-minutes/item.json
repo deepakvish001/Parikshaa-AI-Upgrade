@@ -1,0 +1,107 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-parcel-labels-take-minutes",
+  "version": 1,
+  "title": "Five hundred labels in one PDF",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-api-contracts",
+  "tags": {
+    "topics": [
+      "system-design",
+      "api-design",
+      "background-jobs"
+    ],
+    "patterns": [
+      "async-job",
+      "polling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h2",
+      "module": "API contracts",
+      "position": 4
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-dori-parcel-api",
+    "title": "Dori Parcel's order API",
+    "text": "Dori Parcel carries parcels for 900 shops. Shops use its phone app, often on a slow network. The app has five endpoints:\n\n```text\n1  POST  /orders               book a parcel\n2  GET   /orders               the shop's orders, 20 a page\n3  GET   /orders/{id}          a full order, with photo\n4  ?     /orders/{id}/address  give a new address\n5  POST  /labels               a PDF of labels for many orders\n```\n\nRules of the API:\n\n- `GET` only reads. `POST` makes a new thing. `PUT` replaces the thing at that path.\n- `200`: the work is done. `201`: a new thing is made and ready. `400`: the request is badly written. `409`: the request is well written, but the order's present state does not allow it.\n- An address can change only until the rider picks the parcel up.\n- The list shows the newest order first. A newer order always has a higher id. Booking time is kept only to the minute, and a busy shop books several orders in the same minute.\n- On the phone network, a call and its answer take 600 ms, plus 1 second for every 50 KB of answer. A call on which no data moves for 60 seconds is cut."
+  },
+  "stem": "A shop asks endpoint 5 for the labels of 500 orders. The server needs 90 seconds to make the PDF and sends nothing until it is ready. Every call to endpoint 5 starts a new PDF from the beginning. The app opens any PDF address it gets at once, and shows an error if nothing is there. Which design gets the shop its labels?",
+  "options": [
+    "Answer at once with `201` and the address of the PDF; the server goes on making the PDF after that",
+    "Answer at once with a job id; the app asks about that id every few seconds until the PDF is ready",
+    "Keep the call open, and let the server and the app each wait up to 5 minutes for the PDF to be ready",
+    "Keep the call open; when it is cut, let the app send the same call again until a PDF comes back"
+  ],
+  "correct": 1,
+  "explanation": "The work takes 90 seconds and the network cuts a silent call at 60. So **no single call can wait for the PDF**. A longer limit on the server or in the app does not change the network between them.\n\nSending the call again makes it worse: each time the work starts from zero and is cut at 60, and the server is left making PDFs that nobody receives.\n\nSo split it. The first call only takes the order for the work and returns a job id in a moment. The work runs on its own. Short calls such as `GET /labels/{job}` ask \"ready?\", and the last one brings the PDF's address. If one of these is lost, the app just asks again; the work is not touched.\n\nThe first answer must be honest: \"accepted, not finished\", for which HTTP has `202`. A `201` would promise a PDF that is not there yet.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "`201` says the PDF is ready; the app opens the address at once, finds nothing and shows an error"
+    },
+    {
+      "option": 2,
+      "mistake": "the phone network cuts the call after 60 seconds without data, whatever the two ends allow"
+    },
+    {
+      "option": 3,
+      "mistake": "each call starts a new PDF and is cut at 60 of its 90 seconds, so none ever arrives"
+    }
+  ],
+  "time_target_sec": 120,
+  "revision_card": {
+    "front": "Work takes longer than a call may stay open: what should the API do?",
+    "back": "Accept it (`202`), return a job id at once, and let the client ask for the result with short calls."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek PDF me paanch sau labels",
+      "stem": "Ek dukaan endpoint 5 se 500 orders ke labels maangti hai. Server ko PDF banane me 90 seconds lagte hain, aur taiyaar hone tak wo kuch nahi bhejta. Endpoint 5 ki har call shuru se nayi PDF banane lagti hai. App ko PDF ka jo bhi address mile, wo use turant kholta hai, aur wahan kuch na ho to error dikhata hai. Kis design se dukaan ko labels milenge?",
+      "passage": {
+        "id": "hld-dori-parcel-api",
+        "title": "Dori Parcel ki order API",
+        "text": "Dori Parcel 900 dukaanon ke parcel pahunchata hai. Dukaanein uska phone app chalati hain, aksar slow network par. App ke paas paanch endpoints hain:\n\n```text\n1  POST  /orders               book a parcel\n2  GET   /orders               the shop's orders, 20 a page\n3  GET   /orders/{id}          a full order, with photo\n4  ?     /orders/{id}/address  give a new address\n5  POST  /labels               a PDF of labels for many orders\n```\n\nAPI ke niyam:\n\n- `GET` sirf padhta hai. `POST` nayi cheez banata hai. `PUT` us path par rakhi cheez ko badal kar nayi rakh deta hai.\n- `200`: kaam ho gaya. `201`: nayi cheez ban gayi aur taiyaar hai. `400`: request galat likhi hai. `409`: request sahi likhi hai, par order ki abhi ki haalat iski ijaazat nahi deti.\n- Address sirf tab tak badal sakta hai jab tak rider parcel utha na le.\n- List me sabse naya order upar hota hai. Naye order ki id hamesha badi hoti hai. Booking ka time sirf minute tak rakha jaata hai, aur busy dukaan ek hi minute me kai orders book karti hai.\n- Phone network par ek call aur uska jawab 600 ms leta hai, aur jawab ke har 50 KB par 1 second aur. Jis call par 60 seconds tak koi data na chale, wo kat jaati hai."
+      },
+      "options": [
+        "Turant `201` aur PDF ka address do; server uske baad PDF banata rahe",
+        "Turant ek job id do; app har kuch seconds me us id ka haal pooche, jab tak PDF taiyaar na ho",
+        "Call khuli rakho, aur server ho ya app, PDF ke liye 5 minutes tak ruke rahein",
+        "Call khuli rakho; wo kate to app wahi call phir bheje, jab tak PDF na aa jaaye"
+      ],
+      "explanation": "Kaam 90 seconds ka hai aur network chup call ko 60 par kaat deta hai. Isliye **koi bhi ek call PDF ka intezaar nahi kar sakti**. Server ya app me limit badhane se beech ka network nahi badalta.\n\nCall dobara bhejna aur bura hai: har baar kaam zero se shuru hota hai aur 60 par kat jaata hai, aur server aisi PDFs banata rehta hai jo kisi ko nahi miltin.\n\nIsliye kaam baant do. Pehli call sirf kaam ka order leti hai aur pal bhar me job id lauta deti hai. Kaam apne aap chalta hai. `GET /labels/{job}` jaisi chhoti calls poochti hain \"taiyaar hai?\", aur aakhri call PDF ka address laati hai. Inme se koi kho jaaye to app bas phir pooch leta hai; kaam par asar nahi padta.\n\nPehla jawab sach hona chahiye: \"le liya, abhi poora nahi\", jiske liye HTTP me `202` hai. `201` aisi PDF ka vaada karta jo abhi hai hi nahi.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "`201` kehta hai PDF taiyaar hai; app turant address kholta hai, wahan kuch nahi milta aur error dikhata hai"
+        },
+        {
+          "option": 2,
+          "mistake": "60 seconds tak data na chale to phone network call kaat deta hai, dono taraf chahe jitni chhoot ho"
+        },
+        {
+          "option": 3,
+          "mistake": "har call nayi PDF shuru karti hai aur 90 me se 60 seconds par kat jaati hai, isliye koi PDF kabhi nahi pahunchti"
+        }
+      ],
+      "revision_card": {
+        "front": "Kaam call ke khule rehne ki had se lamba hai: API kya kare?",
+        "back": "Use le le (`202`), turant job id de, aur client chhoti calls se result poochta rahe."
+      }
+    }
+  }
+}

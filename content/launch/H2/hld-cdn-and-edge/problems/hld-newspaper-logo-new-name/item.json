@@ -1,0 +1,107 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-newspaper-logo-new-name",
+  "version": 1,
+  "title": "The changed logo that stays old",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sd-hld",
+  "topic": "hld-cdn-and-edge",
+  "tags": {
+    "topics": [
+      "system-design",
+      "cdn",
+      "caching"
+    ],
+    "patterns": [
+      "versioned-files",
+      "purge"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h2",
+      "module": "CDN and the edge",
+      "position": 2
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-district-newspaper-site",
+    "title": "A district newspaper behind a CDN",
+    "text": "Readers of a district newspaper reach its site through a CDN. Each edge server keeps its own copies. On a miss it asks the paper's own server, the **origin**.\n\n| Address | What it is |\n|---|---|\n| `/img/<id>.jpg` | photo, never changed after upload |\n| `/static/logo.svg` | logo, named by its address in every page |\n| `/news/<id>` | article, same for all readers; a correction must show within 2 minutes |\n| `/me` | saved articles and phone number of the logged-in reader, known by a cookie |\n\nThe CDN goes by the `Cache-Control` header:\n\n- `s-maxage=N`: the CDN may keep the response for N seconds. Browsers ignore it.\n- `max-age=N`: the browser may keep it for N seconds. So may the CDN, if there is no `s-maxage`.\n- `private`: only the browser may keep it. `no-store`: nobody may.\n- No such header: the CDN does not keep it.\n\nThe CDN finds a copy by the **path alone**. It does not look at the cookie, nor at anything after a `?`. A copy still within its time is served without asking the origin. A **purge** deletes a path from all edge servers, not from browsers."
+  },
+  "stem": "`/static/logo.svg` has been going out with `max-age=31536000` (1 year). Article pages go out with `s-maxage=60, max-age=0`. The paper has a new logo. Two minutes after the change, every reader who opens an article must see it, also those who visited last week. Which plan does this?",
+  "options": [
+    "Replace the file under its old name and purge `/static/logo.svg`",
+    "Save it as `/static/logo-v2.svg` and use that address in the pages",
+    "Replace the file and write `/static/logo.svg?v=2` in the pages",
+    "Replace the file and send it with `max-age=60` from now on"
+  ],
+  "correct": 1,
+  "explanation": "Old copies sit in two places: the edge servers and the readers' browsers. The paper can empty the first, but it has no way to reach into the second.\n\nA **new name** goes around both. No edge server and no browser has a copy of `/static/logo-v2.svg`, so each of them must fetch it. The pages that name it are at most 60 seconds old at the CDN, and browsers ask for them again on each visit. So the new address reaches everyone within the two minutes.\n\nA purge leaves the browsers as they are. `?v=2` makes the browser ask again, but this CDN takes it for the same file and gives the old copy. A new `max-age` counts only for responses sent from now on.\n\nThis is why files with a version in the name can safely be kept for a year.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "the purge clears the edge servers only; last week's visitors still have the old logo in the browser for 1 year"
+    },
+    {
+      "option": 2,
+      "mistake": "the CDN does not look after the `?`, so an edge server that holds the old logo answers with it"
+    },
+    {
+      "option": 3,
+      "mistake": "copies already kept have the old limit of 1 year, and nobody asks the origin for the new header"
+    }
+  ],
+  "time_target_sec": 90,
+  "revision_card": {
+    "front": "Why a version in the file name and not a purge?",
+    "back": "A purge cannot reach browsers; a new name has no old copy anywhere."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Badla hua logo jo purana hi dikhe",
+      "stem": "`/static/logo.svg` ab tak `max-age=31536000` (1 saal) ke saath jaata raha hai. Article pages `s-maxage=60, max-age=0` ke saath jaate hain. Akhbaar ka naya logo aaya hai. Badlaav ke do minute baad jo bhi reader article khole, use naya logo dikhna chahiye, unhe bhi jo pichhle hafte aaye the. Kaunsa plan ye karta hai?",
+      "passage": {
+        "id": "hld-district-newspaper-site",
+        "title": "CDN ke peeche ek zile ka akhbaar",
+        "text": "Ek zile ke akhbaar ke readers uski site tak CDN se pahunchte hain. Har edge server apni copies rakhta hai. Miss hone par wo akhbaar ke apne server, yaani **origin**, se poochta hai.\n\n| Address | Kya hai |\n|---|---|\n| `/img/<id>.jpg` | photo, upload ke baad kabhi nahi badalti |\n| `/static/logo.svg` | logo, har page me iska address likha hai |\n| `/news/<id>` | article, sab readers ke liye same; sudhaar 2 minutes ke andar dikhna chahiye |\n| `/me` | logged-in reader ke saved articles aur phone number, reader cookie se pehchana jaata hai |\n\nCDN `Cache-Control` header ke hisaab se chalta hai:\n\n- `s-maxage=N`: CDN response ko N seconds rakh sakta hai. Browser ise nahi dekhta.\n- `max-age=N`: browser use N seconds rakh sakta hai. `s-maxage` na ho to CDN bhi.\n- `private`: sirf browser rakh sakta hai. `no-store`: koi nahi.\n- Aisa header hai hi nahi: CDN use nahi rakhta.\n\nCDN copy ko **sirf path** se dhoondhta hai. Wo na cookie dekhta hai, na `?` ke baad ka kuch. Jis copy ka time baaki hai, wo origin se pooche bina di jaati hai. **Purge** ek path ko saare edge servers se hata deta hai, browsers se nahi."
+      },
+      "options": [
+        "Purane naam par hi file badlo aur `/static/logo.svg` ko purge karo",
+        "Use `/static/logo-v2.svg` naam se save karo aur pages me yahi address likho",
+        "File badlo aur pages me `/static/logo.svg?v=2` likho",
+        "File badlo aur ab se use `max-age=60` ke saath bhejo"
+      ],
+      "explanation": "Purani copies do jagah hain: edge servers me aur readers ke browser me. Pehli jagah akhbaar khaali kar sakta hai, par doosri tak uska haath nahi pahunchta.\n\n**Naya naam** dono se bach kar nikal jaata hai. `/static/logo-v2.svg` ki copy na kisi edge server ke paas hai, na kisi browser ke, isliye sabko use laana hi padega. Jin pages me ye naam likha hai, wo CDN par zyada se zyada 60 seconds purane hain, aur browser har visit par unhe phir se maangta hai. Isliye naya address do minute ke andar sab tak pahunch jaata hai.\n\nPurge browsers ko waise hi chhod deta hai. `?v=2` se browser phir se poochta to hai, par ye CDN use wahi file samajhta hai aur purani copy de deta hai. Naya `max-age` sirf ab se bheje gaye responses par lagta hai.\n\nIsi wajah se jin files ke naam me version ho, unhe ek saal tak rakhna surakshit hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "purge sirf edge servers saaf karta hai; pichhle hafte wale readers ke browser me purana logo 1 saal tak rahega"
+        },
+        {
+          "option": 2,
+          "mistake": "CDN `?` ke baad nahi dekhta, isliye jis edge server ke paas purana logo hai wo wahi de dega"
+        },
+        {
+          "option": 3,
+          "mistake": "jo copies rakhi ja chuki hain unki limit purani, 1 saal ki hai, aur naye header ke liye origin se koi poochta hi nahi"
+        }
+      ],
+      "revision_card": {
+        "front": "Purge ki jagah file ke naam me version kyun?",
+        "back": "Purge browsers tak nahi pahunchta; naye naam ki purani copy kahin hoti hi nahi."
+      }
+    }
+  }
+}

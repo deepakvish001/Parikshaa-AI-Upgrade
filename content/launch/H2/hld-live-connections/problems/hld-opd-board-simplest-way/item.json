@@ -1,0 +1,107 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-opd-board-simplest-way",
+  "version": 1,
+  "title": "Numbers on the waiting hall screen",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sd-hld",
+  "topic": "hld-live-connections",
+  "tags": {
+    "topics": [
+      "system-design",
+      "real-time-updates",
+      "polling"
+    ],
+    "patterns": [
+      "polling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h2",
+      "module": "Polling, long polling, streams and sockets",
+      "position": 1
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-opd-board",
+    "title": "The OPD number board",
+    "text": "Twelve district hospitals show queue numbers on screens outside the doctors' rooms, so that patients need not crowd at the door.\n\n- There are 240 screens. Each one shows the number now being called in one room.\n- The doctor presses **Next** on the computer in the room. That is an ordinary short request to the server, and it changes the number.\n- A screen only shows. It has no keys and sends no news of its own.\n- **Promise:** while the network is up, a new number is on the screen at most 10 seconds after the press.\n- The present server answers short requests, each in less than 1 second, and can take 500 of them a second.\n- It cannot hold a request or a connection open. For that, the team of two people would have to build and run a second service.\n- The hospital network drops for a few seconds, several times a day."
+  },
+  "stem": "Choose the way for the screens to learn the new number. It must keep the promise and need the least new work from the team. Which one is it?",
+  "options": [
+    "Each screen asks the server for its number every 30 seconds",
+    "Each screen asks the server for its number every 5 seconds",
+    "Each screen opens a WebSocket and the server sends every new number on it",
+    "Each screen sends a request that the server answers only when the number changes"
+  ],
+  "correct": 1,
+  "explanation": "Check the promise first, then the work.\n\n1. **Promise.** With an ask every 5 seconds, the worst case is a press just after an ask: 5 seconds of waiting and less than 1 second for the answer. That is under 6 seconds, and 10 are allowed. Asking every 30 seconds fails here.\n2. **Load.** 240 screens ÷ 5 = 48 requests a second. The server can take 500.\n3. **Work.** Short requests are what the server already answers. WebSocket and long polling both hold something open, so both need the second service.\n\nIf the network drops, the next ask simply brings the right number. A faster way would be worth its work only if the promise were much tighter.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "a number called just after an ask would wait up to 30 seconds, and the promise is 10"
+    },
+    {
+      "option": 2,
+      "mistake": "it keeps the promise, but the present server cannot hold a connection open, so a second service is needed"
+    },
+    {
+      "option": 3,
+      "mistake": "this is long polling: the request stays open while it waits, and the present server cannot do that"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\nways = {\n    \"Each screen asks the server for its number every 5 seconds\": (5, False),\n    \"Each screen asks the server for its number every 30 seconds\": (30, False),\n    \"Each screen opens a WebSocket and the server sends every new number on it\": (0, True),\n    \"Each screen sends a request that the server answers only when the number changes\": (0, True),\n}\ngood = [name for name, (wait, held) in ways.items()\n        if wait + 1 <= 10 and not held and (wait == 0 or 240 / wait <= 500)]\nassert len(good) == 1\nprint(json.dumps({\"answer\": good[0]}))\n",
+  "revision_card": {
+    "front": "When is plain polling enough?",
+    "back": "When the gap between asks plus the answer time is within the promised freshness, and the server can take the requests."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Waiting hall ki screen par number",
+      "stem": "Chuno ki screens ko naya number kaise pata chale. Tareeka vaada nibhaye aur team ko sabse kam naya kaam de. Wo kaunsa hai?",
+      "passage": {
+        "id": "hld-opd-board",
+        "title": "OPD ka number board",
+        "text": "Baarah zila hospitals doctors ke kamron ke bahar screens par queue ke number dikhate hain, taaki mareez darwaze par bheed na lagayein.\n\n- Kul 240 screens hain. Har screen ek kamre ka wo number dikhati hai jo abhi bulaya ja raha hai.\n- Doctor kamre ke computer par **Next** dabata hai. Ye server ko ek aam chhoti request hai, aur isse number badalta hai.\n- Screen sirf dikhati hai. Usme koi button nahi, aur wo apni taraf se koi khabar nahi bhejti.\n- **Vaada:** jab tak network chal raha hai, naya number dabane ke zyada se zyada 10 second baad screen par ho.\n- Aaj ka server chhoti requests ka jawab deta hai, har ek ka 1 second se kam me, aur ek second me 500 le sakta hai.\n- Wo kisi request ya connection ko khula nahi rakh sakta. Uske liye do logon ki team ko ek doosri service banani aur chalani padegi.\n- Hospital ka network din me kai baar kuch second ke liye chala jaata hai."
+      },
+      "options": [
+        "Har screen har 30 second me server se apna number poochti hai",
+        "Har screen har 5 second me server se apna number poochti hai",
+        "Har screen ek WebSocket kholti hai aur server har naya number us par bhejta hai",
+        "Har screen ek request bhejti hai jiska jawab server tabhi deta hai jab number badle"
+      ],
+      "explanation": "Pehle vaada jaancho, phir kaam.\n\n1. **Vaada.** Har 5 second me poocho, to sabse bura haal ye hai ki poochne ke turant baad button dabe: 5 second ka intezaar aur jawab ka 1 second se kam. Ye 6 second se kam hai, aur 10 ki chhoot hai. Har 30 second wala yahin fail hota hai.\n2. **Load.** 240 screens ÷ 5 = 48 requests ek second me. Server 500 le sakta hai.\n3. **Kaam.** Chhoti requests ka jawab server aaj bhi deta hai. WebSocket aur long polling dono kuch khula rakhte hain, isliye dono ko doosri service chahiye.\n\nNetwork toote to agli baar poochne par sahi number aa jaata hai. Tez tareeke ki mehnat tabhi theek hai jab vaada isse kaafi sakht ho.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "poochne ke turant baad bulaya gaya number 30 second tak ruk sakta hai, aur vaada 10 ka hai"
+        },
+        {
+          "option": 2,
+          "mistake": "vaada nibhta hai, par aaj ka server connection khula nahi rakh sakta, isliye doosri service chahiye"
+        },
+        {
+          "option": 3,
+          "mistake": "ye long polling hai: intezaar me request khuli rehti hai, aur aaj ka server ye nahi kar sakta"
+        }
+      ],
+      "revision_card": {
+        "front": "Seedhi polling kab kaafi hai?",
+        "back": "Jab poochne ka gap aur jawab ka time milakar vaade ke andar ho, aur server utni requests le sake."
+      }
+    }
+  }
+}

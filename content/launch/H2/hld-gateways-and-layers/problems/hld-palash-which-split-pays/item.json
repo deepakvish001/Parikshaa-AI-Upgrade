@@ -1,0 +1,108 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-palash-which-split-pays",
+  "version": 1,
+  "title": "Which split pays for four developers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-gateways-and-layers",
+  "tags": {
+    "topics": [
+      "system-design",
+      "services",
+      "scaling"
+    ],
+    "patterns": [
+      "service-boundaries",
+      "monolith"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h2",
+      "module": "Gateways, proxies and layers",
+      "position": 5
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-palash-society-app",
+    "title": "The small Palash society app",
+    "text": "Palash is a new society app, used by 5 societies. It is **one program** on one server with 8 cores. 4 developers look after all of it.\n\nCores that each part needs from 7:00 to 7:15 pm, the busiest time:\n\n| Part | Cores |\n|---|---|\n| visitors: shrinking gate photos | 20 |\n| visitors: entries at the gate | 0.4 |\n| dues | 0.2 |\n| complaints, tanker, notices, parking | 0.4 in all |\n\n- In these 15 minutes all cores are full, and every page takes 9 seconds. A page must open within 1 second.\n- A photo may be ready up to 30 minutes late. Nobody waits for it. After 7:15 pm hardly any new photos come in.\n- The program is released twice a week. A release takes 10 minutes, and no part has ever had to wait for another.\n- There is money for **one more server** with 8 cores."
+  },
+  "stem": "A new developer wants six services, one for each area: visitors, dues, complaints, tanker, notices and parking. Which plan makes pages fast at 7 pm with the one extra server, and gives the 4 developers the least to run?",
+  "options": [
+    "Make the six services; give the new server to visitors",
+    "Keep one program; run a second full copy on the new server",
+    "Move only the photo work to the new server; keep the rest as one program",
+    "Move only dues, the part with the money, to the new server"
+  ],
+  "correct": 2,
+  "explanation": "Look for the part that is **different** from the rest. The photos need 20 cores; all else together needs 0.4 + 0.2 + 0.4 = 1. Photos may also be late, and pages may not.\n\n**Move the photos.** The old server then needs 1 of its 8 cores, so pages are fast. The photo work is 20 × 15 = 300 core-minutes. On 8 cores it takes 37.5 minutes, so it ends 22.5 minutes after 7:15 pm, inside the 30 allowed.\n\n**A second full copy** gives 16 cores for a need of 21. **Six services** leave the gate's entries beside the photos on one server. **Dues** alone frees only 0.2.\n\nServices released apart help when teams block each other. Here nobody has waited, so five more services would be work without a gain.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "photos and gate entries would still share 8 cores, so the gate's pages stay slow, and there are six things to release"
+    },
+    {
+      "option": 1,
+      "mistake": "the two copies have 16 cores and need 21, so both are full and every page stays slow"
+    },
+    {
+      "option": 3,
+      "mistake": "this takes 0.2 of a core off the old server; the photos still ask for 20 of its 8"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json\nCORES, PEAK, LATE = 8, 15, 30\nphoto, gate, dues, rest = 20, 0.4, 0.2, 0.4\ndef split_ok(pages_side, photo_side_has_pages):\n    late = photo * PEAK / CORES - PEAK\n    return pages_side <= CORES and not photo_side_has_pages and late <= LATE\nplans = {\n    \"Move only the photo work to the new server; keep the rest as one program\": split_ok(gate + dues + rest, False),\n    \"Make the six services; give the new server to visitors\": split_ok(dues + rest, True),\n    \"Keep one program; run a second full copy on the new server\": photo + gate + dues + rest <= 2 * CORES,\n    \"Move only dues, the part with the money, to the new server\": photo + gate + rest <= CORES,\n}\ngood = [p for p, ok in plans.items() if ok]\nassert len(good) == 1\nprint(json.dumps({\"answer\": good[0]}))\n",
+  "revision_card": {
+    "front": "When does splitting off one part pay?",
+    "back": "When that part needs far more machine than the rest, or may be late when the rest may not, or its releases hold others up."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Chaar developers ke liye kaunsa split",
+      "stem": "Ek naya developer chhe services chahta hai, har kaam ki ek: visitors, dues, complaints, tanker, notices aur parking. Ek extra server ke saath kaunsa plan 7 pm par pages tez karega, aur 4 developers ko sabse kam cheezein chalane ko dega?",
+      "passage": {
+        "id": "hld-palash-society-app",
+        "title": "Chhoti Palash society app",
+        "text": "Palash ek nayi society app hai, jise 5 societies istemal karti hain. Ye 8 cores wale ek server par **ek hi program** hai. 4 developers poora sambhalte hain.\n\n7:00 se 7:15 pm sabse busy waqt hai. Tab har hisse ko itne cores chahiye:\n\n| Hissa | Cores |\n|---|---|\n| visitors: gate ki photos chhoti karna | 20 |\n| visitors: gate ki entries | 0.4 |\n| dues | 0.2 |\n| complaints, tanker, notices, parking | kul 0.4 |\n\n- In 15 minutes me saare cores bhare rehte hain, aur har page 9 seconds leta hai. Page 1 second ke andar khulna chahiye.\n- Photo 30 minutes tak der se taiyaar ho sakti hai. Uska koi intezaar nahi karta. 7:15 pm ke baad nayi photos na ke barabar aati hain.\n- Program hafte me do baar release hota hai. Release 10 minutes leta hai, aur kabhi kisi hisse ko doosre ka intezaar nahi karna pada.\n- **Ek aur server** ka paisa hai, 8 cores wala."
+      },
+      "options": [
+        "Chhe services banao; naya server visitors ko do",
+        "Ek hi program rakho; naye server par uski doosri poori copy chalao",
+        "Sirf photo ka kaam naye server par le jao; baaki ek hi program rahe",
+        "Sirf dues, yaani paise wala hissa, naye server par le jao"
+      ],
+      "explanation": "Wo hissa dhoondho jo baaki se **alag** hai. Photos ko 20 cores chahiye; baaki sab ko milakar 0.4 + 0.2 + 0.4 = 1. Photos der se bhi chalengi, pages nahi.\n\n**Photos hatao.** Phir purane server ko 8 me se 1 core chahiye, isliye pages tez hain. Photos ka kaam 20 × 15 = 300 core-minutes hai. 8 cores par ye 37.5 minutes leta hai, yaani 7:15 pm ke 22.5 minutes baad khatam, jo 30 ki chhoot ke andar hai.\n\n**Doosri poori copy** se 16 cores milte hain, chahiye 21. **Chhe services** me gate ki entries photos ke saath ek hi server par rehti hain. Sirf **dues** hatane se 0.2 hi khaali hota hai.\n\nAlag-alag release tab kaam aata hai jab teams ek doosre ko rokti hain. Yahan kisi ne intezaar nahi kiya, isliye paanch aur services bina fayde ka kaam hoti.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "photos aur gate ki entries phir bhi 8 cores baantenge, isliye gate ke pages dheeme rahenge, aur release karne ko chhe cheezein hongi"
+        },
+        {
+          "option": 1,
+          "mistake": "do copies ke paas 16 cores hain aur chahiye 21, isliye dono bhare rahenge aur har page dheema rahega"
+        },
+        {
+          "option": 3,
+          "mistake": "isse purane server se 0.2 core hi hatta hai; photos phir bhi 8 cores wale server se 20 maangti hain"
+        }
+      ],
+      "revision_card": {
+        "front": "Ek hissa alag karna kab fayda deta hai?",
+        "back": "Jab use baaki se bahut zyada machine chahiye, ya wo der se chal sakta ho aur baaki nahi, ya uske release doosron ko rokte hon."
+      }
+    }
+  }
+}

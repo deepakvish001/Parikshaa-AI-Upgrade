@@ -1,0 +1,106 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-society-calls-in-the-clear",
+  "version": 1,
+  "title": "Nobody on the way may read it",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-gateways-and-layers",
+  "tags": {
+    "topics": [
+      "system-design",
+      "security",
+      "gateways"
+    ],
+    "patterns": [
+      "tls-termination"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h2",
+      "module": "Gateways, proxies and layers",
+      "position": 3
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-gulmohar-society-app",
+    "title": "The Gulmohar society app",
+    "text": "60 housing societies use one app. All its calls come to one address, and a gateway sends each call to one of six services by its path.\n\n```text\nphones, gate tablets --TLS--> gateway --plain HTTP--> services\n  /visitors   /dues     /complaints\n  /tanker     /notices  /parking\n```\n\n- After login, a caller gets a **signed token** with the flat number. Every call carries it in a header. Today each service has its own copy of the code that checks the signature and the expiry time.\n- Each service has its own database, with its records and each society's rules. The gateway can reach none of these databases.\n- A gate tablet opens one connection and keeps it for its whole 8-hour shift. For each tablet, the gateway keeps one connection to `/visitors` just as long.\n- The network between the gateway and the services is shared with other firms in the building.\n- Booking a water tanker takes three screens. The `/tanker` service keeps the half-filled booking, the **draft**, in its own memory until the last screen.\n- Every service is released once a day, at any hour. A release restarts its servers one after another."
+  },
+  "stem": "A new rule says: whoever copies packets, on the internet or on the building's shared network, must not be able to read a token or any flat's data. The one address and the six paths must keep working. Which design meets the rule?",
+  "options": [
+    "The gateway ends the caller's TLS and opens its own TLS connection to the service",
+    "The gateway passes the caller's TLS on unopened, and the service ends it",
+    "The gateway ends the caller's TLS and signs each plain HTTP call it sends on",
+    "The gateway ends the caller's TLS, removes the token and sends the rest on as plain HTTP"
+  ],
+  "correct": 0,
+  "explanation": "TLS protects a call only between its two ends. Today one end is the phone and the other is the gateway. After the gateway, path, token and body all travel as plain HTTP, over a network that other firms share.\n\nThe gateway has to open the call, because it chooses the service by the path. So the first TLS connection must end there. The second stretch then needs protection of its own: a **second TLS connection**, from the gateway to the service. Now both networks carry only encrypted bytes, and the paths still work.\n\nPassing TLS through would hide the call from the gateway too. Signing stops a silent change, not reading. Removing the token leaves names, bills and complaints open.\n\nThe call is still open inside the gateway itself, so that machine must be guarded well.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "the path is inside the encryption, so the gateway could no longer tell which of the six services a call is for"
+    },
+    {
+      "option": 2,
+      "mistake": "a signature shows whether a call was changed; everything in the call can still be read"
+    },
+    {
+      "option": 3,
+      "mistake": "the token is safe, but the flat's data still crosses the shared network in the clear"
+    }
+  ],
+  "time_target_sec": 120,
+  "revision_card": {
+    "front": "TLS ends at the gateway. What about the way to the service?",
+    "back": "It is plain unless the gateway opens a second TLS connection; signing alone does not hide anything."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Raaste me koi padh na paaye",
+      "stem": "Naya niyam kehta hai: koi internet par ya building ke saajhe network par packets copy kare, to wo token ya kisi flat ka data padh na sake. Ek address aur chhe paths pehle ki tarah chalne chahiye. Kaunsa design ye niyam poora karta hai?",
+      "passage": {
+        "id": "hld-gulmohar-society-app",
+        "title": "Gulmohar society app",
+        "text": "60 housing societies ek hi app istemal karti hain. Iski saari calls ek address par aati hain, aur ek gateway har call ko uske path ke hisaab se chhe services me se ek ko bhejta hai.\n\n```text\nphones, gate tablets --TLS--> gateway --plain HTTP--> services\n  /visitors   /dues     /complaints\n  /tanker     /notices  /parking\n```\n\n- Login ke baad caller ko ek **signed token** milta hai jisme flat number hota hai. Har call use header me le jaati hai. Aaj har service ke paas signature aur expiry time jaanchne wale code ki apni copy hai.\n- Har service ka apna database hai, jisme uske records aur har society ke niyam hain. Gateway inme se kisi database tak nahi pahunch sakta.\n- Gate ka tablet ek connection kholta hai aur use poori 8 ghante ki shift tak rakhta hai. Har tablet ke liye gateway bhi `/visitors` tak ek connection utni hi der rakhta hai.\n- Gateway aur services ke beech ka network building ki doosri firms ke saath saajha hai.\n- Water tanker book karne me teen screens lagti hain. `/tanker` service aadhi bhari booking, yaani **draft**, aakhri screen tak apni memory me rakhti hai.\n- Har service din me ek baar release hoti hai, kisi bhi waqt. Release uske servers ko ek ke baad ek restart karta hai."
+      },
+      "options": [
+        "Gateway caller ka TLS khatam karta hai aur service tak apna TLS connection kholta hai",
+        "Gateway caller ka TLS bina khole aage bhejta hai, aur service use khatam karti hai",
+        "Gateway caller ka TLS khatam karta hai aur aage bheji har plain HTTP call ko sign karta hai",
+        "Gateway caller ka TLS khatam karta hai, token hata deta hai aur baaki plain HTTP me aage bhejta hai"
+      ],
+      "explanation": "TLS call ko sirf apne do siron ke beech bachata hai. Aaj ek sira phone hai aur doosra gateway. Gateway ke baad path, token aur body, sab plain HTTP me jaate hain, aise network par jo doosri firms ke saath saajha hai.\n\nGateway ko call kholni hi padti hai, kyunki wo service path dekh kar chunta hai. Isliye pehla TLS connection wahin khatam hoga. Doosre hisse ko apni suraksha chahiye: gateway se service tak **doosra TLS connection**. Ab dono networks par sirf encrypted bytes hain, aur paths bhi chalte hain.\n\nTLS ko seedha aage bhej dein to call gateway se bhi chhup jaati hai. Sign karne se chupke se badalna rukta hai, padhna nahi. Token hatane par bhi naam, bill aur complaints khule rehte hain.\n\nGateway ke andar call ab bhi khuli hoti hai, isliye us machine ko achhe se bachana zaroori hai.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "path encryption ke andar hai, isliye gateway jaan hi nahi paayega ki call chhe me se kis service ki hai"
+        },
+        {
+          "option": 2,
+          "mistake": "signature batata hai ki call badli gayi ya nahi; call ki har cheez phir bhi padhi ja sakti hai"
+        },
+        {
+          "option": 3,
+          "mistake": "token bach gaya, par flat ka data ab bhi saajhe network par khula jaata hai"
+        }
+      ],
+      "revision_card": {
+        "front": "TLS gateway par khatam hota hai. Service tak ka raasta?",
+        "back": "Khula hai, jab tak gateway doosra TLS connection na khole; sirf sign karne se kuch chhupta nahi."
+      }
+    }
+  }
+}

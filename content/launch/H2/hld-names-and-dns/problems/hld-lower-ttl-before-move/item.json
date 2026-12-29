@@ -1,0 +1,109 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-lower-ttl-before-move",
+  "version": 1,
+  "title": "A Sunday move with two promises",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sd-hld",
+  "topic": "hld-names-and-dns",
+  "tags": {
+    "topics": [
+      "system-design",
+      "dns",
+      "caching"
+    ],
+    "patterns": [
+      "dns",
+      "ttl",
+      "migration"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h2",
+      "module": "Names and DNS",
+      "position": 3
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-museum-ticket-move",
+    "title": "The museum's ticket site moves",
+    "text": "A state museum sells tickets at `tickets.museum.example`. On Sunday the site moves from an old server to a new one.\n\n```text\nrecord   tickets.museum.example, type A\nold      203.0.113.10\nnew      198.51.100.20\nTTL      14400 s (4 hours)\nchange   Sunday 09:00\n```\n\n- All pages, such as `/book` and `/school`, are under this name. A browser asks a **resolver** for the address of the name in the link, connects to that address, and then asks the server there for the page.\n- The resolver asks the museum's **authority**, the DNS server that holds the record, and gets what the record holds at that moment. It keeps the answer for the TTL that came with it. After that, the next visitor's question makes it ask again.\n- Every resolver obeys the TTL. Phones and browsers keep no DNS answer.\n- The new server opens at 09:00, not before. The old one stays on for a week.\n\n**Later plan:** two regions, North and South, and a TTL of 300 s. The authority gives the region nearer to the resolver that asks. It checks each region every 30 s and stops giving out a region after 3 failed checks in a row."
+  },
+  "stem": "Plan the Sunday move again. Nobody may be sent to the new server before 09:00, and from 09:05 on, nobody may be sent to the old one. Until the plan starts, the TTL is 4 hours. Which plan keeps both promises?",
+  "options": [
+    "Set the TTL to 300 s at 08:55, then change the address at 09:00",
+    "Set the TTL to 300 s at 04:30, then change the address at 09:00",
+    "Set the TTL to 300 s and change the address, both together at 09:00",
+    "Leave the TTL as it is and change the address at 04:30 instead of 09:00"
+  ],
+  "correct": 1,
+  "explanation": "A lower TTL is itself a change of the record, and it spreads as slowly as any other. Resolvers keep the answers they have, with the **old** TTL on them.\n\n1. At 04:30 the TTL becomes 300 s. The last answer with 4 hours on it was given just before, and it is gone by 08:30.\n2. So at 09:00 every kept answer has a TTL of 300 s.\n3. The address changes at 09:00. The last old answer is gone by 09:05.\n\nThe rule: lower the TTL at least one **old** TTL before the move, here at 05:00 or earlier.\n\nLowering it at 08:55 or 09:00 leaves long answers in the resolvers. Changing the address early sends visitors to a closed server. Once the move is calm, the team can raise the TTL again to spare the authority.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "a resolver that asked at 08:50 got the old address with 4 hours on it and keeps it until 12:50"
+    },
+    {
+      "option": 2,
+      "mistake": "the new TTL comes only with new answers; one given at 08:59 still lives until 12:59"
+    },
+    {
+      "option": 3,
+      "mistake": "from 04:30 on, resolvers that ask are given the new server, which opens only at 09:00"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\nH = 3600\nOPEN, LIMIT = 9 * H, 9 * H + 300\nplans = {\n    \"Set the TTL to 300 s at 04:30, then change the address at 09:00\": (4 * H + 1800, 9 * H),\n    \"Set the TTL to 300 s at 08:55, then change the address at 09:00\": (8 * H + 3300, 9 * H),\n    \"Set the TTL to 300 s and change the address, both together at 09:00\": (9 * H, 9 * H),\n    \"Leave the TTL as it is and change the address at 04:30 instead of 09:00\": (10 ** 9, 4 * H + 1800),\n}\ngood = []\nfor text, (lower, move) in plans.items():\n    last_old = max(t + (300 if t >= lower else 4 * H) for t in range(0, move))\n    if move >= OPEN and last_old <= LIMIT:\n        good.append(text)\nassert len(good) == 1\nprint(json.dumps({\"answer\": good[0]}))\n",
+  "revision_card": {
+    "front": "When do you lower the TTL for a move?",
+    "back": "At least one old TTL before it, so that every long-lived answer has run out."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Do vaadon wala Sunday ka shift",
+      "stem": "Sunday ka shift phir se plan karo. 09:00 se pehle koi naye server par nahi jaana chahiye, aur 09:05 se koi purane par nahi jaana chahiye. Plan shuru hone tak TTL 4 ghante hai. Kaunsa plan dono vaade nibhata hai?",
+      "passage": {
+        "id": "hld-museum-ticket-move",
+        "title": "Museum ki ticket site ka shift",
+        "text": "Ek state museum `tickets.museum.example` par tickets bechta hai. Sunday ko site purane server se naye server par jaati hai.\n\n```text\nrecord   tickets.museum.example, type A\nold      203.0.113.10\nnew      198.51.100.20\nTTL      14400 s (4 hours)\nchange   Sunday 09:00\n```\n\n- Saare pages, jaise `/book` aur `/school`, isi naam ke neeche hain. Browser link wale naam ka address ek **resolver** se poochta hai, us address se judta hai, aur phir wahan ke server se page maangta hai.\n- Resolver museum ki **authority** se poochta hai, yaani us DNS server se jiske paas record hai. Us pal record me jo hai, wahi jawab milta hai. Resolver use utni der rakhta hai jitna TTL jawab ke saath aaya. Uske baad agle visitor ke sawaal par wo dobara poochta hai.\n- Har resolver TTL maanta hai. Phone aur browser DNS ka koi jawab apne paas nahi rakhte.\n- Naya server 09:00 par khulta hai, usse pehle nahi. Purana ek hafte tak chalta rahega.\n\n**Aage ka plan:** do regions, North aur South, aur TTL 300 s. Jo resolver poochta hai, authority use uske zyada paas wala region deti hai. Wo har region ko har 30 s me check karti hai aur lagataar 3 checks fail hone par us region ka address dena band kar deti hai."
+      },
+      "options": [
+        "08:55 par TTL 300 s karo, phir 09:00 par address badlo",
+        "04:30 par TTL 300 s karo, phir 09:00 par address badlo",
+        "TTL 300 s karna aur address badalna, dono ek saath 09:00 par karo",
+        "TTL waisa hi rehne do aur address 09:00 ki jagah 04:30 par badlo"
+      ],
+      "explanation": "TTL kam karna khud record ka ek badlav hai, aur wo bhi utna hi dheere phailta hai. Resolvers ke paas jo jawab hain, wo **purane** TTL ke saath hi rehte hain.\n\n1. 04:30 par TTL 300 s ho jaata hai. 4 ghante wala aakhri jawab usse theek pehle diya gaya, aur wo 08:30 tak khatam hai.\n2. Isliye 09:00 par rakhe hue har jawab ka TTL 300 s hai.\n3. 09:00 par address badalta hai. Aakhri purana jawab 09:05 tak khatam hai.\n\nNiyam: shift se kam se kam ek **purana** TTL pehle TTL kam karo, yahan 05:00 par ya usse pehle.\n\n08:55 ya 09:00 par kam karne se lambe jawab resolvers me reh jaate hain. Address jaldi badalne se visitors band server par pahunchte hain. Shift shaant ho jaaye, to team TTL phir badha sakti hai taaki authority par bojh kam rahe.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "jis resolver ne 08:50 par poocha, use purana address 4 ghante ke saath mila aur wo use 12:50 tak rakhega"
+        },
+        {
+          "option": 2,
+          "mistake": "naya TTL sirf naye jawabon ke saath aata hai; 08:59 par diya jawab 12:59 tak chalega"
+        },
+        {
+          "option": 3,
+          "mistake": "04:30 se hi poochne wale resolvers ko naya server milne lagega, jo 09:00 par hi khulta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Shift ke liye TTL kab kam karte hain?",
+        "back": "Kam se kam ek purana TTL pehle, taaki lambi umar wale saare jawab khatam ho chuke hon."
+      }
+    }
+  }
+}

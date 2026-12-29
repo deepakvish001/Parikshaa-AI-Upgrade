@@ -1,0 +1,108 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-edited-recipe-eight-servers",
+  "version": 1,
+  "title": "An edited recipe on eight servers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "sd-hld",
+  "topic": "hld-cache-patterns",
+  "tags": {
+    "topics": [
+      "system-design",
+      "caching",
+      "consistency"
+    ],
+    "patterns": [
+      "cache-invalidation",
+      "shared-cache"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h4",
+      "module": "Ways to use a cache",
+      "position": 5
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-home-recipe-site",
+    "title": "The home cooks' recipe site",
+    "text": "In the evening the site's database is too busy. Its work at the peak:\n\n```text\ndata             reads      one read   changes\nrecipe text      2000/s     20 ms      3 edits a day\nvote counts      2000/s     1 ms       300 votes/s\nsaved lists      50/s       20 ms      10 a minute\neditors' report  1/hour     6000 ms    every hour\n```\n\n- 8 app servers share the visitors evenly. A cache can sit in each server's memory, or be shared, 1 ms away. Either has room for 10,000 recipes.\n- The cache only keeps what the servers put in; it cannot reach the database. Nothing expires unless a time is set.\n- At the peak, 9 of 10 recipe opens go to 5,000 **favourites**, all about equally. Regulars open each one many times a day.\n- From 2 to 4 pm the regulars are away. New visitors open 30,000 other recipes, once each.\n- After an edit, every reader must get the new text within 5 seconds.\n- A crash may lose at most the last 60 seconds of votes.\n- The database can take 100 vote updates a second. One update can add many votes to a recipe. Peak votes go to about 500 recipes."
+  },
+  "stem": "The team compares four setups for recipe texts. Which one keeps the promise about edits **and** serves most opens of favourites at the peak from the cache?",
+  "options": [
+    "One shared cache; saving an edit deletes the recipe's entry there",
+    "A cache in each server; the server that saves an edit deletes the entry in its memory",
+    "A cache in each server; every entry expires 5 seconds after it is stored",
+    "One shared cache; every entry expires one hour after it is stored"
+  ],
+  "correct": 0,
+  "explanation": "**The promise.** With a cache in each server there are up to 8 copies of a recipe. The server that saves the edit can delete only its own, so the other 7 go on showing the old text. With one shared copy, one delete is enough. Sharing alone does not help: with a one-hour expiry, the one copy can be old for an hour.\n\n**The hits.** A 5 second expiry in each server keeps the promise but wastes the cache. Favourites get 9 of 10 of the 2,000 opens, so 1,800 a second, or 225 on each server. Over 5,000 favourites, one of them comes about every 22 seconds. After 5 seconds its copy is gone, so roughly 4 of 5 opens go to the database.\n\nThe shared cache costs 1 ms more a read, against 20 ms at the database. As a safety net for a delete that fails, teams often add an expiry too.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "the other 7 servers still hold the old text, and nothing there expires"
+    },
+    {
+      "option": 2,
+      "mistake": "never too old, but on one server a favourite is opened about once in 22 seconds, so its entry has mostly expired"
+    },
+    {
+      "option": 3,
+      "mistake": "all servers agree, but all of them can show the old text for up to an hour instead of 5 seconds"
+    }
+  ],
+  "time_target_sec": 180,
+  "solver": "import json\nopens, servers, favourites = 2000 * 9 / 10, 8, 5000\nFOREVER = 10 ** 9\n\ndef setup(copies, expiry, deleted):\n    rate = opens / copies / favourites\n    hit = 1.0 if expiry == FOREVER else rate * expiry / (1 + rate * expiry)\n    oldest = 0 if deleted == copies else expiry\n    return oldest <= 5 and hit > 0.5\n\nsetups = {\n    \"One shared cache; saving an edit deletes the recipe's entry there\": (1, FOREVER, 1),\n    \"A cache in each server; the server that saves an edit deletes the entry in its memory\": (servers, FOREVER, 1),\n    \"A cache in each server; every entry expires 5 seconds after it is stored\": (servers, 5, 0),\n    \"One shared cache; every entry expires one hour after it is stored\": (1, 3600, 0),\n}\ngood = [name for name, s in setups.items() if setup(*s)]\nassert len(good) == 1\nprint(json.dumps({\"answer\": good[0]}))\n",
+  "revision_card": {
+    "front": "Why is an edit easier with one shared cache than with a cache in each server?",
+    "back": "One copy, so one delete reaches everybody. Copies in other servers' memory stay old until they expire."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Edit hui recipe aur aath servers",
+      "stem": "Recipe text ke liye team chaar setups ki tulna kar rahi hai. Kaunsa setup edits ka vaada nibhata hai **aur** peak par favourites ke zyadatar opens cache se deta hai?",
+      "passage": {
+        "id": "hld-home-recipe-site",
+        "title": "Ghar ke khaane ki recipe site",
+        "text": "Shaam ko site ka database bahut busy ho jaata hai. Peak par uska kaam (\"one read\" = ek read ka time, \"changes\" = badlaav):\n\n```text\ndata             reads      one read   changes\nrecipe text      2000/s     20 ms      3 edits a day\nvote counts      2000/s     1 ms       300 votes/s\nsaved lists      50/s       20 ms      10 a minute\neditors' report  1/hour     6000 ms    every hour\n```\n\n- 8 app servers visitors ko barabar baant lete hain. Cache har server ki memory me ho sakta hai, ya shared, 1 ms door. Dono me 10,000 recipes ki jagah hai.\n- Cache me wahi rehta hai jo servers daalte hain. Wo database tak nahi pahunch sakta. Jab tak team time set na kare, kuch expire nahi hota.\n- Peak par 10 me se 9 recipe opens 5,000 **favourites** ke hote hain, sab lagbhag barabar. Regulars har favourite ko din me kai baar kholte hain.\n- 2 se 4 pm tak regulars nahi aate. Us waqt naye visitors 30,000 doosri recipes kholte hain, har ek bas ek baar.\n- Edit ke baad har reader ko 5 seconds ke andar naya text milna chahiye.\n- Crash me zyada se zyada aakhri 60 seconds ke votes kho sakte hain.\n- Database ek second me 100 vote updates le sakta hai. Ek update ek recipe me kai votes jod sakta hai. Peak par votes lagbhag 500 recipes par aate hain."
+      },
+      "options": [
+        "Ek shared cache; edit save hote hi wahan se recipe ki entry delete",
+        "Har server me cache; jo server edit save kare wo apni memory se entry delete kare",
+        "Har server me cache; har entry store hone ke 5 seconds baad expire",
+        "Ek shared cache; har entry store hone ke ek ghante baad expire"
+      ],
+      "explanation": "**Vaada.** Har server me cache ho to ek recipe ki 8 tak copies hoti hain. Edit save karne wala server sirf apni copy delete kar sakta hai, isliye baaki 7 purana text dikhate rehte hain. Shared cache me copy ek hi hai, to ek delete kaafi hai. Sirf share karna kaafi nahi: ek ghante ki expiry ho to wahi copy ek ghante tak purani reh sakti hai.\n\n**Hits.** Har server me 5 second ki expiry vaada to nibhati hai, par cache bekaar kar deti hai. 2,000 opens me 10 me se 9 favourites ke hain, yaani second me 1,800, har server par 225. 5,000 favourites me baanto to ek favourite lagbhag 22 seconds me ek baar aata hai. 5 seconds baad uski copy ja chuki hoti hai, isliye lagbhag 5 me se 4 opens database par jaate hain.\n\nShared cache me har read 1 ms zyada leta hai, jabki database 20 ms leta hai. Koi delete fail ho jaaye, uske bachaav ke liye teams aksar expiry bhi lagati hain.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "baaki 7 servers ke paas purana text rehta hai, aur wahan kuch expire nahi hota"
+        },
+        {
+          "option": 2,
+          "mistake": "zyada purana kabhi nahi, par ek server par koi favourite lagbhag 22 seconds me ek baar khulta hai, isliye entry aksar expire ho chuki hoti hai"
+        },
+        {
+          "option": 3,
+          "mistake": "saare servers ek jaisa dikhate hain, par 5 seconds ki jagah ek ghante tak sab purana text dikha sakte hain"
+        }
+      ],
+      "revision_card": {
+        "front": "Har server ke cache ke mukable ek shared cache me edit aasaan kyun hai?",
+        "back": "Copy ek hai, to ek delete sab tak pahunchta hai. Doosre servers ki memory wali copies expire hone tak purani rehti hain."
+      }
+    }
+  }
+}

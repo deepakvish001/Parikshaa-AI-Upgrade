@@ -1,0 +1,108 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-power-cut-notice-hot-key",
+  "version": 1,
+  "title": "The notice that one node cannot carry",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-cache-gone-wrong",
+  "tags": {
+    "topics": [
+      "system-design",
+      "caching",
+      "load"
+    ],
+    "patterns": [
+      "hot-key",
+      "local-cache"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h4",
+      "module": "When the cache is wrong",
+      "position": 4
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-electricity-bill-page",
+    "title": "The electricity bill page",
+    "text": "An electricity board shows each consumer the bill online. On the last date, 3,000 pages are opened a second. A consumer opens the page about once a day.\n\n- **App servers:** 20. Each page open goes to any one of them at random. Browsers are told never to store the page.\n- **Shared cache:** 5 nodes. A key lives on exactly one node. A node can serve 2,500 reads a second.\n- **Database:** one, with no replicas. It can serve 800 reads a second; above that, reads slow down until they time out.\n\n| Key | Read from the shared cache | Allowed to be late |\n|---|---|---|\n| `bill:<consumer>` | on every page open | 24 hours |\n| `paid:<consumer>` | on every page open | 24 hours |\n| `notice:today` | on every page open | 30 seconds |\n| `rate:home` | when a server has no copy of its own | 10 minutes |\n\n- Each app server keeps `rate:home` in its own memory for 10 minutes, counted from its own last load.\n- A new notice is put into the shared cache at once.\n- When the shared cache has no answer, the app server reads the database and stores the value in the shared cache."
+  },
+  "stem": "On the last date, one shared cache node is overloaded while the other 4 are well below their limit. A third of all shared cache reads are for one key, `notice:today`, and it lives on that node. Which change fixes this within the rules of the brief?",
+  "options": [
+    "Keep the notice in each app server's memory for 10 seconds",
+    "Keep the notice in each app server's memory for 10 minutes, like the rate",
+    "Add 5 more nodes, so that each node of the shared cache gets fewer reads",
+    "Read the notice from the database, so that the shared cache is left alone"
+  ],
+  "correct": 0,
+  "explanation": "Each of the 3,000 page opens a second reads the notice, so one node gets 3,000 reads a second for this key alone. Its limit is 2,500.\n\n**With a 10-second copy in memory**, each of the 20 app servers asks the shared cache about once in 10 seconds. That is about 2 reads a second instead of 3,000. A new notice reaches everybody within about 10 seconds, inside the allowed 30.\n\nA 10-minute copy cuts the reads too, but a power cut notice could come 10 minutes late. New nodes share out the **keys**, not the reads of one key: whichever node holds the notice gets all 3,000. The database is weaker still, with a limit of 800.\n\nBefore choosing how long to keep a local copy, ask how late the value may be.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "the node would be free, but a new notice may be at most 30 seconds late"
+    },
+    {
+      "option": 2,
+      "mistake": "a key lives on exactly one node, so one node still gets all 3,000 reads a second for it"
+    },
+    {
+      "option": 3,
+      "mistake": "that is 3,000 reads a second on a database that can serve 800"
+    }
+  ],
+  "time_target_sec": 120,
+  "solver": "import json\npages, servers, node, db, late = 3000, 20, 2500, 800, 30\nrows = [(\"Keep the notice in each app server's memory for 10 seconds\", servers / 10, node, 10),\n        (\"Keep the notice in each app server's memory for 10 minutes, like the rate\", servers / 600, node, 600),\n        (\"Add 5 more nodes, so that each node of the shared cache gets fewer reads\", pages, node, 0),\n        (\"Read the notice from the database, so that the shared cache is left alone\", pages, db, 0)]\ngood = [r[0] for r in rows if r[1] <= r[2] and r[3] <= late]\nassert len(good) == 1\nprint(json.dumps({\"answer\": good[0]}))\n",
+  "revision_card": {
+    "front": "One key is too hot for its cache node. Why do more nodes not help?",
+    "back": "A key lives on one node. Keep a short copy in each app server's memory, no longer than the value may be late."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek node se na uthne wala notice",
+      "stem": "Aakhri tareekh par shared cache ka ek node overload hai, jabki baaki 4 apni limit se kaafi neeche hain. Shared cache ke saare reads me se ek tihaai ek hi key ke hain, `notice:today`, aur wo usi node par rehti hai. Brief ke niyamon ke andar kaunsa badlaav ise theek karta hai?",
+      "passage": {
+        "id": "hld-electricity-bill-page",
+        "title": "Bijli bill ka page",
+        "text": "Ek bijli board har consumer ko bill online dikhata hai. Aakhri tareekh par har second 3,000 pages khulte hain. Ek consumer din me lagbhag ek baar page kholta hai.\n\n- **App servers:** 20. Har page open inme se kisi bhi ek par random jaata hai. Browsers ko kaha gaya hai ki page kabhi store na karein.\n- **Shared cache:** 5 nodes. Ek key theek ek hi node par rehti hai. Ek node har second 2,500 reads de sakta hai.\n- **Database:** ek, bina kisi replica ke. Wo har second 800 reads de sakta hai; usse upar reads dheeme hote jaate hain aur time out ho jaate hain.\n\n| Key | Shared cache se kab padhi jaati hai | Kitni late chalegi |\n|---|---|---|\n| `bill:<consumer>` | har page open par | 24 ghante |\n| `paid:<consumer>` | har page open par | 24 ghante |\n| `notice:today` | har page open par | 30 seconds |\n| `rate:home` | jab server ke paas apni copy na ho | 10 minutes |\n\n- Har app server `rate:home` ko apni memory me 10 minutes rakhta hai, apne pichhle load se gin kar.\n- Naya notice turant shared cache me daal diya jaata hai.\n- Shared cache ke paas jawab na ho, to app server database se padhta hai aur value shared cache me rakh deta hai."
+      },
+      "options": [
+        "Notice ko har app server ki memory me 10 seconds rakho",
+        "Notice ko har app server ki memory me 10 minutes rakho, rate ki tarah",
+        "5 aur nodes jodo, taaki shared cache ke har node par kam reads aayein",
+        "Notice ko database se padho, taaki shared cache par bojh na aaye"
+      ],
+      "explanation": "Har second ke 3,000 page opens me se har ek notice padhta hai, isliye sirf is key ke 3,000 reads har second ek node par aate hain. Uski limit 2,500 hai.\n\n**Memory me 10 seconds ki copy se** 20 app servers me se har ek shared cache se lagbhag 10 seconds me ek baar poochta hai. Ye 3,000 ki jagah har second lagbhag 2 reads hain. Naya notice lagbhag 10 seconds me sab tak pahunchta hai, yaani allowed 30 ke andar.\n\n10 minutes ki copy bhi reads kam karti hai, par bijli katne ka notice 10 minutes late aa sakta hai. Naye nodes **keys** baantte hain, ek key ke reads nahi: notice jis node par ho, saare 3,000 usi par aayenge. Database to aur kamzor hai, uski limit 800 hai.\n\nLocal copy kitni der rakhni hai, ye chunne se pehle poocho ki value kitni late chalegi.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "node to khaali ho jaata, par naya notice zyada se zyada 30 seconds late ho sakta hai"
+        },
+        {
+          "option": 2,
+          "mistake": "ek key theek ek hi node par rehti hai, isliye uske saare 3,000 reads har second phir bhi ek hi node par aate hain"
+        },
+        {
+          "option": 3,
+          "mistake": "ye us database par har second 3,000 reads hain jo sirf 800 de sakta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Ek key apne cache node ke liye bahut garam hai. Zyada nodes kyun kaam nahi aate?",
+        "back": "Key ek hi node par rehti hai. Har app server ki memory me chhoti der ki copy rakho, utni hi jitni late value chal sakti hai."
+      }
+    }
+  }
+}

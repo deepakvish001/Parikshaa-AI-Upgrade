@@ -1,0 +1,108 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-gate-tablets-fourth-copy",
+  "version": 1,
+  "title": "The gate tablets and the fourth copy",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sd-hld",
+  "topic": "hld-gateways-and-layers",
+  "tags": {
+    "topics": [
+      "system-design",
+      "load-balancing",
+      "connections"
+    ],
+    "patterns": [
+      "load-balancing",
+      "layer-7"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h2",
+      "module": "Gateways, proxies and layers",
+      "position": 2
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-gulmohar-society-app",
+    "title": "The Gulmohar society app",
+    "text": "60 housing societies use one app. All its calls come to one address, and a gateway sends each call to one of six services by its path.\n\n```text\nphones, gate tablets --TLS--> gateway --plain HTTP--> services\n  /visitors   /dues     /complaints\n  /tanker     /notices  /parking\n```\n\n- After login, a caller gets a **signed token** with the flat number. Every call carries it in a header. Today each service has its own copy of the code that checks the signature and the expiry time.\n- Each service has its own database, with its records and each society's rules. The gateway can reach none of these databases.\n- A gate tablet opens one connection and keeps it for its whole 8-hour shift. For each tablet, the gateway keeps one connection to `/visitors` just as long.\n- The network between the gateway and the services is shared with other firms in the building.\n- Booking a water tanker takes three screens. The `/tanker` service keeps the half-filled booking, the **draft**, in its own memory until the last screen.\n- Every service is released once a day, at any hour. A release restarts its servers one after another."
+  },
+  "stem": "A balancer stands between the gateway and 3 copies of `/visitors`. All tablets connect at 2 pm. At 7 pm the gates get busy and a fourth copy starts. It must take a share of the tablets' calls at once, with no connection closed. Which balancer, in use since 2 pm, does this?",
+  "options": [
+    "Layer 7: picks a copy at a tablet's first request, then keeps it",
+    "Layer 4: picks the copy with the fewest open connections",
+    "Layer 4: picks in turn, with a double share for the newest copy",
+    "Layer 7: picks a copy for every request, in turn"
+  ],
+  "correct": 3,
+  "explanation": "The question is **when** the balancer makes its choice.\n\nA layer 4 balancer sees connections, not the requests inside them. It chooses once, when a connection opens. All tablets connected at 2 pm and stay for 8 hours, until 10 pm. At 7 pm nothing new opens, so the fourth copy sits idle, however clever the rule for new connections is.\n\nA layer 7 balancer reads each request. It can send two requests of the same connection to two different copies. From its first second the fourth copy gets about one request in four.\n\nLayer 7 alone is not enough. If it ties each tablet to the copy of its first request, it is back to one choice at 2 pm.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "every tablet made its first request long before 7 pm, so all of them stay with the first 3 copies"
+    },
+    {
+      "option": 1,
+      "mistake": "it picks only when a connection opens, and no tablet opens a new one before its shift ends"
+    },
+    {
+      "option": 2,
+      "mistake": "the double share counts for new connections only, and there are none at 7 pm"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\nfrom itertools import count\nTABLETS = 60\ndef fourth(kind):\n    home = {t: t % 3 for t in range(TABLETS)}   # chosen at 2 pm, three copies\n    turn = count()\n    got = 0\n    for _ in range(20):                          # calls after 7 pm, no new connection\n        for t in range(TABLETS):\n            copy = next(turn) % 4 if kind == \"each request\" else home[t]\n            got += copy == 3\n    return got\nrules = {\n    \"Layer 7: picks a copy for every request, in turn\": \"each request\",\n    \"Layer 7: picks a copy at a tablet's first request, then keeps it\": \"once\",\n    \"Layer 4: picks the copy with the fewest open connections\": \"once\",\n    \"Layer 4: picks in turn, with a double share for the newest copy\": \"once\",\n}\ngood = [name for name, kind in rules.items() if fourth(kind) > 0]\nassert len(good) == 1\nprint(json.dumps({\"answer\": good[0]}))\n",
+  "revision_card": {
+    "front": "Why can a new server stay idle behind a layer 4 balancer?",
+    "back": "It chooses only when a connection opens; long-lived connections stay where they are."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Gate ke tablets aur chauthi copy",
+      "stem": "Gateway aur `/visitors` ki 3 copies ke beech ek balancer hai. Saare tablets 2 pm par connect hote hain. 7 pm par gates par bheed hoti hai aur chauthi copy chalu hoti hai. Use turant tablets ki calls ka hissa milna chahiye, bina koi connection band kiye. 2 pm se laga kaunsa balancer ye karega?",
+      "passage": {
+        "id": "hld-gulmohar-society-app",
+        "title": "Gulmohar society app",
+        "text": "60 housing societies ek hi app istemal karti hain. Iski saari calls ek address par aati hain, aur ek gateway har call ko uske path ke hisaab se chhe services me se ek ko bhejta hai.\n\n```text\nphones, gate tablets --TLS--> gateway --plain HTTP--> services\n  /visitors   /dues     /complaints\n  /tanker     /notices  /parking\n```\n\n- Login ke baad caller ko ek **signed token** milta hai jisme flat number hota hai. Har call use header me le jaati hai. Aaj har service ke paas signature aur expiry time jaanchne wale code ki apni copy hai.\n- Har service ka apna database hai, jisme uske records aur har society ke niyam hain. Gateway inme se kisi database tak nahi pahunch sakta.\n- Gate ka tablet ek connection kholta hai aur use poori 8 ghante ki shift tak rakhta hai. Har tablet ke liye gateway bhi `/visitors` tak ek connection utni hi der rakhta hai.\n- Gateway aur services ke beech ka network building ki doosri firms ke saath saajha hai.\n- Water tanker book karne me teen screens lagti hain. `/tanker` service aadhi bhari booking, yaani **draft**, aakhri screen tak apni memory me rakhti hai.\n- Har service din me ek baar release hoti hai, kisi bhi waqt. Release uske servers ko ek ke baad ek restart karta hai."
+      },
+      "options": [
+        "Layer 7: tablet ki pehli request par copy chunta hai, phir wahi rakhta hai",
+        "Layer 4: sabse kam khule connections wali copy chunta hai",
+        "Layer 4: baari-baari se chunta hai, sabse nayi copy ko double hissa dekar",
+        "Layer 7: har request ke liye baari-baari se copy chunta hai"
+      ],
+      "explanation": "Asli sawaal ye hai ki balancer apna chunaav **kab** karta hai.\n\nLayer 4 balancer connections dekhta hai, unke andar ki requests nahi. Wo ek hi baar chunta hai, jab connection khulta hai. Saare tablets 2 pm par connect hue aur 8 ghante, yaani 10 pm tak rahenge. 7 pm par naya kuch nahi khulta, isliye chauthi copy khaali baithi rehti hai, naye connections ka niyam kitna bhi achha ho.\n\nLayer 7 balancer har request padhta hai. Ek hi connection ki do requests wo do alag copies ko bhej sakta hai. Chauthi copy ko pehle second se lagbhag har chaar me se ek request milti hai.\n\nSirf layer 7 hona kaafi nahi. Agar wo har tablet ko uski pehli request wali copy se baandh de, to phir se chunaav ek hi baar, 2 pm par hua.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "har tablet pehli request 7 pm se bahut pehle kar chuka hai, isliye sab pehli 3 copies par hi rehte hain"
+        },
+        {
+          "option": 1,
+          "mistake": "ye sirf connection khulte waqt chunta hai, aur shift khatam hone se pehle koi tablet naya connection nahi kholta"
+        },
+        {
+          "option": 2,
+          "mistake": "double hissa sirf naye connections par lagta hai, aur 7 pm par koi naya nahi hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Layer 4 balancer ke peeche naya server khaali kyun reh sakta hai?",
+        "back": "Wo sirf connection khulte waqt chunta hai; lambe connections apni jagah rehte hain."
+      }
+    }
+  }
+}

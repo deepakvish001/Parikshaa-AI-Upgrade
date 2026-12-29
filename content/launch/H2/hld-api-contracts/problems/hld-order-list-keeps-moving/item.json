@@ -1,0 +1,108 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-order-list-keeps-moving",
+  "version": 1,
+  "title": "The next page of a moving list",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sd-hld",
+  "topic": "hld-api-contracts",
+  "tags": {
+    "topics": [
+      "system-design",
+      "api-design",
+      "pagination"
+    ],
+    "patterns": [
+      "pagination",
+      "cursor"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h2",
+      "module": "API contracts",
+      "position": 2
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-dori-parcel-api",
+    "title": "Dori Parcel's order API",
+    "text": "Dori Parcel carries parcels for 900 shops. Shops use its phone app, often on a slow network. The app has five endpoints:\n\n```text\n1  POST  /orders               book a parcel\n2  GET   /orders               the shop's orders, 20 a page\n3  GET   /orders/{id}          a full order, with photo\n4  ?     /orders/{id}/address  give a new address\n5  POST  /labels               a PDF of labels for many orders\n```\n\nRules of the API:\n\n- `GET` only reads. `POST` makes a new thing. `PUT` replaces the thing at that path.\n- `200`: the work is done. `201`: a new thing is made and ready. `400`: the request is badly written. `409`: the request is well written, but the order's present state does not allow it.\n- An address can change only until the rider picks the parcel up.\n- The list shows the newest order first. A newer order always has a higher id. Booking time is kept only to the minute, and a busy shop books several orders in the same minute.\n- On the phone network, a call and its answer take 600 ms, plus 1 second for every 50 KB of answer. A call on which no data moves for 60 seconds is cut."
+  },
+  "stem": "A busy shop opens its order list and gets page 1, which is 20 rows. While it reads, its other counter books 5 more orders. The shop now scrolls down for older orders. How should endpoint 2 choose page 2, so that no order is repeated and none is missed?",
+  "options": [
+    "Take the 20 highest ids below the last id shown",
+    "Skip the 20 newest orders, then take the next 20",
+    "Take the 20 newest orders booked before the last row's minute",
+    "Take the 20 highest ids below the first id shown"
+  ],
+  "correct": 0,
+  "explanation": "Page 2 must begin just after the last row the shop has seen. The question is how to name that place.\n\n- **By counting from the top (offset):** 5 new orders came in at the top. The order that was row 16 is now row 21. Skipping 20 rows lands on it, so 5 orders are shown again.\n- **By the last id (cursor):** new orders get higher ids. They cannot come between the last row and the older ones, so \"below the last id\" always means the same place.\n\nA cursor must also be a value that no two rows share. The booking minute is shared by several orders, so a page that ends in the middle of a minute loses the rest of that minute. The id is different for every order.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "the 5 new orders pushed the list down, so the last 5 rows of page 1 come again"
+    },
+    {
+      "option": 2,
+      "mistake": "a busy shop books several orders in the same minute; those of that minute not yet shown are missed"
+    },
+    {
+      "option": 3,
+      "mistake": "this starts from the top of page 1, so 19 rows of it come again"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\n# (id, minute), several orders a minute; two orders of the last row's minute lie on each side of the page's end\nold = [(i, i // 4) for i in range(1, 101)]\npage1 = sorted(old, reverse=True)[:20]\nnow = sorted(old + [(i, i // 4) for i in range(101, 106)], reverse=True)\nwant = sorted(old, reverse=True)[20:40]\nfirst, last = page1[0], page1[-1]\nways = {\n    \"Take the 20 highest ids below the last id shown\": [o for o in now if o[0] < last[0]][:20],\n    \"Skip the 20 newest orders, then take the next 20\": now[20:40],\n    \"Take the 20 newest orders booked before the last row's minute\": [o for o in now if o[1] < last[1]][:20],\n    \"Take the 20 highest ids below the first id shown\": [o for o in now if o[0] < first[0]][:20],\n}\ngood = [w for w, rows in ways.items() if rows == want]\nassert len(good) == 1\nprint(json.dumps({\"answer\": good[0]}))\n",
+  "revision_card": {
+    "front": "Why page a growing list by cursor and not by offset?",
+    "back": "New rows shift every offset; the place after the last id seen does not move."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Khisakti list ka agla page",
+      "stem": "Ek busy dukaan apni order list kholti hai aur use page 1 milta hai, yaani 20 rows. Wo padh hi rahi hai ki uska doosra counter 5 aur orders book kar deta hai. Ab dukaan purane orders ke liye neeche scroll karti hai. Endpoint 2 page 2 kaise chune, taaki koi order dobara na aaye aur koi chhoote bhi nahi?",
+      "passage": {
+        "id": "hld-dori-parcel-api",
+        "title": "Dori Parcel ki order API",
+        "text": "Dori Parcel 900 dukaanon ke parcel pahunchata hai. Dukaanein uska phone app chalati hain, aksar slow network par. App ke paas paanch endpoints hain:\n\n```text\n1  POST  /orders               book a parcel\n2  GET   /orders               the shop's orders, 20 a page\n3  GET   /orders/{id}          a full order, with photo\n4  ?     /orders/{id}/address  give a new address\n5  POST  /labels               a PDF of labels for many orders\n```\n\nAPI ke niyam:\n\n- `GET` sirf padhta hai. `POST` nayi cheez banata hai. `PUT` us path par rakhi cheez ko badal kar nayi rakh deta hai.\n- `200`: kaam ho gaya. `201`: nayi cheez ban gayi aur taiyaar hai. `400`: request galat likhi hai. `409`: request sahi likhi hai, par order ki abhi ki haalat iski ijaazat nahi deti.\n- Address sirf tab tak badal sakta hai jab tak rider parcel utha na le.\n- List me sabse naya order upar hota hai. Naye order ki id hamesha badi hoti hai. Booking ka time sirf minute tak rakha jaata hai, aur busy dukaan ek hi minute me kai orders book karti hai.\n- Phone network par ek call aur uska jawab 600 ms leta hai, aur jawab ke har 50 KB par 1 second aur. Jis call par 60 seconds tak koi data na chale, wo kat jaati hai."
+      },
+      "options": [
+        "Aakhri dikhi id se chhoti ids me se sabse badi 20 lo",
+        "Sabse naye 20 orders chhodo, phir agle 20 lo",
+        "Aakhri row ke minute se pehle book hue sabse naye 20 orders lo",
+        "Pehli dikhi id se chhoti ids me se sabse badi 20 lo"
+      ],
+      "explanation": "Page 2 theek us aakhri row ke baad se shuru hona chahiye jo dukaan dekh chuki hai. Sawaal ye hai ki us jagah ko pehchaanein kaise.\n\n- **Upar se gin kar (offset):** upar 5 naye orders aa gaye. Jo order row 16 tha wo ab row 21 hai. 20 rows chhodne par wahi milta hai, isliye 5 orders dobara dikhte hain.\n- **Aakhri id se (cursor):** naye orders ki id badi hoti hai. Wo aakhri row aur purane orders ke beech nahi aa sakte, isliye \"aakhri id se chhoti\" ka matlab hamesha wahi jagah hai.\n\nCursor aisi value honi chahiye jo kisi doosri row ki na ho. Booking ka minute kai orders ka ek hi hota hai, isliye jo page minute ke beech me khatam ho, wo us minute ke baaki orders kho deta hai. Id har order ki alag hai.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "5 naye orders ne list ko neeche khiska diya, isliye page 1 ki aakhri 5 rows dobara aati hain"
+        },
+        {
+          "option": 2,
+          "mistake": "busy dukaan ek hi minute me kai orders book karti hai; us minute ke jo orders abhi dikhe nahi, wo chhoot jaate hain"
+        },
+        {
+          "option": 3,
+          "mistake": "ye page 1 ke upar se shuru hota hai, isliye uski 19 rows dobara aati hain"
+        }
+      ],
+      "revision_card": {
+        "front": "Badhti list ko offset ke bajay cursor se page kyun karein?",
+        "back": "Nayi rows har offset ko khiska deti hain; aakhri dekhi id ke baad wali jagah nahi hilti."
+      }
+    }
+  }
+}

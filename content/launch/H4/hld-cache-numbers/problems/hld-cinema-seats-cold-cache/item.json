@@ -1,0 +1,61 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-cinema-seats-cold-cache",
+  "version": 1,
+  "title": "Warming the cinema seat cache",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-cache-numbers",
+  "tags": {
+    "topics": [
+      "system-design",
+      "caching",
+      "capacity"
+    ],
+    "patterns": [
+      "caching",
+      "cache-warming"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h4",
+      "module": "Cache numbers",
+      "position": 5
+    }
+  ],
+  "kind": "numeric",
+  "stem": "Find how many minutes a cinema app needs to warm its empty cache.\n\n- There are 600,000 seat maps. The cache is **warm** when the hottest 30% of them are in it.\n- Only a warm-up job fills the cache: 1 database read for each map, no map twice, hottest first.\n- Until the cache is warm, users skip it: their 400 reads a second all go to the database.\n- The database takes at most 1,000 reads a second in all. The job uses all that users leave.\n\nNothing leaves the cache meanwhile.",
+  "answer": 5,
+  "tolerance": 0.1,
+  "unit": "minutes",
+  "explanation": "**How many maps?** 30% of 600,000 = 180,000.\n\n**How fast?** The database takes 1,000 reads a second and users use 400, so the job gets 1,000 − 400 = 600. Each read brings in one map.\n\n**How long?** 180,000 / 600 = 300 seconds = **5 minutes**.\n\nDuring these 5 minutes the database runs at its full limit: 400 from users and 600 from the job. That is the price of warming. Run the job at 1,000 and it looks like 3 minutes, but the database would then get 1,400 reads a second and fail its users.\n\nTwo choices keep the time short: load only the maps that people really open, and warm the cache when users are few. At a quiet hour with 100 user reads a second, the job gets 900 and needs only 200 seconds.\n\n**If you got another number**\n\n- 3: gave the job all 1,000 reads a second, though users already take 400\n- 7.5: filled the cache at the users' 400 a second, but the job fills it, at 600\n- 16.7: loaded all 600,000 maps, though the hottest 30% are enough",
+  "time_target_sec": 150,
+  "solver": "import json\nneed = 600000 * 30 // 100\nloaded = seconds = 0\nwhile loaded < need:\n    room = 1000 - 400\n    loaded += room\n    seconds += 1\nprint(json.dumps({\"answer\": seconds / 60}))\n",
+  "revision_card": {
+    "front": "How long does it take to warm a cache?",
+    "back": "Keys that must be in ÷ the reads a second the database has left after its users."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Cinema seats ka cache garam karna",
+      "stem": "Nikalo ki ek cinema app ko apna khaali cache warm karne me kitne minutes lagenge.\n\n- Kul 600,000 seat maps hain. Cache tab **warm** hai jab inme se sabse zyada dekhe jaane wale 30% usme aa jaayein.\n- Cache ko sirf ek warm-up job bharta hai: har map ke liye 1 database read, koi map dobara nahi, sabse zyada dekhe jaane wale pehle.\n- Cache warm hone tak users use chhod dete hain: unke 400 reads per second saare database par jaate hain.\n- Database kul milakar zyada se zyada 1,000 reads per second leta hai. Users ke baad jitna bachta hai, job wo poora use karta hai.\n\nIs beech cache se kuch nahi hatta.",
+      "unit": "minutes",
+      "explanation": "**Kitne maps?** 600,000 ka 30% = 180,000.\n\n**Kis raftaar se?** Database 1,000 reads per second leta hai aur users 400 le lete hain, to job ko 1,000 − 400 = 600 milte hain. Har read ek map laata hai.\n\n**Kitna time?** 180,000 / 600 = 300 seconds = **5 minutes**.\n\nIn 5 minutes me database apni poori limit par chalta hai: 400 users ke aur 600 job ke. Warm karne ki keemat yahi hai. Job ko 1,000 par chalao to 3 minutes lagte dikhte hain, par tab database ko 1,400 reads per second milenge aur users ki requests fail hongi.\n\nDo faisle time kam rakhte hain: sirf wahi maps bharo jo log sach me kholte hain, aur cache tab warm karo jab users kam hon. Shaant waqt me users ke 100 reads per second hon, to job ko 900 milte hain aur sirf 200 seconds lagte hain.\n\n**Agar tumhara number alag aaya**\n\n- 3: job ko poore 1,000 reads per second de diye, jabki 400 users pehle hi le rahe hain\n- 7.5: cache ko users ke 400 per second se bhara, jabki use job bharta hai, 600 se\n- 16.7: saare 600,000 maps bhar diye, jabki sabse zyada dekhe jaane wale 30% kaafi hain",
+      "revision_card": {
+        "front": "Cache warm hone me kitna time lagta hai?",
+        "back": "Jitni keys chahiye ÷ users ke baad database me bache reads per second."
+      }
+    }
+  }
+}
