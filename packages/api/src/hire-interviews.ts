@@ -137,7 +137,7 @@ export class HireInterviews {
   async #job(actor: Actor, jobId: string, needs: readonly Permission[]): Promise<Job> {
     for (const permission of needs) if (!can(actor, permission)) throw new Forbidden(permission);
     const job = await this.#o.jobs.job(actor.orgId, jobId);
-    if (job === null) throw new HireRefused("not_found", "There is no such job");
+    if (job === null || (actor.kind === "user" && actor.role === "hiring_manager" && !job.managers.includes(actor.id))) throw new HireRefused("not_found", "There is no such job");
     if (job.status === "held") throw new HireRefused("conflict", "This job is waiting for Parikshaa to read it");
     return job;
   }

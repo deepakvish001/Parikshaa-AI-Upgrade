@@ -317,6 +317,18 @@ export class LedgerStore {
     });
   }
 
+  /** How each attempt at an exam is watched where a job's round says so, by attempt; any other is watched as the exam says. */
+  async roundPolicies(scope: Scope, examId: ExamId): Promise<ReadonlyMap<string, ProctoringPolicy>> {
+    return this.#scoped(scope, async (tx) => {
+      const rows = await tx.query<{ attempt_id: string; policy: ProctoringPolicy }>(
+        `SELECT r.attempt_id, r.policy FROM hire_attempt_rules r JOIN attempts a ON a.org_id = r.org_id AND a.id = r.attempt_id
+          WHERE r.org_id = $1 AND a.exam_id = $2 AND r.policy IS NOT NULL`,
+        [scope.orgId, examId],
+      );
+      return new Map(rows.map((r) => [r.attempt_id, r.policy]));
+    });
+  }
+
   /** Exams, newest first, for an authoring console. */
   async listExams(scope: Scope): Promise<readonly ExamSummary[]> {
     return this.#scoped(scope, async (tx) => {
