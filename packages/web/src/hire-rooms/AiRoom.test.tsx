@@ -252,7 +252,9 @@ describe("once it is over", () => {
     open({ ai: vi.fn(async () => ({ ...after(asked(), "My answer"), status: "done" })) });
     expect(await screen.findByRole("heading", { name: "The interview is over" })).toBeVisible();
     expect(screen.getByText("1 answer sent. 3 of 4 questions not reached: marked so, never as wrong.")).toBeVisible();
-    await waitFor(() => expect(sessionStorage.length).toBe(0));
+    // Forgotten by an effect, which changes nothing on the page: the library's own waitFor looks again on a change or by
+    // setInterval, and that one stands still here.
+    await vi.waitFor(() => expect(sessionStorage.length).toBe(0));
     expect(document.body.textContent).not.toMatch(JUDGED);
     expect(await axeProblems()).toEqual([]);
     expect(screen.getByRole("link", { name: "Track your application" })).toHaveAttribute("href", HOME);
