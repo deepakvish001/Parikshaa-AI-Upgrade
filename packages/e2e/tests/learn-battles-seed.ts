@@ -34,7 +34,7 @@ export async function seedBattles(request: APIRequestContext, site: string): Pro
           maxScore: 10,
           rubric: [],
           language: "python",
-          languages: ["python"],
+          languages: ["python", "cpp", "java"],
           tests: [
             { id: "s1", input: "2 3\n", expected: "5\n", hidden: false, weight: 1 },
             ...[[2, 2], [40, 2], [7, 9], [100, 1], [0, 0], [5, 5], [12, 30]].map(([a, b], i) => ({ id: `h${i}`, input: `${a} ${b}\n`, expected: `${a! + b!}\n`, hidden: true, weight: 1 })),
