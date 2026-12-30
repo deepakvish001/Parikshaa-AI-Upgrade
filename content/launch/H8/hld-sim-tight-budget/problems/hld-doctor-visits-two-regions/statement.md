@@ -25,3 +25,11 @@ Nothing is rounded. **The needs:**
 - `cost`: at most `budget`. It is `server_price` for each server, `region_price` for each region that has servers or is `home`, and `cdn_price` if there is a CDN.
 
 **Any design that holds is right.** You may call `simulate(need, design)` and `report(need, design)`.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `need` is an object with the same names, such as `need.server_rps`. Each of `need.groups` is a `Group`. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
+- Java and C++: the `sent` of a `Design` holds `group_1`, `group_2` and `group_3`, in this order.
+- JavaScript: `need` is an object. Return `{ home, cdn, north, south, group_1, group_2, group_3 }` or `null`.
+- In Java, `simulate` and `report` belong to `Simulator`.
+- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<`, `<=` and `up` in C++.

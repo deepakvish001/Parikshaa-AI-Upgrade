@@ -14,3 +14,11 @@ A design holds when all four are true:
 - `cost`: `n * (server_price + check_price * lanes / i)` is at most `budget`.
 
 All values are exact fractions; nothing is rounded. Ranges, whole numbers: `servers` 2 to 200, `interval_s` 1 to 30, `timeout_s` 1 to 10, `threshold` 1 to 8. **Any design that holds is right.** Trying every design is too slow. You may call the simulator below your function: `simulate(need, design)` and `report(need, design)`.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `need` is an object with the same names, such as `need.server_rps`. `misses` has rows of two numbers. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
+- JavaScript: `need` is an object. Return `{ servers, interval_s, timeout_s, threshold }` or `null`.
+- In Java, `simulate` and `report` belong to `Simulator`.
+- In a Java `Design`, `interval_s` and `timeout_s` are `intervalS` and `timeoutS`.
+- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<`, `<=` and `up` in C++.

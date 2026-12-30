@@ -14,3 +14,11 @@ Design tab tikta hai jab ye chaaron sach hon:
 - `cost`: `n * (server_price + check_price * lanes / i)` zyada se zyada `budget` ho.
 
 Saari values exact fractions hain; kuch round nahi hota. Ranges, poore number: `servers` 2 se 200, `interval_s` 1 se 30, `timeout_s` 1 se 10, `threshold` 1 se 8. **Jo bhi design tikta hai wo sahi hai.** Har design aazmana bahut dheema hai. Tum apne function ke neeche wala simulator call kar sakte ho: `simulate(need, design)` aur `report(need, design)`.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `need` ek object hai jisme wahi naam hain, jaise `need.server_rps`. `misses` me do-do numbers ki rows hain. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- JavaScript: `need` ek object hai. `{ servers, interval_s, timeout_s, threshold }` ya `null` lautao.
+- Java me `simulate` aur `report` `Simulator` ke andar hain.
+- Java ke `Design` me `interval_s` aur `timeout_s` ke naam `intervalS` aur `timeoutS` hain.
+- Exact fraction ek `Frac` hai, poore numbers se bana: Java aur JavaScript me `new Frac(80, 100)`, saath me `plus`, `minus`, `times`, `over`, `atMost`, `below` aur `up`; C++ me `Frac(80, 100)`, saath me `+`, `-`, `*`, `/`, `<`, `<=` aur `up`.

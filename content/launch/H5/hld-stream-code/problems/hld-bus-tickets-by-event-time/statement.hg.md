@@ -15,3 +15,9 @@ Teen methods likho:
 - `final()` wo ginti lautata hai jo final ho chuki hai aur pehle nahi lautayi gayi: `(start, route, count)` ki list, `start` se sorted, phir `route` se, number ki tarah. Kisi window me jis route ki koi bikri nahi hui, wo us window ki list me nahi aata. Kuch naya na ho: `[]`.
 
 Program har `add` aur har `close` ke baad `final()` call karta hai.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++ me method ka naam `finals` hai, kyunki Java me `final` ek reserved word hai.
+- Java aur C++: wo `FinalCount` ki list lautata hai, har ek me `start`, `route` aur `count`.
+- JavaScript: `final` ek array lautata hai, jiska har item `{ start, route, count }` hai.

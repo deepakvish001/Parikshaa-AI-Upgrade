@@ -15,3 +15,10 @@ A design holds when all four are true:
 - `cost`: the number of shards, empty ones too, times `price` is at most `budget`.
 
 There are 1 to 60 shards. Order does not matter. No firm is twice in one list. **Any design that holds is right.** The program below your function has the simulator; you may call `simulate(need, design)` and `report(need, design)`.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `need` is an object with the same names. `need.firms` holds numbers, and `need.kinds` is a list of `Kind`: `kind.blocks()`, `kind.minutes()`, `kind.price()` in Java, the same without `()` in C++.
+- Java and C++: return a `Design` with `kind` and `shards`, a `List<List<Integer>>` (`vector<vector<int>>`) of firm numbers. Return `null` (Java) or `nullopt` (C++) when no design holds.
+- JavaScript: `need` is an object, and each kind is `[blocks, minutes, price]`. Return `{ kind, shards }` or `null`.
+- In Java, `simulate` and `report` belong to `Simulator`.

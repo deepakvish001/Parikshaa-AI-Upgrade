@@ -13,3 +13,9 @@ Write three methods:
 - `first(time)` returns the smallest id that **any** machine could make at `time`. The office uses it to find all parcels since that time.
 
 `now` never goes back, and a machine never makes more ids in a millisecond than its sequence bits can count.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: ids and times are `long` (`long long`). `read` returns `Parts`, with `time`, `machine` and `seq` in this order.
+- JavaScript: ids pass 2^53, so **every** number here is a `BigInt` (`5n`): what the constructor and the methods get, and what they return. `read` returns the array `[time, machine, seq]`.
+- `machine_bits` and `seq_bits` are `machineBits` and `seqBits`.

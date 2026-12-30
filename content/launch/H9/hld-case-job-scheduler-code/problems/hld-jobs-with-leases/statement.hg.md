@@ -26,3 +26,9 @@ Aise kai jobs hon to jiska due time sabse pehle ka hai wo lo; barabar walon me, 
 Kisi run ka aakhri allowed claim bhi `"done"` na ho to job hamesha usi run par ruka rehta hai.
 
 `now` seconds me hai aur kabhi peeche nahi jaata.
+
+**Java, C++ aur JavaScript me.**
+
+- `jobs` Java aur C++ me `Job` ki list hai aur JavaScript me objects ka array, har ek me `name`, `at`, `every` aur `after`.
+- Java aur C++: `claim` ek `Claim` lautata hai jisme `name` aur `number` hain, ya jab koi job shuru na ho sake to `null` (Java) ya `nullopt` (C++).
+- JavaScript: `claim` `{ name, number }` ya `null` lautata hai.

@@ -16,3 +16,9 @@ Rule tab tikta hai jab ye paanchon sach hon:
 - `cost`: **normal** din ke saare `fleet[i]` ka jod, guna `price`, zyada se zyada `budget` ho.
 
 Ranges: `target` 10 se 100, `least` 1 se 200, `hold` 0 se 8, poore number. Ye 163,800 rules hain, har ek ke liye teeno din chalana bahut zyada hai. **Jo bhi rule tikta hai wo sahi hai.** Tumhare function ke neeche wale program me simulator hai; tum `simulate(need, design)` aur `report(need, design)` call kar sakte ho.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `need` ek object hai jisme wahi naam hain, jaise `need.per_server`. `need.days` aur `need.lost_limit` map hain: Java me `need.days.get("outage")`, C++ me `need.days.at("outage")`. Rule ko `Design` bana kar lautao, ya jab koi rule na tike to `null` (Java) ya `nullopt` (C++).
+- JavaScript: `need` ek object hai, aur `need.days.outage` padhte hain. `{ target, least, hold }` ya `null` lautao.
+- Java me `simulate` aur `report` `Simulator` ke andar hain.

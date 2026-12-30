@@ -15,3 +15,9 @@ A design holds when all three are true:
 - `cost`: `u * urgent_price + s * shared_price` is at most `budget`.
 
 Ranges: `urgent_only` 0 to 30, `shared` 1 to 30, `piece` 1 to 30, whole numbers. **Any design that holds is right.** The program has the simulator; you may call `simulate(need, design)` and `report(need, design)`.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `need` is an object with the same names, such as `need.bulk_work`. `arrivals` has rows of two numbers. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
+- JavaScript: `need` is an object. Return `{ urgent_only, shared, piece }` or `null`.
+- In Java, `urgent_only` of the design is `urgentOnly`, and `simulate` and `report` belong to `Simulator`.

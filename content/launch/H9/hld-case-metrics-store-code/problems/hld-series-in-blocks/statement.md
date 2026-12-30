@@ -12,3 +12,9 @@ The program makes one `Store(size, most)` and calls these methods. Points come i
 - `alarm(name, limit, minutes, now)`: look at the last `minutes` full minutes before `now`. Minute `m` holds the times from `60 × m` to `60 × m + 59`, and the last full one is `now // 60 - 1`. Return `True` if **each** minute, by itself, has at least one point and an average (its sum by its count) above `limit`. Count and sum are those of `total`, rows included.
 
 For an unknown name, `total` returns `(0, 0)` and `alarm` returns `False`.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `total` returns a `Total` with `count` and `sum`; the sum is a `long` (`long long`).
+- JavaScript: `total` returns `{ count, sum }`.
+- `a // b` is division rounded down: `a / b` for whole numbers from 0 up in Java and C++, `Math.floor(a / b)` in JavaScript.

@@ -20,3 +20,12 @@ A design holds when all five are true. The needs `success`, `office` and `worker
 - `cost`: `n * worker_price` is at most `budget`.
 
 All values are exact fractions; nothing is rounded. Ranges: `timeout_s` 1 to 60, `tries` 1 to 6, `workers` 1 to 5000, whole numbers. **Any design that holds is right.** You may call the simulator below your function: `simulate(need, design)` and `report(need, design)`.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `need` is an object with the same names. `answers` and `success` are maps with the keys `calm` and `slow`: `need.answers.get("slow")` in Java, `need.answers.at("slow")` in C++. The answers of each hour are rows of two numbers.
+- Java and C++: return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
+- JavaScript: `need` is an object. Return `{ timeout_s, tries, workers }` or `null`.
+- In Java, `simulate` and `report` belong to `Simulator`.
+- In a Java `Design`, `timeout_s` is `timeoutS`.
+- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<`, `<=` and `up` in C++.

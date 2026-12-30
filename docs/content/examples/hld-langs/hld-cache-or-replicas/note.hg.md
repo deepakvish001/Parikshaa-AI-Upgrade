@@ -1,0 +1,4 @@
+- Java aur C++: `need` ek object hai jisme wahi naam hain, jaise `need.server_rps`. `hits` me do-do numbers ki rows hain. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- JavaScript: `need` ek object hai. `{ servers, cache_gb, replicas }` ya `null` lautao.
+- Java me `simulate` aur `report` `Simulator` ke andar hain.
+- Java ke `Design` me `cache_gb` ka naam `cacheGb` hai.

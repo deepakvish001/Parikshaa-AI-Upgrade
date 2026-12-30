@@ -17,3 +17,9 @@ The program makes one `Copy(size)` for each office and calls:
 3. If a part differs and is not a leaf, ask for its left half. If that is the same, the right half must differ: treat it as different without asking for its hash. If the left half differs, ask for the right half too.
 
 You may trust that different parts have different hashes. Do not work out a hash of the other office yourself.
+
+**In Java, C++ and JavaScript.**
+
+- Java: `differing` gets the other office as an object; write `other.ask(part)` for `ask(part)`. In C++ and JavaScript, `ask` is a function.
+- Java and C++: every hash is a `long` (`long long`). `differing` returns a `List<Integer>` (Java) or a `vector<int>` (C++).
+- JavaScript: the hashes are ordinary numbers; no `BigInt` is needed.

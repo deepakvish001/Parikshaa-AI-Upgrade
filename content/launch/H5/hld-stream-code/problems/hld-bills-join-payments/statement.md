@@ -9,3 +9,8 @@ Write two methods:
 
 - `add(kind, time, phone, name)` takes one event; `kind` is `"bill"` or `"pay"`. For a refused event return `None` and change nothing. Otherwise return the list of names of all accepted events that came earlier and form a pair with this one, sorted by their time, equal times in order of arrival. `[]` if there are none.
 - `held()` returns how many accepted events you still have in memory. After each `add` you must have forgotten exactly the events that can form no new pair any more: whatever phone number they have, no event with a time equal to or larger than the present mark could pair with them. Keep all others, also those already paired.
+
+**In Java, C++ and JavaScript.**
+
+- For a refused event `add` returns `null` in Java and JavaScript and `nullopt` in C++, not an empty list.
+- `kind` is a string, `"bill"` or `"pay"`, in every language. `phone` is a string too.

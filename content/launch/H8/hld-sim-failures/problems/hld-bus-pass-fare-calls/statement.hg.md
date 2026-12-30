@@ -20,3 +20,12 @@ Design tab tikta hai jab ye paanchon sach hon. `success`, `office` aur `workers`
 - `cost`: `n * worker_price` zyada se zyada `budget` ho.
 
 Saari values exact fractions hain; kuch round nahi hota. Ranges: `timeout_s` 1 se 60, `tries` 1 se 6, `workers` 1 se 5000, poore number. **Jo bhi design tikta hai wo sahi hai.** Tum apne function ke neeche wala simulator call kar sakte ho: `simulate(need, design)` aur `report(need, design)`.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `need` ek object hai jisme wahi naam hain. `answers` aur `success` map hain jinki keys `calm` aur `slow` hain: Java me `need.answers.get("slow")`, C++ me `need.answers.at("slow")`. Har hour ke answers me do-do numbers ki rows hain.
+- Java aur C++: `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- JavaScript: `need` ek object hai. `{ timeout_s, tries, workers }` ya `null` lautao.
+- Java me `simulate` aur `report` `Simulator` ke andar hain.
+- Java ke `Design` me `timeout_s` ka naam `timeoutS` hai.
+- Exact fraction ek `Frac` hai, poore numbers se bana: Java aur JavaScript me `new Frac(80, 100)`, saath me `plus`, `minus`, `times`, `over`, `atMost`, `below` aur `up`; C++ me `Frac(80, 100)`, saath me `+`, `-`, `*`, `/`, `<`, `<=` aur `up`.

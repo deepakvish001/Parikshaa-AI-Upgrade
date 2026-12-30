@@ -22,3 +22,11 @@ Wo ek baar banti hai, `Records(nodes, copies, place)`. `nodes` `N` nodes ki list
 3. Saare documents ke ek hi counter se agla number `V` lo: 1, 2, 3 aage isi tarah. Aage kuch bhi ho, number kharch ho gaya; step 1 ya 2 par ruka save number nahi leta.
 4. Text ko version `V` ke saath har home par ek baar `put` karo, dead lage homes par bhi.
 5. Agar inme se kam se kam most ne kuch raise nahi kiya, to `"saved V"` lautao, warna `"unsure V"`. Kuch wapas mat karo.
+
+**Java, C++ aur JavaScript me.**
+
+- `None` ki jagah `null` (Java, JavaScript) ya `nullopt` (C++) hai, delete ho chuke document ke text me bhi.
+- Java aur C++: `node.get` aur `read` ek `Found` lautate hain, jisme `version` aur `text` hain. JavaScript me wo `[version, text]` lautate hain.
+- Java me pehle home ka index `place.of(doc)` se milta hai. C++ me `nodes` me pointers hain: `nodes[i]->get(doc)`.
+- `Down` exception ki tarah throw aur catch hota hai; Java me wo checked exception hai.
+- `a // b` neeche round kiya hua bhaag hai: 0 ya usse bade poore numbers ke liye Java aur C++ me `a / b`, JavaScript me `Math.floor(a / b)`.

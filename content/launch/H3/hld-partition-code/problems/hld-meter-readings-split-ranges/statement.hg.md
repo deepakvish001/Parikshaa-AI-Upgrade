@@ -11,3 +11,9 @@ Program ek `Ranges(limit)` banata hai aur teen methods call karta hai.
   Koi partition na toote to `None` lautao, warna tuple `(old, new, start)`: jis partition ke do hisse hue uska number, naya number aur naya `start`.
 - `find(meter)` us partition ka number lautata hai jo is meter ko sambhalta hai, chahe meter rakha ho ya nahi.
 - `scan(low, high)`, jahan `low <= high`, un saare partitions ke numbers left se right lautata hai jo `low` se `high` tak, dono milakar, kam se kam ek number sambhalte hain. Jin partitions ka wahan koi meter nahi, wo bhi gine jaate hain.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `add` ek `Split` lautata hai, jiske `from`, `to` aur `start` wahi hain jo tuple `(old, new, start)` me hain. Kuch split na hua ho to `null` (Java) ya `nullopt` (C++) lautao.
+- JavaScript: `add` array `[old, new, start]` lautata hai, ya kuch split na hua ho to `null`.
+- `a // b` neeche round kiya hua bhaag hai: 0 ya usse bade poore numbers ke liye Java aur C++ me `a / b`, JavaScript me `Math.floor(a / b)`.

@@ -12,3 +12,8 @@ Program ek `Buckets(size, tokens, seconds)` banata hai aur ek hi method call kar
 Ek student ki request doosre student ke bucket ko kabhi nahi chhooti.
 
 **Sirf poore numbers me kaam karo.** Token ka har hissa exact rakho: use na round karo, na chhodo, aur float mat lo. 5 seconds me 2 tokens hon, to 1 second me exactly 2/5 token aata hai, aur ek-ek second par aayi 5 requests ke baad bhi iska koi hissa gum nahi hona chahiye.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `ask` ek `long` (`long long`) lautata hai; served ho to `0`.
+- JavaScript: har number float hai, par 2^53 tak ke whole numbers exact hain. `/` se fraction aa sakta hai, isliye whole numbers me hi hisaab karo.

@@ -14,3 +14,9 @@ The program makes one `NewServer(start)`; `start` is the number of the last chan
 - `rows()`: called only after the switch. Return a list of `(key, value)`, sorted by key.
 
 Even after the switch, old pages and messages may arrive again. `rows()` must be exactly what all changes leave when done in the order of their numbers: no row lost, none brought back.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `page` gets a list of `Row`, with `key`, `number` and `value`. `rows` returns a list of `Booking`, with `key` and `value`.
+- For a delete, the `value` given to `change` is `null` (Java, type `Integer`) or `nullopt` (C++, type `optional<int>`).
+- JavaScript: `page` gets an array of arrays `[key, number, value]`. `rows` returns an array of arrays `[key, value]`. The `value` of a delete is `null`.

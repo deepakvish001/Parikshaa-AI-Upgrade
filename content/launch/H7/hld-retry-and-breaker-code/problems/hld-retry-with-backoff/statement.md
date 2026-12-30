@@ -22,3 +22,8 @@ The program calls `deliver(call, sleep, jitter, base, cap, limit)` for each read
 2. The wait is `full` × `j` / 100, rounded down, where `j` is the number from `jitter()`.
 
 Do not wait after the last call, just return its status. A wait can also be 0. The office saves a reading only once, so sending it twice does no harm.
+
+**In Java, C++ and JavaScript.**
+
+- Java: call the three functions as `call.get()`, `sleep.accept(ms)` and `jitter.getAsInt()`. `deliver` belongs to `Booth`. Compare a status with `equals`.
+- C++ and JavaScript: call them as in the statement, `call()`, `sleep(ms)` and `jitter()`. `ms` is a whole number: in JavaScript round it down yourself.

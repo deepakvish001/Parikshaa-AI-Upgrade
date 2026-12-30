@@ -16,3 +16,10 @@ Nothing is rounded. A design holds when all five are true:
 - `cost`: `fixed + e * gb_price + s * server_price + d * shard_price + f * file_price` at most `2 * bill`.
 
 Ranges: `chunk_s` 2 to 30, `edge_gb` 0 to 1000, `servers` and `file_servers` 1 to 500, `shards` 1 to 200, whole numbers. **Any design that holds is right.** You may call `simulate` and `report`.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `need` is an object with the same names, such as `need.server_rps`. `hits` has rows of two numbers, and `need.today` is a `Design`. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
+- JavaScript: `need` is an object. Return `{ chunk_s, edge_gb, servers, shards, file_servers }` or `null`.
+- In Java, `simulate` and `report` belong to `Simulator`, and the fields of a `Design` are camelCase: `chunk_s` is `chunkS`.
+- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<`, `<=` and `up` in C++.

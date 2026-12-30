@@ -17,3 +17,9 @@ Program ek `Chat(devices, batch)` banata hai. `devices` ek dict hai: dono naamon
 **Der se aayi calls.** `saved` ya `upto` usse chhota ho sakta hai jo usi device ne pehle kaha tha. Jo message ek baar save ya read ho gaya, wo waisa hi rehta hai. Par `sync` hamesha **isi** call ke `saved` se jawab deta hai, kyunki ho sakta hai pichhla jawab raste me kho gaya ho.
 
 Message sirf `read` call se padha hua maana jaata hai; message bhejne se pichhle messages padhe hue nahi maane jaate. `saved` aur `upto` kabhi aakhri diye gaye number se upar nahi hote.
+
+**Java, C++ aur JavaScript me.**
+
+- `devices` Java me `Map<String, List<String>>` hai, C++ me `map<string, vector<string>>`, aur JavaScript me ek `Map`, jisme naam se array milta hai.
+- Java aur C++: `sync` `Message` ki list lautata hai, har ek me `number` aur `text`.
+- JavaScript: `sync` ek array lautata hai, jiska har item object `{ number, text }` hai.

@@ -17,3 +17,7 @@ Program ek `Desk(size, patience)` banata hai. `now` seconds me samay hai; wo kab
 **Agli.** `take` sabse zaroori request lautata hai; barabar walon me wo jo **sabse pehle** aayi.
 
 Ek hi `now` wali requests calls ke kram me aati hain. Har naam ek hi baar aata hai.
+
+**Java, C++ aur JavaScript me.**
+
+- `None` ki jagah `add` aur `take` Java aur JavaScript me `null` lautate hain. C++ me dono `optional<string>` lautate hain, aur `None` ki jagah `nullopt` hai.

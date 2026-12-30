@@ -12,3 +12,9 @@ Program `Balancer(size, points, extra)` banata hai, jisme koi server nahi hota, 
 - `connect(bus)`: bus ko jagah do aur uska server lautao. Wo pehle se connected ho to sirf uska server lautao.
 - `close(bus)`: bus chali jaati hai aur uski jagah khaali ho jaati hai. Bus connected na ho to kuch mat karo.
 - `down(name)`: server jaata hai, aur uski saari buses ek saath disconnect hoti hain. Phir unhe ek ek karke usi niyam se dobara jagah do, isliye `K` har baar 1 badhta hai. Jise sabse pehle jagah mili thi wo bus pehle jaati hai; dobara rakhi gayi bus abhi rakhi hui maani jaati hai. Tuples `(bus, new server)` ki list isi kram me lautao.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `down` `Move` ki list lautata hai, jiske `bus` aur `server` wahi hain jo tuple `(bus, new server)` me hain.
+- JavaScript: `down` ek array lautata hai, jiska har item array `[bus, server]` hai.
+- `ord(c)` character ka code hai: Java aur C++ me khud `char` number ki tarah, JavaScript me `c.charCodeAt(0)`.

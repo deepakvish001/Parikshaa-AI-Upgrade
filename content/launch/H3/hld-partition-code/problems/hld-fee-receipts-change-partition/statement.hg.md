@@ -9,3 +9,9 @@ Program ek `Partitions(count)` banata hai, jisme koi receipt nahi hoti, aur teen
 - `put(key)` receipt ko rakhta hai aur uske partition ka number lautata hai. Jo key pehle se rakhi hai wo waisi hi rehti hai: wo dobara nahi rakhi jaati aur kram me apni jagah par rehti hai. Uske partition ka number phir se lautao.
 - `resize(count)` partitions ki ginti ko `count` kar deta hai, jo badi, chhoti ya wahi ho sakti hai. Har rakhi hui receipt nayi ginti ke hisaab se apne partition me jaati hai. Tuples `(key, old, new)` ki list lautao, sirf un receipts ke liye jinka partition number badla hai, usi kram me jisme receipts pehli baar put hui thi.
 - `loads()` `count` numbers ki list lautata hai: partition 0 me kitni receipts hain, partition 1 me kitni, aur aage bhi aise hi. Khaali partition ke liye 0.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `resize` `Move` ki list lautata hai, jiske `key`, `from` aur `to` wahi hain jo tuple `(key, old, new)` me hain. `loads` `int[]` (Java) ya `vector<int>` (C++) lautata hai.
+- JavaScript: `resize` ek array lautata hai, jiska har item array `[key, old, new]` hai, aur `loads` numbers ka array.
+- `ord(c)` character ka code hai: Java aur C++ me khud `char` number ki tarah, JavaScript me `c.charCodeAt(0)`.

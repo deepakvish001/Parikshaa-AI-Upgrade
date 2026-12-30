@@ -22,3 +22,9 @@ A design holds when all four are true:
 - `cost`: `a * prices[0] + b * prices[1] + c * prices[2] + |m| * move_price` is at most `budget`.
 
 Ranges: `scan`, `read`, `upload` 1 to 15, `move` -14 to 14, whole numbers. **Any design that holds is right.** The program has the simulator; you may call `simulate(need, design)` and `report(need, design)`.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `need` is an object with the same names, such as `need.move_price`. `rates` has rows of three numbers. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
+- JavaScript: `need` is an object. Return `{ scan, read, upload, move }` or `null`.
+- In Java, `simulate` and `report` belong to `Simulator`.

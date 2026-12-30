@@ -22,3 +22,9 @@ Design tab tikta hai jab ye chaaron sach hon:
 - `cost`: `a * prices[0] + b * prices[1] + c * prices[2] + |m| * move_price` zyada se zyada `budget` ho.
 
 Ranges: `scan`, `read`, `upload` 1 se 15, `move` -14 se 14, poore number. **Jo bhi design tikta hai wo sahi hai.** Program me simulator hai; tum `simulate(need, design)` aur `report(need, design)` call kar sakte ho.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `need` ek object hai jisme wahi naam hain, jaise `need.move_price`. `rates` me teen-teen numbers ki rows hain. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- JavaScript: `need` ek object hai. `{ scan, read, upload, move }` ya `null` lautao.
+- Java me `simulate` aur `report` `Simulator` ke andar hain.

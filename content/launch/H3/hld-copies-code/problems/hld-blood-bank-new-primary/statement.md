@@ -15,3 +15,8 @@ The program makes one `Group(names)`. All servers are up with empty logs, and `n
 3. If still equal, the server earlier in `names`.
 
 Return `(winner, lost)`. `lost` is the list of items, in log order, that the log of the last primary, up or down, has after the beginning it shares with the winner's log. If no server is up, there is no primary: return `(None, [])`. No log changes in a promotion.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `crash` and `back` return a `Promotion` with `winner` and `lost`, or `null` (Java) or `nullopt` (C++) when nobody was promoted. If no server is up, the `winner` is `null` or `nullopt` and `lost` is empty.
+- JavaScript: `crash` and `back` return an array `[winner, lost]`, or `null` when nobody was promoted. If no server is up, return `[null, []]`.

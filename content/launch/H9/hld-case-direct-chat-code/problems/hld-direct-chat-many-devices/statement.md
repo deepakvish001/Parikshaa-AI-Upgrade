@@ -17,3 +17,9 @@ The program makes one `Chat(devices, batch)`. `devices` is a dict from each of t
 **Late calls.** `saved` or `upto` may be smaller than what the same device said before. Nothing that was saved or read becomes undone. But `sync` always answers from the `saved` of **this** call, because the last answer may have been lost.
 
 Only a `read` call makes messages read; sending a message does not make earlier ones read. `saved` and `upto` are never above the last number given out.
+
+**In Java, C++ and JavaScript.**
+
+- `devices` is a `Map<String, List<String>>` in Java, a `map<string, vector<string>>` in C++ and a `Map` from a name to an array in JavaScript.
+- Java and C++: `sync` returns a list of `Message`, each with `number` and `text`.
+- JavaScript: `sync` returns an array of objects `{ number, text }`.

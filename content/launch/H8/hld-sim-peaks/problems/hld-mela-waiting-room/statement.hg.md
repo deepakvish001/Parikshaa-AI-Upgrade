@@ -19,3 +19,9 @@ Design tab tikta hai jab ye chaaron sach hon:
 - `cost`: `servers * price` zyada se zyada `budget` ho.
 
 Ranges: `admit` 1 se 2000, `servers` 1 se 500, poore number. **Jo bhi design tikta hai wo sahi hai.** Tumhare function ke neeche wale program me simulator hai; tum `simulate(need, design)` aur `report(need, design)` call kar sakte ho.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `need` ek object hai jisme wahi naam hain, jaise `need.wait_limit`. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- JavaScript: `need` ek object hai. `{ admit, servers }` ya `null` lautao.
+- Java me `simulate` aur `report` `Simulator` ke andar hain.

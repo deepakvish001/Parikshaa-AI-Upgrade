@@ -19,3 +19,7 @@ Second `t` par bana hold `t + keep` par khatam hota hai. Us second ki kisi bhi c
 **`cancel(now, buyer)`** `"freed"` lautata hai agar buyer ke paas hold hai: wo khatam hota hai, aur lamp turant buyer ke apne bucket me phir free hai. Warna `"no hold"`, paise dene ke baad bhi.
 
 **`free(now)`** har bucket ke free lamps ki list lautata hai, bucket 0 se `k - 1` tak.
+
+**Java, C++ aur JavaScript me.**
+
+- `free` Java me `int[]`, C++ me `vector<int>` aur JavaScript me numbers ka array lautata hai.

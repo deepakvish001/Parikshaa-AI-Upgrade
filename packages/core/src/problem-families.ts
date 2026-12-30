@@ -3,7 +3,7 @@
  * page lists or counts another's. DSA Problems (screen `practice`), ML Problems (`ml`), Web Problems (`web`),
  * FDE Problems (`fde`: forward deployed engineering, its problems of every kind: Python, SQL, servers, choice questions),
  * LLD Problems (`lld`: low-level design, classes written in four languages, and choice questions),
- * HLD Problems (`hld`: system design, its Python problems, choice questions and numbers to work out).
+ * HLD Problems (`hld`: system design, its code problems, choice questions and numbers to work out).
  *
  * A problem's family is told by its address alone: the content build refuses a problem of a track in
  * docs/content/curriculum/language-tracks.json whose slug does not start with that track's `prefix`, so the prefixes of

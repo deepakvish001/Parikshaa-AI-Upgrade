@@ -25,3 +25,9 @@ A design holds when all three are true:
 - `cost`: the bill of the season is at most `budget`.
 
 Ranges: `full` and `market` 0 to 300, whole numbers. That makes 90,601 mixes, too many to play the season for each. **Any design that holds is right.** The program below your function has the simulator; you may call `simulate(need, design)` and `report(need, design)`.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `need` is an object with the same names, such as `need.hour_price`. Each of `need.kinds` is a `Kind` with `days` and `wanted`. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
+- JavaScript: `need` is an object, and `need.kinds` has rows `[days, wanted]`. Return `{ full, market }` or `null`.
+- In Java, `simulate` and `report` belong to `Simulator`.

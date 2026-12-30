@@ -12,3 +12,9 @@ Rules:
 - If a load is answered with a number while it is open, at second `t`, that number is kept for the day. It may be used while `now < t + keep`, and only until the day is booked.
 - If the day was booked while the load was on its way, its callers still get its answer, but the number is not kept and nobody new joins this load.
 - A failure is not kept, and you start no new load for its callers. The next `ask` starts one.
+
+**In Java, C++ and JavaScript.**
+
+- `None`, returned by `ask` or given as `slots`, is `null` in Java (type `Integer`) and JavaScript, and `nullopt` in C++ (type `optional<int>`).
+- Java: `start` comes as a `Starter`; `starter.start(day)` starts a load. In C++ and JavaScript it is a function, `start(day)`.
+- `loaded` returns a `List<String>` in Java, a `vector<string>` in C++ and an array in JavaScript.

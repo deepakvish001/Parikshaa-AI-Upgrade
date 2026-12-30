@@ -16,3 +16,9 @@ Program ek `Surge(window, hold, step, cap, near)` banata hai. `near` har area se
 3. **Demand** = (2 × area ke apne riders) + uske saare padosiyon ke riders. **Supply** cabs se isi tarah banti hai.
 4. **Target** 100 hai agar demand zyada se zyada supply jitni hai. Warna supply 0 ho to `cap`, aur nahi to `cap` aur neeche round kiye `100 × demand / supply` me se chhota.
 5. Daam target ki taraf badhta ya ghatta hai: dono ke fark ka aadha, upar round kiya hua, par zyada se zyada `step`. Jaise daam 120 aur target 145 ho to daam 13 badh kar 133 hota hai, agar `step` itna hone de.
+
+**Java, C++ aur JavaScript me.**
+
+- Cab ka `area` `None` ho to tumhe `null` (Java, JavaScript) ya `nullopt` (C++, jahan `area` ek `optional<string>` hai) milta hai.
+- Java: `near` ek `Map` hai, jisme area se naamon ki `List` milti hai, aur `tick` jo `Map` lautata hai usme area se percent milta hai. C++: dono jagah `map` hai, aur `near` me naamon ka `vector`.
+- JavaScript: `near` ek object hai, `near[area]` ek array. `tick` ek object lautata hai, jaise `{ ghat: 140, mela: 140 }`.

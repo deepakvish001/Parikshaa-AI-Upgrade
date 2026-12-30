@@ -14,3 +14,9 @@ The program makes one `Links(draw, length)`. `draw(n)` returns the next random c
 **Given** means given to any link, drawn or named, open or over. Two different requests never share a link, even for the same target.
 
 **Repeats.** The billing job may send a request again. If `request` was seen before, only return the same answer as the first time, also when that was `None` or when the link is over. Make no link, draw nothing, and do not lengthen the old link's life. Ignore the other values then.
+
+**In Java, C++ and JavaScript.**
+
+- For `None`, both as `name` and as the answer of `create`, Java and JavaScript have `null`. C++ has `nullopt`: `name` and the answer are `optional<string>`.
+- `draw` is a function in C++ and JavaScript: call `draw(n)`. Java gives you a `Source`: call `source.draw(n)`.
+- C++: keep `draw` as a field of your class, not as a reference. It goes on from where it was.

@@ -16,3 +16,9 @@ Tabhi reserve karo jab visitor ko token chahiye aur desk ke paas ek bhi na ho, u
 Desk ki bijli jaaye to uska object khatam ho jaata hai aur program naya banata hai. Jo tokens uske haath me the wo kho jaate hain: aise **gaps chalte hain**. Bijli `swap` ke beech me bhi ja sakti hai, number save hone se theek pehle ya theek baad: tab `swap` ek error raise karta hai. Use catch mat karo.
 
 Jo `next()` 50 se zyada store calls kare, `read` aur `swap` milakar, program use rok deta hai.
+
+**Java, C++ aur JavaScript me.**
+
+- `None` ki jagah `next()` Java (type `Integer`) aur JavaScript me `null` lautata hai, aur C++ me `nullopt` (type `optional<int>`).
+- Java aur C++ me `store.read()` ek `int` lautata hai, aur `store.swap` `true` ya `false`.
+- C++: saare desks ka store ek hi hai, isliye uska reference rakho, `Store&`, copy nahi.

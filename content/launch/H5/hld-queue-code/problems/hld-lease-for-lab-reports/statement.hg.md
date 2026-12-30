@@ -12,3 +12,8 @@ Program ek `LeaseQueue(lease)` banata hai aur chaar methods call karta hai. `now
 **Lease.** Samay `t` par hue take ki lease `t + lease` par khatam hoti hai. Us pal se pehle receipt valid hai aur report free nahi hai. Theek us pal receipt hamesha ke liye invalid ho jaati hai aur report phir free ho jaati hai, chahe use abhi kisi aur ne na liya ho. Safal `ack` ke baad bhi receipt valid nahi rehti.
 
 **Order.** `take` wo free report deta hai jo sabse pehle **add** hui thi. Yaani laut kar aayi report apni purani jagah par khadi hoti hai, apne baad add hui saari reports se aage.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `take` ek `Lent` lautata hai jisme `name` aur `receipt` hain, aur `None` ki jagah `null` (Java) ya `nullopt` (C++). Receipt ek `long` (`long long`) hai; uski value tum chunte ho.
+- JavaScript: `take` `{ name, receipt }` ya `null` lautata hai. Receipt koi bhi value ho sakti hai.

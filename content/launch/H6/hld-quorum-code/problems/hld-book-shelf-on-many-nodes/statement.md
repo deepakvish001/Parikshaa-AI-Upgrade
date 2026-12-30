@@ -13,3 +13,9 @@ Write these methods:
 - `read(book, start)`: call `get` on node `start`, then on the next numbers; after the last node comes node 0. Stop only when `r` nodes have answered or every node was asked once, even if `r` answers are no longer possible. `None` is no answer, but `(0, "-")` is one. With `r` answers, return the pair with the largest version. With fewer, return `None`.
 
 The program counts your calls to the nodes, so in `read` make no call beyond these. `r + w` may be too small to promise the newest shelf; follow the same rules then.
+
+**In Java, C++ and JavaScript.**
+
+- Java: `nodes` is a `List<Node>`. A pair `(version, shelf)` is a `Copy`, read with `copy.version()` and `copy.shelf()`. For `None`, both `node.get` and `read` return `null`.
+- C++: `nodes` is a `vector<Node*>`, so call `node->put(...)` and `node->get(...)`. A pair is a `Copy` with `version` and `shelf`. `node->get` and `read` return an `optional<Copy>`; `None` is `nullopt`.
+- JavaScript: a pair is an array `[version, shelf]`, and `None` is `null`.

@@ -19,3 +19,10 @@ Nothing is rounded. A design holds when all five are true:
 - `cost`: `z * (zone_price + s * price + n * store_price) + c * copy_price` is at most `budget`, with the `price` of the chosen kind.
 
 Ranges: `zones` 2 to 5, `kind` 0 to 2, `servers` 1 to 100, `stores` 1 to 100, `copies` 1 to 5, whole numbers. **Any design that holds is right.** You may call `simulate(need, design)` and `report(need, design)`, which stand below your function.
+
+**In Java, C++ and JavaScript.**
+
+- Java: `need` is an object with the same names, such as `need.store_ops`. `kinds` has rows of three numbers. Return a `Design`, or `null` when no design holds. `simulate` and `report` belong to `Simulator`.
+- C++: `need` is the same object, and each row of `kinds` is a `Kind` with `people`, `joins`, `price`. Return a `Design` or `nullopt`.
+- JavaScript: `need` is an object. Return `{ zones, kind, servers, stores, copies }` or `null`.
+- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<`, `<=` and `up` in C++.
