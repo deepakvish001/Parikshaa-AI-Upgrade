@@ -213,6 +213,17 @@ describe("a learner's notebook", () => {
     expect((await ok("GET", "/practice-admin/labs", owner)).labs[0]).toMatchObject({ learners: 1, finished: 1 });
   });
 
+  it("is counted for staff by activity, with no learner named", async () => {
+    await check("big", { cells: cells(GOOD) });
+    await check("total", { number: 1 });
+    const { activities } = await ok("GET", "/practice-admin/labs/city-sales", owner);
+    expect(activities.map((a: { id: string }) => a.id)).toEqual(ITEM.activities.map((a) => a.id));
+    expect(activities[0]).toEqual({ id: "big", title: ITEM.activities[0]!.title, kind: "variable", tried: 1, right: 1, hinted: 0, helped: 0, tries: 1, stopped: 0 });
+    expect(activities[1]).toMatchObject({ id: "total", kind: "number", tried: 1, right: 0, tries: null, stopped: 1 });
+    await refused(404, "not_found", "GET", "/practice-admin/labs/none", owner);
+    await refused(401, "staff_auth_required", "GET", "/practice-admin/labs/city-sales", token["Asha"]!);
+  });
+
   it("goes on with a new version: what was right stays, and words alone run nothing again", async () => {
     await check("big", { cells: cells(GOOD) });
     asked.length = 0;

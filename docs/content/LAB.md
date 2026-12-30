@@ -1,7 +1,7 @@
 # A lab (`parikshaa.content/lab@1`)
 
 A real table and 4 to 20 activities on it, done in a notebook that runs Python in the learner's browser. Plan: [../learn/DATA-LABS.md](../learn/DATA-LABS.md).
-A whole one, always valid: [content/labs/mandi-prices](../../content/labs/mandi-prices). The words follow [COMPACT-PROBLEM.md](COMPACT-PROBLEM.md): our own story, simple English, simple
+Three whole ones, always valid: [mandi-prices](../../content/labs/mandi-prices) (finding rows), [tiffin-orders](../../content/labs/tiffin-orders) (cleaning) and [city-cycles](../../content/labs/city-cycles) (two tables, SQL and then pandas). The words follow [COMPACT-PROBLEM.md](COMPACT-PROBLEM.md): our own story, simple English, simple
 Hinglish in Latin script. Never open another site's lab, and take no table from one.
 
 **The browser is for the learner, the judge for us.** A variable is checked on the code judge: the learner's cells down to the activity's run there on their table and on a **second one** they are never shown, and
@@ -41,13 +41,15 @@ docs/content/tools/lab_<name>.py     makes both tables, from a fixed seed
 - **`labels: true`** only where the ask makes the labels (one price for each month).
 - **Nothing gives the answer away** before it is due: no hint is the whole answer, and no text says a number or an option that is asked for.
 - **No library but** pandas and NumPy on the judge, and matplotlib in the browser. A chart cell does nothing on the judge, so a question on a chart is a choice.
+- **SQL** runs on Python's own `sqlite3`, in the browser and on the judge, with nothing to download: the first cell puts the tables in `sqlite3.connect(":memory:")`, and an answer is `name = pd.read_sql("""…""", con)`. Give such an activity a starter with the quotes in it.
+- **Backticks** are drawn as code in an `ask`, a hint, an `explain` and a `nudge`. A part's `line` is plain words.
 - **Two pandas:** the judge has 3.1.2 (Python 3.11), the browser 3.0.2. Use nothing newer than the browser's. `packages/e2e/tests/learn-labs.spec.ts` runs our answers in the browser.
 
 ## To check one
 
 ```bash
 npm run build
-python3 docs/content/tools/lab_mandi.py                                  # its tables, again the same
+python3 docs/content/tools/lab_mandi.py                                  # its tables, again the same (each lab has its own)
 node scripts/content-validate.mjs content/labs --unsafe-local            # the upload's own gates; needs pandas on this machine
 node scripts/content-validate.mjs content/labs                           # the same in the judge's image (Docker)
 ```

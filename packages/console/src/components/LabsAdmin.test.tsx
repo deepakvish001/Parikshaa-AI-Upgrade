@@ -21,6 +21,8 @@ function stub(on = true) {
       sent.push([path, body]);
       labs = labs.map((l) => (path.endsWith(l.slug) ? { ...l, ...body } : l));
     }
+    if (path.endsWith("/mandi-prices") && init.method === undefined)
+      return { activities: [{ id: "onion", title: "Keep only the onions", kind: "variable", tried: 3, right: 2, hinted: 1, helped: 0, tries: 1.5, stopped: 1 }, { id: "top", title: "The highest of them", kind: "number", tried: 0, right: 0, hinted: 0, helped: 0, tries: null, stopped: 0 }] };
     return { labs };
   });
   return { client: { request, learnSettings: async () => ({ config: { screens: [{ id: "labs", state: on ? "on" : "off" }] } }) } as unknown as ConsoleClient, sent, state, empty: () => (labs = []) };
@@ -47,6 +49,20 @@ describe("the site's labs", () => {
     expect(await screen.findByText("Late Bus is on the list again.")).toBeInTheDocument();
     expect(sent).toEqual([["/practice-admin/labs/mandi-prices", { published: false }], ["/practice-admin/labs/late-bus", { published: true }]]);
     expect((await axe.run(container, { rules: { "color-contrast": { enabled: false } } })).violations.map((v) => v.id)).toEqual([]);
+  });
+
+  it("shows where learners stop, for a lab someone has begun", async () => {
+    const { client } = stub();
+    const { container } = show(client);
+    const stops = await screen.findByRole("button", { name: "Where learners stop in Mandi prices" });
+    expect(screen.queryByRole("button", { name: "Where learners stop in Late Bus" })).toBeNull();
+    expect(stops).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(stops);
+    const table = await screen.findByRole("table");
+    expect(within(table).getAllByRole("row").slice(1).map((r) => [...r.children].map((c) => c.textContent))).toEqual([["1. Keep only the onions", "1", "3", "2", "1.5", "1", "0"], ["2. The highest of them", "0", "0", "0", "None yet", "0", "0"]]);
+    expect((await axe.run(container, { rules: { "color-contrast": { enabled: false } } })).violations.map((v) => v.id)).toEqual([]);
+    await userEvent.click(stops);
+    expect(screen.queryByRole("table")).toBeNull();
   });
 
   it("says when learners see none of them, when a change is refused, and when there is none", async () => {
