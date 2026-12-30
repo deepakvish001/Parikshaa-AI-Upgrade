@@ -10,3 +10,8 @@ The program makes `Ring(size, servers)`, where `servers` is a list of tuples `(n
 
 - `owner(key)`: return the name of the server that owns the position `spot(key, size)`.
 - `share(name)`: return how many of the `size` positions this server owns. It can be 0.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `servers` is a list of `Server`, each with a `name` and its `points`.
+- JavaScript: `servers` is an array of arrays `[name, points]`.

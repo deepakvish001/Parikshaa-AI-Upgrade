@@ -10,3 +10,8 @@ Program `Ring(size, servers)` banata hai, jahan `servers` tuples `(name, points)
 
 - `owner(key)`: us server ka naam lautao jo position `spot(key, size)` ka owner hai.
 - `share(name)`: lautao ki `size` positions me se kitni is server ki hain. Ye 0 bhi ho sakta hai.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `servers` `Server` ki list hai, har ek me `name` aur uske `points`.
+- JavaScript: `servers` arrays `[name, points]` ka array hai.

@@ -13,3 +13,9 @@ The rules for a message:
 - **`give`** moves `n` coupons from giver to taker. If the giver has fewer than `n`, no balance changes and the message counts as refused; it is handled all the same.
 
 Save each balance under the student's name and the number of refused messages under `#refused`. All other names you use must start with `#`.
+
+**In Java, C++ and JavaScript.**
+
+- A message is an object with `desk`, `number`, `kind` and `n`. With `kind` `"add"` it has a `student`, with `"give"` a `giver` and a `taker`; what it does not have is `null` in Java and `""` in C++.
+- After the last message `log.read` returns `null` in Java and JavaScript and `nullopt` in C++.
+- `store.save` takes a `Map<String, Integer>` in Java, a `map<string, int>` in C++ and an object such as `{ asha: 6, ravi: 4 }` in JavaScript.

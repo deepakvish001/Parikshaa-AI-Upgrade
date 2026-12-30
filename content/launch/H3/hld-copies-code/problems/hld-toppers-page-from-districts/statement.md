@@ -13,3 +13,8 @@ The order of the state list:
 - Rows with equal marks in the same shard keep the shard's order.
 
 **Rows moved.** After each page the program prints how many rows have moved so far. This must be the smallest number that makes all pages so far certain. A row you have not seen may have any marks its shard's order allows; do not count on a highest possible mark. So never call `next()` for a row before you need it, not even at the end of a page.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: a row is a `Row` with `name` and `marks`. When the shard has no rows left, `next` returns `null` (Java) or `nullopt` (C++).
+- JavaScript: a row is an array `[name, marks]`. When the shard has no rows left, `next` returns `null`.

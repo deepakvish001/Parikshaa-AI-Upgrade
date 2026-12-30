@@ -16,3 +16,8 @@ Program ek `FairLine(cap)` banata hai aur chaar methods call karta hai. Samay ka
 - Jo customer pehle se circle me hai, uska `add` ya `crash` use nahi hilata. `done` kisi ko nahi hilata.
 
 Sirf `take` kuch lautata hai.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `take` ek `Job` lautata hai jisme `customer` aur `video` hain. `None` ki jagah `null` (Java) ya `nullopt` (C++) lautao.
+- JavaScript: `take` `{ customer, video }` ya `null` lautata hai.

@@ -17,3 +17,9 @@ Program har office ke liye ek `Copy(size)` banata hai aur ye call karta hai:
 3. Koi part alag ho aur leaf na ho, to uska left half maango. Wo same ho to right half alag hi hoga: uska hash maange bina use alag maano. Left half alag ho to right half bhi maango.
 
 Tum bharosa kar sakte ho ki alag parts ke hash alag hote hain. Doosre office ka koi hash khud mat nikaalo.
+
+**Java, C++ aur JavaScript me.**
+
+- Java: `differing` ko doosra office ek object ki tarah milta hai; `other.ask(part)` hi `ask(part)` hai. C++ aur JavaScript me `ask` ek function hai.
+- Java aur C++: har hash `long` (`long long`) hai. `differing` `List<Integer>` (Java) ya `vector<int>` (C++) lautata hai.
+- JavaScript: hash aam numbers hain; `BigInt` ki zaroorat nahi.

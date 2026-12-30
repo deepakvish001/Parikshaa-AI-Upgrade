@@ -15,3 +15,9 @@ Write three methods:
 - `final()` returns the counts that have become final and were not returned before: a list of `(start, route, count)`, sorted by `start`, then by `route` as a number. A route without sales in a window does not appear. Nothing new: `[]`.
 
 The program calls `final()` after each `add` and each `close`.
+
+**In Java, C++ and JavaScript.**
+
+- `final` is a word of the language in Java and C++, so the method is `finals` there.
+- Java and C++: it returns a list of `FinalCount`, each with `start`, `route` and `count`.
+- JavaScript: `final` returns a list of `{ start, route, count }`.

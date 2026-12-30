@@ -13,3 +13,8 @@ State list ka kram:
 - Ek hi shard me barabar marks wali rows shard ke kram me rehti hain.
 
 **Rows moved.** Har page ke baad program print karta hai ki ab tak kitni rows move hui. Ye wo sabse chhoti ginti honi chahiye jisse ab tak ke saare pages pakke hon. Jo row tumne nahi dekhi, uske marks shard ke kram ke andar kuch bhi ho sakte hain; ye mat maano ki marks ki koi upri limit hai. Isliye kisi row ke liye `next()` zaroorat se pehle kabhi call mat karo, page ke ant me bhi nahi.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: ek row `Row` hai, jisme `name` aur `marks` hain. Shard me row na bache to `next` `null` (Java) ya `nullopt` (C++) lautata hai.
+- JavaScript: ek row array `[name, marks]` hai. Shard me row na bache to `next` `null` lautata hai.

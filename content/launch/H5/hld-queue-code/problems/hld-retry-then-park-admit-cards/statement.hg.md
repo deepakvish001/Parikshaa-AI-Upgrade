@@ -16,3 +16,8 @@ Program ek `Retrier(first, cap, tries)` banata hai aur neeche ke methods call ka
 **Ginti.** Pehla try bhi gina jaata hai: park hone se pehle card kul zyada se zyada `tries` baar try hota hai. `again` ke baad ginti 0 se shuru hoti hai.
 
 Sirf `take` aur `parked` kuch lautate hain.
+
+**Java, C++ aur JavaScript me.**
+
+- `None` ki jagah `take` Java aur JavaScript me `null` lautata hai aur C++ me `nullopt`.
+- Java aur C++: `first × 2^(k-1)` itna bada ho sakta hai ki `int` me na aaye.

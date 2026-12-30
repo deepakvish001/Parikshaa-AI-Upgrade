@@ -13,3 +13,8 @@ The program makes one empty `Ring(size, points)` and calls:
 - `put(key)`: store the account and return its owner's name. A stored key is not stored twice; its owner is returned again.
 
 `join` and `leave` return a list of tuples `(key, old, new)`: every stored account whose owner has changed, with the owner before and after, in alphabetical order of the keys. An account whose owner is the same is not in the list.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `join` and `leave` return a list of `Move`, where `key`, `from` and `to` stand for the tuple `(key, old, new)`.
+- JavaScript: `join` and `leave` return an array of arrays `[key, old, new]`.

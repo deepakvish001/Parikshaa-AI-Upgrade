@@ -15,3 +15,8 @@ Program ek `Group(names)` banata hai. Saare servers khaali logs ke saath up hain
 3. Phir bhi barabar ho to `names` me pehle wala server.
 
 `(winner, lost)` lautao. `lost` un items ki list hai, log ke kram me, jo pichhle primary (chahe wo ab band ho) ke log me us shuruaati hisse ke baad hain jo winner ke log se common hai. Koi server up na ho to koi primary nahi hai: `(None, [])` lautao. Promotion me koi log nahi badalta.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `crash` aur `back` ek `Promotion` lautate hain jisme `winner` aur `lost` hain, ya koi promote na hua ho to `null` (Java) ya `nullopt` (C++). Koi server up na ho to `winner` `null` ya `nullopt` hai aur `lost` khaali.
+- JavaScript: `crash` aur `back` array `[winner, lost]` lautate hain, ya koi promote na hua ho to `null`. Koi server up na ho to `[null, []]` lautao.

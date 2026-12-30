@@ -13,3 +13,8 @@ Utni hi lambi nayi list lautao: jagah `p` par us worker ka naam jiske paas ab se
 2. **sabse sasti:** saari balanced lists me iske moves sabse kam hon. Partition tab move hai jab uska naya worker `old[p]` ke barabar nahi hai, isliye jo partition kisi ke paas nahi tha, ya jiska worker ja chuka hai, wo hamesha move hai.
 
 Kai lists sahi ho sakti hain. Program sirf moves ki ginti aur counts print karta hai, isliye koi bhi sahi list chalegi. `old` ya `workers` ko mat badlo.
+
+**Java, C++ aur JavaScript me.**
+
+- `None` ki jagah `old` me Java aur JavaScript me `null` hai aur C++ me khaali string `""`.
+- Java me `share` `Sharing` ka ek static method hai.

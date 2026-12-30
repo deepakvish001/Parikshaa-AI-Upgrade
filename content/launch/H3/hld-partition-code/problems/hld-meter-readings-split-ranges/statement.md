@@ -11,3 +11,8 @@ The program makes one `Ranges(limit)` and calls three methods.
   Return `None` when nothing was split, else a tuple `(old, new, start)`: the number that was split, the new number and the new `start`.
 - `find(meter)` returns the number of the partition that covers this meter, whether the meter is stored or not.
 - `scan(low, high)`, with `low <= high`, returns the numbers of all partitions that cover at least one number from `low` to `high`, both included, from left to right. Partitions without meters there count too.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `add` returns a `Split`, where `from`, `to` and `start` stand for the tuple `(old, new, start)`. When nothing was split, return `null` (Java) or `nullopt` (C++).
+- JavaScript: `add` returns an array `[old, new, start]`, or `null` when nothing was split.

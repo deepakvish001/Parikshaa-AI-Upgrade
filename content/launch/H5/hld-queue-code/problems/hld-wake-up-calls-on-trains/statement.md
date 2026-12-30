@@ -8,3 +8,8 @@ The program makes one `WakeCalls()` and calls four methods. `now` is the time in
 - `wait(now)` tells the worker how long it may sleep: the number of seconds from `now` until the earliest booked `at`. Return 0 if a call is due already, and `None` if there is no booking at all. It changes nothing.
 
 After a seat was called or cancelled, it can book again.
+
+**In Java, C++ and JavaScript.**
+
+- In Java `wait` is `waitTime`, because every Java object already has a method `wait`.
+- For `None` return `null` in Java and JavaScript and `nullopt` in C++.

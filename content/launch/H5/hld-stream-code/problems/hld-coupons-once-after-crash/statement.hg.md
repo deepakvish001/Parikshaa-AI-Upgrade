@@ -13,3 +13,9 @@ Message ke niyam:
 - **`give`** `n` coupons giver se taker ko deta hai. Agar giver ke paas `n` se kam hain, to koi balance nahi badalta aur message refused gina jaata hai; wo phir bhi nipta hua maana jaata hai.
 
 Har balance student ke naam par save karo aur refused messages ki ginti `#refused` par. Tumhare baaki saare naam `#` se shuru hone chahiye.
+
+**Java, C++ aur JavaScript me.**
+
+- Message ek object hai jisme `desk`, `number`, `kind` aur `n` hain. `kind` `"add"` ho to usme `student` hai, `"give"` ho to `giver` aur `taker`; jo usme nahi hai wo Java me `null` aur C++ me `""` hai.
+- Aakhri message ke baad `log.read` Java aur JavaScript me `null` lautata hai aur C++ me `nullopt`.
+- `store.save` Java me `Map<String, Integer>` leta hai, C++ me `map<string, int>` aur JavaScript me `{ asha: 6, ravi: 4 }` jaisa object.

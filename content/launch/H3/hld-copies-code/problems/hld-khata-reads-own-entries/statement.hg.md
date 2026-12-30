@@ -14,3 +14,7 @@ Replica kisi read ke liye **fit** hai jab dono baatein sach hon:
 - Uska aakhri message, number jo bhi ho, `quiet` seconds ya usse kam pehle aaya tha. Jis replica ne kabhi message nahi bheja, wo fit nahi hai.
 
 Fit replicas me se wo lautao jise tumne ab tak sabse kam baar lautaya hai; barabari par sabse chhota replica number. `0` tabhi lautao jab koi replica fit na ho.
+
+**Java, C++ aur JavaScript me.**
+
+- Teeno me `shop` string hai, aur `now`, `replica` aur `number` poore numbers hain. `read` bhi poora number lautata hai: `0` primary hai.

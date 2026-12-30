@@ -8,3 +8,8 @@ Program ek `WakeCalls()` banata hai aur chaar methods call karta hai. `now` seco
 - `wait(now)` worker ko batata hai ki wo kitni der so sakta hai: `now` se sabse pehle booked `at` tak ke seconds. Koi call pehle se due ho to 0 lautao, aur koi bhi booking na ho to `None`. Ye kuch nahi badalta.
 
 Call ya cancel ke baad seat phir book kar sakti hai.
+
+**Java, C++ aur JavaScript me.**
+
+- Java me `wait` ka naam `waitTime` hai, kyunki Java ke har object me `wait` naam ka method pehle se hota hai.
+- `None` ki jagah Java aur JavaScript me `null` lautao aur C++ me `nullopt`.
