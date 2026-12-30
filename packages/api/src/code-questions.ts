@@ -25,6 +25,10 @@ export interface CodeQuestionAsk {
   readonly count: number;
   /** Another seed, other questions. */
   readonly seed: string;
+  /** Questions this person was asked before on the problem, and told the answers of: not asked again while the code has others. */
+  readonly asked?: readonly ShownCodeQuestion[];
+  /** With too few others, those of `asked` come again up to this many in all; `count` when left out. */
+  readonly least?: number;
 }
 
 /** A question with its answer: the server's alone. Plain JSON, to be kept in a row. */
@@ -85,7 +89,8 @@ export class CodeQuestions implements CodeQuestionEngine {
     if (!asksAbout(language) || isWebQuestion(question) || ask.count < 1) return [];
     if (tooLong(source)) return [];
     const samples = sampleTests(question).map((t) => t.input.replace(/\r\n?/g, "\n").trimEnd());
-    const fresh = inputsLike(samples, question.signature, QUESTION_BUDGET.inputs, seed);
+    const asked = askedBefore(ask.asked ?? []);
+    const fresh = inputsLike(samples, question.signature, QUESTION_BUDGET.inputs, seed, asked.inputs);
     if (fresh.length === 0) return [];
     // The examples come last: their output is on the problem's page, so they are only among a changed line's options.
     const inputs = [...fresh, ...samples.filter(small).slice(0, 2)];
@@ -99,13 +104,26 @@ export class CodeQuestions implements CodeQuestionEngine {
     const kinds = shuffled<CodeQuestionKind>(["output", "change", "value"], random);
     const made: MadeCodeQuestion[] = [];
     const used = new Set<number>();
-    const add = async (kind: CodeQuestionKind) => {
-      const next = kind === "output" ? outputQuestion(base, inputs, fresh.length, used, random) : kind === "value" ? valueQuestion(base, inputs, fresh.length, used, random) : await this.#changeQuestion(ask, language, base, inputs, random);
+    let changes: readonly LineChange[] | null = null;
+    let tries: number = QUESTION_BUDGET.changes;
+    const add = async (kind: CodeQuestionKind, before: Asked) => {
+      let next: MadeCodeQuestion | null = null;
+      if (kind === "output") next = outputQuestion(base, inputs, fresh.length, used, before, random);
+      else if (kind === "value") next = valueQuestion(base, inputs, fresh.length, used, before, random);
+      else {
+        changes ??= oneALine(changesOf(ask.source, language), random);
+        const now = changes.filter((c) => !before.changes.has(changeKey(c))).slice(0, tries);
+        tries -= now.length;
+        next = await this.#changeQuestion(ask, language, base, inputs, now, random);
+      }
       if (next !== null) made.push(next);
     };
-    for (const kind of kinds) if (made.length < ask.count) await add(kind);
+    for (const kind of kinds) if (made.length < ask.count) await add(kind, asked);
     // A kind this code has no fair question of: another input of the kinds it has.
-    for (const kind of ["output", "value"] as const) if (made.length < ask.count) await add(kind);
+    for (const kind of ["output", "value"] as const) if (made.length < ask.count) await add(kind, asked);
+    // This code has too few that were never asked: better one again than no questions at all.
+    const least = Math.min(ask.least ?? ask.count, ask.count);
+    if ((ask.asked?.length ?? 0) > 0) for (const kind of ["output", "value", ...(made.some((q) => q.kind === "change") ? [] : (["change"] as const))] as const) if (made.length < least) await add(kind, NONE_ASKED);
     const why = made.length > 0 && this.#o.why !== undefined ? await this.#o.why(ask).catch(() => null) : null;
     return why === null ? made : [...made, why];
   };
@@ -146,10 +164,10 @@ export class CodeQuestions implements CodeQuestionEngine {
   }
 
   /** A changed line, and the inputs it is asked of: on exactly one of them the output is another than the code's own. */
-  async #changeQuestion(ask: CodeQuestionAsk, language: CodeQuestionLanguage, base: Look, inputs: readonly string[], random: () => number): Promise<MadeCodeQuestion | null> {
+  async #changeQuestion(ask: CodeQuestionAsk, language: CodeQuestionLanguage, base: Look, inputs: readonly string[], changes: readonly LineChange[], random: () => number): Promise<MadeCodeQuestion | null> {
     const good = inputs.flatMap((_, i) => (base.out[i] === null || base.out[i] === CRASHED ? [] : [i])).slice(-CHANGE_INPUTS);
     if (good.length < 3) return null;
-    for (const change of oneALine(changesOf(ask.source, language), random).slice(0, QUESTION_BUDGET.changes)) {
+    for (const change of changes) {
       const now = await this.#look(ask, language, change.source, good.map((i) => inputs[i]!), null);
       if (now === null) continue;
       const other = good.filter((i, k) => now.out[k] !== null && now.out[k] !== base.out[i]);
@@ -161,6 +179,32 @@ export class CodeQuestions implements CodeQuestionEngine {
     }
     return null;
   }
+}
+
+/** What was asked before, as what must not be asked again: an answer that was told is no question any more. */
+interface Asked {
+  readonly inputs: ReadonlySet<string>;
+  /** The inputs whose output was told. */
+  readonly outputs: ReadonlySet<string>;
+  /** The values told, by input and variable. */
+  readonly values: ReadonlySet<string>;
+  readonly changes: ReadonlySet<string>;
+}
+const NONE_ASKED: Asked = { inputs: new Set(), outputs: new Set(), values: new Set(), changes: new Set() };
+const valueKey = (input: string, variable: string | null): string => JSON.stringify([input, variable]);
+/** By its text alone: the same line may stand on another in a later solve. */
+const changeKey = ({ from, to }: { readonly from: string; readonly to: string }): string => JSON.stringify([from.trim(), to.trim()]);
+
+function askedBefore(questions: readonly ShownCodeQuestion[]): Asked {
+  const of = (kind: CodeQuestionKind) => questions.filter((q) => q.kind === kind);
+  const outputs = of("output").flatMap((q) => q.inputs);
+  const values = of("value").flatMap((q) => q.inputs.map((input) => [input, q.variable] as const));
+  return {
+    inputs: new Set([...outputs, ...values.map(([input]) => input)]),
+    outputs: new Set(outputs),
+    values: new Set(values.map(([input, variable]) => valueKey(input, variable))),
+    changes: new Set(of("change").flatMap((q) => (q.change === null ? [] : [changeKey(q.change)]))),
+  };
 }
 
 /** What a program that failed gave: something else than any output. */
@@ -185,8 +229,8 @@ function oneALine(changes: readonly LineChange[], random: () => number): readonl
 
 const short = (out: string | null | undefined): out is string => typeof out === "string" && out !== CRASHED && out !== "" && out.length <= ANSWER_MAX && out.split("\n").length <= ANSWER_LINES && !/\d\.\d{4,}|\d[eE][+-]?\d/.test(out);
 
-function outputQuestion(base: Look, inputs: readonly string[], fresh: number, used: Set<number>, random: () => number): MadeCodeQuestion | null {
-  const can = shuffled(inputs.slice(0, fresh).flatMap((_, i) => (!used.has(i) && short(base.out[i]) ? [i] : [])), random);
+function outputQuestion(base: Look, inputs: readonly string[], fresh: number, used: Set<number>, asked: Asked, random: () => number): MadeCodeQuestion | null {
+  const can = shuffled(inputs.slice(0, fresh).flatMap((_, i) => (!used.has(i) && !asked.outputs.has(inputs[i]!) && short(base.out[i]) ? [i] : [])), random);
   const rich = can.find((i) => !FEW.test(base.out[i]!));
   const chosen = rich !== undefined ? [rich] : can.slice(0, 3);
   // Three of a few answers, not all the same: one guess should not do.
@@ -199,8 +243,8 @@ function outputQuestion(base: Look, inputs: readonly string[], fresh: number, us
   return { kind: "output", inputs: chosen.map((i) => inputs[i]!), line: null, change: null, variable: null, answer: chosen.map((i) => base.out[i]!) };
 }
 
-function valueQuestion(base: Look, inputs: readonly string[], fresh: number, used: Set<number>, random: () => number): MadeCodeQuestion | null {
-  const can = shuffled(inputs.slice(0, fresh).flatMap((_, i) => (used.has(i) || base.out[i] === CRASHED || base.out[i] === null ? [] : base.said[i]!.map((said) => ({ i, said })))), random);
+function valueQuestion(base: Look, inputs: readonly string[], fresh: number, used: Set<number>, asked: Asked, random: () => number): MadeCodeQuestion | null {
+  const can = shuffled(inputs.slice(0, fresh).flatMap((_, i) => (used.has(i) || base.out[i] === CRASHED || base.out[i] === null ? [] : base.said[i]!.filter((said) => !asked.values.has(valueKey(inputs[i]!, said.name))).map((said) => ({ i, said })))), random);
   // A value that is also what the program prints is asked only when there is no other.
   const one = can.find(({ i, said }) => said.value !== base.out[i] && !/^(?:0|1)$/.test(said.value)) ?? can[0];
   if (one === undefined) return null;

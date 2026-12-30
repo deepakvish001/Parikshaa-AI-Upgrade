@@ -31,7 +31,8 @@ import type { Actor } from "./staff-auth.js";
  * - A learner whose code was accepted may ask to have the solve Verified: two or three questions on that code, made then
  *   by running it on the judge, behind every learner's Submit. Until they are made the page waits; nothing else does.
  * - The questions are seen once, for a set time, and answered once. The answers are told after that.
- * - Not passed, the solve stays Solved, and there are other questions a day later. No solve is ever taken away.
+ * - Not passed, the solve stays Solved, and there are other questions a day later: none whose answer was told before,
+ *   while the code has others to ask. No solve is ever taken away.
  * - 7 to 30 days later one more question: passed, the solve counts a little more; not passed, it is Solved again.
  * - The score's history is only added to. A learner may appeal a row that took something away, and a person answers.
  */
@@ -239,7 +240,11 @@ export class LearnProof implements LaneService {
     const q = problem.question;
     let made: readonly MadeCodeQuestion[] = [];
     try {
-      if (q.kind === "code") made = await this.questions.make({ question: q, language: check.language, source: check.source, count: check.kind === "verify" ? PROOF_ASKS.questions : 1, seed: check.id });
+      if (q.kind === "code") {
+        const asked = (await this.store.askedOn(orgId, learnerId, check.problemId)).flatMap(madeFrom);
+        const [count, least] = check.kind === "verify" ? [PROOF_ASKS.questions, PROOF_ASKS.least] : [1, 1];
+        made = await this.questions.make({ question: q, language: check.language, source: check.source, count, seed: check.id, asked, least });
+      }
     } catch (error) {
       // The judge read this very program and refused it: asked again it would again.
       if (!(error instanceof RunnerUnavailable) || ![400, 413, 422].includes(error.status ?? 0)) throw error;
@@ -427,7 +432,8 @@ const REFUSED: Readonly<Record<ProofWait | "none", string>> = {
   none: "There is nothing to ask about here now",
 };
 
-const madeOf = (check: ProofCheck): readonly MadeCodeQuestion[] => Made.safeParse(check.questions).data ?? [];
+const madeFrom = (questions: unknown): readonly MadeCodeQuestion[] => Made.safeParse(questions).data ?? [];
+const madeOf = (check: ProofCheck): readonly MadeCodeQuestion[] => madeFrom(check.questions);
 const needOf = (kind: ProofCheck["kind"], count: number): number => (kind === "verify" ? Math.min(PROOF_ASKS.right, count) : 1);
 const minutesOf = (check: ProofCheck): number => Math.max(1, madeOf(check).length) * PROOF_ASKS.minutesEach;
 const retryFrom = (check: ProofCheck): number => Date.parse(check.finishedAt ?? check.createdAt) + PROOF_RETRY_HOURS * 3_600_000;
