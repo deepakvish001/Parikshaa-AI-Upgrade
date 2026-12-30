@@ -15,3 +15,9 @@ Design tab tikta hai jab ye chaaron sach hon:
 - `cost`: `servers * server_price + g * gb_price + replicas * replica_price` zyada se zyada `budget` ho.
 
 Ranges: `servers` 1 se 500, `cache_gb` 0 se 512, `replicas` 0 se 50, poore number. Kuch bhi round nahi hota. **Jo bhi design tikta hai wo sahi hai.** Tumhare function ke neeche wale program me simulator hai; tum `simulate(need, design)` aur `report(need, design)` call kar sakte ho.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `need` ek object hai jisme wahi naam hain, `need.server_rps`, aur `hits` do-do numbers ki rows hain. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- JavaScript: `need` ek object hai. `{ servers, cache_gb, replicas }` ya `null` lautao.
+- Java me `simulate` aur `report` `Simulator` ke hain.

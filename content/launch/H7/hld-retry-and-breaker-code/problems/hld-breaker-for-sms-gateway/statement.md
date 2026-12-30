@@ -12,3 +12,8 @@ The breaker is in one of three states and starts **closed**.
 - **Half open:** the first `probes` messages are sent and all others are refused. When all `probes` of them have succeeded, the breaker closes, with 0 failures. One failure opens it again, and `rest` is counted anew from that moment.
 
 **Late answers count for nothing.** Ignore a `done` whose message was sent before the last change of state. The token is there to tell you.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `allow` returns a `long` (`long long`). `0` refuses the message; any other number sends it and is its token.
+- JavaScript: `allow` returns `false` to refuse. `true` or any number except `0` sends the message and is its token.

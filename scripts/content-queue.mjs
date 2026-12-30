@@ -6,8 +6,8 @@
  *                                                                  machine; an item that passed before and has not changed is not run again
  *   node scripts/content-queue.mjs status <folder>...              what is known of each item: PASS, FAIL or not run
  *   node scripts/content-queue.mjs pack <out> <folder>...          for a second person: a folder an item, with the statement and the
- *                                                                  starter alone; they write answer.py there
- *   node scripts/content-queue.mjs grade <out>                     each answer.py against the item's own tests (generated here)
+ *                                                                  starter alone; they write answer.py there (or .java, .cpp, .js)
+ *   node scripts/content-queue.mjs grade <out>                     each answer against the item's own tests (generated here)
  *
  * An item's result is kept by the hash of its folder and of the rules' build (~/.cache/parikshaa-content-queue). A wait for a place costs
  * nothing: judging more than 3 items at once on 4 cores only makes times look too long. An item whose only fault is TLE is run once more
@@ -19,6 +19,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { ready } from "./content-langs.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const HOME = join(homedir(), ".cache", "parikshaa-content-queue");
@@ -84,6 +85,8 @@ async function check(list) {
   if (!all.every((t) => t.startsWith("PASS"))) process.exitCode = 1;
 }
 
+const EXT = { python: "py", java: "java", cpp: "cpp", javascript: "js" };
+
 function pack(out, list) {
   for (const i of list) {
     const it = JSON.parse(readFileSync(i, "utf8"));
@@ -93,7 +96,7 @@ function pack(out, list) {
     const read = (x) => (typeof x === "string" ? x : readFileSync(join(dirname(i), x.$file), "utf8"));
     const samples = it.test_plan.find((g) => g.group === "samples").tests.map((t, n) => `## Sample ${n + 1}\n\nInput\n\n${t.input}\nOutput\n\n${t.expected}\n${t.explanation}\n`);
     writeFileSync(join(dir, "problem.md"), `# ${it.title}\n\n${read(it.statement)}\n## Input\n\n${it.input_format}\n\n## Output\n\n${it.output_format}\n\n## Limits\n\n${it.constraints}\n\n${Object.values(it.statement_rules).join("\n")}\n\n${samples.join("\n")}`);
-    writeFileSync(join(dir, "starter.py"), read(it.starters.python));
+    for (const [lang, ext] of Object.entries(EXT)) if (it.starters[lang] !== undefined) writeFileSync(join(dir, `starter.${ext}`), read(it.starters[lang]));
     writeFileSync(join(resolve(out), `${it.slug}.where`), i);
     console.log(dir);
   }
@@ -103,10 +106,10 @@ function grade(out) {
   let bad = 0;
   const dirs = readdirSync(resolve(out)).filter((d) => existsSync(join(resolve(out), d, "problem.md")));
   for (const d of dirs) {
-    const answer = join(resolve(out), d, "answer.py");
-    if (!existsSync(answer)) {
+    const answers = Object.entries(EXT).filter(([, ext]) => existsSync(join(resolve(out), d, `answer.${ext}`)));
+    if (answers.length === 0) {
       bad++;
-      console.log(`${d}: no answer.py`);
+      console.log(`${d}: no answer`);
       continue;
     }
     const from = dirname(readFileSync(join(resolve(out), `${d}.where`), "utf8"));
@@ -116,9 +119,12 @@ function grade(out) {
     const tests = it.test_plan.flatMap((g) => (g.tests ? g.tests.map((t, n) => [`${g.group}-${n + 1}`, t.input]) : g.args.map((a, n) => [`${g.group}-${n + 1}`, py(join(from, "gen.py"), `${a.join(" ")}\n`).stdout])));
     const box = mkdtempSync(join(tmpdir(), "grade-"));
     let fault = null;
-    for (const [name, input] of tests) {
+    const [lang, ext] = answers[0];
+    const program = ready(lang, readFileSync(join(resolve(out), d, `answer.${ext}`), "utf8"), join(box, "answer"));
+    if (program.error !== undefined) fault = `does not compile: ${program.error}`;
+    for (const [name, input] of fault === null ? tests : []) {
       const want = py(join(from, "solutions", "reference.py"), input).stdout;
-      const got = py(answer, input);
+      const got = program.run(input);
       if (got.status !== 0) fault = `${name}: ${(got.stderr || String(got.error ?? "")).trim().split("\n").pop()}`;
       else if (it.checker.kind === "custom") {
         for (const [f, text] of [["in", input], ["want", want], ["got", got.stdout]]) writeFileSync(join(box, f), text);
@@ -133,7 +139,7 @@ function grade(out) {
     }
     rmSync(box, { recursive: true, force: true });
     if (fault !== null) bad++;
-    console.log(`${d}: ${fault ?? `right (${tests.length} tests)`}`);
+    console.log(`${d}: ${fault ?? `right in ${lang} (${tests.length} tests)`}`);
   }
   console.log(`${dirs.length - bad} of ${dirs.length} right`);
   if (bad > 0) process.exitCode = 1;

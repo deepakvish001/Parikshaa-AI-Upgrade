@@ -12,3 +12,8 @@ Breaker teen states me se ek me hota hai aur **closed** se shuru karta hai.
 - **Half open:** pehle `probes` messages jaate hain aur baaki sab mana hote hain. Jab saare `probes` messages safal ho jaayein, breaker closed ho jaata hai, 0 failures ke saath. Ek bhi failure use phir open karta hai, aur `rest` ki ginti usi pal se nayi shuru hoti hai.
 
 **Der se aaye jawab ginti me nahi aate.** Jo message state ke pichhli baar badalne se pehle bheja gaya tha, uske `done` par kuch mat karo. Ye batane ke liye hi token hai.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `allow` ek `long` (`long long`) lautata hai. `0` message ko mana karta hai; koi aur number use bhejta hai aur wahi uska token hai.
+- JavaScript: mana karne ke liye `allow` `false` lautata hai. `true` ya `0` ke alawa koi bhi number message ko bhejta hai aur wahi uska token hai.

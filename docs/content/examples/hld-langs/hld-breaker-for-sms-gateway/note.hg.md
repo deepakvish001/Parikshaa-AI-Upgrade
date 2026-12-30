@@ -1,0 +1,2 @@
+- Java aur C++: `allow` ek `long` (`long long`) lautata hai. `0` message ko mana karta hai; koi aur number use bhejta hai aur wahi uska token hai.
+- JavaScript: mana karne ke liye `allow` `false` lautata hai. `true` ya `0` ke alawa koi bhi number message ko bhejta hai aur wahi uska token hai.
