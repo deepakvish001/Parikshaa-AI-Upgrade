@@ -23,3 +23,9 @@ A plan holds when all four are true:
 - `cost`: the bill of the 24 hours is at most `budget`.
 
 Each number of the list is from 1 to 500. **Any plan that holds is right.** The program below your function has the simulator; you may call `simulate(need, design)` and `report(need, design)`, where `design` is `fleet`.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `need` is an object with the same names, `need.server_rps`. Return a `long[]` (Java) or a `vector<long long>` (C++) of 24 numbers, or `null` (Java) or `nullopt` (C++) when no plan holds.
+- JavaScript: `need` is an object. Return an array of 24 numbers or `null`.
+- In Java, `simulate` and `report` belong to `Simulator`.

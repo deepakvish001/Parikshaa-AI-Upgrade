@@ -16,3 +16,9 @@ A design holds when all four are true:
 - `cost`: `w * worker_price + e * extra_price` is at most `budget`.
 
 Ranges: `workers` 1 to 60, `extra` 0 to 60, `start` 0 to 47, whole numbers. With `extra` 0 the number `start` changes nothing. **Any design that holds is right.** The program below your function has the simulator; you may call `simulate(need, design)` and `report(need, design)`.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `need` is an object with the same names, `need.per_worker`. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
+- JavaScript: `need` is an object. Return `{ workers, extra, start }` or `null`.
+- In Java, `simulate` and `report` belong to `Simulator`.

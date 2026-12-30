@@ -14,3 +14,9 @@ Design tab tikta hai jab ye teeno sach hon:
 - `cost`: `w * worker_price + q * line_price` zyada se zyada `budget` ho. Queue ki har jagah ek phone line hai jiske paise lagte hain, chahe kaam aaye ya nahi.
 
 Ranges: `workers` 1 se 100, `queue_limit` 1 se 500, poore number. **Jo bhi design tikta hai wo sahi hai.** Tumhare function ke neeche wale program me simulator hai; tum `simulate(need, design)` aur `report(need, design)` call kar sakte ho.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `need` ek object hai jisme wahi naam hain, `need.per_worker`. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- JavaScript: `need` ek object hai. `{ workers, queue_limit }` ya `null` lautao.
+- Java me design ka `queue_limit` `queueLimit` hai, aur `simulate` aur `report` `Simulator` ke hain.

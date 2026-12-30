@@ -15,3 +15,10 @@
 - `cost`: `k * writer_price` plus din ke saare writes `* write_price / 1000000` zyada se zyada `budget` ho.
 
 Ranges: `batch` 1 se 500, `wait_ms` 0 se 5000, `writers` 1 se 100, poore number. **Jo bhi design tikta hai wo sahi hai.** Program me simulator hai; tum `simulate(need, design)` aur `report(need, design)` call kar sakte ho.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `need` ek object hai jisme wahi naam hain, `need.limit_ms`, aur `hours` do-do numbers ki rows hain. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- JavaScript: `need` ek object hai. `{ batch, wait_ms, writers }` ya `null` lautao.
+- `simulate` jo nikalta hai wo exact hai: `delay`, `busy` aur `cost` class `Frac` ke hain, jo program me likhi hai.
+- Java me design ka `wait_ms` `waitMs` hai, aur `simulate` aur `report` `Simulator` ke hain.

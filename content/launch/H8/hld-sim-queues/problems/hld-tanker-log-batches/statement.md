@@ -15,3 +15,10 @@ Nothing above is rounded except by the `floor`. A design holds when all four are
 - `cost`: `k * writer_price` plus all writes of the day `* write_price / 1000000` is at most `budget`.
 
 Ranges: `batch` 1 to 500, `wait_ms` 0 to 5000, `writers` 1 to 100, whole numbers. **Any design that holds is right.** The program has the simulator; you may call `simulate(need, design)` and `report(need, design)`.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `need` is an object with the same names, `need.limit_ms`, and `hours` as rows of two numbers. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
+- JavaScript: `need` is an object. Return `{ batch, wait_ms, writers }` or `null`.
+- What `simulate` finds is exact: `delay`, `busy` and `cost` are of the class `Frac`, written out in the program.
+- In Java, `wait_ms` of the design is `waitMs`, and `simulate` and `report` belong to `Simulator`.

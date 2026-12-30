@@ -15,3 +15,9 @@ Design tab tikta hai jab ye teeno sach hon:
 - `cost`: `u * urgent_price + s * shared_price` zyada se zyada `budget` ho.
 
 Ranges: `urgent_only` 0 se 30, `shared` 1 se 30, `piece` 1 se 30, poore number. **Jo bhi design tikta hai wo sahi hai.** Program me simulator hai; tum `simulate(need, design)` aur `report(need, design)` call kar sakte ho.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `need` ek object hai jisme wahi naam hain, `need.bulk_work`, aur `arrivals` do-do numbers ki rows hain. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- JavaScript: `need` ek object hai. `{ urgent_only, shared, piece }` ya `null` lautao.
+- Java me design ka `urgent_only` `urgentOnly` hai, aur `simulate` aur `report` `Simulator` ke hain.

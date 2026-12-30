@@ -16,3 +16,9 @@ A rule holds when all five are true:
 - `cost`: the sum of `fleet[i]` over the **normal** day, times `price`, is at most `budget`.
 
 Ranges: `target` 10 to 100, `least` 1 to 200, `hold` 0 to 8, whole numbers. That makes 163,800 rules: too many to try each. **Any rule that holds is right.** The program below your function has the simulator; you may call `simulate(need, design)` and `report(need, design)`.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `need` is an object with the same names, `need.per_server`. `need.days` and `need.lost_limit` are maps: `need.days.get("outage")` in Java, `need.days.at("outage")` in C++. Return the rule as a `Design`, or `null` (Java) or `nullopt` (C++) when no rule holds.
+- JavaScript: `need` is an object, with `need.days.outage`. Return `{ target, least, hold }` or `null`.
+- In Java, `simulate` and `report` belong to `Simulator`.
