@@ -47,6 +47,14 @@ RUN apt-get update \
  && python3 -m compileall -q /usr/local/lib/python3.11/dist-packages/numpy /usr/local/lib/python3.11/dist-packages/pandas \
  && apt-get purge -y python3-pip && apt-get autoremove -y \
  && rm -rf /var/lib/apt/lists/*
+# Most C++ answers start with bits/stdc++.h, the whole library, and a second of theirs went on reading it. Here it is
+# read once: gcc takes the .gch beside it when the flags are the same (languages.ts), else the header as ever. The last
+# line fails the build where gcc would not take it ("!" is -H's word for a header it had ready).
+RUN h="$(echo '#include <bits/stdc++.h>' | g++ -std=c++17 -x c++ -H -fsyntax-only - 2>&1 | sed -n 's/^\. //p' | head -n 1)" \
+ && g++ -O2 -std=c++17 -x c++-header "$h" -o "$h.gch" \
+ && printf '#include <bits/stdc++.h>\nint main() {}\n' >/tmp/t.cpp \
+ && g++ -O2 -std=c++17 -H -o /tmp/t /tmp/t.cpp 2>&1 | grep -q '^! .*stdc++\.h\.gch' \
+ && rm /tmp/t /tmp/t.cpp
 WORKDIR /app
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/packages/runner/dist ./packages/runner/dist

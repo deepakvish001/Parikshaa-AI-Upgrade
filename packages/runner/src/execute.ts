@@ -1,4 +1,4 @@
-import { spawn, spawnSync } from "node:child_process";
+import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { constants as fsConstants } from "node:fs";
 import { chmod, chown, lstat, mkdir, mkdtemp, open, readdir, readFile, rm, rmdir, writeFile, type FileHandle } from "node:fs/promises";
 import { constants as osConstants } from "node:os";
@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { StringDecoder } from "node:string_decoder";
 import { accepts, EXACT, splitResult, type Checker } from "./judge.js";
 import { SPECS, WEB, type Language } from "./languages.js";
+import { Session } from "./session.js";
 
 /**
  * Running untrusted code (ROADMAP §4).
@@ -103,14 +104,6 @@ export interface RunRequest {
    * as a test's input.
    */
   readonly fullOutput?: boolean;
-  /**
-   * Run the tests one after another in one sandbox, each still a program started afresh, rather than in a sandbox each
-   * (TOGETHER): the same results for less of the machine. For Python that the repository's content brings (a
-   * generator, a reference making its expected outputs); taken only with `fullOutput` and without a checker, a marker
-   * or a stop rule, and never for a learner's program. The first test that does not end well, and every one after it,
-   * is run in a sandbox of its own as ever, so its verdict and words are the ones it always had.
-   */
-  readonly together?: boolean;
   /**
    * When to stop before the last test (`StopRule`): a contest's Submit (docs/learn/CONTEST.md §5.5) and the practice
    * judge's Submit, whose verdict needs only the first test that fails. Tests not run have no result. Absent: every
@@ -289,6 +282,8 @@ export interface SandboxOptions {
   readonly workRoot: string;
   /** The slot's uid to run as; null when the runner is not root. */
   readonly slot: Slot | null;
+  /** A sandbox for each test, as for one test alone, rather than one for all of a submission's (session.ts). */
+  readonly apart?: boolean;
 }
 
 export const DEFAULT_LIMITS: Limits = { timeMs: 2000, memoryMb: 256 };
@@ -297,7 +292,7 @@ export const MAX_LIMITS: Limits = { timeMs: 10_000, memoryMb: 1024 };
 const COMPILE_LIMITS: Limits = { timeMs: 30_000, memoryMb: 1024 };
 export const CHECKER_LIMITS: Limits = { timeMs: 5_000, memoryMb: 512 };
 /** Most a single stream may produce before the run is stopped. */
-const OUTPUT_CAP = 1024 * 1024;
+export const OUTPUT_CAP = 1024 * 1024;
 /** Most of a stream kept for the report. */
 const REPORT_CAP = 4096;
 const MAX_FILE_BYTES = 16 * 1024 * 1024;
@@ -305,6 +300,8 @@ const MAX_PROCESSES = 128;
 /** NumPy's linear algebra starts a thread, with a stack of address space, for every CPU it sees: one is enough for a test, and fits its limit. */
 const ONE_THREAD = { OPENBLAS_NUM_THREADS: "1", OMP_NUM_THREADS: "1" } as const;
 const MAX_OPEN_FILES = 64;
+/** What each process of an ordinary run may take, its processor time aside. */
+export const ORDINARY = { files: MAX_OPEN_FILES, processes: MAX_PROCESSES, fileBytes: MAX_FILE_BYTES } as const;
 
 export const clampLimits = (limits: Partial<Limits> | undefined): Limits => ({
   timeMs: Math.min(Math.max(limits?.timeMs ?? DEFAULT_LIMITS.timeMs, 100), MAX_LIMITS.timeMs),
@@ -322,7 +319,7 @@ export class NoRoom extends Error {
   }
 }
 
-interface Outcome {
+export interface Outcome {
   /** The program's exit code; null when a signal ended it. */
   readonly exitCode: number | null;
   /** The signal that ended the program, by name ("SIGFPE"); null when it exited. */
@@ -429,131 +426,8 @@ const METER = [
   "os._exit(code)",
 ].join("\n");
 
-/**
- * In the meter's place for `together`: a run's tests one after another inside the layers one run has (the namespaces,
- * the limits, the slot's uid, the filter), each a new process that starts the program anew. What wraps a run costs more
- * than a small Python program does, under gVisor most of all.
- *
- * On its input, a line of JSON: the command, the time for each test, the output cap and each test's input. On
- * descriptor 3, which no program gets, a frame a test: a line `<place> <stdout bytes> <stderr bytes> <peak KiB> <ms>`,
- * then the two streams. A test that exits other than with 0, runs out of time or writes past the cap gets no frame and
- * is the last: the runner takes it from there. After each test everything it left behind is killed, as the end of its
- * own namespace did: all but this process where it is process 1, else (development, without root) its process group; and
- * each file it left in the run's directory or, in a slot, in the run's own places goes, and the source is put back, so
- * each test starts as in a sandbox of its own. What cannot be cleared away ends it there: the rest get their own.
- * Undumpable and deaf to signals, as the meter.
- */
-const TOGETHER = [
-  "import ctypes, json, os, resource, select, signal, sys, time",
-  "resource.setrlimit(resource.RLIMIT_CORE, (0, 0))",
-  "ctypes.CDLL(None).prctl(4, ctypes.c_ulong(0), ctypes.c_ulong(0), ctypes.c_ulong(0), ctypes.c_ulong(0))",
-  "deaf = [signal.SIGINT, signal.SIGTERM, signal.SIGHUP, signal.SIGQUIT, signal.SIGUSR1, signal.SIGUSR2, signal.SIGALRM, signal.SIGABRT]",
-  "for s in deaf: signal.signal(s, signal.SIG_IGN)",
-  "job = json.loads(sys.stdin.buffer.read())",
-  "argv, limit, cap = job['argv'], job['timeMs'] / 1000, job['cap']",
-  "def leftovers(pid):",
-  "    try:",
-  "        os.kill(-1, signal.SIGKILL) if os.getpid() == 1 else os.killpg(pid, signal.SIGKILL)",
-  "    except (ProcessLookupError, PermissionError):",
-  "        pass",
-  "import stat",
-  "places = ['.'] + ([p for p in ('/tmp', '/var/tmp', '/dev/shm', '/run/lock', '/run/shm') if os.path.isdir(p) and not os.path.islink(p)] if os.getpid() == 1 else [])",
-  "source = {n: (open(n, 'rb').read(), os.stat(n).st_mode & 0o777) for n in os.listdir('.')}",
-  "def drop(path):",
-  "    if stat.S_ISDIR(os.lstat(path).st_mode):",
-  "        os.chmod(path, 0o700)",
-  "        for n in os.listdir(path): drop(path + '/' + n)",
-  "        os.rmdir(path)",
-  "    else:",
-  "        os.unlink(path)",
-  "def fresh():",
-  "    os.chmod('.', 0o700)",
-  "    for place in places:",
-  "        for n in os.listdir(place):",
-  "            # Not the run's own (the way to its directory): root's.",
-  "            if os.lstat(place + '/' + n).st_uid == os.getuid(): drop(place + '/' + n)",
-  "    for n, (data, mode) in source.items():",
-  "        with open(n, 'xb') as f: f.write(data)",
-  "        os.chmod(n, mode)",
-  "def one(data):",
-  "    (in_r, in_w), (out_r, out_w), (err_r, err_w) = os.pipe(), os.pipe(), os.pipe()",
-  "    began = time.monotonic()",
-  "    pid = os.fork()",
-  "    if pid == 0:",
-  "        try:",
-  "            for s in deaf: signal.signal(s, signal.SIG_DFL)",
-  "            os.setsid()",
-  "            os.dup2(in_r, 0), os.dup2(out_w, 1), os.dup2(err_w, 2)",
-  "            os.close(3)",
-  "            os.execvp(argv[0], argv)",
-  "        finally:",
-  "            os._exit(127)",
-  "    os.close(in_r), os.close(out_w), os.close(err_w)",
-  "    os.set_blocking(in_w, False)",
-  "    poll, said, sent, size, ended = select.poll(), {out_r: [], err_r: []}, 0, 0, None",
-  "    poll.register(out_r, select.POLLIN), poll.register(err_r, select.POLLIN), poll.register(in_w, select.POLLOUT)",
-  "    todo = {out_r, err_r}",
-  "    def stop_input():",
-  "        poll.unregister(in_w)",
-  "        os.close(in_w)",
-  "    writing = True",
-  "    try:",
-  "        while todo or ended is None:",
-  "            left = began + limit - time.monotonic()",
-  "            if left <= 0 or size > cap:",
-  "                return None",
-  "            for fd, _ in poll.poll(min(left * 1000, 5 if not todo else 50)):",
-  "                if fd == in_w:",
-  "                    try:",
-  "                        sent += os.write(in_w, data[sent:sent + 65536])",
-  "                    except BlockingIOError:",
-  "                        continue",
-  "                    except BrokenPipeError:",
-  "                        sent = len(data)",
-  "                    if sent >= len(data):",
-  "                        writing = False",
-  "                        stop_input()",
-  "                    continue",
-  "                chunk = os.read(fd, 65536)",
-  "                if chunk:",
-  "                    said[fd].append(chunk)",
-  "                    size += len(chunk)",
-  "                else:",
-  "                    poll.unregister(fd)",
-  "                    todo.discard(fd)",
-  "            if ended is None:",
-  "                got, status, usage = os.wait4(pid, os.WNOHANG)",
-  "                if got == pid:",
-  "                    ended = (status, usage, int((time.monotonic() - began) * 1000))",
-  "                    leftovers(pid)",
-  "        status, usage, ran = ended",
-  "        if size > cap or not os.WIFEXITED(status) or os.WEXITSTATUS(status) != 0:",
-  "            return None",
-  "        return b''.join(said[out_r]), b''.join(said[err_r]), usage.ru_maxrss, ran",
-  "    finally:",
-  "        if writing:",
-  "            stop_input()",
-  "        os.close(out_r), os.close(err_r)",
-  "        leftovers(pid)",
-  "        try:",
-  "            while True:",
-  "                os.waitpid(-1, 0)",
-  "        except ChildProcessError:",
-  "            pass",
-  "for at, text in enumerate(job['inputs']):",
-  "    if at > 0: fresh()",
-  "    made = one(text.encode())",
-  "    if made is None:",
-  "        break",
-  "    out, err, peak, ran = made",
-  "    frame = b'%d %d %d %d %d\\n' % (at, len(out), len(err), peak, ran) + out + err",
-  "    while frame:",
-  "        frame = frame[os.write(3, frame):]",
-  "os._exit(0)",
-].join("\n");
-
 /** A signal's name from its number on this machine, as the meter reports it. */
-const signalName = (signal: number): string =>
+export const signalName = (signal: number): string =>
   Object.entries(osConstants.signals).find(([, n]) => n === signal)?.[0] ?? `signal ${signal}`;
 
 /** The meter's line on one run. */
@@ -836,7 +710,7 @@ const EXEC = [
  * and the meter's exact count is well short of it on a busy machine (6.85 s
  * at a 7 s limit, 1 Dec 2026). See `atCpuLimit`.
  */
-const cpuSeconds = (limits: Limits): number => Math.ceil(limits.timeMs / 1000) + 1;
+export const cpuSeconds = (limits: Limits): number => Math.ceil(limits.timeMs / 1000) + 1;
 
 let meterAvailable: boolean | undefined;
 /** Whether the meter can run here: it needs python3, which every runner image has. */
@@ -849,7 +723,7 @@ export interface WrapOptions {
   readonly slot: Slot | null;
   /** Start the program under the meter. */
   readonly measure?: boolean;
-  /** A program of ours in the meter's place (TOGETHER). */
+  /** A program of ours in the meter's place (session.ts). */
   readonly driver?: string;
   /** Limits of the process other than a language's own: the web judge's browser needs more of each. */
   readonly process?: { readonly files: number; readonly processes: number; readonly fileBytes: number; readonly cpuSeconds: number };
@@ -872,7 +746,7 @@ export interface WrapOptions {
 export function sandboxed(argv: readonly string[], options: WrapOptions): string[] {
   const { limits, slot } = options;
   const meter = options.driver ?? METER;
-  const own = options.process ?? { files: MAX_OPEN_FILES, processes: MAX_PROCESSES, fileBytes: MAX_FILE_BYTES, cpuSeconds: cpuSeconds(limits) };
+  const own = options.process ?? { ...ORDINARY, cpuSeconds: cpuSeconds(limits) };
   return [
     ...(slot === null
       ? []
@@ -914,42 +788,43 @@ export const underFilter = (argv: readonly string[]): string[] => ["python3", "-
 /** How long a slot's run, stopped by its namespace's first process, has to end before it is stopped again, then whole. */
 const STOP_GRACE_MS = 1000;
 
-/** What `together` made: the tests that ended well, from the first, in order. None where its report is not whole. */
-export function framesOf(raw: Buffer, tests: number): readonly { readonly stdout: string; readonly stderr: string; readonly memoryKb: number; readonly timeMs: number }[] {
-  const out: { stdout: string; stderr: string; memoryKb: number; timeMs: number }[] = [];
-  let at = 0;
-  while (at < raw.length) {
-    const line = raw.indexOf(10, at);
-    const fields = line < 0 || line - at > 100 ? null : /^(\d+) (\d+) (\d+) (\d+) (\d+)$/.exec(raw.toString("latin1", at, line));
-    if (fields === null) return [];
-    const [place, outBytes, errBytes, memoryKb, timeMs] = fields.slice(1).map(Number) as [number, number, number, number, number];
-    const middle = line + 1 + outBytes;
-    const end = middle + errBytes;
-    if (place !== out.length || place >= tests || end > raw.length) return [];
-    out.push({ stdout: raw.toString("utf8", line + 1, middle), stderr: raw.toString("utf8", middle, end), memoryKb, timeMs });
-    at = end;
-  }
-  return out;
-}
+/**
+ * The environment of everything a run starts: nothing of the runner's own (no token, no proxy settings, no
+ * JAVA_TOOL_OPTIONS) reaches candidate code.
+ */
+export const runEnvironment = (cwd: string): NodeJS.ProcessEnv => ({ PATH: process.env["PATH"] ?? "/usr/local/bin:/usr/bin:/bin", HOME: cwd, TMPDIR: cwd, LANG: "C.UTF-8", ...ONE_THREAD });
 
-/** The tests of a `together` request that ran well in one sandbox, from the first (TOGETHER); none when it could not. */
-async function together(argv: readonly string[], request: RunRequest, limits: Limits, cwd: string, slot: Slot | null): Promise<ReturnType<typeof framesOf>> {
-  if (!canMeasure()) return [];
-  let raw: Buffer = Buffer.alloc(0);
-  await contained([], {
-    cwd,
-    stdin: `${JSON.stringify({ argv, timeMs: limits.timeMs, cap: OUTPUT_CAP, inputs: request.tests.map((t) => t.input) })}\n`,
-    limits,
-    addressSpace: true,
-    slot,
-    measure: true,
-    driver: TOGETHER,
-    // Each test has its own time inside; this is for a driver that hangs.
-    wallMs: request.tests.length * (limits.timeMs + 250) + 5_000,
-    report: (whole) => (raw = whole),
-  });
-  await sweep(slot);
-  return framesOf(raw, request.tests.length);
+/**
+ * How a run is stopped (its time limit, the output cap). A slot's run is stopped by the first process of its own PID
+ * namespace, which unshare (--fork) started and waits for: the kernel then ends every other process in that namespace,
+ * and unshare reaps the first one and exits. Killed along with the rest of the group, unshare would leave that process
+ * to the container's process 1, the runner itself, which reaps no orphan: its zombie, owned by the slot's uid, then
+ * failed every later run's cleanup on that slot (`sweep`: "survived cleanup", a 500 for every request there; staging,
+ * import run 46619167377, 1 Dec 2026). The whole group goes too when the run has not ended a while later: unshare had
+ * not started that process yet, or it would not die.
+ */
+export function stopper(child: ChildProcess, slot: Slot | null): () => void {
+  let ended = false;
+  child.once("close", () => (ended = true));
+  const killWhole = () => {
+    try {
+      if (child.pid !== undefined) process.kill(-child.pid, "SIGKILL");
+    } catch {
+      // Already gone.
+    }
+  };
+  const stopNamespace = () => {
+    if (child.pid !== undefined) spawnSync("pkill", ["-KILL", "-P", String(child.pid)]);
+  };
+  return () => {
+    if (slot === null) return killWhole();
+    stopNamespace();
+    setTimeout(() => {
+      if (ended) return;
+      stopNamespace();
+      setTimeout(() => ended || killWhole(), STOP_GRACE_MS).unref();
+    }, STOP_GRACE_MS).unref();
+  };
 }
 
 /** Run one command inside every layer the options allow. */
@@ -963,23 +838,17 @@ function contained(
     readonly slot: Slot | null;
     /** Report peak memory and run time through the meter. */
     readonly measure?: boolean;
-    /** A program of ours in the meter's place, what it reports, and how long it has (else the limits' time). */
-    readonly driver?: string;
-    readonly report?: (whole: Buffer) => void;
-    readonly wallMs?: number;
   },
 ): Promise<Outcome> {
   const { limits, slot } = options;
   const measure = options.measure === true && canMeasure();
-  const wrapper = sandboxed(measure ? argv : argv.filter((arg, i) => i > 0 || arg !== PEAK), { limits, addressSpace: options.addressSpace, slot, measure, ...(options.driver === undefined ? {} : { driver: options.driver }) });
+  const wrapper = sandboxed(measure ? argv : argv.filter((arg, i) => i > 0 || arg !== PEAK), { limits, addressSpace: options.addressSpace, slot, measure });
 
   return new Promise((resolve, reject) => {
     const started = process.hrtime.bigint();
     const child = spawn(wrapper[0]!, wrapper.slice(1), {
       cwd: options.cwd,
-      // Nothing of the runner's own environment — no token, no proxy settings,
-      // no JAVA_TOOL_OPTIONS — reaches candidate code.
-      env: { PATH: process.env["PATH"] ?? "/usr/local/bin:/usr/bin:/bin", HOME: options.cwd, TMPDIR: options.cwd, LANG: "C.UTF-8", ...ONE_THREAD },
+      env: runEnvironment(options.cwd),
       detached: true,
       stdio: measure ? ["pipe", "pipe", "pipe", "pipe"] : ["pipe", "pipe", "pipe"],
     });
@@ -991,42 +860,18 @@ function contained(
     let stderr = "";
     let timedOut = false;
     let outputExceeded = false;
-    const killWhole = () => {
-      try {
-        if (child.pid !== undefined) process.kill(-child.pid, "SIGKILL");
-      } catch {
-        // Already gone.
-      }
-    };
-    // How a run is stopped (its time limit, the output cap). A slot's run is stopped by the first process of its own
-    // PID namespace, which unshare (--fork) started and waits for: the kernel then ends every other process in that
-    // namespace, and unshare reaps the first one and exits. Killed along with the rest of the group, unshare would
-    // leave that process to the container's process 1, the runner itself, which reaps no orphan: its zombie, owned by
-    // the slot's uid, then failed every later run's cleanup on that slot (`sweep`: "survived cleanup", a 500 for
-    // every request there; staging, import run 46619167377, 1 Dec 2026). The whole group goes too when the run has
-    // not ended a while later: unshare had not started that process yet, or it would not die.
-    let ended = false;
-    child.once("close", () => (ended = true));
     /** How much the program had said on stderr when its run was stopped. */
     let stoppedAt: number | null = null;
-    const stopNamespace = () => {
-      if (child.pid !== undefined) spawnSync("pkill", ["-KILL", "-P", String(child.pid)]);
-    };
+    const stop = stopper(child, slot);
     const killGroup = () => {
-      if (slot === null) return killWhole();
-      stoppedAt ??= stderr.length;
-      stopNamespace();
-      setTimeout(() => {
-        if (ended) return;
-        stopNamespace();
-        setTimeout(() => ended || killWhole(), STOP_GRACE_MS).unref();
-      }, STOP_GRACE_MS).unref();
+      if (slot !== null) stoppedAt ??= stderr.length;
+      stop();
     };
 
     const timer = setTimeout(() => {
       timedOut = true;
       killGroup();
-    }, options.wallMs ?? limits.timeMs + (slot === null ? 0 : ROOM_MS));
+    }, limits.timeMs + (slot === null ? 0 : ROOM_MS));
 
     // A letter of several bytes may come in two chunks: each stream keeps the start of one for the next.
     const letters = { stdout: new StringDecoder("utf8"), stderr: new StringDecoder("utf8") };
@@ -1064,9 +909,7 @@ function contained(
         reject(new NoRoom(stderr.trim()));
         return;
       }
-      const whole = Buffer.concat(reported);
-      options.report?.(whole);
-      const report = measure && options.driver === undefined ? meterReport(whole.toString("utf8"), exitCode, signal) : null;
+      const report = measure ? meterReport(Buffer.concat(reported).toString("utf8"), exitCode, signal) : null;
       if (report === null) {
         resolve({ exitCode, signal, stdout, stderr, timeMs: wall, cpuMs: null, memoryKb: null, timedOut, outputExceeded });
         return;
@@ -1370,6 +1213,7 @@ export async function execute(request: RunRequest, options: SandboxOptions): Pro
   const spec = SPECS[request.language];
   const limits = clampLimits(request.limits);
   const { dir, remove } = await runDirectory(options.workRoot, "run-", options.slot);
+  let session: Session | null = null;
 
   try {
     await writeFile(join(dir, spec.file), request.source, { mode: 0o600 });
@@ -1421,35 +1265,36 @@ export async function execute(request: RunRequest, options: SandboxOptions): Pro
     const backToBuilt = request.tests.length > 1 ? await keepBuilt(dir) : async () => undefined;
     const ms = (): number => Number(process.hrtime.bigint() / 1_000_000n);
     const stop = request.stop === undefined ? null : new StopTracker(request.stop, ms, { started: Number(began / 1_000_000n), testMs: limits.timeMs });
-    if (request.together === true && request.language === "python" && request.fullOutput === true && request.tests.length > 1 && checker.kind === "exact" && marker === undefined && stop === null) {
-      for (const [index, made] of (await together(spec.run(limits.memoryMb), request, limits, dir, options.slot)).entries()) {
-        const test = request.tests[index]!;
-        tests.push({
-          id: test.id,
-          status: accepts(checker, test.expected, made.stdout) ? "passed" : "wrong_answer",
-          timeMs: made.timeMs,
-          memoryKb: ownKb(request.language, made.memoryKb),
-          stdout: made.stdout,
-          stderr: withNote(made.stderr, ""),
-        });
+    const argv = spec.run(limits.memoryMb);
+    const peak = spec.binary !== undefined || request.language === "bash";
+    const ordinary = { cwd: dir, limits, addressSpace: spec.addressSpaceLimit, slot: options.slot };
+    // A checker program runs between two tests, and what it leaves is swept away with all that is the slot's.
+    let shared = options.apart !== true && request.tests.length > 1 && checker.kind !== "custom" && canMeasure();
+    const onOne = async (input: string): Promise<Outcome> => {
+      while (shared) {
+        const first = session === null;
+        if (session === null) {
+          await backToBuilt();
+          session = new Session(argv, { ...ordinary, peak });
+        }
+        const outcome = await session.run(input);
+        if (outcome !== null) return outcome;
+        await session.end();
+        session = null;
+        await sweep(options.slot);
+        // Over before this test, it gets a new one. Over on its very first, the program is one no session holds.
+        if (first) shared = false;
       }
-    }
+      await backToBuilt();
+      const outcome = await contained(peak ? [PEAK, ...argv] : argv, { ...ordinary, stdin: input, measure: true });
+      await sweep(options.slot);
+      return outcome;
+    };
     for (const [index, test] of request.tests.entries()) {
-      // Made together with others already.
-      if (index < tests.length && stop === null) continue;
       const step = stop?.next(index) ?? "run";
       if (step === "stop") break;
       if (step === "skip") continue;
-      await backToBuilt(); // Before the first too: running together may have got nowhere.
-      const outcome = await contained(spec.binary === undefined && request.language !== "bash" ? spec.run(limits.memoryMb) : [PEAK, ...spec.run(limits.memoryMb)], {
-        cwd: dir,
-        stdin: test.input,
-        limits,
-        addressSpace: spec.addressSpaceLimit,
-        slot: options.slot,
-        measure: true,
-      });
-      await sweep(options.slot);
+      const outcome = await onOne(test.input);
 
       const { printed, result } = marker === undefined ? { printed: outcome.stdout, result: null } : splitResult(outcome.stdout, marker);
       const judged = marker === undefined ? outcome.stdout : result;
@@ -1478,6 +1323,7 @@ export async function execute(request: RunRequest, options: SandboxOptions): Pro
     if (stop === null) return { compiled: true, tests };
     return { compiled: true, tests, stoppedEarly: stop.stoppedEarly, ...(stop.stopped === undefined ? {} : { stopped: stop.stopped }) };
   } finally {
+    await (session as Session | null)?.end();
     await sweep(options.slot);
     await remove();
   }
