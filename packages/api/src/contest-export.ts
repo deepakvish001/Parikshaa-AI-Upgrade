@@ -692,6 +692,15 @@ async function* whole(data: Uint8Array): AsyncGenerator<Uint8Array> {
   yield data;
 }
 
+/**
+ * A file's bytes, opened once they are asked for and not before: storage may refuse a part without reading any of it, and
+ * a stream opened for it then would be nobody's. It would hold the deleted file's disk space until the server restarts,
+ * or, with the file deleted before it opened, end the server with an error nobody listens for.
+ */
+async function* fileBytes(path: string): AsyncGenerator<Uint8Array> {
+  yield* createReadStream(path);
+}
+
 /** A stream that lets `beat` run between its chunks (it throws when the worker has lost its job). */
 async function* beating(source: AsyncIterable<Uint8Array>, beat: () => Promise<void>): AsyncGenerator<Uint8Array> {
   for await (const chunk of source) {
@@ -1334,7 +1343,7 @@ export class ContestExports {
         const objectKey = objectKeyOf(claim.orgId, job.contestId, job.id, claim.claim, partNo);
         written.push(objectKey);
         // A part of 2 GiB takes minutes to send: the worker beats as it goes, so it is not taken for gone meanwhile.
-        await blobs.putStream(objectKey, beating(createReadStream(file.path), beat), sums.cipherBytes);
+        await blobs.putStream(objectKey, beating(fileBytes(file.path), beat), sums.cipherBytes);
         await rm(file.path, { force: true });
         part = null;
         results.push({ part: partNo, objectKey, bytes: sums.plainBytes, sha256: sums.sha256, wrappedKey: now.wrapped });

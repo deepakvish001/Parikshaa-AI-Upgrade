@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdtemp, readdir, rm } from "node:fs/promises";
+import { mkdtemp, readdir, readlink, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { PGlite } from "@electric-sql/pglite";
@@ -600,6 +600,22 @@ describe("ContestExports", () => {
     expect(exportPartBytesFromEnv({})).toBeUndefined();
     expect(exportPartBytesFromEnv({ EXPORT_PART_MB: "45" })).toBe(45 * 1024 ** 2);
     for (const bad of ["4", "2049", "1.5", "lots"]) expect(() => exportPartBytesFromEnv({ EXPORT_PART_MB: bad })).toThrow(/EXPORT_PART_MB/);
+  });
+
+  it.skipIf(process.platform !== "linux")("holds no file of a part that storage refused unread: its disk space is free again", async () => {
+    class Limited extends MemoryStreamingBlobs {
+      override async putStream(_key: string, _source: AsyncIterable<Uint8Array>, length: number): Promise<void> {
+        // As the real one: its answer takes a while to come, and the part's bytes were never asked for.
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        throw new StorageTooLarge(length);
+      }
+    }
+    const exports = service(fixture(2), { blobs: new Limited() });
+    await exports.request(owner, "ct-1", { kind: "media" });
+    await exports.work();
+    expect((await exports.get(owner, "ct-1", "job-1")).state).toBe("failed");
+    const open = await Promise.all((await readdir("/proc/self/fd")).map((fd) => readlink(`/proc/self/fd/${fd}`).catch(() => "")));
+    expect(open.filter((path) => path.startsWith(tmp))).toEqual([]);
   });
 
   it("takes over a job whose worker went quiet, deleting what that worker left", async () => {
