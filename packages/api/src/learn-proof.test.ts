@@ -183,7 +183,8 @@ describe("from Submit to Verified", () => {
     clock += DAY;
     const second = await open("squares");
     expect(second.id).not.toBe(first.id);
-    expect(second.questions).not.toEqual(first.questions);
+    // Not one of them again: its answer was told.
+    for (const q of second.questions) expect(first.questions).not.toContainEqual(q);
     expect(await answer(second.id, await rightAnswers(second.id))).toMatchObject({ state: "passed" });
   }, 60_000);
 

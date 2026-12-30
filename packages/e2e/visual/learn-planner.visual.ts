@@ -75,8 +75,8 @@ for (const theme of ["dark", "light"] as const) {
       await page.getByRole("button", { name: "History" }).click();
       const history = page.getByRole("dialog", { name: "History" });
       await expect(history.getByRole("button", { name: "Undo this change" })).toBeVisible();
-      // Its dates end their line, so a mask as wide as "31 Dec" is not one as wide as "29 Dec": one width, the images' own.
-      await history.locator(".ln-dated").evaluateAll((all) => all.forEach((el) => Object.assign((el as HTMLElement).style, { flex: "none", width: "38px", overflow: "hidden", whiteSpace: "nowrap" })));
+      // As wide whatever day it names: "31 Dec" is narrower than "30 Dec".
+      await page.addStyleTag({ content: ".mx-entry .ln-dated { width: 38px; overflow: hidden; white-space: nowrap; }" });
       await expect(history).toHaveScreenshot(`learn-planner-history-${width}-${theme}.png`, { mask: [history.locator(".ln-dated"), history.locator("p:not(.mx-entry)")] });
       await page.keyboard.press("Escape");
       await page.getByRole("radio", { name: "Sheet" }).click();

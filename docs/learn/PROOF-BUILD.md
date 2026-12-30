@@ -46,7 +46,7 @@ quiz owner khud banayenge: unhe mat likho. **Production nahi.**
 
 - **Verified:** practice me Submit pass hone ke baad learner ke **apne code** par 2–3 chhote sawaal. Jawab judge **khud code chala kar** nikaalta hai, AI nahi: (a) is input par tumhara code kya dega,
   (b) is line ko aise badlein to kaunsa input galat hoga, (c) is loop ke baad is variable ki value. Bhashaein: pehle Python, C++, Java, JavaScript; jahan na bane (SQL, web) wahan aisa hi, us problem ke hisaab se, ya saaf "abhi nahi".
-  Samay seemit, sawaal har baar alag, ek hi jawab baar-baar nahi try hota. Paas: "Verified"; warna "Solved" hi rahe, 24 ghante baad dobara. Solve kabhi nahi chhinta.
+  Samay seemit, sawaal har baar alag (jis sawaal ka jawab us problem par pehle bataya ja chuka, wo dobara nahi aata; code me aur sawaal bache hi na hon to hi, taaki Verified ruke nahi), ek hi jawab baar-baar nahi try hota. Paas: "Verified"; warna "Solved" hi rahe, 24 ghante baad dobara. Solve kabhi nahi chhinta.
 - **Practice me AI allowed hai** (owner ka purana faisla); farak sirf Verified dikhata hai. "Kyun" wale AI sawaal ka hook, band, key ke bina.
 - **Re-check:** 7–30 din baad ek chhota sawaal purane Verified solve se; fail to wo solve phir "Solved", score thoda gire, dobara mauka.
 - **Pramaan Score: 300 se 900.** Shuru 300. Practice ke Verified se zyada se zyada 600 tak; uske upar sirf proctored contest aur test se. Level, naye topic aur taazgi ka wazan; ek hi topic ke aasaan sawaal ratne se nahi badhta.

@@ -80,6 +80,15 @@ describe("the questions", () => {
     expect(both.filter((x) => x !== null)).toHaveLength(1);
     expect(await store.live(A, "l-2")).toBeNull();
     expect(await store.lastOn(A, "l-2", "p-2")).toMatchObject({ id: c.id });
+    // What was asked, for the next set to ask something else: of this problem and this learner alone, and only once it is over.
+    expect(await store.askedOn(A, "l-2", "p-2")).toEqual([[{ kind: "output" }]]);
+    expect([await store.askedOn(A, "l-2", "p-1"), await store.askedOn(A, "l-1", "p-2"), await store.askedOn(B, "l-2", "p-2")]).toEqual([[], [], []]);
+    const next = await store.begin(A, "l-2", draft("p-2"), at(5));
+    await store.made(A, next.id, [{ kind: "value" }], at(5));
+    await store.open(A, "l-2", next.id, at(5), at(9));
+    expect(await store.askedOn(A, "l-2", "p-2")).toHaveLength(1);
+    await store.finish(A, "l-2", next.id, { passed: false, answers: [], right: 0, at: at(6) }, SOLVE);
+    expect(await store.askedOn(A, "l-2", "p-2")).toEqual([[{ kind: "value" }], [{ kind: "output" }]]);
   });
 
   it("hold their answers where no learner can read them", async () => {
