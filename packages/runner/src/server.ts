@@ -62,7 +62,6 @@ const runBody = (languages: readonly [string, ...string[]]) => z.object({
     .optional(),
   resultMarker: z.string().min(4).max(64).optional(),
   fullOutput: z.boolean().optional(),
-  together: z.boolean().optional(),
 }).refine((body) => body.tests.length <= MAX_TESTS || body.stop?.wallMs !== undefined, {
   path: ["tests"],
   message: `At most ${MAX_TESTS} tests, or ${MAX_TESTS_WITH_WALL} with a stop rule's wallMs`,
@@ -73,6 +72,8 @@ export interface RunnerServerOptions {
   readonly workRoot: string;
   /** One per concurrent run. Empty when not root: then runs share the runner's own uid, one at a time. */
   readonly slots: readonly Slot[];
+  /** A sandbox for each test (`SandboxOptions.apart`), rather than one for all of a submission's. */
+  readonly apart?: boolean;
   /** Most requests allowed to wait for a slot. */
   readonly maxQueue?: number;
   /** The languages it takes: the code runner's, unless given (the web judge takes `web` alone). */
@@ -133,7 +134,7 @@ export function buildRunnerServer(options: RunnerServerOptions): FastifyInstance
     if (slot === "none") return reply.code(503).send(noSlot);
     let clean = true;
     try {
-      return reply.send(await run(parsed.data as RunRequest, { workRoot: options.workRoot, slot }));
+      return reply.send(await run(parsed.data as RunRequest, { workRoot: options.workRoot, slot, ...(options.apart === true ? { apart: true } : {}) }));
     } catch (error) {
       if (error instanceof SlotUnclean) clean = false;
       throw error;
