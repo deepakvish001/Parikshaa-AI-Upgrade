@@ -129,8 +129,34 @@ every five minutes: it answers 200 with `{"ok":true}`, or 503 with what is down
 (`{"ok":false,"down":["database"]}`), also when mail is what is broken.
 `/api/health` stays as it was, for the deploy: up, and which commit.
 
-Behind several API machines each looks for itself and mails for itself. Errors
-in the learner's own browser are not collected yet.
+Behind several API machines each looks for itself and mails for itself.
+
+## Sentry
+
+With `SENTRY_DSN` set, every line the log writes at "error" is an event in
+Sentry too (`packages/api/src/sentry.ts`): a failed request, a background job
+that failed, a part that is down, the process ending. So is a fault of a page in
+someone's browser: the page tells `POST /api/client-errors`, which logs it. No
+page talks to Sentry itself, so an ad blocker does not hide faults and no
+learner's network address reaches Sentry. Unset, all of it is in the log alone.
+
+**What goes:** the kind of error and its code, where in our code, the route's
+pattern or the screen's name, the browser's name and version, the commit, and
+the request's id, which finds the line in the log. **What never does:** an
+error's message (it can quote a row or an answer), an address with what is in
+it, a name, an email, an organisation. The one exception is a handful of
+sentences engines say of a mistake in code, such as "x is not a function".
+
+Set it up: sentry.io → new project (platform: Node.js; choose the EU region when
+making the organisation) → Client Keys (DSN) → the DSN as the secret
+`SENTRY_DSN` of the GitHub environment (`staging`, later `production`). The next
+deploy takes it; the site's host is the event's environment. In Sentry, Alerts →
+a rule for a new issue mails whoever should know. A flood is held to 30 events
+at once, then one every two seconds.
+
+A page's places are those of the built file (`/assets/LearnProblems-….js:1:2345`):
+the file's name says which screen. Source maps, for the line in our source, are
+not uploaded yet.
 
 ## Rate limits
 

@@ -1,4 +1,5 @@
 import { Component, type ReactNode } from "react";
+import { fault } from "@parikshaa/brand/faults";
 
 /**
  * What stands where a page could not be drawn: most often a part of the site that never came (lazy-chunk.ts), or came
@@ -10,7 +11,8 @@ export class Broken extends Component<{ readonly at?: string; readonly quiet?: b
   static getDerivedStateFromError() {
     return { broken: true };
   }
-  override componentDidCatch() {
+  override componentDidCatch(error: unknown) {
+    fault(error);
     this.props.onLost?.();
   }
   override componentDidUpdate(before: { readonly at?: string }) {

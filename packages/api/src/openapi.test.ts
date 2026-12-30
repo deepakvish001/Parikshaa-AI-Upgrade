@@ -204,6 +204,8 @@ describe("the OpenAPI document", () => {
       "get /health",
       // For an uptime monitor, which has no sign-in: names of parts, never of people (ops-watch.ts).
       "get /health/ready",
+      // A page may break before anyone signs in; what it may say has no room for a person (client-errors.ts).
+      "post /client-errors",
       "get /openapi.json",
       "post /auth/login",
       "get /auth/signup",
