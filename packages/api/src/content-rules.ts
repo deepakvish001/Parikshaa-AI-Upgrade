@@ -358,6 +358,8 @@ function dsa(item: DsaItem, r: RuleReport) {
   const wrong = item.solutions.filter((s) => s.role === "wrong");
   if (wrong.length < 2) r.errors.push(`solutions: ${wrong.length} wrong solutions, need at least 2`);
   for (const w of wrong) if (w.expect === undefined || w.why === undefined) r.errors.push("solutions: every wrong solution needs expect and why");
+  // Threads in C++ take address space, and the judge limits it: at 256 MB a right answer cannot start its threads under gVisor (staging, 29 Dec 2026).
+  if (item.languages.join() === "cpp" && item.tags.topics.includes("concurrency") && item.limits.memory_mb < 1024) r.errors.push(`limits.memory_mb: ${item.limits.memory_mb}; a C++ problem with threads needs 1024`);
   if (item.hints.length < 3) r.errors.push(`hints: ${item.hints.length}, need 3`);
   const names = new Set((item.generators ?? []).map((g) => g.name));
   const count: Record<string, number> = {};

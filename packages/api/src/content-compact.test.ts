@@ -98,6 +98,10 @@ describe("the compact form of a DSA problem", () => {
     expect(() => compact.make(`${text}\n=== c\nint main() {}\n`, place, { runSamples: false })).toThrow("this track is in java, python, cpp, javascript");
     expect(() => compact.make(text.replace(/^=== classes\n[\s\S]*?(?=^=== )/m, ""), place, { runSamples: false })).toThrow("=== classes");
     expect(ruleProblems("dsa-problem", { ...item, languages: ["java", "python", "cpp"] }).errors).toEqual(["languages: java, python, cpp; an LLD problem is in cpp, java, javascript, python, or in one of them"]);
+    // A C++ problem with threads has the memory they need on the learners' judge.
+    const threads = { ...item, languages: ["cpp"], tags: { topics: ["concurrency"], patterns: [] } };
+    expect(ruleProblems("dsa-problem", threads).errors).toEqual(["limits.memory_mb: 256; a C++ problem with threads needs 1024"]);
+    expect(ruleProblems("dsa-problem", { ...threads, limits: { ...(item["limits"] as object), memory_mb: 1024 } }).errors).toEqual([]);
   });
 
   it("makes an HLD simulator problem: one simulator for the program and the checker, and any design that holds is right", async () => {
