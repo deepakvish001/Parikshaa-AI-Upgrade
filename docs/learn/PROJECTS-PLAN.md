@@ -241,7 +241,7 @@ Owner ka purana faisla (24 Oct) yahan bhi: lab me **sasta model**, mehnga sirf a
 
 ## 8. Score, board, saboot
 
-**Jaisa bana (P4, 29 Dec):** migration `0156` (`learn_project_votes`).
+**Jaisa bana (P4, 29 Dec):** migration `0157` (`learn_project_votes`).
 
 - **Board** (`GET /projects/:slug/board`): har learner ka sabse achha run (points, phir samay). Samay ke baad wala ya hamara hal dekhne ke baad wala nahi. Naam sirf unke jo leaderboard me hain **aur** jinhone projects wale naye shabdon par haan ki (notice 3): purane members apne aap nahi jude. Kam log hon to naam nahi dikhte (leaderboard wali hi seema). Apna switch `projectBoard`, band; leaderboard bhi on ho tabhi. AI abhi nahi, isliye ek hi list; "AI ke saath" wali P5 me.
 - **Coins, streak:** pehle poore 100 par, ek project ek hi baar, roz ki seema ke andar. Server us waqt gir jaaye to hourly sweep de deti hai (3 din tak).

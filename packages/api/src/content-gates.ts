@@ -2,7 +2,8 @@ import { accepts, normalise, type Checker, type RunRequest, type RunResult, type
 import { encodeProject, projectLanguagesOf, projectSetup, projectTests, projectVerdicts, projectVersions, serverRunOf, WEB_LANGUAGE, type StoredTests, type WebFiles } from "@parikshaa/core";
 import type { ContentType, GateMode, GateProblem } from "@parikshaa/store";
 import { bruteHeldTo, webCheck, webRun, webVersions } from "./content-rules.js";
-import type { ContentChecker, DesignItem, DsaItem, LessonItem, McqItem, Project2Item, SqlItem, WebItem } from "./content/types.js";
+import { labGate, type LabBuilt } from "./content-lab.js";
+import type { ContentChecker, DesignItem, DsaItem, LabItem, LessonItem, McqItem, Project2Item, SqlItem, WebItem } from "./content/types.js";
 import { isProject2 } from "./content/schema-file.js";
 
 /**
@@ -67,6 +68,8 @@ export interface Built {
    * then asks storage only whether it is there still (an object never changes under its name).
    */
   readonly testsReadBack?: string;
+  /** A lab: what our answer makes in each activity's variable, on the learner's table and on the second one. */
+  readonly lab?: LabBuilt;
   /** MCQ: the values the solver derived for the default set, for the {{name}} in its text. */
   readonly values?: Readonly<Record<string, unknown>>;
 }
@@ -602,6 +605,10 @@ export async function runGates(type: ContentType, item: unknown, run: Run | null
     else if (type === "lesson") {
       lessonSizes(item as LessonItem, out);
       if (mode === "full" && out.problems.length === 0) await lesson(item as LessonItem, runner, out);
+    }
+    else if (type === "lab") {
+      const lab = await labGate(item as LabItem, runner, out.problems, mode);
+      if (lab !== null) (out as { built: Built }).built = { lab };
     }
     else if (type === "system-design") await design(item as DesignItem, runner, out);
     else out.warnings.push(NOT_CHECKED.project);

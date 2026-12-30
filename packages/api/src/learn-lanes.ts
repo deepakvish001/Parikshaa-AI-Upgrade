@@ -31,6 +31,8 @@ import { LearnStageTests } from "./learn-stage-tests.js";
 import { registerLearnStageTestsRoutes } from "./learn-stage-tests-routes.js";
 import { LearnProjects } from "./learn-projects.js";
 import { registerLearnProjectsRoutes } from "./learn-projects-routes.js";
+import { LearnLabs } from "./learn-labs.js";
+import { registerLearnLabsRoutes } from "./learn-labs-routes.js";
 import { LearnBattles } from "./learn-battles.js";
 import { LearnFriends } from "./learn-friends.js";
 import { registerLearnFriendsRoutes } from "./learn-friends-routes.js";
@@ -59,6 +61,7 @@ export interface LearnLanes {
   readonly stageTests: LearnStageTests;
   readonly aiWork: LearnAiWork;
   readonly projects: LearnProjects;
+  readonly labs: LearnLabs;
   readonly battles: LearnBattles;
   readonly friends: LearnFriends;
   /** Verified solves and the Pramaan Score: `proof.proofOf(learner)`, and the questions on accepted code, `proof.questions`. */
@@ -88,6 +91,7 @@ export function createLearnLanes(base: LaneBase): LearnLanes {
   const potd = new LearnPotd(base);
   const aiWork = new LearnAiWork(base);
   const projects = new LearnProjects(base, badges.streak, async (orgId) => (await social.settings(orgId)).minMembers);
+  const labs = new LearnLabs(base);
   const battles = new LearnBattles(base);
   const friends = new LearnFriends(base, battles, async (site, learner) => ((await stageTests.runningPaper(site, learner)) ?? (await aptitude.runningPaper(site, learner))) !== null);
   const proof = new LearnProof(base);
@@ -101,7 +105,7 @@ export function createLearnLanes(base: LaneBase): LearnLanes {
     const own = base.practice.questionsOpen;
     base.practice.questionsOpen = async (orgId, learnerId) => (own !== null && (await own(orgId, learnerId))) || rounds.asking(orgId, learnerId);
   }
-  const services: readonly LaneService[] = [badges, social, planner, space, account, help, contests, aptitude, ide, pages, notices, stageTests, potd, aiWork, projects, battles, friends, proof];
+  const services: readonly LaneService[] = [badges, social, planner, space, account, help, contests, aptitude, ide, pages, notices, stageTests, potd, aiWork, projects, labs, battles, friends, proof];
   // What a learner finishes, told to each lane that listens. Never fails the step itself: the learner's answer is stored.
   base.prep.useSteps(async (step: LearnerStep) => {
     for (const service of services) {
@@ -131,6 +135,7 @@ export function createLearnLanes(base: LaneBase): LearnLanes {
     stageTests,
     aiWork,
     projects,
+    labs,
     battles,
     friends,
     proof,
@@ -165,6 +170,7 @@ export function registerLearnLaneRoutes(routes: LaneRoutes, lanes: LearnLanes, d
   registerLearnStageTestsRoutes(routes, all, lanes.stageTests);
   registerLearnAiWorkRoutes(routes, all, lanes.aiWork);
   registerLearnProjectsRoutes(routes, all, lanes.projects);
+  registerLearnLabsRoutes(routes, all, lanes.labs);
   registerLearnBattlesRoutes(routes, all, lanes.battles, lanes.friends);
   registerLearnFriendsRoutes(routes, all, lanes.friends);
   registerLearnProofRoutes(routes, all, lanes.proof);

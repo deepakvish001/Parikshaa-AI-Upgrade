@@ -200,27 +200,31 @@ describe("the e2e setup action", () => {
   const steps = setup.runs.steps;
   const byId = (id: string) => steps.find((s) => s.id === id);
 
-  it("is composite: Node, npm ci, the roles, the full build, then the browsers asked for, through the cache", () => {
+  it("is composite: Node, npm ci, the roles, what labs are checked with, the full build, then the browsers asked for, through the cache", () => {
     expect(setup.runs.using).toBe("composite");
     const runs = steps.map((s) => s.run ?? s.uses ?? "");
     expect(runs[0]).toBe("actions/setup-node@v7");
     expect(runs[1]).toBe("npm ci");
     expect(runs[2]).toContain("CREATE ROLE parikshaa_backup LOGIN BYPASSRLS");
     expect(runs[2]).toContain("CREATE DATABASE parikshaa_e2e OWNER parikshaa_owner");
-    expect(runs[3]).toBe("npm run build && npm run build:clients && npm run build -w @parikshaa/e2e");
-    expect(steps[4]?.id).toBe("pw-key");
-    expect(runs[5]).toBe("actions/cache/restore@v6");
-    expect(runs[6]).toContain("npx playwright install --with-deps");
-    expect(runs[7]).toBe("actions/cache/save@v6");
-    expect(steps).toHaveLength(8);
+    // The judge's own NumPy and pandas, or a lab's check would say one thing here and another to a learner.
+    const pinned = /numpy==\S+ pandas==\S+/;
+    expect(runs[3]).toContain("python3 -m pip install");
+    expect(pinned.exec(runs[3]!)?.[0]).toBe(pinned.exec(read("Dockerfile.runner"))![0]);
+    expect(runs[4]).toBe("npm run build && npm run build:clients && npm run build -w @parikshaa/e2e");
+    expect(steps[5]?.id).toBe("pw-key");
+    expect(runs[6]).toBe("actions/cache/restore@v6");
+    expect(runs[7]).toContain("npx playwright install --with-deps");
+    expect(runs[8]).toBe("actions/cache/save@v6");
+    expect(steps).toHaveLength(9);
     expect(setup.inputs["browsers"]?.default).toBe("chromium");
     // A composite step names its shell.
     for (const s of steps) if (s.run !== undefined) expect(s).toHaveProperty("shell", "bash");
   });
 
   it("restores and saves the browsers folder under the one key, and saves only what it downloaded", () => {
-    const restore = steps[5];
-    const save = steps[7];
+    const restore = steps[6];
+    const save = steps[8];
     expect(restore?.id).toBe("pw-cache");
     for (const s of [restore, save]) expect(s?.with).toEqual({ path: "~/.cache/ms-playwright", key: "${{ steps.pw-key.outputs.key }}" });
     // Right after the install, so a run whose tests then fail still saves it.
@@ -228,7 +232,7 @@ describe("the e2e setup action", () => {
   });
 
   it("on a hit installs only the system packages, on a miss the browsers too", () => {
-    const install = steps[6];
+    const install = steps[7];
     expect(install?.env).toEqual({ BROWSERS: "${{ inputs.browsers }}", CACHED: "${{ steps.pw-cache.outputs.cache-hit }}" });
     const dir = mkdtempSync(join(tmpdir(), "pw-install-"));
     // A stand-in npx that only says what it was asked.

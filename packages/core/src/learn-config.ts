@@ -127,7 +127,7 @@ export const LEARN_FEATURE_IDS = [
   "stageTests",
   // ---- Projects: a small system built in a timed run (docs/learn/PROJECTS-PLAN.md) ----
   "projects",
-  // Who did a project best, and how fast: by the names of the leaderboard (migration 0156).
+  // Who did a project best, and how fast: by the names of the leaderboard (migration 0157).
   "projectBoard",
   // ---- Friends in Battles write to each other (docs/learn/BATTLES.md, "Dost") ----
   "battleChat",

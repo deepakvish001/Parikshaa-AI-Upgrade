@@ -247,8 +247,17 @@ jobs:
           context: .
           file: Dockerfile.runner
           push: false
+          load: true
+          tags: parikshaa-runner:ci
           cache-from: type=gha,scope=runner
           cache-to: type=gha,mode=max,scope=runner
+      # Every lab on the judge's own image, whose Python and pandas are the ones its checks run on.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && npm run build
+      - run: node scripts/content-validate.mjs content/labs --runner-image parikshaa-runner:ci
       - uses: docker/build-push-action@v7
         with:
           context: .
