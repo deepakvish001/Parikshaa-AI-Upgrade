@@ -159,7 +159,10 @@ test("a lab, from its first activity to its result: right only on the judge's wo
   await expect(main.getByText("6 of 10")).toBeVisible();
   await fits(page, "lab-result");
   await main.getByRole("link", { name: "All labs" }).click();
-  await expect(main.getByText("10 of 10 activities done")).toBeVisible();
+  // The catalogue counts it, in its track, and has no other lab to offer next.
+  await main.getByRole("button", { name: "Questions to a table 1 of 1 lab done" }).click();
+  await expect(page.getByRole("dialog").getByRole("link", { name: "Find rows and fill gaps Mandi prices. Done" })).toBeVisible();
+  await expect(main.getByRole("link", { name: /^(Start|Go on) / })).toHaveCount(0);
 });
 
 /** Our answers hold in the browser's own pandas, its SQLite and NumPy alone, down to the charts: scripts/labs-in-browser.mjs has every lab, and draws nothing. */
