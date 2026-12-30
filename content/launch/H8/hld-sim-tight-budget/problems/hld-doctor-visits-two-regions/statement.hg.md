@@ -32,3 +32,4 @@ Kuch bhi round nahi hota. **Zarooratein:**
 - Java aur C++: `Design` ke `sent` me `group_1`, `group_2` aur `group_3` isi kram me hain.
 - JavaScript: `need` ek object hai. `{ home, cdn, north, south, group_1, group_2, group_3 }` ya `null` lautao.
 - Java me `simulate` aur `report` `Simulator` ke hain.
+- Exact fraction ek `Frac` hai, poore numbers se bana: Java aur JavaScript me `new Frac(80, 100)`, saath me `plus`, `minus`, `times`, `over`, `atMost`, `below` aur `up`; C++ me `Frac(80, 100)`, saath me `+`, `-`, `*`, `/`, `<=` aur `up`.

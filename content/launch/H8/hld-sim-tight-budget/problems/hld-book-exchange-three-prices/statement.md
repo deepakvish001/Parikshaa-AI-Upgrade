@@ -23,3 +23,4 @@ Ranges: `size` a place in `machines`, `replicas` 0 to 20, `cache_gb` 0 to 512, w
 - Java and C++: `need` is an object with the same names, `need.search_units`, and `machines` and `hits` as rows of two numbers. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
 - JavaScript: `need` is an object. Return `{ size, replicas, cache_gb }` or `null`.
 - In Java, `simulate` and `report` belong to `Simulator`, and in a `Design` `cache_gb` is `cacheGb`.
+- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<=` and `up` in C++.

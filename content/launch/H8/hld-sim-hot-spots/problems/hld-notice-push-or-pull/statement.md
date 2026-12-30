@@ -24,3 +24,4 @@ Whole numbers: `line` 0 to 10000000, `workers` 0 to 500, `nodes` 1 to 100. **Any
 - Java and C++: return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
 - JavaScript: `need` is an object, and a group is `[followers, accounts, posts]`. Return `{ line, workers, nodes }` or `null`.
 - In Java, `simulate` and `report` belong to `Simulator`.
+- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<=` and `up` in C++.

@@ -24,3 +24,4 @@ Poore number: `line` 0 se 10000000, `workers` 0 se 500, `nodes` 1 se 100. **Jo b
 - Java aur C++: `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
 - JavaScript: `need` ek object hai, aur ek group `[followers, accounts, posts]` hai. `{ line, workers, nodes }` ya `null` lautao.
 - Java me `simulate` aur `report` `Simulator` ke hain.
+- Exact fraction ek `Frac` hai, poore numbers se bana: Java aur JavaScript me `new Frac(80, 100)`, saath me `plus`, `minus`, `times`, `over`, `atMost`, `below` aur `up`; C++ me `Frac(80, 100)`, saath me `+`, `-`, `*`, `/`, `<=` aur `up`.

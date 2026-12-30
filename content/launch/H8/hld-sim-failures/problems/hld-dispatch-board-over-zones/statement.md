@@ -21,3 +21,4 @@ Each of `a`, `b` and `c` is a whole number from 0 to 40. **Any design that holds
 - Java and C++: return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
 - JavaScript: `need` is an object. Return `{ a, b, c }` or `null`.
 - In Java, `simulate` and `report` belong to `Simulator`.
+- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<=` and `up` in C++.

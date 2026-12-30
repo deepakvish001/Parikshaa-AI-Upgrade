@@ -21,3 +21,4 @@ Exact fractions me hisaab karo: kuch round nahi hota. Ek bhi server na ho to peh
 - Java aur C++: `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
 - JavaScript: `need` ek object hai. `{ a, b, c }` ya `null` lautao.
 - Java me `simulate` aur `report` `Simulator` ke hain.
+- Exact fraction ek `Frac` hai, poore numbers se bana: Java aur JavaScript me `new Frac(80, 100)`, saath me `plus`, `minus`, `times`, `over`, `atMost`, `below` aur `up`; C++ me `Frac(80, 100)`, saath me `+`, `-`, `*`, `/`, `<=` aur `up`.

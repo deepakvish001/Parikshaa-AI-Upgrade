@@ -21,3 +21,4 @@ Ranges: `servers` 1 se 200, `cache_gb` 0 se 256, `shards` 1 se 64, poore number.
 - Java: `need` ek object hai jisme wahi naam hain, `need.shard_rps`, aur `day` aur `hits` numbers ki rows hain. `Design` lautao, ya jab koi design na tike to `null`. `simulate` aur `report` `Simulator` ke hain, aur `Design` me `cache_gb` `cacheGb` hai.
 - C++: `need` wahi object hai, `hits` me pairs hain aur `day` ki har row ek `Part` hai jisme `hours`, `reads`, `writes` hain. `Design` ya `nullopt` lautao.
 - JavaScript: `need` ek object hai. `{ servers, cache_gb, shards }` ya `null` lautao.
+- Exact fraction ek `Frac` hai, poore numbers se bana: Java aur JavaScript me `new Frac(80, 100)`, saath me `plus`, `minus`, `times`, `over`, `atMost`, `below` aur `up`; C++ me `Frac(80, 100)`, saath me `+`, `-`, `*`, `/`, `<=` aur `up`.

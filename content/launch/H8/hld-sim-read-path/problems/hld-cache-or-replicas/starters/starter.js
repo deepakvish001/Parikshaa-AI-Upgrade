@@ -20,7 +20,7 @@ function simulate(need, { servers, cache_gb, replicas }) {
 /** Each need with true when this design holds it. */
 function report(need, design) {
   const inside = (name, low, high) => Number.isInteger(design[name]) && low <= design[name] && design[name] <= high;
-  if (!inside("servers", 1, 500) || !inside("cache_gb", 0, 512) || !inside("replicas", 0, 50)) return [["design", false]];
+  if (Object.keys(design).length !== 3 || !inside("servers", 1, 500) || !inside("cache_gb", 0, 512) || !inside("replicas", 0, 50)) return [["design", false]];
   const m = simulate(need, design);
   return [
     ["servers", m.serverBusy.atMost(new Frac(70, 100))],

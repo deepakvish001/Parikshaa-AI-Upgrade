@@ -91,6 +91,7 @@ struct Json {
     }
 
     bool isNull() const { return kind == 'n'; }
+    bool isText() const { return kind == 's'; }
     long long num() const { return number; }
     const string& text() const { return words; }
     bool yes() const { return number != 0; }

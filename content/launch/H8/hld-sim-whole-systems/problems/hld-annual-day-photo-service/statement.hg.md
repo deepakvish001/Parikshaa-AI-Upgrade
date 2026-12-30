@@ -29,3 +29,4 @@ Ranges: `resizers` 1 se 300, `sizes` 1 se 4, `hot_days` aur `cdn_days` 0 se 14, 
 - Java aur C++: `need` ek object hai jisme wahi naam hain, `need.copies_hour`, `uploads` aur `views` me numbers hain aur `table` me do-do numbers ki rows. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
 - JavaScript: `need` ek object hai. `{ resizers, sizes, hot_days, cdn_days }` ya `null` lautao.
 - Java me `simulate` aur `report` `Simulator` ke hain, aur `Design` me `hot_days` `hotDays` hai aur `cdn_days` `cdnDays` hai.
+- Exact fraction ek `Frac` hai, poore numbers se bana: Java aur JavaScript me `new Frac(80, 100)`, saath me `plus`, `minus`, `times`, `over`, `atMost`, `below` aur `up`; C++ me `Frac(80, 100)`, saath me `+`, `-`, `*`, `/`, `<=` aur `up`.

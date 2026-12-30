@@ -32,3 +32,4 @@ Nothing is rounded. **The needs:**
 - Java and C++: the `sent` of a `Design` holds `group_1`, `group_2` and `group_3`, in this order.
 - JavaScript: `need` is an object. Return `{ home, cdn, north, south, group_1, group_2, group_3 }` or `null`.
 - In Java, `simulate` and `report` belong to `Simulator`.
+- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<=` and `up` in C++.

@@ -33,3 +33,4 @@ Nothing is rounded. Ranges, whole numbers: `standby` 0 to 12, `sync` 0 or 1, `sh
 - Java and C++: return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds. `sync` is `0` or `1` there too.
 - JavaScript: `need` is an object. Return `{ standby, sync, ship_min, snap_h }` or `null`; `sync` is `0` or `1`, not `true`.
 - In Java, `simulate` and `report` belong to `Simulator`.
+- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<=` and `up` in C++.

@@ -33,3 +33,4 @@ Kuch round nahi hota. Ranges, poore number: `standby` 0 se 12, `sync` 0 ya 1, `s
 - Java aur C++: `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++). Wahan bhi `sync` `0` ya `1` hai.
 - JavaScript: `need` ek object hai. `{ standby, sync, ship_min, snap_h }` ya `null` lautao; `sync` `0` ya `1` hai, `true` nahi.
 - Java me `simulate` aur `report` `Simulator` ke hain.
+- Exact fraction ek `Frac` hai, poore numbers se bana: Java aur JavaScript me `new Frac(80, 100)`, saath me `plus`, `minus`, `times`, `over`, `atMost`, `below` aur `up`; C++ me `Frac(80, 100)`, saath me `+`, `-`, `*`, `/`, `<=` aur `up`.

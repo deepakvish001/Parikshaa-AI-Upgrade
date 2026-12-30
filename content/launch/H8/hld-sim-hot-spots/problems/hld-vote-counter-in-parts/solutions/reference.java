@@ -123,6 +123,7 @@ class Json {
     static Json read(String line) { return new Json(new Reader(line).value()); }
 
     boolean isNull() { return value == null; }
+    boolean isText() { return value instanceof String; }
     long num() { return (Long) value; }
     String text() { return (String) value; }
     boolean yes() { return (Boolean) value; }

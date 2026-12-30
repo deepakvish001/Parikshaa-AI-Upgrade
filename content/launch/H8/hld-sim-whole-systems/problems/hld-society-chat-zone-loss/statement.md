@@ -25,3 +25,4 @@ Ranges: `zones` 2 to 5, `kind` 0 to 2, `servers` 1 to 100, `stores` 1 to 100, `c
 - Java: `need` is an object with the same names, `need.store_ops`, and `kinds` is rows of three numbers. Return a `Design`, or `null` when no design holds. `simulate` and `report` belong to `Simulator`.
 - C++: `need` is the same object, and each row of `kinds` is a `Kind` with `people`, `joins`, `price`. Return a `Design` or `nullopt`.
 - JavaScript: `need` is an object. Return `{ zones, kind, servers, stores, copies }` or `null`.
+- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<=` and `up` in C++.
