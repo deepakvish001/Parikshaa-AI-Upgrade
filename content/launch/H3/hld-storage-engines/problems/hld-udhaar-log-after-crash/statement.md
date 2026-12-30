@@ -13,3 +13,8 @@ The disk has `disk.append(record)`, `disk.read()` (the list of all records, olde
 **After a power cut.** Only the last record can be torn: its end is missing. A record is whole if it has a `:` and exactly `length` characters after it. When you start, cut a torn record off the disk and leave all other records there.
 
 A bill without a whole `done` record never counts. Its records stay on the disk, and its number is not used again.
+
+**In Java, C++ and JavaScript.**
+
+- A record is a string. `disk.read()` returns a `List<String>` in Java, a `vector<string>` in C++ and an array in JavaScript: a copy, so only `disk.append` and `disk.cut` change the disk.
+- `bill`, `amount` and the answer of `owes` are numbers, `int` in Java and C++.

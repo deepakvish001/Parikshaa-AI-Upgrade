@@ -9,3 +9,9 @@
 **What to keep.** A version is needed if it is the player's newest one, or if at least one open reader sees it. Every other version must be gone when the `save` or `close` that made it useless returns. This includes a version **between** two needed ones.
 
 Several readers can be open at once, also with no save between their `open` calls. A reader can open before the first save; he sees nobody.
+
+**In Java, C++ and JavaScript.**
+
+- A ticket is an `int` in Java and C++, and any value in JavaScript.
+- `changes` is a list of `Change` (`player`, `score`) in Java and C++, and `kept` returns a list of `Version` (`number`, `score`). In JavaScript they are arrays of `{ player, score }` and of `{ number, score }`.
+- For `None`, `read` returns `null` in Java (type `Integer`) and JavaScript, and `nullopt` in C++ (type `optional<int>`).

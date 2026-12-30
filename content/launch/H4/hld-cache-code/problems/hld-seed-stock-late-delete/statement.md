@@ -12,3 +12,9 @@ The program makes several `StockServer(shared, life)`. Each has its own **local*
   3. else `None`, and an old shared copy stays where it is. The program then asks the database.
 - `answer(now, seed, packets, version)` brings the database's answer. Look at the shared copy first; its version counts as seen. If the answer is old, change nothing in the caches. Otherwise store it in both caches, locally from `now`.
 - `message(now, seed, version)`: this version counts as seen. Look at the shared copy too, and delete it if it is old.
+
+**In Java, C++ and JavaScript.**
+
+- A pair `(packets, version)` is a `Copy` in Java and C++ (`new Copy(packets, version)`, `Copy{packets, version}`) and an object `{ packets, version }` in JavaScript.
+- For `None`, `read` and `shared.get` return `null` in Java and JavaScript, and `nullopt` in C++ (type `optional<Copy>`).
+- C++: `delete` is a word of the language, so `shared.delete(seed)` is `shared.remove(seed)`.

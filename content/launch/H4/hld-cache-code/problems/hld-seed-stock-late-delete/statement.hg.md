@@ -12,3 +12,9 @@ Program kai `StockServer(shared, life)` banata hai. Har ek ka apna **local** cac
   3. warna `None`, aur old shared copy wahin rehti hai. Tab program database se poochta hai.
 - `answer(now, seed, packets, version)` database ka jawab laata hai. Pehle shared copy dekho; uska version bhi dekha hua gina jaata hai. Jawab old hai to caches me kuch mat badlo. Warna use dono caches me rakho, aur local copy ki age `now` se gino.
 - `message(now, seed, version)`: ye version ab dekha hua hai. Shared copy ko bhi dekho, aur wo old ho to use delete karo.
+
+**Java, C++ aur JavaScript me.**
+
+- Pair `(packets, version)` Java aur C++ me ek `Copy` hai (`new Copy(packets, version)`, `Copy{packets, version}`) aur JavaScript me object `{ packets, version }`.
+- `None` ki jagah `read` aur `shared.get` Java aur JavaScript me `null` lautate hain, aur C++ me `nullopt` (type `optional<Copy>`).
+- C++: `delete` language ka apna word hai, isliye `shared.delete(seed)` yahan `shared.remove(seed)` hai.

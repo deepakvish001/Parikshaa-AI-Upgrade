@@ -11,3 +11,9 @@ The program makes one `BalanceCache(life, spread)`. `now` is the time in whole s
 Only `sweep` reports dead balances: if a `get` met a dead one, the next `sweep` still lists it. If a new `put` replaced a dead one before the `sweep`, the old one is not listed.
 
 `jitter(card, spread)` is given. It adds up place × `ord(letter)` over the card's name, with places counted from 1, and takes the remainder by `spread + 1`. So a card always gets the same jitter, from 0 to `spread`.
+
+**In Java, C++ and JavaScript.**
+
+- For `None`, `get` returns `null` in Java (type `Integer`) and JavaScript, and `nullopt` in C++ (type `optional<int>`).
+- `sweep` returns a `List<String>` in Java, a `vector<string>` in C++ and an array in JavaScript; `[]` is an empty one.
+- The usual order of strings (`compareTo` in Java, `<` in C++ and JavaScript) is the alphabetical order meant here.

@@ -11,3 +11,9 @@ Program ek `BalanceCache(life, spread)` banata hai. `now` poore seconds me samay
 Mare hue balance sirf `sweep` batata hai: agar kisi `get` ko mara hua balance mila, tab bhi agla `sweep` use list me dega. Agar `sweep` se pehle naye `put` ne mare hue ki jagah le li, to purana list me nahi aata.
 
 `jitter(card, spread)` diya hua hai. Wo card ke naam ke har letter ke liye jagah × `ord(letter)` nikaal kar sabko jodta hai (jagah 1 se ginti hai), phir jod ko `spread + 1` se bhaag dekar remainder leta hai. Isliye ek card ko hamesha same jitter milta hai, 0 se `spread` tak.
+
+**Java, C++ aur JavaScript me.**
+
+- `None` ki jagah `get` Java (type `Integer`) aur JavaScript me `null` lautata hai, aur C++ me `nullopt` (type `optional<int>`).
+- `sweep` Java me `List<String>`, C++ me `vector<string>` aur JavaScript me array lautata hai; `[]` matlab khaali list.
+- Strings ka aam order (Java me `compareTo`, C++ aur JavaScript me `<`) hi yahan ka alphabetical order hai.

@@ -10,3 +10,9 @@ The program makes one `PdfShelf(budget)`. A PDF has a name, a size in bytes and 
 - `used()` returns the sum of the sizes kept now. It is not a use of any PDF.
 
 A shelf that is filled to exactly `budget` bytes is fine.
+
+**In Java, C++ and JavaScript.**
+
+- For `None`, `get` returns `null` in Java and JavaScript, and `nullopt` in C++ (type `optional<string>`).
+- `put` returns a `List<String>` in Java, a `vector<string>` in C++ and an array in JavaScript; `[]` is an empty one.
+- Bytes are a `long` in Java and a `long long` in C++.

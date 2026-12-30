@@ -13,3 +13,9 @@ Program ek `PinDesk(pins, size, life, limit, find)` banata hai. `pins` un PIN co
 - `opened(pin)`: ab se ye PIN hai, aur agle `look` ko wo milna chahiye.
 
 Offices ke naam mat rakho. Office band hone par desk ko koi nahi batata: bits on rehte hain, aur `find` `None` lautata hai.
+
+**Java, C++ aur JavaScript me.**
+
+- `None` ki jagah `look` aur `find` Java aur JavaScript me `null` lautate hain, aur C++ me `nullopt` (type `optional<string>`).
+- Java: `find` ek `Finder` ban kar aata hai; `finder.find(pin)` database se poochta hai. C++ aur JavaScript me ye ek function hai, `find(pin)`.
+- `pins` Java me `List<Integer>`, C++ me `vector<int>` aur JavaScript me array hai. `spots(pin, size)` 3 numbers ka array lautata hai.

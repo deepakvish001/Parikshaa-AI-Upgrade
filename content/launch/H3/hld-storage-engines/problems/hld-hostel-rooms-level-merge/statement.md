@@ -15,3 +15,9 @@ The program makes `RoomLevels(base, grow)`. Your object has a list `levels`: `le
 - Keep the mark if at least one level below `T` may hold the room. Remove it if none may.
 
 This also holds when `T` was empty before.
+
+**In Java, C++ and JavaScript.**
+
+- An entry `(room, name)` is an `Entry` in Java and C++ (`new Entry(room, name)`, `Entry{room, name}`) and an object `{ room, name }` in JavaScript.
+- The name of a delete mark is `null` in Java and JavaScript, and `nullopt` in C++, where `name` is an `optional<string>`.
+- `levels` is a `List<List<Entry>>` in Java, where `levels.get(0)` is level 1. In C++ it is a `vector<Run>`, and a `Run` is a `vector<Entry>`. In JavaScript it is an array of arrays.

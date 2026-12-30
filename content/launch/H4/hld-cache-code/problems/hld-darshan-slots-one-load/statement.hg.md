@@ -12,3 +12,9 @@ Niyam:
 - Agar load ko open rehte hue second `t` par number mila, to wo number us din ke liye rakha jaata hai. Use tab tak use kar sakte ho jab tak `now < t + keep`, aur sirf us din ki booking hone tak.
 - Agar load raaste me tha aur us din ki booking ho gayi, to uske callers ko tab bhi uska jawab milta hai, par wo number rakha nahi jaata, aur koi naya caller is load se nahi judta.
 - Failure rakha nahi jaata, aur uske callers ke liye tum naya load start nahi karte. Agla `ask` load start karta hai.
+
+**Java, C++ aur JavaScript me.**
+
+- `None`, jo `ask` lautata hai ya `slots` me aata hai, Java (type `Integer`) aur JavaScript me `null` hai, aur C++ me `nullopt` (type `optional<int>`).
+- Java: `start` ek `Starter` ban kar aata hai; `starter.start(day)` load shuru karta hai. C++ aur JavaScript me ye ek function hai, `start(day)`.
+- `loaded` Java me `List<String>`, C++ me `vector<string>` aur JavaScript me array lautata hai.

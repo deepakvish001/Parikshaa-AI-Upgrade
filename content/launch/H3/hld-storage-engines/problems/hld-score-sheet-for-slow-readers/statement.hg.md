@@ -9,3 +9,9 @@
 **Kya rakhna hai.** Version zaroori hai agar wo player ka sabse naya hai, ya kam se kam ek khula reader use dekhta hai. Baaki har version us `save` ya `close` ke lautne tak ja chuka ho jisne use bekaar kiya. Isme do zaroori versions ke **beech** ka version bhi aata hai.
 
 Kai readers ek saath khule ho sakte hain, aise bhi ki unke `open` calls ke beech koi save na ho. Reader pehle save se pehle bhi open kar sakta hai; use koi score nahi dikhta.
+
+**Java, C++ aur JavaScript me.**
+
+- Ticket Java aur C++ me `int` hai, aur JavaScript me koi bhi value.
+- Java aur C++ me `changes` ek `Change` (`player`, `score`) ki list hai, aur `kept` `Version` (`number`, `score`) ki list lautata hai. JavaScript me ye `{ player, score }` aur `{ number, score }` ke arrays hain.
+- `None` ki jagah `read` Java (type `Integer`) aur JavaScript me `null` lautata hai, aur C++ me `nullopt` (type `optional<int>`).
