@@ -84,7 +84,9 @@ if (slots.length > 0) {
   process.stdout.write(`left out of the memory a run shows, its runtime's own files: ${Object.entries(held).map(([language, kb]) => `${language} ${Math.round(kb / 1024)} MB`).join(", ") || "none could be measured"}\n`);
 }
 
-const app = buildRunnerServer({ token, workRoot, slots });
+// A way back, should one sandbox for all the tests of a submission ever judge otherwise than one for each.
+const apart = process.env["RUNNER_APART"] === "on";
+const app = buildRunnerServer({ token, workRoot, slots, apart });
 const port = Number(process.env["PORT"] ?? "4000");
 await app.listen({ port, host: "0.0.0.0" });
-process.stdout.write(`runner listening on :${port} with ${Math.max(slots.length, 1)} slot(s), isolation=${isolation}\n`);
+process.stdout.write(`runner listening on :${port} with ${Math.max(slots.length, 1)} slot(s), isolation=${isolation}${apart ? ", a sandbox for each test" : ""}\n`);
