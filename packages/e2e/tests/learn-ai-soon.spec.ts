@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page, type Request } from "@playwright/test";
 import { seedLearnDay, type LearnDay } from "./learn-day.js";
+import { pasteOver } from "./web-studio-seed.js";
 
 /**
  * The launch (owner, 3 Dec 2026; tracker rows 142t and 142u): everything is
@@ -116,7 +117,8 @@ test("on a laptop: Soon on every way in, the card from each, the author's hint 1
   await page.getByRole("button", { name: "Hints (1)" }).click();
   await expect(page.getByText("The array is sorted. What does a sum that is too small tell you?")).toBeVisible();
   await expect(page.getByRole("button", { name: /Open hint 2/ })).toHaveCount(0);
-  await page.getByRole("textbox", { name: "Your code" }).fill("print(-1)");
+  // Firefox may write a `fill` in front of the starter code, not over it.
+  await pasteOver(page, page.getByRole("textbox", { name: "Your code" }), "print(-1)");
   await page.getByRole("button", { name: "Submit", exact: true }).click();
   const result = page.getByRole("tabpanel", { name: "Result" });
   await expect(result.getByText("Wrong answer", { exact: true })).toBeVisible({ timeout: 30_000 });
