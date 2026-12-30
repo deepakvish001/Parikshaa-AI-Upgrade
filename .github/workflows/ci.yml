@@ -62,6 +62,12 @@ jobs:
       # What the suites import of each other is built.
       - run: npm run build
 
+      # The web judge's files each start a browser at the same moment. From a cold disk that took longer than the judge
+      # gives it (30 Dec 2026), as in the sandboxes below: once before, to have it in memory.
+      - name: Chromium once, to have it in memory
+        if: matrix.suite == 'others'
+        run: timeout 120 "$(node -e 'import("./packages/webjudge/dist/index.js").then((m) => console.log(m.chromiumPath()))')" --headless --no-sandbox --disable-gpu --dump-dom about:blank
+
       # The store and api suites run against Postgres in process (PGlite), so
       # no service container is needed.
       - name: Tests
