@@ -1,0 +1,703 @@
+{
+  "schema": "parikshaa.content/lab@1",
+  "slug": "lab-city-cycles",
+  "version": 1,
+  "title": "City cycles",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "sql",
+      "joins",
+      "group-by",
+      "pandas",
+      "pivot"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own tables, made by our own program, and our own story, activities, hints and wrong answers. No other site's lab was opened or copied.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "subject": "sql",
+  "minutes": 45,
+  "summary": "Three months of rides from fourteen cycle stands, in two tables. Ask in SQL, then finish the work in pandas.",
+  "learn": [
+    "Filter, group and count rows with SQL",
+    "Join two tables, and find what has no match",
+    "Move from SQL to pandas when that is easier"
+  ],
+  "data": [
+    {
+      "file": "rides.csv",
+      "rows": 9000,
+      "columns": [
+        {
+          "name": "ride_id",
+          "what": "The ride's number"
+        },
+        {
+          "name": "started",
+          "what": "When it began"
+        },
+        {
+          "name": "from_stand",
+          "what": "Stand where it began"
+        },
+        {
+          "name": "to_stand",
+          "what": "Stand where it ended. Some are empty"
+        },
+        {
+          "name": "minutes",
+          "what": "How long it lasted"
+        },
+        {
+          "name": "plan",
+          "what": "member, who pays by the month, or casual"
+        }
+      ],
+      "note": "Made for this lab. The city, its stands and its riders are not real.",
+      "content": {
+        "$file": "rides.csv"
+      },
+      "other": {
+        "$file": "other-rides.csv"
+      }
+    },
+    {
+      "file": "stands.csv",
+      "rows": 14,
+      "columns": [
+        {
+          "name": "stand_id",
+          "what": "The stand's own number"
+        },
+        {
+          "name": "name",
+          "what": "What people call it"
+        },
+        {
+          "name": "ward",
+          "what": "Part of the city"
+        },
+        {
+          "name": "docks",
+          "what": "How many cycles fit"
+        }
+      ],
+      "note": "Made for this lab, with the rides.",
+      "content": {
+        "$file": "stands.csv"
+      },
+      "other": {
+        "$file": "other-stands.csv"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "ask",
+      "title": "Ask one table",
+      "line": "The first cell puts both files in a small database. You write SQL between the three quotes, and pd.read_sql gives you the answer as a table.",
+      "cells": [
+        {
+          "id": "open",
+          "source": "import sqlite3\nimport pandas as pd\n\ncon = sqlite3.connect(\":memory:\")\nfor name in [\"rides\", \"stands\"]:\n    pd.read_csv(f\"{name}.csv\").to_sql(name, con, index=False)",
+          "first": true
+        },
+        {
+          "id": "see-rides",
+          "source": "pd.read_sql(\"SELECT * FROM rides LIMIT 5\", con)",
+          "first": true
+        },
+        {
+          "id": "see-stands",
+          "source": "pd.read_sql(\"SELECT * FROM stands\", con)",
+          "first": true
+        },
+        {
+          "activity": "long"
+        },
+        {
+          "activity": "starts"
+        }
+      ]
+    },
+    {
+      "id": "join",
+      "title": "Join the two",
+      "line": "rides knows only a stand's number. Its name and ward are in stands.",
+      "cells": [
+        {
+          "activity": "named"
+        },
+        {
+          "activity": "quiet"
+        },
+        {
+          "activity": "busy"
+        }
+      ]
+    },
+    {
+      "id": "pandas",
+      "title": "Finish in pandas",
+      "line": "SQL brings the rows. For dates, charts and turning a table round, pandas is shorter.",
+      "cells": [
+        {
+          "id": "read",
+          "source": "rides = pd.read_sql(\"SELECT * FROM rides\", con, parse_dates=[\"started\"])",
+          "first": true
+        },
+        {
+          "activity": "hourly"
+        },
+        {
+          "id": "chart",
+          "source": "hourly.plot(title=\"Rides that began in each hour\")"
+        },
+        {
+          "activity": "wards"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "long",
+      "kind": "variable",
+      "part": "ask",
+      "title": "The long rides",
+      "ask": "Get the rides of more than 45 minutes, with only ride_id, from_stand and minutes, in that order. Name the table `long`.",
+      "name": "long",
+      "starter": "long = pd.read_sql(\"\"\"\nSELECT\n\"\"\", con)",
+      "solution": "long = pd.read_sql(\"\"\"\nSELECT ride_id, from_stand, minutes\nFROM rides\nWHERE minutes > 45\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "exactly-45",
+          "why": ">= takes the rides of exactly 45 minutes too",
+          "source": "long = pd.read_sql(\"\"\"\nSELECT ride_id, from_stand, minutes\nFROM rides\nWHERE minutes >= 45\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "every-column",
+          "why": "SELECT * brings all six columns",
+          "source": "long = pd.read_sql(\"\"\"\nSELECT *\nFROM rides\nWHERE minutes > 45\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "SELECT says which columns, FROM says which table, WHERE says which rows.",
+        "Write the three column names after SELECT, with commas between them.",
+        "More than 45 is `> 45`. A ride of exactly 45 stays out."
+      ],
+      "explain": "WHERE looks at one row at a time and keeps those where the condition is true. SELECT then gives only the columns you named, in the order you named them.",
+      "order": "any"
+    },
+    {
+      "id": "lost",
+      "kind": "choice",
+      "part": "ask",
+      "title": "Never locked",
+      "ask": "Some cycles were not locked at any stand, so their ride has no to_stand. How many rides are these?",
+      "options": [
+        "0",
+        "58",
+        "121",
+        "8,879"
+      ],
+      "correct": 2,
+      "solution": "int(pd.read_sql(\"SELECT COUNT(*) AS n FROM rides WHERE to_stand IS NULL\", con)[\"n\"][0])",
+      "gives": 121,
+      "nudge": "An empty value in SQL is NULL, and nothing is equal to it, not even another NULL.",
+      "hints": [
+        "Count rows with `COUNT(*)`, and pick them with WHERE.",
+        "`= NULL` is never true, so it finds nothing.",
+        "SQL has its own words for this: `IS NULL`."
+      ],
+      "explain": "NULL means not known, and SQL will not say that one unknown equals another. So `to_stand = NULL` finds 0 rows without any error, and `to_stand IS NULL` finds the real ones."
+    },
+    {
+      "id": "starts",
+      "kind": "variable",
+      "part": "ask",
+      "title": "Rides from each stand",
+      "ask": "How many rides began at each stand? Make a table `starts` with the columns from_stand and rides.",
+      "name": "starts",
+      "starter": "starts = pd.read_sql(\"\"\"\nSELECT\n\"\"\", con)",
+      "solution": "starts = pd.read_sql(\"\"\"\nSELECT from_stand, COUNT(*) AS rides\nFROM rides\nGROUP BY from_stand\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "no-group",
+          "why": "Without GROUP BY there is one count for the whole table",
+          "source": "starts = pd.read_sql(\"\"\"\nSELECT from_stand, COUNT(*) AS rides\nFROM rides\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "where-they-end",
+          "why": "Counted where the rides ended, not where they began",
+          "source": "starts = pd.read_sql(\"\"\"\nSELECT to_stand AS from_stand, COUNT(*) AS rides\nFROM rides\nGROUP BY to_stand\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "no-name",
+          "why": "The count has no name of its own: the column is called COUNT(*)",
+          "source": "starts = pd.read_sql(\"\"\"\nSELECT from_stand, COUNT(*)\nFROM rides\nGROUP BY from_stand\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "You want one row for each stand: that is a group.",
+        "`COUNT(*)` counts the rows of each group.",
+        "End with `GROUP BY from_stand`, and name the count with `AS rides`."
+      ],
+      "explain": "GROUP BY puts the rows of one stand together, and `COUNT(*)` counts each heap. `AS rides` gives the count a name you can use later.",
+      "order": "any"
+    },
+    {
+      "id": "named",
+      "kind": "variable",
+      "part": "join",
+      "title": "Now with their names",
+      "ask": "Make the same count with names. The table `named` has stand_id, name and rides, one row for each stand where a ride began.",
+      "name": "named",
+      "starter": "named = pd.read_sql(\"\"\"\nSELECT\n\"\"\", con)",
+      "solution": "named = pd.read_sql(\"\"\"\nSELECT s.stand_id, s.name, COUNT(*) AS rides\nFROM rides r\nJOIN stands s ON s.stand_id = r.from_stand\nGROUP BY s.stand_id, s.name\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "by-name",
+          "why": "Two stands are called Station Road: grouped by name they become one",
+          "source": "named = pd.read_sql(\"\"\"\nSELECT s.stand_id, s.name, COUNT(*) AS rides\nFROM rides r\nJOIN stands s ON s.stand_id = r.from_stand\nGROUP BY s.name\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "the-other-end",
+          "why": "Joined on the stand where the ride ended",
+          "source": "named = pd.read_sql(\"\"\"\nSELECT s.stand_id, s.name, COUNT(*) AS rides\nFROM rides r\nJOIN stands s ON s.stand_id = r.to_stand\nGROUP BY s.stand_id, s.name\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "no-on",
+          "why": "Without ON every ride is matched with every stand",
+          "source": "named = pd.read_sql(\"\"\"\nSELECT s.stand_id, s.name, COUNT(*) AS rides\nFROM rides r\nJOIN stands s\nGROUP BY s.stand_id, s.name\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "JOIN puts a stand's columns beside each ride. ON says which stand.",
+        "The match is stands' stand_id with rides' from_stand.",
+        "Read the names in stands. Is each one there only once? Group by what is."
+      ],
+      "explain": "The join gives each ride the name of its stand, and the count is as before. Group by stand_id, because names repeat: there is a Station Road in the North and another in the East.",
+      "order": "any"
+    },
+    {
+      "id": "quiet",
+      "kind": "variable",
+      "part": "join",
+      "title": "Stands nobody starts from",
+      "ask": "Find the stands where no ride began. The table `quiet` has stand_id and name.",
+      "name": "quiet",
+      "starter": "quiet = pd.read_sql(\"\"\"\nSELECT\n\"\"\", con)",
+      "solution": "quiet = pd.read_sql(\"\"\"\nSELECT s.stand_id, s.name\nFROM stands s\nLEFT JOIN rides r ON r.from_stand = s.stand_id\nWHERE r.ride_id IS NULL\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "plain-join",
+          "why": "A plain JOIN drops the stands with no ride, which are the ones asked for",
+          "source": "quiet = pd.read_sql(\"\"\"\nSELECT s.stand_id, s.name\nFROM stands s\nJOIN rides r ON r.from_stand = s.stand_id\nWHERE r.ride_id IS NULL\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "by-hand",
+          "why": "The two stands written by hand: in another month they are others",
+          "source": "quiet = pd.read_sql(\"\"\"\nSELECT stand_id, name\nFROM stands\nWHERE stand_id IN ('S10', 'S14')\n\"\"\", con)",
+          "caught": "other"
+        },
+        {
+          "id": "the-matched",
+          "why": "The stands that do have a ride, once for each ride",
+          "source": "quiet = pd.read_sql(\"\"\"\nSELECT s.stand_id, s.name\nFROM stands s\nLEFT JOIN rides r ON r.from_stand = s.stand_id\nWHERE r.ride_id IS NOT NULL\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Start from stands, since a quiet stand is in no ride at all.",
+        "LEFT JOIN keeps every stand, and leaves the ride's columns empty where there is none.",
+        "Then keep the rows where the ride's own number is empty."
+      ],
+      "explain": "LEFT JOIN keeps a stand even when no ride matches it, with NULL in the ride's columns. `WHERE r.ride_id IS NULL` then keeps exactly those. It is the usual way to ask what is missing.",
+      "order": "any"
+    },
+    {
+      "id": "busy",
+      "kind": "variable",
+      "part": "join",
+      "title": "The busy stands",
+      "ask": "Keep only the stands where more than 300 rides began. The table `busy` has from_stand and rides.",
+      "name": "busy",
+      "starter": "busy = pd.read_sql(\"\"\"\nSELECT\n\"\"\", con)",
+      "solution": "busy = pd.read_sql(\"\"\"\nSELECT from_stand, COUNT(*) AS rides\nFROM rides\nGROUP BY from_stand\nHAVING COUNT(*) > 300\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "where-the-count",
+          "why": "WHERE works before the groups are counted, so it cannot ask about a count",
+          "source": "busy = pd.read_sql(\"\"\"\nSELECT from_stand, COUNT(*) AS rides\nFROM rides\nWHERE COUNT(*) > 300\nGROUP BY from_stand\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "one-left-out",
+          "why": "The one stand below 300 left out by hand: in another table there are others",
+          "source": "busy = pd.read_sql(\"\"\"\nSELECT from_stand, COUNT(*) AS rides\nFROM rides\nWHERE from_stand <> 'S12'\nGROUP BY from_stand\n\"\"\", con)",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "Begin with the query of `starts`.",
+        "The condition is on the count, so it comes after the groups are made.",
+        "WHERE is for rows. For groups the word is HAVING, after GROUP BY."
+      ],
+      "explain": "The groups are made and counted first, and HAVING then keeps the ones whose count is large enough. No stand is named, so the same query is right next month too.",
+      "order": "any"
+    },
+    {
+      "id": "why",
+      "kind": "choice",
+      "part": "join",
+      "title": "WHERE or HAVING?",
+      "ask": "You want the stands with more than 100 rides by members. Where does each condition go?",
+      "options": [
+        "Both in WHERE",
+        "plan = 'member' in WHERE, the count in HAVING",
+        "The count in WHERE, plan = 'member' in HAVING",
+        "It makes no difference"
+      ],
+      "correct": 1,
+      "nudge": "Which of the two can be told from one ride alone?",
+      "hints": [
+        "One condition is about a ride, the other about a heap of rides.",
+        "WHERE sees one row at a time, before the counting.",
+        "The count is known only after GROUP BY."
+      ],
+      "explain": "Whether a ride was a member's is written in its own row, so WHERE can drop the others before anything is counted. How many there are is known only afterwards, and that is HAVING's work."
+    },
+    {
+      "id": "hourly",
+      "kind": "variable",
+      "part": "pandas",
+      "title": "Hour by hour",
+      "ask": "From the table `rides`, count the rides that began in each hour, from 0 to 23, in that order. Name it `hourly`.",
+      "name": "hourly",
+      "starter": "",
+      "solution": "hourly = rides.groupby(rides[\"started\"].dt.hour).size()",
+      "wrong": [
+        {
+          "id": "most-first",
+          "why": "value_counts puts the busiest hour first, so the line on the chart would jump about",
+          "source": "hourly = rides[\"started\"].dt.hour.value_counts()",
+          "caught": "shown"
+        },
+        {
+          "id": "day-not-hour",
+          "why": "Counted for each day of the month",
+          "source": "hourly = rides.groupby(rides[\"started\"].dt.day).size()",
+          "caught": "shown"
+        },
+        {
+          "id": "minutes-added",
+          "why": "The minutes ridden in each hour, not the number of rides",
+          "source": "hourly = rides.groupby(rides[\"started\"].dt.hour)[\"minutes\"].sum()",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "The hour of a date is in `.dt.hour`.",
+        "Group rides by that hour.",
+        "`size()` counts the rows of each group."
+      ],
+      "explain": "`parse_dates` made started a real date, so `.dt.hour` can read the hour from it. `groupby` keeps the hours in order, which is what a line on a chart needs.",
+      "labels": true
+    },
+    {
+      "id": "peak",
+      "kind": "choice",
+      "part": "pandas",
+      "title": "The higher hill",
+      "ask": "Run the chart cell. The line has two hills in a day. At which hour is the higher one?",
+      "options": [
+        "8 in the morning",
+        "13, after lunch",
+        "18, in the evening",
+        "21, at night"
+      ],
+      "correct": 2,
+      "solution": "int(hourly.idxmax())",
+      "gives": 18,
+      "nudge": "Find the highest point of the line, then look straight down.",
+      "hints": [
+        "Run the chart cell first.",
+        "The hours are on the bottom line.",
+        "One hill is people going to work. The other is higher."
+      ],
+      "explain": "The morning hill is people going to work and college. In the evening the same people go home, and others ride for pleasure, so that hill is higher. Stands need cycles before it, not after."
+    },
+    {
+      "id": "wards",
+      "kind": "variable",
+      "part": "pandas",
+      "title": "Two plans, side by side",
+      "ask": "Make `wards`: one row for each ward, with the average minutes of its casual and of its member rides. Columns: ward, casual, member. A ride belongs to the ward where it began.",
+      "name": "wards",
+      "starter": "",
+      "solution": "both = pd.read_sql(\"\"\"\nSELECT s.ward, r.plan, AVG(r.minutes) AS minutes\nFROM rides r\nJOIN stands s ON s.stand_id = r.from_stand\nGROUP BY s.ward, r.plan\n\"\"\", con)\nwards = both.pivot(index=\"ward\", columns=\"plan\", values=\"minutes\").reset_index()",
+      "wrong": [
+        {
+          "id": "still-long",
+          "why": "Two rows for each ward, one under the other, and not side by side",
+          "source": "both = pd.read_sql(\"\"\"\nSELECT s.ward, r.plan, AVG(r.minutes) AS minutes\nFROM rides r\nJOIN stands s ON s.stand_id = r.from_stand\nGROUP BY s.ward, r.plan\n\"\"\", con)\nwards = both",
+          "caught": "shown"
+        },
+        {
+          "id": "ward-is-a-label",
+          "why": "After pivot the ward is the label of a row, not a column",
+          "source": "both = pd.read_sql(\"\"\"\nSELECT s.ward, r.plan, AVG(r.minutes) AS minutes\nFROM rides r\nJOIN stands s ON s.stand_id = r.from_stand\nGROUP BY s.ward, r.plan\n\"\"\", con)\nwards = both.pivot(index=\"ward\", columns=\"plan\", values=\"minutes\")",
+          "caught": "shown"
+        },
+        {
+          "id": "added-up",
+          "why": "The minutes added up, not their average",
+          "source": "both = pd.read_sql(\"\"\"\nSELECT s.ward, r.plan, SUM(r.minutes) AS minutes\nFROM rides r\nJOIN stands s ON s.stand_id = r.from_stand\nGROUP BY s.ward, r.plan\n\"\"\", con)\nwards = both.pivot(index=\"ward\", columns=\"plan\", values=\"minutes\").reset_index()",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "First SQL: join, then the average for each ward and plan.",
+        "That gives two rows for a ward. `pivot` puts them side by side: what are its index, columns and values?",
+        "`reset_index()` makes a column again of what became a label."
+      ],
+      "explain": "SQL does the join and the averages, and gives a long table. `pivot` turns the plans into columns, so the two numbers stand side by side: a casual ride lasts about twice as long as a member's, in every ward.",
+      "order": "any",
+      "tolerance": 0.01
+    }
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sheher ki cycles",
+      "summary": "Chaudah cycle stands ki teen mahine ki rides, do tables me. SQL me poochhein, phir kaam pandas me poora karein.",
+      "learn": [
+        "SQL se rows chunna, group karna aur ginna",
+        "Do tables jodna, aur jiska jodidaar nahi use dhoondhna",
+        "Jab pandas aasan ho tab SQL se pandas me aana"
+      ],
+      "data": [
+        {
+          "file": "rides.csv",
+          "note": "Isi lab ke liye banaya gaya. Sheher, uske stands aur chalane wale asli nahi.",
+          "columns": [
+            {
+              "name": "ride_id",
+              "what": "Ride ka number"
+            },
+            {
+              "name": "started",
+              "what": "Kab shuru hui"
+            },
+            {
+              "name": "from_stand",
+              "what": "Kis stand se shuru hui"
+            },
+            {
+              "name": "to_stand",
+              "what": "Kis stand par khatam hui. Kuch khaali hain"
+            },
+            {
+              "name": "minutes",
+              "what": "Kitni der chali"
+            },
+            {
+              "name": "plan",
+              "what": "member, jo mahine ka deta hai, ya casual"
+            }
+          ]
+        },
+        {
+          "file": "stands.csv",
+          "note": "Isi lab ke liye, rides ke saath banaya gaya.",
+          "columns": [
+            {
+              "name": "stand_id",
+              "what": "Stand ka apna number"
+            },
+            {
+              "name": "name",
+              "what": "Log use kya kehte hain"
+            },
+            {
+              "name": "ward",
+              "what": "Sheher ka hissa"
+            },
+            {
+              "name": "docks",
+              "what": "Kitni cycles aati hain"
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "ask",
+          "title": "Ek table se poochhein",
+          "line": "Pehla cell dono files ko ek chhote database me rakhta hai. Aap teen quotes ke beech SQL likhte hain, aur pd.read_sql jawab ko table bana kar deta hai."
+        },
+        {
+          "id": "join",
+          "title": "Dono ko jodein",
+          "line": "rides ko sirf stand ka number pata hai. Uska naam aur ward stands me hai."
+        },
+        {
+          "id": "pandas",
+          "title": "pandas me poora karein",
+          "line": "SQL rows laata hai. Dates, chart aur table ko ghumane ke liye pandas chhota padta hai."
+        }
+      ],
+      "activities": [
+        {
+          "id": "long",
+          "title": "Lambi rides",
+          "ask": "45 minute se zyada wali rides laayein, sirf ride_id, from_stand aur minutes ke saath, isi kram me. Table ka naam `long` dein.",
+          "hints": [
+            "SELECT batata hai kaun se columns, FROM kaun si table, WHERE kaun si rows.",
+            "SELECT ke baad teeno column ke naam likhein, beech me comma.",
+            "45 se zyada matlab `> 45`. Theek 45 wali ride bahar rahegi."
+          ],
+          "explain": "WHERE ek baar me ek row dekhta hai aur wo rakhta hai jahan shart sach ho. Phir SELECT sirf wahi columns deta hai jinke naam aapne likhe, usi kram me."
+        },
+        {
+          "id": "lost",
+          "title": "Kabhi lock nahi hui",
+          "ask": "Kuch cycles kisi stand par lock nahi hui, isliye unki ride me to_stand nahi hai. Aisi kitni rides hain?",
+          "options": [
+            "0",
+            "58",
+            "121",
+            "8,879"
+          ],
+          "nudge": "SQL me khaali value NULL hai, aur uske barabar kuch nahi hota, doosra NULL bhi nahi.",
+          "hints": [
+            "Rows `COUNT(*)` se ginein, aur WHERE se chunein.",
+            "`= NULL` kabhi sach nahi hota, isliye use kuch nahi milta.",
+            "SQL me iske apne shabd hain: `IS NULL`."
+          ],
+          "explain": "NULL ka matlab hai pata nahi, aur SQL ye nahi kehta ki ek anjaan doosre anjaan ke barabar hai. Isliye `to_stand = NULL` bina kisi error ke 0 rows deta hai, aur `to_stand IS NULL` asli rows."
+        },
+        {
+          "id": "starts",
+          "title": "Har stand se rides",
+          "ask": "Har stand se kitni rides shuru hui? `starts` naam ki table banayein, columns from_stand aur rides.",
+          "hints": [
+            "Har stand ki ek row chahiye: yahi group hai.",
+            "`COUNT(*)` har group ki rows ginta hai.",
+            "Aakhir me `GROUP BY from_stand` likhein, aur ginti ko `AS rides` se naam dein."
+          ],
+          "explain": "GROUP BY ek stand ki rows ek saath rakhta hai, aur `COUNT(*)` har dher ko ginta hai. `AS rides` ginti ko ek naam deta hai jo baad me kaam aata hai."
+        },
+        {
+          "id": "named",
+          "title": "Ab naam ke saath",
+          "ask": "Wahi ginti naam ke saath banayein. `named` table me stand_id, name aur rides hon, har us stand ki ek row jahan se koi ride shuru hui.",
+          "hints": [
+            "JOIN har ride ke bagal me stand ke columns rakhta hai. ON batata hai kaun sa stand.",
+            "Milaan stands ke stand_id aur rides ke from_stand ka hai.",
+            "stands me naam padhein. Kya har naam ek hi baar hai? Jo ek hi baar ho, usi se group karein."
+          ],
+          "explain": "Join har ride ko uske stand ka naam deta hai, aur ginti pehle jaisi hai. stand_id se group karein, kyunki naam dohraye gaye hain: ek Station Road North me hai aur ek East me."
+        },
+        {
+          "id": "quiet",
+          "title": "Stand jahan se koi nahi chalta",
+          "ask": "Wo stands dhoondhein jahan se ek bhi ride shuru nahi hui. `quiet` table me stand_id aur name hon.",
+          "hints": [
+            "stands se shuru karein, kyunki shaant stand kisi ride me hai hi nahi.",
+            "LEFT JOIN har stand rakhta hai, aur jahan ride na ho wahan ride ke columns khaali chhodta hai.",
+            "Phir wo rows rakhein jinme ride ka apna number khaali hai."
+          ],
+          "explain": "LEFT JOIN stand ko tab bhi rakhta hai jab koi ride na mile, ride ke columns me NULL ke saath. Phir `WHERE r.ride_id IS NULL` theek unhi ko rakhta hai. Kya nahi hai, ye poochhne ka aam tareeka yahi hai."
+        },
+        {
+          "id": "busy",
+          "title": "Bheed wale stand",
+          "ask": "Sirf wo stands rakhein jahan se 300 se zyada rides shuru hui. `busy` table me from_stand aur rides hon.",
+          "hints": [
+            "`starts` wali query se shuru karein.",
+            "Shart ginti par hai, isliye wo group banne ke baad aati hai.",
+            "WHERE rows ke liye hai. Groups ke liye shabd hai HAVING, GROUP BY ke baad."
+          ],
+          "explain": "Pehle groups bante aur gine jaate hain, phir HAVING unhe rakhta hai jinki ginti kaafi badi hai. Kisi stand ka naam nahi likha, isliye agle mahine bhi yahi query sahi hai."
+        },
+        {
+          "id": "why",
+          "title": "WHERE ya HAVING?",
+          "ask": "Aapko wo stands chahiye jahan member ki 100 se zyada rides hain. Kaun si shart kahan jaayegi?",
+          "options": [
+            "Dono WHERE me",
+            "plan = 'member' WHERE me, ginti HAVING me",
+            "Ginti WHERE me, plan = 'member' HAVING me",
+            "Koi farak nahi padta"
+          ],
+          "nudge": "Dono me se kaun si baat akeli ek ride se pata chal jaati hai?",
+          "hints": [
+            "Ek shart ek ride ke baare me hai, doosri rides ke dher ke baare me.",
+            "WHERE ginti se pehle, ek baar me ek row dekhta hai.",
+            "Ginti GROUP BY ke baad hi pata chalti hai."
+          ],
+          "explain": "Ride member ki thi ya nahi, ye usi row me likha hai, isliye WHERE baaki ko ginti se pehle hi hata sakta hai. Kitni hain, ye baad me pata chalta hai, aur wo HAVING ka kaam hai."
+        },
+        {
+          "id": "hourly",
+          "title": "Ghante dar ghante",
+          "ask": "`rides` table se har ghante, 0 se 23, me shuru hui rides ginein, isi kram me. Naam `hourly` dein.",
+          "hints": [
+            "Date ka ghanta `.dt.hour` me hai.",
+            "rides ko us ghante se group karein.",
+            "`size()` har group ki rows ginta hai."
+          ],
+          "explain": "`parse_dates` ne started ko asli date banaya, isliye `.dt.hour` usme se ghanta padh sakta hai. `groupby` ghanton ko kram me rakhta hai, aur chart ki line ko yahi chahiye."
+        },
+        {
+          "id": "peak",
+          "title": "Oonchi pahaadi",
+          "ask": "Chart wala cell chalayein. Line me din ki do pahaadiyan hain. Zyada oonchi wali kis ghante par hai?",
+          "options": [
+            "8, subah",
+            "13, dopahar ke khaane ke baad",
+            "18, shaam ko",
+            "21, raat ko"
+          ],
+          "nudge": "Line ka sabse ooncha point dhoondhein, phir seedha neeche dekhein.",
+          "hints": [
+            "Pehle chart wala cell chalayein.",
+            "Ghante neeche wali line par hain.",
+            "Ek pahaadi kaam par jaane walon ki hai. Doosri usse oonchi hai."
+          ],
+          "explain": "Subah ki pahaadi kaam aur college jaane walon ki hai. Shaam ko wahi log ghar jaate hain, aur kuch log ghoomne bhi nikalte hain, isliye wo oonchi hai. Stand par cycles usse pehle chahiye, baad me nahi."
+        },
+        {
+          "id": "wards",
+          "title": "Dono plan, bagal me",
+          "ask": "`wards` banayein: har ward ki ek row, casual aur member rides ke average minutes ke saath. Columns: ward, casual, member. Ride usi ward ki hai jahan se shuru hui.",
+          "hints": [
+            "Pehle SQL: join, phir har ward aur plan ka average.",
+            "Usse ek ward ki do rows milti hain. `pivot` unhe bagal me rakhta hai: uske index, columns aur values kya honge?",
+            "Jo label ban gaya, use `reset_index()` phir se column banata hai."
+          ],
+          "explain": "SQL join aur average karta hai, aur ek lambi table deta hai. `pivot` plans ko columns banata hai, to dono number bagal me aa jaate hain: casual ride har ward me member ki ride se kareeb do guni lambi hai."
+        }
+      ]
+    }
+  }
+}

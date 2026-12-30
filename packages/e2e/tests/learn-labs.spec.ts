@@ -5,7 +5,7 @@ import type { AddressInfo } from "node:net";
 import { hashPassword } from "@parikshaa/api/passwords";
 import { seedOrganisation } from "../src/database.js";
 import { ownAddress, turnOnTwoStep } from "./support.js";
-import { answerOf, seedLab, wrongOf } from "./learn-labs-seed.js";
+import { answered, answerOf, seedLab, wrongOf } from "./learn-labs-seed.js";
 import { pasteOver } from "./web-studio-seed.js";
 
 /**
@@ -50,6 +50,8 @@ async function fits(page: Page, name: string) {
     if (shots !== undefined) await page.screenshot({ path: `${shots}/${name}-${width}.png`, fullPage: true });
   }
 }
+/** The judge starts Python and pandas afresh for each table. */
+const JUDGED = { timeout: 45_000 };
 const begin = async (page: Page, request: APIRequestContext, theme: "dark" | "light") => {
   page.setDefaultTimeout(15_000);
   const { site, org, token } = await seed(request, "on");
@@ -57,7 +59,7 @@ const begin = async (page: Page, request: APIRequestContext, theme: "dark" | "li
     localStorage.setItem(key!, value!);
     localStorage.setItem("parikshaa.learn.theme", t!);
   }, [`parikshaa.practice.${site}.session`, token, theme]);
-  return { site, org, main: page.getByRole("main"), open: (path: string) => page.goto(`/practice/${site}/${path}?learn_v2=1`) };
+  return { site, org, token, main: page.getByRole("main"), open: (path: string) => page.goto(`/practice/${site}/${path}?learn_v2=1`) };
 };
 const cell = (page: Page, n: number) => page.getByRole("region", { name: `Cell ${n}`, exact: true });
 const write = (page: Page, n: number, code: string) => pasteOver(page, cell(page, n).getByRole("textbox"), code);
@@ -78,8 +80,6 @@ test("a lab, from its first activity to its result: right only on the judge's wo
   const own = (id: string) => main.locator(`[data-cell="${id}"]`);
   const code = (id: string, source: string) => pasteOver(page, own(id).getByRole("textbox"), source);
   const check = (title: string) => one(title).getByRole("button", { name: "Check", exact: true }).click();
-  /** The judge starts Python and pandas afresh for each table. */
-  const JUDGED = { timeout: 45_000 };
 
   await main.getByRole("button", { name: "Start Python" }).click();
   await expect(own("head").getByRole("table")).toBeVisible(UP);
@@ -161,6 +161,37 @@ test("a lab, from its first activity to its result: right only on the judge's wo
   await main.getByRole("link", { name: "All labs" }).click();
   await expect(main.getByText("10 of 10 activities done")).toBeVisible();
 });
+
+/** Our answers hold in the browser's own pandas, and its SQLite, down to the charts: the gates run them on the judge's only. */
+for (const [name, title, charts, last] of [
+  ["tiffin-orders", "Tiffin orders", ["Rupees from each area", "Orders on each day of the week"], "Which area pays the most?"],
+  ["city-cycles", "City cycles", ["Rides that began in each hour"], "Two plans, side by side"],
+] as const) {
+  test(`${title}: our answers run in the browser to the last chart, and the judge says so too`, async ({ page, request }) => {
+    test.setTimeout(240_000);
+    const { site, org, token, open, main } = await begin(page, request, name === "city-cycles" ? "light" : "dark");
+    await seedLab(org, name);
+    const headers = { authorization: `Bearer ${token}` };
+    // As it comes first: an activity's cell is not its answer.
+    await open(`labs/${name}`);
+    await expect(main.getByRole("heading", { level: 1, name: title })).toBeVisible();
+    await fits(page, `${name}-first`);
+    await ok(request.put(`/api/practice/${site}/labs/${name}/cells`, { headers, data: { cells: answered(name), saves: 0 } }));
+    await page.reload();
+    await main.getByRole("button", { name: "Start Python" }).click();
+    await expect(main.getByRole("button", { name: "Run all" })).toBeEnabled(UP);
+    await main.getByRole("button", { name: "Run all" }).click();
+    for (const chart of charts) await expect(main.getByRole("img", { name: `Chart: ${chart}` })).toBeVisible(UP);
+    // The last of them has run, and none of them failed.
+    await expect(main.getByRole("button", { name: "Run all" })).toBeEnabled(UP);
+    await expect(main.getByRole("region").getByRole("alert")).toHaveCount(0);
+    const activity = main.getByRole("tabpanel").getByRole("listitem").filter({ has: page.getByRole("button", { name: last }) });
+    await activity.getByRole("button", { name: last }).click();
+    await activity.getByRole("button", { name: "Check", exact: true }).click();
+    await expect(activity).toContainText("Right, first try.", JUDGED);
+    await fits(page, `${name}-done`);
+  });
+}
 
 test("a lab in Hinglish and light, on a phone, and signed out", async ({ page, request }) => {
   test.setTimeout(120_000);

@@ -43,9 +43,19 @@ export async function resetDatabase(hashPassword: (password: string) => Promise<
     await migrate(executor);
     // Company IDs are drawn at random (migration 0067); here each follows from
     // the organisation's id, so pages and their screenshots are the same every run.
+    // Six characters of a hash are alike now and then among a run's few hundred
+    // (CI, 30 Dec 2026), and trying again would draw the same: the next one is taken.
     await sql.exec(`
-      CREATE FUNCTION e2e_company_id() RETURNS trigger LANGUAGE plpgsql SET search_path = '' AS $$
-      BEGIN NEW.public_id := 'PKC-' || upper(substr(md5(NEW.id), 1, 6)); RETURN NEW; END $$;
+      CREATE FUNCTION e2e_company_id() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
+      DECLARE again text := '';
+      BEGIN
+        LOOP
+          NEW.public_id := 'PKC-' || upper(substr(md5(NEW.id || again), 1, 6));
+          EXIT WHEN NOT EXISTS (SELECT 1 FROM public.organisations WHERE public_id = NEW.public_id);
+          again := again || '+';
+        END LOOP;
+        RETURN NEW;
+      END $$;
       CREATE TRIGGER e2e_company_id BEFORE INSERT ON public.organisations FOR EACH ROW EXECUTE FUNCTION e2e_company_id();
       UPDATE public.organisations SET public_id = 'PKC-' || upper(substr(md5(id), 1, 6));
     `);

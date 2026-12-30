@@ -58,6 +58,19 @@ export interface LabUse {
   readonly learners: number;
   readonly finished: number;
 }
+/** One activity for staff: how learners fare in it, so that one too hard, or badly asked, is seen. */
+export interface LabActivityUse {
+  readonly id: string;
+  /** Learners who checked it, had it right, opened a hint, and opened our answer before theirs was right. */
+  readonly tried: number;
+  readonly right: number;
+  readonly hinted: number;
+  readonly helped: number;
+  /** Checks a learner needed until it was right, on average; null before anyone had it right by a check. */
+  readonly tries: number | null;
+  /** Learners who have not finished, and whose first activity still to do this is. */
+  readonly stopped: number;
+}
 
 interface LabSql {
   id: string; version: number; title: string; summary: string; text_language: TextLanguage; translations: LabTexts; subject: LabSubject; level: LabLevel; minutes: number; activities: string[]; published: boolean;
@@ -129,6 +142,28 @@ export class LearnLabsStore {
   async use(orgId: OrgId): Promise<readonly LabUse[]> {
     return this.#staff(orgId, (tx) =>
       tx.query<LabUse & Record<string, unknown>>(`SELECT lab_id AS id, count(*)::int AS learners, count(finished_at)::int AS finished FROM learn_lab_work WHERE org_id = $1 GROUP BY lab_id`, [orgId]),
+    );
+  }
+
+  /** How learners fare in each of a lab's activities, in the order given. */
+  async activityUse(orgId: OrgId, labId: string, activities: readonly string[]): Promise<readonly LabActivityUse[]> {
+    return this.#staff(orgId, (tx) =>
+      tx.query<LabActivityUse & Record<string, unknown>>(
+        `WITH steps AS (
+           SELECT activity_id, count(*) FILTER (WHERE tries > 0)::int AS tried, count(right_at)::int AS "right", count(*) FILTER (WHERE hints > 0)::int AS hinted, count(answer_at)::int AS helped,
+             round(avg(tries) FILTER (WHERE right_at IS NOT NULL AND tries > 0), 1)::float8 AS tries
+           FROM learn_lab_steps WHERE org_id = $1 AND lab_id = $2 GROUP BY activity_id
+         ), stopped AS (
+           SELECT next.id, count(*)::int AS n FROM learn_lab_work w CROSS JOIN LATERAL (
+             SELECT a.id FROM unnest($3::text[]) WITH ORDINALITY AS a (id, at)
+             WHERE NOT EXISTS (SELECT 1 FROM learn_lab_steps s WHERE s.org_id = w.org_id AND s.learner_id = w.learner_id AND s.lab_id = w.lab_id AND s.activity_id = a.id AND s.right_at IS NOT NULL)
+             ORDER BY a.at LIMIT 1
+           ) next WHERE w.org_id = $1 AND w.lab_id = $2 AND w.finished_at IS NULL GROUP BY next.id
+         )
+         SELECT a.id, coalesce(s.tried, 0) AS tried, coalesce(s."right", 0) AS "right", coalesce(s.hinted, 0) AS hinted, coalesce(s.helped, 0) AS helped, s.tries, coalesce(p.n, 0) AS stopped
+         FROM unnest($3::text[]) WITH ORDINALITY AS a (id, at) LEFT JOIN steps s ON s.activity_id = a.id LEFT JOIN stopped p ON p.id = a.id ORDER BY a.at`,
+        [orgId, labId, [...activities]],
+      ),
     );
   }
 

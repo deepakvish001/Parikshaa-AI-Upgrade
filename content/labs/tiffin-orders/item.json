@@ -1,0 +1,678 @@
+{
+  "schema": "parikshaa.content/lab@1",
+  "slug": "lab-tiffin-orders",
+  "version": 1,
+  "title": "Tiffin orders",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "pandas",
+      "data-cleaning",
+      "duplicates",
+      "dates",
+      "groupby"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own table, made by our own program, and our own story, activities, hints and wrong answers. No other site's lab was opened or copied.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "subject": "pandas",
+  "minutes": 45,
+  "summary": "Six months of orders at a tiffin kitchen, typed in a hurry. Clean them up, then see which area pays the most.",
+  "learn": [
+    "Find and drop rows that came twice",
+    "Turn untidy words, money and days into real values",
+    "Tell a true number from a slip of the finger"
+  ],
+  "data": [
+    {
+      "file": "orders.csv",
+      "rows": 8277,
+      "columns": [
+        {
+          "name": "order_id",
+          "what": "The order's number"
+        },
+        {
+          "name": "ordered_on",
+          "what": "Day of the order, day first"
+        },
+        {
+          "name": "area",
+          "what": "Where it went, as it was typed"
+        },
+        {
+          "name": "dish",
+          "what": "What was ordered"
+        },
+        {
+          "name": "plates",
+          "what": "How many plates"
+        },
+        {
+          "name": "amount",
+          "what": "What was paid, in rupees"
+        }
+      ],
+      "note": "Made for this lab. The areas are real, the kitchen and its orders are not.",
+      "content": {
+        "$file": "orders.csv"
+      },
+      "other": {
+        "$file": "other.csv"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "look",
+      "title": "See the mess",
+      "line": "8,277 rows from a phone app and a busy person. Look before you change anything.",
+      "cells": [
+        {
+          "id": "read",
+          "source": "import pandas as pd\n\ndf = pd.read_csv(\"orders.csv\")",
+          "first": true
+        },
+        {
+          "id": "head",
+          "source": "df.head(8)",
+          "first": true
+        },
+        {
+          "id": "info",
+          "source": "df.info()",
+          "first": true
+        }
+      ]
+    },
+    {
+      "id": "fix",
+      "title": "Fix one thing at a time",
+      "line": "Each step makes a new table from the last one, so you can always go back.",
+      "cells": [
+        {
+          "activity": "once"
+        },
+        {
+          "activity": "tidy"
+        },
+        {
+          "activity": "money"
+        },
+        {
+          "activity": "dated"
+        }
+      ]
+    },
+    {
+      "id": "use",
+      "title": "Now ask it something",
+      "line": "The table is clean. Is it also true?",
+      "cells": [
+        {
+          "activity": "real"
+        },
+        {
+          "activity": "by-area"
+        },
+        {
+          "id": "chart",
+          "source": "by_area.plot(kind=\"bar\", title=\"Rupees from each area\")"
+        },
+        {
+          "id": "days",
+          "source": "days = real[\"ordered_on\"].dt.day_name().value_counts()\ndays.plot(kind=\"bar\", title=\"Orders on each day of the week\")"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "kind",
+      "kind": "choice",
+      "part": "look",
+      "title": "What is in amount?",
+      "ask": "Read `df.info()`. What does pandas hold in the amount column?",
+      "options": [
+        "Whole numbers",
+        "Decimal numbers",
+        "Text",
+        "Dates"
+      ],
+      "correct": 2,
+      "nudge": "In `df.info()`, compare its Dtype with that of plates, and with that of area.",
+      "hints": [
+        "The last column of `df.info()` says it.",
+        "plates is int64. Is amount the same?",
+        "Look at one value in `df.head()`: what is in it that a number cannot have?"
+      ],
+      "explain": "The ₹ and the comma make each value a word to pandas. Adding two of them would give ₹120₹45, not 165. So the first job is to make it a number."
+    },
+    {
+      "id": "twice",
+      "kind": "choice",
+      "part": "look",
+      "title": "How many came twice?",
+      "ask": "The app sometimes sent an order again. How many rows have an `order_id` that is already in a row above?",
+      "options": [
+        "0",
+        "106",
+        "277",
+        "8,000"
+      ],
+      "correct": 2,
+      "solution": "df[\"order_id\"].duplicated().sum()",
+      "gives": 277,
+      "nudge": "Count on the order_id column alone. A second copy may differ in how its area was typed.",
+      "hints": [
+        "pandas can mark each value that was seen before.",
+        "Look at `duplicated`, on one column.",
+        "`df[\"order_id\"].duplicated()` gives True or False; add up the True ones."
+      ],
+      "explain": "`duplicated()` says True for every value that stood in a row above. Asked of whole rows it finds only 106: the other copies had their area typed in another way."
+    },
+    {
+      "id": "once",
+      "kind": "variable",
+      "part": "fix",
+      "title": "One row for one order",
+      "ask": "Keep the first row of each `order_id` and drop the later ones. Name the table `once`.",
+      "name": "once",
+      "starter": "",
+      "solution": "once = df.drop_duplicates(\"order_id\")",
+      "wrong": [
+        {
+          "id": "whole-rows",
+          "why": "Only rows that are the same in every column are dropped: a copy with its area typed in another way stays",
+          "source": "once = df.drop_duplicates()",
+          "caught": "shown"
+        },
+        {
+          "id": "both-gone",
+          "why": "keep=False drops the first one too, so the order is lost",
+          "source": "once = df.drop_duplicates(\"order_id\", keep=False)",
+          "caught": "shown"
+        },
+        {
+          "id": "the-last-one",
+          "why": "The last copy is kept, not the first",
+          "source": "once = df.drop_duplicates(\"order_id\", keep=\"last\")",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "`duplicated` marks them. Its friend drops them.",
+        "Look at `drop_duplicates`, and tell it which column makes two rows the same.",
+        "Without a column name it compares whole rows, which is not enough here."
+      ],
+      "explain": "`drop_duplicates(\"order_id\")` keeps the first row of each order. Naming the column matters: two copies of one order are not always the same in every column.",
+      "order": "any"
+    },
+    {
+      "id": "tidy",
+      "kind": "variable",
+      "part": "fix",
+      "title": "One way to write an area",
+      "ask": "Copy `once` to `tidy`. In it, write every area the same way: no spaces at its ends, and a capital letter at the start of each word, like Viman Nagar.",
+      "name": "tidy",
+      "starter": "",
+      "solution": "tidy = once.copy()\ntidy[\"area\"] = tidy[\"area\"].str.strip().str.title()",
+      "wrong": [
+        {
+          "id": "spaces-stay",
+          "why": "The capitals are right, but ' Baner' and 'Baner' are still two areas",
+          "source": "tidy = once.copy()\ntidy[\"area\"] = tidy[\"area\"].str.title()",
+          "caught": "shown"
+        },
+        {
+          "id": "capitals-stay",
+          "why": "The spaces are gone, but BANER and Baner are still two areas",
+          "source": "tidy = once.copy()\ntidy[\"area\"] = tidy[\"area\"].str.strip()",
+          "caught": "shown"
+        },
+        {
+          "id": "names-by-hand",
+          "why": "The areas written by hand: another table has another area, and its orders are lost",
+          "source": "tidy = once.copy()\ntidy[\"area\"] = tidy[\"area\"].str.strip().str.title()\ntidy = tidy[tidy[\"area\"].isin([\"Kothrud\", \"Baner\", \"Aundh\", \"Hadapsar\", \"Viman Nagar\", \"Karve Nagar\", \"Wakad\", \"Kharadi\"])]",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "`once[\"area\"].unique()` shows every way it was typed.",
+        "Words have their own tools in pandas, under `.str`.",
+        "One of them takes the spaces off both ends, another writes Each Word Like This. Use both."
+      ],
+      "explain": "`.str.strip()` takes the spaces off both ends and `.str.title()` gives each word its capital. No area is named in the code, so it also works for one that opens next month.",
+      "order": "any"
+    },
+    {
+      "id": "areas",
+      "kind": "number",
+      "part": "fix",
+      "title": "So how many areas?",
+      "ask": "How many different areas are in `tidy`?",
+      "answer": 8,
+      "solution": "tidy[\"area\"].nunique()",
+      "nudge": "Count the different values of the area column in `tidy`, not in `df`.",
+      "hints": [
+        "You want different values, not rows.",
+        "A column can count its different values itself.",
+        "Look at `nunique`."
+      ],
+      "explain": "Before the cleaning, `once[\"area\"].nunique()` said 56. The kitchen never sent food to 56 areas: it was the same few, typed in many ways."
+    },
+    {
+      "id": "money",
+      "kind": "variable",
+      "part": "fix",
+      "title": "Money you can add",
+      "ask": "Copy `tidy` to `money`. In it, make amount a number: 1760, not ₹1,760.",
+      "name": "money",
+      "starter": "",
+      "solution": "money = tidy.copy()\nmoney[\"amount\"] = money[\"amount\"].str.replace(\"₹\", \"\").str.replace(\",\", \"\").astype(int)",
+      "wrong": [
+        {
+          "id": "the-comma-stays",
+          "why": "₹ is gone, but the comma in 1,760 still stops it from being a number",
+          "source": "money = tidy.copy()\nmoney[\"amount\"] = money[\"amount\"].str.replace(\"₹\", \"\").astype(int)",
+          "caught": "shown"
+        },
+        {
+          "id": "made-empty",
+          "why": "errors=\"coerce\" hides the trouble: every amount with a comma becomes empty",
+          "source": "money = tidy.copy()\nmoney[\"amount\"] = pd.to_numeric(money[\"amount\"].str.replace(\"₹\", \"\"), errors=\"coerce\")",
+          "caught": "shown"
+        },
+        {
+          "id": "still-text",
+          "why": "It looks like a number now, but it is still text",
+          "source": "money = tidy.copy()\nmoney[\"amount\"] = money[\"amount\"].str.replace(\"₹\", \"\").str.replace(\",\", \"\")",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Two things in it are not digits. Take them out, then turn it into a number.",
+        "`.str.replace(old, new)` can put nothing in the place of something: `\"\"`.",
+        "After the two replaces, `.astype(int)` makes numbers of the words."
+      ],
+      "explain": "First the ₹ goes, then the comma, and only then `astype(int)`. Forget the comma and Python stops with an error, which is good: a quiet gap in place of each big order would be much worse.",
+      "order": "any"
+    },
+    {
+      "id": "dated",
+      "kind": "variable",
+      "part": "fix",
+      "title": "Days that are days",
+      "ask": "Copy `money` to `dated`. In it, make ordered_on a real date. The day comes first: 03-02-2025 is 3 February.",
+      "name": "dated",
+      "starter": "",
+      "solution": "dated = money.copy()\ndated[\"ordered_on\"] = pd.to_datetime(dated[\"ordered_on\"], format=\"%d-%m-%Y\")",
+      "wrong": [
+        {
+          "id": "left-to-guess",
+          "why": "pandas guesses month first from 01-01-2025, and stops at the 13th",
+          "source": "dated = money.copy()\ndated[\"ordered_on\"] = pd.to_datetime(dated[\"ordered_on\"])",
+          "caught": "shown"
+        },
+        {
+          "id": "month-first",
+          "why": "Read month first: 03-02 becomes 2 March, and every day after the 12th becomes empty",
+          "source": "dated = money.copy()\ndated[\"ordered_on\"] = pd.to_datetime(dated[\"ordered_on\"], format=\"%m-%d-%Y\", errors=\"coerce\")",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "`pd.to_datetime` turns words into dates.",
+        "Left alone, it guesses which number is the month. Tell it with `format`.",
+        "In a format, `%d` is the day, `%m` the month and `%Y` the year with four digits."
+      ],
+      "explain": "`format=\"%d-%m-%Y\"` says what each number is, so nothing is guessed. A wrong guess is dangerous because it is often silent: 3 February would become 2 March and still look fine.",
+      "order": "any"
+    },
+    {
+      "id": "real",
+      "kind": "variable",
+      "part": "use",
+      "title": "Orders that can be true",
+      "ask": "Nobody orders 0 plates, and the kitchen never cooks more than 40 for one order. From `dated`, keep the rows with 1 to 40 plates. Name it `real`.",
+      "name": "real",
+      "starter": "",
+      "solution": "real = dated[dated[\"plates\"].between(1, 40)]",
+      "wrong": [
+        {
+          "id": "zero-stays",
+          "why": "The very large ones are gone, but the orders of 0 plates are still there",
+          "source": "real = dated[dated[\"plates\"] <= 40]",
+          "caught": "shown"
+        },
+        {
+          "id": "large-stays",
+          "why": "The orders of 0 plates are gone, but one of 440 is still there",
+          "source": "real = dated[dated[\"plates\"] > 0]",
+          "caught": "shown"
+        },
+        {
+          "id": "or-not-and",
+          "why": "Every number is above 0 or below 41, so no row is dropped",
+          "source": "real = dated[(dated[\"plates\"] >= 1) | (dated[\"plates\"] <= 40)]",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "`dated[\"plates\"].describe()` shows the smallest and the largest.",
+        "You need two conditions, and both must be true.",
+        "Join them with `&`, or look at `between`, which takes both ends."
+      ],
+      "explain": "`between(1, 40)` keeps both ends and everything inside. A value can be a perfect number and still be impossible: 440 is 4 plates and a finger that slipped.",
+      "order": "any"
+    },
+    {
+      "id": "by-area",
+      "kind": "variable",
+      "part": "use",
+      "title": "Which area pays the most?",
+      "ask": "From `real`, add up amount for each area, the largest total first. Name it `by_area`.",
+      "name": "by_area",
+      "starter": "",
+      "solution": "by_area = real.groupby(\"area\")[\"amount\"].sum().sort_values(ascending=False)",
+      "wrong": [
+        {
+          "id": "not-sorted",
+          "why": "The totals are right, but they stand in the order of the names",
+          "source": "by_area = real.groupby(\"area\")[\"amount\"].sum()",
+          "caught": "shown"
+        },
+        {
+          "id": "how-many",
+          "why": "The number of orders, not the rupees",
+          "source": "by_area = real.groupby(\"area\")[\"amount\"].count().sort_values(ascending=False)",
+          "caught": "shown"
+        },
+        {
+          "id": "smallest-first",
+          "why": "Sorted the other way: the smallest total is on top",
+          "source": "by_area = real.groupby(\"area\")[\"amount\"].sum().sort_values()",
+          "caught": "shown"
+        },
+        {
+          "id": "the-first-eight",
+          "why": "head(8) is every area only while there are eight of them",
+          "source": "by_area = real.groupby(\"area\")[\"amount\"].sum().sort_values(ascending=False).head(8)",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "Group by area, take amount, then add up.",
+        "`sort_values()` puts the smallest first.",
+        "To turn it round: `sort_values(ascending=False)`."
+      ],
+      "explain": "`groupby` makes one group for each area, `sum()` adds its rupees, and `sort_values(ascending=False)` puts the largest on top. The area is now the label of each value, which is what the chart writes along its bottom line.",
+      "labels": true
+    },
+    {
+      "id": "busy-day",
+      "kind": "choice",
+      "part": "use",
+      "title": "The day to buy more rice",
+      "ask": "Run the last cell and read its chart. On which day of the week do the most orders come?",
+      "options": [
+        "Monday",
+        "Wednesday",
+        "Friday",
+        "Sunday"
+      ],
+      "correct": 2,
+      "solution": "real[\"ordered_on\"].dt.day_name().value_counts().idxmax()",
+      "gives": "Friday",
+      "nudge": "Find the tallest bar, then read the name under it.",
+      "hints": [
+        "Run the cells above it first: it needs `real`.",
+        "The tallest bar has the most orders.",
+        "It is a working day."
+      ],
+      "explain": "This answer was locked in the text 03-01-2025. Once ordered_on was a real date, `dt.day_name()` could say which day it was. Offices order most before the weekend."
+    },
+    {
+      "id": "why",
+      "kind": "choice",
+      "part": "use",
+      "title": "Why clean first?",
+      "ask": "Suppose you had added up amount for each area before tidying the areas. What would the chart have shown?",
+      "options": [
+        "The same bars, only slower",
+        "Many small bars, with Baner, baner and BANER apart",
+        "One bar for the whole city",
+        "Nothing, because pandas would refuse"
+      ],
+      "correct": 1,
+      "nudge": "To pandas, are Baner and BANER the same word?",
+      "hints": [
+        "`groupby` makes one group for each different value.",
+        "Think of how many ways one area was typed.",
+        "`once[\"area\"].nunique()` counts those ways."
+      ],
+      "explain": "`groupby` trusts what is written. Each way of typing an area would get its own small total, no error would come, and the biggest area might not even look big. Dirty data does not stop you: it misleads you."
+    }
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tiffin ke order",
+      "summary": "Ek tiffin kitchen ke chhe mahine ke order, jaldi me likhe hue. Unhe saaf karein, phir dekhein kis area se sabse zyada paise aate hain.",
+      "learn": [
+        "Do baar aayi rows dhoondhna aur hataana",
+        "Bikhre shabd, paise aur din ko asli values banana",
+        "Sach number aur ungli fisalne se bane number me farak karna"
+      ],
+      "data": [
+        {
+          "file": "orders.csv",
+          "note": "Isi lab ke liye banaya gaya. Area asli hain, kitchen aur uske order nahi.",
+          "columns": [
+            {
+              "name": "order_id",
+              "what": "Order ka number"
+            },
+            {
+              "name": "ordered_on",
+              "what": "Order ka din, din pehle"
+            },
+            {
+              "name": "area",
+              "what": "Kahan gaya, jaisa likha gaya tha"
+            },
+            {
+              "name": "dish",
+              "what": "Kya mangaya"
+            },
+            {
+              "name": "plates",
+              "what": "Kitni plate"
+            },
+            {
+              "name": "amount",
+              "what": "Kitna diya, rupaye me"
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "look",
+          "title": "Gadbad dekhein",
+          "line": "8,277 rows, ek phone app se aur ek jaldi me likhne wale se. Kuch badalne se pehle dekhein."
+        },
+        {
+          "id": "fix",
+          "title": "Ek baar me ek cheez",
+          "line": "Har kadam pichhli table se nayi table banata hai, isliye aap kabhi bhi wapas ja sakte hain."
+        },
+        {
+          "id": "use",
+          "title": "Ab isse poochhein",
+          "line": "Table saaf hai. Par kya sach bhi hai?"
+        }
+      ],
+      "activities": [
+        {
+          "id": "kind",
+          "title": "amount me kya hai?",
+          "ask": "`df.info()` padhein. amount column me pandas ke paas kya hai?",
+          "options": [
+            "Poore numbers",
+            "Dashamlav wale numbers",
+            "Text",
+            "Dates"
+          ],
+          "nudge": "`df.info()` me iska Dtype plates se milayein, phir area se.",
+          "hints": [
+            "`df.info()` ka aakhri column yahi batata hai.",
+            "plates int64 hai. Kya amount bhi wahi hai?",
+            "`df.head()` me ek value dekhein: usme aisa kya hai jo number me nahi ho sakta?"
+          ],
+          "explain": "₹ aur comma ki wajah se pandas ke liye har value ek shabd hai. Do ko jodne par 165 nahi, ₹120₹45 milta. Isliye pehla kaam ise number banana hai."
+        },
+        {
+          "id": "twice",
+          "title": "Kitne do baar aaye?",
+          "ask": "App kabhi kabhi order dobara bhej deta tha. Kitni rows ka `order_id` upar ki kisi row me pehle se hai?",
+          "options": [
+            "0",
+            "106",
+            "277",
+            "8,000"
+          ],
+          "nudge": "Sirf order_id column par ginein. Doosri copy me area alag tarah se likha ho sakta hai.",
+          "hints": [
+            "pandas har us value par nishaan laga sakta hai jo pehle aa chuki ho.",
+            "`duplicated` dekhein, ek column par.",
+            "`df[\"order_id\"].duplicated()` True ya False deta hai; True wale jod lein."
+          ],
+          "explain": "`duplicated()` har us value par True kehta hai jo upar ki kisi row me thi. Poori row par poochhein to sirf 106 milti hain: baaki copies me area alag tarah se likha tha."
+        },
+        {
+          "id": "once",
+          "title": "Ek order, ek row",
+          "ask": "Har `order_id` ki pehli row rakhein aur baad wali hata dein. Table ka naam `once` dein.",
+          "hints": [
+            "`duplicated` nishaan lagata hai. Uska saathi unhe hataata hai.",
+            "`drop_duplicates` dekhein, aur use batayein ki kis column se do rows ek jaisi maani jaayein.",
+            "Column ka naam na dein to wo poori row milata hai, jo yahan kaafi nahi."
+          ],
+          "explain": "`drop_duplicates(\"order_id\")` har order ki pehli row rakhta hai. Column ka naam zaroori hai: ek hi order ki do copies har column me ek jaisi nahi hoti."
+        },
+        {
+          "id": "tidy",
+          "title": "Area likhne ka ek hi tareeka",
+          "ask": "`once` ki copy `tidy` me banayein. Usme har area ek hi tarah likhein: aage peeche koi space nahi, aur har shabd ka pehla akshar bada, jaise Viman Nagar.",
+          "hints": [
+            "`once[\"area\"].unique()` dikhata hai ki use kitni tarah se likha gaya.",
+            "pandas me shabdon ke apne auzaar hain, `.str` ke andar.",
+            "Ek dono taraf ke space hataata hai, doosra Har Shabd Aise likhta hai. Dono lagayein."
+          ],
+          "explain": "`.str.strip()` dono taraf ke space hataata hai aur `.str.title()` har shabd ka pehla akshar bada karta hai. Code me kisi area ka naam nahi hai, isliye agle mahine khulne wale area par bhi chalega."
+        },
+        {
+          "id": "areas",
+          "title": "To kitne area hue?",
+          "ask": "`tidy` me kitne alag alag area hain?",
+          "nudge": "`df` ke nahi, `tidy` ke area column ki alag alag values ginein.",
+          "hints": [
+            "Aapko rows nahi, alag alag values chahiye.",
+            "Column apni alag values khud gin sakta hai.",
+            "`nunique` dekhein."
+          ],
+          "explain": "Safai se pehle `once[\"area\"].nunique()` 56 kehta tha. Kitchen ne 56 area me khaana kabhi nahi bheja: wahi thode se area the, kai tarah se likhe hue."
+        },
+        {
+          "id": "money",
+          "title": "Paise jo jud sakein",
+          "ask": "`tidy` ki copy `money` me banayein. Usme amount ko number banayein: ₹1,760 nahi, 1760.",
+          "hints": [
+            "Isme do cheezein ank nahi hain. Unhe hatayein, phir number banayein.",
+            "`.str.replace(old, new)` kisi cheez ki jagah kuch bhi nahi rakh sakta hai: `\"\"`.",
+            "Do replace ke baad `.astype(int)` shabdon ko number bana deta hai."
+          ],
+          "explain": "Pehle ₹ jaata hai, phir comma, aur tab `astype(int)`. Comma bhool jaayein to Python error dekar rukta hai, aur ye achha hai: har bade order ki jagah chupchaap khaali reh jaati to bahut bura hota."
+        },
+        {
+          "id": "dated",
+          "title": "Din jo sach me din hon",
+          "ask": "`money` ki copy `dated` me banayein. Usme ordered_on ko asli date banayein. Din pehle hai: 03-02-2025 matlab 3 February.",
+          "hints": [
+            "`pd.to_datetime` shabdon ko date banata hai.",
+            "Akela chhod dein to wo andaza lagata hai ki mahina kaun sa number hai. Use `format` se batayein.",
+            "format me `%d` din hai, `%m` mahina, aur `%Y` chaar ank ka saal."
+          ],
+          "explain": "`format=\"%d-%m-%Y\"` batata hai ki kaun sa number kya hai, to kuch bhi andaze par nahi. Galat andaza khatarnak hai kyunki wo chup rehta hai: 3 February 2 March ban jaata aur theek hi dikhta."
+        },
+        {
+          "id": "real",
+          "title": "Order jo sach ho sakte hain",
+          "ask": "0 plate koi order nahi karta, aur kitchen ek order me 40 se zyada kabhi nahi banata. `dated` me se 1 se 40 plate wali rows rakhein. Naam `real` dein.",
+          "hints": [
+            "`dated[\"plates\"].describe()` sabse chhota aur sabse bada dikhata hai.",
+            "Do shartein chahiye, aur dono sach honi chahiye.",
+            "Unhe `&` se jodein, ya `between` dekhein, jo dono sire leta hai."
+          ],
+          "explain": "`between(1, 40)` dono sire aur beech ka sab rakhta hai. Koi value poora sahi number hokar bhi namumkin ho sakti hai: 440 asal me 4 plate hai, aur ek ungli jo fisal gayi."
+        },
+        {
+          "id": "by-area",
+          "title": "Sabse zyada paise kahan se?",
+          "ask": "`real` me har area ka amount jodein, sabse bada jod sabse upar. Naam `by_area` dein.",
+          "hints": [
+            "area se group karein, amount lein, phir jodein.",
+            "`sort_values()` sabse chhota pehle rakhta hai.",
+            "Ulta karne ke liye: `sort_values(ascending=False)`."
+          ],
+          "explain": "`groupby` har area ka ek group banata hai, `sum()` uske rupaye jodta hai, aur `sort_values(ascending=False)` sabse bada upar rakhta hai. Ab area har value ka label hai, aur chart neeche wali line par yahi likhta hai."
+        },
+        {
+          "id": "busy-day",
+          "title": "Kis din zyada chawal lein?",
+          "ask": "Aakhri cell chalayein aur uska chart padhein. Hafte ke kis din sabse zyada order aate hain?",
+          "options": [
+            "Monday",
+            "Wednesday",
+            "Friday",
+            "Sunday"
+          ],
+          "nudge": "Sabse oonchi patti dhoondhein, phir uske neeche likha naam padhein.",
+          "hints": [
+            "Pehle upar ke cells chalayein: ise `real` chahiye.",
+            "Sabse oonchi patti me sabse zyada order hain.",
+            "Wo kaam ka din hai."
+          ],
+          "explain": "Ye jawab 03-01-2025 jaise text me band tha. ordered_on asli date bana to `dt.day_name()` bata saka ki wo kaun sa din tha. Office sabse zyada order hafte ki chhutti se pehle karte hain."
+        },
+        {
+          "id": "why",
+          "title": "Pehle safai kyun?",
+          "ask": "Maan lijiye aapne area theek karne se pehle hi har area ka amount jod diya hota. Chart kya dikhata?",
+          "options": [
+            "Wahi pattiyan, bas dheere",
+            "Bahut saari chhoti pattiyan, Baner, baner aur BANER alag alag",
+            "Poore sheher ki ek patti",
+            "Kuch nahi, kyunki pandas mana kar deta"
+          ],
+          "nudge": "Kya pandas ke liye Baner aur BANER ek hi shabd hai?",
+          "hints": [
+            "`groupby` har alag value ka ek group banata hai.",
+            "Sochiye ek area kitni tarah se likha gaya tha.",
+            "`once[\"area\"].nunique()` wahi tareeke ginta hai."
+          ],
+          "explain": "`groupby` jo likha hai usi par bharosa karta hai. Area likhne ke har tareeke ka apna chhota jod banta, koi error nahi aata, aur sabse bada area shayad bada dikhta bhi nahi. Ganda data rokta nahi, behkaata hai."
+        }
+      ]
+    }
+  }
+}
