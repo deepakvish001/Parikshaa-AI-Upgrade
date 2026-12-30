@@ -50,6 +50,17 @@ const verdict = z.object({
 const staffRow = z.object({
   slug: z.string(), title: z.string(), subject: z.string(), level: z.string(), minutes: z.number(), activities: z.number(), version: z.number(), published: z.boolean(), learners: z.number(), finished: z.number(),
 });
+const staffActivity = z.object({
+  id: z.string(),
+  title: z.string(),
+  kind: z.enum(["variable", "number", "choice"]),
+  tried: z.number().int().describe("Learners who checked it."),
+  right: z.number().int(),
+  hinted: z.number().int().describe("Learners who opened a hint."),
+  helped: z.number().int().describe("Learners who opened our answer before theirs was right."),
+  tries: z.number().nullable().describe("Checks a learner needed until it was right, on average."),
+  stopped: z.number().int().describe("Learners who have not finished, and whose first activity still to do this is."),
+});
 
 const labAt = laneSite.extend({ lab: z.string().min(1).max(80) });
 const activityAt = labAt.extend({ activity: z.string().min(1).max(40) });
@@ -167,6 +178,24 @@ export function registerLearnLabsRoutes(routes: LaneRoutes, deps: LaneRouteDeps,
       const actor = await deps.staff(request, reply, "content:read");
       if (actor === null) return;
       return reply.send({ labs: await lane.staffList(actor.orgId) });
+    },
+  );
+  routes.get(
+    "/practice-admin/labs/:lab",
+    {
+      schema: {
+        tags: LANE_ADMIN,
+        summary: "Where learners stop in a lab",
+        description: "How learners fare in each of its activities, in their order. Numbers only: no learner is named.",
+        security: LANE_STAFF,
+        params: z.object({ lab: z.string().min(1).max(80) }),
+        response: { 200: z.object({ activities: z.array(staffActivity).readonly() }), ...laneRefusals },
+      },
+    },
+    async (request, reply) => {
+      const actor = await deps.staff(request, reply, "content:read");
+      if (actor === null) return;
+      return reply.send({ activities: await lane.staffActivities(actor.orgId, request.params.lab) });
     },
   );
   routes.put(
