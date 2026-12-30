@@ -273,7 +273,7 @@ Bhasha: pehle Node aur Python dono me. L = level (E/M/H), min = samay.
 | 5 | Who Can See My Marks | Fix | M 60 | College result API: doosre ka result khul jaata hai | Role, apni/doosre ki row, list ka leak, sahi status code |
 | 6 | Desk Agent with Tools | AI | M 60 | Nakli model ke saath tool-calling loop: galat arguments, seema, dobara koshish | Tay jawab wala model; atakna, do tool ek saath, had par rukna |
 
-**P4: baaki 24.** **✅ Chaubees ke chaubees likhe gaye (29 Dec), har ek dono bhasha me judge ke sandbox me jaancha hua.** Staging import baaki.
+**P4: baaki 24.** **✅ Chaubees ke chaubees likhe gaye (29 Dec), har ek dono bhasha me judge ke sandbox me jaancha hua.** Staging par live, 30 me se 30 (30 Dec).
 
 | Kism | Projects |
 |---|---|
@@ -294,7 +294,7 @@ Kism aur level: Build 12, Fix 9, Design 4, AI 5 (pilot samet). Easy 7, Medium 17
 | **P1 Neev** ✅ 29 Dec | `project@2` schema, rules, gates; score; Python; SQLite; hostile tests Python ke liye bhi; Seat Hold dono bhasha me | gVisor me reference 3/3, galat hal pakde, naya Submit ka naap likha | P0 |
 | **P2 Product** ✅ 29 Dec (switch band) | Migration, API, web ke 5 page, switch `projects`, console ka page | e2e: start → run → submit → extend → samay khatam → result; `npm run check`, budget, axe, tasveerein hari | P1 |
 | **P3 Pilot** 🟡 staging par live 29 Dec; aazmana baaki | 6 project × 2 bhasha, English + Hinglish; staging par | Owner aur 5 students khud karein; atakne ki jagah theek | P2, deploy |
-| **P4 Content** 🟡 board, coins, votes, profile aur 24 project bane (29 Dec); merge aur staging baaki | Baaki 24 (parallel lanes, writers ka brief), leaderboard, profile, coins, votes | 30 staging par, 0 fail | Owner ko pilot pasand aaye |
+| **P4 Content** ✅ staging par live 30 Dec: 30 me se 30, 0 fail; board ka switch band | Baaki 24 (parallel lanes, writers ka brief), leaderboard, profile, coins, votes | 30 staging par, 0 fail | Owner ko pilot pasand aaye |
 | **P5 Sahayak agent** | §7; "AI ke saath timed round" (AE5 ka baaki) isi se poora | Eval paas, kharcha naapa, had chalti hui | AI key, budget, paid plan ka faisla |
 | **P6 Bhashaein aur jod** | Java, Go, C++; study plan me project; Classes me assign; Hire me take-home | Har bhasha ka gate hara | P4 |
 | **P7 Asli terminal** | Zinda sandbox, sirf DevOps/Git/Docker projects | 20 log ek saath, idle par band, kharcha naapa | Alag machine |
