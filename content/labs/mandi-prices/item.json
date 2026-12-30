@@ -1,0 +1,622 @@
+{
+  "schema": "parikshaa.content/lab@1",
+  "slug": "lab-mandi-prices",
+  "version": 1,
+  "title": "Mandi prices",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "pandas",
+      "filtering",
+      "missing-values",
+      "groupby"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own table, made by our own program, and our own story, activities, hints and wrong answers. No other site's lab was opened or copied.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "subject": "pandas",
+  "minutes": 40,
+  "summary": "A year of prices from seven mandis. Find the onions, fill the gaps, and say when they cost the most.",
+  "learn": [
+    "Pick rows with one or more conditions",
+    "Fill empty prices without spoiling the rest",
+    "Turn a year of rows into one line on a chart"
+  ],
+  "data": [
+    {
+      "file": "mandi.csv",
+      "rows": 12000,
+      "columns": [
+        {
+          "name": "date",
+          "what": "Day of sale"
+        },
+        {
+          "name": "mandi",
+          "what": "Market name"
+        },
+        {
+          "name": "state",
+          "what": "State the mandi is in"
+        },
+        {
+          "name": "crop",
+          "what": "Onion, Tomato, Potato or Garlic"
+        },
+        {
+          "name": "price",
+          "what": "Rupees for 100 kg. Some are empty"
+        },
+        {
+          "name": "arrivals",
+          "what": "Quintals that came in that day"
+        }
+      ],
+      "note": "Made for this lab. The mandis are real, the prices are not.",
+      "content": {
+        "$file": "mandi.csv"
+      },
+      "other": {
+        "$file": "other.csv"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "find",
+      "title": "Find the rows",
+      "line": "12,000 sales, one in each row. Look at the table first, then keep what you need.",
+      "cells": [
+        {
+          "id": "read",
+          "source": "import pandas as pd\n\ndf = pd.read_csv(\"mandi.csv\", parse_dates=[\"date\"])",
+          "first": true
+        },
+        {
+          "id": "head",
+          "source": "df.head()",
+          "first": true
+        },
+        {
+          "id": "info",
+          "source": "df.info()",
+          "first": true
+        },
+        {
+          "activity": "onion"
+        },
+        {
+          "activity": "two"
+        },
+        {
+          "activity": "short"
+        },
+        {
+          "activity": "high"
+        },
+        {
+          "activity": "top"
+        }
+      ]
+    },
+    {
+      "id": "fill",
+      "title": "Fill the gaps",
+      "line": "Some prices were never written down.",
+      "cells": [
+        {
+          "activity": "gaps"
+        },
+        {
+          "activity": "clean"
+        }
+      ]
+    },
+    {
+      "id": "year",
+      "title": "What the year says",
+      "line": "From 12,000 rows to one line.",
+      "cells": [
+        {
+          "activity": "monthly"
+        },
+        {
+          "id": "chart",
+          "source": "monthly.plot(title=\"Onion, average price in each month\")"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "onion",
+      "kind": "variable",
+      "part": "find",
+      "title": "Keep only the onions",
+      "ask": "Keep every row of `df` where the crop is Onion, with all six columns. Name it `onion`.",
+      "name": "onion",
+      "starter": "",
+      "solution": "onion = df[df[\"crop\"] == \"Onion\"]",
+      "wrong": [
+        {
+          "id": "small-o",
+          "why": "The table says Onion, with a capital O: this keeps no row",
+          "source": "onion = df[df[\"crop\"] == \"onion\"]",
+          "caught": "shown"
+        },
+        {
+          "id": "the-test-alone",
+          "why": "The True and False answers, not the rows they pick",
+          "source": "onion = df[\"crop\"] == \"Onion\"",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "A comparison on a column gives True or False for each row.",
+        "Put that comparison inside `df[ ]` to keep the True rows.",
+        "The shape is `df[df[\"crop\"] == \"...\"]`. Capital letters matter."
+      ],
+      "explain": "`df[\"crop\"] == \"Onion\"` answers True or False for each row, and `df[ ]` keeps the rows that say True. Nothing is lost from `df` itself: `onion` is a new table.",
+      "order": "any"
+    },
+    {
+      "id": "two",
+      "kind": "variable",
+      "part": "find",
+      "title": "Two states",
+      "ask": "From `onion`, keep the rows from Maharashtra and Karnataka. Name it `two`.",
+      "name": "two",
+      "starter": "",
+      "solution": "two = onion[onion[\"state\"].isin([\"Maharashtra\", \"Karnataka\"])]",
+      "wrong": [
+        {
+          "id": "the-word-or",
+          "why": "or wants one True or False, not a column of them",
+          "source": "two = onion[onion[\"state\"] == \"Maharashtra\" or onion[\"state\"] == \"Karnataka\"]",
+          "caught": "shown"
+        },
+        {
+          "id": "mandis-by-hand",
+          "why": "The mandis of the two states written by hand: another table has another mandi",
+          "source": "two = onion[onion[\"mandi\"].isin([\"Lasalgaon\", \"Pimpalgaon\", \"Kolar\", \"Hubballi\"])]",
+          "caught": "other"
+        },
+        {
+          "id": "one-state",
+          "why": "Only the first of the two states",
+          "source": "two = onion[onion[\"state\"] == \"Maharashtra\"]",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "One row has one state, so ask: is it in this list?",
+        "Look at `isin`.",
+        "`onion[\"state\"].isin([...])` gives True for any name in the list."
+      ],
+      "explain": "`isin` asks one question of each row: is its state in this list? It reads better than two comparisons joined by `|`, and a third state is one more word in the list.",
+      "order": "any"
+    },
+    {
+      "id": "short",
+      "kind": "variable",
+      "part": "find",
+      "title": "Three columns",
+      "ask": "From `two`, keep only date, mandi and price, in that order. Name it `short`.",
+      "name": "short",
+      "starter": "",
+      "solution": "short = two[[\"date\", \"mandi\", \"price\"]]",
+      "wrong": [
+        {
+          "id": "another-order",
+          "why": "The right columns in another order",
+          "source": "short = two[[\"mandi\", \"date\", \"price\"]]",
+          "caught": "shown"
+        },
+        {
+          "id": "one-bracket",
+          "why": "One pair of brackets asks for a single column of that name",
+          "source": "short = two[\"date\", \"mandi\", \"price\"]",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "One name gives one column. For more, give a list.",
+        "The list goes inside the brackets, so you see two pairs.",
+        "`two[[\"date\", ...]]`"
+      ],
+      "explain": "The outer brackets ask the table, the inner ones make a list of names. The columns come out in the order of the list, so this also puts them in order.",
+      "order": "any"
+    },
+    {
+      "id": "high",
+      "kind": "variable",
+      "part": "find",
+      "title": "High price, low supply",
+      "ask": "From `onion`, keep the rows with price above 3000 and arrivals below 200. Name it `high`.",
+      "name": "high",
+      "starter": "",
+      "solution": "high = onion[(onion[\"price\"] > 3000) & (onion[\"arrivals\"] < 200)]",
+      "wrong": [
+        {
+          "id": "no-brackets",
+          "why": "Without round brackets Python joins 3000 & onion first",
+          "source": "high = onion[onion[\"price\"] > 3000 & onion[\"arrivals\"] < 200]",
+          "caught": "shown"
+        },
+        {
+          "id": "or-not-and",
+          "why": "Rows where one of the two is true",
+          "source": "high = onion[(onion[\"price\"] > 3000) | (onion[\"arrivals\"] < 200)]",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "You need both conditions to be true.",
+        "pandas uses `&` here, not the word and.",
+        "Put each condition in its own round brackets, then join them with `&`."
+      ],
+      "explain": "`&` joins the two answers row by row. The round brackets matter: without them Python works out `3000 & ...` first, which is not what you mean.",
+      "order": "any"
+    },
+    {
+      "id": "top",
+      "kind": "number",
+      "part": "find",
+      "title": "The highest of them",
+      "ask": "What is the highest price in `high`?",
+      "answer": 3870,
+      "solution": "high[\"price\"].max()",
+      "nudge": "That is not the highest price in `high`. Take its price column and ask for its biggest value.",
+      "hints": [
+        "A column can tell you its biggest value.",
+        "Take the price column first.",
+        "`high[\"price\"].max()`"
+      ],
+      "explain": "`max()` reads the whole column and gives one number. Its friends are `min()`, `mean()` and `median()`."
+    },
+    {
+      "id": "gaps",
+      "kind": "choice",
+      "part": "fill",
+      "title": "How many gaps?",
+      "ask": "How many rows of `df` have no price?",
+      "options": [
+        "0",
+        "120",
+        "464",
+        "4,772"
+      ],
+      "correct": 2,
+      "solution": "df[\"price\"].isna().sum()",
+      "gives": 464,
+      "nudge": "Look at price in `df.info()`: how many are not empty, out of 12,000?",
+      "hints": [
+        "`isna()` marks the empty ones.",
+        "True counts as 1, so you can add them up.",
+        "`df[\"price\"].isna().sum()`"
+      ],
+      "explain": "`isna()` gives True for each empty price, and `sum()` counts the True ones. `df.info()` says the same from the other side: how many are filled."
+    },
+    {
+      "id": "clean",
+      "kind": "variable",
+      "part": "fill",
+      "title": "Fill them fairly",
+      "ask": "Copy `df` to `clean`. Fill each empty price with the average price of the same crop in the same mandi.",
+      "name": "clean",
+      "starter": "",
+      "solution": "clean = df.copy()\nusual = clean.groupby([\"mandi\", \"crop\"])[\"price\"].transform(\"mean\")\nclean[\"price\"] = clean[\"price\"].fillna(usual)",
+      "wrong": [
+        {
+          "id": "one-mean",
+          "why": "One average for every crop: garlic costs far more than onion",
+          "source": "clean = df.copy()\nclean[\"price\"] = clean[\"price\"].fillna(clean[\"price\"].mean())",
+          "caught": "shown"
+        },
+        {
+          "id": "drop-them",
+          "why": "The rows with a gap are thrown away, not filled",
+          "source": "clean = df.dropna()",
+          "caught": "shown"
+        },
+        {
+          "id": "crop-alone",
+          "why": "The crop's average, whatever the mandi",
+          "source": "clean = df.copy()\nclean[\"price\"] = clean[\"price\"].fillna(clean.groupby(\"crop\")[\"price\"].transform(\"mean\"))",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Garlic costs far more than onion, so one average for all is wrong.",
+        "Group by mandi and crop, then take the mean of price.",
+        "`transform(\"mean\")` gives one value for every row, ready for `fillna`."
+      ],
+      "explain": "`transform` gives back one value for each row, not one for each group, so it lines up with the column. `fillna` then uses it only where a price is empty.",
+      "order": "any",
+      "tolerance": 0.01
+    },
+    {
+      "id": "monthly",
+      "kind": "variable",
+      "part": "year",
+      "title": "One price a month",
+      "ask": "From `clean`, take the onions. Make the average price for each month, 1 to 12. Name it `monthly`.",
+      "name": "monthly",
+      "starter": "",
+      "solution": "only = clean[clean[\"crop\"] == \"Onion\"]\nmonthly = only.groupby(only[\"date\"].dt.month)[\"price\"].mean()",
+      "wrong": [
+        {
+          "id": "every-crop",
+          "why": "Every crop is in it, not the onions alone",
+          "source": "monthly = clean.groupby(clean[\"date\"].dt.month)[\"price\"].mean()",
+          "caught": "shown"
+        },
+        {
+          "id": "sum",
+          "why": "The sum of a month, not its average",
+          "source": "only = clean[clean[\"crop\"] == \"Onion\"]\nmonthly = only.groupby(only[\"date\"].dt.month)[\"price\"].sum()",
+          "caught": "shown"
+        },
+        {
+          "id": "with-the-gaps",
+          "why": "The onions of the table before the gaps were filled",
+          "source": "monthly = onion.groupby(onion[\"date\"].dt.month)[\"price\"].mean()",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "First only the onions, then group.",
+        "The month number is in `[\"date\"].dt.month`.",
+        "Group by the month, take price, then `mean()`."
+      ],
+      "explain": "The month becomes the label of each row of the answer, which is what a chart needs along its bottom line. Twelve numbers now say what thousands of rows did.",
+      "labels": true,
+      "tolerance": 0.01
+    },
+    {
+      "id": "peak",
+      "kind": "choice",
+      "part": "year",
+      "title": "When do onions cost the most?",
+      "ask": "Run the chart cell, then read it: in which month is the price the highest?",
+      "options": [
+        "April",
+        "August",
+        "November",
+        "December"
+      ],
+      "correct": 2,
+      "nudge": "Find the top of the line, then look straight down.",
+      "hints": [
+        "Run the chart cell first.",
+        "The months are on the bottom line.",
+        "It comes after October."
+      ],
+      "explain": "The old crop runs out before the new one is in the market, so the price climbs through the autumn and falls when the new onions come."
+    },
+    {
+      "id": "why",
+      "kind": "choice",
+      "part": "year",
+      "title": "Why not one average?",
+      "ask": "Why did we fill each gap with its own crop and mandi, and not one average for the whole table?",
+      "options": [
+        "It runs faster",
+        "Garlic and onion prices are far apart, so one average would be wrong for both",
+        "pandas cannot take the mean of a full column",
+        "It leaves fewer rows"
+      ],
+      "correct": 1,
+      "nudge": "Think of a garlic row that gets the average of every crop.",
+      "hints": [
+        "Look at the prices of garlic and onion.",
+        "The average of all crops is about 2,371.",
+        "An empty onion price in January would jump by more than 500."
+      ],
+      "explain": "A garlic row is near 7,000 and an onion row near 1,900. An average of 2,371 fits neither, and it would pull the monthly line of onions up wherever there was a gap."
+    }
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mandi ke bhaav",
+      "summary": "Saat mandi ke ek saal ke bhaav. Pyaaz dhoondhein, khaali jagah bharein, aur batayein ki wo sabse mehnga kab tha.",
+      "learn": [
+        "Ek ya zyada shart se rows chunna",
+        "Baaki ko bigaade bina khaali daam bharna",
+        "Saal bhar ki rows ko chart ki ek line banana"
+      ],
+      "data": [
+        {
+          "file": "mandi.csv",
+          "note": "Isi lab ke liye banaya gaya. Mandi asli hain, daam nahi.",
+          "columns": [
+            {
+              "name": "date",
+              "what": "Bikri ka din"
+            },
+            {
+              "name": "mandi",
+              "what": "Mandi ka naam"
+            },
+            {
+              "name": "state",
+              "what": "Mandi ka rajya"
+            },
+            {
+              "name": "crop",
+              "what": "Onion, Tomato, Potato ya Garlic"
+            },
+            {
+              "name": "price",
+              "what": "100 kg ke rupaye. Kuch khaali hain"
+            },
+            {
+              "name": "arrivals",
+              "what": "Us din aaye quintal"
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "find",
+          "title": "Rows dhoondhein",
+          "line": "12,000 bikri, har row me ek. Pehle table dekhein, phir jo chahiye wo rakhein."
+        },
+        {
+          "id": "fill",
+          "title": "Khaali jagah bharein",
+          "line": "Kuch daam likhe hi nahi gaye the."
+        },
+        {
+          "id": "year",
+          "title": "Saal kya kehta hai",
+          "line": "12,000 rows se ek line tak."
+        }
+      ],
+      "activities": [
+        {
+          "id": "onion",
+          "title": "Sirf pyaaz rakhein",
+          "ask": "`df` ki wo saari rows rakhein jinme crop Onion hai, chhe ke chhe columns ke saath. Naam `onion` dein.",
+          "hints": [
+            "Column par comparison karne se har row ke liye True ya False milta hai.",
+            "Wo comparison `df[ ]` ke andar rakhein, True wali rows bach jaayengi.",
+            "Roop ye hai: `df[df[\"crop\"] == \"...\"]`. Bade aur chhote akshar ka farak padta hai."
+          ],
+          "explain": "`df[\"crop\"] == \"Onion\"` har row ke liye True ya False kehta hai, aur `df[ ]` True wali rows rakh leta hai. `df` me se kuch nahi jaata: `onion` ek nayi table hai."
+        },
+        {
+          "id": "two",
+          "title": "Do rajya",
+          "ask": "`onion` me se Maharashtra aur Karnataka ki rows rakhein. Naam `two` dein.",
+          "hints": [
+            "Ek row ka ek hi rajya hai, to poochhein: kya wo is list me hai?",
+            "`isin` dekhein.",
+            "`onion[\"state\"].isin([...])` list ke har naam par True deta hai."
+          ],
+          "explain": "`isin` har row se ek hi sawaal poochhta hai: kya iska rajya is list me hai? Ye `|` se jude do comparison se saaf padha jaata hai, aur teesra rajya bas list me ek aur shabd hai."
+        },
+        {
+          "id": "short",
+          "title": "Teen columns",
+          "ask": "`two` me se sirf date, mandi aur price rakhein, isi kram me. Naam `short` dein.",
+          "hints": [
+            "Ek naam se ek column milta hai. Zyada ke liye list dein.",
+            "List brackets ke andar jaati hai, isliye do jodi dikhti hain.",
+            "`two[[\"date\", ...]]`"
+          ],
+          "explain": "Baahar wale brackets table se maangte hain, andar wale naamon ki list banate hain. Columns usi kram me aate hain jo list ka hai, to kram bhi yahin theek ho jaata hai."
+        },
+        {
+          "id": "high",
+          "title": "Bhaav zyada, aavak kam",
+          "ask": "`onion` me se wo rows rakhein jinme price 3000 se zyada aur arrivals 200 se kam ho. Naam `high` dein.",
+          "hints": [
+            "Dono shartein sach honi chahiye.",
+            "pandas yahan `&` leta hai, and shabd nahi.",
+            "Har shart ko apne gol brackets me rakhein, phir unhe `&` se jodein."
+          ],
+          "explain": "`&` dono jawab ko row dar row jodta hai. Gol brackets zaroori hain: unke bina Python pehle `3000 & ...` nikaalta hai, jo aap nahi chahte."
+        },
+        {
+          "id": "top",
+          "title": "Unme sabse zyada",
+          "ask": "`high` me sabse zyada price kya hai?",
+          "hints": [
+            "Column apni sabse badi value khud bata sakta hai.",
+            "Pehle price column lein.",
+            "`high[\"price\"].max()`"
+          ],
+          "explain": "`max()` poora column padhkar ek number deta hai. Iske saathi hain `min()`, `mean()` aur `median()`.",
+          "nudge": "Ye `high` ka sabse zyada price nahi hai. Uska price column lein aur sabse badi value poochhein."
+        },
+        {
+          "id": "gaps",
+          "title": "Kitni jagah khaali?",
+          "ask": "`df` ki kitni rows me price nahi hai?",
+          "hints": [
+            "`isna()` khaali wali par nishaan lagata hai.",
+            "True ka matlab 1 hai, to unhe jod sakte hain.",
+            "`df[\"price\"].isna().sum()`"
+          ],
+          "explain": "`isna()` har khaali price par True deta hai, aur `sum()` True ginta hai. `df.info()` yahi baat doosri taraf se kehta hai: kitni bhari hain.",
+          "options": [
+            "0",
+            "120",
+            "464",
+            "4,772"
+          ],
+          "nudge": "`df.info()` me price dekhein: 12,000 me se kitni bhari hain?"
+        },
+        {
+          "id": "clean",
+          "title": "Sahi tareeke se bharein",
+          "ask": "`df` ki copy `clean` me banayein. Har khaali price me usi mandi ki usi fasal ka average price bharein.",
+          "hints": [
+            "Garlic onion se bahut mehnga hai, isliye sabke liye ek average galat hai.",
+            "mandi aur crop se group karein, phir price ka mean lein.",
+            "`transform(\"mean\")` har row ke liye ek value deta hai, jo `fillna` ke liye taiyaar hai."
+          ],
+          "explain": "`transform` har group ki nahi, har row ki ek value lautata hai, isliye wo column ke saath baithta hai. Phir `fillna` use sirf wahan lagata hai jahan price khaali hai."
+        },
+        {
+          "id": "monthly",
+          "title": "Har mahine ka ek bhaav",
+          "ask": "`clean` me se onion lein. Har mahine, 1 se 12, ka average price nikaalein. Naam `monthly` dein.",
+          "hints": [
+            "Pehle sirf onion, phir group.",
+            "Mahine ka number `[\"date\"].dt.month` me hai.",
+            "Mahine se group karein, price lein, phir `mean()`."
+          ],
+          "explain": "Mahina jawab ki har row ka label ban jaata hai, aur chart ki neeche wali line ko yahi chahiye. Ab hazaaron rows ki baat baarah number me hai."
+        },
+        {
+          "id": "peak",
+          "title": "Pyaaz sabse mehnga kab?",
+          "ask": "Chart wala cell chalayein, phir use padhein: kis mahine bhaav sabse zyada hai?",
+          "hints": [
+            "Pehle chart wala cell chalayein.",
+            "Mahine neeche wali line par hain.",
+            "Wo October ke baad aata hai."
+          ],
+          "explain": "Nayi fasal aane se pehle purani khatam hone lagti hai, isliye bhaav is dauraan chadhta hai aur naya pyaaz aate hi girta hai.",
+          "options": [
+            "April",
+            "August",
+            "November",
+            "December"
+          ],
+          "nudge": "Line ka sabse ooncha point dhoondhein, phir seedha neeche dekhein."
+        },
+        {
+          "id": "why",
+          "title": "Ek hi average kyun nahi?",
+          "ask": "Humne har khaali jagah usi crop aur mandi ke average se kyun bhari, poori table ke ek average se kyun nahi?",
+          "hints": [
+            "Garlic aur onion ke daam dekhein.",
+            "Saari fasal ka average kareeb 2,371 hai.",
+            "January me khaali onion ka price 500 se zyada uchhal jaata."
+          ],
+          "explain": "Garlic ki row 7,000 ke paas hai aur onion ki 1,900 ke paas. 2,371 ka average dono par nahi baithta, aur jahan jagah khaali thi wahan onion ki mahine wali line ko upar kheench deta.",
+          "options": [
+            "Ye tez chalta hai",
+            "Garlic aur onion ke daam bahut alag hain, to ek average dono ke liye galat hota",
+            "pandas poore column ka mean nahi le sakta",
+            "Isse rows kam bachti hain"
+          ],
+          "nudge": "Sochiye, garlic ki ek row ko har fasal ka average mil jaaye to kya hoga."
+        }
+      ]
+    }
+  }
+}

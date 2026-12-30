@@ -1,4 +1,4 @@
-import type { NextStep, ProjectKit, ServerPackage, ServerSeed, ServerStep, StoredTests, TextLanguage, WebRuns, WebStep, WebWords } from "@parikshaa/core";
+import type { LabKit, LabSubject, NextStep, ProjectKit, ServerPackage, ServerSeed, ServerStep, StoredTests, TextLanguage, WebRuns, WebStep, WebWords } from "@parikshaa/core";
 
 /**
  * The content format's items as TypeScript reads them (docs/content/schema,
@@ -378,6 +378,16 @@ export interface Project2Item extends Common, Omit<ProjectKit, "wrong"> {
   readonly explain: readonly { readonly q: string; readonly a: string }[];
   readonly editorial: string;
   readonly related?: readonly string[];
+}
+
+/** A lab (`lab@1`, docs/content/LAB.md): what of it is checked is core's LabKit. */
+export interface LabItem extends Common, LabKit {
+  readonly difficulty: Difficulty;
+  readonly level: Level;
+  readonly subject: LabSubject;
+  readonly minutes: number;
+  readonly summary: string;
+  readonly learn: readonly string[];
 }
 
 export interface KataImplementation {
