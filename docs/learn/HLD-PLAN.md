@@ -2,7 +2,7 @@
 
 Owner (29 Dec 2026): "Parikshaa Learn me HLD (system design) ka poora course banao, LLD Problems jaisa hi: apna page `/hld`, sidebar me LLD Problems ke theek neeche. Poora end to end, parallel, jaldi." Tracker row 202. Haan pehle se mili hai; **merge aur staging owner ki alag haan se**. LLD ([PR #231](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/231)) alag rakha: HLD usi branch ke upar bana, aur 29 Dec ko #231 ke merge ke baad `main` par aaya.
 
-**11 stage, 104 chapter, 380 sawaal, sab apne: Basic 110, Medium 170, Advanced 100.** 148 choice, 92 number, 140 Python (un me 45 simulator). Page staff ke kholne tak band. **Status (29 Dec 2026): sab bana, draft [#237](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/237).**
+**11 stage, 104 chapter, 380 sawaal, sab apne: Basic 110, Medium 170, Advanced 100.** 148 choice, 92 number, 140 Python (un me 45 simulator). Page staff ke kholne tak band. **Status (30 Dec 2026): [#237](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/237) merge, staging par 380/380 live, page on.**
 
 ## 1. Raasta
 
@@ -64,7 +64,7 @@ AI se pass ya fail kabhi nahi (tracker ka faisla, 19 Oct 2026).
 - AI ke saath design interview, sirf salah.
 - Java, C++ aur JavaScript me component sawaal.
 
-## 6. Staging par live karna (sirf owner ki haan ke baad)
+## 6. Staging par live karna (sirf owner ki haan ke baad; 30 Dec 2026 ko ho gaya)
 
 1. HLD ki PR ka CI hara aur merge; *Deploy API (VM)* aur *Deploy pages (Vercel)* hare.
 2. *Content import (VM)*, `main` se: `stages` `H0`, `publish` off, `gates` `produce`, `concurrency` `settings`, `reproject` `import`, `visuals` `none`. Sab PASS ho to wahi `publish` on.
