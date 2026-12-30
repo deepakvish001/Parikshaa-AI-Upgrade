@@ -387,6 +387,10 @@ test("one who comes from Learn applies with the same account, shares the record,
   const application = home.url().split("/my/")[1]!;
   const seen = async () => (await desk.request.get(`/api/hire/applications/${application}/learn-record`, { headers: { authorization: `Bearer ${company.token}` } })).json();
   expect(await seen()).toEqual({ shared: true, record: { solved: { total: 1, easy: 1, medium: 0, hard: 0 }, contests: null, proof: null, projects: [] } });
+  // The line that says it is sent comes up over the page's foot, where this button is: put away first, as a person does,
+  // else a click just under its edge can land on it while it still moves (WebKit in CI, 30 Dec 2026).
+  await home.getByRole("button", { name: "Dismiss" }).click();
+  await expect(home.getByText("Sent. We have written to your email too.")).toHaveCount(0);
   await home.getByRole("button", { name: "Stop sharing my Learn record" }).click();
   await expect(home.getByText("Learn record: not shared")).toBeVisible();
   expect(await seen()).toEqual({ shared: false });

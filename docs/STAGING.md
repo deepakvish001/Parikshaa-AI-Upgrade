@@ -142,7 +142,7 @@ GitHub → **Settings → Environments → `staging` → Environment secrets →
 
 `HIRE_LEARN_SITE` (Learn aur Jobs ka ek login) staging par apne aap `demo`; production me environment ka variable.
 
-## 2e. Email aur AI ki key
+## 2e. Email, AI ki key aur super admin
 
 Wahi jagah, wahi tareeka (2d): `staging` environment ke **secrets**, phir *Deploy API (VM)*. Inke bina server apni purani value rakhta hai; 29 Dec 2026 tak
 staging ka `SMTP_URL` khaali jagah ki taraf tha, isliye ek bhi mail nahi gaya aur candidate login ("Email me a code") nahi chalta tha.
@@ -151,7 +151,8 @@ staging ka `SMTP_URL` khaali jagah ki taraf tha, isliye ek bhi mail nahi gaya au
 |---|---|
 | `SMTP_URL` | `smtps://EMAIL:PASSWORD@smtp.gmail.com:465`. Gmail par **App password** (Google Account → Security → 2-Step Verification → App passwords), 16 akshar bina space; apna asli password nahi. Hostinger mail ho to host `smtp.hostinger.com`. Production se pehle apne domain ka mail |
 | `EMAIL_FROM` | `Parikshaa <EMAIL>`, wahi email jo upar hai |
-| `ANTHROPIC_API_KEY` | Asli AI chahiye to; iska kharcha lagta hai |
+| `ANTHROPIC_API_KEY` | Asli AI chahiye to; iska kharcha lagta hai. Console → Spend me mahine ki seema bhi lagayein |
+| `PARIKSHAA_OPERATORS` | Super admin kaun: console me login wale email, comma se alag, sirf email. Us account par 2-step login on hona zaroori. Console ke menu me **Companies** tabhi dikhta hai. Kisi ko hatana ho to bache hue email likhein (khaali chhodne se purani list rehti hai) |
 
 Galat shakal ka `SMTP_URL` ya `EMAIL_FROM` deploy ko shuru me hi rok deta hai. Password galat ho to deploy pass hota hai par mail nahi jaata: `outbox.last_error` dekhein.
 
