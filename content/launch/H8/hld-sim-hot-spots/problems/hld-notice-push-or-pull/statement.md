@@ -17,3 +17,10 @@ A design holds when all four are true:
 - `cost`: `w * worker_price + n * node_price` is at most `budget`.
 
 Whole numbers: `line` 0 to 10000000, `workers` 0 to 500, `nodes` 1 to 100. **Any design that holds is right.** You may call `simulate(need, design)` and `report(need, design)`, given below.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `need` is an object with the same names, `need.node_ops`, and `need.groups` is a list of `Group`: `group.followers()`, `group.accounts()`, `group.posts()` in Java, the same without `()` in C++.
+- Java and C++: return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
+- JavaScript: `need` is an object, and a group is `[followers, accounts, posts]`. Return `{ line, workers, nodes }` or `null`.
+- In Java, `simulate` and `report` belong to `Simulator`.

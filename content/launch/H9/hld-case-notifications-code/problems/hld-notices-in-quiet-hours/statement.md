@@ -18,3 +18,10 @@ The program makes one `Desk(cap, life, send)`. Times are whole minutes from the 
 **To deliver**, call `send("A", id)`. It returns `True` if provider A took the message. If it returns `False`, call `send("B", id)`. If B fails too, the message was not delivered: it waits, and the run goes on.
 
 A waiting message keeps its place for the next run.
+
+**In Java, C++ and JavaScript.**
+
+- In Java `send` belongs to the third argument, `providers`: call `providers.send("A", id)`. In C++ and JavaScript `send` is a function, as in Python.
+- Java and C++: `run` returns a list of `Drop`, each with `id` and `reason`.
+- JavaScript: `run` returns an array of objects `{ id, reason }`.
+- `a // b` is division rounded down: `a / b` for whole numbers from 0 up in Java and C++, `Math.floor(a / b)` in JavaScript.

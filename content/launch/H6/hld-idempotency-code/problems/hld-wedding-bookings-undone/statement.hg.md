@@ -13,3 +13,9 @@ Program har baar server shuru hone par `Runner(log, call)` banata hai, aur phir 
 **Log har crash ke baad bachta hai; objects nahi.** `log.append(record)` ek record poora save karta hai; record texts aur texts ki lists ki ek list hai. `log.records()` sabko lautata hai, sabse purana pehle. Sirf log hi `resume()` ko bata sakta hai ki kaunsi shaadiyan poori nahi hui aur unke steps kya hain.
 
 **Crash:** har `append` aur har `call` ek action hai. Crash kisi action ke theek baad aata hai: action ho chuka hai, par uska jawab kho gaya aur aage kuch nahi chalta. Use catch mat karo. `resume()` me bhi crash aa sakta hai.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: log ka ek record texts ki ek seedhi list hai, `List<String>` (`vector<string>`), jiske andar koi list nahi hoti. Wo kitni bhi lambi ho sakti hai.
+- Java: constructor `Runner(Log log, Companies companies)` hai, aur tum `companies.call(wedding, step, op)` se poochhte ho.
+- C++: `Log& log` ko reference ki tarah rakho, jaise constructor ko milta hai. Copy ek alag object hoga.

@@ -15,3 +15,4 @@ The program makes `Ring(size, servers)`, where `servers` is a list of tuples `(n
 
 - Java and C++: `servers` is a list of `Server`, each with a `name` and its `points`.
 - JavaScript: `servers` is an array of arrays `[name, points]`.
+- `ord(c)` is the code of a character: the `char` itself as a number in Java and C++, `c.charCodeAt(0)` in JavaScript.

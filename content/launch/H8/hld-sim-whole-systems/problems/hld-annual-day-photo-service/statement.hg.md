@@ -23,3 +23,9 @@ Design tab tikta hai jab ye chaaron sach hon:
 - `cost`: daam zyada se zyada `budget` ho.
 
 Ranges: `resizers` 1 se 300, `sizes` 1 se 4, `hot_days` aur `cdn_days` 0 se 14, poore number. **Jo bhi design tikta hai wo sahi hai.** Tum `simulate(need, design)` aur `report(need, design)` call kar sakte ho, jo tumhare function ke neeche hain.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `need` ek object hai jisme wahi naam hain, `need.copies_hour`, `uploads` aur `views` me numbers hain aur `table` me do-do numbers ki rows. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- JavaScript: `need` ek object hai. `{ resizers, sizes, hot_days, cdn_days }` ya `null` lautao.
+- Java me `simulate` aur `report` `Simulator` ke hain, aur `Design` me `hot_days` `hotDays` hai aur `cdn_days` `cdnDays` hai.

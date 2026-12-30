@@ -20,3 +20,10 @@ Kuch bhi round nahi hota. **Zarooratein:**
 - `cost`: ek din ka kharch zyada se zyada `budget` ho. Saare prices ek din ke hain, sirf `run_price` ek run ka hai. Kharch in sab ka jod hai: har batch worker ka `batch_price`, har live worker ka `live_price`, 1 ya zyada feature live ho to ek baar `stream_price`, aur har batch feature ke har run ka `run_price` (din me 144, 24 ya 1).
 
 **Jo bhi design tikta hai wo sahi hai.** Tum `simulate(need, design)` aur `report(need, design)` call kar sakte ho.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `need` ek object hai jisme wahi naam hain, `need.worker_eps`, aur `need.features` ka har ek `Feature` hai. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- Java aur C++: `Design` ke `modes` me `f1` se `f5` tak isi kram me hain.
+- JavaScript: `need` ek object hai. `{ f1, f2, f3, f4, f5, batch_workers, live_workers }` ya `null` lautao.
+- Java me `simulate` aur `report` `Simulator` ke hain, aur `Design` me `batch_workers` `batchWorkers` hai aur `live_workers` `liveWorkers` hai.

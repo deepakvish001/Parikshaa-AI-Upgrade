@@ -29,3 +29,8 @@ Isliye der se aaye event se refuse hua event gina ja sakta hai, ya gina hua (ord
 - `status`: aakhri gine gaye event ka kind, ya `none`.
 - `refund`: `full` agar status `cancelled` hai; `cold` agar wo `delivered` hai aur gine gaye `cooked` aur `delivered` ke `at` ke beech `limit` se zyada seconds hain; warna `no`.
 - `refused`: abhi refuse hue ids ki list, kahani ke kram me.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: method `status` ek `Status` lautata hai jisme `status`, `refund` aur `refused` hain, aakhri wala numbers ki list hai.
+- JavaScript: `status` `{ status, refund, refused }` lautata hai.

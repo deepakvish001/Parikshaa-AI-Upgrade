@@ -15,3 +15,8 @@ The methods:
 - `left(shop, now)`: return how many requests in a row this shop could still have served at this very second, 0 if none. It changes nothing.
 
 **The comparison is exact.** The estimate can be a fraction such as 2.1; do not round it and do not use floats. Multiply both sides by `window` and compare whole numbers.
+
+**In Java, C++ and JavaScript.**
+
+- `ask` returns `true` or `false`. The names are the same in all languages.
+- JavaScript: `/` does not drop the part after the point, and every number is a float there. Whole numbers up to 2^53 are exact.

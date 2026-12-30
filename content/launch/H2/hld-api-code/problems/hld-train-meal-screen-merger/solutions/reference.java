@@ -82,6 +82,7 @@ class Json {
     static Json read(String line) { return new Json(new Reader(line).value()); }
 
     boolean isNull() { return value == null; }
+    boolean isText() { return value instanceof String; }
     long num() { return (Long) value; }
     String text() { return (String) value; }
     boolean yes() { return (Boolean) value; }
@@ -156,11 +157,7 @@ class Json {
 public class Main {
     /** A value is a word or a whole number: both are handed on as text. */
     static String text(Json value) {
-        try {
-            return value.text();
-        } catch (ClassCastException notAWord) {
-            return String.valueOf(value.num());
-        }
+        return value.isText() ? value.text() : String.valueOf(value.num());
     }
 
     public static void main(String[] args) throws IOException {

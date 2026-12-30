@@ -18,3 +18,8 @@ The program makes one `Feed(limit)`. Names are strings, post ids are whole numbe
 How a post was written stays so for ever, even if the maker's number of followers changes later.
 
 **Pages.** Only ids **smaller than** `before` count; `before = 0` means from the newest. Return the `size` newest of them. A page is shorter than `size` only when no more posts can be seen; hidden and deleted posts take no place. The app passes the last id of one page as `before` of the next.
+
+**In Java, C++ and JavaScript.**
+
+- In C++ `delete` is a word of the language, so this method is `remove`. In Java and JavaScript it is `delete`.
+- `page` returns a `List<Integer>` in Java, a `vector<int>` in C++ and an array of numbers in JavaScript.

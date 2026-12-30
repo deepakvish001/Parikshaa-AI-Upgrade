@@ -16,3 +16,10 @@ Design tab tikta hai jab ye chaaron sach hon:
 - `cost`: mahine ka storage aur reads milakar zyada se zyada `budget` paise ho.
 
 Ranges: `hot_days` aur `warm_days` 0 se 180, poore number. Kuch round nahi hota. **Jo bhi design tikta hai wo sahi hai.** Simulator tumhare function ke neeche hai; tum `simulate(need, design)` aur `report(need, design)` call kar sakte ho.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `need` ek object hai jisme wahi naam hain, `need.gb_day`. `reads` do-do numbers ki rows hain; `read_ms`, `price` aur `fee` teen-teen numbers ke array hain. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- JavaScript: `need` ek object hai. `{ hot_days, warm_days }` ya `null` lautao.
+- Java me `simulate` aur `report` `Simulator` ke hain.
+- Exact fraction ek `Frac` hai, poore numbers se bana: Java aur JavaScript me `new Frac(80, 100)`, saath me `plus`, `minus`, `times`, `over`, `atMost`, `below` aur `up`; C++ me `Frac(80, 100)`, saath me `+`, `-`, `*`, `/`, `<=` aur `up`.

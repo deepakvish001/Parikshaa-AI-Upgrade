@@ -17,3 +17,9 @@ Nothing is rounded. A design holds when all four are true:
 - `cost`: `(1 + replicas) * price + cache_gb * gb_price` is at most `budget`.
 
 Ranges: `size` a place in `machines`, `replicas` 0 to 20, `cache_gb` 0 to 512, whole numbers. **Any design that holds is right.** You may call `simulate(need, design)` and `report(need, design)`.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `need` is an object with the same names, `need.search_units`, and `machines` and `hits` as rows of two numbers. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
+- JavaScript: `need` is an object. Return `{ size, replicas, cache_gb }` or `null`.
+- In Java, `simulate` and `report` belong to `Simulator`, and in a `Design` `cache_gb` is `cacheGb`.

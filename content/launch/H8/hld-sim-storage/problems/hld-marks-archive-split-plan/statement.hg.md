@@ -15,3 +15,11 @@ Design tab tikta hai jab ye chaaron sach hon:
 - `cost`: ek shard ka ek saal ka kharch `price` rupees hai; saare saalon ke saare shards ka kul kharch zyada se zyada `budget` ho.
 
 Ranges: `now` aur `later` 1 se 64, `split_year` 1 se 10, poore number; `later`, `now` ke barabar ya usse kam bhi ho sakta hai. **Jo bhi design tikta hai wo sahi hai.** Simulator pehle se diya hua hai, tumhare function ke theek neeche; tum `simulate(need, design)` aur `report(need, design)` call kar sakte ho.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `need` ek object hai jisme wahi naam hain, `need.gb_first`. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- JavaScript: `need` ek object hai. `{ now, later, split_year }` ya `null` lautao.
+- `lcm(a, b)` teeno me pehle se hai.
+- Java me `simulate`, `report` aur `lcm` `Simulator` ke hain.
+- Exact fraction ek `Frac` hai, poore numbers se bana: Java aur JavaScript me `new Frac(80, 100)`, saath me `plus`, `minus`, `times`, `over`, `atMost`, `below` aur `up`; C++ me `Frac(80, 100)`, saath me `+`, `-`, `*`, `/`, `<=` aur `up`.

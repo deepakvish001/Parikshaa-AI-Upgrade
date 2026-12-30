@@ -17,3 +17,4 @@ Program `Balancer(size, points, extra)` banata hai, jisme koi server nahi hota, 
 
 - Java aur C++: `down` `Move` ki list lautata hai, jisme `bus` aur `server` tuple `(bus, new server)` ki jagah hain.
 - JavaScript: `down` arrays `[bus, server]` ka array lautata hai.
+- `ord(c)` character ka code hai: Java aur C++ me khud `char` number ki tarah, JavaScript me `c.charCodeAt(0)`.

@@ -16,3 +16,10 @@ A design holds when all four are true:
 - `cost`: `n * node_price + h * (c - 1) * copy_price` is at most `budget`.
 
 Ranges, in whole numbers: `nodes` 1 to 24, `hot` 0 to the number of pages, `copies` 1 to 12 and never more than `nodes`, even with `h` = 0. **Any design that holds is right.** The program below your function has the simulator; you may call `simulate(need, design)` and `report(need, design)`.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `need` is an object with the same names, `need.node_rps`, and `need.pages` is a list of `Page`: `page.id()`, `page.rps()`, `page.mb()` in Java, `page.id`, `page.rps`, `page.mb` in C++.
+- Java and C++: return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
+- JavaScript: `need` is an object, and a page is `[id, rps, mb]`. Return `{ nodes, hot, copies }` or `null`.
+- In Java, `simulate` and `report` belong to `Simulator`.

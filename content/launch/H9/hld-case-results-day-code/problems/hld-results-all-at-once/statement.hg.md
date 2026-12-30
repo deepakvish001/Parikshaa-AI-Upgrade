@@ -12,3 +12,8 @@ Board ka office apne messages ko 1, 2, 3, … number deta hai aur har message ha
 4. `"unknown"` agar aisa koi message nahi hai.
 
 `put` aur `promise` kuch nahi lautate. Jo message dobara aata hai, wo dono baar ek jaisa hota hai.
+
+**Java, C++ aur JavaScript me.**
+
+- Class aur uske methods ke naam teeno languages me wahi hain.
+- Java aur C++: har number `int` hai. `ask` ek `String` (`string`) lautata hai.

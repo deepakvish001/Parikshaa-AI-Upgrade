@@ -22,3 +22,4 @@ Ranges: `batch` 1 se 500, `wait_ms` 0 se 5000, `writers` 1 se 100, poore number.
 - JavaScript: `need` ek object hai. `{ batch, wait_ms, writers }` ya `null` lautao.
 - `simulate` jo nikalta hai wo exact hai: `delay`, `busy` aur `cost` class `Frac` ke hain, jo program me likhi hai.
 - Java me design ka `wait_ms` `waitMs` hai, aur `simulate` aur `report` `Simulator` ke hain.
+- Exact fraction ek `Frac` hai, poore numbers se bana: Java aur JavaScript me `new Frac(80, 100)`, saath me `plus`, `minus`, `times`, `over`, `atMost`, `below` aur `up`; C++ me `Frac(80, 100)`, saath me `+`, `-`, `*`, `/`, `<=` aur `up`.

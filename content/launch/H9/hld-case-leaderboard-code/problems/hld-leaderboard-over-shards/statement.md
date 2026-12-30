@@ -22,3 +22,9 @@ Write four methods:
 - `read(start, count)` returns up to `count` entries from position `start` (0 is the first) on, and `[]` past the end. `start` must be 0 or more.
 
 **Limits on reading.** In one call, the entries returned by `read` on all shards are added up: at most 0 for `rank`, `n` for `top(n)`, `2 * n + 1` for `around(player, n)`. `set_score` and the other shard methods have no limit. `Board` may remember each player's score.
+
+**In Java, C++ and JavaScript.**
+
+- `set_score` is `setScore`. The methods of a shard keep their names; in C++ `shards` holds pointers: `shards[i]->size()`.
+- Java and C++: an entry is an `Entry` with `player` and `score`. JavaScript: an object `{ player, score }`.
+- For an unknown player `rank` returns `null` in Java and JavaScript and `nullopt` in C++.

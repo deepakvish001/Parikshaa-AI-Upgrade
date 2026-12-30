@@ -21,3 +21,10 @@ You act through `port`:
 5. Finish each question exactly once. After that ignore all its calls.
 
 **The same moment.** The program then calls `answer` for copy 1 first, then `answer` for copy 2, then `ring`. A cancel stops only answers of later moments: if both copies answer well at the same moment, copy 1 wins, copy 2 is cancelled, and its answer still reaches you.
+
+**In Java, C++ and JavaScript.**
+
+- Java: `height` is an `Integer`; `None` is `null`, in `answer` and in `port.finish(name, null)`.
+- C++: `height` is an `optional<int>`; `None` is `nullopt`, in `answer` and in `port.finish(name, nullopt)`. A height of 0 is a good answer, so test `height` itself, not `*height`.
+- JavaScript: `None` is `null`. A height of 0 is a good answer, so compare with `height === null`, not `!height`.
+- C++: keep `Port& port` as a reference, as the constructor gets it. A copy would be another object.

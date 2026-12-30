@@ -22,3 +22,11 @@ Sirf wahi request yaad rehti hai jise permit mila. `already` ya `mismatch` lauta
 **`check(now, plate)`** plate ke valid permit ki id lautata hai, ya `"none"`.
 
 **`cancel(now, permit)`** valid permit ko turant khatam karta hai aur `"cancelled"` lautata hai; plate ko usi din naya permit mil sakta hai. Permit hai hi nahi, khatam hai ya pehle se cancel hai, to `"not valid"` lautata hai. Isliye jo `cancel` save ho gaya par jiska jawab kho gaya, wo dohrane par `"not valid"` lautata hai.
+
+**Java, C++ aur JavaScript me.**
+
+- Java: key aur value dono `String` hain. `store.read(key)` `String` ya `null` deta hai, `store.write(changes)` `Map<String, String>` leta hai. Numbers aur kai fields wale records ko text tum khud banate ho; kisi naam me space nahi hota.
+- C++: yahi `string` ke saath: `store.read(key)` `optional<string>` deta hai, `store.write(changes)` `map<string, string>` leta hai.
+- JavaScript: `store.read(key)` value ya `null` deta hai. `store.write(changes)` keys se values ka object leta hai: numbers, strings, arrays ya saade objects.
+- `StoreDown` exception ki tarah throw hota hai. Use catch mat karo.
+- C++: `Store& store` ko reference ki tarah rakho, jaise constructor ko milta hai. Copy ek alag object hoga.

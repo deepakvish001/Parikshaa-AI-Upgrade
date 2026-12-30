@@ -17,3 +17,10 @@ Ek attribute `state` rakho: `"follower"` (crash ke baad bhi), `"candidate"` ya `
 - `("heard", t)`: iske aage kuch nahi karna.
 
 Hamesha apna `term` bhejo, wo jo upar ke pehle kadam ke baad hai. Messages der se, dobara, kisi bhi kram me, ya kabhi nahi aa sakte. Crash kisi bhi call ke baad ho sakta hai, isliye call khatam hote hi `disk` sahi honi chahiye.
+
+**Java, C++ aur JavaScript me.**
+
+- Java: message ek `Message` hai jisme `kind()`, `term()` aur `yes()` hain. Bhejne ke liye `send.accept(to, new Message("ask", term))`, vote ke liye `new Message("vote", term, yes)`. `disk` me `disk.term` aur `disk.voted` hain; `None` yahan `null` hai. `state` `State.FOLLOWER`, `State.CANDIDATE` ya `State.LEADER` hai.
+- C++: message ek `Message` hai jisme `kind`, `term` aur `yes` hain. Bhejne ke liye `send(to, Message{"ask", term})`, vote ke liye `Message{"vote", term, yes}`. `disk` ko `Disk&` ki tarah rakho, copy mat banao; `disk.voted` ek `optional<int>` hai aur `None` yahan `nullopt` hai. `state` `State::FOLLOWER`, `State::CANDIDATE` ya `State::LEADER` hai.
+- JavaScript: message ek array hai, `["ask", term]` ya `["vote", term, yes]`. `disk` ek object hai jisme `disk.term` aur `disk.voted` hain; `None` yahan `null` hai.
+- C++: `Disk& disk` ko reference ki tarah rakho, jaise constructor ko milta hai. Copy ek alag object hoga.

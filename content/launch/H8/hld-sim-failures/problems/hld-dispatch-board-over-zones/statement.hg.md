@@ -14,3 +14,10 @@ Design tab tikta hai jab ye chaaron sach hon:
 Exact fractions me hisaab karo: kuch round nahi hota. Ek bhi server na ho to pehli teeno zarooratein fail hain.
 
 `a`, `b` aur `c` me har ek 0 se 40 tak ka poora number hai. **Jo bhi design tikta hai wo sahi hai.** Har design aazmana bahut dheema hai. Tum apne function ke neeche wala simulator call kar sakte ho: `simulate(need, design)` aur `report(need, design)`.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `need` ek object hai jisme wahi naam hain, `need.server_rps`. `price` aur `ms` teen-teen numbers hain, `a`, `b` aur `c` zones ke, isi order me.
+- Java aur C++: `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- JavaScript: `need` ek object hai. `{ a, b, c }` ya `null` lautao.
+- Java me `simulate` aur `report` `Simulator` ke hain.

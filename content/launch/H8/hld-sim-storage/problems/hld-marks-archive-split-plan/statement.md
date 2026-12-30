@@ -15,3 +15,11 @@ A design holds when all four are true:
 - `cost`: one shard costs `price` rupees for one year; all shards of all years together cost at most `budget`.
 
 Ranges: `now` and `later` 1 to 64, `split_year` 1 to 10, whole numbers; `later` may be equal to `now` or smaller. **Any design that holds is right.** The program below your function has the simulator; you may call `simulate(need, design)` and `report(need, design)`.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `need` is an object with the same names, `need.gb_first`. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
+- JavaScript: `need` is an object. Return `{ now, later, split_year }` or `null`.
+- `lcm(a, b)` is there in all three.
+- In Java, `simulate`, `report` and `lcm` belong to `Simulator`.
+- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<=` and `up` in C++.

@@ -15,3 +15,9 @@ Design tab tikta hai jab ye chaaron sach hon:
 - `cost`: `p * part_price + r * reader_price` zyada se zyada `budget` ho.
 
 Ranges: `parts` 1 se 100, `readers` 1 se 20, `hold_ms` 0 se 5000, `refresh_ms` 100 se 10000. `hold_ms` aur `refresh_ms` 100 ke multiple hain. **Jo bhi design tikta hai wo sahi hai.** Tumhare function ke neeche wale program me simulator hai; tum `simulate(need, design)` aur `report(need, design)` call kar sakte ho.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `need` ek object hai jisme wahi naam hain, `need.write_ms`. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- JavaScript: `need` ek object hai. `{ parts, readers, hold_ms, refresh_ms }` ya `null` lautao.
+- Java me `simulate` aur `report` `Simulator` ke hain.

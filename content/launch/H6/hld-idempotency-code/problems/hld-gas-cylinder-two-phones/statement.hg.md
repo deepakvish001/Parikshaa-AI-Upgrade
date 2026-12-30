@@ -19,3 +19,9 @@ Run key ko `lease` seconds tak rakhta hai. Uske `begin` ko `lease` ya zyada seco
 
 - Run `n` ab bhi key ka sabse naya run ho, to `True` lautao. `answer` text ho to hamesha ke liye rakha jaata hai. `None` ka matlab hai ki booking fail hui: koi jawab mat rakho, aur agla `begin` turant agla run shuru kar sakta hai; runs ki ginti aage chalti rehti hai. Run apni lease ke baad bhi finish kar sakta hai, agar koi naya run shuru nahi hua.
 - Naya run shuru ho chuka ho, to `False` lautao aur kuch mat badlo.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: store ki values tumhare apne type ki hain, `Desk` ke andar `Value`: Java me ek `record`, C++ me ek `tuple`. Uske fields jaise chaaho badlo. `swap` un sabko compare karta hai.
+- `begin` Java aur C++ me `Reply` lautata hai, `new Reply("run", n)` ya `{"run", n}`, aur JavaScript me array, `["run", n]`.
+- `None` ki jagah, key ki value me bhi aur `answer` me bhi: Java aur JavaScript me `null`, C++ me `nullopt`.

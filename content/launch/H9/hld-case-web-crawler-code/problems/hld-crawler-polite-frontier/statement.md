@@ -19,3 +19,8 @@ So a url that was `"deep"` may still be queued later, when a shorter way to it i
 - `ok` is false: the machine was too busy. Its pause is doubled, but never above `8 * gap`. The page waits again, with its old priority and its old place among equals; it is not counted towards `limit` a second time.
 
 **When is a machine free?** At the start it is free and its pause is `gap`. While one of its pages is out, it is not free. After `done` at time `now` it is free again from `now + pause` on, with the new pause.
+
+**In Java, C++ and JavaScript.**
+
+- `machine` is a `Map<String, String>` in Java, a `map<string, string>` in C++ and a `Map` in JavaScript, from each site to the name of its machine.
+- When no page can go out, `take` returns `null` in Java and JavaScript. In C++ it returns an `optional<string>`: `nullopt` then.

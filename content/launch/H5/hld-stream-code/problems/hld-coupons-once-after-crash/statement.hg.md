@@ -19,3 +19,4 @@ Har balance student ke naam par save karo aur refused messages ki ginti `#refuse
 - Message ek object hai jisme `desk`, `number`, `kind` aur `n` hain. `kind` `"add"` ho to usme `student` hai, `"give"` ho to `giver` aur `taker`; jo usme nahi hai wo Java me `null` aur C++ me `""` hai.
 - Aakhri message ke baad `log.read` Java aur JavaScript me `null` lautata hai aur C++ me `nullopt`.
 - `store.save` Java me `Map<String, Integer>` leta hai, C++ me `map<string, int>` aur JavaScript me `{ asha: 6, ravi: 4 }` jaisa object.
+- C++: `Log& log` ko reference ki tarah rakho, jaise constructor ko milta hai. Copy ek alag object hoga.

@@ -15,3 +15,9 @@ Program `Phone(me, p)` banata hai, jahan `me` phone ka apna number hai. Shuru me
 - `held()`: rakhe hue versions ki list lautao, kisi bhi kram me.
 
 Do versions ki `dish` same ho par `counts` alag, to wo alag versions hain. Koi purana na ho to dono rakho.
+
+**Java, C++ aur JavaScript me.**
+
+- Java: ek version ek `Version` hai: `version.dish()` aur `version.counts()`, jo ek `List<Integer>` hai. Naya `new Version(dish, counts)` se banao. `receive` ko ek `List<Version>` milti hai, aur `held` bhi wahi lautata hai.
+- C++: ek version ek `Version` hai jisme `dish` aur `counts` hain; counts yahan ek `vector<int>` hai. `receive` ko ek `vector<Version>` milta hai, aur `held` bhi wahi lautata hai.
+- JavaScript: ek version ek object `{ dish, counts }` hai, array nahi.

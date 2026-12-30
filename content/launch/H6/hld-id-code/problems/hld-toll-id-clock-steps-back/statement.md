@@ -9,3 +9,9 @@ The program makes one `TollIds(epoch, booth_bits, seq_bits, booth, slip)` for ea
 3. **`now` equals `last`, or is before it by at most `slip`:** the id has the time `last`, not `now`, and the next sequence number. If `last` has already used its highest one, `2^seq_bits - 1`, return `-w` with `w = last + 1 - now`.
 
 After an id, remember its time and sequence number. After a `-w`, **change nothing** in what you remember. The booth's next call may come at any time, earlier or later than asked.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: ids and times are `long` (`long long`), and so is what `make` returns.
+- JavaScript: ids pass 2^53, so **every** number here is a `BigInt` (`5n`): what the constructor and `make` get, and what `make` returns.
+- `booth_bits` and `seq_bits` are `boothBits` and `seqBits`.

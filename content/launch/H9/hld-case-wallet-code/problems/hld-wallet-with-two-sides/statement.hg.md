@@ -20,3 +20,8 @@ Jo request mana nahi hui, use poora karo aur `"done"` lautao.
 **`balance(name)`** abhi ka balance lautata hai.
 
 **`page(name, day)`** kisi bhi din ke liye poocha ja sakta hai, beete din bhi. Ye `(start, lines)` lautata hai: us din ke shuru hone se theek pehle ka balance, aur `(key, change)` ki list. Us din ki jis bhi payment ya refund ne is account ko badla, uski ek jodi, usi kram me jisme requests hui. `key` us request ki apni hai. 0 ka change list me nahi aata.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: amounts aur balances `long` (`long long`) hain. `page` ek `Page` lautata hai jisme `start` aur `lines` hain, `Line` ki list, har ek me `key` aur `change`.
+- JavaScript: `page` `{ start, lines }` lautata hai, aur har line `{ key, change }` hai. `//` ki jagah `Math.floor` lo.

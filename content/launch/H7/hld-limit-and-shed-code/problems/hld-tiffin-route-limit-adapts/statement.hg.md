@@ -13,3 +13,9 @@ Program ek `Limiter(low, high, target, keep)` banata hai aur ye methods call kar
 4. Warna jawab jaldi aaya. App busy tha to achhe jawabon ki ginti me 1 jodo; nahi to kuch mat badlo. Jab ginti `limit` tak pahunche, `limit` 1 badhao, par `high` se upar nahi, aur ginti har haal me 0 karo.
 
 Cut ke baad `limit` se zyada calls open ho sakti hain. Unhe rehne do; jagah hone tak nayi calls mana hoti hain.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `start` ek `long` (`long long`) lautata hai. `0` call ko mana karta hai; koi aur number use kholta hai aur wahi uska token hai.
+- JavaScript: mana karne ke liye `start` `false` lautata hai. Jo bhi value true gini jaye wo call ko kholti hai aur wahi uska token hai.
+- `a // b` neeche round kiya hua bhaag hai: 0 ya usse bade poore numbers ke liye Java aur C++ me `a / b`, JavaScript me `Math.floor(a / b)`.

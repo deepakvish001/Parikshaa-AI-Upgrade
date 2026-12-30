@@ -19,3 +19,10 @@ The program sends follower `f` entries from place `next[f]` on, with the leader'
 4. Raise `commit` to the largest place that more than half of the `n` servers have **and** whose entry has the leader's own term. The leader has all, a follower those up to `match[f]`.
 
 Messages may come late, twice or never.
+
+**In Java, C++ and JavaScript.**
+
+- `prev_term` is `prevTerm`. `next` and `match` are arrays of `n` places, read by the follower's number; place 0 is not used.
+- Java: an entry is an `Entry` with `term()` and `ball()`. `append` returns `new Answer(term, ok, match)`. The parameters `commit` and `match` hide the attributes: write `this.commit` and `this.match`.
+- C++: an entry is an `Entry` with `term` and `ball`. `append` returns `Answer{term, ok, match}`. The parameters `commit` and `match` hide the attributes: write `this->commit` and `this->match`.
+- JavaScript: an entry is an array `[term, ball]`, and `append` returns an array `[term, ok, match]`.

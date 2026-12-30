@@ -21,3 +21,11 @@ Wo ek baar banti hai, `Platform(plans, grace)`. `plans` plan ke naam se `fee`, `
 
 - `used` us month me account ki saari keys ke units hain. **Charge** `(used - free) × price / 1000` hai, upar round kiya hua, ya 0 agar `used` zyada se zyada `free` hai. `total` `fee` plus charge hai.
 - `lines` me us month me units wali har key ke liye `(key, amount)` hai, chahe amount 0 ho, keys ke banne ke kram me. Har key ko pehle `charge × its units / used` neeche round karke milta hai. Bache hue paise ek-ek karke un keys ko jaate hain jinka isme sabse bada hissa kata; barabar ho to pehle bani key ko.
+
+**Java, C++ aur JavaScript me.**
+
+- `make_key` yahan `makeKey` hai. `None` ki jagah `null` (Java, JavaScript) ya `nullopt` (C++) hai.
+- Java aur C++: `plans` naam se `Plan` deta hai, jisme `fee`, `free`, `price` aur `rate` hain. `bill` ek `Bill` lautata hai jisme `total` aur `lines` hain, yani `Line` ki list, har ek me `key` aur `amount`.
+- JavaScript: `plans` ek object hai, `plans[name].fee`. `bill` `[total, lines]` lautata hai, aur har line `[key, amount]` hai. Amount number ya `BigInt` ho sakta hai.
+- Ek amount 64 bits me aa jata hai, par `units × price` nahi aata, aur `charge × units` bhi nahi. Wahan `BigInteger` (Java), `__int128` (C++) ya `BigInt` (JavaScript) lo.
+- `a // b` neeche round kiya hua bhaag hai: 0 ya usse bade poore numbers ke liye Java aur C++ me `a / b`, JavaScript me `Math.floor(a / b)`.

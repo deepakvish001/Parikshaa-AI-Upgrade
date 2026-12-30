@@ -12,3 +12,8 @@ The board's office numbers its messages 1, 2, 3, … and sends each one to every
 4. `"unknown"` if there is no such message.
 
 `put` and `promise` return nothing. A message that comes twice is the same both times.
+
+**In Java, C++ and JavaScript.**
+
+- The class and its methods have the same names in all three languages.
+- Java and C++: every number is an `int`. `ask` returns a `String` (`string`).

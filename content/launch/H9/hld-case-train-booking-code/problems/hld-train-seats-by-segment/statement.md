@@ -10,3 +10,8 @@ The program makes `Train(seats, stops, keep, age)`. Seats are numbered from 1 to
 **A hold made at `t` is live while `now < t + keep`.** Then its parts are free. A paid ticket never ends by itself. After an end or a cancel, the name can hold again.
 
 **Which seat to give.** For each seat that is free from `a` to `b`, take its free stretch: the longest unbroken run of free parts that contains the journey. Give the seat with the **shortest** free stretch, so that long stretches stay whole. If equal, give the smaller number.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `hold` returns an `int`, and `0` stands for `None`: no seat is free.
+- JavaScript: `hold` returns the number, or `null` for `None`.

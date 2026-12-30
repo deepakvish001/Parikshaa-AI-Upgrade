@@ -19,3 +19,10 @@ Program follower `f` ko jagah `next[f]` se aage ki entries bhejta hai, aur saath
 4. `commit` ko us sabse badi jagah tak badhao jo `n` servers me se aadhe se zyada ke paas hai **aur** jiski entry ka term leader ka apna hai. Leader ke paas uski saari entries hain, follower ke paas `match[f]` tak ki.
 
 Messages aur jawab der se, dobara, ya kabhi nahi aa sakte.
+
+**Java, C++ aur JavaScript me.**
+
+- `prev_term` yahan `prevTerm` hai. `next` aur `match` `n` jagah ke arrays hain, jinhe follower ke number se padhte hain; jagah 0 kaam nahi aati.
+- Java: entry ek `Entry` hai jisme `term()` aur `ball()` hain. `append` `new Answer(term, ok, match)` lautata hai. Parameters `commit` aur `match` attributes ko chhupa dete hain: `this.commit` aur `this.match` likho.
+- C++: entry ek `Entry` hai jisme `term` aur `ball` hain. `append` `Answer{term, ok, match}` lautata hai. Parameters `commit` aur `match` attributes ko chhupa dete hain: `this->commit` aur `this->match` likho.
+- JavaScript: entry ek array `[term, ball]` hai, aur `append` ek array `[term, ok, match]` lautata hai.

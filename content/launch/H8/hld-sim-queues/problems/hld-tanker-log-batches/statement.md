@@ -22,3 +22,4 @@ Ranges: `batch` 1 to 500, `wait_ms` 0 to 5000, `writers` 1 to 100, whole numbers
 - JavaScript: `need` is an object. Return `{ batch, wait_ms, writers }` or `null`.
 - What `simulate` finds is exact: `delay`, `busy` and `cost` are of the class `Frac`, written out in the program.
 - In Java, `wait_ms` of the design is `waitMs`, and `simulate` and `report` belong to `Simulator`.
+- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<=` and `up` in C++.

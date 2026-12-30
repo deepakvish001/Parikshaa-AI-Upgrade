@@ -22,3 +22,8 @@ Program har reading ke liye `deliver(call, sleep, jitter, base, cap, limit)` cal
 2. Intezaar hai `full` × `j` / 100, neeche ki taraf round karke, jahan `j` wo number hai jo `jitter()` ne diya.
 
 Aakhri call ke baad intezaar mat karo, seedha status lautao. Intezaar 0 bhi ho sakta hai. Office ek reading ko ek hi baar save karta hai, isliye use dobara bhejne se nuksaan nahi hota.
+
+**Java, C++ aur JavaScript me.**
+
+- Java: teeno functions aise call hote hain: `call.get()`, `sleep.accept(ms)` aur `jitter.getAsInt()`. `deliver` `Booth` ka hai. Status ko `equals` se compare karo.
+- C++ aur JavaScript: inhe statement ki tarah hi call karo, `call()`, `sleep(ms)` aur `jitter()`. `ms` poora number hai: JavaScript me use khud neeche round karo.

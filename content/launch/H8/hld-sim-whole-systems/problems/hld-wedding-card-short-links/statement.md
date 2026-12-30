@@ -15,3 +15,9 @@ Nothing is rounded. A design holds when all four are true:
 - `cost`: `servers * server_price + cache_gb * gb_price + shards * shard_price` is at most `budget`.
 
 Ranges: `servers` 1 to 200, `cache_gb` 0 to 256, `shards` 1 to 64, whole numbers. **Any design that holds is right.** You may call `simulate(need, design)` and `report(need, design)`, which stand below your function.
+
+**In Java, C++ and JavaScript.**
+
+- Java: `need` is an object with the same names, `need.shard_rps`, and `day` and `hits` are rows of numbers. Return a `Design`, or `null` when no design holds. `simulate` and `report` belong to `Simulator`, and in a `Design` `cache_gb` is `cacheGb`.
+- C++: `need` is the same object, `hits` holds pairs and each row of `day` is a `Part` with `hours`, `reads`, `writes`. Return a `Design` or `nullopt`.
+- JavaScript: `need` is an object. Return `{ servers, cache_gb, shards }` or `null`.

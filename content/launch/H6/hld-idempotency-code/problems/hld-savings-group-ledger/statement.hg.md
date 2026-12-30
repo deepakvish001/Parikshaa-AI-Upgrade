@@ -16,3 +16,10 @@ Program `Ledger(disk)` banata hai, shuru me aur har crash ke baad phir se. **Cra
 - `balance(name)` balance lautata hai.
 
 **Crash** sirf `transfer` ke andar aata hai, uske pehle `append` par: line save hone se theek pehle, ya theek baad. Call tab bina jawab ke khatam hoti hai, aur us jagah ke baad kuch nahi chalta. Use catch mat karo. Member wahi transfer phir bhej sakta hai, input ki ek nayi line se.
+
+**Java, C++ aur JavaScript me.**
+
+- `__init__` constructor hai.
+- Java aur C++: ek entry `Entry` hai jisme `name` aur `amount` hain, aur ek saved line `Line` hai jisme `id` aur `entries` hain. Amounts aur balances `long` (`long long`) hain.
+- JavaScript: entries aur lines arrays hain, jaise upar likhe hain.
+- C++: `Disk& disk` ko reference ki tarah rakho, jaise constructor ko milta hai. Copy ek alag object hoga.

@@ -21,3 +21,10 @@ Ek origin fail ho sakta hai, isliye sirf `m - 1` origins gine jaate hain. Kuch b
 - `cost`: `n * edge_price + m * origin_price` zyada se zyada `budget` ho.
 
 Ranges: `every` 1 se 60, `keep` 0 se 60, `edges` 1 se 500, `origins` 2 se 50, poore number. **Jo bhi design tikta hai wo sahi hai.** Tum apne function ke neeche wale `simulate` aur `report` call kar sakte ho.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `need` ek object hai jisme wahi naam hain, `need.edge_ops`. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- JavaScript: `need` ek object hai. `{ push, every, keep, edges, origins }` ya `null` lautao.
+- `push` har language me ek number hai, `0` ya `1`.
+- Java me `simulate` aur `report` `Simulator` ke hain.

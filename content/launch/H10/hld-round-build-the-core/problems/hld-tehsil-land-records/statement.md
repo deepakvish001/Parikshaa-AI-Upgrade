@@ -22,3 +22,11 @@ It is made once, as `Records(nodes, copies, place)`. `nodes` is a list of `N` no
 3. Take the next number `V` from one counter for all documents: 1, 2, 3 and so on. It stays used whatever happens next; a save that ends at step 1 or 2 takes none.
 4. `put` the text with version `V` once to every home, also to those that seemed dead.
 5. If at least most of these raised nothing, return `"saved V"`, otherwise `"unsure V"`. Undo nothing.
+
+**In Java, C++ and JavaScript.**
+
+- `None` is `null` (Java, JavaScript) or `nullopt` (C++), also as the text of a deleted document.
+- Java and C++: `node.get` and `read` return a `Found` with `version` and `text`. In JavaScript they return `[version, text]`.
+- In Java, the index of the first home is `place.of(doc)`. In C++, `nodes` holds pointers: `nodes[i]->get(doc)`.
+- `Down` is thrown and caught as an exception; in Java it is a checked one.
+- `a // b` is division rounded down: `a / b` for whole numbers from 0 up in Java and C++, `Math.floor(a / b)` in JavaScript.

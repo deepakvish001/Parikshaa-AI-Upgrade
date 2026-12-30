@@ -9,3 +9,9 @@ Program har booth ke liye ek `TollIds(epoch, booth_bits, seq_bits, booth, slip)`
 3. **`now`, `last` ke barabar hai, ya usse peeche hai par `slip` se zyada nahi:** id me samay `last` hai, `now` nahi, aur agla sequence number. Agar samay `last` par sabse bada sequence number `2^seq_bits - 1` lag chuka hai, to `-w` lautao, jahan `w = last + 1 - now`.
 
 Id dene ke baad uska samay aur sequence number yaad rakho. `-w` ke baad yaad rakhi baaton me **kuch mat badlo**. Booth ki agli call kabhi bhi aa sakti hai, bataye samay se pehle ya baad me.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: ids aur times `long` (`long long`) hain, aur `make` bhi yahi lautata hai.
+- JavaScript: ids 2^53 se aage jaati hain, isliye yahan **har** number `BigInt` (`5n`) hai: jo constructor aur `make` ko milta hai aur jo `make` lautata hai.
+- `booth_bits` aur `seq_bits` yahan `boothBits` aur `seqBits` hain.

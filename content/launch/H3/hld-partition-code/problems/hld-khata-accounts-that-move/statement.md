@@ -18,3 +18,4 @@ The program makes one empty `Ring(size, points)` and calls:
 
 - Java and C++: `join` and `leave` return a list of `Move`, where `key`, `from` and `to` stand for the tuple `(key, old, new)`.
 - JavaScript: `join` and `leave` return an array of arrays `[key, old, new]`.
+- `ord(c)` is the code of a character: the `char` itself as a number in Java and C++, `c.charCodeAt(0)` in JavaScript.

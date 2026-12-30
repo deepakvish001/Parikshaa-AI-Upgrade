@@ -16,3 +16,8 @@ The texts lie on a **shelf**, which the program gives you: `Notes(shelf)`.
 Between sweeps the shelf may hold extra texts, and you may drop an unused text early. But `add`, `open` and `keep` must never treat a note that is over as live. Views and end belong to a note, not to its text: two notes with equal texts do not touch each other.
 
 Sweeps come often, so try not to look at every note in each one. This is only advice.
+
+**In Java, C++ and JavaScript.**
+
+- Where the statement has `None`, Java and JavaScript have `null`, and C++ has `nullopt`: there `open` and `shelf.get` return an `optional<string>`.
+- `shelf` is a `Shelf`, the class written out in the program; in C++ you get a `Shelf&`.

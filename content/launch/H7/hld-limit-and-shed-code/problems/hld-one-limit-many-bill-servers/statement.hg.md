@@ -14,3 +14,9 @@ Sync wale servers ke bache passes, kul `pool`, zaroorat ke hisaab se phir baante
 - Server ki **need** hai 1 plus us par aayi payments, serve hui ya mana. Ye ginti uske har sync par aur har nayi window par phir 0 se shuru hoti hai.
 - Sync wale servers ki needs ka jod `total` hai; har ek ko `pool * need // total` passes milte hain.
 - Jo passes bach jaayein wo sync wale servers ko milte hain, har ek ko 1, sabse chhota number pehle.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `report` ek `long[]` (`vector<long long>`) lautata hai, jisme jitne chaho utne numbers ho sakte hain. `learn` ko `Report` ki list milti hai; har ek me server ka `number` hai aur wo jo usne kaha, `said`. Java me inhe `r.number()` aur `r.said()` se padhte hain.
+- JavaScript: `report` kuch bhi lauta sakta hai. `learn` ko `[number, report]` pairs ka array milta hai.
+- `a // b` neeche round kiya hua bhaag hai: 0 ya usse bade poore numbers ke liye Java aur C++ me `a / b`, JavaScript me `Math.floor(a / b)`.

@@ -19,3 +19,10 @@ Design tab tikta hai jab ye chaaron sach hon:
 Kisi kism ka ek hi server ho to uske band hone par koi nahi bachta: `servers` ya `network` fail hota hai.
 
 Ranges: `servers` 1 se 100, `cache_gb` 0 se 256, `file_servers` 1 se 200, poore number. **Jo bhi design tikta hai wo sahi hai.** Tum `simulate(need, design)` aur `report(need, design)` call kar sakte ho.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `need` ek object hai jisme wahi naam hain, `need.server_rps`, aur `hits` do-do numbers ki rows hain. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- JavaScript: `need` ek object hai. `{ servers, cache_gb, file_servers }` ya `null` lautao.
+- Java me `simulate` aur `report` `Simulator` ke hain, aur `Design` ke `cache_gb` aur `file_servers` wahan `cacheGb` aur `fileServers` hain.
+- Exact fraction ek `Frac` hai, poore numbers se bana: Java aur JavaScript me `new Frac(80, 100)`, saath me `plus`, `minus`, `times`, `over`, `atMost`, `below` aur `up`; C++ me `Frac(80, 100)`, saath me `+`, `-`, `*`, `/`, `<=` aur `up`.

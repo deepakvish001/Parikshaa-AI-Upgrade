@@ -15,3 +15,9 @@ It then calls `minutes(now, stop)`, with `now` in seconds, never going back. Ret
 **The pause.** After a call of `track` fails at second `f`, step 2 is skipped for **all** stops as long as `now - f` is less than `pause`.
 
 Only an answer of `track` is a copy. Its age is always counted from the second it was taken, however often it is shown.
+
+**In Java, C++ and JavaScript.**
+
+- Java: the service is an object, `tracker.track(stop)`, and `TrackDown` is an exception you must catch. `timetable` is a `Map`. `minutes` returns `new Shown(minutes, mark)`.
+- C++: `track` is a function that throws `TrackDown`, `timetable` a `map`. `minutes` returns a `pair`.
+- JavaScript: `track` throws `TrackDown`, `timetable` is a `Map`. `minutes` returns an array `[minutes, mark]`.

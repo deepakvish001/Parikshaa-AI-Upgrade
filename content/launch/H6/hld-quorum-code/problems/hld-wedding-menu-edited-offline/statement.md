@@ -15,3 +15,9 @@ The program makes `Phone(me, p)`, where `me` is its own number. At first it hold
 - `held()`: return the list of versions held, in any order.
 
 Two versions with the same `dish` but different `counts` are different versions. Keep both if neither is older.
+
+**In Java, C++ and JavaScript.**
+
+- Java: a version is a `Version`: `version.dish()` and `version.counts()`, a `List<Integer>`. Make one with `new Version(dish, counts)`. `receive` gets a `List<Version>`, and `held` returns one.
+- C++: a version is a `Version` with `dish` and `counts`, a `vector<int>`. `receive` gets a `vector<Version>`, and `held` returns one.
+- JavaScript: a version is an object `{ dish, counts }`, not an array.

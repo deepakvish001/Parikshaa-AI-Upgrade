@@ -9,3 +9,10 @@ Program ek `SlipIds(shards, shard_bits, seq_bits)` banata hai.
 - `page(store, shard, start, end, count, after)` is shard ki un ids ki list lautata hai jinka samay `start` se `end` tak hai, dono shaamil, sabse chhoti pehle, zyada se zyada `count`. Jab `after` `None` nahi hai, list me sirf `after` se badi ids aati hain; `after` koi bhi number ho sakta hai.
 
 Program har id ko uske shard me rakhta hai. `page` me un tak sirf `store.scan(shard, low, high, count)` se pahuncho: shard ki `low` se `high` tak ki ids, dono shaamil, sabse chhoti pehle, zyada se zyada `count`. `low > high` ho to wo khaali list deta hai. **Store se sirf wahi rows mangao jo tum lautaoge**: program print karta hai ki store ne kitni rows di.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: ids aur times `long` (`long long`) hain. `read` `Parts` lautata hai, jisme isi order me `time`, `shard` aur `seq` hain.
+- `None` ki jagah, `make` se bhi aur `after` me bhi: Java (type `Long` hai) aur JavaScript me `null`, C++ (type `optional<long long>` hai) me `nullopt`.
+- JavaScript: ids 2^53 se aage jaati hain, isliye yahan **har** number `BigInt` (`5n`) hai: jo constructor aur methods ko milta hai, jo wo lautate hain, aur jo `store.scan` ko milta hai, `count` bhi. `read` array `[time, shard, seq]` lautata hai.
+- `shard_bits` aur `seq_bits` yahan `shardBits` aur `seqBits` hain.

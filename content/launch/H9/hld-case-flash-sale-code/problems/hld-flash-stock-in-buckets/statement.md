@@ -19,3 +19,7 @@ A hold made at second `t` runs out at `t + keep`. From that second on it is gone
 **`cancel(now, buyer)`** returns `"freed"` if the buyer has a hold: it ends, and the lamp is free again at once in the buyer's own bucket. Otherwise it returns `"no hold"`, also after paying.
 
 **`free(now)`** returns the list of free lamps in each bucket, from bucket 0 to `k - 1`.
+
+**In Java, C++ and JavaScript.**
+
+- `free` returns an `int[]` in Java, a `vector<int>` in C++ and an array of numbers in JavaScript.

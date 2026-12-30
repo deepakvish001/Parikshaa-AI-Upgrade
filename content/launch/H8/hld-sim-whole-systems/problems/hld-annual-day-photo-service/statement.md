@@ -23,3 +23,9 @@ A design holds when all four are true:
 - `cost`: the price is at most `budget`.
 
 Ranges: `resizers` 1 to 300, `sizes` 1 to 4, `hot_days` and `cdn_days` 0 to 14, whole numbers. **Any design that holds is right.** You may call `simulate(need, design)` and `report(need, design)`, which stand below your function.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `need` is an object with the same names, `need.copies_hour`, `uploads` and `views` hold numbers and `table` rows of two numbers. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
+- JavaScript: `need` is an object. Return `{ resizers, sizes, hot_days, cdn_days }` or `null`.
+- In Java, `simulate` and `report` belong to `Simulator`, and in a `Design` `hot_days` is `hotDays` and `cdn_days` is `cdnDays`.

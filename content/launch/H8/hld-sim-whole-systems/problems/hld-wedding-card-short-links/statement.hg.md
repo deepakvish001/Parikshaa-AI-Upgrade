@@ -15,3 +15,9 @@ Kuch bhi round nahi hota. Design tab tikta hai jab ye chaaron sach hon:
 - `cost`: `servers * server_price + cache_gb * gb_price + shards * shard_price` zyada se zyada `budget` ho.
 
 Ranges: `servers` 1 se 200, `cache_gb` 0 se 256, `shards` 1 se 64, poore number. **Jo bhi design tikta hai wo sahi hai.** Tum `simulate(need, design)` aur `report(need, design)` call kar sakte ho, jo tumhare function ke neeche hain.
+
+**Java, C++ aur JavaScript me.**
+
+- Java: `need` ek object hai jisme wahi naam hain, `need.shard_rps`, aur `day` aur `hits` numbers ki rows hain. `Design` lautao, ya jab koi design na tike to `null`. `simulate` aur `report` `Simulator` ke hain, aur `Design` me `cache_gb` `cacheGb` hai.
+- C++: `need` wahi object hai, `hits` me pairs hain aur `day` ki har row ek `Part` hai jisme `hours`, `reads`, `writes` hain. `Design` ya `nullopt` lautao.
+- JavaScript: `need` ek object hai. `{ servers, cache_gb, shards }` ya `null` lautao.

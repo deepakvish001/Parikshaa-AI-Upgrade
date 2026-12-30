@@ -26,3 +26,9 @@ Of several, take the one with the earliest due time; among equals, the first in 
 If the last allowed claim of a run is not `"done"` either, the job stays at that run forever.
 
 `now` is in seconds and never goes back.
+
+**In Java, C++ and JavaScript.**
+
+- `jobs` is a list of `Job` in Java and C++ and an array of objects in JavaScript, each with `name`, `at`, `every` and `after`.
+- Java and C++: `claim` returns a `Claim` with `name` and `number`, or `null` (Java) or `nullopt` (C++) when no job can start.
+- JavaScript: `claim` returns `{ name, number }` or `null`.

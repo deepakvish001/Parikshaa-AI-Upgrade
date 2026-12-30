@@ -12,3 +12,10 @@ Design tab tikta hai jab ye teeno sach hon:
 - `cost`: `servers * price` zyada se zyada `budget` ho.
 
 `servers` poora number hai, kam se kam 1. **Jo bhi design tikta hai wo sahi hai.** Tumhare function ke neeche wale program me simulator hai; tum `simulate(need, design)` aur `report(need, design)` call kar sakte ho.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `need` ek object hai jisme wahi naam hain, `need.pupils`, aur `types` `ServerType` ki list hai, jisme `rps` aur `price` hain. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- JavaScript: `need` ek object hai, aur `types` ka har ek bhi. `{ type, servers }` ya `null` lautao.
+- Java me `simulate` aur `report` `Simulator` ke hain.
+- Exact fraction ek `Frac` hai, poore numbers se bana: Java aur JavaScript me `new Frac(80, 100)`, saath me `plus`, `minus`, `times`, `over`, `atMost`, `below` aur `up`; C++ me `Frac(80, 100)`, saath me `+`, `-`, `*`, `/`, `<=` aur `up`.

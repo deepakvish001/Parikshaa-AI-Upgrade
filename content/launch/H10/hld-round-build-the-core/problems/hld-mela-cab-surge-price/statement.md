@@ -16,3 +16,9 @@ The program makes one `Surge(window, hold, step, cap, near)`. `near` is a dict f
 3. **Demand** is (2 × the area's own riders) + the riders of all its neighbours. **Supply** is made in the same way from cabs.
 4. The **target** is 100 if demand is at most supply. Otherwise it is `cap` if supply is 0, and else the smaller of `cap` and `100 × demand / supply` rounded down.
 5. The price moves up or down towards the target by half of the distance, rounded up, but by at most `step`. So 120 with target 145 moves by 13 to 133, if `step` allows it.
+
+**In Java, C++ and JavaScript.**
+
+- `None` as a cab's `area` is `null` (Java, JavaScript) or `nullopt` (C++, where `area` is an `optional<string>`).
+- Java: `near` is a `Map` from an area to a `List` of names, and `tick` returns a `Map` from area to percent. C++: a `map` in both places, with a `vector` of names in `near`.
+- JavaScript: `near` is an object, `near[area]` an array. `tick` returns an object such as `{ ghat: 140, mela: 140 }`.

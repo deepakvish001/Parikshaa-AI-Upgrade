@@ -20,3 +20,8 @@ Badi ginti pehle aati hai; ginti barabar ho, to phrases alphabetical order me aa
 **`suggest` kya lautata hai.** Is prefix ke liye aakhri `build` ki list lo, jo phrase **abhi** blocked hai use chhod do, aur bache hue me se pehle `k` lautao, ya kam hon to utne hi. Ab tak koi `build` na hua ho ya aisi list na ho, to `[]` lautao.
 
 Yaani search, ginti ka ghatna aur `unblock`, inka asar agle `build` se pehle kisi list par nahi padta, par `block` turant kaam karta hai. Blocked phrase search ho, to wo bhi gina jaata hai.
+
+**Java, C++ aur JavaScript me.**
+
+- `spellings` Java me `Map<String, List<String>>` hai, C++ me `map<string, vector<string>>`, aur JavaScript me ek `Map` jo har phrase se ek array tak jaata hai.
+- `suggest` `List<String>`, `vector<string>` ya array lautata hai. Jahan statement me `[]` hai, wahan khaali list lautao.

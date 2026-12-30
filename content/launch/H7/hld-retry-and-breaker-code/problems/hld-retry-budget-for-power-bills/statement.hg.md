@@ -18,3 +18,7 @@ Allowed ginti hai `calls` × `percent` / 100, neeche ki taraf round karke, ya `s
 - Mana kiya hua retry bheja hi nahi gaya, isliye wo kahin nahi gina jaata.
 - Payment retry ke baad phir fail ho sakti hai aur phir pooch sakti hai, isi niyam se.
 - Ek hi samay wali lines diye hue kram me hoti hain.
+
+**Java, C++ aur JavaScript me.**
+
+- `may_retry` yahan `mayRetry` hai. Yeh `true` ya `false` lautata hai.

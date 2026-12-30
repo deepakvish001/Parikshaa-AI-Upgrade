@@ -12,3 +12,9 @@ Program ek `Store(size, most)` banata hai aur ye methods call karta hai. Points 
 - `alarm(name, limit, minutes, now)`: `now` se pehle ke aakhri `minutes` poore minutes dekho. Minute `m` me `60 × m` se `60 × m + 59` tak ke samay hain, aur aakhri poora minute `now // 60 - 1` hai. `True` lautao agar **har** minute me, alag se dekho to, kam se kam ek point ho aur uska average (uska sum bhaag uski ginti) `limit` se upar ho. Ginti aur sum wahi hain jo `total` deta hai, rows milakar.
 
 Anjaan naam ke liye `total` `(0, 0)` aur `alarm` `False` lautata hai.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `total` `count` aur `sum` wala `Total` lautata hai; sum `long` (`long long`) hai.
+- JavaScript: `total` `{ count, sum }` lautata hai.
+- `a // b` neeche round kiya hua bhaag hai: 0 ya usse bade poore numbers ke liye Java aur C++ me `a / b`, JavaScript me `Math.floor(a / b)`.

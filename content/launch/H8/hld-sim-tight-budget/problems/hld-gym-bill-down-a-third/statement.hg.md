@@ -28,3 +28,9 @@
 - backups: `24 * backup_days / backup_every` ko upar round karo, itne backups rakhe jaate hain; har ek par `backup_price` lagta hai.
 
 **Jo bhi design tikta hai wo sahi hai.** Tum `simulate(need, design)` aur `report(need, design)` call kar sakte ho.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `need` ek object hai jisme wahi naam hain, `need.server_rps`, uska `now` ek `Design` hai aur `ages` do-do numbers ki rows hain. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- JavaScript: `need` aur `need.now` objects hain. `{ busy_servers, quiet_servers, hot_days, backup_every }` ya `null` lautao.
+- Java me `simulate` aur `report` `Simulator` ke hain, aur `Design` ke chaar numbers `busyServers`, `quietServers`, `hotDays`, `backupEvery` likhe jaate hain.

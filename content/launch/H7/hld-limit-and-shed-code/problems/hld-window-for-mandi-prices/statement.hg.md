@@ -15,3 +15,8 @@ Methods ye hain:
 - `left(shop, now)`: lautao ki isi second par is shop ki lagataar kitni requests aur serve ho sakti hain, koi nahi to 0. Ye kuch nahi badalta.
 
 **Comparison exact hai.** Estimate 2.1 jaisa fraction ho sakta hai; use round mat karo aur float mat lo. Dono taraf ko `window` se multiply karo aur poore numbers ko compare karo.
+
+**Java, C++ aur JavaScript me.**
+
+- `ask` `true` ya `false` lautata hai. Naam sab languages me wahi hain.
+- JavaScript: `/` point ke baad ka hissa nahi hatata, aur wahan har number float hai. 2^53 tak ke whole numbers exact hain.

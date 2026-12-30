@@ -18,3 +18,8 @@ For `pick`, let `last` be the quality returned by the `pick` before. The first r
 4. `goal` is below `last`: return `last` if the reserve is at least `high` and `last` is not above `top`. Otherwise return `goal`.
 
 A pick decided by rule 1, 2 or 4 sets the count to 0.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `now` and `kbits` are `long` (`long long`), because a time can pass the range of `int`. `rates` is an `int[]` (`vector<int>`).
+- JavaScript: `rates` is an array. "Rounded down" is `Math.floor`.

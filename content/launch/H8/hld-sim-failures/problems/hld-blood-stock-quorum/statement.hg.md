@@ -17,3 +17,10 @@ Design tab tikta hai jab ye paanchon sach hon:
 Kuch round nahi hota. `w` agar `copies` se zyada ho to `live` aur `write_ms` fail hain; ek bhi copy na ho to `load` bhi fail hai.
 
 Har site me 0 se 2 copies; `w` aur `r` 1 se 12, sab poore number. **Jo bhi design tikta hai wo sahi hai.** Har design aazmana bahut dheema hai. Tum apne function ke neeche wala simulator call kar sakte ho: `simulate(need, design)` aur `report(need, design)`.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `need` ek object hai jisme wahi naam hain. `price` aur `ms` chhe-chhe numbers hain, `a` se `f` tak ki sites ke, isi order me. `failures` ki har entry me site ke number hain, `a` ke liye `0` se `f` ke liye `5` tak.
+- Java aur C++: `Design` lautao: usi order me chhe copies, phir `write` aur `read`. Jab koi design na tike to `null` (Java) ya `nullopt` (C++) lautao.
+- JavaScript: `need` ek object hai. `{ a, b, c, d, e, f, write, read }` ya `null` lautao.
+- Java me `simulate` aur `report` `Simulator` ke hain.

@@ -21,3 +21,8 @@ Program ek `Chat(push)` banata hai. Phone par bhejne ke liye `push(user, group, 
 - Chhota number mark ko kabhi neeche nahi le jaata. Group ke aakhri number se bada number aakhri number maana jaata hai. User us group me nahi hai to uske `got` aur `read` se kuch nahi badalta.
 
 `unread(user)` group se ginti ka ek dict lautata hai: read mark se upar doosron ke messages, har us group ke liye jisme user abhi hai. 0 wale groups chhod do. User ke apne posts kabhi nahi gine jaate, aur post karne se koi mark nahi hilta.
+
+**Java, C++ aur JavaScript me.**
+
+- Java: `push` ek object hai jisme ek hi method hai: `push.send(user, group, number, text)` call karo. C++ aur JavaScript me wo function hai, jaisa statement me hai; JavaScript ka starter use `this.push` me rakhta hai.
+- `unread` group se ginti deta hai: Java me `Map`, C++ me `map`, aur JavaScript me object, jaise `{ lift: 1 }`. Khali ka matlab hai ki kuch unread nahi hai.

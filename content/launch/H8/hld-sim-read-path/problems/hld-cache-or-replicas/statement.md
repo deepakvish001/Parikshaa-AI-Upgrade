@@ -21,3 +21,4 @@ Ranges: `servers` 1 to 500, `cache_gb` 0 to 512, `replicas` 0 to 50, whole numbe
 - Java and C++: `need` is an object with the same names, `need.server_rps`, and `hits` as rows of two numbers. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
 - JavaScript: `need` is an object. Return `{ servers, cache_gb, replicas }` or `null`.
 - In Java, `simulate` and `report` belong to `Simulator`.
+- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<=` and `up` in C++.

@@ -22,3 +22,9 @@ Ek badlaav `(phone, kind, pos, text)` tuple hai. `phone` uske phone ka number ha
 - `local(change)`: teacher ne ye badlaav screen ke text par kiya. Use turant dikhao. Server se wapas aane tak wo intezaar me rehta hai.
 - `next()`: sabse purane intezaar karte badlaav ke liye `(seen, change)` lautao, chahe wo `"none"` ho. `None` lautao agar kuch intezaar me nahi, ya bheja hua badlaav abhi wapas nahi aaya. `seen` yahan pahunche hue rakhe gaye badlaavon ki ginti hai, apne bhi; `change` theek us text par lagna chahiye jo inhi se banta hai.
 - `arrived(change)`: agla rakha gaya badlaav aata hai. Isi phone ka ho to uska intezaar khatam, aur screen waisi hi rehti hai. Kisi aur phone ka ho, to screen me saare intezaar karte badlaav pehle se lage hue hain. Unhe purane se naye kram me lo. Har kadam par aane wale badlaav aur us intezaar karte badlaav, dono ko ek doosre ke hisaab se transform karo, dono ka is kadam se pehle wala roop lekar. Ant me jo aane wala badlaav bana, use screen par dikhao.
+
+**Java, C++ aur JavaScript me.**
+
+- Ek change Java aur C++ me `Change` hai, aur JavaScript me object `{ phone, kind, pos, text }`; chaaron naam wahi hain. `self.text` ko field `text` padho.
+- `next()` Java aur C++ me `Message` lautata hai jisme `seen` aur `change` hain, aur JavaScript me `{ seen, change }`. `None` ki jagah `null` lautao, C++ me `nullopt`.
+- Java me `apply` aur `transform` `Changes` ke hain: `Changes.apply(text, change)` likho.

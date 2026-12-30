@@ -14,3 +14,4 @@ The program makes one `Partitions(count)`, with no receipts, and calls three met
 
 - Java and C++: `resize` returns a list of `Move`, where `key`, `from` and `to` stand for the tuple `(key, old, new)`. `loads` returns an `int[]` (Java) or a `vector<int>` (C++).
 - JavaScript: `resize` returns an array of arrays `[key, old, new]`, and `loads` an array of numbers.
+- `ord(c)` is the code of a character: the `char` itself as a number in Java and C++, `c.charCodeAt(0)` in JavaScript.

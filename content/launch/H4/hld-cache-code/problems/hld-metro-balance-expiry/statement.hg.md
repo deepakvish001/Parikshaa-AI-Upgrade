@@ -17,3 +17,4 @@ Mare hue balance sirf `sweep` batata hai: agar kisi `get` ko mara hua balance mi
 - `None` ki jagah `get` Java (type `Integer`) aur JavaScript me `null` lautata hai, aur C++ me `nullopt` (type `optional<int>`).
 - `sweep` Java me `List<String>`, C++ me `vector<string>` aur JavaScript me array lautata hai; `[]` matlab khaali list.
 - Strings ka aam order (Java me `compareTo`, C++ aur JavaScript me `<`) hi yahan ka alphabetical order hai.
+- `ord(c)` character ka code hai: Java aur C++ me khud `char` number ki tarah, JavaScript me `c.charCodeAt(0)`.

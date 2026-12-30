@@ -21,3 +21,8 @@ If two are equally near, take the smaller number. If there is no such driver, th
 `ask`, `no` and `tick` return a list of the offers they made, in order: pairs `(ride, driver)`, with `None` as the driver when nobody was found. An empty list means that there was no offer to make.
 
 There can be 5,000 drivers and thousands of searches, so a search should look only at drivers near the pickup.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `ask`, `no` and `tick` return a list of `Offer` (`List<Offer>`, `vector<Offer>`), each with a `ride` and a `driver`. `driver` is `0` when nobody was found.
+- JavaScript: they return an array of `{ ride, driver }`. `driver` is `null` when nobody was found.

@@ -19,3 +19,9 @@
 - `E/R`, `e/r + extra/100` se bada hai. Barabar theek hai. Compare exact karo, poore numbers se: dono taraf lagbhag barabar hon to floats galat ho jaate hain.
 
 **Roll back:** jis bhi server par tumne `"new"` try kiya, us par `"old"` install karo, jo fail hua us par bhi, sabse baad wale se shuru karke. Phir se measure mat karo. `"rolled back"` lautao.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `measure` `Row` ki list lautata hai, jisme `up`, `requests` aur `errors` hain; Java me inhe `row.up()` ki tarah padhte hain. Numbers `long` (`long long`) hain.
+- JavaScript: `measure` `{ up, requests, errors }` ka array lautata hai. Iske saade numbers sirf 2^53 tak exact hain, aur yahan ka product usse aage ja sakta hai: `BigInt` lo.
+- Java me `release` class `Releaser` ka hai; tumhare apne methods bhi wahin aayenge.

@@ -16,3 +16,10 @@ Nothing is rounded. A design holds when all five are true:
 - `changes`: at most three of the five numbers differ from `need["design"]`.
 
 Ranges: `servers` 1 to 60, `pool` 1 to 50, `cache_s` 0 to `fresh_s`, `replicas` 0 to 8, `cores` 1 to 64, whole numbers. **Any design that holds is right**, also the old one, if it does. You may call `simulate` and `report`.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `need` is an object with the same names, `need.server_rps`, and `need.design` is a `Design`. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no such change exists.
+- JavaScript: `need` is an object. Return `{ servers, pool, cache_s, replicas, cores }` or `null`.
+- In Java, `simulate` and `report` belong to `Simulator`, and the `cache_s` of a `Design` is `cacheS`.
+- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<=` and `up` in C++.

@@ -16,3 +16,4 @@ The program makes one `Ranges(limit)` and calls three methods.
 
 - Java and C++: `add` returns a `Split`, where `from`, `to` and `start` stand for the tuple `(old, new, start)`. When nothing was split, return `null` (Java) or `nullopt` (C++).
 - JavaScript: `add` returns an array `[old, new, start]`, or `null` when nothing was split.
+- `a // b` is division rounded down: `a / b` for whole numbers from 0 up in Java and C++, `Math.floor(a / b)` in JavaScript.

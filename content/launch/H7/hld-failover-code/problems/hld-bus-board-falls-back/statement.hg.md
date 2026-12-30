@@ -15,3 +15,9 @@ Phir wo `minutes(now, stop)` call karta hai; `now` seconds me hai aur kabhi peec
 **Pause.** `track` ki call second `f` par fail ho, to step 2 **saare** stops ke liye chhoda jaata hai jab tak `now - f`, `pause` se kam hai.
 
 Sirf `track` ka jawab hi copy hai. Uski umar hamesha us second se gini jaati hai jab wo li gayi, chahe wo kitni baar dikhayi jaaye.
+
+**Java, C++ aur JavaScript me.**
+
+- Java: service ek object hai, `tracker.track(stop)`, aur `TrackDown` ek exception hai jise catch karna zaroori hai. `timetable` ek `Map` hai. `minutes` `new Shown(minutes, mark)` lautata hai.
+- C++: `track` ek function hai jo `TrackDown` throw karta hai, `timetable` ek `map` hai. `minutes` ek `pair` lautata hai.
+- JavaScript: `track` `TrackDown` throw karta hai, `timetable` ek `Map` hai. `minutes` ek array `[minutes, mark]` lautata hai.

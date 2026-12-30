@@ -18,3 +18,4 @@ Jis bill ka poora `done` record nahi, wo kabhi ginti me nahi aata. Uske records 
 
 - Record ek string hai. `disk.read()` Java me `List<String>`, C++ me `vector<string>` aur JavaScript me array lautata hai: ye copy hai, isliye disk ko sirf `disk.append` aur `disk.cut` badalte hain.
 - `bill`, `amount` aur `owes` ka jawab numbers hain, Java aur C++ me `int`.
+- C++: `Disk& disk` ko reference ki tarah rakho, jaise constructor ko milta hai. Copy ek alag object hoga.

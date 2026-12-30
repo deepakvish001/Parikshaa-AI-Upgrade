@@ -22,3 +22,9 @@ Chaar methods likho:
 - `read(start, count)` position `start` (0 pehli hai) se zyada se zyada `count` entries lautata hai, aur ant ke baad `[]`. `start` 0 ya zyada hona chahiye.
 
 **Padhne ki limits.** Ek call me saare shards ke `read` se lauti entries jodi jaati hain: zyada se zyada `rank` ke liye 0, `top(n)` ke liye `n`, `around(player, n)` ke liye `2 * n + 1`. `set_score` aur shard ke baaki methods ki koi limit nahi. `Board` har player ka score yaad rakh sakta hai.
+
+**Java, C++ aur JavaScript me.**
+
+- `set_score` ka naam `setScore` hai. Shard ke methods ke naam wahi hain; C++ me `shards` me pointers hain: `shards[i]->size()`.
+- Java aur C++: entry ek `Entry` hai jisme `player` aur `score` hain. JavaScript: `{ player, score }` jaisa object.
+- Anjaan player ke liye `rank` Java aur JavaScript me `null` lautata hai aur C++ me `nullopt`.

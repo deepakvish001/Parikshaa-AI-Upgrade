@@ -16,3 +16,10 @@ Kuch bhi round nahi hota. Design tab tikta hai jab ye paanchon sach hon:
 - `changes`: paanch me se zyada se zyada teen numbers `need["design"]` se alag hon.
 
 Ranges: `servers` 1 se 60, `pool` 1 se 50, `cache_s` 0 se `fresh_s`, `replicas` 0 se 8, `cores` 1 se 64, poore number. **Jo bhi design tikta hai wo sahi hai**, purana bhi, agar wo tikta ho. Tum `simulate` aur `report` call kar sakte ho.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `need` ek object hai jisme wahi naam hain, `need.server_rps`, aur `need.design` ek `Design` hai. `Design` lautao, ya jab aisa koi badlav na ho to `null` (Java) ya `nullopt` (C++).
+- JavaScript: `need` ek object hai. `{ servers, pool, cache_s, replicas, cores }` ya `null` lautao.
+- Java me `simulate` aur `report` `Simulator` ke hain, aur `Design` ka `cache_s` wahan `cacheS` hai.
+- Exact fraction ek `Frac` hai, poore numbers se bana: Java aur JavaScript me `new Frac(80, 100)`, saath me `plus`, `minus`, `times`, `over`, `atMost`, `below` aur `up`; C++ me `Frac(80, 100)`, saath me `+`, `-`, `*`, `/`, `<=` aur `up`.

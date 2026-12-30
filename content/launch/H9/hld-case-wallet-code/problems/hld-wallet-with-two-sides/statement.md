@@ -20,3 +20,8 @@ Do every other request and return `"done"`.
 **`balance(name)`** returns the balance now.
 
 **`page(name, day)`** takes any day, also a past one. It returns `(start, lines)`: the balance just before that day, and a list of `(key, change)`, one for each payment or refund of that day that changed this account, in order. `key` is the request's own. Changes of 0 are not listed.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: amounts and balances are `long` (`long long`). `page` returns a `Page` with `start` and `lines`, a list of `Line`, each with a `key` and a `change`.
+- JavaScript: `page` returns `{ start, lines }`, and each line is `{ key, change }`. For `//` use `Math.floor`.

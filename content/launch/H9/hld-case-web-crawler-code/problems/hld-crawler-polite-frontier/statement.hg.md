@@ -19,3 +19,8 @@ Isliye jo url `"deep"` tha wo baad me queue ho sakta hai, jab us tak chhota raas
 - `ok` false hai: machine bahut busy thi. Uska pause double hota hai, par `8 * gap` se upar kabhi nahi. Page phir intezaar karta hai, apni purani priority aur barabar walon me apni purani jagah ke saath; `limit` ke liye wo dobara nahi gina jaata.
 
 **Machine free kab hai?** Shuru me wo free hai aur uska pause `gap` hai. Jab tak uska koi page out hai, wo free nahi hai. `now` samay par `done` ke baad wo `now + pause` se phir free hai, naye pause ke saath.
+
+**Java, C++ aur JavaScript me.**
+
+- `machine` Java me `Map<String, String>` hai, C++ me `map<string, string>` aur JavaScript me `Map`, har site se uski machine ke naam tak.
+- Jab koi page bahar nahi ja sakta, `take` Java aur JavaScript me `null` lautata hai. C++ me ye `optional<string>` lautata hai: tab `nullopt`.

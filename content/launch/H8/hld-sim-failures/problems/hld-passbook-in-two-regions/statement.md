@@ -26,3 +26,10 @@ A design holds when all four are true:
 - `cost`: `n * server_price + (24 / g) * snap_price`, plus `sync_price` with `sync` 1 or `(1440 / s) * ship_price` with `sync` 0, is at most `budget`.
 
 Nothing is rounded. Ranges, whole numbers: `standby` 0 to 12, `sync` 0 or 1, `ship_min` 1 to 60, `snap_h` 1 to 48. **Any design that holds is right.** Trying every design is too slow. You may call `simulate(need, design)` and `report(need, design)`.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `need` is an object with the same names, `need.send_min`. `disasters` is a list of `Disaster`, with `kind`, `minutes`, `loss_min` and `back_min`.
+- Java and C++: return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds. `sync` is `0` or `1` there too.
+- JavaScript: `need` is an object. Return `{ standby, sync, ship_min, snap_h }` or `null`; `sync` is `0` or `1`, not `true`.
+- In Java, `simulate` and `report` belong to `Simulator`.

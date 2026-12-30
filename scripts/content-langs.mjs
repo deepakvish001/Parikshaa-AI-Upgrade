@@ -48,12 +48,48 @@ export function program(lang, source) {
   return out;
 }
 
+/** What a statement written for Python always leaves open in another language: said by the tool, so that no problem forgets it. */
+const ALWAYS = [
+  {
+    when: (own) => /`[^`\n]*[\w)] \/\/ [^`\n]*`/.test(own),
+    en: "- `a // b` is division rounded down: `a / b` for whole numbers from 0 up in Java and C++, `Math.floor(a / b)` in JavaScript.",
+    hg: "- `a // b` neeche round kiya hua bhaag hai: 0 ya usse bade poore numbers ke liye Java aur C++ me `a / b`, JavaScript me `Math.floor(a / b)`.",
+  },
+  {
+    when: (own) => /`[^`\n]*\bord\([^`\n]*`/.test(own),
+    en: "- `ord(c)` is the code of a character: the `char` itself as a number in Java and C++, `c.charCodeAt(0)` in JavaScript.",
+    hg: "- `ord(c)` character ka code hai: Java aur C++ me khud `char` number ki tarah, JavaScript me `c.charCodeAt(0)`.",
+  },
+  {
+    when: (_, cpp) => /^struct Frac \{/m.test(cpp),
+    en: "- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<=` and `up` in C++.",
+    hg: "- Exact fraction ek `Frac` hai, poore numbers se bana: Java aur JavaScript me `new Frac(80, 100)`, saath me `plus`, `minus`, `times`, `over`, `atMost`, `below` aur `up`; C++ me `Frac(80, 100)`, saath me `+`, `-`, `*`, `/`, `<=` aur `up`.",
+  },
+  {
+    // An object the program made and hands to the constructor: a member that is a copy of it goes wrong without a word.
+    when: (_, cpp) => shared(cpp) !== null,
+    en: (cpp) => `- C++: keep \`${shared(cpp)}\` as a reference, as the constructor gets it. A copy would be another object.`,
+    hg: (cpp) => `- C++: \`${shared(cpp)}\` ko reference ki tarah rakho, jaise constructor ko milta hai. Copy ek alag object hoga.`,
+  },
+];
+/** `Shared& shared` when the learner's constructor gets such an object, else null. */
+export function shared(cpp) {
+  const own = cpp.split("// ---- The program")[0];
+  for (const [, name, params] of own.matchAll(/^\s+(?:explicit )?(\w+)\(([^()]*)\)\s*(?::[^{]*)?\{/gm)) {
+    if (!new RegExp(`\\b(?:class|struct) ${name}\\b`).test(own)) continue;
+    const given = params.split(",").map((x) => x.trim()).find((x) => /^[A-Z]\w*& \w+$/.test(x));
+    if (given !== undefined) return given;
+  }
+  return null;
+}
+
 /** The statement with the words for the other languages as its last part, in place of any it had. */
-export function noted(statement, lang, note) {
+export function noted(statement, lang, note, cpp = "") {
   const at = statement.indexOf(`\n${NOTE[lang]}`);
   const own = (at < 0 ? statement : statement.slice(0, at)).trimEnd();
   const rows = note.trim().split("\n").filter((r) => r.trim() !== "");
   if (rows.length === 0 || rows.length > 6 || !rows.every((r) => r.startsWith("- "))) fail(`note.${lang}.md: one to six bullets, "- ..."`);
+  for (const x of ALWAYS) if (x.when(own, cpp)) rows.push(typeof x[lang] === "string" ? x[lang] : x[lang](cpp));
   return `${own}\n\n${NOTE[lang]}\n\n${rows.join("\n")}\n`;
 }
 
@@ -76,8 +112,8 @@ function build(folder) {
   item.languages = ["python", ...Object.keys(LANGS)];
   // Version 1 is live in Python alone.
   item.version = Math.max(item.version, 2);
-  files["statement.md"] = noted(readFileSync(join(dir, "statement.md"), "utf8"), "en", read("note.en.md"));
-  files["statement.hg.md"] = noted(readFileSync(join(dir, "statement.hg.md"), "utf8"), "hg", read("note.hg.md"));
+  files["statement.md"] = noted(readFileSync(join(dir, "statement.md"), "utf8"), "en", read("note.en.md"), files["starters/starter.cpp"]);
+  files["statement.hg.md"] = noted(readFileSync(join(dir, "statement.hg.md"), "utf8"), "hg", read("note.hg.md"), files["starters/starter.cpp"]);
   files["item.json"] = `${JSON.stringify(item, null, 2)}\n`;
   for (const [name, text] of Object.entries(files)) writeFileSync(join(dir, name), text);
   console.log(join(dir, "item.json"));

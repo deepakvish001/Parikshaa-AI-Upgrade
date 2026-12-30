@@ -16,3 +16,9 @@ A key belongs to its sender: the same key from another sender is another key.
 An answer is kept for `keep` seconds from the request on which `work` gave it. When `keep` or more seconds have passed, the key is new again. A repeat does not make the time longer.
 
 2 bodies are the same when they have the same fields with the same values. The order of the fields does not matter.
+
+**In Java, C++ and JavaScript.**
+
+- Java: the constructor is `Once(Shop shop, int keep)`, and you ask with `shop.work(sender, body)`.
+- `ShopDown` is an exception in every language: throw and catch in place of raise.
+- To read a body: `Wish.read(body)` in Java and `readWish(body)` in C++ give a `Wish` with `item` and `count`; JavaScript has `JSON.parse(body)`.

@@ -18,3 +18,8 @@ Program ek `Feed(limit)` banata hai. Naam strings hain, post ids integers. Har n
 Post jaise likha gaya, waisa hi rehta hai, chahe followers ki ginti baad me badle.
 
 **Pages.** Sirf `before` se **chhoti** ids lo; `before = 0` matlab sabse naye se shuru. Unme se sabse nayi `size` ids lautao. Page me `size` se kam ids tabhi aati hain jab dikhane layak aur post bacha hi na ho; chhupe aur delete hue posts nahi gine jaate. App ek page ki aakhri id ko agle page ka `before` banata hai.
+
+**Java, C++ aur JavaScript me.**
+
+- C++ me `delete` language ka apna word hai, isliye yeh method `remove` hai. Java aur JavaScript me yeh `delete` hi hai.
+- `page` Java me `List<Integer>`, C++ me `vector<int>` aur JavaScript me numbers ka array lautata hai.

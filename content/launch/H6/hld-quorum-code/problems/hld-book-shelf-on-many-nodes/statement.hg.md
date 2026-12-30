@@ -13,3 +13,9 @@ Ye methods likho:
 - `read(book, start)`: pehle node `start` par `get` call karo, phir agle numbers par; aakhri node ke baad node 0 aata hai. Sirf tab ruko jab `r` nodes jawab de dein, ya har node se ek baar pooch liya ho, chahe `r` jawab ab mil hi na sakein. `None` jawab nahi hai, par `(0, "-")` jawab hai. `r` jawab mil jaayein to sabse bade version wala pair lautao. Kam milein to `None` lautao.
 
 Program nodes par tumhari calls ginta hai, isliye `read` me inse zyada calls mat karo. Kabhi `r + w` itna chhota hoga ki sabse naya shelf milna pakka nahi; tab bhi yahi niyam chalao.
+
+**Java, C++ aur JavaScript me.**
+
+- Java: `nodes` ek `List<Node>` hai. Pair `(version, shelf)` ek `Copy` hai, jise `copy.version()` aur `copy.shelf()` se padhte hain. `None` yahan `null` hai, `node.get` se bhi aur `read` se bhi.
+- C++: `nodes` ek `vector<Node*>` hai, isliye `node->put(...)` aur `node->get(...)` call karo. Pair ek `Copy` hai jisme `version` aur `shelf` hain. `node->get` aur `read` ek `optional<Copy>` lautate hain; `None` yahan `nullopt` hai.
+- JavaScript: pair ek array `[version, shelf]` hai, aur `None` yahan `null` hai.

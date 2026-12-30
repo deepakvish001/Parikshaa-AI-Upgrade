@@ -14,3 +14,9 @@ So with `h` not above `form_min` nobody ever pays. A design holds when all three
 - `cost`: `d * door_price + k * slot_price` is at most `budget`.
 
 Ranges: `doors` 1 to 40, `hold` 1 to 20, `slots` 1 to 40, whole numbers. **Any design that holds is right.** You may call `simulate(need, design)` and `report(need, design)`, which stand below your function.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `need` is an object with the same names, `need.form_min`. `down` is an array of two numbers in Java and a `pair` in C++. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
+- JavaScript: `need` is an object. Return `{ doors, hold, slots }` or `null`.
+- In Java, `simulate` and `report` belong to `Simulator`.

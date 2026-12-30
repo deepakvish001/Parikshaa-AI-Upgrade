@@ -22,3 +22,9 @@ A change is a tuple `(phone, kind, pos, text)`. `phone` is the number of its pho
 - `local(change)`: the teacher made this change on the screen. Show it at once. It waits until it comes back from the server.
 - `next()`: return `(seen, change)` for the oldest waiting change, even a `"none"`. Return `None` if nothing waits or one is sent and not yet back. `seen` counts the placed changes that have arrived here, its own too; `change` must fit the text made by exactly those.
 - `arrived(change)`: the next placed change arrives. This phone's own stops waiting; the screen stays. For any other, the screen already has the waiting changes in it: oldest first, transform it and the waiting one past each other, both as they were before that step. Then show it.
+
+**In Java, C++ and JavaScript.**
+
+- A change is a `Change` in Java and C++, and an object `{ phone, kind, pos, text }` in JavaScript, with the same four names. Read `self.text` as the field `text`.
+- `next()` returns a `Message` with `seen` and `change` in Java and C++, and `{ seen, change }` in JavaScript. For `None` return `null`, in C++ `nullopt`.
+- In Java, `apply` and `transform` belong to `Changes`: write `Changes.apply(text, change)`.

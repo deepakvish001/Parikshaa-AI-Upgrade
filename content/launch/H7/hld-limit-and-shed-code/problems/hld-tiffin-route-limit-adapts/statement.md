@@ -13,3 +13,9 @@ The program makes one `Limiter(low, high, target, keep)` and calls these methods
 4. Otherwise the answer is quick. If the app was busy, add 1 to the count of good answers; if not, change nothing. When the count reaches `limit`, `limit` grows by 1, but not above `high`, and in any case the count becomes 0.
 
 After a cut more calls may be open than `limit`. They are left alone; new ones are refused until there is room.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `start` returns a `long` (`long long`). `0` refuses the call; any other number opens it and is its token.
+- JavaScript: `start` returns `false` to refuse. Anything that counts as true opens the call and is its token.
+- `a // b` is division rounded down: `a / b` for whole numbers from 0 up in Java and C++, `Math.floor(a / b)` in JavaScript.

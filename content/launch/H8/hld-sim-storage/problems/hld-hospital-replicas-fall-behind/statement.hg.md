@@ -16,3 +16,10 @@ Design tab tikta hai jab ye chaaron sach hon:
 - `cost`: `(1 + replicas) * price` zyada se zyada `budget` ho.
 
 Ranges: `machine` list me ek jagah, `replicas` 1 se 60, `batch_ms` 1 se 500, poore number. **Jo bhi design tikta hai wo sahi hai.** Simulator pehle se diya hua hai, tumhare function ke theek neeche; tum `simulate(need, design)` aur `report(need, design)` call kar sakte ho.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `need` ek object hai jisme wahi naam hain, `need.write_units`, aur `machines` `Machine` ki list hai, jisme `units` aur `price` hain. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- JavaScript: `need` ek object hai, aur `machines` me `[units, price]` wali rows hain. `{ machine, replicas, batch_ms }` ya `null` lautao.
+- Java me `simulate` aur `report` `Simulator` ke hain.
+- Exact fraction ek `Frac` hai, poore numbers se bana: Java aur JavaScript me `new Frac(80, 100)`, saath me `plus`, `minus`, `times`, `over`, `atMost`, `below` aur `up`; C++ me `Frac(80, 100)`, saath me `+`, `-`, `*`, `/`, `<=` aur `up`.

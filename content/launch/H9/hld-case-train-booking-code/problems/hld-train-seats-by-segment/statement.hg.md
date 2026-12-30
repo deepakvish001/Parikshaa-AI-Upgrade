@@ -10,3 +10,8 @@ Program `Train(seats, stops, keep, age)` banata hai. Seats 1 se `seats` tak hain
 **`t` par bana hold tab tak live hai jab tak `now < t + keep`.** Phir uske hisse free hain. Paid ticket apne aap kabhi khatam nahi hota. Khatam ya cancel hone ke baad naam phir hold kar sakta hai.
 
 **Kaunsi seat dein.** Jo bhi seat `a` se `b` tak free hai, uska free stretch dekho: lagataar free hisson ka sabse lamba silsila jiske andar ye journey aati hai. **Sabse chhote** free stretch wali seat do, taaki lambe stretch poore bache rahein. Barabar ho to chhota number do.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `hold` ek `int` lautata hai, aur `None` ki jagah `0` hai: koi seat khaali nahi.
+- JavaScript: `hold` number lautata hai, ya `None` ki jagah `null`.

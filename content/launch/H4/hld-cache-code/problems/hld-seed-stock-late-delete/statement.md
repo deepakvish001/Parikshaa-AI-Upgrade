@@ -18,3 +18,4 @@ The program makes several `StockServer(shared, life)`. Each has its own **local*
 - A pair `(packets, version)` is a `Copy` in Java and C++ (`new Copy(packets, version)`, `Copy{packets, version}`) and an object `{ packets, version }` in JavaScript.
 - For `None`, `read` and `shared.get` return `null` in Java and JavaScript, and `nullopt` in C++ (type `optional<Copy>`).
 - C++: `delete` is a word of the language, so `shared.delete(seed)` is `shared.remove(seed)`.
+- C++: keep `Shared& shared` as a reference, as the constructor gets it. A copy would be another object.

@@ -15,3 +15,9 @@ A design holds when all four are true:
 - `cost`: `n * node_price + apps * k * local_price` is at most `budget`.
 
 Whole numbers: `nodes` 1 to 12, `points` 1 to 40, `local` 0 to 20. A `k` above the length of the list keeps all items, but `cost` counts the full `k`. **Any design that holds is right.** You may call `spot(x)`, `simulate(need, design)` and `report(need, design)`, given below.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `need` is an object with the same names, `need.node_rps`, and `items` as rows of two numbers. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
+- JavaScript: `need` is an object. Return `{ nodes, points, local }` or `null`.
+- In Java, `spot`, `simulate` and `report` belong to `Simulator`.

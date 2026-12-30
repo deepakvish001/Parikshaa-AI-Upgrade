@@ -23,3 +23,9 @@ Design me chaar poore number hain:
 - `cost`: `machines * (machine_price + disks * disk_price)` zyada se zyada `budget` ho.
 
 **Jo bhi design tikta hai wo sahi hai.** Tum `simulate(need, design)` aur `report(need, design)` call kar sakte ho.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `need` ek object hai jisme wahi naam hain, `need.scan_us`, aur `zips` do-do numbers ki rows hain. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- JavaScript: `need` ek object hai. `{ machines, disks, batch, zip }` ya `null` lautao.
+- Java me `simulate` aur `report` `Simulator` ke hain.

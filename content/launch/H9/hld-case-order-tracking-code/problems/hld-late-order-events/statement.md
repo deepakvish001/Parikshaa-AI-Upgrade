@@ -29,3 +29,8 @@ So a late event can make a refused one count, or a counted one refused, even the
 - `status`: the kind of the last event that counts, or `none`.
 - `refund`: `full` if the status is `cancelled`; `cold` if it is `delivered` and more than `limit` seconds lie between the `at` of the counted `cooked` and the counted `delivered`; otherwise `no`.
 - `refused`: a list of the ids now refused, in story order.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: the method `status` returns a `Status` with `status`, `refund` and `refused`, a list of numbers.
+- JavaScript: `status` returns `{ status, refund, refused }`.

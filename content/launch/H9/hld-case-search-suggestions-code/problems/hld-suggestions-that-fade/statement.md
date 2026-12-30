@@ -20,3 +20,8 @@ A higher count comes first; equal counts go in alphabetical order of the phrase.
 **What `suggest` returns.** Take the list of the last `build` for this prefix, leave out every phrase that is blocked **now**, and return the first `k` of the rest, or fewer if there are fewer. Return `[]` when there was no `build` yet or no such list.
 
 So searches, fading and `unblock` never change a list before the next `build`, but `block` works at once. A blocked phrase is still counted when it is searched.
+
+**In Java, C++ and JavaScript.**
+
+- `spellings` is a `Map<String, List<String>>` in Java, a `map<string, vector<string>>` in C++, and a `Map` from each phrase to an array in JavaScript.
+- `suggest` returns a `List<String>`, a `vector<string>` or an array. Where the statement has `[]`, return an empty one.
