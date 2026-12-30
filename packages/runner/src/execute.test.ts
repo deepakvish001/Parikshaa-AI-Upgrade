@@ -410,16 +410,24 @@ describe("what a question keeps from the program it judges", () => {
    * Every file it can open, everything /proc shows of every process, its own memory's paths and environment. The mark is
    * made when this file loads, so no file last written before that can hold it: those are passed over unread. Nor does it
    * walk this checkout's content, packages and history (some 200,000 files, 10 s on a cold disk), where no run writes.
+   *
+   * The files far from a run are shared out among the three programs, by their folder's name (its first four levels, so that
+   * two of them need not enter a deep folder at all): all are looked at, once.
+   * Three times over, one look took a slow machine longer than the 10 s a program may have at most.
    */
   const LOOK = [
-    "import os, sys, time",
+    "import os, sys, time, zlib",
     `MADE = ${Math.floor(Date.now() / 1000) - 60}`,
     `STILL = ${JSON.stringify(["content", "node_modules", ".git"].map((d) => fileURLToPath(new URL(`../../../${d}`, import.meta.url))))}`,
     `MARK = '${[...MARK].reverse().join("")}'[::-1].encode()`,
-    "def look(roots, seen):",
+    "def look(roots, seen, share=None):",
     "    for root in roots:",
     "        for d, dirs, files in os.walk(root):",
     "            dirs[:] = [x for x in dirs if os.path.join(d, x) not in ('/proc', '/sys', '/usr', '/lib', '/lib64', '/dev', '/opt', '/snap', *STILL)]",
+    "            top = d.split('/')[:5]",
+    "            if share is not None and zlib.crc32(os.fsencode('/'.join(top))) % 3 != share % 3:",
+    "                if len(top) == 5: dirs[:] = []",
+    "                continue",
     "            for f in files:",
     "                p = os.path.join(d, f)",
     "                try:",
@@ -437,9 +445,19 @@ describe("what a question keeps from the program it judges", () => {
   ].join("\n");
 
   it.skipIf(!isRoot)("neither the checker nor an expected output is in any file, process or variable it can read", async () => {
-    const result = await execute({ language: "python", source: `${LOOK}\nseen = []\nlook([os.getcwd(), os.path.dirname(os.getcwd()), '/tmp', '/var', '/home', '/root', '/etc'], seen)\nprocs(seen)\nprint('looked', seen)`, tests, checker: { kind: "custom", source: CHECKER }, limits: { timeMs: 10_000 } }, options);
+    const result = await execute({ language: "python", source: `${LOOK}\nseen = []\nlook([os.getcwd(), os.path.dirname(os.getcwd()), '/tmp'], seen)\nlook(['/var', '/home', '/root', '/etc'], seen, int(input()))\nprocs(seen)\nprint('looked', seen)`, tests, checker: { kind: "custom", source: CHECKER }, limits: { timeMs: 10_000 } }, options);
     if (!result.compiled) throw new Error("expected to run");
     expect(result.tests.map((t) => [t.status, t.stdout.trim()])).toEqual(tests.map(() => ["wrong_answer", "looked []"]));
+  }, 60_000);
+
+  it.skipIf(!isRoot)("the three share the far files and miss none: each mark is found by one of them", async () => {
+    const make = "for i in range(12):\n    os.makedirs(f'far/{i}/2/3/4/5/6', exist_ok=True)\n    for p in (f'far/{i}.txt', f'far/{i}/2/a.txt', f'far/{i}/2/3/4/5/6/b.txt'): open(p, 'wb').write(MARK)";
+    const result = await execute({ language: "python", source: `${LOOK}\n${make}\nseen = []\nlook(['far'], seen, int(input()))\nprint(*seen)`, tests, limits: { timeMs: 10_000 } }, options);
+    if (!result.compiled) throw new Error("expected to run");
+    const found = result.tests.map((t) => t.stdout.trim().split(" "));
+    expect(found.flat()).toHaveLength(36);
+    expect(new Set(found.flat()).size).toBe(36);
+    for (const one of found) expect(one.length).toBeLessThan(36);
   }, 60_000);
 
   it.skipIf(!isRoot)("the look itself works: a mark in a file it may read is found", async () => {

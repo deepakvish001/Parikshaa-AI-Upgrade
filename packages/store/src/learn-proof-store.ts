@@ -91,6 +91,8 @@ interface CheckSql {
   id: string; problem_id: string; submission_id: string; language: string; source: string; kind: ProofCheckKind; state: ProofCheckState; questions: unknown; answers: unknown;
   right_count: number | null; created_at: string | Date; opened_at: string | Date | null; ends_at: string | Date | null; finished_at: string | Date | null;
 }
+/** So many sets back a question is not asked again: weeks of them, at one a day. */
+const ASKED_SETS = 30;
 const CHECK = "id, problem_id, submission_id, language, source, kind, state, questions, answers, right_count, created_at, opened_at, ends_at, finished_at";
 const toCheck = (r: CheckSql): ProofCheck => ({
   id: r.id,
@@ -189,6 +191,17 @@ export class LearnProofStore {
       tx.query<CheckSql>(`SELECT ${CHECK} FROM learn_proof_checks WHERE org_id = $1 AND learner_id = $2 AND problem_id = $3 AND finished_at IS NOT NULL ORDER BY created_at DESC, id DESC LIMIT 1`, [orgId, learnerId, problemId]),
     );
     return row === undefined ? null : toCheck(row);
+  }
+
+  /** The questions of the latest sets on a problem that were seen and are over, their answers told; the newest first. */
+  async askedOn(orgId: OrgId, learnerId: string, problemId: string): Promise<readonly unknown[]> {
+    const rows = await this.#staff(orgId, (tx) =>
+      tx.query<{ questions: unknown }>(
+        `SELECT questions FROM learn_proof_checks WHERE org_id = $1 AND learner_id = $2 AND problem_id = $3 AND state IN ('passed', 'failed') ORDER BY created_at DESC, id DESC LIMIT ${ASKED_SETS}`,
+        [orgId, learnerId, problemId],
+      ),
+    );
+    return rows.map((r) => r.questions);
   }
 
   /**
