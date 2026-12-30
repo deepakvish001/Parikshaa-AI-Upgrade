@@ -29,6 +29,7 @@ const RULES: Readonly<Record<string, string>> = {
   store_refund: "Order not sent, coins returned",
   grant: "Given by our team",
   contest_rank: "Top ten in a contest",
+  project: "All 100 points in a project",
 };
 
 type Asked = { readonly kind: "buy"; readonly item: CoinItem; readonly key: string } | { readonly kind: "back"; readonly order: CoinOrder };

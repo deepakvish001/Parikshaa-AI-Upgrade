@@ -225,6 +225,31 @@ describe("the workspace", () => {
   });
 });
 
+describe("what others did and say", () => {
+  it("is on a project's page: the board with my own row marked, and counts once enough have said", async () => {
+    server.votes = { helpful: { yes: 18, of: 24 }, interview: null, mine: { helpful: null, interview: null } };
+    server.board = { open: true, people: 2, rows: [{ rank: 1, name: "Red Kite", points: 100, seconds: 1210, language: "python", you: false }, { rank: 2, name: "Night Owl", points: 85, seconds: 900, language: "node", you: true }], me: { joined: true, shown: true, rank: 2, best: { points: 85, seconds: 900 } } };
+    at("/build/seat-hold");
+    const { container } = draw();
+    const mine = await screen.findByRole("row", { name: /Night Owl/ });
+    expect(mine).toHaveTextContent("You, Node.js");
+    expect(mine).toHaveTextContent("15:00");
+    expect(screen.getByRole("region", { name: "Learners say" })).toHaveTextContent("75% found it helpful, of 24 learners");
+    expect(screen.queryByText(/in an interview/)).not.toBeInTheDocument();
+    expect(await serious(container)).toEqual([]);
+  });
+
+  it("names nobody while few are on it, and says how to be on it", async () => {
+    server.board = { open: false, people: 0, rows: [], me: { joined: false, shown: false, rank: null, best: { points: 60, seconds: 600 } } };
+    at("/build/seat-hold");
+    draw();
+    const board = await screen.findByRole("region", { name: "Who did it best" });
+    await waitFor(() => expect(board).toHaveTextContent("It opens when a few more learners are on it."));
+    expect(board).toHaveTextContent("Your best is 60 points in 10:00.");
+    expect(within(board).getByRole("link", { name: "Join it" })).toHaveAttribute("href", "/practice/demo/leaderboard");
+  });
+});
+
 describe("a result", () => {
   it("follows the end of a run: its parts, the learner's own words, and our answer", async () => {
     await work();
@@ -239,8 +264,16 @@ describe("a result", () => {
     await userEvent.type(screen.getByRole("textbox", { name: "Why is there no timer?" }), "Because it may be late");
     await userEvent.click(compare);
     expect(await screen.findByText("A timer can be late.")).toBeInTheDocument();
-    await userEvent.click(await button("Yes"));
-    await waitFor(() => expect(screen.getByRole("button", { name: "Yes" })).toHaveAttribute("aria-pressed", "true"));
+    const marks = screen.getByRole("group", { name: "Was this in your answer?" });
+    await userEvent.click(within(marks).getByRole("button", { name: "Yes" }));
+    await waitFor(() => expect(within(marks).getByRole("button", { name: "Yes" })).toHaveAttribute("aria-pressed", "true"));
+    // Their word on the project: said, then taken back.
+    const helped = within(await screen.findByRole("group", { name: "Did it help you?" })).getByRole("button", { name: "Yes" });
+    await userEvent.click(helped);
+    await waitFor(() => expect(helped).toHaveAttribute("aria-pressed", "true"));
+    await userEvent.click(helped);
+    await waitFor(() => expect(helped).toHaveAttribute("aria-pressed", "false"));
+    expect(sent("PUT", "/votes").map((c) => c.body)).toEqual([{ helpful: true, interview: null }, { helpful: null, interview: null }]);
     await userEvent.click(await button("Show our answer"));
     expect(await screen.findByRole("group", { name: "Our seats.js" })).toHaveTextContent("right = 1");
     expect(await serious(document.body)).toEqual([]);

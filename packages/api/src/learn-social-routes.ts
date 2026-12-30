@@ -31,6 +31,7 @@ const boardPage = z.object({
     ageLocked: z.boolean(),
     renameFrom: z.string().nullable().describe("When the name may change again; null: now. After leaving: until then they may join only under the name they had."),
     ratingShown: z.boolean().describe("They agreed that others here see their contest rating."),
+  projectsShown: z.boolean().describe("I agreed that the projects' boards name me."),
   }),
   noticeVersion: z.number(),
 });

@@ -1,4 +1,6 @@
+import { randomBytes } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
+import { BOARD_NOTICE_VERSION } from "@parikshaa/core";
 import { expect, test, type Page } from "@playwright/test";
 import { as, bearer, ok, seed } from "./community-seed.js";
 import { consoleSignIn } from "./support.js";
@@ -28,7 +30,7 @@ async function fits(page: Page, part = "body") {
 test("a learner joins the leaderboard under a name of their own, and leaves it", async ({ page, request }) => {
   const s = await seed(request);
   for (const [who, name] of [["ravi", "Blue Fox"], ["meena", "Quiet Cat"]] as const) {
-    await ok(request.put(`/api/practice/${s.site}/board/me`, { headers: bearer(s.learners[who]), data: { name, adult: true, noticeVersion: 2 } }));
+    await ok(request.put(`/api/practice/${s.site}/board/me`, { headers: bearer(s.learners[who]), data: { name, adult: true, noticeVersion: BOARD_NOTICE_VERSION } }));
   }
   await as(page, s, s.learners.asha, "leaderboard");
   // Two have joined and three are needed: nobody is named.
@@ -137,7 +139,7 @@ test("a post with a solution is kept back, reported, held, and decided by a mode
   }
 
   // A profile Meena opened: hidden with a reason, and shown again.
-  await ok(request.put(`/api/practice/${s.site}/space/profile/open`, { headers: bearer(s.learners.meena), data: { on: true, username: `meena-${Math.random().toString(36).slice(2, 8)}`, adult: true } }));
+  await ok(request.put(`/api/practice/${s.site}/space/profile/open`, { headers: bearer(s.learners.meena), data: { on: true, username: `meena-${randomBytes(3).toString("hex")}`, adult: true } }));
   await desk.getByRole("tab", { name: "Open profiles" }).click();
   await desk.getByRole("button", { name: "Hide Meena's profile" }).click();
   await desk.getByLabel("Why Meena's profile is hidden (they see this)").fill("Someone else's photo.");

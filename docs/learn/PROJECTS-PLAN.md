@@ -162,7 +162,7 @@ sach me chahiye (Docker, Git, Linux), alag machine par, [LEARN-BUILD-LABS.md](..
 - Samay khatam ya End par: learner ne kuch badla ho tabhi bhejte hain, aur pichhle submit jaisa hi ho to dobara nahi.
 - Do page ek saath khule hon to baad wala purani files upar se nahi likhta (`saves`, 409 `changed_elsewhere`): learner chunta hai.
 - Learner ke jawab me `hidden` aur `weight` naam nahi (OpenAPI ka purana pahra): `shown`, `worth`. Chhupe check ka naam pehle submit ke baad hi dikhta hai.
-- Board (`GET …/board`) aur votes P4 me; `POST …/ask` P5 me. Naye raaste: `GET /project-queue`, `GET|PUT /practice-admin/projects`.
+- `POST …/ask` P5 me. Naye raaste: `GET /project-queue`, `GET|PUT /practice-admin/projects`.
 
 Apne tables, `practice_problems` me nahi: warna project har ginti, search aur plan me sawaal ban kar aa jaayenge, aur ek row me ek hi bhasha hoti hai.
 Stage tests aur Work with AI ne bhi yahi kiya.
@@ -241,6 +241,13 @@ Owner ka purana faisla (24 Oct) yahan bhi: lab me **sasta model**, mehnga sirf a
 
 ## 8. Score, board, saboot
 
+**Jaisa bana (P4, 29 Dec):** migration `0157` (`learn_project_votes`).
+
+- **Board** (`GET /projects/:slug/board`): har learner ka sabse achha run (points, phir samay). Samay ke baad wala ya hamara hal dekhne ke baad wala nahi. Naam sirf unke jo leaderboard me hain **aur** jinhone projects wale naye shabdon par haan ki (notice 3): purane members apne aap nahi jude. Kam log hon to naam nahi dikhte (leaderboard wali hi seema). Apna switch `projectBoard`, band; leaderboard bhi on ho tabhi. AI abhi nahi, isliye ek hi list; "AI ke saath" wali P5 me.
+- **Coins, streak:** pehle poore 100 par, ek project ek hi baar, roz ki seema ke andar. Server us waqt gir jaaye to hourly sweep de deti hai (3 din tak).
+- **Votes** (`PUT /projects/:slug/votes`): sirf jisne kuch submit kiya ho; kabhi bhi wapas. "Helpful" bhi 20 vote se pehle nahi dikhta.
+- **Profile:** 60 ya zyada points wale. Doosron ko tabhi, jab learner Sharing khol kar naye shabdon ke saath Save kare; chaahe to ye hissa rok le.
+
 - **Score** = paas hue hisson ka wazan (0–100). Hissa tabhi gina jaata hai jab uske saare check paas hon. 100 = "Solved", 60+ = "Partly".
 - **Board:** score, phir samay. **Do alag list: bina AI, aur AI ke saath.** Samay ke andar wale, reference khulne se pehle ke hi. Naam wahi jo learner ne leaderboard ke liye chuna.
 - **Coins, streak:** pehla 100 = ek hard problem jitne coins; us din ka streak.
@@ -266,7 +273,7 @@ Bhasha: pehle Node aur Python dono me. L = level (E/M/H), min = samay.
 | 5 | Who Can See My Marks | Fix | M 60 | College result API: doosre ka result khul jaata hai | Role, apni/doosre ki row, list ka leak, sahi status code |
 | 6 | Desk Agent with Tools | AI | M 60 | Nakli model ke saath tool-calling loop: galat arguments, seema, dobara koshish | Tay jawab wala model; atakna, do tool ek saath, had par rukna |
 
-**P4: baaki 24**
+**P4: baaki 24.** **✅ Chaubees ke chaubees likhe gaye (29 Dec), har ek dono bhasha me judge ke sandbox me jaancha hua.** Staging import baaki.
 
 | Kism | Projects |
 |---|---|
@@ -287,7 +294,7 @@ Kism aur level: Build 12, Fix 9, Design 4, AI 5 (pilot samet). Easy 7, Medium 17
 | **P1 Neev** ✅ 29 Dec | `project@2` schema, rules, gates; score; Python; SQLite; hostile tests Python ke liye bhi; Seat Hold dono bhasha me | gVisor me reference 3/3, galat hal pakde, naya Submit ka naap likha | P0 |
 | **P2 Product** ✅ 29 Dec (switch band) | Migration, API, web ke 5 page, switch `projects`, console ka page | e2e: start → run → submit → extend → samay khatam → result; `npm run check`, budget, axe, tasveerein hari | P1 |
 | **P3 Pilot** 🟡 staging par live 29 Dec; aazmana baaki | 6 project × 2 bhasha, English + Hinglish; staging par | Owner aur 5 students khud karein; atakne ki jagah theek | P2, deploy |
-| **P4 Content** | Baaki 24 (parallel lanes, writers ka brief), leaderboard, profile, coins, votes | 30 staging par, 0 fail | Owner ko pilot pasand aaye |
+| **P4 Content** 🟡 board, coins, votes, profile aur 24 project bane (29 Dec); merge aur staging baaki | Baaki 24 (parallel lanes, writers ka brief), leaderboard, profile, coins, votes | 30 staging par, 0 fail | Owner ko pilot pasand aaye |
 | **P5 Sahayak agent** | §7; "AI ke saath timed round" (AE5 ka baaki) isi se poora | Eval paas, kharcha naapa, had chalti hui | AI key, budget, paid plan ka faisla |
 | **P6 Bhashaein aur jod** | Java, Go, C++; study plan me project; Classes me assign; Hire me take-home | Har bhasha ka gate hara | P4 |
 | **P7 Asli terminal** | Zinda sandbox, sirf DevOps/Git/Docker projects | 20 log ek saath, idle par band, kharcha naapa | Alag machine |

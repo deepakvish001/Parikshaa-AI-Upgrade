@@ -70,7 +70,7 @@ function Own({ p }: { readonly p: MyProfile }) {
           Your username is now {open.username}. {open.was} was in use on another site too, and a username is one person&apos;s everywhere. Links you shared before still open your profile, and you can choose another username at any time.
         </p>
       )}
-      {open.on && open.noticeOld ? <p className="lds-note">Your page can now show your contests and what you have proved. Others see neither until you open Sharing and save.</p> : null}
+      {open.on && open.noticeOld ? <p className="lds-note">Your page can now show more of what you did here. Others see the new parts only once you open Sharing and save.</p> : null}
       <Whole
         p={p}
         username={open.on ? open.username : null}

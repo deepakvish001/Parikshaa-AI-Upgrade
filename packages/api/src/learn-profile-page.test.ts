@@ -180,6 +180,22 @@ describe("a learner's page", () => {
     expect((await page("asha")).statusCode).toBe(200);
   });
 
+  it("names the projects done here only once its owner read the words that name them, and where the site has projects", async () => {
+    wired.learnLanes.space.useBuilt(async () => [{ title: "Seat Hold", kind: "build", difficulty: "medium", language: "node", points: 100, at: "2026-12-19T06:00:00Z" }]);
+    await open(BOTH);
+    const { token } = await learner("Asha");
+    await ok("PUT", token, `${S}/space/profile/open`, { on: true, username: "asha", adult: true, notice: 2 });
+    const mine = async () => (await ok("GET", token, `${S}/space/profile`)) as { sections: string[]; open: { noticeOld: boolean } };
+    expect([(await mine()).sections.includes("built"), (await mine()).open.noticeOld]).toEqual([false, false]);
+    await open([...BOTH, "projects"]);
+    expect([(await mine()).sections.includes("built"), (await mine()).open.noticeOld]).toEqual([true, true]);
+    expect((await page("asha")).payload).not.toContain("Seat Hold");
+    await ok("PUT", token, `${S}/space/profile/open`, { on: true, username: "asha", adult: true, notice: 3 });
+    expect((await page("asha")).payload).toContain("Seat Hold");
+    await ok("PUT", token, `${S}/space/profile`, { ...EMPTY_PROFILE, keptBack: ["built"] });
+    expect((await page("asha")).payload).not.toContain("Seat Hold");
+  });
+
   it("is for a search engine only when its owner says so, and has a picture for a link's preview", async () => {
     await open(BOTH);
     const { token } = await learner("Asha");

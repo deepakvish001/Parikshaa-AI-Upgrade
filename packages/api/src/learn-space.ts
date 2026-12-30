@@ -7,7 +7,7 @@ import {
   normalizeSmartRule,
   normalizeSpaceSettings,
   PROFILE_NOTICE_VERSION,
-  PROFILE_PAGE_SECTIONS,
+  PROFILE_PAGE_NOTICE,
   usernameChosenOk,
   usernameReserved,
   smartPick,
@@ -38,6 +38,7 @@ import {
   type ReportRow,
   type StoredProfile,
   type StoredRecipe,
+  type ProjectDone,
 } from "@parikshaa/store";
 import type { LearnBadges } from "./learn-badges.js";
 import type { LaneBase, LaneService } from "./learn-lane-base.js";
@@ -65,6 +66,7 @@ const COMPANY_LIST = 100;
  */
 export type ShownProof = { readonly score: Proof["score"]; readonly verified: Pick<Proof["verified"], "total">; readonly graph: Proof["graph"] };
 export type ProofOf = (orgId: OrgId, learnerId: string) => Promise<ShownProof | null>;
+export type BuiltOf = (orgId: OrgId, learnerId: string) => Promise<readonly ProjectDone[]>;
 
 /** What the profile's own page tells apart: DSA, SQL, web, ML, FDE, LLD and HLD problems. */
 export type SolvedKind = "dsa" | "sql" | "web" | "ml" | "fde" | "lld" | "hld";
@@ -136,6 +138,7 @@ export class LearnSpace implements LaneService {
 
   readonly #badges: ProfileBadges;
   #proofOf: ProofOf = () => Promise.resolve(null);
+  #builtOf: BuiltOf = () => Promise.resolve([]);
 
   constructor(base: LaneBase, badges: ProfileBadges) {
     this.base = base;
@@ -418,6 +421,10 @@ export class LearnSpace implements LaneService {
   useProof(proofOf: ProofOf): void {
     this.#proofOf = proofOf;
   }
+  /** Who knows the projects a learner did here (learn-projects.ts). */
+  useBuilt(builtOf: BuiltOf): void {
+    this.#builtOf = builtOf;
+  }
 
   async deleteExperience(site: PracticeSite, learner: Learner, id: string): Promise<void> {
     if (!(await this.store.deleteExperience(site.orgId, learner.id, id))) throw new PracticeError("not_found", "Only a write-up of yours that is not published can be deleted; on a published one, take your name off");
@@ -498,7 +505,7 @@ export class LearnSpace implements LaneService {
   /** The sections staff show, without the badges while Achievements is off, and what only the profile's own page has while that is off. */
   #shown(settings: SpaceSettings, config: LearnConfig): ProfileSectionId[] {
     const badges = config.screens.some((s) => s.id === "achievements" && s.state === "on");
-    return settings.profile.sections.filter((s) => s.on && (s.id !== "badges" || badges) && (config.features.profilePage || !PROFILE_PAGE_SECTIONS.includes(s.id)) && (config.features.verified || s.id !== "proof")).map((s) => s.id);
+    return settings.profile.sections.filter((s) => s.on && (s.id !== "badges" || badges) && (config.features.profilePage || PROFILE_PAGE_NOTICE[s.id] === undefined) && (config.features.verified || s.id !== "proof") && (config.features.projects || s.id !== "built")).map((s) => s.id);
   }
 
   async profile(site: PracticeSite, learner: Learner) {
@@ -529,7 +536,7 @@ export class LearnSpace implements LaneService {
       views: stored?.views ?? 0,
       closedByStaff: stored === null || stored.hiddenAt === null ? null : stored.hiddenReason || "Hidden by the site's team",
       /** The words were changed since the learner agreed. */
-      noticeOld: profilePage && stored !== null && stored.public && stored.noticeVersion < PROFILE_NOTICE_VERSION,
+      noticeOld: profilePage && stored !== null && stored.public && stored.noticeVersion < (config.features.projects ? PROFILE_NOTICE_VERSION : 2),
     };
   }
 
@@ -569,8 +576,8 @@ export class LearnSpace implements LaneService {
     const [got, settings, config] = await Promise.all([record ?? this.recordOf(orgId, stored.learnerId), this.settings(orgId), this.base.settings(orgId)]);
     record = got;
     const body = normalizeProfile(stored.body);
-    // What the first notice did not name waits until its owner agrees to the second.
-    const sections = this.#shown(settings, config).filter((id) => !body.keptBack.includes(id) && (stored.noticeVersion >= 2 || !PROFILE_PAGE_SECTIONS.includes(id)));
+    // What the notice they agreed to did not name waits until they agree to a later one.
+    const sections = this.#shown(settings, config).filter((id) => !body.keptBack.includes(id) && stored.noticeVersion >= (PROFILE_PAGE_NOTICE[id] ?? 1));
     const shows = (id: ProfileSectionId) => sections.includes(id);
     return {
       name: stored.name,
@@ -606,17 +613,19 @@ export class LearnSpace implements LaneService {
   recordOf(orgId: OrgId, learnerId: string) {
     return this.#record(orgId, learnerId, true);
   }
-  /** What only the profile's own page has: the contests and the proof, of a learner who shows them. */
+  /** What only the profile's own page has: the contests, the proof and the projects done here, of a learner who shows them. */
   async pageParts(orgId: OrgId, learnerId: string) {
-    const [contests, proof] = await Promise.all([
+    const other = <T>(what: string, nothing: T) => (error: unknown): T => {
+      this.base.warn(`Learn space: a profile's ${what} was not read (${error instanceof Error ? error.name : typeof error})`);
+      return nothing;
+    };
+    const [contests, proof, built] = await Promise.all([
       this.base.community.contestsOf(orgId, learnerId),
-      // The proof is another service's: without it the page still opens, without that part.
-      this.#proofOf(orgId, learnerId).catch((error: unknown) => {
-        this.base.warn(`Learn space: a profile's proof was not read (${error instanceof Error ? error.name : typeof error})`);
-        return null;
-      }),
+      // These are other services': without one the page still opens, without that part.
+      this.#proofOf(orgId, learnerId).catch(other("proof", null)),
+      this.#builtOf(orgId, learnerId).catch(other("projects", [])),
     ]);
-    return { contests, proof };
+    return { contests, proof, built };
   }
   /** Counts a reader once a day. */
   async countView(orgId: OrgId, learnerId: string, reader: string): Promise<void> {

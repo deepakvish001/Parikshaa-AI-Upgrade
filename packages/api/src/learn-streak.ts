@@ -130,7 +130,9 @@ export class StreakEngine {
   /** The best thing the learner did on a day that keeps it, from what is stored (TP2-PLAN §5.2); null when nothing does. */
   async #wayOf(orgId: OrgId, learnerId: string, day: string): Promise<StreakWay | null> {
     const rules = await this.rules(orgId);
-    const { accepted, lessons } = await this.#store.run(orgId, (t) => t.work(learnerId, day));
+    const { accepted, lessons, projects } = await this.#store.run(orgId, (t) => t.work(learnerId, day));
+    // A whole project is more than a problem.
+    if (projects > 0) return "solve";
     // A code problem is told from a quiz question by its brief, never by its whole question.
     const code = new Set((await this.#practice.problemBriefsByIds(practiceStaff(orgId), accepted.map((a) => a.problemId))).filter((p) => p.kind === "code").map((p) => p.id));
     const onDay = (at: string) => istDay(Date.parse(at)) === day;

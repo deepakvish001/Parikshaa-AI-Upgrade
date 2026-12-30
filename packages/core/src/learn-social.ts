@@ -136,8 +136,10 @@ export const boardStart = (today: string): string => {
 
 // --- the leaderboard: names ------------------------------------------------------------------------------------------
 
-/** The version of the words a learner agrees to when joining; raised when what others see changes. 2: the contest rating too. */
-export const BOARD_NOTICE_VERSION = 2;
+/** The version of the words a learner agrees to when joining; raised when what others see changes. 2: the contest rating too. 3: projects too. */
+export const BOARD_NOTICE_VERSION = 3;
+/** Who agreed to this version or a later one is on the projects' boards; one who joined before it is not, until they say so. */
+export const BOARD_PROJECT_NOTICE = 3;
 /** Who agreed to this version or a later one is on the board by contest rating; one who joined before it is not, until they say so. */
 export const BOARD_RATING_NOTICE = 2;
 /** A name may change once in this many days, or at once after a moderator asked for another. Leaving and joining again does not get around it. */
@@ -200,6 +202,8 @@ export interface BoardMe {
   readonly renameFrom: string | null;
   /** They agreed that others here see their contest rating beside their board name. */
   readonly ratingShown: boolean;
+  /** They agreed to words that name projects: the projects' boards show them. */
+  readonly projectsShown: boolean;
 }
 
 /** A place by contest rating: of learners who joined the board and agreed to that. */

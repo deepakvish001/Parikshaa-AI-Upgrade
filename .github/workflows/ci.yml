@@ -48,7 +48,7 @@ jobs:
       # One suite's failure says nothing of the others: let each finish.
       fail-fast: false
       matrix:
-        suite: [api-1, api-2, api-3, store, others]
+        suite: [api-1, api-2, api-3, store, others, projects-1, projects-2, projects-3]
     steps:
       - uses: actions/checkout@v7
 
@@ -73,11 +73,15 @@ jobs:
             store) npm test -w @parikshaa/store ;;
             others)
               failed=""
-              for package in console core mongo-lite runner studio-kit verify viva web webjudge; do
+              for package in console core mongo-lite runner studio-kit verify viva web; do
                 npm test -w "@parikshaa/$package" || failed="$failed $package"
               done
+              # Its projects are the three suites below.
+              npm test -w @parikshaa/webjudge -- --exclude src/project.test.ts || failed="$failed webjudge"
               [ -z "$failed" ] || { echo "::error::Failed:$failed"; exit 1; }
               ;;
+            # Every project of content/projects, in both languages: a third of them on each machine.
+            projects-*) PROJECTS_PART="${SUITE#projects-}/3" npm test -w @parikshaa/webjudge -- src/project.test.ts ;;
             *) echo "::error::No such suite: $SUITE"; exit 1 ;;
           esac
 
@@ -127,7 +131,8 @@ jobs:
         run: timeout 120 "$(node -e 'import("./packages/webjudge/dist/index.js").then((m) => console.log(m.chromiumPath()))')" --headless --no-sandbox --disable-gpu --dump-dom about:blank
       - name: Web judge as root
         if: ${{ !cancelled() }}
-        run: sudo -E env "PATH=$PATH" REQUIRE_CHROMIUM=1 npx vitest run
+        # The projects run without the sandbox, so root adds nothing to them: their own suites above have them all.
+        run: sudo -E env "PATH=$PATH" REQUIRE_CHROMIUM=1 npx vitest run --exclude src/project.test.ts
         working-directory: packages/webjudge
 
       # A learner's server against its hostile tests: only under gVisor, the release taken for the runner above.

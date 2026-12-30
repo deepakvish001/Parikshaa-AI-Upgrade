@@ -28,6 +28,15 @@ const card = z.object({
 });
 const list = z.object({ projects: z.array(card).readonly(), running });
 const group = z.object({ id: z.string(), title: words, worth: z.number().int() });
+const said = z.boolean().nullable();
+const share = z.object({ yes: z.number().int(), of: z.number().int() }).nullable();
+const votes = z.object({ helpful: share, interview: share.describe("How many of those who said met one like it in an interview."), mine: z.object({ helpful: said, interview: said }) });
+const board = z.object({
+  open: z.boolean().describe("False while fewer learners are on it than the site asks for: nobody is named."),
+  people: z.number().int(),
+  rows: z.array(z.object({ rank: z.number().int(), name: z.string().describe("The name they chose for the leaderboard."), points: z.number().int(), seconds: z.number().int().describe("From the run's start to that submission."), language, you: z.boolean() })).readonly(),
+  me: z.object({ joined: z.boolean(), shown: z.boolean().describe("I agreed that the board names my projects."), rank: z.number().int().nullable(), best: z.object({ points: z.number().int(), seconds: z.number().int() }).nullable() }),
+});
 const page = card.extend({
   ai: z.enum(["allowed", "hints", "off"]),
   brief: z.string(),
@@ -36,6 +45,8 @@ const page = card.extend({
   hiddenChecks: z.number().int(),
   runs: z.array(z.object({ id: z.string(), language, state, startedAt: z.string(), best: points, lateBest: points, submissions: z.number().int() })).readonly(),
   running,
+  votes: votes.describe("What learners say of it. Counts are null until 20 have said."),
+  board: z.boolean().describe("Whether projects have a board here."),
   startsLeft: z.number().int().nullable().describe("Runs I may still start today, Indian time; null when signed out."),
 });
 const files = z.record(z.string().max(80), z.string().max(60_000));
@@ -149,6 +160,22 @@ export function registerLearnProjectsRoutes(routes: LaneRoutes, deps: LaneRouteD
       const site = await guards.site(request);
       if (!(await on(site.orgId, reply))) return;
       return mine(reply).send(await lane.page(site, await guards.visitor(site, request), request.params.project, request.query.textLang));
+    },
+  );
+  routes.get(
+    "/practice/:site/projects/:project/board",
+    { schema: { ...schema("A project's board", "Each learner's best submission within the time and before our answer: more points first, then less time. Only learners who joined the leaderboard and agreed that it names their projects. 404 while the site has no such board.", { 200: board }), params: projectAt } },
+    async (request, reply) => {
+      const who = await learnerOf(request, reply);
+      return who === null ? undefined : mine(reply).send(await lane.board(who.site, who.learner, request.params.project));
+    },
+  );
+  routes.put(
+    "/practice/:site/projects/:project/votes",
+    { schema: { ...schema("Say what I think of a project", "Whether it helped me, and whether I met one like it in an interview; null takes a word back. Only after I have submitted something for it: else 409 `not_yet`. Others see counts alone.", { 200: votes }), params: projectAt, body: z.object({ helpful: said, interview: said }) } },
+    async (request, reply) => {
+      const who = await actorOf(request, reply);
+      return who === null ? undefined : mine(reply).send(await lane.vote(who.site, who.learner, request.params.project, request.body));
     },
   );
   routes.post(

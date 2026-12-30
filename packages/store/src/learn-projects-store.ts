@@ -1,5 +1,6 @@
 import type { OrgId, ProjectCheckResult, ProjectDifficulty, ProjectKind, TextLanguage } from "@parikshaa/core";
 import { learnScoped } from "./learn-catalog-store.js";
+import { BOARD_FROM, BOARD_SHOWN } from "./learn-social-store.js";
 import type { LearnerDataPart } from "./learner-data.js";
 import { practiceLearner, practiceStaff } from "./practice-store.js";
 import type { SqlExecutor } from "./sql.js";
@@ -107,6 +108,29 @@ const SUBMISSION = "id, run_id, created_at, sent_by, files, late, after_referenc
 const toSubmission = (r: SubmissionSql): ProjectSubmission => ({
   id: r.id, runId: r.run_id, createdAt: iso(r.created_at), sentBy: r.sent_by, files: r.files, late: r.late, afterReference: r.after_reference, points: r.points, checks: r.checks,
 });
+
+export interface ProjectPlace {
+  /** For the server alone, to mark their own row. */
+  readonly learnerId: string;
+  readonly rank: number;
+  readonly name: string;
+  readonly points: number;
+  readonly seconds: number;
+  readonly language: string;
+}
+export interface ProjectDone {
+  readonly title: string;
+  readonly kind: string;
+  readonly difficulty: string;
+  readonly language: string;
+  readonly points: number;
+  readonly at: string;
+}
+export interface ProjectVoteCounts {
+  readonly helpful: { readonly yes: number; readonly of: number };
+  readonly interview: { readonly yes: number; readonly of: number };
+  readonly mine: { readonly helpful: boolean | null; readonly interview: boolean | null };
+}
 
 /** Submissions of one run: enough for any learner, and the judge is not one learner's. */
 export const PROJECT_SUBMISSIONS = 60;
@@ -378,6 +402,97 @@ export class LearnProjectsStore {
     return due.length;
   }
 
+  /** Who got all of a project's points since `since`, within the time and before our answer, and has no coins under its key yet. */
+  async unpaid(orgId: OrgId, since: Date): Promise<readonly { readonly learnerId: string; readonly projectId: string }[]> {
+    return this.#staff(orgId, async (tx) =>
+      tx.query<{ learnerId: string; projectId: string }>(
+        `SELECT DISTINCT s.learner_id AS "learnerId", r.project_id AS "projectId" FROM learn_project_submissions s JOIN learn_project_runs r ON r.org_id = s.org_id AND r.id = s.run_id
+          WHERE s.org_id = $1 AND s.points = 100 AND NOT s.late AND NOT s.after_reference AND s.created_at >= $2
+            AND NOT EXISTS (SELECT 1 FROM prep_coins c WHERE c.org_id = s.org_id AND c.learner_id = s.learner_id AND c.key = 'project:' || r.project_id) LIMIT 1000`,
+        [orgId, since],
+      ),
+    );
+  }
+
+  // --- what others see ---------------------------------------------------------------------------------------------------------
+
+  /**
+   * A project's board: of each learner on the site's leaderboard who agreed to words of at least `notice`, the best
+   * submission within the time and before our answer. More points first, then less time. How many there are is counted
+   * before the list is cut.
+   */
+  async board(orgId: OrgId, projectId: string, notice: number, most: number): Promise<{ readonly people: number; readonly places: readonly ProjectPlace[] }> {
+    return this.#staff(orgId, async (tx) => {
+      const rows = await tx.query<ProjectPlace & { people: number }>(
+        `WITH best AS (SELECT DISTINCT ON (s.learner_id) s.learner_id, s.points, extract(epoch FROM s.created_at - r.started_at)::int AS seconds, r.language
+                         FROM learn_project_submissions s JOIN learn_project_runs r ON r.org_id = s.org_id AND r.id = s.run_id
+                        WHERE s.org_id = $1 AND r.project_id = $2 AND s.points > 0 AND NOT s.late AND NOT s.after_reference
+                        ORDER BY s.learner_id, s.points DESC, s.created_at - r.started_at)
+         SELECT b.learner_id AS "learnerId", m.name, b.points, b.seconds, b.language, (rank() OVER (ORDER BY b.points DESC, b.seconds))::int AS rank, (count(*) OVER ())::int AS people
+           FROM best b JOIN ${BOARD_FROM} ON m.org_id = $1 AND m.learner_id = b.learner_id
+          WHERE m.notice_version >= $3 AND ${BOARD_SHOWN} ORDER BY rank, m.name_key LIMIT $4`,
+        [orgId, projectId, notice, most],
+      );
+      return { people: rows[0]?.people ?? 0, places: rows.map(({ people: _, ...r }) => r) };
+    });
+  }
+
+  /** The learner's own best on it, by the board's rule. */
+  async ownBest(orgId: OrgId, learnerId: string, projectId: string): Promise<{ readonly points: number; readonly seconds: number } | null> {
+    return this.#own(orgId, learnerId, async (tx) =>
+      (
+        await tx.query<{ points: number; seconds: number }>(
+          `SELECT s.points, extract(epoch FROM s.created_at - r.started_at)::int AS seconds FROM learn_project_submissions s JOIN learn_project_runs r ON r.org_id = s.org_id AND r.id = s.run_id
+            WHERE s.org_id = $1 AND s.learner_id = $2 AND r.project_id = $3 AND s.points > 0 AND NOT s.late AND NOT s.after_reference ORDER BY s.points DESC, s.created_at - r.started_at LIMIT 1`,
+          [orgId, learnerId, projectId],
+        )
+      )[0] ?? null,
+    );
+  }
+
+  /** The projects a learner did well in (`least` points or more, within the time and before our answer), best first: for their profile. */
+  async done(orgId: OrgId, learnerId: string, least: number): Promise<readonly ProjectDone[]> {
+    return this.#staff(orgId, async (tx) =>
+      (
+        await tx.query<{ title: string; kind: string; difficulty: string; language: string; points: number; at: string | Date }>(
+          `SELECT * FROM (SELECT DISTINCT ON (r.project_id) p.title, p.kind, p.difficulty, r.language, s.points, s.created_at AS at
+                            FROM learn_project_submissions s JOIN learn_project_runs r ON r.org_id = s.org_id AND r.id = s.run_id JOIN learn_projects p ON p.org_id = r.org_id AND p.id = r.project_id
+                           WHERE s.org_id = $1 AND s.learner_id = $2 AND s.points >= $3 AND NOT s.late AND NOT s.after_reference ORDER BY r.project_id, s.points DESC, s.created_at) x ORDER BY points DESC, at DESC, title LIMIT 40`,
+          [orgId, learnerId, least],
+        )
+      ).map((r) => ({ ...r, at: iso(r.at) })),
+    );
+  }
+
+  /** What learners say of a project, and what this one does. */
+  async votes(orgId: OrgId, projectId: string, learnerId: string | null): Promise<ProjectVoteCounts> {
+    return this.#staff(orgId, async (tx) => {
+      const [n] = await tx.query<{ helped: number; not_helped: number; met: number; not_met: number }>(
+        `SELECT (count(*) FILTER (WHERE helpful))::int AS helped, (count(*) FILTER (WHERE NOT helpful))::int AS not_helped, (count(*) FILTER (WHERE interview))::int AS met, (count(*) FILTER (WHERE NOT interview))::int AS not_met
+           FROM learn_project_votes WHERE org_id = $1 AND project_id = $2`,
+        [orgId, projectId],
+      );
+      const [mine] = learnerId === null ? [] : await tx.query<{ helpful: boolean | null; interview: boolean | null }>(`SELECT helpful, interview FROM learn_project_votes WHERE org_id = $1 AND project_id = $2 AND learner_id = $3`, [orgId, projectId, learnerId]);
+      return { helpful: { yes: n!.helped, of: n!.helped + n!.not_helped }, interview: { yes: n!.met, of: n!.met + n!.not_met }, mine: mine ?? { helpful: null, interview: null } };
+    });
+  }
+
+  /** A learner's word on a project they have submitted something for; false for one they have not. Nothing said at all takes the row away. */
+  async vote(orgId: OrgId, learnerId: string, projectId: string, said: { readonly helpful: boolean | null; readonly interview: boolean | null }, now: Date): Promise<boolean> {
+    return this.#staff(orgId, async (tx) => {
+      const did = await tx.query(`SELECT 1 FROM learn_project_submissions s JOIN learn_project_runs r ON r.org_id = s.org_id AND r.id = s.run_id WHERE s.org_id = $1 AND s.learner_id = $2 AND r.project_id = $3 LIMIT 1`, [orgId, learnerId, projectId]);
+      if (did.length === 0) return false;
+      if (said.helpful === null && said.interview === null) await tx.query(`DELETE FROM learn_project_votes WHERE org_id = $1 AND learner_id = $2 AND project_id = $3`, [orgId, learnerId, projectId]);
+      else
+        await tx.query(
+          `INSERT INTO learn_project_votes (org_id, project_id, learner_id, helpful, interview, updated_at) VALUES ($1, $2, $3, $4, $5, $6)
+           ON CONFLICT (org_id, project_id, learner_id) DO UPDATE SET helpful = excluded.helpful, interview = excluded.interview, updated_at = excluded.updated_at`,
+          [orgId, projectId, learnerId, said.helpful, said.interview, now],
+        );
+      return true;
+    });
+  }
+
   /** The sites there are, for the hourly sweep. */
   async siteOrgs(): Promise<readonly OrgId[]> {
     return (await this.#sql.query<{ org_id: OrgId }>(`SELECT org_id FROM practice_sites ORDER BY org_id`)).map((r) => r.org_id);
@@ -410,13 +525,17 @@ export class LearnProjectsStore {
 export const LEARN_PROJECTS_DATA: LearnerDataPart = {
   key: "projects",
   // Its submissions, steps and words go with each run (ON DELETE CASCADE).
-  erase: (tx, orgId, learnerId) => tx.query(`DELETE FROM learn_project_runs WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]),
+  erase: async (tx, orgId, learnerId) => {
+    await tx.query(`DELETE FROM learn_project_votes WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
+    await tx.query(`DELETE FROM learn_project_runs WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
+  },
   read: async (tx, orgId, learnerId) => {
     const mine = [orgId, learnerId];
     const runs = await tx.query<RunSql & { title: string }>(`SELECT r.*, p.title FROM learn_project_runs r JOIN learn_projects p ON p.org_id = r.org_id AND p.id = r.project_id WHERE r.org_id = $1 AND r.learner_id = $2 ORDER BY r.started_at LIMIT 2000`, mine);
     const sent = await tx.query<SubmissionSql>(`SELECT ${SUBMISSION} FROM learn_project_submissions WHERE org_id = $1 AND learner_id = $2 ORDER BY created_at LIMIT 5000`, mine);
     const steps = await tx.query<{ run_id: string; at: string | Date; kind: string }>(`SELECT run_id, at, kind FROM learn_project_steps WHERE org_id = $1 AND learner_id = $2 ORDER BY n LIMIT 20000`, mine);
     const words = await tx.query<{ run_id: string; question: number; answer: string; mark: number | null }>(`SELECT run_id, question, answer, mark FROM learn_project_words WHERE org_id = $1 AND learner_id = $2 ORDER BY run_id, question`, mine);
+    const votes = await tx.query<{ project_id: string; helpful: boolean | null; interview: boolean | null }>(`SELECT project_id, helpful, interview FROM learn_project_votes WHERE org_id = $1 AND learner_id = $2`, mine);
     if (runs.length === 0) return null;
     return runs.map((r) => ({
       project: r.title,
@@ -427,6 +546,7 @@ export const LEARN_PROJECTS_DATA: LearnerDataPart = {
       files: r.files,
       submissions: sent.filter((s) => s.run_id === r.id).map((s) => ({ at: iso(s.created_at), files: s.files, points: s.points, late: s.late })),
       steps: steps.filter((s) => s.run_id === r.id).map((s) => ({ at: iso(s.at), kind: s.kind })),
+      said: votes.filter((v) => v.project_id === r.project_id).map(({ helpful, interview }) => ({ helpful, interview }))[0] ?? null,
       explained: words.filter((w) => w.run_id === r.id).map(({ question, answer, mark }) => ({ question: question + 1, answer, mark })),
     }));
   },

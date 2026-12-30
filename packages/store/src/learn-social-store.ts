@@ -63,12 +63,12 @@ const dayOf = (at: string | Date): string => (at instanceof Date ? at.toISOStrin
 /** Who has said in a contest's registration that they are under 18 (`l` the learner's id). */
 const UNDER_18 = (org: string, l: string) => `EXISTS (SELECT 1 FROM contest_registrations r WHERE r.org_id = ${org} AND r.learner_id = ${l} AND NOT r.adult_declared)`;
 /** The one rule for who others may see on the board (`m` its row, `l` the account's): TP2-PLAN §8.3. */
-const SHOWN = `m.hidden_at IS NULL AND m.left_at IS NULL AND l.erased_at IS NULL AND NOT ${UNDER_18("m.org_id", "m.learner_id")}`;
+export const BOARD_SHOWN = `m.hidden_at IS NULL AND m.left_at IS NULL AND l.erased_at IS NULL AND NOT ${UNDER_18("m.org_id", "m.learner_id")}`;
 /** Whether a row someone left is still needed (`m` its row; `$days` the days in which a name may not change; `$now` the moment). */
 const STILL_HELD = (now: string, days: string) => `(m.hidden_at IS NOT NULL OR greatest(m.name_changed_at, m.rename_asked_at) > ${now}::timestamptz - ${days}::int * interval '1 day')`;
 /** The name of one who left, as their row keeps it: enough to tell it from another, and not a name anyone can read. */
 const leftKey = (orgId: string, learnerId: string, key: string): string => createHash("sha256").update(JSON.stringify(["board-name", orgId, learnerId, key]), "utf8").digest("hex");
-const FROM_MEMBERS = `learn_board_members m JOIN learners l ON l.id = m.learner_id AND l.org_id = m.org_id`;
+export const BOARD_FROM = `learn_board_members m JOIN learners l ON l.id = m.learner_id AND l.org_id = m.org_id`;
 
 export class LearnSocialStore {
   /** Read through `learnScoped`, never bare. */
@@ -270,12 +270,12 @@ export class LearnSocialStore {
   /** A period's places, best first, and how many members others may see at all. Every condition of who appears is here. */
   places(orgId: OrgId, from: string, to: string): Promise<{ readonly members: number; readonly places: readonly BoardPlace[] }> {
     return this.#staff(orgId, async (tx) => {
-      const [n] = await tx.query<{ n: number }>(`SELECT count(*)::int AS n FROM ${FROM_MEMBERS} WHERE m.org_id = $1 AND ${SHOWN}`, [orgId]);
+      const [n] = await tx.query<{ n: number }>(`SELECT count(*)::int AS n FROM ${BOARD_FROM} WHERE m.org_id = $1 AND ${BOARD_SHOWN}`, [orgId]);
       const rows = await tx.query<{ learner_id: string; name: string; points: number; days: number; rank: number }>(
         `WITH p AS (SELECT learner_id, sum(points)::int AS points, count(*)::int AS days FROM learn_board_points WHERE org_id = $1 AND day BETWEEN $2::date AND $3::date GROUP BY learner_id)
          SELECT m.learner_id, m.name, p.points, p.days, (rank() OVER (ORDER BY p.points DESC, p.days DESC))::int AS rank
-           FROM p JOIN ${FROM_MEMBERS} ON m.org_id = $1 AND m.learner_id = p.learner_id
-          WHERE ${SHOWN} ORDER BY rank, m.name_key LIMIT ${BOARD_PLACES}`,
+           FROM p JOIN ${BOARD_FROM} ON m.org_id = $1 AND m.learner_id = p.learner_id
+          WHERE ${BOARD_SHOWN} ORDER BY rank, m.name_key LIMIT ${BOARD_PLACES}`,
         [orgId, from, to],
       );
       return { members: n?.n ?? 0, places: rows.map((r) => ({ learnerId: r.learner_id, rank: r.rank, name: r.name, points: r.points, days: r.days })) };
@@ -288,10 +288,10 @@ export class LearnSocialStore {
       // The count is over every place, before the limit cuts the list.
       const rows = await tx.query<{ learner_id: string; name: string; rating: number; change: number; contests: string; rank: string; people: string }>(
         `SELECT m.learner_id, m.name, r.rating, r.change, r.contests, rank() OVER (ORDER BY r.rating DESC) AS rank, count(*) OVER () AS people
-           FROM ${FROM_MEMBERS} CROSS JOIN LATERAL (
+           FROM ${BOARD_FROM} CROSS JOIN LATERAL (
              SELECT x.after AS rating, x.after - x.before AS change, count(*) OVER () AS contests FROM prep_ratings x
               WHERE x.org_id = m.org_id AND x.learner_id = m.learner_id ORDER BY x.rated_at DESC, x.contest_id DESC LIMIT 1) r
-          WHERE m.org_id = $1 AND m.notice_version >= $2 AND ${SHOWN} ORDER BY rank, m.name_key LIMIT ${BOARD_PLACES}`,
+          WHERE m.org_id = $1 AND m.notice_version >= $2 AND ${BOARD_SHOWN} ORDER BY rank, m.name_key LIMIT ${BOARD_PLACES}`,
         [orgId, notice],
       );
       return { people: Number(rows[0]?.people ?? 0), places: rows.map((r) => ({ learnerId: r.learner_id, rank: Number(r.rank), name: r.name, rating: Number(r.rating), change: Number(r.change), contests: Number(r.contests) })) };
@@ -326,7 +326,7 @@ export class LearnSocialStore {
         `SELECT m.learner_id, m.name, m.name_key, l.name AS account, m.joined_at, m.left_at, m.hidden_at, m.hidden_by, m.hidden_reason, m.rename_asked_at IS NOT NULL AS asked,
                 ${UNDER_18("m.org_id", "m.learner_id")} AS under,
                 (SELECT coalesce(sum(points), 0)::int FROM learn_board_points p WHERE p.org_id = m.org_id AND p.learner_id = m.learner_id AND p.day BETWEEN $4::date AND $5::date) AS points
-           FROM ${FROM_MEMBERS}
+           FROM ${BOARD_FROM}
           WHERE m.org_id = $1 AND l.erased_at IS NULL AND (m.left_at IS NULL OR m.hidden_at IS NOT NULL) AND ($2::text IS NULL OR strpos(lower(m.name), lower($2)) > 0 OR strpos(lower(l.name), lower($2)) > 0) AND ($3::text IS NULL OR m.name_key > $3)
           ORDER BY m.name_key LIMIT $6`,
         [orgId, options.q ?? null, options.after ?? null, options.from, options.to, options.limit + 1],

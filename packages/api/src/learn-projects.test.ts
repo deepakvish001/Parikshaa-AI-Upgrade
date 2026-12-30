@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { DEFAULT_LEARN_CONFIG, decodeRun, type OrgId, type ProjectList, type ProjectPage, type ProjectRunView } from "@parikshaa/core";
+import { BOARD_NOTICE_VERSION, DEFAULT_LEARN_CONFIG, decodeRun, type OrgId, type ProjectBoard, type ProjectList, type ProjectPage, type ProjectRunView } from "@parikshaa/core";
 import { RunnerUnavailable, type CodeRunner, type RunRequest, type RunResult } from "@parikshaa/runner";
 import { ContentStore, LEARN_PROJECTS_DATA, learnScoped, pgliteExecutor, PracticeStore, practiceStaff, PrepStore, type SqlExecutor } from "@parikshaa/store";
 import { importStages } from "./content-import.js";
@@ -58,9 +58,9 @@ const refused = async (status: number, error: string, method: string, url: strin
   const res = await call(method, url, who, body);
   expect([res.statusCode, (res.json() as { error: string }).error], `${method} ${url}: ${res.payload}`).toEqual([status, error]);
 };
-const turn = async (projects: boolean) => {
+const turn = async (projects: boolean, projectBoard = false) => {
   const { version } = await ok("GET", "/practice-admin/learn-config", owner);
-  await ok("PUT", "/practice-admin/learn-config", owner, { version, config: { ...DEFAULT_LEARN_CONFIG, features: { ...DEFAULT_LEARN_CONFIG.features, projects } } });
+  await ok("PUT", "/practice-admin/learn-config", owner, { version, config: { ...DEFAULT_LEARN_CONFIG, features: { ...DEFAULT_LEARN_CONFIG.features, projects, projectBoard, leaderboard: projectBoard }, screens: DEFAULT_LEARN_CONFIG.screens.map((s) => (s.id === "leaderboard" && projectBoard ? { ...s, state: "on" as const } : s)) } });
 };
 const start = (who: string, language = "node") => ok<ProjectRunView>("POST", `${S}/projects/seat-hold/runs`, token[who]!, { language });
 const at = (run: { id: string }, rest = "") => `${S}/project-runs/${run.id}${rest}`;
@@ -86,7 +86,7 @@ beforeAll(async () => {
   owner = await signIn(app, "owner@nit.test");
   await enrolTotp(app, owner, now);
   await ok("PUT", "/practice-admin/site", owner, { slug: "nit-practice", title: "NIT", welcome: "", open: true });
-  for (const name of ["Asha", "Bala"]) {
+  for (const name of ["Asha", "Bala", "Chitra"]) {
     const made = await ok("POST", `${S}/signup`, null, { name, email: `${name.toLowerCase()}@example.com`, password: "a long enough password" });
     token[name] = made.token;
     learnerId[name] = made.learner.id;
@@ -292,5 +292,84 @@ describe("after a run", () => {
     await refused(404, "not_found", "POST", at(run, "/words"), token["Asha"]!, { question: 9, mark: 1 });
     expect((await say({ question: 1, answer: "Because a timer may be late." })).explain[1]).toMatchObject({ answer: "Because a timer may be late.", good: expect.stringContaining("lost when the server restarts"), mark: null });
     expect((await say({ question: 1, mark: 0 })).explain.map((e) => [e.good === null, e.mark])).toEqual([[true, null], [false, 0], [true, null]]);
+  });
+});
+
+describe("what full points give", () => {
+  const coins = async (who: string) => ((await ok("GET", `${S}/coins`, token[who]!)).history as { rule: string; amount: number }[]).filter((c) => c.rule === "project");
+  const kept = async (who: string) => (await lanes.badges.streak.shown(org, learnerId[who]!)).keptToday;
+
+  it("is a hard problem's coins and the day's streak, once a project, and not after our answer", async () => {
+    const run = await start("Chitra");
+    await submit("Chitra", run, BASICS);
+    const some = await settled("Chitra", run);
+    expect([await coins("Chitra"), await kept("Chitra")]).toEqual([[], false]);
+    await submit("Chitra", some, "all");
+    await settled("Chitra", run);
+    await vi.waitFor(async () => expect([(await coins("Chitra")).map((c) => c.amount), await kept("Chitra")]).toEqual([[20], true]));
+    // The same project on another day is nothing new.
+    now += 24 * 60 * MIN;
+    const again = await start("Chitra");
+    await submit("Chitra", again, "all");
+    await settled("Chitra", again);
+    await lanes.sweep();
+    expect([(await coins("Chitra")).length, await kept("Chitra")]).toEqual([1, false]);
+  });
+
+  it("is made good by the hourly sweep when the paying failed", async () => {
+    const pay = vi.spyOn(lanes.base.prep, "projectDone").mockRejectedValueOnce(new Error("away"));
+    const before = (await coins("Bala")).length;
+    const run = await start("Bala");
+    await submit("Bala", run, "all");
+    await settled("Bala", run);
+    await vi.waitFor(() => expect(pay).toHaveBeenCalledTimes(1));
+    expect((await coins("Bala")).length).toBe(before);
+    await lanes.sweep();
+    expect([(await coins("Bala")).length, await kept("Bala")]).toEqual([1, true]);
+    pay.mockRestore();
+  });
+});
+
+describe("what others did and say", () => {
+  it("has a board only where the site wants one, and names only those who joined and agreed", async () => {
+    // Learners of its own: nobody takes away what they did, and the limit on submits is theirs.
+    for (const name of ["Dev", "Esha"]) {
+      token[name] = (await ok("POST", `${S}/signup`, null, { name, email: `${name.toLowerCase()}@example.com`, password: "a long enough password" })).token;
+      const run = await start(name);
+      now += (name === "Dev" ? 9 : 12) * MIN;
+      await submit(name, run, "all");
+      await settled(name, run);
+    }
+    const page = () => ok<ProjectPage>("GET", `${S}/projects/seat-hold`, token["Dev"]!);
+    expect((await page()).board).toBe(false);
+    await refused(404, "not_found", "GET", `${S}/projects/seat-hold/board`, token["Dev"]!);
+    await turn(true, true);
+    expect((await page()).board).toBe(true);
+    await refused(404, "not_found", "GET", `${S}/projects/none/board`, token["Dev"]!);
+    await refused(401, "sign_in_required", "GET", `${S}/projects/seat-hold/board`, null);
+    await ok("PUT", "/practice-admin/social/settings", owner, { minMembers: 3, readOnly: false, houseRules: "", version: 0 });
+    const board = (who: string) => ok<ProjectBoard>("GET", `${S}/projects/seat-hold/board`, token[who]!);
+    expect(await board("Dev")).toMatchObject({ open: false, people: 0, rows: [], me: { joined: false, shown: false, rank: null, best: { points: 100 } } });
+    await db.exec("RESET ROLE");
+    await db.exec(`UPDATE learners SET email_verified_at = now()`);
+    await db.exec("SET ROLE parikshaa_app");
+    for (const [who, name] of [["Dev", "Night Owl"], ["Esha", "Red Kite"], ["Chitra", "Blue Jay"]] as const) await ok("PUT", `${S}/board/me`, token[who]!, { name, adult: true, noticeVersion: BOARD_NOTICE_VERSION });
+    now += 2 * MIN;
+    const seen = await board("Dev");
+    expect(seen).toMatchObject({ open: true, people: 3, me: { joined: true, shown: true, rank: expect.any(Number) } });
+    expect(seen.rows.filter((r) => r.you).map((r) => r.name)).toEqual(["Night Owl"]);
+    expect(seen.rows.map((r) => r.seconds)).toEqual([...seen.rows.map((r) => r.seconds)].sort((a, b) => a - b));
+    expect(JSON.stringify(seen)).not.toMatch(/Esha|example\.com/);
+    expect(JSON.stringify(seen)).not.toContain(learnerId["Chitra"]);
+    await turn(true);
+  });
+
+  it("takes a learner's word once they have submitted, and says no counts while few have spoken", async () => {
+    const made = await ok("POST", `${S}/signup`, null, { name: "Farah", email: "farah@example.com", password: "a long enough password" });
+    await refused(409, "not_yet", "PUT", `${S}/projects/seat-hold/votes`, made.token, { helpful: true, interview: null });
+    await refused(404, "not_found", "PUT", `${S}/projects/none/votes`, token["Dev"]!, { helpful: true, interview: null });
+    expect(await ok("PUT", `${S}/projects/seat-hold/votes`, token["Dev"]!, { helpful: true, interview: false })).toEqual({ helpful: null, interview: null, mine: { helpful: true, interview: false } });
+    expect((await ok<ProjectPage>("GET", `${S}/projects/seat-hold`, token["Dev"]!)).votes.mine).toEqual({ helpful: true, interview: false });
+    expect((await ok<ProjectPage>("GET", `${S}/projects/seat-hold`, null)).votes).toEqual({ helpful: null, interview: null, mine: { helpful: null, interview: null } });
   });
 });

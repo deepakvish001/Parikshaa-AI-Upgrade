@@ -514,6 +514,9 @@ const POINTS: readonly (readonly [icon: LearnIcon, tone: Tone, what: string, giv
 const longDay = (iso: string) => new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long" }).format(new Date(iso));
 const why = (error: unknown) => saidWhy(error) ?? "That did not work. Nothing has changed: try again.";
 
+const RATING_WORDS = "your contest rating, its last change and how many rated contests you took";
+const PROJECT_WORDS = "in each project you do, your best points, how long they took and in which language";
+
 function Membership({ me, noticeVersion }: { readonly me: BoardMe; readonly noticeVersion: number }) {
   const { site, notify } = useLearn();
   const { client } = useLearnData();
@@ -539,12 +542,15 @@ function Membership({ me, noticeVersion }: { readonly me: BoardMe; readonly noti
       await refresh();
     },
   });
+  // What the words they agreed to did not name yet: a yes, or a new name, agrees to all of it, so all of it is said.
+  const more = [...(me.ratingShown ? [] : [RATING_WORDS]), ...(me.projectsShown ? [] : [PROJECT_WORDS])];
+  const asks = (!me.ratingShown && features.contestRating) || (!me.projectsShown && features.projectBoard);
   if (me.ageLocked && !me.joined) return null;
   if (!me.joined) {
     return (
       <Box id="lb-join-h" title="Join the leaderboard" className="lb-join">
         <p>
-          Other signed-in learners here will see your board name, your points and how many days you practised, and your contest rating, its last change and how many rated contests you took. Not your account name, email, college, class or streak. Leave any time; your name and points are
+          Other signed-in learners here will see your board name, your points and how many days you practised, and your contest rating, its last change and how many rated contests you took. In each project you do, they see your best points, how long they took and in which language. Not your account name, email, college, class or streak. Leave any time; your name and points are
           deleted at once.
         </p>
         <p className="lb-faint">
@@ -565,11 +571,13 @@ function Membership({ me, noticeVersion }: { readonly me: BoardMe; readonly noti
       <p>
         You appear as <b data-content>{me.name}</b>.
       </p>
-      {me.ratingShown || !features.contestRating ? null : (
+      {!asks ? null : (
         <div className="lb-ask">
-          <p>The leaderboard now has contest ratings too. Say yes, and other signed-in learners here also see your contest rating, its last change and how many rated contests you took, beside this name.</p>
+          <p>
+            The leaderboard shows more now. Say yes, and other signed-in learners here also see {more.join("; and ")}, beside this name.
+          </p>
           <button type="button" className="ln-btn ln-btn-pri" disabled={join.isPending || !online} onClick={() => join.mutate(me.name!)}>
-            Show my contest rating
+            Yes, show it
           </button>
           {join.isError && !renaming ? (
             <p className="ln-notice ln-notice-error" role="alert">
@@ -579,7 +587,7 @@ function Membership({ me, noticeVersion }: { readonly me: BoardMe; readonly noti
         </div>
       )}
       {renaming ? (
-        <NameForm label="Save name" busy={join.isPending} online={online} error={join.isError ? why(join.error) : null} onSend={(name) => join.mutate(name)} onCancel={() => setRenaming(false)} notice={!me.ratingShown && features.contestRating} />
+        <NameForm label="Save name" busy={join.isPending} online={online} error={join.isError ? why(join.error) : null} onSend={(name) => join.mutate(name)} onCancel={() => setRenaming(false)} notice={more.join("; and ")} />
       ) : (
         <div className="lb-row">
           <button type="button" className="ln-btn" disabled={me.renameFrom !== null || !online} onClick={() => setRenaming(true)}>
@@ -618,7 +626,7 @@ function Membership({ me, noticeVersion }: { readonly me: BoardMe; readonly noti
   );
 }
 /** The board name, typed here and never filled in from the account; the first time with "I am 18 or older". */
-function NameForm({ label, busy, online, error, adult = false, notice = false, onSend, onCancel }: { readonly label: string; readonly busy: boolean; readonly online: boolean; readonly error: string | null; readonly adult?: boolean; /** Saving agrees that others see their contest rating too, which they have not said yet. */ readonly notice?: boolean; readonly onSend: (name: string) => void; readonly onCancel?: () => void }) {
+function NameForm({ label, busy, online, error, adult = false, notice = "", onSend, onCancel }: { readonly label: string; readonly busy: boolean; readonly online: boolean; readonly error: string | null; readonly adult?: boolean; /** Saving agrees that others see their contest rating too, which they have not said yet. */ readonly notice?: string; readonly onSend: (name: string) => void; readonly onCancel?: () => void }) {
   const id = useId();
   const [name, setName] = useState("");
   const [old, setOld] = useState(false);
@@ -646,7 +654,7 @@ function NameForm({ label, busy, online, error, adult = false, notice = false, o
         />
       </label>
       <p className="lb-faint" id={`${id}-hint`}>
-        A name you are happy for others to read. It need not be your own.{notice ? " Saving it also shows your contest rating beside it to other signed-in learners here." : null}
+        A name you are happy for others to read. It need not be your own.{notice === "" ? null : ` Saving it also shows other signed-in learners here ${notice}.`}
       </p>
       {adult ? (
         <label className="lb-check">

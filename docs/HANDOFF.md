@@ -11,7 +11,7 @@ yahan aata hai.
 | **HLD Problems** (system design ka course, tracker row 202) | **Bana, owner ki haan ka intezaar** (29 Dec 2026): page `/hld` aur 380 sawaal; lanes `claude/hld-l1` se `l6` jud chuki hain | `deepakvish001/gracious-clarke-j01mce` (`main` ke upar; LLD ki #231 merge ho chuki) | [#237](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/237) draft | [learn/HLD-PLAN.md](learn/HLD-PLAN.md) §6 (staging) |
 
 
-**Migration numbers (29 Dec 2026, shaam):** `main` par Hire (PR #225) ke saath 0154 tak liye ja chuke; Projects (PR #226) `0155`, Data Labs (PR #234) `0156`. Hire ki PR #230 0138, 0147, 0148, 0150, 0151 aur 0160–0164 leti hai. Battles (PR #232) `0170` aur `0171`. Agla khaali 0157 se 0159, 0165 se 0169, phir 0172. Purana: Learn 0097–0114, Hire 0115 se ([learn/launch/TUF-PARITY-PLAN.md](learn/launch/TUF-PARITY-PLAN.md) §4).
+**Migration numbers (29 Dec 2026, shaam):** `main` par Hire (PR #225) ke saath 0154 tak liye ja chuke; Projects (PR #226) `0155`, Data Labs (PR #234) `0156`, Projects P4 (PR #236) `0157`. Hire ki PR #230 0138, 0147, 0148, 0150, 0151 aur 0160–0164 leti hai. Battles (PR #232) `0170` aur `0171`. Agla khaali 0158 se 0159, 0165 se 0169, phir 0172. Purana: Learn 0097–0114, Hire 0115 se ([learn/launch/TUF-PARITY-PLAN.md](learn/launch/TUF-PARITY-PLAN.md) §4).
 **Niyam:**
 - Branch ya PR badle (jaise PR merge hokar kaam nayi branch par shift ho), to **sabse pehle is table ko update karke
   push karo**. Agla session isi se rasta dhoondhta hai.

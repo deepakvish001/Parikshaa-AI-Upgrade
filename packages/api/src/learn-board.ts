@@ -1,5 +1,6 @@
 import {
   BOARD_NOTICE_VERSION,
+  BOARD_PROJECT_NOTICE,
   BOARD_RATING_NOTICE,
   BOARD_RENAME_DAYS,
   boardDay,
@@ -164,7 +165,7 @@ export class LearnBoard {
 
   async #me(orgId: OrgId, learnerId: string, from: string, to: string): Promise<BoardMe> {
     const [member, ageLocked] = await Promise.all([this.#store.member(orgId, learnerId), this.#store.underAge(orgId, learnerId)]);
-    const none = { joined: false, name: null, points: null, days: null, rank: null, pastEnd: false, hiddenReason: null, ageLocked, renameFrom: null, ratingShown: false } as const;
+    const none = { joined: false, name: null, points: null, days: null, rank: null, pastEnd: false, hiddenReason: null, ageLocked, renameFrom: null, ratingShown: false, projectsShown: false } as const;
     if (member === null) return none;
     const renameAt = Date.parse(member.nameChangedAt) + BOARD_RENAME_DAYS * 86_400_000;
     const renameFrom = member.renameAsked || renameAt <= this.#base.now() ? null : new Date(renameAt).toISOString();
@@ -182,6 +183,7 @@ export class LearnBoard {
       ageLocked,
       renameFrom,
       ratingShown: member.noticeVersion >= BOARD_RATING_NOTICE,
+      projectsShown: member.noticeVersion >= BOARD_PROJECT_NOTICE,
     };
   }
 

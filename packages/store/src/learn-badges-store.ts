@@ -14,6 +14,9 @@ const iso = (value: string | Date): string => new Date(value).toISOString();
 const isoOrNull = (value: string | Date | null): string | null => (value === null ? null : iso(value));
 const json = (value: unknown): unknown => (typeof value === "string" ? (JSON.parse(value) as unknown) : value);
 const IST_DAY = (column: string) => `to_char(${column} AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD')`;
+/** When each learner first got all the points of each project, within the time and before our answer (migration 0155): $1 is the organisation. */
+const FULL_PROJECTS = `SELECT s.learner_id, r.project_id, min(s.created_at) AS first_at FROM learn_project_submissions s JOIN learn_project_runs r ON r.org_id = s.org_id AND r.id = s.run_id
+  WHERE s.org_id = $1 AND s.points = 100 AND NOT s.late AND NOT s.after_reference GROUP BY s.learner_id, r.project_id`;
 const dayStart = (day: string) => `${day}T00:00:00+05:30`;
 
 export interface StreakRow extends StreakSummary {
@@ -322,14 +325,15 @@ export class BadgesTx {
          SELECT ${IST_DAY("created_at")} AS day, true AS practised FROM practice_submissions WHERE org_id = $1 AND learner_id = $2 AND status = 'passed'
          UNION SELECT ${IST_DAY("created_at")}, true FROM prep_checkpoint_submissions WHERE org_id = $1 AND learner_id = $2 AND status = 'passed'
          UNION SELECT ${IST_DAY("done_at")}, true FROM prep_lessons_done WHERE org_id = $1 AND learner_id = $2
+         UNION SELECT ${IST_DAY("first_at")}, true FROM (${FULL_PROJECTS}) p WHERE learner_id = $2
          UNION SELECT to_char(f.day, 'YYYY-MM-DD'), false FROM prep_freezes f WHERE f.org_id = $1 AND f.learner_id = $2) d
         GROUP BY day ORDER BY day`,
       [this.orgId, learnerId],
     );
   }
 
-  /** What was accepted (in practice or a stage test) and finished on one day: each problem with every time the learner's answer to it was accepted. */
-  async work(learnerId: string, day: string): Promise<{ readonly accepted: readonly { readonly problemId: string; readonly times: readonly string[] }[]; readonly lessons: number }> {
+  /** What was accepted (in practice or a stage test) and finished on one day: each problem with every time the learner's answer to it was accepted; and the projects that got all their points for the first time. */
+  async work(learnerId: string, day: string): Promise<{ readonly accepted: readonly { readonly problemId: string; readonly times: readonly string[] }[]; readonly lessons: number; readonly projects: number }> {
     const rows = await this.tx.query<{ problem_id: string; at: string | Date }>(
       `WITH accepted AS (
          SELECT problem_id, created_at FROM practice_submissions WHERE org_id = $1 AND learner_id = $2 AND status = 'passed' AND created_at < $4::timestamptz
@@ -345,7 +349,13 @@ export class BadgesTx {
       dayStart(day),
       new Date(Date.parse(dayStart(day)) + 86_400_000),
     ]);
-    return { accepted: [...by].map(([problemId, times]) => ({ problemId, times })), lessons: Number(l!.n) };
+    const [p] = await this.tx.query<{ n: string }>(`SELECT count(*) AS n FROM (${FULL_PROJECTS}) p WHERE learner_id = $2 AND first_at >= $3::timestamptz AND first_at < $4::timestamptz`, [
+      this.orgId,
+      learnerId,
+      dayStart(day),
+      new Date(Date.parse(dayStart(day)) + 86_400_000),
+    ]);
+    return { accepted: [...by].map(([problemId, times]) => ({ problemId, times })), lessons: Number(l!.n), projects: Number(p!.n) };
   }
 
   /** When the learner's newest accepted answer to a problem came in, or a lesson was finished: the stored time, not the judge's. */
@@ -855,7 +865,8 @@ export class BadgesTx {
       `SELECT DISTINCT w.learner_id, w.day FROM (
          SELECT learner_id, ${IST_DAY("created_at")} AS day FROM practice_submissions WHERE org_id = $1 AND status = 'passed' AND created_at >= $2::timestamptz
          UNION SELECT learner_id, ${IST_DAY("created_at")} FROM prep_checkpoint_submissions WHERE org_id = $1 AND status = 'passed' AND created_at >= $2::timestamptz
-         UNION SELECT learner_id, ${IST_DAY("done_at")} FROM prep_lessons_done WHERE org_id = $1 AND done_at >= $2::timestamptz) w
+         UNION SELECT learner_id, ${IST_DAY("done_at")} FROM prep_lessons_done WHERE org_id = $1 AND done_at >= $2::timestamptz
+         UNION SELECT learner_id, ${IST_DAY("first_at")} FROM (${FULL_PROJECTS}) p WHERE first_at >= $2::timestamptz) w
         JOIN learners l ON l.org_id = $1 AND l.id = w.learner_id AND l.erased_at IS NULL
         WHERE NOT EXISTS (SELECT 1 FROM learn_streak_days d WHERE d.org_id = $1 AND d.learner_id = w.learner_id AND d.day = w.day::date AND d.kind <> 'day_off') ORDER BY 1, 2 LIMIT $3`,
       [this.orgId, dayStart(from), limit],
