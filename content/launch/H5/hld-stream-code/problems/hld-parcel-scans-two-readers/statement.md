@@ -10,3 +10,9 @@ The program makes one `Log(parts)`. The scans lie in `parts` partitions, numbere
 - `lag(group)` returns how many scans, over all partitions, lie at or after the group's saved positions.
 
 A group joins once, before any other call names it. No group may change what another group sees.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `append` returns a `Spot` with `partition` and `offset`.
+- JavaScript: `append` returns `{ partition, offset }`.
+- In Java the `place` you are given is a static method of `Log`.

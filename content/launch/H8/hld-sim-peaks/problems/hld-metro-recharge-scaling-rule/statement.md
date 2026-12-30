@@ -17,3 +17,9 @@ A rule holds when all three are true:
 - `cost`: all slots together cost at most `budget`.
 
 Ranges: `up` is a multiple of 5 from 5 to 100, `down` a multiple of 5 from 0 to 95, `step` a whole number from 1 to 10. `down` may even be above `up`. That is only 4000 rules, so trying them all is fine; the lesson is what makes a rule flap. **Any rule that holds is right.** The program below your function has the simulator; you may call `simulate(need, design)` and `report(need, design)`.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `need` is an object with the same names, such as `need.server_rps`. Return the rule as a `Design`, or `null` (Java) or `nullopt` (C++) when no rule holds.
+- JavaScript: `need` is an object. Return `{ up, down, step }` or `null`.
+- In Java, `simulate` and `report` belong to `Simulator`.

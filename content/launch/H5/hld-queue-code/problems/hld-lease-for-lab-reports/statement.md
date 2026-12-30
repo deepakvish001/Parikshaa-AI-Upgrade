@@ -12,3 +12,8 @@ The program makes one `LeaseQueue(lease)` and calls four methods. `now` is the t
 **The lease.** A take at time `t` has a lease that ends at `t + lease`. Before that moment the receipt is good and the report is not free. Exactly at that moment the receipt is good no more, for ever, and the report is free again, even if nobody else has taken it yet. After a successful `ack` the receipt is not good either.
 
 **The order.** `take` lends the free report that was **added** first. So a report that comes back stands in its old place, ahead of all reports added after it.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `take` returns a `Lent` with `name` and `receipt`, or `null` (Java) or `nullopt` (C++) for `None`. The receipt is a `long` (`long long`); you choose its value.
+- JavaScript: `take` returns `{ name, receipt }` or `null`. The receipt can be any value.

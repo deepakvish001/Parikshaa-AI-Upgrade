@@ -22,3 +22,11 @@ Only a request that got a permit is remembered. Answering `already` or `mismatch
 **`check(now, plate)`** returns the id of the plate's valid permit, or `"none"`.
 
 **`cancel(now, permit)`** ends a valid permit at once and returns `"cancelled"`; the plate may get a new one on the same day. If the permit does not exist, is over or is already cancelled, it returns `"not valid"`. So repeating a `cancel` that was saved, but lost its answer, returns `"not valid"`.
+
+**In Java, C++ and JavaScript.**
+
+- Java: keys and values are both `String`. `store.read(key)` gives a `String` or `null`, `store.write(changes)` takes a `Map<String, String>`. Turn numbers, and records of several fields, into text yourself; no name has a space in it.
+- C++: the same with `string`: `store.read(key)` gives an `optional<string>`, `store.write(changes)` takes a `map<string, string>`.
+- JavaScript: `store.read(key)` gives the value or `null`. `store.write(changes)` takes an object, in which the value of each key can be a number, string, array or plain object.
+- `StoreDown` is thrown as an exception. Do not catch it.
+- C++: keep `Store& store` as a reference, as the constructor gets it. A copy would be another object.

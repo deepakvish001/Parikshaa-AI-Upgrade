@@ -9,3 +9,8 @@ Wo ek method call karta hai, `start(now, minutes)`: minute `now` par ek student 
 - Jab har server par `limit` students hon, `None` lautao. Ye student chala jaata hai, kabhi gina nahi jaata aur apne aap dobara koshish nahi karta.
 
 Lesson kab khatam hua, ye koi nahi batata: diye hue samay se tumhe khud nikalna hai. `now` kabhi peeche nahi jaata, par kai calls me same reh sakta hai; aisi calls usi kram me chalti hain jisme wo aati hain. Do calls ke beech kai lessons khatam ho sakte hain.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur JavaScript: har server bhara ho to `start` `null` lautata hai.
+- C++: `start` ek `optional<string>` lautata hai, har server bhara ho to `nullopt`.

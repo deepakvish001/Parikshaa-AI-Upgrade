@@ -17,3 +17,11 @@ A design holds when all five are true:
 Nothing is rounded. If `w` is more than `copies`, `live` and `write_ms` fail; with no copies, `load` fails too.
 
 Each site holds 0 to 2 copies; `w` and `r` are 1 to 12, all whole numbers. **Any design that holds is right.** Trying every design is too slow. You may call the simulator below your function: `simulate(need, design)` and `report(need, design)`.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `need` is an object with the same names. `price` and `ms` are six numbers, for the sites `a` to `f` in order. Each entry of `failures` has site numbers, `0` for `a` to `5` for `f`.
+- Java and C++: return a `Design`: the six copies in the same order, then `write` and `read`. Return `null` (Java) or `nullopt` (C++) when no design holds.
+- JavaScript: `need` is an object. Return `{ a, b, c, d, e, f, write, read }` or `null`.
+- In Java, `simulate` and `report` belong to `Simulator`.
+- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<`, `<=` and `up` in C++.

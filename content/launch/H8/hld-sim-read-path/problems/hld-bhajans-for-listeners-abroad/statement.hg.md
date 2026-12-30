@@ -16,3 +16,11 @@ Design tab tikta hai jab ye chaaron sach hon:
 - `cost`: bill zyada se zyada `budget` ho.
 
 Jab `busy` 1 ya zyada ho, dono samay fail hain. Kuch bhi round nahi hota. Ranges: dono hisse 0 se 10, `servers` 1 se 200, poore number. **Jo bhi design tikta hai wo sahi hai.** Neeche ke program me simulator hai; tum `simulate(need, design)` aur `report(need, design)` call kar sakte ho.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `need` ek object hai jisme wahi naam hain, jaise `need.server_rps`. `near` aur `far` dono `Region` hain, isliye `need.near.rps` padhte hain. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- JavaScript: `need`, `need.near` aur `need.far` objects hain. `{ near_cdn, far_cdn, servers }` ya `null` lautao.
+- Java me `simulate` aur `report` `Simulator` ke andar hain.
+- Java ke `Design` me `far_cdn` aur `near_cdn` ke naam `farCdn` aur `nearCdn` hain.
+- Exact fraction ek `Frac` hai, poore numbers se bana: Java aur JavaScript me `new Frac(80, 100)`, saath me `plus`, `minus`, `times`, `over`, `atMost`, `below` aur `up`; C++ me `Frac(80, 100)`, saath me `+`, `-`, `*`, `/`, `<`, `<=` aur `up`.

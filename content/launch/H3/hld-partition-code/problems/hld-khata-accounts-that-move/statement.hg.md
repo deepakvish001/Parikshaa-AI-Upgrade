@@ -13,3 +13,9 @@ Program ek khaali `Ring(size, points)` banata hai aur ye call karta hai:
 - `put(key)`: account rakho aur uske owner ka naam lautao. Rakhi hui key dobara nahi rakhi jaati; uske owner ka naam phir se lautao.
 
 `join` aur `leave` tuples `(key, old, new)` ki list lautate hain: har rakha hua account jiska owner badla hai, pehle aur baad ke owner ke saath, keys ke alphabetical order me. Jis account ka owner wahi hai wo list me nahi hota.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `join` aur `leave` `Move` ki list lautate hain, jiske `key`, `from` aur `to` wahi hain jo tuple `(key, old, new)` me hain.
+- JavaScript: `join` aur `leave` ek array lautate hain, jiska har item array `[key, old, new]` hai.
+- `ord(c)` character ka code hai: Java aur C++ me khud `char` number ki tarah, JavaScript me `c.charCodeAt(0)`.

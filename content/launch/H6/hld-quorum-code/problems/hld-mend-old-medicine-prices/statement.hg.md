@@ -14,3 +14,9 @@ Tumhe ye functions diye gaye hain, inhe call karo:
 - `mend(rid, node, version, price)` node ko wo sabse nayi copy deta hai jo is read ne ab tak dekhi hai.
 
 **Kab theek karna hai:** reply number `r` se pehle, kabhi nahi. Reply number `r` ke dauraan, `answer` ke turant baad, aur uske baad ke har reply ke dauraan: har us node ko theek karo jo is read par reply kar chuka hai aur jiski copy ab tak dekhi sabse nayi copy se purani hai, node number ke badhte kram me. Theek kiye gaye node ke paas wahi copy hai jo tumne di, isliye use wahi version phir mat bhejo. Baad ke kisi reply me usse bhi naya version aaye, to us node ko ek baar aur theek karna hoga.
+
+**Java, C++ aur JavaScript me.**
+
+- Java: dono functions ko aise call karo: `answer.accept(rid, version, price)` aur `mend.accept(rid, node, version, price)`. Fail hue read ke liye: `answer.accept(rid, null, null)`.
+- C++: dono ko aise call karo: `answer(rid, version, price)` aur `mend(rid, node, version, price)`. Fail hue read ke liye: `answer(rid, nullopt, nullopt)`.
+- JavaScript: fail hue read ke liye `answer(rid, null, null)` call karo.

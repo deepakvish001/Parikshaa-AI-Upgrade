@@ -16,3 +16,9 @@ Reserve only when a visitor needs a token and the desk has none, never earlier.
 When a desk loses power, its object is gone and the program makes a new one. Tokens it still had in hand are lost: such **gaps are allowed**. The power can also go during `swap`, just before or just after the number is saved: then `swap` raises an error. Do not catch it.
 
 The program stops a `next()` that makes more than 50 store calls, `read` and `swap` together.
+
+**In Java, C++ and JavaScript.**
+
+- For `None`, `next()` returns `null` in Java (type `Integer`) and JavaScript, and `nullopt` in C++ (type `optional<int>`).
+- `store.read()` returns an `int` in Java and C++, and `store.swap` returns `true` or `false`.
+- C++: all desks share one store, so keep it as a reference, `Store&`, not as a copy.

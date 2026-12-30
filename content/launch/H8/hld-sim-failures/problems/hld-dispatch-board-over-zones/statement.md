@@ -14,3 +14,11 @@ A design holds when all four are true:
 Work with exact fractions: nothing is rounded. With no servers at all, the first three needs fail.
 
 Each of `a`, `b` and `c` is a whole number from 0 to 40. **Any design that holds is right.** Trying every design is too slow. You may call the simulator below your function: `simulate(need, design)` and `report(need, design)`.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `need` is an object with the same names, such as `need.server_rps`. `price` and `ms` are three numbers each, for the zones `a`, `b` and `c` in order.
+- Java and C++: return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
+- JavaScript: `need` is an object. Return `{ a, b, c }` or `null`.
+- In Java, `simulate` and `report` belong to `Simulator`.
+- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<`, `<=` and `up` in C++.

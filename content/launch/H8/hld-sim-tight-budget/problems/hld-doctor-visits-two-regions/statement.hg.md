@@ -25,3 +25,11 @@ Kuch bhi round nahi hota. **Zarooratein:**
 - `cost`: zyada se zyada `budget`. Ye har server ka `server_price`, har us region ka `region_price` jisme servers hain ya jo `home` hai, aur CDN ho to `cdn_price` ka jod hai.
 
 **Jo bhi design tikta hai wo sahi hai.** Tum `simulate(need, design)` aur `report(need, design)` call kar sakte ho.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `need` ek object hai jisme wahi naam hain, jaise `need.server_rps`. `need.groups` ka har ek `Group` hai. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- Java aur C++: `Design` ke `sent` me `group_1`, `group_2` aur `group_3` isi order me hain.
+- JavaScript: `need` ek object hai. `{ home, cdn, north, south, group_1, group_2, group_3 }` ya `null` lautao.
+- Java me `simulate` aur `report` `Simulator` ke andar hain.
+- Exact fraction ek `Frac` hai, poore numbers se bana: Java aur JavaScript me `new Frac(80, 100)`, saath me `plus`, `minus`, `times`, `over`, `atMost`, `below` aur `up`; C++ me `Frac(80, 100)`, saath me `+`, `-`, `*`, `/`, `<`, `<=` aur `up`.

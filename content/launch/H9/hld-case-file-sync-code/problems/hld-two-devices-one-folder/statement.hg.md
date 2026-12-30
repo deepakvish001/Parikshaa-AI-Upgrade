@@ -11,3 +11,10 @@ File ka content block ke naamon ki list hai, jaise `["a1", "c7"]`, ya `None` jab
   5. File server par deleted hai: phir edit jeetta hai. Niyam 3 ki tarah store karo aur lautao.
   6. Dono edit hain: dono rakho. File waisi hi rehti hai, aur `blocks` ek copy me jaate hain jiska naam `name~laptop~k` hai. `k` 1 ya usse bada sabse chhota number hai jiske liye is naam ki file kabhi store nahi hui, ya uska abhi ka content bilkul yahi hai. Kabhi store nahi hui ho to copy store karo. Content yahi ho to kuch mat badlo: counter wahi rehta hai aur `copy_version` uska abhi ka version hai. `("copy", copy_name, copy_version)` lautao. Delete ho chuki copy ka naam dobara nahi liya jaata.
 - `changes(since)`: `(version, name, blocks)` ki list, har us file ke liye jiska version `since` se bada hai, sabse chhota version pehle. Deleted files bhi isme hain, `None` ke saath.
+
+**Java, C++ aur JavaScript me.**
+
+- Delete ho chuki file ka content Java aur JavaScript me `null` hai aur C++ me `nullopt` (`Blocks` ek `optional` hai).
+- Java: `push` ek `Answer` lautata hai: rule 1 ke liye `Answer.need(missing)`, warna rule ke word ke saath, jaise `Answer.of("saved", name, version)`. C++: `{"need", "", 0, missing}`, warna `{"saved", name, version}`.
+- JavaScript: `push` rule 1 ke liye `{ word: "need", missing }` lautata hai, warna `{ word: "saved", name, version }`. Copy ke liye har language me `name` aur `version` copy ke hote hain.
+- `changes` `Change` ki list lautata hai, jisme `version`, `name` aur `blocks` hain; JavaScript me objects `{ version, name, blocks }`.

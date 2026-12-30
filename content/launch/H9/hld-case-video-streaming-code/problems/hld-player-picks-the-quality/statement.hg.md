@@ -18,3 +18,8 @@ Player do numbers dekhkar chalta hai:
 4. `goal` `last` se neeche hai: `last` lautao agar reserve kam se kam `high` hai aur `last` `top` se upar nahi. Warna `goal` lautao.
 
 Niyam 1, 2 ya 4 se tay hua pick ginti ko 0 kar deta hai.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `now` aur `kbits` `long` (`long long`) hain, kyunki time `int` ki range se aage ja sakta hai. `rates` ek `int[]` (`vector<int>`) hai.
+- JavaScript: `rates` ek array hai. Round down karne ke liye `Math.floor` lo.

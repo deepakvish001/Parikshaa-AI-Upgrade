@@ -142,6 +142,37 @@ describe("the compact form of a DSA problem", () => {
     expect(() => compact.make(`${text}\n=== checker\npass\n`, place, { runSamples: false })).toThrow("brings its own checker");
   });
 
+  it("an HLD problem has Python, or the four languages of LLD Problems with its Python brute and the note for the others", async () => {
+    const langs = (await import(new URL("../../../scripts/content-langs.mjs", import.meta.url).href)) as {
+      program(lang: string, source: string): string;
+      noted(statement: string, lang: string, note: string): string;
+    };
+    const { languageChapter } = (await import(new URL("../../../scripts/content-compact.mjs", import.meta.url).href)) as { languageChapter(name: string): object };
+    const text = readFileSync(join(ROOT, "docs", "content", "compact-example-hld.txt"), "utf8");
+    const item = inlined(compact.make(text, languageChapter("hld-retry-and-breaker-code") as typeof PLACE, { runSamples: false }).files);
+    const example = join(ROOT, "docs", "content", "examples", "hld-langs", "hld-breaker-for-sms-gateway");
+    const more = [["java", "Main.java"], ["cpp", "main.cpp"], ["javascript", "main.js"]] as const;
+    const of = (part: "reference" | "starter") => Object.fromEntries(more.map(([lang, file]) => [lang, langs.program(lang, compact.split(lang, readFileSync(join(example, file), "utf8"), file)[part])]));
+    const references = of("reference");
+    const four = {
+      ...item,
+      languages: ["python", "java", "cpp", "javascript"],
+      starters: { ...(item["starters"] as object), ...of("starter") },
+      limits: { ...(item["limits"] as object), time_ms: { python: 3000, java: 2000, cpp: 1000, javascript: 2000 } },
+      solutions: [...(item["solutions"] as object[]), ...more.map(([lang]) => ({ role: "reference", lang, src: references[lang] }))],
+    };
+    expect(schemaProblems("dsa-problem", four)).toEqual([]);
+    expect(ruleProblems("dsa-problem", four as never).errors).toEqual([]);
+    expect(ruleProblems("dsa-problem", { ...four, languages: ["python", "java"] } as never).errors).toEqual(["languages: python, java; an HLD problem is in cpp, java, javascript, python, or in one of them"]);
+    // The kits stand in for their marks, and the note is put once however often it is built.
+    expect(langs.program("java", "//@ json\nclass A {}\n")).toMatch(/^import java\.io\.\*;[\s\S]*class Json \{[\s\S]*class A \{\}/);
+    expect(langs.program("cpp", "//@ frac\n")).toContain("struct Frac {");
+    const once = langs.noted("The task.\n", "en", "- `null` for `None`.\n");
+    expect(once).toBe("The task.\n\n**In Java, C++ and JavaScript.**\n\n- `null` for `None`.\n");
+    expect(langs.noted(once, "en", "- `null` for `None`.")).toBe(once);
+    expect(() => langs.noted("x", "en", "words")).toThrow("one to six bullets");
+  });
+
   it("holds an HLD problem's written tests to the number of lines their first line gives", async () => {
     const text = readFileSync(join(ROOT, "docs", "content", "compact-example-hld.txt"), "utf8");
     const { languageChapter } = (await import(new URL("../../../scripts/content-compact.mjs", import.meta.url).href)) as { languageChapter(name: string): object };

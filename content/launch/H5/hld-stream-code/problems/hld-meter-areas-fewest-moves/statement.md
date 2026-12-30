@@ -13,3 +13,8 @@ Return a new list of the same length: position `p` holds the name of the worker 
 2. **cheapest:** among all balanced lists, it has the fewest moves. A partition is a move when its new worker is not equal to `old[p]`, so a partition that had nobody, or whose worker has left, is always a move.
 
 Several lists can be right. The program prints only the number of moves and the counts, so any right list is accepted. Do not change `old` or `workers`.
+
+**In Java, C++ and JavaScript.**
+
+- For `None`, `old` has `null` in Java and JavaScript and an empty string `""` in C++.
+- In Java, `share` is a static method of `Sharing`.

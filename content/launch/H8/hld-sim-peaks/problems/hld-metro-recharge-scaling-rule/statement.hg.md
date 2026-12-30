@@ -17,3 +17,9 @@ Rule tab tikta hai jab ye teeno sach hon:
 - `cost`: saare slots ka kul daam zyada se zyada `budget` ho.
 
 Ranges: `up` 5 se 100 tak 5 ka multiple hai, `down` 0 se 95 tak 5 ka multiple, `step` 1 se 10 tak poora number. `down`, `up` se upar bhi ho sakta hai. Ye sirf 4000 rules hain, isliye sabko aazmana theek hai; seekhna ye hai ki rule baar baar palatta kyun hai. **Jo bhi rule tikta hai wo sahi hai.** Tumhare function ke neeche wale program me simulator hai; tum `simulate(need, design)` aur `report(need, design)` call kar sakte ho.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `need` ek object hai jisme wahi naam hain, jaise `need.server_rps`. Rule ko `Design` bana kar lautao, ya jab koi rule na tike to `null` (Java) ya `nullopt` (C++).
+- JavaScript: `need` ek object hai. `{ up, down, step }` ya `null` lautao.
+- Java me `simulate` aur `report` `Simulator` ke andar hain.

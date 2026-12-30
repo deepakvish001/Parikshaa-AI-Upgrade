@@ -14,3 +14,9 @@ Program ek `Links(draw, length)` banata hai. `draw(n)` `n` characters ka agla ra
 **Diya gaya** matlab kisi bhi link ko, draw se ya naam se, khula ho ya khatam. Target ek ho tab bhi alag requests ke link alag hote hain.
 
 **Repeat.** Billing job request phir bhej sakta hai. `request` pehle dekhi ho to bas pehli baar wala jawab lautao, chahe wo `None` tha ya link khatam ho chuka ho. Na link banao, na draw karo, na purane link ka samay badhao. Tab baaki values ignore karo.
+
+**Java, C++ aur JavaScript me.**
+
+- `None` ki jagah, `name` ho ya `create` ka jawab, Java aur JavaScript me `null` hai. C++ me `nullopt` hai: `name` aur jawab `optional<string>` hain.
+- `draw` C++ aur JavaScript me ek function hai: `draw(n)` call karo. Java tumhe ek `Source` deta hai: `source.draw(n)` call karo.
+- C++: `draw` ko apni class ka field banao, reference nahi. Wo wahin se aage chalta hai jahan ruka tha.

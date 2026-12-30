@@ -18,3 +18,11 @@ Each side has its own disk. The program makes `Centre(disk)` and `Office(disk)`,
 - `total(farmer)`: the litres counted for the farmer, or 0.
 
 **Crashes** come only in `record`, `receipt` and `receive`: just before or just after the call's first `save`, or at the end of the call if it saves nothing. Nothing after that point runs, and no receipt goes back. Do not catch them. If `record` crashes, the clerk enters the slip again at once.
+
+**In Java, C++ and JavaScript.**
+
+- `__init__` is the constructor. For `None`, `disk.get` returns `null` in Java and JavaScript and `nullopt` in C++.
+- Java: `disk.save` takes a `Map` with `String` keys, and a value comes back in the type you saved it with: `Integer n = disk.get("a")`. The disk also saves a `Slip`, and a `List` or a `Map` of what it can save.
+- C++: `disk.save({{"a", 1}, {"b", names}})`, and `disk.get<int>("a")` returns an `optional<int>`. `Value` lists all the types that the disk can save.
+- Java and C++: `waiting()` returns a list of `Slip`, with `slip`, `farmer` and `litres`. JavaScript: each slip in it is an array, and `disk.save` takes a plain object.
+- C++: keep `Disk& disk` as a reference, as the constructor gets it. A copy would be another object.

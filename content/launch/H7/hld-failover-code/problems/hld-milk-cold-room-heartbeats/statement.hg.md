@@ -15,3 +15,8 @@ Program ek `Watch(rooms, suspect, down, back)` banata hai, jahan `rooms` naamon 
 - `now` minus sabse bada gina hua `sent`, `suspect` se kam hai.
 
 Tab wo down nahi rehta, aur uski chuppi usi sabse bade `sent` se naapi jaati hai.
+
+**Java, C++ aur JavaScript me.**
+
+- `rooms` Java me `List<String>` hai, C++ me `vector<string>` aur JavaScript me array.
+- `state` har language me string lautata hai: `up`, `suspected` ya `down`.

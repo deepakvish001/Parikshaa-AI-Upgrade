@@ -11,7 +11,13 @@ The program makes one `Tickets(feeds, size, late)`. Feeds are numbered from 0 an
 Write three methods:
 
 - `add(feed, route, time)` takes one sale. If its window is already final, change nothing and return `False`. Otherwise count it and return `True`. Only the window decides: a sale older than the mark still counts if its window is not final.
-- `close(feed)` says that this feed will send nothing more. It leaves the mark.
+- `close(feed)` says that this feed will send nothing more. From then on it does not count for the mark.
 - `final()` returns the counts that have become final and were not returned before: a list of `(start, route, count)`, sorted by `start`, then by `route` as a number. A route without sales in a window does not appear. Nothing new: `[]`.
 
 The program calls `final()` after each `add` and each `close`.
+
+**In Java, C++ and JavaScript.**
+
+- In Java and C++ the method is `finals`, because `final` is a reserved word in Java.
+- Java and C++: it returns a list of `FinalCount`, each with `start`, `route` and `count`.
+- JavaScript: `final` returns an array of `{ start, route, count }`.

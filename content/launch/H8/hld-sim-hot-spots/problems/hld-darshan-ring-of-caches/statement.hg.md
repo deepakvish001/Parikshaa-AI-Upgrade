@@ -15,3 +15,9 @@ Design tab tikta hai jab ye chaaron sach hon:
 - `cost`: `n * node_price + apps * k * local_price` zyada se zyada `budget` ho.
 
 Poore number: `nodes` 1 se 12, `points` 1 se 40, `local` 0 se 20. `k` list se bada ho to saare items rakhe jaate hain, par `cost` me poora `k` ginta hai. **Jo bhi design tikta hai wo sahi hai.** Neeche diye `spot(x)`, `simulate(need, design)` aur `report(need, design)` call kar sakte ho.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `need` ek object hai jisme wahi naam hain, jaise `need.node_rps`. `items` me do-do numbers ki rows hain. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- JavaScript: `need` ek object hai. `{ nodes, points, local }` ya `null` lautao.
+- Java me `spot`, `simulate` aur `report` `Simulator` ke andar hain.

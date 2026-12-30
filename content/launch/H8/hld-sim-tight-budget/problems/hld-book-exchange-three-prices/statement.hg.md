@@ -17,3 +17,10 @@ Kuch bhi round nahi hota. Design tab tikta hai jab ye chaaron sach hon:
 - `cost`: `(1 + replicas) * price + cache_gb * gb_price` zyada se zyada `budget` ho.
 
 Ranges: `size` `machines` me ek jagah, `replicas` 0 se 20, `cache_gb` 0 se 512, poore number. **Jo bhi design tikta hai wo sahi hai.** Tum `simulate(need, design)` aur `report(need, design)` call kar sakte ho.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `need` ek object hai jisme wahi naam hain, jaise `need.search_units`. `machines` aur `hits` dono me do-do numbers ki rows hain. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- JavaScript: `need` ek object hai. `{ size, replicas, cache_gb }` ya `null` lautao.
+- Java me `simulate` aur `report` `Simulator` ke andar hain, aur `Design` me `cache_gb` ka naam `cacheGb` hai.
+- Exact fraction ek `Frac` hai, poore numbers se bana: Java aur JavaScript me `new Frac(80, 100)`, saath me `plus`, `minus`, `times`, `over`, `atMost`, `below` aur `up`; C++ me `Frac(80, 100)`, saath me `+`, `-`, `*`, `/`, `<`, `<=` aur `up`.

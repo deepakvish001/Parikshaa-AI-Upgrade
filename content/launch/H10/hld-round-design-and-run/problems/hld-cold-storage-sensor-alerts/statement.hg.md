@@ -18,3 +18,11 @@ Kuch bhi round nahi hota. Design tab tikta hai jab ye paanchon sach hon:
 - `cost`: `p * part_price + (w + c) * worker_price + n * node_price` zyada se zyada `budget` ho.
 
 Ranges: `partitions`, `workers` 1 se 200, `batch` 1 se 500, `checkers` 0 se 200, `nodes` 1 se 100, poore number. **Jo bhi design tikta hai wo sahi hai.** Tum `simulate` aur `report` call kar sakte ho.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `need` ek object hai jisme wahi naam hain, jaise `need.part_rps`. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- JavaScript: `need` ek object hai. `{ partitions, workers, batch, checkers, nodes }` ya `null` lautao.
+- Java me `simulate` aur `report` `Simulator` ke andar hain.
+- Saari readings ke bytes 2^31 se aage jaate hain, isliye unhe `long` (`long long`) me gino, jaisa starter karta hai. JavaScript me number 2^53 tak exact hota hai, aur yahan itna kaafi hai.
+- Exact fraction ek `Frac` hai, poore numbers se bana: Java aur JavaScript me `new Frac(80, 100)`, saath me `plus`, `minus`, `times`, `over`, `atMost`, `below` aur `up`; C++ me `Frac(80, 100)`, saath me `+`, `-`, `*`, `/`, `<`, `<=` aur `up`.

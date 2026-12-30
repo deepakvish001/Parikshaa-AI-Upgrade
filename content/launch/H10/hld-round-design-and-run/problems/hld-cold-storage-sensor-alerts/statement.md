@@ -18,3 +18,11 @@ Nothing is rounded. A design holds when all five are true:
 - `cost`: `p * part_price + (w + c) * worker_price + n * node_price` is at most `budget`.
 
 Ranges: `partitions`, `workers` 1 to 200, `batch` 1 to 500, `checkers` 0 to 200, `nodes` 1 to 100, whole numbers. **Any design that holds is right.** You may call `simulate` and `report`.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `need` is an object with the same names, such as `need.part_rps`. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
+- JavaScript: `need` is an object. Return `{ partitions, workers, batch, checkers, nodes }` or `null`.
+- In Java, `simulate` and `report` belong to `Simulator`.
+- The bytes of all readings pass 2^31, so count them with `long` (`long long`), as the starter does. In JavaScript a number is exact up to 2^53, which is enough here.
+- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<`, `<=` and `up` in C++.

@@ -16,3 +16,8 @@ The program makes one `Retrier(first, cap, tries)` and calls the methods below. 
 **The count.** The first try counts: a card is tried at most `tries` times in all before it is parked. After `again` the count starts from 0.
 
 Only `take` and `parked` return something.
+
+**In Java, C++ and JavaScript.**
+
+- For `None`, `take` returns `null` in Java and JavaScript and `nullopt` in C++.
+- Java and C++: `first × 2^(k-1)` can be larger than an `int` can hold.

@@ -15,3 +15,8 @@ The program makes one `Watch(rooms, suspect, down, back)`, where `rooms` is a li
 - `now` minus the largest counted `sent` is less than `suspect`.
 
 It is then not down, and its silence is measured from that largest `sent`.
+
+**In Java, C++ and JavaScript.**
+
+- `rooms` is a `List<String>` in Java, a `vector<string>` in C++ and an array in JavaScript.
+- `state` returns a string in every language: `up`, `suspected` or `down`.

@@ -13,3 +13,8 @@ The traffic starts at `home`. In each round, first take in both checks, then mov
 - **Escape:** the serving region has been bad for `bad_for` seconds or more, and the other region's check of this round is good. Move to the other region. `hold` does not matter here.
 - **Return:** `second` serves, `home` has been good for `good_for` seconds or more, and `hold` seconds or more have passed since the last move. Move to `home`.
 - Otherwise **stay**. So when both regions are bad in this round, the traffic stays where it is, however long that lasts.
+
+**In Java, C++ and JavaScript.**
+
+- `bad_for` is `badFor` and `good_for` is `goodFor`.
+- When a region gives no answer, `home` or `second` is `null` in Java (type `Integer`) and JavaScript, and `nullopt` in C++ (type `optional<int>`).

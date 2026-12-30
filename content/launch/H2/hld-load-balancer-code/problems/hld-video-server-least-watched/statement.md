@@ -9,3 +9,8 @@ It calls one method, `start(now, minutes)`: at minute `now` a student wants to w
 - When every server has `limit` students, return `None`. This student goes away, is never counted and does not try again by itself.
 
 Nobody tells you when a lesson ends: you have to work it out from the times you were given. `now` never goes back, but it can stay the same for several calls, and those happen in the order of the calls. Several lessons may end between two calls.
+
+**In Java, C++ and JavaScript.**
+
+- Java and JavaScript: `start` returns `null` when every server is full.
+- C++: `start` returns an `optional<string>`, `nullopt` when every server is full.

@@ -21,3 +21,8 @@ Do drivers barabar doori par hon to chhote number wala lo. Aisa koi driver na ho
 `ask`, `no` aur `tick` apne banaye offers ki list lautate hain, kram me: `(ride, driver)` ke pairs, aur koi na mile to driver ki jagah `None`. Khaali list ka matlab: koi naya offer banana hi nahi tha.
 
 5,000 drivers aur hazaaron searches ho sakti hain, isliye har search me sirf pickup ke paas ke drivers dekho.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `ask`, `no` aur `tick` `Offer` ki list lautate hain (`List<Offer>`, `vector<Offer>`), har ek me `ride` aur `driver`. Koi na mile to `driver` `0` hai.
+- JavaScript: ye ek array lautate hain, jiska har item `{ ride, driver }` hai. Koi na mile to `driver` `null` hai.

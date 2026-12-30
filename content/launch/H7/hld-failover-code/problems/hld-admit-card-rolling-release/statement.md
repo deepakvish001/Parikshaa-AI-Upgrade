@@ -19,3 +19,9 @@
 - `E/R` is greater than `e/r + extra/100`. Equal is fine. Compare exactly, with whole numbers: floats go wrong at the edge.
 
 **Roll back:** install `"old"` on every server on which you tried `"new"`, also on the one that failed, the latest first. Do not measure again. Return `"rolled back"`.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `measure` returns a list of `Row` with `up`, `requests` and `errors`; in Java they are read as `row.up()`. The numbers are `long` (`long long`).
+- JavaScript: `measure` returns an array of `{ up, requests, errors }`. Plain numbers are exact only up to 2^53, and a product here can pass that, so use `BigInt`.
+- In Java, `release` belongs to the class `Releaser`; methods of your own go there too.

@@ -19,3 +19,10 @@ A design holds when all four are true:
 With only one server of a kind, nobody is left when it is down: `servers` or `network` fails.
 
 Ranges: `servers` 1 to 100, `cache_gb` 0 to 256, `file_servers` 1 to 200, whole numbers. **Any design that holds is right.** You may call `simulate(need, design)` and `report(need, design)`.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `need` is an object with the same names, such as `need.server_rps`. `hits` has rows of two numbers. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
+- JavaScript: `need` is an object. Return `{ servers, cache_gb, file_servers }` or `null`.
+- In Java, `simulate` and `report` belong to `Simulator`, and the `cache_gb` and `file_servers` of a `Design` are `cacheGb` and `fileServers`.
+- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<`, `<=` and `up` in C++.

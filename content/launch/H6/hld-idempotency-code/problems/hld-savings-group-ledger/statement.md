@@ -16,3 +16,10 @@ Write 2 methods:
 - `balance(name)` returns the balance.
 
 **Crashes** come only inside `transfer`, at its first `append`: just before the line is saved, or just after. The call then ends without an answer, and nothing after that point runs. Do not catch it. The member may send the same transfer again, as a new line of the input.
+
+**In Java, C++ and JavaScript.**
+
+- `__init__` is the constructor.
+- Java and C++: an entry is an `Entry` with `name` and `amount`, a saved line a `Line` with `id` and `entries`. Amounts and balances are `long` (`long long`).
+- JavaScript: entries and lines are arrays, as they are written above.
+- C++: keep `Disk& disk` as a reference, as the constructor gets it. A copy would be another object.

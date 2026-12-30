@@ -14,3 +14,7 @@ A replica is **fit** for a read when both are true:
 - Its last message, whatever number it carried, arrived `quiet` seconds ago or less. A replica that has never sent a message is not fit.
 
 Of the fit replicas, return the one you have returned the fewest times so far; on a tie, the smallest replica number. Return `0` only when no replica is fit.
+
+**In Java, C++ and JavaScript.**
+
+- In all three languages `shop` is a string, and `now`, `replica` and `number` are whole numbers. `read` returns a whole number too, and `0` means the primary.

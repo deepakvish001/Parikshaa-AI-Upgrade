@@ -9,3 +9,8 @@ Khule booth ek **row** me khade hain, aur **baari** hamesha row ke kisi ek booth
 Koi booth khula na ho to `send()` `None` lautata hai aur kuch nahi badalta.
 
 Jo booth pehle se khula hai use kholne se kuch nahi badalta, aur jo khula nahi hai use band karne se bhi nahi. Band hua booth phir khul sakta hai: tab wo naye booth ki tarah row ke end me lagta hai.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur JavaScript: koi booth khula na ho to `send` `null` lautata hai.
+- C++: `send` ek `optional<string>` lautata hai, koi booth khula na ho to `nullopt`.

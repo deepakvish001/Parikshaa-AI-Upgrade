@@ -16,3 +16,9 @@ Design tab tikta hai jab ye chaaron sach hon:
 - `cost`: `w * worker_price + e * extra_price` zyada se zyada `budget` ho.
 
 Ranges: `workers` 1 se 60, `extra` 0 se 60, `start` 0 se 47, poore number. `extra` 0 ho to `start` se kuch nahi badalta. **Jo bhi design tikta hai wo sahi hai.** Tumhare function ke neeche wale program me simulator hai; tum `simulate(need, design)` aur `report(need, design)` call kar sakte ho.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `need` ek object hai jisme wahi naam hain, jaise `need.per_worker`. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- JavaScript: `need` ek object hai. `{ workers, extra, start }` ya `null` lautao.
+- Java me `simulate` aur `report` `Simulator` ke andar hain.

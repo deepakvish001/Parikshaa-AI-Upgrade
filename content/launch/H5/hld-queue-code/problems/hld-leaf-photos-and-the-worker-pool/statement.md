@@ -18,3 +18,8 @@ The other methods return nothing and hand out nothing.
 On a tie, the photo that was added first.
 
 **Step 3, shrink.** If the size is above `want` from step 1, and at least `rest` seconds have passed since the last growth, remove idle workers until the size is `want` or nobody is idle. A busy worker is never removed.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `tick` returns a `Tick` with `size` and `names`.
+- JavaScript: `tick` returns `{ size, names }`.

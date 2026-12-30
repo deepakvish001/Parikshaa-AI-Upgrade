@@ -28,3 +28,9 @@
 - backups: `24 * backup_days / backup_every`, rounded up, are kept; each costs `backup_price`.
 
 **Any design that holds is right.** You may call `simulate(need, design)` and `report(need, design)`.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `need` is an object with the same names, such as `need.server_rps`. `now` is a `Design`, and `ages` has rows of two numbers. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
+- JavaScript: `need` and `need.now` are objects. Return `{ busy_servers, quiet_servers, hot_days, backup_every }` or `null`.
+- In Java, `simulate` and `report` belong to `Simulator`, and the four numbers of a `Design` are `busyServers`, `quietServers`, `hotDays`, `backupEvery`.

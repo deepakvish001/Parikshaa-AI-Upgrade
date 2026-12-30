@@ -20,3 +20,10 @@ Nothing is rounded. **The needs:**
 - `cost`: the cost of a day is at most `budget`. Prices are for a day, `run_price` for one run. Add up `batch_price` for each batch worker, `live_price` for each live worker, `stream_price` once if 1 feature or more is live, and `run_price` for each batch run (144, 24 or 1 a day for a feature).
 
 **Any design that holds is right.** You may call `simulate(need, design)` and `report(need, design)`.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `need` is an object with the same names, such as `need.worker_eps`. Each of `need.features` is a `Feature`. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
+- Java and C++: the `modes` of a `Design` holds `f1` to `f5`, in this order.
+- JavaScript: `need` is an object. Return `{ f1, f2, f3, f4, f5, batch_workers, live_workers }` or `null`.
+- In Java, `simulate` and `report` belong to `Simulator`, and in a `Design` `batch_workers` is `batchWorkers` and `live_workers` is `liveWorkers`.

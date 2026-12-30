@@ -17,3 +17,9 @@ Program ek `CardCodes(width)` banata hai.
   - `width` se lamba text jo `2` se shuru ho, kyunki `encode` aisa kabhi nahi likhta.
 
 Sirf number bada hone ki wajah se koi code mana nahi hota.
+
+**Java, C++ aur JavaScript me.**
+
+- 20 characters ka code 2^63 se bahut bade number ka bhi ho sakta hai, isliye `decode` Java me `BigInteger` lautata hai, C++ me `optional<Big>`, jahan `Big` 128-bit ka `__int128` hai, aur JavaScript me `BigInt`.
+- `None` ki jagah Java aur JavaScript me `null` lautao, C++ me `nullopt`.
+- `encode` ko Java me `long`, C++ me `long long` aur JavaScript me `BigInt` milta hai; `width` aam number hai.
