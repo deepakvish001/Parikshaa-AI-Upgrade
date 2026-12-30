@@ -1,4 +1,4 @@
-import { BATTLE_RATING, type BattleEnd, type BattleKind, type BattleLevel, type BattlePace, type OrgId } from "@parikshaa/core";
+import { BATTLE_LANGUAGES, BATTLE_RATING, type BattleEnd, type BattleKind, type BattleLevel, type BattlePace, type OrgId } from "@parikshaa/core";
 import { learnScoped } from "./learn-catalog-store.js";
 import type { LearnerDataPart } from "./learner-data.js";
 import { practiceStaff } from "./practice-store.js";
@@ -294,7 +294,8 @@ export class LearnBattlesStore {
   }
 
   /**
-   * Every problem a battle may be on: published code, never a query, a page or a server, nor one a stage test keeps.
+   * Every problem a battle may be on: published code answered in each of BATTLE_LANGUAGES, so never a query, a page, a
+   * server or one language's own course, nor one a stage test keeps.
    * Without the questions themselves: how many tests each has is all that is read of them.
    */
   async problems(orgId: OrgId): Promise<readonly BattleProblem[]> {
@@ -304,9 +305,9 @@ export class LearnBattlesStore {
           `SELECT id, slug, difficulty, tags,
                   coalesce((question->'storedTests'->>'count')::int, jsonb_array_length(coalesce(question->'tests', '[]'::jsonb))) AS tests
              FROM practice_problems
-            WHERE org_id = $1 AND published AND NOT reserved AND question->>'kind' = 'code' AND question->>'language' NOT IN ('sql', 'web')
+            WHERE org_id = $1 AND published AND NOT reserved AND question->>'kind' = 'code' AND question->'languages' ?& $2::text[]
             ORDER BY id`,
-          [orgId],
+          [orgId, BATTLE_LANGUAGES],
         )
       )
         .filter((r) => r.tests > 0)
