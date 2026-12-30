@@ -63,8 +63,10 @@ const work = mkdtempSync(join(tmpdir(), "labs-in-browser-"));
 const kit = mkdtempSync(join(tmpdir(), "labs-python-kit-"));
 let failed = 0;
 try {
-  const there = await browser(kit);
   const judge = { all: (request) => execute(request, { workRoot: work, slot: null }) };
+  const pandas = await judge.all({ language: "python", source: "import numpy, pandas\nprint(pandas.__version__)", tests: [{ id: "pandas", input: "", expected: "" }], limits: { timeMs: 10_000, memoryMb: 768 } });
+  if (!pandas.compiled || !/^\d/.test(pandas.tests[0].stdout)) throw new Error("This machine's python3 has no pandas that a run on the judge can import: install it for every user (.github/actions/e2e-setup).");
+  const there = await browser(kit);
   for (const folder of folders) {
     const item = itemOf(folder);
     const problems = [];
