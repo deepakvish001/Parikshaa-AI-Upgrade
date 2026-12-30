@@ -4,7 +4,7 @@ import { Icon } from "./icons.tsx";
 import { JobFacts } from "./job-parts.tsx";
 import { Button, ButtonLink, Choices, Field, Head, Link, Loading, Mono, NotLoaded, Refused, Tag, Tile } from "./kit.tsx";
 import { useApplications, useFound } from "./queries.ts";
-import { hrefs, navigate, useSearch } from "./routes.ts";
+import { hireRouteOf, hrefs, navigate, useSearch } from "./routes.ts";
 import { useTitle } from "./title.ts";
 import { ago, plural, standingOf } from "./words.ts";
 
@@ -255,7 +255,11 @@ function withAsked(change: Partial<Asked>): string {
   const said = query.toString();
   return said === "" ? hrefs.find : `${hrefs.find}?${said}`;
 }
-const look = (change: Partial<Asked>) => navigate(withAsked(change), { replace: true });
+/** Only while the list is the page. A job opened just after typing takes the address; this page stays until the job's own has loaded, and what was
+ *  typed, given to the address then, took the reader back to the list (WebKit, 30 Dec 2026). */
+const look = (change: Partial<Asked>) => {
+  if (hireRouteOf(window.location.pathname).page === "find") navigate(withAsked(change), { replace: true });
+};
 /** A link's own tag goes on to the job with whoever followed it (P19). */
 function tagsOf(search: string): string {
   const src = new URLSearchParams(search).get("src");

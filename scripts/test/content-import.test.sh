@@ -326,13 +326,15 @@ fi
 # filter with jq, and exits FAKE_GH_EXIT.
 cat >"$fake/gh" <<'EOF'
 #!/usr/bin/env bash
-printf '%s\n' "$@" >"$WORK/gh.args"
+printf '%s\n' "$@" >>"$WORK/gh.args"
 [[ "${FAKE_GH_EXIT:-0}" == 0 ]] || exit "$FAKE_GH_EXIT"
 filter=""
+answer="$FAKE_RUNS"
 while (($# > 0)); do
+  [[ "$1" != */staging-acceptance.yml/* ]] || answer="${FAKE_PASSED:-}"
   if [[ "$1" == --jq ]]; then filter="$2"; shift 2; else shift; fi
 done
-printf '%s' "$FAKE_RUNS" | jq -r "$filter"
+printf '%s' "$answer" | jq -r "$filter"
 EOF
 chmod +x "$fake/gh"
 runs() { printf '{"total_count":%d,"workflow_runs":[%s]}' "$#" "$(printf '{"status":"%s"},' "$@" | sed 's/,$//')"; }
@@ -351,6 +353,22 @@ for status in queued waiting pending in_progress requested; do
   fi
 done
 if precheck FAKE_GH_EXIT=1; then fail "the runs that cannot be read stop the import"; else pass "the runs that cannot be read stop the import"; fi
+# Production: typed twice, and only what passed on staging.
+production() { precheck TARGET=production SHA="$SHA" ORG=parikshaa SITE=learn CONFIRM=parikshaa/learn FAKE_PASSED="$(runs completed)" "$@"; }
+if production; then
+  check "production: goes ahead when the commit passed staging's acceptance and the site was typed twice" \
+    'grep -q "goes ahead" "$work/out.log" && grep -qxF "repos/parikshaa/parikshaa-ai/actions/workflows/staging-acceptance.yml/runs?head_sha=$SHA&status=success&per_page=1" "$work/gh.args"'
+else fail "production: goes ahead when the commit passed staging's acceptance and the site was typed twice"; fi
+if production FAKE_PASSED='{"workflow_runs":[]}'; then fail "production: a commit staging has not passed is refused"; else
+  check "production: a commit staging has not passed is refused" 'grep -q "has not passed Staging acceptance" "$work/out.log"'
+fi
+for confirm in "" learn parikshaa/demo; do
+  if production CONFIRM="$confirm"; then fail "production: confirm '$confirm' is refused"; else
+    check "production: confirm '$confirm' is refused before anything is asked" 'grep -q "this is production" "$work/out.log" && [[ ! -e "$work/gh.args" ]]'
+  fi
+done
+if production FAKE_RUNS="$(runs in_progress)"; then fail "production: a running deploy stops it as well"; else pass "production: a running deploy stops it as well"; fi
+if precheck TARGET=elsewhere; then fail "a target that is neither is refused"; else pass "a target that is neither is refused"; fi
 if precheck REPO='x; reboot'; then fail "a repository that is not owner/name is refused"; else
   check "a repository that is not owner/name is refused" '[[ ! -e "$work/gh.args" ]]'
 fi

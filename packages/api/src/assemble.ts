@@ -2,7 +2,7 @@ import type { PushSender } from "./push.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import type { FastifyInstance } from "fastify";
 import type { CodeRunner } from "@parikshaa/runner";
-import type { JudgeOptions } from "./judge-queue.js";
+import type { JudgeOptions, JudgeQueue } from "./judge-queue.js";
 import { attemptId, examId, orgId, type OrgId } from "@parikshaa/core";
 import { BillingStore, DataKeys, IdentityStore, ProctorStore, InvigilationStore, InvitationStore, LedgerStore, OutboxStore, PracticeStore, PrepCampusStore, ClassStore, PrepCommunityStore, PrepEngageStore, PrepPlusStore, PrepStore, LearnSettingsStore, LearnAnnouncementStore, LearnCatalogStore, LearnSearchStore, LearnCountsStore, PrivacyStore, QuestionBank, QuestionMedia, ReportStore, FeedbackStore, LabStore, RecheckStore, MarkingStore, PlacementStore, SeatStore, ShortlistStore, InterviewStore, AiInterviewStore,
   AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, staffScope, LibraryStore, QuestionDraftStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, HirePlaceStore, HireScreeningStore, HireTestStore, HireInterviewStore, LiveVideoStore, HireRoomStore, SafeBrowserStore, HireOfferStore, HireIntegrityStore, HireLearnStore, HireQuestionStore, HireReportStore, HireOperatorStore, ContentStore, ContentMediaStore, type BlobStore, type SqlExecutor } from "@parikshaa/store";
@@ -192,7 +192,7 @@ export interface AssembleOptions {
   readonly hireAutoScreen?: boolean;
   /** The address (slug) of Parikshaa's own Learn site, whose learners are one person with the candidates of Jobs (M1). Absent: joined to nothing. */
   readonly hireLearnSite?: string;
-  readonly server?: Pick<ServerOptions, "clients" | "log" | "trustProxy" | "rateLimits" | "loginThrottle" | "attemptTtlSeconds" | "signupLimit" | "openerPolicy" | "androidApp" | "sha">;
+  readonly server?: Pick<ServerOptions, "clients" | "log" | "trustProxy" | "rateLimits" | "loginThrottle" | "attemptTtlSeconds" | "signupLimit" | "openerPolicy" | "androidApp" | "sha" | "watch">;
 }
 
 export function assemble(o: AssembleOptions): {
@@ -236,6 +236,8 @@ export function assemble(o: AssembleOptions): {
   contests: ContestServices;
   /** TP2 to TP8's services, for the hourly sweep (learn-lanes.ts). */
   learnLanes: LearnLanes;
+  /** The learners' and the exams' judge queues as they stand (null: no runner), for the server's own watch (ops-watch.ts). */
+  judgeStats: () => readonly (ReturnType<JudgeQueue["stats"]> | null)[];
 } {
   const keys = new DataKeys(o.dataKey);
   const proctorStore = new ProctorStore(o.sql, keys, { blobs: o.blobs ?? null });
@@ -817,5 +819,5 @@ export function assemble(o: AssembleOptions): {
     return deleted;
   };
 
-  return { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, questionDrafts, candidates, hirePrivacy, hireScreening, hireTests, hireInterviews, liveVideo, hireChecks, hireOffers, hireStaffMail, hireOperator, contentUploads, contests, learnLanes };
+  return { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, questionDrafts, candidates, hirePrivacy, hireScreening, hireTests, hireInterviews, liveVideo, hireChecks, hireOffers, hireStaffMail, hireOperator, contentUploads, contests, learnLanes, judgeStats: () => [practice.judgeStats(), service.judgeStats()] };
 }

@@ -435,6 +435,8 @@ export interface ServerOptions {
    * which code answers (STAGING-FINISH §9 T0). Absent: /health says only that it is up, as before.
    */
   readonly sha?: string | null;
+  /** The server watching itself (ops-watch.ts): told of every answer, and asked what is down for /health/ready. Absent: ready whenever it answers. */
+  readonly watch?: { count(route: string, status: number): void; down(): readonly string[] };
   /**
    * Structured request logs. Off unless given. Each line names the route
    * pattern, status, duration and organisation — never a body, a query string,
@@ -657,6 +659,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
   });
   // The route *pattern*, never the URL: a URL can carry a token or an invitation code.
   app.addHook("onResponse", async (request, reply) => {
+    options.watch?.count(request.routeOptions.url ?? "(no route)", reply.statusCode);
     request.log.info(
       {
         method: request.method,
@@ -1703,6 +1706,24 @@ export function buildServer(options: ServerOptions): FastifyInstance {
         },
       },
       async (_request, reply) => reply.send(sha === null ? { ok: true } : { ok: true, sha }),
+    );
+
+    const ready = z.object({ ok: z.boolean(), down: z.array(z.string()).describe("What is down, by name: database, judge, storage. Empty when all is well.") });
+    routes.get(
+      "/health/ready",
+      {
+        schema: {
+          tags: INSTITUTION,
+          summary: "Readiness",
+          description: "For an uptime monitor: 200 while everything the server needs answers, 503 with what is down once it has been so for three minutes.",
+          response: { 200: ready, 503: ready },
+        },
+      },
+      async (_request, reply) => {
+        const down = [...(options.watch?.down() ?? [])];
+        reply.header("cache-control", "no-store");
+        return down.length === 0 ? reply.send({ ok: true, down }) : reply.code(503).send({ ok: false, down });
+      },
     );
 
     registerBankRoutes(routes, { service, bank: options.bank, media: options.media, staff });

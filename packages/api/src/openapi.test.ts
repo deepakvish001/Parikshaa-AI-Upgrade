@@ -202,6 +202,8 @@ describe("the OpenAPI document", () => {
     // links are the proof (CONTEST.md §5.2 #77, #52, §12.2).
     const open = new Set([
       "get /health",
+      // For an uptime monitor, which has no sign-in: names of parts, never of people (ops-watch.ts).
+      "get /health/ready",
       "get /openapi.json",
       "post /auth/login",
       "get /auth/signup",
