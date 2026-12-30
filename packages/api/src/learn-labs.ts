@@ -17,7 +17,7 @@ import {
   type LabWork,
   type TextLanguage,
 } from "@parikshaa/core";
-import { LearnLabsStore, PracticeStore, type LabRow, type LabStepChange, type LabStepRow, type LabWorkRow, type Learner, type PracticeSite } from "@parikshaa/store";
+import { LearnLabsStore, PracticeStore, type LabActivityUse, type LabRow, type LabStepChange, type LabStepRow, type LabWorkRow, type Learner, type PracticeSite } from "@parikshaa/store";
 import { LAB_RUN, labRuns, labTests, type LabBuilt } from "./content-lab.js";
 import { localizeItem } from "./content-text.js";
 import type { LabItem } from "./content/types.js";
@@ -58,6 +58,10 @@ export interface LabStaffRow {
   readonly published: boolean;
   readonly learners: number;
   readonly finished: number;
+}
+export interface LabStaffActivity extends LabActivityUse {
+  readonly title: string;
+  readonly kind: LabActivity["kind"];
 }
 
 export class LearnLabs implements LaneService {
@@ -219,6 +223,18 @@ export class LearnLabs implements LaneService {
     return labs.map((l) => {
       const u = use.find((x) => x.id === l.id);
       return { slug: slugOf(l.id), title: l.title, subject: l.subject, level: l.level, minutes: l.minutes, activities: l.activities.length, version: l.version, published: l.published, learners: u?.learners ?? 0, finished: u?.finished ?? 0 };
+    });
+  }
+
+  /** How learners fare in each activity of a lab, on the list or off it, as its newest version has them. */
+  async staffActivities(orgId: PracticeSite["orgId"], slug: string): Promise<readonly LabStaffActivity[]> {
+    const row = (await this.store.labs(orgId, { all: true })).find((l) => l.id === ID + slug);
+    const version = row === undefined ? null : await this.#version({ orgId }, row);
+    if (row === undefined || version === null) throw noLab();
+    const use = await this.store.activityUse(orgId, row.id, row.activities);
+    return use.flatMap((u) => {
+      const a = version.item.activities.find((x) => x.id === u.id);
+      return a === undefined ? [] : [{ ...u, title: a.title, kind: a.kind }];
     });
   }
 

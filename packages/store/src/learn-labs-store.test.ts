@@ -99,6 +99,25 @@ describe("its steps", () => {
   });
 });
 
+it("tells staff how learners fare in each activity, and where those who have not finished stand", async () => {
+  expect(await store.activityUse(A, LAB, ALL)).toEqual(ALL.map((id) => ({ id, tried: 0, right: 0, hinted: 0, helped: 0, tries: null, stopped: 0 })));
+  // One needs three checks and finishes; the other opens every hint and our answer, and is still at the first.
+  await step("big", { check: false });
+  await step("big", { check: false });
+  await step("big", { check: true });
+  await step("total", { check: true });
+  await step("big", { hint: 3 }, 1, "l-2");
+  await step("big", { answer: true }, 2, "l-2");
+  expect(await store.activityUse(A, LAB, ALL)).toEqual([
+    { id: "big", tried: 1, right: 1, hinted: 1, helped: 1, tries: 3, stopped: 1 },
+    { id: "total", tried: 1, right: 1, hinted: 0, helped: 0, tries: 1, stopped: 0 },
+  ]);
+  // Right in the first, they stand at the second; a later one done first does not hide it.
+  await step("big", { check: true }, 3, "l-2");
+  expect((await store.activityUse(A, LAB, [...ALL, "best"])).map((a) => a.stopped)).toEqual([0, 1, 0]);
+  expect((await store.activityUse(B, LAB, ALL)).every((a) => a.tried + a.stopped === 0)).toBe(true);
+});
+
 it("is in the learner's download, and goes with the account", async () => {
   const read = (who: string) => learnScoped(sql, practiceStaff(A), (tx) => LEARN_LABS_DATA.read(tx, A, who));
   expect(await read("l-1")).toBeNull();
