@@ -1,6 +1,6 @@
 # Data Labs: browser me notebook, kadam-kadam project (plan, 29 Dec 2026)
 
-**Status: DL0 (mock) ban gaya**, 29 Dec 2026 ([mock-v7](mock-v7/README.md), page `#labs`). **DL1 (notebook) product me ban gaya**, 29 Dec: owner ne kaha "Notebook shuru karo". Screen "Labs" har site par band hai, jab tak staff Learn settings me on na kare. **DL2 (activities, judge par jaanch, account me save) bhi ban gaya**, 29 Dec: owner ne kaha "DL2 shuru karo" ([#234](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/234)). Agla: DL3 (do lab aur, staging par asli learner). Tracker row 198.
+**Status: DL0 (mock) ban gaya**, 29 Dec 2026 ([mock-v7](mock-v7/README.md), page `#labs`). **DL1 (notebook) product me ban gaya**, 29 Dec: owner ne kaha "Notebook shuru karo". Screen "Labs" har site par band hai, jab tak staff Learn settings me on na kare. **DL2 (activities, judge par jaanch, account me save) bhi ban gaya**, 29 Dec: owner ne kaha "DL2 shuru karo" ([#234](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/234)); `main` me hai, aur pehla lab 30 Dec ko staging par import hua. Agla: DL3 (do lab aur, staging par asli learner). Tracker row 198.
 
 Owner ne DataWars ke 4 screenshot diye (dashboard, project, notebook, track ka popup) aur poochha: kya aise lab hamare
 platform par ban sakte hain, aur kya iska plan maujooda plan me jud sakta hai. **Dono ka jawab haan.** Labs ka bada plan

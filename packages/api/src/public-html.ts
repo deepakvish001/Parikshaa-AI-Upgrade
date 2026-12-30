@@ -87,6 +87,10 @@ export function shell(f: PublicFrame, head: Head, main: string, closing: Closing
   const title = head.title === f.siteTitle ? head.title : `${head.title} | ${f.siteTitle}`;
   const h = closing === null ? "h2" : "h3";
   const own = NAME.test(f.siteTitle);
+  // The home page is drawn once its header and its first section are read whole, which is when the second begins: a slow
+  // machine drew what it had, and the rest then moved it (measured 30 Dec 2026). A browser that does not know `expect`
+  // draws as it always did.
+  const second = closing === null ? undefined : [...main.matchAll(/<section id="([\w-]+)"/g)][1]?.[1];
   return `<!doctype html>
 <html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${e(title)}</title><meta name="description" content="${e(head.description)}">${f.noindex ? '<meta name="robots" content="noindex, nofollow">' : head.noindex === true ? '<meta name="robots" content="noindex, follow">' : ""}
@@ -94,7 +98,7 @@ export function shell(f: PublicFrame, head: Head, main: string, closing: Closing
 <meta property="og:type" content="${head.type ?? "website"}"><meta property="og:site_name" content="${e(f.siteTitle)}"><meta property="og:title" content="${e(head.title)}"><meta property="og:description" content="${e(head.description)}"><meta property="og:url" content="${e(url)}"><meta property="og:image" content="${e(head.image?.url ?? `${f.origin}/icons/icon-512.png`)}">${head.image === undefined ? "" : `<meta property="og:image:width" content="${head.image.width}"><meta property="og:image:height" content="${head.image.height}"><meta property="og:image:alt" content="${e(head.image.alt)}">`}<meta property="og:locale" content="en_IN"><meta name="twitter:card" content="${head.image === undefined ? "summary" : "summary_large_image"}">${
     head.times === undefined ? "" : `<meta property="article:published_time" content="${e(head.times.published)}"><meta property="article:modified_time" content="${e(head.times.modified)}">`
   }
-<link rel="icon" href="/icons/icon-192.png">${closing === null ? "" : `<script type="application/json" id="faces">${CARRIED}</script>`}<script src="/theme.js"></script>${head.script === undefined ? "" : `<script src="${e(head.script)}"></script>`}${closing === null ? `<link rel="preload" href="${TEXT_FONT}" as="font" type="font/woff2" crossorigin>` : ""}<style>${PUBLIC_CSS}${head.css ?? ""}</style><script type="module" src="/home.js"></script>${head.late === undefined ? "" : `<script type="module" src="${e(head.late)}"></script>`}${(head.jsonLd ?? []).map(ld).join("")}</head>
+<link rel="icon" href="/icons/icon-192.png">${second === undefined ? "" : `<link rel="expect" href="#${second}" blocking="render">`}${closing === null ? "" : `<script type="application/json" id="faces">${CARRIED}</script>`}<script src="/theme.js"></script>${head.script === undefined ? "" : `<script src="${e(head.script)}"></script>`}${closing === null ? `<link rel="preload" href="${TEXT_FONT}" as="font" type="font/woff2" crossorigin>` : ""}<style>${PUBLIC_CSS}${head.css ?? ""}</style><script type="module" src="/home.js"></script>${head.late === undefined ? "" : `<script type="module" src="${e(head.late)}"></script>`}${(head.jsonLd ?? []).map(ld).join("")}</head>
 <body><a class="skip" href="#main">Skip to the content</a>
 <header class="top"><div class="w"><a class="brand" href="${e(f.home)}">${brandOf(f.siteTitle)}</a><nav aria-label="Main">${f.nav
     .map((n) => `<a href="${e(n.href)}"${n.href === f.path ? ' aria-current="page"' : ""}>${e(n.label)}</a>`)
