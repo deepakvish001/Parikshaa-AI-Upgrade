@@ -3,6 +3,7 @@ import { BlockList, isIPv4, isIPv6 } from "node:net";
 import { z } from "zod";
 import fastifyCompress from "@fastify/compress";
 import fastifyStatic from "@fastify/static";
+import { modelFailure } from "./model-error.js";
 import { baseHeaders, FOR_GOOD, isNotebookPage, isPreviewPage, notebookHeaders, pagePolicy, previewHeaders, PYTHON_KIT_PATH } from "./page-headers.js";
 import type { OperatorService } from "./operator.js";
 import type { Candidates } from "./candidates.js";
@@ -888,6 +889,12 @@ export function buildServer(options: ServerOptions): FastifyInstance {
     }
     if (error instanceof ExamInvalidError) {
       return reply.code(422).send({ error: "invalid_exam", problems: error.problems });
+    }
+    const model = modelFailure(error);
+    if (model !== null) {
+      // The operator must hear of it; the provider's own words stay out, as they may quote what was asked.
+      request.log.error({ model: { failure: model.error, status: (error as { status?: number }).status ?? null } }, "The model did not answer");
+      return reply.code(503).send(model);
     }
     if (hasZodFastifySchemaValidationErrors(error)) {
       return reply.code(400).send({ error: "invalid_request", message: error.message });

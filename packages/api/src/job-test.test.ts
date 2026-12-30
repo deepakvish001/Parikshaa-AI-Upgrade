@@ -1,6 +1,7 @@
+import Anthropic from "@anthropic-ai/sdk";
 import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LibraryStore, pgliteExecutor } from "@parikshaa/store";
 import { fakeModel } from "./fake-model.js";
 import { builtInLibrary } from "./library-content.js";
@@ -138,6 +139,24 @@ describe("a draft from a role", () => {
 });
 
 describe("a draft from a job description", () => {
+  it("says that AI is not set up, or did not answer this time, and never the provider's own words", async () => {
+    const parse = vi.spyOn(model.client.messages, "parse");
+    const failing = async (error: Error) => {
+      parse.mockRejectedValueOnce(error);
+      const res = await call("POST", "/job-tests/draft", owner, { description: "Java developers with Kafka." });
+      return [res.statusCode, res.json()] as const;
+    };
+    const refusal = (status: number, message: string) => Anthropic.APIError.generate(status, { type: "error", error: { type: "error", message } }, message, new Headers());
+    const notSetUp = [503, { error: "ai_not_configured", message: "AI is not set up on this server yet, so nothing was read or written by it. You can do this part yourself" }];
+    expect(await failing(refusal(401, "invalid x-api-key"))).toEqual(notSetUp);
+    expect(await failing(refusal(400, "Your credit balance is too low to access the Anthropic API"))).toEqual(notSetUp);
+    expect(await failing(new Anthropic.AnthropicError("Could not resolve authentication method. Expected either apiKey or authToken to be set."))).toEqual(notSetUp);
+    const noAnswer = [503, { error: "ai_unavailable", message: "The AI did not answer just now. Try again in a minute, or do this part yourself" }];
+    for (const error of [refusal(529, "Overloaded"), refusal(429, "Rate limited"), new Anthropic.APIConnectionError({ message: "Connection error." })]) expect(await failing(error)).toEqual(noAnswer);
+    // A request the model could not read is a fault of ours, and is not blamed on the AI.
+    expect(await failing(refusal(400, "max_tokens: too large"))).toEqual([500, { error: "internal_error" }]);
+  });
+
   it("reads the role, seniority and extra skills, and adds a section for them", async () => {
     const draft = (await call("POST", "/job-tests/draft", owner, { description: "We are hiring Java developers with 2 years of Kafka and event streaming." })).json();
     expect(draft).toMatchObject({ source: "model", roleId: "java-developer", seniority: "junior", title: "Java Developer — online test", skills: ["Apache Kafka", "Core Java"] });
