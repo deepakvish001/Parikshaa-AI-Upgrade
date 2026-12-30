@@ -25,4 +25,5 @@ So searches, fading and `unblock` never change a list before the next `build`, b
 
 - `spellings` is a `Map<String, List<String>>` in Java, a `map<string, vector<string>>` in C++, and a `Map` from each phrase to an array in JavaScript.
 - `suggest` returns a `List<String>` in Java, a `vector<string>` in C++ and an array in JavaScript. Where the statement has `[]`, return an empty one.
+- JavaScript: compare phrases with `<`, not with `localeCompare`, which orders `-` in another way.
 - `a // b` is division rounded down: `a / b` for whole numbers from 0 up in Java and C++, `Math.floor(a / b)` in JavaScript.

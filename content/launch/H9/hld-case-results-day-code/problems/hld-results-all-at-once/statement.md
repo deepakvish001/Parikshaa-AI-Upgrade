@@ -17,3 +17,4 @@ The board's office numbers its messages 1, 2, 3, … and sends each one to every
 
 - The class and its methods have the same names in all three languages.
 - Java and C++: every number is an `int`. `ask` returns a `String` (`string`).
+- C++: the program copies a `Site` when it makes the list of sites, so do not put a `unique_ptr` in it.

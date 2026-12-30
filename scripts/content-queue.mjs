@@ -68,16 +68,19 @@ async function check(list) {
     if (whole !== "" || !blocks.some((b) => /^(PASS|FAIL)/.test(b))) return void (console.log(whole || out.trim().slice(-2000)), (process.exitCode = 1));
     const ready = fresh.filter((i) => !faults.has(JSON.parse(readFileSync(i, "utf8")).slug));
     for (const i of fresh) said.set(i, faults.get(JSON.parse(readFileSync(i, "utf8")).slug) ?? null);
-    await Promise.all(
-      ready.map(async (i) => {
+    const left = [...ready];
+    const worker = async () => {
+      // No more waiting processes than places: a few hundred that look for a place every 0.4 s take half the machine.
+      for (let i = left.shift(); i !== undefined; i = left.shift()) {
         const key = keyOf(i);
         let r = await placed([...validate, "--unsafe-local", i]);
         if (r.code !== 0 && /TLE|time limit/i.test(useful(r.out))) r = await placed([...validate, "--unsafe-local", i]);
         const text = useful(r.out) || `ERROR ${r.out.trim().slice(-600)}`;
         said.set(i, text);
         if (r.code === 0) writeFileSync(join(HOME, `${key}.txt`), text);
-      }),
-    );
+      }
+    };
+    await Promise.all(Array.from({ length: PLACES }, worker));
   }
   const all = [...said.values()];
   for (const t of all.filter((t) => !t.startsWith("PASS"))) console.log(t);

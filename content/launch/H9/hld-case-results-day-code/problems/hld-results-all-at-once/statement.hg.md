@@ -17,3 +17,4 @@ Board ka office apne messages ko 1, 2, 3, … number deta hai aur har message ha
 
 - Class aur uske methods ke naam teeno languages me wahi hain.
 - Java aur C++: har number `int` hai. `ask` ek `String` (`string`) lautata hai.
+- C++: sites ki list banate waqt program `Site` ko copy karta hai, isliye usme `unique_ptr` mat rakho.
