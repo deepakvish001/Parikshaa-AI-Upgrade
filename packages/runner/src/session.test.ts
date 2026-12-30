@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { mkdtemp, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -61,6 +62,11 @@ for (const [where, at] of SLOTS)
     }, 30_000);
   });
 
+it.each(["execute", "session", "index", "main"])("the built %s.js can be read first: it and what it imports import each other", (name) => {
+  const { stderr } = spawnSync(process.execPath, ["--input-type=module", "-e", `await import(${JSON.stringify(new URL(`../dist/${name}.js`, import.meta.url).href)})`], { encoding: "utf8", env: { PATH: process.env["PATH"] } });
+  expect(stderr).not.toMatch(/ReferenceError|SyntaxError|ERR_MODULE/);
+});
+
 describe.runIf(root)("one test and the next of the same submission", () => {
   it("nothing a test started lives into the next, nor after the last", async () => {
     // Each test leaves a child behind, in a session of its own, that would write into the next one's folder.
@@ -95,6 +101,11 @@ for place in ['.', '/tmp', '/var/tmp', '/dev/shm', '/run/lock']:
 os.chmod('markdir', 0)
 `;
     expect(said(await execute(python(source, ["", "", "", ""]), { workRoot, slot }))).toEqual(["[]", "[]", "[]", "[]"]);
+  }, 30_000);
+
+  it.each([true, false])("a program cannot write to itself through mapped memory, which leaves no change time (apart: %s)", async (apart) => {
+    const source = "#AAAAAAAA\nimport mmap\nwith open('main.py', 'r+b') as f:\n    m = mmap.mmap(f.fileno(), 0)\n    print(bytes(m[1:9]).decode())\n    m[1:9] = b'BBBBBBBB'";
+    expect(said(await execute(python(source, ["", "", ""]), { workRoot, slot, apart }))).toEqual(Array(3).fill("AAAAAAAA"));
   }, 30_000);
 
   it("folders too deep for a path to name end the sandbox, not the judging", async () => {
@@ -138,9 +149,50 @@ print(seen)
     const source = `import os, signal, sys\nn = input()\nif n == '2':\n    for p in os.listdir('/proc'):\n        if p.isdigit() and int(p) != os.getpid():\n            try: os.kill(int(p), signal.SIG${signal})\n            except OSError: pass\nprint(int(n) * 2)`;
     const request: RunRequest = { language: "python", source, tests: ["1", "2", "3", "4"].map((input) => ({ id: input, input, expected: String(+input * 2) })), limits: { timeMs: 1000 } };
     const [one, each] = [await execute(request, { workRoot, slot }), await execute(request, { workRoot, slot, apart: true })];
-    expect(settled(one)).toEqual(settled(each));
-    expect(tests(one).map((t) => t.status).filter((_, i) => i !== 1)).toEqual(["passed", "passed", "passed"]);
+    expect(tests(one).map((t) => t.status)).toEqual(tests(each).map((t) => t.status));
+    // The test that did it may have got its own words out first, or not.
+    const honest = (r: RunResult) => settled(r).filter((_, i) => i !== 1);
+    expect(honest(one)).toEqual(honest(each));
+    expect(honest(one).map((t) => t.status)).toEqual(["passed", "passed", "passed"]);
   }, 60_000);
+
+  it("a program that stops the driver and runs on past its time is late, though it ends well and is let go on first", async () => {
+    // Where the kernel does not let it (process 1, on Linux), it is late as any other.
+    const source = "import os, signal, time\nn = input()\nif n == '2':\n    try: os.kill(1, signal.SIGSTOP)\n    except OSError: pass\n    time.sleep(1.8)\n    os.kill(1, signal.SIGCONT)\nprint('ok')";
+    const r = await execute({ language: "python", source, tests: ["1", "2", "3"].map((input) => ({ id: input, input, expected: "ok" })), limits: { timeMs: 1000 } }, { workRoot, slot });
+    expect(tests(r).map((t) => t.status)).toEqual(["passed", "time_limit", "passed"]);
+  }, 30_000);
+
+  it("its limits and its share of the processor are not the program's to change; the program's own are", async () => {
+    const source = `
+import ctypes, os, resource
+libc, took = ctypes.CDLL(None, use_errno=True), []
+def tries(name, call):
+    try: call()
+    except (OSError, ValueError): return
+    took.append(name)
+low = os.sched_param(0)
+tries('limit', lambda: resource.prlimit(1, resource.RLIMIT_CPU, (1, 1)))
+tries('idle', lambda: os.sched_setscheduler(1, os.SCHED_IDLE, low))
+tries('param', lambda: os.sched_setparam(1, low))
+tries('processors', lambda: os.sched_setaffinity(1, {0}))
+for name, which, who in (('process', os.PRIO_PROCESS, 1), ('group', os.PRIO_PGRP, 0), ('user', os.PRIO_USER, 0), ('user by number', os.PRIO_USER, os.getuid())):
+    tries('priority of the ' + name, lambda: os.setpriority(which, who, 10))
+for which, who in ((1, 1), (2, 0), (3, 0), (3, os.getuid())):
+    if libc.syscall({'x86_64': 251, 'aarch64': 30}[os.uname().machine], which, who, 3 << 13) == 0: took.append('io %d' % which)
+print(took)
+os.nice(1); os.setpriority(os.PRIO_PROCESS, os.getpid(), 3); os.sched_setaffinity(0, os.sched_getaffinity(0)); resource.setrlimit(resource.RLIMIT_CPU, (2, 2)); resource.prlimit(os.getpid(), resource.RLIMIT_CPU, (1, 1))
+print('its own')
+`;
+    expect(said(await execute(python(source, ["", ""]), { workRoot, slot }))).toEqual(["[]\nits own", "[]\nits own"]);
+  }, 30_000);
+
+  it("a flood of bytes that are no letters is stopped at the cap, as one of letters is", async () => {
+    const source = "import os\nif input() == 'flood':\n    while True: os.write(1, b'\\x80' * 65536)\nprint('ok')";
+    const r = await execute(python(source, ["no", "flood", "no"]), { workRoot, slot });
+    expect(tests(r).map((t) => t.status)).toEqual(["wrong_answer", "output_limit", "wrong_answer"]);
+    expect(tests(r)[1]!.stdout.length).toBeLessThan(4 << 20);
+  }, 30_000);
 
   it("a report the program writes itself is not taken", async () => {
     const source = "import os\nfor fd in range(3, 20):\n    try: os.write(fd, b'{\"late\":false,\"full\":false,\"ran\":1,\"out\":2,\"err\":0,\"held\":1,\"cpu\":1,\"signal\":0,\"code\":0}\\nok')\n    except OSError: pass\nprint('no')";

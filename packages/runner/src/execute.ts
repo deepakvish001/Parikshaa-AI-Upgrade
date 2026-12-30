@@ -474,7 +474,8 @@ export function meterReport(text: string, exitCode: number | null, signal: strin
  * with a namespace flag, mount and the new mount API, bpf, perf_event_open,
  * syslog, quotactl, sethostname and setdomainname, fanotify_init,
  * lookup_dcookie and the lsm_* calls; and pivot_root and the kernel keyring,
- * which that profile never allows. clone3 says ENOSYS, as in that profile, so
+ * which that profile never allows. It also refuses to change the limits, the
+ * priority or the processors of process 1, the meter or the session's driver. clone3 says ENOSYS, as in that profile, so
  * glibc's threads and posix_spawn fall back to clone, whose flags the filter
  * can read. EPERM for the rest, and for any other architecture's calls.
  *
@@ -484,11 +485,13 @@ export function meterReport(text: string, exitCode: number | null, signal: strin
 const NO_NAMESPACES = [
   "import ctypes, os, struct, sys",
   "def _filter():",
-  "    arch, clone, clone3, denied = {",
+  "    arch, clone, clone3, denied, ones, whose = {",
   "        'x86_64': (0xC000003E, 56, 435, (272, 308, 165, 166, 155, 321, 298, 103, 179, 443, 170, 171, 300, 212,",
-  "                                         428, 429, 430, 431, 432, 433, 442, 459, 460, 461, 248, 249, 250)),",
+  "                                         428, 429, 430, 431, 432, 433, 442, 459, 460, 461, 248, 249, 250),",
+  "                   (142, 144, 203, 314, 302), ((141, 0), (251, 1))),",
   "        'aarch64': (0xC00000B7, 220, 435, (97, 268, 40, 39, 41, 280, 241, 116, 60, 443, 161, 162, 262, 18,",
-  "                                           428, 429, 430, 431, 432, 433, 442, 459, 460, 461, 217, 218, 219)),",
+  "                                           428, 429, 430, 431, 432, 433, 442, 459, 460, 461, 217, 218, 219),",
+  "                    (118, 119, 122, 274, 261), ((140, 0), (30, 1))),",
   "    }.get(os.uname().machine) or sys.exit('seccomp: no filter for this machine: ' + os.uname().machine)",
   "    LD, JEQ, JGE, JSET, RET = 0x20, 0x15, 0x35, 0x45, 0x06",
   "    ALLOW, EPERM, ENOSYS = 0x7FFF0000, 0x00050001, 0x00050026",
@@ -496,6 +499,12 @@ const NO_NAMESPACES = [
   "            (JGE, 0, 1, 0x40000000), (RET, 0, 0, EPERM), (JEQ, 0, 1, clone3), (RET, 0, 0, ENOSYS)]",
   "    for nr in denied:",
   "        prog += [(JEQ, 0, 1, nr), (RET, 0, 0, EPERM)]",
+  "    # The limits and the processor's share of process 1, the meter or the driver, which has the program's uid: not the",
+  "    # program's to change, by its number (the first argument) or as one of a group or a user's (setpriority, ioprio_set).",
+  "    for nr in ones:",
+  "        prog += [(JEQ, 0, 4, nr), (LD, 0, 0, 16), (JEQ, 0, 1, 1), (RET, 0, 0, EPERM), (RET, 0, 0, ALLOW)]",
+  "    for nr, process in whose:",
+  "        prog += [(JEQ, 0, 6, nr), (LD, 0, 0, 16), (JEQ, 0, 2, process), (LD, 0, 0, 24), (JEQ, 0, 1, 1), (RET, 0, 0, EPERM), (RET, 0, 0, ALLOW)]",
   "    # clone: refused when its flags (the low word of the first argument) hold any CLONE_NEW*.",
   "    prog += [(JEQ, 0, 3, clone), (LD, 0, 0, 16), (JSET, 0, 1, 0x7E020000), (RET, 0, 0, EPERM), (RET, 0, 0, ALLOW)]",
   "    code = b''.join(struct.pack('=HBBI', *op) for op in prog)",
@@ -653,7 +662,8 @@ async function entriesOf(dir: string, known?: { has(path: string): boolean }): P
 /**
  * A run's directory as it is now, with the source and what was built, to go back to: every test starts from the built
  * files alone. The function it gives does that, once nothing of the run's is alive (`sweep`). It looks first, and where
- * nothing has changed, as after most programs, it writes nothing.
+ * nothing has changed, as after most programs, it writes nothing. It looks into the files too: a write through mapped
+ * memory leaves the change time as it was.
  */
 export async function keepBuilt(dir: string): Promise<() => Promise<void>> {
   let built = await entriesOf(dir);
@@ -667,13 +677,15 @@ export async function keepBuilt(dir: string): Promise<() => Promise<void>> {
   let before = marks(built);
   const root = process.getuid?.() === 0;
   return async () => {
-    let now: string | null = null;
+    let same = false;
     try {
-      now = marks(await entriesOf(dir, built));
+      same = marks(await entriesOf(dir, built)) === before;
+      for (const [path, content] of contents) same &&= content.equals(await readFile(join(dir, path)));
     } catch {
       // Something new, or shut to us (without root): put back.
+      same = false;
     }
-    if (now === before) return;
+    if (same) return;
     await emptied(dir);
     for (const [path, entry] of built) {
       const at = join(dir, path);
@@ -1271,19 +1283,23 @@ export async function execute(request: RunRequest, options: SandboxOptions): Pro
     // A checker program runs between two tests, and what it leaves is swept away with all that is the slot's.
     let shared = options.apart !== true && request.tests.length > 1 && checker.kind !== "custom" && canMeasure();
     const onOne = async (input: string): Promise<Outcome> => {
-      while (shared) {
-        const first = session === null;
+      if (shared) {
+        const done = async () => {
+          await session?.end();
+          session = null;
+          await sweep(options.slot);
+        };
+        // Over since the last test, which left what it could not clear away: this one gets a new one.
+        if (session?.over === true) await done();
         if (session === null) {
           await backToBuilt();
           session = new Session(argv, { ...ordinary, peak });
         }
         const outcome = await session.run(input);
         if (outcome !== null) return outcome;
-        await session.end();
-        session = null;
-        await sweep(options.slot);
-        // Over before this test, it gets a new one. Over on its very first, the program is one no session holds.
-        if (first) shared = false;
+        // Ended under the program: one that no session holds, from here on.
+        await done();
+        shared = false;
       }
       await backToBuilt();
       const outcome = await contained(peak ? [PEAK, ...argv] : argv, { ...ordinary, stdin: input, measure: true });

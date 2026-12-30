@@ -16,10 +16,12 @@ import { cpuSeconds, ORDINARY, OUTPUT_CAP, runEnvironment, sandboxed, signalName
  *   the questions  An input comes in only once the test before it is judged (`run`), so no test can read a later one's.
  *                  An expected output never comes in at all, as ever.
  *   the driver     Runs as the program's uid, as the meter does, and is guarded the same way: undumpable, so its memory
- *                  and descriptors are shut to the program, and deaf to every signal that can be ignored. As process 1
- *                  it cannot be killed from inside; where a kernel lets it, the session is over, and with it the program.
+ *                  and descriptors are shut to the program, and deaf to every signal that can be ignored. The filter
+ *                  keeps its limits and its share of the processor from the program. As process 1 it cannot be killed
+ *                  from inside; where a kernel lets it, the session is over, and with it the program. One stopped and
+ *                  let go on still knows how long the program had: past its limit it is late, however it ended.
  *   left running   After each test everything but the driver is killed, again until nothing is left.
- *   left on disk   What the run's places hold goes, and its directory is put back as it was built.
+ *   left on disk   What the run's places hold goes, and its directory is put back as it was built, byte for byte.
  *   shared memory  A System V segment, queue or semaphore outlives its maker: a test that leaves one ends the session.
  *
  * The driver ends itself where it cannot clear up; `run` then says null, and the next test gets a new session. What is
@@ -48,24 +50,24 @@ program = argv[0] if '/' in argv[0] else shutil.which(argv[0]) or argv[0]
 first = os.getpid() == 1
 
 def reap():
-    # Everything that has ended. A traced one may stop on its way out.
+    # Everything that has ended by now. A traced one may stop on its way out. Whether there was any.
+    any_did = False
     while True:
         try:
-            pid, status = os.waitpid(-1, 0)
+            pid, status = os.waitpid(-1, os.WNOHANG)
         except ChildProcessError:
-            return
+            return any_did
+        if pid == 0: return any_did
+        any_did = True
         if os.WIFSTOPPED(status): trace(7, pid, None, None)
 
 def clear(pid):
-    # Everything but this process, until there is nothing (without root: the program's own process group).
-    if not first:
-        try: os.killpg(pid, signal.SIGKILL)
-        except (ProcessLookupError, PermissionError): pass
-        return reap()
-    for _ in range(1000):
-        try: os.kill(-1, signal.SIGKILL)
+    # Everything but this process, again until there is nothing (without root: the program's own process group).
+    for _ in range(4000):
+        try: os.kill(-1, signal.SIGKILL) if first else os.killpg(pid, signal.SIGKILL)
         except ProcessLookupError: return
-        reap()
+        except PermissionError: pass
+        if not reap(): time.sleep(0.0005)
     os._exit(3)
 
 def entries():
@@ -97,8 +99,8 @@ def fresh():
             # Not the run's own (the way to its directory): root's.
             if os.lstat(place + '/' + n).st_uid == os.getuid(): drop(place + '/' + n)
     try:
-        # The change time is the kernel's own word: no program can set it back.
-        if entries() == built: return
+        # The change time is the kernel's own word, but says nothing of a write through mapped memory: so what is in them too.
+        if entries() == built and all(open(p, 'rb').read() == data for p, data in kept.items()): return
     except OSError:
         pass
     os.chmod('.', 0o700)
@@ -148,6 +150,8 @@ def one(data):
     if pid == 0:
         try:
             if peak: trace(0, 0, None, None)
+            # Without a namespace to end with, it goes when this process does.
+            if not first: libc.prctl(1, ul(signal.SIGKILL))
             for s in deaf: signal.signal(s, signal.SIG_DFL)
             os.setsid()
             os.dup2(in_r, 0), os.dup2(out_w, 1), os.dup2(err_w, 2)
@@ -160,14 +164,14 @@ def one(data):
             os._exit(127)
     os.close(in_r), os.close(out_w), os.close(err_w)
     os.set_blocking(in_w, False)
-    said, sent, size, held, begun, ended, late, full = {out_r: [], err_r: []}, 0, 0, 0, False, None, False, False
+    said, sent, size, raw, held, begun, ended, late, full = {out_r: [], err_r: []}, 0, 0, 0, 0, False, None, False, False
     poll = select.poll()
     for fd in (woken, out_r, err_r): poll.register(fd, select.POLLIN)
     poll.register(in_w, select.POLLOUT)
     reading, writing, until = {out_r, err_r}, True, began + limit
     while True:
-        # How the program itself stands: as the meter (METER), without waiting.
-        while ended is None:
+        # How the program itself stands: as the meter (METER), without waiting, and not for ever should it stop again and again.
+        while ended is None and time.monotonic() < until:
             got, status, usage = os.wait4(pid, os.WNOHANG)
             if got == 0: break
             if not os.WIFSTOPPED(status):
@@ -209,10 +213,12 @@ def one(data):
                 if chunk:
                     said[fd].append(chunk)
                     size += letters(chunk)
+                    raw += len(chunk)
                 else:
                     poll.unregister(fd)
                     reading.discard(fd)
-        if size > cap:
+        # Bytes that are no text are no letters here; at most three make one, so nothing under the cap is ever stopped by the second.
+        if size > cap or raw > 3 * cap:
             full = True
             break
     if ended is None: clear(pid)
@@ -222,6 +228,8 @@ def one(data):
     how = {'late': late, 'full': full, 'ran': int((time.monotonic() - began) * 1000), 'out': len(out), 'err': len(err)}
     if ended is not None:
         status, usage, how['ran'] = ended
+        # A program that kept this process from looking (stopped it, or took its processor) has had no more time for it.
+        how['late'] = how['ran'] > job['timeMs'] + 50
         # What it started and waited for counts too, where that is more than the driver's own share.
         most = usage.ru_maxrss if not peak or usage.ru_maxrss > floor else 0
         how.update(held=max(held, most), cpu=int((usage.ru_utime + usage.ru_stime) * 1000), signal=os.WTERMSIG(status) if os.WIFSIGNALED(status) else 0, code=os.WEXITSTATUS(status) if os.WIFEXITED(status) else 0)
@@ -232,7 +240,8 @@ while True:
     if not asked: os._exit(0)
     frame = memoryview(one(wire.read(int(asked))))
     while frame: frame = frame[os.write(3, frame):]
-    if left(): os._exit(0)
+    # Without a namespace of its own, what is there is the machine's.
+    if first and left(): os._exit(0)
     fresh()
 `;
 
@@ -300,7 +309,12 @@ export class Session {
     this.#child.stdin!.write(`${JSON.stringify(job)}\n`);
   }
 
-  /** The program's run on one input; null when the session is over, and this test has had no run that counts. */
+  /** Whether it has ended: before the next test, where it could not clear up after the last. */
+  get over(): boolean {
+    return this.#over;
+  }
+
+  /** The program's run on one input; null when the session ended under it, and this test has had no run that counts. */
   async run(input: string): Promise<Outcome | null> {
     if (this.#over) return null;
     const data = Buffer.from(input);
@@ -311,7 +325,9 @@ export class Session {
       const report = await this.#read();
       if (report === null) return null;
       const { how, stdout, stderr } = report;
-      const ended = how.code !== undefined && how.signal !== undefined && !how.late && !how.full;
+      // Counted as `contained` counts: what is no text is a letter for each byte or so.
+      const full = how.full || stdout.length + stderr.length > OUTPUT_CAP;
+      const ended = how.code !== undefined && how.signal !== undefined && !how.late && !full;
       return {
         exitCode: ended && how.signal === 0 ? how.code! : null,
         signal: ended && how.signal !== 0 ? signalName(how.signal!) : null,
@@ -321,7 +337,7 @@ export class Session {
         cpuMs: ended ? (how.cpu ?? null) : null,
         memoryKb: ended && how.held !== 0 ? (how.held ?? null) : null,
         timedOut: how.late,
-        outputExceeded: how.full,
+        outputExceeded: full,
       };
     } finally {
       clearTimeout(timer);
@@ -352,6 +368,12 @@ export class Session {
             return null;
           }
           at = line + 1;
+          // The driver's own cap, and what it had read of each stream when it saw it passed. (Not a constant of this
+          // module: execute.ts, which has the cap, imports this one, and either may be read first.)
+          if (how.out + how.err > 3 * OUTPUT_CAP + 2 * 65_536) {
+            this.#stop();
+            return null;
+          }
         }
       }
       if (how !== null && this.#size >= at + how.out + how.err) {
