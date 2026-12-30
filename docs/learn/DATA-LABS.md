@@ -1,6 +1,6 @@
 # Data Labs: browser me notebook, kadam-kadam project (plan, 29 Dec 2026)
 
-**Status: DL0 (mock) ban gaya**, 29 Dec 2026 ([mock-v7](mock-v7/README.md), page `#labs`). **DL1 (notebook) product me ban gaya**, 29 Dec: owner ne kaha "Notebook shuru karo". Screen "Labs" har site par band hai, jab tak staff Learn settings me on na kare. **DL2 (activities, judge par jaanch, account me save) bhi ban gaya**, 29 Dec: owner ne kaha "DL2 shuru karo" ([#234](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/234)); `main` me hai, aur pehla lab 30 Dec ko staging par import hua. Agla: DL3 (do lab aur, staging par asli learner). Tracker row 198.
+**Status: DL0 (mock) ban gaya**, 29 Dec 2026 ([mock-v7](mock-v7/README.md), page `#labs`). **DL1 (notebook) product me ban gaya**, 29 Dec: owner ne kaha "Notebook shuru karo". Screen "Labs" har site par band hai, jab tak staff Learn settings me on na kare. **DL2 (activities, judge par jaanch, account me save) bhi ban gaya**, 29 Dec: owner ne kaha "DL2 shuru karo" ([#234](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/234)); `main` me hai, aur pehla lab 30 Dec ko staging par import hua. **DL3 (pilot)**, 30 Dec: owner ne kaha "DL3 shuru karo". Do lab aur aur "kahan atke" ka page ban gaye; baaki: staging par import, aur 5 asli learner. Tracker row 198.
 
 Owner ne DataWars ke 4 screenshot diye (dashboard, project, notebook, track ka popup) aur poochha: kya aise lab hamare
 platform par ban sakte hain, aur kya iska plan maujooda plan me jud sakta hai. **Dono ka jawab haan.** Labs ka bada plan
@@ -86,7 +86,7 @@ pilot me chart browser me banega aur uska sawaal MCQ hoga.
 - **Doosri table par sirf itna bataya jaata hai** ki code wahan nahi tika. Uski koi value ya error kabhi nahi dikhti.
 - **Hamara jawab** teen hint ke baad khulta hai, aur wo activity "with help" likhi jaati hai. Khaali cell ya judge busy ho to koshish nahi ginte.
 - Lab ki koi ghadi nahi. Naya version aaye to sahi ho chuki activity sahi rehti hai.
-- **Naapa (container, 4 CPU, gVisor ke bina):** ek Check, dono table, 0.7 se 0.9 s. **Abhi nahi naapa:** staging ke judge par, gVisor me.
+- **Naapa (container, 4 CPU, gVisor ke bina):** ek Check, dono table, 0.7 se 0.9 s. **Staging ke judge par (gVisor, 30 Dec, import ke log se):** ek Check, dono table, kareeb 1.8 s (35 Check 64 s me).
 - Publish se pehle ke gate: hamara jawab dono table par bane aur pass ho, khaali notebook fail ho, har galat hal wahin pakda jaaye jahan likha hai. CI ye judge ki asli image par chalata hai. Browser wale pandas par hamare jawab e2e test chalata hai.
 
 ## 4. Ek lab kaisa hoga (hamara namoona)
@@ -111,7 +111,7 @@ banaya hua, ya khule licence ka; har dataset ke saath uska licence likha ho.
 | **DL0 Mock** | 3 screen, hamare v7 roop me: track grid, project page, notebook | Owner haan kahe |
 | **DL1 Notebook** ✅ | Frame, cells, table aur chart ka output, Stop, apne aap save (abhi isi device par; account me DL2 ke saath) | Chrome, Firefox, Safari me; laptop aur saste phone par size, samay aur memory naape; contest ke page ke headers na badlein |
 | **DL2 Lab engine** ✅ | Lab ka format, activity list, variable / number / MCQ ki jaanch, hint, progress | Khaali starter fail, sahi hal pass, har galat hal pakda jaaye; data export aur delete me lab bhi |
-| **DL3 Pilot** | 3 lab, kareeb 30 activity: pandas filter, pandas saaf karna, SQL + pandas | Staging par live; 5 learner poora karein; kahan atke ye dikhe |
+| **DL3 Pilot** 🟡 | 3 lab, 31 activity: pandas filter ("Mandi prices"), pandas saaf karna ("Tiffin orders"), SQL + pandas ("City cycles"). Console → Content → Labs → "Where learners stop" | Staging par live; 5 learner poora karein; kahan atke ye dikhe |
 | **DL4 Catalogue** | Grid, track popup, datasets page; NumPy, pandas, SQL, statistics ke 30 lab | Grid me wahi dikhe jo sach me bana hai |
 | **DL5 ML labs** | scikit-learn aur matplotlib judge par, bade dataset ki file, score board | ML ke M4–M6 ke stage project lab ban jaayein |
 
@@ -121,7 +121,7 @@ Linux, Docker aur cloud labs ko asli machine chahiye, unka kharch alag hai; wo L
 ## 6. Kharch aur khatre
 
 - **Kharch:** notebook ka server kharch lagbhag shunya. Kharch sirf Check par, jo aaj ke judge par jaata hai.
-- **Judge par bheed:** ek lab me 10–12 Check hote hain, ek sawaal se kahin zyada. DL3 me naapna hai ki ek saath kitne chalte hain.
+- **Judge par bheed:** ek lab me 10–12 Check hote hain, ek sawaal se kahin zyada. Naap (30 Dec): ek Check kareeb 1.8 s, staging par do slot (2 CPU), yaani ek minute me kareeb 65 Check, jo saare Submit ke saath bante hain. Ek lab me 6 se 8 variable hain, 45 minute me, isliye 5 learner ke pilot ka bojh na ke barabar hai. Line me koi 45 s se zyada nahi rukta: hisaab se ek hi pal me kareeb 50 log Check dabayein to sabka ho jaata hai, usse aage walon ko "judge busy" dikhta hai (koshish nahi ginti). Poori class ke liye ya bade launch se pehle judge ke slot badhane honge. Ye hisaab hai; ek saath bahut log chala kar nahi dekha.
 - **Purana laptop, dheema net:** pehli baar ka download bada hai. Loading dikhe, aur activity tab tak padhi ja sake.
 - **Content asli kaam hai:** engine ek baar banega, har lab me dataset, activities aur galat hal alag se banane honge.
 
