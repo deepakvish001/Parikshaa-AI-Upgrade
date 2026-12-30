@@ -13,6 +13,7 @@ Program har id ko uske shard me rakhta hai. `page` me un tak sirf `store.scan(sh
 **Java, C++ aur JavaScript me.**
 
 - Java aur C++: ids aur times `long` (`long long`) hain. `read` `Parts` lautata hai, jisme isi order me `time`, `shard` aur `seq` hain.
-- `None` ki jagah, `make` se bhi aur `after` me bhi: Java (type `Long` hai) aur JavaScript me `null`, C++ (type `optional<long long>` hai) me `nullopt`.
+- `None` ki jagah, `make` use lautaye ya wo `after` me aaye, Java (type `Long`) aur JavaScript me `null` hai, aur C++ me `nullopt` (type `optional<long long>`).
 - JavaScript: ids 2^53 se aage jaati hain, isliye yahan **har** number `BigInt` (`5n`) hai: jo constructor aur methods ko milta hai, jo wo lautate hain, aur jo `store.scan` ko milta hai, `count` bhi. `read` array `[time, shard, seq]` lautata hai.
-- `shard_bits` aur `seq_bits` yahan `shardBits` aur `seqBits` hain.
+- `shard_bits` aur `seq_bits` ke naam `shardBits` aur `seqBits` hain.
+- Java aur C++: `after` sabse bada `long` ho sakta hai, isliye `after + 1` shayad usme na aaye.

@@ -25,7 +25,7 @@ It is made once, as `Platform(plans, grace)`. `plans` maps a plan's name to a di
 **In Java, C++ and JavaScript.**
 
 - `make_key` is `makeKey`. `None` is `null` (Java, JavaScript) or `nullopt` (C++).
-- Java and C++: `plans` maps a name to a `Plan` with `fee`, `free`, `price` and `rate`. `bill` returns a `Bill` with `total` and `lines`, a list of `Line` with `key` and `amount`.
+- Java and C++: `plans` is a map from a name to a `Plan` with `fee`, `free`, `price` and `rate`. `bill` returns a `Bill` with `total` and `lines`, a list of `Line` with `key` and `amount`.
 - JavaScript: `plans` is an object, `plans[name].fee`. `bill` returns `[total, lines]`, and each line is `[key, amount]`. Amounts may be numbers or `BigInt`.
-- An amount fits in 64 bits, but `units × price` does not, and `charge × units` does not either. Use `BigInteger` (Java), `__int128` (C++) or `BigInt` (JavaScript) there.
+- An amount fits in 64 bits, but `units × price` and `charge × units` may not. Use `BigInteger` (Java), `__int128` (C++) or `BigInt` (JavaScript) there.
 - `a // b` is division rounded down: `a / b` for whole numbers from 0 up in Java and C++, `Math.floor(a / b)` in JavaScript.

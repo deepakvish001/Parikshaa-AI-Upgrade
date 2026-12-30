@@ -15,6 +15,6 @@ File ka content block ke naamon ki list hai, jaise `["a1", "c7"]`, ya `None` jab
 **Java, C++ aur JavaScript me.**
 
 - Delete ho chuki file ka content Java aur JavaScript me `null` hai aur C++ me `nullopt` (`Blocks` ek `optional` hai).
-- Java: `push` ek `Answer` lautata hai: rule 1 ke liye `Answer.need(missing)`, warna rule ke word ke saath `Answer.of("saved", name, version)`. C++: `{"need", "", 0, missing}`, warna `{"saved", name, version}`.
-- JavaScript: `push` `{ word: "need", missing }` lautata hai, warna `{ word: "saved", name, version }`. Copy ke liye har language me `name` aur `version` copy ke hote hain.
-- `changes` `Change` ki list lautata hai, jisme `version`, `name` aur `blocks` hain; JavaScript me `{ version, name, blocks }` jaise objects.
+- Java: `push` ek `Answer` lautata hai: rule 1 ke liye `Answer.need(missing)`, warna rule ke word ke saath, jaise `Answer.of("saved", name, version)`. C++: `{"need", "", 0, missing}`, warna `{"saved", name, version}`.
+- JavaScript: `push` rule 1 ke liye `{ word: "need", missing }` lautata hai, warna `{ word: "saved", name, version }`. Copy ke liye har language me `name` aur `version` copy ke hote hain.
+- `changes` `Change` ki list lautata hai, jisme `version`, `name` aur `blocks` hain; JavaScript me objects `{ version, name, blocks }`.

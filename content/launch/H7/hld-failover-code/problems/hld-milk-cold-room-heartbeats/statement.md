@@ -19,4 +19,4 @@ It is then not down, and its silence is measured from that largest `sent`.
 **In Java, C++ and JavaScript.**
 
 - `rooms` is a `List<String>` in Java, a `vector<string>` in C++ and an array in JavaScript.
-- `state` returns the state as a text, `up`, `suspected` or `down`, in every language.
+- `state` returns a string in every language: `up`, `suspected` or `down`.

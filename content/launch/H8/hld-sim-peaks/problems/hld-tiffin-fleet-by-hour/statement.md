@@ -26,6 +26,6 @@ Each number of the list is from 1 to 500. **Any plan that holds is right.** The 
 
 **In Java, C++ and JavaScript.**
 
-- Java and C++: `need` is an object with the same names, `need.server_rps`. Return a `long[]` (Java) or a `vector<long long>` (C++) of 24 numbers, or `null` (Java) or `nullopt` (C++) when no plan holds.
+- Java and C++: `need` is an object with the same names, such as `need.server_rps`. Return a `long[]` (Java) or a `vector<long long>` (C++) of 24 numbers, or `null` (Java) or `nullopt` (C++) when no plan holds.
 - JavaScript: `need` is an object. Return an array of 24 numbers or `null`.
 - In Java, `simulate` and `report` belong to `Simulator`.

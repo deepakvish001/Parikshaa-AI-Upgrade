@@ -25,8 +25,8 @@ Wo ek baar banti hai, `Records(nodes, copies, place)`. `nodes` `N` nodes ki list
 
 **Java, C++ aur JavaScript me.**
 
-- `None` ki jagah `null` (Java, JavaScript) ya `nullopt` (C++) hai, delete kiye gaye document ke text me bhi.
+- `None` ki jagah `null` (Java, JavaScript) ya `nullopt` (C++) hai, delete ho chuke document ke text me bhi.
 - Java aur C++: `node.get` aur `read` ek `Found` lautate hain, jisme `version` aur `text` hain. JavaScript me wo `[version, text]` lautate hain.
-- Java me pehle home ka index `place.of(doc)` hai. C++ me `nodes` me pointers hain: `nodes[i]->get(doc)`.
+- Java me pehle home ka index `place.of(doc)` se milta hai. C++ me `nodes` me pointers hain: `nodes[i]->get(doc)`.
 - `Down` exception ki tarah throw aur catch hota hai; Java me wo checked exception hai.
 - `a // b` neeche round kiya hua bhaag hai: 0 ya usse bade poore numbers ke liye Java aur C++ me `a / b`, JavaScript me `Math.floor(a / b)`.

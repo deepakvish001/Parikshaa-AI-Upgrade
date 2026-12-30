@@ -21,5 +21,5 @@ Ye methods likho:
 
 **Java, C++ aur JavaScript me.**
 
-- `services` naam se ek object tak ka map hai, jisme `keep`, `most` aur `line` hain: Java (`s.keep()` se padhte hain) aur C++ me `Service`, JavaScript me `Map` ke andar `{ keep, most, line }`.
-- `None` ki jagah `finish` Java aur JavaScript me `null` lautata hai. C++ me ye `optional<string>` lautata hai, aur `None` ki jagah `nullopt` hai.
+- `services` ek map hai, jisme naam se ek object milta hai, aur object me `keep`, `most` aur `line` hain: Java (`s.keep()` se padhte hain) aur C++ me ye `Service` hai, JavaScript me `Map` ke andar `{ keep, most, line }`.
+- `None` ki jagah `finish` Java aur JavaScript me `null` lautata hai. C++ me wo `optional<string>` lautata hai, aur `None` ki jagah `nullopt` hai.

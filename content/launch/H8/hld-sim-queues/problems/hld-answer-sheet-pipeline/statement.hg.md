@@ -25,6 +25,6 @@ Ranges: `scan`, `read`, `upload` 1 se 15, `move` -14 se 14, poore number. **Jo b
 
 **Java, C++ aur JavaScript me.**
 
-- Java aur C++: `need` ek object hai jisme wahi naam hain, `need.move_price`, aur `rates` teen-teen numbers ki rows hain. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- Java aur C++: `need` ek object hai jisme wahi naam hain, jaise `need.move_price`. `rates` me teen-teen numbers ki rows hain. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
 - JavaScript: `need` ek object hai. `{ scan, read, upload, move }` ya `null` lautao.
-- Java me `simulate` aur `report` `Simulator` ke hain.
+- Java me `simulate` aur `report` `Simulator` ke andar hain.

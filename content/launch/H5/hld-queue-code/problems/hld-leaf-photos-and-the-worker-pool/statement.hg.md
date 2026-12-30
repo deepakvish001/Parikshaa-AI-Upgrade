@@ -22,4 +22,4 @@ Barabari par wo photo jo pehle add hui.
 **Java, C++ aur JavaScript me.**
 
 - Java aur C++: `tick` ek `Tick` lautata hai jisme `size` aur `names` hain.
-- JavaScript: `tick` `{ size, names }` lautata hai.
+- JavaScript: `tick` object `{ size, names }` lautata hai.

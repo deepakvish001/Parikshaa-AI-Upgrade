@@ -25,5 +25,5 @@ Aakhri call ke baad intezaar mat karo, seedha status lautao. Intezaar 0 bhi ho s
 
 **Java, C++ aur JavaScript me.**
 
-- Java: teeno functions aise call hote hain: `call.get()`, `sleep.accept(ms)` aur `jitter.getAsInt()`. `deliver` `Booth` ka hai. Status ko `equals` se compare karo.
-- C++ aur JavaScript: inhe statement ki tarah hi call karo, `call()`, `sleep(ms)` aur `jitter()`. `ms` poora number hai: JavaScript me use khud neeche round karo.
+- Java: teeno functions ko aise call karo: `call.get()`, `sleep.accept(ms)` aur `jitter.getAsInt()`. `deliver` class `Booth` ke andar hai. Status ko `equals` se compare karo.
+- C++ aur JavaScript: inhe statement ki tarah hi call karo, `call()`, `sleep(ms)` aur `jitter()`. `ms` whole number hota hai: JavaScript me use khud round down karo.

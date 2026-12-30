@@ -17,6 +17,6 @@ Ranges: `workers` 1 to 100, `queue_limit` 1 to 500, whole numbers. **Any design 
 
 **In Java, C++ and JavaScript.**
 
-- Java and C++: `need` is an object with the same names, `need.per_worker`. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
+- Java and C++: `need` is an object with the same names, such as `need.per_worker`. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
 - JavaScript: `need` is an object. Return `{ workers, queue_limit }` or `null`.
 - In Java, `queue_limit` of the design is `queueLimit`, and `simulate` and `report` belong to `Simulator`.

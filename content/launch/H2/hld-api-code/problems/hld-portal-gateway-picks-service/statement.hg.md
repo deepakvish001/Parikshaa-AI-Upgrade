@@ -19,4 +19,4 @@ Same prefix wale saare routes me milakar koi method ek se zyada baar nahi aata.
 
 - Java: `routes` ek `List<Route>` hai, jisme `route.prefix()`, `route.methods()` (ek `List<String>`) aur `route.service()` hain.
 - C++: `routes` ek `vector<Route>` hai, jisme `route.prefix`, `route.methods` (ek `vector<string>`) aur `route.service` hain.
-- JavaScript: `routes` `[prefix, methods, service]` arrays ka array hai, aur `methods` strings ka array hai.
+- JavaScript: `routes` ek array hai, jiska har item array `[prefix, methods, service]` hai, aur `methods` strings ka array hai.

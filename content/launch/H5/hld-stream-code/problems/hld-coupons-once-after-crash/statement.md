@@ -16,7 +16,7 @@ Save each balance under the student's name and the number of refused messages un
 
 **In Java, C++ and JavaScript.**
 
-- A message is an object with `desk`, `number`, `kind` and `n`. With `kind` `"add"` it has a `student`, with `"give"` a `giver` and a `taker`; what it does not have is `null` in Java and `""` in C++.
+- A message is an object with `desk`, `number`, `kind` and `n`. When `kind` is `"add"` it has a `student`; when it is `"give"`, a `giver` and a `taker`. A field it does not have is `null` in Java and `""` in C++.
 - After the last message `log.read` returns `null` in Java and JavaScript and `nullopt` in C++.
 - `store.save` takes a `Map<String, Integer>` in Java, a `map<string, int>` in C++ and an object such as `{ asha: 6, ravi: 4 }` in JavaScript.
 - C++: keep `Log& log` as a reference, as the constructor gets it. A copy would be another object.

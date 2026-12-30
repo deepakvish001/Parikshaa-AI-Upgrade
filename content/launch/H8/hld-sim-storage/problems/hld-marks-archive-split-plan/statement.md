@@ -18,8 +18,9 @@ Ranges: `now` and `later` 1 to 64, `split_year` 1 to 10, whole numbers; `later` 
 
 **In Java, C++ and JavaScript.**
 
-- Java and C++: `need` is an object with the same names, `need.gb_first`. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
+- Java and C++: `need` is an object with the same names, such as `need.gb_first`. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
 - JavaScript: `need` is an object. Return `{ now, later, split_year }` or `null`.
-- `lcm(a, b)` is there in all three.
+- `lcm(a, b)` is already written for you in all three languages.
 - In Java, `simulate`, `report` and `lcm` belong to `Simulator`.
-- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<=` and `up` in C++.
+- In a Java `Design`, `split_year` is `splitYear`.
+- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<`, `<=` and `up` in C++.

@@ -19,7 +19,7 @@ Ranges, in whole numbers: `nodes` 1 to 24, `hot` 0 to the number of pages, `copi
 
 **In Java, C++ and JavaScript.**
 
-- Java and C++: `need` is an object with the same names, `need.node_rps`, and `need.pages` is a list of `Page`: `page.id()`, `page.rps()`, `page.mb()` in Java, `page.id`, `page.rps`, `page.mb` in C++.
+- Java and C++: `need` is an object with the same names, such as `need.node_rps`. `need.pages` is a list of `Page`: `page.id()`, `page.rps()`, `page.mb()` in Java, `page.id`, `page.rps`, `page.mb` in C++.
 - Java and C++: return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
-- JavaScript: `need` is an object, and a page is `[id, rps, mb]`. Return `{ nodes, hot, copies }` or `null`.
+- JavaScript: `need` is an object, and each page is `[id, rps, mb]`. Return `{ nodes, hot, copies }` or `null`.
 - In Java, `simulate` and `report` belong to `Simulator`.

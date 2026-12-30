@@ -23,4 +23,3 @@ Always send your own `term`, after the first step. Messages can come late, twice
 - Java: a message is a `Message` with `kind()`, `term()` and `yes()`. Send one with `send.accept(to, new Message("ask", term))`, a vote with `new Message("vote", term, yes)`. `disk` has `disk.term` and `disk.voted`; `None` is `null`. `state` is `State.FOLLOWER`, `State.CANDIDATE` or `State.LEADER`.
 - C++: a message is a `Message` with `kind`, `term` and `yes`. Send one with `send(to, Message{"ask", term})`, a vote with `Message{"vote", term, yes}`. Keep `disk` as a `Disk&`, not a copy; `disk.voted` is an `optional<int>` and `None` is `nullopt`. `state` is `State::FOLLOWER`, `State::CANDIDATE` or `State::LEADER`.
 - JavaScript: a message is an array, `["ask", term]` or `["vote", term, yes]`. `disk` is an object with `disk.term` and `disk.voted`; `None` is `null`.
-- C++: keep `Disk& disk` as a reference, as the constructor gets it. A copy would be another object.

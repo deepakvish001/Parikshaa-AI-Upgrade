@@ -17,7 +17,8 @@ Ranges: `servers` 1 to 200, `cache_gb` 0 to 256, whole numbers. **Any design tha
 
 **In Java, C++ and JavaScript.**
 
-- Java and C++: `need` is an object with the same names, `need.titles_per_gb`, and `shelves` as rows of two numbers. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
+- Java and C++: `need` is an object with the same names, such as `need.titles_per_gb`. `shelves` has rows of two numbers. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
 - JavaScript: `need` is an object. Return `{ servers, cache_gb }` or `null`.
 - In Java, `simulate` and `report` belong to `Simulator`.
-- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<=` and `up` in C++.
+- In a Java `Design`, `cache_gb` is `cacheGb`.
+- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<`, `<=` and `up` in C++.

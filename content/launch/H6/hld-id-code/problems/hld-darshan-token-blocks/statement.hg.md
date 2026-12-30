@@ -19,7 +19,6 @@ Jo `next()` 50 se zyada store calls kare, `read` aur `swap` milakar, program use
 
 **Java, C++ aur JavaScript me.**
 
-- `None` ki jagah `next()` Java (type `Integer` hai) aur JavaScript me `null` lautata hai, aur C++ (type `optional<int>` hai) me `nullopt`.
+- `None` ki jagah `next()` Java (type `Integer`) aur JavaScript me `null` lautata hai, aur C++ me `nullopt` (type `optional<int>`).
 - Java aur C++ me `store.read()` ek `int` lautata hai, aur `store.swap` `true` ya `false`.
-- C++: saare desks ka ek hi store hai, isliye use reference, `Store&`, ki tarah rakho, copy ki tarah nahi.
-- C++: `Store& store` ko reference ki tarah rakho, jaise constructor ko milta hai. Copy ek alag object hoga.
+- C++: saare desks ka store ek hi hai, isliye uska reference rakho, `Store&`, copy nahi.

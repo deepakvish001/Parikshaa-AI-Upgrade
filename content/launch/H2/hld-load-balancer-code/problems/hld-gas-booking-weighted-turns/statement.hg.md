@@ -16,5 +16,5 @@ Weight 0 ho sakta hai: aise server ko koi booking nahi milti jab tak uska weight
 **Java, C++ aur JavaScript me.**
 
 - Java aur C++: `servers` `Server` ki list hai, Java me `server.name()` aur `server.weight()`, C++ me `server.name` aur `server.weight`.
-- JavaScript: `servers` `[name, weight]` jodiyon ka array hai.
+- JavaScript: `servers` ek array hai, jiska har item pair `[name, weight]` hai.
 - `None` ki jagah `pick` Java aur JavaScript me `null` lautata hai, C++ me `nullopt`.

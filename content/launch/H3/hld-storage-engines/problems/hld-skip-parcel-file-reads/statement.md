@@ -14,5 +14,5 @@ The program opens the file only when `maybe` returns `True`. So the filter may c
 **In Java, C++ and JavaScript.**
 
 - Java: `hashes` is a `List<Hash>`, and `hash.placeOf(parcel)` gives the place.
-- C++: `hashes` is a `vector<Hash>`. In C++ and JavaScript each one is a function: `hash(parcel)` gives the place.
+- C++: `hashes` is a `vector<Hash>`. In C++ and JavaScript each hash is a function: `hash(parcel)` gives the place.
 - `rebuild` gets a `List<Integer>` in Java, a `vector<int>` in C++ and an array in JavaScript. `maybe` returns `true` or `false`.

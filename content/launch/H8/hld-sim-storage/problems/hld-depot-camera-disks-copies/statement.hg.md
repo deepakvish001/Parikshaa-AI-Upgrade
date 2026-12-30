@@ -18,7 +18,7 @@ Ranges: `type` list me ek jagah, `disks` 1 se 1000, `copies` 1 se 4, poore numbe
 
 **Java, C++ aur JavaScript me.**
 
-- Java aur C++: `need` ek object hai jisme wahi naam hain, `need.gb_day`, aur `types` `DiskType` ki list hai, jisme `tb`, `price` aur `fail_percent` hain. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- Java aur C++: `need` ek object hai jisme wahi naam hain, jaise `need.gb_day`. `types` `DiskType` ki list hai, jisme `tb`, `price` aur `fail_percent` hain. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
 - JavaScript: `need` ek object hai, aur `types` me `[tb, price, fail_percent]` wali rows hain. `{ type, disks, copies }` ya `null` lautao.
-- Java me `simulate` aur `report` `Simulator` ke hain.
-- Exact fraction ek `Frac` hai, poore numbers se bana: Java aur JavaScript me `new Frac(80, 100)`, saath me `plus`, `minus`, `times`, `over`, `atMost`, `below` aur `up`; C++ me `Frac(80, 100)`, saath me `+`, `-`, `*`, `/`, `<=` aur `up`.
+- Java me `simulate` aur `report` `Simulator` ke andar hain.
+- Exact fraction ek `Frac` hai, poore numbers se bana: Java aur JavaScript me `new Frac(80, 100)`, saath me `plus`, `minus`, `times`, `over`, `atMost`, `below` aur `up`; C++ me `Frac(80, 100)`, saath me `+`, `-`, `*`, `/`, `<`, `<=` aur `up`.

@@ -15,4 +15,4 @@ A group joins once, before any other call names it. No group may change what ano
 
 - Java and C++: `append` returns a `Spot` with `partition` and `offset`.
 - JavaScript: `append` returns `{ partition, offset }`.
-- In Java the given `place` is a static method of `Log`.
+- In Java the `place` you are given is a static method of `Log`.

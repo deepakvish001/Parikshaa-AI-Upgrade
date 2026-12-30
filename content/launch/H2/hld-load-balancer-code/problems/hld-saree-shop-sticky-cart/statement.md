@@ -14,5 +14,5 @@ The program makes one `Sticky()`. At the start no server is up and no user is kn
 
 - For `None`, `visit` returns `null` in Java and JavaScript, `nullopt` in C++ (it returns an `optional<string>`).
 - `up` and `down` return a `List<String>` in Java, a `vector<string>` in C++ and an array in JavaScript.
-- The smaller name is the one that `compareTo` puts first in Java, and `<` in C++ and JavaScript.
+- The smaller name is the one that comes first in order: by `compareTo` in Java, by `<` in C++ and JavaScript.
 - In Java, `score` is a static method of `Sticky`: call `score(user, server)`.

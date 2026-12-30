@@ -17,6 +17,6 @@ Ranges: `workers` 1 se 100, `queue_limit` 1 se 500, poore number. **Jo bhi desig
 
 **Java, C++ aur JavaScript me.**
 
-- Java aur C++: `need` ek object hai jisme wahi naam hain, `need.per_worker`. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- Java aur C++: `need` ek object hai jisme wahi naam hain, jaise `need.per_worker`. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
 - JavaScript: `need` ek object hai. `{ workers, queue_limit }` ya `null` lautao.
-- Java me design ka `queue_limit` `queueLimit` hai, aur `simulate` aur `report` `Simulator` ke hain.
+- Java me design ke `queue_limit` ka naam `queueLimit` hai, aur `simulate` aur `report` `Simulator` ke andar hain.

@@ -22,7 +22,7 @@ Messages aur jawab der se, dobara, ya kabhi nahi aa sakte.
 
 **Java, C++ aur JavaScript me.**
 
-- `prev_term` yahan `prevTerm` hai. `next` aur `match` `n` jagah ke arrays hain, jinhe follower ke number se padhte hain; jagah 0 kaam nahi aati.
-- Java: entry ek `Entry` hai jisme `term()` aur `ball()` hain. `append` `new Answer(term, ok, match)` lautata hai. Parameters `commit` aur `match` attributes ko chhupa dete hain: `this.commit` aur `this.match` likho.
-- C++: entry ek `Entry` hai jisme `term` aur `ball` hain. `append` `Answer{term, ok, match}` lautata hai. Parameters `commit` aur `match` attributes ko chhupa dete hain: `this->commit` aur `this->match` likho.
+- `prev_term` ka naam `prevTerm` hai. `next` aur `match` arrays hain, dono me `n` jagah hain, aur index follower ka number hai; jagah 0 kaam nahi aati.
+- Java: entry ek `Entry` hai jisme `term()` aur `ball()` hain. `append` se `new Answer(term, ok, match)` lautao. Parameters `commit` aur `match` usi naam ke attributes ko chhupa dete hain, isliye attributes ke liye `this.commit` aur `this.match` likho.
+- C++: entry ek `Entry` hai jisme `term` aur `ball` hain. `append` se `Answer{term, ok, match}` lautao. Parameters `commit` aur `match` usi naam ke attributes ko chhupa dete hain, isliye attributes ke liye `this->commit` aur `this->match` likho.
 - JavaScript: entry ek array `[term, ball]` hai, aur `append` ek array `[term, ok, match]` lautata hai.

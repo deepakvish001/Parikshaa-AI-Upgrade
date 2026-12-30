@@ -22,6 +22,6 @@ Run key ko `lease` seconds tak rakhta hai. Uske `begin` ko `lease` ya zyada seco
 
 **Java, C++ aur JavaScript me.**
 
-- Java aur C++: store ki values tumhare apne type ki hain, `Desk` ke andar `Value`: Java me ek `record`, C++ me ek `tuple`. Uske fields jaise chaaho badlo. `swap` un sabko compare karta hai.
+- Java aur C++: store me jo values jaati hain unka type tum khud likhte ho, `Desk` ke andar `Value`: Java me ek `record`, C++ me ek `tuple`. Uske fields jaise chaaho badlo. `swap` saare fields compare karta hai.
 - `begin` Java aur C++ me `Reply` lautata hai, `new Reply("run", n)` ya `{"run", n}`, aur JavaScript me array, `["run", n]`.
-- `None` ki jagah, key ki value me bhi aur `answer` me bhi: Java aur JavaScript me `null`, C++ me `nullopt`.
+- `None` ki jagah, key ki value ho ya `answer`, Java aur JavaScript me `null` hai, C++ me `nullopt`.

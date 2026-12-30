@@ -22,7 +22,7 @@ Messages may come late, twice or never.
 
 **In Java, C++ and JavaScript.**
 
-- `prev_term` is `prevTerm`. `next` and `match` are arrays of `n` places, read by the follower's number; place 0 is not used.
-- Java: an entry is an `Entry` with `term()` and `ball()`. `append` returns `new Answer(term, ok, match)`. The parameters `commit` and `match` hide the attributes: write `this.commit` and `this.match`.
-- C++: an entry is an `Entry` with `term` and `ball`. `append` returns `Answer{term, ok, match}`. The parameters `commit` and `match` hide the attributes: write `this->commit` and `this->match`.
+- `prev_term` is `prevTerm`. `next` and `match` are arrays with `n` places, and the index is the follower's number; place 0 is not used.
+- Java: an entry is an `Entry` with `term()` and `ball()`. `append` returns `new Answer(term, ok, match)`. The parameters `commit` and `match` hide the attributes of the same name, so write `this.commit` and `this.match` for the attributes.
+- C++: an entry is an `Entry` with `term` and `ball`. `append` returns `Answer{term, ok, match}`. The parameters `commit` and `match` hide the attributes of the same name, so write `this->commit` and `this->match` for the attributes.
 - JavaScript: an entry is an array `[term, ball]`, and `append` returns an array `[term, ok, match]`.

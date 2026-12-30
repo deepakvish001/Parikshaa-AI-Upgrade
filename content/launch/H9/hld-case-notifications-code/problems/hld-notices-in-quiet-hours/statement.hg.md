@@ -21,7 +21,7 @@ Ruka hua message agle run me bhi apni jagah par rehta hai.
 
 **Java, C++ aur JavaScript me.**
 
-- Java me `send` teesre argument `providers` ka hai: `providers.send("A", id)` call karo. C++ aur JavaScript me `send` Python ki tarah ek function hai.
+- Java me `send` teesre argument `providers` ka method hai: `providers.send("A", id)` call karo. C++ aur JavaScript me `send` Python ki tarah ek function hai.
 - Java aur C++: `run` `Drop` ki list lautata hai, har ek me `id` aur `reason`.
-- JavaScript: `run` `{ id, reason }` jaise objects ka array lautata hai.
+- JavaScript: `run` ek array lautata hai, jiska har item object `{ id, reason }` hai.
 - `a // b` neeche round kiya hua bhaag hai: 0 ya usse bade poore numbers ke liye Java aur C++ me `a / b`, JavaScript me `Math.floor(a / b)`.

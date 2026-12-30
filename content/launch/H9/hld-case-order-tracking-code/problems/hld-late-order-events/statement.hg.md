@@ -32,5 +32,5 @@ Isliye der se aaye event se refuse hua event gina ja sakta hai, ya gina hua (ord
 
 **Java, C++ aur JavaScript me.**
 
-- Java aur C++: method `status` ek `Status` lautata hai jisme `status`, `refund` aur `refused` hain, aakhri wala numbers ki list hai.
-- JavaScript: `status` `{ status, refund, refused }` lautata hai.
+- Java aur C++: method `status` ek `Status` lautata hai jisme `status`, `refund` aur `refused` hain; `refused` numbers ki list hai.
+- JavaScript: `status` object `{ status, refund, refused }` lautata hai.

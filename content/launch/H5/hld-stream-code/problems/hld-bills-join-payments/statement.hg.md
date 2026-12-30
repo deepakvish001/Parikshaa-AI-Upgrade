@@ -12,5 +12,5 @@ Do methods likho:
 
 **Java, C++ aur JavaScript me.**
 
-- Refused event par `add` Java aur JavaScript me `null` lautata hai aur C++ me `nullopt`, khaali list nahi.
-- `kind` har language me ek string hai, `"bill"` ya `"pay"`. `phone` bhi string hai.
+- Event refuse ho to `add` Java aur JavaScript me `null` lautata hai aur C++ me `nullopt`, khaali list nahi.
+- `kind` har language me string hai, `"bill"` ya `"pay"`. `phone` bhi string hai.

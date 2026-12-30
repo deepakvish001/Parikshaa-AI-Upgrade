@@ -126,12 +126,13 @@ class Frac implements Comparable<Frac> {
     public int compareTo(Frac o) { return top.multiply(o.bottom).compareTo(o.top.multiply(bottom)); }
     boolean atMost(Frac o) { return compareTo(o) <= 0; }
     boolean atMost(long n) { return atMost(new Frac(n)); }
-    boolean below(long n) { return compareTo(new Frac(n)) < 0; }
+    boolean below(Frac o) { return compareTo(o) < 0; }
+    boolean below(long n) { return below(new Frac(n)); }
     /** The next whole number up, or this one. */
-    long up() { return top.negate().divide(bottom).negate().longValue() + (top.signum() > 0 && top.mod(bottom).signum() != 0 ? 1 : 0); }
+    long up() { return top.divide(bottom).longValue() + (top.signum() > 0 && top.mod(bottom).signum() != 0 ? 1 : 0); }
 }
 
-// One line of JSON: need.num("reads"), need.text("name"), need.list("pages"), and page.at(0).num() inside a list.
+// Reads a line of JSON for the program around your part. You do not need it.
 class Json {
     private final Object value;
 

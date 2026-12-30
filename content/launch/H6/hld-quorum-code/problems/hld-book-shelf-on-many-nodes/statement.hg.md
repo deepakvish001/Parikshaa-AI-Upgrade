@@ -16,6 +16,6 @@ Program nodes par tumhari calls ginta hai, isliye `read` me inse zyada calls mat
 
 **Java, C++ aur JavaScript me.**
 
-- Java: `nodes` ek `List<Node>` hai. Pair `(version, shelf)` ek `Copy` hai, jise `copy.version()` aur `copy.shelf()` se padhte hain. `None` yahan `null` hai, `node.get` se bhi aur `read` se bhi.
+- Java: `nodes` ek `List<Node>` hai. Pair `(version, shelf)` ek `Copy` hai, jise `copy.version()` aur `copy.shelf()` se padhte hain. `None` ki jagah `node.get` aur `read` dono `null` lautate hain.
 - C++: `nodes` ek `vector<Node*>` hai, isliye `node->put(...)` aur `node->get(...)` call karo. Pair ek `Copy` hai jisme `version` aur `shelf` hain. `node->get` aur `read` ek `optional<Copy>` lautate hain; `None` yahan `nullopt` hai.
 - JavaScript: pair ek array `[version, shelf]` hai, aur `None` yahan `null` hai.

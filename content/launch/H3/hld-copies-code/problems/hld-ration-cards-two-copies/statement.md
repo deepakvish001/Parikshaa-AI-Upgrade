@@ -20,6 +20,6 @@ You may trust that different parts have different hashes. Do not work out a hash
 
 **In Java, C++ and JavaScript.**
 
-- Java: `differing` gets the other office as an object; `other.ask(part)` stands for `ask(part)`. In C++ and JavaScript, `ask` is a function.
+- Java: `differing` gets the other office as an object; write `other.ask(part)` for `ask(part)`. In C++ and JavaScript, `ask` is a function.
 - Java and C++: every hash is a `long` (`long long`). `differing` returns a `List<Integer>` (Java) or a `vector<int>` (C++).
 - JavaScript: the hashes are ordinary numbers; no `BigInt` is needed.

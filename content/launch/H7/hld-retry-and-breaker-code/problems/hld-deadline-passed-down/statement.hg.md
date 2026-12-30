@@ -19,6 +19,6 @@ Aakhri step ke baad `True` lautao agar `rest` 0 ya zyada ho. Dheema step `rest` 
 
 **Java, C++ aur JavaScript me.**
 
-- Java: step ek `Step` hai: `step.kind()` `"work"` ya `"call"` hai; work me `step.need()` hota hai, call me `step.name()`. Kind ko `equals` se compare karo. `handle` `Handler` ka hai.
-- C++: step ek `Step` hai: `step.kind` `"work"` ya `"call"` hai; work me `step.need` hota hai, call me `step.name`.
+- Java: step ek `Step` hai: `step.kind()` `"work"` ya `"call"` hota hai. Work wale step me `step.need()` hai, call wale me `step.name()`. Kind ko `equals` se compare karo. Function `handle` class `Handler` ke andar hai.
+- C++: step ek `Step` hai: `step.kind` `"work"` ya `"call"` hota hai. Work wale step me `step.need` hai, call wale me `step.name`.
 - JavaScript: step ek array hai, `["work", need]` ya `["call", name]`.

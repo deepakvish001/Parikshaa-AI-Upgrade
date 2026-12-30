@@ -19,6 +19,6 @@ After the last step return `True` if `rest` is 0 or more. A slow step can use up
 
 **In Java, C++ and JavaScript.**
 
-- Java: a step is a `Step`: `step.kind()` is `"work"` or `"call"`; a work has `step.need()`, a call has `step.name()`. Compare the kind with `equals`. `handle` belongs to `Handler`.
-- C++: a step is a `Step`: `step.kind` is `"work"` or `"call"`; a work has `step.need`, a call has `step.name`.
+- Java: a step is a `Step`: `step.kind()` is `"work"` or `"call"`. A work step has `step.need()`, a call step has `step.name()`. Compare the kind with `equals`. The function `handle` belongs to `Handler`.
+- C++: a step is a `Step`: `step.kind` is `"work"` or `"call"`. A work step has `step.need`, a call step has `step.name`.
 - JavaScript: a step is an array, `["work", need]` or `["call", name]`.

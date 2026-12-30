@@ -19,4 +19,4 @@ Tab wo down nahi rehta, aur uski chuppi usi sabse bade `sent` se naapi jaati hai
 **Java, C++ aur JavaScript me.**
 
 - `rooms` Java me `List<String>` hai, C++ me `vector<string>` aur JavaScript me array.
-- `state` har language me state ko text me lautata hai: `up`, `suspected` ya `down`.
+- `state` har language me string lautata hai: `up`, `suspected` ya `down`.

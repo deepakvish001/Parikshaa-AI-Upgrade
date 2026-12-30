@@ -17,4 +17,4 @@ Of the fit replicas, return the one you have returned the fewest times so far; o
 
 **In Java, C++ and JavaScript.**
 
-- In all three, `shop` is a string and `now`, `replica` and `number` are whole numbers. `read` returns a whole number too: `0` is the primary.
+- In all three languages `shop` is a string, and `now`, `replica` and `number` are whole numbers. `read` returns a whole number too, and `0` means the primary.

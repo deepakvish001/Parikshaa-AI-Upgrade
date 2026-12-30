@@ -19,6 +19,6 @@ Jis request par `work` ne jawab diya, uske samay se `keep` seconds tak wo jawab 
 
 **Java, C++ aur JavaScript me.**
 
-- Java: constructor `Once(Shop shop, int keep)` hai, aur tum `shop.work(sender, body)` se maangte ho.
-- `ShopDown` har language me ek exception hai: raise ki jagah throw aur catch.
+- Java: constructor `Once(Shop shop, int keep)` hai, aur shop ko `shop.work(sender, body)` se call karte ho.
+- `ShopDown` har language me ek exception hai: yahan wo raise nahi, throw hota hai, aur tum use catch karte ho.
 - Body padhne ke liye: Java me `Wish.read(body)` aur C++ me `readWish(body)` ek `Wish` dete hain, jisme `item` aur `count` hain; JavaScript me `JSON.parse(body)` hai.

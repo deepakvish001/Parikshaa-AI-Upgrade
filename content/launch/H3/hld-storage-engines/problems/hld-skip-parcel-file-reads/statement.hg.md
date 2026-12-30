@@ -13,6 +13,6 @@ Program file tabhi kholta hai jab `maybe` `True` lautaye. Yaani filter ek bekaar
 
 **Java, C++ aur JavaScript me.**
 
-- Java: `hashes` ek `List<Hash>` hai, aur `hash.placeOf(parcel)` jagah deta hai.
-- C++: `hashes` ek `vector<Hash>` hai. C++ aur JavaScript me har ek function hai: `hash(parcel)` jagah deta hai.
+- Java: `hashes` ek `List<Hash>` hai, aur `hash.placeOf(parcel)` se jagah milti hai.
+- C++: `hashes` ek `vector<Hash>` hai. C++ aur JavaScript me har hash ek function hai: `hash(parcel)` se jagah milti hai.
 - `rebuild` ko Java me `List<Integer>`, C++ me `vector<int>` aur JavaScript me array milta hai. `maybe` `true` ya `false` lautata hai.

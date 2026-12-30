@@ -61,13 +61,13 @@ const ALWAYS = [
     hg: "- `ord(c)` character ka code hai: Java aur C++ me khud `char` number ki tarah, JavaScript me `c.charCodeAt(0)`.",
   },
   {
-    when: (_, cpp) => /^struct Frac \{/m.test(cpp),
-    en: "- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<=` and `up` in C++.",
-    hg: "- Exact fraction ek `Frac` hai, poore numbers se bana: Java aur JavaScript me `new Frac(80, 100)`, saath me `plus`, `minus`, `times`, `over`, `atMost`, `below` aur `up`; C++ me `Frac(80, 100)`, saath me `+`, `-`, `*`, `/`, `<=` aur `up`.",
+    when: (_, cpp, rows) => /^struct Frac \{/m.test(cpp) && !rows.some((r) => /\bFrac\(/.test(r)),
+    en: "- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<`, `<=` and `up` in C++.",
+    hg: "- Exact fraction ek `Frac` hai, poore numbers se bana: Java aur JavaScript me `new Frac(80, 100)`, saath me `plus`, `minus`, `times`, `over`, `atMost`, `below` aur `up`; C++ me `Frac(80, 100)`, saath me `+`, `-`, `*`, `/`, `<`, `<=` aur `up`.",
   },
   {
     // An object the program made and hands to the constructor: a member that is a copy of it goes wrong without a word.
-    when: (_, cpp) => shared(cpp) !== null,
+    when: (_, cpp, rows) => shared(cpp) !== null && !rows.some((r) => /C\+\+/.test(r) && /reference|not a copy|copy nahi|copy mat/i.test(r)),
     en: (cpp) => `- C++: keep \`${shared(cpp)}\` as a reference, as the constructor gets it. A copy would be another object.`,
     hg: (cpp) => `- C++: \`${shared(cpp)}\` ko reference ki tarah rakho, jaise constructor ko milta hai. Copy ek alag object hoga.`,
   },
@@ -89,7 +89,7 @@ export function noted(statement, lang, note, cpp = "") {
   const own = (at < 0 ? statement : statement.slice(0, at)).trimEnd();
   const rows = note.trim().split("\n").filter((r) => r.trim() !== "");
   if (rows.length === 0 || rows.length > 6 || !rows.every((r) => r.startsWith("- "))) fail(`note.${lang}.md: one to six bullets, "- ..."`);
-  for (const x of ALWAYS) if (x.when(own, cpp)) rows.push(typeof x[lang] === "string" ? x[lang] : x[lang](cpp));
+  for (const x of ALWAYS) if (x.when(own, cpp, rows)) rows.push(typeof x[lang] === "string" ? x[lang] : x[lang](cpp));
   return `${own}\n\n${NOTE[lang]}\n\n${rows.join("\n")}\n`;
 }
 

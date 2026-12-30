@@ -23,7 +23,7 @@ Kuch bhi round nahi hota. **Zarooratein:**
 
 **Java, C++ aur JavaScript me.**
 
-- Java aur C++: `need` ek object hai jisme wahi naam hain, `need.worker_eps`, aur `need.features` ka har ek `Feature` hai. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
-- Java aur C++: `Design` ke `modes` me `f1` se `f5` tak isi kram me hain.
+- Java aur C++: `need` ek object hai jisme wahi naam hain, jaise `need.worker_eps`. `need.features` ka har ek `Feature` hai. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- Java aur C++: `Design` ke `modes` me `f1` se `f5` tak isi order me hain.
 - JavaScript: `need` ek object hai. `{ f1, f2, f3, f4, f5, batch_workers, live_workers }` ya `null` lautao.
-- Java me `simulate` aur `report` `Simulator` ke hain, aur `Design` me `batch_workers` `batchWorkers` hai aur `live_workers` `liveWorkers` hai.
+- Java me `simulate` aur `report` `Simulator` ke andar hain, aur `Design` me `batch_workers` ka naam `batchWorkers` hai aur `live_workers` ka `liveWorkers`.

@@ -19,7 +19,7 @@ Ranges: `machine` is a place in the list, `shards` 1 to 200, whole numbers. **An
 
 **In Java, C++ and JavaScript.**
 
-- Java and C++: `need` is an object with the same names, `need.gb_now`, and `machines` is a list of `Machine` with `gb`, `writes` and `price`. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
+- Java and C++: `need` is an object with the same names, such as `need.gb_now`. `machines` is a list of `Machine` with `gb`, `writes` and `price`. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
 - JavaScript: `need` is an object, and `machines` has rows `[gb, writes, price]`. Return `{ machine, shards }` or `null`.
 - In Java, `simulate` and `report` belong to `Simulator`.
-- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<=` and `up` in C++.
+- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<`, `<=` and `up` in C++.

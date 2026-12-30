@@ -17,6 +17,6 @@ Offices ke naam mat rakho. Office band hone par desk ko koi nahi batata: bits on
 **Java, C++ aur JavaScript me.**
 
 - `None` ki jagah `look` aur `find` Java aur JavaScript me `null` lautate hain, aur C++ me `nullopt` (type `optional<string>`).
-- Java: `find` ek `Finder` ban kar aata hai; `finder.find(pin)` database se poochta hai. C++ aur JavaScript me ye ek function hai, `find(pin)`.
+- Java: `find` ek `Finder` object ke roop me milta hai; `finder.find(pin)` database se poochta hai. C++ aur JavaScript me ye ek function hai, `find(pin)`.
 - `pins` Java me `List<Integer>`, C++ me `vector<int>` aur JavaScript me array hai. `spots(pin, size)` 3 numbers ka array lautata hai.
 - `a // b` neeche round kiya hua bhaag hai: 0 ya usse bade poore numbers ke liye Java aur C++ me `a / b`, JavaScript me `Math.floor(a / b)`.

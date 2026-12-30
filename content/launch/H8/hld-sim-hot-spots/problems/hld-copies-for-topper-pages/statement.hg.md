@@ -19,7 +19,7 @@ Ranges, poore number me: `nodes` 1 se 24, `hot` 0 se pages ki ginti tak, `copies
 
 **Java, C++ aur JavaScript me.**
 
-- Java aur C++: `need` ek object hai jisme wahi naam hain, `need.node_rps`, aur `need.pages` `Page` ki list hai: Java me `page.id()`, `page.rps()`, `page.mb()`, C++ me `page.id`, `page.rps`, `page.mb`.
+- Java aur C++: `need` ek object hai jisme wahi naam hain, jaise `need.node_rps`. `need.pages` `Page` ki list hai: Java me `page.id()`, `page.rps()`, `page.mb()`, C++ me `page.id`, `page.rps`, `page.mb`.
 - Java aur C++: `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
-- JavaScript: `need` ek object hai, aur ek page `[id, rps, mb]` hai. `{ nodes, hot, copies }` ya `null` lautao.
-- Java me `simulate` aur `report` `Simulator` ke hain.
+- JavaScript: `need` ek object hai, aur har page `[id, rps, mb]` hai. `{ nodes, hot, copies }` ya `null` lautao.
+- Java me `simulate` aur `report` `Simulator` ke andar hain.

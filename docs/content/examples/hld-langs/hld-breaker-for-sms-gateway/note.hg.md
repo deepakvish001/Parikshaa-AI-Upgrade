@@ -1,2 +1,2 @@
-- Java aur C++: `allow` ek `long` (`long long`) lautata hai. `0` message ko mana karta hai; koi aur number use bhejta hai aur wahi uska token hai.
-- JavaScript: mana karne ke liye `allow` `false` lautata hai. `true` ya `0` ke alawa koi bhi number message ko bhejta hai aur wahi uska token hai.
+- Java aur C++: `allow` ek `long` (`long long`) lautata hai. `0` ka matlab message refuse hua; koi aur number ho to message jaata hai, aur wahi number uska token hai.
+- JavaScript: message refuse karna ho to `allow` `false` lautata hai. `true`, ya `0` ke alawa koi bhi number, message bhejta hai, aur wahi uska token hai.

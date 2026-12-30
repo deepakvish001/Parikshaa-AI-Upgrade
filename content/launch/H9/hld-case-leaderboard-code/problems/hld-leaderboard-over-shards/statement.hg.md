@@ -25,6 +25,6 @@ Chaar methods likho:
 
 **Java, C++ aur JavaScript me.**
 
-- `set_score` ka naam `setScore` hai. Shard ke methods ke naam wahi hain; C++ me `shards` me pointers hain: `shards[i]->size()`.
-- Java aur C++: entry ek `Entry` hai jisme `player` aur `score` hain. JavaScript: `{ player, score }` jaisa object.
+- `set_score` ka naam `setScore` hai. Shard ke methods ke naam nahi badle; C++ me `shards` me pointers hain: `shards[i]->size()`.
+- Java aur C++: har entry ek `Entry` hai jisme `player` aur `score` hain. JavaScript: object `{ player, score }`.
 - Anjaan player ke liye `rank` Java aur JavaScript me `null` lautata hai aur C++ me `nullopt`.

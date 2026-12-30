@@ -71,7 +71,7 @@ class Simulator {
     }
 }
 
-// One line of JSON: need.num("reads"), need.text("name"), need.list("pages"), and page.at(0).num() inside a list.
+// Reads a line of JSON for the program around your part. You do not need it.
 class Json {
     private final Object value;
 

@@ -15,7 +15,7 @@ A design holds when all three are true:
 
 **In Java, C++ and JavaScript.**
 
-- Java and C++: `need` is an object with the same names, `need.pupils`, and `types` is a list of `ServerType` with `rps` and `price`. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
-- JavaScript: `need` is an object, and so is each of `types`. Return `{ type, servers }` or `null`.
+- Java and C++: `need` is an object with the same names, such as `need.pupils`. `types` is a list of `ServerType` with `rps` and `price`. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
+- JavaScript: `need` is an object, and each of `types` is an object too. Return `{ type, servers }` or `null`.
 - In Java, `simulate` and `report` belong to `Simulator`.
-- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<=` and `up` in C++.
+- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<`, `<=` and `up` in C++.

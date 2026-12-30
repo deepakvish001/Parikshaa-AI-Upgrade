@@ -29,8 +29,9 @@ Kuch round nahi hota. Ranges, poore number: `standby` 0 se 12, `sync` 0 ya 1, `s
 
 **Java, C++ aur JavaScript me.**
 
-- Java aur C++: `need` ek object hai jisme wahi naam hain, `need.send_min`. `disasters` `Disaster` ki list hai, jisme `kind`, `minutes`, `loss_min` aur `back_min` hain.
+- Java aur C++: `need` ek object hai jisme wahi naam hain, jaise `need.send_min`. `disasters` `Disaster` ki list hai, jisme `kind`, `minutes`, `loss_min` aur `back_min` hain.
 - Java aur C++: `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++). Wahan bhi `sync` `0` ya `1` hai.
 - JavaScript: `need` ek object hai. `{ standby, sync, ship_min, snap_h }` ya `null` lautao; `sync` `0` ya `1` hai, `true` nahi.
-- Java me `simulate` aur `report` `Simulator` ke hain.
-- Exact fraction ek `Frac` hai, poore numbers se bana: Java aur JavaScript me `new Frac(80, 100)`, saath me `plus`, `minus`, `times`, `over`, `atMost`, `below` aur `up`; C++ me `Frac(80, 100)`, saath me `+`, `-`, `*`, `/`, `<=` aur `up`.
+- Java me `simulate` aur `report` `Simulator` ke andar hain.
+- Java ke `Design` me `ship_min` aur `snap_h` ke naam `shipMin` aur `snapH` hain.
+- Exact fraction ek `Frac` hai, poore numbers se bana: Java aur JavaScript me `new Frac(80, 100)`, saath me `plus`, `minus`, `times`, `over`, `atMost`, `below` aur `up`; C++ me `Frac(80, 100)`, saath me `+`, `-`, `*`, `/`, `<`, `<=` aur `up`.

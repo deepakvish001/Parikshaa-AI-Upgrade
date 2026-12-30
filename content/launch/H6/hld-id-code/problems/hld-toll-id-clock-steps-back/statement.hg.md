@@ -12,6 +12,6 @@ Id dene ke baad uska samay aur sequence number yaad rakho. `-w` ke baad yaad rak
 
 **Java, C++ aur JavaScript me.**
 
-- Java aur C++: ids aur times `long` (`long long`) hain, aur `make` bhi yahi lautata hai.
+- Java aur C++: ids aur times `long` (`long long`) hain, aur `make` bhi yahi type lautata hai.
 - JavaScript: ids 2^53 se aage jaati hain, isliye yahan **har** number `BigInt` (`5n`) hai: jo constructor aur `make` ko milta hai aur jo `make` lautata hai.
-- `booth_bits` aur `seq_bits` yahan `boothBits` aur `seqBits` hain.
+- `booth_bits` aur `seq_bits` ke naam `boothBits` aur `seqBits` hain.

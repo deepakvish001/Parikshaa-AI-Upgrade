@@ -17,7 +17,7 @@ Function ko do calls ke beech kuch yaad nahi rakhna hai: kai readers ek hi samay
 
 **Java, C++ aur JavaScript me.**
 
-- Java: `page` `Rates` ka static method hai. `rows` ek `List<Row>` hai jisme `row.id()` aur `row.price()` hain; `Page` lautao.
+- Java: `page` class `Rates` ka static method hai. `rows` ek `List<Row>` hai jisme `row.id()` aur `row.price()` hain; `Page` lautao.
 - C++: `rows` ek `vector<Row>` hai jisme `row.id` aur `row.price` hain; `Page` lautao, `{ids, next_cursor}`.
-- JavaScript: `rows` `[id, price]` jodiyon ka array hai; `[ids, nextCursor]` array lautao.
+- JavaScript: `rows` ek array hai, jiska har item pair `[id, price]` hai; array `[ids, nextCursor]` lautao.
 - `None` ki jagah cursor Java aur JavaScript me `null` hai, aur C++ me `nullopt`.

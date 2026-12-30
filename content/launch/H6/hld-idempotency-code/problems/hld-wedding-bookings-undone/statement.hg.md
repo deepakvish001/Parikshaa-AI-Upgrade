@@ -16,6 +16,6 @@ Program har baar server shuru hone par `Runner(log, call)` banata hai, aur phir 
 
 **Java, C++ aur JavaScript me.**
 
-- Java aur C++: log ka ek record texts ki ek seedhi list hai, `List<String>` (`vector<string>`), jiske andar koi list nahi hoti. Wo kitni bhi lambi ho sakti hai.
-- Java: constructor `Runner(Log log, Companies companies)` hai, aur tum `companies.call(wedding, step, op)` se poochhte ho.
+- Java aur C++: log ka har record strings ki ek flat list hai, `List<String>` (`vector<string>`), jiske andar koi aur list nahi hoti. List kitni bhi lambi ho sakti hai.
+- Java: constructor `Runner(Log log, Companies companies)` hai, aur company ko `companies.call(wedding, step, op)` se call karte ho.
 - C++: `Log& log` ko reference ki tarah rakho, jaise constructor ko milta hai. Copy ek alag object hoga.

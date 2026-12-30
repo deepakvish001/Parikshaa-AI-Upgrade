@@ -17,4 +17,4 @@ The traffic starts at `home`. In each round, first take in both checks, then mov
 **In Java, C++ and JavaScript.**
 
 - `bad_for` is `badFor` and `good_for` is `goodFor`.
-- No answer is `null` in Java, where `home` and `second` are `Integer`, and in JavaScript. In C++ they are `optional<int>`, and no answer is `nullopt`.
+- When a region gives no answer, `home` or `second` is `null` in Java (type `Integer`) and JavaScript, and `nullopt` in C++ (type `optional<int>`).

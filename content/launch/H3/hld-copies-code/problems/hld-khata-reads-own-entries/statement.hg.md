@@ -17,4 +17,4 @@ Fit replicas me se wo lautao jise tumne ab tak sabse kam baar lautaya hai; barab
 
 **Java, C++ aur JavaScript me.**
 
-- Teeno me `shop` string hai, aur `now`, `replica` aur `number` poore numbers hain. `read` bhi poora number lautata hai: `0` primary hai.
+- Teeno languages me `shop` string hai, aur `now`, `replica` aur `number` whole numbers hain. `read` bhi whole number lautata hai, aur `0` ka matlab primary hai.

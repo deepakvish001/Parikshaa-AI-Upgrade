@@ -52,7 +52,7 @@ vector<pair<string, bool>> report(const Need& need, const vector<long long>& des
     };
 }
 
-// One line of JSON: need.num("reads"), need.text("name"), need.list("pages"), and page.at(0).num() inside a list.
+// Reads a line of JSON for the program around your part. You do not need it.
 struct Json {
     char kind = 'n';  // n null, b yes or no, i number, s text, l list, m record
     long long number = 0;

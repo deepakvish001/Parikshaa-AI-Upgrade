@@ -25,8 +25,8 @@ Only a request that got a permit is remembered. Answering `already` or `mismatch
 
 **In Java, C++ and JavaScript.**
 
-- Java: keys and values are both `String`. `store.read(key)` gives a `String` or `null`, `store.write(changes)` takes a `Map<String, String>`. Numbers, and records of several fields, you turn into text yourself; no name has a space in it.
+- Java: keys and values are both `String`. `store.read(key)` gives a `String` or `null`, `store.write(changes)` takes a `Map<String, String>`. Turn numbers, and records of several fields, into text yourself; no name has a space in it.
 - C++: the same with `string`: `store.read(key)` gives an `optional<string>`, `store.write(changes)` takes a `map<string, string>`.
-- JavaScript: `store.read(key)` gives the value or `null`. `store.write(changes)` takes an object from keys to values: numbers, strings, arrays or plain objects.
+- JavaScript: `store.read(key)` gives the value or `null`. `store.write(changes)` takes an object, in which the value of each key can be a number, string, array or plain object.
 - `StoreDown` is thrown as an exception. Do not catch it.
 - C++: keep `Store& store` as a reference, as the constructor gets it. A copy would be another object.

@@ -20,6 +20,6 @@ Message sirf `read` call se padha hua maana jaata hai; message bhejne se pichhle
 
 **Java, C++ aur JavaScript me.**
 
-- `devices` Java me `Map<String, List<String>>` hai, C++ me `map<string, vector<string>>`, aur JavaScript me naam se array tak ka `Map`.
+- `devices` Java me `Map<String, List<String>>` hai, C++ me `map<string, vector<string>>`, aur JavaScript me ek `Map`, jisme naam se array milta hai.
 - Java aur C++: `sync` `Message` ki list lautata hai, har ek me `number` aur `text`.
-- JavaScript: `sync` `{ number, text }` jaise objects ka array lautata hai.
+- JavaScript: `sync` ek array lautata hai, jiska har item object `{ number, text }` hai.

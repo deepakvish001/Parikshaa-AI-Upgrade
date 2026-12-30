@@ -25,6 +25,6 @@ Ranges: `scan`, `read`, `upload` 1 to 15, `move` -14 to 14, whole numbers. **Any
 
 **In Java, C++ and JavaScript.**
 
-- Java and C++: `need` is an object with the same names, `need.move_price`, and `rates` as rows of three numbers. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
+- Java and C++: `need` is an object with the same names, such as `need.move_price`. `rates` has rows of three numbers. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
 - JavaScript: `need` is an object. Return `{ scan, read, upload, move }` or `null`.
 - In Java, `simulate` and `report` belong to `Simulator`.

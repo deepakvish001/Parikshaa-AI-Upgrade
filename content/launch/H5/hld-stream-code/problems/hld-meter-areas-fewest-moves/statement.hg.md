@@ -17,4 +17,4 @@ Kai lists sahi ho sakti hain. Program sirf moves ki ginti aur counts print karta
 **Java, C++ aur JavaScript me.**
 
 - `None` ki jagah `old` me Java aur JavaScript me `null` hai aur C++ me khaali string `""`.
-- Java me `share` `Sharing` ka ek static method hai.
+- Java me `share` class `Sharing` ka static method hai.

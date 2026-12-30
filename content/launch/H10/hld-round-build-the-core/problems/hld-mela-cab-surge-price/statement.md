@@ -19,6 +19,6 @@ The program makes one `Surge(window, hold, step, cap, near)`. `near` is a dict f
 
 **In Java, C++ and JavaScript.**
 
-- `None` as a cab's `area` is `null` (Java, JavaScript) or `nullopt` (C++, where `area` is an `optional<string>`).
+- When a cab's `area` is `None`, you get `null` (Java, JavaScript) or `nullopt` (C++, where `area` is an `optional<string>`).
 - Java: `near` is a `Map` from an area to a `List` of names, and `tick` returns a `Map` from area to percent. C++: a `map` in both places, with a `vector` of names in `near`.
 - JavaScript: `near` is an object, `near[area]` an array. `tick` returns an object such as `{ ghat: 140, mela: 140 }`.

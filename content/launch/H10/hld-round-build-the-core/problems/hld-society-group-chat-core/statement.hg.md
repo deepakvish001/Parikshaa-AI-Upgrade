@@ -25,4 +25,4 @@ Program ek `Chat(push)` banata hai. Phone par bhejne ke liye `push(user, group, 
 **Java, C++ aur JavaScript me.**
 
 - Java: `push` ek object hai jisme ek hi method hai: `push.send(user, group, number, text)` call karo. C++ aur JavaScript me wo function hai, jaisa statement me hai; JavaScript ka starter use `this.push` me rakhta hai.
-- `unread` group se ginti deta hai: Java me `Map`, C++ me `map`, aur JavaScript me object, jaise `{ lift: 1 }`. Khali ka matlab hai ki kuch unread nahi hai.
+- `unread` har group ka count deta hai: Java me `Map`, C++ me `map`, aur JavaScript me object, jaise `{ lift: 1 }`. Khaali ho to kuch unread nahi hai.

@@ -20,4 +20,4 @@ Ye niyam tab bhi lagu hota hai jab `T` pehle khaali tha.
 
 - Entry `(room, name)` Java aur C++ me ek `Entry` hai (`new Entry(room, name)`, `Entry{room, name}`) aur JavaScript me object `{ room, name }`.
 - Delete mark ka naam Java aur JavaScript me `null` hai, aur C++ me `nullopt`, jahan `name` ek `optional<string>` hai.
-- `levels` Java me `List<List<Entry>>` hai, jahan `levels.get(0)` level 1 hai. C++ me ye `vector<Run>` hai, aur `Run` ek `vector<Entry>` hai. JavaScript me ye arrays ka array hai.
+- `levels` Java me `List<List<Entry>>` hai, aur `levels.get(0)` level 1 hai. C++ me ye `vector<Run>` hai, aur `Run` ek `vector<Entry>` hai. JavaScript me ye arrays ka array hai.

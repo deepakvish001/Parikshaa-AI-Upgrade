@@ -19,7 +19,7 @@ Ranges: `servers` 1 se 60, `pool` 1 se 50, `cache_s` 0 se `fresh_s`, `replicas` 
 
 **Java, C++ aur JavaScript me.**
 
-- Java aur C++: `need` ek object hai jisme wahi naam hain, `need.server_rps`, aur `need.design` ek `Design` hai. `Design` lautao, ya jab aisa koi badlav na ho to `null` (Java) ya `nullopt` (C++).
+- Java aur C++: `need` ek object hai jisme wahi naam hain, jaise `need.server_rps`. `need.design` ek `Design` hai. `Design` lautao, ya jab aisa koi change na mile to `null` (Java) ya `nullopt` (C++).
 - JavaScript: `need` ek object hai. `{ servers, pool, cache_s, replicas, cores }` ya `null` lautao.
-- Java me `simulate` aur `report` `Simulator` ke hain, aur `Design` ka `cache_s` wahan `cacheS` hai.
-- Exact fraction ek `Frac` hai, poore numbers se bana: Java aur JavaScript me `new Frac(80, 100)`, saath me `plus`, `minus`, `times`, `over`, `atMost`, `below` aur `up`; C++ me `Frac(80, 100)`, saath me `+`, `-`, `*`, `/`, `<=` aur `up`.
+- Java me `simulate` aur `report` `Simulator` ke andar hain, aur `Design` me `cache_s` ka naam `cacheS` hai.
+- Exact fraction ek `Frac` hai, poore numbers se bana: Java aur JavaScript me `new Frac(80, 100)`, saath me `plus`, `minus`, `times`, `over`, `atMost`, `below` aur `up`; C++ me `Frac(80, 100)`, saath me `+`, `-`, `*`, `/`, `<`, `<=` aur `up`.

@@ -52,6 +52,7 @@ function simulate(need, design) {
 
 /** Each need with true when this design holds it. */
 function report(need, design) {
+  if (Object.keys(design).length !== 3) return [["design", false]];
   const inside = (name, low, high) => Number.isInteger(design[name]) && low <= design[name] && design[name] <= high;
   if (!inside("nodes", 1, 12) || !inside("points", 1, 40) || !inside("local", 0, 20)) return [["design", false]];
   const m = simulate(need, design);

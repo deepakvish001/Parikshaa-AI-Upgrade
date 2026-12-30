@@ -20,4 +20,4 @@ This also holds when `T` was empty before.
 
 - An entry `(room, name)` is an `Entry` in Java and C++ (`new Entry(room, name)`, `Entry{room, name}`) and an object `{ room, name }` in JavaScript.
 - The name of a delete mark is `null` in Java and JavaScript, and `nullopt` in C++, where `name` is an `optional<string>`.
-- `levels` is a `List<List<Entry>>` in Java, where `levels.get(0)` is level 1. In C++ it is a `vector<Run>`, and a `Run` is a `vector<Entry>`. In JavaScript it is an array of arrays.
+- `levels` is a `List<List<Entry>>` in Java, and `levels.get(0)` is level 1. In C++ it is a `vector<Run>`, and a `Run` is a `vector<Entry>`. In JavaScript it is an array of arrays.

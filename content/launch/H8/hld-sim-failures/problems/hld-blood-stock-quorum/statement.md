@@ -24,4 +24,4 @@ Each site holds 0 to 2 copies; `w` and `r` are 1 to 12, all whole numbers. **Any
 - Java and C++: return a `Design`: the six copies in the same order, then `write` and `read`. Return `null` (Java) or `nullopt` (C++) when no design holds.
 - JavaScript: `need` is an object. Return `{ a, b, c, d, e, f, write, read }` or `null`.
 - In Java, `simulate` and `report` belong to `Simulator`.
-- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<=` and `up` in C++.
+- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<`, `<=` and `up` in C++.

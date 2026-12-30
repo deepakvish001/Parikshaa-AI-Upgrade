@@ -16,6 +16,6 @@ Program ek khaali `Ring(size, points)` banata hai aur ye call karta hai:
 
 **Java, C++ aur JavaScript me.**
 
-- Java aur C++: `join` aur `leave` `Move` ki list lautate hain, jisme `key`, `from` aur `to` tuple `(key, old, new)` ki jagah hain.
-- JavaScript: `join` aur `leave` arrays `[key, old, new]` ka array lautate hain.
+- Java aur C++: `join` aur `leave` `Move` ki list lautate hain, jiske `key`, `from` aur `to` wahi hain jo tuple `(key, old, new)` me hain.
+- JavaScript: `join` aur `leave` ek array lautate hain, jiska har item array `[key, old, new]` hai.
 - `ord(c)` character ka code hai: Java aur C++ me khud `char` number ki tarah, JavaScript me `c.charCodeAt(0)`.

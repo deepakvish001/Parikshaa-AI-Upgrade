@@ -20,6 +20,6 @@ Ranges: `up` is a multiple of 5 from 5 to 100, `down` a multiple of 5 from 0 to 
 
 **In Java, C++ and JavaScript.**
 
-- Java and C++: `need` is an object with the same names, `need.server_rps`. Return the rule as a `Design`, or `null` (Java) or `nullopt` (C++) when no rule holds.
+- Java and C++: `need` is an object with the same names, such as `need.server_rps`. Return the rule as a `Design`, or `null` (Java) or `nullopt` (C++) when no rule holds.
 - JavaScript: `need` is an object. Return `{ up, down, step }` or `null`.
 - In Java, `simulate` and `report` belong to `Simulator`.

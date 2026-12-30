@@ -16,6 +16,6 @@ The program counts your calls to the nodes, so in `read` make no call beyond the
 
 **In Java, C++ and JavaScript.**
 
-- Java: `nodes` is a `List<Node>`. A pair `(version, shelf)` is a `Copy`, read with `copy.version()` and `copy.shelf()`. `None` is `null`, from `node.get` and from `read`.
+- Java: `nodes` is a `List<Node>`. A pair `(version, shelf)` is a `Copy`, read with `copy.version()` and `copy.shelf()`. For `None`, both `node.get` and `read` return `null`.
 - C++: `nodes` is a `vector<Node*>`, so call `node->put(...)` and `node->get(...)`. A pair is a `Copy` with `version` and `shelf`. `node->get` and `read` return an `optional<Copy>`; `None` is `nullopt`.
 - JavaScript: a pair is an array `[version, shelf]`, and `None` is `null`.

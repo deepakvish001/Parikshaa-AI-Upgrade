@@ -18,6 +18,6 @@ Ranges: `urgent_only` 0 to 30, `shared` 1 to 30, `piece` 1 to 30, whole numbers.
 
 **In Java, C++ and JavaScript.**
 
-- Java and C++: `need` is an object with the same names, `need.bulk_work`, and `arrivals` as rows of two numbers. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
+- Java and C++: `need` is an object with the same names, such as `need.bulk_work`. `arrivals` has rows of two numbers. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
 - JavaScript: `need` is an object. Return `{ urgent_only, shared, piece }` or `null`.
 - In Java, `urgent_only` of the design is `urgentOnly`, and `simulate` and `report` belong to `Simulator`.

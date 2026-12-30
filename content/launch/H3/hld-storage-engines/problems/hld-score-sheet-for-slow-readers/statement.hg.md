@@ -12,6 +12,6 @@ Kai readers ek saath khule ho sakte hain, aise bhi ki unke `open` calls ke beech
 
 **Java, C++ aur JavaScript me.**
 
-- Ticket Java aur C++ me `int` hai, aur JavaScript me koi bhi value.
-- Java aur C++ me `changes` ek `Change` (`player`, `score`) ki list hai, aur `kept` `Version` (`number`, `score`) ki list lautata hai. JavaScript me ye `{ player, score }` aur `{ number, score }` ke arrays hain.
+- Ticket Java aur C++ me `int` hai; JavaScript me wo koi bhi value ho sakti hai.
+- Java aur C++ me `changes` `Change` (`player`, `score`) ki list hai, aur `kept` `Version` (`number`, `score`) ki list lautata hai. JavaScript me ye arrays hain, jinme `{ player, score }` aur `{ number, score }` hote hain.
 - `None` ki jagah `read` Java (type `Integer`) aur JavaScript me `null` lautata hai, aur C++ me `nullopt` (type `optional<int>`).

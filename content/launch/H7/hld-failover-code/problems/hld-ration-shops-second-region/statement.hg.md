@@ -17,4 +17,4 @@ Traffic `home` par shuru hota hai. Har round me pehle dono checks lo, phir zyada
 **Java, C++ aur JavaScript me.**
 
 - `bad_for` ka naam `badFor` hai aur `good_for` ka `goodFor`.
-- Jawab na aana Java me `null` hai, jahan `home` aur `second` `Integer` hain, aur JavaScript me bhi. C++ me ye `optional<int>` hain, aur jawab na aana `nullopt` hai.
+- Kisi region se jawab na aaye to `home` ya `second` Java (type `Integer`) aur JavaScript me `null` hai, aur C++ me `nullopt` (type `optional<int>`).

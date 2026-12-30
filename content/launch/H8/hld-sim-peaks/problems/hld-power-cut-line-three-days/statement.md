@@ -19,6 +19,6 @@ Ranges: `target` 10 to 100, `least` 1 to 200, `hold` 0 to 8, whole numbers. That
 
 **In Java, C++ and JavaScript.**
 
-- Java and C++: `need` is an object with the same names, `need.per_server`. `need.days` and `need.lost_limit` are maps: `need.days.get("outage")` in Java, `need.days.at("outage")` in C++. Return the rule as a `Design`, or `null` (Java) or `nullopt` (C++) when no rule holds.
-- JavaScript: `need` is an object, with `need.days.outage`. Return `{ target, least, hold }` or `null`.
+- Java and C++: `need` is an object with the same names, such as `need.per_server`. `need.days` and `need.lost_limit` are maps: `need.days.get("outage")` in Java, `need.days.at("outage")` in C++. Return the rule as a `Design`, or `null` (Java) or `nullopt` (C++) when no rule holds.
+- JavaScript: `need` is an object, and you read `need.days.outage`. Return `{ target, least, hold }` or `null`.
 - In Java, `simulate` and `report` belong to `Simulator`.

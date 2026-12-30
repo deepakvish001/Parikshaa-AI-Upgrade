@@ -22,6 +22,7 @@ function simulate(need, { workers, queue_limit }) {
 
 /** Each need with true when this design holds it. */
 function report(need, design) {
+  if (Object.keys(design).length !== 2) return [["design", false]];
   const inside = (name, low, high) => Number.isInteger(design[name]) && low <= design[name] && design[name] <= high;
   if (!inside("workers", 1, 100) || !inside("queue_limit", 1, 500)) return [["design", false]];
   const m = simulate(need, design);

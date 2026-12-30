@@ -15,5 +15,5 @@ Program ek `LeaseQueue(lease)` banata hai aur chaar methods call karta hai. `now
 
 **Java, C++ aur JavaScript me.**
 
-- Java aur C++: `take` ek `Lent` lautata hai jisme `name` aur `receipt` hain, aur `None` ki jagah `null` (Java) ya `nullopt` (C++). Receipt tumhari pasand ka ek `long` (`long long`) hai.
+- Java aur C++: `take` ek `Lent` lautata hai jisme `name` aur `receipt` hain, aur `None` ki jagah `null` (Java) ya `nullopt` (C++). Receipt ek `long` (`long long`) hai; uski value tum chunte ho.
 - JavaScript: `take` `{ name, receipt }` ya `null` lautata hai. Receipt koi bhi value ho sakti hai.

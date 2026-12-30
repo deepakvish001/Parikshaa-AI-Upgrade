@@ -27,6 +27,6 @@ It is made once, as `Records(nodes, copies, place)`. `nodes` is a list of `N` no
 
 - `None` is `null` (Java, JavaScript) or `nullopt` (C++), also as the text of a deleted document.
 - Java and C++: `node.get` and `read` return a `Found` with `version` and `text`. In JavaScript they return `[version, text]`.
-- In Java, the index of the first home is `place.of(doc)`. In C++, `nodes` holds pointers: `nodes[i]->get(doc)`.
+- In Java, `place.of(doc)` gives the index of the first home. In C++, `nodes` holds pointers: `nodes[i]->get(doc)`.
 - `Down` is thrown and caught as an exception; in Java it is a checked one.
 - `a // b` is division rounded down: `a / b` for whole numbers from 0 up in Java and C++, `Math.floor(a / b)` in JavaScript.

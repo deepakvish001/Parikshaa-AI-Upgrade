@@ -37,6 +37,7 @@ function simulate(need, { line, workers, nodes }) {
 
 /** Each need with true when this design holds it. */
 function report(need, design) {
+  if (Object.keys(design).length !== 3) return [["design", false]];
   const inside = (name, low, high) => Number.isInteger(design[name]) && low <= design[name] && design[name] <= high;
   if (!inside("line", 0, 10 ** 7) || !inside("workers", 0, 500) || !inside("nodes", 1, 100)) return [["design", false]];
   const m = simulate(need, design);

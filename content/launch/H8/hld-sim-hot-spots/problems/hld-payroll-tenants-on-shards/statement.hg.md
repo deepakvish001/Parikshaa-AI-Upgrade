@@ -18,7 +18,7 @@ Shards 1 se 60 hote hain. Kram maayne nahi rakhta. Ek list me koi firm dobara na
 
 **Java, C++ aur JavaScript me.**
 
-- Java aur C++: `need` ek object hai jisme wahi naam hain. `need.firms` numbers hain, aur `need.kinds` `Kind` ki list hai: Java me `kind.blocks()`, `kind.minutes()`, `kind.price()`, C++ me wahi naam bina `()` ke.
+- Java aur C++: `need` ek object hai jisme wahi naam hain. `need.firms` me numbers hain, aur `need.kinds` `Kind` ki list hai: Java me `kind.blocks()`, `kind.minutes()`, `kind.price()`, C++ me wahi naam bina `()` ke.
 - Java aur C++: `Design` lautao, jisme `kind` aur `shards` hain, yaani firm numbers ki ek `List<List<Integer>>` (`vector<vector<int>>`). Jab koi design na tike to `null` (Java) ya `nullopt` (C++) lautao.
-- JavaScript: `need` ek object hai, aur ek kind `[blocks, minutes, price]` hai. `{ kind, shards }` ya `null` lautao.
-- Java me `simulate` aur `report` `Simulator` ke hain.
+- JavaScript: `need` ek object hai, aur har kind `[blocks, minutes, price]` hai. `{ kind, shards }` ya `null` lautao.
+- Java me `simulate` aur `report` `Simulator` ke andar hain.

@@ -13,4 +13,4 @@ Program ek `Clicks(wait, keep)` banata hai aur ye methods call karta hai. `wait`
 **Java, C++ aur JavaScript me.**
 
 - Java aur C++: `close` `Line` ki list lautata hai, har ek me `minute`, `ad` aur `count`.
-- JavaScript: `close` `{ minute, ad, count }` jaise objects ka array lautata hai.
+- JavaScript: `close` ek array lautata hai, jiska har item object `{ minute, ad, count }` hai.

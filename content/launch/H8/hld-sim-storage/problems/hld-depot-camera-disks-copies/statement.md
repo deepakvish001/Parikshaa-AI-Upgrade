@@ -18,7 +18,7 @@ Ranges: `type` is a place in the list, `disks` 1 to 1000, `copies` 1 to 4, whole
 
 **In Java, C++ and JavaScript.**
 
-- Java and C++: `need` is an object with the same names, `need.gb_day`, and `types` is a list of `DiskType` with `tb`, `price` and `fail_percent`. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
+- Java and C++: `need` is an object with the same names, such as `need.gb_day`. `types` is a list of `DiskType` with `tb`, `price` and `fail_percent`. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
 - JavaScript: `need` is an object, and `types` has rows `[tb, price, fail_percent]`. Return `{ type, disks, copies }` or `null`.
 - In Java, `simulate` and `report` belong to `Simulator`.
-- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<=` and `up` in C++.
+- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<`, `<=` and `up` in C++.

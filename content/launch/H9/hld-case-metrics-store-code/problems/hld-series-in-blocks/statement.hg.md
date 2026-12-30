@@ -15,6 +15,6 @@ Anjaan naam ke liye `total` `(0, 0)` aur `alarm` `False` lautata hai.
 
 **Java, C++ aur JavaScript me.**
 
-- Java aur C++: `total` `count` aur `sum` wala `Total` lautata hai; sum `long` (`long long`) hai.
-- JavaScript: `total` `{ count, sum }` lautata hai.
+- Java aur C++: `total` ek `Total` lautata hai jisme `count` aur `sum` hain; sum `long` (`long long`) hai.
+- JavaScript: `total` object `{ count, sum }` lautata hai.
 - `a // b` neeche round kiya hua bhaag hai: 0 ya usse bade poore numbers ke liye Java aur C++ me `a / b`, JavaScript me `Math.floor(a / b)`.

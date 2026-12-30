@@ -20,8 +20,8 @@ Whole numbers: `line` 0 to 10000000, `workers` 0 to 500, `nodes` 1 to 100. **Any
 
 **In Java, C++ and JavaScript.**
 
-- Java and C++: `need` is an object with the same names, `need.node_ops`, and `need.groups` is a list of `Group`: `group.followers()`, `group.accounts()`, `group.posts()` in Java, the same without `()` in C++.
+- Java and C++: `need` is an object with the same names, such as `need.node_ops`. `need.groups` is a list of `Group`: `group.followers()`, `group.accounts()`, `group.posts()` in Java, the same without `()` in C++.
 - Java and C++: return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
-- JavaScript: `need` is an object, and a group is `[followers, accounts, posts]`. Return `{ line, workers, nodes }` or `null`.
+- JavaScript: `need` is an object, and each group is `[followers, accounts, posts]`. Return `{ line, workers, nodes }` or `null`.
 - In Java, `simulate` and `report` belong to `Simulator`.
-- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<=` and `up` in C++.
+- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<`, `<=` and `up` in C++.

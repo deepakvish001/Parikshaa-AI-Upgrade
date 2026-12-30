@@ -34,6 +34,7 @@ function placed(need, { kind, shards }) {
 
 /** Each need with true when this design holds it. */
 function report(need, design) {
+  if (Object.keys(design).length !== 2) return [["design", false]];
   if (!placed(need, design)) return [["design", false]];
   const m = simulate(need, design);
   return [

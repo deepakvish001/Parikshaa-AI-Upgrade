@@ -28,6 +28,7 @@ function simulate(need, { timeout_s, tries, workers }) {
 
 /** Each need with true when this design holds it. */
 function report(need, design) {
+  if (Object.keys(design).length !== 3) return [["design", false]];
   const inside = (name, low, high) => Number.isInteger(design[name]) && low <= design[name] && design[name] <= high;
   if (!inside("timeout_s", 1, 60) || !inside("tries", 1, 6) || !inside("workers", 1, 5000)) return [["design", false]];
   const m = simulate(need, design);

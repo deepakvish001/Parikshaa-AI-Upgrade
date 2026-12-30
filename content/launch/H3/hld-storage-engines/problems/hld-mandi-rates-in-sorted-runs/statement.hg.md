@@ -17,6 +17,6 @@ Jo rates disk par hain unhe memory me nahi rakhna hai.
 
 **Java, C++ aur JavaScript me.**
 
-- Pair `(crop, rate)` Java aur C++ me ek `Rate` hai (`new Rate(crop, rate)`, `Rate{crop, rate}`) aur JavaScript me object `{ crop, rate }`. `disk.write` inki `List<Rate>`, `vector<Rate>` ya array leta hai.
+- Pair `(crop, rate)` Java aur C++ me ek `Rate` hai (`new Rate(crop, rate)`, `Rate{crop, rate}`) aur JavaScript me object `{ crop, rate }`. `disk.write` Java me `List<Rate>`, C++ me `vector<Rate>` aur JavaScript me inhi objects ka array leta hai.
 - `None` ki jagah `get` aur `disk.look` Java (type `Integer`) aur JavaScript me `null` lautate hain, aur C++ me `nullopt` (type `optional<int>`).
 - C++: `Disk& disk` ko reference ki tarah rakho, jaise constructor ko milta hai. Copy ek alag object hoga.

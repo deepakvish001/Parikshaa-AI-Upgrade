@@ -25,6 +25,6 @@ Tum `port` se kaam karte ho:
 **Java, C++ aur JavaScript me.**
 
 - Java: `height` ek `Integer` hai; `None` yahan `null` hai, `answer` me bhi aur `port.finish(name, null)` me bhi.
-- C++: `height` ek `optional<int>` hai; `None` yahan `nullopt` hai, `answer` me bhi aur `port.finish(name, nullopt)` me bhi. Height 0 sahi jawab hai, isliye `height` ko hi jaancho, `*height` ko nahi.
-- JavaScript: `None` yahan `null` hai. Height 0 sahi jawab hai, isliye `height === null` se compare karo, `!height` se nahi.
+- C++: `height` ek `optional<int>` hai; `None` yahan `nullopt` hai, `answer` me bhi aur `port.finish(name, nullopt)` me bhi. Height 0 bhi sahi jawab hai, isliye `height` ko hi check karo, `*height` ko nahi.
+- JavaScript: `None` yahan `null` hai. Height 0 bhi sahi jawab hai, isliye `height === null` se check karo, `!height` se nahi.
 - C++: `Port& port` ko reference ki tarah rakho, jaise constructor ko milta hai. Copy ek alag object hoga.

@@ -18,5 +18,5 @@ You call the two functions you were given:
 **In Java, C++ and JavaScript.**
 
 - Java: call the two functions as `answer.accept(rid, version, price)` and `mend.accept(rid, node, version, price)`. For a failed read: `answer.accept(rid, null, null)`.
-- C++: call them as `answer(rid, version, price)` and `mend(rid, node, version, price)`. For a failed read: `answer(rid, nullopt, nullopt)`.
+- C++: call the two as `answer(rid, version, price)` and `mend(rid, node, version, price)`. For a failed read: `answer(rid, nullopt, nullopt)`.
 - JavaScript: for a failed read call `answer(rid, null, null)`.

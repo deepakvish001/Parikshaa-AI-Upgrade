@@ -22,6 +22,7 @@ function simulate(need, design) {
 
 /** Each need with true when this design holds it. */
 function report(need, design) {
+  if (Object.keys(design).length !== 3) return [["design", false]];
   if (!ZONES.every((z) => Number.isInteger(design[z]) && 0 <= design[z] && design[z] <= 40)) return [["design", false]];
   const m = simulate(need, design);
   return [

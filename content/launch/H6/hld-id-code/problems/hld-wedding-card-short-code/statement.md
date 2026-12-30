@@ -20,6 +20,6 @@ No code is refused because its number is large.
 
 **In Java, C++ and JavaScript.**
 
-- A code of 20 characters stands for a number far above 2^63. So `decode` returns a `BigInteger` in Java, an `optional<Big>` in C++, where `Big` is the 128-bit `__int128`, and a `BigInt` in JavaScript.
-- For `None`: `null` in Java and JavaScript, `nullopt` in C++.
+- A code of 20 characters can stand for a number far above 2^63, so `decode` returns a `BigInteger` in Java, an `optional<Big>` in C++, where `Big` is the 128-bit `__int128`, and a `BigInt` in JavaScript.
+- For `None`, return `null` in Java and JavaScript, `nullopt` in C++.
 - `encode` gets a `long` in Java, a `long long` in C++ and a `BigInt` in JavaScript; `width` is a plain number.

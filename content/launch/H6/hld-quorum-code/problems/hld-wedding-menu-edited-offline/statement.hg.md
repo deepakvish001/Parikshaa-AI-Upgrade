@@ -18,6 +18,6 @@ Do versions ki `dish` same ho par `counts` alag, to wo alag versions hain. Koi p
 
 **Java, C++ aur JavaScript me.**
 
-- Java: ek version ek `Version` hai: `version.dish()` aur `version.counts()`, jo ek `List<Integer>` hai. Naya `new Version(dish, counts)` se banao. `receive` ko ek `List<Version>` milti hai, aur `held` bhi wahi lautata hai.
-- C++: ek version ek `Version` hai jisme `dish` aur `counts` hain; counts yahan ek `vector<int>` hai. `receive` ko ek `vector<Version>` milta hai, aur `held` bhi wahi lautata hai.
-- JavaScript: ek version ek object `{ dish, counts }` hai, array nahi.
+- Java: har version ek `Version` hai: `version.dish()` aur `version.counts()`, jo ek `List<Integer>` hai. Naya `new Version(dish, counts)` se banao. `receive` ko ek `List<Version>` milti hai, aur `held` bhi wahi lautata hai.
+- C++: har version ek `Version` hai jisme `dish` aur `counts` hain; counts ek `vector<int>` hai. `receive` ko ek `vector<Version>` milta hai, aur `held` bhi wahi lautata hai.
+- JavaScript: har version ek object `{ dish, counts }` hai, array nahi.

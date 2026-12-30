@@ -18,6 +18,6 @@ Sirf `track` ka jawab hi copy hai. Uski umar hamesha us second se gini jaati hai
 
 **Java, C++ aur JavaScript me.**
 
-- Java: service ek object hai, `tracker.track(stop)`, aur `TrackDown` ek exception hai jise catch karna zaroori hai. `timetable` ek `Map` hai. `minutes` `new Shown(minutes, mark)` lautata hai.
+- Java: service ek object hai, `tracker.track(stop)`, aur `TrackDown` ek exception hai jise catch karna zaroori hai. `timetable` ek `Map` hai. `minutes` se `new Shown(minutes, mark)` lautao.
 - C++: `track` ek function hai jo `TrackDown` throw karta hai, `timetable` ek `map` hai. `minutes` ek `pair` lautata hai.
-- JavaScript: `track` `TrackDown` throw karta hai, `timetable` ek `Map` hai. `minutes` ek array `[minutes, mark]` lautata hai.
+- JavaScript: `track` bhi `TrackDown` throw karta hai, `timetable` ek `Map` hai. `minutes` ek array `[minutes, mark]` lautata hai.

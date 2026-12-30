@@ -28,6 +28,6 @@ Ranges: `full` aur `market` 0 se 300, poore number. Ye 90,601 mix hain, har ek k
 
 **Java, C++ aur JavaScript me.**
 
-- Java aur C++: `need` ek object hai jisme wahi naam hain, `need.hour_price`, aur `need.kinds` ka har ek `Kind` hai jisme `days` aur `wanted` hain. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
-- JavaScript: `need` ek object hai, aur `need.kinds` me `[days, wanted]` ki rows hain. `{ full, market }` ya `null` lautao.
-- Java me `simulate` aur `report` `Simulator` ke hain.
+- Java aur C++: `need` ek object hai jisme wahi naam hain, jaise `need.hour_price`. `need.kinds` ka har ek `Kind` hai jisme `days` aur `wanted` hain. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- JavaScript: `need` ek object hai, aur `need.kinds` ki har row `[days, wanted]` hai. `{ full, market }` ya `null` lautao.
+- Java me `simulate` aur `report` `Simulator` ke andar hain.

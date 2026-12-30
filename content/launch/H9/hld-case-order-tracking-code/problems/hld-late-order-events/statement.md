@@ -32,5 +32,5 @@ So a late event can make a refused one count, or a counted one refused, even the
 
 **In Java, C++ and JavaScript.**
 
-- Java and C++: the method `status` returns a `Status` with `status`, `refund` and `refused`, a list of numbers.
+- Java and C++: the method `status` returns a `Status` with `status`, `refund` and `refused`; `refused` is a list of numbers.
 - JavaScript: `status` returns `{ status, refund, refused }`.

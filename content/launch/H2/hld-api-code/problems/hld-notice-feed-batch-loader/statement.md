@@ -18,6 +18,6 @@ Remember no name between ticks: a key asked again in a later tick is fetched aga
 **In Java, C++ and JavaScript.**
 
 - Java: call the two functions as `fetch.call(keys)` and `reply.call(answer)`. The constant is `Loader.FAILED`.
-- Java and C++: `fetch` returns a list of `Row`, with `row.key()` and `row.name()` in Java, `row.key` and `row.name` in C++. An answer is a string, and `FAILED` is a string that is no name.
+- Java and C++: `fetch` returns a list of `Row`, with `row.key()` and `row.name()` in Java, `row.key` and `row.name` in C++. An answer is a string, and `FAILED` is a string that is nobody's name.
 - JavaScript: `fetch` returns an array of pairs `[key, name]`.
 - `None` is `null` in Java and JavaScript, and `nullopt` in C++: for a failed call and for the answer of an unknown key.

@@ -18,6 +18,6 @@ Ticks ke beech koi naam yaad mat rakho: baad ke tick me phir maangi gayi key phi
 **Java, C++ aur JavaScript me.**
 
 - Java: dono functions ko `fetch.call(keys)` aur `reply.call(answer)` likhkar call karo. Constant `Loader.FAILED` hai.
-- Java aur C++: `fetch` `Row` ki list lautata hai, Java me `row.key()` aur `row.name()`, C++ me `row.key` aur `row.name`. Jawab ek string hai, aur `FAILED` aisi string hai jo kisi ka naam nahi.
-- JavaScript: `fetch` `[key, name]` jodiyon ka array lautata hai.
-- `None` Java aur JavaScript me `null` hai, aur C++ me `nullopt`: fail hui call ke liye bhi aur anjaan key ke jawab ke liye bhi.
+- Java aur C++: `fetch` `Row` ki list lautata hai, Java me `row.key()` aur `row.name()`, C++ me `row.key` aur `row.name`. Jawab ek string hai, aur `FAILED` aisi string hai jo kisi ka naam nahi hai.
+- JavaScript: `fetch` ek array lautata hai, jiska har item pair `[key, name]` hai.
+- `None` Java aur JavaScript me `null` hai, aur C++ me `nullopt`: call fail hone par bhi, aur anjaan key ke jawab me bhi.

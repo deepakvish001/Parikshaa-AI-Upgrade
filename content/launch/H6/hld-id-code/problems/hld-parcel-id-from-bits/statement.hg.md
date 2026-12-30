@@ -18,4 +18,4 @@ Teen methods likho:
 
 - Java aur C++: ids aur times `long` (`long long`) hain. `read` `Parts` lautata hai, jisme isi order me `time`, `machine` aur `seq` hain.
 - JavaScript: ids 2^53 se aage jaati hain, isliye yahan **har** number `BigInt` (`5n`) hai: jo constructor aur methods ko milta hai aur jo wo lautate hain. `read` array `[time, machine, seq]` lautata hai.
-- `machine_bits` aur `seq_bits` yahan `machineBits` aur `seqBits` hain.
+- `machine_bits` aur `seq_bits` ke naam `machineBits` aur `seqBits` hain.

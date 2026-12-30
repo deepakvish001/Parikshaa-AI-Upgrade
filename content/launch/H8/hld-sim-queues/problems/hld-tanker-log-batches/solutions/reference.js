@@ -53,6 +53,7 @@ function simulate(need, { batch, wait_ms, writers }) {
 
 /** Each need with true when this design holds it. */
 function report(need, design) {
+  if (Object.keys(design).length !== 3) return [["design", false]];
   const inside = (name, low, high) => Number.isInteger(design[name]) && low <= design[name] && design[name] <= high;
   if (!inside("batch", 1, 500) || !inside("wait_ms", 0, 5000) || !inside("writers", 1, 100)) return [["design", false]];
   const m = simulate(need, design);

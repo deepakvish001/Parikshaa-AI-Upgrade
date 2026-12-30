@@ -20,6 +20,7 @@ function simulate(need, { servers, interval_s, timeout_s, threshold }) {
 
 /** Each need with true when this design holds it. */
 function report(need, design) {
+  if (Object.keys(design).length !== 4) return [["design", false]];
   const inside = (name, low, high) => Number.isInteger(design[name]) && low <= design[name] && design[name] <= high;
   if (!inside("servers", 2, 200) || !inside("interval_s", 1, 30) || !inside("timeout_s", 1, 10) || !inside("threshold", 1, 8)) return [["design", false]];
   const m = simulate(need, design);

@@ -18,6 +18,6 @@ Program har `add` aur har `close` ke baad `final()` call karta hai.
 
 **Java, C++ aur JavaScript me.**
 
-- Java aur C++ me method ka naam `finals` hai, kyunki Java me `final` language ka apna shabd hai.
+- Java aur C++ me method ka naam `finals` hai, kyunki Java me `final` ek reserved word hai.
 - Java aur C++: wo `FinalCount` ki list lautata hai, har ek me `start`, `route` aur `count`.
-- JavaScript: `final` `{ start, route, count }` ki list lautata hai.
+- JavaScript: `final` ek array lautata hai, jiska har item `{ start, route, count }` hai.

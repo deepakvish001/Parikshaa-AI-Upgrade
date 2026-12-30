@@ -17,8 +17,7 @@
 
 **In Java, C++ and JavaScript.**
 
-- Java: `screen` is a static method of `Merger`. Ask a service with `services.call(service, names, given)`, which returns an `Answer` with `answer.ms()` and `answer.data()`.
-- C++: `call(service, names, given)` returns an `Answer` with `answer.ms` and `answer.data`. The `data` you return is a list of pairs of field and value.
-- Java and C++: every value is a string, also a number. Return a `Screen`; in Java its `data` is a `LinkedHashMap`, so that the order stays.
+- Java: `screen` is a static method of `Merger`. Ask a service with `services.call(service, names, given)`, which returns an `Answer` with `answer.ms()` and `answer.data()`. Return a `Screen` whose `data` is a `LinkedHashMap`, so that the order stays.
+- C++: `call(service, names, given)` returns an `Answer` with `answer.ms` and `answer.data`. Return a `Screen` whose `data` is a list of pairs of field and value.
 - JavaScript: `call` returns an array `[ms, data]`. `needs` and both `data` are objects; return `{ data, why, partial, ms }`.
-- `None` is `null` in Java and JavaScript, and `nullopt` in C++: for `given`, for the `data` of a failed service and for a field without a value.
+- In Java and C++ every value is a string, even a number. `None` is `null` in Java and JavaScript, and `nullopt` in C++: for `given`, for the `data` of a failed service and for a field without a value.

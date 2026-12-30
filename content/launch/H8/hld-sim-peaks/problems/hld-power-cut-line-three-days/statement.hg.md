@@ -19,6 +19,6 @@ Ranges: `target` 10 se 100, `least` 1 se 200, `hold` 0 se 8, poore number. Ye 16
 
 **Java, C++ aur JavaScript me.**
 
-- Java aur C++: `need` ek object hai jisme wahi naam hain, `need.per_server`. `need.days` aur `need.lost_limit` map hain: Java me `need.days.get("outage")`, C++ me `need.days.at("outage")`. Rule ko `Design` bana kar lautao, ya jab koi rule na tike to `null` (Java) ya `nullopt` (C++).
-- JavaScript: `need` ek object hai, jisme `need.days.outage` hai. `{ target, least, hold }` ya `null` lautao.
-- Java me `simulate` aur `report` `Simulator` ke hain.
+- Java aur C++: `need` ek object hai jisme wahi naam hain, jaise `need.per_server`. `need.days` aur `need.lost_limit` map hain: Java me `need.days.get("outage")`, C++ me `need.days.at("outage")`. Rule ko `Design` bana kar lautao, ya jab koi rule na tike to `null` (Java) ya `nullopt` (C++).
+- JavaScript: `need` ek object hai, aur `need.days.outage` padhte hain. `{ target, least, hold }` ya `null` lautao.
+- Java me `simulate` aur `report` `Simulator` ke andar hain.

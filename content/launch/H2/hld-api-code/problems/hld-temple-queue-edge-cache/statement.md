@@ -21,7 +21,6 @@ The program makes one `Edge(fetch, refresh)` and calls `get(now, path, headers)`
 **In Java, C++ and JavaScript.**
 
 - `headers` is a map of strings: `Map<String, String>` in Java, `map<string, string>` in C++, a `Map` in JavaScript (`headers.get(name)`).
-- A response keeps the names of the statement: `response.max_age()` in Java, `response.max_age` in C++ and JavaScript.
+- A response keeps the names of the statement: `response.max_age()` in Java, `response.max_age` in C++ and JavaScript. For a failed refresh, `response` is `null` in Java and JavaScript, and `nullopt` in C++.
 - `get` returns an `Answer` in Java and C++, and an array `[mark, body]` in JavaScript.
 - Java: call the functions as `fetch.call(path, headers)` and `refresh.call(path, headers, done)`; `done` can be a lambda with `now` and `response`.
-- For a failed refresh, `response` is `null` in Java and JavaScript, and `nullopt` in C++.

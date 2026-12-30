@@ -73,6 +73,7 @@ function simulate(need, { scan, read, upload, move }) {
 
 /** Each need with true when this design holds it. */
 function report(need, design) {
+  if (Object.keys(design).length !== 4) return [["design", false]];
   const inside = (name, low, high) => Number.isInteger(design[name]) && low <= design[name] && design[name] <= high;
   if (!["scan", "read", "upload"].every((name) => inside(name, 1, 15)) || !inside("move", -14, 14)) return [["design", false]];
   const m = simulate(need, design);

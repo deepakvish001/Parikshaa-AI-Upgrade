@@ -16,5 +16,5 @@ Only `sweep` reports dead balances: if a `get` met a dead one, the next `sweep` 
 
 - For `None`, `get` returns `null` in Java (type `Integer`) and JavaScript, and `nullopt` in C++ (type `optional<int>`).
 - `sweep` returns a `List<String>` in Java, a `vector<string>` in C++ and an array in JavaScript; `[]` is an empty one.
-- The usual order of strings (`compareTo` in Java, `<` in C++ and JavaScript) is the alphabetical order meant here.
+- Alphabetical order here means the usual order of strings: `compareTo` in Java, `<` in C++ and JavaScript.
 - `ord(c)` is the code of a character: the `char` itself as a number in Java and C++, `c.charCodeAt(0)` in JavaScript.

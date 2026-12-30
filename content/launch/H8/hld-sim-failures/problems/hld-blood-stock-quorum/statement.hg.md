@@ -20,8 +20,8 @@ Har site me 0 se 2 copies; `w` aur `r` 1 se 12, sab poore number. **Jo bhi desig
 
 **Java, C++ aur JavaScript me.**
 
-- Java aur C++: `need` ek object hai jisme wahi naam hain. `price` aur `ms` chhe-chhe numbers hain, `a` se `f` tak ki sites ke, isi order me. `failures` ki har entry me site ke number hain, `a` ke liye `0` se `f` ke liye `5` tak.
-- Java aur C++: `Design` lautao: usi order me chhe copies, phir `write` aur `read`. Jab koi design na tike to `null` (Java) ya `nullopt` (C++) lautao.
+- Java aur C++: `need` ek object hai jisme wahi naam hain. `price` aur `ms` me chhe-chhe numbers hain: `a` se `f` tak ki sites ke, isi order me. `failures` ki har entry me sites ke number hain: `a` ke liye `0` se lekar `f` ke liye `5` tak.
+- Java aur C++: `Design` lautao, jisme pehle usi order me chhe copies hain, phir `write` aur `read`. Jab koi design na tike to `null` (Java) ya `nullopt` (C++) lautao.
 - JavaScript: `need` ek object hai. `{ a, b, c, d, e, f, write, read }` ya `null` lautao.
-- Java me `simulate` aur `report` `Simulator` ke hain.
-- Exact fraction ek `Frac` hai, poore numbers se bana: Java aur JavaScript me `new Frac(80, 100)`, saath me `plus`, `minus`, `times`, `over`, `atMost`, `below` aur `up`; C++ me `Frac(80, 100)`, saath me `+`, `-`, `*`, `/`, `<=` aur `up`.
+- Java me `simulate` aur `report` `Simulator` ke andar hain.
+- Exact fraction ek `Frac` hai, poore numbers se bana: Java aur JavaScript me `new Frac(80, 100)`, saath me `plus`, `minus`, `times`, `over`, `atMost`, `below` aur `up`; C++ me `Frac(80, 100)`, saath me `+`, `-`, `*`, `/`, `<`, `<=` aur `up`.

@@ -23,7 +23,7 @@ Nothing is rounded. **The needs:**
 
 **In Java, C++ and JavaScript.**
 
-- Java and C++: `need` is an object with the same names, `need.worker_eps`, and each of `need.features` is a `Feature`. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
+- Java and C++: `need` is an object with the same names, such as `need.worker_eps`. Each of `need.features` is a `Feature`. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
 - Java and C++: the `modes` of a `Design` holds `f1` to `f5`, in this order.
 - JavaScript: `need` is an object. Return `{ f1, f2, f3, f4, f5, batch_workers, live_workers }` or `null`.
 - In Java, `simulate` and `report` belong to `Simulator`, and in a `Design` `batch_workers` is `batchWorkers` and `live_workers` is `liveWorkers`.

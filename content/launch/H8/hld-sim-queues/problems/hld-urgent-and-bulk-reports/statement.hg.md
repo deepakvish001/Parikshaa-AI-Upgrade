@@ -18,6 +18,6 @@ Ranges: `urgent_only` 0 se 30, `shared` 1 se 30, `piece` 1 se 30, poore number. 
 
 **Java, C++ aur JavaScript me.**
 
-- Java aur C++: `need` ek object hai jisme wahi naam hain, `need.bulk_work`, aur `arrivals` do-do numbers ki rows hain. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- Java aur C++: `need` ek object hai jisme wahi naam hain, jaise `need.bulk_work`. `arrivals` me do-do numbers ki rows hain. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
 - JavaScript: `need` ek object hai. `{ urgent_only, shared, piece }` ya `null` lautao.
-- Java me design ka `urgent_only` `urgentOnly` hai, aur `simulate` aur `report` `Simulator` ke hain.
+- Java me design ke `urgent_only` ka naam `urgentOnly` hai, aur `simulate` aur `report` `Simulator` ke andar hain.

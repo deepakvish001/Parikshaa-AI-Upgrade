@@ -23,5 +23,5 @@
 **In Java, C++ and JavaScript.**
 
 - Java and C++: `measure` returns a list of `Row` with `up`, `requests` and `errors`; in Java they are read as `row.up()`. The numbers are `long` (`long long`).
-- JavaScript: `measure` returns an array of `{ up, requests, errors }`. Its plain numbers are exact only up to 2^53, and a product here can pass that: use `BigInt`.
+- JavaScript: `measure` returns an array of `{ up, requests, errors }`. Plain numbers are exact only up to 2^53, and a product here can pass that, so use `BigInt`.
 - In Java, `release` belongs to the class `Releaser`; methods of your own go there too.

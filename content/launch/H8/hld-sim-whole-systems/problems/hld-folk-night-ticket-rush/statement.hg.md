@@ -17,6 +17,6 @@ Ranges: `doors` 1 se 40, `hold` 1 se 20, `slots` 1 se 40, poore number. **Jo bhi
 
 **Java, C++ aur JavaScript me.**
 
-- Java aur C++: `need` ek object hai jisme wahi naam hain, `need.form_min`. `down` Java me do numbers ka array hai aur C++ me ek `pair`. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- Java aur C++: `need` ek object hai jisme wahi naam hain, jaise `need.form_min`. `down` Java me do numbers ka array hai, C++ me ek `pair`. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
 - JavaScript: `need` ek object hai. `{ doors, hold, slots }` ya `null` lautao.
-- Java me `simulate` aur `report` `Simulator` ke hain.
+- Java me `simulate` aur `report` `Simulator` ke andar hain.

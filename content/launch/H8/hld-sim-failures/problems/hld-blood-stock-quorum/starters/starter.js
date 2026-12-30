@@ -30,6 +30,7 @@ function simulate(need, design) {
 
 /** Each need with true when this design holds it. */
 function report(need, design) {
+  if (Object.keys(design).length !== 8) return [["design", false]];
   const inside = (name, low, high) => Number.isInteger(design[name]) && low <= design[name] && design[name] <= high;
   if (!SITES.every((site) => inside(site, 0, 2)) || !inside("write", 1, 12) || !inside("read", 1, 12)) return [["design", false]];
   const m = simulate(need, design);

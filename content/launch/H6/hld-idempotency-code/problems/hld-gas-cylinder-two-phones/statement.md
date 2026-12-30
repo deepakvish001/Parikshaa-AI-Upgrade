@@ -22,6 +22,6 @@ A run holds the key for `lease` seconds. When `lease` or more seconds have passe
 
 **In Java, C++ and JavaScript.**
 
-- Java and C++: the values of the store are of a type of your own, `Value` in `Desk`: a `record` in Java, a `tuple` in C++. Change its fields as you like. `swap` compares all of them.
+- Java and C++: the store holds values of a type you write yourself, `Value` in `Desk`: a `record` in Java, a `tuple` in C++. Change its fields as you like. `swap` compares all of them.
 - `begin` returns a `Reply` in Java and C++, `new Reply("run", n)` or `{"run", n}`, and an array in JavaScript, `["run", n]`.
 - For `None`, as the value of a key and as `answer`: `null` in Java and JavaScript, `nullopt` in C++.

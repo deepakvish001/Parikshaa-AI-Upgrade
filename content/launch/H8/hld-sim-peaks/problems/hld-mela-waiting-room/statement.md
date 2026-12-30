@@ -22,6 +22,6 @@ Ranges: `admit` 1 to 2000, `servers` 1 to 500, whole numbers. **Any design that 
 
 **In Java, C++ and JavaScript.**
 
-- Java and C++: `need` is an object with the same names, `need.wait_limit`. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
+- Java and C++: `need` is an object with the same names, such as `need.wait_limit`. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
 - JavaScript: `need` is an object. Return `{ admit, servers }` or `null`.
 - In Java, `simulate` and `report` belong to `Simulator`.

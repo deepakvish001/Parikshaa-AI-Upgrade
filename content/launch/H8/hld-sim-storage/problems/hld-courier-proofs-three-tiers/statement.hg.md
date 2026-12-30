@@ -19,7 +19,8 @@ Ranges: `hot_days` aur `warm_days` 0 se 180, poore number. Kuch round nahi hota.
 
 **Java, C++ aur JavaScript me.**
 
-- Java aur C++: `need` ek object hai jisme wahi naam hain, `need.gb_day`. `reads` do-do numbers ki rows hain; `read_ms`, `price` aur `fee` teen-teen numbers ke array hain. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- Java aur C++: `need` ek object hai jisme wahi naam hain, jaise `need.gb_day`. `reads` me do-do numbers ki rows hain; `read_ms`, `price` aur `fee` teen-teen numbers ke array hain. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
 - JavaScript: `need` ek object hai. `{ hot_days, warm_days }` ya `null` lautao.
-- Java me `simulate` aur `report` `Simulator` ke hain.
-- Exact fraction ek `Frac` hai, poore numbers se bana: Java aur JavaScript me `new Frac(80, 100)`, saath me `plus`, `minus`, `times`, `over`, `atMost`, `below` aur `up`; C++ me `Frac(80, 100)`, saath me `+`, `-`, `*`, `/`, `<=` aur `up`.
+- Java me `simulate` aur `report` `Simulator` ke andar hain.
+- Java ke `Design` me `hot_days` aur `warm_days` ke naam `hotDays` aur `warmDays` hain.
+- Exact fraction ek `Frac` hai, poore numbers se bana: Java aur JavaScript me `new Frac(80, 100)`, saath me `plus`, `minus`, `times`, `over`, `atMost`, `below` aur `up`; C++ me `Frac(80, 100)`, saath me `+`, `-`, `*`, `/`, `<`, `<=` aur `up`.

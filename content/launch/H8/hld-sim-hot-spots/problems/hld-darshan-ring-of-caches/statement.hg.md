@@ -18,6 +18,6 @@ Poore number: `nodes` 1 se 12, `points` 1 se 40, `local` 0 se 20. `k` list se ba
 
 **Java, C++ aur JavaScript me.**
 
-- Java aur C++: `need` ek object hai jisme wahi naam hain, `need.node_rps`, aur `items` do-do numbers ki rows hain. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- Java aur C++: `need` ek object hai jisme wahi naam hain, jaise `need.node_rps`. `items` me do-do numbers ki rows hain. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
 - JavaScript: `need` ek object hai. `{ nodes, points, local }` ya `null` lautao.
-- Java me `spot`, `simulate` aur `report` `Simulator` ke hain.
+- Java me `spot`, `simulate` aur `report` `Simulator` ke andar hain.

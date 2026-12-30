@@ -18,6 +18,6 @@ The program calls `final()` after each `add` and each `close`.
 
 **In Java, C++ and JavaScript.**
 
-- In Java and C++ the method is `finals`, because `final` is a word of the language in Java.
+- In Java and C++ the method is `finals`, because `final` is a reserved word in Java.
 - Java and C++: it returns a list of `FinalCount`, each with `start`, `route` and `count`.
-- JavaScript: `final` returns a list of `{ start, route, count }`.
+- JavaScript: `final` returns an array of `{ start, route, count }`.

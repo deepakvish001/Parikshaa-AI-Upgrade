@@ -17,6 +17,6 @@ Sync wale servers ke bache passes, kul `pool`, zaroorat ke hisaab se phir baante
 
 **Java, C++ aur JavaScript me.**
 
-- Java aur C++: `report` ek `long[]` (`vector<long long>`) lautata hai, jisme jitne chaho utne numbers ho sakte hain. `learn` ko `Report` ki list milti hai; har ek me server ka `number` hai aur wo jo usne kaha, `said`. Java me inhe `r.number()` aur `r.said()` se padhte hain.
-- JavaScript: `report` kuch bhi lauta sakta hai. `learn` ko `[number, report]` pairs ka array milta hai.
+- Java aur C++: `report` ek `long[]` (`vector<long long>`) lautata hai, jisme tum jitne chaaho utne numbers rakh sakte ho. `learn` ko `Report` ki list milti hai; har ek me server ka `number` hai aur `said`, yaani us server ne jo report kiya. Java me inhe `r.number()` aur `r.said()` se padhte hain.
+- JavaScript: `report` kuch bhi lauta sakta hai. `learn` ko ek array milta hai, jiska har item pair `[number, report]` hai.
 - `a // b` neeche round kiya hua bhaag hai: 0 ya usse bade poore numbers ke liye Java aur C++ me `a / b`, JavaScript me `Math.floor(a / b)`.

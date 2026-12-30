@@ -21,8 +21,8 @@ Har taraf ki apni disk hai. Program `Centre(disk)` aur `Office(disk)` banata hai
 
 **Java, C++ aur JavaScript me.**
 
-- `__init__` constructor hai. `None` ki jagah `disk.get` Java aur JavaScript me `null` aur C++ me `nullopt` lautata hai.
-- Java: `disk.save` ek `Map` leta hai jiski keys `String` hain, aur value usi type me wapas aati hai jisme save ki thi: `Integer n = disk.get("a")`. Disk `Slip` bhi save karti hai, aur jo save ho sakta hai uski `List` ya `Map` bhi.
+- `__init__` ki jagah constructor hai. `None` ki jagah `disk.get` Java aur JavaScript me `null` aur C++ me `nullopt` lautata hai.
+- Java: `disk.save` ek `Map` leta hai jiski keys `String` hain, aur value usi type me wapas aati hai jisme save ki thi: `Integer n = disk.get("a")`. Disk `Slip` bhi save karti hai, aur jo cheezein wo save kar sakti hai unki `List` ya `Map` bhi.
 - C++: `disk.save({{"a", 1}, {"b", names}})`, aur `disk.get<int>("a")` ek `optional<int>` lautata hai. Disk jo types save kar sakti hai, wo saare `Value` me likhe hain.
-- Java aur C++: `waiting()` `Slip` ki list lautata hai, jisme `slip`, `farmer` aur `litres` hain. JavaScript: wo arrays lautata hai, aur `disk.save` ek aam object leta hai.
+- Java aur C++: `waiting()` `Slip` ki list lautata hai, jisme `slip`, `farmer` aur `litres` hain. JavaScript: usme har slip ek array hai, aur `disk.save` ek plain object leta hai.
 - C++: `Disk& disk` ko reference ki tarah rakho, jaise constructor ko milta hai. Copy ek alag object hoga.

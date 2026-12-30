@@ -15,6 +15,6 @@ A file's content is a list of block names, such as `["a1", "c7"]`, or `None` whe
 **In Java, C++ and JavaScript.**
 
 - The content of a deleted file is `null` in Java and JavaScript and `nullopt` in C++ (`Blocks` is an `optional`).
-- Java: `push` returns an `Answer`: `Answer.need(missing)` for rule 1, else `Answer.of("saved", name, version)` with the word of the rule. C++: `{"need", "", 0, missing}`, else `{"saved", name, version}`.
-- JavaScript: `push` returns `{ word: "need", missing }`, else `{ word: "saved", name, version }`. For a copy, `name` and `version` are those of the copy, in every language.
+- Java: `push` returns an `Answer`: `Answer.need(missing)` for rule 1, else for example `Answer.of("saved", name, version)`, with the word of the rule. C++: `{"need", "", 0, missing}`, else `{"saved", name, version}`.
+- JavaScript: `push` returns `{ word: "need", missing }` for rule 1, else `{ word: "saved", name, version }`. For a copy, `name` and `version` are those of the copy, in every language.
 - `changes` returns a list of `Change` with `version`, `name` and `blocks`; in JavaScript, objects `{ version, name, blocks }`.

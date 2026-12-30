@@ -29,8 +29,9 @@ Nothing is rounded. Ranges, whole numbers: `standby` 0 to 12, `sync` 0 or 1, `sh
 
 **In Java, C++ and JavaScript.**
 
-- Java and C++: `need` is an object with the same names, `need.send_min`. `disasters` is a list of `Disaster`, with `kind`, `minutes`, `loss_min` and `back_min`.
+- Java and C++: `need` is an object with the same names, such as `need.send_min`. `disasters` is a list of `Disaster`, with `kind`, `minutes`, `loss_min` and `back_min`.
 - Java and C++: return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds. `sync` is `0` or `1` there too.
 - JavaScript: `need` is an object. Return `{ standby, sync, ship_min, snap_h }` or `null`; `sync` is `0` or `1`, not `true`.
 - In Java, `simulate` and `report` belong to `Simulator`.
-- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<=` and `up` in C++.
+- In a Java `Design`, `ship_min` and `snap_h` are `shipMin` and `snapH`.
+- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<`, `<=` and `up` in C++.

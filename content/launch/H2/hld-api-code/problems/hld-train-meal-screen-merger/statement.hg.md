@@ -17,8 +17,7 @@
 
 **Java, C++ aur JavaScript me.**
 
-- Java: `screen` `Merger` ka static method hai. Service se `services.call(service, names, given)` likhkar poocho; wo `Answer` lautata hai jisme `answer.ms()` aur `answer.data()` hain.
-- C++: `call(service, names, given)` `Answer` lautata hai jisme `answer.ms` aur `answer.data` hain. Jo `data` tum lautate ho wo field aur value ki jodiyon ki list hai.
-- Java aur C++: har value string hai, number bhi. `Screen` lautao; Java me uska `data` `LinkedHashMap` ho, taaki kram bana rahe.
-- JavaScript: `call` `[ms, data]` array lautata hai. `needs` aur dono `data` objects hain; `{ data, why, partial, ms }` lautao.
-- `None` Java aur JavaScript me `null` hai, aur C++ me `nullopt`: `given` ke liye, fail hui service ke `data` ke liye aur bina value wale field ke liye.
+- Java: `screen` class `Merger` ka static method hai. Service se `services.call(service, names, given)` se poocho; ye ek `Answer` lautata hai jisme `answer.ms()` aur `answer.data()` hain. `Screen` lautao, jiska `data` ek `LinkedHashMap` ho, taaki order bana rahe.
+- C++: `call(service, names, given)` ek `Answer` lautata hai jisme `answer.ms` aur `answer.data` hain. `Screen` lautao, jiska `data` field aur value ke pairs ki list ho.
+- JavaScript: `call` array `[ms, data]` lautata hai. `needs` aur dono `data` objects hain; `{ data, why, partial, ms }` lautao.
+- Java aur C++ me har value string hai, number bhi. `None` Java aur JavaScript me `null` hai, aur C++ me `nullopt`: `given` me, fail hui service ke `data` me, aur us field me jiski value nahi hai.

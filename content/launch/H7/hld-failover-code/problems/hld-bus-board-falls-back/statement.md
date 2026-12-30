@@ -18,6 +18,6 @@ Only an answer of `track` is a copy. Its age is always counted from the second i
 
 **In Java, C++ and JavaScript.**
 
-- Java: the service is an object, `tracker.track(stop)`, and `TrackDown` is an exception you must catch. `timetable` is a `Map`. `minutes` returns `new Shown(minutes, mark)`.
+- Java: the service is an object, `tracker.track(stop)`, and `TrackDown` is an exception you must catch. `timetable` is a `Map`. From `minutes` return `new Shown(minutes, mark)`.
 - C++: `track` is a function that throws `TrackDown`, `timetable` a `map`. `minutes` returns a `pair`.
-- JavaScript: `track` throws `TrackDown`, `timetable` is a `Map`. `minutes` returns an array `[minutes, mark]`.
+- JavaScript: `track` throws `TrackDown` too, `timetable` is a `Map`. `minutes` returns an array `[minutes, mark]`.

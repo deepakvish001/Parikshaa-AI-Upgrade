@@ -12,6 +12,6 @@ Program ek `Partitions(count)` banata hai, jisme koi receipt nahi hoti, aur teen
 
 **Java, C++ aur JavaScript me.**
 
-- Java aur C++: `resize` `Move` ki list lautata hai, jisme `key`, `from` aur `to` tuple `(key, old, new)` ki jagah hain. `loads` `int[]` (Java) ya `vector<int>` (C++) lautata hai.
-- JavaScript: `resize` arrays `[key, old, new]` ka array lautata hai, aur `loads` numbers ka array.
+- Java aur C++: `resize` `Move` ki list lautata hai, jiske `key`, `from` aur `to` wahi hain jo tuple `(key, old, new)` me hain. `loads` `int[]` (Java) ya `vector<int>` (C++) lautata hai.
+- JavaScript: `resize` ek array lautata hai, jiska har item array `[key, old, new]` hai, aur `loads` numbers ka array.
 - `ord(c)` character ka code hai: Java aur C++ me khud `char` number ki tarah, JavaScript me `c.charCodeAt(0)`.

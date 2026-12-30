@@ -18,6 +18,6 @@ Whole numbers: `nodes` 1 to 12, `points` 1 to 40, `local` 0 to 20. A `k` above t
 
 **In Java, C++ and JavaScript.**
 
-- Java and C++: `need` is an object with the same names, `need.node_rps`, and `items` as rows of two numbers. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
+- Java and C++: `need` is an object with the same names, such as `need.node_rps`. `items` has rows of two numbers. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
 - JavaScript: `need` is an object. Return `{ nodes, points, local }` or `null`.
 - In Java, `spot`, `simulate` and `report` belong to `Simulator`.

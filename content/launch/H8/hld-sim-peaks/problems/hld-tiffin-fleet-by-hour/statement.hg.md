@@ -26,6 +26,6 @@ List ka har number 1 se 500 tak hai. **Jo bhi plan tikta hai wo sahi hai.** Tumh
 
 **Java, C++ aur JavaScript me.**
 
-- Java aur C++: `need` ek object hai jisme wahi naam hain, `need.server_rps`. 24 numbers ka `long[]` (Java) ya `vector<long long>` (C++) lautao, ya jab koi plan na tike to `null` (Java) ya `nullopt` (C++).
+- Java aur C++: `need` ek object hai jisme wahi naam hain, jaise `need.server_rps`. 24 numbers ka `long[]` (Java) ya `vector<long long>` (C++) lautao, ya jab koi plan na tike to `null` (Java) ya `nullopt` (C++).
 - JavaScript: `need` ek object hai. 24 numbers ka array ya `null` lautao.
-- Java me `simulate` aur `report` `Simulator` ke hain.
+- Java me `simulate` aur `report` `Simulator` ke andar hain.

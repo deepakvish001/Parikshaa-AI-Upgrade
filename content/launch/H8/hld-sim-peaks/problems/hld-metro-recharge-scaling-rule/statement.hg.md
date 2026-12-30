@@ -20,6 +20,6 @@ Ranges: `up` 5 se 100 tak 5 ka multiple hai, `down` 0 se 95 tak 5 ka multiple, `
 
 **Java, C++ aur JavaScript me.**
 
-- Java aur C++: `need` ek object hai jisme wahi naam hain, `need.server_rps`. Rule ko `Design` bana kar lautao, ya jab koi rule na tike to `null` (Java) ya `nullopt` (C++).
+- Java aur C++: `need` ek object hai jisme wahi naam hain, jaise `need.server_rps`. Rule ko `Design` bana kar lautao, ya jab koi rule na tike to `null` (Java) ya `nullopt` (C++).
 - JavaScript: `need` ek object hai. `{ up, down, step }` ya `null` lautao.
-- Java me `simulate` aur `report` `Simulator` ke hain.
+- Java me `simulate` aur `report` `Simulator` ke andar hain.

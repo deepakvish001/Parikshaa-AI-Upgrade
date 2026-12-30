@@ -16,4 +16,4 @@ One student's requests never touch another student's bucket.
 **In Java, C++ and JavaScript.**
 
 - Java and C++: `ask` returns a `long` (`long long`), `0` for served.
-- JavaScript: every number is a float there, but whole numbers up to 2^53 are exact. `/` gives a fraction; keep to whole numbers.
+- JavaScript: every number is a float, but whole numbers up to 2^53 are exact. `/` can give a fraction, so keep to whole numbers.

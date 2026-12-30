@@ -26,6 +26,7 @@ function simulate(need, { nodes, hot, copies }) {
 
 /** Each need with true when this design holds it. */
 function report(need, design) {
+  if (Object.keys(design).length !== 3) return [["design", false]];
   const inside = (name, low, high) => Number.isInteger(design[name]) && low <= design[name] && design[name] <= high;
   if (!inside("nodes", 1, 24) || !inside("hot", 0, need.pages.length) || !inside("copies", 1, Math.min(12, design.nodes))) return [["design", false]];
   const m = simulate(need, design);

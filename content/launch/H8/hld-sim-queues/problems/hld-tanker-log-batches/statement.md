@@ -18,8 +18,8 @@ Ranges: `batch` 1 to 500, `wait_ms` 0 to 5000, `writers` 1 to 100, whole numbers
 
 **In Java, C++ and JavaScript.**
 
-- Java and C++: `need` is an object with the same names, `need.limit_ms`, and `hours` as rows of two numbers. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
+- Java and C++: `need` is an object with the same names, such as `need.limit_ms`. `hours` has rows of two numbers. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
 - JavaScript: `need` is an object. Return `{ batch, wait_ms, writers }` or `null`.
-- What `simulate` finds is exact: `delay`, `busy` and `cost` are of the class `Frac`, written out in the program.
+- The results of `simulate` are exact: `delay`, `busy` and `cost` are of the class `Frac`, which is written in the program.
 - In Java, `wait_ms` of the design is `waitMs`, and `simulate` and `report` belong to `Simulator`.
-- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<=` and `up` in C++.
+- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<`, `<=` and `up` in C++.

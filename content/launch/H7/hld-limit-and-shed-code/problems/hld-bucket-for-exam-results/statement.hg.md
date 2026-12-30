@@ -15,5 +15,5 @@ Ek student ki request doosre student ke bucket ko kabhi nahi chhooti.
 
 **Java, C++ aur JavaScript me.**
 
-- Java aur C++: `ask` ek `long` (`long long`) lautata hai, served ke liye `0`.
-- JavaScript: wahan har number float hai, par 2^53 tak ke whole numbers exact hain. `/` fraction deta hai; whole numbers me hi raho.
+- Java aur C++: `ask` ek `long` (`long long`) lautata hai; served ho to `0`.
+- JavaScript: har number float hai, par 2^53 tak ke whole numbers exact hain. `/` se fraction aa sakta hai, isliye whole numbers me hi hisaab karo.

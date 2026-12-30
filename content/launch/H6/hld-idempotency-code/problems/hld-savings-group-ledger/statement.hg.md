@@ -19,7 +19,7 @@ Program `Ledger(disk)` banata hai, shuru me aur har crash ke baad phir se. **Cra
 
 **Java, C++ aur JavaScript me.**
 
-- `__init__` constructor hai.
-- Java aur C++: ek entry `Entry` hai jisme `name` aur `amount` hain, aur ek saved line `Line` hai jisme `id` aur `entries` hain. Amounts aur balances `long` (`long long`) hain.
-- JavaScript: entries aur lines arrays hain, jaise upar likhe hain.
+- `__init__` ki jagah constructor hai.
+- Java aur C++: har entry ek `Entry` hai jisme `name` aur `amount` hain, aur har saved line ek `Line` hai jisme `id` aur `entries` hain. Amounts aur balances `long` (`long long`) hain.
+- JavaScript: entries aur lines arrays hain, bilkul jaise upar likhe hain.
 - C++: `Disk& disk` ko reference ki tarah rakho, jaise constructor ko milta hai. Copy ek alag object hoga.

@@ -17,6 +17,6 @@ Ranges: `doors` 1 to 40, `hold` 1 to 20, `slots` 1 to 40, whole numbers. **Any d
 
 **In Java, C++ and JavaScript.**
 
-- Java and C++: `need` is an object with the same names, `need.form_min`. `down` is an array of two numbers in Java and a `pair` in C++. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
+- Java and C++: `need` is an object with the same names, such as `need.form_min`. `down` is an array of two numbers in Java and a `pair` in C++. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
 - JavaScript: `need` is an object. Return `{ doors, hold, slots }` or `null`.
 - In Java, `simulate` and `report` belong to `Simulator`.

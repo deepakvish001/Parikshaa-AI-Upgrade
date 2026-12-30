@@ -25,8 +25,8 @@ Sirf wahi request yaad rehti hai jise permit mila. `already` ya `mismatch` lauta
 
 **Java, C++ aur JavaScript me.**
 
-- Java: key aur value dono `String` hain. `store.read(key)` `String` ya `null` deta hai, `store.write(changes)` `Map<String, String>` leta hai. Numbers aur kai fields wale records ko text tum khud banate ho; kisi naam me space nahi hota.
+- Java: key aur value dono `String` hain. `store.read(key)` `String` ya `null` deta hai, `store.write(changes)` `Map<String, String>` leta hai. Numbers ko, aur kai fields wale records ko, khud text me badlo; kisi naam me space nahi hota.
 - C++: yahi `string` ke saath: `store.read(key)` `optional<string>` deta hai, `store.write(changes)` `map<string, string>` leta hai.
-- JavaScript: `store.read(key)` value ya `null` deta hai. `store.write(changes)` keys se values ka object leta hai: numbers, strings, arrays ya saade objects.
+- JavaScript: `store.read(key)` value ya `null` deta hai. `store.write(changes)` ek object leta hai, jisme har key ki value number, string, array ya plain object ho sakti hai.
 - `StoreDown` exception ki tarah throw hota hai. Use catch mat karo.
 - C++: `Store& store` ko reference ki tarah rakho, jaise constructor ko milta hai. Copy ek alag object hoga.

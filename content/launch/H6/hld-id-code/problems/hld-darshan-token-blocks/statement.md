@@ -19,7 +19,6 @@ The program stops a `next()` that makes more than 50 store calls, `read` and `sw
 
 **In Java, C++ and JavaScript.**
 
-- For `None`, `next()` returns `null` in Java (its type is `Integer`) and in JavaScript, and `nullopt` in C++ (its type is `optional<int>`).
+- For `None`, `next()` returns `null` in Java (type `Integer`) and JavaScript, and `nullopt` in C++ (type `optional<int>`).
 - `store.read()` returns an `int` in Java and C++, and `store.swap` returns `true` or `false`.
 - C++: all desks share one store, so keep it as a reference, `Store&`, not as a copy.
-- C++: keep `Store& store` as a reference, as the constructor gets it. A copy would be another object.

@@ -24,8 +24,8 @@ Wo ek baar banti hai, `Platform(plans, grace)`. `plans` plan ke naam se `fee`, `
 
 **Java, C++ aur JavaScript me.**
 
-- `make_key` yahan `makeKey` hai. `None` ki jagah `null` (Java, JavaScript) ya `nullopt` (C++) hai.
-- Java aur C++: `plans` naam se `Plan` deta hai, jisme `fee`, `free`, `price` aur `rate` hain. `bill` ek `Bill` lautata hai jisme `total` aur `lines` hain, yani `Line` ki list, har ek me `key` aur `amount`.
+- `make_key` ka naam `makeKey` hai. `None` ki jagah `null` (Java, JavaScript) ya `nullopt` (C++) hai.
+- Java aur C++: `plans` ek map hai jo naam se `Plan` deta hai, jisme `fee`, `free`, `price` aur `rate` hain. `bill` ek `Bill` lautata hai jisme `total` aur `lines` hain, yaani `Line` ki list, har ek me `key` aur `amount`.
 - JavaScript: `plans` ek object hai, `plans[name].fee`. `bill` `[total, lines]` lautata hai, aur har line `[key, amount]` hai. Amount number ya `BigInt` ho sakta hai.
-- Ek amount 64 bits me aa jata hai, par `units × price` nahi aata, aur `charge × units` bhi nahi. Wahan `BigInteger` (Java), `__int128` (C++) ya `BigInt` (JavaScript) lo.
+- Amount 64 bits me aa jaata hai, par `units × price` aur `charge × units` ho sakta hai na aayein. Wahan `BigInteger` (Java), `__int128` (C++) ya `BigInt` (JavaScript) lo.
 - `a // b` neeche round kiya hua bhaag hai: 0 ya usse bade poore numbers ke liye Java aur C++ me `a / b`, JavaScript me `Math.floor(a / b)`.

@@ -25,5 +25,5 @@ Do not wait after the last call, just return its status. A wait can also be 0. T
 
 **In Java, C++ and JavaScript.**
 
-- Java: the three functions are called as `call.get()`, `sleep.accept(ms)` and `jitter.getAsInt()`. `deliver` belongs to `Booth`. Compare a status with `equals`.
+- Java: call the three functions as `call.get()`, `sleep.accept(ms)` and `jitter.getAsInt()`. `deliver` belongs to `Booth`. Compare a status with `equals`.
 - C++ and JavaScript: call them as in the statement, `call()`, `sleep(ms)` and `jitter()`. `ms` is a whole number: in JavaScript round it down yourself.

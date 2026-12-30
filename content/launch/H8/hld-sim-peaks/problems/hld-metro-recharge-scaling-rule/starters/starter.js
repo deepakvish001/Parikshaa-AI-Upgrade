@@ -32,6 +32,7 @@ function simulate(need, { up, down, step }) {
 
 /** Each need with true when this rule holds it. */
 function report(need, design) {
+  if (Object.keys(design).length !== 3) return [["design", false]];
   const inside = (name, low, high) => Number.isInteger(design[name]) && low <= design[name] && design[name] <= high;
   const fives = design.up % 5 === 0 && design.down % 5 === 0;
   if (!inside("up", 5, 100) || !inside("down", 0, 95) || !inside("step", 1, 10) || !fives) return [["design", false]];

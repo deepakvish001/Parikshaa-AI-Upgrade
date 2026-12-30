@@ -15,4 +15,4 @@ Program ek `Healthy(names, n, m)` banata hai: `names` servers ki list hai. Shuru
 **Java, C++ aur JavaScript me.**
 
 - `names` Java me `List<String>`, C++ me `vector<string>` aur JavaScript me array hai.
-- `ok` achhe jawab par `true` aur bure jawab par `false` hai.
+- Jawab achha ho to `ok` `true` hai, bura ho to `false`.

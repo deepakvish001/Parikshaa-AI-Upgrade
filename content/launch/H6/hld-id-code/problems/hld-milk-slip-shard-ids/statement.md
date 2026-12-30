@@ -13,6 +13,7 @@ The program puts each id into its shard. In `page` you reach them only through `
 **In Java, C++ and JavaScript.**
 
 - Java and C++: ids and times are `long` (`long long`). `read` returns `Parts`, with `time`, `shard` and `seq` in this order.
-- For `None`, both from `make` and as `after`: `null` in Java (the type is `Long`) and in JavaScript, `nullopt` in C++ (the type is `optional<long long>`).
+- For `None`, both from `make` and as `after`, there is `null` in Java (type `Long`) and JavaScript, and `nullopt` in C++ (type `optional<long long>`).
 - JavaScript: ids pass 2^53, so **every** number here is a `BigInt` (`5n`): what the constructor and the methods get, what they return, and what `store.scan` gets, `count` too. `read` returns the array `[time, shard, seq]`.
 - `shard_bits` and `seq_bits` are `shardBits` and `seqBits`.
+- Java and C++: `after` can be the largest `long`, so `after + 1` may not fit.

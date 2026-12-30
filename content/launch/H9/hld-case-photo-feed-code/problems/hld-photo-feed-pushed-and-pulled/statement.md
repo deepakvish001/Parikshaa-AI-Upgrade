@@ -21,5 +21,5 @@ How a post was written stays so for ever, even if the maker's number of follower
 
 **In Java, C++ and JavaScript.**
 
-- In C++ `delete` is a word of the language, so this method is `remove`. In Java and JavaScript it is `delete`.
+- In C++ `delete` is a reserved word, so this method is `remove`. In Java and JavaScript it is `delete`.
 - `page` returns a `List<Integer>` in Java, a `vector<int>` in C++ and an array of numbers in JavaScript.

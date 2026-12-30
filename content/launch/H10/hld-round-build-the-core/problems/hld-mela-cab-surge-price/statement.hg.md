@@ -19,6 +19,6 @@ Program ek `Surge(window, hold, step, cap, near)` banata hai. `near` har area se
 
 **Java, C++ aur JavaScript me.**
 
-- Cab ka `area` `None` ho to wo `null` (Java, JavaScript) ya `nullopt` (C++, jahan `area` ek `optional<string>` hai) hai.
-- Java: `near` ek `Map` hai, area se naamo ki `List` tak, aur `tick` area se percent ka `Map` lautata hai. C++: dono jagah `map`, aur `near` me naamo ka `vector`.
+- Cab ka `area` `None` ho to tumhe `null` (Java, JavaScript) ya `nullopt` (C++, jahan `area` ek `optional<string>` hai) milta hai.
+- Java: `near` ek `Map` hai, jisme area se naamon ki `List` milti hai, aur `tick` jo `Map` lautata hai usme area se percent milta hai. C++: dono jagah `map` hai, aur `near` me naamon ka `vector`.
 - JavaScript: `near` ek object hai, `near[area]` ek array. `tick` ek object lautata hai, jaise `{ ghat: 140, mela: 140 }`.

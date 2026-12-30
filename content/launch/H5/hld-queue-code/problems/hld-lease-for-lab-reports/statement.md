@@ -15,5 +15,5 @@ The program makes one `LeaseQueue(lease)` and calls four methods. `now` is the t
 
 **In Java, C++ and JavaScript.**
 
-- Java and C++: `take` returns a `Lent` with `name` and `receipt`, or `null` (Java) or `nullopt` (C++) for `None`. The receipt is a `long` (`long long`) of your choice.
+- Java and C++: `take` returns a `Lent` with `name` and `receipt`, or `null` (Java) or `nullopt` (C++) for `None`. The receipt is a `long` (`long long`); you choose its value.
 - JavaScript: `take` returns `{ name, receipt }` or `null`. The receipt can be any value.

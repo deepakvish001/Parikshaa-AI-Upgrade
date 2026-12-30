@@ -14,6 +14,6 @@ Program ek `Ranges(limit)` banata hai aur teen methods call karta hai.
 
 **Java, C++ aur JavaScript me.**
 
-- Java aur C++: `add` ek `Split` lautata hai, jisme `from`, `to` aur `start` tuple `(old, new, start)` ki jagah hain. Kuch split na hua ho to `null` (Java) ya `nullopt` (C++) lautao.
+- Java aur C++: `add` ek `Split` lautata hai, jiske `from`, `to` aur `start` wahi hain jo tuple `(old, new, start)` me hain. Kuch split na hua ho to `null` (Java) ya `nullopt` (C++) lautao.
 - JavaScript: `add` array `[old, new, start]` lautata hai, ya kuch split na hua ho to `null`.
 - `a // b` neeche round kiya hua bhaag hai: 0 ya usse bade poore numbers ke liye Java aur C++ me `a / b`, JavaScript me `Math.floor(a / b)`.

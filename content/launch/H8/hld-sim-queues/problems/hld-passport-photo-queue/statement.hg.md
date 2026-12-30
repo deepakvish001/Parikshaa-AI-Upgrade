@@ -19,6 +19,6 @@ Ranges: `workers` 1 se 60, `extra` 0 se 60, `start` 0 se 47, poore number. `extr
 
 **Java, C++ aur JavaScript me.**
 
-- Java aur C++: `need` ek object hai jisme wahi naam hain, `need.per_worker`. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- Java aur C++: `need` ek object hai jisme wahi naam hain, jaise `need.per_worker`. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
 - JavaScript: `need` ek object hai. `{ workers, extra, start }` ya `null` lautao.
-- Java me `simulate` aur `report` `Simulator` ke hain.
+- Java me `simulate` aur `report` `Simulator` ke andar hain.

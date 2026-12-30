@@ -14,5 +14,5 @@ Program ek `Sticky()` banata hai. Shuru me koi server up nahi hai aur koi user *
 
 - `None` ki jagah `visit` Java aur JavaScript me `null` lautata hai, C++ me `nullopt` (wahan wo `optional<string>` lautata hai).
 - `up` aur `down` Java me `List<String>`, C++ me `vector<string>` aur JavaScript me array lautate hain.
-- Chhota naam wo hai jise Java me `compareTo` pehle rakhta hai, aur C++ aur JavaScript me `<`.
-- Java me `score` `Sticky` ka static method hai: `score(user, server)` call karo.
+- Chhota naam wo hai jo order me pehle aata hai: Java me `compareTo` se, C++ aur JavaScript me `<` se.
+- Java me `score` class `Sticky` ka static method hai: `score(user, server)` call karo.

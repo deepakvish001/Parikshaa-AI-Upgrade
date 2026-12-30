@@ -18,5 +18,5 @@ Methods ye hain:
 
 **Java, C++ aur JavaScript me.**
 
-- `ask` `true` ya `false` lautata hai. Naam sab languages me wahi hain.
-- JavaScript: `/` point ke baad ka hissa nahi hatata, aur wahan har number float hai. 2^53 tak ke whole numbers exact hain.
+- `ask` `true` ya `false` lautata hai. Naam teeno languages me wahi hain.
+- JavaScript: `/` decimal point ke baad ka hissa nahi hatata, kyunki har number float hai. 2^53 tak ke whole numbers exact hain.

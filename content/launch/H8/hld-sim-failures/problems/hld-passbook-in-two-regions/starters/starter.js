@@ -36,6 +36,7 @@ function simulate(need, { standby, sync, ship_min, snap_h }) {
 
 /** Each need with true when this design holds it. */
 function report(need, design) {
+  if (Object.keys(design).length !== 4) return [["design", false]];
   const inside = (name, low, high) => Number.isInteger(design[name]) && low <= design[name] && design[name] <= high;
   if (!inside("standby", 0, 12) || !inside("sync", 0, 1) || !inside("ship_min", 1, 60) || !inside("snap_h", 1, 48)) return [["design", false]];
   const m = simulate(need, design);

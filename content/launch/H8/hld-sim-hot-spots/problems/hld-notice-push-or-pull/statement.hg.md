@@ -20,8 +20,8 @@ Poore number: `line` 0 se 10000000, `workers` 0 se 500, `nodes` 1 se 100. **Jo b
 
 **Java, C++ aur JavaScript me.**
 
-- Java aur C++: `need` ek object hai jisme wahi naam hain, `need.node_ops`, aur `need.groups` `Group` ki list hai: Java me `group.followers()`, `group.accounts()`, `group.posts()`, C++ me wahi naam bina `()` ke.
+- Java aur C++: `need` ek object hai jisme wahi naam hain, jaise `need.node_ops`. `need.groups` `Group` ki list hai: Java me `group.followers()`, `group.accounts()`, `group.posts()`, C++ me wahi naam bina `()` ke.
 - Java aur C++: `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
-- JavaScript: `need` ek object hai, aur ek group `[followers, accounts, posts]` hai. `{ line, workers, nodes }` ya `null` lautao.
-- Java me `simulate` aur `report` `Simulator` ke hain.
-- Exact fraction ek `Frac` hai, poore numbers se bana: Java aur JavaScript me `new Frac(80, 100)`, saath me `plus`, `minus`, `times`, `over`, `atMost`, `below` aur `up`; C++ me `Frac(80, 100)`, saath me `+`, `-`, `*`, `/`, `<=` aur `up`.
+- JavaScript: `need` ek object hai, aur har group `[followers, accounts, posts]` hai. `{ line, workers, nodes }` ya `null` lautao.
+- Java me `simulate` aur `report` `Simulator` ke andar hain.
+- Exact fraction ek `Frac` hai, poore numbers se bana: Java aur JavaScript me `new Frac(80, 100)`, saath me `plus`, `minus`, `times`, `over`, `atMost`, `below` aur `up`; C++ me `Frac(80, 100)`, saath me `+`, `-`, `*`, `/`, `<`, `<=` aur `up`.

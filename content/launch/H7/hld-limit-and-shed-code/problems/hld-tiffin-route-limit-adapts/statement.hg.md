@@ -16,6 +16,6 @@ Cut ke baad `limit` se zyada calls open ho sakti hain. Unhe rehne do; jagah hone
 
 **Java, C++ aur JavaScript me.**
 
-- Java aur C++: `start` ek `long` (`long long`) lautata hai. `0` call ko mana karta hai; koi aur number use kholta hai aur wahi uska token hai.
-- JavaScript: mana karne ke liye `start` `false` lautata hai. Jo bhi value true gini jaye wo call ko kholti hai aur wahi uska token hai.
+- Java aur C++: `start` ek `long` (`long long`) lautata hai. `0` ka matlab call refuse hui; koi aur number ho to call khulti hai, aur wahi number uska token hai.
+- JavaScript: call refuse karni ho to `start` `false` lautata hai. Koi bhi value jo true gini jaati hai, call kholti hai, aur wahi uska token hai.
 - `a // b` neeche round kiya hua bhaag hai: 0 ya usse bade poore numbers ke liye Java aur C++ me `a / b`, JavaScript me `Math.floor(a / b)`.

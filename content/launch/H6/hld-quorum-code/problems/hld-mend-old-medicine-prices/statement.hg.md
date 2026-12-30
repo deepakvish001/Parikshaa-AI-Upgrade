@@ -17,6 +17,6 @@ Tumhe ye functions diye gaye hain, inhe call karo:
 
 **Java, C++ aur JavaScript me.**
 
-- Java: dono functions aise call karo: `answer.accept(rid, version, price)` aur `mend.accept(rid, node, version, price)`. Fail hue read ke liye: `answer.accept(rid, null, null)`.
-- C++: inhe aise call karo: `answer(rid, version, price)` aur `mend(rid, node, version, price)`. Fail hue read ke liye: `answer(rid, nullopt, nullopt)`.
+- Java: dono functions ko aise call karo: `answer.accept(rid, version, price)` aur `mend.accept(rid, node, version, price)`. Fail hue read ke liye: `answer.accept(rid, null, null)`.
+- C++: dono ko aise call karo: `answer(rid, version, price)` aur `mend(rid, node, version, price)`. Fail hue read ke liye: `answer(rid, nullopt, nullopt)`.
 - JavaScript: fail hue read ke liye `answer(rid, null, null)` call karo.

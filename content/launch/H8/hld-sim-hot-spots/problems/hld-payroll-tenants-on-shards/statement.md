@@ -18,7 +18,7 @@ There are 1 to 60 shards. Order does not matter. No firm is twice in one list. *
 
 **In Java, C++ and JavaScript.**
 
-- Java and C++: `need` is an object with the same names. `need.firms` are numbers, and `need.kinds` is a list of `Kind`: `kind.blocks()`, `kind.minutes()`, `kind.price()` in Java, the same without `()` in C++.
+- Java and C++: `need` is an object with the same names. `need.firms` holds numbers, and `need.kinds` is a list of `Kind`: `kind.blocks()`, `kind.minutes()`, `kind.price()` in Java, the same without `()` in C++.
 - Java and C++: return a `Design` with `kind` and `shards`, a `List<List<Integer>>` (`vector<vector<int>>`) of firm numbers. Return `null` (Java) or `nullopt` (C++) when no design holds.
-- JavaScript: `need` is an object, and a kind is `[blocks, minutes, price]`. Return `{ kind, shards }` or `null`.
+- JavaScript: `need` is an object, and each kind is `[blocks, minutes, price]`. Return `{ kind, shards }` or `null`.
 - In Java, `simulate` and `report` belong to `Simulator`.

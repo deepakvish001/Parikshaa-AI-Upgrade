@@ -17,6 +17,6 @@ The unused passes of those present, `pool` in all, are shared again by need:
 
 **In Java, C++ and JavaScript.**
 
-- Java and C++: `report` returns a `long[]` (`vector<long long>`) with as many numbers as you want. `learn` gets a list of `Report`, each with the `number` of a server and what it `said`. In Java these are read as `r.number()` and `r.said()`.
+- Java and C++: `report` returns a `long[]` (`vector<long long>`) with as many numbers as you want. `learn` gets a list of `Report`, each with the `number` of a server and `said`, what that server reported. In Java these are read as `r.number()` and `r.said()`.
 - JavaScript: `report` may return anything. `learn` gets an array of pairs `[number, report]`.
 - `a // b` is division rounded down: `a / b` for whole numbers from 0 up in Java and C++, `Math.floor(a / b)` in JavaScript.

@@ -21,4 +21,4 @@ Allowed ginti hai `calls` × `percent` / 100, neeche ki taraf round karke, ya `s
 
 **Java, C++ aur JavaScript me.**
 
-- `may_retry` yahan `mayRetry` hai. Yeh `true` ya `false` lautata hai.
+- `may_retry` ka naam `mayRetry` hai. Ye `true` ya `false` lautata hai.

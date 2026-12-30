@@ -31,6 +31,6 @@
 
 **Java, C++ aur JavaScript me.**
 
-- Java aur C++: `need` ek object hai jisme wahi naam hain, `need.server_rps`, uska `now` ek `Design` hai aur `ages` do-do numbers ki rows hain. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- Java aur C++: `need` ek object hai jisme wahi naam hain, jaise `need.server_rps`. `now` ek `Design` hai, aur `ages` me do-do numbers ki rows hain. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
 - JavaScript: `need` aur `need.now` objects hain. `{ busy_servers, quiet_servers, hot_days, backup_every }` ya `null` lautao.
-- Java me `simulate` aur `report` `Simulator` ke hain, aur `Design` ke chaar numbers `busyServers`, `quietServers`, `hotDays`, `backupEvery` likhe jaate hain.
+- Java me `simulate` aur `report` `Simulator` ke andar hain, aur `Design` ke chaar numbers `busyServers`, `quietServers`, `hotDays`, `backupEvery` hain.

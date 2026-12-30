@@ -18,5 +18,5 @@ The methods:
 
 **In Java, C++ and JavaScript.**
 
-- `ask` returns `true` or `false`. The names are the same in all languages.
-- JavaScript: `/` does not drop the part after the point, and every number is a float there. Whole numbers up to 2^53 are exact.
+- `ask` returns `true` or `false`. The names are the same in all three languages.
+- JavaScript: `/` does not drop the part after the decimal point, because every number is a float. Whole numbers up to 2^53 are exact.

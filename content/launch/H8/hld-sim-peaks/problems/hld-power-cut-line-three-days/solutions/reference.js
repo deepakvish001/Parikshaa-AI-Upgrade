@@ -63,6 +63,7 @@ function simulate(need, { target, least, hold }) {
 
 /** Each need with true when this rule holds it. */
 function report(need, design) {
+  if (Object.keys(design).length !== 3) return [["design", false]];
   const inside = (name, low, high) => Number.isInteger(design[name]) && low <= design[name] && design[name] <= high;
   if (!inside("target", 10, 100) || !inside("least", 1, 200) || !inside("hold", 0, 8)) return [["design", false]];
   const m = simulate(need, design);

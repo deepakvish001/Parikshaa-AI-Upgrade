@@ -26,7 +26,7 @@ Ranges: `resizers` 1 to 300, `sizes` 1 to 4, `hot_days` and `cdn_days` 0 to 14, 
 
 **In Java, C++ and JavaScript.**
 
-- Java and C++: `need` is an object with the same names, `need.copies_hour`, `uploads` and `views` hold numbers and `table` rows of two numbers. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
+- Java and C++: `need` is an object with the same names, such as `need.copies_hour`. `uploads` and `views` hold numbers, and `table` has rows of two numbers. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
 - JavaScript: `need` is an object. Return `{ resizers, sizes, hot_days, cdn_days }` or `null`.
 - In Java, `simulate` and `report` belong to `Simulator`, and in a `Design` `hot_days` is `hotDays` and `cdn_days` is `cdnDays`.
-- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<=` and `up` in C++.
+- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<`, `<=` and `up` in C++.

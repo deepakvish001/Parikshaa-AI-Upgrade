@@ -23,5 +23,5 @@
 **Java, C++ aur JavaScript me.**
 
 - Java aur C++: `measure` `Row` ki list lautata hai, jisme `up`, `requests` aur `errors` hain; Java me inhe `row.up()` ki tarah padhte hain. Numbers `long` (`long long`) hain.
-- JavaScript: `measure` `{ up, requests, errors }` ka array lautata hai. Iske saade numbers sirf 2^53 tak exact hain, aur yahan ka product usse aage ja sakta hai: `BigInt` lo.
-- Java me `release` class `Releaser` ka hai; tumhare apne methods bhi wahin aayenge.
+- JavaScript: `measure` ek array lautata hai, jiska har item `{ up, requests, errors }` hai. Aam numbers sirf 2^53 tak exact hain, aur yahan ka product usse bada ho sakta hai, isliye `BigInt` lo.
+- Java me `release` class `Releaser` ke andar hai; tumhare apne methods bhi wahin aayenge.

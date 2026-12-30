@@ -17,6 +17,6 @@ Rates that are on the disk must not be kept in memory.
 
 **In Java, C++ and JavaScript.**
 
-- A pair `(crop, rate)` is a `Rate` in Java and C++ (`new Rate(crop, rate)`, `Rate{crop, rate}`) and an object `{ crop, rate }` in JavaScript. `disk.write` takes a `List<Rate>`, a `vector<Rate>` or an array of them.
+- A pair `(crop, rate)` is a `Rate` in Java and C++ (`new Rate(crop, rate)`, `Rate{crop, rate}`) and an object `{ crop, rate }` in JavaScript. `disk.write` takes a `List<Rate>` in Java, a `vector<Rate>` in C++ and an array of these objects in JavaScript.
 - For `None`, `get` and `disk.look` return `null` in Java (type `Integer`) and JavaScript, and `nullopt` in C++ (type `optional<int>`).
 - C++: keep `Disk& disk` as a reference, as the constructor gets it. A copy would be another object.

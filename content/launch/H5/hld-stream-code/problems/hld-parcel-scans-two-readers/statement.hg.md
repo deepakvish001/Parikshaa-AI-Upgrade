@@ -14,5 +14,5 @@ Group ek hi baar join karta hai, aur uska naam kisi bhi doosri call me usse pehl
 **Java, C++ aur JavaScript me.**
 
 - Java aur C++: `append` ek `Spot` lautata hai jisme `partition` aur `offset` hain.
-- JavaScript: `append` `{ partition, offset }` lautata hai.
-- Java me diya hua `place` `Log` ka ek static method hai.
+- JavaScript: `append` object `{ partition, offset }` lautata hai.
+- Java me jo `place` diya hua hai, wo class `Log` ka static method hai.

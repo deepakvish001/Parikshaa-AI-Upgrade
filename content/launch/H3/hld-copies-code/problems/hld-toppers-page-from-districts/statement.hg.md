@@ -16,5 +16,5 @@ State list ka kram:
 
 **Java, C++ aur JavaScript me.**
 
-- Java aur C++: ek row `Row` hai, jisme `name` aur `marks` hain. Shard me row na bache to `next` `null` (Java) ya `nullopt` (C++) lautata hai.
-- JavaScript: ek row array `[name, marks]` hai. Shard me row na bache to `next` `null` lautata hai.
+- Java aur C++: har row ek `Row` hai, jisme `name` aur `marks` hain. Shard me row na bache to `next` `null` (Java) ya `nullopt` (C++) lautata hai.
+- JavaScript: har row ek array `[name, marks]` hai. Shard me row na bache to `next` `null` lautata hai.

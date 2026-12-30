@@ -20,4 +20,4 @@ The function must remember nothing between two calls: many readers use it at the
 - Java: `page` is a static method of `Rates`. `rows` is a `List<Row>` with `row.id()` and `row.price()`; return a `Page`.
 - C++: `rows` is a `vector<Row>` with `row.id` and `row.price`; return a `Page`, `{ids, next_cursor}`.
 - JavaScript: `rows` is an array of pairs `[id, price]`; return an array `[ids, nextCursor]`.
-- For `None`, a cursor is `null` in Java and JavaScript, and `nullopt` in C++.
+- For `None`, the cursor is `null` in Java and JavaScript, and `nullopt` in C++.

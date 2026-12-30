@@ -30,5 +30,5 @@ Kisi run ka aakhri allowed claim bhi `"done"` na ho to job hamesha usi run par r
 **Java, C++ aur JavaScript me.**
 
 - `jobs` Java aur C++ me `Job` ki list hai aur JavaScript me objects ka array, har ek me `name`, `at`, `every` aur `after`.
-- Java aur C++: `claim` `name` aur `number` wala `Claim` lautata hai, ya jab koi job shuru na ho sake to `null` (Java) ya `nullopt` (C++).
+- Java aur C++: `claim` ek `Claim` lautata hai jisme `name` aur `number` hain, ya jab koi job shuru na ho sake to `null` (Java) ya `nullopt` (C++).
 - JavaScript: `claim` `{ name, number }` ya `null` lautata hai.

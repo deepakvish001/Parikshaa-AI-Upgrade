@@ -13,5 +13,5 @@ Several readers can be open at once, also with no save between their `open` call
 **In Java, C++ and JavaScript.**
 
 - A ticket is an `int` in Java and C++, and any value in JavaScript.
-- `changes` is a list of `Change` (`player`, `score`) in Java and C++, and `kept` returns a list of `Version` (`number`, `score`). In JavaScript they are arrays of `{ player, score }` and of `{ number, score }`.
+- In Java and C++, `changes` is a list of `Change` (`player`, `score`), and `kept` returns a list of `Version` (`number`, `score`). In JavaScript they are arrays of `{ player, score }` and of `{ number, score }`.
 - For `None`, `read` returns `null` in Java (type `Integer`) and JavaScript, and `nullopt` in C++ (type `optional<int>`).

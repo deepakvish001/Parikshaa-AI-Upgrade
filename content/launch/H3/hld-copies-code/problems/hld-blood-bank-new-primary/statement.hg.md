@@ -18,5 +18,5 @@ Program ek `Group(names)` banata hai. Saare servers khaali logs ke saath up hain
 
 **Java, C++ aur JavaScript me.**
 
-- Java aur C++: `crash` aur `back` ek `Promotion` lautate hain jisme `winner` aur `lost` hain, ya koi promote na hua ho to `null` (Java) ya `nullopt` (C++). Koi server up na ho to `winner` `null` ya `nullopt` hai aur `lost` khaali.
+- Java aur C++: `crash` aur `back` ek `Promotion` lautate hain jisme `winner` aur `lost` hain, ya koi promote na hua ho to `null` (Java) ya `nullopt` (C++). Koi server up na ho to `winner` ki jagah `null` ya `nullopt` hai, aur `lost` khaali hai.
 - JavaScript: `crash` aur `back` array `[winner, lost]` lautate hain, ya koi promote na hua ho to `null`. Koi server up na ho to `[null, []]` lautao.

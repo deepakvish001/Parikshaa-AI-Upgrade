@@ -11,5 +11,5 @@ Call ya cancel ke baad seat phir book kar sakti hai.
 
 **Java, C++ aur JavaScript me.**
 
-- Java me `wait` ka naam `waitTime` hai, kyunki Java ke har object me `wait` naam ka method pehle se hota hai.
+- Java me `wait` ka naam `waitTime` hai, kyunki Java ke har object me pehle se `wait` naam ka method hota hai.
 - `None` ki jagah Java aur JavaScript me `null` lautao aur C++ me `nullopt`.

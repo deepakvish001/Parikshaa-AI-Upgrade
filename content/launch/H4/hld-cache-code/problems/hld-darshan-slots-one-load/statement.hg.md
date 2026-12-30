@@ -15,6 +15,6 @@ Niyam:
 
 **Java, C++ aur JavaScript me.**
 
-- `None`, jo `ask` lautata hai ya `slots` me aata hai, Java (type `Integer`) aur JavaScript me `null` hai, aur C++ me `nullopt` (type `optional<int>`).
-- Java: `start` ek `Starter` ban kar aata hai; `starter.start(day)` load shuru karta hai. C++ aur JavaScript me ye ek function hai, `start(day)`.
+- `None` ki jagah, chaahe `ask` use lautaye ya wo `slots` me aaye, Java (type `Integer`) aur JavaScript me `null` hai, aur C++ me `nullopt` (type `optional<int>`).
+- Java: `start` ek `Starter` object ke roop me milta hai; `starter.start(day)` load shuru karta hai. C++ aur JavaScript me ye ek function hai, `start(day)`.
 - `loaded` Java me `List<String>`, C++ me `vector<string>` aur JavaScript me array lautata hai.

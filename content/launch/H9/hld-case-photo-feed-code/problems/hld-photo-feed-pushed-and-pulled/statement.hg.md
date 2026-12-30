@@ -21,5 +21,5 @@ Post jaise likha gaya, waisa hi rehta hai, chahe followers ki ginti baad me badl
 
 **Java, C++ aur JavaScript me.**
 
-- C++ me `delete` language ka apna word hai, isliye yeh method `remove` hai. Java aur JavaScript me yeh `delete` hi hai.
+- C++ me `delete` ek reserved word hai, isliye is method ka naam `remove` hai. Java aur JavaScript me `delete` hi hai.
 - `page` Java me `List<Integer>`, C++ me `vector<int>` aur JavaScript me numbers ka array lautata hai.
