@@ -185,6 +185,34 @@ describe.concurrent("questions on accepted code", () => {
     expect(again).toEqual(a);
   }, 60_000);
 
+  it("asks nothing again whose answer was told, while the code has something else to ask", async () => {
+    const engine = new CodeQuestions({ run });
+    // One small number to change: a few inputs in all, so that chance alone soon asks the same again.
+    const question = code({ tests: tests("3\n", "5\n") as never });
+    const source = "n = int(input())\ntotal = 0\nfor i in range(1, n + 1):\n    total += i * i\nprint(total)\n";
+    const ask = (seed: string, asked: readonly MadeCodeQuestion[], count = 3, least = 2) => engine.make({ question, language: "python", source, count, seed, asked, least });
+    const told = (asked: readonly MadeCodeQuestion[], q: MadeCodeQuestion) => asked.some((a) => a.kind === q.kind && (q.kind === "change" ? JSON.stringify(a.change) === JSON.stringify(q.change) : a.variable === q.variable && a.inputs.some((i) => q.inputs.includes(i))));
+    await Promise.all(
+      Array.from({ length: 12 }, async (_, i) => {
+        const first = await ask(`a${i}`, []);
+        const second = await ask(`b${i}`, first);
+        expect(second.length).toBeGreaterThanOrEqual(2);
+        for (const q of second) expect(told(first, q), JSON.stringify([first, q])).toBe(false);
+      }),
+    );
+    // Everything it has was asked: questions again, only as many as are needed, rather than none.
+    let all: readonly MadeCodeQuestion[] = [];
+    let last: readonly MadeCodeQuestion[] = [];
+    for (let i = 0; i < 40; i++) {
+      last = await ask(`c${i}`, all);
+      expect(last.length).toBeGreaterThanOrEqual(2);
+      if (last.every((q) => told(all, q))) break;
+      all = [...all, ...last];
+    }
+    expect(last).toHaveLength(2);
+    expect(last.every((q) => told(all, q))).toBe(true);
+  }, 90_000);
+
   it("stays inside its budget, and never for a program that goes on for ever", async () => {
     const sent: RunRequest[] = [];
     const engine = new CodeQuestions({ run: (r) => (sent.push(r), run(r)) });
