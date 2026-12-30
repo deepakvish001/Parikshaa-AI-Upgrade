@@ -1,0 +1,413 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-water-pumps-pick-a-leader",
+  "version": 1,
+  "title": "Water Pump Controllers Pick One Leader",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "system-design",
+      "leader-election",
+      "consensus"
+    ],
+    "patterns": [
+      "leader-election",
+      "state-machine"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of electing a leader by terms and majority votes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h6",
+      "module": "Quorum pieces in code",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `n`. The program puts every message you send at the end of a list of waiting messages. The other lines are:\n\n- `wake <i>`: controller `i` wakes. `crash <i>`: it crashes and is back at once.\n- `give <j>`: the message at place `j mod size` of the list is taken out and delivered; places start at 0, and `size` is the length of the list.\n- `copy <j>`: as `give`, but the message also stays in its place. `lose <j>`: it is taken out and never delivered.",
+  "output_format": "One line for each command after `n`: the command or the message with its sender, then the controller with its state and the term on its disk, then every message it sent. For `lose`, the lost message. If the list is empty: `no message`.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- `3 ≤ n ≤ 7`\n- `0 ≤ i < n`, `0 ≤ j ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 3,
+      "max": 7
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 0,
+      "max": 6
+    },
+    {
+      "name": "j",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one command, and every command prints a line.",
+    "ties": "Exactly half of the controllers is not more than half, so it makes no leader."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-vote-only-in-memory.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the vote in memory instead of on the disk, so a controller that crashed can vote for a second candidate in the same term."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-votes-not-voters.py"
+      },
+      "expect": "WA",
+      "why": "Counts the votes and not the voters, so one vote that arrives twice can make a leader without a majority."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-votes-of-old-terms.py"
+      },
+      "expect": "WA",
+      "why": "Does not compare the term of a vote with its own, so late votes of an earlier try count in the new one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-term-keeps-old-vote.py"
+      },
+      "expect": "WA",
+      "why": "Takes the larger term but keeps the vote of the old one, so it refuses everybody in the new term."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-leader-stays.py"
+      },
+      "expect": "WA",
+      "why": "Lets a leader keep its state when it sees a larger term, so an old leader goes on beside the new one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\n3\nwake 0\ngive 0\ngive 1\ngive 0\ngive 0\nwake 1\ngive 1\n",
+          "expected": "wake | 0 candidate term 1 | to 1: ask 1 | to 2: ask 1\nask 1 from 0 | 1 follower term 1 | to 0: vote 1 yes\nvote 1 yes from 1 | 0 leader term 1 | to 1: lead 1 | to 2: lead 1\nask 1 from 0 | 2 follower term 1 | to 0: vote 1 yes\nlead 1 from 0 | 1 follower term 1 | to 0: heard 1\nwake | 1 candidate term 2 | to 0: ask 2 | to 2: ask 2\nvote 1 yes from 2 | 0 leader term 1\n",
+          "explanation": "Controller 0 has 2 of 3 votes, its own and that of controller 1, and leads term 1. Controller 1 wakes later and asks in term 2. Controller 0 has not heard of that yet; the late vote changes nothing."
+        },
+        {
+          "input": "10\n3\nwake 0\nwake 1\ngive 1\ncrash 2\ngive 2\ngive 2\ngive 0\nwake 2\ngive 3\n",
+          "expected": "wake | 0 candidate term 1 | to 1: ask 1 | to 2: ask 1\nwake | 1 candidate term 1 | to 0: ask 1 | to 2: ask 1\nask 1 from 0 | 2 follower term 1 | to 0: vote 1 yes\ncrash | 2 follower term 1\nask 1 from 1 | 2 follower term 1 | to 1: vote 1 no\nvote 1 yes from 2 | 0 leader term 1 | to 1: lead 1 | to 2: lead 1\nask 1 from 0 | 1 candidate term 1 | to 0: vote 1 no\nwake | 2 candidate term 2 | to 0: ask 2 | to 1: ask 2\nlead 1 from 0 | 2 candidate term 2 | to 0: heard 2\n",
+          "explanation": "Controller 2 votes for 0, crashes, and still says no to 1, because its vote was on the disk."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n3\ngive 5\n",
+          "note": "nothing waits yet"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n4\nwake 3\ngive 0\ngive 0\ngive 1\ngive 0\ngive 0\n",
+          "note": "4 controllers: 2 votes are half, 3 are more than half"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n5\nwake 0\ngive 0\ncopy 3\ncopy 3\ngive 0\ngive 2\ngive 2\n",
+          "note": "one vote delivered twice in a group of 5 is one vote"
+        },
+        {
+          "input": "10\n3\nwake 0\ngive 0\ngive 0\nwake 0\ngive 0\ngive 0\ngive 0\ngive 0\ngive 0\n",
+          "note": "votes of term 1 arrive when the candidate asks in term 2"
+        },
+        {
+          "input": "11\n3\nwake 0\ngive 0\ngive 1\nwake 2\nwake 2\ngive 5\ngive 6\nwake 0\ngive 0\ngive 0\n",
+          "note": "a leader hears of a larger term and steps down"
+        },
+        {
+          "input": "9\n3\nwake 1\ncrash 1\ngive 0\ngive 1\ngive 0\nwake 1\ngive 0\ngive 0\n",
+          "note": "a candidate that crashes does not take the votes it had asked for"
+        },
+        {
+          "input": "9\n3\nwake 2\ngive 0\ngive 1\nwake 2\ngive 0\nlose 0\ngive 0\ngive 0\n",
+          "note": "a leader wakes: it only says again that it leads"
+        },
+        {
+          "input": "7\n3\nwake 0\ncopy 1\ncopy 1\ngive 1\ngive 1\ngive 1\n",
+          "note": "the same candidate asks twice and gets yes twice"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          3,
+          "crash"
+        ],
+        [
+          3,
+          50,
+          5,
+          "twice"
+        ],
+        [
+          4,
+          50,
+          4,
+          "rival"
+        ],
+        [
+          5,
+          60,
+          3,
+          "rival"
+        ],
+        [
+          6,
+          60,
+          5,
+          "crash"
+        ],
+        [
+          7,
+          60,
+          3,
+          "twice"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          8,
+          2000,
+          7,
+          "mix"
+        ],
+        [
+          9,
+          2000,
+          5,
+          "rival"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          10,
+          1000,
+          3,
+          "crash"
+        ],
+        [
+          11,
+          1000,
+          5,
+          "twice"
+        ],
+        [
+          12,
+          600,
+          4,
+          "rival"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the first step of `receive` once, before you look at the kind. A leader from an old term gives up there too.",
+    "Which facts would let a controller vote for 2 others in the same term if it forgot them in a crash? Those belong on `disk`.",
+    "Keep the voters in a set, start it with `me` in `wake`, and ask for `2 * len(voters) > n`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(h) per message, with h earlier events of the controller",
+      "space": "O(q)",
+      "summary": "Keep for every controller only the list of what has happened to it, and work out its term, its vote and its state from that list each time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per call",
+      "space": "O(n) per controller",
+      "summary": "Term and vote live on the disk, state and voters in memory. One common first step handles every larger term."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What must a voter save before it answers in a leader election, and why?",
+    "back": "Its term and whom it voted for in that term. If it forgot them in a crash, it could vote for 2 candidates in one term, and 2 leaders could each have a majority."
+  },
+  "related": [
+    "hld-cricket-log-on-most-nodes",
+    "hld-book-shelf-on-many-nodes",
+    "hld-wedding-menu-edited-offline"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Water pump controllers ek leader chunte hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `n` hai. Program tumhare bheje har message ko waiting messages ki list ke ant me rakhta hai. Baaki lines ye hain:\n\n- `wake <i>`: controller `i` jaagta hai. `crash <i>`: wo crash hota hai aur turant laut aata hai.\n- `give <j>`: list ki jagah `j mod size` wala message nikaal kar pahunchaya jaata hai; jagah 0 se shuru hoti hain, aur `size` list ki lambai hai.\n- `copy <j>`: `give` jaisa, par message apni jagah par bhi rehta hai. `lose <j>`: message nikaala jaata hai aur kabhi nahi pahunchta.",
+      "output_format": "`n` ke baad har command ke liye ek line: command, ya message aur uska sender, phir controller, uski state aur uski disk ka term, phir uske bheje saare messages. `lose` ke liye khoya hua message. List khaali ho to: `no message`.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- `3 ≤ n ≤ 7`\n- `0 ≤ i < n`, `0 ≤ j ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command hoti hai, aur har command ek line print karti hai.",
+        "ties": "Theek aadhe controllers aadhe se zyada nahi hain, isliye unse leader nahi banta."
+      },
+      "hints": [
+        "`receive` ka pehla kadam ek hi baar likho, kind dekhne se pehle. Purane term ka leader bhi wahin haar maanta hai.",
+        "Crash me kaunsi baatein bhoolne par controller ek hi term me 2 doosron ko vote de dega? Wahi `disk` par rehti hain.",
+        "Voters ko set me rakho, `wake` me use `me` se shuru karo, aur `2 * len(voters) > n` poocho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har controller ke liye sirf uske saath hui baaton ki list rakho, aur har baar usi list se uska term, vote aur state nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Term aur vote disk par rehte hain, state aur voters memory me. Ek common pehla kadam har bade term ko sambhalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Controller 0 ke paas 3 me se 2 votes hain, apna aur controller 1 ka, aur wo term 1 ka leader hai. Controller 1 baad me jaagta hai aur term 2 me poochta hai. Controller 0 ko ye abhi pata nahi; der se aaya vote kuch nahi badalta."
+            },
+            {
+              "explanation": "Controller 2, 0 ko vote deta hai, crash hota hai, aur phir bhi 1 ko mana karta hai, kyunki uska vote disk par tha."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Leader election me voter ko jawab dene se pehle kya save karna hota hai, aur kyon?",
+        "back": "Apna term aur us term me kise vote diya. Crash me ye bhool jaaye to wo ek term me 2 candidates ko vote de sakta hai, aur 2 leaders ke paas apni apni majority ho sakti hai."
+      }
+    }
+  }
+}

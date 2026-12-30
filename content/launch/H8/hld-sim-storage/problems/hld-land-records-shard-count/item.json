@@ -1,0 +1,404 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-land-records-shard-count",
+  "version": 1,
+  "title": "How Many Shards for the Land Records",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "system-design",
+      "sharding",
+      "capacity"
+    ],
+    "patterns": [
+      "capacity-planning",
+      "sharding"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common sizing of shards by data and by write rate.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h8",
+      "module": "Storage that grows",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each of the four needs with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ gb_now ≤ 10^6`, `0 ≤ gb_year ≤ 10^5`, `1 ≤ years ≤ 10`, `1 ≤ writes ≤ 10^6`\n- `100 ≤ big_percent ≤ 190`, `100 ≤ hot_percent ≤ 190`\n- `1 ≤ find_ms ≤ 100`, `1 ≤ ask_ms ≤ 20`, `1 ≤ limit_ms ≤ 2000`\n- `1 ≤` machines `≤ 5`, `100 ≤ gb ≤ 20000`, `100 ≤` writes of a machine `≤ 20000`, `1 ≤ price ≤ 10^5`\n- `1 ≤ budget ≤ 10^7`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 50,
+      "note": "cases"
+    },
+    {
+      "name": "gb_now",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "gb_year",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "years",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "limit_ms",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 10000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case.",
+    "no_answer": "Return None when no design holds all four needs.",
+    "multiple_answers": "Any design that holds all four needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-shard-need-at-a-time.py"
+      },
+      "expect": "WA",
+      "why": "Adds the shards for the data to the shards for the writes. The same shard serves both, so this pays twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sized-by-data-alone.py"
+      },
+      "expect": "WA",
+      "why": "Splits by the size of the data only and never asks how many writes land on one shard at the peak."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plans-an-equal-share.py"
+      },
+      "expect": "WA",
+      "why": "Plans for the average shard. The largest district and the busiest office fill theirs first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sized-for-today.py"
+      },
+      "expect": "WA",
+      "why": "Sizes for the data of today, so the shards are full long before the years are over."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"gb_now\": 9000, \"gb_year\": 1000, \"years\": 3, \"writes\": 2000, \"big_percent\": 125, \"hot_percent\": 150, \"find_ms\": 20, \"ask_ms\": 5, \"limit_ms\": 100, \"machines\": [[2000, 1000, 100], [4000, 1000, 210]], \"budget\": 1000}\n{\"gb_now\": 9000, \"gb_year\": 1000, \"years\": 3, \"writes\": 2000, \"big_percent\": 125, \"hot_percent\": 150, \"find_ms\": 20, \"ask_ms\": 5, \"limit_ms\": 60, \"machines\": [[2000, 1000, 100], [4000, 1000, 210]], \"budget\": 1100}\n",
+          "expected": "{\"machine\": 0, \"shards\": 10}\nsize:ok writes:ok search:ok cost:ok\n{\"machine\": 1, \"shards\": 5}\nsize:ok writes:ok search:ok cost:ok\n",
+          "explanation": "After 3 years there are 12000 GB. Machine 0 needs 10 shards for the data and 5 for the writes, so 10, for 1000; the search takes 70 ms. In the second case the search has only 60 ms. Machine 1 needs 5 for the data and 5 for the writes: 5 shards, 45 ms, 1050."
+        },
+        {
+          "input": "2\n{\"gb_now\": 9000, \"gb_year\": 1000, \"years\": 3, \"writes\": 6000, \"big_percent\": 125, \"hot_percent\": 150, \"find_ms\": 20, \"ask_ms\": 5, \"limit_ms\": 100, \"machines\": [[2000, 1000, 100], [4000, 1000, 210]], \"budget\": 1500}\n{\"gb_now\": 9000, \"gb_year\": 1000, \"years\": 3, \"writes\": 6000, \"big_percent\": 125, \"hot_percent\": 150, \"find_ms\": 20, \"ask_ms\": 5, \"limit_ms\": 90, \"machines\": [[2000, 1000, 100], [4000, 1000, 210]], \"budget\": 1500}\n",
+          "expected": "{\"machine\": 0, \"shards\": 15}\nsize:ok writes:ok search:ok cost:ok\nnull\nno design\n",
+          "explanation": "Now the writes decide. Both types take 1000 a second, so both need 15 shards, and the smaller disk is cheaper: 1500. The search over 15 shards takes 95 ms, too long for the 90 ms of the second case, and no type can do with fewer than 15."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"gb_now\": 10, \"gb_year\": 0, \"years\": 1, \"writes\": 5, \"big_percent\": 100, \"hot_percent\": 100, \"find_ms\": 5, \"ask_ms\": 1, \"limit_ms\": 6, \"machines\": [[100, 100, 10]], \"budget\": 10}\n",
+          "note": "everything fits on one machine"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"gb_now\": 2000, \"gb_year\": 200, \"years\": 5, \"writes\": 1600, \"big_percent\": 100, \"hot_percent\": 150, \"find_ms\": 10, \"ask_ms\": 5, \"limit_ms\": 30, \"machines\": [[1000, 1000, 50]], \"budget\": 200}\n",
+          "note": "exactly 75% of the disk, exactly 60% of the writes, the search and the budget met exactly"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"gb_now\": 700, \"gb_year\": 50, \"years\": 1, \"writes\": 590, \"big_percent\": 190, \"hot_percent\": 190, \"find_ms\": 10, \"ask_ms\": 5, \"limit_ms\": 15, \"machines\": [[1000, 1000, 50]], \"budget\": 50}\n",
+          "note": "one shard holds all: the percents do not count"
+        },
+        {
+          "input": "1\n{\"gb_now\": 900, \"gb_year\": 0, \"years\": 5, \"writes\": 100, \"big_percent\": 180, \"hot_percent\": 120, \"find_ms\": 10, \"ask_ms\": 5, \"limit_ms\": 50, \"machines\": [[1000, 1000, 50]], \"budget\": 150}\n",
+          "note": "a little too much for one shard: two uneven shards are not enough either"
+        },
+        {
+          "input": "1\n{\"gb_now\": 500, \"gb_year\": 10, \"years\": 4, \"writes\": 9000, \"big_percent\": 110, \"hot_percent\": 140, \"find_ms\": 10, \"ask_ms\": 2, \"limit_ms\": 80, \"machines\": [[4000, 1000, 200], [1000, 3000, 230]], \"budget\": 1610}\n",
+          "note": "the writes need far more shards than the data"
+        },
+        {
+          "input": "1\n{\"gb_now\": 2000, \"gb_year\": 3000, \"years\": 6, \"writes\": 300, \"big_percent\": 120, \"hot_percent\": 130, \"find_ms\": 10, \"ask_ms\": 3, \"limit_ms\": 90, \"machines\": [[1000, 4000, 210], [4000, 500, 220]], \"budget\": 1800}\n",
+          "note": "the data needs far more shards than the writes, and most of it is still to come"
+        },
+        {
+          "input": "1\n{\"gb_now\": 20000, \"gb_year\": 1000, \"years\": 5, \"writes\": 4000, \"big_percent\": 120, \"hot_percent\": 130, \"find_ms\": 30, \"ask_ms\": 10, \"limit_ms\": 100, \"machines\": [[1000, 2000, 90], [4000, 2000, 150]], \"budget\": 1000000}\n",
+          "note": "the search time allows only few shards, and money cannot help"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          8,
+          "small",
+          "mix"
+        ],
+        [
+          3,
+          8,
+          "small",
+          "size"
+        ],
+        [
+          4,
+          8,
+          "small",
+          "writes"
+        ],
+        [
+          5,
+          8,
+          "small",
+          "mix"
+        ],
+        [
+          6,
+          8,
+          "small",
+          "writes"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          50,
+          "large",
+          "mix"
+        ],
+        [
+          8,
+          50,
+          "large",
+          "size"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          50,
+          "large",
+          "writes"
+        ],
+        [
+          10,
+          50,
+          "large",
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one machine type, how many shards does the data need? How many do the writes need? Work out each on its own.",
+    "One set of shards serves both needs at once. A shard that is there for its disk also takes writes.",
+    "Take the larger of the two numbers for each type. Then check the search time and compare the prices of the types."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(machines · shards)",
+      "space": "O(1)",
+      "summary": "Run every machine type with every number of shards from 1 to 200 and keep the first design that holds."
+    },
+    {
+      "name": "optimal",
+      "time": "O(machines)",
+      "space": "O(1)",
+      "summary": "For each type one division gives the shards for the data and one the shards for the writes. The larger number is the fewest that can hold, and the cheapest type that passes the simulator wins."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "The data needs 10 shards and the writes need 6. How many do you build?",
+    "back": "10. Each shard gives its disk and its writes at the same time, so the larger need decides."
+  },
+  "related": [
+    "hld-marks-archive-split-plan",
+    "hld-depot-camera-disks-copies"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Zameen ke records ke liye kitne shards",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir ek line me chaaron zarooratein, har ek ke aage `ok` ya `fail` (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Expected output kai sahi design me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ gb_now ≤ 10^6`, `0 ≤ gb_year ≤ 10^5`, `1 ≤ years ≤ 10`, `1 ≤ writes ≤ 10^6`\n- `100 ≤ big_percent ≤ 190`, `100 ≤ hot_percent ≤ 190`\n- `1 ≤ find_ms ≤ 100`, `1 ≤ ask_ms ≤ 20`, `1 ≤ limit_ms ≤ 2000`\n- `1 ≤` machines `≤ 5`, `100 ≤ gb ≤ 20000`, `100 ≤` ek machine ke writes `≤ 20000`, `1 ≤ price ≤ 10^5`\n- `1 ≤ budget ≤ 10^7`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai.",
+        "no_answer": "Agar ek bhi design aisa na ho jo chaaron zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design chaaron zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "Ek machine type ke liye data ko kitne shards chahiye? Writes ko kitne? Dono alag alag nikaalo.",
+        "Wahi shards dono zarooratein ek saath poori karte hain. Jo shard data ke liye banaya, wo writes bhi leta hai.",
+        "Har type ke liye dono me se bada number lo. Phir search ka samay dekho aur types ke daam milao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har machine type ko 1 se 200 tak shards ki har ginti ke saath chalao aur pehla design jo tike use rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har type ke liye ek division se data ke shards nikalte hain aur doosre se writes ke. Dono me se bada number hi wo sabse chhoti ginti hai jo tik sakti hai. Simulator me jo types tikte hain unme sabse sasta jawab hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "3 saal baad 12000 GB hain. Machine 0 ko data ke liye 10 aur writes ke liye 5 shards chahiye, yaani 10, daam 1000; search 70 ms leta hai. Doosre case me search ke paas sirf 60 ms hain. Machine 1 ko data ke liye 5 aur writes ke liye 5 chahiye: 5 shards, 45 ms, 1050."
+            },
+            {
+              "explanation": "Ab writes faisla karte hain. Dono types har second 1000 lete hain, isliye dono ko 15 shards chahiye, aur chhoti disk sasti hai: 1500. 15 shards par search 95 ms leta hai, doosre case ke 90 ms se zyada, aur kisi bhi type ka kaam 15 se kam shards me nahi chalta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Data ko 10 shards chahiye aur writes ko 6. Kitne banaoge?",
+        "back": "10. Har shard apni disk aur apne writes ek saath deta hai, isliye badi zaroorat faisla karti hai."
+      }
+    }
+  }
+}

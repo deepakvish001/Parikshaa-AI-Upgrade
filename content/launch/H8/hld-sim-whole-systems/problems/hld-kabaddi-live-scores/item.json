@@ -1,0 +1,400 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-kabaddi-live-scores",
+  "version": 1,
+  "title": "Live Kabaddi Scores at the Last Raid",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "system-design",
+      "realtime",
+      "caching"
+    ],
+    "patterns": [
+      "capacity-planning",
+      "cost-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common choice between polling and pushing live updates.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h8",
+      "module": "Whole systems",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each need with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ viewers ≤ 5000000`, `0 ≤ joiners ≤ 5000000`\n- `1 ≤ late_s ≤ 60`, `1 ≤ burst ≤ 50`, `1 ≤ answers ≤ 2000`\n- `100 ≤ edge_ops ≤ 100000`, `100 ≤ edge_conns ≤ 500000`, `100 ≤ origin_ops ≤ 100000`\n- prices from 1 to 1000, `1 ≤ budget ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 50,
+      "note": "cases"
+    },
+    {
+      "name": "viewers",
+      "type": "int",
+      "min": 1,
+      "max": 5000000
+    },
+    {
+      "name": "joiners",
+      "type": "int",
+      "min": 0,
+      "max": 5000000
+    },
+    {
+      "name": "late_s",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case.",
+    "no_answer": "Return None when no design holds all four needs.",
+    "multiple_answers": "Any design that holds all four needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-push.py"
+      },
+      "expect": "WA",
+      "why": "Pushes because live means push; with many updates in one raid every one of them has to go to every phone."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-poll.py"
+      },
+      "expect": "WA",
+      "why": "Polls because it is simple; when a score may be only a second or two old, all phones ask all the time for nothing new."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-late-seconds-split-in-half.py"
+      },
+      "expect": "WA",
+      "why": "Gives half of the allowed seconds to the phones and half to the edge without looking which side is dear."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-origin-to-spare.py"
+      },
+      "expect": "WA",
+      "why": "Rents just the origins that carry the load; when one fails at the raid, the others are over their limit."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"viewers\": 500000, \"joiners\": 300000, \"late_s\": 10, \"burst\": 2, \"answers\": 600, \"edge_ops\": 20000, \"edge_conns\": 100000, \"origin_ops\": 2000, \"edge_price\": 20, \"origin_price\": 30, \"budget\": 225}\n{\"viewers\": 500000, \"joiners\": 300000, \"late_s\": 10, \"burst\": 2, \"answers\": 600, \"edge_ops\": 20000, \"edge_conns\": 100000, \"origin_ops\": 2000, \"edge_price\": 20, \"origin_price\": 30, \"budget\": 215}\n",
+          "expected": "{\"push\": 0, \"every\": 7, \"keep\": 3, \"edges\": 8, \"origins\": 2}\nedge:ok origin:ok fresh:ok cost:ok\nnull\nno design\n",
+          "explanation": "800000 phones that ask every 7 s make about 114286 operations a second, and an edge may do 16000, 80% of its 20000: 8 edges. They ask the origins 8 × 600 / 3 = 1600 times a second. Of 2 origins only 1 counts, and 1600 is just its 80%. The price is 220. With `every` 8 and `keep` 2, 7 edges would do, but a third origin is needed: 230. For 215 nothing holds."
+        },
+        {
+          "input": "1\n{\"viewers\": 500000, \"joiners\": 300000, \"late_s\": 3, \"burst\": 1, \"answers\": 600, \"edge_ops\": 20000, \"edge_conns\": 100000, \"origin_ops\": 2000, \"edge_price\": 20, \"origin_price\": 30, \"budget\": 590}\n",
+          "expected": "{\"push\": 1, \"every\": 1, \"keep\": 0, \"edges\": 17, \"origins\": 8}\nedge:ok origin:ok fresh:ok cost:ok\n",
+          "explanation": "Now a score may be only 3 s old, and the raid makes 1 update. 17 edges send it to 800000 phones in about 2.94 s. The origins do 17 × 600 = 10200 operations, and one may do 1600, 80% of its 2000, so 7 are needed and 1 to spare. The price is 580. The best poll asks every 2 s and costs 830."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"viewers\": 1, \"joiners\": 0, \"late_s\": 1, \"burst\": 1, \"answers\": 1, \"edge_ops\": 100, \"edge_conns\": 100, \"origin_ops\": 100, \"edge_price\": 1, \"origin_price\": 1, \"budget\": 3}\n",
+          "note": "one phone and one answer"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"viewers\": 48000, \"joiners\": 16000, \"late_s\": 6, \"burst\": 20, \"answers\": 800, \"edge_ops\": 10000, \"edge_conns\": 20000, \"origin_ops\": 1000, \"edge_price\": 10, \"origin_price\": 25, \"budget\": 70}\n",
+          "note": "exactly 80% on the edges and on the origins, and the budget met to the last rupee"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"viewers\": 400000, \"joiners\": 100000, \"late_s\": 5, \"burst\": 1, \"answers\": 300, \"edge_ops\": 50000, \"edge_conns\": 10000, \"origin_ops\": 3000, \"edge_price\": 15, \"origin_price\": 20, \"budget\": 102}\n",
+          "note": "one update in all, but the edges can hold few connections"
+        },
+        {
+          "input": "1\n{\"viewers\": 5000000, \"joiners\": 5000000, \"late_s\": 1, \"burst\": 10, \"answers\": 100, \"edge_ops\": 20000, \"edge_conns\": 100000, \"origin_ops\": 10000, \"edge_price\": 5, \"origin_price\": 5, \"budget\": 1000000}\n",
+          "note": "one second and many updates: no way to be fresh for so many phones"
+        },
+        {
+          "input": "1\n{\"viewers\": 900, \"joiners\": 300, \"late_s\": 4, \"burst\": 12, \"answers\": 2000, \"edge_ops\": 500, \"edge_conns\": 500, \"origin_ops\": 500, \"edge_price\": 10, \"origin_price\": 10, \"budget\": 30}\n",
+          "note": "so few phones that keeping answers at the edge saves nothing"
+        },
+        {
+          "input": "1\n{\"viewers\": 300000, \"joiners\": 300000, \"late_s\": 2, \"burst\": 1, \"answers\": 200, \"edge_ops\": 25000, \"edge_conns\": 60000, \"origin_ops\": 4000, \"edge_price\": 12, \"origin_price\": 18, \"budget\": 220}\n",
+          "note": "half of the phones came in the last minute"
+        },
+        {
+          "input": "1\n{\"viewers\": 1000000, \"joiners\": 200000, \"late_s\": 30, \"burst\": 9, \"answers\": 2000, \"edge_ops\": 20000, \"edge_conns\": 100000, \"origin_ops\": 1500, \"edge_price\": 10, \"origin_price\": 200, \"budget\": 440}\n",
+          "note": "origins are dear and scores may be old: keep the answers long"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          4,
+          "small",
+          "updates"
+        ],
+        [
+          3,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          4,
+          4,
+          "small",
+          "dear"
+        ],
+        [
+          5,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          6,
+          4,
+          "small",
+          "updates"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          50,
+          "large",
+          "mix"
+        ],
+        [
+          8,
+          50,
+          "large",
+          "updates"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          40,
+          "large",
+          "dear"
+        ],
+        [
+          10,
+          40,
+          "large",
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Poll and push are two different designs. Find the cheapest of each, then compare.",
+    "In a poll the seconds of `late_s` are shared out: a longer `every` saves edges, a longer `keep` saves origins. Try each way to share them.",
+    "Once `push` and `every` are fixed, take the fewest edges first, because each more edge also asks the origins for more."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(late_s · late_s · edges · origins)",
+      "space": "O(1)",
+      "summary": "Try every design that the budget can pay, poll with each `every` and `keep` up to `late_s`, and keep the first that holds."
+    },
+    {
+      "name": "optimal",
+      "time": "O(late_s)",
+      "space": "O(1)",
+      "summary": "Work out the fewest edges and then the fewest origins for push, and for a poll with every split of `late_s` between `every` and `keep`. Keep the cheapest."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When does a poll beat a push for live scores?",
+    "back": "When one raid brings many updates and a few seconds of age are fine: a poll sends one answer, a push sends every update to every phone."
+  },
+  "related": [
+    "hld-annual-day-photo-service",
+    "hld-society-chat-zone-loss"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Aakhri raid par live kabaddi score",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir har zaroorat `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Expected output kai sahi design me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ viewers ≤ 5000000`, `0 ≤ joiners ≤ 5000000`\n- `1 ≤ late_s ≤ 60`, `1 ≤ burst ≤ 50`, `1 ≤ answers ≤ 2000`\n- `100 ≤ edge_ops ≤ 100000`, `100 ≤ edge_conns ≤ 500000`, `100 ≤ origin_ops ≤ 100000`\n- prices 1 se 1000, `1 ≤ budget ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai.",
+        "no_answer": "Agar ek bhi design aisa na ho jo chaaron zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design chaaron zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "Poll aur push do alag design hain. Dono ka sabse sasta dhoondo, phir milao.",
+        "Poll me `late_s` ke seconds bantte hain: lamba `every` edges bachata hai, lamba `keep` origins. Baantne ka har tareeka aazmao.",
+        "`push` aur `every` tay ho jaayein to pehle sabse kam edges lo, kyunki har naya edge origins se bhi aur maangta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Budget me aane wala har design aazmao, poll me `late_s` tak ke har `every` aur `keep` ke saath, aur pehla jo tike use rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Push ke liye sabse kam edges aur phir sabse kam origins nikaalo, aur poll ke liye bhi, `late_s` ko `every` aur `keep` me baantne ke har tareeke ke saath. Sabse sasta rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "800000 phones har 7 s me poochein to har second lagbhag 114286 operations hote hain, aur ek edge 16000 kar sakta hai, apne 20000 ka 80%: 8 edges. Wo origins se har second 8 × 600 / 3 = 1600 baar poochte hain. 2 origins me se 1 hi gina jaata hai, aur 1600 theek uska 80% hai. Daam 220 hai. `every` 8 aur `keep` 2 par 7 edges kaafi hote, par teesra origin chahiye: 230. 215 me kuch nahi tikta."
+            },
+            {
+              "explanation": "Ab score sirf 3 s purana ho sakta hai, aur raid se 1 update banta hai. 17 edges use 800000 phones ko lagbhag 2.94 s me bhej dete hain. Origins 17 × 600 = 10200 operations karte hain, aur ek 1600 kar sakta hai, apne 2000 ka 80%, isliye 7 chahiye aur 1 extra. Daam 580 hai. Poll ka sabse sasta design har 2 s me poochta hai aur uska daam 830 hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Live score me poll kab push se behtar hai?",
+        "back": "Jab ek raid me kai updates aayein aur score kuch seconds purana chalega: poll ek jawab bhejta hai, push har update har phone ko."
+      }
+    }
+  }
+}

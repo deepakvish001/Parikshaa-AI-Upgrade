@@ -127,7 +127,7 @@ export interface TrackPlace {
 }
 
 /**
- * The published code problems (and the choice questions of FDE and LLD Problems) of the published tracks `tracks`, in the tracks' order as given, then module by module,
+ * The published code problems (and the choice and number questions of FDE, LLD and HLD Problems) of the published tracks `tracks`, in the tracks' order as given, then module by module,
  * item by item: the order of a family's page (ML Problems). One in two places stands at its first.
  */
 export async function readTrackPlaces(tx: SqlExecutor, orgId: OrgId, tracks: readonly string[]): Promise<readonly TrackPlace[]> {
@@ -139,7 +139,7 @@ export async function readTrackPlaces(tx: SqlExecutor, orgId: OrgId, tracks: rea
        JOIN prep_modules m ON m.org_id = t.org_id AND m.track_id = t.id
        JOIN prep_items i ON i.org_id = m.org_id AND i.module_id = m.id
        JOIN practice_problems p ON p.org_id = i.org_id AND p.id = i.problem_id
-      WHERE p.published AND (p.question_kind = 'code' OR ${familySql("p.slug")} IN ('fde', 'lld'))
+      WHERE p.published AND (p.question_kind = 'code' OR ${familySql("p.slug")} IN ('fde', 'lld', 'hld'))
       ORDER BY asked.at, m.position, i.position, p.id`,
     [orgId, tracks],
   );

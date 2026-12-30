@@ -1,0 +1,61 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-exam-seat-two-caches",
+  "version": 1,
+  "title": "Exam seat lookup through two caches",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-cache-numbers",
+  "tags": {
+    "topics": [
+      "system-design",
+      "caching",
+      "latency"
+    ],
+    "patterns": [
+      "caching",
+      "multi-level-cache"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h4",
+      "module": "Cache numbers",
+      "position": 4
+    }
+  ],
+  "kind": "numeric",
+  "stem": "Find the average time of one exam seat lookup. It tries three places, one after another, and stops at the first that has the seat:\n\n1. The server's own memory: 0.1 ms, has it for 60% of all lookups.\n2. A shared cache: 2 ms, has it for 80% of the lookups **that reach it**.\n3. The database: 40 ms, always has it.\n\nA place's time is paid by every lookup that tries it, found or not, and the times add up. Answer in ms, to one decimal.",
+  "answer": 4.1,
+  "tolerance": 0.082,
+  "unit": "ms",
+  "explanation": "Ask at each place: what share of all lookups gets this far?\n\n| Place | Lookups that try it | Adds to the average |\n|---|---|---|\n| Memory | 100% | 0.1 ms |\n| Shared cache | 40% | 0.4 × 2 = 0.8 ms |\n| Database | 20% of 40% = 8% | 0.08 × 40 = 3.2 ms |\n\nThe sum is 0.1 + 0.8 + 3.2 = **4.1 ms**.\n\nThe trap is the 80%. It is a share of the lookups that reach the shared cache, so its 20% misses are also a share of those: 0.2 × 0.4 = 0.08, not 0.20.\n\nThe two caches together answer 92% of lookups. Still, the 8% that reach the database make up 3.2 of the 4.1 ms, so the last few misses are the place to save time.\n\n**If you got another number**\n\n- 8.9: sent 20% of all lookups to the database, but it is 20% of the 40% that reached the shared cache\n- 3.9: charged each lookup only for the place where the seat was found, not for the earlier tries\n- 16.1: left the shared cache out, so all 40% that miss the memory went to the database",
+  "time_target_sec": 150,
+  "solver": "import json\ntotal = 0.0\nfor i in range(100):\n    t = 0.1\n    if i >= 60:\n        t += 2\n        if i - 60 >= 32:\n            t += 40\n    total += t\nprint(json.dumps({\"answer\": round(total / 100, 4)}))\n",
+  "revision_card": {
+    "front": "Average time with two caches and a database?",
+    "back": "Add each place's time × the share of all lookups that reach it. Reaching the database = miss rate 1 × miss rate 2."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Do cache se hokar exam seat ki khoj",
+      "stem": "Exam seat ki ek lookup ka average time nikalo. Wo teen jagah baari baari se dekhti hai, aur jahan seat pehli baar mil jaaye wahin ruk jaati hai:\n\n1. Server ki apni memory: 0.1 ms, saari lookups me se 60% ki seat yahan mil jaati hai.\n2. Shared cache: 2 ms, jo lookups **is tak pahunchti hain** unme se 80% ki seat yahan mil jaati hai.\n3. Database: 40 ms, seat yahan hamesha milti hai.\n\nLookup jis jagah bhi dekhti hai, wahan ka poora time lagta hai, seat mile ya na mile, aur ye saare time judte jaate hain. Jawab ms me do, ek decimal tak.",
+      "unit": "ms",
+      "explanation": "Har jagah par poocho: saari lookups ka kitna hissa yahan tak aata hai?\n\n| Jagah | Yahan dekhne wali lookups | Average me kitna judta hai |\n|---|---|---|\n| Memory | 100% | 0.1 ms |\n| Shared cache | 40% | 0.4 × 2 = 0.8 ms |\n| Database | 40% ka 20% = 8% | 0.08 × 40 = 3.2 ms |\n\nKul 0.1 + 0.8 + 3.2 = **4.1 ms**.\n\nGalti 80% par hoti hai. Wo un lookups ka hissa hai jo shared cache tak pahunchti hain, isliye uske 20% misses bhi unhi ka hissa hain: 0.2 × 0.4 = 0.08, na ki 0.20.\n\nDono cache milkar 92% lookups ka jawab dete hain. Phir bhi database tak pahunchi 8% lookups 4.1 me se 3.2 ms leti hain, isliye time bachana ho to inhi bache hue misses par kaam karo.\n\n**Agar tumhara number alag aaya**\n\n- 8.9: saari lookups ka 20% database bhej diya, jabki wo shared cache tak pahunchi 40% ka 20% hai\n- 3.9: har lookup se sirf us jagah ka time liya jahan seat mili, pehle ki koshishon ka nahi\n- 16.1: shared cache chhod diya, to memory se chhooti poori 40% lookups database chali gayi",
+      "revision_card": {
+        "front": "Do cache aur database ho to average time?",
+        "back": "Har jagah ka time × wahan tak pahunchi lookups ka hissa, sab jodo. Database tak = miss rate 1 × miss rate 2."
+      }
+    }
+  }
+}

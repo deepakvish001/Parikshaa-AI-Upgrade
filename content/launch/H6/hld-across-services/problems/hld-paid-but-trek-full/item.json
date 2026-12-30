@@ -1,0 +1,107 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-paid-but-trek-full",
+  "version": 1,
+  "title": "Money taken, trek already full",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sd-hld",
+  "topic": "hld-across-services",
+  "tags": {
+    "topics": [
+      "system-design",
+      "microservices",
+      "failure-handling"
+    ],
+    "patterns": [
+      "saga",
+      "compensation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h6",
+      "module": "One action, many services",
+      "position": 1
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-weekend-trek",
+    "title": "A weekend trek",
+    "text": "A club sells 20 seats on each weekend trek. A booking service makes each booking by calling three other services, each with its own database. Payment and insurance belong to other companies. These are all the calls there are:\n\n- **Seat:** `take` keeps a seat until `release` gives it back.\n- **Payment:** `charge` takes the money. `refund` returns all of it, on any day.\n- **Insurance:** `issue` makes a policy, valid till the trek ends.\n- `take`, `charge` and `issue` can each be refused: trek full, card declined, health form rejected.\n- Any service can be down for a few minutes. Repeating a call with the same booking number has no second effect.\n- `issue` mostly answers in 3 seconds, but sometimes takes 10 minutes.\n- Nobody treks without a policy. The club pays the insurer for every policy made.\n- When a booking cannot be completed, the person gets all the money back without asking.\n- The booking service saves a completed booking in its own database, then sends an event to a queue. The mail service reads the queue and sends the joining letter. The queue has never lost an event that it accepted."
+  },
+  "stem": "In the first version, the booking service calls `charge` before `take`. Asha's `charge` goes through, and then `take` is refused because the trek is full. What should the booking service do next?",
+  "options": [
+    "Save that a refund is due, and repeat `refund` until payment says it is done",
+    "Roll back its own database transaction, so that the `charge` is cancelled with it",
+    "Save that a seat is due, and repeat `take` until the seat service gives one",
+    "Call `refund` once, and mark the booking as cancelled whatever the answer is"
+  ],
+  "correct": 0,
+  "explanation": "The three services have separate databases, so no single transaction covers them. Once `charge` has gone through, only a new action can balance it: `refund`.\n\nThis is the **saga** pattern: a chain of small steps, each finished in its own service, with an undo step for those that must be taken back.\n\nThe undo must itself survive trouble. Payment may be down for a few minutes, or the booking service may restart. So it first saves that a refund is due, then repeats the call. Repeating is safe here, because the same booking number has no second effect.\n\n\"Full\" is a different kind of answer from \"down\". A service that is down is worth asking again. A full trek has given its decision, and Asha's money should not wait for someone else to drop out.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "the charge sits in the payment company's database, which this rollback cannot reach"
+    },
+    {
+      "option": 2,
+      "mistake": "the trek is full, not down; a seat may never come free, and the money stays taken"
+    },
+    {
+      "option": 3,
+      "mistake": "payment can be down for a few minutes; then the booking looks closed and the money never goes back"
+    }
+  ],
+  "time_target_sec": 90,
+  "revision_card": {
+    "front": "A step in another service went through and the next was refused: what repairs it?",
+    "back": "A saved, repeated undo call (compensation), not a database rollback."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Paise kat gaye, trek pehle se full",
+      "stem": "Pehle version me booking service `take` se pehle `charge` call karti hai. Asha ka `charge` ho jaata hai, phir `take` reject ho jaati hai kyunki trek full hai. Ab booking service ko kya karna chahiye?",
+      "passage": {
+        "id": "hld-weekend-trek",
+        "title": "Weekend ka trek",
+        "text": "Ek club har weekend trek par 20 seats bechta hai. Booking service har booking teen doosri services ko call karke banati hai, aur har ek ka apna database hai. Payment aur insurance doosri companies ki hain. Kul itni hi calls hain:\n\n- **Seat:** `take` ek seat rakhti hai, jab tak `release` use wapas na de.\n- **Payment:** `charge` paise leti hai. `refund` poore paise lautati hai, kisi bhi din.\n- **Insurance:** `issue` policy banati hai, jo trek khatam hone tak chalti hai.\n- `take`, `charge` aur `issue`, teeno reject ho sakti hain: trek full ho, card decline ho jaaye, ya health form pass na ho.\n- Koi bhi service kuch minute ke liye band ho sakti hai. Usi booking number se call dobara karo, to bhi kaam ek hi baar hota hai.\n- `issue` aksar 3 seconds me jawab deti hai, par kabhi 10 minutes lagte hain.\n- Bina policy ke koi trek par nahi jaata. Har bani hui policy ke paise club insurer ko deta hai.\n- Booking poori na ho paaye, to customer ko bina maange saare paise wapas milte hain.\n- Booking service poori hui booking apne database me save karti hai, phir queue me ek event bhejti hai. Mail service queue padh kar joining letter bhejti hai. Queue ne jo event le liya, wo aaj tak kabhi nahi khoya."
+      },
+      "options": [
+        "Save karo ki refund baaki hai, aur `refund` tab tak call karte raho jab tak payment haan na kar de",
+        "Apna database transaction rollback karo, taaki uske saath `charge` bhi cancel ho jaaye",
+        "Save karo ki seat baaki hai, aur `take` tab tak call karte raho jab tak seat service seat na de de",
+        "`refund` ek baar call karo, aur jawab kuch bhi ho, booking ko cancelled likh do"
+      ],
+      "explanation": "Teeno services ke database alag hain, isliye koi ek transaction sabko nahi dhakta. `charge` ho gaya, to use sirf ek naya kaam barabar kar sakta hai: `refund`.\n\nYahi **saga** pattern hai: chhote steps ki chain, har step apni service me poora, aur jise wapas lena pade uske liye ek undo step.\n\nUndo ko khud bhi mushkil jhelni hoti hai. Payment kuch minute band ho sakti hai, ya booking service restart ho sakti hai. Isliye pehle save karo ki refund baaki hai, phir call dohrao. Yahan dohrana surakshit hai, kyunki wahi booking number doosra asar nahi karta.\n\n\"Full\" aur \"band\" alag jawab hain. Band service se dobara poochna theek hai. Full trek apna faisla de chuka hai, aur Asha ke paise kisi aur ke hatne ka intezaar nahi karne chahiye.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "charge payment company ke database me hai, jahan tak ye rollback pahunchta hi nahi"
+        },
+        {
+          "option": 2,
+          "mistake": "trek full hai, service band nahi; seat shayad kabhi khaali na ho, aur paise kate rahenge"
+        },
+        {
+          "option": 3,
+          "mistake": "payment kuch minute band ho sakti hai; tab booking band dikhegi aur paise kabhi wapas nahi jaayenge"
+        }
+      ],
+      "revision_card": {
+        "front": "Doosri service ka step ho gaya aur agla mana ho gaya: kaise sudhrega?",
+        "back": "Save ki hui aur dohrayi gayi undo call (compensation) se, database rollback se nahi."
+      }
+    }
+  }
+}

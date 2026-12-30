@@ -1,0 +1,411 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-mess-booking-handover",
+  "version": 1,
+  "title": "Mend a Handed-over Mess Booking Design",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "system-design",
+      "databases",
+      "capacity"
+    ],
+    "patterns": [
+      "capacity-planning",
+      "design-review",
+      "bounded-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common task of repairing another team's design with few changes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h10",
+      "module": "Rounds that must run",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each of the five needs with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 30`\n- `1 ≤ views ≤ 50000`, `1 ≤ bookings ≤ 5000`, `100 ≤ server_rps ≤ 5000`\n- `1 ≤ pages ≤ 2000`, `1 ≤ fresh_s ≤ 120`\n- `1 ≤ read_ms, write_ms ≤ 200`, `1 ≤ core_conns ≤ 100`\n- prices from 1 to 1000, `1 ≤ budget ≤ 10^6`\n- the design handed over keeps to the ranges",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 30,
+      "note": "cases"
+    },
+    {
+      "name": "views",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "bookings",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "fresh_s",
+      "type": "int",
+      "min": 1,
+      "max": 120
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case.",
+    "no_answer": "Return None when no change of at most three numbers makes all needs hold.",
+    "multiple_answers": "Any design that holds all five needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-starts-from-scratch.py"
+      },
+      "expect": "WA",
+      "why": "Makes the cheapest design of all and only then counts the changes, so it gives up where a dearer design with three changes would hold."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-ever-adds.py"
+      },
+      "expect": "WA",
+      "why": "Mends every shortage by adding and never takes away what the other team bought too much of, so the money is missing where it is needed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-replicas-take-only-reads.py"
+      },
+      "expect": "WA",
+      "why": "Thinks that a replica is free of bookings; it repeats every one of them, so its cores are not enough."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pool-looked-at-alone.py"
+      },
+      "expect": "WA",
+      "why": "Checks that the pool is big enough for the bookings and forgets that all servers together open more connections than a machine allows."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-cache-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Counts the page reads as if all servers shared one cache; each has its own and reads every page again."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"views\": 5600, \"bookings\": 400, \"server_rps\": 1000, \"pages\": 300, \"fresh_s\": 20, \"read_ms\": 5, \"write_ms\": 20, \"core_conns\": 10, \"server_price\": 20, \"core_price\": 1, \"budget\": 420, \"design\": {\"servers\": 8, \"pool\": 30, \"cache_s\": 0, \"replicas\": 2, \"cores\": 16}}\n{\"views\": 5600, \"bookings\": 400, \"server_rps\": 1000, \"pages\": 300, \"fresh_s\": 20, \"read_ms\": 5, \"write_ms\": 20, \"core_conns\": 10, \"server_price\": 20, \"core_price\": 1, \"budget\": 420, \"design\": {\"servers\": 6, \"pool\": 30, \"cache_s\": 0, \"replicas\": 2, \"cores\": 16}}\n",
+          "expected": "{\"servers\": 8, \"pool\": 2, \"cache_s\": 20, \"replicas\": 0, \"cores\": 16}\nservers:ok connections:ok database:ok cost:ok changes:ok\nnull\nno design\n",
+          "explanation": "The old design opens 240 connections where 160 are allowed, reads the menu 5600 times a second and costs 928. A pool of 2 is enough for 8 servers. A cache of 20 s leaves 120 reads a second. Then one machine does all the work, 54% busy, and the price is 416. In the second case the servers are too few as well. That makes four changes, and with only three the cheapest design costs 928."
+        },
+        {
+          "input": "1\n{\"views\": 5900, \"bookings\": 100, \"server_rps\": 1000, \"pages\": 500, \"fresh_s\": 5, \"read_ms\": 20, \"write_ms\": 20, \"core_conns\": 10, \"server_price\": 20, \"core_price\": 1, \"budget\": 490, \"design\": {\"servers\": 8, \"pool\": 2, \"cache_s\": 1, \"replicas\": 0, \"cores\": 20}}\n",
+          "expected": "{\"servers\": 8, \"pool\": 2, \"cache_s\": 5, \"replicas\": 8, \"cores\": 6}\nservers:ok connections:ok database:ok cost:ok changes:ok\n",
+          "explanation": "Here reads are the work: with the longest cache there are still 800 a second, 16,000 ms of work. One machine would need 26 cores, for 836 in all. With eight replicas and the primary at 6 cores each, the price is 484 in all, servers included."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"views\": 1, \"bookings\": 1, \"server_rps\": 100, \"pages\": 1, \"fresh_s\": 1, \"read_ms\": 1, \"write_ms\": 1, \"core_conns\": 1, \"server_price\": 1, \"core_price\": 1, \"budget\": 2, \"design\": {\"servers\": 1, \"pool\": 1, \"cache_s\": 1, \"replicas\": 0, \"cores\": 1}}\n",
+          "note": "the design handed over is already good"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"views\": 1420, \"bookings\": 80, \"server_rps\": 1000, \"pages\": 50, \"fresh_s\": 10, \"read_ms\": 50, \"write_ms\": 20, \"core_conns\": 1, \"server_price\": 20, \"core_price\": 1, \"budget\": 49, \"design\": {\"servers\": 4, \"pool\": 1, \"cache_s\": 10, \"replicas\": 2, \"cores\": 5}}\n{\"views\": 1420, \"bookings\": 80, \"server_rps\": 1000, \"pages\": 50, \"fresh_s\": 10, \"read_ms\": 50, \"write_ms\": 20, \"core_conns\": 4, \"server_price\": 20, \"core_price\": 1, \"budget\": 49, \"design\": {\"servers\": 2, \"pool\": 6, \"cache_s\": 10, \"replicas\": 0, \"cores\": 3}}\n",
+          "note": "servers at 75%, the pool at 80%, the database at 70%, the budget and the three changes used up; then all connections used"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"views\": 5300, \"bookings\": 700, \"server_rps\": 1000, \"pages\": 300, \"fresh_s\": 20, \"read_ms\": 5, \"write_ms\": 20, \"core_conns\": 10, \"server_price\": 20, \"core_price\": 1, \"budget\": 610, \"design\": {\"servers\": 8, \"pool\": 3, \"cache_s\": 10, \"replicas\": 3, \"cores\": 16}}\n",
+          "note": "replicas do not take the bookings off the primary, they repeat them"
+        },
+        {
+          "input": "1\n{\"views\": 5600, \"bookings\": 400, \"server_rps\": 1000, \"pages\": 300, \"fresh_s\": 20, \"read_ms\": 5, \"write_ms\": 20, \"core_conns\": 10, \"server_price\": 20, \"core_price\": 1, \"budget\": 335, \"design\": {\"servers\": 16, \"pool\": 12, \"cache_s\": 20, \"replicas\": 0, \"cores\": 13}}\n",
+          "note": "too much of everything: the way is down"
+        },
+        {
+          "input": "1\n{\"views\": 5600, \"bookings\": 400, \"server_rps\": 1000, \"pages\": 300, \"fresh_s\": 20, \"read_ms\": 5, \"write_ms\": 20, \"core_conns\": 10, \"server_price\": 100, \"core_price\": 5, \"budget\": 3000, \"design\": {\"servers\": 2, \"pool\": 50, \"cache_s\": 0, \"replicas\": 8, \"cores\": 10}}\n",
+          "note": "four changes would be cheap, three are far too dear"
+        },
+        {
+          "input": "1\n{\"views\": 900, \"bookings\": 30, \"server_rps\": 100, \"pages\": 60, \"fresh_s\": 5, \"read_ms\": 20, \"write_ms\": 10, \"core_conns\": 10, \"server_price\": 20, \"core_price\": 10, \"budget\": 540, \"design\": {\"servers\": 26, \"pool\": 2, \"cache_s\": 5, \"replicas\": 2, \"cores\": 3}}\n",
+          "note": "fewer servers mean fewer caches to fill, and so fewer page reads"
+        },
+        {
+          "input": "1\n{\"views\": 5600, \"bookings\": 400, \"server_rps\": 1000, \"pages\": 300, \"fresh_s\": 20, \"read_ms\": 5, \"write_ms\": 20, \"core_conns\": 10, \"server_price\": 20, \"core_price\": 1, \"budget\": 330, \"design\": {\"servers\": 8, \"pool\": 2, \"cache_s\": 0, \"replicas\": 0, \"cores\": 13}}\n",
+          "note": "only the cache was forgotten"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          3,
+          "small",
+          "mix"
+        ],
+        [
+          3,
+          3,
+          "small",
+          "reads"
+        ],
+        [
+          4,
+          3,
+          "small",
+          "writes"
+        ],
+        [
+          5,
+          3,
+          "small",
+          "servers"
+        ],
+        [
+          6,
+          3,
+          "small",
+          "many"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          30,
+          "large",
+          "mix"
+        ],
+        [
+          8,
+          30,
+          "large",
+          "many"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          30,
+          "large",
+          "reads"
+        ],
+        [
+          10,
+          30,
+          "large",
+          "writes"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Run the old design first and look at each need that fails. For which of the five numbers could a change mend it, and which other need would that hurt?",
+    "Two of the numbers have a best value once you change them at all: a cache kept as long as allowed is never worse, and a pool should be as small as the bookings let it be.",
+    "Go through all servers and replicas. For the other three, compare only two values each: the old one, and the best one for what is already chosen."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(10 · product of three ranges)",
+      "space": "O(1)",
+      "summary": "Choose which three numbers may change and try all their values. Three ranges alone can hold almost 200,000 designs, and there are ten ways to choose the three."
+    },
+    {
+      "name": "optimal",
+      "time": "O(servers · replicas)",
+      "space": "O(1)",
+      "summary": "Go through all servers and replicas. For cache, pool and cores try the old value and the best new one, in that order, count the changes, and keep the cheapest design with at most three."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Another team's design fails in three places. Why not make three separate repairs?",
+    "back": "One number serves several needs. More servers carry the load, but open more connections and fill more caches. Look for changes that hold together."
+  },
+  "related": [
+    "hld-ebook-library-first-design",
+    "hld-audiobook-five-times-traffic",
+    "hld-petrol-pump-payment-gateway"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Doosri team ka mess booking design sudhaaro",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir paanchon zarooratein `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Expected output kai sahi design me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 30`\n- `1 ≤ views ≤ 50000`, `1 ≤ bookings ≤ 5000`, `100 ≤ server_rps ≤ 5000`\n- `1 ≤ pages ≤ 2000`, `1 ≤ fresh_s ≤ 120`\n- `1 ≤ read_ms, write_ms ≤ 200`, `1 ≤ core_conns ≤ 100`\n- prices 1 se 1000, `1 ≤ budget ≤ 10^6`\n- saunpa hua design ranges ke andar hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai.",
+        "no_answer": "Agar ek bhi design aisa na ho jo paanchon zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design paanchon zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "Pehle purana design chalao aur har fail hoti zaroorat dekho. Paanch me se kis number ka badlaav use theek kar sakta hai, aur wo kis doosri zaroorat ko bigaadega?",
+        "Do numbers aise hain jinki badalne par ek sabse achhi value hoti hai: jitni der allowed hai utni der ka cache kabhi bura nahi, aur pool utna chhota ho jitna bookings hone dein.",
+        "Servers aur replicas ki saari values dekho. Baaki teen ke liye sirf do do values milao: purani, aur ab tak ke chunaav ke liye sabse achhi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Chuno ki kaunse teen number badal sakte hain aur unki saari values aazmao. Teen ranges me hi lagbhag 2 lakh design ho sakte hain, aur teen chunne ke das tareeke hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Servers aur replicas ki saari values dekho. Cache, pool aur cores ke liye isi kram me purani aur sabse achhi nayi value aazmao, badlaav gino, aur zyada se zyada teen badlaav wala sabse sasta design rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Purana design 240 connections kholta hai jabki 160 ki ijaazat hai, har second 5600 baar menu padhta hai aur 928 ka hai. 8 servers ke liye 2 ka pool kaafi hai. 20 s ke cache ke baad har second sirf 120 reads bachte hain. Tab ek hi machine saara kaam karti hai, 54% busy, aur daam 416 hai. Doosre case me servers bhi kam hain, isliye unhe bhi badalna padega. Tab chaar badlaav ho jaate hain, aur sirf teen badlaav wala sabse sasta design 928 ka hai."
+            },
+            {
+              "explanation": "Yahan kaam reads ka hai: sabse lambe cache ke saath bhi har second 800 reads hain, yaani 16,000 ms kaam. Ek machine ko 26 cores chahiye, kul daam 836. Aath replicas aur ek primary, har machine 6 cores ki, lein to servers milakar kul daam 484 hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Doosri team ka design teen jagah fail hota hai. Teen alag marammat kyun nahi?",
+        "back": "Ek number kai zarooratein sambhalta hai. Zyada servers load uthate hain, par zyada connections kholte aur zyada caches bharte hain. Aise badlaav dhoondo jo saath me tikein."
+      }
+    }
+  }
+}

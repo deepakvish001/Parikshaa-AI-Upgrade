@@ -1,0 +1,61 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-milk-slip-server-queue",
+  "version": 1,
+  "title": "The line at the milk slip server",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "sd-hld",
+  "topic": "hld-slow-and-tail",
+  "tags": {
+    "topics": [
+      "system-design",
+      "latency",
+      "capacity"
+    ],
+    "patterns": [
+      "queueing",
+      "utilization"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h4",
+      "module": "Slow, and the slowest one in a hundred",
+      "position": 4
+    }
+  ],
+  "kind": "numeric",
+  "stem": "One server at a milk collection centre makes payment slips, one at a time, in 20 ms on average. Requests come at random: 25 a second on normal days, 45 a second in the festival week. The average time a request waits in line, before its own work starts, is\n\n`wait = S × u ÷ (1 − u)`\n\nHere `S` is the average time for one slip and `u` is the part of each second the server is busy (0 to 1). How many times as long is this wait in the festival week as on normal days?",
+  "answer": 9,
+  "tolerance": 0.09,
+  "unit": "times as long",
+  "explanation": "1. How busy is the server? 20 ms is 0.02 s. Normal days: 25 × 0.02 = 0.5. Festival week: 45 × 0.02 = 0.9.\n2. Normal wait: 20 × 0.5 ÷ 0.5 = 20 ms.\n3. Festival wait: 20 × 0.9 ÷ 0.1 = 180 ms.\n4. 180 ÷ 20 = **9 times**.\n\nThe requests grew only 1.8 times. The wait grew 9 times, because what counts is the free part of the server: it shrank from 0.5 to 0.1. At `u` = 0.95 the wait would be 380 ms, more than double again.\n\nWith its own 20 ms added, a request takes 40 ms and then 200 ms, which is 5 times. That is a true figure, but for the total time and not for the wait.\n\nThis is why servers are planned with free room and not at 90%.\n\n**If you got another number**\n\n- 1.8: took the wait to grow like the requests, 45 ÷ 25\n- 5: compared waiting plus the slip's own time, 200 ms with 40 ms; only the wait is asked\n- 10: used 1 ÷ (1 − u) for the festival week, which counts the slip's own time as well",
+  "time_target_sec": 210,
+  "solver": "import json\ndef wait(rate, s=0.02):\n    # a newcomer waits for everyone already there: sum over n of n * P(n) * s\n    u = rate * s\n    p, total = 1 - u, 0.0\n    for n in range(5000):\n        total += n * p * s\n        p *= u\n    return total\nprint(json.dumps({\"answer\": round(wait(45) / wait(25), 6)}))\n",
+  "revision_card": {
+    "front": "A server goes from 50% to 90% busy. What happens to the average wait in line (random arrivals, one server)?",
+    "back": "It becomes 9 times as long: u ÷ (1 − u) goes from 1 to 9."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Doodh ki parchi wale server ki line",
+      "stem": "Doodh collection centre ka ek server payment slips banata hai, ek baar me ek, average 20 ms me. Requests random aati hain: aam dinon me 25 per second, festival week me 45 per second. Slip banna shuru hone se pehle har request line me average itna wait karti hai:\n\n`wait = S × u ÷ (1 − u)`\n\nYahan `S` ek slip ka average time hai aur `u` har second ka wo hissa jisme server busy hai (0 se 1). Festival week me ye wait aam dinon ke wait ka kitna guna hai?",
+      "unit": "guna",
+      "explanation": "1. Server kitna busy hai? 20 ms yaani 0.02 s. Aam din: 25 × 0.02 = 0.5. Festival week: 45 × 0.02 = 0.9.\n2. Aam din ka wait: 20 × 0.5 ÷ 0.5 = 20 ms.\n3. Festival ka wait: 20 × 0.9 ÷ 0.1 = 180 ms.\n4. 180 ÷ 20 = **9 guna**.\n\nRequests sirf 1.8 guna badhin. Wait 9 guna badha, kyunki asli baat server ka khaali hissa hai: wo 0.5 se 0.1 reh gaya. `u` = 0.95 par wait 380 ms hota, yaani phir dugne se zyada.\n\nApne 20 ms jod do to request 40 ms leti thi, ab 200 ms, yaani 5 guna. Ye number sach hai, par total time ka, wait ka nahi.\n\nIsiliye servers me khaali jagah chhod kar plan karte hain, 90% par nahi.\n\n**Agar tumhara number alag aaya**\n\n- 1.8: socha ki wait requests jitna hi badhta hai, 45 ÷ 25\n- 5: wait aur slip ka apna time jod kar mukabla kiya, 200 ms aur 40 ms; poocha sirf wait hai\n- 10: festival week ke liye 1 ÷ (1 − u) lagaya, jisme slip ka apna time bhi gina jaata hai",
+      "revision_card": {
+        "front": "Server 50% se 90% busy ho jaaye, to line ka average wait (random requests, ek server)?",
+        "back": "9 guna: u ÷ (1 − u) 1 se 9 ho jaata hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,429 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-two-devices-one-folder",
+  "version": 1,
+  "title": "One Survey Folder on Several Laptops",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "system-design",
+      "file-sync",
+      "conflicts"
+    ],
+    "patterns": [
+      "optimistic-versioning",
+      "conflict-copy",
+      "tombstones"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known ideas of versions, delete marks and conflict copies in file sync.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "File sync",
+      "position": 101
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The program plays the laptops:\n\n- `edit <laptop> <name> <blocks>`: the file gets these blocks on that laptop, which is offline. The blocks are joined by commas.\n- `del <laptop> <name>`: the file is deleted on that laptop.\n- `sync <laptop>`: the laptop pushes its changed files in the order of their names, giving the needed blocks and pushing again when it is told `need`. Then it asks for the changes since its last sync and takes them over.\n- `cut <laptop>`: the same pushes reach the server, but the line drops and the laptop hears no answer. It will push these files again, with the old `base`; rule 3 is there for this.",
+  "output_format": "For each push of a `sync` or a `cut`, a line: the laptop, the three parts of the last answer, `gave` and the number of blocks given. After a `sync` one more line: the laptop, `has`, and its files in the order of their names as `name:version:blocks`, or `nothing`. After a `cut`, the laptop and `lost`.",
+  "constraints": "- `1 ≤ q ≤ 900`\n- Laptops: `L1` to `L4`. File names: 1 to 40 lowercase letters, digits, `~` or `L`\n- A file has 1 to 8 blocks; a block name has 1 to 4 lowercase letters or digits",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 900,
+      "note": "lines after the first"
+    }
+  ],
+  "statement_rules": {
+    "no_answer": "Deleting a file that was never stored falls under rule 2 and returns `(\"same\", name, 0)`.",
+    "output_when_empty": "If the input has neither a `sync` nor a `cut`, nothing is printed.",
+    "ties": "Two files never share a version, so the order of `changes` is always clear."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-push-wins.py"
+      },
+      "expect": "WA",
+      "why": "Stores every push over whatever is there, so the work of the laptop that synced first is gone without a word."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-own-lost-answer-is-a-conflict.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the base version, so a laptop that did not hear the answer to its last push gets a conflict with itself."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-second-copy-on-repeat.py"
+      },
+      "expect": "WA",
+      "why": "Always takes a fresh name for a copy, so a push that is repeated after a lost answer makes the same copy twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-delete-leaves-no-mark.py"
+      },
+      "expect": "WA",
+      "why": "Leaves deleted files out of the changes, so the other laptops keep a file that is gone and never hear of it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-delete-beats-edit.py"
+      },
+      "expect": "WA",
+      "why": "Lets a delete made offline remove a file that somebody else has edited since, and that edit is lost."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nedit L1 map a,b\nsync L1\nsync L2\nedit L1 map a,c\nedit L2 map d,b\nsync L1\nsync L2\nsync L1\n",
+          "expected": "L1 saved map 1 gave 2\nL1 has map:1:a,b\nL2 has map:1:a,b\nL1 saved map 2 gave 1\nL1 has map:2:a,c\nL2 copy map~L2~1 3 gave 1\nL2 has map:2:a,c map~L2~1:3:d,b\nL1 has map:2:a,c map~L2~1:3:d,b\n",
+          "explanation": "Both laptops edit version 1. `L1` syncs first and gets version 2, giving only the new block `c`. The push of `L2` has base 1, but the file is at 2 and was stored by `L1`: both contents stay, and in the end both laptops have both files."
+        },
+        {
+          "input": "9\nedit L1 map a\nsync L1\nsync L2\ndel L2 map\nedit L1 map b\ncut L1\nedit L1 map c\nsync L1\nsync L2\n",
+          "expected": "L1 saved map 1 gave 1\nL1 has map:1:a\nL2 has map:1:a\nL1 saved map 2 gave 1\nL1 lost\nL1 saved map 3 gave 1\nL1 has map:3:c\nL2 kept map 3 gave 0\nL2 has map:3:c\n",
+          "explanation": "`L1` does not hear that version 2 was stored and pushes again with base 1. Version 2 is its own, so this is no conflict. The delete of `L2` was made on version 1, and the file has been edited since: the edit wins, and `L2` gets the file back."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nsync L1\n",
+          "note": "a sync with nothing in the folder"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nedit L1 a x\ndel L1 a\nsync L1\nedit L1 a y,y,x,y\nsync L1\n",
+          "note": "a file made and deleted before the first sync; a block that comes twice is given once"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "12\nedit L1 map a\nsync L1\nedit L2 map b\ncut L2\ncut L2\nsync L2\nedit L3 map b\nsync L3\nedit L2 map c\nsync L1\nedit L1 map d\nsync L2\n",
+          "note": "the push that made a copy is repeated after a lost answer, then a second, other copy"
+        },
+        {
+          "input": "10\nedit L1 map a,b\nsync L1\nsync L2\nsync L3\ndel L1 map\nsync L1\nsync L3\nedit L2 map a,c\nsync L2\nsync L1\n",
+          "note": "a delete reaches the other laptop, and an edit of the old version brings the file back"
+        },
+        {
+          "input": "11\nedit L1 map a\nsync L1\nsync L2\nedit L1 map b\nedit L2 map b\nsync L1\nsync L2\ndel L1 map\ndel L2 map\nsync L2\nsync L1\n",
+          "note": "both make the same edit, both delete: no conflict and no new version"
+        },
+        {
+          "input": "9\nedit L1 map a\nsync L1\nedit L1 map b\ncut L1\nsync L2\nedit L2 map c\nsync L2\nedit L1 map d\nsync L1\n",
+          "note": "own lost answer, but another laptop has edited since: a real conflict"
+        },
+        {
+          "input": "12\nedit L1 map a\nsync L1\nedit L2 map b\nsync L2\ndel L2 map~L2~1\nsync L2\nedit L1 map c\nedit L2 map b\nsync L1\nsync L2\nsync L1\nsync L3\n",
+          "note": "a deleted copy keeps its name taken, so the next conflict uses number 2"
+        },
+        {
+          "input": "9\nedit L1 road p,q\nedit L1 bridge q,r\nedit L2 road s,q,s\nedit L2 pond r\ndel L2 well\nsync L1\ncut L2\nsync L2\nsync L1\n",
+          "note": "need comes before every other rule, and several files go in the order of their names"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          25,
+          2,
+          1,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          2,
+          2,
+          3,
+          "lossy"
+        ],
+        [
+          3,
+          40,
+          3,
+          2,
+          4,
+          "mix"
+        ],
+        [
+          4,
+          40,
+          2,
+          1,
+          2,
+          "deletes"
+        ],
+        [
+          5,
+          50,
+          3,
+          2,
+          3,
+          "lossy"
+        ],
+        [
+          6,
+          60,
+          4,
+          2,
+          4,
+          "copies"
+        ],
+        [
+          7,
+          80,
+          3,
+          2,
+          3,
+          "deletes"
+        ],
+        [
+          8,
+          100,
+          3,
+          1,
+          4,
+          "lossy"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          900,
+          4,
+          12,
+          300,
+          "rare"
+        ],
+        [
+          10,
+          900,
+          4,
+          20,
+          60,
+          "rare"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          600,
+          2,
+          2,
+          5,
+          "lossy"
+        ],
+        [
+          12,
+          900,
+          4,
+          3,
+          6,
+          "deletes"
+        ],
+        [
+          13,
+          900,
+          3,
+          3,
+          5,
+          "copies"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write down, for each file, what the server must remember so that all six rules can be answered. The content alone is not enough.",
+    "A deleted file must stay in your table with its version and `None`. How else would the other laptop hear about it?",
+    "Keep `(version, laptop, blocks)` for each name and one small method that stores a change. The rules are then a row of `if` lines in the order of the statement."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(stored changes) per call",
+      "space": "O(stored changes)",
+      "summary": "Keep only a diary of all stored changes and find the state of a file by reading the diary from the end each time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(blocks) per push, O(files) per question for changes",
+      "space": "O(files + blocks)",
+      "summary": "One row for each file with its version, the laptop that stored it and its blocks; a deleted file keeps its row. The rules read only that row."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Two laptops edited the same file offline. How does the server notice, and what does it do?",
+    "back": "The push names the version it started from. If the file has moved on since, by another laptop, the server keeps both contents, the second under a new name."
+  },
+  "related": [
+    "hld-everyone-ends-with-one-text",
+    "hld-shared-notes-that-expire"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kai laptops par ek survey folder",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Laptops ka kaam program karta hai:\n\n- `edit <laptop> <name> <blocks>`: us offline laptop par file ka content ye blocks ban jaata hai. Blocks ke beech comma hai.\n- `del <laptop> <name>`: us laptop par file delete hoti hai.\n- `sync <laptop>`: laptop apni badli hui files naam ke kram me push karta hai, aur jawab `need` ho to maange gaye blocks deta hai aur dobara push karta hai. Phir wo apne pichhle sync ke baad ke changes maangta hai aur unhe apna leta hai.\n- `cut <laptop>`: wahi pushes server tak pahunchte hain, par line kat jaati hai aur laptop ko koi jawab nahi milta. Wo ye files purane `base` ke saath phir push karega; niyam 3 isi ke liye hai.",
+      "output_format": "`sync` ya `cut` ke har push ke liye ek line: laptop, aakhri jawab ke teen hisse, `gave` aur diye gaye blocks ki ginti. `sync` ke baad ek aur line: laptop, `has`, aur uski files naam ke kram me `name:version:blocks` ki tarah, ya `nothing`. `cut` ke baad laptop aur `lost`.",
+      "constraints": "- `1 ≤ q ≤ 900`\n- Laptops: `L1` se `L4` tak. File ke naam: 1 se 40 lowercase letters, digits, `~` ya `L`\n- Ek file me 1 se 8 blocks; block ke naam me 1 se 4 lowercase letters ya digits",
+      "statement_rules": {
+        "no_answer": "Jo file kabhi store nahi hui, use delete karna niyam 2 me aata hai aur `(\"same\", name, 0)` lautata hai.",
+        "output_when_empty": "Agar input me na `sync` ho na `cut`, to kuch print nahi hota.",
+        "ties": "Do files ka version kabhi ek nahi hota, isliye `changes` ka kram hamesha saaf hai."
+      },
+      "hints": [
+        "Har file ke liye likho ki server ko kya yaad rakhna hoga taaki chhe ke chhe niyamon ka jawab diya ja sake. Akela content kaafi nahi.",
+        "Deleted file ko apne version aur `None` ke saath table me rehna hai. Warna doosre laptop ko uska pata kaise chalega?",
+        "Har naam ke liye `(version, laptop, blocks)` rakho, aur ek chhota method jo badlaav store kare. Phir niyam statement ke kram me `if` ki lines hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sirf store hue saare badlaavon ki diary rakho aur file ki haalat har baar diary ko ant se padh kar nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har file ki ek row, jisme version, store karne wala laptop aur blocks hain; deleted file ki row bhi rehti hai. Niyam sirf wahi row padhte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono laptops version 1 ko edit karte hain. `L1` pehle sync karta hai aur version 2 paata hai, sirf naya block `c` dekar. `L2` ke push ka base 1 hai, par file 2 par hai aur use `L1` ne store kiya: dono content rehte hain, aur ant me dono laptops ke paas dono files hain."
+            },
+            {
+              "explanation": "`L1` ko pata nahi chalta ki version 2 store ho gaya, aur wo base 1 ke saath phir push karta hai. Version 2 usi ka hai, isliye ye conflict nahi. `L2` ka delete version 1 par tha, aur file uske baad edit hui hai: edit jeetta hai, aur `L2` ko file wapas milti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Do laptops ne offline ek hi file edit ki. Server ko kaise pata chalta hai, aur wo kya karta hai?",
+        "back": "Push batata hai ki wo kis version se shuru hua. File us beech kisi aur laptop se aage badh gayi ho, to server dono content rakhta hai, doosra naye naam se."
+      }
+    }
+  }
+}

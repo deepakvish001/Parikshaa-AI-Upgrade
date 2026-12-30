@@ -1,0 +1,385 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-khata-accounts-that-move",
+  "version": 1,
+  "title": "Khata Accounts That Must Move",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1480,
+  "tags": {
+    "topics": [
+      "system-design",
+      "hashing",
+      "partitions"
+    ],
+    "patterns": [
+      "consistent-hashing",
+      "rebalancing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of moving few keys when a consistent hash ring changes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h3",
+      "module": "Spreading keys in code",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `size points`. Every other line is `join <name>`, `leave <name>` or `put <key>`. The first of them is a `join`. Only a server on the circle leaves, never the last one, and only a server that is not on the circle joins.",
+  "output_format": "For `put`, the key and its owner. For `join` and `leave`, a line `<key> <old> -> <new>` for each tuple, then `moved <m>`, the number of tuples.",
+  "constraints": "- `2 ≤ q ≤ 1001`\n- `size` is `101`, `503` or `1013`\n- `1 ≤ points ≤ 20`, at most 20 different server names\n- A name or a key has 1 to 8 lowercase letters or digits.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 1001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 101,
+      "max": 1013
+    },
+    {
+      "name": "points",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no account moves, only the line moved 0 is printed.",
+    "ties": "On one position the name first in alphabetical order, among the servers now on the circle, owns the point."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-to-one-neighbour.py"
+      },
+      "expect": "WA",
+      "why": "Gives all accounts of a leaving server to one neighbour, the next one after its first point. With several points each piece has its own next server."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shared-point-lost.py"
+      },
+      "expect": "WA",
+      "why": "Takes the position itself away when a server leaves, so another server that stood on the same position loses its point too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-newcomer-takes-the-tie.py"
+      },
+      "expect": "WA",
+      "why": "Lets the server that joins last win a shared position, so the owner depends on the order of joining and not only on who is there."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-joins-without-moving.py"
+      },
+      "expect": "WA",
+      "why": "Puts the new server on the circle but does not move the stored accounts, so a read by the new circle asks a server that has nothing."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10\n101 2\njoin jamun\nput asha\nput ravi\nput nita\nput mohan\nput vijay\njoin sal\njoin ashok\nleave sal\n",
+          "expected": "moved 0\nasha jamun\nravi jamun\nnita jamun\nmohan jamun\nvijay jamun\nnita jamun -> sal\nravi jamun -> sal\nvijay jamun -> sal\nmoved 3\nasha jamun -> ashok\nmohan jamun -> ashok\nmoved 2\nnita sal -> ashok\nravi sal -> jamun\nvijay sal -> jamun\nmoved 3\n",
+          "explanation": "`jamun` stands at 1 and 25, `sal` at 13 and 35, `ashok` at 28 and 67. `vijay` (2), `ravi` (7) and `nita` (34) lie before a point of `sal`. `ashok` takes `mohan` (38) and `asha` (51). When `sal` leaves, `ravi` and `vijay` find 25 next, but `nita` finds 67."
+        },
+        {
+          "input": "9\n101 2\njoin neem\nput ravi\nput kiran\nput asha\njoin aam\nput ravi\nleave aam\njoin imli\n",
+          "expected": "moved 0\nravi neem\nkiran neem\nasha neem\nasha neem -> aam\nkiran neem -> aam\nravi neem -> aam\nmoved 3\nravi aam\nasha aam -> neem\nkiran aam -> neem\nravi aam -> neem\nmoved 3\nmoved 0\n",
+          "explanation": "`neem` stands at 7 and 56, `aam` at 7 and 54. On 7 the name `aam` comes first, so it takes `ravi` (7) and `kiran` (58, round to 7). When `aam` leaves, the point of `neem` at 7 is still there. `imli` at 15 and 21 has no account before it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n101 1\njoin neem\n",
+          "note": "the first server, nothing stored"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "11\n101 1\njoin imli\nput ravi\nput vijay\nput bala\njoin neem\nleave imli\njoin aam\nleave neem\njoin neem\nleave aam\n",
+          "note": "an account exactly on a point, one before it and one after"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "12\n101 2\njoin jamun\njoin sal\nput asha\nput ravi\nput nita\nput mohan\nput bala\nput om\nleave sal\njoin sal\nleave jamun\n",
+          "note": "a server that leaves and comes back gets the same accounts"
+        },
+        {
+          "input": "8\n101 2\njoin aam\nput ravi\nput kiran\njoin neem\nput vijay\nleave aam\njoin aam\n",
+          "note": "the newcomer's name is later in the order: the shared point stays where it is"
+        },
+        {
+          "input": "9\n101 1\njoin ashok\nput om\nput pooja\njoin neem\nput lata\nleave neem\njoin jamun\nleave ashok\n",
+          "note": "an account over the end of the circle"
+        },
+        {
+          "input": "8\n101 1\njoin peepal\nput asha\njoin ashok\nput asha\nput asha\nleave ashok\nput asha\n",
+          "note": "the same account is put again after a change"
+        },
+        {
+          "input": "17\n503 8\njoin neem\njoin bargad\njoin imli\njoin sal\nput a1\nput a2\nput a3\nput a4\nput a5\nput a6\nput a7\nput a8\nleave sal\nleave imli\njoin sal\njoin imli\n",
+          "note": "many points: the accounts of one server go to several others"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          25,
+          101,
+          2,
+          "churn"
+        ],
+        [
+          2,
+          40,
+          101,
+          3,
+          "churn"
+        ],
+        [
+          3,
+          50,
+          101,
+          5,
+          "few"
+        ],
+        [
+          4,
+          60,
+          503,
+          4,
+          "churn"
+        ],
+        [
+          5,
+          60,
+          101,
+          8,
+          "churn"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          6,
+          1000,
+          1013,
+          20,
+          "crowd"
+        ],
+        [
+          7,
+          1000,
+          503,
+          10,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          8,
+          700,
+          101,
+          12,
+          "churn"
+        ],
+        [
+          9,
+          900,
+          1013,
+          1,
+          "churn"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Draw the points of sample 1 before and after `join sal`. Which pieces of the circle change hands?",
+    "A server that joins can only receive accounts; a server that leaves can only give its own away.",
+    "Two servers may share a position. When one goes, the point of the other must still be there: keep the pairs of position and name, not one name for each position."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k · size) per change",
+      "space": "O(k + size)",
+      "summary": "At each change, walk from every account's position twice, on the old circle and on the new one, and compare. Right, but it looks at all accounts and takes single steps."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k log p) for join, O(own · log p) for leave, for p points",
+      "space": "O(k + p)",
+      "summary": "A sorted list of pairs (position, name) and a dict from account to owner. A leave asks only for the accounts of the one who goes; a join keeps those that now find the new server."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A server joins or leaves a consistent hash ring. Which keys move?",
+    "back": "On a join, only the keys that now meet one of its points first, and all go to it. On a leave, only its own keys, each to the next point after it, so to several servers."
+  },
+  "related": [
+    "hld-fee-receipts-change-partition",
+    "hld-milk-orders-find-server",
+    "hld-bus-trackers-fair-share"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaunse khata accounts jagah badlenge",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `size points` hai. Baaki har line `join <name>`, `leave <name>` ya `put <key>` hai. Unme pehli `join` hai. Sirf circle par khada server leave karta hai, aakhri bacha hua kabhi nahi, aur sirf wahi server join karta hai jo circle par nahi hai.",
+      "output_format": "`put` ke liye key aur uska owner. `join` aur `leave` ke liye har tuple ki ek line `<key> <old> -> <new>`, phir `moved <m>`, yaani tuples ki ginti.",
+      "constraints": "- `2 ≤ q ≤ 1001`\n- `size` `101`, `503` ya `1013` hai\n- `1 ≤ points ≤ 20`, zyada se zyada 20 alag server names\n- Name ya key me 1 se 8 lowercase letters ya digits hote hain.",
+      "statement_rules": {
+        "output_when_empty": "Koi account na hile to sirf line moved 0 print hoti hai.",
+        "ties": "Ek position par abhi circle ke servers me se alphabetical order me pehla naam us point ka owner hai."
+      },
+      "hints": [
+        "Sample 1 ke points `join sal` se pehle aur baad me banao. Circle ke kaunse tukdon ka owner badalta hai?",
+        "Jo server join karta hai wo sirf accounts le sakta hai; jo leave karta hai wo sirf apne de sakta hai.",
+        "Do servers ek position par ho sakte hain. Ek jaaye to doosre ka point wahin rehna chahiye: position aur naam ke jode rakho, har position ka ek hi naam nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har badlaav par har account ki position se do baar chalo, purane circle par aur naye par, aur milao. Sahi hai, par saare accounts dekhta hai aur ek ek kadam chalta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Jodon (position, name) ki sorted list aur account se owner ka dict. Leave sirf jaane wale ke accounts ko dekhta hai; join unhe rakhta hai jinhe ab naya server milta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`jamun` 1 aur 25 par khada hai, `sal` 13 aur 35 par, `ashok` 28 aur 67 par. `vijay` (2), `ravi` (7) aur `nita` (34) `sal` ke kisi point se pehle hain. `ashok` `mohan` (38) aur `asha` (51) ko leta hai. `sal` jaata hai to `ravi` aur `vijay` ko agla 25 milta hai, par `nita` ko 67."
+            },
+            {
+              "explanation": "`neem` 7 aur 56 par khada hai, `aam` 7 aur 54 par. 7 par naam `aam` pehle aata hai, isliye wo `ravi` (7) aur `kiran` (58, ghoom kar 7) ko leta hai. `aam` ke jaane par 7 par `neem` ka point ab bhi hai. `imli` 15 aur 21 par khada hai, par kisi account ko sabse pehle uska point nahi milta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Consistent hash ring me ek server aata ya jaata hai. Kaunsi keys hilti hain?",
+        "back": "Aane par sirf wo keys jinhe ab uska point pehle milta hai, aur sab usi ke paas jaati hain. Jaane par sirf uski apni keys, har ek apne agle point par, isliye kai servers par."
+      }
+    }
+  }
+}

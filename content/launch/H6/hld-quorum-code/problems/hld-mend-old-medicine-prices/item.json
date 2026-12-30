@@ -1,0 +1,414 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-mend-old-medicine-prices",
+  "version": 1,
+  "title": "Mend Old Medicine Prices While Reading",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "system-design",
+      "read-repair",
+      "replication"
+    ],
+    "patterns": [
+      "read-repair",
+      "quorum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of read repair on replicated copies.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h6",
+      "module": "Quorum pieces in code",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `r`. Every other line is `start <rid>`, `reply <rid> <node> <version> <price>` or `close <rid>`. A reply or a close comes only for a read that is open. Some reads may never be closed.",
+  "output_format": "One line for each call you make, in the order of the calls: `<rid> answer <price> v<version>`, `<rid> failed`, or `<rid> mend <node> to <price> v<version>`.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ r ≤ 9`, `1 ≤ node ≤ 20`\n- `1 ≤ version ≤ 1000`, `1 ≤ price ≤ 5000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 9
+    },
+    {
+      "name": "node",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "version",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If you never have to call a function, nothing is printed.",
+    "ties": "Within one read, copies with the same version have the same price, so neither of them is older."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-late-replies.py"
+      },
+      "expect": "WA",
+      "why": "Is done with a read once it is answered, so a slow node with an old copy is never mended."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-late-news-mends-only-its-node.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the node that replied last, so a newer version that comes late never reaches the nodes that replied before."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sends-the-same-mend-again.py"
+      },
+      "expect": "WA",
+      "why": "Does not note what a mended node holds now, so every later reply sends the same copy to it again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-answers-with-the-last-reply.py"
+      },
+      "expect": "WA",
+      "why": "Answers with the reply that completed the count instead of the newest of them."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\n2\nstart a\nreply a 3 5 40\nreply a 1 7 45\nreply a 2 6 42\nstart b\nreply b 1 4 90\nclose b\n",
+          "expected": "a answer 45 v7\na mend 3 to 45 v7\na mend 2 to 45 v7\nb failed\n",
+          "explanation": "The second reply completes read `a`: version 7 is the newest, and node 3 is behind. Node 2 replies late with version 6 and is mended too. Read `b` gets 1 reply of the 2 it needs."
+        },
+        {
+          "input": "7\n2\nstart c\nreply c 4 2 10\nreply c 2 3 12\nreply c 1 5 15\nreply c 3 5 15\nclose c\n",
+          "expected": "c answer 12 v3\nc mend 4 to 12 v3\nc mend 2 to 15 v5\nc mend 4 to 15 v5\n",
+          "explanation": "The shop gets the price 12, the newest of the first 2 replies. Then node 1 shows version 5, so nodes 2 and 4 are both mended, node 4 for the second time. Node 3 already has version 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1\nstart a\nreply a 1 1 5\n",
+          "note": "one read, one reply is enough"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\n3\nstart a\nstart b\nreply a 1 2 20\nreply b 1 9 30\nreply a 2 2 20\nreply b 2 8 31\nreply a 3 1 19\nclose b\n",
+          "note": "exactly r replies, and one fewer"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n2\nstart a\nreply a 5 3 50\nreply a 6 3 50\nreply a 7 3 50\nreply a 8 3 50\nclose a\n",
+          "note": "all copies are the same: nothing to mend"
+        },
+        {
+          "input": "8\n1\nstart a\nreply a 5 1 10\nreply a 4 2 11\nreply a 3 3 12\nreply a 2 4 13\nreply a 1 5 14\nclose a\n",
+          "note": "versions climb with every reply"
+        },
+        {
+          "input": "12\n2\nstart a\nstart b\nreply a 1 9 90\nreply b 1 1 10\nreply b 2 2 11\nreply a 2 8 80\nreply b 3 9 77\nreply a 3 1 70\nclose a\nreply b 4 1 10\nclose b\n",
+          "note": "two open reads do not mix"
+        },
+        {
+          "input": "4\n1\nstart a\nclose a\nstart b\n",
+          "note": "closed with no reply at all"
+        },
+        {
+          "input": "8\n4\nstart a\nreply a 10 1 5\nreply a 9 2 6\nreply a 2 1 5\nreply a 1 3 7\nreply a 11 4 8\nclose a\n",
+          "note": "nodes are mended by number, not by arrival; 10 comes after 9"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          2,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          3,
+          6,
+          2,
+          "many"
+        ],
+        [
+          3,
+          40,
+          2,
+          6,
+          8,
+          "rising"
+        ],
+        [
+          4,
+          50,
+          4,
+          6,
+          4,
+          "short"
+        ],
+        [
+          5,
+          50,
+          1,
+          7,
+          5,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          3,
+          8,
+          3,
+          "many"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2000,
+          5,
+          20,
+          6,
+          "many"
+        ],
+        [
+          8,
+          2000,
+          9,
+          20,
+          900,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          2,
+          20,
+          20,
+          "rising"
+        ],
+        [
+          10,
+          1500,
+          3,
+          12,
+          5,
+          "short"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one read, write a small table: which node holds which version, as far as this read knows.",
+    "The answer goes out once, at reply number `r`. The table goes on living until `close`.",
+    "After every reply from number `r` on, do the same step: find the newest, mend all nodes below it in the table, and write the new version into the table."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m²) for each reply, m replies in the read",
+      "space": "O(q)",
+      "summary": "Keep the plain list of replies and work out from the start, at every reply, what each node must hold by now."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m log m) for each reply, m nodes in the read",
+      "space": "O(m) for each open read",
+      "summary": "For each open read, keep the newest copy and the version each node is known to hold. A mend changes that table."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What is read repair, and may it stop once the reader has the answer?",
+    "back": "A read that sees copies of different versions writes the newest back to the nodes with old ones. Late replies count too: the slow nodes are often the ones that are behind."
+  },
+  "related": [
+    "hld-book-shelf-on-many-nodes",
+    "hld-wedding-menu-edited-offline",
+    "hld-cricket-log-on-most-nodes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Padhte samay dawa ke purane daam theek karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `r` hai. Baaki har line `start <rid>`, `reply <rid> <node> <version> <price>` ya `close <rid>` hai. Reply ya close sirf khule read ke liye aata hai. Kuch reads shayad kabhi close na hon.",
+      "output_format": "Tumhari har call ke liye ek line, calls ke hi kram me: `<rid> answer <price> v<version>`, `<rid> failed`, ya `<rid> mend <node> to <price> v<version>`.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ r ≤ 9`, `1 ≤ node ≤ 20`\n- `1 ≤ version ≤ 1000`, `1 ≤ price ≤ 5000`",
+      "statement_rules": {
+        "output_when_empty": "Agar tumhe koi function call hi na karna pade, to kuch print nahi hota.",
+        "ties": "Ek read ke andar ek hi version ki copies ka daam ek hi hota hai, isliye unme se koi purani nahi."
+      },
+      "hints": [
+        "Ek read ke liye chhoti si table likho: is read ki jaankari me kis node ke paas kaunsa version hai.",
+        "Jawab ek hi baar jaata hai, reply number `r` par. Table `close` tak zinda rehti hai.",
+        "Reply number `r` se lekar har reply ke baad wahi kadam karo: sabse naya dhoondho, table me usse neeche ke saare nodes theek karo, aur naya version table me likho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Replies ki seedhi list rakho aur har reply par shuru se nikalo ki ab tak kis node ke paas kya hona chahiye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har khule read ke liye sabse nayi copy aur har node ka maloom version rakho. Mend us table ko badal deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosra reply read `a` ko poora karta hai: version 7 sabse naya hai, aur node 3 peeche hai. Node 2 der se version 6 ke saath aata hai aur wo bhi theek hota hai. Read `b` ko zaroori 2 me se 1 reply milta hai."
+            },
+            {
+              "explanation": "Dukaan ko daam 12 milta hai, pehle 2 replies me sabse naya. Phir node 1 version 5 dikhata hai, isliye nodes 2 aur 4 dono theek hote hain, node 4 doosri baar. Node 3 ke paas version 5 pehle se hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Read repair kya hai, aur kya wo reader ko jawab milte hi ruk sakta hai?",
+        "back": "Jo read alag versions ki copies dekhta hai, wo sabse nayi copy purane nodes par likh deta hai. Der se aaye replies bhi ginte hain: aksar dheeme nodes hi peeche hote hain."
+      }
+    }
+  }
+}

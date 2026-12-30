@@ -5,7 +5,7 @@ import { Empty, Ring } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
 import { ApiError } from "../api.ts";
 import type { Problem, ProblemSummary, Standing, Submission } from "../practice/client.ts";
-import { answerText, ChoiceField, letterOf, statementBody } from "./choice.tsx";
+import { answerText, ChoiceField, letterOf, RightAnswer, statementBody } from "./choice.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, Loading, Offline, SignedOut, SoonTag, useLearnData, useOnline, useProblem, useProblemSet, useSubmissions, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, BookOpen, icon, Lock, Sparkles } from "./icons.tsx";
@@ -706,6 +706,7 @@ function Explanation({ problem, wrongs }: { readonly problem: Problem; readonly 
           <BookOpen aria-hidden="true" />
           {t(AP.explanation)}
         </h3>
+        <RightAnswer problem={problem} />
         <div className="ln-md" data-content lang={langOf(problem.textLanguage)}>
           <RichText source={problem.editorial} copy={copy} />
         </div>

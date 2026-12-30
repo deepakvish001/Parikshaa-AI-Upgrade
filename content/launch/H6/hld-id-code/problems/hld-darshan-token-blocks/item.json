@@ -1,0 +1,415 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-darshan-token-blocks",
+  "version": 1,
+  "title": "Darshan Tokens Handed Out in Blocks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "system-design",
+      "unique-ids",
+      "crashes"
+    ],
+    "patterns": [
+      "block-allocation",
+      "compare-and-swap"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of reserving a range of numbers in a shared store before using them.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h6",
+      "module": "Unique ids in code",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `size limit`. Every other line is one of these; a `desk` is a short name:\n\n- `take <desk>`: a visitor asks this desk for a token.\n- `crash <desk>`: the desk loses power between two visitors, when no `next()` is running.\n- `cut <desk> before` or `cut <desk> after`: as `take`, but the power goes in the first `swap` of this call, just before or just after the number is saved.\n- `race <desk> <m1> <m2> ...`: as `take`, but just before the first `swap` of this call the temple's website reserves `m1` tokens, just before the second `swap` `m2`, and so on (fewer if fewer are left).\n\nWhen a `cut` or `race` call makes no `swap`, nothing special happens in it.",
+  "output_format": "For each `take`, `cut` and `race`, the desk's name and the token, or `none` for `None`, or `down` when the power went in this call. At the end, a line `saved` and the number in the store.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ size ≤ 1000`, `1 ≤ limit ≤ 10^6`\n- `1 ≤ m1, m2, ... ≤ 1000`, 1 to 5 of them in a line",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "one to five of them in a race line"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line after the settings, and always the line saved.",
+    "ties": "The lines happen one after the other, in the order given.",
+    "no_answer": "A desk with no token in hand and nothing left to reserve prints none."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-does-not-look-at-the-answer.py"
+      },
+      "expect": "WA",
+      "why": "Uses the block although `swap` said `False`, so the desk gives tokens that the website already has."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-block-from-the-first-read.py"
+      },
+      "expect": "WA",
+      "why": "Tries again with a fresh number for the store, but keeps the start of its block from the first read."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-tokens-never-given.py"
+      },
+      "expect": "WA",
+      "why": "Gives up when a full block does not fit, so the last tokens of the day are never given to anybody."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reserves-too-early.py"
+      },
+      "expect": "WA",
+      "why": "Reserves the next block as soon as the last token is given, so every power cut can lose a whole fresh block."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\n4 10\ntake A\ntake B\ntake A\ncrash A\ntake A\ntake A\ntake A\ntake B\n",
+          "expected": "A 1\nB 5\nA 2\nA 9\nA 10\nA none\nB 6\nsaved 10\n",
+          "explanation": "A reserves 1 to 4 and B 5 to 8. The crash loses A's 3 and 4. The new A reserves what is left, 9 and 10, and then there is nothing to reserve. B still has 6 in hand."
+        },
+        {
+          "input": "7\n3 100\ncut A before\ntake A\ncut B after\ntake B\nrace C 2 5\ncut A after\n",
+          "expected": "A down\nA 1\nB down\nB 7\nC 17\nA 2\nsaved 19\n",
+          "explanation": "The first cut saves nothing, so 1 is still free. B's cut comes after 4 to 6 are saved: they are lost, and B goes on with 7 to 9. C reads 9, then 11, then 16, and gets 17 to 19. In the last line A has 2 in hand, so there is no `swap` and no power cut."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n5 1\ntake A\n",
+          "note": "one visitor, one token in all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n2 4\ntake A\ntake B\ntake A\ntake A\ntake B\n",
+          "note": "the last block fits exactly, and then nothing is left"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n3 10\ntake A\nrace B 5 2\nrace B 4\ntake A\n",
+          "note": "the website takes the last tokens during the race"
+        },
+        {
+          "input": "6\n4 6\ntake A\ncut B after\ntake B\ntake A\ncut B before\n",
+          "note": "a cut in the call for the last short block"
+        },
+        {
+          "input": "7\n1 20\ntake A\ntake B\ncrash A\nrace A 1 1 1\ncut B after\ntake B\n",
+          "note": "blocks of one token"
+        },
+        {
+          "input": "6\n3 9\ncrash A\ntake A\ncrash A\ncrash A\ntake A\n",
+          "note": "a desk that crashes before it ever gave a token, and crashes twice"
+        },
+        {
+          "input": "6\n2 50\ntake A\nrace A 9 9\nrace A 9 9\ntake B\ntake A\n",
+          "note": "a race on a desk with tokens in hand changes nothing"
+        },
+        {
+          "input": "5\n10 25\nrace A 10 4\ntake B\ntake A\ntake B\n",
+          "note": "a lost race into a short last block"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          3,
+          12,
+          2,
+          "races"
+        ],
+        [
+          2,
+          30,
+          2,
+          30,
+          3,
+          "cuts"
+        ],
+        [
+          3,
+          40,
+          4,
+          60,
+          2,
+          "mix"
+        ],
+        [
+          4,
+          60,
+          1,
+          40,
+          3,
+          "races"
+        ],
+        [
+          5,
+          60,
+          5,
+          100,
+          4,
+          "cuts"
+        ],
+        [
+          6,
+          60,
+          3,
+          200,
+          2,
+          "races"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2000,
+          50,
+          1000000,
+          20,
+          "races"
+        ],
+        [
+          8,
+          2000,
+          1000,
+          1000000,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          7,
+          5000,
+          5,
+          "cuts"
+        ],
+        [
+          10,
+          1500,
+          3,
+          100000,
+          4,
+          "races"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does a desk need to remember between two visitors? Two numbers are enough.",
+    "In `race`, the number you read is old by the time `swap` runs. Which of your variables were worked out from it?",
+    "Put read, the check for the end, and `swap` in one loop, and work out everything anew in each round. Set the block of the desk only after `swap` has said `True`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(size) for each block",
+      "space": "O(size) for each desk",
+      "summary": "Play the whole temple with plain lists: one number for the store, and for each desk the list of all tokens in its hand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per token, and one round for each lost race",
+      "space": "O(1) for each desk",
+      "summary": "A desk keeps only the next token and the end of its block. A block becomes its own only after the store has said yes."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Servers take blocks of numbers from one store. Why does a crash leave a gap and never a repeat?",
+    "back": "The block is saved as reserved before its first number is used. After a crash, the store knows only that the whole block is gone."
+  },
+  "related": [
+    "hld-parcel-id-from-bits",
+    "hld-toll-id-clock-steps-back",
+    "hld-milk-slip-shard-ids"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Darshan ke token, block ke hisaab se",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `size limit` hai. Baaki har line inme se ek hai; `desk` ek chhota naam hai:\n\n- `take <desk>`: visitor is desk se token maangta hai.\n- `crash <desk>`: do visitors ke beech desk ki bijli jaati hai, jab koi `next()` nahi chal raha.\n- `cut <desk> before` ya `cut <desk> after`: `take` jaisa, par is call ka jo sabse pehla `swap` hai, usi me bijli jaati hai, number save hone se theek pehle ya theek baad.\n- `race <desk> <m1> <m2> ...`: `take` jaisa, par is call ka sabse pehla `swap` hone se theek pehle mandir ki website `m1` tokens reserve karti hai, doosra `swap` hone se theek pehle `m2`, aur aise hi aage (kam bache hon to kam).\n\nJab `cut` ya `race` wali call koi `swap` nahi karti, to usme kuch khaas nahi hota.",
+      "output_format": "Har `take`, `cut` aur `race` ke liye desk ka naam aur token, ya `None` par `none`, ya `down` jab is call me bijli gayi. Ant me ek line: `saved` aur store ka number.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ size ≤ 1000`, `1 ≤ limit ≤ 10^6`\n- `1 ≤ m1, m2, ... ≤ 1000`, 1 to 5 of them in a line",
+      "statement_rules": {
+        "output_when_empty": "Settings ke baad kam se kam ek line hamesha hoti hai, aur saved wali line bhi hamesha.",
+        "ties": "Lines ek ke baad ek usi order me chalti hain jisme di gayi hain.",
+        "no_answer": "Desk ke haath me koi token na ho aur reserve karne ko kuch na bache, to none print hota hai."
+      },
+      "hints": [
+        "Visitors ke beech me desk ko kya yaad rakhna hai? Do numbers kaafi hain.",
+        "`race` me jab `swap` chalta hai tab tak tumhara padha number purana ho chuka hota hai. Tumhare kaunse variables usse nikle the?",
+        "Read, ant ki jaanch aur `swap` ek hi loop me rakho, aur har round me sab kuch naye sire se nikaalo. Desk ka block tabhi set karo jab `swap` `True` keh de."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poora mandir seedhi lists se chalao: store ke liye ek number, aur har desk ke liye uske haath ke saare tokens ki list."
+        },
+        {
+          "name": "optimal",
+          "summary": "Desk sirf agla token aur apne block ka ant rakhti hai. Block tabhi uska hota hai jab store haan keh de."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "A 1 se 4 aur B 5 se 8 reserve karti hai. Crash me A ke 3 aur 4 kho jaate hain. Nayi A bache hue 9 aur 10 reserve karti hai, phir reserve karne ko kuch nahi. B ke haath me 6 ab bhi hai."
+            },
+            {
+              "explanation": "Pehla cut kuch save nahi karta, isliye 1 ab bhi khaali hai. B ka cut 4 se 6 save hone ke baad aata hai: wo kho gaye, aur B 7 se 9 par chalti hai. C pehle 9 padhti hai, phir 11, phir 16, aur use 17 se 19 milte hain. Aakhri line me A ke haath me 2 hai, isliye na `swap` hota hai, na bijli jaati hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Servers ek store se numbers ke block lete hain. Crash se gap kyun rehta hai, par number dobara kyun nahi aata?",
+        "back": "Block ka pehla number dene se pehle poora block reserved save ho jaata hai. Crash ke baad store sirf itna jaanta hai ki poora block ja chuka hai."
+      }
+    }
+  }
+}

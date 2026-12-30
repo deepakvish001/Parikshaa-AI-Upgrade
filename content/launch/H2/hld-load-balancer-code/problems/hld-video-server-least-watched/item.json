@@ -1,0 +1,391 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-video-server-least-watched",
+  "version": 1,
+  "title": "The Video Server With the Fewest Students",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "system-design",
+      "load-balancing",
+      "heap"
+    ],
+    "patterns": [
+      "least-connections",
+      "event-queue"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of least connections.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h2",
+      "module": "A load balancer in code",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `limit` and then the names of the servers in order. Every other line is `<now> <minutes>`, a call of `start`.",
+  "output_format": "For each call, a line with the name of the server, or `full` when `start` returned `None`.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- 1 to 20 servers with different names\n- `1 ≤ limit ≤ 200`\n- `0 ≤ now ≤ 10^6`, `1 ≤ minutes ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "minutes",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one call.",
+    "ties": "Of servers with equally many students, the first in `names` wins. Calls at the same minute happen in the order given.",
+    "no_answer": "When every server is full, print `full`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-frees-a-minute-late.py"
+      },
+      "expect": "WA",
+      "why": "Keeps a student on the server in the minute the lesson ends, so a free place looks taken."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-frees-one-per-call.py"
+      },
+      "expect": "WA",
+      "why": "Takes out only one ended lesson at each call, so after a quiet hour the counts still show students who left long ago."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-the-whole-day.py"
+      },
+      "expect": "WA",
+      "why": "Chooses by the students each server has had all day, so a server stuck with long lessons gets as many new ones as an empty server."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\n2 v1 v2\n0 60\n0 5\n3 10\n5 10\n6 10\n13 10\n",
+          "expected": "v1\nv2\nv1\nv2\nv2\nv1\n",
+          "explanation": "At 3 both servers have 1 student, so `v1` wins the tie. The short lesson on `v2` ends at 5, so at 5 `v2` is empty. At 13 a lesson on `v1` has just ended, which leaves 1 student there and 2 on `v2`."
+        },
+        {
+          "input": "6\n1 v1 v2\n0 10\n2 4\n5 9\n6 9\n9 1\n",
+          "expected": "v1\nv2\nfull\nv2\nfull\n",
+          "explanation": "Each server holds 1 student. At 5 both are taken, and that student is not counted anywhere. At 6 `v2` has just become free. At 9 `v1` is taken until 10 and `v2` until 15."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 v1\n0 1\n",
+          "note": "one server and one student"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1 v1\n0 5\n4 5\n5 5\n",
+          "note": "a place is taken one minute before the end, and free at the end"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n2 v1 v2 v3\n7 3\n7 3\n7 3\n7 3\n7 3\n7 3\n7 3\n",
+          "note": "all in the same minute: the first server wins each tie"
+        },
+        {
+          "input": "8\n4 v1 v2\n0 1\n0 9\n0 2\n0 9\n0 3\n0 9\n6 5\n",
+          "note": "many lessons end between two calls"
+        },
+        {
+          "input": "8\n9 v1 v2\n0 500\n1 2\n3 2\n5 2\n7 2\n9 2\n11 2\n",
+          "note": "long lessons keep a server busy, the other takes the short ones"
+        },
+        {
+          "input": "6\n1 v1\n0 3\n1 50\n2 50\n3 4\n7 1\n",
+          "note": "the one who found no place is not counted later"
+        },
+        {
+          "input": "5\n3 v9 v2 v5\n0 4\n0 4\n4 1\n4 1\n",
+          "note": "the names are not in the order of the alphabet"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          25,
+          2,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          3,
+          1,
+          "exact"
+        ],
+        [
+          3,
+          40,
+          3,
+          3,
+          "gaps"
+        ],
+        [
+          4,
+          40,
+          2,
+          2,
+          "rush"
+        ],
+        [
+          5,
+          60,
+          4,
+          5,
+          "long"
+        ],
+        [
+          6,
+          60,
+          3,
+          2,
+          "exact"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2000,
+          20,
+          10,
+          "rush"
+        ],
+        [
+          8,
+          2000,
+          20,
+          200,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          3,
+          4,
+          "gaps"
+        ],
+        [
+          10,
+          1500,
+          5,
+          2,
+          "exact"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Before you choose a server at `now`, what has to be brought up to date first?",
+    "Keep the lessons that still run, each with its end and its server. Remove all with an end of `now` or earlier.",
+    "A heap keeps the earliest end in front, so you only look at lessons that are really over."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per call",
+      "space": "O(q)",
+      "summary": "Write down every lesson of the day and, for each student, count anew who is watching at this minute. No count can go stale, but each answer walks through the whole day."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + log q) per call, taken over all calls",
+      "space": "O(q)",
+      "summary": "A count for each server and a heap of ends. First take out every lesson that is over and lower its server's count, then choose."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When is least connections better than round robin, and what must be done before each choice?",
+    "back": "When requests take very different times. Before each choice the finished requests must be taken off the counts, or the balancer avoids servers that are free."
+  },
+  "related": [
+    "hld-toll-booths-take-turns",
+    "hld-gas-booking-weighted-turns",
+    "hld-saree-shop-sticky-cart"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse kam students wala video server",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line me `limit` aur phir servers ke naam kram se hain. Baaki har line `<now> <minutes>` hai, yaani `start` ki ek call.",
+      "output_format": "Har call ke liye ek line: server ka naam, ya `full` jab `start` ne `None` lautaya.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- alag naam ke 1 se 20 servers\n- `1 ≤ limit ≤ 200`\n- `0 ≤ now ≤ 10^6`, `1 ≤ minutes ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek call hamesha hoti hai.",
+        "ties": "Barabar students wale servers me `names` me pehla jeetta hai. Ek hi minute ki calls diye hue kram me hoti hain.",
+        "no_answer": "Har server bhara ho to `full` print karo."
+      },
+      "hints": [
+        "`now` par server chunne se pehle kya theek karna zaroori hai?",
+        "Jo lessons abhi chal rahe hain unhe rakho, har ek ka end aur server. Jinka end `now` ya usse pehle hai, sab hatao.",
+        "Heap sabse jaldi khatam hone wale ko aage rakhta hai, isliye sirf wahi lessons dekhne padte hain jo sach me khatam hue."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Din ka har lesson likho aur har student ke liye phir se gino ki is minute kaun dekh raha hai. Koi ginti purani nahi hoti, par har jawab poore din par chalta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har server ki ginti aur ends ka ek heap. Pehle har khatam lesson nikalo aur uske server ki ginti ghatao, phir chuno."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "3 par har server par 1 student hai, isliye barabari me `v1` jeetta hai. `v2` ka chhota lesson 5 par khatam hota hai, isliye 5 par `v2` khaali hai. 13 par `v1` ka ek lesson abhi khatam hua, to wahan 1 student hai aur `v2` par 2."
+            },
+            {
+              "explanation": "Har server par zyada se zyada 1 student ho sakta hai. 5 par dono bhare hain, aur us samay aaya student kahin nahi gina jaata. 6 par `v2` abhi khaali hua hai. 9 par `v1` 10 tak aur `v2` 15 tak bhara hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Least connections round robin se kab behtar hai, aur har chunaav se pehle kya karna zaroori hai?",
+        "back": "Jab requests ka samay bahut alag alag ho. Har chunaav se pehle khatam requests ginti se hatani hoti hain, warna balancer khaali servers se bachta rehta hai."
+      }
+    }
+  }
+}

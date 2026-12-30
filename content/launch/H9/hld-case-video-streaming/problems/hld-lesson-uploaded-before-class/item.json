@@ -1,0 +1,108 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-lesson-uploaded-before-class",
+  "version": 1,
+  "title": "From the upload to the first play",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sd-hld",
+  "topic": "hld-case-video-streaming",
+  "tags": {
+    "topics": [
+      "system-design",
+      "video-streaming",
+      "scheduling"
+    ],
+    "patterns": [
+      "transcoding",
+      "parallel-work"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "Video streaming",
+      "position": 1
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-video-streaming-brief",
+    "title": "Evening lessons for village schools",
+    "text": "A coaching trust shows recorded lessons to 90,000 students. Each lesson is one hour long.\n\n- The class begins at **7:00 pm**. The teacher's upload often ends only at **6:50 pm**.\n- At 7:00 pm every student must be able to press play and watch without stops, in 240p or better.\n- The teacher's file runs at 6 Mbps. The 60,000 phones on 240p get about 1 Mbps, all other devices 6 Mbps or more.\n- The trust has **4 workers**. Cutting a lesson into pieces of 10 seconds takes 1 minute. Workers can share the pieces: 4 are then 4 times as fast as one. An uncut file cannot be shared: for each quality, one worker makes the whole file.\n- Publishing, and the way to the CDN, take no time worth counting.\n\n| Quality | Speed of the video | Work for the whole lesson, one worker | Students on it |\n|---|---|---|---|\n| 240p | 0.4 Mbps | 16 minutes | 60,000 |\n| 480p | 1 Mbps | 24 minutes | 24,000 |\n| 720p | 2.5 Mbps | 40 minutes | 6,000 |\n\nStudents get the pieces from a CDN. In the first minute after play, each player fetches at **twice** the speed of its video, to build up a reserve. After that, at the speed of its video."
+  },
+  "stem": "Today's upload ends at 6:50 pm. All 4 workers are free. What should happen to the file, so that the promise for 7:00 pm is kept?",
+  "options": [
+    "Cut it, make all three qualities of each piece in turn, and publish when the last piece is done",
+    "Keep it whole, give each quality to its own worker, and publish 240p as soon as it is done",
+    "Publish the teacher's file at once, and put the three qualities in its place when they are done",
+    "Cut it, make 240p of all the pieces first, publish that, and add the better qualities as they come"
+  ],
+  "correct": 3,
+  "explanation": "There are 10 minutes between the upload and the class.\n\n- Cutting takes 1 minute. 240p is 16 minutes of work, and 4 workers share it: 4 minutes. It is ready after 1 + 4 = 5 minutes, at **6:55 pm**. 480p and 720p follow while the class is watching.\n- Making every quality before publishing is the usual picture of a video pipeline. Here it takes 1 + 80 / 4 = 21 minutes.\n- Without cutting, the other workers cannot help with 240p. It takes 16 minutes.\n- The teacher's file is there at once, but 6 Mbps does not fit through the 1 Mbps of the 60,000 phones.\n\nTwo things save the evening together: cutting lets all workers help, and the order puts first what the first viewer needs.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "16 + 24 + 40 = 80 minutes of work on 4 workers is 20 minutes, plus 1 for cutting: ready at 7:11 pm"
+    },
+    {
+      "option": 1,
+      "mistake": "one worker needs 16 minutes for the whole lesson in 240p: ready at 7:06 pm"
+    },
+    {
+      "option": 2,
+      "mistake": "the file needs 6 Mbps and 60,000 phones get about 1 Mbps, so there it stops again and again"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\nwork = {\"240p\": 16, \"480p\": 24, \"720p\": 40}\nworkers, cut, limit = 4, 1, 10\noptions = {\n    \"Cut it, make all three qualities of each piece in turn, and publish when the last piece is done\": cut + sum(work.values()) / workers,\n    \"Cut it, make 240p of all the pieces first, publish that, and add the better qualities as they come\": cut + work[\"240p\"] / workers,\n    \"Keep it whole, give each quality to its own worker, and publish 240p as soon as it is done\": work[\"240p\"],\n    \"Publish the teacher's file at once, and put the three qualities in its place when they are done\": 0 if 6 <= 1 else 10**9,\n}\ngood = [text for text, minutes in options.items() if minutes <= limit]\nassert len(good) == 1\nprint(json.dumps({\"answer\": good[0]}))\n",
+  "revision_card": {
+    "front": "A video must be watchable minutes after the upload. What comes first?",
+    "back": "Cut it into pieces, share them among all workers, and make the lowest quality first."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Upload se pehle play tak",
+      "stem": "Aaj ka upload 6:50 pm par khatam hota hai. Saare 4 workers khaali hain. File ke saath kya hona chahiye, taaki 7:00 pm ka vaada poora ho?",
+      "passage": {
+        "id": "hld-video-streaming-brief",
+        "title": "Gaon ke schools ke liye shaam ke lessons",
+        "text": "Ek coaching trust 90,000 students ko recorded lessons dikhata hai. Har lesson ek ghante ka hai.\n\n- Class **7:00 pm** par shuru hoti hai. Teacher ka upload aksar **6:50 pm** par hi khatam hota hai.\n- Zaroori hai ki 7:00 pm par har student play dabaye aur lesson bina ruke dekh sake, 240p ya usse behtar quality me.\n- Teacher ki file 6 Mbps par chalti hai. 240p wale 60,000 phones ko lagbhag 1 Mbps milta hai, baaki saare devices ko 6 Mbps ya zyada.\n- Trust ke paas **4 workers** hain. Lesson ko 10 seconds ke pieces me kaatne me 1 minute lagta hai. Workers pieces baant sakte hain: tab 4 workers ek worker se 4 guna tez hote hain. Bina kaati file baanti nahi ja sakti: har quality ke liye ek worker poori file banata hai.\n- Publish karne aur CDN tak pahunchne ka samay itna kam hai ki use mat gino.\n\n| Quality | Video ki speed | Poore lesson ka kaam, ek worker | Kitne students |\n|---|---|---|---|\n| 240p | 0.4 Mbps | 16 minutes | 60,000 |\n| 480p | 1 Mbps | 24 minutes | 24,000 |\n| 720p | 2.5 Mbps | 40 minutes | 6,000 |\n\nStudents ko pieces CDN se milte hain. Play ke baad pehle minute me har player apne video ki speed se **dugni** speed par fetch karta hai, taaki reserve ban jaaye. Uske baad video ki speed par hi."
+      },
+      "options": [
+        "Kaato, har piece ki teeno qualities baari baari banao, aur aakhri piece ban jaane par publish karo",
+        "Poori rakho, har quality apne alag worker ko do, aur 240p bante hi use publish karo",
+        "Teacher ki file turant publish karo, aur teeno qualities ban jaane par unhe uski jagah rakh do",
+        "Kaato, pehle saare pieces ka 240p banao, use publish karo, aur behtar qualities bante hi jodte jao"
+      ],
+      "explanation": "Upload aur class ke beech 10 minutes hain.\n\n- Kaatne me 1 minute lagta hai. 240p ka kaam 16 minutes ka hai, aur 4 workers use baant lete hain: 4 minutes. Wo 1 + 4 = 5 minutes me, yaani **6:55 pm** par taiyaar hai. 480p aur 720p class ke chalte chalte aa jaate hain.\n- Publish se pehle har quality banana video pipeline ki aam tasveer hai. Yahan usme 1 + 80 / 4 = 21 minutes lagte hain.\n- Bina kaate baaki workers 240p me madad nahi kar sakte. Usme 16 minutes lagte hain.\n- Teacher ki file turant mil jaati hai, par 6 Mbps ki file 60,000 phones ke 1 Mbps me nahi samati.\n\nDo cheezein milkar shaam bachati hain: kaatne se saare workers madad kar paate hain, aur kram me wo pehle aata hai jo pehle viewer ko chahiye.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "16 + 24 + 40 = 80 minutes ka kaam 4 workers par 20 minutes hai, kaatne ka 1 aur: 7:11 pm par taiyaar"
+        },
+        {
+          "option": 1,
+          "mistake": "poore lesson ka 240p ek worker ko 16 minutes leta hai: 7:06 pm par taiyaar"
+        },
+        {
+          "option": 2,
+          "mistake": "file ko 6 Mbps chahiye aur 60,000 phones ko lagbhag 1 Mbps milta hai, isliye un par wo baar baar rukegi"
+        }
+      ],
+      "revision_card": {
+        "front": "Upload ke kuch hi minutes baad video dekhne layak chahiye. Pehle kya?",
+        "back": "Use pieces me kaato, saare workers me baanto, aur sabse low quality pehle banao."
+      }
+    }
+  }
+}

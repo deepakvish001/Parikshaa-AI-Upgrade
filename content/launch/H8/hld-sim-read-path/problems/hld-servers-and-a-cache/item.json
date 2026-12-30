@@ -1,0 +1,392 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-servers-and-a-cache",
+  "version": 1,
+  "title": "Servers and a Cache for a Library Catalogue",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "system-design",
+      "caching",
+      "capacity"
+    ],
+    "patterns": [
+      "capacity-planning",
+      "cost-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common sizing of a cache from how popular the items are.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h8",
+      "module": "The read path",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each of the three needs with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 10`\n- `1 ≤` length of `shelves` `≤ 6`, each `[titles, reads]` with `1 ≤ titles ≤ 2000000` and `1 ≤ reads ≤ 50000`\n- `100 ≤ titles_per_gb ≤ 50000`\n- `1 ≤ hit_ms ≤ 10`, `hit_ms < miss_ms ≤ 100`\n- `1 ≤ db_limit ≤ 20000`\n- prices from 1 to 1000, `1 ≤ budget ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10,
+      "note": "cases"
+    },
+    {
+      "name": "hit_ms",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "miss_ms",
+      "type": "int",
+      "min": 2,
+      "max": 100
+    },
+    {
+      "name": "db_limit",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case.",
+    "no_answer": "Return None when no design holds all three needs.",
+    "multiple_answers": "Any design that holds all three needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-smallest-cache-that-saves-the-database.py"
+      },
+      "expect": "WA",
+      "why": "Stops at the first cache size that holds the database and then sizes the servers; a few more GB can save several servers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-whole-catalogue-in-memory.py"
+      },
+      "expect": "WA",
+      "why": "Buys room for every title, although the last shelves are hardly read and their GB save next to nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-servers-as-if-nothing-were-cached.py"
+      },
+      "expect": "WA",
+      "why": "Sizes the servers for the reads without the cache, so it pays for work that the cache has already taken away."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"shelves\": [[10000, 1200], [40000, 600], [150000, 200]], \"titles_per_gb\": 10000, \"hit_ms\": 1, \"miss_ms\": 20, \"db_limit\": 500, \"server_price\": 40, \"gb_price\": 60, \"budget\": 385}\n{\"shelves\": [[10000, 1200], [40000, 600], [150000, 200]], \"titles_per_gb\": 10000, \"hit_ms\": 1, \"miss_ms\": 20, \"db_limit\": 500, \"server_price\": 40, \"gb_price\": 60, \"budget\": 375}\n",
+          "expected": "{\"servers\": 5, \"cache_gb\": 3}\nservers:ok database:ok cost:ok\nnull\nno design\n",
+          "explanation": "3 GB hold 30000 titles: the first shelf and half of the second. That is 1200 + 300 = 1500 hits and 500 misses, just within the limit. The work is 1500 + 10000 = 11500 ms; 5 servers may do 14000 at 70%. The price is 200 + 180 = 380, and nothing costs less."
+        },
+        {
+          "input": "1\n{\"shelves\": [[10000, 1200], [40000, 600], [150000, 200]], \"titles_per_gb\": 10000, \"hit_ms\": 1, \"miss_ms\": 20, \"db_limit\": 500, \"server_price\": 40, \"gb_price\": 10, \"budget\": 145}\n",
+          "expected": "{\"servers\": 2, \"cache_gb\": 6}\nservers:ok database:ok cost:ok\n",
+          "explanation": "Now a GB costs 10. 3 GB and 5 servers cost 230, more than the budget of 145. With 6 GB there are only about 187 misses, so 2 servers are enough and the price is 80 + 60 = 140."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"shelves\": [[1, 1]], \"titles_per_gb\": 100, \"hit_ms\": 1, \"miss_ms\": 2, \"db_limit\": 1, \"server_price\": 1, \"gb_price\": 1, \"budget\": 1}\n",
+          "note": "one title, one read"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"shelves\": [[50000, 280]], \"titles_per_gb\": 1000, \"hit_ms\": 1, \"miss_ms\": 20, \"db_limit\": 280, \"server_price\": 30, \"gb_price\": 30, \"budget\": 60}\n",
+          "note": "without a cache: exactly 70% busy, exactly the limit of the database, exactly the budget"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"shelves\": [[50000, 280]], \"titles_per_gb\": 1000, \"hit_ms\": 1, \"miss_ms\": 20, \"db_limit\": 279, \"server_price\": 30, \"gb_price\": 30, \"budget\": 90}\n",
+          "note": "one read less for the database: now a GB is needed"
+        },
+        {
+          "input": "1\n{\"shelves\": [[1000000, 5000], [2000000, 5000]], \"titles_per_gb\": 1000, \"hit_ms\": 1, \"miss_ms\": 10, \"db_limit\": 1000, \"server_price\": 10, \"gb_price\": 1, \"budget\": 1000000}\n",
+          "note": "even 256 GB leave too many misses for the database"
+        },
+        {
+          "input": "1\n{\"shelves\": [[5000, 3000], [100000, 300]], \"titles_per_gb\": 5000, \"hit_ms\": 1, \"miss_ms\": 40, \"db_limit\": 20000, \"server_price\": 100, \"gb_price\": 20, \"budget\": 565}\n",
+          "note": "the database is at ease, the cache still pays for itself"
+        },
+        {
+          "input": "1\n{\"shelves\": [[5000, 300], [100000, 300]], \"titles_per_gb\": 5000, \"hit_ms\": 1, \"miss_ms\": 20, \"db_limit\": 20000, \"server_price\": 20, \"gb_price\": 500, \"budget\": 100}\n",
+          "note": "the same, but memory is dear: no cache at all"
+        },
+        {
+          "input": "1\n{\"shelves\": [[10000, 8000], [100000, 1000], [2000000, 200]], \"titles_per_gb\": 10000, \"hit_ms\": 1, \"miss_ms\": 20, \"db_limit\": 1200, \"server_price\": 50, \"gb_price\": 15, \"budget\": 415}\n",
+          "note": "a long tail of titles that hardly anybody reads"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          5,
+          "small",
+          "cheap"
+        ],
+        [
+          3,
+          5,
+          "small",
+          "dear"
+        ],
+        [
+          4,
+          5,
+          "small",
+          "mix"
+        ],
+        [
+          5,
+          5,
+          "small",
+          "mix"
+        ],
+        [
+          6,
+          5,
+          "small",
+          "cheap"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          10,
+          "large",
+          "mix"
+        ],
+        [
+          8,
+          10,
+          "large",
+          "cheap"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          10,
+          "large",
+          "dear"
+        ],
+        [
+          10,
+          10,
+          "large",
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix the cache size first. Then the hits, the misses and the work are all known.",
+    "For one cache size, the fewest servers come from one division. More servers never help the database.",
+    "The smallest cache that saves the database is not always the cheapest design. There are only 257 sizes: look at each."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(servers · gb)",
+      "space": "O(1)",
+      "summary": "Try every number of servers with every cache size, and return the first design that the simulator accepts."
+    },
+    {
+      "name": "optimal",
+      "time": "O(gb · shelves)",
+      "space": "O(1)",
+      "summary": "For each cache size that keeps the misses under the limit, work out the fewest servers for the work that is left, and keep the cheapest pair."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A cache already saves the database. Why buy a few GB more?",
+    "back": "Each miss it removes is also work taken from the app servers, so fewer servers may do."
+  },
+  "related": [
+    "hld-servers-for-the-morning",
+    "hld-cache-or-replicas",
+    "hld-pages-for-readers-and-members"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Library catalogue ke liye servers aur cache",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir teeno zarooratein `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Expected output kai sahi design me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 10`\n- `1 ≤` `shelves` ki lambai `≤ 6`, har ek `[titles, reads]` jisme `1 ≤ titles ≤ 2000000` aur `1 ≤ reads ≤ 50000`\n- `100 ≤ titles_per_gb ≤ 50000`\n- `1 ≤ hit_ms ≤ 10`, `hit_ms < miss_ms ≤ 100`\n- `1 ≤ db_limit ≤ 20000`\n- prices 1 se 1000, `1 ≤ budget ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai.",
+        "no_answer": "Agar ek bhi design aisa na ho jo teeno zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design teeno zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "Pehle cache ka size tay maan lo. Phir hits, misses aur kaam sab pata hain.",
+        "Ek cache size ke liye sabse kam servers ek bhaag se nikalte hain. Zyada servers database ki madad kabhi nahi karte.",
+        "Database ko bachane wala sabse chhota cache hamesha sabse sasta design nahi hota. Sirf 257 sizes hain: har ek dekho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Servers ki har ginti ko har cache size ke saath aazmao, aur pehla design lautao jise simulator maan le."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har cache size jo misses ko limit ke andar rakhe, uske liye bache hue kaam ke sabse kam servers nikaalo, aur sabse sasti jodi rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "3 GB me 30000 titles aate hain: pehli shelf aur doosri ki aadhi. Yaani 1200 + 300 = 1500 hits aur 500 misses, limit ke bilkul andar. Kaam 1500 + 10000 = 11500 ms hai; 5 servers 70% par 14000 kar sakte hain. Daam 200 + 180 = 380 hai, aur isse sasta kuch nahi."
+            },
+            {
+              "explanation": "Ab ek GB 10 ka hai. 3 GB aur 5 servers ka daam 230 hota hai, jo budget 145 se zyada hai. 6 GB par sirf lagbhag 187 misses bachte hain, isliye 2 servers kaafi hain aur daam 80 + 60 = 140 hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Cache database ko bacha chuka hai. Phir kuch GB aur kyun kharidein?",
+        "back": "Jo miss hatta hai wo app servers ka kaam bhi ghatata hai, isliye kam servers kaafi ho sakte hain."
+      }
+    }
+  }
+}

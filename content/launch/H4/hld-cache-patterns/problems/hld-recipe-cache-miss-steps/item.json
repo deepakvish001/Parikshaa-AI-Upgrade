@@ -1,0 +1,106 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-recipe-cache-miss-steps",
+  "version": 1,
+  "title": "The recipe is not in the cache",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sd-hld",
+  "topic": "hld-cache-patterns",
+  "tags": {
+    "topics": [
+      "system-design",
+      "caching"
+    ],
+    "patterns": [
+      "cache-aside"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h4",
+      "module": "Ways to use a cache",
+      "position": 2
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-home-recipe-site",
+    "title": "The home cooks' recipe site",
+    "text": "In the evening the site's database is too busy. Its work at the peak:\n\n```text\ndata             reads      one read   changes\nrecipe text      2000/s     20 ms      3 edits a day\nvote counts      2000/s     1 ms       300 votes/s\nsaved lists      50/s       20 ms      10 a minute\neditors' report  1/hour     6000 ms    every hour\n```\n\n- 8 app servers share the visitors evenly. A cache can sit in each server's memory, or be shared, 1 ms away. Either has room for 10,000 recipes.\n- The cache only keeps what the servers put in; it cannot reach the database. Nothing expires unless a time is set.\n- At the peak, 9 of 10 recipe opens go to 5,000 **favourites**, all about equally. Regulars open each one many times a day.\n- From 2 to 4 pm the regulars are away. New visitors open 30,000 other recipes, once each.\n- After an edit, every reader must get the new text within 5 seconds.\n- A crash may lose at most the last 60 seconds of votes.\n- The database can take 100 vote updates a second. One update can add many votes to a recipe. Peak votes go to about 500 recipes."
+  },
+  "stem": "Recipe texts are now cached. A reader opens a favourite, the server asks the cache, and the recipe is not there. What should the server do next, so that this reader gets the recipe and the next one finds it in the cache?",
+  "options": [
+    "Ask the cache again after a short wait, until it has loaded the recipe itself",
+    "Read it from the database, store it in the cache, and send it",
+    "Read it from the database, send it, and store it at the recipe's next edit",
+    "Store an empty entry, send the page, then read the recipe from the database"
+  ],
+  "correct": 1,
+  "explanation": "This way of using a cache is called **cache-aside**: the cache stands beside the database, and the server does all the moving.\n\n1. Ask the cache. Found: send it. Done.\n2. Not found: read the database.\n3. Store the result in the cache under the recipe's key.\n4. Send the recipe.\n\nOnly the first reader pays the 20 ms. The next ones get the stored copy.\n\nEach wrong plan breaks one step. Waiting for the cache fails because this cache cannot load anything itself. Storing at the next edit leaves the favourite missing for days. An empty entry is stored before the text is known, so readers get nothing.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "this cache cannot reach the database, so waiting never brings the recipe"
+    },
+    {
+      "option": 2,
+      "mistake": "there are only 3 edits a day on the whole site, so the next readers all miss again"
+    },
+    {
+      "option": 3,
+      "mistake": "this reader gets a page without the recipe, and the next one finds an empty entry"
+    }
+  ],
+  "time_target_sec": 75,
+  "solver": "import json\nplans = {\n    \"Ask the cache again after a short wait, until it has loaded the recipe itself\": [\"ask\"] * 5,\n    \"Read it from the database, send it, and store it at the recipe's next edit\": [\"db\", \"send\"],\n    \"Store an empty entry, send the page, then read the recipe from the database\": [\"store\", \"send\", \"db\"],\n    \"Read it from the database, store it in the cache, and send it\": [\"db\", \"store\", \"send\"],\n}\ngood = []\nfor name, steps in plans.items():\n    cache, hand, sent = None, None, None\n    for s in steps:\n        if s == \"ask\": hand = cache\n        if s == \"db\": hand = \"text\"\n        if s == \"store\": cache = hand\n        if s == \"send\": sent = hand\n    if sent == \"text\" and cache == \"text\":\n        good.append(name)\nassert len(good) == 1\nprint(json.dumps({\"answer\": good[0]}))\n",
+  "revision_card": {
+    "front": "What does the server do on a miss in cache-aside?",
+    "back": "Read the database, store the result in the cache, send it. The cache loads nothing by itself."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Recipe cache me nahi mili",
+      "stem": "Ab recipe text cache hota hai. Reader ek favourite kholta hai, server cache se poochta hai, aur recipe wahan nahi hai. Server aage kya kare, taaki is reader ko recipe mile aur agle reader ko wo cache me mil jaaye?",
+      "passage": {
+        "id": "hld-home-recipe-site",
+        "title": "Ghar ke khaane ki recipe site",
+        "text": "Shaam ko site ka database bahut busy ho jaata hai. Peak par uska kaam (\"one read\" = ek read ka time, \"changes\" = badlaav):\n\n```text\ndata             reads      one read   changes\nrecipe text      2000/s     20 ms      3 edits a day\nvote counts      2000/s     1 ms       300 votes/s\nsaved lists      50/s       20 ms      10 a minute\neditors' report  1/hour     6000 ms    every hour\n```\n\n- 8 app servers visitors ko barabar baant lete hain. Cache har server ki apni memory me ho sakta hai, ya sabka ek shared cache, jo 1 ms door hai. Har server ke cache me 10,000 recipes ki jagah hai, aur shared cache me bhi 10,000 ki.\n- Cache me wahi rehta hai jo servers daalte hain. Cache khud database tak nahi pahunch sakta. Jab tak team time set na kare, kuch expire nahi hota.\n- Peak par 10 me se 9 recipe opens 5,000 **favourites** ke hote hain, aur har favourite lagbhag barabar baar khulti hai. Regulars (roz aane wale) har favourite ko din me kai baar kholte hain.\n- 2 se 4 pm tak regulars nahi aate. Us waqt naye visitors 30,000 doosri recipes kholte hain, aur har recipe bas ek baar khulti hai.\n- Edit ke baad har reader ko 5 seconds ke andar naya text milna chahiye.\n- Crash ho to zyada se zyada aakhri 60 seconds ke votes khone ki ijaazat hai.\n- Database ek second me 100 vote updates le sakta hai. Ek update ek recipe me kai votes jod sakta hai. Peak par votes lagbhag 500 recipes par aate hain."
+      },
+      "options": [
+        "Thodi der ruk kar cache se phir pooche, jab tak wo khud recipe load na kar le",
+        "Database se padhe, cache me store kare, aur bhej de",
+        "Database se padhe, bhej de, aur recipe ke agle edit par store kare",
+        "Khaali entry store kare, page bhej de, phir database se recipe padhe"
+      ],
+      "explanation": "Cache ko aise use karne ka naam **cache-aside** hai: cache database ke bagal me khada hai, aur laane le jaane ka saara kaam server karta hai.\n\n1. Cache se poocho. Mil gaya to bhej do. Kaam khatam.\n2. Nahi mila to database se padho.\n3. Result ko recipe ki key ke saath cache me store karo.\n4. Recipe bhej do.\n\n20 ms sirf pehla reader deta hai. Agle readers ko rakhi hui copy milti hai.\n\nHar galat plan ek step todta hai. Cache ka intezaar bekaar hai, kyunki ye cache khud kuch load nahi kar sakta. Agle edit par store karoge to favourite kai din cache me nahi hoga. Khaali entry text pata chalne se pehle store hoti hai, isliye readers ko kuch nahi milta.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "ye cache database tak nahi pahunch sakta, isliye intezaar karne se recipe kabhi nahi aayegi"
+        },
+        {
+          "option": 2,
+          "mistake": "poori site par din me sirf 3 edits hote hain, isliye agle readers ko bhi recipe cache me nahi milegi"
+        },
+        {
+          "option": 3,
+          "mistake": "is reader ko bina recipe ka page milta hai, aur agle ko khaali entry"
+        }
+      ],
+      "revision_card": {
+        "front": "Cache-aside me miss hone par server kya karta hai?",
+        "back": "Database se padho, cache me store karo, bhej do. Cache khud kuch load nahi karta."
+      }
+    }
+  }
+}

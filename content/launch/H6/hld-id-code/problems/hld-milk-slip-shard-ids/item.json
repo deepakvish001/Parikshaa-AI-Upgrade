@@ -1,0 +1,437 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-milk-slip-shard-ids",
+  "version": 1,
+  "title": "Milk Slip Ids That Know Their Shard",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "system-design",
+      "sharding",
+      "unique-ids"
+    ],
+    "patterns": [
+      "bit-packing",
+      "range-scan",
+      "keyset-pagination"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of an id that carries its time and its shard, read with range scans.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h6",
+      "module": "Unique ids in code",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `shards shard_bits seq_bits`. Every other line is one of:\n\n- `slip <time> <farmer>`: a new slip;\n- `read <id>`: an id is taken apart;\n- `page <shard> <start> <end> <count> <after>`: one page; `-` as `<after>` means `None`.",
+  "output_format": "For `slip`, the id, or `full` for `None`. For `read`, the time, the shard and the sequence number. For `page`, the ids of the list with spaces between, or `none` if it is empty, then the word `rows` and the number of rows the store gave.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ shards ≤ 2^shard_bits`, `1 ≤ shard_bits ≤ 8`, `1 ≤ seq_bits ≤ 10`\n- `0 ≤ time, start, end ≤ 2 * 10^9`, `start ≤ end`\n- `0 ≤ farmer ≤ 10^6`, `0 ≤ shard < shards`, `1 ≤ count ≤ 100`\n- `0 ≤ id, after < 2^63`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "shards",
+      "type": "int",
+      "min": 1,
+      "max": 256
+    },
+    {
+      "name": "shard_bits",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "seq_bits",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "time",
+      "type": "int",
+      "min": 0,
+      "max": 2000000000
+    },
+    {
+      "name": "farmer",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "id",
+      "type": "int64",
+      "min": 0,
+      "max": 9200000000000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line after the settings; an empty page prints none rows 0.",
+    "ties": "Slips of one time and one shard get their sequence numbers in the order of the lines."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-remembers-only-the-last-second.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the counts when the time changes, so a slip that comes late gets the id of a slip from hours ago."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-end-stops-at-first-slip.py"
+      },
+      "expect": "WA",
+      "why": "Ends the range at sequence 0 of the last second, so all but the first slip of that second are missing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-the-whole-shard.py"
+      },
+      "expect": "WA",
+      "why": "Fetches all rows of the time range and throws most away, so each further page costs as much as the whole list."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-page-ignores-the-start-after-a-cursor.py"
+      },
+      "expect": "WA",
+      "why": "Uses `after` as the lower border even when it lies before `start`, so slips from before the asked time come in."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10\n3 2 2\nslip 10 4\nslip 10 7\nslip 10 5\nslip 9 1\nslip 10 1\nread 168\npage 1 9 10 2 -\npage 1 9 10 2 164\npage 0 0 99 5 -\n",
+          "expected": "164\n165\n168\n148\n166\n10 2 0\n148 164 rows 2\n165 166 rows 2\nnone rows 0\n",
+          "explanation": "Farmers 4, 7 and 1 belong to shard 1, farmer 5 to shard 2. The id of the first slip is 10 * 16 + 1 * 4 + 0 = 164. The slip of time 9 comes late and still sorts first. The second page goes on after 164."
+        },
+        {
+          "input": "10\n2 1 1\nslip 5 2\nslip 5 4\nslip 5 6\nslip 4 2\nslip 5 3\nslip 4 8\npage 0 5 5 3 -\npage 0 5 5 3 16\nread 23\n",
+          "expected": "20\n21\nfull\n16\n22\n17\n20 21 rows 2\n20 21 rows 2\n5 1 1\n",
+          "explanation": "Shard 0 has room for 2 slips at time 5, so farmer 6 gets `full`. The `after` of 16 lies before time 5, so it changes nothing in the second page. 23 is an id nobody has made yet; it can still be read."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1 1\nslip 0 0\n",
+          "note": "one slip at time 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n1 1 2\nslip 7 0\nslip 7 1\nslip 7 2\nslip 7 3\nslip 7 4\npage 0 7 7 100 -\npage 0 7 7 100 59\n",
+          "note": "the last sequence number of the last second, and a cursor on the last id"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n2 1 3\nslip 100 2\nslip 200 2\nslip 300 2\nslip 100 4\nslip 200 6\nslip 100 8\npage 0 100 200 9 -\n",
+          "note": "a late slip after many other seconds"
+        },
+        {
+          "input": "7\n2 2 1\nslip 3 0\nslip 3 1\nslip 3 2\nslip 3 3\nslip 3 4\nslip 3 5\n",
+          "note": "one busy shard does not use up the numbers of another"
+        },
+        {
+          "input": "9\n1 1 2\nslip 1 0\nslip 2 0\nslip 3 0\nslip 4 0\npage 0 2 3 5 0\npage 0 2 3 5 16\npage 0 2 3 5 24\npage 0 2 3 5 9000\n",
+          "note": "cursors before the range, inside it, and after it"
+        },
+        {
+          "input": "8\n4 3 2\nslip 6 3\nslip 6 7\nslip 5 3\npage 3 0 9 1 -\npage 3 0 9 1 172\npage 3 0 9 1 204\npage 3 0 9 1 205\n",
+          "note": "pages of one row"
+        },
+        {
+          "input": "7\n256 8 10\nslip 2000000000 255\nslip 2000000000 511\nslip 0 1000000\npage 255 2000000000 2000000000 100 -\npage 64 0 2000000000 100 -\nread 9223372036854775807\n",
+          "note": "the largest settings"
+        },
+        {
+          "input": "8\n1 1 1\nslip 2 5\nslip 2 6\nslip 2 7\nslip 2 8\npage 0 0 9 9 -\nslip 3 7\npage 0 0 9 9 9\n",
+          "note": "a refused slip leaves no trace"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          25,
+          2,
+          1,
+          1,
+          "tight"
+        ],
+        [
+          2,
+          35,
+          3,
+          2,
+          2,
+          "tight"
+        ],
+        [
+          3,
+          45,
+          1,
+          1,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          60,
+          5,
+          3,
+          1,
+          "tight"
+        ],
+        [
+          5,
+          60,
+          3,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          2,
+          2,
+          2,
+          "calm"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2000,
+          256,
+          8,
+          10,
+          "calm"
+        ],
+        [
+          8,
+          2000,
+          6,
+          3,
+          4,
+          "tight"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          4,
+          2,
+          3,
+          "mix"
+        ],
+        [
+          10,
+          1500,
+          3,
+          4,
+          2,
+          "tight"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Inside one shard the middle bits are the same in all ids. What then decides their order?",
+    "A late slip can belong to a second that you left long ago. Which count must you still know at that moment?",
+    "The first possible id of `start` has sequence 0, the last possible id of `end` has the highest sequence number. `after` can only move the lower border up."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per call, and a sort for each page",
+      "space": "O(q)",
+      "summary": "Keep every slip as a tuple of time, shard and sequence number. For a page, look at all of them, keep those that fit, and sort."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) to make or read an id, one range scan for a page",
+      "space": "O(number of different pairs of time and shard)",
+      "summary": "Pack time, shard and sequence number, keep one count for each pair of time and shard, and turn a page into two border ids."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Ids hold time, then shard, then sequence. How do you list one shard's rows from time a to time b?",
+    "back": "Scan that shard from the id (a, shard, 0) to the id (b, shard, highest sequence). For the next page, start just after the last id you gave."
+  },
+  "related": [
+    "hld-parcel-id-from-bits",
+    "hld-toll-id-clock-steps-back",
+    "hld-darshan-token-blocks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Doodh ki slip id jo shard bataye",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `shards shard_bits seq_bits` hai. Baaki har line inme se ek hai:\n\n- `slip <time> <farmer>`: ek nayi slip;\n- `read <id>`: ek id ke hisse alag kiye jaate hain;\n- `page <shard> <start> <end> <count> <after>`: ek page; `<after>` ki jagah `-` ka matlab `None` hai.",
+      "output_format": "`slip` ke liye id, ya `None` par `full`. `read` ke liye samay, shard aur sequence number. `page` ke liye list ki ids, beech me space, ya khaali ho to `none`, phir shabd `rows` aur store ki di hui rows ki ginti.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ shards ≤ 2^shard_bits`, `1 ≤ shard_bits ≤ 8`, `1 ≤ seq_bits ≤ 10`\n- `0 ≤ time, start, end ≤ 2 * 10^9`, `start ≤ end`\n- `0 ≤ farmer ≤ 10^6`, `0 ≤ shard < shards`, `1 ≤ count ≤ 100`\n- `0 ≤ id, after < 2^63`",
+      "statement_rules": {
+        "output_when_empty": "Settings ke baad kam se kam ek line hamesha hoti hai; khaali page par none rows 0 print hota hai.",
+        "ties": "Ek hi time aur ek hi shard ki slips ko sequence numbers lines ke kram me milte hain."
+      },
+      "hints": [
+        "Ek shard ke andar beech ke bits saari ids me ek jaise hain. Phir unka kram kisse tay hota hai?",
+        "Der se aayi slip aise second ki ho sakti hai jo kab ka beet gaya. Us waqt tumhe kaunsi ginti ab bhi pata honi chahiye?",
+        "`start` ki pehli mumkin id ka sequence 0 hai, `end` ki aakhri mumkin id ka sabse bada sequence number. `after` sirf neeche ki seema ko upar kar sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har slip ko time, shard aur sequence number ke tuple me rakho. Page ke liye sabko dekho, jo theek baithein unhe rakho aur sort karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Time, shard aur sequence number pack karo, time aur shard ke har jode ki ek ginti rakho, aur page ko do seema wali ids me badlo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Kisaan 4, 7 aur 1 shard 1 ke hain, kisaan 5 shard 2 ka. Pehli slip ki id 10 * 16 + 1 * 4 + 0 = 164 hai. Time 9 ki slip der se aati hai, phir bhi sort me sabse pehle hai. Doosra page 164 ke baad se chalta hai."
+            },
+            {
+              "explanation": "Shard 0 me time 5 par 2 slips ki jagah hai, isliye kisaan 6 ko `full` milta hai. `after` yahan 16 hai, jo time 5 ki saari ids se chhota hai, isliye doosre page me kuch nahi badalta. 23 aisi id hai jo abhi kisi ne nahi banayi; phir bhi use padha ja sakta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ids me pehle time, phir shard, phir sequence hai. Ek shard ki time a se time b tak ki rows kaise nikaaloge?",
+        "back": "Us shard ko id (a, shard, 0) se id (b, shard, sabse bada sequence) tak scan karo. Agla page aakhri di hui id ke theek baad se shuru karo."
+      }
+    }
+  }
+}

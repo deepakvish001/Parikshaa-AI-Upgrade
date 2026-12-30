@@ -1,0 +1,410 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-doctor-visits-two-regions",
+  "version": 1,
+  "title": "Two Regions or a CDN for Doctor Visits",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "system-design",
+      "latency",
+      "cost"
+    ],
+    "patterns": [
+      "capacity-planning",
+      "latency-budget"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common choice between a second region and a CDN for far users.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h8",
+      "module": "Within a tight budget",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each of the five needs with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ visits ≤ 2000`, `1 ≤ limit_ms ≤ 5000`, `1 ≤ north, south, edge ≤ 500`\n- `1 ≤ calls, files ≤ 50`, `50 ≤ server_rps ≤ 5000`, `1 ≤ work_ms ≤ 500`\n- `1 ≤ file_trips, call_trips, home_trips ≤ 10`, `1 ≤ between_ms ≤ 500`\n- `1 ≤ server_price, region_price, cdn_price ≤ 10000`, `1 ≤ budget ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40,
+      "note": "cases"
+    },
+    {
+      "name": "visits",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "limit_ms",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case.",
+    "no_answer": "Return None when no design holds all five needs.",
+    "multiple_answers": "Any design that holds all five needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-the-nearest-region.py"
+      },
+      "expect": "WA",
+      "why": "Sends each group to the nearer region; when the main database is in the other one, the booking still makes the long trip."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-region-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Never opens a second region; a CDN brings the files near but not the calls, so a far group can stay too slow."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-trip-home.py"
+      },
+      "expect": "WA",
+      "why": "Counts a second region as fast for everything and forgets that each booking is written in the home region."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-servers-only-for-the-load.py"
+      },
+      "expect": "WA",
+      "why": "Fills every region to 70%, though a group with little time left needs emptier servers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cdn-seen-as-speed-only.py"
+      },
+      "expect": "WA",
+      "why": "Sizes the servers for the files even with a CDN, so the CDN looks dearer than it is and is not chosen."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"groups\": [{\"visits\": 60, \"limit_ms\": 180, \"north\": 10, \"south\": 60, \"edge\": 8}, {\"visits\": 30, \"limit_ms\": 180, \"north\": 60, \"south\": 10, \"edge\": 8}, {\"visits\": 10, \"limit_ms\": 300, \"north\": 70, \"south\": 80, \"edge\": 20}], \"calls\": 4, \"files\": 16, \"server_rps\": 500, \"work_ms\": 30, \"file_trips\": 3, \"call_trips\": 1, \"home_trips\": 2, \"between_ms\": 50, \"server_price\": 40, \"region_price\": 100, \"cdn_price\": 90, \"budget\": 280}\n{\"groups\": [{\"visits\": 60, \"limit_ms\": 110, \"north\": 10, \"south\": 60, \"edge\": 8}, {\"visits\": 30, \"limit_ms\": 110, \"north\": 60, \"south\": 10, \"edge\": 8}, {\"visits\": 10, \"limit_ms\": 300, \"north\": 70, \"south\": 80, \"edge\": 20}], \"calls\": 4, \"files\": 16, \"server_rps\": 500, \"work_ms\": 30, \"file_trips\": 3, \"call_trips\": 1, \"home_trips\": 2, \"between_ms\": 50, \"server_price\": 40, \"region_price\": 100, \"cdn_price\": 90, \"budget\": 280}\n",
+          "expected": "{\"home\": 0, \"cdn\": 1, \"north\": 2, \"south\": 0, \"group_1\": 0, \"group_2\": 0, \"group_3\": 0}\ngroup_1:ok group_2:ok group_3:ok busy:ok cost:ok\nnull\nno design\n",
+          "explanation": "With the CDN, 400 requests reach the 2 northern servers: 40% busy, 50 ms of work. The southern group takes 24 + 60 + 50 = 134 ms for 270. In the second case both the northern and the southern group want 110 ms. The one far from the home needs at least 114 ms, so no money helps."
+        },
+        {
+          "input": "1\n{\"groups\": [{\"visits\": 60, \"limit_ms\": 120, \"north\": 10, \"south\": 60, \"edge\": 8}, {\"visits\": 30, \"limit_ms\": 215, \"north\": 60, \"south\": 10, \"edge\": 8}, {\"visits\": 10, \"limit_ms\": 400, \"north\": 70, \"south\": 80, \"edge\": 20}], \"calls\": 8, \"files\": 2, \"server_rps\": 500, \"work_ms\": 30, \"file_trips\": 2, \"call_trips\": 2, \"home_trips\": 2, \"between_ms\": 50, \"server_price\": 40, \"region_price\": 60, \"cdn_price\": 200, \"budget\": 300}\n",
+          "expected": "{\"home\": 0, \"cdn\": 0, \"north\": 3, \"south\": 1, \"group_1\": 0, \"group_2\": 1, \"group_3\": 0}\ngroup_1:ok group_2:ok group_3:ok busy:ok cost:ok\n",
+          "explanation": "Here 2 round trips of each visit are calls, which a CDN does not shorten, and the CDN is dear. The design with both regions and no CDN costs 280 in all. The southern group takes 40 ms of trips, 75 ms of work at 60% busy and 100 ms for the booking at home: 215, just in time. One region with the CDN costs 380."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"groups\": [{\"visits\": 1, \"limit_ms\": 100, \"north\": 1, \"south\": 1, \"edge\": 1}, {\"visits\": 1, \"limit_ms\": 100, \"north\": 1, \"south\": 1, \"edge\": 1}, {\"visits\": 1, \"limit_ms\": 100, \"north\": 1, \"south\": 1, \"edge\": 1}], \"calls\": 1, \"files\": 1, \"server_rps\": 50, \"work_ms\": 1, \"file_trips\": 1, \"call_trips\": 1, \"home_trips\": 1, \"between_ms\": 1, \"server_price\": 1, \"region_price\": 1, \"cdn_price\": 1, \"budget\": 2}\n",
+          "note": "one visit a second from each group"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"groups\": [{\"visits\": 30, \"limit_ms\": 120, \"north\": 10, \"south\": 80, \"edge\": 5}, {\"visits\": 30, \"limit_ms\": 120, \"north\": 10, \"south\": 90, \"edge\": 5}, {\"visits\": 10, \"limit_ms\": 140, \"north\": 20, \"south\": 90, \"edge\": 5}], \"calls\": 4, \"files\": 6, \"server_rps\": 1000, \"work_ms\": 30, \"file_trips\": 1, \"call_trips\": 1, \"home_trips\": 1, \"between_ms\": 60, \"server_price\": 10, \"region_price\": 20, \"cdn_price\": 50, \"budget\": 30}\n",
+          "note": "exactly 70% busy, exactly in time and the budget to the last rupee"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"groups\": [{\"visits\": 40, \"limit_ms\": 150, \"north\": 10, \"south\": 60, \"edge\": 6}, {\"visits\": 40, \"limit_ms\": 150, \"north\": 20, \"south\": 60, \"edge\": 6}, {\"visits\": 5, \"limit_ms\": 200, \"north\": 90, \"south\": 95, \"edge\": 10}], \"calls\": 3, \"files\": 12, \"server_rps\": 500, \"work_ms\": 30, \"file_trips\": 3, \"call_trips\": 1, \"home_trips\": 1, \"between_ms\": 50, \"server_price\": 40, \"region_price\": 80, \"cdn_price\": 100, \"budget\": 230}\n",
+          "note": "a far group near no region: only the CDN can help, a second region cannot"
+        },
+        {
+          "input": "1\n{\"groups\": [{\"visits\": 40, \"limit_ms\": 150, \"north\": 10, \"south\": 60, \"edge\": 6}, {\"visits\": 40, \"limit_ms\": 150, \"north\": 20, \"south\": 60, \"edge\": 6}, {\"visits\": 5, \"limit_ms\": 100, \"north\": 90, \"south\": 95, \"edge\": 10}], \"calls\": 3, \"files\": 12, \"server_rps\": 500, \"work_ms\": 30, \"file_trips\": 3, \"call_trips\": 1, \"home_trips\": 1, \"between_ms\": 50, \"server_price\": 10000, \"region_price\": 80, \"cdn_price\": 100, \"budget\": 90000}\n",
+          "note": "a group is too far from everything: no money helps"
+        },
+        {
+          "input": "1\n{\"groups\": [{\"visits\": 50, \"limit_ms\": 260, \"north\": 10, \"south\": 60, \"edge\": 6}, {\"visits\": 50, \"limit_ms\": 260, \"north\": 15, \"south\": 60, \"edge\": 6}, {\"visits\": 5, \"limit_ms\": 90, \"north\": 70, \"south\": 10, \"edge\": 6}], \"calls\": 3, \"files\": 5, \"server_rps\": 500, \"work_ms\": 30, \"file_trips\": 2, \"call_trips\": 1, \"home_trips\": 2, \"between_ms\": 60, \"server_price\": 40, \"region_price\": 150, \"cdn_price\": 100, \"budget\": 310}\n",
+          "note": "the home belongs in the south, where only the smallest group lives"
+        },
+        {
+          "input": "1\n{\"groups\": [{\"visits\": 50, \"limit_ms\": 65, \"north\": 5, \"south\": 60, \"edge\": 6}, {\"visits\": 50, \"limit_ms\": 70, \"north\": 5, \"south\": 60, \"edge\": 6}, {\"visits\": 50, \"limit_ms\": 300, \"north\": 25, \"south\": 30, \"edge\": 6}], \"calls\": 4, \"files\": 6, \"server_rps\": 500, \"work_ms\": 40, \"file_trips\": 2, \"call_trips\": 1, \"home_trips\": 2, \"between_ms\": 50, \"server_price\": 10, \"region_price\": 50, \"cdn_price\": 60, \"budget\": 200}\n",
+          "note": "the limits ask for nearly empty servers"
+        },
+        {
+          "input": "1\n{\"groups\": [{\"visits\": 100, \"limit_ms\": 400, \"north\": 10, \"south\": 20, \"edge\": 6}, {\"visits\": 100, \"limit_ms\": 400, \"north\": 10, \"south\": 20, \"edge\": 6}, {\"visits\": 100, \"limit_ms\": 400, \"north\": 12, \"south\": 20, \"edge\": 6}], \"calls\": 2, \"files\": 40, \"server_rps\": 500, \"work_ms\": 20, \"file_trips\": 2, \"call_trips\": 1, \"home_trips\": 1, \"between_ms\": 20, \"server_price\": 30, \"region_price\": 50, \"cdn_price\": 200, \"budget\": 330}\n",
+          "note": "a CDN pays for itself: the files were most of the load, nobody is far"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          4,
+          "small",
+          "cdn"
+        ],
+        [
+          3,
+          4,
+          "small",
+          "region"
+        ],
+        [
+          4,
+          4,
+          "small",
+          "both"
+        ],
+        [
+          5,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          6,
+          4,
+          "small",
+          "region"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          40,
+          "large",
+          "mix"
+        ],
+        [
+          8,
+          40,
+          "large",
+          "region"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          40,
+          "large",
+          "both"
+        ],
+        [
+          10,
+          40,
+          "large",
+          "cdn"
+        ],
+        [
+          11,
+          40,
+          "large",
+          "region"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write down a far group's time as a sum. Which part does a CDN remove, and which part does only a nearer region remove?",
+    "The choices without a size are few: 2 homes, CDN or not, and 8 ways to send three groups. That is 32 shapes.",
+    "Once the shape is fixed, the two regions are separate. In each, raise the servers until `busy` and the times of its groups hold."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(shapes · north · south)",
+      "space": "O(1)",
+      "summary": "Try every shape with every pair of server counts the budget can pay. With 101 counts a region that is over 300000 designs a case."
+    },
+    {
+      "name": "optimal",
+      "time": "O(shapes · groups)",
+      "space": "O(1)",
+      "summary": "Go through the 32 shapes. In each, work out the fewest servers of each region that keep it under 70% and its groups within their times, and keep the cheapest shape."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a CDN not make faster for a far user?",
+    "back": "The calls that need a server, and the writes that must reach the main database."
+  },
+  "related": [
+    "hld-book-exchange-three-prices",
+    "hld-dairy-dashboard-live-or-batch",
+    "hld-parcel-office-four-needs"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Doctor visits ke liye do regions ya CDN",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir paanchon zarooratein `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Sahi design kai ho sakte hain; expected output unme se sirf ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ visits ≤ 2000`, `1 ≤ limit_ms ≤ 5000`, `1 ≤ north, south, edge ≤ 500`\n- `1 ≤ calls, files ≤ 50`, `50 ≤ server_rps ≤ 5000`, `1 ≤ work_ms ≤ 500`\n- `1 ≤ file_trips, call_trips, home_trips ≤ 10`, `1 ≤ between_ms ≤ 500`\n- `1 ≤ server_price, region_price, cdn_price ≤ 10000`, `1 ≤ budget ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai.",
+        "no_answer": "Agar ek bhi design aisa na ho jo paanchon zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design paanchon zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "Door ke group ka samay jod ki tarah likho. Kaun sa hissa CDN hataata hai, aur kaun sa sirf paas ka region?",
+        "Bina size wale faisle kam hain: 2 homes, CDN ya nahi, aur teen groups bhejne ke 8 tareeke. Ye 32 shapes hain.",
+        "Shape tay hone par dono regions alag hain. Har ek me servers badhao jab tak `busy` aur uske groups ke samay tik na jaayein."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har shape ko servers ki har us jodi ke saath aazmao jo budget me aati ho. Har region me 101 ginti ke saath ye har case me 300000 se zyada design hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "32 shapes dekho. Har ek me har region ke sabse kam servers nikaalo jinse wo 70% ke andar aur uske groups apne samay ke andar rahein, aur sabse sasti shape rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "CDN ke saath north ke 2 servers tak 400 requests aati hain: 40% busy, 50 ms ka kaam. South wala group 24 + 60 + 50 = 134 ms leta hai, daam 270. Doosre case me north aur south, dono groups ko 110 ms me jawab chahiye. Jo group home se door hai use kam se kam 114 ms lagte hain, isliye kitna bhi paisa laga do, kaam nahi banega."
+            },
+            {
+              "explanation": "Yahan har visit ke 2 round trips calls ke hain, jinhe CDN chhota nahi karta, aur CDN mehenga bhi hai. Bina CDN ke, dono regions wale design ka kul daam 280 hai. South wala group trips me 40 ms, 60% busy par kaam me 75 ms aur home par booking me 100 ms leta hai: 215, bilkul samay par. Ek region CDN ke saath 380 ka hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "CDN door ke user ke liye kya tez nahi karta?",
+        "back": "Wo calls jinhe server chahiye, aur wo writes jinhe main database tak jaana hi hai."
+      }
+    }
+  }
+}

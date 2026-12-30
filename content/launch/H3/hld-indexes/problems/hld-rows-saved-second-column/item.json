@@ -1,0 +1,60 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-rows-saved-second-column",
+  "version": 1,
+  "title": "Rows saved by a second column",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sd-hld",
+  "topic": "hld-indexes",
+  "tags": {
+    "topics": [
+      "system-design",
+      "indexes",
+      "estimation"
+    ],
+    "patterns": [
+      "composite-index"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h3",
+      "module": "Indexes",
+      "position": 3
+    }
+  ],
+  "kind": "numeric",
+  "stem": "A complaints table has 80,000,000 rows, the same number in each of 200 wards. In every ward 5% are about streetlights. A query wants the `address` of all streetlight complaints of one ward.\n\nAn index gives the rows that match its columns; each is then read from the table, because no index holds `address`. Count table rows only. How many **thousand** fewer are read with an index on `(ward_id, category)` than with one on `(ward_id)`?",
+  "answer": 380,
+  "tolerance": 0,
+  "unit": "thousand rows",
+  "explanation": "**Index on `(ward_id)`.** It finds the ward: 80,000,000 / 200 = 400,000 rows. It knows nothing about the category, so all 400,000 are read from the table, and most are thrown away after a look.\n\n**Index on `(ward_id, category)`.** The category is checked inside the index. Only the matching rows are read: 5% of 400,000 = 20,000.\n\n**Saved:** 400,000 − 20,000 = 380,000, that is **380** thousand rows.\n\nThe query returns the same 20,000 rows both times. The first index reads 20 rows for each one it keeps. That is the sign to look for: many rows read, few rows returned.\n\n**If you got another number**\n\n- 20: gave the rows that are still read with both columns, not the rows saved\n- 400: gave the rows read with `(ward_id)` and forgot that the better index still reads some\n- 79,980: compared with reading the whole table, but the index on `(ward_id)` already narrows it to one ward",
+  "time_target_sec": 90,
+  "solver": "import json\nfrom fractions import Fraction\nrows_per_ward = Fraction(80_000_000, 200)\nnot_streetlight = rows_per_ward * Fraction(95, 100)\nassert not_streetlight.denominator == 1\nprint(json.dumps({\"answer\": int(not_streetlight / 1000)}))\n",
+  "revision_card": {
+    "front": "What does a second matching index column save?",
+    "back": "Reading table rows only to throw them away: the check is made inside the index."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Doosra column kitni rows bachata hai",
+      "stem": "Complaints table me 80,000,000 rows hain, 200 wards me se har ek me barabar. Har ward me 5% streetlight ke baare me hain. Ek query ko ek ward ki saari streetlight complaints ka `address` chahiye.\n\nIndex wo rows deta hai jo uske columns se match karti hain; phir un me se har row table se padhi jaati hai, kyunki kisi index me `address` nahi hai. Sirf table ki rows gino. `(ward_id)` wale index ke mukaable `(ward_id, category)` wale se kitni **hazaar** rows kam padhi jaati hain?",
+      "unit": "hazaar rows",
+      "explanation": "**`(ward_id)` wala index.** Wo ward dhoondh leta hai: 80,000,000 / 200 = 400,000 rows. Category ka use kuch pata nahi, isliye saari 400,000 table se padhi jaati hain, aur zyada tar dekh kar chhod di jaati hain.\n\n**`(ward_id, category)` wala index.** Category index ke andar hi check ho jaati hai. Sirf match karne wali rows padhi jaati hain: 400,000 ka 5% = 20,000.\n\n**Bachat:** 400,000 − 20,000 = 380,000, yaani **380** hazaar rows.\n\nQuery dono baar wahi 20,000 rows lautati hai. Pehla index har rakhi gayi row ke liye 20 rows padhta hai. Yahi nishaani dekho: rows bahut padhi, lautayi kam.\n\n**Agar tumhara number alag aaya**\n\n- 20: dono columns ke saath jo rows ab bhi padhi jaati hain wo bata di, bachi hui nahi\n- 400: `(ward_id)` wali rows bata di aur bhool gaye ki behtar index bhi kuch rows padhta hai\n- 79,980: poori table padhne se tulna ki, par `(ward_id)` ka index pehle hi ek ward tak le aata hai",
+      "revision_card": {
+        "front": "Index ka doosra match karne wala column kya bachata hai?",
+        "back": "Table ki wo rows padhna jo dekh kar chhodni hi thi: check index ke andar ho jaata hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-ration-card-page-time",
+  "version": 1,
+  "title": "When does the ration card page open",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-slow-and-tail",
+  "tags": {
+    "topics": [
+      "system-design",
+      "latency"
+    ],
+    "patterns": [
+      "critical-path",
+      "parallel-calls"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h4",
+      "module": "Slow, and the slowest one in a hundred",
+      "position": 3
+    }
+  ],
+  "kind": "numeric",
+  "stem": "A ration office page makes five calls:\n\n- `card` takes 40 ms and runs first, alone.\n- `members` (90 ms), `stock` (150 ms) and `price` (60 ms) start together when `card` ends.\n- `subsidy` (80 ms) starts as soon as both `members` and `price` have ended.\n\nWhen all five calls have ended, drawing the page takes 20 ms. Nothing else takes time. How many ms pass from the start of `card` to the drawn page?",
+  "answer": 230,
+  "tolerance": 0,
+  "unit": "ms",
+  "explanation": "Write down when each call ends.\n\n1. `card` ends at 40 ms.\n2. `members` ends at 40 + 90 = 130, `stock` at 40 + 150 = 190, `price` at 40 + 60 = 100.\n3. `subsidy` needs `members` and `price`. The later of them ends at 130, so it ends at 130 + 80 = 210.\n4. The last call ends at 210. Drawing makes it 210 + 20 = **230 ms**.\n\nCalls in a row add up. Calls side by side cost only the longest. The page time is the longest chain: `card`, `members`, `subsidy`, draw.\n\nSo a faster `stock` would not help at all, although it is the slowest call. Taking 10 ms off `members` would take 10 ms off the page.\n\n**If you got another number**\n\n- 440: added all the calls as if each one waited for the one before\n- 290: let `subsidy` wait for `stock` too, although it needs only `members` and `price`\n- 210: took `stock` as the end because it is the longest single call; `subsidy` ends later",
+  "time_target_sec": 150,
+  "solver": "import json\nwork = {\"card\": 40, \"members\": 90, \"stock\": 150, \"price\": 60, \"subsidy\": 80, \"draw\": 20}\nneed = {\"card\": [], \"members\": [\"card\"], \"stock\": [\"card\"], \"price\": [\"card\"], \"subsidy\": [\"members\", \"price\"], \"draw\": [\"members\", \"stock\", \"price\", \"subsidy\"]}\nleft, done, now = dict(work), set(), 0\nwhile \"draw\" not in done:\n    running = [c for c in work if c not in done and all(n in done for n in need[c])]\n    now += 1\n    for c in running:\n        left[c] -= 1\n        if left[c] == 0:\n            done.add(c)\nprint(json.dumps({\"answer\": now}))\n",
+  "revision_card": {
+    "front": "Some calls run in a row, some side by side. How long does the page take?",
+    "back": "As long as the longest chain. A faster call off that chain changes nothing."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ration card ka page kab khulega",
+      "stem": "Ration office ka ek page paanch calls karta hai:\n\n- `card` 40 ms leta hai aur sabse pehle, akela chalta hai.\n- `members` (90 ms), `stock` (150 ms) aur `price` (60 ms) `card` khatam hote hi ek saath shuru hote hain.\n- `subsidy` (80 ms) tab shuru hota hai jab `members` aur `price` dono khatam ho jaayein.\n\nPaanchon calls khatam hone par page draw karne me 20 ms lagte hain. Aur kisi cheez me time nahi lagta. `card` shuru hone se page draw hone tak kitne ms lagte hain?",
+      "unit": "ms",
+      "explanation": "Har call kab khatam hoti hai, likh lo.\n\n1. `card` 40 ms par khatam.\n2. `members` 40 + 90 = 130 par, `stock` 40 + 150 = 190 par, `price` 40 + 60 = 100 par.\n3. `subsidy` ko `members` aur `price` chahiye. Unme baad wala 130 par khatam hota hai, isliye ye 130 + 80 = 210 par khatam.\n4. Aakhri call 210 par khatam. Draw ke saath 210 + 20 = **230 ms**.\n\nEk ke baad ek wali calls judti hain. Saath chalne wali calls me sirf sabse lambi ka time lagta hai. Page time sabse lambi chain hai: `card`, `members`, `subsidy`, draw.\n\nIsliye `stock` tez karne se kuch nahi milega, jabki wo sabse dheemi call hai. `members` se 10 ms kam karo to page se 10 ms kam honge.\n\n**Agar tumhara number alag aaya**\n\n- 440: saari calls jod di, jaise har call pichhli ka intezaar karti ho\n- 290: `subsidy` ko `stock` ka bhi intezaar karaya, jabki use sirf `members` aur `price` chahiye\n- 210: `stock` ko aakhir maana kyunki wo sabse lambi akeli call hai; `subsidy` uske baad khatam hota hai",
+      "revision_card": {
+        "front": "Kuch calls ek ke baad ek, kuch saath. Page kitna time lega?",
+        "back": "Jitni sabse lambi chain. Us chain ke bahar ki call tez karne se kuch nahi badalta."
+      }
+    }
+  }
+}

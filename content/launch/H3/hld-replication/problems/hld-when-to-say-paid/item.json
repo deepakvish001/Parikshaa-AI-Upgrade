@@ -1,0 +1,106 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-when-to-say-paid",
+  "version": 1,
+  "title": "When may the portal say Paid",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-replication",
+  "tags": {
+    "topics": [
+      "system-design",
+      "replication",
+      "durability"
+    ],
+    "patterns": [
+      "synchronous-replication"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h3",
+      "module": "Copies of the data",
+      "position": 3
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-hostel-fee-portal",
+    "title": "The hostel fee portal",
+    "text": "A state runs one fee portal for all its college hostels. The database is a primary `P` and 2 replicas, `R1` and `R2`. Each machine holds all the data.\n\n- Every write goes to `P`. It stores the write on its own disk, shows \"Paid\", and only then sends the write to the replicas.\n- Every read goes to `R1` or `R2`, picked at random. A replica is usually 2 s behind `P`, and never more than 8 s.\n- Browsers keep no copy of a page.\n- A student's own payment must show at once. Everything else may be up to 60 s old.\n\n```text\nload per second          now    limit\nwrites on P              120      800\nreads on P                 0      200\nwrites on each replica   120      800\nreads on each replica    450      600\n```\n\nNearly all reads are of the dues page. About 30 of the 900 reads a second come from students who paid in the last 10 s.\n\nPromises to the hostels: when any 1 machine dies with its disk, no payment that showed \"Paid\" is lost; and while any 1 replica is down, students can still pay. Only 1 machine fails at a time. If `P` dies, the replica that has more of the writes takes its place."
+  },
+  "stem": "Choose when `P` may show \"Paid\", so that **both** promises to the hostels hold. A replica acknowledges a write when it has stored it on its own disk. Here **semi-synchronous** means that `P` waits for the acknowledgement of any 1 of the 2 replicas, whichever comes first.",
+  "options": [
+    "Semi-synchronous: after its own disk and the first acknowledgement",
+    "Synchronous: after its own disk and the acknowledgements of both replicas",
+    "Asynchronous: after its own disk, but the write is sent at once to both replicas",
+    "Fixed partner: after its own disk and the acknowledgement of `R1`, never of `R2`"
+  ],
+  "correct": 0,
+  "explanation": "Test each choice against the 2 promises.\n\n| `P` waits for | `P` dies | 1 replica is down |\n|---|---|---|\n| nobody | payments can be lost | paying goes on |\n| `R1` only | safe | stops if it is `R1` |\n| both | safe | stops |\n| any 1 | safe | paying goes on |\n\nWith any 1, every \"Paid\" stands on at least 2 disks. If `P` dies, one replica still has the payment, and the replica that has more of the writes takes over. If a replica is down, the other one acknowledges.\n\nSending at once does not save the asynchronous choice: sent is not stored, and `P` does not wait to know.\n\nThe price of semi-synchronous is a little time: each payment waits for one trip to the quicker replica. It also does not cure old reads, because the other replica may still be behind.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "nothing is lost, but when 1 replica is down its acknowledgement never comes and nobody can pay"
+    },
+    {
+      "option": 2,
+      "mistake": "if `P` dies before a replica has stored the write, a payment that showed \"Paid\" is lost"
+    },
+    {
+      "option": 3,
+      "mistake": "when `R1` is the replica that is down, every payment waits for it although `R2` is fine"
+    }
+  ],
+  "time_target_sec": 120,
+  "revision_card": {
+    "front": "What does waiting for any 1 of 2 replicas give?",
+    "back": "Each confirmed write is on 2 disks, and 1 dead replica does not stop writes."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Portal Paid kab bol sakta hai",
+      "stem": "Chuno ki `P` \"Paid\" kab dikha sakta hai, taaki hostels se kiye **dono** vaade poore hon. Replica write ko tab acknowledge karta hai jab wo use apni disk par store kar le. Yahan **semi-synchronous** ka matlab hai ki `P` 2 me se kisi bhi 1 replica ke acknowledgement ka intezaar karta hai, jo bhi pehle aaye.",
+      "passage": {
+        "id": "hld-hostel-fee-portal",
+        "title": "Hostel fee portal",
+        "text": "Ek rajya apne saare college hostels ke liye ek fee portal chalata hai. Database me ek primary `P` aur 2 replicas hain, `R1` aur `R2`. Har machine par poora data hai.\n\n- Har write `P` par jaata hai. Wo write ko apni disk par store karta hai, \"Paid\" dikhata hai, aur uske baad hi write replicas ko bhejta hai.\n- Har read `R1` ya `R2` par jaata hai, random chuna hua. Replica aam taur par `P` se 2 s peeche hota hai, aur 8 s se zyada kabhi nahi.\n- Browser kisi page ki copy nahi rakhta.\n- Student ka apna payment turant dikhna chahiye. Baaki sab 60 s tak purana chalega.\n\n```text\nload per second          now    limit\nwrites on P              120      800\nreads on P                 0      200\nwrites on each replica   120      800\nreads on each replica    450      600\n```\n\nLagbhag saare reads dues page ke hain. Har second ke 900 reads me se lagbhag 30 un students ke hain jinhone pichhle 10 s me pay kiya.\n\nHostels se vaade: koi bhi 1 machine apni disk ke saath mar jaaye, tab bhi aisa koi payment nahi khota jiske liye \"Paid\" dikh chuka hai; aur koi bhi 1 replica band ho, tab bhi students pay kar sakte hain. Ek baar me sirf 1 machine kharab hoti hai. `P` mar jaaye to jis replica ke paas zyada writes hain wo uski jagah leta hai."
+      },
+      "options": [
+        "Semi-synchronous: apni disk ke baad, jaise hi pehla acknowledgement aa jaaye",
+        "Synchronous: apni disk aur dono replicas ke acknowledgement ke baad",
+        "Asynchronous: apni disk ke baad, par write turant dono replicas ko bheja jaata hai",
+        "Fixed partner: apni disk aur `R1` ke acknowledgement ke baad, `R2` ke kabhi nahi"
+      ],
+      "explanation": "Har choice ko 2 vaadon par parkho.\n\n| `P` kiska intezaar karta hai | `P` mar jaaye | 1 replica band ho |\n|---|---|---|\n| kisi ka nahi | payments kho sakte hain | pay chalta rehta hai |\n| sirf `R1` | surakshit | wo `R1` ho to ruk jaata hai |\n| dono | surakshit | ruk jaata hai |\n| koi bhi 1 | surakshit | pay chalta rehta hai |\n\nKoi bhi 1 wale tareeke me har \"Paid\" kam se kam 2 disks par hota hai. `P` mar jaaye to ek replica ke paas payment hai, aur jiske paas zyada writes hain wahi jagah leta hai. Ek replica band ho to doosra acknowledge kar deta hai.\n\nTurant bhejne se asynchronous nahi bachta: bhejna store hona nahi hai, aur `P` jaanne ke liye rukta nahi.\n\nSemi-synchronous ki keemat thoda sa time hai: har payment tez wale replica tak ek chakkar ka intezaar karta hai. Isse purane reads bhi theek nahi hote, kyunki doosra replica ab bhi peeche ho sakta hai.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "kuch nahi khota, par 1 replica band ho to uska acknowledgement kabhi nahi aata aur koi pay nahi kar sakta"
+        },
+        {
+          "option": 2,
+          "mistake": "kisi replica ke store karne se pehle `P` mar jaaye, to \"Paid\" dikha chuka payment kho jaata hai"
+        },
+        {
+          "option": 3,
+          "mistake": "jab `R1` hi band ho, to `R2` theek hote hue bhi har payment uska intezaar karta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "2 me se kisi bhi 1 replica ka intezaar karne se kya milta hai?",
+        "back": "Har confirmed write 2 disks par hota hai, aur 1 replica band hone se writes nahi rukte."
+      }
+    }
+  }
+}

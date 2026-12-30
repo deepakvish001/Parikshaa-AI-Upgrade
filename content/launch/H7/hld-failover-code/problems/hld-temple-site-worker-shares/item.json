@@ -1,0 +1,430 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-temple-site-worker-shares",
+  "version": 1,
+  "title": "One Slow Service and the Temple Site's Workers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "system-design",
+      "isolation",
+      "concurrency"
+    ],
+    "patterns": [
+      "bulkhead",
+      "admission-control"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of bulkheads that give each dependency its share of the workers.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h7",
+      "module": "Failover and degradation in code",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `total s`: the workers and the number of services. Then `s` lines `<service> <keep> <most> <line>`. Every other line is `new <page> <service>` or `end <page>`. The program turns `end` into `finish` for a running page and into `leave` for a waiting one, and skips it for a refused one.",
+  "output_format": "For `new`, a line with the page and your answer. For `end`, the page and `left` if it was waiting; `done` if it was running, followed by the page that starts, if any. A skipped `end` prints nothing.",
+  "constraints": "- `3 ≤ q ≤ 3000`, `1 ≤ total ≤ 200`, `1 ≤ s ≤ 8`\n- `0 ≤ keep ≤ most ≤ total`, `1 ≤ most`, `0 ≤ line ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 3,
+      "max": 3000,
+      "note": "lines after the first"
+    },
+    {
+      "name": "total",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 8,
+      "note": "services"
+    },
+    {
+      "name": "keep",
+      "type": "int",
+      "min": 0,
+      "max": 200
+    },
+    {
+      "name": "most",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "line",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one `new` or `end`.",
+    "ties": "Lines happen one after the other, in the order given; the first of the waiting pages is the one that arrived first. Every page has a name of its own."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-pool-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at `most` and at idle workers, so two slow services together still take the workers held for the third."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-head-of-the-line.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the first waiting page, so a page of a stuck service blocks the pages of healthy services behind it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-service-takes-over.py"
+      },
+      "expect": "WA",
+      "why": "Gives a free worker only to a page of the service that has just finished, so an older page of another service waits for nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-line-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Counts the waiting pages of all services together, so the queue of the slow one fills the line and the others are refused."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-most.py"
+      },
+      "expect": "WA",
+      "why": "Uses only the held workers, so a slow service takes every worker that is not held and goes far beyond its own limit."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "13\n4 2\ndarshan 1 3 2\nrooms 1 3 1\nnew d1 darshan\nnew d2 darshan\nnew d3 darshan\nnew d4 darshan\nnew r1 rooms\nnew r2 rooms\nnew r3 rooms\nend d1\nend r1\nend d2\n",
+          "expected": "d1 run\nd2 run\nd3 run\nd4 wait\nr1 run\nr2 wait\nr3 refused\nd1 done d4\nr1 done r2\nd2 done\n",
+          "explanation": "`d4` waits because `most` is 3, and the last worker is held for `rooms`, so `r1` runs at once. When `r1` ends, `rooms` has no running page, so the worker is held for `r2`."
+        },
+        {
+          "input": "15\n4 3\ndarshan 0 2 3\nrooms 1 4 2\nprasad 1 2 2\nnew d1 darshan\nnew d2 darshan\nnew d3 darshan\nnew r1 rooms\nnew r2 rooms\nnew p1 prasad\nnew p2 prasad\nend p1\nend d3\nend d1\nend r1\n",
+          "expected": "d1 run\nd2 run\nd3 wait\nr1 run\nr2 wait\np1 run\np2 wait\np1 done p2\nd3 left\nd1 done r2\nr1 done\n",
+          "explanation": "When `p1` ends, `d3` came first but `darshan` is at its `most`, and `r2` would take the worker held for `prasad`; so `p2` runs. `d3` leaves the line. When `d1` ends, no held worker is needed for `r2`, so it runs."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 1\nseva 0 1 0\nnew a seva\n",
+          "note": "one worker, one service, one page"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n5 1\nseva 2 2 1\nnew a seva\nnew b seva\nnew c seva\nnew d seva\nend a\nend b\n",
+          "note": "exactly at most, exactly at line, and one more of each"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "11\n4 3\na 0 2 1\nb 0 2 1\nc 1 1 0\nnew a1 a\nnew a2 a\nnew b1 b\nnew b2 b\nnew c1 c\nend a1\nend b1\n",
+          "note": "two greedy services together must leave the held worker alone"
+        },
+        {
+          "input": "9\n2 2\na 0 1 2\nb 0 1 0\nnew a1 a\nnew a2 a\nnew a3 a\nend a2\nend a1\nend a3\n",
+          "note": "a page that left the line must not start"
+        },
+        {
+          "input": "12\n3 2\na 0 1 2\nb 0 3 2\nnew a1 a\nnew a2 a\nnew b1 b\nnew b2 b\nnew b3 b\nnew b4 b\nend b1\nend b2\nend a1\n",
+          "note": "the first in the line is stuck at its most, the second is not"
+        },
+        {
+          "input": "8\n1 2\na 0 1 0\nb 0 1 0\nnew a1 a\nnew b1 b\nend b1\nend a1\nnew b2 b\n",
+          "note": "no place to wait at all, and an end for a refused page"
+        },
+        {
+          "input": "9\n2 2\na 1 2 1\nb 1 2 1\nnew a1 a\nnew a2 a\nnew a3 a\nend a1\nnew b1 b\nend a2\n",
+          "note": "everything is held: nobody may borrow an idle worker"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          2,
+          2,
+          "busy"
+        ],
+        [
+          2,
+          50,
+          5,
+          3,
+          3,
+          "slow"
+        ],
+        [
+          3,
+          60,
+          3,
+          2,
+          1,
+          "busy"
+        ],
+        [
+          4,
+          60,
+          6,
+          3,
+          2,
+          "slow"
+        ],
+        [
+          5,
+          80,
+          6,
+          4,
+          3,
+          "busy"
+        ],
+        [
+          6,
+          80,
+          8,
+          3,
+          4,
+          "slow"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2990,
+          60,
+          8,
+          40,
+          "busy"
+        ],
+        [
+          8,
+          2990,
+          200,
+          8,
+          100,
+          "slow"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          9,
+          4,
+          5,
+          "slow"
+        ],
+        [
+          10,
+          1500,
+          12,
+          5,
+          6,
+          "busy"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In sample 1, count the idle workers before `d3` is answered. For whom are they held?",
+    "The first page of the line may be stuck at its own `most` while a later page of another service can run.",
+    "Say that each service claims the larger of its running pages and its `keep`. What must hold for the sum of all claims?"
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(pages) per call",
+      "space": "O(pages)",
+      "summary": "Keep one list of all pages with their status and count everything again each time. Right, but every call walks through the whole day."
+    },
+    {
+      "name": "optimal",
+      "time": "O(waiting pages) per call at most",
+      "space": "O(running and waiting pages)",
+      "summary": "Every service claims the larger of its running pages and its `keep`. A start is allowed while the sum of claims stays within the workers."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Bulkheads give each dependency a `keep` and a `most`. Which slowness does each of them stop?",
+    "back": "`most` stops one slow dependency from taking all workers. `keep` stops several slow ones together from taking the workers a healthy one needs."
+  },
+  "related": [
+    "hld-bus-board-falls-back",
+    "hld-admit-card-rolling-release",
+    "hld-ration-shops-second-region"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek dheemi service aur temple site ke workers",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `total s` hai: workers aur services ki ginti. Phir `s` lines `<service> <keep> <most> <line>`. Baaki har line `new <page> <service>` ya `end <page>` hai. Program `end` ko chalte page ke liye `finish` aur wait karte page ke liye `leave` banata hai, aur refused page ke liye chhod deta hai.",
+      "output_format": "`new` ke liye ek line: page aur tumhara jawab. `end` ke liye page aur `left` agar wo wait kar raha tha; `done` agar chal raha tha, aur uske baad shuru hone wala page, agar koi hai. Chhoda gaya `end` kuch print nahi karta.",
+      "constraints": "- `3 ≤ q ≤ 3000`, `1 ≤ total ≤ 200`, `1 ≤ s ≤ 8`\n- `0 ≤ keep ≤ most ≤ total`, `1 ≤ most`, `0 ≤ line ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek `new` ya `end` hamesha hota hai.",
+        "ties": "Lines ek ke baad ek, diye hue kram me hoti hain; wait karte pages me pehla wahi hai jo sabse pehle aaya. Har page ka naam alag hai."
+      },
+      "hints": [
+        "Sample 1 me `d3` ke jawab se pehle khaali workers gino. Wo kiske liye rakhe hain?",
+        "Line ka pehla page apni service ke `most` par atka ho sakta hai, jabki doosri service ka baad wala page chal sakta hai.",
+        "Maano har service apne chalte pages aur apne `keep` me se bada number claim karti hai. Saare claims ke jod ke liye kya sach hona chahiye?"
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare pages ki ek list unke status ke saath rakho aur har baar sab phir se gino. Sahi hai, par har call poore din ki list par chalti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har service apne chalte pages aur apne `keep` me se bada number claim karti hai. Shuru hona tab tak theek hai jab tak claims ka jod workers ke andar rahe."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`d4` wait karta hai kyunki `most` 3 hai, aur aakhri worker `rooms` ke liye rakha hai, isliye `r1` turant chalta hai. `r1` khatam hone par `rooms` ka koi page nahi chal raha, isliye uska rakha hua worker `r2` ko milta hai."
+            },
+            {
+              "explanation": "`p1` khatam hone par `d3` pehle aaya tha par `darshan` apne `most` par hai, aur `r2` wo worker le leta jo `prasad` ke liye rakha hai; isliye `p2` chalta hai. `d3` line chhod deta hai. `d1` khatam hone par jo worker khaali hua wo kisi ke liye rakha hua nahi hai, isliye `r2` chalta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Bulkhead har dependency ko ek `keep` aur ek `most` deta hai. Kaunsa kis tarah ki dheemi chaal ko rokta hai?",
+        "back": "`most` ek dheemi dependency ko saare workers lene se rokta hai. `keep` kai dheemi dependencies ko mil kar us worker tak jaane se rokta hai jo ek theek dependency ko chahiye."
+      }
+    }
+  }
+}

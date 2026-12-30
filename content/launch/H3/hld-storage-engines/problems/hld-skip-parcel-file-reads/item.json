@@ -1,0 +1,419 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-skip-parcel-file-reads",
+  "version": 1,
+  "title": "Do Not Open the File for a Parcel It Lacks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "system-design",
+      "storage-engine",
+      "hashing"
+    ],
+    "patterns": [
+      "bloom-filter",
+      "hashing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the well-known idea of a bloom filter, with a rebuild after deletes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h3",
+      "module": "Inside a storage engine",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `places k`. Each of the next `k` lines is `a b`, one hash function: `(a * parcel + b) mod places`. Every other line is `add <parcel>` (put into the file and the filter), `gone <parcel>` (taken out of the file only), `find <parcel>`, `clean` (calls `rebuild`) or `marked`.",
+  "output_format": "For each `find` one line: `no read` if the filter said `False`, `found` if the file was opened and had the parcel, `wasted read` if it was opened and did not. If the filter hides a parcel that is in the file, the program prints `lost`. For each `marked`, the number of marks that are on.",
+  "constraints": "- `3 ≤ q ≤ 3000`\n- `1 ≤ places ≤ 10^5`, `1 ≤ k ≤ 8`\n- `1 ≤ a ≤ 10^6`, `0 ≤ b ≤ 10^6`\n- `1 ≤ parcel ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 3,
+      "max": 3000,
+      "note": "lines after the first"
+    },
+    {
+      "name": "places",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "parcel",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there is no find and no marked line, nothing is printed.",
+    "ties": "A parcel can be added while it is already in the file; it is still there once. A gone line always names a parcel that is in the file."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-mark-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Says maybe as soon as one of the marks is on, so the file is opened for parcels the filter could have refused."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rebuild-over-old-marks.py"
+      },
+      "expect": "WA",
+      "why": "Rebuilds without switching the old marks off, so parcels that left still cause wasted reads."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-uses-only-the-first-hash.py"
+      },
+      "expect": "WA",
+      "why": "Asks only the first function, so many more strangers look like parcels that may be there."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-every-switch.py"
+      },
+      "expect": "WA",
+      "why": "Adds one to a mark each time and gives the sum as the number of marks that are on, so shared places are counted twice."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "14\n10 2\n1 0\n3 1\nadd 12\nadd 25\nfind 12\nfind 36\nfind 62\nmarked\ngone 25\nfind 25\nclean\nfind 25\nmarked\n",
+          "expected": "found\nno read\nwasted read\n4\nwasted read\nno read\n2\n",
+          "explanation": "`12` switches on places 2 and 7, `25` places 5 and 6. `36` needs 6 and 9, and 9 is off. `62` needs 2 and 7, both on by `12`. After the clean only 2 and 7 are on."
+        },
+        {
+          "input": "11\n6 2\n1 0\n5 0\nfind 3\nadd 3\nmarked\nadd 4\nmarked\ngone 3\nclean\nfind 3\n",
+          "expected": "no read\n1\n3\nno read\n",
+          "explanation": "For `3` both functions give place 3, so one mark is on. `4` adds places 4 and 2. After the clean only the marks of `4` are left."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 1\n1 0\nfind 5\n",
+          "note": "an empty filter"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n1 2\n7 3\n2 0\nfind 9\nadd 1\nfind 9\nmarked\n",
+          "note": "only one place: the first parcel fills the whole filter"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\n12 2\n1 0\n5 3\nadd 7\ngone 7\nmarked\nclean\nmarked\nfind 7\n",
+          "note": "the file becomes empty, then a clean"
+        },
+        {
+          "input": "10\n8 2\n1 0\n2 1\nadd 3\nadd 11\ngone 3\nfind 11\nclean\nfind 11\nfind 3\n",
+          "note": "two parcels share a mark; one leaves and the other must still be found"
+        },
+        {
+          "input": "10\n9 2\n2 0\n1 4\nadd 5\nadd 5\nmarked\ngone 5\nclean\nmarked\nfind 5\n",
+          "note": "the same parcel added twice, gone once"
+        },
+        {
+          "input": "9\n20 3\n1 0\n3 1\n7 2\nadd 6\nfind 26\nfind 9\nfind 16\nfind 1\n",
+          "note": "only some of the places are on"
+        },
+        {
+          "input": "11\n11 2\n1 0\n4 2\nadd 4\ngone 4\nclean\nadd 5\nfind 4\nfind 5\nmarked\nfind 16\n",
+          "note": "a new parcel after a clean"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          10,
+          2,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          16,
+          3,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          25,
+          2,
+          80,
+          "full"
+        ],
+        [
+          4,
+          60,
+          30,
+          3,
+          100,
+          "mix"
+        ],
+        [
+          5,
+          60,
+          12,
+          1,
+          50,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          40,
+          4,
+          90,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2900,
+          2000,
+          4,
+          1000000,
+          "full"
+        ],
+        [
+          8,
+          2900,
+          100000,
+          8,
+          1000000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          97,
+          2,
+          400,
+          "mix"
+        ],
+        [
+          10,
+          2000,
+          600,
+          5,
+          3000,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For sample 1, draw ten boxes and switch them on by hand. Which boxes does parcel 36 need?",
+    "One mark that is off is proof that the parcel never came. A mark that is on proves nothing: another parcel may have done it.",
+    "Two functions can hit the same place, so count the marks that are on and not the times you switched one on."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * k * k) per question",
+      "space": "O(n)",
+      "summary": "Keep the list of all parcels added since the last rebuild and work out their places again for each question. Right, but it stores what the filter wanted to avoid."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k) per add and per question",
+      "space": "O(places)",
+      "summary": "One array of marks. Add switches on k of them, a question looks at the same k, and a rebuild begins with a new empty array."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What do the two answers of a bloom filter mean?",
+    "back": "One place off: the key was surely never added. All places on: maybe, because other keys can have switched them on. A mark is never switched off for one key; the filter is rebuilt."
+  },
+  "related": [
+    "hld-mandi-rates-in-sorted-runs",
+    "hld-udhaar-log-after-crash"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jo parcel file me nahi, uske liye file mat kholo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `places k` hai. Agli `k` lines me se har ek `a b` hai, yaani ek hash function: `(a * parcel + b) mod places`. Baaki har line `add <parcel>` (file aur filter dono me daalo), `gone <parcel>` (sirf file se nikaalo), `find <parcel>`, `clean` (`rebuild` call karta hai) ya `marked` hai.",
+      "output_format": "Har `find` ke liye ek line: `no read` agar filter ne `False` kaha, `found` agar file khuli aur parcel mila, `wasted read` agar file khuli aur parcel nahi mila. Filter file me rakhe parcel ko chhupa de to program `lost` print karta hai. Har `marked` ke liye, on marks ki ginti.",
+      "constraints": "- `3 ≤ q ≤ 3000`\n- `1 ≤ places ≤ 10^5`, `1 ≤ k ≤ 8`\n- `1 ≤ a ≤ 10^6`, `0 ≤ b ≤ 10^6`\n- `1 ≤ parcel ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi find ya marked line nahi hai, to kuch print nahi hota.",
+        "ties": "Jo parcel file me pehle se hai wo phir add ho sakta hai; file me wo ek hi baar rehta hai. Gone line hamesha aise parcel ki hoti hai jo file me hai."
+      },
+      "hints": [
+        "Sample 1 ke liye das dabbe banao aur haath se on karo. Parcel 36 ko kaunse dabbe chahiye?",
+        "Ek off mark saboot hai ki parcel kabhi aaya hi nahi. On mark kuch saabit nahi karta: wo kisi aur parcel ne kiya ho sakta hai.",
+        "Do functions same place de sakte hain, isliye on marks gino, ye nahi ki tumne kitni baar on kiya."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pichhle rebuild ke baad add hue saare parcels ki list rakho aur har sawaal par unke places phir nikaalo. Sahi hai, par wahi store karta hai jisse filter bachna chahta tha."
+        },
+        {
+          "name": "optimal",
+          "summary": "Marks ka ek array. Add unme se k on karta hai, sawaal wahi k dekhta hai, aur rebuild naye khaali array se shuru hota hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`12` places 2 aur 7 on karta hai, `25` places 5 aur 6. `36` ko 6 aur 9 chahiye, aur 9 off hai. `62` ko 2 aur 7 chahiye, dono `12` ne on kiye. Clean ke baad sirf 2 aur 7 on hain."
+            },
+            {
+              "explanation": "`3` ke liye dono functions place 3 dete hain, isliye ek hi mark on hai. `4` places 4 aur 2 jodta hai. Clean ke baad sirf `4` ke marks bachte hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Bloom filter ke do jawab ka kya matlab hai?",
+        "back": "Ek bhi place off: key pakka kabhi add nahi hui. Saare places on: shayad, kyunki doosri keys ne unhe on kiya ho sakta hai. Ek key ke liye mark kabhi off nahi hota; filter naya banta hai."
+      }
+    }
+  }
+}

@@ -1,4 +1,6 @@
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -100,6 +102,53 @@ describe("the compact form of a DSA problem", () => {
     const threads = { ...item, languages: ["cpp"], tags: { topics: ["concurrency"], patterns: [] } };
     expect(ruleProblems("dsa-problem", threads).errors).toEqual(["limits.memory_mb: 256; a C++ problem with threads needs 1024"]);
     expect(ruleProblems("dsa-problem", { ...threads, limits: { ...(item["limits"] as object), memory_mb: 1024 } }).errors).toEqual([]);
+  });
+
+  it("makes an HLD simulator problem: one simulator for the program and the checker, and any design that holds is right", async () => {
+    const text = readFileSync(join(ROOT, "docs", "content", "compact-example-hld-sim.txt"), "utf8");
+    const { languageChapter } = (await import(new URL("../../../scripts/content-compact.mjs", import.meta.url).href)) as { languageChapter(name: string): object };
+    const place = languageChapter("hld-sim-read-path") as typeof PLACE;
+    const { files } = compact.make(text, place, { runSamples: false });
+    const item = inlined(files);
+    expect(schemaProblems("dsa-problem", item)).toEqual([]);
+    expect(ruleProblems("dsa-problem", item).errors).toEqual([]);
+    expect(item["checker"]).toMatchObject({ kind: "custom" });
+    for (const f of ["checker.py", "starters/starter.py", "solutions/brute.py", "gen.py"]) expect(files[f]!.match(/^def simulate\(need, design\):/gm), f).toHaveLength(1);
+    expect(Object.values(files).join("\n")).not.toContain("#@ sim");
+
+    // The judge's side: the design is run again, whatever the program said of it.
+    const box = mkdtempSync(join(tmpdir(), "hld-"));
+    try {
+      const judge = (lines: string[]) => {
+        const sample = (item["test_plan"] as { tests: { input: string; expected: string }[] }[])[0]!.tests[0]!;
+        const paths = [["checker.py", files["checker.py"]!], ["in", sample.input], ["want", sample.expected], ["got", `${lines.join("\n")}\n`]].map(([name, body]) => {
+          writeFileSync(join(box, name!), body!);
+          return join(box, name!);
+        });
+        const r = spawnSync("python3", paths, { encoding: "utf8" });
+        return r.status === 0 ? "right" : r.stdout.trim();
+      };
+      const none = ["null", "no design"];
+      expect(judge(['{"servers": 9, "cache_gb": 16, "replicas": 0}', "x", ...none])).toBe("right");
+      expect(judge(['{"servers": 9, "cache_gb": 8, "replicas": 2}', "x", ...none])).toBe("right");
+      expect(judge(['{"servers": 90, "cache_gb": 16, "replicas": 0}', "servers:ok database:ok read_time:ok cost:ok", ...none])).toBe("case 1: does not hold: cost");
+      expect(judge([...none, ...none])).toBe("case 1: a design exists");
+      expect(judge(['{"servers": true, "cache_gb": 16, "replicas": 0}', "x", ...none])).toBe("case 1: does not hold: design");
+      expect(judge(["{", "x", ...none])).toBe("case 1: the design is not JSON");
+      expect(judge(none)).toBe("two lines for each case: 4, not 2");
+    } finally {
+      rmSync(box, { recursive: true, force: true });
+    }
+    expect(() => compact.make(`${text}\n=== checker\npass\n`, place, { runSamples: false })).toThrow("brings its own checker");
+  });
+
+  it("holds an HLD problem's written tests to the number of lines their first line gives", async () => {
+    const text = readFileSync(join(ROOT, "docs", "content", "compact-example-hld.txt"), "utf8");
+    const { languageChapter } = (await import(new URL("../../../scripts/content-compact.mjs", import.meta.url).href)) as { languageChapter(name: string): object };
+    const place = languageChapter("hld-retry-and-breaker-code") as typeof PLACE;
+    const item = inlined(compact.make(text, place, { runSamples: false }).files);
+    expect(ruleProblems("dsa-problem", item).errors).toEqual([]);
+    expect(() => compact.make(text.replace("# one message, no answer yet\n2\n", "# one message, no answer yet\n3\n"), place, { runSamples: false })).toThrow("minimal 1: the first line says 3, and 2 lines follow");
   });
 
   it("reads a chapter's card, and names a stage's modules in both languages", () => {

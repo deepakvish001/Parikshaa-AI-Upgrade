@@ -1,0 +1,71 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-meter-quarter-hour-rush",
+  "version": 1,
+  "title": "The rush at each quarter hour",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-round-metering",
+  "tags": {
+    "topics": [
+      "system-design",
+      "estimation",
+      "scaling"
+    ],
+    "patterns": [
+      "peak-load",
+      "jitter"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h10",
+      "module": "Round 2: electricity meters that report",
+      "position": 2
+    }
+  ],
+  "kind": "numeric",
+  "passage": {
+    "id": "hld-metering-brief",
+    "title": "12 million electricity meters",
+    "text": "A state's electricity board has **12 million smart meters**, 200 on each street transformer, in 40 districts of equal size.\n\n- **Reading.** For each 15 minutes a meter notes one reading: meter id, time, units used. It takes 100 bytes.\n- **Sending.** Only the meter can open a connection; nothing outside can call it. It sends a reading again until an ack comes, then deletes it. Without an ack it keeps the reading for 40 days. About 1 in 200 acks is lost on the way.\n- **Bill.** A bill is for a calendar month. The first 200 units of the month cost Rs 4 each, the rest Rs 7 each. A missing reading counts as 0 units. All bills go out on the 3rd of the next month. A sent bill is never changed; a correction is a line on the next bill. The billing database is closed from 1 to 2 every night.\n- **Outage map.** It shows how many meters of each transformer reported for the latest quarter hour. It runs day and night and may be at most 30 minutes behind. Past maps are not kept."
+  },
+  "stem": "At first, all meters send right at the quarter hour, and their readings arrive evenly over 20 seconds. You then give each meter a fixed delay, so that the same readings arrive evenly over 10 minutes. One server takes in at most 8,000 readings a second. Count whole servers, no spares, and ignore readings that are sent again. How many fewer servers are needed after the change?",
+  "answer": 72,
+  "tolerance": 0,
+  "unit": "servers",
+  "explanation": "**All on the quarter hour:** 12,000,000 readings in 20 seconds is 600,000 a second. 600,000 / 8,000 = 75 servers.\n\n**After spreading:** 10 minutes is 600 seconds. 12,000,000 / 600 = 20,000 a second. 20,000 / 8,000 = 2.5, so 3 whole servers.\n\n**Saved:** 75 − 3 = **72** servers.\n\nRound each count up before you subtract. If you subtract first, you get 72.5, and rounding that up says 73, although 3 servers must stay.\n\nThe work of a day has not changed; only the peak has. The delay is safe here, because the map may be 30 minutes behind and the bill does not care about 10 minutes. Say this to the interviewer: spreading is free only when nobody needs the reading at once.\n\n**If you got another number**\n\n- 73: took 2 servers as enough after the change; they take in 16,000 a second and 20,000 arrive\n- 75: gave the servers needed before the change, not the number saved\n- 3: gave the servers needed after the change, not the number saved",
+  "time_target_sec": 150,
+  "solver": "import json\nMETERS, CAN = 12_000_000, 8000\ndef servers(seconds):\n    n = 1\n    while n * CAN * seconds < METERS:\n        n += 1\n    return n\nprint(json.dumps({\"answer\": servers(20) - servers(600)}))\n",
+  "revision_card": {
+    "front": "Many devices send at the same clock time: what is the cheapest cure?",
+    "back": "Give each a fixed delay. The day's work stays the same, the peak falls; check who needs the data at once."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Har quarter hour par bheed",
+      "stem": "Pehle saare meters quarter hour hote hi ek saath bhejte hain, aur unki readings 20 seconds me barabar bant kar aati hain. Phir tum har meter ko ek fixed delay dete ho, taaki wahi readings 10 minute me barabar bant kar aayein. Ek server zyada se zyada 8,000 readings per second leta hai. Poore servers gino, spare nahi, aur dobara bheji gayi readings chhod do. Is badlaav se kitne servers kam ho jaayenge?",
+      "passage": {
+        "id": "hld-metering-brief",
+        "title": "12 million bijli ke meters",
+        "text": "Ek rajya ke bijli board ke paas **12 million smart meters** hain, gali ke har transformer par 200, aur barabar size ke 40 districts me.\n\n- **Reading.** Har 15 minute (ek quarter hour) ke liye meter ek reading likhta hai: meter id, time, kitne units lage. Ye 100 bytes leti hai.\n- **Bhejna.** Connection sirf meter khol sakta hai; bahar se koi use call nahi kar sakta. Ack aane tak wo reading dobara bhejta hai, phir use delete kar deta hai. Ack na aaye to reading 40 din tak rakhta hai. 200 me se lagbhag 1 ack raaste me kho jaata hai.\n- **Bill.** Bill ek calendar month ka hota hai. Month ke pehle 200 units Rs 4 ke, baaki Rs 7 ke. Jo reading nahi aayi wo 0 units gini jaati hai. Saare bills agle month ki 3 tareekh ko jaate hain. Bheja hua bill kabhi nahi badalta; galti ka sudhaar agle bill me ek alag line ban kar aata hai. Billing database har raat 1 se 2 baje tak band rehta hai.\n- **Outage map.** Ye dikhata hai ki har transformer ke kitne meters ne sabse naye quarter hour ki reading bhej di hai. Ye din raat chalta hai aur zyada se zyada 30 minute peeche ho sakta hai. Purane maps nahi rakhe jaate."
+      },
+      "unit": "servers",
+      "explanation": "**Sab quarter hour par:** 20 seconds me 12,000,000 readings matlab 600,000 per second. 600,000 / 8,000 = 75 servers.\n\n**Delay ke baad:** 10 minute matlab 600 seconds. 12,000,000 / 600 = 20,000 per second. 20,000 / 8,000 = 2.5, yaani 3 poore servers.\n\n**Kam hue:** 75 − 3 = **72** servers.\n\nGhatane se pehle har ginti ko upar round karo. Pehle ghataoge to 72.5 aayega, aur use upar round karke 73 milega, jabki 3 servers to rakhne hi padenge.\n\nDin bhar ka kaam nahi badla, sirf peak badla hai. Yahan delay se nuksaan nahi, kyunki map 30 minute peeche ho sakta hai aur bill ko 10 minute se fark nahi padta. Interviewer ko ye bolo: delay tabhi muft hai jab reading kisi ko turant nahi chahiye.\n\n**Agar tumhara number alag aaya**\n\n- 73: badlaav ke baad 2 servers ko kaafi maana; wo 16,000 per second lete hain aur 20,000 aati hain\n- 75: badlaav se pehle ke servers bata diye, ye nahi ki kitne kam hue\n- 3: badlaav ke baad ke servers bata diye, ye nahi ki kitne kam hue",
+      "revision_card": {
+        "front": "Bahut saare devices ek hi time par bhejte hain: sabse sasta ilaaj?",
+        "back": "Har ek ko fixed delay do. Din ka kaam wahi, peak kam; dekho ki data turant kise chahiye."
+      }
+    }
+  }
+}

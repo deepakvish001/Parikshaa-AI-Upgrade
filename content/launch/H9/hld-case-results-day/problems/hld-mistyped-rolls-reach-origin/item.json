@@ -1,0 +1,71 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-mistyped-rolls-reach-origin",
+  "version": 1,
+  "title": "What the edge leaves for the origin",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "sd-hld",
+  "topic": "hld-case-results-day",
+  "tags": {
+    "topics": [
+      "system-design",
+      "caching",
+      "estimation"
+    ],
+    "patterns": [
+      "capacity-estimate",
+      "cache-miss"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "Exam results day",
+      "position": 2
+    }
+  ],
+  "kind": "numeric",
+  "passage": {
+    "id": "hld-results-day-brief",
+    "title": "Results at ten in the morning",
+    "text": "A state board shows the results of 1,800,000 students at **10:00 am**.\n\n- The results are final since last week. Later only a few hundred are corrected.\n- Each result is a small file of its own. Its address ends in the student's roll number, and roll numbers run in order. There is no login.\n- **Nobody** may see a result before 10:00 am, not even one person. From 10:00 am on, every student must get the result at once.\n- In the first 10 minutes every result is opened, 3 times on average. A quarter of these openings fall in the busiest minute.\n- One opening asks for 4 files: the result, and three that are the same for all (page, style, logo).\n\nThe board's own server, the **origin**, can answer 2,000 requests a second. The board also rents a CDN, whose sites near the students are called the **edge**:\n\n- The edge can answer any number of requests for files it holds. For a file it does not hold, it asks the origin.\n- It can run a small rule before it answers.\n- Copying all result files to the edge takes 3 hours."
+  },
+  "stem": "At 10:00 am the edge holds every result file and the three common files, and it keeps them all day. But in 4% of the openings the roll number is mistyped and no such result exists. The edge has no file for it, so it asks the origin **every time**; the three common files still come from the edge. How many requests a second reach the origin, on average over the busiest minute? Mistyped openings are counted in the openings given above, and their share is the same in every minute.",
+  "answer": 900,
+  "tolerance": 18,
+  "unit": "requests per second",
+  "explanation": "1. Openings in the first 10 minutes: 1,800,000 × 3 = 5,400,000.\n2. The busiest minute takes a quarter: 1,350,000. In a second: 1,350,000 / 60 = 22,500 openings.\n3. The edge sees 4 requests for each opening: 22,500 × 4 = 90,000 a second.\n4. Only the result file of a mistyped opening is missing at the edge: 22,500 × 4% = **900 requests a second**.\n\nThe origin can take 2,000, so it holds. But the edge took away 99% of the load, not all of it, and what is left is made only of requests for files that do not exist. If mistyping grew to 10%, 2,250 a second would arrive, too many. The cure is to let the edge remember the answer \"no such result\" too.\n\nTaking 4% of all 90,000 requests forgets that the page, the style and the logo are there for the mistyped openings as well.\n\n**If you got another number**\n\n- 3,600: took 4% of all 90,000 requests a second; the three common files of a mistyped opening still come from the edge\n- 360: spread the openings evenly over the 10 minutes; a quarter of them come in one minute\n- 300: counted each student once, but a result is opened 3 times on average\n- 22,500: sent every result request to the origin, as if the edge held only the common files",
+  "time_target_sec": 240,
+  "solver": "import json\nfrom fractions import Fraction\nstudents = 1800000\nbusiest = Fraction(students * 3, 4)\nto_origin = 0\nfor name, missing in [(\"result\", Fraction(4, 100)), (\"page\", 0), (\"style\", 0), (\"logo\", 0)]:\n    to_origin += busiest * missing\nprint(json.dumps({\"answer\": float(to_origin / 60)}))\n",
+  "revision_card": {
+    "front": "All files are at the edge. Which requests still reach the origin?",
+    "back": "Those for files that do not exist, such as mistyped numbers, unless the edge also remembers \"no such file\"."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Edge ke baad origin tak kya pahunchta hai",
+      "stem": "10:00 am par edge ke paas har result file aur teeno common files hain, aur wo unhe din bhar rakhta hai. Par 4% openings me roll number galat type hota hai aur aisa koi result hai hi nahi. Edge ke paas uski file nahi, isliye wo **har baar** origin se poochta hai; teeno common files phir bhi edge se aati hain. Sabse busy minute me, average me, har second kitni requests origin tak pahunchti hain? Galat type wali openings upar di hui openings me hi gini gayi hain, aur har minute me unka hissa utna hi hai.",
+      "passage": {
+        "id": "hld-results-day-brief",
+        "title": "Subah das baje results",
+        "text": "Ek state board 1,800,000 students ke results **10:00 am** par dikhata hai.\n\n- Results pichhle hafte se final hain. Baad me sirf kuch sau theek kiye jaate hain.\n- Har result apni ek chhoti file hai. Uska address student ke roll number par khatam hota hai, aur roll numbers kram se chalte hain. Koi login nahi hai.\n- 10:00 am se pehle **koi bhi**, ek insaan bhi, result na dekh paaye. 10:00 am se har student ko result turant milna chahiye.\n- Pehle 10 minutes me har result khulta hai, average 3 baar. Result khulne ki har baar ek opening hai. In openings me se ek chauthai sabse busy minute me hoti hain.\n- Ek opening 4 files maangti hai: result, aur teen files jo sabke liye ek jaisi hain (page, style, logo).\n\nBoard ka apna server, yaani **origin**, ek second me 2,000 requests ka jawab de sakta hai. Board ne ek CDN bhi kiraye par liya hai, jiski students ke nazdeek wali sites ko **edge** kehte hain:\n\n- Edge ke paas jo file hai, uski kitni bhi requests ka jawab wo de sakta hai. Jo file uske paas nahi, use wo origin se maangta hai.\n- Wo jawab dene se pehle ek chhota rule chala sakta hai.\n- Saari result files edge par copy karne me 3 hours lagte hain."
+      },
+      "unit": "requests per second",
+      "explanation": "1. Pehle 10 minutes ki openings: 1,800,000 × 3 = 5,400,000.\n2. Sabse busy minute ek chauthai leta hai: 1,350,000. Ek second me: 1,350,000 / 60 = 22,500 openings.\n3. Edge har opening par 4 requests dekhta hai: 22,500 × 4 = 90,000 per second.\n4. Edge par sirf galat type wali opening ki result file nahi hoti: 22,500 × 4% = **900 requests per second**.\n\nOrigin 2,000 le sakta hai, isliye wo tika rehta hai. Par edge ne 99% load hataya, poora nahi, aur jo bacha wo sirf un files ki requests hain jo hain hi nahi. Galat typing 10% ho jaaye to 2,250 per second aayengi, yaani bahut zyada. Ilaaj ye hai ki edge \"aisa koi result nahi\" wala jawab bhi yaad rakhe.\n\nSaari 90,000 requests ka 4% lene wala bhool jaata hai ki page, style aur logo galat type wali openings ke liye bhi edge par hain.\n\n**Agar tumhara number alag aaya**\n\n- 3,600: saari 90,000 requests per second ka 4% liya; galat type wali opening ki teeno common files phir bhi edge se aati hain\n- 360: openings ko 10 minutes me barabar baant diya; unka ek chauthai ek hi minute me aata hai\n- 300: har student ko ek baar gina, par result average 3 baar khulta hai\n- 22,500: result ki har request origin ko bhej di, jaise edge ke paas sirf common files hon",
+      "revision_card": {
+        "front": "Saari files edge par hain. Kaunsi requests phir bhi origin tak jaati hain?",
+        "back": "Un files ki jo hain hi nahi, jaise galat type kiye numbers, jab tak edge \"aisi file nahi\" bhi yaad na rakhe."
+      }
+    }
+  }
+}

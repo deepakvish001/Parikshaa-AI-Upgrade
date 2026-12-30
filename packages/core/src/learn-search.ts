@@ -28,7 +28,7 @@ export interface SearchProblemHit {
   readonly slug: string;
   readonly title: string;
   readonly difficulty: "easy" | "medium" | "hard";
-  readonly kind: "code" | "sql" | "mcq";
+  readonly kind: "code" | "sql" | "mcq" | "numeric";
   /** Signed in: the learner's standing. */
   readonly status: "solved" | "attempted" | null;
   readonly path: string;

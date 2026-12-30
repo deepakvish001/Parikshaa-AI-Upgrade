@@ -1,0 +1,419 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-second-copy-for-tide-times",
+  "version": 1,
+  "title": "Ask a Second Tide Server When Slow",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "system-design",
+      "tail-latency",
+      "failure"
+    ],
+    "patterns": [
+      "hedged-request",
+      "state-machine"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of a hedged request with cancellation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h7",
+      "module": "Retry and circuit breaker in code",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `delay`. Every other line is a question: `<name> <time> <ms1> <reply1> <ms2> <reply2>`. The boat asks at `time`. Copy 1 answers `ms1` ms after it is sent, with `reply1`, a height or `bad` for a failure. Copy 2 does the same with `ms2` and `reply2`, if it is sent.",
+  "output_format": "Every call you make on `port`, in the order you make it: the time, the name, and `send 1`, `cancel 2`, `done 140` or `failed`. When several questions have something at the same moment, the program takes them in the order of their lines.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ delay ≤ 1000`, `0 ≤ time ≤ 10^6`, `1 ≤ ms1, ms2 ≤ 5000`\n- `-500 ≤ height ≤ 2000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "delay",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "time",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "ms1",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "ms2",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "height",
+      "type": "int",
+      "min": -500,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one question.",
+    "ties": "At the same moment the answer of copy 1 comes first, then that of copy 2, then the ring; questions go in the order of their lines."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-waits-for-the-ring.py"
+      },
+      "expect": "WA",
+      "why": "After an early failure of copy 1 it still waits for the ring, though nothing is out that could answer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-answer-ends-it.py"
+      },
+      "expect": "WA",
+      "why": "Takes the first answer of any kind once both copies are out, so a quick failure beats the good answer that is still coming."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ring-sends-a-second-time.py"
+      },
+      "expect": "WA",
+      "why": "The ring does not check that copy 2 went out already after the early failure, so the second server gets the question twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-is-a-failure.py"
+      },
+      "expect": "WA",
+      "why": "Tests the height for truth, so a tide of 0 is taken for a failed copy."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cancels-what-has-answered.py"
+      },
+      "expect": "WA",
+      "why": "Cancels the other copy whenever it was sent, also when it has already failed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n50\na 0 30 120 40 121\nb 100 90 85 21 84\nc 200 10 bad 25 60\n",
+          "expected": "0 a send 1\n30 a done 120\n100 b send 1\n150 b send 2\n171 b cancel 1\n171 b done 84\n200 c send 1\n210 c send 2\n235 c done 60\n",
+          "explanation": "`a` is answered before the ring. `b` is slow, so copy 2 goes out at 150 and wins at 171; copy 1 is still out and is cancelled. Copy 1 of `c` fails at 210, so copy 2 goes at once; the ring at 250 finds the question over."
+        },
+        {
+          "input": "4\n50\nd 0 70 33 20 34\ne 100 60 bad 30 bad\nf 200 50 0 9 9\n",
+          "expected": "0 d send 1\n50 d send 2\n70 d cancel 2\n70 d done 33\n100 e send 1\n150 e send 2\n180 e failed\n200 f send 1\n250 f done 0\n",
+          "explanation": "Both copies of `d` answer at 70: copy 1 wins, and the answer of copy 2 is ignored. Copy 1 of `e` fails at 160 while copy 2 is out; when that fails too, at 180, the question ends. `f` is answered at 250, just before its ring, with a good 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1\na 0 1 7 1 8\n",
+          "note": "one question, answered at once"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n10\na 0 9 1 5 2\nb 100 10 1 5 2\nc 200 11 1 5 2\n",
+          "note": "copy 1 answers one ms before, exactly at, and one ms after the ring"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n10\na 0 10 bad 30 5\nb 100 10 bad 3 bad\n",
+          "note": "copy 1 fails exactly at the ring: copy 2 goes out once"
+        },
+        {
+          "input": "3\n20\na 0 5 bad 40 9\nb 100 5 bad 40 bad\n",
+          "note": "copy 1 fails early and copy 2 is still out when the ring comes"
+        },
+        {
+          "input": "4\n10\na 0 50 77 5 bad\nb 100 50 bad 5 bad\nc 200 15 77 5 bad\n",
+          "note": "copy 2 fails first, then copy 1 answers or fails"
+        },
+        {
+          "input": "5\n10\na 0 30 bad 20 6\nb 100 30 6 20 bad\nc 200 30 bad 20 bad\nd 300 30 0 20 0\n",
+          "note": "at the same moment one copy fails and the other is good, or both fail"
+        },
+        {
+          "input": "6\n10\na 0 20 1 10 2\nb 0 10 bad 10 3\nc 10 10 4 10 5\nd 10 30 -5 1 bad\ne 20 30 bad 30 0\n",
+          "note": "open at once, with equal moments in different questions"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          5,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          4,
+          50,
+          "tie"
+        ],
+        [
+          3,
+          8,
+          10,
+          20,
+          "slow"
+        ],
+        [
+          4,
+          10,
+          3,
+          60,
+          "mix"
+        ],
+        [
+          5,
+          10,
+          6,
+          40,
+          "tie"
+        ],
+        [
+          6,
+          12,
+          8,
+          35,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2000,
+          100,
+          25,
+          "slow"
+        ],
+        [
+          8,
+          2000,
+          1000,
+          40,
+          "tie"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          800,
+          6,
+          45,
+          "tie"
+        ],
+        [
+          10,
+          800,
+          20,
+          50,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Draw question `b` of sample 1 on a line of time. Which copies are out at 160, and which at 171?",
+    "For each open question it is enough to know which copies were sent and which of them have not answered yet.",
+    "Write the sending of copy 2 in one place that checks whether it was sent before. Forget a question when you finish it; then a late `ring` or `answer` finds nothing."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q log q) in all",
+      "space": "O(q)",
+      "summary": "Work out each question alone from its numbers, with no events at all: when copy 2 goes out, when each answer comes, who wins. Then sort all lines by time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per call",
+      "space": "O(open questions)",
+      "summary": "For each open question keep the set of copies that are out and whether copy 2 was sent. Finishing forgets the question, so all late calls fall away."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What is a hedged request, and what does it cost?",
+    "back": "If the first copy has not answered after a delay, a second goes to another server; the first good answer wins and the other copy is cancelled. A delay near the slowest few percent keeps the extra load small."
+  },
+  "related": [
+    "hld-retry-with-backoff",
+    "hld-deadline-passed-down",
+    "hld-retry-budget-for-power-bills"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Der ho to doosre tide server se poocho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `delay` hai. Baaki har line ek sawaal hai: `<name> <time> <ms1> <reply1> <ms2> <reply2>`. Naav `time` par poochti hai. Copy 1 bheje jaane ke `ms1` ms baad `reply1` se jawab deti hai, jo height hai ya fail hone par `bad`. Copy 2 bheji jaaye to uske liye yahi baat `ms2` aur `reply2` batate hain.",
+      "output_format": "`port` par tumhari har call, usi kram me: samay, naam, aur `send 1`, `cancel 2`, `done 140` ya `failed`. Jab kai sawaalon me ek hi pal kuch hota hai, to program unhe unki lines ke kram me leta hai.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ delay ≤ 1000`, `0 ≤ time ≤ 10^6`, `1 ≤ ms1, ms2 ≤ 5000`\n- `-500 ≤ height ≤ 2000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek sawaal hamesha hota hai.",
+        "ties": "Ek hi pal me pehle copy 1 ka jawab, phir copy 2 ka, phir ring; sawaal apni lines ke kram me."
+      },
+      "hints": [
+        "Sample 1 ke sawaal `b` ko samay ki line par banao. 160 par kaunsi copies baahar hain, aur 171 par kaunsi?",
+        "Har khule sawaal ke liye itna jaanna kaafi hai ki kaunsi copies bheji gayi aur unme se kiska jawab baaki hai.",
+        "Copy 2 bhejne ka kaam ek hi jagah likho, jahan dekha jaaye ki wo pehle bheji gayi ya nahi. Finish karte hi sawaal ko bhool jao; tab der se aaye `ring` ya `answer` ko kuch nahi milta."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal ko akele uske numbers se nikaalo, bina kisi event ke: copy 2 kab jaati hai, har jawab kab aata hai, kaun jeetta hai. Phir saari lines samay se sort karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har khule sawaal ke liye baahar gayi copies ka set rakho, aur ye ki copy 2 bheji gayi ya nahi. Finish karte hi sawaal bhula do, to der se aayi saari calls apne aap chhoot jaati hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`a` ka jawab ring se pehle aata hai. `b` dheema hai, isliye copy 2, 150 par jaati hai aur 171 par jeetti hai; copy 1 ka jawab abhi nahi aaya, isliye use cancel kiya jaata hai. `c` ki copy 1, 210 par fail hoti hai, isliye copy 2 turant jaati hai; 250 par ring aati hai, tab tak sawaal khatam ho chuka hai."
+            },
+            {
+              "explanation": "`d` ki dono copies 70 par jawab deti hain: copy 1 jeetti hai, aur copy 2 ka jawab chhoda jaata hai. `e` ki copy 1, 160 par fail hoti hai jab copy 2 baahar hai; 180 par wo bhi fail hoti hai to sawaal khatam. `f` ka jawab 250 par aata hai, ring se theek pehle, ek achha 0."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Hedged request kya hai, aur uska kharcha kya hai?",
+        "back": "Pehli copy ek delay ke baad bhi jawab na de, to ek copy doosre server ko jaati hai; pehla achha jawab jeetta hai aur baaki copy cancel hoti hai. Delay sabse dheeme kuch percent ke paas ho to extra load kam rehta hai."
+      }
+    }
+  }
+}

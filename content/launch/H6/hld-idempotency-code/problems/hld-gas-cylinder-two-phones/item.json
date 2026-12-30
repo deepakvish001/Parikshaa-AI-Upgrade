@@ -1,0 +1,418 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-gas-cylinder-two-phones",
+  "version": 1,
+  "title": "Two Phones Book the Same Cylinder",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1720,
+  "tags": {
+    "topics": [
+      "system-design",
+      "idempotency",
+      "concurrency"
+    ],
+    "patterns": [
+      "compare-and-swap",
+      "lease",
+      "idempotency-key"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of an idempotency key that is in progress, with a lease and compare-and-swap.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h6",
+      "module": "The same request twice",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `servers lease`; the servers are numbered from 1. Every other line is one of these:\n\n- `begin <now> <key> <server>`: this server calls `begin`.\n- `race <now> <key> <a> <b>`: servers `a` and `b` call `begin` at the same time. The whole `begin` of `b` happens just before the first `swap` of `a`, or after `a` has returned if `a` calls no `swap`.\n- `finish <now> <key> <n> <answer>`: the server of run `n` calls `finish`. The answer `fail` is passed as `None`.\n- `late <now> <key> <n> <answer> <b>`: the same, but the whole `begin` of server `b` happens just before the first `swap` of this `finish`, or after it if it calls no `swap`.\n\nA line about a run that never started, or has already called `finish`, is skipped as a whole and prints nothing.",
+  "output_format": "For each `begin`, the server and what it got: `run` and `n`, `wait`, or `done` and the answer. A `race` prints `a` first, then `b`. A `finish` prints `kept` for `True` and `too late` for `False`. A `late` prints that line, then the one of `b`.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- `2 ≤ servers ≤ 9`, `1 ≤ lease ≤ 1000`\n- `0 ≤ now ≤ 10^6`, and `now` never goes back\n- `a ≠ b`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "servers",
+      "type": "int",
+      "min": 2,
+      "max": 9
+    },
+    {
+      "name": "lease",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2001
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If every line is skipped, nothing is printed.",
+    "ties": "Lines with the same time happen in the order given."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-swap-not-checked.py"
+      },
+      "expect": "WA",
+      "why": "Does not look at what `swap` returned, so both servers of a race believe that they hold the key and book 2 cylinders."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-lease.py"
+      },
+      "expect": "WA",
+      "why": "Never takes the key from a run that is too old, so one dead server blocks the booking for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-finish-asks-nobody.py"
+      },
+      "expect": "WA",
+      "why": "Writes the answer without looking at the number of the run, so an old run that wakes up writes over the newer one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-failure-clears-all.py"
+      },
+      "expect": "WA",
+      "why": "Removes the whole value after a failed booking, so the count starts again at 1 and an old run number is given twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-finish-tries-until-it-fits.py"
+      },
+      "expect": "WA",
+      "why": "Reads again and swaps again until it works, without asking whether the run is still the newest, so a takeover in between is undone."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\n3 30\nrace 0 c1 1 2\nbegin 10 c1 3\nfinish 12 c1 1 B7\nbegin 13 c1 1\nbegin 13 c2 1\n",
+          "expected": "1 wait\n2 run 1\n3 wait\nkept\n1 done B7\n1 run 1\n",
+          "explanation": "Server 2 gets in just before the `swap` of server 1, so server 2 runs and server 1 has to wait. So does server 3 at 10. When run 1 is finished, everybody gets its answer `B7`. `c2` is another key."
+        },
+        {
+          "input": "8\n2 30\nbegin 0 c1 1\nlate 30 c1 1 B1 2\nbegin 31 c1 1\nfinish 40 c1 2 fail\nbegin 40 c1 1\nlate 50 c1 3 B3 2\nbegin 99 c1 1\n",
+          "expected": "1 run 1\ntoo late\n2 run 2\n1 wait\nkept\n1 run 3\nkept\n2 wait\n1 done B3\n",
+          "explanation": "At 30 the lease of run 1 is over, and server 2 starts run 2 just before run 1 can write `B1`. Run 2 fails, so run 3 may start at once. At 50 its lease still holds, so server 2 has to wait and `B3` is kept."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 1\nbegin 0 c1 1\n",
+          "note": "one request"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n2 20\nbegin 5 c1 1\nbegin 24 c1 2\nbegin 25 c1 2\n",
+          "note": "one second before the end of the lease, and exactly at the end"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n2 10\nbegin 0 c1 1\nfinish 50 c1 1 B1\nbegin 51 c1 2\n",
+          "note": "a run finishes after its lease, and nobody has taken over"
+        },
+        {
+          "input": "4\n3 10\nbegin 0 c1 1\nrace 10 c1 2 3\nfinish 11 c1 1 B1\n",
+          "note": "a race for a key whose lease is over"
+        },
+        {
+          "input": "6\n2 10\nbegin 0 c1 1\nbegin 10 c1 2\nfinish 11 c1 2 fail\nbegin 12 c1 2\nfinish 13 c1 1 B1\n",
+          "note": "after a failure the old run number must not come back"
+        },
+        {
+          "input": "5\n3 10\nbegin 0 c1 1\nbegin 10 c1 2\nfinish 11 c1 1 fail\nbegin 12 c1 3\n",
+          "note": "an old run must not free the key of the newer one"
+        },
+        {
+          "input": "4\n2 10\nbegin 0 c1 1\nfinish 1 c1 1 B1\nrace 2 c1 1 2\n",
+          "note": "a race for a key that is done"
+        },
+        {
+          "input": "6\n2 10\nfinish 0 c1 1 B1\nbegin 0 c1 1\nfinish 1 c1 1 fail\nlate 2 c1 1 B2 2\nbegin 3 c1 2\n",
+          "note": "lines about runs that do not exist, or have finished already"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          2,
+          10,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          3,
+          10,
+          "quick"
+        ],
+        [
+          4,
+          60,
+          4,
+          8,
+          "long"
+        ],
+        [
+          5,
+          60,
+          9,
+          20,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          2,
+          2,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2000,
+          5,
+          30,
+          "mix"
+        ],
+        [
+          8,
+          2000,
+          9,
+          200,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          3,
+          12,
+          "long"
+        ],
+        [
+          10,
+          1500,
+          4,
+          50,
+          "quick"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write down what the store must hold about a key: who runs, since when, how many runs so far, and perhaps an answer.",
+    "What you read with `get` may be old a moment later. `swap` tells you whether it still was true.",
+    "After a failed booking the count of runs must stay in the store. Else a late `finish` of an old run could pass for a new one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per call",
+      "space": "O(q)",
+      "summary": "Put all calls in the one order in which they count, and read the key's whole history for each. It shows what is right, but real servers have no such common history."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per call",
+      "space": "O(k) for k keys",
+      "summary": "One value for each key: the number of the newest run, its start, and the answer. Every change is one swap from the value that was read."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "2 requests with the same idempotency key come at the same moment. How does exactly one of them work?",
+    "back": "Each tries to put \"in progress\" in the store with an atomic compare-and-swap. The winner works, the loser waits. A lease frees the key when the winner dies."
+  },
+  "related": [
+    "hld-uniform-shop-order-key",
+    "hld-milk-slips-to-dairy",
+    "hld-wedding-bookings-undone"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek hi cylinder, do phone se booking",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `servers lease` hai; servers ke number 1 se shuru hote hain. Baaki har line inme se ek hai:\n\n- `begin <now> <key> <server>`: ye server `begin` call karta hai.\n- `race <now> <key> <a> <b>`: servers `a` aur `b` ek hi samay `begin` call karte hain. `b` ka poora `begin`, `a` ke pehle `swap` se theek pehle hota hai, ya `a` ke lautne ke baad, agar `a` koi `swap` call na kare.\n- `finish <now> <key> <n> <answer>`: run `n` ka server `finish` call karta hai. Jawab `fail` ko `None` banakar diya jaata hai.\n- `late <now> <key> <n> <answer> <b>`: wahi, par server `b` ka poora `begin` is `finish` ke pehle `swap` se theek pehle hota hai, ya iske baad, agar koi `swap` na ho.\n\nJo run kabhi shuru nahi hua, ya `finish` call kar chuka hai, uski poori line chhod di jaati hai aur kuch print nahi hota.",
+      "output_format": "Har `begin` ke liye server aur use kya mila: `run` aur `n`, `wait`, ya `done` aur jawab. `race` pehle `a` ki line print karta hai, phir `b` ki. `finish` `True` par `kept` aur `False` par `too late` print karta hai. `late` wahi line print karta hai, phir `b` ki.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- `2 ≤ servers ≤ 9`, `1 ≤ lease ≤ 1000`\n- `0 ≤ now ≤ 10^6`, aur `now` kabhi peeche nahi jaata\n- `a ≠ b`",
+      "statement_rules": {
+        "output_when_empty": "Agar har line chhod di jaaye, to kuch print nahi hota.",
+        "ties": "Ek hi samay ki lines usi order me chalti hain jisme di gayi hain."
+      },
+      "hints": [
+        "Likho ki store me key ke baare me kya hona chahiye: kaun run kar raha hai, kab se, ab tak kitne runs, aur shayad ek jawab.",
+        "`get` se padha hua ek pal baad purana ho sakta hai. `swap` batata hai ki wo ab bhi sach tha ya nahi.",
+        "Fail hui booking ke baad bhi runs ki ginti store me rehni chahiye. Nahi to purane run ka late `finish` naye jaisa lag sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saari calls ko us ek kram me rakho jisme wo ginti me aati hain, aur har ek ke liye key ki poori history padho. Isse pata chalta hai ki sahi kya hai, par asli servers ke paas aisi common history nahi hoti."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har key ki ek value: sabse naye run ka number, uska shuru ka samay, aur jawab. Har badlaav padhi hui value se ek swap hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Server 1 ke `swap` se theek pehle server 2 aa jaata hai, isliye server 2 run karta hai aur server 1 ko rukna padta hai. Samay 10 par server 3 ko bhi rukna padta hai. Run 1 finish hone par sabko uska jawab `B7` milta hai. `c2` alag key hai."
+            },
+            {
+              "explanation": "Samay 30 par run 1 ki lease khatam hai, aur server 2 run 2 shuru kar deta hai, run 1 ke `B1` likhne se theek pehle. Run 2 fail hota hai, isliye run 3 turant shuru ho sakta hai. Samay 50 par uski lease chal rahi hai, isliye server 2 ko rukna padta hai aur `B3` rakha jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek hi idempotency key wali 2 requests ek hi pal aati hain. Theek ek hi kaise kaam karti hai?",
+        "back": "Dono atomic compare-and-swap se store me \"in progress\" rakhne ki koshish karti hain. Jeetne wali kaam karti hai, haarne wali rukti hai. Jeetne wala band ho jaaye, to lease key ko khaali karti hai."
+      }
+    }
+  }
+}

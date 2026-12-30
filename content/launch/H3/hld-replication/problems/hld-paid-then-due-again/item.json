@@ -1,0 +1,106 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-paid-then-due-again",
+  "version": 1,
+  "title": "Paid, then due again",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sd-hld",
+  "topic": "hld-replication",
+  "tags": {
+    "topics": [
+      "system-design",
+      "replication",
+      "consistency"
+    ],
+    "patterns": [
+      "replication-lag"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h3",
+      "module": "Copies of the data",
+      "position": 1
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-hostel-fee-portal",
+    "title": "The hostel fee portal",
+    "text": "A state runs one fee portal for all its college hostels. The database is a primary `P` and 2 replicas, `R1` and `R2`. Each machine holds all the data.\n\n- Every write goes to `P`. It stores the write on its own disk, shows \"Paid\", and only then sends the write to the replicas.\n- Every read goes to `R1` or `R2`, picked at random. A replica is usually 2 s behind `P`, and never more than 8 s.\n- Browsers keep no copy of a page.\n- A student's own payment must show at once. Everything else may be up to 60 s old.\n\n```text\nload per second          now    limit\nwrites on P              120      800\nreads on P                 0      200\nwrites on each replica   120      800\nreads on each replica    450      600\n```\n\nNearly all reads are of the dues page. About 30 of the 900 reads a second come from students who paid in the last 10 s.\n\nPromises to the hostels: when any 1 machine dies with its disk, no payment that showed \"Paid\" is lost; and while any 1 replica is down, students can still pay. Only 1 machine fails at a time. If `P` dies, the replica that has more of the writes takes its place."
+  },
+  "stem": "Find the cause. Meena pays her fee and sees \"Paid\". She then opens her dues page 3 times within 4 s: it says due, then paid, then due again. A minute later it always says paid. What happened?",
+  "options": [
+    "`P` showed \"Paid\" first, and stored the payment on its disk some seconds later",
+    "Her browser showed an old copy of the page the first time and the third time",
+    "Her payment was written on one replica, which had not yet sent it to the other",
+    "Her reads reached both replicas, and one of them did not have the payment yet"
+  ],
+  "correct": 3,
+  "explanation": "Follow one payment. `P` stores it and shows \"Paid\". The write leaves for `R1` and `R2` only after that, and each may be up to 8 s behind.\n\nMeena's 3 reads fall inside those 8 s, and each one picks a replica at random. One replica already has the payment and says paid. The other does not and says due. So the page goes back and forth. After a minute both have it, and the answer stays the same.\n\nNothing was lost and nothing was undone. \"Paid\" told the truth about `P`, while the page spoke for a replica. If every read in those seconds had met the same late replica, she would have seen only \"due\": the same cause, with a simpler face.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "`P` shows \"Paid\" only after the write is on its own disk"
+    },
+    {
+      "option": 1,
+      "mistake": "browsers keep no copy of a page here, so each opening is a new read"
+    },
+    {
+      "option": 2,
+      "mistake": "every write goes to `P`; replicas take no payments and send none to each other"
+    }
+  ],
+  "time_target_sec": 75,
+  "revision_card": {
+    "front": "A page flips between new and old data after a write: what to suspect?",
+    "back": "Reads spread over replicas with different lag."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Paid dikha, phir se due",
+      "stem": "Wajah dhoondho. Meena fee pay karti hai aur use \"Paid\" dikhta hai. Phir wo 4 s ke andar apna dues page 3 baar kholti hai: pehle due, phir paid, phir se due. Ek minute baad hamesha paid dikhta hai. Hua kya?",
+      "passage": {
+        "id": "hld-hostel-fee-portal",
+        "title": "Hostel fee portal",
+        "text": "Ek rajya apne saare college hostels ke liye ek fee portal chalata hai. Database me ek primary `P` aur 2 replicas hain, `R1` aur `R2`. Har machine par poora data hai.\n\n- Har write `P` par jaata hai. Wo write ko apni disk par store karta hai, \"Paid\" dikhata hai, aur uske baad hi write replicas ko bhejta hai.\n- Har read `R1` ya `R2` par jaata hai, random chuna hua. Replica aam taur par `P` se 2 s peeche hota hai, aur 8 s se zyada kabhi nahi.\n- Browser kisi page ki copy nahi rakhta.\n- Student ka apna payment turant dikhna chahiye. Baaki sab 60 s tak purana chalega.\n\n```text\nload per second          now    limit\nwrites on P              120      800\nreads on P                 0      200\nwrites on each replica   120      800\nreads on each replica    450      600\n```\n\nLagbhag saare reads dues page ke hain. Har second ke 900 reads me se lagbhag 30 un students ke hain jinhone pichhle 10 s me pay kiya.\n\nHostels se vaade: koi bhi 1 machine apni disk ke saath mar jaaye, tab bhi aisa koi payment nahi khota jiske liye \"Paid\" dikh chuka hai; aur koi bhi 1 replica band ho, tab bhi students pay kar sakte hain. Ek baar me sirf 1 machine kharab hoti hai. `P` mar jaaye to jis replica ke paas zyada writes hain wo uski jagah leta hai."
+      },
+      "options": [
+        "`P` ne pehle \"Paid\" dikhaya, aur payment ko apni disk par kuch second baad store kiya",
+        "Uske browser ne pehli aur teesri baar page ki purani copy dikhayi",
+        "Uska payment ek replica par likha gaya, jisne use doosre ko abhi tak nahi bheja tha",
+        "Uske reads dono replicas par gaye, aur unme se ek ke paas payment abhi tak nahi tha"
+      ],
+      "explanation": "Ek payment ke peeche chalo. `P` use store karta hai aur \"Paid\" dikhata hai. Write uske baad hi `R1` aur `R2` ki taraf nikalta hai, aur dono 8 s tak peeche ho sakte hain.\n\nMeena ke 3 reads unhi 8 s ke andar hain, aur har read random replica chunta hai. Ek replica ke paas payment aa chuka hai, wo paid kehta hai. Doosre ke paas nahi hai, wo due kehta hai. Isliye page aage peeche hota hai. Ek minute baad dono ke paas hai, aur jawab ek hi rehta hai.\n\nNa kuch khoya, na kuch wapas hua. \"Paid\" ne `P` ke baare me sach kaha, jabki page replica ki taraf se bol raha tha. Agar un seconds ke saare reads usi late replica par jaate, to use sirf \"due\" dikhta: wajah wahi, chehra seedha.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "`P` \"Paid\" tabhi dikhata hai jab write uski apni disk par aa chuka ho"
+        },
+        {
+          "option": 1,
+          "mistake": "yahan browser page ki copy nahi rakhta, isliye har baar naya read hota hai"
+        },
+        {
+          "option": 2,
+          "mistake": "har write `P` par jaata hai; replicas na payment lete hain, na ek doosre ko bhejte hain"
+        }
+      ],
+      "revision_card": {
+        "front": "Write ke baad page naye aur purane data ke beech badalta rahe: kis par shak karo?",
+        "back": "Reads alag alag lag wale replicas par ja rahe hain."
+      }
+    }
+  }
+}

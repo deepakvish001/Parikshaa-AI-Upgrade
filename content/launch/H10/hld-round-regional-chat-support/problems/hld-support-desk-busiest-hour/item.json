@@ -1,0 +1,71 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-support-desk-busiest-hour",
+  "version": 1,
+  "title": "What reaches the chat servers each second",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-round-regional-chat-support",
+  "tags": {
+    "topics": [
+      "system-design",
+      "estimation",
+      "chat"
+    ],
+    "patterns": [
+      "estimation",
+      "concurrent-connections"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h10",
+      "module": "Round 1: a customer support desk",
+      "position": 2
+    }
+  ],
+  "kind": "numeric",
+  "passage": {
+    "id": "hld-shop-support-desk",
+    "title": "The support desk for 40,000 shops",
+    "text": "A company sells a billing app to 40,000 shops in one country. For help, a shopkeeper opens the chat screen and talks to an agent.\n\n- **Shops.** The app is connected only while the chat screen is open. In the busiest hour, 12,000 shops open it once each, for 15 minutes on average.\n- **Agents.** 900, in shifts; 500 work in the busiest hour. Each has a laptop with one connection for all her chats.\n- **Heartbeat.** Every connected app and laptop sends a small \"I am here\" every 20 seconds.\n- **Tickets.** Every chat belongs to a ticket, open or closed. A shop has at most 40 open tickets; the biggest chain has 12,000 closed ones.\n- **History.** 1,500,000 messages a day, 500 bytes each, are kept for 3 years. One database server holds 2 TB.\n\n**Promises**\n\n1. A message shown as \"sent\" is never lost.\n2. When both sides are connected, a message is on the other screen within 1 second.\n3. Only the agent who holds a ticket now may write to its shop. If her laptop goes silent, another agent has the ticket within 2 minutes.\n4. Photos of up to 10 MB do not slow the chats."
+  },
+  "stem": "Size the chat servers for the busiest hour. One visit to the chat screen brings 24 messages in all, counting those of the shop and of the agent. Take the averages of that hour, with visits spread evenly. How many messages and heartbeats together reach the chat servers each second? Count only what apps and laptops send, not what the servers send out.",
+  "answer": 255,
+  "tolerance": 5.1,
+  "unit": "per second",
+  "explanation": "**Connections.** 12,000 visits in 60 minutes, each 15 minutes long: 12,000 × 15 / 60 = 3,000 shops are connected at a moment. With 500 laptops that is 3,500 connections.\n\n**Heartbeats.** Each connection sends one every 20 seconds: 3,500 / 20 = 175 per second.\n\n**Messages.** 12,000 × 24 = 288,000 in the hour: 288,000 / 3,600 = 80 per second.\n\nTogether 175 + 80 = **255 per second**.\n\nTwo things to tell the interviewer. The load is small, so a few servers are enough and they are there for safety, not for speed. And more than half of it is heartbeats: it follows the number of open connections, not how much people write.\n\n**If you got another number**\n\n- 230: forgot the heartbeats of the 500 agents' laptops\n- 275: counted all 900 agents, though only 500 are at work in that hour\n- 705: took all 12,000 shops of the hour as connected at the same moment\n- 2,105: took all 40,000 shops as always connected",
+  "time_target_sec": 180,
+  "solver": "import json\n# Walk through the hour second by second in a steady state: visits begin evenly, each lasts 900 s.\nstart_every = 3600 / 12000\ninside = sum(1 for i in range(200000) if 0 <= 30000 - i * start_every < 900)\nsent = 0.0\nfor _ in range(3600):\n    sent += (inside + 500) / 20\n    sent += inside * 24 / 900\nprint(json.dumps({\"answer\": round(sent / 3600, 3)}))\n",
+  "revision_card": {
+    "front": "How do visits an hour give the connections open at one moment?",
+    "back": "Visits an hour × the length of a visit in hours: 12,000 × 0.25 = 3,000."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Chat servers tak har second kya aata hai",
+      "stem": "Sabse busy ghante me chat servers par kitna load aata hai, ye nikaalna hai. Chat screen ki ek visit me kul 24 messages aate hain, dukaan aur agent dono ke milakar. Us ghante ka average lo; maan lo ki visits poore ghante me barabar banti hui hain. Chat servers tak har second kul kitne messages aur heartbeats (dono milakar) pahunchte hain? Sirf wo gino jo apps aur laptops bhejte hain, wo nahi jo servers bahar bhejte hain.",
+      "passage": {
+        "id": "hld-shop-support-desk",
+        "title": "40,000 dukaanon ka support desk",
+        "text": "Ek company ek desh ki 40,000 dukaanon ko billing app bechti hai. Jis dukaandaar ko madad chahiye, wo chat screen kholta hai aur ek agent se baat karta hai.\n\n- **Dukaanein.** App sirf tab tak connected rehta hai jab tak chat screen khuli hai. Sabse busy ghante me 12,000 dukaanein chat screen ek-ek baar kholti hain, aur wo average 15 minute khuli rehti hai.\n- **Agents.** Kul 900 hain, shifts me; sabse busy ghante me 500 kaam par hote hain. Har ek ke paas laptop hai, jisme uski saari chats ke liye ek hi connection hai.\n- **Heartbeat.** Har connected app aur laptop har 20 second me ek chhota \"main yahan hoon\" bhejta hai.\n- **Tickets.** Har chat ek ticket ki hoti hai, jo open ya closed hai. Ek dukaan ke zyada se zyada 40 open tickets hote hain; sabse badi chain ke 12,000 closed hain.\n- **History.** Roz 1,500,000 messages, har ek 500 bytes ka, 3 saal tak rakhe jaate hain. Ek database server me 2 TB tak data aata hai.\n\n**Vaade**\n\n1. Jis message par \"sent\" dikh gaya, wo kabhi nahi khota.\n2. Dono log connected hon, to message 1 second ke andar doosri screen par pahunch jaata hai.\n3. Ticket abhi jis agent ke paas hai, us ticket ki dukaan ko sirf wahi agent message bhej sakti hai. Uske laptop se heartbeat aana band ho jaaye, to 2 minute ke andar ticket kisi aur agent ko mil jaata hai.\n4. 10 MB tak ki photos se chats dheemi nahi hoti."
+      },
+      "unit": "per second",
+      "explanation": "**Connections.** 60 minute me 12,000 visits, har ek 15 minute ki: 12,000 × 15 / 60 = ek pal me 3,000 dukaanein connected. 500 laptops ke saath 3,500 connections.\n\n**Heartbeats.** Har connection 20 second me ek bhejta hai: 3,500 / 20 = 175 per second.\n\n**Messages.** Ghante me 12,000 × 24 = 288,000: 288,000 / 3,600 = 80 per second.\n\nMilakar 175 + 80 = **255 per second**.\n\nInterviewer ko dono baatein batao. Load chhota hai, isliye thode servers kaafi hain, aur wo speed ke liye nahi, safety ke liye hain. Aur aadhe se zyada load heartbeats ka hai: wo is par depend karta hai ki kitne connections khule hain, is par nahi ki log kitna likhte hain.\n\n**Agar tumhara number alag aaya**\n\n- 230: 500 agents ke laptops ke heartbeats bhool gaye\n- 275: saare 900 agents gin liye, jabki us ghante me 500 hi kaam par hain\n- 705: ghante ki saari 12,000 dukaanon ko ek hi pal me connected maan liya\n- 2,105: saari 40,000 dukaanon ko hamesha connected maan liya",
+      "revision_card": {
+        "front": "Ghante ki visits se ek pal ke connections kaise nikaalte hain?",
+        "back": "Ghante ki visits × ek visit ki lambai ghanton me: 12,000 × 0.25 = 3,000."
+      }
+    }
+  }
+}

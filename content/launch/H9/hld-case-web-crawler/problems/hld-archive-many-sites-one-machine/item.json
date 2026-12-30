@@ -1,0 +1,107 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-archive-many-sites-one-machine",
+  "version": 1,
+  "title": "Polite to every machine, no worker idle",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-case-web-crawler",
+  "tags": {
+    "topics": [
+      "system-design",
+      "queues"
+    ],
+    "patterns": [
+      "crawler",
+      "frontier"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "A web crawler",
+      "position": 1
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-web-crawler-brief",
+    "title": "The archive of village sites",
+    "text": "A state archive copies the public pages of its panchayats, schools and colleges **once every 30 days**.\n\n- There are **200 million** pages, on 40,000 server machines. A machine may serve many site names. One of them serves 4,000 school sites.\n- **100 big machines hold 60%** of all pages, 1.2 million pages each. The other machines are small.\n- The archive has promised the owners: **no machine gets more than one request in 2 seconds**, counted at the machine. At that pace, fetching all the pages of just one big machine takes about 28 days.\n- The archive runs 120 workers. A worker handles one page at a time, and a page keeps it busy for 1 second on average.\n- The machine behind every site name is known before the crawl starts."
+  },
+  "stem": "How should the waiting pages be kept and given to the workers, so that the promise holds and the crawl still ends in 30 days?",
+  "options": [
+    "A queue for each site name with the time it is next due; any idle worker takes from a due queue",
+    "One queue for all pages; a worker whose page is of a machine not yet due waits until it is due",
+    "A queue for each machine, and each machine tied to one worker by a hash; workers serve only their own",
+    "A queue for each machine with the time it is next due; any idle worker takes from a due queue"
+  ],
+  "correct": 3,
+  "explanation": "Two things must hold together.\n\n1. **The promise is counted at the machine.** So the queue and its clock belong to the machine. With a clock for each site name, the machine with 4,000 school sites could get requests from many workers in the same second.\n2. **A big machine has almost no time to lose.** It needs about 28 of the 30 days, so somebody must come nearly every time it is due. If any idle worker may take any due queue, that happens: the wait sits in the queue, not in a worker.\n\nOne queue for all pages puts the wait into the workers. Tying machines to workers keeps the promise, but the load is uneven: 100 big machines thrown on 120 workers by a hash leave some workers with 3, more than they can serve, and some with none.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "4,000 names live on one machine, so 4,000 queues can be due together and all hit that machine at once"
+    },
+    {
+      "option": 1,
+      "mistake": "60% of the pages are of 100 machines, so soon most workers stand waiting with pages of the same few"
+    },
+    {
+      "option": 2,
+      "mistake": "by chance some workers get 3 big machines, 1.5 seconds of work every second, while others have only small ones and stand idle"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json\ngap, busy, workers, days = 2, 1.0, 120, 30\nnames_on_one, big_pages = 4000, 1_200_000\nassert big_pages * gap <= days * 86400\nby_name = min(names_on_one, workers / busy) * gap\nthree_big = 3 * busy / gap\nassert by_name > 1 and three_big > 1\nprint(json.dumps({\"answer\": \"A queue for each machine with the time it is next due; any idle worker takes from a due queue\"}))\n",
+  "revision_card": {
+    "front": "What should own the delay in a polite crawler?",
+    "back": "The thing that feels the load: the server machine, not the site name. Any idle worker may take from any machine that is due."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Kisi machine par zyada load nahi, koi worker khaali nahi",
+      "stem": "Intezaar karte pages ko kaise rakha jaaye aur workers ko kaise diya jaaye, taaki vaada bhi nibhe aur crawl 30 din me khatam bhi ho?",
+      "passage": {
+        "id": "hld-web-crawler-brief",
+        "title": "Gaon ki sites ka archive",
+        "text": "Ek rajya ka archive apni panchayats, schools aur colleges ke public pages ki copy **har 30 din me ek baar** banata hai.\n\n- Kul **200 million** pages hain, 40,000 server machines par. Ek machine kai site names chala sakti hai. Unme se ek machine 4,000 school sites chalati hai.\n- **100 badi machines ke paas 60%** pages hain, har ek par 1.2 million pages. Baaki machines chhoti hain.\n- Archive ne maalikon se vaada kiya hai: **kisi machine ko 2 seconds me ek se zyada request nahi jaayegi**, aur ginti machine ke hisaab se hogi. Is raftaar se sirf ek badi machine ke saare pages laane me hi lagbhag 28 din lagte hain.\n- Archive 120 workers chalata hai. Ek worker ek samay par ek page sambhalta hai, aur ek page use ausatan 1 second busy rakhta hai.\n- Har site name ke peeche kaunsi machine hai, ye crawl shuru hone se pehle pata hai."
+      },
+      "options": [
+        "Har site name ki ek queue aur uske agle due hone ka samay; koi bhi khaali worker kisi due queue se page leta hai",
+        "Saare pages ki ek queue; jis worker ka page aisi machine ka ho jo abhi due nahi, wo uske due hone tak rukta hai",
+        "Har machine ki ek queue, aur hash se har machine ek worker se bandhi; worker sirf apni machines dekhta hai",
+        "Har machine ki ek queue aur uske agle due hone ka samay; koi bhi khaali worker kisi due queue se page leta hai"
+      ],
+      "explanation": "Do baatein saath me nibhni chahiye.\n\n1. **Vaada machine par gina jaata hai.** Isliye queue aur uski ghadi machine ki honi chahiye. Har site name ki alag ghadi ho, to 4,000 school sites wali machine ko ek hi second me kai workers ki requests mil sakti hain.\n2. **Badi machine ke paas khone ko samay nahi.** Use 30 me se lagbhag 28 din chahiye, isliye lagbhag har baar due hote hi koi aana chahiye. Koi bhi khaali worker koi bhi due queue le sake, to yahi hota hai: intezaar queue me rehta hai, worker me nahi.\n\nSaare pages ki ek queue intezaar ko workers me daal deti hai. Machine ko worker se baandhne par vaada to nibhta hai, par load barabar nahi: hash se 100 badi machines 120 workers par daalo to kuch ko 3 milti hain, jo unke bas se zyada hai, aur kuch ko ek bhi nahi.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "4,000 names ek hi machine par hain, isliye 4,000 queues ek saath due hokar usi machine par toot sakti hain"
+        },
+        {
+          "option": 1,
+          "mistake": "60% pages 100 machines ke hain, isliye jaldi hi zyadatar workers unhi thodi machines ke page lekar khade rehte hain"
+        },
+        {
+          "option": 2,
+          "mistake": "hash se kuch workers ko 3 badi machines milti hain, yaani har second 1.5 seconds ka kaam, jabki doosron ke paas sirf chhoti hain aur wo khaali baithte hain"
+        }
+      ],
+      "revision_card": {
+        "front": "Polite crawler me delay kiska hona chahiye?",
+        "back": "Jis par load padta hai uska: server machine ka, site name ka nahi. Koi bhi khaali worker kisi bhi due machine se page le sakta hai."
+      }
+    }
+  }
+}

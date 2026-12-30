@@ -1,0 +1,376 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-wedding-bookings-undone",
+  "version": 1,
+  "title": "Hall, Cook and Band, or None of Them",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1880,
+  "tags": {
+    "topics": [
+      "system-design",
+      "saga",
+      "crash-recovery"
+    ],
+    "patterns": [
+      "saga",
+      "write-ahead-log",
+      "compensation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of a saga with undo steps, driven from a log.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h6",
+      "module": "The same request twice",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. Each is one of these:\n\n- `book <wedding> <crashes> <step> <step> ...`: a call of `start`. A step is `<name>:<answer>:<b>`: the company's answer to `do` is `ok` or `no`, and its first `b` calls of `do` and its first `b` calls of `undo` get `busy`, counted over the whole wedding, crashes or not.\n- `restart`: the server is started again without a crash.\n\n`crashes` is `-` or numbers like `3,1,5`. The first one is for `start`: `3` is a crash right after its 3rd action. Then a new `Runner` is made and `resume()` is called; the next number counts the actions of that `resume()`, and so on. When a call has fewer actions than its number, it ends without a crash, and the numbers left over are dropped. When no number is left, no more crash comes.",
+  "output_format": "For each line, the wedding (or `restart`), then everything that was really booked or given back during it, in the order in which it took place: `do:<step>` or `undo:<step>`, or `-` if there was nothing.",
+  "constraints": "- `1 ≤ q ≤ 150`\n- A wedding has 1 to 8 steps with different names; no wedding is started twice.\n- `0 ≤ b ≤ 5`; at most 12 crashes in a line, each number from 1 to 100",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 150,
+      "note": "lines after the first"
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 0,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A line during which nothing was booked or given back prints `-`.",
+    "ties": "Everything happens one after the other; there are no 2 weddings at the same time."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-record-before-call.py"
+      },
+      "expect": "WA",
+      "why": "Writes \"booked\" before it asks, so after a crash in between a step counts as booked that nobody has ever asked for."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plan-comes-too-late.py"
+      },
+      "expect": "WA",
+      "why": "Writes the plan only after the first call, so a crash right after that call leaves a hall booked for a wedding that nobody remembers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-starts-over.py"
+      },
+      "expect": "WA",
+      "why": "Logs only the plan and does all steps again after a crash, so steps that were given back already are booked anew."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-goes-forward-after-undo.py"
+      },
+      "expect": "WA",
+      "why": "Takes a step off the booked ones when it is given back, so after a crash on the way back it books that step again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-busy-is-no.py"
+      },
+      "expect": "WA",
+      "why": "Takes `busy` for a refusal, so a wedding is cancelled because a phone was engaged."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\nbook w1 - hall:ok:0 cook:ok:0\nbook w2 - hall:ok:0 cook:ok:0 band:no:0 tent:ok:0\nbook w3 2 hall:ok:0 cook:ok:0\n",
+          "expected": "w1 do:hall do:cook\nw2 do:hall do:cook undo:cook undo:hall\nw3 do:hall do:cook\n",
+          "explanation": "All goes well in `w1`. In `w2` the band refuses, so cook and hall are given back, the last booked first, and the tent is never asked. In `w3` the server crashes after its 2nd action. Whatever that was, the hall is booked exactly once and the cook follows."
+        },
+        {
+          "input": "4\nbook w1 7,1,2 hall:ok:0 cook:ok:1 band:no:0\nrestart\nbook w2 1,1,1 hall:no:0 cook:ok:0\nbook w3 4,3,9 tent:ok:2\n",
+          "expected": "w1 do:hall do:cook undo:cook undo:hall\nrestart -\nw2 -\nw3 do:tent\n",
+          "explanation": "`w1` crashes 3 times, perhaps on the way back, but nothing is booked anew. The restart finds nothing left to do. `w2` is refused at its first step, so there is nothing to give back. The tent company says `busy` 2 times before it books."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nbook w1 - hall:ok:0\n",
+          "note": "one step, no crash"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nbook w1 1 hall:no:0\nbook w2 2 hall:no:0\nbook w3 3 hall:no:0\nrestart\n",
+          "note": "the only step is refused; a crash after every one of the first actions"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nbook w1 1 hall:ok:0 cook:ok:0 band:ok:0\nbook w2 2 hall:ok:0 cook:ok:0 band:ok:0\nbook w3 3 hall:ok:0 cook:ok:0 band:ok:0\nbook w4 4 hall:ok:0 cook:ok:0 band:ok:0\nbook w5 5 hall:ok:0 cook:ok:0 band:ok:0\nbook w6 6 hall:ok:0 cook:ok:0 band:ok:0\nbook w7 7 hall:ok:0 cook:ok:0 band:ok:0\nbook w8 8 hall:ok:0 cook:ok:0 band:ok:0\n",
+          "note": "one crash after each action of a wedding that goes well"
+        },
+        {
+          "input": "9\nbook w1 4 hall:ok:0 cook:ok:0 band:no:0\nbook w2 5 hall:ok:0 cook:ok:0 band:no:0\nbook w3 6 hall:ok:0 cook:ok:0 band:no:0\nbook w4 7 hall:ok:0 cook:ok:0 band:no:0\nbook w5 8 hall:ok:0 cook:ok:0 band:no:0\nbook w6 9 hall:ok:0 cook:ok:0 band:no:0\nbook w7 10 hall:ok:0 cook:ok:0 band:no:0\nbook w8 11 hall:ok:0 cook:ok:0 band:no:0\nrestart\n",
+          "note": "one crash after each action on the way back"
+        },
+        {
+          "input": "3\nbook w1 7,2,2,2,2,3,3,3,4,4,5,6 hall:ok:0 cook:ok:0 tent:ok:0 band:no:0\nbook w2 1,1,1,1,1,1 hall:ok:0 cook:ok:0\nrestart\n",
+          "note": "the runner crashes again and again while it resumes"
+        },
+        {
+          "input": "5\nbook w1 - hall:ok:0 cook:no:0\nbook w2 - hall:ok:0 cook:ok:0\nrestart\nbook w3 3 hall:ok:0 tent:ok:0\nrestart\n",
+          "note": "finished weddings of both kinds stay as they are"
+        },
+        {
+          "input": "4\nbook w1 - hall:ok:2 cook:ok:3 band:no:5\nbook w2 9 hall:ok:2 cook:ok:3 band:no:1\nbook w3 14 hall:ok:2 cook:ok:3 band:no:1\nbook w4 16,2 hall:ok:2 cook:ok:3 band:no:1\n",
+          "note": "busy on the way there and on the way back"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          10,
+          "short"
+        ],
+        [
+          2,
+          20,
+          "short"
+        ],
+        [
+          3,
+          20,
+          "mix"
+        ],
+        [
+          4,
+          40,
+          "mix"
+        ],
+        [
+          5,
+          46,
+          "sweep"
+        ],
+        [
+          6,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          150,
+          "mix"
+        ],
+        [
+          8,
+          150,
+          "short"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          138,
+          "sweep"
+        ],
+        [
+          10,
+          138,
+          "sweep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What must already be in the log when the very first `call` goes out, so that a crash right after it does no harm?",
+    "A crash between an `ok` and its record leaves you unsure. Which of the rules for `call` makes it safe to ask again?",
+    "Suppose the crash comes in the middle of giving back. Which `do` would then be a mistake, and which record prevents it?"
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s) for s steps",
+      "space": "O(s)",
+      "summary": "Work out what must take place as if no crash ever came: all steps up to the first refusal, then the way back. This is the promise that the runner has to keep."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s) calls for s steps, O(r) to read r records after a crash",
+      "space": "O(r)",
+      "summary": "Write the plan before the first call, a record after each booked step, and a record at the end. After a crash, go on from the first step without a record."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a saga runner write to its log, and when?",
+    "back": "The plan before the first call, a record after each step that was done, and a record at the end. A step without a record is asked again, so do and undo must bear a repeat."
+  },
+  "related": [
+    "hld-savings-group-ledger",
+    "hld-gas-cylinder-two-phones",
+    "hld-milk-slips-to-dairy"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Hall, cook aur band, ya inme se koi nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Har line inme se ek hai:\n\n- `book <wedding> <crashes> <step> <step> ...`: `start` ki ek call. Step `<name>:<answer>:<b>` hai: `do` par company ka jawab `ok` ya `no` hai, aur uski `do` ki pehli `b` calls aur `undo` ki pehli `b` calls ko `busy` milta hai; ye ginti poori shaadi ki hai, crash ho ya na ho.\n- `restart`: server bina crash ke phir se shuru hota hai.\n\n`crashes` `-` hai ya `3,1,5` jaise numbers. Pehla `start` ke liye hai: `3` matlab uske 3rd action ke theek baad crash. Phir naya `Runner` banta hai aur `resume()` call hota hai; agla number us `resume()` ke actions ginta hai, aur aise hi aage. Kisi call me uske number se kam actions hon, to wo bina crash ke khatam hoti hai, aur bache hue numbers hata diye jaate hain. Koi number na bache, to aur crash nahi aata.",
+      "output_format": "Har line ke liye wedding (ya `restart`), phir uske dauraan jo sach me book hua ya cancel hua, jis kram me hua: `do:<step>` ya `undo:<step>`, ya `-` agar kuch nahi hua.",
+      "constraints": "- `1 ≤ q ≤ 150`\n- Ek shaadi me 1 se 8 steps hain jinke naam alag hain; koi shaadi dobara start nahi hoti.\n- `0 ≤ b ≤ 5`; ek line me zyada se zyada 12 crashes, har number 1 se 100 tak",
+      "statement_rules": {
+        "output_when_empty": "Jis line ke dauraan kuch book ya cancel nahi hua, uske liye `-` print hota hai.",
+        "ties": "Sab kuch ek ke baad ek hota hai; 2 shaadiyan ek hi samay nahi chalti."
+      },
+      "hints": [
+        "Sabse pehli `call` jaate samay log me kya pehle se hona chahiye, taaki uske theek baad ka crash nuksaan na kare?",
+        "`ok` aur uske record ke beech crash aaye, to pakka nahi pata. `call` ka kaunsa niyam phir poochna surakshit banata hai?",
+        "Maan lo crash wapas dene ke beech me aata hai. Tab kaunsa `do` galti hoga, aur kaunsa record use rokta hai?"
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Aise nikaalo ki kya hona chahiye jaise kabhi crash aata hi nahi: pehle inkaar tak ke saare steps, phir wapas ka raasta. Yahi vaada runner ko nibhana hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehli call se pehle plan likho, har booked step ke baad ek record, aur ant me ek record. Crash ke baad us pehle step se aage badho jiska record nahi hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`w1` me sab theek hota hai. `w2` me band mana karta hai, isliye cook aur hall cancel kiye jaate hain, aakhri booked pehle, aur tent se kabhi poocha nahi jaata. `w3` me server apne 2nd action ke baad crash hota hai. Wo action jo bhi ho, hall theek ek baar book hota hai aur phir cook."
+            },
+            {
+              "explanation": "`w1` ke dauraan server 3 baar crash hota hai, shayad cancel karte waqt bhi, par koi step dobara book nahi hota. Restart par koi adhoora kaam nahi bacha hota. `w2` me pehla hi step `no` kehta hai, isliye cancel karne ko kuch nahi. Tent company book karne se pehle 2 baar `busy` kehti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Saga runner apne log me kya likhta hai, aur kab?",
+        "back": "Pehli call se pehle plan, har ho chuke step ke baad ek record, aur ant me ek record. Bina record wala step phir poocha jaata hai, isliye do aur undo ko repeat sehna aana chahiye."
+      }
+    }
+  }
+}

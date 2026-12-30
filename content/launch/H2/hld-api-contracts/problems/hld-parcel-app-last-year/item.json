@@ -1,0 +1,106 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-parcel-app-last-year",
+  "version": 1,
+  "title": "Last year's app must keep working",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sd-hld",
+  "topic": "hld-api-contracts",
+  "tags": {
+    "topics": [
+      "system-design",
+      "api-design",
+      "versioning"
+    ],
+    "patterns": [
+      "backward-compatibility"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h2",
+      "module": "API contracts",
+      "position": 3
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-dori-parcel-api",
+    "title": "Dori Parcel's order API",
+    "text": "Dori Parcel carries parcels for 900 shops. Shops use its phone app, often on a slow network. The app has five endpoints:\n\n```text\n1  POST  /orders               book a parcel\n2  GET   /orders               the shop's orders, 20 a page\n3  GET   /orders/{id}          a full order, with photo\n4  ?     /orders/{id}/address  give a new address\n5  POST  /labels               a PDF of labels for many orders\n```\n\nRules of the API:\n\n- `GET` only reads. `POST` makes a new thing. `PUT` replaces the thing at that path.\n- `200`: the work is done. `201`: a new thing is made and ready. `400`: the request is badly written. `409`: the request is well written, but the order's present state does not allow it.\n- An address can change only until the rider picks the parcel up.\n- The list shows the newest order first. A newer order always has a higher id. Booking time is kept only to the minute, and a busy shop books several orders in the same minute.\n- On the phone network, a call and its answer take 600 ms, plus 1 second for every 50 KB of answer. A call on which no data moves for 60 seconds is cut."
+  },
+  "stem": "About 400 shops still use last year's app. To book, it sends only `to`, `phone` and `weight_g`. From endpoint 3 it reads `status` and `weight_g`; it stops with an error if either is missing or if `status` is a word it does not know. It ignores every other field. Which change to the API can go live today without breaking these shops?",
+  "options": [
+    "Rename `weight_g` to `weight` in the answer of endpoint 3",
+    "Refuse a booking at endpoint 1 that has no `pin_code`",
+    "Add a field `rider_phone` to the answer of endpoint 3",
+    "Send a new word, `on_hold`, in `status` at endpoint 3"
+  ],
+  "correct": 2,
+  "explanation": "Check each change against what the old app **sends** and what it **reads**.\n\n- `rider_phone` is an extra field in an answer. The old app ignores fields it does not use, so nothing changes for it. This one is safe.\n- After the rename, `weight_g` is gone from the answer, and the old app stops.\n- A `pin_code` that must be there asks for more than the old app sends. Every booking from these shops fails.\n- `on_hold` looks like an addition too, but it is a new value in a field the app already reads, and the app stops at a word it does not know.\n\nThe usual rule: add to answers what may be ignored, and never ask for more in requests. When a breaking change is needed, keep the old form working beside the new one until the old apps are gone.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "the old app reads `weight_g`; it finds it missing and stops"
+    },
+    {
+      "option": 1,
+      "mistake": "the old app never sends `pin_code`, so all its bookings would be refused"
+    },
+    {
+      "option": 3,
+      "mistake": "no field is gone, but the old app stops at a `status` word it does not know"
+    }
+  ],
+  "time_target_sec": 90,
+  "revision_card": {
+    "front": "Which API change is safe for old apps?",
+    "back": "An extra field they ignore. A lost field, a newly required field or a new value they must understand can break them."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Pichhle saal ka app chalta rahe",
+      "stem": "Kareeb 400 dukaanein abhi bhi pichhle saal ka app chala rahi hain. Booking ke liye wo sirf `to`, `phone` aur `weight_g` bhejta hai. Endpoint 3 se wo `status` aur `weight_g` padhta hai; inme se ek bhi gaayab ho, ya `status` me anjaan shabd ho, to wo error dekar ruk jaata hai. Baaki har field ko wo chhod deta hai. API ka kaunsa badlaav aaj hi live ho sakta hai, bina in dukaanon ka kaam tode?",
+      "passage": {
+        "id": "hld-dori-parcel-api",
+        "title": "Dori Parcel ki order API",
+        "text": "Dori Parcel 900 dukaanon ke parcel pahunchata hai. Dukaanein uska phone app chalati hain, aksar slow network par. App ke paas paanch endpoints hain:\n\n```text\n1  POST  /orders               book a parcel\n2  GET   /orders               the shop's orders, 20 a page\n3  GET   /orders/{id}          a full order, with photo\n4  ?     /orders/{id}/address  give a new address\n5  POST  /labels               a PDF of labels for many orders\n```\n\nAPI ke niyam:\n\n- `GET` sirf padhta hai. `POST` nayi cheez banata hai. `PUT` us path par pehle se rakhi cheez ki jagah nayi cheez rakh deta hai.\n- `200`: kaam ho gaya. `201`: nayi cheez ban gayi aur taiyaar hai. `400`: request galat likhi hai. `409`: request sahi likhi hai, par order ki abhi ki haalat iski ijaazat nahi deti.\n- Address sirf tab tak badal sakta hai jab tak rider parcel utha na le.\n- List me sabse naya order upar hota hai. Naye order ki id hamesha badi hoti hai. Booking ka time sirf minute tak likha jaata hai, seconds nahi, aur busy dukaan ek hi minute me kai orders book karti hai.\n- Phone network par ek call aur uske jawab me 600 ms lagte hain, aur jawab ke size ke hisaab se har 50 KB par 1 second aur lagta hai. Jis call par 60 seconds tak koi data na chale, wo kat jaati hai."
+      },
+      "options": [
+        "Endpoint 3 ke jawab me `weight_g` ka naam `weight` kar dena",
+        "Endpoint 1 par bina `pin_code` wali booking mana kar dena",
+        "Endpoint 3 ke jawab me nayi field `rider_phone` jodna",
+        "Endpoint 3 par `status` me ek naya shabd `on_hold` bhejna"
+      ],
+      "explanation": "Har badlaav ko do cheezon se milao: purana app kya **bhejta** hai aur kya **padhta** hai.\n\n- `rider_phone` jawab me ek extra field hai. Purana app jin fields ko use nahi karta unhe chhod deta hai, isliye uske liye kuch nahi badalta. Ye surakshit hai.\n- Naam badalne ke baad jawab me `weight_g` nahi rehta, aur purana app ruk jaata hai.\n- Zaroori `pin_code` purane app se wo maangta hai jo wo bhejta hi nahi. In dukaanon ki har booking fail hogi.\n- `on_hold` bhi jodna hi lagta hai, par wo us field ki nayi value hai jise app pehle se padhta hai, aur anjaan shabd par app ruk jaata hai.\n\nAam niyam: jawab me wo jodo jise chhoda ja sake, aur request me kabhi zyada mat maango. Todne wala badlaav zaroori ho, to purana roop naye ke saath tab tak chalao jab tak purane apps khatam na ho jaayein.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "purana app `weight_g` padhta hai; wo use nahi milta aur app ruk jaata hai"
+        },
+        {
+          "option": 1,
+          "mistake": "purana app `pin_code` kabhi nahi bhejta, isliye uski saari bookings mana ho jaayengi"
+        },
+        {
+          "option": 3,
+          "mistake": "koi field gayi nahi, par purana app `status` ke anjaan shabd par ruk jaata hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Purane apps ke liye API ka kaunsa badlaav surakshit hai?",
+        "back": "Extra field jise wo chhod dein. Gayi hui field, nayi zaroori field, ya aisi nayi value jo unhe samajhni pade, unhe tod sakti hai."
+      }
+    }
+  }
+}

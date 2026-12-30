@@ -1,0 +1,410 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-marks-archive-split-plan",
+  "version": 1,
+  "title": "A Split Plan for the School Marks Archive",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "system-design",
+      "sharding",
+      "capacity"
+    ],
+    "patterns": [
+      "capacity-planning",
+      "resharding"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common question of when and how far to split shards as data grows.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h8",
+      "module": "Storage that grows",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each of the four needs with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `2 ≤ years ≤ 10`\n- `1 ≤ gb_first ≤ 10^6`, `0 ≤ gb_year ≤ 10^5`, `1 ≤ rps_first ≤ 10^6`, `0 ≤ rps_year ≤ 10^5`\n- `10 ≤ shard_gb ≤ 20000`, `10 ≤ shard_rps ≤ 20000`\n- `0 ≤ move_gb ≤ 10^7`, `1 ≤ price ≤ 10^4`, `1 ≤ budget ≤ 10^8`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40,
+      "note": "cases"
+    },
+    {
+      "name": "years",
+      "type": "int",
+      "min": 2,
+      "max": 10
+    },
+    {
+      "name": "gb_first",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "gb_year",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "move_gb",
+      "type": "int",
+      "min": 0,
+      "max": 10000000
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 100000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case.",
+    "no_answer": "Return None when no design holds all four needs.",
+    "multiple_answers": "Any design that holds all four needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-final-size-from-day-one.py"
+      },
+      "expect": "WA",
+      "why": "Rents the shards of the last year from the first day. Nothing is ever moved, but years of half empty machines are paid."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-moves-only-the-new-share.py"
+      },
+      "expect": "WA",
+      "why": "Counts as moved only what the new shards take over. With `id % shards` most ids change their place even between old shards."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-doubles.py"
+      },
+      "expect": "WA",
+      "why": "Allows only a doubling. It moves half of the data, which is more than some limits allow, and it can end with far more shards than needed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fewest-shards-in-both-halves.py"
+      },
+      "expect": "WA",
+      "why": "Takes the fewest shards before and after the split and never asks whether one or two more would let the data stay where it is."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"years\": 5, \"gb_first\": 1200, \"gb_year\": 500, \"rps_first\": 1000, \"rps_year\": 300, \"shard_gb\": 500, \"shard_rps\": 1000, \"move_gb\": 1700, \"price\": 10, \"budget\": 340}\n{\"years\": 5, \"gb_first\": 1200, \"gb_year\": 500, \"rps_first\": 1000, \"rps_year\": 300, \"shard_gb\": 500, \"shard_rps\": 1000, \"move_gb\": 700, \"price\": 10, \"budget\": 360}\n",
+          "expected": "{\"now\": 5, \"later\": 8, \"split_year\": 2}\nsize:ok load:ok moved:ok cost:ok\n{\"now\": 4, \"later\": 8, \"split_year\": 1}\nsize:ok load:ok moved:ok cost:ok\n",
+          "explanation": "The data needs 3, 5, 6, 7 and 8 shards in the five years. In the first case 5 shards serve 2 years and 8 serve 3, for 340; the split moves 1487.5 of 1700 GB. In the second case only 700 GB may move. From 4 to 8 after year 1 moves half of 1200, for 360."
+        },
+        {
+          "input": "2\n{\"years\": 5, \"gb_first\": 1200, \"gb_year\": 500, \"rps_first\": 1000, \"rps_year\": 300, \"shard_gb\": 500, \"shard_rps\": 1000, \"move_gb\": 500, \"price\": 10, \"budget\": 400}\n{\"years\": 5, \"gb_first\": 1200, \"gb_year\": 500, \"rps_first\": 1000, \"rps_year\": 300, \"shard_gb\": 500, \"shard_rps\": 1000, \"move_gb\": 500, \"price\": 10, \"budget\": 399}\n",
+          "expected": "{\"now\": 8, \"later\": 8, \"split_year\": 5}\nsize:ok load:ok moved:ok cost:ok\nnull\nno design\n",
+          "explanation": "With 500 GB no useful split is allowed: even going from 4 to 8 shards after year 1 moves 600. So all 5 years run on 8 shards, for 400. A budget of 399 is too little, and there is no plan."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"years\": 2, \"gb_first\": 1, \"gb_year\": 0, \"rps_first\": 1, \"rps_year\": 0, \"shard_gb\": 500, \"shard_rps\": 1000, \"move_gb\": 0, \"price\": 1, \"budget\": 2}\n",
+          "note": "one shard is enough for ever"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"years\": 2, \"gb_first\": 800, \"gb_year\": 800, \"rps_first\": 1400, \"rps_year\": 1400, \"shard_gb\": 500, \"shard_rps\": 1000, \"move_gb\": 400, \"price\": 10, \"budget\": 60}\n",
+          "note": "exactly 80% full, exactly 70% loaded, exactly the data that may move, and the budget met"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"years\": 5, \"gb_first\": 1200, \"gb_year\": 0, \"rps_first\": 1000, \"rps_year\": 0, \"shard_gb\": 500, \"shard_rps\": 1000, \"move_gb\": 0, \"price\": 10, \"budget\": 150}\n",
+          "note": "no growth: any split is a waste"
+        },
+        {
+          "input": "1\n{\"years\": 4, \"gb_first\": 800, \"gb_year\": 0, \"rps_first\": 1400, \"rps_year\": 1400, \"shard_gb\": 500, \"shard_rps\": 1000, \"move_gb\": 600, \"price\": 10, \"budget\": 240}\n",
+          "note": "the lookups grow, the data does not"
+        },
+        {
+          "input": "1\n{\"years\": 6, \"gb_first\": 2000, \"gb_year\": 600, \"rps_first\": 1000, \"rps_year\": 300, \"shard_gb\": 500, \"shard_rps\": 1000, \"move_gb\": 1300, \"price\": 10, \"budget\": 700}\n",
+          "note": "only a doubling moves little enough, and it is not the fewest shards"
+        },
+        {
+          "input": "1\n{\"years\": 3, \"gb_first\": 3100, \"gb_year\": 350, \"rps_first\": 1000, \"rps_year\": 300, \"shard_gb\": 500, \"shard_rps\": 1000, \"move_gb\": 3000, \"price\": 10, \"budget\": 280}\n",
+          "note": "two more shards move four fifths of the archive, which is allowed here"
+        },
+        {
+          "input": "1\n{\"years\": 8, \"gb_first\": 1500, \"gb_year\": 330, \"rps_first\": 1000, \"rps_year\": 300, \"shard_gb\": 500, \"shard_rps\": 1000, \"move_gb\": 800, \"price\": 10, \"budget\": 750}\n",
+          "note": "a start with one shard too many makes the later step a clean one"
+        },
+        {
+          "input": "1\n{\"years\": 10, \"gb_first\": 20000, \"gb_year\": 700, \"rps_first\": 1000, \"rps_year\": 300, \"shard_gb\": 500, \"shard_rps\": 1000, \"move_gb\": 1000000, \"price\": 10, \"budget\": 100000000}\n",
+          "note": "more than 64 shards in the last year: no plan at all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          5,
+          "small",
+          "move"
+        ],
+        [
+          3,
+          5,
+          "small",
+          "mix"
+        ],
+        [
+          4,
+          5,
+          "small",
+          "move"
+        ],
+        [
+          5,
+          5,
+          "small",
+          "mix"
+        ],
+        [
+          6,
+          5,
+          "small",
+          "move"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          40,
+          "large",
+          "mix"
+        ],
+        [
+          8,
+          40,
+          "large",
+          "move"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          40,
+          "large",
+          "move"
+        ],
+        [
+          10,
+          40,
+          "large",
+          "over"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For each year, work out the fewest shards that size and load allow. The need never falls from one year to the next.",
+    "From 6 to 12 shards half of the data stays. From 6 to 11 only one part in eleven does. A few shards more can move far less.",
+    "For each `split_year`, `now` has a lower limit from the last year before the split and `later` one from the last year of all. Search all pairs from there up to 64."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(64² · years²)",
+      "space": "O(1)",
+      "summary": "Run every plan the budget can pay for: each start, each end and each year of the split."
+    },
+    {
+      "name": "optimal",
+      "time": "O(years · 64²)",
+      "space": "O(years)",
+      "summary": "The fewest shards of a year follow from two divisions. For each split year try every start and end above its limit, skip what is not cheaper than the best so far, and test the moved data in whole numbers."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Rows lie on shard `id % shards`. Why is going from 8 to 16 easier than from 8 to 9?",
+    "back": "With 16 half of the rows stay where they are. With 9 only one row in nine does, so nearly everything is copied."
+  },
+  "related": [
+    "hld-land-records-shard-count",
+    "hld-courier-proofs-three-tiers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "School marks archive ke liye split plan",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir ek line me chaaron zarooratein, har ek ke aage `ok` ya `fail` (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Expected output kai sahi design me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `2 ≤ years ≤ 10`\n- `1 ≤ gb_first ≤ 10^6`, `0 ≤ gb_year ≤ 10^5`, `1 ≤ rps_first ≤ 10^6`, `0 ≤ rps_year ≤ 10^5`\n- `10 ≤ shard_gb ≤ 20000`, `10 ≤ shard_rps ≤ 20000`\n- `0 ≤ move_gb ≤ 10^7`, `1 ≤ price ≤ 10^4`, `1 ≤ budget ≤ 10^8`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai.",
+        "no_answer": "Agar ek bhi design aisa na ho jo chaaron zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design chaaron zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "Har saal ke liye nikaalo ki size aur load sabse kam kitne shards maangte hain. Ye zaroorat saal dar saal kabhi ghatti nahi.",
+        "6 se 12 shards par jaane me aadha data wahin rehta hai. 6 se 11 par jaane me gyaarah me se sirf ek hissa rehta hai. Thode zyada shards bahut kam data move karwa sakte hain.",
+        "Har `split_year` ke liye split se pehle ka aakhri saal batata hai ki `now` kam se kam kitna ho, aur sabse aakhri saal batata hai ki `later` kam se kam kitna ho. Wahan se 64 tak ki saari jodiyan dekho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Budget me aane wala har plan chalao: har `now`, har `later` aur har `split_year`."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do division se pata chalta hai ki kisi saal kam se kam kitne shards chahiye. Har `split_year` ke liye wahan se upar ke har `now` aur har `later` ko aazmao, jo plan ab tak ke sabse saste plan se sasta na ho use chhodo, aur move hone wale data ko poore numbers me jaancho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Paanch saalon me data ko 3, 5, 6, 7 aur 8 shards chahiye. Pehle case me 5 shards 2 saal chalte hain aur 8 shards 3 saal, daam 340; split 1700 me se 1487.5 GB move karta hai. Doosre case me sirf 700 GB move ho sakte hain. Saal 1 ke baad 4 se 8 par jaana 1200 ka aadha move karta hai, daam 360."
+            },
+            {
+              "explanation": "500 GB me koi kaam ka split nahi ho sakta: saal 1 ke baad hi 4 se 8 shards karo, tab bhi 600 GB move hote hain. Isliye saare 5 saal 8 shards par chalte hain, daam 400. 399 ka budget kam hai, aur koi plan nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Rows shard `id % shards` par hain. 8 se 16 par jaana 8 se 9 par jaane se aasaan kyun hai?",
+        "back": "16 par aadhi rows wahin rehti hain jahan thi. 9 par 9 me se sirf 1 rehti hai, isliye lagbhag sab kuch copy hota hai."
+      }
+    }
+  }
+}

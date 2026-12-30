@@ -7,6 +7,7 @@ import type { Problem, Verdict } from "../practice/client.ts";
 import { DRY_RUN_FIXTURES } from "@parikshaa/brand/dryrun-fixtures";
 import { bilingual, fakeApi, PLUS_SOON, renderLearn, SESSION, SITE, visualDoc, visualOf, type FakeApi } from "./fake-api.tsx";
 import { CATALOG, COURSE_CPP } from "./fixtures-tp1.ts";
+import { CHOICE } from "./choice.tsx";
 import { ED } from "./editor-tools.tsx";
 import { LW, statementBody, verdictWord } from "./LearnWorkspace.tsx";
 import { T } from "./text.ts";
@@ -510,6 +511,51 @@ describe("the problem workspace", () => {
     expect(api.calls.find((c) => c.path.endsWith("/submit"))?.body).toEqual({ answer: "0" });
     await userEvent.click(screen.getByRole("tab", { name: en(LW.tabEditorial) }));
     expect(screen.getByText(en(LW.noEditorial))).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("takes a number in the unit asked for, says how it reads it, and shows what was right once the API gives it", async () => {
+    let solved = false;
+    const question = { id: "q4", kind: "numeric", stem: "How many reads reach the server each second?\n\nGive the answer in reads per second.", maxScore: 1, translations: {}, images: [], passage: { id: "canteen", title: "The canteen's menu", text: "14,400 students open it in 12 seconds.", images: [] }, negativeMarks: 0 };
+    api.routes["GET /practice/demo/problems/pair-sum"] = () => ({
+      body: { ...PAIR, question, ...(solved ? { status: "solved", editorial: "### Solve\n\nPeople over seconds.", editorialLocked: false, rightAnswer: { value: 1200, from: 1080, to: 1320 } } : {}) },
+    });
+    localStorage.removeItem(DRAFT);
+    api.routes["GET /practice/demo/problems/pair-sum/submissions"] = () => ({ body: { submissions: [{ id: "s1", language: null, answer: "1,400", status: "wrong_answer", passed: 0, total: 1, timeMs: null, memoryKb: null, createdAt: "2026-12-29T06:00:00.000Z", inContest: false }] } });
+    const { container } = renderLearn();
+    // The case stands above the question, and the unit beside the field.
+    expect(await screen.findByRole("heading", { level: 3, name: "The canteen's menu" })).toBeInTheDocument();
+    const field = screen.getByRole("textbox", { name: en(LW.yourAnswer) });
+    expect(field).toHaveAttribute("inputmode", "decimal");
+    await userEvent.type(field, "1.2 thousand");
+    expect(field).toHaveAccessibleDescription("reads per second We read this as 1.2.");
+    await userEvent.clear(field);
+    await userEvent.type(field, "many");
+    expect(field).toHaveAccessibleDescription(`reads per second ${en(CHOICE.noNumber)}`);
+    await userEvent.clear(field);
+    await userEvent.type(field, "1,250");
+    expect(field).toHaveAccessibleDescription("reads per second");
+    expect(container).not.toHaveTextContent(/Right answer|is accepted/);
+    submitted = verdict("wrong_answer", []);
+    await userEvent.click(screen.getByRole("button", { name: en(LW.submit) }));
+    expect(await screen.findByText(en(LW.incorrect))).toBeInTheDocument();
+    expect(container).not.toHaveTextContent(/Right answer|is accepted/);
+    solved = true;
+    submitted = verdict("passed", []);
+    await userEvent.click(screen.getByRole("button", { name: en(LW.submit) }));
+    expect(await screen.findByText(en(LW.correct))).toBeInTheDocument();
+    expect(api.calls.filter((c) => c.path.endsWith("/submit")).at(-1)?.body).toEqual({ answer: "1,250" });
+    expect(await screen.findByText("Right answer: 1,200 reads per second.")).toBeInTheDocument();
+    expect(screen.getByText("Anything from 1,080 to 1,320 is accepted.", { exact: false })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("tab", { name: en(LW.tabEditorial) }));
+    expect(screen.getAllByText("Right answer: 1,200 reads per second.")).toHaveLength(2);
+    // An earlier answer is told as an answer: no tests, no code.
+    await userEvent.click(screen.getByRole("tab", { name: /^Submissions/ }));
+    const earlier = await screen.findByRole("button", { name: /Submission 1/ });
+    expect(earlier).not.toHaveTextContent(/tests/);
+    await userEvent.click(earlier);
+    await userEvent.click(screen.getByRole("button", { name: en(LW.loadAnswer) }));
+    expect(field).toHaveValue("1,400");
     expect(await violations(container)).toEqual([]);
   });
 

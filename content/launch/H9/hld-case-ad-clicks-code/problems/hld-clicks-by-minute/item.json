@@ -1,0 +1,413 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-clicks-by-minute",
+  "version": 1,
+  "title": "Clicks by Minute, Bills That Change",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "system-design",
+      "stream-processing",
+      "deduplication"
+    ],
+    "patterns": [
+      "event-time",
+      "deduplication",
+      "corrections"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of counting events by their own time and sending corrections.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "Counting ad clicks",
+      "position": 101
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `wait keep`. Every other line is one call, with the arguments in the order above: `click <now> <id> <phone> <ad> <at>`, `fraud <phone> <start> <end>`, `live <ad> <minute>`, `close <now>` or `bill <ad> <first> <last>`.",
+  "output_format": "One line for each call but `fraud`: `counted` or `skipped` for a click; `sent` and then `minute/ad=count` for each line of `close`, or `sent nothing`; the number for `live` and `bill`.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- `0 ≤ wait ≤ 600`, `0 ≤ keep ≤ 10^5`\n- `0 ≤ at ≤ now ≤ 10^6`, `0 ≤ start ≤ end ≤ 10^6`\n- `0 ≤ minute ≤ 20000`, `0 ≤ first ≤ last ≤ 20000`, `last - first ≤ 1440`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "wait",
+      "type": "int",
+      "min": 0,
+      "max": 600
+    },
+    {
+      "name": "keep",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "at",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one call after the settings. A close without lines prints sent nothing.",
+    "ties": "Several calls may have the same time; they happen in the order given."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sends-each-minute-once.py"
+      },
+      "expect": "WA",
+      "why": "Takes a minute that was sent as finished for ever, so late clicks and fraud found afterwards never reach the bill."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sends-what-was-touched.py"
+      },
+      "expect": "WA",
+      "why": "Sends a line for every place that was touched, also when a late click and a fraud have cancelled each other and the office already has this number."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-span.py"
+      },
+      "expect": "WA",
+      "why": "Cleans the clicks counted so far and forgets the span, so fake clicks that are still on their way are charged."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-off-twice.py"
+      },
+      "expect": "WA",
+      "why": "Leaves a fake click in the phone's list, so an overlapping span takes the same click off a second time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bills-from-the-screen.py"
+      },
+      "expect": "WA",
+      "why": "Adds up the live counts for the bill, so the office charges numbers that were never sent to it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "13\n30 500\nclick 10 c1 p1 ladoo 5\nclick 50 c2 p2 ladoo 48\nclick 61 c1 p1 ladoo 5\nclose 89\nclick 90 c3 p1 bangles 59\nclose 90\nlive ladoo 0\nclick 100 c4 p2 ladoo 55\nlive ladoo 0\nbill ladoo 0 1\nclose 120\nbill ladoo 0 1\n",
+          "expected": "counted\ncounted\nskipped\nsent nothing\ncounted\nsent 0/bangles=1 0/ladoo=2\n2\ncounted\n3\n2\nsent 0/ladoo=3\n3\n",
+          "explanation": "Minute 0 is ready at 60 + 30 = 90. `c1` comes twice and counts once. `c4` comes at 100 but was made at 55, so minute 0 rises to 3 on the screen. The bill stays 2 until the next `close` sends the new count."
+        },
+        {
+          "input": "14\n0 300\nclick 65 a1 p7 sarees 62\nclick 70 a2 p8 sarees 70\nclose 120\nfraud p7 60 80\nclick 130 a3 p7 sarees 75\nclick 140 a4 p9 sarees 100\nclose 140\nfraud p7 50 65\nfraud p8 70 70\nfraud p9 90 200\nlive sarees 1\nclose 150\nclick 420 a5 p5 sarees 119\n",
+          "expected": "counted\ncounted\nsent 1/sarees=2\nskipped\ncounted\nsent nothing\n0\nsent 1/sarees=0\nskipped\n",
+          "explanation": "The first `fraud` takes off `a1`, and `a3` is fake when it arrives. Then `a4` comes late, so the count is 2 again and nothing is sent. The second span of `p7` meets `a1` again, but it is off already. At 420 the click `a5` is 301 seconds old."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n0 0\nlive ladoo 3\n",
+          "note": "one question, no click at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\n7 60\nclick 60 a p1 ladoo 0\nclick 61 b p1 ladoo 0\nclick 61 c p1 ladoo 59\nclick 61 d p1 ladoo 60\nclose 66\nclose 67\nclose 126\nclose 127\nbill ladoo 0 1\n",
+          "note": "exactly keep seconds old and 1 more; 1 second before a minute is ready, and exactly then"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\n0 1000\nclick 10 a p1 ghee 10\nfraud p1 10 10\nclick 20 a p1 ghee 10\nlive ghee 0\nfraud p1 0 20\nlive ghee 0\nclose 60\nbill ghee 0 0\n",
+          "note": "a fake click that is sent again stays out, and so does its repeat in a second span"
+        },
+        {
+          "input": "11\n0 1000\nclick 10 a p1 toys 10\nclose 60\nfraud p1 0 59\nbill toys 0 0\nclose 70\nbill toys 0 0\nclick 80 b p2 toys 59\nclose 80\nbill toys 0 0\nclose 90\n",
+          "note": "the whole count of a sent minute falls to 0, and a new click brings it back"
+        },
+        {
+          "input": "8\n0 1000\nfraud p4 30 40\nclick 50 a p4 ladoo 29\nclick 50 b p4 ladoo 30\nclick 50 c p4 ladoo 40\nclick 50 d p4 ladoo 41\nclick 50 e p5 ladoo 35\nlive ladoo 0\n",
+          "note": "a span before any click of the phone, and a click just outside each end"
+        },
+        {
+          "input": "9\n0 1000\nclick 650 a p1 toys 640\nclick 650 b p1 ghee 640\nclick 650 c p1 toys 545\nclick 650 d p2 ghee 649\nclick 650 e p2 ladoo 599\nclose 660\nbill toys 9 10\nbill ghee 10 10\n",
+          "note": "minutes 9 and 10 in the order of numbers, ads in the order of names"
+        },
+        {
+          "input": "7\n60 1000\nclick 100 a p1 sarees 30\nfraud p1 30 30\nclose 120\nlive sarees 0\nbill sarees 0 5\nclose 180\n",
+          "note": "a late click and a fraud before the first close leave no line at all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          25,
+          0,
+          200,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          30,
+          130,
+          "late"
+        ],
+        [
+          3,
+          40,
+          0,
+          300,
+          "fraud"
+        ],
+        [
+          4,
+          60,
+          60,
+          500,
+          "dense"
+        ],
+        [
+          5,
+          60,
+          10,
+          140,
+          "late"
+        ],
+        [
+          6,
+          60,
+          0,
+          1000,
+          "fraud"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2000,
+          120,
+          3000,
+          "mix"
+        ],
+        [
+          8,
+          2000,
+          30,
+          600,
+          "late"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          0,
+          100000,
+          "fraud"
+        ],
+        [
+          10,
+          1500,
+          60,
+          2000,
+          "dense"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two readers, two sets of numbers: what is true now, and what the office was last told. Which method reads which?",
+    "A first line and a correction follow one and the same rule. Look for every ready minute and ad where the two numbers differ.",
+    "Keep each counted click with its phone, so that a span can find it, and take it out of that list when it is fake. Keep the spans too: a click that comes tomorrow must be held against them."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per call",
+      "space": "O(q)",
+      "summary": "Keep the list of counted clicks, the list of fake spans and the list of sent lines, and count everything again for each question."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per click, O(changed) per close",
+      "space": "O(clicks)",
+      "summary": "The counts of now, the counts last sent, and the set of places that changed since. Each phone keeps its counted clicks and its fake spans."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How can one rule send both the first count of a minute and its corrections?",
+    "back": "Keep what is true now and what was last sent. For every ready minute where they differ, send the whole new count and remember it."
+  },
+  "related": [
+    "hld-series-in-blocks",
+    "hld-leaderboard-over-shards"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Minute ke clicks aur badalte bill",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `wait keep` hai. Baaki har line ek call hai, arguments upar wale kram me: `click <now> <id> <phone> <ad> <at>`, `fraud <phone> <start> <end>`, `live <ad> <minute>`, `close <now>` ya `bill <ad> <first> <last>`.",
+      "output_format": "`fraud` ko chhod kar har call ki ek line: click ke liye `counted` ya `skipped`; `close` ke liye `sent` aur phir uski har line `minute/ad=count` ki tarah, ya `sent nothing`; `live` aur `bill` ke liye number.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- `0 ≤ wait ≤ 600`, `0 ≤ keep ≤ 10^5`\n- `0 ≤ at ≤ now ≤ 10^6`, `0 ≤ start ≤ end ≤ 10^6`\n- `0 ≤ minute ≤ 20000`, `0 ≤ first ≤ last ≤ 20000`, `last - first ≤ 1440`",
+      "statement_rules": {
+        "output_when_empty": "Settings ke baad kam se kam ek call hamesha hoti hai. Close ke paas bhejne ko koi line na ho to sent nothing print hota hai.",
+        "ties": "Kai calls ka samay ek ho sakta hai; wo diye hue kram me hoti hain."
+      },
+      "hints": [
+        "Do padhne wale, numbers ke do set: abhi sach kya hai, aur office ko pichhli baar kya bataya. Kaunsa method kise padhta hai?",
+        "Pehli line aur correction ka niyam ek hi hai. Har aisa ready minute aur ad dhoondho jahan dono numbers alag hain.",
+        "Har gine hue click ko uske phone ke saath rakho, taaki span use dhoondh sake, aur nakli nikle to us list se hatao. Spans bhi rakho: kal aane wale click ko unse milana hoga."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Gine hue clicks ki list, nakli spans ki list aur bheji lines ki list rakho, aur har sawaal par sab phir se gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Abhi ki ginti, pichhli baar bheji ginti, aur wo jagahein jo tab se badli hain. Har phone ke paas uske gine hue clicks aur nakli spans hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Minute 0, 60 + 30 = 90 par ready hai. `c1` 2 baar aata hai aur ek baar gina jaata hai. `c4` 100 par aata hai par 55 par kiya gaya tha, isliye screen par minute 0 ki ginti 3 ho jaati hai. Bill tab tak 2 rehta hai jab tak agla `close` nayi ginti na bheje."
+            },
+            {
+              "explanation": "Pehla `fraud` `a1` ko hataata hai, aur `a3` aate hi nakli hai. Phir `a4` der se aata hai, isliye ginti phir 2 hai aur kuch nahi bheja jaata. `p7` ka doosra span `a1` se phir milta hai, par wo pehle hi hat chuka hai. 420 par click `a5` 301 seconds purana hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek hi niyam minute ki pehli ginti aur uske corrections dono kaise bhej sakta hai?",
+        "back": "Abhi ka sach aur pichhli baar bheji ginti dono rakho. Jis ready minute me wo alag hon, poori nayi ginti bhejo aur use yaad rakho."
+      }
+    }
+  }
+}

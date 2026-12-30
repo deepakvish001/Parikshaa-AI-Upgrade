@@ -1,0 +1,407 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-passbook-in-two-regions",
+  "version": 1,
+  "title": "A Bank Passbook That Survives Its Region",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "system-design",
+      "disaster-recovery",
+      "replication"
+    ],
+    "patterns": [
+      "recovery-objectives",
+      "cost-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common choice between backups, a warm standby and waiting for a second region.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h8",
+      "module": "When parts die",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each need with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ servers ≤ 12`, `1 ≤ start_min ≤ 60`, `1 ≤ load_min ≤ 600`\n- `1 ≤ replay ≤ 100`, `0 ≤ send_min ≤ 30`\n- `1 ≤ own_ms ≤ 100`, `1 ≤ trip_ms ≤ 300`, `1 ≤ limit_ms ≤ 500`\n- `1 ≤ server_price ≤ 1000`, `1 ≤ ship_price ≤ 100`, `1 ≤ snap_price ≤ 1000`, `1 ≤ sync_price ≤ 10000`, `1 ≤ budget ≤ 10^6`\n- 1 to 6 `disasters`; `1 ≤ minutes ≤ 10000`, `0 ≤ loss_min ≤ 10000`, `0 ≤ back_min ≤ 10000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 50,
+      "note": "cases"
+    },
+    {
+      "name": "servers",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "start_min",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "load_min",
+      "type": "int",
+      "min": 1,
+      "max": 600
+    },
+    {
+      "name": "replay",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case.",
+    "no_answer": "Return None when no design holds every need.",
+    "multiple_answers": "Any design that holds every need is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-waits-for-the-standby.py"
+      },
+      "expect": "WA",
+      "why": "Makes every entry wait for the other region so that nothing is ever lost; the counter gets slower, and when the link is cut all entries stop."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-standby-as-big-as-home.py"
+      },
+      "expect": "WA",
+      "why": "Keeps a full copy of the servers running in the other region; a few running servers, or none, are enough when the bank may be closed for a while."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-standby-for-everything.py"
+      },
+      "expect": "WA",
+      "why": "Takes snapshots as rarely as possible because there is a standby; the standby copies garbled entries faithfully, and only a snapshot from before them helps."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-warm-standby-is-ready-at-once.py"
+      },
+      "expect": "WA",
+      "why": "Sizes the shipping only by the loss and forgets that the standby must first replay the last shipment, which takes part of the time to be back."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"servers\": 4, \"start_min\": 5, \"load_min\": 40, \"replay\": 10, \"send_min\": 1, \"own_ms\": 6, \"trip_ms\": 20, \"limit_ms\": 15, \"server_price\": 200, \"ship_price\": 1, \"snap_price\": 80, \"sync_price\": 900, \"budget\": 1050, \"disasters\": [{\"kind\": \"region\", \"minutes\": 5, \"loss_min\": 16, \"back_min\": 12}, {\"kind\": \"garbled\", \"minutes\": 30, \"loss_min\": 400, \"back_min\": 90}]}\n{\"servers\": 4, \"start_min\": 5, \"load_min\": 40, \"replay\": 10, \"send_min\": 1, \"own_ms\": 6, \"trip_ms\": 20, \"limit_ms\": 15, \"server_price\": 200, \"ship_price\": 1, \"snap_price\": 80, \"sync_price\": 900, \"budget\": 900, \"disasters\": [{\"kind\": \"region\", \"minutes\": 5, \"loss_min\": 16, \"back_min\": 12}, {\"kind\": \"garbled\", \"minutes\": 30, \"loss_min\": 400, \"back_min\": 90}]}\n",
+          "expected": "{\"standby\": 3, \"sync\": 0, \"ship_min\": 15, \"snap_h\": 6}\nloss:ok back:ok entry:ok cost:ok\nnull\nno design\n",
+          "explanation": "Losing the region: 15 + 1 = 16 minutes of entries. Back after 5 to notice, 5 to start the fourth server and 1.5 to replay 15 minutes of log: 11.5. Garbled: 6 · 60 + 30 = 390 minutes lost. The price is 600 + 96 + 320 = 1016. With 2 running servers it would take more than 15 minutes, and no design that holds the other needs costs 900 or less."
+        },
+        {
+          "input": "1\n{\"servers\": 4, \"start_min\": 5, \"load_min\": 40, \"replay\": 10, \"send_min\": 1, \"own_ms\": 6, \"trip_ms\": 20, \"limit_ms\": 15, \"server_price\": 200, \"ship_price\": 1, \"snap_price\": 80, \"sync_price\": 900, \"budget\": 600, \"disasters\": [{\"kind\": \"region\", \"minutes\": 5, \"loss_min\": 16, \"back_min\": 101}, {\"kind\": \"garbled\", \"minutes\": 30, \"loss_min\": 1000, \"back_min\": 90}]}\n",
+          "expected": "{\"standby\": 0, \"sync\": 0, \"ship_min\": 15, \"snap_h\": 6}\nloss:ok back:ok entry:ok cost:ok\n",
+          "explanation": "The bank may now be closed for 101 minutes, so no server has to run there. It takes 5 to notice, 20 to start four servers, 40 to load the snapshot and 360 / 10 = 36 to replay: exactly 101. The price is 96 + 320 = 416."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"servers\": 1, \"start_min\": 1, \"load_min\": 1, \"replay\": 1, \"send_min\": 0, \"own_ms\": 1, \"trip_ms\": 1, \"limit_ms\": 1, \"server_price\": 1, \"ship_price\": 1, \"snap_price\": 2, \"sync_price\": 1, \"budget\": 25, \"disasters\": [{\"kind\": \"link\", \"minutes\": 5, \"loss_min\": 0, \"back_min\": 0}]}\n",
+          "note": "only the link can fail: ship rarely, keep nothing running"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"servers\": 3, \"start_min\": 5, \"load_min\": 30, \"replay\": 10, \"send_min\": 2, \"own_ms\": 5, \"trip_ms\": 20, \"limit_ms\": 5, \"server_price\": 100, \"ship_price\": 1, \"snap_price\": 60, \"sync_price\": 900, \"budget\": 632, \"disasters\": [{\"kind\": \"region\", \"minutes\": 4, \"loss_min\": 12, \"back_min\": 10}, {\"kind\": \"garbled\", \"minutes\": 20, \"loss_min\": 320, \"back_min\": 50}]}\n",
+          "note": "loss, time to be back and budget are all met exactly"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"servers\": 2, \"start_min\": 5, \"load_min\": 30, \"replay\": 10, \"send_min\": 1, \"own_ms\": 5, \"trip_ms\": 20, \"limit_ms\": 100, \"server_price\": 1, \"ship_price\": 1, \"snap_price\": 1, \"sync_price\": 1, \"budget\": 1000000, \"disasters\": [{\"kind\": \"region\", \"minutes\": 5, \"loss_min\": 0, \"back_min\": 500}, {\"kind\": \"link\", \"minutes\": 90, \"loss_min\": 0, \"back_min\": 30}]}\n",
+          "note": "nothing may be lost, and the link's cut may not stop the counter: both cannot be had"
+        },
+        {
+          "input": "1\n{\"servers\": 2, \"start_min\": 5, \"load_min\": 30, \"replay\": 10, \"send_min\": 1, \"own_ms\": 5, \"trip_ms\": 20, \"limit_ms\": 25, \"server_price\": 100, \"ship_price\": 1, \"snap_price\": 50, \"sync_price\": 700, \"budget\": 825, \"disasters\": [{\"kind\": \"region\", \"minutes\": 5, \"loss_min\": 0, \"back_min\": 11}]}\n",
+          "note": "nothing may be lost and an entry may take the trip: wait for the other region"
+        },
+        {
+          "input": "1\n{\"servers\": 4, \"start_min\": 6, \"load_min\": 40, \"replay\": 6, \"send_min\": 1, \"own_ms\": 5, \"trip_ms\": 20, \"limit_ms\": 10, \"server_price\": 500, \"ship_price\": 1, \"snap_price\": 60, \"sync_price\": 5000, \"budget\": 420, \"disasters\": [{\"kind\": \"region\", \"minutes\": 10, \"loss_min\": 16, \"back_min\": 135}]}\n",
+          "note": "no server runs in the other region, but the snapshots must come often enough"
+        },
+        {
+          "input": "1\n{\"servers\": 1, \"start_min\": 1, \"load_min\": 200, \"replay\": 100, \"send_min\": 0, \"own_ms\": 1, \"trip_ms\": 1, \"limit_ms\": 500, \"server_price\": 1, \"ship_price\": 1, \"snap_price\": 1, \"sync_price\": 1, \"budget\": 1000000, \"disasters\": [{\"kind\": \"garbled\", \"minutes\": 10, \"loss_min\": 10000, \"back_min\": 209}]}\n",
+          "note": "the garbled passbook takes longer to load than the bank may be closed"
+        },
+        {
+          "input": "1\n{\"servers\": 5, \"start_min\": 4, \"load_min\": 60, \"replay\": 2, \"send_min\": 0, \"own_ms\": 5, \"trip_ms\": 20, \"limit_ms\": 10, \"server_price\": 150, \"ship_price\": 2, \"snap_price\": 24, \"sync_price\": 9000, \"budget\": 910, \"disasters\": [{\"kind\": \"region\", \"minutes\": 3, \"loss_min\": 45, \"back_min\": 18}, {\"kind\": \"garbled\", \"minutes\": 30, \"loss_min\": 780, \"back_min\": 100}]}\n",
+          "note": "the last shipment replays slowly: one running server more, or shipping more often"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          4,
+          "small",
+          "link"
+        ],
+        [
+          3,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          4,
+          4,
+          "small",
+          "dear"
+        ],
+        [
+          5,
+          4,
+          "small",
+          "link"
+        ],
+        [
+          6,
+          4,
+          "small",
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          35,
+          "large",
+          "mix"
+        ],
+        [
+          8,
+          35,
+          "large",
+          "link"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          40,
+          "large",
+          "dear"
+        ],
+        [
+          10,
+          40,
+          "large",
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For each kind of disaster, write down which of the four numbers can help against it. A standby does not help against every kind.",
+    "Fix `sync` and `standby`. Every limit of the list then turns into a largest `ship_min` or a largest `snap_h`.",
+    "Rarer shipments and snapshots are always cheaper, so take the largest that hold. Then compare the 26 pairs of `sync` and `standby` by price."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(standby · sync · ship · snap)",
+      "space": "O(1)",
+      "summary": "Run every design through the whole list of disasters and keep the first that holds. There are 74880 designs."
+    },
+    {
+      "name": "optimal",
+      "time": "O(standby · disasters) per case",
+      "space": "O(1)",
+      "summary": "For each pair of sync and standby, every limit of the list caps the shipping or the snapshots. Take the rarest that all limits allow, and keep the cheapest pair."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why does a bank with a perfect standby still need snapshots?",
+    "back": "The standby copies a wrong entry as faithfully as a right one. Only a snapshot from before the mistake is clean."
+  },
+  "related": [
+    "hld-blood-stock-quorum",
+    "hld-toll-plaza-health-check",
+    "hld-dispatch-board-over-zones"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bank passbook jo apna region jaane par bhi bache",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir har zaroorat `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Expected output kai sahi design me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ servers ≤ 12`, `1 ≤ start_min ≤ 60`, `1 ≤ load_min ≤ 600`\n- `1 ≤ replay ≤ 100`, `0 ≤ send_min ≤ 30`\n- `1 ≤ own_ms ≤ 100`, `1 ≤ trip_ms ≤ 300`, `1 ≤ limit_ms ≤ 500`\n- `1 ≤ server_price ≤ 1000`, `1 ≤ ship_price ≤ 100`, `1 ≤ snap_price ≤ 1000`, `1 ≤ sync_price ≤ 10000`, `1 ≤ budget ≤ 10^6`\n- 1 se 6 `disasters`; `1 ≤ minutes ≤ 10000`, `0 ≤ loss_min ≤ 10000`, `0 ≤ back_min ≤ 10000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai.",
+        "no_answer": "Agar ek bhi design aisa na ho jo saari zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design saari zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "Har kind ke disaster ke liye likho ki chaaron me se kaun sa number uske khilaaf kaam aata hai. Standby har kind me madad nahi karta.",
+        "`sync` aur `standby` tay karo. Tab list ki har limit ek sabse bada `ship_min` ya sabse bada `snap_h` ban jaati hai.",
+        "Kam shipments aur kam snapshots hamesha saste hain, isliye jo sabse bade tikte hain wo lo. Phir `sync` aur `standby` ke 26 jodon ko daam se milao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har design ko disasters ki poori list se guzaaro aur pehla jo tike use rakho. Kul 74880 designs hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sync aur standby ke har jode me list ki har limit shipping ya snapshots ko baandhti hai. Jo sabse kam baar wala sab limits me chale wo lo, aur sabse sasta joda rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Region gaya: 15 + 1 = 16 minute ki entries khoyi. Pata chalne me 5, chautha server start hone me 5, aur 15 minute ka log replay hone me 1.5: 11.5 me wapas. Garbled: 6 · 60 + 30 = 390 minute khoye. Daam 600 + 96 + 320 = 1016. Sirf 2 servers chalu hon to 15 minute se zyada lagte hain, aur baaki zarooratein poori karne wala koi design 900 ya usse kam ka nahi hai."
+            },
+            {
+              "explanation": "Ab bank 101 minute band reh sakta hai, isliye doosre region me koi server chalu rakhna zaroori nahi. Pata chalne me 5, chaar servers start hone me 20, snapshot load hone me 40 aur replay me 360 / 10 = 36: theek 101. Daam 96 + 320 = 416."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Poora standby hone par bhi bank ko snapshots kyun chahiye?",
+        "back": "Standby galat entry ko bhi utni hi imaandaari se copy karta hai jitna sahi ko. Sirf galti se pehle ka snapshot saaf hota hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,401 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-dispatch-board-over-zones",
+  "version": 1,
+  "title": "A Dispatch Board That Outlives a Zone",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "system-design",
+      "availability",
+      "capacity"
+    ],
+    "patterns": [
+      "capacity-planning",
+      "cost-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common practice of spreading servers so that any single zone may fail.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h8",
+      "module": "When parts die",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each need with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ calls ≤ 100000`, `100 ≤ server_rps ≤ 5000`\n- `1 ≤ price ≤ 1000`, `0 ≤ zone_fee ≤ 1000`\n- `1 ≤ ms ≤ 200`, `1 ≤ limit_ms ≤ 200`\n- `1 ≤ budget ≤ 10^5`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 50,
+      "note": "cases"
+    },
+    {
+      "name": "calls",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "server_rps",
+      "type": "int",
+      "min": 100,
+      "max": 5000
+    },
+    {
+      "name": "zone_fee",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "limit_ms",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case.",
+    "no_answer": "Return None when no design holds every need.",
+    "multiple_answers": "Any design that holds every need is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-number-in-each-zone.py"
+      },
+      "expect": "WA",
+      "why": "Puts the same number of servers in each zone because that looks fair; when one zone is dear or far, an uneven spread or only two zones cost less."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sized-for-a-normal-day.py"
+      },
+      "expect": "WA",
+      "why": "Sizes the board for the day when all zones are up, so the loss of one zone overloads the servers that are left."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-two-zones-are-enough.py"
+      },
+      "expect": "WA",
+      "why": "Uses only two zones, each able to carry everything; a third zone makes the spare part smaller and is often cheaper."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"calls\": 3000, \"server_rps\": 1000, \"price\": {\"a\": 20, \"b\": 22, \"c\": 30}, \"zone_fee\": 10, \"ms\": {\"a\": 4, \"b\": 6, \"c\": 5}, \"limit_ms\": 6, \"budget\": 175}\n{\"calls\": 3000, \"server_rps\": 1000, \"price\": {\"a\": 20, \"b\": 22, \"c\": 30}, \"zone_fee\": 10, \"ms\": {\"a\": 4, \"b\": 6, \"c\": 5}, \"limit_ms\": 6, \"budget\": 170}\n",
+          "expected": "{\"a\": 2, \"b\": 2, \"c\": 2}\nnormal:ok zone_lost:ok answer_ms:ok cost:ok\nnull\nno design\n",
+          "explanation": "With all zones up, six servers carry the peak of 3000 requests at 50% busy. If any zone is lost, four servers are left, each 75% busy. The mean time is 5 ms and the price 144 for the servers and 30 for the zones: 174. No design that holds the other needs costs 170 or less, so the answer to the second case is `null`."
+        },
+        {
+          "input": "1\n{\"calls\": 3000, \"server_rps\": 1000, \"price\": {\"a\": 20, \"b\": 22, \"c\": 60}, \"zone_fee\": 10, \"ms\": {\"a\": 9, \"b\": 3, \"c\": 5}, \"limit_ms\": 6, \"budget\": 190}\n",
+          "expected": "{\"a\": 4, \"b\": 4, \"c\": 0}\nnormal:ok zone_lost:ok answer_ms:ok cost:ok\n",
+          "explanation": "Zone `c` now costs 60 a server. Put four servers in each of the other two: when one zone is lost, the four left are 75% busy. The mean answer takes 6 ms, and the price is 188. Three servers in `a`, three in `b` and one in `c` would cost 216."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"calls\": 1, \"server_rps\": 100, \"price\": {\"a\": 1, \"b\": 1, \"c\": 1}, \"zone_fee\": 0, \"ms\": {\"a\": 1, \"b\": 1, \"c\": 1}, \"limit_ms\": 1, \"budget\": 2}\n",
+          "note": "one call a second: two servers in two zones"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"calls\": 1700, \"server_rps\": 1000, \"price\": {\"a\": 10, \"b\": 10, \"c\": 10}, \"zone_fee\": 5, \"ms\": {\"a\": 4, \"b\": 6, \"c\": 8}, \"limit_ms\": 5, \"budget\": 50}\n",
+          "note": "exactly 85% with a zone lost, the mean time exactly at the limit, the budget met to the last rupee"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"calls\": 6500, \"server_rps\": 1000, \"price\": {\"a\": 10, \"b\": 11, \"c\": 12}, \"zone_fee\": 1, \"ms\": {\"a\": 5, \"b\": 5, \"c\": 5}, \"limit_ms\": 5, \"budget\": 144}\n",
+          "note": "twelve servers survive the loss of a zone, but 50% with all zones up needs thirteen"
+        },
+        {
+          "input": "1\n{\"calls\": 1600, \"server_rps\": 1000, \"price\": {\"a\": 20, \"b\": 22, \"c\": 24}, \"zone_fee\": 300, \"ms\": {\"a\": 5, \"b\": 5, \"c\": 5}, \"limit_ms\": 6, \"budget\": 684}\n",
+          "note": "a high fee for each zone in use: two full zones beat three"
+        },
+        {
+          "input": "1\n{\"calls\": 5000, \"server_rps\": 1000, \"price\": {\"a\": 1, \"b\": 20, \"c\": 20}, \"zone_fee\": 0, \"ms\": {\"a\": 3, \"b\": 90, \"c\": 95}, \"limit_ms\": 8, \"budget\": 500}\n",
+          "note": "only one zone is near enough: whoever survives its loss is too far away"
+        },
+        {
+          "input": "1\n{\"calls\": 8500, \"server_rps\": 1000, \"price\": {\"a\": 20, \"b\": 20, \"c\": 35}, \"zone_fee\": 0, \"ms\": {\"a\": 5, \"b\": 5, \"c\": 5}, \"limit_ms\": 9, \"budget\": 400}\n",
+          "note": "the third zone is very dear, still a few servers there save many elsewhere"
+        },
+        {
+          "input": "1\n{\"calls\": 900, \"server_rps\": 500, \"price\": {\"a\": 10, \"b\": 30, \"c\": 12}, \"zone_fee\": 5, \"ms\": {\"a\": 2, \"b\": 20, \"c\": 30}, \"limit_ms\": 10, \"budget\": 130}\n",
+          "note": "extra servers in the near zone are there only to bring the mean time down"
+        },
+        {
+          "input": "1\n{\"calls\": 1600, \"server_rps\": 1000, \"price\": {\"a\": 20, \"b\": 22, \"c\": 24}, \"zone_fee\": 300, \"ms\": {\"a\": 5, \"b\": 5, \"c\": 5}, \"limit_ms\": 6, \"budget\": 683}\n",
+          "note": "one rupee is missing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          3,
+          4,
+          "small",
+          "dear"
+        ],
+        [
+          4,
+          4,
+          "small",
+          "near"
+        ],
+        [
+          5,
+          4,
+          "small",
+          "dear"
+        ],
+        [
+          6,
+          4,
+          "small",
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          50,
+          "large",
+          "mix"
+        ],
+        [
+          8,
+          50,
+          "large",
+          "dear"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          40,
+          "large",
+          "near"
+        ],
+        [
+          10,
+          40,
+          "large",
+          "dear"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Forget the zones for a moment. How many servers does the peak need with all zones up, and how many must be left when a zone is gone?",
+    "Survivors after the loss of `a` are `b + c`. Write the same for the other two zones.",
+    "Fix `a` and `b`. Each need then gives a smallest `c`, and a smaller `c` is always cheaper."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(a · b · c)",
+      "space": "O(1)",
+      "summary": "Try every number of servers in each of the zones and keep the first design that holds. With 41 choices a zone that is 68921 designs for one case, each of them simulated."
+    },
+    {
+      "name": "optimal",
+      "time": "O(41²) per case",
+      "space": "O(1)",
+      "summary": "Fix the servers in two zones. Every need then gives a smallest number for the third, and the cheapest of these designs is the answer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why can three zones be cheaper than two when any one of them may be lost?",
+    "back": "With two zones each must carry everything. With three, only a third is lost, so the spare part is smaller."
+  },
+  "related": [
+    "hld-blood-stock-quorum",
+    "hld-toll-plaza-health-check"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dispatch board jo ek zone jaane par bhi chale",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir har zaroorat `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Expected output kai sahi design me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ calls ≤ 100000`, `100 ≤ server_rps ≤ 5000`\n- `1 ≤ price ≤ 1000`, `0 ≤ zone_fee ≤ 1000`\n- `1 ≤ ms ≤ 200`, `1 ≤ limit_ms ≤ 200`\n- `1 ≤ budget ≤ 10^5`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai.",
+        "no_answer": "Agar ek bhi design aisa na ho jo saari zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design saari zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "Thodi der zones ko bhool jao. Saare zones chalte hon to peak par kitne servers chahiye, aur ek zone jaane ke baad kitne bachne chahiye?",
+        "`a` jaane par `b + c` servers bachte hain. Baaki dono zones ke liye bhi yahi likho.",
+        "`a` aur `b` tay karo. Ab har zaroorat ek sabse chhota `c` deti hai, aur chhota `c` hamesha sasta hota hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har zone me servers ki har ginti aazmao aur pehla design jo tike use rakho. Har zone me 41 choices se ek case ke 68921 designs bante hain, aur har ek ko simulate karna padta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do zones ke servers tay karo. Har zaroorat tab teesre zone ki sabse chhoti ginti deti hai, aur in designs me sabse sasta jawab hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Saare zones chalte hon to peak ki 3000 requests par chhe servers 50% busy rehte hain. Koi bhi ek zone chala jaaye to chaar servers bachte hain, jo 75% busy hote hain. Ausat samay 5 ms hai, aur daam servers ka 144 aur zones ka 30: kul 174. 170 ya usse kam me baaki zarooratein poori karne wala koi design nahi hai, isliye doosre case ka jawab `null` hai."
+            },
+            {
+              "explanation": "Ab zone `c` me ek server 60 ka hai. Baaki do zones me chaar-chaar servers rakho: ek zone jaane par bache hue chaar servers 75% busy hote hain. Ausat jawab 6 ms me aata hai, aur daam 188 hai. `a` me teen, `b` me teen aur `c` me ek server 216 ka padta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Jab koi bhi ek zone ja sakta ho, to teen zones do se saste kyun ho sakte hain?",
+        "back": "Do zones me har ek ko poora kaam uthana padta hai. Teen me sirf ek tihai jaata hai, isliye extra servers kam lagte hain."
+      }
+    }
+  }
+}

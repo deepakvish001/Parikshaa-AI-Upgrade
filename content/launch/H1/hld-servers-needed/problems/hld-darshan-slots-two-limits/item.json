@@ -1,0 +1,63 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-darshan-slots-two-limits",
+  "version": 1,
+  "title": "Darshan slots: CPU or memory first",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "sd-hld",
+  "topic": "hld-servers-needed",
+  "tags": {
+    "topics": [
+      "system-design",
+      "capacity-estimation",
+      "memory",
+      "cpu"
+    ],
+    "patterns": [
+      "littles-law",
+      "cpu-time",
+      "bottleneck"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h1",
+      "module": "How many servers",
+      "position": 5
+    }
+  ],
+  "kind": "numeric",
+  "stem": "How many servers does a temple's darshan slot site need, at least, at its peak?\n\n| Request | Per second | CPU time | Time inside | Memory while inside |\n|---|---|---|---|---|\n| View slots | 3,000 | 4 ms | 100 ms | 20 MB |\n| Book | 400 | 45 ms | 3 s | 60 MB |\n\n\"Time inside\" is the whole stay, CPU time included. Each server has 16 cores, used at most 60%, and 12 GB of memory for requests, which may be filled fully. 1 GB = 1,000 MB. Both kinds are shared equally. Use averages. Round up to whole servers.",
+  "answer": 7,
+  "tolerance": 0,
+  "unit": "servers",
+  "explanation": "Work out each limit alone, then take the bigger count.\n\n**CPU**\n- View: 3,000 × 0.004 s = 12 cores. Book: 400 × 0.045 s = 18 cores. Together 30.\n- One server gives 16 × 60% = 9.6 cores. 30 / 9.6 = 3.125, so 4 servers.\n\n**Memory** (Little's law: per second × seconds inside)\n- View: 3,000 × 0.1 = 300 inside, × 20 MB = 6 GB.\n- Book: 400 × 3 = 1,200 inside, × 60 MB = 72 GB.\n- Together 78 GB. 78 / 12 = 6.5, so 7 servers.\n\nMemory decides: **7** servers. The CPU then runs at about 27%.\n\nThe bookings are few, but each stays 30 times as long as a view, so they fill the memory. Do not add 4 and 7: every server brings cores and memory together. To save servers here, make the 3 seconds shorter; faster code on the CPU would not help.\n\n**If you got another number**\n\n- 4: sized for CPU only; each of 4 servers would need 19.5 GB for its requests\n- 6: counted the memory of bookings only and left out the 6 GB of the views\n- 11: added the 4 servers for CPU and the 7 for memory, but the same server gives both",
+  "time_target_sec": 270,
+  "solver": "import json\nkinds = [(3000, 4, 100, 20), (400, 45, 3000, 60)]\ndef fits(n):\n    cpu_ms = sum(q * cpu for q, cpu, _, _ in kinds)\n    mb_ms = sum(q * stay * mb for q, _, stay, mb in kinds)\n    return cpu_ms * 100 <= n * 16 * 1000 * 60 and mb_ms <= n * 12000 * 1000\nn = 1\nwhile not fits(n):\n    n += 1\nprint(json.dumps({\"answer\": n}))\n",
+  "revision_card": {
+    "front": "CPU and memory both limit a server: how many servers?",
+    "back": "Count the servers for each limit alone and take the bigger count, never the sum."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Darshan slots: pehle kya bharega, CPU ya memory",
+      "stem": "Ek mandir ki darshan slot site ko peak par kam se kam kitne servers chahiye?\n\n| Request | Per second | CPU time | Server par kul time | Tab tak kitni memory leti hai |\n|---|---|---|---|---|\n| Slots dekhna | 3,000 | 4 ms | 100 ms | 20 MB |\n| Book karna | 400 | 45 ms | 3 s | 60 MB |\n\n\"Server par kul time\" me CPU time bhi shaamil hai. Har server me 16 cores hain, jinka use 60% ya kam rehna chahiye. Requests ke liye 12 GB memory hai, jo poori bhar sakti hai. 1 GB = 1,000 MB. Dono tarah ki requests barabar baanti jaati hain. Average lo. Poore servers tak round up karo.",
+      "unit": "servers",
+      "explanation": "Har limit ka hisaab alag karo, phir badi ginti lo.\n\n**CPU**\n- Slots dekhna: 3,000 × 0.004 s = 12 cores. Book karna: 400 × 0.045 s = 18 cores. Milakar 30.\n- Ek server 16 × 60% = 9.6 cores deta hai. 30 / 9.6 = 3.125, yaani 4 servers.\n\n**Memory** (Little's law: per second × andar ke seconds)\n- Slots dekhna: 3,000 × 0.1 = 300 andar, × 20 MB = 6 GB.\n- Book karna: 400 × 3 = 1,200 andar, × 60 MB = 72 GB.\n- Milakar 78 GB. 78 / 12 = 6.5, yaani 7 servers.\n\nMemory tay karti hai: **7** servers. Tab CPU lagbhag 27% par chalta hai.\n\nBookings kam hain, par har ek slots dekhne se 30 guna der andar rehti hai, isliye memory wahi bharti hain. 4 aur 7 ko jodo mat: har server cores aur memory saath laata hai. Yahan servers bachane hon to 3 second ko chhota karo; CPU par tez code se fayda nahi hoga.\n\n**Agar tumhara number alag aaya**\n\n- 4: sirf CPU ka hisaab kiya; 4 servers me har ek ko requests ke liye 19.5 GB chahiye hoga\n- 6: sirf bookings ki memory gini, slots dekhne wali 6 GB chhod di\n- 11: CPU ke 4 aur memory ke 7 servers jod diye, par ek hi server dono deta hai",
+      "revision_card": {
+        "front": "CPU aur memory dono limit hain: kitne servers?",
+        "back": "Har limit ke servers alag gino aur badi ginti lo, jod kabhi nahi."
+      }
+    }
+  }
+}

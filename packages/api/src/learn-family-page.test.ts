@@ -6,7 +6,7 @@ import { setFamilyPage, type FamilyPageDeps } from "./learn-family-page.js";
 import { LearnSettings } from "./learn-settings.js";
 import { freshDatabase } from "./testing/harness.js";
 
-/** ML Problems, Web Problems, FDE Problems and LLD Problems on and off for a site (learn-family-page.ts). Runs as `parikshaa_app`. */
+/** ML Problems, Web Problems, FDE Problems, LLD Problems and HLD Problems on and off for a site (learn-family-page.ts). Runs as `parikshaa_app`. */
 
 const A: OrgId = orgId("org-a");
 let db: PGlite;
@@ -24,7 +24,7 @@ beforeEach(async () => {
   await db.exec("SET ROLE parikshaa_app");
   settings = new LearnSettings({ store: new LearnSettingsStore(sql) });
   ledger = new LedgerStore(sql);
-  deps = { practice: { siteBySlug: (slug) => practice.siteBySlug(slug), problemBriefs: async () => [brief("two-sum"), brief("ml-one-neuron"), brief("ml-draft", false), brief("web-tea-bill-split"), brief("fde-courier-says-wait"), brief("lld-parking-lot")] }, settings, ledger };
+  deps = { practice: { siteBySlug: (slug) => practice.siteBySlug(slug), problemBriefs: async () => [brief("two-sum"), brief("ml-one-neuron"), brief("ml-draft", false), brief("web-tea-bill-split"), brief("fde-courier-says-wait"), brief("lld-parking-lot"), brief("hld-short-links")] }, settings, ledger };
 });
 afterEach(() => db.close());
 
@@ -61,10 +61,10 @@ describe("a family's page", () => {
     expect((await config()).features.webStudio).toBe(false);
   });
 
-  it("turns LLD Problems on with its page alone", async () => {
+  it.each(["lld", "hld"] as const)("turns %s Problems on with its page alone", async (family) => {
     const before = await config();
-    expect(await run("lld", true)).toMatchObject({ changes: ["screens.lld: off → on"], live: 1 });
-    expect(await config()).toEqual({ ...before, screens: before.screens.map((s) => (s.id === "lld" ? { ...s, state: "on" } : s)) });
+    expect(await run(family, true)).toMatchObject({ changes: [`screens.${family}: off → on`], live: 1 });
+    expect(await config()).toEqual({ ...before, screens: before.screens.map((s) => (s.id === family ? { ...s, state: "on" } : s)) });
   });
 
   it("does not open an empty page, but closes one; and knows no site it was not given", async () => {

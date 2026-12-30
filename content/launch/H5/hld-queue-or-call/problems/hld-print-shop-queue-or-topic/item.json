@@ -1,0 +1,106 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-print-shop-queue-or-topic",
+  "version": 1,
+  "title": "Who needs to hear about the PDF",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sd-hld",
+  "topic": "hld-queue-or-call",
+  "tags": {
+    "topics": [
+      "system-design",
+      "queues",
+      "publish-subscribe"
+    ],
+    "patterns": [
+      "publish-subscribe"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h5",
+      "module": "Now or later",
+      "position": 3
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-photo-print-shop",
+    "title": "The photo print shop",
+    "text": "An online shop prints photo books. When a customer presses **Order**, the web server does 4 steps, in this order, inside the same request. The page waits for all of them.\n\n```text\nstep    time    what it does\npay     2 s     charges the card; the bank may refuse it\nPDF     25 s    makes the print file from the saved design\nprint   20 s    a press in the shop prints the PDF\nmail    3 s     an outside mail service sends the receipt\n```\n\n- If any step fails, the server stops there and the page says \"Order failed\". Steps already done are not undone.\n- Every press of the button is a new order and a new charge.\n\nWhat the owner wants:\n\n- The page must answer within 10 s.\n- If the bank refuses the card, the customer must learn it on that same page, to try another card.\n- The book must be printed the same day. The receipt may come some hours late.\n\nThe team plans to put some steps in a queue. A **worker** is a program that takes a job from the queue, finishes it, and only then takes the next."
+  },
+  "stem": "When a PDF is ready, its worker sends a message. Each PDF must be printed once, by either of the 2 presses the shop now has. The mailer and a new paper counter must each hear of every PDF. More such listeners will come, and the PDF worker's code must not change for them.\n\nA queue hands each message to 1 of its readers. A topic copies each message to every subscription; readers of the same subscription share its messages. What fits?",
+  "options": [
+    "A topic with 4 subscriptions: each press, the mailer and the counter have their own",
+    "A single queue with 4 readers: the presses, the mailer and the counter all take from it",
+    "A topic with 3 subscriptions: the presses share 1, the mailer and the counter have their own",
+    "3 separate queues: the PDF worker writes to the presses' queue, the mailer's and the counter's"
+  ],
+  "correct": 2,
+  "explanation": "Count the **groups** that need the message, not the programs.\n\n- The 2 presses are one group: either may do the job, but only one should. They share a subscription.\n- The mailer needs every message, so it has its own.\n- The paper counter also needs every message, so it has its own.\n\nThat makes 3 subscriptions on a topic. A later listener adds a subscription; the PDF worker still sends once and knows nothing of it.\n\nWith a subscription for each press, both print every book. With a single queue, the 4 readers take messages away from each other. With 3 queues written by the worker, the messages arrive correctly, but the sender must know every listener.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "both presses get every message, so each book is printed twice"
+    },
+    {
+      "option": 1,
+      "mistake": "each message reaches only 1 reader, so a PDF that the mailer takes is never printed"
+    },
+    {
+      "option": 3,
+      "mistake": "it works today, but each new listener needs 1 more write in the PDF worker's code"
+    }
+  ],
+  "time_target_sec": 90,
+  "revision_card": {
+    "front": "Queue or topic?",
+    "back": "Workers sharing the same work read from one queue; different groups that each need every message subscribe to a topic."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "PDF ki khabar kise chahiye",
+      "stem": "PDF taiyaar hone par uska worker ek message bhejta hai. Dukaan me ab 2 presses hain. Har PDF ek hi baar chhapna chahiye, dono me se kisi bhi ek press par. Mailer aur naye paper counter, dono ko har PDF ki khabar milni chahiye. Aage aise aur sunne wale aayenge, aur unke liye PDF worker ka code nahi badalna chahiye.\n\nQueue har message apne readers me se 1 ko deti hai. Topic har message ki copy har subscription ko deta hai; ek hi subscription ke readers uske messages aapas me baant-te hain. Kaunsa design yahan sahi rahega?",
+      "passage": {
+        "id": "hld-photo-print-shop",
+        "title": "Photo print ki dukaan",
+        "text": "Ek online dukaan photo books chhaapti hai. Customer **Order** dabata hai to web server usi request ke andar 4 steps karta hai, isi kram me. Page un sabka intezaar karta hai.\n\n```text\nstep    time    what it does\npay     2 s     charges the card; the bank may refuse it\nPDF     25 s    makes the print file from the saved design\nprint   20 s    a press in the shop prints the PDF\nmail    3 s     an outside mail service sends the receipt\n```\n\n- Koi bhi step fail ho to server wahin ruk jaata hai aur page \"Order failed\" kehta hai. Jo steps ho chuke, wo wapas nahi hote.\n- Button har baar dabane par naya order banta hai aur card se phir paise kat jaate hain.\n\nMaalik kya chahta hai:\n\n- Page ko 10 s ke andar jawab dena hai.\n- Agar bank card ko mana kar de, to customer ko usi page par pata chalna chahiye, taaki wo doosra card try kare.\n- Book usi din chhapni chahiye. Receipt kuch ghante late aa sakti hai.\n\nTeam kuch steps ko queue me daalna chahti hai. **Worker** ek program hai jo queue se ek job leta hai, use poora karta hai, aur tabhi agla leta hai."
+      },
+      "options": [
+        "4 subscriptions wala topic: har press, mailer aur counter ki apni-apni",
+        "4 readers wali ek hi queue: presses, mailer aur counter sab usi se lein",
+        "3 subscriptions wala topic: dono presses ki milkar 1, mailer aur counter ki apni-apni",
+        "3 alag queues: PDF worker presses ki, mailer ki aur counter ki queue me likhe"
+      ],
+      "explanation": "Un **groups** ko gino jinhe message chahiye, programs ko nahi.\n\n- 2 presses ek group hain: kaam koi bhi kar sakti hai, par karna ek ko hi hai. Wo ek subscription baant-ti hain.\n- Mailer ko har message chahiye, isliye uski apni hai.\n- Paper counter ko bhi har message chahiye, isliye uski bhi apni hai.\n\nYaani topic par 3 subscriptions. Baad me aane wala bas ek subscription jodta hai; PDF worker tab bhi ek baar bhejta hai aur use kuch pata nahi hota.\n\nHar press ki alag subscription ho to dono har book chhaapti hain. Ek hi queue ho to 4 readers ek doosre ke messages le jaate hain. Worker 3 queues me likhe to messages sahi pahunchte hain, par bhejne wale ko har sunne wale ka pata rakhna padta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "dono presses ko har message milta hai, isliye har book 2 baar chhapti hai"
+        },
+        {
+          "option": 1,
+          "mistake": "har message sirf 1 reader tak jaata hai, isliye jo PDF mailer ne liya wo kabhi nahi chhapta"
+        },
+        {
+          "option": 3,
+          "mistake": "aaj chalega, par har naye sunne wale ke liye PDF worker ke code me 1 aur write jodna padega"
+        }
+      ],
+      "revision_card": {
+        "front": "Queue ya topic?",
+        "back": "Ek hi kaam baantne wale workers ek queue se lete hain; alag groups, jinme har ek ko har message chahiye, topic subscribe karte hain."
+      }
+    }
+  }
+}

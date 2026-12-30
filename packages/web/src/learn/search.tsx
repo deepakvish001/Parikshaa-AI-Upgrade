@@ -140,7 +140,7 @@ export function optionsOf(groups: readonly SearchGroup[], levels: { readonly eas
         break;
       case "problem":
         for (const p of group.items) {
-          const kind = p.kind === "sql" ? " · SQL" : p.kind === "mcq" ? " · Multiple choice" : "";
+          const kind = p.kind === "sql" ? " · SQL" : p.kind === "mcq" ? " · Multiple choice" : p.kind === "numeric" ? " · Number to work out" : "";
           const status = p.status === "solved" ? " · Solved" : p.status === "attempted" ? " · Tried" : "";
           add(p.slug, p.title, (levels === null ? `Problem${kind}${status}` : `${levels[p.difficulty]}${kind}${status}`), p.path, langOfHit(p));
         }
