@@ -9,6 +9,8 @@ import { advisoryExclusive, CONTEST_SWEEP_MS } from "./contest-sweep.js";
 import { CloudWhatsApp, Msg91Sender, SmtpMailer } from "./delivery.js";
 import { bankFromEnv, supplierFromEnv } from "./gst.js";
 import { judgeSettingsFromEnv } from "./judge-queue.js";
+import { databaseCheck, diskCheck, judgeCheck, judgeQueueCheck, LOOK_EVERY_MS, messagesCheck, opsAlertsFromEnv, OpsWatch, RequestMeter, requestsCheck, storageCheck, testsCopyCheck } from "./ops-watch.js";
+import { copyPlaceFromEnv, DailyTestsCopy } from "./tests-copy.js";
 import { mediaPurgeFromEnv } from "./media-routes.js";
 import { webPushSender } from "./push.js";
 import { androidAppFromEnv } from "./android-app.js";
@@ -144,7 +146,38 @@ async function main(): Promise<void> {
   const learnMediaPurge = mediaPurgeFromEnv(process.env);
   if (learnMediaPurge === null) process.stderr.write("No CDN purge (VERCEL_PURGE_TOKEN, VERCEL_PROJECT_ID): Learn's pictures are not kept by the CDN\n");
 
-  const { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, questionDrafts, candidates, hirePrivacy, hireScreening, hireTests, hireInterviews, liveVideo, hireChecks, hireOffers, hireStaffMail, hireOperator, contentUploads, contests, learnLanes } = assemble({
+  const mailer = smtpUrl === undefined || smtpUrl === "" ? null : new SmtpMailer(smtpUrl, required("EMAIL_FROM"));
+  // The server watching itself (ops-watch.ts): mail to OPS_ALERT_EMAIL, or to the address that hears of sign-ups;
+  // OPS_ALERTS=off mails nobody, and the log and /health/ready still say.
+  const meter = new RequestMeter();
+  let queues: Parameters<typeof judgeQueueCheck>[0] = () => [];
+  let watchLog: NonNullable<ConstructorParameters<typeof OpsWatch>[0]["log"]> = () => undefined;
+  // The hidden tests' second copy (tests-copy.ts), where TESTS_COPY_S3_* says; none without them.
+  const copyPlace = testBlobs === null ? null : copyPlaceFromEnv(process.env);
+  let copied: ConstructorParameters<typeof DailyTestsCopy>[0]["log"];
+  const testsCopy = testBlobs === null || copyPlace === null ? null : new DailyTestsCopy({ from: testBlobs, to: copyPlace, log: (report) => copied?.(report) });
+  if (requireTestStorage && testBlobs !== null && testsCopy === null) process.stderr.write("No second copy of the hidden tests (TESTS_COPY_S3_ENDPOINT and the rest): if the bucket is lost, so are they\n");
+  const judges = [
+    ["judge", "The code judge", process.env["RUNNER_URL"]],
+    ["web-judge", "The web judge", process.env["WEB_RUNNER_URL"]],
+  ] as const;
+  const watch = new OpsWatch({
+    checks: [
+      databaseCheck(sql),
+      requestsCheck(meter),
+      ...judges.flatMap(([id, name, url]) => (url === undefined || url === "" ? [] : [judgeCheck(id, name, url)])),
+      judgeQueueCheck(() => queues()),
+      messagesCheck(sql),
+      ...(testBlobs === null ? [] : [storageCheck(testBlobs)]),
+      ...(testsCopy === null ? [] : [testsCopyCheck(testsCopy)]),
+      diskCheck(),
+    ],
+    mailer,
+    ...opsAlertsFromEnv(process.env),
+    log: (level, fields, message) => watchLog(level, fields, message),
+  });
+
+  const { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, questionDrafts, candidates, hirePrivacy, hireScreening, hireTests, hireInterviews, liveVideo, hireChecks, hireOffers, hireStaffMail, hireOperator, contentUploads, contests, learnLanes, judgeStats } = assemble({
     blobs,
     liveVideo: liveVideoProvider,
     testBlobs,
@@ -190,7 +223,7 @@ async function main(): Promise<void> {
     ...(process.env["SAHAYAK"] === "on" ? { tutorSoon: false } : {}),
     supplier: supplierFromEnv(process.env),
     bank: bankFromEnv(process.env),
-    mailer: smtpUrl === undefined || smtpUrl === "" ? null : new SmtpMailer(smtpUrl, required("EMAIL_FROM")),
+    mailer,
     // Notifications for the learners' daily reminder (Prep §17). A key pair
     // made once with `npx web-push generate-vapid-keys`; keep the private half
     // secret. VAPID_SUBJECT is how a push service reaches you (mailto: or https:).
@@ -217,8 +250,11 @@ async function main(): Promise<void> {
       androidApp: androidAppFromEnv(process.env),
       // The commit this server was built from, for /health (GIT_SHA, set by the deploy): a hex sha, or none.
       sha: shaFromEnv(process.env),
+      watch: { count: (route, status) => meter.count(route, status), down: () => watch.down() },
     },
   });
+  queues = judgeStats;
+  watchLog = (level, fields, message) => app.log[level](fields, message);
 
   // The Parikshaa Library (G2): its built-in questions are filed at every
   // start, so a new database has them and an updated release versions them.
@@ -390,12 +426,23 @@ async function main(): Promise<void> {
   const resuming = setInterval(resume, STALE_MS);
   setTimeout(resume, 30_000).unref();
 
+  const watching = setInterval(() => {
+    void watch.tick().catch((error: unknown) => app.log.error({ err: { type: error instanceof Error ? error.name : typeof error } }, "ops watch failed"));
+  }, LOOK_EVERY_MS);
+  watching.unref();
+  if (testsCopy !== null) {
+    copied = ({ sets, copied: now, bad }) => app.log.info({ sets, copied: now, bad: bad.length }, "hidden tests copied");
+    setInterval(() => void testsCopy.run(), 24 * 60 * 60 * 1000).unref();
+    setTimeout(() => void testsCopy.run(), 10 * 60 * 1000).unref();
+  }
+
   const port = Number.parseInt(process.env["PORT"] ?? "3000", 10);
   await app.listen({ port, host: "0.0.0.0" });
   app.log.info({ port }, "listening");
 
   for (const signal of ["SIGINT", "SIGTERM"] as const) {
     process.once(signal, () => {
+      clearInterval(watching);
       clearInterval(delivering);
       clearInterval(screening);
       clearInterval(drafting);
