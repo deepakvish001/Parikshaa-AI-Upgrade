@@ -52,9 +52,7 @@ RUN apt-get update \
 # line fails the build where gcc would not take it ("!" is -H's word for a header it had ready).
 RUN h="$(echo '#include <bits/stdc++.h>' | g++ -std=c++17 -x c++ -H -fsyntax-only - 2>&1 | sed -n 's/^\. //p' | head -n 1)" \
  && g++ -O2 -std=c++17 -x c++-header "$h" -o "$h.gch" \
- && printf '#include <bits/stdc++.h>\nint main() {}\n' >/tmp/t.cpp \
- && g++ -O2 -std=c++17 -H -o /tmp/t /tmp/t.cpp 2>&1 | grep -q '^! .*stdc++\.h\.gch' \
- && rm /tmp/t /tmp/t.cpp
+ && printf '#include <bits/stdc++.h>\nint main() {}\n' | g++ -O2 -std=c++17 -x c++ -H -fsyntax-only - 2>&1 | grep '^! .*stdc++\.h\.gch'
 WORKDIR /app
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/packages/runner/dist ./packages/runner/dist
