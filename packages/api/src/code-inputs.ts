@@ -31,13 +31,14 @@ export const INPUT_MAX = 160;
 export const INPUT_LINES = 8;
 export const small = (input: string): boolean => input.trim() !== "" && input.length <= INPUT_MAX && input.trimEnd().split("\n").length <= INPUT_LINES;
 
-/** At most `count` new inputs, none of them an example's. */
-export function inputsLike(samples: readonly string[], signature: Signature | undefined, count: number, seed: string): readonly string[] {
+/** At most `count` new inputs, none of them an example's; those of `asked` only where there are too few others, and last. */
+export function inputsLike(samples: readonly string[], signature: Signature | undefined, count: number, seed: string, asked: ReadonlySet<string> = new Set()): readonly string[] {
   const random = seeded(`${seed}/inputs`);
   const from = samples.map((s) => s.replace(/\r\n?/g, "\n").trimEnd()).filter(small);
   if (from.length === 0) return [];
   const seen = new Set(from);
   const out: string[] = [];
+  const again: string[] = [];
   for (let i = 0; i < count * 12 && out.length < count; i++) {
     const base = pick(from, random);
     const once = signature === undefined ? changedText(base, random) : changedArguments(base, signature, random);
@@ -45,9 +46,9 @@ export function inputsLike(samples: readonly string[], signature: Signature | un
     const next = once === null ? null : signature === undefined ? (changedText(once, random) ?? once) : (changedArguments(once, signature, random) ?? once);
     if (next === null || seen.has(next) || !small(next)) continue;
     seen.add(next);
-    out.push(next);
+    (asked.has(next) ? again : out).push(next);
   }
-  return out;
+  return [...out, ...again].slice(0, count);
 }
 
 const WHOLE = /^-?\d{1,9}$/;
